@@ -1,0 +1,1568 @@
+﻿2026-12-05T21:19:04.7445131Z Current runner version: '2.338.2'
+2026-12-05T21:19:04.7470404Z ##[group]Runner Image Provisioner
+2026-12-05T21:19:04.7471216Z Hosted Compute Agent
+2026-12-05T21:19:04.7471745Z Version: 20261111.635
+2026-12-05T21:19:04.7472303Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T21:19:04.7472954Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T21:19:04.7473545Z Worker ID: {5fe37327-5db7-4c5b-9048-6e4b3663233b}
+2026-12-05T21:19:04.7474184Z Region: westus2
+2026-12-05T21:19:04.7474693Z Cloud: Azure
+2026-12-05T21:19:04.7475142Z ##[endgroup]
+2026-12-05T21:19:04.7476396Z ##[group]Operating System
+2026-12-05T21:19:04.7476984Z Microsoft Windows Server 2022
+2026-12-05T21:19:04.7477506Z 10.0.20348
+2026-12-05T21:19:04.7477970Z Datacenter
+2026-12-05T21:19:04.7478411Z ##[endgroup]
+2026-12-05T21:19:04.7478871Z ##[group]Runner Image
+2026-12-05T21:19:04.7479387Z Image: windows-2022
+2026-12-05T21:19:04.7479926Z Version: 20261129.381.1
+2026-12-05T21:19:04.7481264Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-05T21:19:04.7482669Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-05T21:19:04.7483546Z ##[endgroup]
+2026-12-05T21:19:04.7484546Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T21:19:04.7486324Z Contents: read
+2026-12-05T21:19:04.7486836Z Metadata: read
+2026-12-05T21:19:04.7487375Z ##[endgroup]
+2026-12-05T21:19:04.7489359Z Secret source: Actions
+2026-12-05T21:19:04.7490182Z Cache mode: write
+2026-12-05T21:19:04.7490851Z Prepare workflow directory
+2026-12-05T21:19:04.7962517Z Prepare all required actions
+2026-12-05T21:19:04.8032392Z Getting action download info
+2026-12-05T21:19:05.2014071Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-05T21:19:05.3058383Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-05T21:19:05.4310106Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-05T21:19:05.6569033Z Complete job name: windows-2022 / exact director source
+2026-12-05T21:19:05.8113391Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-05T21:19:05.8114662Z with:
+2026-12-05T21:19:05.8115155Z   ref: c5357fff5c3cf6352c72414c27bab5df95492ef4
+2026-12-05T21:19:05.8115788Z   persist-credentials: false
+2026-12-05T21:19:05.8116362Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-05T21:19:05.8120623Z   token: ***
+2026-12-05T21:19:05.8121070Z   ssh-strict: true
+2026-12-05T21:19:05.8121507Z   ssh-user: git
+2026-12-05T21:19:05.8121932Z   clean: true
+2026-12-05T21:19:05.8122377Z   sparse-checkout-cone-mode: true
+2026-12-05T21:19:05.8122926Z   fetch-depth: 1
+2026-12-05T21:19:05.8123384Z   fetch-tags: false
+2026-12-05T21:19:05.8123826Z   show-progress: true
+2026-12-05T21:19:05.8124323Z   lfs: false
+2026-12-05T21:19:05.8124749Z   submodules: false
+2026-12-05T21:19:05.8125205Z   set-safe-directory: true
+2026-12-05T21:19:05.8125722Z   allow-unsafe-pr-checkout: false
+2026-12-05T21:19:05.8126488Z env:
+2026-12-05T21:19:05.8126934Z   PYTHONUTF8: 1
+2026-12-05T21:19:05.8127373Z   PYTHONUNBUFFERED: 1
+2026-12-05T21:19:05.8127852Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T21:19:05.8128386Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-05T21:19:05.8128937Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T21:19:05.8129464Z   HF_HUB_OFFLINE: 1
+2026-12-05T21:19:05.8129920Z   TRANSFORMERS_OFFLINE: 1
+2026-12-05T21:19:05.8130425Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-05T21:19:05.8130925Z   DO_NOT_TRACK: 1
+2026-12-05T21:19:05.8131349Z ##[endgroup]
+2026-12-05T21:19:05.9649097Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-05T21:19:05.9651123Z ##[group]Getting Git version info
+2026-12-05T21:19:05.9651934Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-05T21:19:06.0592328Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-05T21:19:06.3433434Z git version 2.56.1.windows.1
+2026-12-05T21:19:06.3480168Z ##[endgroup]
+2026-12-05T21:19:06.3494963Z Temporarily overriding HOME='D:\a\_temp\e709f77b-ab55-4f47-8678-0d1d8a1c376f' before making global git config changes
+2026-12-05T21:19:06.3496415Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T21:19:06.3505449Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-05T21:19:06.4114706Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-05T21:19:06.4118997Z ##[group]Determining repository object format
+2026-12-05T21:19:06.4121476Z ##[endgroup]
+2026-12-05T21:19:06.4122497Z ##[group]Initializing the repository
+2026-12-05T21:19:06.4130810Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-05T21:19:06.4826426Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-05T21:19:06.4867398Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-05T21:19:06.5504142Z ##[endgroup]
+2026-12-05T21:19:06.5506115Z ##[group]Disabling automatic garbage collection
+2026-12-05T21:19:06.5513604Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-05T21:19:06.5810067Z ##[endgroup]
+2026-12-05T21:19:06.5811166Z ##[group]Setting up auth
+2026-12-05T21:19:06.5811976Z Removing SSH command configuration
+2026-12-05T21:19:06.5820928Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T21:19:06.6120097Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-05T21:19:07.8233776Z Removing HTTP extra header
+2026-12-05T21:19:07.8248515Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T21:19:07.8542954Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-05T21:19:08.3420919Z Removing includeIf entries pointing to credentials config files
+2026-12-05T21:19:08.3431709Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T21:19:08.3758401Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-05T21:19:08.8421733Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-9ad1423a-a1fb-4cef-bc3d-a96c4fdfe915.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-05T21:19:08.8746971Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-9ad1423a-a1fb-4cef-bc3d-a96c4fdfe915.config
+2026-12-05T21:19:08.9049517Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-9ad1423a-a1fb-4cef-bc3d-a96c4fdfe915.config
+2026-12-05T21:19:08.9404529Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9ad1423a-a1fb-4cef-bc3d-a96c4fdfe915.config
+2026-12-05T21:19:08.9706054Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9ad1423a-a1fb-4cef-bc3d-a96c4fdfe915.config
+2026-12-05T21:19:08.9997502Z ##[endgroup]
+2026-12-05T21:19:09.0000379Z ##[group]Fetching the repository
+2026-12-05T21:19:09.0009824Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin c5357fff5c3cf6352c72414c27bab5df95492ef4
+2026-12-05T21:19:11.8643783Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-05T21:19:11.8644974Z  * branch            c5357fff5c3cf6352c72414c27bab5df95492ef4 -> FETCH_HEAD
+2026-12-05T21:19:11.8708212Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet c5357fff5c3cf6352c72414c27bab5df95492ef4^{object}
+2026-12-05T21:19:11.9072374Z c5357fff5c3cf6352c72414c27bab5df95492ef4
+2026-12-05T21:19:11.9102737Z ##[endgroup]
+2026-12-05T21:19:11.9103427Z ##[group]Determining the checkout info
+2026-12-05T21:19:11.9104264Z ##[endgroup]
+2026-12-05T21:19:11.9111491Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-05T21:19:11.9520905Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-05T21:19:11.9808410Z ##[group]Checking out the ref
+2026-12-05T21:19:11.9816977Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force c5357fff5c3cf6352c72414c27bab5df95492ef4
+2026-12-05T21:19:12.9891568Z Note: switching to 'c5357fff5c3cf6352c72414c27bab5df95492ef4'.
+2026-12-05T21:19:12.9892208Z 
+2026-12-05T21:19:12.9893011Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-05T21:19:12.9894217Z changes and commit them, and you can discard any commits you make in this
+2026-12-05T21:19:12.9895204Z state without impacting any branches by switching back to a branch.
+2026-12-05T21:19:12.9895727Z 
+2026-12-05T21:19:12.9896655Z If you want to create a new branch to retain commits you create, you may
+2026-12-05T21:19:12.9897189Z do so (now or later) by using -c with the switch command. Example:
+2026-12-05T21:19:12.9897467Z 
+2026-12-05T21:19:12.9897595Z   git switch -c <new-branch-name>
+2026-12-05T21:19:12.9897776Z 
+2026-12-05T21:19:12.9897946Z Or undo this operation with:
+2026-12-05T21:19:12.9898108Z 
+2026-12-05T21:19:12.9898190Z   git switch -
+2026-12-05T21:19:12.9898305Z 
+2026-12-05T21:19:12.9898523Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-05T21:19:12.9899666Z 
+2026-12-05T21:19:12.9899993Z HEAD is now at c5357ff Correct mixed-source query fixture and Windows diagnostic setup
+2026-12-05T21:19:13.0007966Z ##[endgroup]
+2026-12-05T21:19:13.0432400Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-05T21:19:13.0707014Z c5357fff5c3cf6352c72414c27bab5df95492ef4
+2026-12-05T21:19:13.0742798Z ##[group]Removing auth
+2026-12-05T21:19:13.0743258Z Removing SSH command configuration
+2026-12-05T21:19:13.0752722Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T21:19:13.1053591Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-05T21:19:13.5822703Z Removing HTTP extra header
+2026-12-05T21:19:13.5835449Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T21:19:13.6139533Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-05T21:19:14.1135532Z Removing includeIf entries pointing to credentials config files
+2026-12-05T21:19:14.1143371Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T21:19:14.1404474Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-05T21:19:14.1406067Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-05T21:19:14.1407261Z includeif.gitdir:/github/workspace/.git.path
+2026-12-05T21:19:14.1407860Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-05T21:19:14.1440060Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-05T21:19:14.1706548Z D:\a\_temp\git-credentials-9ad1423a-a1fb-4cef-bc3d-a96c4fdfe915.config
+2026-12-05T21:19:14.1750067Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-9ad1423a\-a1fb\-4cef\-bc3d\-a96c4fdfe915\.config
+2026-12-05T21:19:14.2079446Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-05T21:19:14.2343023Z D:\a\_temp\git-credentials-9ad1423a-a1fb-4cef-bc3d-a96c4fdfe915.config
+2026-12-05T21:19:14.2381038Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-9ad1423a\-a1fb\-4cef\-bc3d\-a96c4fdfe915\.config
+2026-12-05T21:19:14.2694797Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-05T21:19:14.2959472Z /github/runner_temp/git-credentials-9ad1423a-a1fb-4cef-bc3d-a96c4fdfe915.config
+2026-12-05T21:19:14.2997949Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-9ad1423a\-a1fb\-4cef\-bc3d\-a96c4fdfe915\.config
+2026-12-05T21:19:14.3299297Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-05T21:19:14.3558563Z /github/runner_temp/git-credentials-9ad1423a-a1fb-4cef-bc3d-a96c4fdfe915.config
+2026-12-05T21:19:14.3591851Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-9ad1423a\-a1fb\-4cef\-bc3d\-a96c4fdfe915\.config
+2026-12-05T21:19:14.3884199Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-05T21:19:14.8631961Z Removing credentials config 'D:\a\_temp\git-credentials-9ad1423a-a1fb-4cef-bc3d-a96c4fdfe915.config'
+2026-12-05T21:19:14.8643566Z ##[endgroup]
+2026-12-05T21:19:14.9173380Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-05T21:19:14.9173918Z with:
+2026-12-05T21:19:14.9174123Z   python-version: 3.11
+2026-12-05T21:19:14.9174353Z   architecture: x64
+2026-12-05T21:19:14.9174558Z   check-latest: false
+2026-12-05T21:19:14.9177168Z   token: ***
+2026-12-05T21:19:14.9177506Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-05T21:19:14.9177902Z   update-environment: true
+2026-12-05T21:19:14.9178137Z   allow-prereleases: false
+2026-12-05T21:19:14.9178387Z   freethreaded: false
+2026-12-05T21:19:14.9178596Z env:
+2026-12-05T21:19:14.9178767Z   PYTHONUTF8: 1
+2026-12-05T21:19:14.9178960Z   PYTHONUNBUFFERED: 1
+2026-12-05T21:19:14.9179176Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T21:19:14.9179430Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-05T21:19:14.9179690Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T21:19:14.9179925Z   HF_HUB_OFFLINE: 1
+2026-12-05T21:19:14.9180159Z   TRANSFORMERS_OFFLINE: 1
+2026-12-05T21:19:14.9180381Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-05T21:19:14.9180600Z   DO_NOT_TRACK: 1
+2026-12-05T21:19:14.9180786Z ##[endgroup]
+2026-12-05T21:19:15.0583462Z ##[group]Installed versions
+2026-12-05T21:19:15.0749959Z Successfully set up CPython (3.11.9)
+2026-12-05T21:19:15.0750585Z ##[endgroup]
+2026-12-05T21:19:15.1010857Z ##[group]Run set -euo pipefail
+2026-12-05T21:19:15.1011284Z [36;1mset -euo pipefail[0m
+2026-12-05T21:19:15.1011560Z [36;1mmkdir -p res06-source-results[0m
+2026-12-05T21:19:15.1012085Z [36;1mtest "$(git rev-parse HEAD)" = "$GITHUB_SHA"[0m
+2026-12-05T21:19:15.1012487Z [36;1mgit rev-parse HEAD > res06-source-results/tested-commit.txt[0m
+2026-12-05T21:19:15.1012954Z [36;1mgit rev-parse 'HEAD^{tree}' > res06-source-results/tested-tree.txt[0m
+2026-12-05T21:19:15.1013347Z [36;1mif [ "$RUNNER_OS" = Windows ]; then[0m
+2026-12-05T21:19:15.1013830Z [36;1m  python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-05T21:19:15.1014526Z [36;1m  python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock[0m
+2026-12-05T21:19:15.1015032Z [36;1melse[0m
+2026-12-05T21:19:15.1015230Z [36;1m  python - <<'PY'[0m
+2026-12-05T21:19:15.1015474Z [36;1mfrom pathlib import Path[0m
+2026-12-05T21:19:15.1015754Z [36;1mimport subprocess[0m
+2026-12-05T21:19:15.1015965Z [36;1mimport sys[0m
+2026-12-05T21:19:15.1016161Z [36;1mimport tomllib[0m
+2026-12-05T21:19:15.1016564Z [36;1mproject = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project'][0m
+2026-12-05T21:19:15.1017120Z [36;1msubprocess.check_call([sys.executable, '-m', 'pip', 'install',[0m
+2026-12-05T21:19:15.1017666Z [36;1m    *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])[0m
+2026-12-05T21:19:15.1018116Z [36;1mPY[0m
+2026-12-05T21:19:15.1018284Z [36;1mfi[0m
+2026-12-05T21:19:15.1018646Z [36;1mif [[ "$GITHUB_REF_NAME" == resonance/res06-source-qualification-library-pages-* ]]; then[0m
+2026-12-05T21:19:15.1019400Z [36;1m  python -m pip install --only-binary=:all: reportlab==4.4.9 charset-normalizer==3.5.3[0m
+2026-12-05T21:19:15.1019820Z [36;1mfi[0m
+2026-12-05T21:19:15.1020004Z [36;1mpython -m pip check[0m
+2026-12-05T21:19:15.1020379Z [36;1mpython -m pip list --format=json > res06-source-results/dependencies.json[0m
+2026-12-05T21:19:15.1020776Z [36;1mpython - <<'PY'[0m
+2026-12-05T21:19:15.1021042Z [36;1mimport importlib.metadata as metadata[0m
+2026-12-05T21:19:15.1021339Z [36;1mimport os[0m
+2026-12-05T21:19:15.1021548Z [36;1mfrom pathlib import Path[0m
+2026-12-05T21:19:15.1021785Z [36;1mimport sys[0m
+2026-12-05T21:19:15.1022048Z [36;1mroot = Path.cwd()[0m
+2026-12-05T21:19:15.1022286Z [36;1mtry:[0m
+2026-12-05T21:19:15.1022560Z [36;1m    metadata.distribution('universal-research-library')[0m
+2026-12-05T21:19:15.1022938Z [36;1mexcept metadata.PackageNotFoundError:[0m
+2026-12-05T21:19:15.1023215Z [36;1m    pass[0m
+2026-12-05T21:19:15.1023394Z [36;1melse:[0m
+2026-12-05T21:19:15.1023756Z [36;1m    raise SystemExit('Source qualification must not use an installed application.')[0m
+2026-12-05T21:19:15.1024209Z [36;1msys.path.insert(0, str(root / 'src'))[0m
+2026-12-05T21:19:15.1024481Z [36;1mimport carr_library[0m
+2026-12-05T21:19:15.1024831Z [36;1mif not Path(carr_library.__file__).resolve().is_relative_to(root / 'src'):[0m
+2026-12-05T21:19:15.1025254Z [36;1m    raise SystemExit('Wrong source import.')[0m
+2026-12-05T21:19:15.1025652Z [36;1mwith open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:[0m
+2026-12-05T21:19:15.1026186Z [36;1m    stream.write('PYTHONPATH=' + os.pathsep.join((str(root / 'src'), str(root))) + '\n')[0m
+2026-12-05T21:19:15.1026606Z [36;1mPY[0m
+2026-12-05T21:19:15.1094744Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-05T21:19:15.1095162Z env:
+2026-12-05T21:19:15.1095337Z   PYTHONUTF8: 1
+2026-12-05T21:19:15.1095540Z   PYTHONUNBUFFERED: 1
+2026-12-05T21:19:15.1095757Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T21:19:15.1095999Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-05T21:19:15.1096254Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T21:19:15.1096487Z   HF_HUB_OFFLINE: 1
+2026-12-05T21:19:15.1096679Z   TRANSFORMERS_OFFLINE: 1
+2026-12-05T21:19:15.1098518Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-05T21:19:15.1098807Z   DO_NOT_TRACK: 1
+2026-12-05T21:19:15.1099097Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:19:15.1100237Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T21:19:15.1100710Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:19:15.1101119Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:19:15.1101539Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:19:15.1101875Z ##[endgroup]
+2026-12-05T21:19:19.1348948Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-05T21:19:19.3115161Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-05T21:19:19.4418628Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-05T21:19:19.4526416Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-05T21:19:19.5276009Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-05T21:19:19.5365646Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-05T21:19:19.8709191Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-05T21:19:19.8880641Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-05T21:19:20.0744763Z      ---------------------------------------- 4.0/4.0 MB 24.2 MB/s  0:00:00
+2026-12-05T21:19:20.3165451Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-05T21:19:20.3340779Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-05T21:19:20.5924154Z      ---------------------------------------- 12.6/12.6 MB 49.4 MB/s  0:00:00
+2026-12-05T21:19:20.8372446Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-05T21:19:20.8514757Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-05T21:19:21.0939995Z      ---------------------------------------- 7.3/7.3 MB 30.0 MB/s  0:00:00
+2026-12-05T21:19:21.1474546Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-05T21:19:21.1896093Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-05T21:19:21.2451682Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-05T21:19:21.2548418Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-05T21:19:21.3880113Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-05T21:19:21.4113199Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-05T21:19:21.6376286Z      ---------------------------------------- 3.9/3.9 MB 16.5 MB/s  0:00:00
+2026-12-05T21:19:21.6743905Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-05T21:19:21.6843631Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-05T21:19:21.7298980Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-05T21:19:21.7389572Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-05T21:19:21.8118299Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-05T21:19:21.8301009Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-05T21:19:22.2864498Z      ---------------------------------------- 16.5/16.5 MB 35.9 MB/s  0:00:00
+2026-12-05T21:19:22.3689177Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-05T21:19:22.3825280Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-05T21:19:22.4500698Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-05T21:19:22.4640200Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-05T21:19:22.5409084Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-05T21:19:22.5531121Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-05T21:19:22.7919659Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-05T21:19:22.8031587Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-05T21:19:22.8505789Z      ---------------------------------------- 3.8/3.8 MB 75.8 MB/s  0:00:00
+2026-12-05T21:19:22.9854298Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-05T21:19:22.9963264Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-05T21:19:23.0651543Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-05T21:19:23.0737768Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-05T21:19:23.3023856Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-05T21:19:33.9220701Z 
+2026-12-05T21:19:33.9238998Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-05T21:19:35.3017797Z Collecting pytest==9.0.2 (from -r packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-05T21:19:35.4762095Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-05T21:19:35.7812767Z Collecting pluggy==1.7.0 (from -r packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-05T21:19:35.7907423Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-05T21:19:35.8792306Z Collecting iniconfig==2.3.1 (from -r packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-05T21:19:35.8898862Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-05T21:19:36.0771004Z Collecting Pygments==2.21.0 (from -r packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-05T21:19:36.1843960Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-05T21:19:36.2534521Z      ---------------------------------------- 1.3/1.3 MB 15.7 MB/s  0:00:00
+2026-12-05T21:19:36.3063907Z Collecting colorama==0.4.6 (from -r packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-05T21:19:36.3163762Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-05T21:19:36.4356298Z Collecting setuptools==84.2.1 (from -r packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-05T21:19:36.4454502Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-05T21:19:36.7099406Z      ---------------------------------------- 876.3/876.3 kB 2.5 MB/s  0:00:00
+2026-12-05T21:19:36.7831246Z Collecting wheel==0.48.0 (from -r packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-05T21:19:36.8099193Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-05T21:19:37.5772342Z Collecting packaging==26.4 (from -r packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-05T21:19:37.5886337Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-05T21:19:37.6643410Z Installing collected packages: setuptools, Pygments, pluggy, packaging, iniconfig, colorama, wheel, pytest
+2026-12-05T21:19:37.6649833Z   Attempting uninstall: setuptools
+2026-12-05T21:19:37.6669843Z     Found existing installation: setuptools 65.5.0
+2026-12-05T21:19:37.9853849Z     Uninstalling setuptools-65.5.0:
+2026-12-05T21:19:38.5564004Z       Successfully uninstalled setuptools-65.5.0
+2026-12-05T21:19:42.0053508Z 
+2026-12-05T21:19:42.0072021Z Successfully installed Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pytest-9.0.2 setuptools-84.2.1 wheel-0.48.0
+2026-12-05T21:19:43.5417564Z Collecting reportlab==4.4.9
+2026-12-05T21:19:43.7043014Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-05T21:19:43.9077300Z Collecting charset-normalizer==3.5.3
+2026-12-05T21:19:43.9183151Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-12-05T21:19:43.9749437Z Requirement already satisfied: pillow>=9.0.0 in C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages (from reportlab==4.4.9) (13.0.0)
+2026-12-05T21:19:43.9905987Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-05T21:19:44.1358292Z    ---------------------------------------- 2.0/2.0 MB 15.5 MB/s  0:00:00
+2026-12-05T21:19:44.1470474Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-05T21:19:44.2572804Z Installing collected packages: charset-normalizer, reportlab
+2026-12-05T21:19:45.9474118Z 
+2026-12-05T21:19:45.9496691Z Successfully installed charset-normalizer-3.5.3 reportlab-4.4.9
+2026-12-05T21:19:46.3023524Z No broken requirements found.
+2026-12-05T21:19:46.7146012Z ##[group]Run set -euo pipefail
+2026-12-05T21:19:46.7146416Z [36;1mset -euo pipefail[0m
+2026-12-05T21:19:46.7146723Z [36;1mpython -B scripts/ci_check.py --jobs 2 \[0m
+2026-12-05T21:19:46.7147113Z [36;1m  tests/assistant/test_res06_completion_marker.py \[0m
+2026-12-05T21:19:46.7147526Z [36;1m  tests/assistant/test_res06_local_path_prefix.py \[0m
+2026-12-05T21:19:46.7147944Z [36;1m  tests/assistant/test_res06_studio_snapshot_boundary.py \[0m
+2026-12-05T21:19:46.7148380Z [36;1m  tests/assistant/test_res06_submit_snapshot.py \[0m
+2026-12-05T21:19:46.7148794Z [36;1m  tests/assistant/test_res06_voice_result_budget.py \[0m
+2026-12-05T21:19:46.7149199Z [36;1m  tests/assistant/test_res06_workflow_batch_budget.py \[0m
+2026-12-05T21:19:46.7149570Z [36;1m  tests/assistant/test_typed_local_tools.py \[0m
+2026-12-05T21:19:46.7149918Z [36;1m  tests/assistant/test_library_search_pages.py \[0m
+2026-12-05T21:19:46.7150298Z [36;1m  tests/assistant/test_local_assistant.py \[0m
+2026-12-05T21:19:46.7150631Z [36;1m  tests/assistant/test_workflow_templates.py \[0m
+2026-12-05T21:19:46.7150959Z [36;1m  tests/assistant/test_canonical_backup.py \[0m
+2026-12-05T21:19:46.7151271Z [36;1m  tests/assistant/test_local_llm.py \[0m
+2026-12-05T21:19:46.7151588Z [36;1m  tests/assistant/test_execution_deadline.py \[0m
+2026-12-05T21:19:46.7151917Z [36;1m  tests/search/test_source_pagination.py \[0m
+2026-12-05T21:19:46.7152232Z [36;1m  tests/test_res06_effect_handoff.py \[0m
+2026-12-05T21:19:46.7152564Z [36;1m  tests/test_res06_studio_result_callback.py \[0m
+2026-12-05T21:19:46.7152909Z [36;1m  tests/test_res06_studio_result_reopen.py \[0m
+2026-12-05T21:19:46.7153253Z [36;1m  tests/assistant/test_res06_local_step_schema.py \[0m
+2026-12-05T21:19:46.7153645Z [36;1m  tests/assistant/test_res06_proposal_review_source.py \[0m
+2026-12-05T21:19:46.7154109Z [36;1m  tests/assistant/test_res06_review_display_controls.py \[0m
+2026-12-05T21:19:46.7154498Z [36;1m  tests/assistant/test_res06_guided_editable.py \[0m
+2026-12-05T21:19:46.7154880Z [36;1m  tests/assistant/test_res06_direct_operation_receipt.py \[0m
+2026-12-05T21:19:46.7155279Z [36;1m  tests/assistant/test_res06_voice_availability.py \[0m
+2026-12-05T21:19:46.7155667Z [36;1m  tests/assistant/test_res06_modal_proposal_authority.py \[0m
+2026-12-05T21:19:46.7156068Z [36;1m  tests/assistant/test_res06_voice_review_metadata.py \[0m
+2026-12-05T21:19:46.7156437Z [36;1m  2>&1 | tee res06-source-results/offline.txt[0m
+2026-12-05T21:19:46.7171534Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-05T21:19:46.7171946Z env:
+2026-12-05T21:19:46.7172128Z   PYTHONUTF8: 1
+2026-12-05T21:19:46.7172328Z   PYTHONUNBUFFERED: 1
+2026-12-05T21:19:46.7172547Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T21:19:46.7172793Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-05T21:19:46.7173049Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T21:19:46.7173280Z   HF_HUB_OFFLINE: 1
+2026-12-05T21:19:46.7173485Z   TRANSFORMERS_OFFLINE: 1
+2026-12-05T21:19:46.7173708Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-05T21:19:46.7173928Z   DO_NOT_TRACK: 1
+2026-12-05T21:19:46.7174203Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:19:46.7174665Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T21:19:46.7175118Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:19:46.7175686Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:19:46.7176318Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:19:46.7176999Z   PYTHONPATH: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src;D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:19:46.7177541Z ##[endgroup]
+2026-12-05T21:19:46.8984471Z RUN: required suite: tests/assistant/test_res06_completion_marker.py
+2026-12-05T21:19:46.9140609Z RUN: required suite: tests/assistant/test_res06_local_path_prefix.py
+2026-12-05T21:19:47.8218597Z ============================= test session starts =============================
+2026-12-05T21:19:47.8219982Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:19:47.8220996Z cachedir: .pytest_cache
+2026-12-05T21:19:47.8221544Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:19:47.8222174Z configfile: pyproject.toml
+2026-12-05T21:19:47.8222614Z collecting ... collected 21 items
+2026-12-05T21:19:47.8222921Z 
+2026-12-05T21:19:47.8223846Z tests/assistant/test_res06_local_path_prefix.py::test_live_rejects_nonlocal_before_path_construction[//example.invalid/share/voice.wav] PASSED [  4%]
+2026-12-05T21:19:47.8225741Z tests/assistant/test_res06_local_path_prefix.py::test_live_rejects_nonlocal_before_path_construction[//?/C:/voice.wav] PASSED [  9%]
+2026-12-05T21:19:47.8227602Z tests/assistant/test_res06_local_path_prefix.py::test_live_rejects_nonlocal_before_path_construction[\\\\example.invalid/share/voice.wav] PASSED [ 14%]
+2026-12-05T21:19:47.8229450Z tests/assistant/test_res06_local_path_prefix.py::test_live_rejects_nonlocal_before_path_construction[\\\\?/C:/voice.wav] PASSED [ 19%]
+2026-12-05T21:19:47.8231287Z tests/assistant/test_res06_local_path_prefix.py::test_live_rejects_nonlocal_before_path_construction[/\\example.invalid/share/voice.wav] PASSED [ 23%]
+2026-12-05T21:19:47.8233117Z tests/assistant/test_res06_local_path_prefix.py::test_live_rejects_nonlocal_before_path_construction[/\\?/C:/voice.wav] PASSED [ 28%]
+2026-12-05T21:19:47.8234941Z tests/assistant/test_res06_local_path_prefix.py::test_live_rejects_nonlocal_before_path_construction[\\/example.invalid/share/voice.wav] PASSED [ 33%]
+2026-12-05T21:19:47.8236761Z tests/assistant/test_res06_local_path_prefix.py::test_live_rejects_nonlocal_before_path_construction[\\/?/C:/voice.wav] PASSED [ 38%]
+2026-12-05T21:19:47.8238438Z tests/assistant/test_res06_local_path_prefix.py::test_saved_rejects_nonlocal[//example.invalid/share/voice.wav] PASSED [ 42%]
+2026-12-05T21:19:47.8239895Z tests/assistant/test_res06_local_path_prefix.py::test_saved_rejects_nonlocal[//?/C:/voice.wav] PASSED [ 47%]
+2026-12-05T21:19:47.8241345Z tests/assistant/test_res06_local_path_prefix.py::test_saved_rejects_nonlocal[\\\\example.invalid/share/voice.wav] PASSED [ 52%]
+2026-12-05T21:19:47.8242827Z tests/assistant/test_res06_local_path_prefix.py::test_saved_rejects_nonlocal[\\\\?/C:/voice.wav] PASSED [ 57%]
+2026-12-05T21:19:47.8244342Z tests/assistant/test_res06_local_path_prefix.py::test_saved_rejects_nonlocal[/\\example.invalid/share/voice.wav] PASSED [ 61%]
+2026-12-05T21:19:47.8245775Z tests/assistant/test_res06_local_path_prefix.py::test_saved_rejects_nonlocal[/\\?/C:/voice.wav] PASSED [ 66%]
+2026-12-05T21:19:47.8247234Z tests/assistant/test_res06_local_path_prefix.py::test_saved_rejects_nonlocal[\\/example.invalid/share/voice.wav] PASSED [ 71%]
+2026-12-05T21:19:47.8248702Z tests/assistant/test_res06_local_path_prefix.py::test_saved_rejects_nonlocal[\\/?/C:/voice.wav] PASSED [ 76%]
+2026-12-05T21:19:47.8250052Z tests/assistant/test_res06_local_path_prefix.py::test_normalized_nonlocal_rejected_before_probe PASSED [ 80%]
+2026-12-05T21:19:47.8251416Z tests/assistant/test_res06_local_path_prefix.py::test_saved_local_control[/private/voice.wav] PASSED [ 85%]
+2026-12-05T21:19:47.8252759Z tests/assistant/test_res06_local_path_prefix.py::test_saved_local_control[C:/private/voice.wav] PASSED [ 90%]
+2026-12-05T21:19:47.8255235Z tests/assistant/test_res06_local_path_prefix.py::test_saved_local_control[C:\\private\\voice.wav] PASSED [ 95%]
+2026-12-05T21:19:47.8256397Z tests/assistant/test_res06_local_path_prefix.py::test_live_local_control PASSED [100%]
+2026-12-05T21:19:47.8257026Z 
+2026-12-05T21:19:47.8257490Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-a8ilblxk\junit.xml -
+2026-12-05T21:19:47.8258341Z ============================= slowest 5 durations =============================
+2026-12-05T21:19:47.8260126Z 0.00s call     tests/assistant/test_res06_local_path_prefix.py::test_live_local_control
+2026-12-05T21:19:47.8261283Z 0.00s setup    tests/assistant/test_res06_local_path_prefix.py::test_live_local_control
+2026-12-05T21:19:47.8262770Z 0.00s setup    tests/assistant/test_res06_local_path_prefix.py::test_live_rejects_nonlocal_before_path_construction[//example.invalid/share/voice.wav]
+2026-12-05T21:19:47.8264668Z 0.00s call     tests/assistant/test_res06_local_path_prefix.py::test_live_rejects_nonlocal_before_path_construction[//example.invalid/share/voice.wav]
+2026-12-05T21:19:47.8266375Z 0.00s setup    tests/assistant/test_res06_local_path_prefix.py::test_live_rejects_nonlocal_before_path_construction[//?/C:/voice.wav]
+2026-12-05T21:19:47.8267532Z ============================= 21 passed in 0.43s ==============================
+2026-12-05T21:19:47.8370841Z PASS: tests/assistant/test_res06_local_path_prefix.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.92
+2026-12-05T21:19:47.8372236Z RUN: required suite: tests/assistant/test_res06_studio_snapshot_boundary.py
+2026-12-05T21:19:48.5090965Z ============================= test session starts =============================
+2026-12-05T21:19:48.5092042Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:19:48.5092585Z cachedir: .pytest_cache
+2026-12-05T21:19:48.5093005Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:19:48.5093515Z configfile: pyproject.toml
+2026-12-05T21:19:48.5093863Z collecting ... collected 15 items
+2026-12-05T21:19:48.5094036Z 
+2026-12-05T21:19:48.5094455Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_false_stop_probe_cannot_accept_stale_job[selected] PASSED [  6%]
+2026-12-05T21:19:48.5095326Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_false_stop_probe_cannot_accept_stale_job[sibling] PASSED [ 13%]
+2026-12-05T21:19:48.5096378Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_false_stop_probe_cannot_accept_stale_job[attention] PASSED [ 20%]
+2026-12-05T21:19:48.5097648Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_false_stop_probe_cannot_accept_stale_job[incomplete] PASSED [ 26%]
+2026-12-05T21:19:48.5099454Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_false_stop_probe_cannot_accept_stale_job[other-job] PASSED [ 33%]
+2026-12-05T21:19:48.5101006Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_false_stop_probe_cannot_accept_stale_job[typed-value] PASSED [ 40%]
+2026-12-05T21:19:48.5103377Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_unchanged_selection_is_exact_and_detached[0-0] PASSED [ 46%]
+2026-12-05T21:19:48.5104526Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_unchanged_selection_is_exact_and_detached[1-2] PASSED [ 53%]
+2026-12-05T21:19:48.5105388Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_stop_refuses_without_further_reads[1] PASSED [ 60%]
+2026-12-05T21:19:48.5106139Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_stop_refuses_without_further_reads[2] PASSED [ 66%]
+2026-12-05T21:19:48.5106889Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_invalid_selection_never_reads_job[-1] PASSED [ 73%]
+2026-12-05T21:19:48.5107612Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_invalid_selection_never_reads_job[2] PASSED [ 80%]
+2026-12-05T21:19:48.5108568Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_invalid_selection_never_reads_job[True] PASSED [ 86%]
+2026-12-05T21:19:48.5109312Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_invalid_selection_never_reads_job[0.0] PASSED [ 93%]
+2026-12-05T21:19:48.5130070Z tests/assistant/test_res06_studio_snapshot_boundary.py::test_already_changed_job_is_rejected_without_second_read PASSED [100%]
+2026-12-05T21:19:48.5131690Z 
+2026-12-05T21:19:48.5132183Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-b6jgjab6\junit.xml -
+2026-12-05T21:19:48.5133340Z ============================= slowest 5 durations =============================
+2026-12-05T21:19:48.5134553Z 0.00s setup    tests/assistant/test_res06_studio_snapshot_boundary.py::test_false_stop_probe_cannot_accept_stale_job[selected]
+2026-12-05T21:19:48.5136124Z 0.00s call     tests/assistant/test_res06_studio_snapshot_boundary.py::test_false_stop_probe_cannot_accept_stale_job[selected]
+2026-12-05T21:19:48.5137600Z 0.00s call     tests/assistant/test_res06_studio_snapshot_boundary.py::test_stop_refuses_without_further_reads[2]
+2026-12-05T21:19:48.5139054Z 0.00s call     tests/assistant/test_res06_studio_snapshot_boundary.py::test_invalid_selection_never_reads_job[-1]
+2026-12-05T21:19:48.5140553Z 0.00s call     tests/assistant/test_res06_studio_snapshot_boundary.py::test_already_changed_job_is_rejected_without_second_read
+2026-12-05T21:19:48.5141693Z ============================= 15 passed in 0.25s ==============================
+2026-12-05T21:19:48.5142987Z PASS: tests/assistant/test_res06_studio_snapshot_boundary.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.67
+2026-12-05T21:19:48.5144246Z RUN: required suite: tests/assistant/test_res06_submit_snapshot.py
+2026-12-05T21:19:49.1194951Z ============================= test session starts =============================
+2026-12-05T21:19:49.1196580Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:19:49.1197592Z cachedir: .pytest_cache
+2026-12-05T21:19:49.1198123Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:19:49.1198752Z configfile: pyproject.toml
+2026-12-05T21:19:49.1199177Z collecting ... collected 7 items
+2026-12-05T21:19:49.1199470Z 
+2026-12-05T21:19:49.1200076Z tests/assistant/test_res06_submit_snapshot.py::test_unchanged_reviewed_plan_is_saved_exactly PASSED [ 14%]
+2026-12-05T21:19:49.1201336Z tests/assistant/test_res06_submit_snapshot.py::test_mutated_plan_is_never_saved[caller] PASSED [ 28%]
+2026-12-05T21:19:49.1202613Z tests/assistant/test_res06_submit_snapshot.py::test_mutated_plan_is_never_saved[validator] PASSED [ 42%]
+2026-12-05T21:19:49.1203883Z tests/assistant/test_res06_submit_snapshot.py::test_mutated_plan_is_never_saved[authority] PASSED [ 57%]
+2026-12-05T21:19:49.1205157Z tests/assistant/test_res06_submit_snapshot.py::test_mutated_plan_is_never_saved[last-probe] PASSED [ 71%]
+2026-12-05T21:19:49.1206534Z tests/assistant/test_res06_submit_snapshot.py::test_caller_alias_cannot_change_candidate_even_temporarily PASSED [ 85%]
+2026-12-05T21:19:49.1207887Z tests/assistant/test_res06_submit_snapshot.py::test_final_stop_still_prevents_save PASSED [100%]
+2026-12-05T21:19:49.1208578Z 
+2026-12-05T21:19:49.1209003Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-pvgprdx7\junit.xml -
+2026-12-05T21:19:49.1209839Z ============================= slowest 5 durations =============================
+2026-12-05T21:19:49.1210791Z 0.00s setup    tests/assistant/test_res06_submit_snapshot.py::test_mutated_plan_is_never_saved[caller]
+2026-12-05T21:19:49.1212036Z 0.00s setup    tests/assistant/test_res06_submit_snapshot.py::test_unchanged_reviewed_plan_is_saved_exactly
+2026-12-05T21:19:49.1213247Z 0.00s setup    tests/assistant/test_res06_submit_snapshot.py::test_mutated_plan_is_never_saved[last-probe]
+2026-12-05T21:19:49.1214486Z 0.00s setup    tests/assistant/test_res06_submit_snapshot.py::test_mutated_plan_is_never_saved[authority]
+2026-12-05T21:19:49.1216157Z 0.00s setup    tests/assistant/test_res06_submit_snapshot.py::test_caller_alias_cannot_change_candidate_even_temporarily
+2026-12-05T21:19:49.1217212Z ============================== 7 passed in 0.23s ==============================
+2026-12-05T21:19:49.1218296Z PASS: tests/assistant/test_res06_submit_snapshot.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.61
+2026-12-05T21:19:49.1219470Z RUN: required suite: tests/assistant/test_res06_voice_result_budget.py
+2026-12-05T21:19:49.7603988Z ============================= test session starts =============================
+2026-12-05T21:19:49.7605175Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:19:49.7606142Z cachedir: .pytest_cache
+2026-12-05T21:19:49.7606692Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:19:49.7607329Z configfile: pyproject.toml
+2026-12-05T21:19:49.7607786Z collecting ... collected 8 items
+2026-12-05T21:19:49.7608091Z 
+2026-12-05T21:19:49.7608731Z tests/assistant/test_res06_voice_result_budget.py::test_impossible_budget_never_calls_catalogue PASSED [ 12%]
+2026-12-05T21:19:49.7610160Z tests/assistant/test_res06_voice_result_budget.py::test_over_budget_row_does_not_request_next_voice PASSED [ 25%]
+2026-12-05T21:19:49.7611599Z tests/assistant/test_res06_voice_result_budget.py::test_cumulative_budget_stops_before_third_voice PASSED [ 37%]
+2026-12-05T21:19:49.7613293Z tests/assistant/test_res06_voice_result_budget.py::test_exact_utf8_envelope_and_one_byte_under[0-1] PASSED [ 50%]
+2026-12-05T21:19:49.7614742Z tests/assistant/test_res06_voice_result_budget.py::test_exact_utf8_envelope_and_one_byte_under[1-1] PASSED [ 62%]
+2026-12-05T21:19:49.7616157Z tests/assistant/test_res06_voice_result_budget.py::test_exact_utf8_envelope_and_one_byte_under[2-1] PASSED [ 75%]
+2026-12-05T21:19:49.7617585Z tests/assistant/test_res06_voice_result_budget.py::test_exact_utf8_envelope_and_one_byte_under[2-2] PASSED [ 87%]
+2026-12-05T21:19:49.7619009Z tests/assistant/test_res06_voice_result_budget.py::test_exact_utf8_envelope_and_one_byte_under[3-2] PASSED [100%]
+2026-12-05T21:19:49.7619821Z 
+2026-12-05T21:19:49.7620269Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ox3enzj_\junit.xml -
+2026-12-05T21:19:49.7621163Z ============================= slowest 5 durations =============================
+2026-12-05T21:19:49.7622215Z 0.00s setup    tests/assistant/test_res06_voice_result_budget.py::test_impossible_budget_never_calls_catalogue
+2026-12-05T21:19:49.7623655Z 0.00s call     tests/assistant/test_res06_voice_result_budget.py::test_cumulative_budget_stops_before_third_voice
+2026-12-05T21:19:49.7625073Z 0.00s setup    tests/assistant/test_res06_voice_result_budget.py::test_exact_utf8_envelope_and_one_byte_under[2-2]
+2026-12-05T21:19:49.7626485Z 0.00s call     tests/assistant/test_res06_voice_result_budget.py::test_exact_utf8_envelope_and_one_byte_under[2-2]
+2026-12-05T21:19:49.7627930Z 0.00s setup    tests/assistant/test_res06_voice_result_budget.py::test_exact_utf8_envelope_and_one_byte_under[0-1]
+2026-12-05T21:19:49.7628979Z ============================== 8 passed in 0.22s ==============================
+2026-12-05T21:19:49.7630127Z PASS: tests/assistant/test_res06_voice_result_budget.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.64
+2026-12-05T21:19:49.7631383Z RUN: required suite: tests/assistant/test_res06_workflow_batch_budget.py
+2026-12-05T21:19:50.2457403Z ============================= test session starts =============================
+2026-12-05T21:19:50.2458717Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:19:50.2459831Z cachedir: .pytest_cache
+2026-12-05T21:19:50.2460429Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:19:50.2461645Z configfile: pyproject.toml
+2026-12-05T21:19:50.2462146Z collecting ... collected 22 items
+2026-12-05T21:19:50.2462918Z 
+2026-12-05T21:19:50.2464418Z tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[delete] PASSED [  4%]
+2026-12-05T21:19:50.2466114Z tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[malformed] PASSED [  9%]
+2026-12-05T21:19:50.2467580Z tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[duplicate] PASSED [ 13%]
+2026-12-05T21:19:50.2470021Z tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[status] PASSED [ 18%]
+2026-12-05T21:19:50.2471296Z tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[duration] PASSED [ 22%]
+2026-12-05T21:19:50.2472415Z tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[typed-plan] PASSED [ 27%]
+2026-12-05T21:19:50.2473350Z tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[files] PASSED [ 31%]
+2026-12-05T21:19:50.2474289Z tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[boolean-duration] PASSED [ 36%]
+2026-12-05T21:19:50.2475392Z tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[directory] PASSED [ 40%]
+2026-12-05T21:19:50.2476471Z tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[output-name] PASSED [ 45%]
+2026-12-05T21:19:50.2477492Z tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[manifest-path] PASSED [ 50%]
+2026-12-05T21:19:50.2478518Z tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[missing-run-key] PASSED [ 54%]
+2026-12-05T21:19:50.2479429Z tests/assistant/test_res06_completion_marker.py::test_stable_marker_keeps_existing_payload_inventory_and_can_reopen PASSED [ 59%]
+2026-12-05T21:19:50.2480261Z tests/assistant/test_res06_completion_marker.py::test_marker_is_checked_again_after_last_nonstopping_probe PASSED [ 63%]
+2026-12-05T21:19:50.2480997Z tests/assistant/test_res06_completion_marker.py::test_stop_after_publication_still_wins PASSED [ 68%]
+2026-12-05T21:19:50.2481805Z tests/assistant/test_res06_completion_marker.py::test_self_consistent_marker_must_still_belong_to_reviewed_plan[wrong-plan-both] PASSED [ 72%]
+2026-12-05T21:19:50.2482766Z tests/assistant/test_res06_completion_marker.py::test_self_consistent_marker_must_still_belong_to_reviewed_plan[missing-plan-both] PASSED [ 77%]
+2026-12-05T21:19:50.2483724Z tests/assistant/test_res06_completion_marker.py::test_self_consistent_marker_must_still_belong_to_reviewed_plan[wrong-source-both] PASSED [ 81%]
+2026-12-05T21:19:50.2484855Z tests/assistant/test_res06_completion_marker.py::test_self_consistent_marker_must_still_belong_to_reviewed_plan[wrong-kind-both] PASSED [ 86%]
+2026-12-05T21:19:50.2485815Z tests/assistant/test_res06_completion_marker.py::test_self_consistent_marker_must_still_belong_to_reviewed_plan[wrong-schema-both] PASSED [ 90%]
+2026-12-05T21:19:50.2486944Z tests/assistant/test_res06_completion_marker.py::test_self_consistent_marker_must_still_belong_to_reviewed_plan[boolean-schema-both] PASSED [ 95%]
+2026-12-05T21:19:50.2487865Z tests/assistant/test_res06_completion_marker.py::test_legacy_marker_with_upgraded_plan_hash_keeps_source_identity PASSED [100%]
+2026-12-05T21:19:50.2488512Z 
+2026-12-05T21:19:50.2488777Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-3sat5b9y\junit.xml -
+2026-12-05T21:19:50.2489258Z ============================= slowest 5 durations =============================
+2026-12-05T21:19:50.2490011Z 0.22s call     tests/assistant/test_res06_completion_marker.py::test_marker_is_checked_again_after_last_nonstopping_probe
+2026-12-05T21:19:50.2491085Z 0.20s call     tests/assistant/test_res06_completion_marker.py::test_stable_marker_keeps_existing_payload_inventory_and_can_reopen
+2026-12-05T21:19:50.2492185Z 0.13s call     tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[typed-plan]
+2026-12-05T21:19:50.2493700Z 0.12s call     tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[boolean-duration]
+2026-12-05T21:19:50.2495758Z 0.12s call     tests/assistant/test_res06_completion_marker.py::test_default_renderer_cannot_accept_changed_or_misbound_marker[files]
+2026-12-05T21:19:50.2496976Z ============================= 22 passed in 2.83s ==============================
+2026-12-05T21:19:50.2768594Z PASS: tests/assistant/test_res06_completion_marker.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.39
+2026-12-05T21:19:50.2769428Z RUN: required suite: tests/assistant/test_typed_local_tools.py
+2026-12-05T21:19:50.4175699Z ============================= test session starts =============================
+2026-12-05T21:19:50.4176570Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:19:50.4177102Z cachedir: .pytest_cache
+2026-12-05T21:19:50.4177414Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:19:50.4177777Z configfile: pyproject.toml
+2026-12-05T21:19:50.4178021Z collecting ... collected 5 items
+2026-12-05T21:19:50.4178183Z 
+2026-12-05T21:19:50.4178564Z tests/assistant/test_res06_workflow_batch_budget.py::test_overcount_does_not_expand_next_template PASSED [ 20%]
+2026-12-05T21:19:50.4179367Z tests/assistant/test_res06_workflow_batch_budget.py::test_byte_budget_stops_before_reading_more_templates[ascii] PASSED [ 40%]
+2026-12-05T21:19:50.4180209Z tests/assistant/test_res06_workflow_batch_budget.py::test_byte_budget_stops_before_reading_more_templates[utf8] PASSED [ 60%]
+2026-12-05T21:19:50.4181936Z tests/assistant/test_res06_workflow_batch_budget.py::test_valid_batch_preserves_unicode_order_duplicates_and_inert_scope PASSED [ 80%]
+2026-12-05T21:19:50.4183277Z tests/assistant/test_res06_workflow_batch_budget.py::test_empty_batch_never_reads_a_draft PASSED [100%]
+2026-12-05T21:19:50.4183695Z 
+2026-12-05T21:19:50.4183977Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-86pjvwf0\junit.xml -
+2026-12-05T21:19:50.4184472Z ============================= slowest 5 durations =============================
+2026-12-05T21:19:50.4185096Z 0.00s call     tests/assistant/test_res06_workflow_batch_budget.py::test_byte_budget_stops_before_reading_more_templates[ascii]
+2026-12-05T21:19:50.4185928Z 0.00s call     tests/assistant/test_res06_workflow_batch_budget.py::test_byte_budget_stops_before_reading_more_templates[utf8]
+2026-12-05T21:19:50.4186703Z 0.00s call     tests/assistant/test_res06_workflow_batch_budget.py::test_overcount_does_not_expand_next_template
+2026-12-05T21:19:50.4187525Z 0.00s call     tests/assistant/test_res06_workflow_batch_budget.py::test_valid_batch_preserves_unicode_order_duplicates_and_inert_scope
+2026-12-05T21:19:50.4188334Z 0.00s setup    tests/assistant/test_res06_workflow_batch_budget.py::test_overcount_does_not_expand_next_template
+2026-12-05T21:19:50.4188892Z ============================== 5 passed in 0.25s ==============================
+2026-12-05T21:19:50.4189543Z PASS: tests/assistant/test_res06_workflow_batch_budget.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.67
+2026-12-05T21:19:50.4190270Z RUN: required suite: tests/assistant/test_library_search_pages.py
+2026-12-05T21:20:12.5372321Z ============================= test session starts =============================
+2026-12-05T21:20:12.5374159Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:20:12.5374799Z cachedir: .pytest_cache
+2026-12-05T21:20:12.5375616Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:20:12.5376023Z configfile: pyproject.toml
+2026-12-05T21:20:12.5376352Z collecting ... collected 35 items
+2026-12-05T21:20:12.5376571Z 
+2026-12-05T21:20:12.5377020Z tests/assistant/test_typed_local_tools.py::test_reader_uses_exact_current_scope_and_never_creates_a_search_selection PASSED [  2%]
+2026-12-05T21:20:12.5378046Z tests/assistant/test_typed_local_tools.py::test_reader_does_not_retarget_a_changed_revision PASSED [  5%]
+2026-12-05T21:20:12.5378981Z tests/assistant/test_typed_local_tools.py::test_reader_never_reads_another_workspaces_original PASSED [  8%]
+2026-12-05T21:20:12.5380065Z tests/assistant/test_typed_local_tools.py::test_new_reading_checkpoint_roundtrip_retains_historical_bytes_without_run_authority PASSED [ 11%]
+2026-12-05T21:20:12.5381068Z tests/assistant/test_typed_local_tools.py::test_resealed_wrong_reader_text_is_refused_by_existing_complete_backup PASSED [ 14%]
+2026-12-05T21:20:12.5382232Z tests/assistant/test_typed_local_tools.py::test_evidence_discovery_uses_current_authenticated_notebook_without_copying_quotes PASSED [ 17%]
+2026-12-05T21:20:12.5383247Z tests/assistant/test_typed_local_tools.py::test_actual_conversion_uses_owned_worker_broker_and_retained_provenance PASSED [ 20%]
+2026-12-05T21:20:12.5384107Z tests/assistant/test_typed_local_tools.py::test_conversion_never_adopts_an_existing_unrelated_output PASSED [ 22%]
+2026-12-05T21:20:12.5384965Z tests/assistant/test_typed_local_tools.py::test_external_source_is_rejected_before_any_adapter[document.convert] PASSED [ 25%]
+2026-12-05T21:20:12.5386005Z tests/assistant/test_typed_local_tools.py::test_external_source_is_rejected_before_any_adapter[player.inspect] PASSED [ 28%]
+2026-12-05T21:20:12.5386898Z tests/assistant/test_typed_local_tools.py::test_effect_chain_is_a_source_preserving_proposal_not_an_edit_or_render PASSED [ 31%]
+2026-12-05T21:20:12.5387859Z tests/assistant/test_typed_local_tools.py::test_master_restriction_reuses_studio_validation PASSED [ 34%]
+2026-12-05T21:20:12.5388704Z tests/assistant/test_typed_local_tools.py::test_voice_inventory_and_audio_plan_do_not_synthesize_or_load_a_player PASSED [ 37%]
+2026-12-05T21:20:12.5389573Z tests/assistant/test_typed_local_tools.py::test_pcm_inspection_holds_exact_bytes_without_starting_output PASSED [ 40%]
+2026-12-05T21:20:12.5390496Z tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[bool-page] PASSED [ 42%]
+2026-12-05T21:20:12.5391470Z tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[foreign-scope] PASSED [ 45%]
+2026-12-05T21:20:12.5392499Z tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[archive-bool] PASSED [ 48%]
+2026-12-05T21:20:12.5393350Z tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[limit] PASSED [ 51%]
+2026-12-05T21:20:12.5394191Z tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[voice-limit] PASSED [ 54%]
+2026-12-05T21:20:12.5395041Z tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[credentials] PASSED [ 57%]
+2026-12-05T21:20:12.5395889Z tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[executable] PASSED [ 60%]
+2026-12-05T21:20:12.5396916Z tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[device-authority] PASSED [ 62%]
+2026-12-05T21:20:12.5397826Z tests/assistant/test_typed_local_tools.py::test_new_tools_reject_extra_authority_and_coercions[role-mix] PASSED [ 65%]
+2026-12-05T21:20:12.5398773Z tests/assistant/test_typed_local_tools.py::test_result_budget_and_cancel_leave_no_claimed_completed_step PASSED [ 68%]
+2026-12-05T21:20:12.5399923Z tests/assistant/test_typed_local_tools.py::test_backup_binds_discovered_evidence_to_the_actual_saved_notebook_entry[different-notebook-entry] PASSED [ 71%]
+2026-12-05T21:20:12.5401279Z tests/assistant/test_typed_local_tools.py::test_backup_binds_discovered_evidence_to_the_actual_saved_notebook_entry[different-authenticated-payload] PASSED [ 74%]
+2026-12-05T21:20:12.5402587Z tests/assistant/test_typed_local_tools.py::test_effect_review_and_legacy_dispatch_refuse_unopenable_fields[changes0-valid local voice] PASSED [ 77%]
+2026-12-05T21:20:12.5403658Z tests/assistant/test_typed_local_tools.py::test_effect_review_and_legacy_dispatch_refuse_unopenable_fields[changes1-valid local voice] PASSED [ 80%]
+2026-12-05T21:20:12.5405036Z tests/assistant/test_typed_local_tools.py::test_effect_review_and_legacy_dispatch_refuse_unopenable_fields[changes2-valid local voice] PASSED [ 82%]
+2026-12-05T21:20:12.5406340Z tests/assistant/test_typed_local_tools.py::test_effect_review_and_legacy_dispatch_refuse_unopenable_fields[changes3-language code] PASSED [ 85%]
+2026-12-05T21:20:12.5408300Z tests/assistant/test_typed_local_tools.py::test_effect_review_and_legacy_dispatch_refuse_unopenable_fields[changes4-language code] PASSED [ 88%]
+2026-12-05T21:20:12.5410285Z tests/assistant/test_typed_local_tools.py::test_effect_review_and_legacy_dispatch_refuse_unopenable_fields[changes5-language code] PASSED [ 91%]
+2026-12-05T21:20:12.5412225Z tests/assistant/test_typed_local_tools.py::test_effect_result_reconstructs_exact_manual_edit_without_runtime[fixture:one-uk] PASSED [ 94%]
+2026-12-05T21:20:12.5414142Z tests/assistant/test_typed_local_tools.py::test_effect_result_reconstructs_exact_manual_edit_without_runtime[fixture:two-sk-SK] PASSED [ 97%]
+2026-12-05T21:20:12.5415920Z tests/assistant/test_typed_local_tools.py::test_effect_stop_during_shared_reconstruction_does_not_publish PASSED [100%]
+2026-12-05T21:20:12.5416844Z 
+2026-12-05T21:20:12.5417150Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-j3ourf41\junit.xml -
+2026-12-05T21:20:12.5417683Z ============================= slowest 5 durations =============================
+2026-12-05T21:20:12.5418612Z 1.66s call     tests/assistant/test_typed_local_tools.py::test_new_reading_checkpoint_roundtrip_retains_historical_bytes_without_run_authority
+2026-12-05T21:20:12.5419587Z 1.32s call     tests/assistant/test_typed_local_tools.py::test_actual_conversion_uses_owned_worker_broker_and_retained_provenance
+2026-12-05T21:20:12.5420507Z 0.86s setup    tests/assistant/test_typed_local_tools.py::test_external_source_is_rejected_before_any_adapter[player.inspect]
+2026-12-05T21:20:12.5421591Z 0.70s call     tests/assistant/test_typed_local_tools.py::test_backup_binds_discovered_evidence_to_the_actual_saved_notebook_entry[different-authenticated-payload]
+2026-12-05T21:20:12.5422911Z 0.63s call     tests/assistant/test_typed_local_tools.py::test_backup_binds_discovered_evidence_to_the_actual_saved_notebook_entry[different-notebook-entry]
+2026-12-05T21:20:12.5423836Z ============================= 35 passed in 21.79s =============================
+2026-12-05T21:20:12.6315305Z PASS: tests/assistant/test_typed_local_tools.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=22.34
+2026-12-05T21:20:12.6316682Z RUN: required suite: tests/assistant/test_local_assistant.py
+2026-12-05T21:20:22.7770257Z ============================= test session starts =============================
+2026-12-05T21:20:22.7771517Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:20:22.7772499Z cachedir: .pytest_cache
+2026-12-05T21:20:22.7773051Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:20:22.7774186Z configfile: pyproject.toml
+2026-12-05T21:20:22.7775138Z collecting ... collected 26 items
+2026-12-05T21:20:22.7775474Z 
+2026-12-05T21:20:22.7776196Z tests/assistant/test_local_assistant.py::test_real_ukrainian_create_nested_import_search_reopen_no_duplicates PASSED [  3%]
+2026-12-05T21:20:22.7777674Z tests/assistant/test_local_assistant.py::test_approved_plan_is_not_mutable_after_submit PASSED [  7%]
+2026-12-05T21:20:22.7779286Z tests/assistant/test_local_assistant.py::test_unavailable_saved_scope_stays_visible_without_authorizing_execution[queued-missing-input] PASSED [ 11%]
+2026-12-05T21:20:22.7781539Z tests/assistant/test_local_assistant.py::test_unavailable_saved_scope_stays_visible_without_authorizing_execution[queued-missing-output] PASSED [ 15%]
+2026-12-05T21:20:22.7783479Z tests/assistant/test_local_assistant.py::test_unavailable_saved_scope_stays_visible_without_authorizing_execution[queued-output-file] PASSED [ 19%]
+2026-12-05T21:20:22.7786636Z tests/assistant/test_local_assistant.py::test_unavailable_saved_scope_stays_visible_without_authorizing_execution[completed-missing-input] PASSED [ 23%]
+2026-12-05T21:20:22.7788748Z tests/assistant/test_local_assistant.py::test_unavailable_saved_scope_stays_visible_without_authorizing_execution[completed-missing-output] PASSED [ 26%]
+2026-12-05T21:20:22.7790764Z tests/assistant/test_local_assistant.py::test_unavailable_saved_scope_stays_visible_without_authorizing_execution[completed-output-file] PASSED [ 30%]
+2026-12-05T21:20:22.7792455Z tests/assistant/test_local_assistant.py::test_job_listing_still_rejects_structural_corruption PASSED [ 34%]
+2026-12-05T21:20:22.7793726Z tests/assistant/test_local_assistant.py::test_unlisted_tools_are_rejected[shell] PASSED [ 38%]
+2026-12-05T21:20:22.7794905Z tests/assistant/test_local_assistant.py::test_unlisted_tools_are_rejected[exec] PASSED [ 42%]
+2026-12-05T21:20:22.7796126Z tests/assistant/test_local_assistant.py::test_unlisted_tools_are_rejected[network.fetch] PASSED [ 46%]
+2026-12-05T21:20:22.7797434Z tests/assistant/test_local_assistant.py::test_unlisted_tools_are_rejected[library.delete] PASSED [ 50%]
+2026-12-05T21:20:22.7798762Z tests/assistant/test_local_assistant.py::test_unlisted_tools_are_rejected[credential.get] PASSED [ 53%]
+2026-12-05T21:20:22.7800001Z tests/assistant/test_local_assistant.py::test_unlisted_tools_are_rejected[python] PASSED [ 57%]
+2026-12-05T21:20:22.7801255Z tests/assistant/test_local_assistant.py::test_plan_cannot_inject_scope_or_expand_input_permissions PASSED [ 61%]
+2026-12-05T21:20:22.7802796Z tests/assistant/test_local_assistant.py::test_output_traversal_and_whole_library_backup_require_explicit_scope PASSED [ 65%]
+2026-12-05T21:20:22.7804306Z tests/assistant/test_local_assistant.py::test_actual_extract_preserves_unicode_and_authentication PASSED [ 69%]
+2026-12-05T21:20:22.7805597Z tests/assistant/test_local_assistant.py::test_revoked_workspace_blocks_resume PASSED [ 73%]
+2026-12-05T21:20:22.7806855Z tests/assistant/test_local_assistant.py::test_pause_before_execution_then_resume_real_import PASSED [ 76%]
+2026-12-05T21:20:22.7808249Z tests/assistant/test_local_assistant.py::test_create_crash_window_reconciles_without_duplicate PASSED [ 80%]
+2026-12-05T21:20:22.7809713Z tests/assistant/test_local_assistant.py::test_production_callback_is_executed_and_actual_artifacts_verified PASSED [ 84%]
+2026-12-05T21:20:22.7811229Z tests/assistant/test_local_assistant.py::test_production_cannot_report_success_without_real_artifact PASSED [ 88%]
+2026-12-05T21:20:22.7812648Z tests/assistant/test_local_assistant.py::test_parallel_runner_is_locked_and_cancel_survives_reopen PASSED [ 92%]
+2026-12-05T21:20:22.7813965Z tests/assistant/test_local_assistant.py::test_scope_revalidates_symlinks_at_action PASSED [ 96%]
+2026-12-05T21:20:22.7815244Z tests/assistant/test_local_assistant.py::test_resume_cannot_substitute_another_import_queue PASSED [100%]
+2026-12-05T21:20:22.7816013Z 
+2026-12-05T21:20:22.7816463Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ybywghiv\junit.xml -
+2026-12-05T21:20:22.7817351Z ============================= slowest 5 durations =============================
+2026-12-05T21:20:22.7818457Z 1.89s call     tests/assistant/test_local_assistant.py::test_real_ukrainian_create_nested_import_search_reopen_no_duplicates
+2026-12-05T21:20:22.7819884Z 1.81s call     tests/assistant/test_local_assistant.py::test_pause_before_execution_then_resume_real_import
+2026-12-05T21:20:22.7821226Z 0.85s call     tests/assistant/test_local_assistant.py::test_actual_extract_preserves_unicode_and_authentication
+2026-12-05T21:20:22.7823141Z 0.50s call     tests/assistant/test_local_assistant.py::test_create_crash_window_reconciles_without_duplicate
+2026-12-05T21:20:22.7823925Z 0.36s call     tests/assistant/test_local_assistant.py::test_production_callback_is_executed_and_actual_artifacts_verified
+2026-12-05T21:20:22.7824509Z ============================= 26 passed in 9.76s ==============================
+2026-12-05T21:20:22.8395597Z PASS: tests/assistant/test_local_assistant.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.22
+2026-12-05T21:20:22.8396860Z RUN: required suite: tests/assistant/test_workflow_templates.py
+2026-12-05T21:20:24.8251562Z ============================= test session starts =============================
+2026-12-05T21:20:24.8252280Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:20:24.8252834Z cachedir: .pytest_cache
+2026-12-05T21:20:24.8253134Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:20:24.8253477Z configfile: pyproject.toml
+2026-12-05T21:20:24.8253708Z collecting ... collected 21 items
+2026-12-05T21:20:24.8253871Z 
+2026-12-05T21:20:24.8254303Z tests/assistant/test_library_search_pages.py::test_assistant_reaches_all_501_editions_with_exact_scope_and_durable_pages PASSED [  4%]
+2026-12-05T21:20:24.8255140Z tests/assistant/test_library_search_pages.py::test_empty_first_page_remains_resumable_after_reopen PASSED [  9%]
+2026-12-05T21:20:24.8255970Z tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[workspace] PASSED [ 14%]
+2026-12-05T21:20:24.8256851Z tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[query] PASSED [ 19%]
+2026-12-05T21:20:24.8257694Z tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[mode] PASSED [ 23%]
+2026-12-05T21:20:24.8258528Z tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[title] PASSED [ 28%]
+2026-12-05T21:20:24.8259372Z tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[catalog] PASSED [ 33%]
+2026-12-05T21:20:24.8260245Z tests/assistant/test_library_search_pages.py::test_search_cancellation_publishes_neither_page_nor_new_selections[cancel] PASSED [ 38%]
+2026-12-05T21:20:24.8261178Z tests/assistant/test_library_search_pages.py::test_search_cancellation_publishes_neither_page_nor_new_selections[external_pause] PASSED [ 42%]
+2026-12-05T21:20:24.8262085Z tests/assistant/test_library_search_pages.py::test_genuine_search_deadline_is_not_mislabeled_as_user_cancellation PASSED [ 47%]
+2026-12-05T21:20:24.8262944Z tests/assistant/test_library_search_pages.py::test_historical_completed_search_result_is_retained_without_reexecution PASSED [ 52%]
+2026-12-05T21:20:24.8263793Z tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[none] PASSED [ 57%]
+2026-12-05T21:20:24.8264621Z tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[empty] PASSED [ 61%]
+2026-12-05T21:20:24.8265452Z tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[boolean] PASSED [ 66%]
+2026-12-05T21:20:24.8266292Z tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[integer] PASSED [ 71%]
+2026-12-05T21:20:24.8267132Z tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[mapping] PASSED [ 76%]
+2026-12-05T21:20:24.8267969Z tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[sequence] PASSED [ 80%]
+2026-12-05T21:20:24.8268815Z tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[malformed] PASSED [ 85%]
+2026-12-05T21:20:24.8269916Z tests/assistant/test_library_search_pages.py::test_cursor_is_bounded_structural_metadata_before_approval[oversized] PASSED [ 90%]
+2026-12-05T21:20:24.8270797Z tests/assistant/test_library_search_pages.py::test_ranked_search_reports_local_window_order_without_global_claim[thematic] PASSED [ 95%]
+2026-12-05T21:20:24.8271699Z tests/assistant/test_library_search_pages.py::test_ranked_search_reports_local_window_order_without_global_claim[semantic] PASSED [100%]
+2026-12-05T21:20:24.8272195Z 
+2026-12-05T21:20:24.8272583Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-vx4o9abq\junit.xml -
+2026-12-05T21:20:24.8273078Z ============================= slowest 5 durations =============================
+2026-12-05T21:20:24.8273740Z 26.94s call     tests/assistant/test_library_search_pages.py::test_assistant_reaches_all_501_editions_with_exact_scope_and_durable_pages
+2026-12-05T21:20:24.8274598Z 0.77s call     tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[catalog]
+2026-12-05T21:20:24.8275379Z 0.74s call     tests/assistant/test_library_search_pages.py::test_empty_first_page_remains_resumable_after_reopen
+2026-12-05T21:20:24.8276156Z 0.72s call     tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[mode]
+2026-12-05T21:20:24.8276975Z 0.71s call     tests/assistant/test_library_search_pages.py::test_continuation_rejects_changed_authority_or_source_scope[title]
+2026-12-05T21:20:24.8277566Z ============================= 21 passed in 34.00s =============================
+2026-12-05T21:20:25.0127087Z PASS: tests/assistant/test_library_search_pages.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=34.59
+2026-12-05T21:20:25.0128305Z RUN: required suite: tests/assistant/test_canonical_backup.py
+2026-12-05T21:20:47.2540316Z ============================= test session starts =============================
+2026-12-05T21:20:47.2541030Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:20:47.2541569Z cachedir: .pytest_cache
+2026-12-05T21:20:47.2541882Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:20:47.2542238Z configfile: pyproject.toml
+2026-12-05T21:20:47.2542493Z collecting ... collected 17 items
+2026-12-05T21:20:47.2542657Z 
+2026-12-05T21:20:47.2543091Z tests/assistant/test_canonical_backup.py::test_actual_self_backup_restore_rebackup_preserves_scope_and_checkpoint PASSED [  5%]
+2026-12-05T21:20:47.2543970Z tests/assistant/test_canonical_backup.py::test_self_backup_pauses_during_streaming_copy_and_resumes_without_overwrite PASSED [ 11%]
+2026-12-05T21:20:47.2544827Z tests/assistant/test_canonical_backup.py::test_control_json_roundtrip_and_stale_scope_cannot_resume[pause] PASSED [ 17%]
+2026-12-05T21:20:47.2545632Z tests/assistant/test_canonical_backup.py::test_control_json_roundtrip_and_stale_scope_cannot_resume[cancel] PASSED [ 23%]
+2026-12-05T21:20:47.2546449Z tests/assistant/test_canonical_backup.py::test_busy_native_job_or_publication_lock_refuses_before_database[job] PASSED [ 29%]
+2026-12-05T21:20:47.2547670Z tests/assistant/test_canonical_backup.py::test_busy_native_job_or_publication_lock_refuses_before_database[state] PASSED [ 35%]
+2026-12-05T21:20:47.2549336Z tests/assistant/test_canonical_backup.py::test_concurrent_control_cannot_change_checkpoint_during_real_copy[pause] PASSED [ 41%]
+2026-12-05T21:20:47.2551066Z tests/assistant/test_canonical_backup.py::test_concurrent_control_cannot_change_checkpoint_during_real_copy[cancel] PASSED [ 47%]
+2026-12-05T21:20:47.2552781Z tests/assistant/test_canonical_backup.py::test_snapshot_borrows_only_actual_guard_and_execution_remains_nonreentrant PASSED [ 52%]
+2026-12-05T21:20:47.2554434Z tests/assistant/test_canonical_backup.py::test_copied_thread_released_context_and_different_pid_cannot_borrow PASSED [ 58%]
+2026-12-05T21:20:47.2556259Z tests/assistant/test_canonical_backup.py::test_native_snapshot_lock_survives_fork_or_spawn_boundary PASSED [ 64%]
+2026-12-05T21:20:47.2557818Z tests/assistant/test_canonical_backup.py::test_verification_streams_assistant_bytes_without_source_write_or_lock PASSED [ 70%]
+2026-12-05T21:20:47.2559390Z tests/assistant/test_canonical_backup.py::test_resigned_assistant_workspace_must_exist_in_snapshot PASSED [ 76%]
+2026-12-05T21:20:47.2561173Z tests/assistant/test_canonical_backup.py::test_orphan_controls_and_byte_or_count_limits_fail_before_publication PASSED [ 82%]
+2026-12-05T21:20:47.2562802Z tests/assistant/test_canonical_backup.py::test_live_checkpoint_reader_matches_strict_backup_json[duplicate] PASSED [ 88%]
+2026-12-05T21:20:47.2564382Z tests/assistant/test_canonical_backup.py::test_live_checkpoint_reader_matches_strict_backup_json[nonfinite] PASSED [ 94%]
+2026-12-05T21:20:47.2566052Z tests/assistant/test_canonical_backup.py::test_assistant_namespace_excludes_only_known_transients_and_external_folders PASSED [100%]
+2026-12-05T21:20:47.2567045Z 
+2026-12-05T21:20:47.2567487Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-_j3_md16\junit.xml -
+2026-12-05T21:20:47.2568340Z ============================= slowest 5 durations =============================
+2026-12-05T21:20:47.2568989Z 3.22s call     tests/assistant/test_canonical_backup.py::test_actual_self_backup_restore_rebackup_preserves_scope_and_checkpoint
+2026-12-05T21:20:47.2569880Z 2.64s call     tests/assistant/test_canonical_backup.py::test_self_backup_pauses_during_streaming_copy_and_resumes_without_overwrite
+2026-12-05T21:20:47.2570723Z 1.60s call     tests/assistant/test_canonical_backup.py::test_control_json_roundtrip_and_stale_scope_cannot_resume[pause]
+2026-12-05T21:20:47.2571517Z 1.58s call     tests/assistant/test_canonical_backup.py::test_control_json_roundtrip_and_stale_scope_cannot_resume[cancel]
+2026-12-05T21:20:47.2572348Z 1.15s call     tests/assistant/test_canonical_backup.py::test_concurrent_control_cannot_change_checkpoint_during_real_copy[pause]
+2026-12-05T21:20:47.2572958Z ============================= 17 passed in 21.82s =============================
+2026-12-05T21:20:47.3322270Z PASS: tests/assistant/test_canonical_backup.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=22.31
+2026-12-05T21:20:47.3323705Z RUN: required suite: tests/assistant/test_local_llm.py
+2026-12-05T21:20:51.6312625Z ============================= test session starts =============================
+2026-12-05T21:20:51.6314622Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:20:51.6315977Z cachedir: .pytest_cache
+2026-12-05T21:20:51.6316666Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:20:51.6317782Z configfile: pyproject.toml
+2026-12-05T21:20:51.6318497Z collecting ... collected 16 items
+2026-12-05T21:20:51.6318847Z 
+2026-12-05T21:20:51.6319506Z tests/assistant/test_local_llm.py::test_proposal_uses_current_gateway_but_never_submits_or_executes PASSED [  6%]
+2026-12-05T21:20:51.6320922Z tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change0] PASSED [ 12%]
+2026-12-05T21:20:51.6322334Z tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change1] PASSED [ 18%]
+2026-12-05T21:20:51.6323682Z tests/assistant/test_local_llm.py::test_response_cannot_supply_scope_or_unknown_fields[change2] PASSED [ 25%]
+2026-12-05T21:20:51.6325079Z tests/assistant/test_local_llm.py::test_duplicate_keys_nonfinite_and_empty_steps_are_not_approved PASSED [ 31%]
+2026-12-05T21:20:51.6326459Z tests/assistant/test_local_llm.py::test_current_argument_validator_rejects_hidden_authority PASSED [ 37%]
+2026-12-05T21:20:51.6327721Z tests/assistant/test_local_llm.py::test_unknown_tool_and_out_of_scope_input_rejected PASSED [ 43%]
+2026-12-05T21:20:51.6329038Z tests/assistant/test_local_llm.py::test_remote_or_unapproved_service_never_receives_instruction PASSED [ 50%]
+2026-12-05T21:20:51.6330662Z tests/assistant/test_local_llm.py::test_cancellation_and_repeated_operation_do_not_resend PASSED [ 56%]
+2026-12-05T21:20:51.6332142Z tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[removed-before] PASSED [ 62%]
+2026-12-05T21:20:51.6333763Z tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[removed-during] PASSED [ 68%]
+2026-12-05T21:20:51.6336786Z tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[model-before] PASSED [ 75%]
+2026-12-05T21:20:51.6338448Z tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[model-during] PASSED [ 81%]
+2026-12-05T21:20:51.6339907Z tests/assistant/test_local_llm.py::test_live_profile_cannot_borrow_another_library_ledger PASSED [ 87%]
+2026-12-05T21:20:51.6341273Z tests/assistant/test_local_llm.py::test_replaced_ledger_during_response_cannot_expose_a_proposal PASSED [ 93%]
+2026-12-05T21:20:51.6342743Z tests/assistant/test_local_llm.py::test_profile_changed_by_validation_cannot_escape_as_a_reviewable_plan PASSED [100%]
+2026-12-05T21:20:51.6343599Z 
+2026-12-05T21:20:51.6344126Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-jyte5wio\junit.xml -
+2026-12-05T21:20:51.6344998Z ============================= slowest 5 durations =============================
+2026-12-05T21:20:51.6346152Z 0.33s call     tests/assistant/test_local_llm.py::test_saved_profile_changes_discard_proposal_without_submitting[removed-during]
+2026-12-05T21:20:51.6347611Z 0.25s call     tests/assistant/test_local_llm.py::test_replaced_ledger_during_response_cannot_expose_a_proposal
+2026-12-05T21:20:51.6349025Z 0.25s call     tests/assistant/test_local_llm.py::test_profile_changed_by_validation_cannot_escape_as_a_reviewable_plan
+2026-12-05T21:20:51.6350398Z 0.25s call     tests/assistant/test_local_llm.py::test_unknown_tool_and_out_of_scope_input_rejected
+2026-12-05T21:20:51.6351699Z 0.20s setup    tests/assistant/test_local_llm.py::test_proposal_uses_current_gateway_but_never_submits_or_executes
+2026-12-05T21:20:51.6352699Z ============================= 16 passed in 3.92s ==============================
+2026-12-05T21:20:51.6625155Z PASS: tests/assistant/test_local_llm.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.33
+2026-12-05T21:20:51.6625833Z RUN: required suite: tests/assistant/test_execution_deadline.py
+2026-12-05T21:20:56.0098595Z ============================= test session starts =============================
+2026-12-05T21:20:56.0099827Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:20:56.0100722Z cachedir: .pytest_cache
+2026-12-05T21:20:56.0101249Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:20:56.0101865Z configfile: pyproject.toml
+2026-12-05T21:20:56.0102758Z collecting ... collected 9 items
+2026-12-05T21:20:56.0103182Z 
+2026-12-05T21:20:56.0103922Z tests/assistant/test_execution_deadline.py::test_subnanosecond_budget_cannot_authorize_a_same_tick_mutation PASSED [ 11%]
+2026-12-05T21:20:56.0105167Z tests/assistant/test_execution_deadline.py::test_exact_deadline_before_dispatch_expires_inclusively PASSED [ 22%]
+2026-12-05T21:20:56.0106013Z tests/assistant/test_execution_deadline.py::test_positive_available_budget_still_completes_a_real_operation[1] PASSED [ 33%]
+2026-12-05T21:20:56.0106867Z tests/assistant/test_execution_deadline.py::test_positive_available_budget_still_completes_a_real_operation[1.0] PASSED [ 44%]
+2026-12-05T21:20:56.0107761Z tests/assistant/test_execution_deadline.py::test_positive_available_budget_still_completes_a_real_operation[1e+300] PASSED [ 55%]
+2026-12-05T21:20:56.0108628Z tests/assistant/test_execution_deadline.py::test_progress_cannot_spend_the_deadline_then_admit_a_new_mutation PASSED [ 66%]
+2026-12-05T21:20:56.0109468Z tests/assistant/test_execution_deadline.py::test_completed_step_is_retained_and_resumed_without_duplicate_mutation PASSED [ 77%]
+2026-12-05T21:20:56.0110592Z tests/assistant/test_execution_deadline.py::test_control_after_committed_mutation_retains_result_before_next_step[pause] PASSED [ 88%]
+2026-12-05T21:20:56.0111513Z tests/assistant/test_execution_deadline.py::test_control_after_committed_mutation_retains_result_before_next_step[cancel] PASSED [100%]
+2026-12-05T21:20:56.0112022Z 
+2026-12-05T21:20:56.0112272Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-8qpvkubk\junit.xml -
+2026-12-05T21:20:56.0112890Z ============================= slowest 5 durations =============================
+2026-12-05T21:20:56.0113545Z 0.59s call     tests/assistant/test_execution_deadline.py::test_control_after_committed_mutation_retains_result_before_next_step[cancel]
+2026-12-05T21:20:56.0114453Z 0.52s call     tests/assistant/test_execution_deadline.py::test_control_after_committed_mutation_retains_result_before_next_step[pause]
+2026-12-05T21:20:56.0115315Z 0.40s call     tests/assistant/test_execution_deadline.py::test_completed_step_is_retained_and_resumed_without_duplicate_mutation
+2026-12-05T21:20:56.0116138Z 0.35s call     tests/assistant/test_execution_deadline.py::test_positive_available_budget_still_completes_a_real_operation[1]
+2026-12-05T21:20:56.0116962Z 0.31s call     tests/assistant/test_execution_deadline.py::test_positive_available_budget_still_completes_a_real_operation[1e+300]
+2026-12-05T21:20:56.0117570Z ============================== 9 passed in 3.97s ==============================
+2026-12-05T21:20:56.0255003Z PASS: tests/assistant/test_execution_deadline.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.36
+2026-12-05T21:20:56.0256233Z RUN: required suite: tests/search/test_source_pagination.py
+2026-12-05T21:20:56.3537998Z ============================= test session starts =============================
+2026-12-05T21:20:56.3539201Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:20:56.3540223Z cachedir: .pytest_cache
+2026-12-05T21:20:56.3540759Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:20:56.3541379Z configfile: pyproject.toml
+2026-12-05T21:20:56.3541794Z collecting ... collected 43 items
+2026-12-05T21:20:56.3542086Z 
+2026-12-05T21:20:56.3542776Z tests/assistant/test_workflow_templates.py::test_reading_empty_templates_never_creates_a_store_or_job PASSED [  2%]
+2026-12-05T21:20:56.3544342Z tests/assistant/test_workflow_templates.py::test_loaded_workflow_requires_fresh_preview_and_separate_actual_run PASSED [  4%]
+2026-12-05T21:20:56.3545917Z tests/assistant/test_workflow_templates.py::test_saved_and_returned_arguments_do_not_alias_the_input_plan PASSED [  6%]
+2026-12-05T21:20:56.3547537Z tests/assistant/test_workflow_templates.py::test_two_instances_require_exact_revision_for_save_remove_and_export PASSED [  9%]
+2026-12-05T21:20:56.3549091Z tests/assistant/test_workflow_templates.py::test_name_collision_cannot_overwrite_another_template PASSED [ 11%]
+2026-12-05T21:20:56.3550614Z tests/assistant/test_workflow_templates.py::test_export_import_creates_new_identity_without_saved_scope PASSED [ 13%]
+2026-12-05T21:20:56.3552162Z tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[scope] PASSED [ 16%]
+2026-12-05T21:20:56.3553811Z tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[approval] PASSED [ 18%]
+2026-12-05T21:20:56.3555511Z tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[unknown_record] PASSED [ 20%]
+2026-12-05T21:20:56.3557179Z tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[shell] PASSED [ 23%]
+2026-12-05T21:20:56.3558893Z tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[unknown_argument] PASSED [ 25%]
+2026-12-05T21:20:56.3560945Z tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[boolean_revision] PASSED [ 27%]
+2026-12-05T21:20:56.3562685Z tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[control_name] PASSED [ 30%]
+2026-12-05T21:20:56.3564362Z tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[wrong_id] PASSED [ 32%]
+2026-12-05T21:20:56.3566256Z tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[empty_steps] PASSED [ 34%]
+2026-12-05T21:20:56.3567984Z tests/assistant/test_workflow_templates.py::test_import_rejects_authority_or_invalid_shape_before_saving[wrong_schema] PASSED [ 37%]
+2026-12-05T21:20:56.3569665Z tests/assistant/test_workflow_templates.py::test_import_uses_shared_strict_json_parser[{"schema":"one","schema":"two"}] PASSED [ 39%]
+2026-12-05T21:20:56.3571247Z tests/assistant/test_workflow_templates.py::test_import_uses_shared_strict_json_parser[{"schema":NaN}] PASSED [ 41%]
+2026-12-05T21:20:56.3572762Z tests/assistant/test_workflow_templates.py::test_import_uses_shared_strict_json_parser[{"schema":Infinity}] PASSED [ 44%]
+2026-12-05T21:20:56.3574320Z tests/assistant/test_workflow_templates.py::test_import_uses_shared_strict_json_parser[{"schema":-Infinity}] PASSED [ 46%]
+2026-12-05T21:20:56.3575887Z tests/assistant/test_workflow_templates.py::test_batch_expands_only_selected_typed_steps_in_reviewed_order PASSED [ 48%]
+2026-12-05T21:20:56.3577436Z tests/assistant/test_workflow_templates.py::test_cancellation_after_inventory_refuses_a_real_state_write PASSED [ 51%]
+2026-12-05T21:20:56.3578973Z tests/assistant/test_workflow_templates.py::test_collection_budget_counts_real_file_bytes_and_record_count PASSED [ 53%]
+2026-12-05T21:20:56.3580455Z tests/assistant/test_workflow_templates.py::test_real_hard_link_is_refused_before_template_import PASSED [ 55%]
+2026-12-05T21:20:56.3582043Z tests/assistant/test_workflow_templates.py::test_post_commit_directory_sync_failure_preserves_exact_change_receipt[save] PASSED [ 58%]
+2026-12-05T21:20:56.3583821Z tests/assistant/test_workflow_templates.py::test_post_commit_directory_sync_failure_preserves_exact_change_receipt[remove] PASSED [ 60%]
+2026-12-05T21:20:56.3585516Z tests/assistant/test_workflow_templates.py::test_saved_job_reuse_discards_old_approval_without_opening_old_paths PASSED [ 62%]
+2026-12-05T21:20:56.3587336Z tests/assistant/test_workflow_templates.py::test_complete_backup_restores_inert_templates_without_inspecting_literal_paths PASSED [ 65%]
+2026-12-05T21:20:56.3588964Z tests/assistant/test_workflow_templates.py::test_rehashed_backup_cannot_import_template_scope PASSED [ 67%]
+2026-12-05T21:20:56.3590539Z tests/assistant/test_workflow_templates.py::test_complete_backup_preserves_exact_canonical_template_bytes_and_omits_locks PASSED [ 69%]
+2026-12-05T21:20:56.3592237Z tests/assistant/test_workflow_templates.py::test_create_only_racing_same_bytes_remain_another_publishers_change PASSED [ 72%]
+2026-12-05T21:20:56.3593992Z tests/assistant/test_workflow_templates.py::test_exact_legacy_template_native_lock_prevents_concurrent_publication_or_snapshot[save] PASSED [ 74%]
+2026-12-05T21:20:56.3595894Z tests/assistant/test_workflow_templates.py::test_exact_legacy_template_native_lock_prevents_concurrent_publication_or_snapshot[backup] PASSED [ 76%]
+2026-12-05T21:20:56.3597790Z tests/assistant/test_workflow_templates.py::test_template_inventory_never_ignores_unrecognized_or_aliased_state[unknown-file] PASSED [ 79%]
+2026-12-05T21:20:56.3599681Z tests/assistant/test_workflow_templates.py::test_template_inventory_never_ignores_unrecognized_or_aliased_state[unknown-directory] PASSED [ 81%]
+2026-12-05T21:20:56.3601564Z tests/assistant/test_workflow_templates.py::test_template_inventory_never_ignores_unrecognized_or_aliased_state[oversized-lock] PASSED [ 83%]
+2026-12-05T21:20:56.3603399Z tests/assistant/test_workflow_templates.py::test_template_inventory_never_ignores_unrecognized_or_aliased_state[aliased-stage] PASSED [ 86%]
+2026-12-05T21:20:56.3605327Z tests/assistant/test_workflow_templates.py::test_denied_optional_template_root_is_not_treated_as_absent PASSED [ 88%]
+2026-12-05T21:20:56.3606843Z tests/assistant/test_workflow_templates.py::test_schedule_review_does_not_interpret_template_ids_as_jobs PASSED [ 90%]
+2026-12-05T21:20:56.3608506Z tests/assistant/test_workflow_templates.py::test_draft_budget_is_checked_before_building_the_complete_expansion PASSED [ 93%]
+2026-12-05T21:20:56.3610299Z tests/assistant/test_workflow_templates.py::test_cancelled_template_snapshot_does_not_publish_completion PASSED [ 95%]
+2026-12-05T21:20:56.3611923Z tests/assistant/test_workflow_templates.py::test_native_guard_release_failure_keeps_exact_committed_receipt[save] PASSED [ 97%]
+2026-12-05T21:20:56.3613581Z tests/assistant/test_workflow_templates.py::test_native_guard_release_failure_keeps_exact_committed_receipt[remove] PASSED [100%]
+2026-12-05T21:20:56.3614539Z 
+2026-12-05T21:20:56.3614971Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-5skblvh1\junit.xml -
+2026-12-05T21:20:56.3615833Z ============================= slowest 5 durations =============================
+2026-12-05T21:20:56.3617016Z 2.86s call     tests/assistant/test_workflow_templates.py::test_complete_backup_preserves_exact_canonical_template_bytes_and_omits_locks
+2026-12-05T21:20:56.3618755Z 1.65s call     tests/assistant/test_workflow_templates.py::test_complete_backup_restores_inert_templates_without_inspecting_literal_paths
+2026-12-05T21:20:56.3620428Z 1.51s call     tests/assistant/test_workflow_templates.py::test_saved_job_reuse_discards_old_approval_without_opening_old_paths
+2026-12-05T21:20:56.3621906Z 1.05s call     tests/assistant/test_workflow_templates.py::test_rehashed_backup_cannot_import_template_scope
+2026-12-05T21:20:56.3623536Z 0.81s setup    tests/assistant/test_workflow_templates.py::test_template_inventory_never_ignores_unrecognized_or_aliased_state[unknown-file]
+2026-12-05T21:20:56.3624782Z ============================= 43 passed in 33.09s =============================
+2026-12-05T21:20:56.4943495Z PASS: tests/assistant/test_workflow_templates.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=33.64
+2026-12-05T21:20:56.4944708Z RUN: required suite: tests/test_res06_effect_handoff.py
+2026-12-05T21:20:57.1664930Z ============================= test session starts =============================
+2026-12-05T21:20:57.1665794Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:20:57.1666331Z cachedir: .pytest_cache
+2026-12-05T21:20:57.1666635Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:20:57.1666992Z configfile: pyproject.toml
+2026-12-05T21:20:57.1667240Z collecting ... collected 10 items
+2026-12-05T21:20:57.1667414Z 
+2026-12-05T21:20:57.1667682Z tests/test_res06_effect_handoff.py::test_exact_studio_plan[custom:voice-uk] PASSED [ 10%]
+2026-12-05T21:20:57.1668315Z tests/test_res06_effect_handoff.py::test_exact_studio_plan[custom:other-pl] PASSED [ 20%]
+2026-12-05T21:20:57.1668902Z tests/test_res06_effect_handoff.py::test_exact_studio_plan[sapi5:default-en] PASSED [ 30%]
+2026-12-05T21:20:57.1669508Z tests/test_res06_effect_handoff.py::test_defaults PASSED                 [ 40%]
+2026-12-05T21:20:57.1670497Z tests/test_res06_effect_handoff.py::test_master_target PASSED            [ 50%]
+2026-12-05T21:20:57.1671047Z tests/test_res06_effect_handoff.py::test_cancel_after_edit_never_parses PASSED [ 60%]
+2026-12-05T21:20:57.1671613Z tests/test_res06_effect_handoff.py::test_cancel_after_parse_never_serializes PASSED [ 70%]
+2026-12-05T21:20:57.1672149Z tests/test_res06_effect_handoff.py::test_cancel_at_entry PASSED          [ 80%]
+2026-12-05T21:20:57.1672710Z tests/test_res06_effect_handoff.py::test_parser_rejection_not_silently_returned PASSED [ 90%]
+2026-12-05T21:20:57.1673329Z tests/test_res06_effect_handoff.py::test_serialized_plan_counts_toward_result_budget PASSED [100%]
+2026-12-05T21:20:57.1673930Z 
+2026-12-05T21:20:57.1674177Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-693vx1g9\junit.xml -
+2026-12-05T21:20:57.1674649Z ============================= slowest 5 durations =============================
+2026-12-05T21:20:57.1675139Z 0.09s setup    tests/test_res06_effect_handoff.py::test_exact_studio_plan[custom:voice-uk]
+2026-12-05T21:20:57.1675707Z 0.00s call     tests/test_res06_effect_handoff.py::test_exact_studio_plan[custom:voice-uk]
+2026-12-05T21:20:57.1677123Z 0.00s setup    tests/test_res06_effect_handoff.py::test_exact_studio_plan[sapi5:default-en]
+2026-12-05T21:20:57.1678151Z 0.00s setup    tests/test_res06_effect_handoff.py::test_exact_studio_plan[custom:other-pl]
+2026-12-05T21:20:57.1679208Z 0.00s teardown tests/test_res06_effect_handoff.py::test_exact_studio_plan[custom:voice-uk]
+2026-12-05T21:20:57.1680096Z ============================= 10 passed in 0.29s ==============================
+2026-12-05T21:20:57.1681123Z PASS: tests/test_res06_effect_handoff.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.67
+2026-12-05T21:20:57.1682095Z RUN: required suite: tests/test_res06_studio_result_callback.py
+2026-12-05T21:20:57.9642056Z ============================= test session starts =============================
+2026-12-05T21:20:57.9642993Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:20:57.9643573Z cachedir: .pytest_cache
+2026-12-05T21:20:57.9643917Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:20:57.9644300Z configfile: pyproject.toml
+2026-12-05T21:20:57.9644551Z collecting ... collected 17 items
+2026-12-05T21:20:57.9644713Z 
+2026-12-05T21:20:57.9645063Z tests/test_res06_studio_result_callback.py::test_open_waits_for_worker_and_keeps_exact_defaults PASSED [  5%]
+2026-12-05T21:20:57.9646364Z tests/test_res06_studio_result_callback.py::test_stale_or_cancelled_callbacks_do_not_open[before-read] PASSED [ 11%]
+2026-12-05T21:20:57.9647870Z tests/test_res06_studio_result_callback.py::test_stale_or_cancelled_callbacks_do_not_open[after-read] PASSED [ 17%]
+2026-12-05T21:20:57.9649642Z tests/test_res06_studio_result_callback.py::test_stale_or_cancelled_callbacks_do_not_open[library] PASSED [ 23%]
+2026-12-05T21:20:57.9650433Z tests/test_res06_studio_result_callback.py::test_stale_or_cancelled_callbacks_do_not_open[closed] PASSED [ 29%]
+2026-12-05T21:20:57.9651258Z tests/test_res06_studio_result_callback.py::test_stale_or_cancelled_callbacks_do_not_open[changed-selection] PASSED [ 35%]
+2026-12-05T21:20:57.9652114Z tests/test_res06_studio_result_callback.py::test_stale_or_cancelled_callbacks_do_not_open[changed-checkpoint] PASSED [ 41%]
+2026-12-05T21:20:57.9652903Z tests/test_res06_studio_result_callback.py::test_checkpoint_changes_after_first_worker_read PASSED [ 47%]
+2026-12-05T21:20:57.9653654Z tests/test_res06_studio_result_callback.py::test_stop_during_final_recheck_is_refused_by_ui PASSED [ 52%]
+2026-12-05T21:20:57.9654626Z tests/test_res06_studio_result_callback.py::test_worker_admission_failure_does_not_open PASSED [ 58%]
+2026-12-05T21:20:57.9655966Z tests/test_res06_studio_result_callback.py::test_multiple_results_keep_original_step_index_and_selected_plan PASSED [ 64%]
+2026-12-05T21:20:57.9657238Z tests/test_res06_studio_result_callback.py::test_declining_picker_destroys_modal_before_focus_and_does_not_read PASSED [ 70%]
+2026-12-05T21:20:57.9658108Z tests/test_res06_studio_result_callback.py::test_modal_reentrancy_never_dispatches_stale_selection[library] PASSED [ 76%]
+2026-12-05T21:20:57.9658951Z tests/test_res06_studio_result_callback.py::test_modal_reentrancy_never_dispatches_stale_selection[selection] PASSED [ 82%]
+2026-12-05T21:20:57.9659785Z tests/test_res06_studio_result_callback.py::test_modal_reentrancy_never_dispatches_stale_selection[closed] PASSED [ 88%]
+2026-12-05T21:20:57.9660644Z tests/test_res06_studio_result_callback.py::test_modal_reentrancy_never_dispatches_stale_selection[invalid-index] PASSED [ 94%]
+2026-12-05T21:20:57.9661692Z tests/test_res06_studio_result_callback.py::test_legacy_plan_does_not_pass_new_optional_defaults PASSED [100%]
+2026-12-05T21:20:57.9662125Z 
+2026-12-05T21:20:57.9662395Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ljitb5s3\junit.xml -
+2026-12-05T21:20:57.9662891Z ============================= slowest 5 durations =============================
+2026-12-05T21:20:57.9663544Z 0.02s setup    tests/test_res06_studio_result_callback.py::test_worker_admission_failure_does_not_open
+2026-12-05T21:20:57.9664289Z 0.02s setup    tests/test_res06_studio_result_callback.py::test_stale_or_cancelled_callbacks_do_not_open[before-read]
+2026-12-05T21:20:57.9665049Z 0.01s setup    tests/test_res06_studio_result_callback.py::test_open_waits_for_worker_and_keeps_exact_defaults
+2026-12-05T21:20:57.9665763Z 0.01s setup    tests/test_res06_studio_result_callback.py::test_checkpoint_changes_after_first_worker_read
+2026-12-05T21:20:57.9666527Z 0.01s setup    tests/test_res06_studio_result_callback.py::test_modal_reentrancy_never_dispatches_stale_selection[selection]
+2026-12-05T21:20:57.9667137Z ============================= 17 passed in 0.41s ==============================
+2026-12-05T21:20:57.9667755Z PASS: tests/test_res06_studio_result_callback.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.80
+2026-12-05T21:20:57.9668401Z RUN: required suite: tests/test_res06_studio_result_reopen.py
+2026-12-05T21:20:58.5425211Z ============================= test session starts =============================
+2026-12-05T21:20:58.5426463Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:20:58.5427505Z cachedir: .pytest_cache
+2026-12-05T21:20:58.5428055Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:20:58.5428676Z configfile: pyproject.toml
+2026-12-05T21:20:58.5429120Z collecting ... collected 28 items
+2026-12-05T21:20:58.5429420Z 
+2026-12-05T21:20:58.5430013Z tests/test_res06_studio_result_reopen.py::test_incomplete_states_are_never_offered[queued] PASSED [  3%]
+2026-12-05T21:20:58.5431337Z tests/test_res06_studio_result_reopen.py::test_incomplete_states_are_never_offered[running] PASSED [  7%]
+2026-12-05T21:20:58.5432654Z tests/test_res06_studio_result_reopen.py::test_incomplete_states_are_never_offered[paused] PASSED [ 10%]
+2026-12-05T21:20:58.5433780Z tests/test_res06_studio_result_reopen.py::test_incomplete_states_are_never_offered[cancelled] PASSED [ 14%]
+2026-12-05T21:20:58.5435114Z tests/test_res06_studio_result_reopen.py::test_incomplete_states_are_never_offered[failed] PASSED [ 17%]
+2026-12-05T21:20:58.5436543Z tests/test_res06_studio_result_reopen.py::test_incomplete_states_are_never_offered[attention] PASSED [ 21%]
+2026-12-05T21:20:58.5437978Z tests/test_res06_studio_result_reopen.py::test_inconsistent_completed_counts_are_not_offered[counts0] PASSED [ 25%]
+2026-12-05T21:20:58.5439484Z tests/test_res06_studio_result_reopen.py::test_inconsistent_completed_counts_are_not_offered[counts1] PASSED [ 28%]
+2026-12-05T21:20:58.5440953Z tests/test_res06_studio_result_reopen.py::test_inconsistent_completed_counts_are_not_offered[counts2] PASSED [ 32%]
+2026-12-05T21:20:58.5442403Z tests/test_res06_studio_result_reopen.py::test_reopen_reads_same_job_and_returns_detached_exact_copy PASSED [ 35%]
+2026-12-05T21:20:58.5443725Z tests/test_res06_studio_result_reopen.py::test_reject_stale_or_replaced_result[text] PASSED [ 39%]
+2026-12-05T21:20:58.5444951Z tests/test_res06_studio_result_reopen.py::test_reject_stale_or_replaced_result[voice] PASSED [ 42%]
+2026-12-05T21:20:58.5446228Z tests/test_res06_studio_result_reopen.py::test_reject_stale_or_replaced_result[language] PASSED [ 46%]
+2026-12-05T21:20:58.5447501Z tests/test_res06_studio_result_reopen.py::test_reject_stale_or_replaced_result[boolean] PASSED [ 50%]
+2026-12-05T21:20:58.5448753Z tests/test_res06_studio_result_reopen.py::test_reject_stale_or_replaced_result[identity] PASSED [ 53%]
+2026-12-05T21:20:58.5450312Z tests/test_res06_studio_result_reopen.py::test_reject_stale_or_replaced_result[status] PASSED [ 57%]
+2026-12-05T21:20:58.5451574Z tests/test_res06_studio_result_reopen.py::test_reject_stale_or_replaced_result[removed] PASSED [ 60%]
+2026-12-05T21:20:58.5452858Z tests/test_res06_studio_result_reopen.py::test_reject_stale_or_replaced_result[extra-plan] PASSED [ 64%]
+2026-12-05T21:20:58.5454326Z tests/test_res06_studio_result_reopen.py::test_reject_stale_or_replaced_result[order] PASSED [ 67%]
+2026-12-05T21:20:58.5455635Z tests/test_res06_studio_result_reopen.py::test_snapshot_is_not_changed_by_mutation_of_report PASSED [ 71%]
+2026-12-05T21:20:58.5456961Z tests/test_res06_studio_result_reopen.py::test_invalid_selection_does_not_read_checkpoint[-1] PASSED [ 75%]
+2026-12-05T21:20:58.5458296Z tests/test_res06_studio_result_reopen.py::test_invalid_selection_does_not_read_checkpoint[1] PASSED [ 78%]
+2026-12-05T21:20:58.5459652Z tests/test_res06_studio_result_reopen.py::test_invalid_selection_does_not_read_checkpoint[True] PASSED [ 82%]
+2026-12-05T21:20:58.5461037Z tests/test_res06_studio_result_reopen.py::test_invalid_selection_does_not_read_checkpoint[None] PASSED [ 85%]
+2026-12-05T21:20:58.5462395Z tests/test_res06_studio_result_reopen.py::test_cancellation_before_and_after_read[False] PASSED [ 89%]
+2026-12-05T21:20:58.5463666Z tests/test_res06_studio_result_reopen.py::test_cancellation_before_and_after_read[True] PASSED [ 92%]
+2026-12-05T21:20:58.5464984Z tests/test_res06_studio_result_reopen.py::test_legacy_plan_without_defaults_remains_supported PASSED [ 96%]
+2026-12-05T21:20:58.5466313Z tests/test_res06_studio_result_reopen.py::test_non_audio_results_do_not_create_studio_actions PASSED [100%]
+2026-12-05T21:20:58.5467075Z 
+2026-12-05T21:20:58.5467512Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-m2va7ff5\junit.xml -
+2026-12-05T21:20:58.5468397Z ============================= slowest 5 durations =============================
+2026-12-05T21:20:58.5469396Z 0.00s setup    tests/test_res06_studio_result_reopen.py::test_incomplete_states_are_never_offered[queued]
+2026-12-05T21:20:58.5470670Z 0.00s call     tests/test_res06_studio_result_reopen.py::test_reject_stale_or_replaced_result[extra-plan]
+2026-12-05T21:20:58.5471940Z 0.00s setup    tests/test_res06_studio_result_reopen.py::test_reject_stale_or_replaced_result[extra-plan]
+2026-12-05T21:20:58.5473236Z 0.00s teardown tests/test_res06_studio_result_reopen.py::test_snapshot_is_not_changed_by_mutation_of_report
+2026-12-05T21:20:58.5474502Z 0.00s setup    tests/test_res06_studio_result_reopen.py::test_reject_stale_or_replaced_result[removed]
+2026-12-05T21:20:58.5475458Z ============================= 28 passed in 0.21s ==============================
+2026-12-05T21:20:58.5580956Z PASS: tests/test_res06_studio_result_reopen.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.59
+2026-12-05T21:20:58.5582149Z RUN: required suite: tests/assistant/test_res06_local_step_schema.py
+2026-12-05T21:20:59.1994785Z ============================= test session starts =============================
+2026-12-05T21:20:59.1996019Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:20:59.1996995Z cachedir: .pytest_cache
+2026-12-05T21:20:59.1997532Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:20:59.1998181Z configfile: pyproject.toml
+2026-12-05T21:20:59.1998642Z collecting ... collected 22 items
+2026-12-05T21:20:59.1998983Z 
+2026-12-05T21:20:59.1999761Z tests/assistant/test_res06_local_step_schema.py::test_model_omitted_arguments_is_not_an_empty_object[library.list] PASSED [  4%]
+2026-12-05T21:20:59.2001420Z tests/assistant/test_res06_local_step_schema.py::test_model_omitted_arguments_is_not_an_empty_object[library.catalog] PASSED [  9%]
+2026-12-05T21:20:59.2003062Z tests/assistant/test_res06_local_step_schema.py::test_model_omitted_arguments_is_not_an_empty_object[voice.list] PASSED [ 13%]
+2026-12-05T21:20:59.2004988Z tests/assistant/test_res06_local_step_schema.py::test_model_omitted_arguments_is_not_an_empty_object[audio.plan] PASSED [ 18%]
+2026-12-05T21:20:59.2006623Z tests/assistant/test_res06_local_step_schema.py::test_model_omitted_arguments_is_not_an_empty_object[audio.produce] PASSED [ 22%]
+2026-12-05T21:20:59.2008259Z tests/assistant/test_res06_local_step_schema.py::test_model_cannot_hide_omitted_arguments_after_valid_audio_step PASSED [ 27%]
+2026-12-05T21:20:59.2010017Z tests/assistant/test_res06_local_step_schema.py::test_non_object_arguments_remain_invalid[None] PASSED [ 31%]
+2026-12-05T21:20:59.2011481Z tests/assistant/test_res06_local_step_schema.py::test_non_object_arguments_remain_invalid[arguments1] PASSED [ 36%]
+2026-12-05T21:20:59.2012868Z tests/assistant/test_res06_local_step_schema.py::test_non_object_arguments_remain_invalid[] PASSED [ 40%]
+2026-12-05T21:20:59.2014182Z tests/assistant/test_res06_local_step_schema.py::test_non_object_arguments_remain_invalid[0] PASSED [ 45%]
+2026-12-05T21:20:59.2015547Z tests/assistant/test_res06_local_step_schema.py::test_non_object_arguments_remain_invalid[False] PASSED [ 50%]
+2026-12-05T21:20:59.2017102Z tests/assistant/test_res06_local_step_schema.py::test_explicit_empty_arguments_preserve_zero_argument_tool[library.list] PASSED [ 54%]
+2026-12-05T21:20:59.2018857Z tests/assistant/test_res06_local_step_schema.py::test_explicit_empty_arguments_preserve_zero_argument_tool[library.catalog] PASSED [ 59%]
+2026-12-05T21:20:59.2020588Z tests/assistant/test_res06_local_step_schema.py::test_explicit_empty_arguments_preserve_zero_argument_tool[voice.list] PASSED [ 63%]
+2026-12-05T21:20:59.2022235Z tests/assistant/test_res06_local_step_schema.py::test_explicit_audio_arguments_preserve_exact_literal_and_scope PASSED [ 68%]
+2026-12-05T21:20:59.2023914Z tests/assistant/test_res06_local_step_schema.py::test_generic_manual_or_saved_plan_compatibility_is_unchanged PASSED [ 72%]
+2026-12-05T21:20:59.2025325Z tests/assistant/test_res06_local_step_schema.py::test_empty_clarification_has_no_plan PASSED [ 77%]
+2026-12-05T21:20:59.2026759Z tests/assistant/test_res06_local_step_schema.py::test_over_budget_steps_are_rejected_before_missing_arguments_check PASSED [ 81%]
+2026-12-05T21:20:59.2028234Z tests/assistant/test_res06_local_step_schema.py::test_non_array_steps_remain_invalid[None] PASSED [ 86%]
+2026-12-05T21:20:59.2029542Z tests/assistant/test_res06_local_step_schema.py::test_non_array_steps_remain_invalid[steps1] PASSED [ 90%]
+2026-12-05T21:20:59.2030897Z tests/assistant/test_res06_local_step_schema.py::test_non_array_steps_remain_invalid[voice.list] PASSED [ 95%]
+2026-12-05T21:20:59.2032192Z tests/assistant/test_res06_local_step_schema.py::test_non_array_steps_remain_invalid[1] PASSED [100%]
+2026-12-05T21:20:59.2032936Z 
+2026-12-05T21:20:59.2033373Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-f40nf86t\junit.xml -
+2026-12-05T21:20:59.2034268Z ============================= slowest 5 durations =============================
+2026-12-05T21:20:59.2035434Z 0.00s setup    tests/assistant/test_res06_local_step_schema.py::test_model_omitted_arguments_is_not_an_empty_object[library.list]
+2026-12-05T21:20:59.2036874Z 0.00s setup    tests/assistant/test_res06_local_step_schema.py::test_non_object_arguments_remain_invalid[]
+2026-12-05T21:20:59.2038311Z 0.00s call     tests/assistant/test_res06_local_step_schema.py::test_model_omitted_arguments_is_not_an_empty_object[library.list]
+2026-12-05T21:20:59.2039814Z 0.00s setup    tests/assistant/test_res06_local_step_schema.py::test_non_array_steps_remain_invalid[None]
+2026-12-05T21:20:59.2041132Z 0.00s setup    tests/assistant/test_res06_local_step_schema.py::test_non_array_steps_remain_invalid[voice.list]
+2026-12-05T21:20:59.2042138Z ============================= 22 passed in 0.27s ==============================
+2026-12-05T21:20:59.2150719Z PASS: tests/assistant/test_res06_local_step_schema.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.67
+2026-12-05T21:20:59.2152199Z RUN: required suite: tests/assistant/test_res06_proposal_review_source.py
+2026-12-05T21:20:59.8250029Z ============================= test session starts =============================
+2026-12-05T21:20:59.8250717Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:20:59.8251243Z cachedir: .pytest_cache
+2026-12-05T21:20:59.8251542Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:20:59.8252124Z configfile: pyproject.toml
+2026-12-05T21:20:59.8252384Z collecting ... collected 15 items
+2026-12-05T21:20:59.8252554Z 
+2026-12-05T21:20:59.8253656Z tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[\u041e\u0437\u0432\u0443\u0447 \u0434\u043e\u0441\u043b\u0456\u0432\u043d\u043e: \u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-\u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-False] PASSED [  6%]
+2026-12-05T21:20:59.8255998Z tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[\u041e\u0437\u0432\u0443\u0447 \u0434\u043e\u0441\u043b\u0456\u0432\u043d\u043e: \u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-T\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-True] PASSED [ 13%]
+2026-12-05T21:20:59.8257740Z tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read exactly: A quiet morning.-A quiet morning.-False] PASSED [ 20%]
+2026-12-05T21:20:59.8259999Z tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read exactly: A quiet morning.-A Quiet morning.-True] PASSED [ 26%]
+2026-12-05T21:20:59.8262227Z tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read exactly: one  two.-one two.-True] PASSED [ 33%]
+2026-12-05T21:20:59.8264507Z tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read exactly: line 1\nline 2.-line 1\nline 2.-False] PASSED [ 40%]
+2026-12-05T21:20:59.8266848Z tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read exactly: line 1\nline 2.-line 1 line 2.-True] PASSED [ 46%]
+2026-12-05T21:20:59.8269296Z tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[\u041e\u0437\u0432\u0443\u0447: \u0456\u0308.-\u0457.-True] PASSED [ 53%]
+2026-12-05T21:20:59.8271570Z tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read: \U0001f3b5.-\U0001f3b5.-False] PASSED [ 60%]
+2026-12-05T21:20:59.8273842Z tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Generate an original greeting.-Hello, world.-True] PASSED [ 66%]
+2026-12-05T21:20:59.8276424Z tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read: AI-\u0433\u043e\u043b\u043e\u0441.-AI-\u0433\u043e\u043b\u043e\u0441.-False] PASSED [ 73%]
+2026-12-05T21:20:59.8278651Z tests/assistant/test_res06_proposal_review_source.py::test_only_literal_narration_steps_receive_precise_one_based_warnings PASSED [ 80%]
+2026-12-05T21:20:59.8280429Z tests/assistant/test_res06_proposal_review_source.py::test_original_goal_and_draft_are_separate_even_with_quotes_and_newlines PASSED [ 86%]
+2026-12-05T21:20:59.8283866Z tests/assistant/test_res06_proposal_review_source.py::test_release_interface_languages_preserve_the_same_model_json[uk-\u041f\u043e\u0447\u0430\u0442\u043a\u043e\u0432\u0430 \u043c\u0435\u0442\u0430 (\u0431\u0435\u0437 \u0437\u043c\u0456\u043d):-\u041f\u043e\u043f\u0435\u0440\u0435\u0434\u0436\u0435\u043d\u043d\u044f \u043f\u0440\u043e \u0442\u043e\u0447\u043d\u0456\u0441\u0442\u044c \u0442\u0435\u043a\u0441\u0442\u0443:] PASSED [ 93%]
+2026-12-05T21:20:59.8287899Z tests/assistant/test_res06_proposal_review_source.py::test_release_interface_languages_preserve_the_same_model_json[en-Original goal (unchanged):-Text-fidelity warning:] PASSED [100%]
+2026-12-05T21:20:59.8289173Z 
+2026-12-05T21:20:59.8289592Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ey8sf30m\junit.xml -
+2026-12-05T21:20:59.8290441Z ============================= slowest 5 durations =============================
+2026-12-05T21:20:59.8291949Z 0.01s call     tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read: \U0001f3b5.-\U0001f3b5.-False]
+2026-12-05T21:20:59.8295042Z 0.00s setup    tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[\u041e\u0437\u0432\u0443\u0447 \u0434\u043e\u0441\u043b\u0456\u0432\u043d\u043e: \u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-\u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-False]
+2026-12-05T21:20:59.8299098Z 0.00s setup    tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[\u041e\u0437\u0432\u0443\u0447 \u0434\u043e\u0441\u043b\u0456\u0432\u043d\u043e: \u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-T\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-True]
+2026-12-05T21:20:59.8302269Z 0.00s setup    tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read exactly: A quiet morning.-A quiet morning.-False]
+2026-12-05T21:20:59.8304551Z 0.00s call     tests/assistant/test_res06_proposal_review_source.py::test_exact_literal_comparison_is_advisory_and_preserves_input[Read exactly: line 1\nline 2.-line 1\nline 2.-False]
+2026-12-05T21:20:59.8306005Z ============================= 15 passed in 0.26s ==============================
+2026-12-05T21:20:59.8406138Z PASS: tests/assistant/test_res06_proposal_review_source.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+2026-12-05T21:20:59.8406933Z RUN: required suite: tests/assistant/test_res06_review_display_controls.py
+2026-12-05T21:21:00.4975800Z ============================= test session starts =============================
+2026-12-05T21:21:00.4977766Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:21:00.4978721Z cachedir: .pytest_cache
+2026-12-05T21:21:00.4979273Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:21:00.4979880Z configfile: pyproject.toml
+2026-12-05T21:21:00.4980275Z collecting ... collected 46 items
+2026-12-05T21:21:00.4980565Z 
+2026-12-05T21:21:00.4981448Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u202e] PASSED [  2%]
+2026-12-05T21:21:00.4983382Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2066] PASSED [  4%]
+2026-12-05T21:21:00.4985375Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2069] PASSED [  6%]
+2026-12-05T21:21:00.4987364Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u200b] PASSED [  8%]
+2026-12-05T21:21:00.4989355Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u200d] PASSED [ 10%]
+2026-12-05T21:21:00.4990476Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2028] PASSED [ 13%]
+2026-12-05T21:21:00.4991608Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2029] PASSED [ 15%]
+2026-12-05T21:21:00.4992951Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\x7f] PASSED [ 17%]
+2026-12-05T21:21:00.4994032Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\x85] PASSED [ 19%]
+2026-12-05T21:21:00.4995136Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\xa0] PASSED [ 21%]
+2026-12-05T21:21:00.4996348Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\U000e0001] PASSED [ 23%]
+2026-12-05T21:21:00.4997458Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u202e] PASSED [ 26%]
+2026-12-05T21:21:00.4998569Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2066] PASSED [ 28%]
+2026-12-05T21:21:00.4999648Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2069] PASSED [ 30%]
+2026-12-05T21:21:00.5012513Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u200b] PASSED [ 32%]
+2026-12-05T21:21:00.5013586Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u200d] PASSED [ 34%]
+2026-12-05T21:21:00.5014611Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2028] PASSED [ 36%]
+2026-12-05T21:21:00.5015629Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\u2029] PASSED [ 39%]
+2026-12-05T21:21:00.5016649Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\x7f] PASSED [ 41%]
+2026-12-05T21:21:00.5017668Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\x85] PASSED [ 43%]
+2026-12-05T21:21:00.5018670Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\xa0] PASSED [ 45%]
+2026-12-05T21:21:00.5019688Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-en-\U000e0001] PASSED [ 47%]
+2026-12-05T21:21:00.5020702Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u202e] PASSED [ 50%]
+2026-12-05T21:21:00.5021697Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2066] PASSED [ 52%]
+2026-12-05T21:21:00.5022699Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2069] PASSED [ 54%]
+2026-12-05T21:21:00.5023698Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u200b] PASSED [ 56%]
+2026-12-05T21:21:00.5024673Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u200d] PASSED [ 58%]
+2026-12-05T21:21:00.5025672Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2028] PASSED [ 60%]
+2026-12-05T21:21:00.5027208Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\u2029] PASSED [ 63%]
+2026-12-05T21:21:00.5028977Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\x7f] PASSED [ 65%]
+2026-12-05T21:21:00.5031033Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\x85] PASSED [ 67%]
+2026-12-05T21:21:00.5032818Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\xa0] PASSED [ 69%]
+2026-12-05T21:21:00.5034689Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-uk-\U000e0001] PASSED [ 71%]
+2026-12-05T21:21:00.5036739Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u202e] PASSED [ 73%]
+2026-12-05T21:21:00.5038574Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2066] PASSED [ 76%]
+2026-12-05T21:21:00.5040404Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2069] PASSED [ 78%]
+2026-12-05T21:21:00.5042347Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u200b] PASSED [ 80%]
+2026-12-05T21:21:00.5044166Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u200d] PASSED [ 82%]
+2026-12-05T21:21:00.5046043Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2028] PASSED [ 84%]
+2026-12-05T21:21:00.5047864Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\u2029] PASSED [ 86%]
+2026-12-05T21:21:00.5049675Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\x7f] PASSED [ 89%]
+2026-12-05T21:21:00.5051526Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\x85] PASSED [ 91%]
+2026-12-05T21:21:00.5053340Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\xa0] PASSED [ 93%]
+2026-12-05T21:21:00.5055171Z tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\U000e0001] PASSED [ 95%]
+2026-12-05T21:21:00.5057087Z tests/assistant/test_res06_review_display_controls.py::test_printable_multilingual_text_and_original_goal_remain_exact[uk] PASSED [ 97%]
+2026-12-05T21:21:00.5058827Z tests/assistant/test_res06_review_display_controls.py::test_printable_multilingual_text_and_original_goal_remain_exact[en] PASSED [100%]
+2026-12-05T21:21:00.5059759Z 
+2026-12-05T21:21:00.5060176Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-thqiybp9\junit.xml -
+2026-12-05T21:21:00.5061024Z ============================= slowest 5 durations =============================
+2026-12-05T21:21:00.5062246Z 0.00s setup    tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u202e]
+2026-12-05T21:21:00.5064122Z 0.00s call     tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\U000e0001]
+2026-12-05T21:21:00.5065990Z 0.00s setup    tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[True-en-\U000e0001]
+2026-12-05T21:21:00.5067865Z 0.00s setup    tests/assistant/test_res06_review_display_controls.py::test_model_controls_are_escaped_without_changing_decoded_plan[False-uk-\u2066]
+2026-12-05T21:21:00.5068916Z 0.00s call     tests/assistant/test_res06_review_display_controls.py::test_printable_multilingual_text_and_original_goal_remain_exact[uk]
+2026-12-05T21:21:00.5069594Z ============================= 46 passed in 0.28s ==============================
+2026-12-05T21:21:00.5070666Z PASS: tests/assistant/test_res06_review_display_controls.py: junit_passed=46, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.66
+2026-12-05T21:21:00.5071890Z RUN: required suite: tests/assistant/test_res06_guided_editable.py
+2026-12-05T21:21:02.2014712Z ============================= test session starts =============================
+2026-12-05T21:21:02.2016254Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:21:02.2017200Z cachedir: .pytest_cache
+2026-12-05T21:21:02.2017950Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:21:02.2018575Z configfile: pyproject.toml
+2026-12-05T21:21:02.2018983Z collecting ... collected 21 items
+2026-12-05T21:21:02.2019283Z 
+2026-12-05T21:21:02.2020223Z tests/assistant/test_res06_guided_editable.py::test_guided_editable_literal[\u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-Plan narration:] PASSED [  4%]
+2026-12-05T21:21:02.2022651Z tests/assistant/test_res06_guided_editable.py::test_guided_editable_literal[\u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-\u041f\u0456\u0434\u0433\u043e\u0442\u0443\u0439 \u043e\u0437\u0432\u0443\u0447\u043a\u0443:] PASSED [  9%]
+2026-12-05T21:21:02.2025510Z tests/assistant/test_res06_guided_editable.py::test_guided_editable_literal[\u0407\u0436\u0430\u043a \u0456 \u0491\u0435\u0434\u0437\u044c. \u0404\u0434\u043d\u0456\u0441\u0442\u044c \u2014 \u0446\u0435 \u0441\u0438\u043b\u0430.-Plan narration:] PASSED [ 14%]
+2026-12-05T21:21:02.2028919Z tests/assistant/test_res06_guided_editable.py::test_guided_editable_literal[\u0407\u0436\u0430\u043a \u0456 \u0491\u0435\u0434\u0437\u044c. \u0404\u0434\u043d\u0456\u0441\u0442\u044c \u2014 \u0446\u0435 \u0441\u0438\u043b\u0430.-\u041f\u0456\u0434\u0433\u043e\u0442\u0443\u0439 \u043e\u0437\u0432\u0443\u0447\u043a\u0443:] PASSED [ 19%]
+2026-12-05T21:21:02.2031734Z tests/assistant/test_res06_guided_editable.py::test_guided_editable_literal[A  quiet evening \u2014 no rain.-Plan narration:] PASSED [ 23%]
+2026-12-05T21:21:02.2033909Z tests/assistant/test_res06_guided_editable.py::test_guided_editable_literal[A  quiet evening \u2014 no rain.-\u041f\u0456\u0434\u0433\u043e\u0442\u0443\u0439 \u043e\u0437\u0432\u0443\u0447\u043a\u0443:] PASSED [ 28%]
+2026-12-05T21:21:02.2036056Z tests/assistant/test_res06_guided_editable.py::test_guided_editable_literal[Line 1\r\nLine 2\x0cLine 3  -Plan narration:] PASSED [ 33%]
+2026-12-05T21:21:02.2038213Z tests/assistant/test_res06_guided_editable.py::test_guided_editable_literal[Line 1\r\nLine 2\x0cLine 3  -\u041f\u0456\u0434\u0433\u043e\u0442\u0443\u0439 \u043e\u0437\u0432\u0443\u0447\u043a\u0443:] PASSED [ 38%]
+2026-12-05T21:21:02.2040401Z tests/assistant/test_res06_guided_editable.py::test_guided_editable_literal[\u0456\u0308 \u0457 T \u0422 \U0001f3b5-Plan narration:] PASSED [ 42%]
+2026-12-05T21:21:02.2042659Z tests/assistant/test_res06_guided_editable.py::test_guided_editable_literal[\u0456\u0308 \u0457 T \u0422 \U0001f3b5-\u041f\u0456\u0434\u0433\u043e\u0442\u0443\u0439 \u043e\u0437\u0432\u0443\u0447\u043a\u0443:] PASSED [ 47%]
+2026-12-05T21:21:02.2044806Z tests/assistant/test_res06_guided_editable.py::test_guided_editable_literal[[pause 2]\n[voice fake]\nImport "not-a-command.txt"-Plan narration:] PASSED [ 52%]
+2026-12-05T21:21:02.2046146Z tests/assistant/test_res06_guided_editable.py::test_guided_editable_literal[[pause 2]\n[voice fake]\nImport "not-a-command.txt"-\u041f\u0456\u0434\u0433\u043e\u0442\u0443\u0439 \u043e\u0437\u0432\u0443\u0447\u043a\u0443:] PASSED [ 57%]
+2026-12-05T21:21:02.2047336Z tests/assistant/test_res06_guided_editable.py::test_legacy_production_stays_distinct[Produce audio:] PASSED [ 61%]
+2026-12-05T21:21:02.2048184Z tests/assistant/test_res06_guided_editable.py::test_legacy_production_stays_distinct[\u041e\u0437\u0432\u0443\u0447:] PASSED [ 66%]
+2026-12-05T21:21:02.2049192Z tests/assistant/test_res06_guided_editable.py::test_legacy_production_stays_distinct[\u0421\u0442\u0432\u043e\u0440\u0438 \u0430\u0443\u0434\u0456\u043e:] PASSED [ 71%]
+2026-12-05T21:21:02.2068097Z tests/assistant/test_res06_guided_editable.py::test_empty_editable_rejected[Plan narration:] PASSED [ 76%]
+2026-12-05T21:21:02.2069100Z tests/assistant/test_res06_guided_editable.py::test_empty_editable_rejected[\u041f\u0456\u0434\u0433\u043e\u0442\u0443\u0439 \u043e\u0437\u0432\u0443\u0447\u043a\u0443:] PASSED [ 80%]
+2026-12-05T21:21:02.2070077Z tests/assistant/test_res06_guided_editable.py::test_prior_command_and_literal_tail_are_distinct PASSED [ 85%]
+2026-12-05T21:21:02.2070979Z tests/assistant/test_res06_guided_editable.py::test_help_describes_model_free_editable_route PASSED [ 90%]
+2026-12-05T21:21:02.2071948Z tests/assistant/test_res06_guided_editable.py::test_guided_preview_refusal_then_explicit_studio_handoff[Plan narration:-A  quiet evening \u2014 no rain.] PASSED [ 95%]
+2026-12-05T21:21:02.2073697Z tests/assistant/test_res06_guided_editable.py::test_guided_preview_refusal_then_explicit_studio_handoff[\u041f\u0456\u0434\u0433\u043e\u0442\u0443\u0439 \u043e\u0437\u0432\u0443\u0447\u043a\u0443:-\u0407\u0436\u0430\u043a \u0456 \u0491\u0435\u0434\u0437\u044c. \u0404\u0434\u043d\u0456\u0441\u0442\u044c \u2014 \u0446\u0435 \u0441\u0438\u043b\u0430.] PASSED [100%]
+2026-12-05T21:21:02.2074908Z 
+2026-12-05T21:21:02.2075168Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-uszpe3j3\junit.xml -
+2026-12-05T21:21:02.2075664Z ============================= slowest 5 durations =============================
+2026-12-05T21:21:02.2076447Z 0.71s call     tests/assistant/test_res06_guided_editable.py::test_guided_preview_refusal_then_explicit_studio_handoff[Plan narration:-A  quiet evening \u2014 no rain.]
+2026-12-05T21:21:02.2078172Z 0.33s call     tests/assistant/test_res06_guided_editable.py::test_guided_preview_refusal_then_explicit_studio_handoff[\u041f\u0456\u0434\u0433\u043e\u0442\u0443\u0439 \u043e\u0437\u0432\u0443\u0447\u043a\u0443:-\u0407\u0436\u0430\u043a \u0456 \u0491\u0435\u0434\u0437\u044c. \u0404\u0434\u043d\u0456\u0441\u0442\u044c \u2014 \u0446\u0435 \u0441\u0438\u043b\u0430.]
+2026-12-05T21:21:02.2080436Z 0.00s setup    tests/assistant/test_res06_guided_editable.py::test_guided_preview_refusal_then_explicit_studio_handoff[\u041f\u0456\u0434\u0433\u043e\u0442\u0443\u0439 \u043e\u0437\u0432\u0443\u0447\u043a\u0443:-\u0407\u0436\u0430\u043a \u0456 \u0491\u0435\u0434\u0437\u044c. \u0404\u0434\u043d\u0456\u0441\u0442\u044c \u2014 \u0446\u0435 \u0441\u0438\u043b\u0430.]
+2026-12-05T21:21:02.2082466Z 0.00s setup    tests/assistant/test_res06_guided_editable.py::test_guided_preview_refusal_then_explicit_studio_handoff[Plan narration:-A  quiet evening \u2014 no rain.]
+2026-12-05T21:21:02.2083605Z 0.00s call     tests/assistant/test_res06_guided_editable.py::test_guided_editable_literal[\u0422\u0438\u0445\u0438\u0439 \u0440\u0430\u043d\u043e\u043a.-Plan narration:]
+2026-12-05T21:21:02.2084350Z ============================= 21 passed in 1.30s ==============================
+2026-12-05T21:21:02.2084976Z PASS: tests/assistant/test_res06_guided_editable.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.70
+2026-12-05T21:21:02.2085954Z RUN: required suite: tests/assistant/test_res06_direct_operation_receipt.py
+2026-12-05T21:21:02.9209456Z ============================= test session starts =============================
+2026-12-05T21:21:02.9210544Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:21:02.9211154Z cachedir: .pytest_cache
+2026-12-05T21:21:02.9211573Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:21:02.9212015Z configfile: pyproject.toml
+2026-12-05T21:21:02.9212266Z collecting ... collected 14 items
+2026-12-05T21:21:02.9212438Z 
+2026-12-05T21:21:02.9212923Z tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[exact] PASSED [  7%]
+2026-12-05T21:21:02.9213686Z tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[another-valid-job] PASSED [ 14%]
+2026-12-05T21:21:02.9214678Z tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[foreign-operation] PASSED [ 21%]
+2026-12-05T21:21:02.9215692Z tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[missing-operation] PASSED [ 28%]
+2026-12-05T21:21:02.9217130Z tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[wrong-operation] PASSED [ 35%]
+2026-12-05T21:21:02.9218785Z tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[legacy-directory] PASSED [ 42%]
+2026-12-05T21:21:02.9220300Z tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[wrong-run-directory] PASSED [ 50%]
+2026-12-05T21:21:02.9221792Z tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[extra-directory] PASSED [ 57%]
+2026-12-05T21:21:02.9223205Z tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[short-key] PASSED [ 64%]
+2026-12-05T21:21:02.9224612Z tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[uppercase-key] PASSED [ 71%]
+2026-12-05T21:21:02.9226002Z tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[nonhex-key] PASSED [ 78%]
+2026-12-05T21:21:02.9227463Z tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[wrong-render-container] PASSED [ 85%]
+2026-12-05T21:21:02.9228925Z tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[wrong-job-id] PASSED [ 92%]
+2026-12-05T21:21:02.9230340Z tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[missing-job-id] PASSED [100%]
+2026-12-05T21:21:02.9231150Z 
+2026-12-05T21:21:02.9231553Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-wsc29bm7\junit.xml -
+2026-12-05T21:21:02.9232053Z ============================= slowest 5 durations =============================
+2026-12-05T21:21:02.9232580Z 0.02s call     tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[exact]
+2026-12-05T21:21:02.9233244Z 0.02s setup    tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[exact]
+2026-12-05T21:21:02.9234144Z 0.01s setup    tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[short-key]
+2026-12-05T21:21:02.9234862Z 0.01s call     tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[extra-directory]
+2026-12-05T21:21:02.9235609Z 0.01s call     tests/assistant/test_res06_direct_operation_receipt.py::test_direct_job_binding[wrong-run-directory]
+2026-12-05T21:21:02.9236368Z ============================= 14 passed in 0.34s ==============================
+2026-12-05T21:21:02.9365741Z PASS: tests/assistant/test_res06_direct_operation_receipt.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.74
+2026-12-05T21:21:02.9366724Z RUN: required suite: tests/assistant/test_res06_voice_availability.py
+2026-12-05T21:21:03.5616104Z ============================= test session starts =============================
+2026-12-05T21:21:03.5617246Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:21:03.5618120Z cachedir: .pytest_cache
+2026-12-05T21:21:03.5618617Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:21:03.5619220Z configfile: pyproject.toml
+2026-12-05T21:21:03.5619618Z collecting ... collected 12 items
+2026-12-05T21:21:03.5619900Z 
+2026-12-05T21:21:03.5620540Z tests/assistant/test_res06_voice_availability.py::test_catalogue_preserves_explicit_boolean[True] PASSED [  8%]
+2026-12-05T21:21:03.5621927Z tests/assistant/test_res06_voice_availability.py::test_catalogue_preserves_explicit_boolean[False] PASSED [ 16%]
+2026-12-05T21:21:03.5623320Z tests/assistant/test_res06_voice_availability.py::test_legacy_adapter_does_not_invent_availability PASSED [ 25%]
+2026-12-05T21:21:03.5624820Z tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[None] PASSED [ 33%]
+2026-12-05T21:21:03.5626701Z tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[0] PASSED [ 41%]
+2026-12-05T21:21:03.5628132Z tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[1] PASSED [ 50%]
+2026-12-05T21:21:03.5629642Z tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[false] PASSED [ 58%]
+2026-12-05T21:21:03.5631476Z tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[available4] PASSED [ 66%]
+2026-12-05T21:21:03.5633140Z tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[available5] PASSED [ 75%]
+2026-12-05T21:21:03.5634590Z tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[1] PASSED [ 83%]
+2026-12-05T21:21:03.5635944Z tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[2] PASSED [ 91%]
+2026-12-05T21:21:03.5637286Z tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[3] PASSED [100%]
+2026-12-05T21:21:03.5638055Z 
+2026-12-05T21:21:03.5638479Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-rjlrjw6o\junit.xml -
+2026-12-05T21:21:03.5639301Z ============================= slowest 5 durations =============================
+2026-12-05T21:21:03.5640341Z 0.00s setup    tests/assistant/test_res06_voice_availability.py::test_catalogue_preserves_explicit_boolean[True]
+2026-12-05T21:21:03.5642037Z 0.00s call     tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[3]
+2026-12-05T21:21:03.5643410Z 0.00s call     tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[1]
+2026-12-05T21:21:03.5644726Z 0.00s call     tests/assistant/test_res06_voice_availability.py::test_mixed_inventory_and_exact_utf8_budget[2]
+2026-12-05T21:21:03.5646489Z 0.00s call     tests/assistant/test_res06_voice_availability.py::test_rejects_malformed_availability_before_advancing[None]
+2026-12-05T21:21:03.5647297Z ============================= 12 passed in 0.24s ==============================
+2026-12-05T21:21:03.5648363Z PASS: tests/assistant/test_res06_voice_availability.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+2026-12-05T21:21:03.5649621Z RUN: required suite: tests/assistant/test_res06_modal_proposal_authority.py
+2026-12-05T21:21:04.3747619Z ============================= test session starts =============================
+2026-12-05T21:21:04.3755042Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:21:04.3756280Z cachedir: .pytest_cache
+2026-12-05T21:21:04.3757000Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:21:04.3757829Z configfile: pyproject.toml
+2026-12-05T21:21:04.3758437Z collecting ... collected 22 items
+2026-12-05T21:21:04.3758907Z 
+2026-12-05T21:21:04.3759848Z tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[busy-picker] PASSED [  4%]
+2026-12-05T21:21:04.3764312Z tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[busy-confirmation] PASSED [  9%]
+2026-12-05T21:21:04.3766835Z tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[closed-picker] PASSED [ 13%]
+2026-12-05T21:21:04.3768766Z tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[closed-confirmation] PASSED [ 18%]
+2026-12-05T21:21:04.3770918Z tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[revision-picker] PASSED [ 22%]
+2026-12-05T21:21:04.3773050Z tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[revision-confirmation] PASSED [ 27%]
+2026-12-05T21:21:04.3775539Z tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[new_plan-picker] PASSED [ 31%]
+2026-12-05T21:21:04.3777525Z tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[new_plan-confirmation] PASSED [ 36%]
+2026-12-05T21:21:04.3779769Z tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[new_job-picker] PASSED [ 40%]
+2026-12-05T21:21:04.3784787Z tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[new_job-confirmation] PASSED [ 45%]
+2026-12-05T21:21:04.3786879Z tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[new_results-picker] PASSED [ 50%]
+2026-12-05T21:21:04.3788941Z tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[new_results-confirmation] PASSED [ 54%]
+2026-12-05T21:21:04.3791084Z tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[foreign_failure-picker] PASSED [ 59%]
+2026-12-05T21:21:04.3793229Z tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[foreign_failure-confirmation] PASSED [ 63%]
+2026-12-05T21:21:04.3794955Z tests/assistant/test_res06_modal_proposal_authority.py::test_declined_modal_is_inert[picker] PASSED [ 68%]
+2026-12-05T21:21:04.3799242Z tests/assistant/test_res06_modal_proposal_authority.py::test_declined_modal_is_inert[confirmation] PASSED [ 72%]
+2026-12-05T21:21:04.3801074Z tests/assistant/test_res06_modal_proposal_authority.py::test_stale_picker_does_not_open_confirmation[inputs] PASSED [ 77%]
+2026-12-05T21:21:04.3803722Z tests/assistant/test_res06_modal_proposal_authority.py::test_stale_picker_does_not_open_confirmation[library] PASSED [ 81%]
+2026-12-05T21:21:04.3805232Z tests/assistant/test_res06_modal_proposal_authority.py::test_closed_dialog_never_opens_picker PASSED [ 86%]
+2026-12-05T21:21:04.3807070Z tests/assistant/test_res06_modal_proposal_authority.py::test_unchanged_review_starts_exactly_one_proposal_worker PASSED [ 90%]
+2026-12-05T21:21:04.3808936Z tests/assistant/test_res06_modal_proposal_authority.py::test_failed_owned_worker_admission_cleans_its_own_state PASSED [ 95%]
+2026-12-05T21:21:04.3810809Z tests/assistant/test_res06_modal_proposal_authority.py::test_stale_completion_does_not_release_foreign_busy_state PASSED [100%]
+2026-12-05T21:21:04.3811955Z 
+2026-12-05T21:21:04.3812608Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-kddicaov\junit.xml -
+2026-12-05T21:21:04.3813718Z ============================= slowest 5 durations =============================
+2026-12-05T21:21:04.3814918Z 0.02s call     tests/assistant/test_res06_modal_proposal_authority.py::test_closed_dialog_never_opens_picker
+2026-12-05T21:21:04.3816647Z 0.02s call     tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[closed-picker]
+2026-12-05T21:21:04.3818597Z 0.02s call     tests/assistant/test_res06_modal_proposal_authority.py::test_modal_must_not_steal_another_operations_state[new_results-picker]
+2026-12-05T21:21:04.3820431Z 0.02s call     tests/assistant/test_res06_modal_proposal_authority.py::test_unchanged_review_starts_exactly_one_proposal_worker
+2026-12-05T21:21:04.3822181Z 0.02s call     tests/assistant/test_res06_modal_proposal_authority.py::test_stale_completion_does_not_release_foreign_busy_state
+2026-12-05T21:21:04.3823555Z ============================= 22 passed in 0.44s ==============================
+2026-12-05T21:21:04.3824869Z PASS: tests/assistant/test_res06_modal_proposal_authority.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.81
+2026-12-05T21:21:04.3826365Z RUN: required suite: tests/assistant/test_res06_voice_review_metadata.py
+2026-12-05T21:21:05.0931066Z ============================= test session starts =============================
+2026-12-05T21:21:05.0932296Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:21:05.0933264Z cachedir: .pytest_cache
+2026-12-05T21:21:05.0933806Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:21:05.0934435Z configfile: pyproject.toml
+2026-12-05T21:21:05.0934877Z collecting ... collected 18 items
+2026-12-05T21:21:05.0935189Z 
+2026-12-05T21:21:05.0936180Z tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[1] PASSED [  5%]
+2026-12-05T21:21:05.0937781Z tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[false] PASSED [ 11%]
+2026-12-05T21:21:05.0939369Z tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[true] PASSED [ 16%]
+2026-12-05T21:21:05.0941011Z tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[availability3] PASSED [ 22%]
+2026-12-05T21:21:05.0942702Z tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[availability4] PASSED [ 27%]
+2026-12-05T21:21:05.0944328Z tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[None] PASSED [ 33%]
+2026-12-05T21:21:05.0945887Z tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[False] PASSED [ 38%]
+2026-12-05T21:21:05.0947438Z tests/assistant/test_res06_voice_review_metadata.py::test_available_and_legacy_voice_remain_compatible[True] PASSED [ 44%]
+2026-12-05T21:21:05.0948985Z tests/assistant/test_res06_voice_review_metadata.py::test_available_and_legacy_voice_remain_compatible[False] PASSED [ 50%]
+2026-12-05T21:21:05.0950624Z tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-] PASSED [ 55%]
+2026-12-05T21:21:05.0952402Z tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-!] PASSED [ 61%]
+2026-12-05T21:21:05.0954141Z tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en bad] PASSED [ 66%]
+2026-12-05T21:21:05.0955963Z tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-123456789] PASSED [ 72%]
+2026-12-05T21:21:05.0957776Z tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en--US] PASSED [ 77%]
+2026-12-05T21:21:05.0959476Z tests/assistant/test_res06_voice_review_metadata.py::test_existing_primary_language_matching_remains[en_US-en-GB] PASSED [ 83%]
+2026-12-05T21:21:05.0961066Z tests/assistant/test_res06_voice_review_metadata.py::test_existing_primary_language_matching_remains[UK-uk] PASSED [ 88%]
+2026-12-05T21:21:05.0962702Z tests/assistant/test_res06_voice_review_metadata.py::test_existing_primary_language_matching_remains[cmn-Hans-CN-cmn] PASSED [ 94%]
+2026-12-05T21:21:05.0964198Z tests/assistant/test_res06_voice_review_metadata.py::test_stop_during_language_inventory PASSED [100%]
+2026-12-05T21:21:05.0964944Z 
+2026-12-05T21:21:05.0965390Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-rxk2uap4\junit.xml -
+2026-12-05T21:21:05.0966283Z ============================= slowest 5 durations =============================
+2026-12-05T21:21:05.0967382Z 0.00s setup    tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[1]
+2026-12-05T21:21:05.0968955Z 0.00s call     tests/assistant/test_res06_voice_review_metadata.py::test_malformed_advertised_language_cannot_authorize_synthesis[en-]
+2026-12-05T21:21:05.0970605Z 0.00s setup    tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[true]
+2026-12-05T21:21:05.0972414Z 0.00s setup    tests/assistant/test_res06_voice_review_metadata.py::test_available_and_legacy_voice_remain_compatible[True]
+2026-12-05T21:21:05.0974018Z 0.00s setup    tests/assistant/test_res06_voice_review_metadata.py::test_invalid_or_unavailable_voice_is_not_admitted[availability3]
+2026-12-05T21:21:05.0975173Z ============================= 18 passed in 0.33s ==============================
+2026-12-05T21:21:05.0976647Z PASS: tests/assistant/test_res06_voice_review_metadata.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.72
+2026-12-05T21:21:27.1565020Z ============================= test session starts =============================
+2026-12-05T21:21:27.1565846Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:21:27.1566372Z cachedir: .pytest_cache
+2026-12-05T21:21:27.1566673Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:21:27.1567054Z configfile: pyproject.toml
+2026-12-05T21:21:27.1567292Z collecting ... collected 23 items
+2026-12-05T21:21:27.1567453Z 
+2026-12-05T21:21:27.1567816Z tests/search/test_source_pagination.py::test_real_601_edition_catalog_all_results_reachable_and_exact PASSED [  4%]
+2026-12-05T21:21:27.1568559Z tests/search/test_source_pagination.py::test_one_source_more_than_one_hundred_matches_and_reopen PASSED [  8%]
+2026-12-05T21:21:27.1569328Z tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[phrase] PASSED [ 13%]
+2026-12-05T21:21:27.1570122Z tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[word] PASSED [ 17%]
+2026-12-05T21:21:27.1570903Z tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[terms] PASSED [ 21%]
+2026-12-05T21:21:27.1571735Z tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[advanced] PASSED [ 26%]
+2026-12-05T21:21:27.1572558Z tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[thematic] PASSED [ 30%]
+2026-12-05T21:21:27.1573388Z tests/search/test_source_pagination.py::test_empty_candidate_windows_are_not_reported_as_exhaustion[semantic] PASSED [ 34%]
+2026-12-05T21:21:27.1574202Z tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[query] PASSED [ 39%]
+2026-12-05T21:21:27.1575033Z tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[scope] PASSED [ 43%]
+2026-12-05T21:21:27.1575858Z tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[filter] PASSED [ 47%]
+2026-12-05T21:21:27.1576704Z tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[presentation] PASSED [ 52%]
+2026-12-05T21:21:27.1577552Z tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[catalog] PASSED [ 56%]
+2026-12-05T21:21:27.1578367Z tests/search/test_source_pagination.py::test_cancelled_page_preserves_previous_selection_and_cursor_retry PASSED [ 60%]
+2026-12-05T21:21:27.1579095Z tests/search/test_source_pagination.py::test_changed_original_is_a_hard_integrity_error PASSED [ 65%]
+2026-12-05T21:21:27.1579792Z tests/search/test_source_pagination.py::test_character_budget_does_not_load_next_oversized_source PASSED [ 69%]
+2026-12-05T21:21:27.1580507Z tests/search/test_source_pagination.py::test_strict_cursor_shape_and_current_authorization PASSED [ 73%]
+2026-12-05T21:21:27.1581299Z tests/search/test_source_pagination.py::test_native_incompatible_cursor_preserves_verified_previous_selection[ordinal] PASSED [ 78%]
+2026-12-05T21:21:27.1582175Z tests/search/test_source_pagination.py::test_native_incompatible_cursor_preserves_verified_previous_selection[page-id] PASSED [ 82%]
+2026-12-05T21:21:27.1583310Z tests/search/test_source_pagination.py::test_native_incompatible_cursor_preserves_verified_previous_selection[edition-surrogate] PASSED [ 86%]
+2026-12-05T21:21:27.1584150Z tests/search/test_source_pagination.py::test_presentation_deduplicates_adjacent_page_boundary PASSED [ 91%]
+2026-12-05T21:21:27.1584937Z tests/search/test_source_pagination.py::test_mismatched_active_asset_is_not_silently_filtered_from_complete_search PASSED [ 95%]
+2026-12-05T21:21:27.1585867Z tests/search/test_source_pagination.py::test_catalog_only_edition_is_allowed_without_an_active_source_revision PASSED [100%]
+2026-12-05T21:21:27.1586339Z 
+2026-12-05T21:21:27.1586581Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-z77opfwc\junit.xml -
+2026-12-05T21:21:27.1587046Z ============================= slowest 5 durations =============================
+2026-12-05T21:21:27.1587600Z 21.93s call     tests/search/test_source_pagination.py::test_real_601_edition_catalog_all_results_reachable_and_exact
+2026-12-05T21:21:27.1588330Z 5.00s call     tests/search/test_source_pagination.py::test_one_source_more_than_one_hundred_matches_and_reopen
+2026-12-05T21:21:27.1589083Z 0.20s call     tests/search/test_source_pagination.py::test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions[catalog]
+2026-12-05T21:21:27.1589898Z 0.18s call     tests/search/test_source_pagination.py::test_mismatched_active_asset_is_not_silently_filtered_from_complete_search
+2026-12-05T21:21:27.1590693Z 0.16s call     tests/search/test_source_pagination.py::test_cancelled_page_preserves_previous_selection_and_cursor_retry
+2026-12-05T21:21:27.1591247Z ============================= 23 passed in 30.74s =============================
+2026-12-05T21:21:27.2972326Z PASS: tests/search/test_source_pagination.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=31.28
+2026-12-05T21:21:27.2973376Z Required suites complete: 25; passed=25; failed=0
+2026-12-05T21:21:27.3440193Z ##[group]Run set -euo pipefail
+2026-12-05T21:21:27.3440571Z [36;1mset -euo pipefail[0m
+2026-12-05T21:21:27.3440884Z [36;1mpython -B scripts/ci_check.py --allow-loopback \[0m
+2026-12-05T21:21:27.3441296Z [36;1m  tests/assistant/test_res06_durable_review_handoff.py \[0m
+2026-12-05T21:21:27.3441680Z [36;1m  2>&1 | tee res06-source-results/loopback.txt[0m
+2026-12-05T21:21:27.3455131Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-05T21:21:27.3455528Z env:
+2026-12-05T21:21:27.3455701Z   PYTHONUTF8: 1
+2026-12-05T21:21:27.3455895Z   PYTHONUNBUFFERED: 1
+2026-12-05T21:21:27.3456109Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T21:21:27.3456351Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-05T21:21:27.3456604Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T21:21:27.3456835Z   HF_HUB_OFFLINE: 1
+2026-12-05T21:21:27.3457026Z   TRANSFORMERS_OFFLINE: 1
+2026-12-05T21:21:27.3457238Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-05T21:21:27.3457478Z   DO_NOT_TRACK: 1
+2026-12-05T21:21:27.3457746Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:21:27.3458202Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T21:21:27.3458643Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:21:27.3459031Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:21:27.3459428Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:21:27.3460030Z   PYTHONPATH: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src;D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:21:27.3460556Z ##[endgroup]
+2026-12-05T21:21:27.4846267Z RUN: required suite: tests/assistant/test_res06_durable_review_handoff.py
+2026-12-05T21:21:32.9744148Z ============================= test session starts =============================
+2026-12-05T21:21:32.9745450Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:21:32.9746526Z cachedir: .pytest_cache
+2026-12-05T21:21:32.9747408Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:21:32.9748084Z configfile: pyproject.toml
+2026-12-05T21:21:32.9748521Z collecting ... collected 20 items
+2026-12-05T21:21:32.9748828Z 
+2026-12-05T21:21:32.9749679Z tests/assistant/test_res06_durable_review_handoff.py::test_approved_plan_survives_durable_run_and_detached_edit[False] PASSED [  5%]
+2026-12-05T21:21:32.9751518Z tests/assistant/test_res06_durable_review_handoff.py::test_approved_plan_survives_durable_run_and_detached_edit[True] PASSED [ 10%]
+2026-12-05T21:21:32.9753244Z tests/assistant/test_res06_durable_review_handoff.py::test_stop_before_dispatch_survives_reopen[cancel] PASSED [ 15%]
+2026-12-05T21:21:32.9754876Z tests/assistant/test_res06_durable_review_handoff.py::test_stop_before_dispatch_survives_reopen[pause] PASSED [ 20%]
+2026-12-05T21:21:32.9756491Z tests/assistant/test_res06_durable_review_handoff.py::test_stop_before_dispatch_survives_reopen[callback] PASSED [ 25%]
+2026-12-05T21:21:32.9757982Z tests/assistant/test_res06_durable_review_handoff.py::test_complete_rerun_is_verification_only PASSED [ 30%]
+2026-12-05T21:21:32.9759479Z tests/assistant/test_res06_durable_review_handoff.py::test_captured_result_rejects_changed_durable_state[result] PASSED [ 35%]
+2026-12-05T21:21:32.9761128Z tests/assistant/test_res06_durable_review_handoff.py::test_captured_result_rejects_changed_durable_state[reapproval] PASSED [ 40%]
+2026-12-05T21:21:32.9762830Z tests/assistant/test_res06_durable_review_handoff.py::test_captured_result_rejects_changed_durable_state[missing-output] PASSED [ 45%]
+2026-12-05T21:21:32.9764507Z tests/assistant/test_res06_durable_review_handoff.py::test_final_false_stop_probe_rechecks_real_saved_job[result] PASSED [ 50%]
+2026-12-05T21:21:32.9766162Z tests/assistant/test_res06_durable_review_handoff.py::test_final_false_stop_probe_rechecks_real_saved_job[reapproval] PASSED [ 55%]
+2026-12-05T21:21:32.9770078Z tests/assistant/test_res06_durable_review_handoff.py::test_final_false_stop_probe_rechecks_real_saved_job[missing-output] PASSED [ 60%]
+2026-12-05T21:21:32.9771883Z tests/assistant/test_res06_durable_review_handoff.py::test_tampered_approved_digest_rejected_without_dispatch PASSED [ 65%]
+2026-12-05T21:21:32.9773460Z tests/assistant/test_res06_durable_review_handoff.py::test_malformed_checkpoint_does_not_hide_other_jobs PASSED [ 70%]
+2026-12-05T21:21:32.9774922Z tests/assistant/test_res06_durable_review_handoff.py::test_active_job_lock_refuses_second_run PASSED [ 75%]
+2026-12-05T21:21:32.9776401Z tests/assistant/test_res06_durable_review_handoff.py::test_checkpoint_publication_failure_retains_original PASSED [ 80%]
+2026-12-05T21:21:32.9777900Z tests/assistant/test_res06_durable_review_handoff.py::test_local_http_review_to_durable_studio[run] PASSED [ 85%]
+2026-12-05T21:21:32.9779374Z tests/assistant/test_res06_durable_review_handoff.py::test_local_http_review_to_durable_studio[decline] PASSED [ 90%]
+2026-12-05T21:21:32.9780887Z tests/assistant/test_res06_durable_review_handoff.py::test_local_http_review_to_durable_studio[invalid-json] PASSED [ 95%]
+2026-12-05T21:21:32.9782451Z tests/assistant/test_res06_durable_review_handoff.py::test_local_http_review_to_durable_studio[unknown-voice] PASSED [100%]
+2026-12-05T21:21:32.9783340Z 
+2026-12-05T21:21:32.9783787Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-84t1y6en\junit.xml -
+2026-12-05T21:21:32.9784685Z ============================= slowest 5 durations =============================
+2026-12-05T21:21:32.9785778Z 0.38s call     tests/assistant/test_res06_durable_review_handoff.py::test_stop_before_dispatch_survives_reopen[cancel]
+2026-12-05T21:21:32.9787222Z 0.36s call     tests/assistant/test_res06_durable_review_handoff.py::test_local_http_review_to_durable_studio[run]
+2026-12-05T21:21:32.9788688Z 0.33s call     tests/assistant/test_res06_durable_review_handoff.py::test_stop_before_dispatch_survives_reopen[pause]
+2026-12-05T21:21:32.9790199Z 0.28s call     tests/assistant/test_res06_durable_review_handoff.py::test_complete_rerun_is_verification_only
+2026-12-05T21:21:32.9791864Z 0.28s call     tests/assistant/test_res06_durable_review_handoff.py::test_stop_before_dispatch_survives_reopen[callback]
+2026-12-05T21:21:32.9792963Z ============================= 20 passed in 5.09s ==============================
+2026-12-05T21:21:32.9900825Z PASS: tests/assistant/test_res06_durable_review_handoff.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.50
+2026-12-05T21:21:32.9901870Z Required suites complete: 1; passed=1; failed=0
+2026-12-05T21:21:33.0380329Z ##[group]Run set -euo pipefail
+2026-12-05T21:21:33.0380726Z [36;1mset -euo pipefail[0m
+2026-12-05T21:21:33.0381087Z [36;1m# Real 508-file setup takes over 120 seconds. Keep the 600-second[0m
+2026-12-05T21:21:33.0381562Z [36;1m# hard deadline and schedule diagnostics within that same budget.[0m
+2026-12-05T21:21:33.0382292Z [36;1mpython -B - --jobs 1 scripts/qualification/res11/test_large_mixed_search_pages.py <<'PY' 2>&1 | tee res06-source-results/mixed-search.txt[0m
+2026-12-05T21:21:33.0382937Z [36;1mimport sys[0m
+2026-12-05T21:21:33.0383151Z [36;1mfrom scripts import ci_check[0m
+2026-12-05T21:21:33.0383616Z [36;1massert sys.argv[1:] == ['--jobs', '1', 'scripts/qualification/res11/test_large_mixed_search_pages.py'][0m
+2026-12-05T21:21:33.0384135Z [36;1massert ci_check.SUITE_TIMEOUT_SECONDS == 600[0m
+2026-12-05T21:21:33.0384438Z [36;1mci_check.PYTEST_CHILD = ([0m
+2026-12-05T21:21:33.0384686Z [36;1m    "import sys\n"[0m
+2026-12-05T21:21:33.0384975Z [36;1m    "_res11_old = 'faulthandler_timeout=120'\n"[0m
+2026-12-05T21:21:33.0385439Z [36;1m    "assert sys.argv.count(_res11_old) == 1, 'Expected one canonical diagnostic timeout'\n"[0m
+2026-12-05T21:21:33.0385910Z [36;1m    "_res11_index = sys.argv.index(_res11_old)\n"[0m
+2026-12-05T21:21:33.0386373Z [36;1m    "assert sys.argv[_res11_index - 1] == '-o' and _res11_index < sys.argv.index('--')\n"[0m
+2026-12-05T21:21:33.0386864Z [36;1m    "sys.argv[_res11_index] = 'faulthandler_timeout=540'\n"[0m
+2026-12-05T21:21:33.0387200Z [36;1m) + ci_check.PYTEST_CHILD[0m
+2026-12-05T21:21:33.0387725Z [36;1mprint('Mixed qualifier: diagnostic timeout=540s; owned-process deadline=600s; strict runner unchanged.', flush=True)[0m
+2026-12-05T21:21:33.0388288Z [36;1mraise SystemExit(ci_check.main())[0m
+2026-12-05T21:21:33.0388544Z [36;1mPY[0m
+2026-12-05T21:21:33.0388723Z [36;1mpython - <<'PY'[0m
+2026-12-05T21:21:33.0388929Z [36;1mimport json[0m
+2026-12-05T21:21:33.0389143Z [36;1mfrom pathlib import Path[0m
+2026-12-05T21:21:33.0389372Z [36;1mimport re[0m
+2026-12-05T21:21:33.0389584Z [36;1mroot = Path('res06-source-results')[0m
+2026-12-05T21:21:33.0389937Z [36;1mlog = (root / 'mixed-search.txt').read_text(encoding='utf-8')[0m
+2026-12-05T21:21:33.0390694Z [36;1mrows = re.findall(r'^PASS: scripts/qualification/res11/test_large_mixed_search_pages[.]py: junit_passed=([0-9]+), failed=0, skipped=0, pytest_exit=0,', log, re.M)[0m
+2026-12-05T21:21:33.0391493Z [36;1massert rows == ['5'], 'All five complete mixed-source scenarios must pass.'[0m
+2026-12-05T21:21:33.0392109Z [36;1mnames = ('publication', 'complete-pages', 'sparse-reopen', 'cancellation', 'isolation', 'legacy-boundary')[0m
+2026-12-05T21:21:33.0392926Z [36;1mreceipts = {name: json.loads((root / 'mixed-search' / (name + '.json')).read_text(encoding='utf-8')) for name in names}[0m
+2026-12-05T21:21:33.0393577Z [36;1massert all(receipt['status'] == 'PASS' for receipt in receipts.values())[0m
+2026-12-05T21:21:33.0394027Z [36;1massert receipts['publication']['sources'] == 504[0m
+2026-12-05T21:21:33.0394404Z [36;1massert receipts['publication']['foreign_sources'] == 4[0m
+2026-12-05T21:21:33.0394938Z [36;1massert receipts['publication']['formats'] == dict.fromkeys(('txt', 'pdf', 'docx', 'epub'), 126)[0m
+2026-12-05T21:21:33.0395491Z [36;1massert receipts['complete-pages']['exact_editions'] == 504[0m
+2026-12-05T21:21:33.0395964Z [36;1mprint('PASS: 508 real imports and all five bounded continuation scenarios.')[0m
+2026-12-05T21:21:33.0396538Z [36;1mPY[0m
+2026-12-05T21:21:33.0410253Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-05T21:21:33.0410645Z env:
+2026-12-05T21:21:33.0410814Z   PYTHONUTF8: 1
+2026-12-05T21:21:33.0411011Z   PYTHONUNBUFFERED: 1
+2026-12-05T21:21:33.0411228Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T21:21:33.0411472Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-05T21:21:33.0411727Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T21:21:33.0413563Z   HF_HUB_OFFLINE: 1
+2026-12-05T21:21:33.0413834Z   TRANSFORMERS_OFFLINE: 1
+2026-12-05T21:21:33.0414067Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-05T21:21:33.0414304Z   DO_NOT_TRACK: 1
+2026-12-05T21:21:33.0414587Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:21:33.0415047Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T21:21:33.0415491Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:21:33.0415904Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:21:33.0416295Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:21:33.0416899Z   PYTHONPATH: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src;D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:21:33.0417514Z   RES11_MIXED_SEARCH_REPORT: res06-source-results/mixed-search
+2026-12-05T21:21:33.0417827Z ##[endgroup]
+2026-12-05T21:21:33.1778083Z Mixed qualifier: diagnostic timeout=540s; owned-process deadline=600s; strict runner unchanged.
+2026-12-05T21:21:33.1779313Z RUN: required suite: scripts/qualification/res11/test_large_mixed_search_pages.py
+2026-12-05T21:31:26.5646062Z ============================= test session starts =============================
+2026-12-05T21:31:26.5647652Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe
+2026-12-05T21:31:26.5648743Z cachedir: .pytest_cache
+2026-12-05T21:31:26.5649509Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:31:26.5650238Z configfile: pyproject.toml
+2026-12-05T21:31:26.5650752Z collecting ... collected 5 items
+2026-12-05T21:31:26.5651131Z 
+2026-12-05T21:31:26.5652123Z scripts/qualification/res11/test_large_mixed_search_pages.py::test_every_mixed_publication_is_reachable_with_exact_source_authority PASSED [ 20%]
+2026-12-05T21:31:26.5654084Z scripts/qualification/res11/test_large_mixed_search_pages.py::test_empty_windows_reach_last_exact_source_after_reopen PASSED [ 40%]
+2026-12-05T21:31:26.5655994Z scripts/qualification/res11/test_large_mixed_search_pages.py::test_cancellation_keeps_previous_selection_and_retryable_cursor PASSED [ 60%]
+2026-12-05T21:31:26.5657937Z scripts/qualification/res11/test_large_mixed_search_pages.py::test_foreign_library_and_changed_collection_cannot_rebind_cursor PASSED [ 80%]
+2026-12-05T21:31:26.5693615Z scripts/qualification/res11/test_large_mixed_search_pages.py::test_legacy_guard_remains_and_exact_edition_search_still_works PASSED [100%]
+2026-12-05T21:31:26.5695316Z 
+2026-12-05T21:31:26.5695816Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-n17qw0as\junit.xml -
+2026-12-05T21:31:26.5696821Z ============================= slowest 5 durations =============================
+2026-12-05T21:31:26.5698263Z 578.06s setup    scripts/qualification/res11/test_large_mixed_search_pages.py::test_every_mixed_publication_is_reachable_with_exact_source_authority
+2026-12-05T21:31:26.5700327Z 12.63s call     scripts/qualification/res11/test_large_mixed_search_pages.py::test_every_mixed_publication_is_reachable_with_exact_source_authority
+2026-12-05T21:31:26.5702197Z 1.03s call     scripts/qualification/res11/test_large_mixed_search_pages.py::test_empty_windows_reach_last_exact_source_after_reopen
+2026-12-05T21:31:26.5704059Z 0.13s call     scripts/qualification/res11/test_large_mixed_search_pages.py::test_cancellation_keeps_previous_selection_and_retryable_cursor
+2026-12-05T21:31:26.5706274Z 0.09s call     scripts/qualification/res11/test_large_mixed_search_pages.py::test_foreign_library_and_changed_collection_cannot_rebind_cursor
+2026-12-05T21:31:26.5707638Z ======================== 5 passed in 592.93s (0:09:52) ========================
+2026-12-05T21:31:26.5708372Z Timeout (0:09:00)!
+2026-12-05T21:31:26.5708849Z Thread 0x00001be0 (most recent call first):
+2026-12-05T21:31:26.5710375Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src\carr_library\ingest\worker.py", line 815 in _invoke
+2026-12-05T21:31:26.5713249Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src\carr_library\ingest\worker.py", line 745 in _execute_request
+2026-12-05T21:31:26.5715099Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src\carr_library\ingest\worker.py", line 713 in _run_request
+2026-12-05T21:31:26.5716830Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src\carr_library\ingest\worker.py", line 642 in run_request
+2026-12-05T21:31:26.5718573Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src\carr_library\application.py", line 583 in resume_import
+2026-12-05T21:31:26.5720273Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src\carr_library\ingest\batches.py", line 582 in run
+2026-12-05T21:31:26.5721962Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src\carr_library\application.py", line 637 in run_import_batch
+2026-12-05T21:31:26.5723875Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res11\test_large_mixed_search_pages.py", line 89 in publish
+2026-12-05T21:31:26.5725930Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res11\test_large_mixed_search_pages.py", line 105 in corpus
+2026-12-05T21:31:26.5727769Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\fixtures.py", line 908 in call_fixture_func
+2026-12-05T21:31:26.5729511Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\fixtures.py", line 1202 in pytest_fixture_setup
+2026-12-05T21:31:26.5731246Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+2026-12-05T21:31:26.5732819Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+2026-12-05T21:31:26.5734381Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+2026-12-05T21:31:26.5735964Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\fixtures.py", line 1110 in execute
+2026-12-05T21:31:26.5737625Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\fixtures.py", line 627 in _get_active_fixturedef
+2026-12-05T21:31:26.5739325Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\fixtures.py", line 539 in getfixturevalue
+2026-12-05T21:31:26.5741010Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\fixtures.py", line 707 in _fillfixtures
+2026-12-05T21:31:26.5742590Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\python.py", line 1723 in setup
+2026-12-05T21:31:26.5744070Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py", line 523 in setup
+2026-12-05T21:31:26.5745656Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py", line 165 in pytest_runtest_setup
+2026-12-05T21:31:26.5747407Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+2026-12-05T21:31:26.5748992Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+2026-12-05T21:31:26.5750538Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+2026-12-05T21:31:26.5752007Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py", line 245 in <lambda>
+2026-12-05T21:31:26.5753839Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py", line 353 in from_call
+2026-12-05T21:31:26.5755231Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py", line 244 in call_and_report
+2026-12-05T21:31:26.5756886Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py", line 131 in runtestprotocol
+2026-12-05T21:31:26.5758885Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\runner.py", line 118 in pytest_runtest_protocol
+2026-12-05T21:31:26.5760595Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+2026-12-05T21:31:26.5762226Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+2026-12-05T21:31:26.5763743Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+2026-12-05T21:31:26.5765348Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\main.py", line 396 in pytest_runtestloop
+2026-12-05T21:31:26.5766973Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+2026-12-05T21:31:26.5768546Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+2026-12-05T21:31:26.5770078Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+2026-12-05T21:31:26.5771564Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\main.py", line 372 in _main
+2026-12-05T21:31:26.5773096Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\main.py", line 318 in wrap_session
+2026-12-05T21:31:26.5774706Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\main.py", line 365 in pytest_cmdline_main
+2026-12-05T21:31:26.5776340Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_execution.py", line 147 in _multicall
+2026-12-05T21:31:26.5777908Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_manager.py", line 183 in _hookexec
+2026-12-05T21:31:26.5779429Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pluggy\_caller.py", line 197 in __call__
+2026-12-05T21:31:26.5780982Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\_pytest\config\__init__.py", line 199 in main
+2026-12-05T21:31:26.5782126Z   File "<string>", line 161 in <module>
+2026-12-05T21:31:26.9865132Z PASS: scripts/qualification/res11/test_large_mixed_search_pages.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=593.81
+2026-12-05T21:31:26.9867938Z Required suites complete: 1; passed=1; failed=0
+2026-12-05T21:31:27.0353816Z PASS: 508 real imports and all five bounded continuation scenarios.
+2026-12-05T21:31:27.0655051Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-05T21:31:27.0655610Z with:
+2026-12-05T21:31:27.0656048Z   name: res06-composed-source-windows-2022-c5357fff5c3cf6352c72414c27bab5df95492ef4-1
+2026-12-05T21:31:27.0656660Z   path: carr-library/res06-source-results/
+carr-library/ci-results/
+
+2026-12-05T21:31:27.0657087Z   if-no-files-found: error
+2026-12-05T21:31:27.0657382Z   retention-days: 7
+2026-12-05T21:31:27.0657644Z   compression-level: 6
+2026-12-05T21:31:27.0657949Z   overwrite: false
+2026-12-05T21:31:27.0658210Z   include-hidden-files: false
+2026-12-05T21:31:27.0658494Z   archive: true
+2026-12-05T21:31:27.0658723Z env:
+2026-12-05T21:31:27.0658944Z   PYTHONUTF8: 1
+2026-12-05T21:31:27.0659191Z   PYTHONUNBUFFERED: 1
+2026-12-05T21:31:27.0659464Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-05T21:31:27.0659760Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-05T21:31:27.0660077Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-05T21:31:27.0660662Z   HF_HUB_OFFLINE: 1
+2026-12-05T21:31:27.0660931Z   TRANSFORMERS_OFFLINE: 1
+2026-12-05T21:31:27.0661204Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-05T21:31:27.0661475Z   DO_NOT_TRACK: 1
+2026-12-05T21:31:27.0661805Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:31:27.0662312Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-05T21:31:27.0662813Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:31:27.0663288Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:31:27.0663737Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-05T21:31:27.0664412Z   PYTHONPATH: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src;D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-05T21:31:27.0664997Z ##[endgroup]
+2026-12-05T21:31:27.2363112Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-05T21:31:27.2366568Z The least common ancestor is D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library. This will be the root directory of the artifact
+2026-12-05T21:31:27.2367321Z With the provided path, there will be 12 files uploaded
+2026-12-05T21:31:27.2371470Z Artifact name is valid!
+2026-12-05T21:31:27.2373187Z Root directory input is valid!
+2026-12-05T21:31:27.6218533Z Uploading artifact: res06-composed-source-windows-2022-c5357fff5c3cf6352c72414c27bab5df95492ef4-1.zip
+2026-12-05T21:31:27.6257119Z Beginning upload of artifact content to blob storage
+2026-12-05T21:31:28.0118647Z Uploaded bytes 17633
+2026-12-05T21:31:28.0842464Z Finished uploading artifact content to blob storage!
+2026-12-05T21:31:28.0844172Z SHA256 digest of uploaded artifact is 885681f9c2887f3585a69e2f5ab5602891ad770f8a189ef578949498c4f38009
+2026-12-05T21:31:28.0845140Z Finalizing artifact upload
+2026-12-05T21:31:28.6268076Z Artifact res06-composed-source-windows-2022-c5357fff5c3cf6352c72414c27bab5df95492ef4-1 successfully finalized. Artifact ID 15954457617
+2026-12-05T21:31:28.6269524Z Artifact res06-composed-source-windows-2022-c5357fff5c3cf6352c72414c27bab5df95492ef4-1 has been successfully uploaded! Final size is 17633 bytes. Artifact ID is 15954457617
+2026-12-05T21:31:28.6274082Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47568126595/artifacts/15954457617
+2026-12-05T21:31:28.6558794Z Post job cleanup.
+2026-12-05T21:31:28.8152272Z Post job cleanup.
+2026-12-05T21:31:29.0099139Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-05T21:31:29.0369833Z git version 2.56.1.windows.1
+2026-12-05T21:31:29.0426948Z Temporarily overriding HOME='D:\a\_temp\6b308872-6db7-48de-becb-6c580cebb898' before making global git config changes
+2026-12-05T21:31:29.0427905Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T21:31:29.0438380Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-05T21:31:29.0731878Z Removing SSH command configuration
+2026-12-05T21:31:29.0749777Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T21:31:29.1107063Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-05T21:31:29.5980399Z Removing HTTP extra header
+2026-12-05T21:31:29.5990152Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T21:31:29.6290561Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-05T21:31:30.1006842Z Removing includeIf entries pointing to credentials config files
+2026-12-05T21:31:30.1017680Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T21:31:30.1304374Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-05T21:31:30.6504101Z Cleaning up orphan processes

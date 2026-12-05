@@ -1,0 +1,49 @@
+{
+  "compare": {
+    "repository_full_name": "Oleksii-debug/AudioTacticalFPS",
+    "base": "c5357fff5c3cf6352c72414c27bab5df95492ef4",
+    "head": "5b071cd4034c44fbbed55a827828fb7259e5726d",
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "total_commits": 1,
+    "too_large": null,
+    "base_commit": {
+      "sha": "c5357fff5c3cf6352c72414c27bab5df95492ef4",
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/commits/c5357fff5c3cf6352c72414c27bab5df95492ef4",
+      "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c5357fff5c3cf6352c72414c27bab5df95492ef4"
+    },
+    "merge_base_commit": {
+      "sha": "c5357fff5c3cf6352c72414c27bab5df95492ef4",
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/commits/c5357fff5c3cf6352c72414c27bab5df95492ef4",
+      "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c5357fff5c3cf6352c72414c27bab5df95492ef4"
+    },
+    "files": [
+      {
+        "filename": ".github/workflows/res06-composed-source.yml",
+        "status": "modified",
+        "additions": 0,
+        "deletions": 1,
+        "changes": 1,
+        "previous_filename": null
+      }
+    ]
+  },
+  "commit": {
+    "sha": "5b071cd4034c44fbbed55a827828fb7259e5726d",
+    "parents": [
+      "c5357fff5c3cf6352c72414c27bab5df95492ef4"
+    ],
+    "tree": "3865f40a5bf28e251e7d1a2de29d8195c61645fe",
+    "message": "ci: preserve one deadline suite in the composed cloud gate\n\nRemove only this PR's redundantly added deadline selector. Current canonical b75481f already selects the complete module from #2445. Actual three-way merge with base 97ccbc2b and canonical 3e568dbad retains all 28 current selectors plus six new unique suites, with the deadline selected exactly once. Native cache/snapshot coverage is byte-identical.\n\nAll application, fixture, diagnostic, dependency and other workflow bytes remain unchanged. Preserve c535's existing CI under its original identity; no extra workflow dispatch.",
+    "files": [
+      {
+        "path": ".github/workflows/res06-composed-source.yml",
+        "sha": "bc6524e173f3a0abc643fd789c23d9f6edf138f5",
+        "additions": 0,
+        "deletions": 1,
+        "patch": "@@ -108,7 +108,6 @@ jobs:\n             tests/assistant/test_workflow_templates.py \\\n             tests/assistant/test_canonical_backup.py \\\n             tests/assistant/test_local_llm.py \\\n-            tests/assistant/test_execution_deadline.py \\\n             tests/search/test_source_pagination.py \\\n             tests/test_res06_effect_handoff.py \\\n             tests/test_res06_studio_result_callback.py \\"
+      }
+    ]
+  }
+}
