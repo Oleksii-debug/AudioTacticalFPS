@@ -57,11 +57,11 @@ def admitted_fixture(carrier):
         status="PASS", source_commit=carrier.PRODUCT, source_tree=carrier.TREE,
         control_commit=pin["control"], run_id=17, run_attempt=1,
         proof_commit=pin["proof_commit"],
-        source_scope="DECLARED_375_MODULE_COMPOSITION",
+        source_scope="DECLARED_380_MODULE_COMPOSITION",
         complete_repository_scope=False,
         original_totals={
-            "linux": dict(modules=338, passed=1000, failed=0, skipped=4),
-            "windows": dict(modules=372, passed=1200, failed=0, skipped=15)})
+            "linux": dict(modules=343, passed=1000, failed=0, skipped=4),
+            "windows": dict(modules=377, passed=1200, failed=0, skipped=15)})
     raw = carrier.encoded(receipt)
     pin.update(admission_bytes=len(raw), admission_sha256=sha256(raw).hexdigest())
     return plan, raw
@@ -223,8 +223,8 @@ def make_zip(path, entries, *, compression=zipfile.ZIP_STORED):
 def test_real_input_map_is_complete_without_native_acceptance(carrier):
     plan = fixed_plan(carrier)
     assert plan["scope"] == "PORTABLE_INSTALLED_BASE18_HY3_ONLY"
-    assert len(plan["payloads"]) == 589
-    assert sum(row["required_runtime"] is True for row in plan["payloads"]) == 498
+    assert len(plan["payloads"]) == 591
+    assert sum(row["required_runtime"] is True for row in plan["payloads"]) == 500
     assert plan["expected_dependencies"] == 18
     assert plan["new_hymt3_original_files"] == 19
     assert len(plan["fixed_source_files"]) == 16
@@ -779,7 +779,7 @@ def test_actual_source_recipe_reads_all585_exact_payloads(carrier, tmp_path):
 
     before = set(sys.modules)
     result = carrier.source_payloads(ROOT, plan, run, {})
-    assert len(result) == 589 and sum(row["required_runtime"] for row in result) == 498
+    assert len(result) == 591 and sum(row["required_runtime"] for row in result) == 500
     assert len(calls) == 1 and calls[0][0] == "carrier-source-inventory"
     assert calls[0][2]["timeout"] == 30
     assert carrier.PRODUCT in calls[0][1]
@@ -1096,7 +1096,7 @@ def test_installed_authority_refuses_wrong_product_scope_and_paths_before_loader
     program.mkdir()
     authority = dict(schema="hymt3-portable-installed-authority/1",
         scope=carrier.SCOPE, product_commit=carrier.PRODUCT, product_tree=carrier.TREE,
-        payloads=[{} for _ in range(589)],
+        payloads=[{} for _ in range(591)],
         logical_python=str(program / ".venv/Scripts/python.exe"),
         physical_python=str(program / "runtime/python.exe"))
     touched = []

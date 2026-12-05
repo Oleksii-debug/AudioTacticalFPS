@@ -367,3 +367,112 @@ def test_cancel_after_run_click_before_dispatch_never_submits(native_handlers):
         assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()
         assert 'before submitting' in e.controls['review'].GetValue()
     native_handlers.show(scenario)
+
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_interface_language_keeps_exact_reviewed_json_and_explicit_run(native_handlers, language):
+    e = native_handlers
+    e.frame.ui_language = language
+    literal = "Library {literal} & Україна"
+    draft = json.dumps({'schema': 'carr-assistant-plan/1',
+                        'steps': [{'tool': 'library.create', 'arguments': {'name': literal}}]},
+                       ensure_ascii=False)
+    def scenario(e):
+        assert e.dialog.ui_language == language
+        assert e.controls['instruction'].GetValue() == (
+            'List libraries' if language == 'en' else 'Покажи бібліотеки')
+        assert e.controls['preview'].name == (
+            'Preview plan' if language == 'en' else 'Переглянути план')
+        assert e.controls['run'].name == (
+            'Run / resume' if language == 'en' else 'Виконати / продовжити')
+        assert not e.controls['run'].enabled
+        e.controls['instruction'].ChangeValue(draft)
+        e.press('preview')
+        assert not e.controls['run'].enabled and not e.calls
+        e.finish()
+        shown = e.controls['review'].GetValue()
+        assert shown.startswith('LOCAL ONLY' if language == 'en' else 'ЛИШЕ ЛОКАЛЬНО')
+        reviewed, _ = json.JSONDecoder().raw_decode(shown[shown.index('{'):])
+        assert reviewed['steps'] == json.loads(draft)['steps']
+        assert e.controls['instruction'].GetValue() == draft
+        assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()
+        e.press('run')
+        assert e.app.workspaces() == ()
+        e.finish()
+        assert [row.name for row in e.app.workspaces()] == [literal]
+        assert len(AssistantService(e.app).jobs()) == 1 and not e.calls
+    e.show(scenario)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_localized_model_confirmation_keeps_literals_and_refusal_boundary(native_handlers, language):
+    e = native_handlers
+    e.frame.ui_language = language
+    e.approve = False
+    original_dialog = e.wx.MessageDialog
+    confirmations = []
+    def confirmation(parent, message, title, *args, **kwargs):
+        row = {'message': message, 'title': title}
+        confirmations.append(row)
+        dialog = original_dialog(parent, message, title, *args, **kwargs)
+        dialog.SetYesNoLabels = lambda yes, no: row.update(yes=yes, no=no)
+        return dialog
+    e.wx.MessageDialog = confirmation
+    literal = 'Мій дослівний {goal} & original'
+    def scenario(e):
+        e.controls['instruction'].ChangeValue(literal)
+        # Nested dialogs keep the language captured by this open assistant.
+        e.frame.ui_language = 'uk' if language == 'en' else 'en'
+        e.press('model')
+        assert len(confirmations) == 1
+        row = confirmations[0]
+        assert row['title'] == (
+            'Request a local proposal' if language == 'en' else 'Запитати локальну пропозицію')
+        assert row['yes'] == ('&Yes' if language == 'en' else 'Так (&Y)')
+        assert row['no'] == ('&No' if language == 'en' else 'Ні (&N)')
+        assert e.profile.endpoint in row['message'] and e.profile.model in row['message']
+        assert e.controls['instruction'].GetValue() == literal
+        assert not e.executor.pending and not e.calls and not e.controls['run'].enabled
+        assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()
+    e.show(scenario)
+
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('message', ['failed', '&Close', 'Plan preview cancelled.'])
+def test_backend_error_equal_to_caption_key_remains_literal(native_handlers, monkeypatch, language, message):
+    e = native_handlers
+    e.frame.ui_language = language
+    failure = ValueError(message)
+    def preview(self, *args, **kwargs):
+        raise failure
+    monkeypatch.setattr(AssistantService, 'preview', preview)
+    def scenario(e):
+        e.press('preview')
+        e.finish()
+        assert e.controls['review'].GetValue() == message
+        assert not e.controls['run'].enabled and not e.calls
+        assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()
+    e.show(scenario)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('message', ['failed', '&Close'])
+def test_result_message_remains_literal_with_localized_typed_status(native_handlers, monkeypatch, language, message):
+    e = native_handlers
+    e.frame.ui_language = language
+    resume = AssistantService.resume
+    def with_message(self, *args, **kwargs):
+        return replace(resume(self, *args, **kwargs), message=message)
+    monkeypatch.setattr(AssistantService, 'resume', with_message)
+    def scenario(e):
+        e.press('preview')
+        e.finish()
+        e.press('run')
+        e.finish()
+        shown = e.controls['review'].GetValue()
+        assert shown.startswith('complete:' if language == 'en' else 'завершено:')
+        assert shown.endswith('\n' + message)
+        assert len(AssistantService(e.app).jobs()) == 1 and not e.calls
+    e.show(scenario)

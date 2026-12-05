@@ -340,6 +340,18 @@ def _reserve_endpoint():
         yield reservation
 
 
+def _first_error(first, error, phase):
+    """Keep the authentic first failure; optional diagnostics cannot replace it."""
+    if first is None:
+        return error
+    if error is not first:
+        try:
+            BaseException.add_note(first, phase + ' also failed: ' + type(error).__name__)
+        except BaseException:
+            pass
+    return first
+
+
 class _Output:
     """Drain owned pipes continuously; bounded private memory, no prompt log file."""
     def __init__(self):
@@ -372,12 +384,22 @@ class _Output:
         thread.start()
 
     def finish(self, process):
+        first = None
         for thread in self.threads:
-            thread.join(timeout=5)
+            try:
+                thread.join(timeout=5)
+            except BaseException as error:
+                first = _first_error(first, error, 'Local model output reader join')
         if any(thread.is_alive() for thread in self.threads):
-            raise RuntimeError('The stopped model still has an unsettled output reader.')
+            error = RuntimeError('The stopped model still has an unsettled output reader.')
+            raise _first_error(first, error, 'Local model output reader settlement')
         for stream in (process.stdout, process.stderr):
-            stream.close()
+            try:
+                stream.close()
+            except BaseException as error:
+                first = _first_error(first, error, 'Local model stream close')
+        if first is not None:
+            raise first
 
     def snapshot(self):
         with self.lock:
@@ -412,6 +434,7 @@ def _ready():
 
 def _own_session(command, native, temporary, cancelled, on_ready, diagnostics):
     output, process = _Output(), None
+    first = None
     try:
         process = start_owned_process(command, cwd=native,
             env=_environment(native, temporary))
@@ -440,14 +463,25 @@ def _own_session(command, native, temporary, cancelled, on_ready, diagnostics):
                     on_ready(dict(endpoint=ENDPOINT, model_alias=MODEL, pid=process.pid,
                         source_lock_sha256=LOCK_SHA256, api_weight_attestation=False))
             time.sleep(.1)
+    except BaseException as error:
+        first = error
     finally:
         if process is not None:
             try:
                 stop_owned_process(process)
-            finally:
+            except BaseException as error:
+                first = _first_error(first, error, 'Local model owned-family stop')
+            try:
                 output.finish(process)
+            except BaseException as error:
+                first = _first_error(first, error, 'Local model output cleanup')
         if diagnostics is not None:
-            diagnostics(output.snapshot())
+            try:
+                diagnostics(output.snapshot())
+            except BaseException as error:
+                first = _first_error(first, error, 'Local model diagnostics')
+    if first is not None:
+        raise first
 
 
 def run(manifest, *, cancelled=lambda: False, on_ready=lambda info: None, diagnostics=None):

@@ -631,7 +631,7 @@ def test_actual_namespace_import_uses_only_catalog_directory_and_refuses_foreign
     declared = json.loads((SCRIPT.parent / probe.INPUT_NAME).read_text(encoding="utf-8"))["payloads"]
     actual_rows = [dict(row, path=str(PROJECT.parent / row["source_relative"])) for row in declared]
     files, namespaces = probe.origin_catalog(actual_rows)
-    assert len(files) == 498 and len(namespaces) == 13
+    assert len(files) == 500 and len(namespaces) == 13
     assert namespaces["carr_library.ingest"] == str(PROJECT / "src/carr_library/ingest")
 
 
@@ -714,7 +714,7 @@ def test_actual_held_source_inputs_include_empty_file_and_preserve_first_body_er
     complete_root = root / "complete-inputs"
     complete_root.mkdir()
     complete_rows = []
-    for index in range(602):
+    for index in range(604):
         path = complete_root / ("input-" + str(index) + ".bin")
         raw = b"" if index % 2 == 0 else b"held\n"
         path.write_bytes(raw)
@@ -729,9 +729,9 @@ def test_actual_held_source_inputs_include_empty_file_and_preserve_first_body_er
         complete_closed.append(str(path))
 
     with probe.held_inputs(complete_rows, complete_reader, lambda: False) as held:
-        assert held["files"] == 602
-        assert held["bytes"] == 301 * len(b"held\n")
-        assert len(complete_opened) == 602 and complete_closed == []
+        assert held["files"] == 604
+        assert held["bytes"] == 302 * len(b"held\n")
+        assert len(complete_opened) == 604 and complete_closed == []
         assert all(not stream.closed for _, stream in complete_opened)
     assert complete_closed == [row["path"] for row in reversed(complete_rows)]
     assert all(stream.closed for _, stream in complete_opened)
@@ -750,7 +750,7 @@ def test_actual_held_source_inputs_include_empty_file_and_preserve_first_body_er
 
     with pytest.raises(ValueError, match="held-input inventory"):
         with probe.held_inputs(complete_rows + [extra], forbidden_reader, forbidden_check):
-            raise AssertionError("The 603-row inventory was accepted.")
+            raise AssertionError("The 605-row inventory was accepted.")
     assert unexpected == [] and not Path(extra["path"]).exists()
 
 

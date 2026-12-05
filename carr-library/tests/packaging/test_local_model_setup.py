@@ -413,3 +413,238 @@ def test_pinned_archive_metadata_path_escape_is_refused(tmp_path):
     with pytest.raises(ValueError, match='unsafe member'):
         setup._unpack(archive, tmp_path, lock, lambda: False)
     assert not list(tmp_path.iterdir())
+
+
+def _finite_owned_teardown(tmp_path, *, body_error=None, failures=()):
+    """Real child/readers/owned stop; readiness and later faults are explicit seams."""
+    failures = frozenset(failures)
+    errors = {
+        'stop': OSError('later owned-family stop observation'),
+        'stdout': OSError('later stdout close'),
+        'stderr': RuntimeError('later stderr close'),
+        'diagnostics': ValueError('later diagnostics callback'),
+    }
+    command = [sys.executable, '-I', '-B', '-c',
+        'import time; print("HTTP server is listening, hostname: 127.0.0.1, '
+        'port: 18089, http threads: 1", flush=True); time.sleep(10)']
+    stopped = Event()
+    processes, outputs, streams, events, diagnostic_rows = [], [], {}, [], []
+    closed = {'stdout': 0, 'stderr': 0}
+    real_start, real_stop, real_output = setup.start_owned_process, setup.stop_owned_process, setup._Output
+
+    class Pipe:
+        def __init__(self, name, stream):
+            self.name, self.stream = name, stream
+
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+
+        def close(self):
+            # A close fault is delivered only after the real descriptor closes.
+            # No owner/reader has been substituted by this finite fixture.
+            assert len(processes) == len(outputs) == 1
+            assert processes[0]._carr_family_quiescent is True
+            assert not any(thread.is_alive() for thread in outputs[0].threads)
+            self.stream.close()
+            closed[self.name] += 1
+            events.append(self.name + '-close')
+            if self.name in failures:
+                raise errors[self.name]
+
+    def start(*args, **kwargs):
+        process = real_start(*args, **kwargs)
+        processes.append(process)
+        for name in ('stdout', 'stderr'):
+            streams[name] = getattr(process, name)
+            setattr(process, name, Pipe(name, streams[name]))
+        return process
+
+    def output():
+        value = real_output()
+        outputs.append(value)
+        return value
+
+    def ready(info):
+        assert len(processes) == 1 and info['pid'] == processes[0].pid
+        assert info['endpoint'] == setup.ENDPOINT and info['model_alias'] == setup.MODEL
+        assert processes[0].poll() is None
+        events.append('ready')
+        if body_error is not None:
+            raise body_error
+        stopped.set()
+
+    def stop(process):
+        assert len(processes) == 1 and process is processes[0]
+        events.append('stop-enter')
+        result = real_stop(process)
+        assert process.poll() is not None and process._carr_family_quiescent is True
+        events.append('stop-settled')
+        if 'stop' in failures:
+            raise errors['stop']
+        return result
+
+    def diagnostics(raw):
+        assert type(raw) is bytes
+        assert b'HTTP server is listening, hostname: 127.0.0.1, port: 18089,' in raw
+        assert len(processes) == 1 and processes[0]._carr_family_quiescent is True
+        assert all(stream.closed for stream in streams.values())
+        assert not any(thread.is_alive() for thread in outputs[0].threads)
+        diagnostic_rows.append(raw)
+        events.append('diagnostics')
+        if 'diagnostics' in failures:
+            raise errors['diagnostics']
+
+    first = None
+    observed = None
+    try:
+        with patch.object(setup, 'start_owned_process', start), patch.object(
+                setup, 'stop_owned_process', stop), patch.object(setup, '_Output', output), patch.object(
+                setup, '_ready', return_value=True) as readiness:
+            try:
+                setup._own_session(command, tmp_path, tmp_path, stopped.is_set, ready, diagnostics)
+            except BaseException as error:
+                first = error
+            # Record the actual production boundary before any test safety cleanup.
+            observed = {
+                'processes': len(processes), 'outputs': len(outputs),
+                'pid': processes[0].pid if processes else None,
+                'returncode': processes[0].poll() if processes else None,
+                'family_settled': bool(processes and
+                    getattr(processes[0], '_carr_family_quiescent', False)),
+                'streams_closed': {name: stream.closed for name, stream in streams.items()},
+                'reader_count': len(outputs[0].threads) if outputs else 0,
+                'readers_settled': bool(outputs and
+                    not any(thread.is_alive() for thread in outputs[0].threads)),
+                'readiness_calls': readiness.call_count,
+            }
+    finally:
+        # A regression failure must not leave this test's ordinary child behind.
+        # These guards cannot repair the observations/assertions above.
+        for process in processes:
+            if not getattr(process, '_carr_family_quiescent', False):
+                real_stop(process)
+        for captured in outputs:
+            for thread in captured.threads:
+                if thread.ident is not None:
+                    thread.join(timeout=5)
+        for stream in streams.values():
+            if not stream.closed:
+                stream.close()
+    assert observed['processes'] == observed['outputs'] == 1
+    assert observed['pid'] > 0 and observed['returncode'] is not None
+    assert observed['family_settled'] is True
+    assert observed['streams_closed'] == {'stdout': True, 'stderr': True}
+    assert observed['reader_count'] == 2 and observed['readers_settled'] is True
+    assert observed['readiness_calls'] == 1
+    assert closed == {'stdout': 1, 'stderr': 1}
+    assert events == ['ready', 'stop-enter', 'stop-settled',
+                      'stdout-close', 'stderr-close', 'diagnostics']
+    assert len(diagnostic_rows) == 1
+    assert setup.START_SECONDS == 300
+    return first, errors
+
+
+@pytest.mark.parametrize('body_type', [OSError, KeyboardInterrupt, SystemExit],
+                         ids=['ordinary-error', 'keyboard-interrupt', 'system-exit'])
+@pytest.mark.parametrize('failure', ['stop', 'streams', 'diagnostics'])
+def test_authentic_body_error_survives_owned_teardown(tmp_path, body_type, failure):
+    first = body_type('authentic local-model callback failure')
+    failures = ({'stdout', 'stderr', 'diagnostics'} if failure == 'streams'
+                else {failure, 'diagnostics'})
+    actual, errors = _finite_owned_teardown(tmp_path, body_error=first, failures=failures)
+    assert actual is first
+    notes = first.__notes__
+    assert 'Local model diagnostics also failed: ValueError' in notes
+    if failure == 'stop':
+        assert 'Local model owned-family stop also failed: OSError' in notes
+    elif failure == 'streams':
+        assert 'Local model output cleanup also failed: OSError' in notes
+        assert errors['stdout'].__notes__ == ['Local model stream close also failed: RuntimeError']
+
+
+@pytest.mark.parametrize('failure', ['stop', 'stdout', 'stderr', 'diagnostics'])
+def test_first_teardown_error_is_not_silenced_after_clean_cancel(tmp_path, failure):
+    failures = ({'stdout', 'stderr', 'diagnostics'} if failure == 'stdout'
+                else {failure, 'diagnostics'})
+    actual, errors = _finite_owned_teardown(tmp_path, failures=failures)
+    assert actual is errors[failure]
+    if failure != 'diagnostics':
+        assert 'Local model diagnostics also failed: ValueError' in actual.__notes__
+    if failure == 'stdout':
+        assert 'Local model stream close also failed: RuntimeError' in actual.__notes__
+
+
+def test_optional_teardown_note_never_replaces_authentic_body(tmp_path):
+    first = OSError('authentic local-model callback failure with existing notes')
+    first.__notes__ = 'an existing non-list notes value'
+    actual, _ = _finite_owned_teardown(tmp_path, body_error=first,
+                                      failures=('stop', 'stdout', 'stderr', 'diagnostics'))
+    assert actual is first
+    assert actual.__notes__ == 'an existing non-list notes value'
+
+
+
+@pytest.mark.parametrize('failed_reader', [1, 2], ids=['first-reader', 'second-reader'])
+def test_reader_start_failure_preserves_error_and_closes_both_owned_pipes(tmp_path, failed_reader):
+    """A real owned child and any started reader settle before safety cleanup."""
+    first = RuntimeError('authentic local-model output thread start failure')
+    real_start, real_stop, real_output = setup.start_owned_process, setup.stop_owned_process, setup._Output
+    real_thread_start = setup.threading.Thread.start
+    processes, outputs, diagnostic_rows = [], [], []
+    starts = 0
+    def start(*args, **kwargs):
+        process = real_start(*args, **kwargs)
+        processes.append(process)
+        return process
+    def output():
+        value = real_output()
+        outputs.append(value)
+        return value
+    def thread_start(thread):
+        nonlocal starts
+        if thread.name == 'local-model-output':
+            starts += 1
+            if starts == failed_reader:
+                raise first
+        return real_thread_start(thread)
+    command = [sys.executable, '-I', '-B', '-c',
+               'import time; print("finite reader-start case", flush=True); time.sleep(10)']
+    actual, observed = None, None
+    try:
+        with patch.object(setup, 'start_owned_process', start), patch.object(
+                setup, '_Output', output), patch.object(
+                setup.threading.Thread, 'start', thread_start):
+            try:
+                setup._own_session(command, tmp_path, tmp_path, lambda: False,
+                    lambda info: pytest.fail('No readiness callback is reachable after reader startup failure.'),
+                    diagnostic_rows.append)
+            except BaseException as error:
+                actual = error
+            process, captured = processes[0], outputs[0]
+            observed = {
+                'family_settled': getattr(process, '_carr_family_quiescent', False),
+                'returncode': process.poll(),
+                'stdout_closed': process.stdout.closed,
+                'stderr_closed': process.stderr.closed,
+                'readers_settled': not any(thread.is_alive() for thread in captured.threads),
+                'reader_count': len(captured.threads),
+            }
+    finally:
+        for process in processes:
+            if not getattr(process, '_carr_family_quiescent', False):
+                real_stop(process)
+        for captured in outputs:
+            for thread in captured.threads:
+                if thread.ident is not None:
+                    thread.join(timeout=5)
+        for process in processes:
+            for stream in (process.stdout, process.stderr):
+                if not stream.closed:
+                    stream.close()
+    assert actual is first and starts == failed_reader
+    assert len(processes) == len(outputs) == 1
+    assert observed['family_settled'] is True and observed['returncode'] is not None
+    assert observed['stdout_closed'] is True and observed['stderr_closed'] is True
+    assert observed['readers_settled'] is True and observed['reader_count'] == failed_reader
+    assert len(diagnostic_rows) == 1 and type(diagnostic_rows[0]) is bytes
+    assert 'Local model output cleanup also failed: RuntimeError' in first.__notes__

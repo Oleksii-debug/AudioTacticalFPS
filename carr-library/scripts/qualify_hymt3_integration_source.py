@@ -22,10 +22,10 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "tests/hymt3_integration_source_cases.json"
-MANIFEST_BLOB = "cb2bb1539b61c37d4eec70e8f073b13fd8ccd0e6"
-PROBE_BLOB = "3d7e4054a30a2c302325f5df2cd82d811598c938"
-SOURCE_BRANCH = "verification/hymt3-installed-final-product-source-20261204"
-NATIVE_BRANCH = "verification/hymt3-installed-final-product-native-20261204"
+MANIFEST_BLOB = "164067fe4fb42722046f1a26e9187dc3b8f291c9"
+PROBE_BLOB = "dbe66fba29421e4a0967f3dbac60f2356e0c8357"
+SOURCE_BRANCH = "verification/hymt3-installed-final-ui-source-20261205"
+NATIVE_BRANCH = "verification/hymt3-installed-final-ui-native-20261205"
 TOTAL_SECONDS = 1800
 MAX_FRAME = 16384
 CHUNK = 6144
@@ -159,8 +159,8 @@ def inventory(probe, physical_root):
         files[row["path"]] = dict(path=str(path), **probe.identity(value))
     plan_raw = probe.read_original(ROOT / "scripts/hymt3_integration_carrier_inputs.json", 512 * 1024)
     plan = probe.decode(plan_raw)
-    require(plan["product"] == manifest["product"] and len(plan["payloads"]) == 589
-            and sum(row["required_runtime"] is True for row in plan["payloads"]) == 498,
+    require(plan["product"] == manifest["product"] and len(plan["payloads"]) == 591
+            and sum(row["required_runtime"] is True for row in plan["payloads"]) == 500,
             "The complete current source payload catalog changed.")
     catalog = []
     for row in plan["payloads"]:
@@ -206,7 +206,7 @@ def compile_inputs(probe, catalog, files):
                 "An actual compilation input changed.")
         compile(raw, path, "exec", dont_inherit=True)
         result.append(dict(path=path, **probe.identity(raw)))
-    require(len(result) == 513, "All 513 exact compilation inputs are required.")
+    require(len(result) == 515, "All 515 exact compilation inputs are required.")
     return result
 
 
@@ -579,7 +579,7 @@ def qualify(physical_root, output_root):
             whole_modules=2, compiled_count=len(compiled), runtime=before_runtime,
             checkouts_before=before, checkouts_after=after, commands={} if owner is None else owner.records,
             application_build="NOT_RUN", application_install="NOT_RUN", model_acquisition="NOT_RUN",
-            native_inference="NOT_RUN", complete_product_acceptance="UNBOUND_SEPARATE_FULL375",
+            native_inference="NOT_RUN", complete_product_acceptance="UNBOUND_SEPARATE_FULL380",
             error=None if first is None else dict(type=type(first).__name__, message=str(first),
                                                 notes=list(getattr(first, "__notes__", ()))))
         try:

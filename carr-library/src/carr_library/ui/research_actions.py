@@ -122,10 +122,14 @@ def close_dialog_button(parent, dialog, wx):
 class NativeDialogs:
     """Small keyboard-accessible dialogs, imported lazily for headless tests."""
 
-    def fields(self, parent, title, fields, explanation=''):
+    def fields(self, parent, title, fields, explanation='', *, interface_language=None):
         import wx
 
+        if interface_language not in (None, 'en', 'uk'):
+            raise ValueError('The dialog interface language must be en or uk.')
         dialog = wx.Dialog(parent, title=title, size=(650, 560))
+        if interface_language is not None:
+            dialog.ui_language = interface_language
         controls = {}
         try:
             layout = wx.BoxSizer(wx.VERTICAL)
@@ -145,7 +149,7 @@ class NativeDialogs:
             layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL),
                        0, wx.ALIGN_RIGHT | wx.ALL, 8)
             dialog.SetSizer(layout)
-            localize_dialog_buttons(dialog, parent, wx)
+            localize_dialog_buttons(dialog, dialog if interface_language is not None else parent, wx)
             dialog.SetEscapeId(wx.ID_CANCEL)
             first = next(iter(controls.values()))
             first.SetFocus()
