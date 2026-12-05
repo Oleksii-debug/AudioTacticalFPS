@@ -156,9 +156,9 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
     def emit(kind, fragment, start, level=0):
         if not fragment:
             return
-        if markdown and kind in ('paragraph', 'heading'):
+        if kind in ('paragraph', 'heading'):
             from .translation_literals import inline_parts
-            pieces = inline_parts(fragment, cancelled=cancelled)
+            pieces = inline_parts(fragment, cancelled=cancelled, markdown=markdown)
             if any(literal for literal, _ in pieces):
                 for literal, part in pieces:
                     emit_raw('literal' if literal else kind, part, start, 0 if literal else level)
@@ -503,16 +503,28 @@ def _html_sections(sections, *, cancelled):
         cursor = boundary
 
 
-def export_structure(document, receipts, *, cancelled=lambda: False, splitter=None):
+def export_structure(document, receipts, *, cancelled=lambda: False, splitter=None,
+                     source_language=None, target_language=None):
+    # Language tags describe the selected direction, not a linguistic quality
+    # assessment. Automatic source detection can vary per chunk; do not guess.
+    tagged = source_language is not None or target_language is not None
+    if tagged:
+        from .translation_local import language
+        source_language = language(source_language, auto=True)
+        target_language = language(target_language)
+
+    def lang_attr(value):
+        return ' lang="' + html.escape(value, quote=True) + '"' if tagged else ''
+
     result = section_results(document, receipts, cancelled=cancelled, splitter=splitter)
     _structure_stop(cancelled)
     payload = {'schema': 'carr-structured-translation-export/1', 'documents': result,
                'source_is_immutable': True, 'quotation_authority': False}
-    lines = ['<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title>'
+    lines = ['<!doctype html><html' + lang_attr('en') + '><head><meta charset="utf-8"><title>Translation derivative</title>'
              '</head><body><p>Machine translation derivative; original source retained.</p>']
     for item in result:
         _structure_stop(cancelled)
-        lines.append('<article><h1>' + html.escape(item['title']) + '</h1>')
+        lines.append('<article><h1' + lang_attr('') + '>' + html.escape(item['title']) + '</h1>')
         for section in _html_sections(item['sections'], cancelled=cancelled):
             _structure_stop(cancelled)
             if section['kind'] == 'literal':
@@ -521,9 +533,14 @@ def export_structure(document, receipts, *, cancelled=lambda: False, splitter=No
                 tag = 'pre'
             else:
                 tag = 'h' + str(section['level']) if section['kind'] == 'heading' else 'p'
-            lines.append('<section><' + tag + '>' + html.escape(section['translated'])
-                         + '</' + tag + '><details><summary>Original</summary><pre>'
-                         + html.escape(section['text']) + '</pre></details></section>')
+            literal = section['kind'] == 'literal'
+            translated_lang = '' if literal else target_language
+            original_lang = '' if literal or source_language == 'auto' else source_language
+            lines.append('<section' + lang_attr(translated_lang) + '><' + tag + '>'
+                         + html.escape(section['translated']) + '</' + tag + '><details'
+                         + lang_attr('en') + '><summary>Original</summary><pre'
+                         + lang_attr(original_lang) + '>' + html.escape(section['text'])
+                         + '</pre></details></section>')
         lines.append('</article>')
     lines.append('</body></html>')
     _structure_stop(cancelled)
