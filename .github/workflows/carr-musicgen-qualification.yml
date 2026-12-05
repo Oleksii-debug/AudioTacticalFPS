@@ -3,7 +3,7 @@
 name: CARR optional real MusicGen CPU qualification
 on:
   push:
-    branches: [resonance/res05-real-musicgen-cpu-20261203, resonance/res05-musicgen-measured-20261203]
+    branches: [resonance/res05-real-musicgen-cpu-20261203, resonance/res05-musicgen-measured-20261203, res05/musicgen-continuation-083c2f0]
     paths:
       - carr-library/scripts/musicgen_qualification.py
       - carr-library/src/carr_library/audio/model_manifest.py
@@ -22,9 +22,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   musicgen-cpu:
-    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/resonance/res05-real-musicgen-cpu-20261203' || github.ref == 'refs/heads/resonance/res05-musicgen-measured-20261203')) || inputs.accept_nc_weights == true }}
+    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/resonance/res05-real-musicgen-cpu-20261203' || github.ref == 'refs/heads/resonance/res05-musicgen-measured-20261203' || github.ref == 'refs/heads/res05/musicgen-continuation-083c2f0')) || inputs.accept_nc_weights == true }}
     runs-on: ubuntu-22.04
-    timeout-minutes: 30
+    timeout-minutes: ${{ github.ref == 'refs/heads/res05/musicgen-continuation-083c2f0' && 130 || 30 }}
     env:
       OMP_NUM_THREADS: '2'
       MKL_NUM_THREADS: '2'
@@ -82,10 +82,13 @@ jobs:
           python -B carr-library/scripts/musicgen_qualification.py prepare-assets \
             --source-root "$GITHUB_WORKSPACE/carr-library" --root "$RUNNER_TEMP/carr-musicgen-install" \
             --accept-personal-noncommercial
+          worker_timeout=600
+          if [[ "$GITHUB_REF" == "refs/heads/res05/musicgen-continuation-083c2f0" ]]; then worker_timeout=3600; fi
           python -B carr-library/scripts/musicgen_qualification.py manifest \
             --source-root "$GITHUB_WORKSPACE/carr-library" --root "$RUNNER_TEMP/carr-musicgen-install" \
-            --accept-personal-noncommercial
+            --accept-personal-noncommercial --worker-timeout-seconds "$worker_timeout"
       - name: Render genuine two-second neural audio through the existing adapter offline
+        if: github.ref != 'refs/heads/res05/musicgen-continuation-083c2f0'
         shell: bash
         run: |
           set -euo pipefail
@@ -97,4 +100,17 @@ jobs:
             "$GITHUB_WORKSPACE/carr-library/scripts/musicgen_qualification.py" render \
             --source-root "$GITHUB_WORKSPACE/carr-library" --root "$RUNNER_TEMP/carr-musicgen-install" \
             --output "$RUNNER_TEMP/carr-musicgen-output/sample.wav"
+      - name: Render, cancel and resume the minimum two-window MusicGen score offline
+        if: github.ref == 'refs/heads/res05/musicgen-continuation-083c2f0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            env -i PATH=/usr/bin:/bin LANG=C.UTF-8 \
+            LD_LIBRARY_PATH="$RUNNER_TEMP/carr-musicgen-install/runtime/lib" \
+            OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 \
+            "$RUNNER_TEMP/carr-musicgen-install/runtime/bin/python3.11" -I -B \
+            "$GITHUB_WORKSPACE/carr-library/scripts/musicgen_qualification.py" render-continuation \
+            --source-root "$GITHUB_WORKSPACE/carr-library" --root "$RUNNER_TEMP/carr-musicgen-install" \
+            --output "$RUNNER_TEMP/carr-musicgen-output/continuation.wav"
       # Deliberately no upload-artifact, cache save, public WAV, or model archive.
