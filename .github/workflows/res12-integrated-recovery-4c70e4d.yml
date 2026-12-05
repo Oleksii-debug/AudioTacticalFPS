@@ -1,0 +1,130 @@
+name: RES12 integrated cross-route recovery 4c70e4d
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-integrated-recovery-4c70e4d.yml']
+permissions:
+  contents: read
+jobs:
+  pending:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4c70e4d96728033c894e94e574a5ff3f4e7a58d5
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact source, dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res12-native-results
+          test "$(git rev-parse HEAD)" = 4c70e4d96728033c894e94e574a5ff3f4e7a58d5
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/pending_backup.py)" = 77920827f64971160818516f5be6c8e24134402e
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_combined_final_settlement.py)" = 8ca6a5f3fd919aac3e7e67df710f45a6b5c0282f
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/library_backup.py)" = 0396632bfd8680c11757a94118a2b750538cdcf6
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_pending_digest_settlement.py)" = cd0fc8b5c78b606675a1815cdf79dfb398821533
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 63b7e39e9a67fdc6e60a9c2efdd2385681aec1ec
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_cache_final_digest.py)" = 25f5446811183f0c01039ad2d3701c3370ab023d
+          git rev-parse HEAD > res12-native-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-native-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0 zstandard==0.25.0 pytesseract==0.3.13
+          else
+            python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+          fi
+          python - <<'PY'
+          import importlib.metadata as m
+          import os
+          from pathlib import Path
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application installation is prohibited in this source gate.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-native-results/dependencies.json
+      - name: Integrated publication and cache
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 4c70e4d96728033c894e94e574a5ff3f4e7a58d5
+          python -m pytest -ra -q tests/storage/test_res12_combined_final_settlement.py tests/storage/test_res12_pending_digest_settlement.py tests/audio/test_res12_cache_final_digest.py tests/storage/test_res12_real_complete_graph.py tests/storage/test_backup_unified_audio.py tests/storage/test_complete_pending_backup.py tests/storage/test_res12_final_pending_recheck.py tests/audio/test_res12_restore_tree_integrity.py tests/ui/test_save_all.py tests/ui/test_save_all_receipt_delivery.py --junitxml=res12-native-results/integrated.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/integrated.xml').getroot().findall('.//testcase')
+          assert cases
+          assert not any(c.find('failure') is not None or c.find('error') is not None for c in cases)
+          print('Collected:', len(cases), 'Skipped:', sum(c.find('skipped') is not None for c in cases))
+          PY
+      - name: Import and OCR checkpoints
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 4c70e4d96728033c894e94e574a5ff3f4e7a58d5
+          python -m pytest -ra -q tests/ingest/test_res10_batch_crash_matrix.py tests/ingest/test_res12_sqlite_commit_death.py tests/ingest/test_res10_checkpoint_canonical.py tests/ingest/test_res10_v5_receipts.py tests/extract/test_res10_ocr_staging_identity.py tests/extract/test_res10_ocr_admission.py tests/storage/test_pending_backup_ocr.py tests/storage/test_automatic_ocr_backup.py --junitxml=res12-native-results/import-ocr.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/import-ocr.xml').getroot().findall('.//testcase')
+          assert cases
+          assert not any(c.find('failure') is not None or c.find('error') is not None for c in cases)
+          print('Collected:', len(cases), 'Skipped:', sum(c.find('skipped') is not None for c in cases))
+          PY
+      - name: Transcription and translation recovery
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 4c70e4d96728033c894e94e574a5ff3f4e7a58d5
+          python -m pytest -ra -q tests/test_res07_checkpoint_publication.py tests/test_res07_receipt_cancel_admission.py tests/test_res07_receipt_namespace.py tests/storage/test_res12_transcription_crash_links.py tests/storage/test_transcription_backup.py tests/assistant/test_res09_resume_admission.py tests/assistant/test_res09_resume_catalog.py tests/assistant/test_res12_translation_preflight.py tests/storage/test_translation_structure_backup.py --junitxml=res12-native-results/language.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/language.xml').getroot().findall('.//testcase')
+          assert cases
+          assert not any(c.find('failure') is not None or c.find('error') is not None for c in cases)
+          print('Collected:', len(cases), 'Skipped:', sum(c.find('skipped') is not None for c in cases))
+          PY
+      - name: Cache process death, protected archive and publication
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 4c70e4d96728033c894e94e574a5ff3f4e7a58d5
+          python -m pytest -ra -q tests/audio/test_res12_cache_native_death.py tests/audio/test_res12_chunk_recovery.py tests/audio/test_res12_cache_receipt_create_only.py tests/audio/test_res12_cache_io_failure.py tests/audio/test_res12_publication_digest.py tests/sync/test_res12_vault_native_recovery.py tests/sync/test_res12_protected_archive.py tests/sync/test_res12_portable_component_graph.py tests/sync/test_res12_pending_transfer.py --junitxml=res12-native-results/durability.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/durability.xml').getroot().findall('.//testcase')
+          assert cases
+          assert not any(c.find('failure') is not None or c.find('error') is not None for c in cases)
+          print('Collected:', len(cases), 'Skipped:', sum(c.find('skipped') is not None for c in cases))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-integrated-4c70e4d-${{ matrix.os }}
+          path: carr-library/res12-native-results/
