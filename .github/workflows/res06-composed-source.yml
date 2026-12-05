@@ -111,7 +111,27 @@ jobs:
             tests/assistant/test_res06_voice_availability.py \
             tests/assistant/test_res06_modal_proposal_authority.py \
             tests/assistant/test_res06_voice_review_metadata.py \
+            tests/assistant/test_res06_artifact_receipts.py \
+            tests/assistant/test_res06_cross_receipt.py \
+            tests/assistant/test_execution_deadline.py \
+            tests/assistant/test_resume_control_ownership.py \
+            tests/assistant/test_scheduling.py \
+            tests/assistant/test_scheduling_handlers.py \
+            tests/assistant/test_planning_handlers.py \
+            tests/audio/test_res12_cache_final_inventory.py \
+            tests/audio/test_res12_cache_native_stamps.py \
             2>&1 | tee res06-source-results/offline.txt
+      - name: Preserve the complete platform-specific cache and file-read contracts
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Windows ]; then
+            python -B scripts/ci_check.py tests/audio/test_res12_cache_final_digest.py \
+              2>&1 | tee res06-source-results/cache-native.txt
+          else
+            python -B scripts/ci_check.py tests/audio/test_res12_audio_snapshot_reads.py \
+              2>&1 | tee res06-source-results/snapshot-posix.txt
+          fi
       - name: Require the explicit numeric-loopback review and refusal fixture
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: |

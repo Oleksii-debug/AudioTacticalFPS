@@ -9,6 +9,8 @@ import os
 from pathlib import Path
 import shutil
 import tempfile
+from threading import Event
+from types import MethodType
 from uuid import uuid4
 
 from ..backup_files import local_path, optional_present, regular
@@ -36,6 +38,27 @@ def _notify(callback, done, total, state):
         except Exception:
             # Progress is observation; it cannot replace the actual outcome.
             pass
+
+
+def _cancellation_queries(cancelled, content_cancelled):
+    """Keep arbitrary observers outside the final content-validation fence.
+
+    ``content_cancelled`` is an explicit pure cancellation query: it may read
+    stop/session state, but must not mutate media or library files. It remains
+    responsive throughout final streaming reads. A direct, unmodified
+    threading.Event.is_set is also safe without a separate query. Other legacy
+    callbacks run before that fence; their side effects require the final
+    content pass, so they cannot themselves be polled during it.
+    """
+    if content_cancelled is None:
+        if (type(cancelled) is MethodType and type(cancelled.__self__) is Event
+                and cancelled.__func__ is Event.is_set):
+            content_cancelled = cancelled
+        else:
+            content_cancelled = lambda: False
+    if not callable(content_cancelled):
+        raise TypeError('Content cancellation must be a pure callable query.')
+    return lambda: content_cancelled() or cancelled(), content_cancelled
 
 
 def read_definition(job):
