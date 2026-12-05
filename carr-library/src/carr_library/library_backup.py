@@ -1027,6 +1027,11 @@ def _database_digest(path, cancelled):
     return sha256_file(path, cancelled=stopping)
 
 
+def _needs_final_library_digest():
+    """Native Windows timestamps can coincide for distinct payload bytes."""
+    return os.name == 'nt'
+
+
 def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *,
                                other_roots=(), output_directories=(), cancelled):
     """Re-admit the published catalog, originals and sidecars before commit.
@@ -1066,7 +1071,7 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
             raise RestoreError('published library payload changed during verification') from exc
         if actual != entry['sha256']:
             raise RestoreError('published library payload digest mismatch')
-        checked.append((path, inspect, _identity(before), stamp))
+        checked.append((path, inspect, _identity(before), stamp, entry['sha256']))
 
     def directory_identity(path):
         info = _plain(path, directory=True)
@@ -1112,8 +1117,8 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
             raise RestoreError('published library root inventory mismatch')
     # Complete cancellable work first. A Stop callback may dispatch a writer;
     # do not invoke one between the final admission of different members.
-    def settle():
-        """Re-admit the same hashed members without calling the external Stop."""
+    def settle_metadata():
+        """Re-admit the captured namespace and identities without external Stop."""
         if (directory_identity(root) != root_identity
                 or directory_identity(originals) != originals_identity
                 or original_names(check=lambda: None) != expected_names):
@@ -1126,13 +1131,33 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
                                  output_directories=output_directories)
             if {path.name for path in _children(root, len(expected_roots) + 1)} != expected_roots:
                 raise RestoreError('published library root inventory changed during verification')
-        for path, inspect, identity, stamp in checked:
+        for path, inspect, identity, stamp, expected in checked:
             before = inspect(path)
             if _identity(before) != identity or native_stamp(path, before) != stamp:
                 raise RestoreError('published library payload changed during final verification')
 
+    def settle():
+        settle_metadata()
+        if _needs_final_library_digest():
+            # A late write can preserve both the ordinary stat tuple and NTFS
+            # change time. Re-read one member at a time after the last external
+            # Stop callback, using the existing bounded verified reader.
+            for path, inspect, identity, stamp, expected in checked:
+                before = inspect(path)
+                if _identity(before) != identity:
+                    raise RestoreError('published library payload changed during final verification')
+                try:
+                    actual = sha256_file(path, expected_identity=file_identity(before))
+                except (ValueError, RuntimeError) as exc:
+                    raise RestoreError('published library payload changed during final verification') from exc
+                if actual != expected:
+                    raise RestoreError('published library payload changed during final verification')
+            settle_metadata()
+
     stopping()
-    settle()
+    # Do not duplicate the final content pass here: callers still need to
+    # settle the pending import component and dispatch their last Stop.
+    settle_metadata()
     return settle
 
 
@@ -1634,7 +1659,8 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                     raise InterruptedError('Library backup cancelled before manifest publication.')
                 # The last external callback may dispatch a writer to either
                 # component. Settle both captured inventories before commit,
-                # without rehashing originals or dispatching another callback.
+                # without dispatching another callback. Windows performs one
+                # final streaming digest pass to detect timestamp collisions.
                 settle_payloads()
                 settle_pending()
                 _publish_verified_payload(stage / MANIFEST, destination / MANIFEST,
