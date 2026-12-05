@@ -27,7 +27,8 @@ class DesktopEvidencePanel(EvidencePanel):
         self.Bind(wx.EVT_WINDOW_DESTROY, self._recovery_destroy)
         self.note.Bind(wx.EVT_TEXT, self._recovery_edited)
         recover = wx.Button(self, label=self._tr('Recover research note draft...'))
-        recover.SetName(self._tr('Recover or discard a locally saved research note draft'))
+        self._label_control(recover, 'Recover research note draft...')
+        self._name_control(recover, 'Recover or discard a locally saved research note draft')
         recover.Bind(wx.EVT_BUTTON, self.recover_draft)
         self.GetSizer().Add(recover, 0, wx.ALL, 3)
 
@@ -64,7 +65,7 @@ class DesktopEvidencePanel(EvidencePanel):
             self._recovery_owned = store.checkpoint(row, note,
                 expected=owned.revision if owned is not None else None)
         except Exception as error:
-            message = self._tr('Recovery copy could not be saved. Your editor text is retained. Save the note or copy it before closing. {error}', error=error)
+            message = self._tr('Recovery copy could not be saved. Your editor text is retained. Save the note or copy it before closing. {error}', error=str(error))
             if not final and message != self._recovery_error:
                 self.status.SetValue(message)
             self._recovery_error = message
@@ -72,7 +73,7 @@ class DesktopEvidencePanel(EvidencePanel):
             if not final and isinstance(error, WriterBusy) and not self._recovery_timer.IsRunning():
                 self._recovery_timer.StartOnce(1000)
             return False
-        warning = store.last_warning
+        warning = self._tr(store.last_warning) if store.last_warning else ''
         if warning and not final:
             self.status.SetValue(warning)
         elif self._recovery_error and not final:
@@ -92,7 +93,7 @@ class DesktopEvidencePanel(EvidencePanel):
         try:
             removed = self._recovery_store.discard(draft)
         except Exception as error:
-            self._recovery_error = self._tr('The saved note is safe, but its recovery copy could not be removed. {error}', error=error)
+            self._recovery_error = self._tr('The saved note is safe, but its recovery copy could not be removed. {error}', error=str(error))
             return False
         if removed and self._recovery_owned == draft:
             self._recovery_owned = None
@@ -101,7 +102,7 @@ class DesktopEvidencePanel(EvidencePanel):
                 self._recovery_owned = None
             self._recovery_error = self._tr('A newer recovery copy was retained; use Recover research note draft to review it.')
         if removed and self._recovery_store.last_warning:
-            self._recovery_error = self._recovery_store.last_warning
+            self._recovery_error = self._tr(self._recovery_store.last_warning)
         return removed
 
     def discard_recovery(self):
@@ -205,9 +206,12 @@ class DesktopEvidencePanel(EvidencePanel):
             options = [(self._tr('Recover unsaved draft') if matching else self._tr('Review earlier recovery copy (read only)')),
                        self._tr('Discard this recovery copy'), self._tr('Keep recovery copy for later')]
             chooser = wx.SingleChoiceDialog(self, message, self._tr('Recover research note'), options)
-            chooser.SetSelection(2)
             before = self.note.GetValue()
             try:
+                from carr_library.ui.research_actions import localize_dialog_buttons
+                chooser.SetName(self._tr('Recover research note'))
+                localize_dialog_buttons(chooser, self.frame, wx)
+                chooser.SetSelection(2)
                 choice = chooser.GetSelection() if chooser.ShowModal() == wx.ID_OK else 2
             finally:
                 chooser.Destroy()
@@ -240,7 +244,7 @@ class DesktopEvidencePanel(EvidencePanel):
             else:
                 self.status.SetValue(self._tr('Recovery copy kept. Use Recover research note draft to return to it.'))
         except Exception as error:
-            self.status.SetValue(self._tr('Recovery unavailable; your note and recovery copy were retained. {error}', error=error))
+            self.status.SetValue(self._tr('Recovery unavailable; your note and recovery copy were retained. {error}', error=str(error)))
             if not automatic:
                 self.status.SetFocus()
 
@@ -326,7 +330,7 @@ class DesktopEvidencePanel(EvidencePanel):
             if focus:
                 (self.items if rows else self.status).SetFocus()
 
-        self.frame.run_job(self._tr('Loading saved evidence'),load,done,
+        self.frame.run_job('Loading saved evidence',load,done,
             lambda error: self._failed(epoch,self._tr('Evidence unavailable. Check the library and original source.')))
         return True
 
@@ -408,7 +412,7 @@ class DesktopEvidencePanel(EvidencePanel):
                 finish(False, message)
 
         try:
-            started = self.frame.run_job(self._tr('Saving research note'), save, done, failed)
+            started = self.frame.run_job('Saving research note', save, done, failed)
         except Exception as error:
             failed(error)
             return False
