@@ -1,0 +1,61 @@
+name: RES09 EuroLLM paragraph isolation 20261204
+on:
+  push:
+    branches:
+      - 'res09/eurollm-paragraph-arm-20261204-9cfc534'
+    paths:
+      - '.github/workflows/res09-eurollm-paragraph-arm-20261204.yml'
+permissions:
+  contents: read
+jobs:
+  public-paragraphs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 55cb28f9ed068ccc04242c56330b5c43e90b2071
+          path: donor
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ef1539b9847b812a84c30269c926474c632182c7
+          path: helper
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify donor and synthetic contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/paragraph-evidence"
+          export PYTHONPATH="$GITHUB_WORKSPACE/donor/carr-library/docs/acceptance/res09-eurollm-candidate-20261204"
+          test "$(git -C donor rev-parse HEAD)" = 55cb28f9ed068ccc04242c56330b5c43e90b2071
+          test "$(git hash-object "$PYTHONPATH/probe.py")" = 9c891d0337ddc7d89db2a8009632c3448eb294cf
+          cd diagnostic/carr-library/docs/acceptance/res09-eurollm-paragraph-arm-20261204
+          python -B -m unittest -v test_paragraph_arm 2>&1 | tee "$GITHUB_WORKSPACE/paragraph-evidence/tests.txt"
+      - name: Eight public paragraph requests and receipt replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/donor/carr-library/docs/acceptance/res09-eurollm-candidate-20261204"
+          corpus="$GITHUB_WORKSPACE/donor/carr-library/docs/acceptance/qwen-ef1539-actual64-20261203/public-pairs.jsonl"
+          out="$GITHUB_WORKSPACE/paragraph-evidence/actual"
+          script=diagnostic/carr-library/docs/acceptance/res09-eurollm-paragraph-arm-20261204/paragraph_arm.py
+          python -B "$script" --helper-checkout "$GITHUB_WORKSPACE/helper" \
+            --corpus "$corpus" --assets "$RUNNER_TEMP/res09-eurollm-paragraph-assets" \
+            --output "$out" --allow-public-download 2>&1 | tee "$GITHUB_WORKSPACE/paragraph-evidence/run.txt"
+          python -B "$script" assemble "$corpus" "$out" "$GITHUB_WORKSPACE/paragraph-evidence/combined.json"
+      - name: Retain diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res09-eurollm-paragraph-evidence
+          path: paragraph-evidence/
+          if-no-files-found: warn
+          retention-days: 7
