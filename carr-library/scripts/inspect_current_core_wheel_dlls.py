@@ -461,7 +461,7 @@ def main(argv=None):
                             ("GITHUB_REPOSITORY", "GITHUB_SHA", "GITHUB_REF", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT")},
               "windows_loading": "NOT_RUN", "package_installation": "NOT_RUN",
               "application_model_execution": "NOT_RUN",
-              "other_55_wheels_and_system_dll_inventory": "NOT_OBSERVED"}
+              "other_wheels_and_system_dll_inventory": "NOT_OBSERVED"}
     first = None
     try:
         require(report["execution"]["GITHUB_REPOSITORY"] == REPOSITORY
