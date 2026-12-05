@@ -629,7 +629,7 @@ def test_image_mixed_lossless():
 @pytest.mark.parametrize('ending', ['\n', '\r\n', '\r'])
 @pytest.mark.parametrize('heading', [False, True])
 @pytest.mark.parametrize('label,translated', [('A crane', 'Журавель'), ('Журавель', 'A crane'), ('', '')])
-@pytest.mark.parametrize('url', ['https://example.invalid/a(b).png?n=42', '../assets/ілюстрація(2).png', '<assets/a(b)>', '#part', '<каталог книг/назва файла.png>', 'report.txt', 'звіт.pdf', '<назва файла.epub>', '<chapter 01.md>'])
+@pytest.mark.parametrize('url', ['https://example.invalid/a(b).png?n=42', '../assets/ілюстрація(2).png', '<assets/a(b)>', '#part', '<каталог книг/назва файла.png>', 'report.txt', 'звіт.pdf', '<назва файла.epub>', '<chapter 01.md>', 'report.txt?x=1', 'звіт.pdf#розділ', '<chapter 01.md?x=1#part>'])
 def test_image_structure_roundtrip_and_literal_receipts(ending, heading, label, translated, url):
     import json
     from carr_library.assistant.translation_structure import (
@@ -772,7 +772,7 @@ def test_exact_filename(url,marker,label):
     assert parts==expected
     assert ''.join(part if literal else 'X' for literal,part in parts)==f'X {marker}[{"X" if label else ""}]({url}) X'
 
-@pytest.mark.parametrize('url',['plain','plain filename.txt','< plain.txt>','a.','a..','a.123','a.abcdefghijklmnopq','a'*257+'.txt','<a\tb.txt>','<a\nb.txt>','a.txt "title"','a.txt?x=1','<a.txt)','a.txt>','javascript:alert(1)','a.txt\\','a.txt\x00'])
+@pytest.mark.parametrize('url',['plain','plain filename.txt','< plain.txt>','a.','a..','a.123','a.abcdefghijklmnopq','a'*257+'.txt','<a\tb.txt>','<a\nb.txt>','a.txt "title"','<a.txt)','a.txt>','javascript:alert(1)','a.txt\\','a.txt\x00'])
 def test_unrecognized_filename(url):
     value=f'[label]({url})'
     assert literals.inline_parts(value)==((False,value),)
@@ -785,3 +785,57 @@ def test_filename_counts_against_shared_budget(monkeypatch):
 def test_filename_code_precedence(monkeypatch):
     monkeypatch.setattr(literals,'MAX_INLINE_LINK_SPANS',1)
     assert literals.inline_parts('`[one](a.txt)` [two](b.txt)') == ((True,'`[one](a.txt)` ['),(False,'two'),(True,'](b.txt)'))
+
+
+
+@pytest.mark.parametrize('url', [
+    'report.txt?x=1', 'звіт.pdf#розділ-2', 'book.tar.gz?download=1#part',
+    'a.md?', 'a.md#', 'a.md?x=(1)', 'chapter.md?name=%D0%90',
+    '<назва файла.epub#розділ>', '<chapter 01.md?x=1#part>',
+    'a'*256+'.txt?x=1', 'a.txt?path=../assets/a', 'a.txt?x=QX-17',
+])
+@pytest.mark.parametrize('marker,label', [('', 'Read more'), ('!', 'Ілюстрація'), ('!', '')])
+def test_filename_query_fragment_is_literal(url, marker, label):
+    value = f'Before {marker}[{label}]({url}) after.'
+    parts = literals.inline_parts(value)
+    expected = ((False, 'Before'), (True, f' {marker}['), (False, label),
+                (True, f']({url}) '), (False, 'after.')) if label else (
+                    (False, 'Before'), (True, f' {marker}[]({url}) '), (False, 'after.'))
+    assert parts == expected
+    assert ''.join(part if literal else 'X' for literal, part in parts) == (
+        f'X {marker}[{"X" if label else ""}]({url}) X')
+
+
+@pytest.mark.parametrize('url', [
+    'plain?x=1', 'plain#part', 'a.123?x=1', 'a.abcdefghijklmnopq#part',
+    'a'*257+'.txt?x=1', 'a.txt?x=a b', 'a.txt?x=1 "title"',
+    'a.txt?x=(1', '<a.txt?x=1)', '<a.txt?x=1\nb>', 'a.txt?x=\x00',
+    'javascript:alert.txt?x=1', 'ftp://host/a.txt?x=1',
+])
+def test_filename_query_does_not_weaken_existing_limits(url):
+    value = f'[label]({url})'
+    assert literals.inline_parts(value) == ((False, value),)
+
+
+def test_filename_query_respects_code_and_shared_budget(monkeypatch):
+    monkeypatch.setattr(literals, 'MAX_INLINE_LINK_SPANS', 1)
+    tick = chr(96)
+    value = tick + '[code](a.txt?x=1)' + tick + ' [label](b.md#part)'
+    assert literals.inline_parts(value) == (
+        (True, tick + '[code](a.txt?x=1)' + tick + ' ['), (False, 'label'), (True, '](b.md#part)'))
+    with pytest.raises(ValueError, match='inline link allowance'):
+        literals.inline_parts(value + ' ![two](c.png?x=2)')
+
+
+@pytest.mark.parametrize('suffix', [')', '', ' )'])
+def test_filename_query_long_destination_cancels(suffix):
+    calls = 0
+
+    def stop():
+        nonlocal calls
+        calls += 1
+        return calls >= 24
+
+    with pytest.raises(InterruptedError):
+        literals.inline_parts('[label](a.txt?x=' + 'a'*65536 + suffix, cancelled=stop)
+    assert calls == 24

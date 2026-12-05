@@ -96,3 +96,34 @@ def test_healthy_verification_preserves_source(scenario, status):
     assert result['source'] == state['source']
     assert json.loads(path.read_text(encoding='utf-8')) == result
     assert state['calls'] == ['lock', 'read', 'inspect', 'sync', 'settle']
+
+
+@pytest.mark.parametrize('status', ['prepared', 'complete'])
+@pytest.mark.parametrize('boundary', ['inspect', 'sync'])
+@pytest.mark.parametrize('mode', ['overwrite', 'replace'])
+def test_same_size_publication_change_preserves_receipt(scenario, monkeypatch, status, boundary, mode):
+    service, identity, path, record, state = scenario
+    record['status'] = status
+    path.write_text(json.dumps(record), encoding='utf-8')
+    before = path.read_bytes()
+    book = Path(record['output'])
+    changed = b'x' * book.stat().st_size
+    name = 'inspect_epub' if boundary == 'inspect' else '_sync_directory'
+    original = getattr(pub, name)
+
+    def mutate(*args, **kwargs):
+        result = original(*args, **kwargs)
+        if mode == 'overwrite':
+            book.write_bytes(changed)
+        else:
+            replacement = book.with_suffix('.replacement')
+            replacement.write_bytes(changed)
+            replacement.replace(book)
+        return result
+
+    monkeypatch.setattr(pub, name, mutate)
+    with pytest.raises(ValueError, match='publication changed'):
+        service.verify(identity)
+    assert 'settle' not in state['calls']
+    assert path.read_bytes() == before
+    assert book.read_bytes() == changed
