@@ -115,8 +115,9 @@ class Service:
         self.calls.append(('control', identity, action))
 
 
-def view_fixture(tmp_path):
+def view_fixture(tmp_path, language='en'):
     frame, queue = Frame(tmp_path), deque()
+    frame.ui_language = language
     view = object.__new__(ui.MediaConversionDialog)
     view.frame, view.root, view.service = frame, tmp_path, Service(tmp_path)
     view.wx = SimpleNamespace(CallAfter=lambda callback, *args: queue.append((callback, args)))
@@ -132,8 +133,7 @@ def view_fixture(tmp_path):
              'preset_load', 'preset_save', 'new', 'refresh', 'load', 'prepare', 'start',
              'pause', 'stop', 'verify', 'export', 'close')
     view.buttons = {name: Control() for name in names}
-    view.session = ui.TranscriptionSession(frame, dispatch=view.wx.CallAfter,
-        changed=view.controls, report=view.report, close=Mock(), request_stop=view._request_stop)
+    view.session = view._make_session(Mock())
     def finish(*, deliver=True):
         frame.finish(deliver=deliver)
         while queue:
@@ -551,3 +551,53 @@ def test_codec_duration_warning_keeps_limits_in_both_languages(tmp_path):
     assert 'не підтверджено' in note and 'не підтверджує тривалість' in note
     assert 'WAV' in note and 'FLAC' in note
     assert ui._duration_note(('flac',), view._t) == ''
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('diagnostic,uk', [
+    ('Choose files explicitly from a folder with more than 4096 entries.',
+     'Явно виберіть файли з папки, що містить понад 4096 елементів.'),
+    ('Choose at most 1000 explicit media files per job.',
+     'Явно виберіть не більше 1000 медіафайлів на завдання.'),
+    ('The selected media folder changed; choose it again.',
+     'Вибрана папка медіа змінилася; виберіть її повторно.'),
+    ('No supported media filenames were found directly in that folder.',
+     'У цій папці не знайдено підтримуваних медіафайлів.'),
+    ('external {raw} Ω', 'external {raw} Ω'),
+    ('', 'Не вдалося завершити локальну медіаоперацію.'),
+])
+def test_async_media_failure_uses_owning_dialog_without_losing_diagnostic(
+        tmp_path, language, diagnostic, uk):
+    view, finish = view_fixture(tmp_path, language)
+
+    def fail():
+        raise ValueError(diagnostic)
+
+    complete = Mock()
+    assert view.session.submit('Synthetic folder inspection', fail, complete, kind='folder')
+    finish()
+    en = diagnostic or 'The local media operation could not complete.'
+    assert view.status.value == (uk if language == 'uk' else en)
+    complete.assert_not_called()
+    assert not view.session.busy and not view.session.closed
+    assert view.buttons['files'].enabled
+
+
+@pytest.mark.parametrize('language,expected', [
+    ('en', 'Stopping; waiting for the current worker and file checks to finish.'),
+    ('uk', 'Зупинення: очікування завершення поточного процесу та перевірок файлів.'),
+])
+def test_media_session_preserves_generic_stop_message_and_owned_settlement(
+        tmp_path, language, expected):
+    view, finish = view_fixture(tmp_path, language)
+    complete = Mock()
+    assert view.session.submit('Synthetic folder inspection', lambda: None, complete, kind='folder')
+    view.session.stop()
+    assert view.status.value == expected
+    assert view.session.busy and view.session.cancel.is_set()
+    finish()
+    complete.assert_not_called()
+    assert not view.session.busy and not view.session.closed
+    assert view.status.value == ('Зупинено. Підготовлені файли й завершені результати залишаються доступними для перегляду.'
+                                 if language == 'uk' else
+                                 'Stopped. Prepared inputs and completed files remain available for review.')
