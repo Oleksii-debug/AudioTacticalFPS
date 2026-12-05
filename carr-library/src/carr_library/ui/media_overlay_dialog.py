@@ -422,9 +422,9 @@ class MediaOverlayDialog:
         self.cancelled.clear()
         self._cancel_media()
         serial = self.serial
-        def alive():
+        def current(expected_serial):
             if not (not self.closed and not self.close_pending and not self.stop_pending
-                    and self.future is None and self.session is session and self.serial == serial
+                    and self.future is None and self.session is session and self.serial == expected_serial
                     and not self.cancelled.is_set() and self.player is player
                     and session.player is player and session.document is document
                     and player.native is native and self.device.GetSelection() == index
@@ -440,12 +440,19 @@ class MediaOverlayDialog:
                 self._say('Playback settings changed. Choose Play again to use the current settings.')
                 return False
             return True
+        def alive():
+            return current(serial)
         def begin():
             if not alive():
                 return
             self.serial += 1  # Consume this admission before calling any output code.
+            consumed_serial = self.serial
             try:
                 self.guard()
+                # The guard may dispatch Stop, Close or a replacement request.
+                # Revalidate this consumed intent without reviving its callback.
+                if not current(consumed_serial):
+                    return
                 session.play(device_id=device_id)
                 self._say(self._tr('Recorded audio started. Source-time mapping: {accuracy}. {detail}',
                     accuracy=self._state(session.source_time_accuracy),

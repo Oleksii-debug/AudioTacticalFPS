@@ -1,0 +1,177 @@
+diff --git a/carr-library/src/carr_library/ui/media_overlay_dialog.py b/carr-library/src/carr_library/ui/media_overlay_dialog.py
+index 3685105d..5433f11d 100644
+--- a/carr-library/src/carr_library/ui/media_overlay_dialog.py
++++ b/carr-library/src/carr_library/ui/media_overlay_dialog.py
+@@ -422,9 +422,9 @@ class MediaOverlayDialog:
+         self.cancelled.clear()
+         self._cancel_media()
+         serial = self.serial
+-        def alive():
++        def current(expected_serial):
+             if not (not self.closed and not self.close_pending and not self.stop_pending
+-                    and self.future is None and self.session is session and self.serial == serial
++                    and self.future is None and self.session is session and self.serial == expected_serial
+                     and not self.cancelled.is_set() and self.player is player
+                     and session.player is player and session.document is document
+                     and player.native is native and self.device.GetSelection() == index
+@@ -440,12 +440,19 @@ class MediaOverlayDialog:
+                 self._say('Playback settings changed. Choose Play again to use the current settings.')
+                 return False
+             return True
++        def alive():
++            return current(serial)
+         def begin():
+             if not alive():
+                 return
+             self.serial += 1  # Consume this admission before calling any output code.
++            consumed_serial = self.serial
+             try:
+                 self.guard()
++                # The guard may dispatch Stop, Close or a replacement request.
++                # Revalidate this consumed intent without reviving its callback.
++                if not current(consumed_serial):
++                    return
+                 session.play(device_id=device_id)
+                 self._say(self._tr('Recorded audio started. Source-time mapping: {accuracy}. {detail}',
+                     accuracy=self._state(session.source_time_accuracy),
+diff --git a/carr-library/tests/ui/test_res08_overlay_intent.py b/carr-library/tests/ui/test_res08_overlay_intent.py
+index ded28936..6f8a6af3 100644
+--- a/carr-library/tests/ui/test_res08_overlay_intent.py
++++ b/carr-library/tests/ui/test_res08_overlay_intent.py
+@@ -213,3 +213,136 @@ def test_stale_settings_message_is_localized_without_losing_instruction():
+     assert publication_text('en', message) == message
+     assert 'повторно' in publication_text('uk', message)
+     assert 'поточні параметри' in publication_text('uk', message)
++
++
++@pytest.mark.parametrize('replacement', [
++    'closed', 'close-pending', 'stop-pending', 'work-in-flight', 'session',
++    'player', 'session-player', 'native', 'document', 'device-selection',
++    'device-list', 'serial', 'cancelled',
++])
++def test_final_guard_cannot_revoke_intent_then_start_audio(replacement):
++    view, callbacks = dialog()
++    session = view.session
++    view.play()
++    begin, kwargs = callbacks[0]
++    mutations = {
++        'closed': lambda: setattr(view, 'closed', True),
++        'close-pending': lambda: setattr(view, 'close_pending', True),
++        'stop-pending': lambda: setattr(view, 'stop_pending', True),
++        'work-in-flight': lambda: setattr(view, 'future', object()),
++        'session': lambda: setattr(view, 'session', SimpleNamespace(play=Mock())),
++        'player': lambda: setattr(view, 'player', SimpleNamespace(native=object())),
++        'session-player': lambda: setattr(session, 'player', SimpleNamespace(native=object())),
++        'native': lambda: setattr(view.player, 'native', object()),
++        'document': lambda: setattr(session, 'document', object()),
++        'device-selection': lambda: setattr(view.device, 'index', 1),
++        'device-list': lambda: view.device_ids.__setitem__(0, 9),
++        'serial': lambda: setattr(view, 'serial', view.serial + 1),
++        'cancelled': view.cancelled.set,
++    }
++    view.guard.reset_mock()
++    view.guard.side_effect = mutations[replacement]
++    begin()
++    assert not kwargs['alive']()
++    begin()
++    session.play.assert_not_called()
++    view.guard.assert_called_once_with()
++    view._error.assert_not_called()
++
++
++@pytest.mark.parametrize('field,value', [
++    ('playback_speed', '2'), ('playback_pitch', '3'),
++    ('playback_volume', '0.5'), ('playback_pan', '-0.5'),
++    ('max_mib', '16'), ('minutes', '10'),
++    ('playback_speed', 'not a number'), ('playback_volume', 'nan'),
++    ('max_mib', '0'),
++])
++def test_final_guard_cannot_change_reviewed_playback_settings(field, value):
++    view, callbacks = dialog()
++    session = view.session
++    view.play()
++    begin, kwargs = callbacks[0]
++    view.guard.side_effect = lambda: setattr(getattr(view, field).GetValue, 'return_value', value)
++    begin()
++    session.play.assert_not_called()
++    assert not kwargs['alive']()
++    assert 'Choose Play again' in view._say.call_args.args[0]
++
++
++@pytest.mark.parametrize('action', ['stop', 'close'])
++def test_final_guard_honors_real_stop_and_close_handlers(action):
++    view, callbacks = dialog()
++    session = view.session
++    session.halt = Mock()
++    view.settling = False
++    view._settle = Mock()
++    view.play()
++    begin, kwargs = callbacks[0]
++    view.guard.side_effect = getattr(view, action)
++    begin()
++    session.halt.assert_called_once_with()
++    view._settle.assert_called_once_with()
++    assert view.cancelled.is_set() and view.stop_pending
++    assert view.close_pending is (action == 'close')
++    assert not kwargs['alive']()
++    session.play.assert_not_called()
++
++
++def test_final_guard_reentry_cannot_consume_the_same_admission_twice():
++    view, callbacks = dialog()
++    view.play()
++    begin, kwargs = callbacks[0]
++    observed = []
++    def reenter():
++        observed.append(kwargs['alive']())
++        begin()
++    view.guard.reset_mock()
++    view.guard.side_effect = reenter
++    begin()
++    begin()
++    assert observed == [False]
++    view.guard.assert_called_once_with()
++    view.session.play.assert_called_once_with(device_id=None)
++
++
++def test_new_play_from_final_guard_supersedes_consumed_admission():
++    view, callbacks = dialog()
++    session = view.session
++    view.play()
++    begin, kwargs = callbacks[0]
++    def replace_request():
++        view.guard.side_effect = None
++        view.play()
++    view.guard.side_effect = replace_request
++    begin()
++    session.play.assert_not_called()
++    assert not kwargs['alive']()
++    assert len(callbacks) == 2
++    callbacks[1][0]()
++    callbacks[1][0]()
++    session.play.assert_called_once_with(device_id=None)
++
++
++def test_final_guard_preserves_equivalent_numeric_settings():
++    view, callbacks = dialog()
++    view.play()
++    def equivalent_settings():
++        view.playback_speed.GetValue.return_value = '1.0'
++        view.minutes.GetValue.return_value = '60.00'
++    view.guard.side_effect = equivalent_settings
++    callbacks[0][0]()
++    callbacks[0][0]()
++    view.session.play.assert_called_once_with(device_id=None)
++
++
++def test_final_guard_failure_consumes_admission_without_output():
++    view, callbacks = dialog()
++    view.play()
++    failure = ValueError('The selected library is no longer available.')
++    view.guard.reset_mock()
++    view.guard.side_effect = failure
++    callbacks[0][0]()
++    callbacks[0][0]()
++    view.guard.assert_called_once_with()
++    view._error.assert_called_once_with(failure)
++    view.session.play.assert_not_called()
