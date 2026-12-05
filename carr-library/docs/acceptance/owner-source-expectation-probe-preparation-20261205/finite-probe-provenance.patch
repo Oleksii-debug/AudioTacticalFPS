@@ -1,0 +1,21 @@
+--- a/prepare_consumer_binding.py
++++ b/prepare_consumer_binding.py
+@@ -35,6 +35,8 @@
+ PRODUCTION_PREFIXES = ("carr-library/src/carr_library/", "carr-library/bootstrap/")
+ EXTERNAL_TEST = ".github/scripts/test_windows_nvda_audio_sessions.py"
+ EXTERNAL_HELPER = ".github/scripts/windows_nvda_audio_sessions.py"
++# Collection provenance only; the consumer's paired-contract grammar stays unchanged.
++EXACT_PRODUCT_COLLECTION_PROBES = ("tests/ui/probe_workspace_shell.py",)
+ FROZEN_SCHEMA = "resonance.source-owned-consumer-expectations/1"
+ ENV_FIELDS = {
+     "PRODUCT_SOURCE_SHA": ("source_commit", "UNBOUND_FINAL_PRODUCER_SOURCE"),
+@@ -152,7 +154,8 @@
+     modules, nodes = record.get("requested_modules"), record.get("nodes")
+     require(type(modules) is list and modules == sorted(set(modules))
+             and (modules == [EXTERNAL_TEST] if external else
+-                 all(helper["contract_module_path"](name) for name in modules))
++                 all(helper["contract_module_path"](name)
++                     or name in EXACT_PRODUCT_COLLECTION_PROBES for name in modules))
+             and type(nodes) is list and all(type(n) is str and "::" in n for n in nodes)
+             and nodes == sorted(set(nodes)), "Whole-module collection identities differ.")
+     counts = dict(sorted(Counter(n.split("::")[0] for n in nodes).items()))
