@@ -396,7 +396,12 @@ class WavePlayer:
         item = self._queue[index]
         if _queue_item(item.path) != item:
             raise ValueError('The queued recording changed. Add its current version to the playlist again.')
-        same_file = self.path == item.path
+        # Navigation belongs to the reviewed recording identity, not merely
+        # its filename. A re-enqueued replacement may have a shorter timeline.
+        previous = self.playlist_index
+        same_file = (self.path == item.path and type(previous) is int
+                     and 0 <= previous < len(self._queue)
+                     and self._queue[previous] == item)
         loop = self._ab if same_file and start_seconds is None else None
         start = (loop[0] if loop else 0) if start_seconds is None else start_seconds
         self._start(item.path, start_seconds=start,
