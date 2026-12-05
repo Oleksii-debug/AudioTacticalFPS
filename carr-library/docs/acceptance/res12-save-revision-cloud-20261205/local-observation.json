@@ -1,0 +1,144 @@
+{
+  "scope": "RES-12 Save All revision-epoch cloud convergence",
+  "record_type": "recorded local observation and exact published composition; not a replacement raw test log",
+  "original_local_receiver": "b5c5ca708ebc92aa9d7a71858f258221217a8a05",
+  "original_local_patch_commit": "1610a3d315ffc8f9c7509da471ee3cf1d013eb25",
+  "donor": "e65fbf19b605e7e4354b084f2a365cbfd716e5fa",
+  "canonical_donor": "5e34a7cf4bd94766b2a0e100d88b3dd92ab1189f",
+  "published_candidate": "6d9fed6bbd476954ad89005a468f49f5b01c5596",
+  "receiving_parent": "0ae43ae18930fbde7f0fa8b6d743cbd332e36674",
+  "full_tree": "83190afc03d0da103b31112b1f276243df88fff5",
+  "source_tree": "2a7cda27501b921b9914fd7511660fb796128bfa",
+  "test_tree": "cf0c64487a4543cddf8f944a38ac38c93a457538",
+  "all_eight_locally_tested_python_blobs_retained": true,
+  "local_strict_command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 TMPDIR=/home/agent /home/agent/res12-save-venv/bin/python -B scripts/ci_check.py --jobs 2 tests/ui/test_res12_cross_draft_reentry.py tests/ui/test_productivity.py tests/ui/test_res12_save_revision.py tests/ui/test_audio_studio.py tests/ui/test_narration_editor.py tests/ui/test_evidence_draft_recovery.py tests/ui/test_desktop_evidence_jobs.py tests/ui/test_managed_playback_queue.py tests/ui/test_save_all.py tests/ui/test_save_all_receipt_delivery.py tests/ui/test_save_all_current_drafts.py tests/ui/test_res12_dirty_predicate_boundary.py tests/ui/test_res12_save_final_stop.py tests/ui/test_res12_save_generation.py tests/ui/test_res12_save_admission.py tests/ui/test_res12_final_stop_dirty_recheck.py",
+  "local_result": {
+    "python": "3.12.16",
+    "platform": "Linux",
+    "modules": 16,
+    "passed": 323,
+    "failed": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "path": "tests/ui/test_res12_cross_draft_reentry.py",
+        "passed": 10
+      },
+      {
+        "path": "tests/ui/test_productivity.py",
+        "passed": 35
+      },
+      {
+        "path": "tests/ui/test_res12_save_revision.py",
+        "passed": 45
+      },
+      {
+        "path": "tests/ui/test_audio_studio.py",
+        "passed": 47
+      },
+      {
+        "path": "tests/ui/test_narration_editor.py",
+        "passed": 22
+      },
+      {
+        "path": "tests/ui/test_evidence_draft_recovery.py",
+        "passed": 13
+      },
+      {
+        "path": "tests/ui/test_desktop_evidence_jobs.py",
+        "passed": 20
+      },
+      {
+        "path": "tests/ui/test_managed_playback_queue.py",
+        "passed": 20
+      },
+      {
+        "path": "tests/ui/test_save_all.py",
+        "passed": 46
+      },
+      {
+        "path": "tests/ui/test_save_all_receipt_delivery.py",
+        "passed": 12
+      },
+      {
+        "path": "tests/ui/test_save_all_current_drafts.py",
+        "passed": 3
+      },
+      {
+        "path": "tests/ui/test_res12_dirty_predicate_boundary.py",
+        "passed": 8
+      },
+      {
+        "path": "tests/ui/test_res12_save_final_stop.py",
+        "passed": 7
+      },
+      {
+        "path": "tests/ui/test_res12_save_generation.py",
+        "passed": 16
+      },
+      {
+        "path": "tests/ui/test_res12_save_admission.py",
+        "passed": 14
+      },
+      {
+        "path": "tests/ui/test_res12_final_stop_dirty_recheck.py",
+        "passed": 5
+      }
+    ],
+    "original_log_sha256": "6181cc87e247270bced84117234740b3b92d69747838f4afa9dfa7e099225210",
+    "raw_log_availability": "Local tmpfs copy was lost during host reset before publication; only the observed summary and original checksum survive. Do not treat this JSON as the raw log.",
+    "native_windows": "NOT_RUN",
+    "application_installation": "NOT_RUN",
+    "nvda": "NOT_RUN"
+  },
+  "environment_attempts_before_success": [
+    "isolated pytest missing",
+    "workspace full before execution",
+    "isolated production dependencies missing"
+  ],
+  "peer_review": "APPROVE: independent review of production, adapters, accepted native probe and additive workflow; no correctness blocker",
+  "published_files": [
+    {
+      "path": ".github/workflows/res12-recovery-source.yml",
+      "blob": "workflow content preserved in candidate tree"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "blob": "702f38442fe9694a1756a1245ff5489b60e50ab1"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_evidence_panel.py",
+      "blob": "1633b547c7da5d518a2217b43119c2ccf32045ed"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/narration_editor.py",
+      "blob": "6655ce6ac9dbf34db24015364f8445a442d9961f"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/playback_queue.py",
+      "blob": "cee5faa98723b88fceddc7d41471ad98e9239e5f"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/productivity.py",
+      "blob": "73a9c8e40c006cc25b3f6484b3579451ce3d523d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/save_all.py",
+      "blob": "68c1773755677b24adec8692c36b4b3083905f95"
+    },
+    {
+      "path": "carr-library/tests/ui/native_save_all_smoke.py",
+      "blob": "340f09853a35434bca1bf5e78c36573d6c6212e6"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res12_save_revision.py",
+      "blob": "550f459c52db6d2c7ca57c8a5a2fe1d78f727ec8"
+    }
+  ],
+  "hosted_qualification": {
+    "run_id": 47567731724,
+    "linux_job": 145823217628,
+    "windows_job": 145823217818,
+    "status": "PENDING"
+  }
+}
