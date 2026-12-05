@@ -44,11 +44,13 @@ def paced(view, monkeypatch, request):
     initial = (2, 7)
     current, ranges, restored = [source], [], []
     revoked = [False]
+    highlight_delay = [0.0]
     def guard():
         if revoked[0]:
             raise ValueError('Source scope closed.')
     def highlight(first, last):
         ranges.append((first, last))
+        clock[0] += highlight_delay[0]
         view.control.selection = (first, last)
     def restore():
         restored.append(True)
@@ -58,7 +60,7 @@ def paced(view, monkeypatch, request):
         guard=guard, wx_module=view.wx)
     result = SimpleNamespace(view=view, dialog=dialog, clock=clock, source=source,
         current=current, ranges=ranges, restored=restored, revoked=revoked, initial=initial,
-        focus=focus)
+        focus=focus, highlight_delay=highlight_delay)
     try:
         yield result
     finally:
@@ -347,3 +349,75 @@ def test_res13_paced_host_callback_status_uses_interface_locale(paced, english, 
     assert paced.focus[0] is dialog.buttons['close'] and not paced.restored
     dialog.report('RAW: name {literal}.txt')
     assert dialog.status.GetValue() == 'RAW: name {literal}.txt'
+
+
+@pytest.mark.parametrize('action', ['stop', 'replace', 'pause'])
+def test_due_tick_does_not_advance_changed_pacing_owner(paced, monkeypatch, action):
+    dialog = paced.dialog
+    dialog.on_start()
+    prior = dialog.model
+    before = list(paced.ranges)
+    original_check = dialog._check
+
+    def change():
+        monkeypatch.setattr(dialog, '_check', original_check)
+        original_check()
+        if action == 'stop':
+            dialog.on_stop()
+        elif action == 'replace':
+            dialog.on_stop()
+            dialog.on_start()
+        else:
+            dialog.on_pause()
+
+    monkeypatch.setattr(dialog, '_check', change)
+    paced.clock[0] = 100
+    dialog.on_tick()
+    if action == 'replace':
+        assert dialog.model is not prior and dialog.model.current.index == 0
+        assert paced.ranges == before + [before[0]]
+        assert dialog.timer.running
+    else:
+        assert paced.ranges == before and not dialog.timer.running
+        if action == 'stop':
+            assert dialog.model is None
+        else:
+            assert dialog.model is prior and prior.state == 'paused'
+
+
+@pytest.mark.parametrize('phase', ['start', 'tick'])
+def test_slow_highlight_does_not_consume_visible_group_duration(paced, phase):
+    dialog = paced.dialog
+    dialog.rate.SetValue(60)
+    if phase == 'tick':
+        dialog.on_start()
+        paced.clock[0] = 10
+    paced.highlight_delay[0] = 4
+    getattr(dialog, 'on_' + phase)()
+    assert dialog.model.deadline == paced.clock[0] + 1
+    current = dialog.model.current
+    dialog.on_tick()
+    assert dialog.model.current == current
+    paced.clock[0] = dialog.model.deadline
+    dialog.on_tick()
+    assert dialog.model.current.index == current.index + 1
+
+
+@pytest.mark.parametrize('action', ['stop', 'replace'])
+def test_pacing_highlight_rechecks_model_after_initial_source_check(paced, monkeypatch, action):
+    dialog = paced.dialog
+    dialog.on_start()
+    frame = dialog.model.current
+    before = list(paced.ranges)
+    original_check = dialog._check
+
+    def change():
+        monkeypatch.setattr(dialog, '_check', original_check)
+        original_check()
+        dialog.on_stop()
+        if action == 'replace':
+            dialog.on_start()
+
+    monkeypatch.setattr(dialog, '_check', change)
+    assert dialog._show(frame) is False
+    assert paced.ranges == before + ([before[0]] if action == 'replace' else [])
