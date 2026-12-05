@@ -3,7 +3,7 @@
 name: CARR optional real MusicGen CPU qualification
 on:
   push:
-    branches: [resonance/res05-real-musicgen-cpu-20261203, resonance/res05-musicgen-measured-20261203]
+    branches: [resonance/res05-real-musicgen-cpu-20261203, resonance/res05-musicgen-measured-20261203, res05/musicgen-small-t5-native-81802de]
     paths:
       - carr-library/scripts/musicgen_qualification.py
       - carr-library/src/carr_library/audio/model_manifest.py
@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   musicgen-cpu:
-    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/resonance/res05-real-musicgen-cpu-20261203' || github.ref == 'refs/heads/resonance/res05-musicgen-measured-20261203')) || inputs.accept_nc_weights == true }}
+    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/resonance/res05-real-musicgen-cpu-20261203' || github.ref == 'refs/heads/resonance/res05-musicgen-measured-20261203' || github.ref == 'refs/heads/res05/musicgen-small-t5-native-81802de')) || inputs.accept_nc_weights == true }}
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     env:
