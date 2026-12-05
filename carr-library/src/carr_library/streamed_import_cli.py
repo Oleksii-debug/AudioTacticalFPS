@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 import re
+import sys
 
 
 def main(arguments=None):
@@ -34,21 +35,27 @@ def main(arguments=None):
         parser.error('This explicit profile accepts UTF-8 .txt originals only.')
     if not (args.data_dir / 'library.sqlite').is_file():
         parser.error('Select an existing library directory; this command does not create one.')
-    from .application import LibraryApp
+    from .application import open_existing_library
+    from .extract.page_ocr import Config
     from .ingest.streamed_text import TextProfile
-    from .ingest.worker import load_request
+    from .ingest.worker import load_request, prepare_request, run_request
     try:
-        app = LibraryApp(args.data_dir)
+        app = open_existing_library(args.data_dir)
         with app.read(args.workspace):
             if args.resume_request is not None:
                 request = load_request(app.root, args.resume_request)
                 if request['version'] != 2 or request['workspace'] != args.workspace:
                     raise ValueError('The saved request is not streamed text in the selected library.')
-        if args.resume_request is not None:
-            result = app.resume_import(args.workspace, args.resume_request, timeout=args.timeout)
-        else:
-            result = app.import_file(args.workspace, args.file, title=args.title,
-                source_profile=TextProfile((args.max_mib or 128) * 1024**2), timeout=args.timeout)
+        if args.resume_request is None:
+            metadata = dict(title=args.title, authors=[], language=None, edition=None, volume=None,
+                            collections=[], work_id=None, edition_id=None)
+            request = prepare_request(app.root, args.workspace, args.file, metadata, Config(),
+                source_profile=TextProfile((args.max_mib or 128) * 1024**2))
+        # Publish the durable request ID before entering the interruptible worker.
+        print(json.dumps(dict(state='prepared', request_id=request['request_id']),
+                         ensure_ascii=False, sort_keys=True), file=sys.stderr, flush=True)
+        result = run_request(app.root, args.workspace, request['source'], {}, None,
+                             request_id=request['request_id'], timeout=args.timeout)
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
         return 0 if result.get('state') == 'complete' else 2
     except (OSError, ValueError, RuntimeError) as exc:
