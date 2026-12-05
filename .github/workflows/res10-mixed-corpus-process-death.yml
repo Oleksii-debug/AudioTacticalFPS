@@ -74,6 +74,10 @@ jobs:
             tests/e2e/test_res10_batch_result_binding.py \
             scripts/qualification/res10/test_scale_preflight.py \
             tests/ingest/test_res10_batch_journal_integrity.py \
+            tests/extract/test_runtime_identity.py \
+            tests/e2e/test_streamed_import_cli.py \
+            tests/e2e/test_large_import_cli.py \
+            tests/ingest/test_scan_pagination.py \
             2>&1 | tee res10-crash-results/strict-source.txt
           test -s "${RES10_CRASH_REPORT%.json}-48.json"
           test -s "${RES10_CRASH_REPORT%.json}-96.json"
