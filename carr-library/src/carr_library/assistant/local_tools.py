@@ -199,6 +199,13 @@ def execute(service, step, scope, *, workspace, cancelled):
     elif tool == 'voice.list':
         limit = args.get('limit', 100)
         rows, seen, truncated = [], set(), False
+        notice = 'Availability is descriptive; each render revalidates its selected local runtime.'
+        budget = min(MAX_RESULT_BYTES, scope.max_bytes)
+        # True is one byte shorter than False. Use the smaller envelope until
+        # the lookahead establishes whether the catalogue was truncated.
+        minimum_bytes = len(canonical(dict(voices=[], truncated=True, notice=notice)).encode('utf-8'))
+        if minimum_bytes > budget:
+            raise ValueError('The assistant result exceeds its reviewed byte budget.')
         for voice in service.production.voices(cancelled=cancelled):
             _check(cancelled)
             if len(rows) >= limit:
@@ -215,10 +222,16 @@ def execute(service, step, scope, *, workspace, cancelled):
                 raise ValueError('The configured voice exceeds its language metadata budget.')
             for language in languages:
                 text(language, 'voice language', maximum=128)
-            rows.append(dict(id=identity, name=text(getattr(voice, 'name', identity),
-                'voice name', maximum=4096), languages=list(languages)))
-        result = dict(voices=rows, truncated=truncated,
-                      notice='Availability is descriptive; each render revalidates its selected local runtime.')
+            row = dict(id=identity, name=text(getattr(voice, 'name', identity),
+                'voice name', maximum=4096), languages=list(languages))
+            # Count the exact JSON row and its comma before retaining it or
+            # requesting further catalogue entries. Final bounded_result still
+            # verifies the complete envelope, including the actual flag.
+            minimum_bytes += len(canonical(row).encode('utf-8')) + bool(rows)
+            if minimum_bytes > budget:
+                raise ValueError('The assistant result exceeds its reviewed byte budget.')
+            rows.append(row)
+        result = dict(voices=rows, truncated=truncated, notice=notice)
     elif tool == 'audio.plan':
         authority = getattr(service.production, 'require_plan_authority', None)
         if callable(authority):
