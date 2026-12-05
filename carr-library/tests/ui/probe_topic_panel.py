@@ -17,6 +17,9 @@ class Control:
     def __init__(self, *args, **kwargs):
         self.value, self.selection, self.options = '', Item(valid=False), []
         self.parent = args[0] if args else None
+        self.children = []
+        if isinstance(self.parent, Control):
+            self.parent.children.append(self)
         self.label, self.name = kwargs.get('label', ''), ''
         self.style = kwargs.get('style', 0)
     def __getattr__(self, name):
@@ -100,6 +103,10 @@ class TopicPanelTest(unittest.TestCase):
         self.assertTrue(panel.status.style & wx.TE_MULTILINE)
         self.assertEqual(panel.status.value, 'Активних тем: 2.')
         self.assertEqual(len(panel._topic_buttons), 8)
+        self.assertEqual(panel.children, [panel.tree, panel.name_caption, panel.name,
+                                         panel.destination_caption, panel.destination,
+                                         *(button for button, _ in panel._topic_buttons),
+                                         panel.status])
         self.assertTrue(all(button.label == button.name for button, _ in panel._topic_buttons))
 
     def test_create_and_rename(self):

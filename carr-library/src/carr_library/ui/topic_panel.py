@@ -52,18 +52,14 @@ class TopicPanel(wx.Panel):
         self._topic_status = None
         tr = self._topic_text
         self.tree = wx.TreeCtrl(self, style=wx.TR_DEFAULT_STYLE | wx.TR_SINGLE)
-        self.name = wx.TextCtrl(self)
-        self.destination = wx.Choice(self)
-        # Native wxMSW omits single-line read-only text controls from Tab traversal.
-        self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.status.SetMinSize((-1, 56))
         self.name_caption = wx.StaticText(self, label=tr('Topic name'))
+        self.name = wx.TextCtrl(self)
         self.destination_caption = wx.StaticText(self, label=tr('Move to parent topic'))
+        self.destination = wx.Choice(self)
         self._topic_labels = (
             (None, self.tree, 'Research topics and sections'),
             (self.name_caption, self.name, 'Topic name'),
             (self.destination_caption, self.destination, 'Move to parent topic'),
-            (None, self.status, 'Topic operation status'),
         )
         for _, control, label in self._topic_labels:
             control.SetName(tr(label))
@@ -87,6 +83,12 @@ class TopicPanel(wx.Panel):
             button.Bind(wx.EVT_BUTTON, handler)
             self._topic_buttons.append((button, label))
             layout.Add(button)
+        # Create status last so native Tab order follows the visible layout.
+        # wxMSW omits single-line read-only text controls from Tab traversal.
+        self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
+        self.status.SetMinSize((-1, 56))
+        self.status.SetName(tr('Topic operation status'))
+        self._topic_labels += ((None, self.status, 'Topic operation status'),)
         layout.Add(self.status, 0, wx.EXPAND)
         self.SetSizer(layout)
         self.refresh()

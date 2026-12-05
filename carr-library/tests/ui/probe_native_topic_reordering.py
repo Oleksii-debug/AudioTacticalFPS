@@ -34,6 +34,17 @@ def test_native_buttons_support_space_and_restore_tree_focus(topics, language):
         assert current.status.AcceptsFocusFromKeyboard()
         assert current.status.GetName() == ('Стан операцій із темами' if language == 'uk'
                                             else 'Topic operation status')
+        refresh = current._topic_buttons[-1][0]
+        refresh.SetFocus()
+        pump()
+        assert wx.Window.FindFocus() is refresh
+        simulator = wx.UIActionSimulator()
+        assert simulator.Char(wx.WXK_TAB)
+        pump()
+        assert wx.Window.FindFocus() is current.status
+        assert simulator.Char(wx.WXK_TAB, wx.MOD_SHIFT)
+        pump()
+        assert wx.Window.FindFocus() is refresh
         current.tree.SelectItem(current.items['root-b'])
         up = 'Перемістити вибрану тему вгору' if language == 'uk' else 'Move selected topic up'
         down = 'Перемістити вибрану тему вниз' if language == 'uk' else 'Move selected topic down'
