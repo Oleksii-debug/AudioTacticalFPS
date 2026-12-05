@@ -1,0 +1,438 @@
+{
+  "schema": "res11-large-catalog-complete-evidence-v1",
+  "issue": "https://github.com/Oleksii-debug/AudioTacticalFPS/issues/2374",
+  "source": {
+    "base": "61377d10d1000ad52cf40a8efae44d6bf5b4be57",
+    "initial_candidate": "d51eadd10f3a4170ec9000cd43f716c12370bee3",
+    "final_candidate": "a5816c56cf012d0e4b5a6192670cfca141e52a55",
+    "tree": "27f938429abc4524c2b607714d0c4de08aa1f258",
+    "branch": "resonance/res11-large-literal-scope-20261205",
+    "note": "Final source differs from initial candidate only in the existing literal admission fixture and one explicit rejection test. Production blobs and new 28-case regression file are identical. Local git write-tree matched the published final tree."
+  },
+  "runtime": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "pytest": "9.0.2",
+    "sqlite": "3.53.1",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "local_tree": "27f938429abc4524c2b607714d0c4de08aa1f258",
+    "source_files": [
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "blob_sha1": "0c10d547ba9a62c30ef6110558790f6e7da285b4",
+        "sha256": "ce4938e3b7705f8420ddd3fb156df9d3dc7152a51bc1c5d5c5c22c002c09dac5",
+        "size": 85866
+      },
+      {
+        "path": "carr-library/src/carr_library/search/literal.py",
+        "blob_sha1": "947bf6cd8e83e418a49aef511506a1f4d911e860",
+        "sha256": "8818f55aae4845ce3f990710c8ca697ca969b99601da704962ce2934cd272966",
+        "size": 21393
+      },
+      {
+        "path": "carr-library/tests/e2e/test_res10_mixed_corpus.py",
+        "blob_sha1": "6d61d8fec56ff399e6e77b06074c259c8c09d7fa",
+        "sha256": "0130474743be6ff9ed053846d178d0a4f0add3bb64611cbd873b8c04211200e0",
+        "size": 9239
+      },
+      {
+        "path": "carr-library/tests/search/test_res11_large_catalog_complete.py",
+        "blob_sha1": "67202b28501d74fb2a50b74c08eb27948c11146b",
+        "sha256": "9bb92d45f58d257db95b3e7bb0a402547f313d0001d674e3f7d739076c13996e",
+        "size": 13556
+      },
+      {
+        "path": "carr-library/tests/search/test_res11_literal_admission.py",
+        "blob_sha1": "2ffa5209282ba5e736422efd47dbd9beaf918175",
+        "sha256": "51289498094c69c25bc7782806516cf0613aaf408664f62722fb119e164debce",
+        "size": 6051
+      }
+    ]
+  },
+  "execution": {
+    "cwd": "carr-library",
+    "python": "/workspace/scratch/638a3b4903a2/test-env/bin/python",
+    "environment": {
+      "TMPDIR": "/tmp",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "no_environment_mutations": true
+  },
+  "runs": [
+    {
+      "name": "baseline-large-catalog",
+      "status": "EXPECTED_FAIL",
+      "passed": 0,
+      "failed": 8,
+      "skipped": 0,
+      "note": "Earlier pre-fix baseline run; exact revision was not retained here. Superseded for exact revision comparison by baseline-61377-complete. Original output preserved."
+    },
+    {
+      "name": "baseline-61377-large-catalog",
+      "status": "SETUP_ERROR",
+      "errors": 1,
+      "note": "Incomplete sparse checkout was missing offline_policy source; no product verdict. Recovered 31 exact missing blobs from the same commit, verified the full baseline tree, then reran."
+    },
+    {
+      "name": "baseline-61377-complete",
+      "status": "EXPECTED_FAIL",
+      "source": "61377d10d1000ad52cf40a8efae44d6bf5b4be57",
+      "passed": 0,
+      "failed": 8,
+      "skipped": 0,
+      "exit_code": 1,
+      "note": "Four literal modes times 501/601 source editions all failed at the original 500-edition guard. JUnit preserves every executed node; exact shell invocation was not retained."
+    },
+    {
+      "name": "large-catalog-candidate",
+      "status": "NO_VERDICT",
+      "exit_code": 120,
+      "note": "The process returned 120 with empty stdout and XML. Both original zero-byte files are retained. The reason is not established; filesystem pressure was observed during this session."
+    },
+    {
+      "name": "large-catalog-core",
+      "status": "FIXTURE_FAIL",
+      "passed": 26,
+      "failed": 1,
+      "deselected": 1,
+      "note": "Snapshot test attempted concurrent write with rollback journal. Corrected only the fixture to enable WAL and kept all membership and stale-action assertions. Original XML is preserved; stdout was not saved to file."
+    },
+    {
+      "name": "large-catalog-mixed",
+      "status": "PASS",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "note": "Targeted actual TXT/PDF/DOCX/EPUB import case within 601 sealed originals. Original XML is preserved; stdout was not saved to file."
+    },
+    {
+      "name": "large-catalog-complete",
+      "status": "PASS",
+      "source": "d51eadd10f3a4170ec9000cd43f716c12370bee3",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "argv": [
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-s",
+        "-p",
+        "no:cacheprovider",
+        "tests/search/test_res11_large_catalog_complete.py",
+        "--junitxml=/workspace/scratch/14ff70527582/search-evidence/large-catalog-complete.xml"
+      ],
+      "note": "Production and new-test bytes are unchanged in final a5816c56."
+    },
+    {
+      "name": "retained-search-regressions",
+      "status": "FAIL",
+      "source": "d51eadd10f3a4170ec9000cd43f716c12370bee3",
+      "passed": 506,
+      "failed": 15,
+      "skipped": 0,
+      "exit_code": 1,
+      "note": "All 15 failures originated from the existing admission fixture carrying an invented printed page on an unpaginated source."
+    },
+    {
+      "name": "baseline-61377-literal-admission",
+      "status": "BASELINE_FAIL",
+      "source": "61377d10d1000ad52cf40a8efae44d6bf5b4be57",
+      "passed": 18,
+      "failed": 15,
+      "skipped": 0,
+      "exit_code": 1,
+      "argv": [
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/search/test_res11_literal_admission.py",
+        "--junitxml=/tmp/res11-search-evidence/baseline-61377-literal-admission.xml"
+      ],
+      "note": "Temporarily restored exact baseline application/literal bytes, reproduced all same 15 failures, then restored candidate bytes in finally. Fixture corrected to a valid source; explicit malformed logical-label rejection coverage added. No production guard was relaxed."
+    },
+    {
+      "name": "retained-search-complete",
+      "status": "PASS",
+      "source": "a5816c56cf012d0e4b5a6192670cfca141e52a55",
+      "passed": 585,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "argv": [
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/search/test_literal_scoped.py",
+        "tests/search/test_literal_filter.py",
+        "tests/search/test_literal_catalog_api.py",
+        "tests/search/test_literal_readonly.py",
+        "tests/search/test_literal_long_source.py",
+        "tests/search/test_res11_literal_admission.py",
+        "tests/search/test_res11_literal_control_signals.py",
+        "tests/search/test_res11_search_locator.py",
+        "tests/search/test_advanced_search.py",
+        "tests/search/test_source_pagination.py",
+        "tests/search/test_federated.py",
+        "tests/search/test_thematic_catalog_handoff.py",
+        "tests/search/test_res11_semantic_admission.py",
+        "tests/e2e/test_search_operation_budget.py",
+        "tests/e2e/test_search_pages_cli.py",
+        "tests/e2e/test_result_presentation.py",
+        "tests/e2e/test_res10_mixed_corpus.py",
+        "tests/assistant/test_local_assistant.py",
+        "tests/search/test_federated_independent.py",
+        "tests/search/test_federated_pagination.py",
+        "tests/search/test_federated_epub.py",
+        "tests/search/test_literal_v2_composition.py",
+        "tests/search/test_literal_unicode_memory.py",
+        "tests/search/test_literal_integrity.py",
+        "tests/search/test_res11_advanced_cursor.py",
+        "--junitxml=/tmp/res11-search-evidence/retained-search-complete.xml"
+      ]
+    }
+  ],
+  "scope": {
+    "local_distinct_tests_passed": 613,
+    "qualification": "Linux source checkout, CPython 3.12.16; not an installed package or native Windows run. Remote qualification is NOT_RUN in this evidence snapshot.",
+    "corpus": "Most >500 cases use actual sealed synthetic catalog records with retained tiny TXT originals. One case imports real TXT/PDF/DOCX/EPUB files among 601 sealed originals, includes duplicate/rejected controls, hashes retained bytes, checks preview/copy and reopens the library. It is not a 601-file real-import performance benchmark.",
+    "preserved": [
+      "existing <=500 route",
+      "explicit edition-ID iterable 500 cap",
+      "semantic/thematic 500 cap",
+      "global edition/ordinal/page/raw-offset ordering",
+      "20000-page and 5000000-character full-scope budgets",
+      "timeout and cancellation",
+      "caller-owned read snapshot",
+      "digest and Locator checks before candidate pruning",
+      "active catalog asset consistency",
+      "workspace/filter isolation",
+      "source provenance and fresh action authorization"
+    ],
+    "not_claimed": [
+      "full product acceptance",
+      "private owner acceptance",
+      "NVDA/live voice qualification",
+      "installed package validation",
+      "semantic/thematic large-catalog support",
+      "unbounded corpus search"
+    ]
+  },
+  "archive": {
+    "name": "original-local-logs.zip",
+    "size": 42560,
+    "sha256": "71a51b5b981ae3df6e074df43c93dcd6fa82ce58fbecfc1258f960c8bc20cc7a",
+    "files": [
+      {
+        "name": "baseline-61377-complete.log",
+        "size": 28850,
+        "sha256": "9987ec405322fd450da84f70818fd814eebdd0eb5fe6eb9ac47c499c0447ab5c"
+      },
+      {
+        "name": "baseline-61377-complete.xml",
+        "size": 29472,
+        "sha256": "3fcd467c003e731b64dcd79870c44f4bef085da69c05cd542c50cd1a51268bc0",
+        "junit_suites": [
+          {
+            "name": "pytest",
+            "errors": "0",
+            "failures": "8",
+            "skipped": "0",
+            "tests": "8",
+            "time": "8.875",
+            "timestamp": "2026-12-05T20:40:17.262862+00:00",
+            "hostname": "b362299f40f0"
+          }
+        ]
+      },
+      {
+        "name": "baseline-61377-large-catalog.log",
+        "size": 1292,
+        "sha256": "4b6a189269b79851321880e9a05fc78b143f9b97a3905c0ee41e3cf83f82ae6a"
+      },
+      {
+        "name": "baseline-61377-large-catalog.xml",
+        "size": 1172,
+        "sha256": "ca51d5c7feca3a6b053082a86b22b693ee16c7675f0b02035f7635d85927e26b",
+        "junit_suites": [
+          {
+            "name": "pytest",
+            "errors": "1",
+            "failures": "0",
+            "skipped": "0",
+            "tests": "1",
+            "time": "0.083",
+            "timestamp": "2026-12-05T20:38:57.533447+00:00",
+            "hostname": "b362299f40f0"
+          }
+        ]
+      },
+      {
+        "name": "baseline-large-catalog.log",
+        "size": 28850,
+        "sha256": "794d6f31bdc099754f8422d975ae74da2987fb52159de9265b074f2106c6755e"
+      },
+      {
+        "name": "baseline-large-catalog.xml",
+        "size": 29472,
+        "sha256": "24b540aebfc1b72b8252c29c9c798691923f601abb7e6661be10668874108af8",
+        "junit_suites": [
+          {
+            "name": "pytest",
+            "errors": "0",
+            "failures": "8",
+            "skipped": "0",
+            "tests": "8",
+            "time": "9.144",
+            "timestamp": "2026-12-05T20:38:12.132340+00:00",
+            "hostname": "b362299f40f0"
+          }
+        ]
+      },
+      {
+        "name": "large-catalog-candidate.log",
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "large-catalog-candidate.xml",
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "large-catalog-complete.log",
+        "size": 49,
+        "sha256": "57f5448850b1bc3464914b6b6c098be884ecbbe98706ee1773f7dcbc0c55cbf7"
+      },
+      {
+        "name": "large-catalog-complete.xml",
+        "size": 4802,
+        "sha256": "3cf294fcb915c9d28ee2c14258c74491e65b5bc5883fef09530d9c071d6a7575",
+        "junit_suites": [
+          {
+            "name": "pytest",
+            "errors": "0",
+            "failures": "0",
+            "skipped": "0",
+            "tests": "28",
+            "time": "37.096",
+            "timestamp": "2026-12-05T20:43:30.805448+00:00",
+            "hostname": "b362299f40f0"
+          }
+        ]
+      },
+      {
+        "name": "large-catalog-core.xml",
+        "size": 10849,
+        "sha256": "50a66ee82e8a3d948ae42f8a2381058a19500cddcdeab340e98d1cac5ac45a46",
+        "junit_suites": [
+          {
+            "name": "pytest",
+            "errors": "0",
+            "failures": "1",
+            "skipped": "0",
+            "tests": "27",
+            "time": "35.090",
+            "timestamp": "2026-12-05T20:42:09.689897+00:00",
+            "hostname": "b362299f40f0"
+          }
+        ]
+      },
+      {
+        "name": "large-catalog-mixed.xml",
+        "size": 408,
+        "sha256": "49c06846bb57b6b7e5770ae01e0dee818aa6fdffc73c32568af6a96fc32b0747",
+        "junit_suites": [
+          {
+            "name": "pytest",
+            "errors": "0",
+            "failures": "0",
+            "skipped": "0",
+            "tests": "1",
+            "time": "4.336",
+            "timestamp": "2026-12-05T20:43:00.047185+00:00",
+            "hostname": "b362299f40f0"
+          }
+        ]
+      },
+      {
+        "name": "baseline-61377-literal-admission.log",
+        "size": 44062,
+        "sha256": "e48c92bb68f6210172e715dfb5b11102cafc4e2dc55b2b1777d34751a760350a"
+      },
+      {
+        "name": "baseline-61377-literal-admission.xml",
+        "size": 47660,
+        "sha256": "8c29d4941e399db7b0d3193015b9649b71af01c1630fad54214d457ad4abe7cd",
+        "junit_suites": [
+          {
+            "name": "pytest",
+            "errors": "0",
+            "failures": "15",
+            "skipped": "0",
+            "tests": "33",
+            "time": "0.554",
+            "timestamp": "2026-12-05T20:47:44.580958+00:00",
+            "hostname": "b362299f40f0"
+          }
+        ]
+      },
+      {
+        "name": "retained-search-regressions.log",
+        "size": 44624,
+        "sha256": "646c6a11c1d8593a50c48eaf3c3675abb1bc6f4a018ac37a16f9bee06d14b941"
+      },
+      {
+        "name": "retained-search-regressions.xml",
+        "size": 123339,
+        "sha256": "839de9d766f4a4895a68c1b1438fa3451882e5f8622e9397e03485f7eb04597b",
+        "junit_suites": [
+          {
+            "name": "pytest",
+            "errors": "0",
+            "failures": "15",
+            "skipped": "0",
+            "tests": "521",
+            "time": "42.341",
+            "timestamp": "2026-12-05T20:45:52.567517+00:00",
+            "hostname": "b362299f40f0"
+          }
+        ]
+      },
+      {
+        "name": "retained-search-complete.log",
+        "size": 741,
+        "sha256": "8308a2522a4ac2cef1b1bc468f939a496a79c150c0ad5dc4931adcfa35092676"
+      },
+      {
+        "name": "retained-search-complete.xml",
+        "size": 90651,
+        "sha256": "33111dbf62c62d883bedc0675bba7dfcf58ecfd093c6f7369afe83035aada79d",
+        "junit_suites": [
+          {
+            "name": "pytest",
+            "errors": "0",
+            "failures": "0",
+            "skipped": "0",
+            "tests": "585",
+            "time": "43.469",
+            "timestamp": "2026-12-05T20:48:12.274256+00:00",
+            "hostname": "b362299f40f0"
+          }
+        ]
+      },
+      {
+        "name": "runtime-and-source.json",
+        "size": 1499,
+        "sha256": "3e0e4aa1de1de75f70e9204b064d1c5e6dc4524b1e1d24d532cd0fa4be362789"
+      }
+    ]
+  }
+}
