@@ -1,0 +1,100 @@
+name: RES12 final cache inventory baseline and candidate
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-cache-final-inventory-ci.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 368ecdc4220f9e475b61799a9152ea1ae2b7cee2
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact source, dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p res12-native-results
+          test "$(git rev-parse HEAD)" = 368ecdc4220f9e475b61799a9152ea1ae2b7cee2
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 0f326639a82f745f08e70d23996ef17be8b0a9a1
+          git rev-parse HEAD > res12-native-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-native-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0 zstandard==0.25.0 pytesseract==0.3.13
+          else
+            python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+          fi
+          python - <<'PY'
+          import importlib.metadata as m
+          import os
+          from pathlib import Path
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application installation is prohibited in this source gate.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-native-results/dependencies.json
+      - name: Reproduce the four original failures on exact old module
+        run: |
+          set -euo pipefail
+          module=src/carr_library/audio/jobs.py
+          git show 9a558bf67b17c56982956b256c00ff9ef95a57bf:carr-library/$module > "$module"
+          test "$(git hash-object "$module")" = a1699091374d24978410fbd9af626788df0f3683
+          trap 'git restore --source=HEAD -- "$module"' EXIT
+          rc=0
+          python -m pytest -ra -q tests/audio/test_res12_quarantine_inventory.py tests/audio/test_res12_cache_final_inventory.py --junitxml=res12-native-results/baseline.xml || rc=$?
+          test "$rc" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('res12-native-results/baseline.xml').getroot()
+          cases = root.findall('.//testcase')
+          assert len(cases) == 12, len(cases)
+          failed = [c for c in cases if c.find('failure') is not None]
+          assert len(failed) == 4, len(failed)
+          assert all('test_final_callback_cannot_admit_stale_chunk' in c.attrib['name'] and 'DID NOT RAISE' in c.find('failure').attrib.get('message', '') for c in failed)
+          assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          print('Baseline: four reproduced stale cache hits; eight controls pass.')
+          PY
+      - name: Exact candidate and related publication regressions
+        run: |
+          set -euo pipefail
+          test "$(git hash-object src/carr_library/audio/jobs.py)" = 0f326639a82f745f08e70d23996ef17be8b0a9a1
+          python -m pytest -ra -q tests/audio/test_res12_quarantine_inventory.py tests/audio/test_res12_cache_final_inventory.py tests/audio/test_res12_chunk_rollback_owner.py tests/audio/test_res12_chunk_rollback_primary.py tests/audio/test_res12_manifest_close.py tests/audio/test_res12_owned_stage_cleanup.py tests/audio/test_res12_owned_stage_stream.py tests/audio/test_res12_stage_close.py --junitxml=res12-native-results/candidate.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-cache-final-inventory-${{ matrix.os }}
+          path: carr-library/res12-native-results/
