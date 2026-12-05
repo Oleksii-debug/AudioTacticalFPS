@@ -11,6 +11,15 @@ on:
       - 'carr-library/tests/assistant/test_res06_local*.py'
       - 'carr-library/tests/security/test_*vault*.py'
       - 'carr-library/scripts/res15_check_junit.py'
+      - 'carr-library/src/carr_library/security/anchors.py'
+      - 'carr-library/src/carr_library/security/credentials.py'
+      - 'carr-library/src/carr_library/security/_files.py'
+      - 'carr-library/src/carr_library/assistant/translation_local.py'
+      - 'carr-library/tests/e2e/test_data_directory_containment.py'
+      - 'carr-library/tests/e2e/test_offline_startup.py'
+      - 'carr-library/tests/conftest.py'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/pyproject.toml'
       - 'carr-library/packaging/trusted-client.lock'
 permissions:
   contents: read
@@ -46,6 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res14-provider-results
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
           git rev-parse HEAD | tee res14-provider-results/tested-commit.txt
           python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
           python - <<'PY'
