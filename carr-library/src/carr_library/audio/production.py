@@ -896,9 +896,11 @@ def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled,
                 remaining.remove(entry.name)
         if remaining:
             raise RuntimeError('The staged production artifact inventory changed during publication.')
+        recheck_inputs = input_guard()
         _verify_output_snapshots(snapshots, cancelled=cancelled)
         check_cancelled(cancelled)
-        input_guard()
+        if recheck_inputs is not None:
+            recheck_inputs()
         check_cancelled(cancelled)
         if file_identity(staged_output.lstat()) != directory_identity:
             raise RuntimeError('The staged production artifact inventory changed during publication.')
@@ -1284,22 +1286,33 @@ def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
 
 
 def _verify_render_assets(root, assets, identities, *, cancelled):
-    """Reject late source changes without changing previously sealed audio."""
+    """Hash retained inputs and return a bounded native-aware freshness check."""
     check_cancelled(cancelled)
-    if not assets:
-        return
-    folder = checked_directory(root / 'assets')
-    for name, digest_value in assets.items():
+    snapshots = []
+    if assets:
+        folder = checked_directory(root / 'assets')
+        for name, digest_value in assets.items():
+            check_cancelled(cancelled)
+            path, identity = folder / name, identities[name]
+            # Hold the existing verified reader across hashing so the native
+            # change-time stamp actually belongs to the validated input bytes.
+            with verified_reader(path, expected_identity=identity) as stream:
+                native_time = stream_change_time(stream)
+                if sha256_file(path, cancelled=cancelled, expected_identity=identity) != digest_value:
+                    raise RuntimeError('A retained audio input changed before publication. Restart the production.')
+            snapshots.append((path, identity, native_time))
+
+    def recheck():
+        # An earlier input can change while a later input or an output is
+        # reviewed. No full-size reads belong in the final freshness pass.
+        for path, identity, native_time in snapshots:
+            check_cancelled(cancelled)
+            with verified_reader(path, expected_identity=identity) as stream:
+                if stream_change_time(stream) != native_time:
+                    raise RuntimeError('A retained audio input changed before publication. Restart the production.')
         check_cancelled(cancelled)
-        path = folder / name
-        if sha256_file(path, cancelled=cancelled, expected_identity=identities[name]) != digest_value:
-            raise RuntimeError('A retained audio input changed before publication. Restart the production.')
-    # An earlier file may have changed while a later file was being hashed.
-    for name, identity in identities.items():
-        check_cancelled(cancelled)
-        if file_identity(regular_file(folder / name)) != identity:
-            raise RuntimeError('A retained audio input changed before publication. Restart the production.')
-    check_cancelled(cancelled)
+
+    return recheck
 
 
 def _guard_render_budget(cache, requested_cancelled, *, clock=time.monotonic):
@@ -1367,8 +1380,14 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     assets, asset_identities, music_models, music_identities, composer_identity = _render_input_inventory(
         plan, root, cancelled=cancelled, selected_music_model=selected_music_model)
 
+    asset_review = None
+
     def verify_assets():
-        _verify_render_assets(root, assets, asset_identities, cancelled=cancelled)
+        nonlocal asset_review
+        if asset_review is None:
+            asset_review = _verify_render_assets(root, assets, asset_identities, cancelled=cancelled)
+        asset_review()
+        return asset_review
 
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
@@ -1450,11 +1469,12 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if output_dir.exists():
         if not output_dir.is_dir():
             raise ValueError('The output destination is not a directory.')
+        recheck_assets = verify_assets()
         previous = _verified_output(output_dir, run_key, cancelled, plan=plan,
                                     reject_conflicting_plan=True)
         if previous:
             source_guard()
-            verify_assets()
+            recheck_assets()
             check_cancelled(cancelled)
             # The run key above was recomputed from this exact typed plan,
             # current input identities and engines before accepting old audio.
