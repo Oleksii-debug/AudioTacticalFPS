@@ -1,0 +1,153 @@
+{
+  "accepted": "80d66d8034a9acc95fd06056c8b3e67091757a6e",
+  "accepted_paths": 50,
+  "accepted_tree": "eabd07316dc9b54c4d22dab0885a6dd416120282",
+  "additional_bulk_cases": {
+    "A": 2,
+    "B": 0,
+    "after_blob": "76285a5374021bed1c9cc5783c6198eac90427b8",
+    "before_blob": "e64c4610595fb347c490325d59037e6d83897dd4",
+    "existing_test_names_and_decorators_preserved": true,
+    "new_tests": [
+      "test_existing_database_name_alone_does_not_authorize_creation",
+      "test_prepared_receipt_precedes_worker_failure_and_remains_resumable"
+    ],
+    "path": "carr-library/tests/e2e/test_streamed_import_cli.py"
+  },
+  "base": "12293574091fe14989a9d3983ca8b82b1b924b8a",
+  "bulk_selectors_and_hashes_unchanged_in_fresh": true,
+  "four_receiving_workflow_bulk_files_unchanged_in_fresh": true,
+  "fresh_cumulative_bulk_delta": {
+    "A": 9,
+    "B": 0
+  },
+  "fresh_owner": "a8fe5cc495925b52521b2b2e8ae4ebbd31cc78ab",
+  "fresh_owner_tree": "e1d8176e94125768569d162a778b98e583527767",
+  "fresh_paths": 64,
+  "installed_windows_population": "Expected count only; no native or installed PASS claim",
+  "manual_rotation_bulk_delta": {
+    "A": 7,
+    "B": 0
+  },
+  "native_execution_by_reviewer": "NOT_RUN",
+  "ocr_runtime_delta": {
+    "after_blob": "9a5fe42732f22b786e0d2c71350a6aaefc5621a4",
+    "before_blob": "7d3191efd8e6cf9b016d18a799be13a4bdb0ecc9",
+    "change": "automatic source_sha256 also binds ocr_page_coverage.py; manual branch unchanged",
+    "path": "carr-library/src/carr_library/extract/runtime_identity.py",
+    "receiving_acceptance": "Four actual OCR modules (28 cases) plus bulk-policy module run once by native_failure_review on final receiving tree"
+  },
+  "path_overlap": [],
+  "prior_review_sha256": "46bf01b404de80465c5711c233a5a609f870a679c03347abd449cf6f6e07bc03",
+  "required_expected_cases_on_fresh": {
+    "A": 7110,
+    "B": 121
+  },
+  "required_expected_total_on_fresh": 7231,
+  "scope": "Read-only extension of previous fresh-base review; no native workloads or repository mutation",
+  "stages": [
+    {
+      "after": "1f1dc0784e04361150787cefb8edab34b096024f",
+      "before": "3002967c03faea44fd5e4cc11159196b5dde8fba",
+      "changed_paths": 22,
+      "test_files": [
+        {
+          "bulk": [],
+          "path": "carr-library/tests/audio/test_bounded_seek.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/audio/test_clip_render.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/audio/test_music_adapters.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/audio/test_res03_export_receipt_identity.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/audio/test_res03_retained_asset_review.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/audio/test_res04_implicit_clip_identity.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/audio/test_res04_loudness_measurement.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/audio/test_res05_acestep_weight_preflight.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/audio/test_res05_musicgen_preflight.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/audio/test_res05_musicgen_strict_receipt.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/audio/test_res05_neural_checkpoint_revision.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/audio/test_res08_adts_partial_id3.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/audio/test_res08_repeat_arming.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/extract/test_runtime_identity.py"
+        }
+      ]
+    },
+    {
+      "after": "a8fe5cc495925b52521b2b2e8ae4ebbd31cc78ab",
+      "before": "1f1dc0784e04361150787cefb8edab34b096024f",
+      "changed_paths": 17,
+      "test_files": [
+        {
+          "bulk": [],
+          "path": "carr-library/tests/assistant/test_res06_review_display_controls.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/assistant/test_res06_strict_plan_clarification_receiver.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/assistant/test_res06_voice_availability.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/assistant/test_res06_voice_review_metadata.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/audio/test_res01_portable_receipt.py"
+        },
+        {
+          "bulk": [
+            {
+              "selector": "tests/e2e/test_streamed_import_cli.py",
+              "worker": "A"
+            }
+          ],
+          "path": "carr-library/tests/e2e/test_streamed_import_cli.py"
+        },
+        {
+          "bulk": [],
+          "path": "carr-library/tests/security/test_update_https.py"
+        }
+      ]
+    }
+  ]
+}
