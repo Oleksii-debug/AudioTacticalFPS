@@ -409,6 +409,42 @@ def _musicgen_context(previous, directory, cancelled, *, expected_sha256=None):
         yield context
 
 
+def _musicgen_small_text_encoder(manifest, cancelled):
+    """Check the exact previously qualified MusicGen-small cache layout."""
+    # Other model revisions may name a different encoder in their checkpoint.
+    if (getattr(manifest, 'model_id', None), getattr(manifest, 'revision', None)) != (
+            'facebook/musicgen-small', '4c8334b02c6ec4e8664a91979669a501ec497792'):
+        return
+    inventory = dict(manifest.files)
+    prefix = 'hf-cache/hub/models--t5-base/'
+
+    def required(name):
+        if cancelled():
+            raise InterruptedError('Music generation cancelled during text-encoder preflight.')
+        if name not in inventory:
+            raise ModelManifestError('The reviewed MusicGen text-encoder cache is incomplete: ' + name)
+        asset = manifest.asset(name)
+        if not asset.is_file() or asset.stat().st_size == 0:
+            raise ModelManifestError('The reviewed MusicGen text-encoder cache asset is empty or invalid: ' + name)
+        return asset
+
+    ref = required(prefix + 'refs/main')
+    with ref.open('rb') as stream:
+        revision = stream.read(64)
+    if not re.fullmatch(rb'[0-9a-f]{40}', revision):
+        raise ModelManifestError('The reviewed MusicGen text-encoder cache reference is invalid.')
+    snapshot = prefix + 'snapshots/' + revision.decode('ascii') + '/'
+    required(snapshot + 'config.json')
+    for choices in (('model.safetensors', 'pytorch_model.bin'), ('tokenizer.json', 'spiece.model')):
+        present = [snapshot + name for name in choices if snapshot + name in inventory]
+        if not present:
+            raise ModelManifestError('The reviewed MusicGen text-encoder cache is incomplete: ' + ' or '.join(choices))
+        for name in present:
+            required(name)
+    if cancelled():
+        raise InterruptedError('Music generation cancelled during text-encoder preflight.')
+
+
 def _musicgen_profile(manifest, cancelled=lambda: False):
     """Reject an invalid local profile before creating a score checkpoint."""
     options = manifest.settings
@@ -427,6 +463,7 @@ def _musicgen_profile(manifest, cancelled=lambda: False):
     if not cache.is_dir():
         raise ModelManifestError('Install the required local text-encoder cache before using MusicGen.')
     local_path(cache)
+    _musicgen_small_text_encoder(manifest, cancelled)
     return executable, device, cache
 
 
@@ -538,7 +575,7 @@ def _validate_fluidsynth_cli_config_version(version):
         raise ModelManifestError('FluidSynth CLI configuration isolation requires a reviewed pre-2.5 runtime; use the library backend.')
 
 
-def _music_profile(manifest, engine):
+def _music_profile(manifest, engine, cancelled=lambda: False):
     options = manifest.settings
     _number(options.get('timeout_seconds', 3600), 1, 86400, 'Music worker time budget')
     if engine == 'fluidsynth':
@@ -561,7 +598,7 @@ def _music_profile(manifest, engine):
         else:
             raise ModelManifestError('Choose the FluidSynth CLI or shared-library backend explicitly.')
     elif engine == 'musicgen':
-        _musicgen_profile(manifest)
+        _musicgen_profile(manifest, cancelled)
     elif engine == 'ace-step':
         if options.get('source_revision') != ACESTEP_SOURCE:
             raise ModelManifestError('Pin the reviewed ACE-Step 1.5 source revision.')
@@ -1172,7 +1209,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         if model.engine != engine:
             raise ModelManifestError('Wrong local music model engine.')
         model.verify(cancelled=cancelled, require_complete=True)
-        _music_profile(model, engine)
+        _music_profile(model, engine, cancelled)
     elif manifest is not None:
         raise ValueError('Procedural music does not use an installed asset manifest.')
     check_binary()
