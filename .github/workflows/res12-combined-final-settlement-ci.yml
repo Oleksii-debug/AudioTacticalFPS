@@ -1,0 +1,118 @@
+name: RES12 combined final settlement exact source
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-combined-final-settlement-ci.yml']
+permissions:
+  contents: read
+jobs:
+  pending:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a5159f62f4aea6240fed2cd8c10929af60f3706b
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact source, dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res12-native-results
+          test "$(git rev-parse HEAD)" = a5159f62f4aea6240fed2cd8c10929af60f3706b
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/pending_backup.py)" = 8c6b2d969b2d06989c1ecb83edff48ce6df848cc
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_combined_final_settlement.py)" = 8ca6a5f3fd919aac3e7e67df710f45a6b5c0282f
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/library_backup.py)" = 0396632bfd8680c11757a94118a2b750538cdcf6
+          git rev-parse HEAD > res12-native-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-native-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0 zstandard==0.25.0 pytesseract==0.3.13
+          else
+            python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+          fi
+          python - <<'PY'
+          import importlib.metadata as m
+          import os
+          from pathlib import Path
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application installation is prohibited in this source gate.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-native-results/dependencies.json
+      - name: Exact joint settlement candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object src/carr_library/pending_backup.py)" = 8c6b2d969b2d06989c1ecb83edff48ce6df848cc
+          python -m pytest -ra -q tests/storage/test_res12_combined_final_settlement.py --junitxml=res12-native-results/candidate.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/candidate.xml').getroot().findall('.//testcase')
+          assert len(cases) == 28, len(cases)
+          assert not any(c.find('failure') is not None or c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          PY
+      - name: Adjacent complete storage publication and pending receipt regressions
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/storage/test_pending_backup.py tests/storage/test_complete_pending_backup.py tests/storage/test_res12_final_pending_recheck.py tests/storage/test_res12_pending_restore_route.py tests/storage/test_res12_pending_identity.py tests/storage/test_res12_pending_final_native_stamps.py tests/storage/test_res12_library_final_native_stamps.py tests/storage/test_res12_final_payload_admission.py tests/storage/test_res12_final_namespace_admission.py tests/storage/test_res12_restore_final_stop.py tests/storage/test_res12_backup_manifest_pending.py tests/storage/test_res12_catalog_publication_digest.py --junitxml=res12-native-results/adjacent.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/adjacent.xml').getroot().findall('.//testcase')
+          assert cases
+          assert not any(c.find('failure') is not None or c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          print('Adjacent strict cases:', len(cases))
+          PY
+      - name: Exact prior source negative controls
+        run: |
+          set -euo pipefail
+          library=src/carr_library/library_backup.py
+          pending=src/carr_library/pending_backup.py
+          git show 4d5f81c42f11dd89ae7c7c233378b2887aba2d06:carr-library/$library > "$library"
+          git show 4d5f81c42f11dd89ae7c7c233378b2887aba2d06:carr-library/$pending > "$pending"
+          test "$(git hash-object "$library")" = 93c468443c349059bba3c1e8c961579cf2b3f6a5
+          test "$(git hash-object "$pending")" = a4b6cfeb5341ec7045f2d50235c3f49f067f76bd
+          trap 'git restore --source=HEAD -- "$library" "$pending"' EXIT
+          rc=0
+          python -m pytest -ra -q tests/storage/test_res12_combined_final_settlement.py -k 'test_last_callback_cannot_invalidate_library and not stop and not none' --junitxml=res12-native-results/baseline.xml || rc=$?
+          test "$rc" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/baseline.xml').getroot().findall('.//testcase')
+          assert len(cases) == 12, len(cases)
+          assert all(c.find('failure') is not None and 'DID NOT RAISE' in c.find('failure').attrib.get('message', '') for c in cases)
+          assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          print('Baseline: twelve late library mutations escaped rejection.')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-combined-final-settlement-${{ matrix.os }}
+          path: carr-library/res12-native-results/
