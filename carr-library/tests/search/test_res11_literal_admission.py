@@ -68,6 +68,15 @@ def test_locators(corpus):
     assert (h['physical_index'], h['printed_label'], h['printed_label_verified']) == (2,None,False)
 
 
+def test_logical_segment_rejects_printed_label(corpus):
+    db, _ = corpus
+    # Unpaginated text has no printed page, even when the candidate label is
+    # unverified and the damaged source would not match the query.
+    db.execute("UPDATE active_page SET printed='invented' WHERE id=2")
+    with pytest.raises(ValueError, match='unpaginated source cannot have printed page'):
+        search(db, 'w', 'unrelated astronomy')
+
+
 @pytest.mark.parametrize('mode', ['phrase','word','terms','advanced'])
 def test_blank_cancelled(corpus, mode):
     with pytest.raises(TimeoutError):
