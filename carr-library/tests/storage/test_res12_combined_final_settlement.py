@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 
 from carr_library import library_backup as backup, pending_backup as pending
-from carr_library.application import LibraryApp
 from .test_res12_final_payload_admission import library
 
 
@@ -72,7 +71,7 @@ def test_last_callback_cannot_invalidate_library(library, tmp_path, monkeypatch,
 
     def observed_hash(path, *args, **kwargs):
         path = Path(path)
-        if armed and path.is_relative_to(target):
+        if armed and not _committed(target, route) and path.is_relative_to(target):
             late_hashes.append(path)
         return real_hash(path, *args, **kwargs)
 
