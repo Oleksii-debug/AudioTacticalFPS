@@ -1,0 +1,38 @@
+name: RES-11 exact source probe (temporary, do not merge)
+on:
+  push:
+    branches:
+      - resonance/res11-source-ab5f5d3
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ab5f5d37fab4ad121b00d307dcd56c9868fdf900
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify exact checkout and install only test dependencies
+        working-directory: carr-library
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = ab5f5d37fab4ad121b00d307dcd56c9868fdf900
+          git rev-parse HEAD^{tree}
+          python -c "import sys,tomllib,subprocess; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test']])"
+      - name: Run citation, bibliography and search regressions from uninstalled source
+        working-directory: carr-library
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/citations/test_res11_span_preflight.py tests/research/test_res11_csl_metadata_roundtrip.py tests/search/test_res11_search_locator.py
+          git diff --exit-code HEAD
