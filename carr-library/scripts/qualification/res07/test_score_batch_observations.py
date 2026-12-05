@@ -358,3 +358,45 @@ def test_qualification_json_normalizes_decoder_recursion_failure(monkeypatch):
     with pytest.raises(ValueError, match='nested too deeply'):
         decode_qualification_json(b'[]', object_pairs_hook=dict,
                                   parse_constant=lambda value: None, cancelled=lambda: False)
+
+
+@pytest.mark.parametrize('kind', ['replace', 'modify', 'remove'])
+def test_earlier_input_changed_after_final_digest(tmp_path, cases, monkeypatch, kind):
+    p = manifest(tmp_path, cases)
+    target = tmp_path / cases[0]['hypothesis']['path']
+    original = batch.read_bound
+    def read(path, *args, **kwargs):
+        result = original(path, *args, **kwargs)
+        # Manifest is read with retain=True on admission and without retain
+        # only after all inputs have passed the final content check.
+        if path == p and not kwargs.get('retain', False):
+            if kind == 'replace':
+                staged = target.with_suffix('.replacement')
+                staged.write_bytes(target.read_bytes())
+                staged.replace(target)
+            elif kind == 'modify':
+                target.write_bytes(target.read_bytes() + b' ')
+            else:
+                target.unlink()
+        return result
+    monkeypatch.setattr(batch, 'read_bound', read)
+    with pytest.raises(ValueError, match='changed'):
+        run(p)
+
+
+def test_same_content_manifest_replacement_is_rejected(tmp_path, cases, monkeypatch):
+    p = manifest(tmp_path, cases)
+    original = batch._pool
+    replaced = False
+    def pool(rows):
+        nonlocal replaced
+        result = original(rows)
+        if not replaced:
+            staged = p.with_suffix('.replacement')
+            staged.write_bytes(p.read_bytes())
+            staged.replace(p)
+            replaced = True
+        return result
+    monkeypatch.setattr(batch, '_pool', pool)
+    with pytest.raises(ValueError, match='changed'):
+        run(p)
