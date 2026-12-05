@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Preserve current checks and cancel proven obsolete duplicates
+        timeout-minutes: 8
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -121,6 +122,7 @@ jobs:
           
               ancestry = {}
               requested = 0
+              attempted = 0
               candidates = sorted(snapshot.values(), key=lambda run: (run["status"] != "in_progress", run["created_at"], run["id"]))
               for original in candidates:
                   kept = selected[original["workflow_id"]]
@@ -128,7 +130,7 @@ jobs:
                       continue
                   row = {"candidate": identity(original), "preserved": identity(kept), "cancel_attempted": False}
                   receipt["decisions"].append(row)
-                  if requested >= MAX_CANCEL:
+                  if attempted >= MAX_CANCEL:
                       row["decision"] = "bounded_batch_limit"
                       continue
                   try:
@@ -153,11 +155,14 @@ jobs:
                       if not stable(live_kept, kept) or not preserved_ok:
                           row["decision"] = "skip_unavailable_or_unsuccessful_successor"
                           continue
+                      attempted += 1
+                      receipt["attempted_count"] = attempted
                       row.update(decision="requesting_cancellation", cancel_attempted=True)
                       save()
                       status, _ = request("/actions/runs/" + str(original["id"]) + "/cancel", "POST")
                       assert status == 202
                       requested += 1
+                      receipt["requested_count"] = requested
                       row.update(decision="cancellation_requested", http_status=status)
                       print(json.dumps({"run": original["id"], "superseded_by": kept["id"],
                                         "decision": "cancellation_requested"}), flush=True)
