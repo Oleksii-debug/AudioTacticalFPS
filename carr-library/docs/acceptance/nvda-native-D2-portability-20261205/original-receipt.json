@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "source_commit": "7d576b2c0619b6e913636f6b12659611f4dcceb7",
+  "run_id": 47519092372,
+  "job_id": 145671175373,
+  "artifact": {
+    "id": 15932681286,
+    "bytes": 17733,
+    "sha256": "1af2e7421696f3abf93c86c9cf8b5341943e9acac98462819023acae949d841c",
+    "members": [
+      "dependencies.json",
+      "outcomes.json",
+      "pip-check.txt",
+      "product-source-regressions.txt",
+      "source-contracts.json",
+      "source-runtime.json",
+      "source-contracts.txt",
+      "source-tree.txt",
+      "tested-commit.txt"
+    ]
+  },
+  "source_contracts": {
+    "collected": 283,
+    "passed": 282,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0,
+    "failure": "test_owned_vbcable_control_panel.PanelTests.test_exact_owned_panel_and_both_endpoints_are_read_then_closed",
+    "reason": "Exact mocked argv expectation used POSIX separators instead of native str(Path(...))"
+  },
+  "product_regressions": {
+    "whole_modules": 7,
+    "passed": 356,
+    "failed": 0,
+    "skipped": 0
+  },
+  "actual_nvda_runtime": "NOT_RUN: required source contract gate failed",
+  "render_calibration": "NOT_RUN",
+  "control_panel_runtime": "NOT_RUN"
+}

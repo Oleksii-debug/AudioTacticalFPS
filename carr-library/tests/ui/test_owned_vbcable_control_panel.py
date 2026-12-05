@@ -99,7 +99,7 @@ class PanelTests(unittest.TestCase):
         native.close.assert_called_once_with(42, 4321)
         owner.stop_owned_process.assert_called_once_with(process)
         self.assertEqual(owner.start_owned_process.call_args.args[0],
-                         ['/owned/package/VBCABLE_ControlPanel.exe'])
+                         [str(Path('/owned/package/VBCABLE_ControlPanel.exe'))])
         self.assertEqual(owner.start_owned_process.call_args.kwargs['stdout'], panel.subprocess.DEVNULL)
 
     def test_nvda_or_foreign_panel_refused_before_any_panel_or_session_access(self):
