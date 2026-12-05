@@ -306,6 +306,8 @@ class SubtitleDialog:
         self.controls()
 
     def apply(self, event=None):
+        if self.session.busy:
+            return
         try:
             self._apply()
             self.report(self.t('Cue updated.'))
@@ -378,6 +380,8 @@ class SubtitleDialog:
             self.report(_error_text(exc))
 
     def undo(self, event=None):
+        if self.session.busy:
+            return
         try:
             if self._pending_fields():
                 try:
@@ -396,6 +400,8 @@ class SubtitleDialog:
             self.report(_error_text(exc))
 
     def redo(self, event=None):
+        if self.session.busy:
+            return
         try:
             self._apply()
             self.controller.redo()
