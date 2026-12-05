@@ -391,7 +391,10 @@ def section_results(document, receipts, *, cancelled=lambda: False, splitter=Non
         if (type(row) is not dict or type(row.get('index')) is not int
                 or row['index'] != cursor or row.get('source_sha256') != text_hash(part)):
             raise ValueError('The structured translation receipt does not match its source chunk.')
-        translated = text(row.get('text'), 'accepted translation text', maximum=200000, empty=not remote)
+        # Preserve the same source-bound literal allowance used by the durable
+        # checkpoint validator; provider-generated text keeps its original cap.
+        maximum = 200000 if remote else len(part)
+        translated = text(row.get('text'), 'accepted translation text', maximum=maximum, empty=not remote)
         if row.get('translation_sha256') != text_hash(translated):
             raise ValueError('The structured translation receipt failed its output hash check.')
         if not remote and (translated != part or any(key not in row or row[key] is not None for key in (
