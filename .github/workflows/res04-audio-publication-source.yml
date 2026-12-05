@@ -1,0 +1,1303 @@
+name: Audio publication native source qualification
+
+# Qualification only, not a release build or a model download.
+on:
+  push:
+    branches:
+      - 'resonance/res04-audio-publication-qualification-*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audio-publication-source-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: ${{ matrix.os }} / exact audio publication source
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Attest the source and prepare existing test dependencies
+        id: prepare
+        run: |
+          set -euo pipefail
+          mkdir -p audio-publication-source-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > audio-publication-source-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > audio-publication-source-results/tested-tree.txt
+          if [ "$RUNNER_OS" = Windows ]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          else
+            python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          fi
+          python -m pip check
+          python -m pip list --format=json > audio-publication-source-results/dependencies.json
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import os
+          from pathlib import Path
+          import sys
+          root = Path.cwd()
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification must not use an installed application.')
+          sys.path.insert(0, str(root / 'src'))
+          import carr_library
+          if not Path(carr_library.__file__).resolve().is_relative_to(root / 'src'):
+              raise SystemExit('Wrong source import.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(root / 'src'), str(root))) + '\n')
+          PY
+      - name: Prepare the existing pinned FFmpeg runtime for Book cases
+        id: native-audio
+        timeout-minutes: 6
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-publication-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pin | ConvertTo-Json | Set-Content audio-publication-source-results/ffmpeg-pin.json
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object audio-publication-source-results/ffmpeg-verification.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Require all admitted audio publication cases on Windows
+        timeout-minutes: 8
+        run: |
+          python -B - <<'PY'
+          """Finite native qualification; rendered only from an admitted immutable source."""
+          import hashlib
+          import importlib
+          import importlib.metadata
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+          
+          BINDING = {'accepted_source': 'db37c4cf2f08225b1816f45d71a48ea87d556fa8',
+           'accepted_source_tree': 'd7f788429189d8a43ea4285af97da93e30cdfa77',
+           'actual_collection_sha256': 'a0c54155743569f5af0adeab91c2aeba9019ecee9043fc2df4ef18cab6c60851',
+           'expected_nodes': {'tests/assistant/test_execution_deadline.py': ['tests/assistant/test_execution_deadline.py::test_completed_step_is_retained_and_resumed_without_duplicate_mutation',
+                                                                             'tests/assistant/test_execution_deadline.py::test_control_after_committed_mutation_retains_result_before_next_step[cancel]',
+                                                                             'tests/assistant/test_execution_deadline.py::test_control_after_committed_mutation_retains_result_before_next_step[pause]',
+                                                                             'tests/assistant/test_execution_deadline.py::test_exact_deadline_before_dispatch_expires_inclusively',
+                                                                             'tests/assistant/test_execution_deadline.py::test_positive_available_budget_still_completes_a_real_operation[1.0]',
+                                                                             'tests/assistant/test_execution_deadline.py::test_positive_available_budget_still_completes_a_real_operation[1]',
+                                                                             'tests/assistant/test_execution_deadline.py::test_positive_available_budget_still_completes_a_real_operation[1e+300]',
+                                                                             'tests/assistant/test_execution_deadline.py::test_progress_cannot_spend_the_deadline_then_admit_a_new_mutation',
+                                                                             'tests/assistant/test_execution_deadline.py::test_subnanosecond_budget_cannot_authorize_a_same_tick_mutation'],
+                              'tests/assistant/test_res06_artifact_receipts.py': ['tests/assistant/test_res06_artifact_receipts.py::test_absent_artifact_field_is_empty',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_artifact_budgets[cumulative-over]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_artifact_budgets[exact-byte-limit]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_artifact_budgets[exact-file-count]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_artifact_budgets[file-count-over]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_artifact_budgets[one-byte-over]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_bind_budget_and_digest_to_one_file_identity[grow]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_bind_budget_and_digest_to_one_file_identity[overwrite-restored-mtime]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_bind_budget_and_digest_to_one_file_identity[replace-same-size]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_bind_budget_and_digest_to_one_file_identity[truncate]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_cancelled_verification_even_without_payload_bytes[empty-file]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_cancelled_verification_even_without_payload_bytes[no-files]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_cancelled_verification_even_without_payload_bytes[nonempty]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_cancelled_verification_even_without_payload_bytes[two-files]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_changed_legacy_failed_receipt_never_dispatches',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_distinct_hardlink_artifacts_remain_supported',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_interruption_inside_completed_verification_preserves_receipt[cancel]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_interruption_inside_completed_verification_preserves_receipt[external]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_interruption_inside_completed_verification_preserves_receipt[pause]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_legacy_failed_receipt_verified_without_redispatch[followed-by-pending]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_legacy_failed_receipt_verified_without_redispatch[single]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_native_helper_cancellation_does_not_invalidate_completed_receipt',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_no_artifacts_without_output_scope',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_artifact_item[array-path]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_artifact_item[array]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_artifact_item[blank-path]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_artifact_item[boolean]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_artifact_item[float]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_artifact_item[integer-path]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_artifact_item[integer]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_artifact_item[missing-path]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_artifact_item[null-path]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_artifact_item[null]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_output_locations[missing]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_output_locations[no-output]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_output_locations[output-is-directory]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_output_locations[private-nested]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_output_locations[private]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_invalid_output_locations[sibling]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_non_object_tool_result[array]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_non_object_tool_result[integer]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_non_object_tool_result[null]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_non_object_tool_result[string]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_non_object_tool_result[tuple]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_non_sequence_inventory[boolean]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_non_sequence_inventory[integer]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_non_sequence_inventory[null]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_non_sequence_inventory[object]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_non_sequence_inventory[string]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_repeated_canonical_path[dot-alias]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_repeated_canonical_path[mixed-path]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_repeated_canonical_path[parent-alias]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_repeated_canonical_path[receipt-object]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_repeated_canonical_path[same-string]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_symbolic_alias[directory-link]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_reject_symbolic_alias[file-link]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_repeated_resume_never_dispatches_changed_completed_artifact[delete]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_repeated_resume_never_dispatches_changed_completed_artifact[grow]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_repeated_resume_never_dispatches_changed_completed_artifact[replace]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_repeated_resume_never_dispatches_changed_completed_artifact[same-size]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_repeated_resume_never_dispatches_changed_completed_artifact[truncate]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_successful_completed_verification_never_dispatches',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_unfinished_checkpoint_with_result_is_not_dispatched[pending]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_unfinished_checkpoint_with_result_is_not_dispatched[running]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_valid_receipt[empty-file]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_valid_receipt[nested]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_valid_receipt[path-object]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_valid_receipt[path]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_valid_receipt[string]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_valid_receipt[tuple]',
+                                                                                  'tests/assistant/test_res06_artifact_receipts.py::test_valid_receipt[unicode]'],
+                              'tests/assistant/test_res06_cross_receipt.py': ['tests/assistant/test_res06_cross_receipt.py::test_adapter_retains_exact_verified_inventory',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_boundary_recheck_after_shared_collector[cancel]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_boundary_recheck_after_shared_collector[delete]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_boundary_recheck_after_shared_collector[replace-same-bytes]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_boundary_recheck_after_shared_collector[rewrite]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_journal_rejects_changed_or_incomplete_inventory[delete-before]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_journal_rejects_changed_or_incomplete_inventory[grow-before]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_journal_rejects_changed_or_incomplete_inventory[invalid-receipts]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_journal_rejects_changed_or_incomplete_inventory[omit-other]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_journal_rejects_changed_or_incomplete_inventory[replace-before]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_journal_rejects_changed_or_incomplete_inventory[rewrite-before]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_journal_rejects_changed_or_incomplete_inventory[swap-order]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_journal_rejects_changed_or_incomplete_inventory[truncate-before]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_unchanged_inventory_is_persisted_once[empty-second]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_unchanged_inventory_is_persisted_once[hardlink]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_unchanged_inventory_is_persisted_once[legacy]',
+                                                                              'tests/assistant/test_res06_cross_receipt.py::test_unchanged_inventory_is_persisted_once[normal]'],
+                              'tests/assistant/test_resume_control_ownership.py': ['tests/assistant/test_resume_control_ownership.py::test_admitted_resume_clears_stop_inside_the_execution_lock[cancel]',
+                                                                                   'tests/assistant/test_resume_control_ownership.py::test_admitted_resume_clears_stop_inside_the_execution_lock[pause]',
+                                                                                   'tests/assistant/test_resume_control_ownership.py::test_invalid_resume_arguments_leave_stop_and_checkpoint_unchanged[cancel]',
+                                                                                   'tests/assistant/test_resume_control_ownership.py::test_invalid_resume_arguments_leave_stop_and_checkpoint_unchanged[pause]',
+                                                                                   'tests/assistant/test_resume_control_ownership.py::test_refused_concurrent_resume_retains_active_stop[reopened-service-cancel]',
+                                                                                   'tests/assistant/test_resume_control_ownership.py::test_refused_concurrent_resume_retains_active_stop[reopened-service-pause]',
+                                                                                   'tests/assistant/test_resume_control_ownership.py::test_refused_concurrent_resume_retains_active_stop[same-service-cancel]',
+                                                                                   'tests/assistant/test_resume_control_ownership.py::test_refused_concurrent_resume_retains_active_stop[same-service-pause]',
+                                                                                   'tests/assistant/test_resume_control_ownership.py::test_refused_reentrant_resume_does_not_dispatch_after_stop[cancel]',
+                                                                                   'tests/assistant/test_resume_control_ownership.py::test_refused_reentrant_resume_does_not_dispatch_after_stop[pause]'],
+                              'tests/audio/test_res03_content_stop_forwarding.py': ['tests/audio/test_res03_content_stop_forwarding.py::test_assistant_run_reaches_renderer_with_pure_control[cancel]',
+                                                                                    'tests/audio/test_res03_content_stop_forwarding.py::test_assistant_run_reaches_renderer_with_pure_control[deadline]',
+                                                                                    'tests/audio/test_res03_content_stop_forwarding.py::test_assistant_run_reaches_renderer_with_pure_control[event]',
+                                                                                    'tests/audio/test_res03_content_stop_forwarding.py::test_assistant_run_reaches_renderer_with_pure_control[explicit]',
+                                                                                    'tests/audio/test_res03_content_stop_forwarding.py::test_assistant_run_reaches_renderer_with_pure_control[pause]',
+                                                                                    'tests/audio/test_res03_content_stop_forwarding.py::test_book_callers_preserve_pure_stop_before_wrapping[close-batch]',
+                                                                                    'tests/audio/test_res03_content_stop_forwarding.py::test_book_callers_preserve_pure_stop_before_wrapping[close-book]',
+                                                                                    'tests/audio/test_res03_content_stop_forwarding.py::test_book_callers_preserve_pure_stop_before_wrapping[event-batch]',
+                                                                                    'tests/audio/test_res03_content_stop_forwarding.py::test_book_callers_preserve_pure_stop_before_wrapping[event-book]',
+                                                                                    'tests/audio/test_res03_content_stop_forwarding.py::test_book_callers_preserve_pure_stop_before_wrapping[explicit-batch]',
+                                                                                    'tests/audio/test_res03_content_stop_forwarding.py::test_book_callers_preserve_pure_stop_before_wrapping[explicit-book]',
+                                                                                    'tests/audio/test_res03_content_stop_forwarding.py::test_book_dialog_passes_its_actual_read_only_stop_query',
+                                                                                    'tests/audio/test_res03_content_stop_forwarding.py::test_injected_legacy_production_protocol_is_unchanged[adapter]',
+                                                                                    'tests/audio/test_res03_content_stop_forwarding.py::test_injected_legacy_production_protocol_is_unchanged[renderer]'],
+                              'tests/audio/test_res03_export_control.py': ['tests/audio/test_res03_export_control.py::test_control_signal_preserves_identity[after_ack-GeneratorExit]',
+                                                                           'tests/audio/test_res03_export_control.py::test_control_signal_preserves_identity[after_ack-KeyboardInterrupt]',
+                                                                           'tests/audio/test_res03_export_control.py::test_control_signal_preserves_identity[after_ack-SystemExit]',
+                                                                           'tests/audio/test_res03_export_control.py::test_control_signal_preserves_identity[after_move-GeneratorExit]',
+                                                                           'tests/audio/test_res03_export_control.py::test_control_signal_preserves_identity[after_move-KeyboardInterrupt]',
+                                                                           'tests/audio/test_res03_export_control.py::test_control_signal_preserves_identity[after_move-SystemExit]',
+                                                                           'tests/audio/test_res03_export_control.py::test_control_signal_preserves_identity[before_move-GeneratorExit]',
+                                                                           'tests/audio/test_res03_export_control.py::test_control_signal_preserves_identity[before_move-KeyboardInterrupt]',
+                                                                           'tests/audio/test_res03_export_control.py::test_control_signal_preserves_identity[before_move-SystemExit]',
+                                                                           'tests/audio/test_res03_export_control.py::test_ordinary_failure_retains_existing_semantics[after_ack]',
+                                                                           'tests/audio/test_res03_export_control.py::test_ordinary_failure_retains_existing_semantics[after_move]',
+                                                                           'tests/audio/test_res03_export_control.py::test_ordinary_failure_retains_existing_semantics[before_move]'],
+                              'tests/audio/test_res03_render_stop.py': ['tests/audio/test_res03_render_stop.py::test_all_parts_acknowledged_without_stop',
+                                                                        'tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[close-export]',
+                                                                        'tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[close-render]',
+                                                                        'tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[close-saved]',
+                                                                        'tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[stop-export]',
+                                                                        'tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[stop-render]',
+                                                                        'tests/audio/test_res03_render_stop.py::test_native_stop_preserves_accepted_rows_and_resumes[stop-saved]',
+                                                                        'tests/audio/test_res03_render_stop.py::test_prior_stop_contract_remains[InterruptedError]',
+                                                                        'tests/audio/test_res03_render_stop.py::test_prior_stop_contract_remains[ResourceCancelled]',
+                                                                        'tests/audio/test_res03_render_stop.py::test_unexpected_native_cancellation_is_not_swallowed[export]',
+                                                                        'tests/audio/test_res03_render_stop.py::test_unexpected_native_cancellation_is_not_swallowed[render]',
+                                                                        'tests/audio/test_res03_render_stop.py::test_unexpected_native_cancellation_is_not_swallowed[saved]'],
+                              'tests/audio/test_res03_retained_asset_review.py': ['tests/audio/test_res03_retained_asset_review.py::test_change_between_inventory_and_review',
+                                                                                  'tests/audio/test_res03_retained_asset_review.py::test_earlier_input_changed_while_later_input_hashed',
+                                                                                  'tests/audio/test_res03_retained_asset_review.py::test_empty_inventory_without_assets_directory',
+                                                                                  'tests/audio/test_res03_retained_asset_review.py::test_final_atomic_directory_boundary[input-after-output-review]',
+                                                                                  'tests/audio/test_res03_retained_asset_review.py::test_final_atomic_directory_boundary[none]',
+                                                                                  'tests/audio/test_res03_retained_asset_review.py::test_final_atomic_directory_boundary[output-during-input-review]',
+                                                                                  'tests/audio/test_res03_retained_asset_review.py::test_final_atomic_directory_boundary[stop-after-output-review]',
+                                                                                  'tests/audio/test_res03_retained_asset_review.py::test_same_size_edit_with_restored_mtime_after_review',
+                                                                                  'tests/audio/test_res03_retained_asset_review.py::test_stop_after_review',
+                                                                                  'tests/audio/test_res03_retained_asset_review.py::test_unchanged_files_need_only_one_full_hash_each',
+                                                                                  'tests/audio/test_res03_retained_asset_review.py::test_wrong_hash_with_current_identity_is_rejected'],
+                              'tests/audio/test_res03_retained_stop.py': ['tests/audio/test_res03_retained_stop.py::test_existing_resource_cancellation_preserved[reserve]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_existing_resource_cancellation_preserved[verify]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_incomplete_state_still_cache_miss',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_malformed_state_still_fails',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_mismatched_typed_plan_still_fails',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_missing_without_stop_is_cache_miss[directory]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_missing_without_stop_is_cache_miss[journal]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_missing_without_stop_is_cache_miss[marker]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_pre_cancel_has_no_io',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_stop_wins_over_missing_state[probe-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-directory]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_stop_wins_over_missing_state[probe-complete.json-marker]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_stop_wins_over_missing_state[probe-render-journal.json-journal]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[check-directory]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[digest-1]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[digest-2]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[job-id]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[probe-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[probe-complete.json]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[probe-render-journal.json]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[project]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[public]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[read-plan-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_stops_before_next_boundary[read-render-journal.json]',
+                                                                          'tests/audio/test_res03_retained_stop.py::test_valid_receipt_is_reused'],
+                              'tests/audio/test_res03_snapshot_content_authority.py': ['tests/audio/test_res03_snapshot_content_authority.py::test_final_content_read_stops_after_one_chunk[direct-event-input]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_final_content_read_stops_after_one_chunk[direct-event-output]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_final_content_read_stops_after_one_chunk[explicit-pure-input]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_final_content_read_stops_after_one_chunk[explicit-pure-output]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_json_digest_binds_the_exact_decoded_bytes[book-source]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_json_digest_binds_the_exact_decoded_bytes[complete]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_last_observer_cannot_write_after_final_content_read[input]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_last_observer_cannot_write_after_final_content_read[output]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_legacy_lease_retains_explicit_pure_query_without_observer',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_original_mutations_are_rejected_when_metadata_coincides[complete-first-guard]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_original_mutations_are_rejected_when_metadata_coincides[earlier-input]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_original_mutations_are_rejected_when_metadata_coincides[output-during-input-review]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_publication_final_observer_cannot_publish_changed_bytes',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_pure_lease_query_preserves_existing_stop_states[expired]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_pure_lease_query_preserves_existing_stop_states[foreign-pid]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_pure_lease_query_preserves_existing_stop_states[latched-stop]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_pure_lease_query_preserves_existing_stop_states[live]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_pure_lease_query_preserves_existing_stop_states[no-deadline]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_pure_lease_query_preserves_existing_stop_states[pure-stop]',
+                                                                                       'tests/audio/test_res03_snapshot_content_authority.py::test_pure_lease_query_preserves_existing_stop_states[released]'],
+                              'tests/audio/test_res04_completed_output_set.py': ['tests/audio/test_res04_completed_output_set.py::test_cancel_after_final_hash[44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_cancel_after_final_hash[8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_cancel_after_final_hash[96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[chapter-000001.wav-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[chapter-000001.wav-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[chapter-000001.wav-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[chapters.ffmeta-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[chapters.ffmeta-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[chapters.ffmeta-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[master.wav-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[master.wav-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[master.wav-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[stem-001.wav-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[stem-001.wav-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[stem-001.wav-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[stem-002.wav-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[stem-002.wav-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[stem-002.wav-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[subtitles.srt-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[subtitles.srt-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[subtitles.srt-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[timeline.json-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[timeline.json-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_corrupt_output_remains_rejected[timeline.json-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-chapter-000001.wav-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-chapter-000001.wav-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-chapter-000001.wav-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-chapters.ffmeta-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-chapters.ffmeta-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-chapters.ffmeta-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-complete.json-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-complete.json-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-complete.json-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-master.wav-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-master.wav-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-master.wav-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-stem-001.wav-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-stem-001.wav-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-stem-001.wav-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-subtitles.srt-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-subtitles.srt-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-subtitles.srt-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-timeline.json-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-timeline.json-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[overwrite-timeline.json-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-chapter-000001.wav-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-chapter-000001.wav-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-chapter-000001.wav-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-chapters.ffmeta-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-chapters.ffmeta-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-chapters.ffmeta-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-complete.json-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-complete.json-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-complete.json-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-master.wav-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-master.wav-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-master.wav-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-stem-001.wav-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-stem-001.wav-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-stem-001.wav-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-subtitles.srt-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-subtitles.srt-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-subtitles.srt-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-timeline.json-44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-timeline.json-8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_earlier_output_changed_during_later_hash[replace-timeline.json-96000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_large_chapter_inventory_does_not_keep_one_reader_per_chapter',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_pre_cancelled_receipt_is_not_inspected[False]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_pre_cancelled_receipt_is_not_inspected[True]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_receipt_read_is_not_corruption[native-interrupt]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_receipt_read_is_not_corruption[read-error]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_receipt_read_is_not_corruption[valid]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_receipt_read_is_not_corruption[wrong-key]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_retained_artifact_hash_is_not_corruption[mismatch-master.wav]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_retained_artifact_hash_is_not_corruption[mismatch-stem-001.wav]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_retained_artifact_hash_is_not_corruption[mismatch-subtitles.srt]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_retained_artifact_hash_is_not_corruption[native-interrupt-master.wav]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_retained_artifact_hash_is_not_corruption[native-interrupt-stem-001.wav]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_retained_artifact_hash_is_not_corruption[native-interrupt-subtitles.srt]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_retained_artifact_hash_is_not_corruption[read-error-master.wav]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_retained_artifact_hash_is_not_corruption[read-error-stem-001.wav]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_retained_artifact_hash_is_not_corruption[read-error-subtitles.srt]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_retained_artifact_hash_is_not_corruption[valid-master.wav]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_retained_artifact_hash_is_not_corruption[valid-stem-001.wav]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_stop_during_retained_artifact_hash_is_not_corruption[valid-subtitles.srt]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_unchanged_output_remains_reusable[44100]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_unchanged_output_remains_reusable[8000]',
+                                                                                 'tests/audio/test_res04_completed_output_set.py::test_unchanged_output_remains_reusable[96000]'],
+                              'tests/audio/test_res04_output_inventory.py': ['tests/audio/test_res04_output_inventory.py::test_declared_music_companion_reusable[48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_declared_music_companion_reusable[8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_declared_music_companion_reusable[96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-directory-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-directory-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-directory-96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-file-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-file-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-file-96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-stem-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-stem-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[before-stem-96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-directory-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-directory-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-directory-96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-file-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-file-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-file-96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-stem-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-stem-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-hash-stem-96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-directory-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-directory-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-directory-96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-file-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-file-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-file-96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_extra_output_is_not_reused[last-snapshot-stem-96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_cancellation[48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_cancellation[8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_cancellation[96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-complete.json-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-complete.json-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-complete.json-96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-master.wav-96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-timeline.json-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-timeline.json-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[overwrite-timeline.json-96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-complete.json-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-complete.json-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-complete.json-96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-master.wav-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-master.wav-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-master.wav-96000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-timeline.json-48000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-timeline.json-8000]',
+                                                                             'tests/audio/test_res04_output_inventory.py::test_inventory_scan_does_not_open_a_post_hash_mutation_window[replace-timeline.json-96000]'],
+                              'tests/audio/test_res04_stage_output_set.py': ['tests/audio/test_res04_stage_output_set.py::test_cancellation_before_native_rename_keeps_stage[directory_sync]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_cancellation_before_native_rename_keeps_stage[first_guard]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_cancellation_before_native_rename_keeps_stage[second_guard]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_changed_stage_inventory_is_not_published[add]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_changed_stage_inventory_is_not_published[delete]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_completion_marker_must_match_exact_written_receipt',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_existing_destination_is_never_replaced',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-overwrite-chapter-000001.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-overwrite-chapters.ffmeta]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-overwrite-complete.json]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-overwrite-master.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-overwrite-stem-001.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-overwrite-stem-002.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-overwrite-subtitles.srt]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-overwrite-timeline.json]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-replace-chapter-000001.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-replace-chapters.ffmeta]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-replace-complete.json]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-replace-master.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-replace-stem-001.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-replace-stem-002.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-replace-subtitles.srt]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[directory_sync-replace-timeline.json]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-overwrite-chapter-000001.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-overwrite-chapters.ffmeta]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-overwrite-complete.json]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-overwrite-master.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-overwrite-stem-001.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-overwrite-stem-002.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-overwrite-subtitles.srt]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-overwrite-timeline.json]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-replace-chapter-000001.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-replace-chapters.ffmeta]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-replace-complete.json]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-replace-master.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-replace-stem-001.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-replace-stem-002.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-replace-subtitles.srt]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[first_guard-replace-timeline.json]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-overwrite-chapter-000001.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-overwrite-chapters.ffmeta]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-overwrite-complete.json]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-overwrite-master.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-overwrite-stem-001.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-overwrite-stem-002.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-overwrite-subtitles.srt]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-overwrite-timeline.json]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-replace-chapter-000001.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-replace-chapters.ffmeta]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-replace-complete.json]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-replace-master.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-replace-stem-001.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-replace-stem-002.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-replace-subtitles.srt]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_mutated_stage_never_reaches_native_rename[second_guard-replace-timeline.json]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_stage_hashes_do_not_seal_earlier_mutation[chapter-000001.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_stage_hashes_do_not_seal_earlier_mutation[chapters.ffmeta]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_stage_hashes_do_not_seal_earlier_mutation[master.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_stage_hashes_do_not_seal_earlier_mutation[stem-001.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_stage_hashes_do_not_seal_earlier_mutation[stem-002.wav]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_stage_hashes_do_not_seal_earlier_mutation[subtitles.srt]',
+                                                                             'tests/audio/test_res04_stage_output_set.py::test_valid_stage_publishes_and_reopens'],
+                              'tests/audio/test_res04_strict_completion_stop.py': ['tests/audio/test_res04_strict_completion_stop.py::test_pre_cancelled_even_without_receipt[False-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_pre_cancelled_even_without_receipt[False-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_pre_cancelled_even_without_receipt[False-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_pre_cancelled_even_without_receipt[True-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_pre_cancelled_even_without_receipt[True-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_pre_cancelled_even_without_receipt[True-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_render_stop_preserves_existing_directory[quarantine-directory]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_render_stop_preserves_existing_directory[verification]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-chapter-000001.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-chapter-000001.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-chapter-000001.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-chapters.ffmeta-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-chapters.ffmeta-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-chapters.ffmeta-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-master.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-master.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-master.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-stem-001.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-stem-001.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-stem-001.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-stem-002.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-stem-002.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-stem-002.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-subtitles.srt-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-subtitles.srt-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-subtitles.srt-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-timeline.json-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-timeline.json-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[hash-mismatch-timeline.json-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-chapter-000001.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-chapter-000001.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-chapter-000001.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-chapters.ffmeta-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-chapters.ffmeta-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-chapters.ffmeta-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-master.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-master.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-master.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-stem-001.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-stem-001.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-stem-001.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-stem-002.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-stem-002.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-stem-002.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-subtitles.srt-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-subtitles.srt-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-subtitles.srt-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-timeline.json-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-timeline.json-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[native-interrupt-timeline.json-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-chapter-000001.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-chapter-000001.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-chapter-000001.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-chapters.ffmeta-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-chapters.ffmeta-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-chapters.ffmeta-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-master.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-master.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-master.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-stem-001.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-stem-001.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-stem-001.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-stem-002.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-stem-002.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-stem-002.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-subtitles.srt-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-subtitles.srt-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-subtitles.srt-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-timeline.json-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-timeline.json-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[read-error-timeline.json-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-chapter-000001.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-chapter-000001.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-chapter-000001.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-chapters.ffmeta-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-chapters.ffmeta-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-chapters.ffmeta-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-master.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-master.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-master.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-stem-001.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-stem-001.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-stem-001.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-stem-002.wav-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-stem-002.wav-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-stem-002.wav-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-subtitles.srt-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-subtitles.srt-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-subtitles.srt-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-timeline.json-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-timeline.json-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_artifact_hash[valid-timeline.json-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_receipt_read[native-interrupt-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_receipt_read[native-interrupt-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_receipt_read[native-interrupt-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_receipt_read[read-error-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_receipt_read[read-error-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_receipt_read[read-error-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_receipt_read[valid-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_receipt_read[valid-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_receipt_read[valid-96000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_receipt_read[wrong-key-44100]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_receipt_read[wrong-key-8000]',
+                                                                                   'tests/audio/test_res04_strict_completion_stop.py::test_stop_after_receipt_read[wrong-key-96000]']},
+           'input_pins': {'carr-library/packaging/prepare_ffmpeg_runtime.py': {'blob': 'd8b2fbef5defb741a12f553bd5555e0bdbd94bd8',
+                                                                               'bytes': 9055,
+                                                                               'sha256': 'd14ec8d07b4b6d6ad07674b270ef6c887c7add6655042c865c50cb0cee24992e'},
+                          'carr-library/packaging/windows-cp311.lock': {'blob': '70203838a49053d37fb3f3edc79bcdf223a40f4b',
+                                                                        'bytes': 34447,
+                                                                        'sha256': '6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c'},
+                          'carr-library/packaging/windows-sync-test-cp311.lock': {'blob': 'e3f6eda5976e867abe7267c04e0b867b1fd16f7a',
+                                                                                  'bytes': 961,
+                                                                                  'sha256': 'ea8bab4a5fc3b7e579f75244439ddc1a38872070a46867f9f18719bec7af69fc'},
+                          'carr-library/pyproject.toml': {'blob': 'af9a5c2571cb9577740fdaacc2d67e560893ecf0',
+                                                          'bytes': 4005,
+                                                          'sha256': 'dd70d763391c6cb89e8d683d5d990a0409674a9c20029d99fc0f4a1ae5dc629c'},
+                          'carr-library/scripts/ci_check.py': {'blob': 'daae210d5b34f516da18a874d323db65fcafeb25',
+                                                               'bytes': 25463,
+                                                               'sha256': '2db70d005abe65cdc9ad05cfccb64da8ac9274e85a08ce2d5d0428ea6565ba53'},
+                          'carr-library/src/carr_library/assistant/production.py': {'blob': '141bdebf6617715bc001a817594b02d1252ecd53',
+                                                                                    'bytes': 26720,
+                                                                                    'sha256': '304903a300cbb7f1637e1132ae5240ec3dc7436f1d82fb5193b1a4b4647515e4'},
+                          'carr-library/src/carr_library/assistant/service.py': {'blob': '860e553edd6e22d7aa0a543861f45e207c0b74a4',
+                                                                                 'bytes': 43572,
+                                                                                 'sha256': '179220c0acbde8f38ccdffeecaf0b2b77d4b69150fe61e98be12890f858bb664'},
+                          'carr-library/src/carr_library/audio/book_audio.py': {'blob': '30d384754a539c79912ef4bbb3163efe992e2560',
+                                                                                'bytes': 21937,
+                                                                                'sha256': '29248104a21dc1cfa8f717a7ef950a2b3b756fda53f564f5c85adbfecb363386'},
+                          'carr-library/src/carr_library/audio/book_batch.py': {'blob': '07fdc835f42412371de5e55ebb5e61adce6740fa',
+                                                                                'bytes': 16406,
+                                                                                'sha256': '16afe3c33095d96a14ad5d43e31232970ebb8faf83254fa904fa29bf5bef3611'},
+                          'carr-library/src/carr_library/audio/book_export.py': {'blob': '746d111890f7c09e1ec194e2cbf5a7ac0f63d484',
+                                                                                 'bytes': 10935,
+                                                                                 'sha256': '7fae9f8eac94f45d41e31c37a96c2a4e301a5f0189036d235c2a5dd64724d8d4'},
+                          'carr-library/src/carr_library/audio/jobs.py': {'blob': '1464400cb888b7ea538e49db0ff6036a9ac0c008',
+                                                                          'bytes': 58430,
+                                                                          'sha256': '77d8c8a83a144b1f533d7501f1e4c09f8af316db036648d46fe1b87b04a6f917'},
+                          'carr-library/src/carr_library/audio/production.py': {'blob': '7b48f7b277208b1c47f54f65c2f9b43060717923',
+                                                                                'bytes': 122594,
+                                                                                'sha256': '9668a574807a7b396c8dc0f76713f17af60cd391135d014e6fbbf3d2523e7c8e'},
+                          'carr-library/src/carr_library/audio/runtime.py': {'blob': '6f318d73c57f1fd6e1cfbc1245ff777ea0117088',
+                                                                             'bytes': 18264,
+                                                                             'sha256': 'f9febdfd4d2850ca62507b5b58ee1a6c66e5064b01da3b99d067478793eb565b'},
+                          'carr-library/src/carr_library/native_file_metadata.py': {'blob': 'a7280f8b0975c99d7ed6e8beccdda5451c187f65',
+                                                                                    'bytes': 3267,
+                                                                                    'sha256': '72fe4a63c0f45ae6917d1fd278f22b896fd5f2fcfc70934195802f18419d386b'},
+                          'carr-library/src/carr_library/transcription_cli.py': {'blob': '406e960e51e7c71a890015dcf6248807c59e8d53',
+                                                                                 'bytes': 27638,
+                                                                                 'sha256': '4028828dfcc32a90237a8eac52db78af644020d33ecf4ad31620e6071bf459df'},
+                          'carr-library/src/carr_library/transcription_diarization.py': {'blob': 'c7a5c5464777b06d83d5599e8d57098274c0bb5a',
+                                                                                         'bytes': 22479,
+                                                                                         'sha256': 'dc1804b8506be796be554721bc4466cf9b7dcdad40d3eab5c96d86fd85942fa4'},
+                          'carr-library/src/carr_library/transcription_subtitles.py': {'blob': '8e2a7fdeb70b81cff11bb1e02eab67bd4f4b56f9',
+                                                                                       'bytes': 30306,
+                                                                                       'sha256': '1d5797450b8d7f3541f33d3f30068357a3013400b8c48f3aaa9475def895bbb7'},
+                          'carr-library/src/carr_library/ui/book_batch_dialog.py': {'blob': '343d42d0aa287454e9069b9f452846b5afcea88c',
+                                                                                    'bytes': 43566,
+                                                                                    'sha256': 'ad124fcf2f06453ae6ef6170f58060ae471098b31f65e2c53107c7edee63baf9'},
+                          'carr-library/tests/assistant/test_execution_deadline.py': {'blob': 'f6c67db6b88bcde44ca454152f552c99b9483751',
+                                                                                      'bytes': 5263,
+                                                                                      'sha256': 'b3c362f95d4ebd63783e587e4d9876a80399c6ff4bf3ccaec247e71209851e1b'},
+                          'carr-library/tests/assistant/test_res06_artifact_receipts.py': {'blob': 'a4132a7e58af2899ec2b679b84a7d70828ff4d9a',
+                                                                                           'bytes': 21258,
+                                                                                           'sha256': '1c48bd970e9d42beed07d9804ba1ec8908cef5c6d30aeac3359935dc254d0606'},
+                          'carr-library/tests/assistant/test_res06_cross_receipt.py': {'blob': 'bbea7ea42624cbda1195f52991841d23104f0d30',
+                                                                                       'bytes': 6745,
+                                                                                       'sha256': '6be6b174e6977bc9cf2d20988c4e1fc3ca1f9ff3dc1d66ede417af318002a4f6'},
+                          'carr-library/tests/assistant/test_resume_control_ownership.py': {'blob': '64a947ee15ce16d649a42391c20160636a6d7131',
+                                                                                            'bytes': 5161,
+                                                                                            'sha256': '6e8e860ae8d852e1e18132e600a0590e56d9bfe978ca9aa09ee1e6d93206be60'},
+                          'carr-library/tests/audio/test_res03_content_stop_forwarding.py': {'blob': '775a25c6e4cf7cdd23415d8a85de54d4fdd43211',
+                                                                                             'bytes': 7987,
+                                                                                             'sha256': '74885affec9cffaff1f4aada544753661303fd4551f2661711db92fb094435e6'},
+                          'carr-library/tests/audio/test_res03_export_control.py': {'blob': '30bc250939986f4b1e59fccc7186d8a646d28ad5',
+                                                                                    'bytes': 6857,
+                                                                                    'sha256': '5aa38f2db3bc2bd41884cf90a891b8fee66c0baa3df582eef5e7038ba2bc2176'},
+                          'carr-library/tests/audio/test_res03_render_stop.py': {'blob': '0592d66f0feb072695e3dd87115966abe008967f',
+                                                                                 'bytes': 6025,
+                                                                                 'sha256': '4defd7a0b267d779365525fa0295fafd16dbf5940a7b90cdeb904544b13028e6'},
+                          'carr-library/tests/audio/test_res03_retained_asset_review.py': {'blob': '87a9d1ad1624638179ba4387cb4febc4d88ac2f2',
+                                                                                           'bytes': 7104,
+                                                                                           'sha256': 'f9cb88dde85ebb306c71f23f05ae19248cf88ff37d9041cc2d2fcfc1b95975db'},
+                          'carr-library/tests/audio/test_res03_retained_stop.py': {'blob': '8f182d207bb885e98be11d7169cd1d1172c94ccb',
+                                                                                   'bytes': 5725,
+                                                                                   'sha256': 'fb5c02472be785c3866041c686c7b58ad2188fe7c216fd892c9f36289ac4f452'},
+                          'carr-library/tests/audio/test_res03_snapshot_content_authority.py': {'blob': 'd043d846b7aa1075d49dc8d0301065327ad8ffdc',
+                                                                                                'bytes': 9228,
+                                                                                                'sha256': 'ac7db0c1401acf1ca152e9af5b358637508e447e77eb508eb1ea7c25422619ca'},
+                          'carr-library/tests/audio/test_res04_completed_output_set.py': {'blob': 'b6d66ee6171f079031858fba2f165d1e393bbff3',
+                                                                                          'bytes': 8952,
+                                                                                          'sha256': '31b3a8c121b54efd81311073bd9e51db3e71cf9bb8eb44a07f4566de73c73eac'},
+                          'carr-library/tests/audio/test_res04_output_inventory.py': {'blob': 'ea828c9738f1c2299bc940a1f889f728e7cf10d1',
+                                                                                      'bytes': 5003,
+                                                                                      'sha256': '3c2e8ed91bb33af9512fe46280a6810a608b079386d1cd97e559459b264040e8'},
+                          'carr-library/tests/audio/test_res04_stage_output_set.py': {'blob': '8964d10e0bce8b6d9bdaa2a5045d8c9c27f43e9c',
+                                                                                      'bytes': 6429,
+                                                                                      'sha256': '3dfdad5302d4f2ab55122f0af8db61f1ef1d67cb09d3dfa1e55f5ec08a678ed8'},
+                          'carr-library/tests/audio/test_res04_strict_completion_stop.py': {'blob': 'ecb9ba060b9ff00b9cee1355a2c255c36896134c',
+                                                                                            'bytes': 5487,
+                                                                                            'sha256': '2441733d3ecf8da9774872bd89a5eef0c29a6e910382e547f42ce631d67c7540'},
+                          'carr-library/tests/conftest.py': {'blob': '2251b28b216497cf8a4b31a0bbef50d3c09ae58e',
+                                                             'bytes': 1231,
+                                                             'sha256': '6871b070c62b1139393caec029c81caea8e15b0f9565433ce3befd60d8b1f7cb'},
+                          'carr-library/tests/test_transcription_diarization.py': {'blob': 'ec73dc557fab3e43a107d0e6d0b5f80447988cf4',
+                                                                                   'bytes': 34179,
+                                                                                   'sha256': '14808cf6de79cf3f741c99112ddda8c07f1d11fe980952d4913aa62d447418b0'},
+                          'carr-library/tests/test_transcription_service.py': {'blob': '345d1b342b1407d9b0d2f2d893f4dbd842cdbad4',
+                                                                               'bytes': 50905,
+                                                                               'sha256': 'c4fa02235c7b0b9e3021f924d1a3ff27404c31897a22346db7f2e4025218f91a'},
+                          'carr-library/tests/test_transcription_subtitles.py': {'blob': '5b7eb42df7f903819cd67bd7b2eeae424e1a6014',
+                                                                                 'bytes': 17511,
+                                                                                 'sha256': 'a3dd7adfa459169c42ee5cefcdc76d46d1e15d02a1bc49e9a5e5d3f9a938e7fe'}},
+           'locale': {'count': 94,
+                      'encoding': 'cp1252',
+                      'expected_nodes': ['tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library.transcription_cli]',
+                                         'tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library]',
+                                         'tests/test_transcription_diarization.py::test_actual_native_child_cancellation_settles_before_temp_and_resource_release',
+                                         'tests/test_transcription_diarization.py::test_actual_native_child_deadline_keeps_project_unchanged',
+                                         'tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation',
+                                         'tests/test_transcription_diarization.py::test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization',
+                                         'tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[extra]',
+                                         'tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[model]',
+                                         'tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[pin]',
+                                         'tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[platform]',
+                                         'tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[setting]',
+                                         'tests/test_transcription_diarization.py::test_cli_refuses_new_output_when_opened_project_changed_during_run',
+                                         'tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[False]',
+                                         'tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[True]',
+                                         'tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[False]',
+                                         'tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[True]',
+                                         'tests/test_transcription_diarization.py::test_complete_inspection_does_not_start_a_process',
+                                         'tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5000-True]',
+                                         'tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5001-False]',
+                                         'tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5000-False]',
+                                         'tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5001-True]',
+                                         'tests/test_transcription_diarization.py::test_empty_time_cue_does_not_acquire_a_detected_speaker',
+                                         'tests/test_transcription_diarization.py::test_explicit_native_mode_options[full-attention-1-expected1]',
+                                         'tests/test_transcription_diarization.py::test_explicit_native_mode_options[full-attention-30000-expected2]',
+                                         'tests/test_transcription_diarization.py::test_explicit_native_mode_options[streaming-30001-expected0]',
+                                         'tests/test_transcription_diarization.py::test_full_attention_native_child_retains_mode_through_save_reopen_export',
+                                         'tests/test_transcription_diarization.py::test_invalid_mode_never_launches_owned_child',
+                                         'tests/test_transcription_diarization.py::test_long_full_attention_refusal_cannot_fallback_or_launch',
+                                         'tests/test_transcription_diarization.py::test_long_streaming_recording_is_one_owned_call_with_global_timestamps[30001]',
+                                         'tests/test_transcription_diarization.py::test_long_streaming_recording_is_one_owned_call_with_global_timestamps[60000]',
+                                         'tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[bad_utf8]',
+                                         'tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[failure]',
+                                         'tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[log_overflow]',
+                                         'tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[missing]',
+                                         'tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[output_overflow]',
+                                         'tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[observation]',
+                                         'tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[runtime]',
+                                         'tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[scope]',
+                                         'tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[sha256]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_enforces_model_speaker_count_and_byte_budget',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_honors_cancel_before_decoding',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                '
+                                         '\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[ '
+                                         '\\t\\r\\n\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\\r\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\\r\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 '
+                                         '\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[ '
+                                         '\\t\\r\\r\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER '
+                                         'recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\r\\r\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER '
+                                         'recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\r]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\r\\r\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\r]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t\\t]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\x00\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\\xc2\\x85\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER '
+                                         'recording 1 -0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER '
+                                         'recording 1 0.0001 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER '
+                                         'recording 1 0.100 0.000 <NA> <NA> speaker_1 <NA> <NA>\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER '
+                                         'recording 1 0.100 1.000 <NA> <NA> A;B <NA> <NA>\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER '
+                                         'recording 1 4.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER '
+                                         'recording 1 NaN 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER '
+                                         'recording 2 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER '
+                                         'wrong 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\\n]',
+                                         'tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[\\xff]',
+                                         'tests/test_transcription_diarization.py::test_no_native_launch_when_cpu_capability_is_unavailable',
+                                         'tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[bytes]',
+                                         'tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[duration]',
+                                         'tests/test_transcription_diarization.py::test_pcm_direct_route_does_not_resolve_optional_ffmpeg',
+                                         'tests/test_transcription_diarization.py::test_portable_observation_digest_survives_json_field_reordering',
+                                         'tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[cancel]',
+                                         'tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[model]',
+                                         'tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[original]',
+                                         'tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[project]',
+                                         'tests/test_transcription_diarization.py::test_runtime_changed_after_inspection_is_rechecked_before_launch',
+                                         'tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[license_accepted]',
+                                         'tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[trusted_weights]',
+                                         'tests/test_transcription_diarization.py::test_shared_or_linked_runtime_files_are_refused_before_execution',
+                                         'tests/test_transcription_diarization.py::test_stop_during_actual_immutable_copy_uses_public_cancellation_contract',
+                                         'tests/test_transcription_diarization.py::test_stop_inside_existing_media_probe_uses_public_cancellation_contract',
+                                         'tests/test_transcription_diarization.py::test_successful_empty_native_output_is_valid_silence',
+                                         'tests/test_transcription_diarization.py::test_unknown_or_unmeasured_native_mode_refused[None-5000]',
+                                         'tests/test_transcription_diarization.py::test_unknown_or_unmeasured_native_mode_refused[auto-5000]',
+                                         'tests/test_transcription_diarization.py::test_unknown_or_unmeasured_native_mode_refused[full-attention-0]',
+                                         'tests/test_transcription_diarization.py::test_unknown_or_unmeasured_native_mode_refused[full-attention-30000.0]',
+                                         'tests/test_transcription_diarization.py::test_unknown_or_unmeasured_native_mode_refused[full-attention-30001]',
+                                         'tests/test_transcription_diarization.py::test_unknown_or_unmeasured_native_mode_refused[full-attention-True]',
+                                         'tests/test_transcription_diarization.py::test_unknown_or_unmeasured_native_mode_refused[mode6-5000]',
+                                         'tests/test_transcription_diarization.py::test_windows_native_preflight_checks_all_three_documented_features',
+                                         'tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[17]',
+                                         'tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[39]',
+                                         'tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[40]'],
+                      'input_pins': {'carr-library/pyproject.toml': {'blob': 'af9a5c2571cb9577740fdaacc2d67e560893ecf0',
+                                                                     'bytes': 4005,
+                                                                     'sha256': 'dd70d763391c6cb89e8d683d5d990a0409674a9c20029d99fc0f4a1ae5dc629c'},
+                                     'carr-library/scripts/ci_check.py': {'blob': 'daae210d5b34f516da18a874d323db65fcafeb25',
+                                                                          'bytes': 25463,
+                                                                          'sha256': '2db70d005abe65cdc9ad05cfccb64da8ac9274e85a08ce2d5d0428ea6565ba53'},
+                                     'carr-library/src/carr_library/transcription_cli.py': {'blob': '406e960e51e7c71a890015dcf6248807c59e8d53',
+                                                                                            'bytes': 27638,
+                                                                                            'sha256': '4028828dfcc32a90237a8eac52db78af644020d33ecf4ad31620e6071bf459df'},
+                                     'carr-library/src/carr_library/transcription_diarization.py': {'blob': 'c7a5c5464777b06d83d5599e8d57098274c0bb5a',
+                                                                                                    'bytes': 22479,
+                                                                                                    'sha256': 'dc1804b8506be796be554721bc4466cf9b7dcdad40d3eab5c96d86fd85942fa4'},
+                                     'carr-library/src/carr_library/transcription_subtitles.py': {'blob': '8e2a7fdeb70b81cff11bb1e02eab67bd4f4b56f9',
+                                                                                                  'bytes': 30306,
+                                                                                                  'sha256': '1d5797450b8d7f3541f33d3f30068357a3013400b8c48f3aaa9475def895bbb7'},
+                                     'carr-library/tests/conftest.py': {'blob': '2251b28b216497cf8a4b31a0bbef50d3c09ae58e',
+                                                                        'bytes': 1231,
+                                                                        'sha256': '6871b070c62b1139393caec029c81caea8e15b0f9565433ce3befd60d8b1f7cb'},
+                                     'carr-library/tests/test_transcription_diarization.py': {'blob': 'ec73dc557fab3e43a107d0e6d0b5f80447988cf4',
+                                                                                              'bytes': 34179,
+                                                                                              'sha256': '14808cf6de79cf3f741c99112ddda8c07f1d11fe980952d4913aa62d447418b0'},
+                                     'carr-library/tests/test_transcription_service.py': {'blob': '345d1b342b1407d9b0d2f2d893f4dbd842cdbad4',
+                                                                                          'bytes': 50905,
+                                                                                          'sha256': 'c4fa02235c7b0b9e3021f924d1a3ff27404c31897a22346db7f2e4025218f91a'},
+                                     'carr-library/tests/test_transcription_subtitles.py': {'blob': '5b7eb42df7f903819cd67bd7b2eeae424e1a6014',
+                                                                                            'bytes': 17511,
+                                                                                            'sha256': 'a3dd7adfa459169c42ee5cefcdc76d46d1e15d02a1bc49e9a5e5d3f9a938e7fe'}},
+                      'module': 'tests/test_transcription_diarization.py',
+                      'origin_modules': ['carr_library.transcription_diarization',
+                                         'carr_library.transcription_subtitles',
+                                         'carr_library.transcription_cli'],
+                      'utf8_mode': 0},
+           'modules': {'tests/assistant/test_execution_deadline.py': 9,
+                       'tests/assistant/test_res06_artifact_receipts.py': 71,
+                       'tests/assistant/test_res06_cross_receipt.py': 17,
+                       'tests/assistant/test_resume_control_ownership.py': 10,
+                       'tests/audio/test_res03_content_stop_forwarding.py': 14,
+                       'tests/audio/test_res03_export_control.py': 12,
+                       'tests/audio/test_res03_render_stop.py': 12,
+                       'tests/audio/test_res03_retained_asset_review.py': 11,
+                       'tests/audio/test_res03_retained_stop.py': 24,
+                       'tests/audio/test_res03_snapshot_content_authority.py': 20,
+                       'tests/audio/test_res04_completed_output_set.py': 88,
+                       'tests/audio/test_res04_output_inventory.py': 51,
+                       'tests/audio/test_res04_stage_output_set.py': 62,
+                       'tests/audio/test_res04_strict_completion_stop.py': 104},
+           'origin_modules': ['carr_library.audio.production',
+                              'carr_library.audio.jobs',
+                              'carr_library.native_file_metadata',
+                              'carr_library.assistant.service',
+                              'carr_library.assistant.production'],
+           'product_tree': 'a2036e04a82b867f4ef8fcc31a4a0500e65ef618',
+           'retained_historical_failure': {'artifact_id': 15944456150,
+                                           'artifact_sha256': 'aa008e45cf9ef8ace8a21348ee338e8b5bcc5d5b1d7b1af50f5ee13fca8c9659',
+                                           'classification_sha256': 'b948cae922450c714c5091a3295d0f563ac986b3af9efd38befb5d71ca42fcc5',
+                                           'durable_original_commit': '62371130cc702463b432f8b313ddd953fb4a2203',
+                                           'head': '70fb26ae2cac8bca0a3583f19dc70c360cf1db37',
+                                           'job_id': 145730101358,
+                                           'reexecuted_in_this_control': False,
+                                           'run_id': 47538139029},
+           'schema': 'audio-publication-native-binding/1',
+           'source': '4b9867a891b35ab5e9e3f47bedf8ee3ed116b743',
+           'source_delta': {'carr-library/src/carr_library/assistant/production.py': {'after_sha256': '304903a300cbb7f1637e1132ae5240ec3dc7436f1d82fb5193b1a4b4647515e4',
+                                                                                      'before_sha256': '50b13cf9ae2af53cf004d492b7b1199c018b04fb64831e8560af162b49aca481'},
+                            'carr-library/src/carr_library/assistant/service.py': {'after_sha256': '179220c0acbde8f38ccdffeecaf0b2b77d4b69150fe61e98be12890f858bb664',
+                                                                                   'before_sha256': 'c7af3a3ee6f70d4b626bae22cd38d32d70ab7f213da6edb777b8c85b18d231c6'},
+                            'carr-library/src/carr_library/audio/book_audio.py': {'after_sha256': '29248104a21dc1cfa8f717a7ef950a2b3b756fda53f564f5c85adbfecb363386',
+                                                                                  'before_sha256': 'f983f0158538ed818813619cfcab3e11514332f92b28766d98edfcb994f862a9'},
+                            'carr-library/src/carr_library/audio/book_batch.py': {'after_sha256': '16afe3c33095d96a14ad5d43e31232970ebb8faf83254fa904fa29bf5bef3611',
+                                                                                  'before_sha256': 'c03afe86187ae5997fd4c8b5871cbc02924386d0c015104332edb4da41526035'},
+                            'carr-library/src/carr_library/audio/book_export.py': {'after_sha256': '7fae9f8eac94f45d41e31c37a96c2a4e301a5f0189036d235c2a5dd64724d8d4',
+                                                                                   'before_sha256': '0475d1db6ccfd487af38e098bdb6ff0e40237acdcdf98bbf03bb4b18f1f0e420'},
+                            'carr-library/src/carr_library/audio/production.py': {'after_sha256': '9668a574807a7b396c8dc0f76713f17af60cd391135d014e6fbbf3d2523e7c8e',
+                                                                                  'before_sha256': 'c34c3dd26720808184b280be5cbe925be85a23b9e90a6c9e31b44545c6ea95dd'},
+                            'carr-library/src/carr_library/ui/book_batch_dialog.py': {'after_sha256': 'ad124fcf2f06453ae6ef6170f58060ae471098b31f65e2c53107c7edee63baf9',
+                                                                                      'before_sha256': 'b8f685ee88cdd23f52de398a9eda014f745862110e412ac1476a72ffd9c173b4'},
+                            'carr-library/tests/audio/test_res03_content_stop_forwarding.py': {'after_sha256': '74885affec9cffaff1f4aada544753661303fd4551f2661711db92fb094435e6',
+                                                                                               'before_sha256': None},
+                            'carr-library/tests/audio/test_res03_render_stop.py': {'after_sha256': '4defd7a0b267d779365525fa0295fafd16dbf5940a7b90cdeb904544b13028e6',
+                                                                                   'before_sha256': 'f51448ef5a5edba004f49cc84f434ede55dd7c4489506ee483732d1f757ba6f1'},
+                            'carr-library/tests/audio/test_res03_retained_asset_review.py': {'after_sha256': 'f9cb88dde85ebb306c71f23f05ae19248cf88ff37d9041cc2d2fcfc1b95975db',
+                                                                                             'before_sha256': 'd4cbb8ba590673585a967a962c4e4344e350ed9e7fb54c5c1ec590c177989059'},
+                            'carr-library/tests/audio/test_res03_snapshot_content_authority.py': {'after_sha256': 'ac7db0c1401acf1ca152e9af5b358637508e447e77eb508eb1ea7c25422619ca',
+                                                                                                  'before_sha256': None},
+                            'carr-library/tests/audio/test_res04_output_inventory.py': {'after_sha256': '3c2e8ed91bb33af9512fe46280a6810a608b079386d1cd97e559459b264040e8',
+                                                                                        'before_sha256': '34175199caa68b21d825ad9cae10e0cb2219783939c98c814907db86e53b4bd4'},
+                            'carr-library/tests/test_transcription_diarization.py': {'after_sha256': '14808cf6de79cf3f741c99112ddda8c07f1d11fe980952d4913aa62d447418b0',
+                                                                                     'before_sha256': '09707cc0a5bee44b157e245bff16593f4c3c9a32f62caa447eea2326f4372569'}},
+           'source_parent': '70fb26ae2cac8bca0a3583f19dc70c360cf1db37',
+           'source_review_sha256': '24b9bf47c2754b893fea37dffe44e083a4eacd3158a635ec0071cf9c281bc868',
+           'source_tree': 'a062063a15668a43fa87126fd6239b4ddfef8734',
+           'workflow': '.github/workflows/res04-audio-publication-source.yml'}
+          project = Path.cwd().resolve()
+          repository = project.parent
+          evidence = project / 'audio-publication-source-results'
+          evidence.mkdir(exist_ok=True)
+          
+          
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+          
+          
+          def save(name, value):
+              (evidence / name).write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          
+          
+          def git(*args):
+              return subprocess.check_output(['git', *args], cwd=repository, timeout=60)
+          
+          
+          def text_git(*args):
+              return git(*args).decode('utf-8').strip()
+          
+          
+          def verify_inputs():
+              subprocess.check_call(['git', 'diff', '--quiet', 'HEAD', '--'], cwd=repository, timeout=60)
+              verified = []
+              for path, expected in BINDING['input_pins'].items():
+                  raw = (repository / path).read_bytes()
+                  committed = git('show', BINDING['source'] + ':' + path)
+                  assert raw == committed and sha(raw) == expected['sha256'] and len(raw) == expected['bytes'], path
+                  assert text_git('rev-parse', BINDING['source'] + ':' + path) == expected['blob'], path
+                  verified.append(path)
+              return verified
+          
+          
+          assert BINDING['schema'] == 'audio-publication-native-binding/1'
+          assert sys.platform == 'win32' and sys.version_info[:2] == (3, 11)
+          assert importlib.metadata.version('pytest') == '9.0.2'
+          control = os.environ['GITHUB_SHA']
+          assert text_git('rev-parse', 'HEAD') == control
+          assert text_git('show', '-s', '--format=%P', control).split() == [BINDING['source']]
+          assert text_git('show', '-s', '--format=%P', BINDING['source']).split() == [BINDING['source_parent']]
+          assert text_git('rev-parse', BINDING['source'] + '^{tree}') == BINDING['source_tree']
+          assert text_git('rev-parse', BINDING['source'] + ':carr-library') == BINDING['product_tree']
+          assert text_git('diff', '--name-only', BINDING['source'], control).splitlines() == [BINDING['workflow']]
+          
+          # The accepted source is a sibling, so fetch exactly that immutable object.
+          fetch = ['git', 'fetch', '--no-tags', '--depth=1', 'origin', BINDING['accepted_source']]
+          subprocess.check_call(fetch, cwd=repository, timeout=60)
+          assert text_git('rev-parse', BINDING['accepted_source'] + '^{commit}') == BINDING['accepted_source']
+          assert text_git('rev-parse', BINDING['accepted_source'] + '^{tree}') == BINDING['accepted_source_tree']
+          save('accepted-source-fetch.json', {'command': fetch, 'timeout_seconds': 60, 'source': BINDING['accepted_source'], 'tree': BINDING['accepted_source_tree']})
+          assert sorted(text_git('diff', '--name-only', BINDING['accepted_source'], BINDING['source']).splitlines()) == sorted(BINDING['source_delta'])
+          for path, delta in BINDING['source_delta'].items():
+              after = git('show', BINDING['source'] + ':' + path)
+              assert sha(after) == delta['after_sha256']
+              if delta['before_sha256'] is None:
+                  assert not text_git('ls-tree', '--name-only', BINDING['accepted_source'], '--', path)
+              else:
+                  before = git('show', BINDING['accepted_source'] + ':' + path)
+                  assert sha(before) == delta['before_sha256']
+          
+          input_before = verify_inputs()
+          sys.path[:0] = [str(project / 'src'), str(project)]
+          origins = {}
+          for name in BINDING['origin_modules']:
+              module = importlib.import_module(name)
+              origin = Path(module.__file__).resolve()
+              assert origin.is_relative_to(project / 'src')
+              origins[name] = {'path': str(origin), 'sha256': sha(origin.read_bytes())}
+          save('source-origins.json', origins)
+          identity = {
+              'schema': 'audio-publication-native-identity/1', 'binding': BINDING,
+              'control': control, 'control_tree': text_git('rev-parse', control + '^{tree}'),
+              'run_id': os.environ['GITHUB_RUN_ID'], 'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'actual_native_result': 'NOT_RUN', 'historical_failure_reexecuted': False,
+          }
+          save('native-identity.json', identity)
+          
+          modules = BINDING['modules']
+          expected_nodes = BINDING['expected_nodes']
+          assert set(modules) == set(expected_nodes) and modules
+          assert all(len(expected_nodes[m]) == modules[m] for m in modules)
+          assert len({n for rows in expected_nodes.values() for n in rows}) == sum(modules.values())
+          command = [sys.executable, '-B', str(project / 'scripts/ci_check.py'), '--jobs', '1', *modules]
+          log = evidence / 'native-original.log'
+          with log.open('wb') as stream:
+              result = subprocess.run(command, cwd=project, stdout=stream, stderr=subprocess.STDOUT, timeout=360)
+          raw = log.read_bytes()
+          assert 0 < len(raw) <= 1024 * 1024
+          output = raw.decode('utf-8')
+          records = {}
+          for module, count in modules.items():
+              rows = []
+              for line in output.splitlines():
+                  if not line.startswith(module + '::'):
+                      continue
+                  match = re.fullmatch(r'(.+?) (PASSED|FAILED|SKIPPED)\s+\[.*\]', line)
+                  assert match is not None, 'Unexpected case outcome line.'
+                  rows.append(match.groups())
+              counts = {key: sum(status == key for _, status in rows) for key in ('PASSED', 'FAILED', 'SKIPPED')}
+              summaries = re.findall(r'(?:PASS|FAIL): ' + re.escape(module) + r': junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+), elapsed_seconds=([0-9.]+)', output)
+              records[module] = {
+                  'counts': counts, 'node_ids': [n for n, _ in rows],
+                  'outcomes': [{'node': n, 'status': status} for n, status in rows],
+                  'driver_junit_summaries': summaries,
+              }
+              save('native-partial-receipt.json', records)
+              assert len(rows) == len({n for n, _ in rows}) == count
+              # Keep literal pytest IDs, including backslashes inside parameter values.
+              assert sorted(n for n, _ in rows) == sorted(expected_nodes[module])
+              assert counts == {'PASSED': count, 'FAILED': 0, 'SKIPPED': 0}
+              assert len(summaries) == 1 and tuple(map(int, summaries[0][:4])) == (count, 0, 0, 0)
+          record = {
+              'command': command, 'timeout_seconds': 360, 'returncode': result.returncode,
+              'modules': records, 'unique_cases': sum(modules.values()),
+              'log': {'name': log.name, 'bytes': len(raw), 'sha256': sha(raw)},
+          }
+          save('native-receipt.json', record)
+          assert result.returncode == 0
+          assert ('Required suites complete: ' + str(len(modules)) + '; passed=' + str(len(modules)) + '; failed=0') in output
+          assert input_before == verify_inputs()
+          save('native-result.json', {
+              **identity, 'actual_native_result': 'PASS', 'receipt': record,
+              'all_admitted_input_bytes_unchanged': True,
+              'all_admitted_collection_case_ids_retained': True,
+              'installed_wheel_acceptance': 'NOT_RUN', 'full_studio_workflow': 'NOT_CLAIMED',
+              'owner_installation': 'NOT_RUN',
+          })
+          print('NATIVE_AUDIO_PUBLICATION_WHOLE_MODULES_PASS:', sum(modules.values()))
+          PY
+      - name: Require whole transcription module in actual Windows cp1252
+        timeout-minutes: 6
+        env:
+          PYTHONUTF8: '0'
+          PYTHONIOENCODING: 'utf-8'
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          """Whole-module source qualification in the actual pytest child's Windows locale."""
+          import hashlib
+          import importlib
+          import json
+          import locale
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+          import time
+          
+          MODULE = 'tests/test_transcription_diarization.py'
+          project = Path.cwd().resolve()
+          repository = project.parent
+          evidence = project / 'audio-publication-source-results'
+          
+          
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+          
+          
+          def save(name, value):
+              (evidence / name).write_text(json.dumps(value, ensure_ascii=False,
+                  indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          
+          
+          def read_record(name):
+              raw = (evidence / name).read_bytes()
+              assert 0 < len(raw) <= 2 * 1024**2
+              return json.loads(raw)
+          
+          
+          def git(*args):
+              return subprocess.check_output(['git', *args], cwd=repository, timeout=60)
+          
+          
+          def text_git(*args):
+              return git(*args).decode('utf-8').strip()
+          
+          
+          identity = read_record('native-identity.json')
+          BINDING = identity['binding']
+          selected = BINDING['locale']
+          assert selected['module'] == MODULE and selected['count'] == 94
+          assert selected['utf8_mode'] == 0 and selected['encoding'] == 'cp1252'
+          expected_nodes = selected['expected_nodes']
+          assert len(expected_nodes) == len(set(expected_nodes)) == 94
+          assert all(node.startswith(MODULE + '::') for node in expected_nodes)
+          assert MODULE not in BINDING['modules']
+          assert identity['control'] == os.environ['GITHUB_SHA'] == text_git('rev-parse', 'HEAD')
+          assert identity['run_id'] == os.environ['GITHUB_RUN_ID']
+          assert identity['run_attempt'] == os.environ['GITHUB_RUN_ATTEMPT']
+          assert text_git('show', '-s', '--format=%P', identity['control']).split() == [BINDING['source']]
+          assert text_git('rev-parse', BINDING['source'] + '^{tree}') == BINDING['source_tree']
+          assert text_git('rev-parse', BINDING['source'] + ':carr-library') == BINDING['product_tree']
+          assert text_git('diff', '--name-only', BINDING['source'], identity['control']).splitlines() == [BINDING['workflow']]
+          main_result = read_record('native-result.json')
+          assert main_result['actual_native_result'] == 'PASS'
+          assert all(main_result[key] == identity[key] for key in ('binding', 'control', 'control_tree', 'run_id', 'run_attempt'))
+          assert sys.platform == 'win32' and sys.version_info[:2] == (3, 11)
+          assert sys.flags.utf8_mode == 0 and locale.getencoding().lower() == 'cp1252'
+          assert os.environ['PYTHONUTF8'] == '0' and os.environ['PYTHONIOENCODING'].lower() == 'utf-8'
+          
+          
+          def verify_inputs():
+              subprocess.check_call(['git', 'diff', '--quiet', 'HEAD', '--'], cwd=repository, timeout=60)
+              for path, pin in selected['input_pins'].items():
+                  assert BINDING['input_pins'][path] == pin
+              for path, pin in BINDING['input_pins'].items():
+                  raw = (repository / path).read_bytes()
+                  assert raw == git('show', BINDING['source'] + ':' + path)
+                  assert sha(raw) == pin['sha256'] and len(raw) == pin['bytes']
+                  assert text_git('rev-parse', BINDING['source'] + ':' + path) == pin['blob']
+          
+          
+          verify_inputs()
+          sys.path[:0] = [str(project / 'src'), str(project)]
+          origins = {}
+          for name in selected['origin_modules']:
+              module = importlib.import_module(name)
+              origin = Path(module.__file__).resolve()
+              assert origin.is_relative_to(project / 'src')
+              path = origin.relative_to(repository).as_posix()
+              assert sha(origin.read_bytes()) == selected['input_pins'][path]['sha256']
+              origins[name] = {'path': str(origin), 'sha256': sha(origin.read_bytes())}
+          save('locale-source-origins.json', origins)
+          
+          # Execute the byte-pinned original driver. Only its process boundary is wrapped:
+          # the original child code remains an exact suffix, and the original owner,
+          # arguments, environment, deadline, JUnit verdict and cleanup are delegated.
+          driver_wrapper = r'''
+          import hashlib, json, os, sys
+          from pathlib import Path
+          config = json.loads(sys.argv[1])
+          driver = Path(config['driver'])
+          raw = driver.read_bytes()
+          assert hashlib.sha256(raw).hexdigest() == config['driver_sha256']
+          namespace = {'__name__': '_locale_required_driver', '__file__': str(driver)}
+          exec(compile(raw, str(driver), 'exec'), namespace)
+          original = namespace['_run_test_process']
+          calls = []
+          prelude = '_carr_locale_probe = ' + repr(config['child']) + '\n' + r"""
+          import json as _carr_locale_json, locale as _carr_locale, os as _carr_locale_os, sys as _carr_locale_sys
+          from pathlib import Path as _CarrLocalePath
+          assert _carr_locale_sys.platform == 'win32'
+          assert _carr_locale_sys.version_info[:2] == (3, 11)
+          assert _carr_locale_sys.flags.utf8_mode == 0
+          assert _carr_locale.getencoding().lower() == 'cp1252'
+          assert _carr_locale_os.environ['PYTHONUTF8'] == '0'
+          assert _carr_locale_os.environ['PYTHONIOENCODING'].lower() == 'utf-8'
+          _carr_locale_record = dict(_carr_locale_probe, pid=_carr_locale_os.getpid(),
+              executable=_carr_locale_sys.executable, version=list(_carr_locale_sys.version_info[:3]),
+              platform=_carr_locale_sys.platform, utf8_mode=_carr_locale_sys.flags.utf8_mode,
+              encoding=_carr_locale.getencoding(), preferred_encoding=_carr_locale.getpreferredencoding(False),
+              pythonutf8=_carr_locale_os.environ['PYTHONUTF8'],
+              pythonioencoding=_carr_locale_os.environ['PYTHONIOENCODING'],
+              pytest_child_argv=_carr_locale_sys.argv[:])
+          with _CarrLocalePath(_carr_locale_probe['receipt']).open('x', encoding='utf-8') as _carr_locale_file:
+              _carr_locale_json.dump(_carr_locale_record, _carr_locale_file, ensure_ascii=False, indent=2, sort_keys=True)
+              _carr_locale_file.write('\n')
+          print('ACTUAL_PYTEST_CHILD_LOCALE: ' + _carr_locale_json.dumps(_carr_locale_record, ensure_ascii=True, sort_keys=True), flush=True)
+          """
+          
+          def checked_process(command, *, env, cwd=None, timeout=None):
+              assert not calls and command[:2] == [sys.executable, '-c']
+              assert command[2] == 'REQUIRE_ALL_COLLECTED = True\n' + namespace['PYTEST_CHILD']
+              assert command[3:6] == ['offline', 'source', str(namespace['ROOT'])]
+              assert command[-2:] == ['--', str(namespace['ROOT'] / config['module'])]
+              assert env['PYTHONUTF8'] == '0' and env['PYTHONIOENCODING'].lower() == 'utf-8'
+              changed = list(command)
+              changed[2] = prelude + command[2]
+              proof = dict(original_child_sha256=hashlib.sha256(command[2].encode()).hexdigest(),
+                  prefixed_child_sha256=hashlib.sha256(changed[2].encode()).hexdigest(),
+                  prelude_sha256=hashlib.sha256(prelude.encode()).hexdigest(),
+                  original_child_is_exact_suffix=changed[2][len(prelude):] == command[2],
+                  original_driver_sha256=config['driver_sha256'],
+                  delegated_arguments=command[:2] + ['<unchanged original child>'] + command[3:],
+                  cwd=None if cwd is None else str(cwd), timeout=timeout,
+                  unchanged_driver_default_timeout_seconds=namespace['SUITE_TIMEOUT_SECONDS'])
+              with Path(config['delegation_receipt']).open('x', encoding='utf-8') as stream:
+                  json.dump(proof, stream, indent=2, sort_keys=True)
+                  stream.write('\n')
+              calls.append(proof)
+              return original(changed, env=env, cwd=cwd, timeout=timeout)
+          
+          namespace['_run_test_process'] = checked_process
+          sys.argv = [str(driver), '--jobs', '1', config['module']]
+          status = namespace['main']()
+          assert len(calls) == 1
+          assert driver.read_bytes() == raw
+          raise SystemExit(status)
+          '''
+          driver_path = 'carr-library/scripts/ci_check.py'
+          driver_pin = selected['input_pins'][driver_path]
+          child_path = evidence / 'locale-child-provenance.json'
+          delegation_path = evidence / 'locale-driver-delegation.json'
+          log = evidence / 'locale-original.log'
+          assert all(not path.exists() for path in (child_path, delegation_path, log))
+          config = {'driver': str(repository / driver_path), 'driver_sha256': driver_pin['sha256'],
+              'module': MODULE, 'delegation_receipt': str(delegation_path),
+              'child': {'schema': 'actual-pytest-child-locale/1', 'receipt': str(child_path),
+                  'source': BINDING['source'], 'source_tree': BINDING['source_tree'],
+                  'control': identity['control'], 'run_id': identity['run_id'],
+                  'run_attempt': identity['run_attempt'], 'module': MODULE}}
+          command = [sys.executable, '-B', '-c', driver_wrapper, json.dumps(config, ensure_ascii=True)]
+          started = time.monotonic()
+          with log.open('xb') as stream:
+              result = subprocess.run(command, cwd=project, stdout=stream, stderr=subprocess.STDOUT, timeout=360)
+          elapsed = time.monotonic() - started
+          raw = log.read_bytes()
+          assert 0 < len(raw) <= 1024**2
+          output = raw.decode('utf-8')
+          rows = []
+          for line in output.splitlines():
+              if line.startswith(MODULE + '::'):
+                  matched = re.fullmatch(r'(.+?) (PASSED|FAILED|SKIPPED)\s+\[.*\]', line)
+                  assert matched is not None
+                  rows.append(matched.groups())
+          summaries = re.findall(r'(?:PASS|FAIL): ' + re.escape(MODULE)
+              + r': junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+), elapsed_seconds=([0-9.]+)', output)
+          receipt = {'module': MODULE, 'returncode': result.returncode, 'timeout_seconds': 360,
+              'elapsed_seconds': elapsed, 'node_ids': [node for node, _ in rows],
+              'outcomes': [{'node': node, 'status': status} for node, status in rows],
+              'driver_junit_summaries': summaries,
+              'log': {'name': log.name, 'bytes': len(raw), 'sha256': sha(raw)}}
+          save('locale-partial-receipt.json', receipt)
+          child = read_record(child_path.name)
+          delegation = read_record(delegation_path.name)
+          assert all(child[key] == value for key, value in config['child'].items())
+          assert child['platform'] == 'win32' and child['utf8_mode'] == 0
+          assert child['encoding'].lower() == 'cp1252' and child['pythonutf8'] == '0'
+          assert child['pythonioencoding'].lower() == 'utf-8'
+          assert delegation['original_driver_sha256'] == driver_pin['sha256']
+          assert delegation['original_child_is_exact_suffix'] is True
+          assert len(rows) == len({node for node, _ in rows}) == 94
+          assert sorted(node for node, _ in rows) == sorted(expected_nodes)
+          assert all(status == 'PASSED' for _, status in rows)
+          assert len(summaries) == 1 and tuple(map(int, summaries[0][:4])) == (94, 0, 0, 0)
+          assert result.returncode == 0 and 'Required suites complete: 1; passed=1; failed=0' in output
+          verify_inputs()
+          save('locale-result.json', {'schema': 'transcription-native-cp1252-result/1',
+              'source': BINDING['source'], 'source_tree': BINDING['source_tree'],
+              'control': identity['control'], 'run_id': identity['run_id'],
+              'run_attempt': identity['run_attempt'], 'actual_native_locale_result': 'PASS',
+              'whole_module_cases': 94, 'all_expected_ids_retained': True,
+              'child_locale': child, 'driver_delegation': delegation, 'receipt': receipt,
+              'all_admitted_input_bytes_unchanged': True, 'historical_failure_reexecuted': False,
+              'installed_wheel_acceptance': 'NOT_RUN'})
+          print('NATIVE_TRANSCRIPTION_WHOLE_MODULE_CP1252_PASS: 94')
+          PY
+      - name: Retain native receipts including failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: audio-publication-native-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/audio-publication-source-results/
+            carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 7
