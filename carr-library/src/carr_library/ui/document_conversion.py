@@ -18,7 +18,6 @@ _HANDOFF_UK = {
     'Completed reading files': 'Готові файли для читання',
     '&Open reading copy': 'Відкрити копію для читання (&O)',
     '&Keep files only': 'Залишити лише файли (&K)',
-    'Checking completed reading text': 'Перевірка готового тексту для читання',
     'Converted files were kept. The reading copy could not open: {error}':
         'Перетворені файли збережені. Не вдалося відкрити копію для читання: {error}',
     'The library changed. Open the reading copy again.':
@@ -76,7 +75,6 @@ def open_completed_documents(frame, results, *, library, active,
     from .narration_editor import open_narration_editor
     from ..reader.narration import NarrationStore
     from .productivity import NarrationActions
-    tr = dialog_translator(frame, _HANDOFF_UK)
     actions = NarrationActions(frame)
 
     def guard():
@@ -87,6 +85,7 @@ def open_completed_documents(frame, results, *, library, active,
             raise InterruptedError('Opening the reading copy was cancelled.')
 
     def failed(error):
+        tr = dialog_translator(frame, _HANDOFF_UK)
         frame.report(tr('Converted files were kept. The reading copy could not open: {error}',
                         error=tr(str(error))))
 
@@ -114,7 +113,7 @@ def open_completed_documents(frame, results, *, library, active,
             open_narration_editor(frame, NarrationStore(library.root), project,
                 guard=guard, on_ready=on_reader_ready)
 
-        return frame.run_job(tr('Checking completed reading text'), prepare, done=opened, failed=failed)
+        return frame.run_job('Checking completed reading text', prepare, done=opened, failed=failed)
     except Exception as error:
         failed(error)
 
