@@ -1,0 +1,422 @@
+{
+  "schema": "resonance-docx-search-requalification/1",
+  "source_commit": "6a1c2578cafbd0d0f5488ea5385b6d841d44f491",
+  "expected_tree": "441dac6ead9d2b5dd766960218a2b7276605d834",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "gates": [
+    {
+      "name": "runtime",
+      "command": [
+        "/tmp/resonance-docx-durable-68b05d2bd78e/venv/bin/python",
+        "-c",
+        "import importlib.metadata as m,json,sys; print(json.dumps({\"python\":sys.version,\"distributions\":{n:m.version(n) for n in [\"pytest\",\"pypdf\",\"pypdfium2\",\"python-docx\",\"Pillow\",\"platformdirs\",\"filelock\",\"defusedxml\",\"bibtexparser\",\"pylatexenc\",\"quickjs-ng\",\"lxml\",\"setuptools\",\"wheel\"]}},indent=2))"
+      ],
+      "started_utc": "2026-12-05T20:57:56.909156+00:00",
+      "returncode": 0,
+      "finished_utc": "2026-12-05T20:57:57.091214+00:00",
+      "elapsed_seconds": 0.181,
+      "log": "runtime.log",
+      "log_sha256": "6db0f8dd22a3c8efe0ccf78320ba18df887aeb7c7c6ddfb0c42105b9e8e11267"
+    },
+    {
+      "name": "source-518",
+      "command": [
+        "/tmp/resonance-docx-durable-68b05d2bd78e/venv/bin/python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "2",
+        "tests/search/test_res11_literal_control_signals.py",
+        "tests/search/test_res11_search_locator.py",
+        "tests/search/test_advanced_search.py",
+        "tests/search/test_res11_lexical_cross_language_control.py",
+        "tests/search/test_res11_thematic_gold_controls.py",
+        "tests/search/test_res11_exact_edition.py",
+        "tests/search/test_res11_model_free_evaluation.py",
+        "tests/research/test_res11_reference_links.py",
+        "tests/research/test_res11_export_roundtrip.py",
+        "tests/search/test_res11_literal_admission.py",
+        "tests/ui/test_search_paging.py",
+        "tests/e2e/test_search_pages_cli.py",
+        "tests/extract/test_docx_ordered.py",
+        "tests/extract/test_res10_docx_text_paths.py",
+        "tests/extract/test_res10_docx_control_paths.py",
+        "tests/extract/test_res10_docx_text_leaves.py",
+        "tests/extract/test_res10_docx_structural_data.py",
+        "tests/extract/test_res10_docx_property_revisions.py"
+      ],
+      "started_utc": "2026-12-05T20:57:57.095133+00:00",
+      "returncode": 0,
+      "finished_utc": "2026-12-05T20:58:08.612761+00:00",
+      "elapsed_seconds": 11.517,
+      "log": "source-518.log",
+      "log_sha256": "100d4317b0132496156a2fd1d79396efe9d1558a9a532b878e8530c94e8ba9c5",
+      "modules": [
+        {
+          "suite": "tests/search/test_res11_search_locator.py",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/search/test_res11_literal_control_signals.py",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/search/test_res11_lexical_cross_language_control.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/search/test_res11_thematic_gold_controls.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/search/test_advanced_search.py",
+          "passed": 85,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/search/test_res11_model_free_evaluation.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/research/test_res11_reference_links.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/research/test_res11_export_roundtrip.py",
+          "passed": 64,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/search/test_res11_exact_edition.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/search/test_res11_literal_admission.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/ui/test_search_paging.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/extract/test_docx_ordered.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/extract/test_res10_docx_text_paths.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/extract/test_res10_docx_control_paths.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/extract/test_res10_docx_text_leaves.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/e2e/test_search_pages_cli.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/extract/test_res10_docx_property_revisions.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/extract/test_res10_docx_structural_data.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "passed": 518,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "build-wheel",
+      "command": [
+        "/tmp/resonance-docx-durable-68b05d2bd78e/venv/bin/python",
+        "-m",
+        "pip",
+        "wheel",
+        "--no-deps",
+        "--no-build-isolation",
+        "--wheel-dir",
+        "/tmp/resonance-docx-durable-68b05d2bd78e/wheel",
+        "."
+      ],
+      "started_utc": "2026-12-05T20:58:08.614562+00:00",
+      "returncode": 0,
+      "finished_utc": "2026-12-05T20:58:10.104280+00:00",
+      "elapsed_seconds": 1.489,
+      "log": "build-wheel.log",
+      "log_sha256": "1be0a2389321e6a5f732f1b396c30d5aa5c264aa49c4d6c82e00989090078c6a"
+    },
+    {
+      "name": "create-installed-environment",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-m",
+        "venv",
+        "--system-site-packages",
+        "/tmp/resonance-docx-durable-68b05d2bd78e/installed"
+      ],
+      "started_utc": "2026-12-05T20:58:10.110312+00:00",
+      "returncode": 0,
+      "finished_utc": "2026-12-05T20:58:11.690088+00:00",
+      "elapsed_seconds": 1.58,
+      "log": "create-installed-environment.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "install-wheel",
+      "command": [
+        "/tmp/resonance-docx-durable-68b05d2bd78e/installed/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--disable-pip-version-check",
+        "--no-cache-dir",
+        "/tmp/resonance-docx-durable-68b05d2bd78e/wheel/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+        "pytest==9.0.2"
+      ],
+      "started_utc": "2026-12-05T20:58:11.690909+00:00",
+      "returncode": 0,
+      "finished_utc": "2026-12-05T20:58:25.235163+00:00",
+      "elapsed_seconds": 13.544,
+      "log": "install-wheel.log",
+      "log_sha256": "e7872df9984333fd8579bb9dddb72973e0f4ae9ccbbdbfb11524b6deb421c126"
+    },
+    {
+      "name": "installed-487",
+      "command": [
+        "/tmp/resonance-docx-durable-68b05d2bd78e/installed/bin/python",
+        "-I",
+        "-B",
+        "scripts/ci_check.py",
+        "--installed",
+        "--jobs",
+        "2",
+        "tests/search/test_res11_literal_control_signals.py",
+        "tests/search/test_res11_search_locator.py",
+        "tests/search/test_advanced_search.py",
+        "tests/search/test_res11_lexical_cross_language_control.py",
+        "tests/search/test_res11_thematic_gold_controls.py",
+        "tests/search/test_res11_exact_edition.py",
+        "tests/research/test_res11_reference_links.py",
+        "tests/research/test_res11_export_roundtrip.py",
+        "tests/search/test_res11_literal_admission.py",
+        "tests/ui/test_search_paging.py",
+        "tests/e2e/test_search_pages_cli.py",
+        "tests/extract/test_docx_ordered.py",
+        "tests/extract/test_res10_docx_text_paths.py",
+        "tests/extract/test_res10_docx_control_paths.py",
+        "tests/extract/test_res10_docx_text_leaves.py",
+        "tests/extract/test_res10_docx_structural_data.py",
+        "tests/extract/test_res10_docx_property_revisions.py"
+      ],
+      "started_utc": "2026-12-05T20:58:25.235833+00:00",
+      "returncode": 0,
+      "finished_utc": "2026-12-05T20:58:35.020986+00:00",
+      "elapsed_seconds": 9.785,
+      "log": "installed-487.log",
+      "log_sha256": "ccf3835e2b3070c245ec6af385d68827f999907b471afad9a7dd7cfac6c799e2",
+      "modules": [
+        {
+          "suite": "tests/search/test_res11_search_locator.py",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/search/test_res11_literal_control_signals.py",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/search/test_res11_lexical_cross_language_control.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/search/test_advanced_search.py",
+          "passed": 85,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/search/test_res11_thematic_gold_controls.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/research/test_res11_reference_links.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/research/test_res11_export_roundtrip.py",
+          "passed": 64,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/search/test_res11_literal_admission.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/search/test_res11_exact_edition.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/ui/test_search_paging.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/extract/test_docx_ordered.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/extract/test_res10_docx_text_paths.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/e2e/test_search_pages_cli.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/extract/test_res10_docx_control_paths.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/extract/test_res10_docx_text_leaves.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/extract/test_res10_docx_property_revisions.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "suite": "tests/extract/test_res10_docx_structural_data.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "passed": 487,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "reason": "Original temporary verification files were lost on host reset. This independent rerun preserves new original execution logs; it does not recreate or relabel the lost originals.",
+  "not_run": [
+    "native Windows",
+    "NVDA",
+    "real semantic model",
+    "final installer/ZIP"
+  ],
+  "started_utc": "2026-12-05T20:57:56.901514+00:00",
+  "product_tree": "28bed62dcb2d70ac2bbb5d186c6f847231dbbe96",
+  "wheel": {
+    "filename": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "bytes": 2880825,
+    "sha256": "0409a7dd544ec27b6c0f612fca67ab9d3ba33567e6568d3241a4ba03878efd99"
+  },
+  "installed_exclusion": {
+    "suite": "tests/search/test_res11_model_free_evaluation.py",
+    "cases": 31,
+    "reason": "Source-only evaluation helper is not shipped in the installed application."
+  },
+  "result": "PASS",
+  "finished_utc": "2026-12-05T20:58:35.027349+00:00",
+  "tracked_source_unchanged": true,
+  "archive": {
+    "filename": "original-requalification.zip",
+    "bytes": 27192,
+    "sha256": "3680d581d97cda8b4cfe94f57006815b908c047be31d86304552fbba6b2bbb19"
+  },
+  "merge_commit": "5b694edf77917d76cbfe7197c14f68d1b6d42b54",
+  "existing_res10_workflow": {
+    "retained_whole_modules": 40,
+    "added_whole_modules": 4,
+    "total_whole_modules": 44,
+    "tests_modules": 42,
+    "qualification_script_modules": 2
+  },
+  "installed_identity_checks": {
+    "children": 17,
+    "declared_python_files_per_child": 489
+  },
+  "original_local_results": {
+    "status": "Observed; original temporary logs lost on host reset",
+    "baseline_3045": {
+      "passed": 7,
+      "failed": 75
+    },
+    "received_docx": {
+      "passed": 101
+    },
+    "composed_source": {
+      "passed": 518
+    },
+    "composed_installed": {
+      "passed": 487
+    },
+    "original_wheel_sha256": "5c01e9c1240db93b20e3bcb58d6795abb1be5f0b95137cfdf4e5835a759785c8"
+  }
+}
