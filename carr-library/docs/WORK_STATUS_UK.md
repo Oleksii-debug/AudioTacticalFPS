@@ -12,6 +12,10 @@
 
 На точному `cefed34edfa39a675f24b37aabb3b3c0d7372902` завершено 24 повні модулі: **1 503 source + 1 503 fresh-installed PASS**, 0 FAIL/SKIP. 23 випадки Desk, 14 Stop і 8 planning входять у цей підсумок. [Оригінали `71bbaf96`](https://github.com/Oleksii-debug/AudioTacticalFPS/blob/71bbaf96b7f3d1b1b01cfe4f1ac8362a8c2d99a0/carr-library/docs/acceptance/cefed-historical-host-component-20261205/README.md). Це Linux-компоненти цього джерела; результат поточного Windows/NVDA-маршруту не переноситься.
 
+**Компонент DONE — історична Windows-перевірка `cefed`.** 6 грудня 2026 року о 00:13:30 за Будапештом [native V2, run 47570871913](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47570871913), attempt 1, job `145833139359`, завершився **SUCCESS**. Повні 8 planning, 178 receipt і 70 ci випадків дали **256 PASS, 0 FAIL/SKIP**; окремо пройшли 95 підперевірок unittest. Звірено всі 31 прив’язку входів, буквальні ідентифікатори випадків та фактичні три ізольовані дочірні CPython 3.11.9 із CP1252.
+
+[Доказ `14c5dc18`](https://github.com/Oleksii-debug/AudioTacticalFPS/tree/14c5dc18afcdfcab7f0b374ce7e3cb9236fe0cf6/docs/acceptance/res15-final-fixtures-native-20261205) містить оригінальний artifact `15957773877`, SHA256 `d3a71d4d146ba116b6648081d06b6bb4bb8cbf414a9d375119204d5e52824f3c`, і незалежне приймання `6647b030`. Попередній [V1, run 47567759253](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567759253), зберігає **FAIL**. Приймання стосується лише історичного `cefed`; воно не переноситься на runtime `aacc/c362`, кінцеву поставку або загальний DONE усіх планів.
+
 #### План 7. Дані й опційні API
 
 У тих самих 1 503 випадках кожного режиму завершено 71 випадок artifact receipts, 17 cross receipts і 10 resume; перевірено 561 файл wheel та 489 Python-файлів. [Точний склад і квитанції](https://github.com/Oleksii-debug/AudioTacticalFPS/blob/71bbaf96b7f3d1b1b01cfe4f1ac8362a8c2d99a0/carr-library/docs/acceptance/cefed-historical-host-component-20261205/README.md). Це названі межі цілісності й відновлення на `cefed`; піднабори не підсумовуються вдруге.

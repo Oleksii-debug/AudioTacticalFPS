@@ -161,6 +161,10 @@
 
 **Компонент DONE — історичні перевірки керування на `cefed34edfa39a675f24b37aabb3b3c0d7372902`.** [Пакет `71bbaf96`](https://github.com/Oleksii-debug/AudioTacticalFPS/blob/71bbaf96b7f3d1b1b01cfe4f1ac8362a8c2d99a0/carr-library/docs/acceptance/cefed-historical-host-component-20261205/README.md) містить **1 503 source + 1 503 fresh-installed PASS** на Linux: ті самі 24 повні модулі та буквальні ідентифікатори, без FAIL/SKIP. До цих підсумків уже входять 23 випадки Desk, 14 випадків передавання Stop і 8 випадків planning; вдруге вони не додаються. Це завершений компонентний доказ цього джерела. Клавіатурне та NVDA-приймання поточного Windows-комплекту залишається окремим обсягом.
 
+**Компонент DONE — історична Windows-перевірка `cefed`.** 6 грудня 2026 року о 00:13:30 за Будапештом [native V2, run 47570871913](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47570871913), attempt 1, job `145833139359`, завершився **SUCCESS**. Повні 8 planning, 178 receipt і 70 ci випадків дали **256 PASS, 0 FAIL/SKIP**; окремо пройшли 95 підперевірок unittest. Звірено всі 31 прив’язку входів, буквальні ідентифікатори випадків та фактичні три ізольовані дочірні CPython 3.11.9 із CP1252.
+
+[Доказ `14c5dc18`](https://github.com/Oleksii-debug/AudioTacticalFPS/tree/14c5dc18afcdfcab7f0b374ce7e3cb9236fe0cf6/docs/acceptance/res15-final-fixtures-native-20261205) містить оригінальний artifact `15957773877`, SHA256 `d3a71d4d146ba116b6648081d06b6bb4bb8cbf414a9d375119204d5e52824f3c`, і незалежне приймання `6647b030`. Попередній [V1, run 47567759253](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47567759253), зберігає **FAIL**. Приймання стосується лише історичного `cefed`; воно не переноситься на runtime `aacc/c362`, кінцеву поставку або загальний DONE усіх планів.
+
 ### План 5. Обробка матеріалу
 
 Використайте різні й змішані записи для Whisper та розрізнення мовців, документи різної якості для OCR і незалежні двомовні приклади для перекладу. Для результатів збережіть оригінал і похідну, точні формати, оцінку якості та повтор після зупинки. Спільний маршрут завершується експортом і повторною перевіркою байтів.
