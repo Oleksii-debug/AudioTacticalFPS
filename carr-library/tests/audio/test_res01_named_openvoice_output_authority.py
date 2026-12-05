@@ -113,15 +113,23 @@ def at_publication_boundary(engine, stages, volume, boundary, monkeypatch, actio
 def replace_pcm_preserving_stat(path):
     before = path.stat()
     identity = jobs.file_identity(before)
-    with jobs.verified_reader(path) as stream:
-        native_before = native_file_metadata.stream_change_time(stream)
     original = path.read_bytes()
     write_pcm(path, sample=b'\x21\x22')
     os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
     assert path.read_bytes() != original
     assert jobs.file_identity(path.stat()) == identity
-    with jobs.verified_reader(path) as stream:
-        assert native_file_metadata.stream_change_time(stream) != native_before
+
+
+@pytest.fixture
+def coincident_change_time(windows_stat_contract, monkeypatch):
+    """Model a real Windows rapid-write collision without changing file bytes.
+
+    Native timestamps may coincide even after an actual write. Keep the real
+    readers, replacement, publication and restored ordinary stat; only the
+    freshness observation is frozen so rejection must bind the content.
+    """
+    monkeypatch.setattr(native_file_metadata, 'stream_change_time', lambda stream: 1)
+    monkeypatch.setattr(named, 'stream_change_time', native_file_metadata.stream_change_time)
 
 
 @pytest.mark.parametrize('volume', [1, .5])
@@ -173,6 +181,53 @@ def test_named_keeps_primary_stop_after_output_mutation(
 
 @pytest.mark.parametrize('volume', [1, .5])
 @pytest.mark.parametrize('boundary', ['after-reader-close', 'publisher-admission', 'post-flush'])
+def test_named_rejects_changed_pcm_when_native_time_coincides(
+        local_voice, tmp_path, monkeypatch, coincident_change_time, volume, boundary):
+    test_named_rejects_restored_mtime_after_reader_close(
+        local_voice, tmp_path, monkeypatch, None, volume, boundary)
+
+
+@pytest.mark.parametrize('volume', [1, .5])
+@pytest.mark.parametrize('boundary', ['after-reader-close', 'publisher-admission', 'post-flush'])
+def test_named_preserves_primary_stop_when_native_time_coincides(
+        local_voice, tmp_path, monkeypatch, coincident_change_time, volume, boundary):
+    test_named_keeps_primary_stop_after_output_mutation(
+        local_voice, tmp_path, monkeypatch, None, volume, boundary)
+
+
+@pytest.mark.parametrize('volume', [1, .5])
+@pytest.mark.parametrize('mode', ['requested', 'raised'])
+def test_named_initial_content_digest_preserves_speech_stop(
+        local_voice, tmp_path, monkeypatch, volume, mode):
+    engine, stages = local_voice
+    original = named.sha256_file
+    hashing = []
+    stopped = InterruptedError('The caller stopped during output content admission.')
+
+    def admitted_hash(*args, **kwargs):
+        hashing.append(True)
+        return original(*args, **kwargs)
+
+    def cancelled():
+        if hashing:
+            if mode == 'raised':
+                raise stopped
+            return True
+        return False
+
+    monkeypatch.setattr(named, 'sha256_file', admitted_hash)
+    target = tmp_path / 'take.wav'
+    with pytest.raises(InterruptedError) as caught:
+        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk',
+                          volume=volume, cancelled=cancelled)
+    if mode == 'raised':
+        assert caught.value is stopped
+    assert hashing == [True]
+    assert not target.exists() and not stages[0].parent.exists()
+
+
+@pytest.mark.parametrize('volume', [1, .5])
+@pytest.mark.parametrize('boundary', ['after-reader-close', 'publisher-admission', 'post-flush'])
 def test_named_preserves_foreign_output_at_publication_boundary(
         local_voice, tmp_path, monkeypatch, windows_stat_contract, volume, boundary):
     engine, stages = local_voice
@@ -200,7 +255,7 @@ def test_named_output_unchanged_control(local_voice, tmp_path, volume):
     assert engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume) == target
     assert named._wave_info(target)['frames'] == 2400
     assert not stages[0].parent.exists()
-    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-6'
+    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-7'
 
 
 @pytest.mark.parametrize('volume', [1, .5])

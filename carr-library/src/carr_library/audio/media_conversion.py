@@ -5,6 +5,7 @@ FFmpeg; only an explicit run uses the current admitted processor and resources.
 """
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from hashlib import sha256
 import os
 from pathlib import Path
 import shutil
@@ -17,8 +18,8 @@ from ..native_file_metadata import stream_change_time
 from ..operations.broker import ResourceBroker
 from ..operations.models import ResourceCancelled, ResourceRequest, ResourceStateError
 from .capture_types import AudioBudget, AudioCancelled
-from .jobs import (RenderCancelled, atomic_json, checked_directory, file_identity, project_lock,
-                   publish_new, publish_noreplace, read_json, verified_reader, _sync_directory)
+from .jobs import (RenderCancelled, atomic_json, checked_directory, decode_json_bytes, file_identity, project_lock,
+                   publish_new, publish_noreplace, read_json, verified_reader, _sha256_stream, _sync_directory)
 from . import media_worker
 from .media_types import (ConversionAllowance, ConversionPreset, DIRECTORY, MAX_ITEMS, MAX_JOBS,
     MAX_METADATA_BYTES, MAX_RECEIPT_BYTES, MediaChoice, digest, identity, metadata_reserve, output_name, output_names, text, validate_control,
@@ -53,16 +54,17 @@ def _hash(path, expected, cancelled, *, observed=None):
         if media_worker.stream_hash(stream, cancelled) != expected['sha256']:
             raise ValueError('Retained media bytes differ from their verified checksum.')
         if observed is not None:
-            observed.append((path, identity, stream_change_time(stream)))
+            observed.append((path, identity, stream_change_time(stream), expected['sha256']))
     return info
 
 
 def _recheck_results(files, directories):
     """Recheck the observed prefix after its last external stop callback.
 
-    Files are hashed once, with bounded metadata retained for at most MAX_ITEMS
-    inputs/results/receipts. Reopen one reader at a time for Windows change time;
-    no multi-thousand-handle lease or second full audio read is required.
+    Native timestamps can coincide after an actual same-size write. Retain the
+    accepted hashes and re-read content without invoking caller code after the
+    last Stop probe. Reads remain chunked and size-bounded, with only one reader
+    open at a time and at most MAX_ITEMS inputs/results/receipts retained.
     """
     for path, (owner, names) in directories.items():
         if owner is None:
@@ -80,11 +82,13 @@ def _recheck_results(files, directories):
                 current.add(entry.name)
         if current != names:
             raise ValueError('The verified media result inventory changed.')
-    for path, identity, native_change in files:
+    for path, identity, native_change, checksum in files:
         if file_identity(regular(path)) != identity:
             raise ValueError('A verified media file changed before acceptance.')
         with verified_reader(path, expected_identity=identity) as stream:
             if stream_change_time(stream) != native_change:
+                raise ValueError('A verified media file changed before acceptance.')
+            if _sha256_stream(stream, identity[2]) != checksum:
                 raise ValueError('A verified media file changed before acceptance.')
 
 
@@ -134,8 +138,12 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
         receipt_path = directory / 'receipt.json'
         receipt_identity = file_identity(regular(receipt_path))
         with verified_reader(receipt_path, expected_identity=receipt_identity) as stream:
-            receipt = validate_receipt(read_json(receipt_path, limit=MAX_RECEIPT_BYTES), definition, row)
-            files.append((receipt_path, receipt_identity, stream_change_time(stream)))
+            raw_receipt = stream.read(MAX_RECEIPT_BYTES + 1)
+            if len(raw_receipt) > MAX_RECEIPT_BYTES:
+                raise ValueError('Audio project manifest is too large.')
+            receipt = validate_receipt(decode_json_bytes(raw_receipt), definition, row)
+            files.append((receipt_path, receipt_identity, stream_change_time(stream),
+                          sha256(raw_receipt).hexdigest()))
         if found != {'receipt.json', receipt['output']['path']}:
             raise ValueError('A completed media item differs from its verified receipt.')
         _hash(directory / receipt['output']['path'], receipt['output'], cancelled, observed=files)
@@ -144,13 +152,14 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
             raise ValueError('Saved media exceeds its reviewed job disk allowance.')
         answer.append(receipt)
     media_worker.check(cancelled)
-    # A non-stopping observer can change an earlier file while a later input
-    # is being checked. No external callbacks may follow this final sweep.
-    _recheck_results(files, directories)
     if _observed is not None:
-        # Owning services with later cleanup/observation boundaries retain the
-        # same identities for a final metadata recheck, without hashing again.
+        # The private service handoff exposes no result before its post-lock
+        # recheck. Defer the full sweep until after its final caller callback.
         _observed.append((files, directories))
+    else:
+        # A later non-stopping observer can change an earlier accepted file.
+        # No external callbacks may follow this final content sweep.
+        _recheck_results(files, directories)
     return tuple(answer)
 
 
@@ -433,7 +442,7 @@ class MediaConversionService:
         media_worker.check(cancelled)
         # Preserve Stop after inventory verification and lock cleanup. Its last
         # observer may change accepted files, so recheck the same observations
-        # after it returns, without another callback or full audio hash pass.
+        # after it returns, without another caller callback.
         for files, directories in observed:
             _recheck_results(files, directories)
         return summary

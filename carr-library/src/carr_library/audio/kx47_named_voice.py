@@ -10,7 +10,7 @@ from ..native_file_metadata import stream_change_time
 from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
                       _invoke, _number, _output, _wave_info)
 from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
-                   file_identity, publish_noreplace, regular_file, verified_reader)
+                   file_identity, publish_noreplace, regular_file, sha256_file, verified_reader)
 from .kx47_voice_profile import (
     MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input, _stopped,
     create_voice_profile, openvoice_transfer_identity, transfer_voice_profile,
@@ -247,7 +247,7 @@ class NamedOpenVoiceEngine:
         if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
             raise EngineUnavailable('The OpenVoice model changed. Prepare and review a new voice profile revision.')
         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
-                'adapter': 'kx47-registered-voice-6'}
+                'adapter': 'kx47-registered-voice-7'}
 
     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
         _cancelled(cancelled)
@@ -294,6 +294,8 @@ class NamedOpenVoiceEngine:
                         raise ValueError('OpenVoice gain changed output geometry.')
                     ready = adjusted
                     output_identity = _replacement_identity(adjusted_stat)
+                output_sha256 = sha256_file(ready, cancelled=lambda: _cancelled(cancelled),
+                                            expected_identity=output_identity[:5])
                 current, _, _, _ = self._selected(voice, cancelled)
                 if current.manifest_sha256 != manifest.manifest_sha256:
                     raise EngineUnavailable('The local voice registration changed during synthesis.')
@@ -301,15 +303,18 @@ class NamedOpenVoiceEngine:
                 if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
                     raise EngineUnavailable('The OpenVoice model changed during synthesis.')
             # Windows publication needs the readers closed for its writable
-            # flush and rename. Retain native ChangeTime across that interval:
-            # ordinary Windows stat identity contains creation time and can
-            # miss a same-size write whose mtime was restored by caller code.
+            # flush and rename. Retain both ChangeTime and the admitted bytes:
+            # even native timestamps can coincide after a rapid same-size write.
             def publication_cancelled():
                 _cancelled(cancelled)
                 if _replacement_identity(regular_file(ready)) != output_identity:
                     raise ValueError('Publication stage changed before admission.')
                 with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
                     if stream_change_time(stream) != output_change_time:
+                        raise ValueError('OpenVoice output changed after validation.')
+                    # The caller just ran; do not call it again while binding
+                    # this publication to the already admitted PCM content.
+                    if sha256_file(ready, expected_identity=output_identity[:5]) != output_sha256:
                         raise ValueError('OpenVoice output changed after validation.')
                 return False
 
