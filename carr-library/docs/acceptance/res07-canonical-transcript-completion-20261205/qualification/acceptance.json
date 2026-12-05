@@ -1,0 +1,263 @@
+{
+  "base": "91bdec2d76a6f314b87238a5a1bd32863c5cdec6",
+  "base_tree": "c40ba4a5e34f2c548d55e236759dd7f4377bac51",
+  "donor_scopes": {
+    "2170": "Four production and three test files from4a9b575; service test6355fbaa retains the full body/assertions and removes the Windows-only skip. Canonical dialog receives comparison hunks only.",
+    "2184": "Exact accepted helpera8d5b552 and tests8612fe37.",
+    "2199": "Exact accepted helper8097b5df and tests06fa9ba5.",
+    "prior_evidence": "Parent retains the26 original handoff proof files separately; this receipt is new canonical91 qualification."
+  },
+  "environment_prebinding": false,
+  "full_bulk_6786": "NOT_RUN",
+  "installed": {
+    "distinct_parent_nodes": 271,
+    "exit_code": 0,
+    "identity_checks": 9,
+    "log_sha256": "84d4e508b8199ba2445d811506918678b6bc67142b21f6b44d165ee10f6dc9f1",
+    "node_set_equals_matching_source_modules": true,
+    "passing_parent_cases": 271,
+    "passing_subreports_not_added_to_parent_total": 41,
+    "python_files_per_check": 482,
+    "reports": [
+      {
+        "failed": 0,
+        "module": "tests/test_transcription_quality.py",
+        "passed": 25,
+        "pytest_exit": 0,
+        "seconds": 0.6,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/ui/test_transcription_dialog.py",
+        "passed": 33,
+        "pytest_exit": 0,
+        "seconds": 0.61,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/test_transcription_subtitles.py",
+        "passed": 37,
+        "pytest_exit": 0,
+        "seconds": 1.24,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/test_transcription_subtitle_safety.py",
+        "passed": 26,
+        "pytest_exit": 0,
+        "seconds": 0.63,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/test_res07_minimum_edit_trace.py",
+        "passed": 29,
+        "pytest_exit": 0,
+        "seconds": 3.18,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/test_res07_word_review_control.py",
+        "passed": 15,
+        "pytest_exit": 0,
+        "seconds": 0.26,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/test_res07_unicode_word_review.py",
+        "passed": 27,
+        "pytest_exit": 0,
+        "seconds": 0.41,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/packaging/test_installed_bulk_qualification.py",
+        "passed": 27,
+        "pytest_exit": 0,
+        "seconds": 3.78,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/test_transcription_service.py",
+        "passed": 52,
+        "pytest_exit": 0,
+        "seconds": 4.14,
+        "skipped": 0
+      }
+    ],
+    "seconds": 7.554399310000008,
+    "sorted_node_ids_sha256": "bd70cca2a745e6adfb07218ad9d38af54a78191f7a848c86453c1803b3dac979",
+    "subreports": 41,
+    "whole_module_selection_single_run": true,
+    "whole_modules": 9
+  },
+  "installed_inventory_sha256": "b4f050d24d9f8d42b3f755acd69e9bc29c26b4bf6cebb32e9d68f8deed557a57",
+  "installed_inventory_unchanged": true,
+  "metadata_correction": {
+    "correction": "Parse the full node ID to the final PASSED status marker, retain spaces, and verify exact per-module counts, uniqueness and the identical271 source/installed node set.",
+    "original_driver_exit": 1,
+    "original_driver_log_sha256": "6c5d44eae6b65107e73e8a17104d6c2ffef58c218c348935253eb7d142e0cf52",
+    "original_driver_sha256": "35b9af58d559157a7b218df58b85146ac6585dfa5483fc71bb96768e2ac2efc3",
+    "original_failure_preserved": true,
+    "original_installed_parsed_node_count": 233,
+    "original_source_parsed_node_count": 331,
+    "original_summary_sha256": "0c84f9cc81033330ceec0187e14846f346e009f085ea36de8742ab73c1aa4cf5",
+    "original_summary_status": "FAIL",
+    "parser_sha256": "543b9ae3b406caeec3c7e5a01370bc34f9d999f19bdcc6dbe1e8d0ea7916def5",
+    "reason": "The evidence driver used a whitespace-excluding regex for node IDs. Exactly38 legitimate parametrized node IDs containing spaces were omitted in each mode. Strict ci_check already returned exit0 for every whole module.",
+    "runtime_source_wheel_changed": false,
+    "tests_rerun": false
+  },
+  "model_inference": "NOT_RUN",
+  "observer_installed": false,
+  "owner_workflow_changed": false,
+  "peer_review": "Static14-path independent review ACCEPT received; final evidence review is a separate immutable receipt.",
+  "preservation": {
+    "CER_module_added_once_to_existing_optimal_trace_step": true,
+    "bulk_expected_cases": {
+      "A": 6668,
+      "B": 118,
+      "total": 6786
+    },
+    "bulk_expected_counts_are_not_executed_bulk_results": true,
+    "bulk_selector_occurrences_unchanged": 240,
+    "canonical_carr_workflow_unchanged": true,
+    "canonical_owner_workflow_unchanged": true,
+    "canonical_runtime_setup_outside_comparison_methods_byte_identical": true,
+    "ci_check_blob_unchanged": "daae210d5b34f516da18a874d323db65fcafeb25",
+    "controller_test_blob_unchanged": "7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7"
+  },
+  "scope_note": "Source and ordinary installed Linux acceptance only. No native Windows cwd/NVDA/model inference or full6786 execution inferred; owner source/producer unchanged.",
+  "source": {
+    "distinct_parent_nodes": 369,
+    "log_sha256": "66c79649e04ab8463585edc3853f78555e3434350509b4b366688c238447e141",
+    "passing_parent_cases": 369,
+    "passing_subreports_not_added_to_parent_total": 80,
+    "reports": [
+      {
+        "failed": 0,
+        "module": "tests/test_transcription_quality.py",
+        "passed": 25,
+        "pytest_exit": 0,
+        "seconds": 0.32,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/ui/test_transcription_dialog.py",
+        "passed": 33,
+        "pytest_exit": 0,
+        "seconds": 0.58,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/test_transcription_subtitles.py",
+        "passed": 37,
+        "pytest_exit": 0,
+        "seconds": 1.37,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/test_res07_minimum_edit_trace.py",
+        "passed": 29,
+        "pytest_exit": 0,
+        "seconds": 2.93,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/test_transcription_subtitle_safety.py",
+        "passed": 26,
+        "pytest_exit": 0,
+        "seconds": 0.7,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/test_res07_word_review_control.py",
+        "passed": 15,
+        "pytest_exit": 0,
+        "seconds": 0.26,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/test_res07_unicode_word_review.py",
+        "passed": 27,
+        "pytest_exit": 0,
+        "seconds": 0.36,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "scripts/qualification/res07/test_public_asr_quality_matrix.py",
+        "passed": 68,
+        "pytest_exit": 0,
+        "seconds": 0.25,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "scripts/qualification/res07/test_product_diarization_probe.py",
+        "passed": 30,
+        "pytest_exit": 0,
+        "seconds": 0.65,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/test_transcription_service.py",
+        "passed": 52,
+        "pytest_exit": 0,
+        "seconds": 3.98,
+        "skipped": 0
+      },
+      {
+        "failed": 0,
+        "module": "tests/packaging/test_installed_bulk_qualification.py",
+        "passed": 27,
+        "pytest_exit": 0,
+        "seconds": 3.31,
+        "skipped": 0
+      }
+    ],
+    "sorted_node_ids_sha256": "698b45986245e67b0b80e859564e8927ebed10e9e8bb64f6ce482be75d5d61ea",
+    "subreports": 80,
+    "whole_module_selection_single_run": true,
+    "whole_modules": 11
+  },
+  "source_after": {
+    "files": 2655,
+    "sha256": "02180ed662871c5b70f79e5d4e0306ab6829de57b6c5ac96ef4f636460bad1bc"
+  },
+  "source_before": {
+    "files": 2655,
+    "sha256": "02180ed662871c5b70f79e5d4e0306ab6829de57b6c5ac96ef4f636460bad1bc"
+  },
+  "source_change_files": 14,
+  "source_commit": "49d8aa1a0fc980f6ffe1ed8268ac8470818bfca8",
+  "source_manifest_sha256": "a5400224367e250f1bb320a39bb7832f44112e1173b4cdac9d6f5d102c25ecee",
+  "source_patch_sha256": "a7dd0831b9a11e242eff4f1a1d3565de29d81666c50689cb9dbc7d32b65ef0c0",
+  "source_tree": "d93d1273a6946a9290ee76fcd2ec224374e46aed",
+  "source_unchanged": true,
+  "status": "PASS",
+  "wheel": {
+    "payload_files": 554,
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "required_runtime_files": 482,
+    "source_commit": "49d8aa1a0fc980f6ffe1ed8268ac8470818bfca8",
+    "source_tree": "d93d1273a6946a9290ee76fcd2ec224374e46aed",
+    "wheel_sha256": "9c65653a006c4866c557502e6d23d3ef38efde0061d52336df1bf0add1fa918a"
+  },
+  "windows_native": "NOT_RUN"
+}
