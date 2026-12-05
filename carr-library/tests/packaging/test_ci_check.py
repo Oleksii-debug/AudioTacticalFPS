@@ -75,6 +75,25 @@ class CIEntrypointTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('passed=1, failed=0, skipped=0', result.stdout)
 
+    def test_fixture_decodes_unicode_diagnostics_with_cp1252_parent_default(self):
+        # Exercise the actual child and pipe bytes while reproducing the
+        # implicit Windows decoder on hosts whose default is already UTF-8.
+        with mock.patch.object(subprocess, '_text_encoding', return_value='cp1252'):
+            result = self.run_fixture('def test_ok(): assert True\n', 'test_sample.py')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Дослідження', result.stdout)
+        self.assertIn('passed=1, failed=0, skipped=0', result.stdout)
+
+    def test_fixture_selects_utf8_for_child_with_inherited_legacy_stdio(self):
+        source = ('import os\n'
+                  'def test_ok():\n'
+                  '    assert os.environ["PYTHONIOENCODING"] == "utf-8"\n')
+        result = self.run_fixture(source, 'test_sample.py',
+                                  extra_env={'PYTHONIOENCODING': 'cp1252:strict'})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('Дослідження', result.stdout)
+        self.assertIn('passed=1, failed=0, skipped=0', result.stdout)
+
     def test_offline_gate_blocks_connections_and_name_resolution(self):
         source = '''import socket
 import pytest
