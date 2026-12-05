@@ -1,0 +1,12 @@
+{
+  "repo": "Oleksii-debug/AudioTacticalFPS",
+  "parent": "aaccdd5f63ea6331143737bdf7e7168035bfd9b9",
+  "base_tree": "ab38f6e79ef6889b04c75256119e42a1484bf98b",
+  "branch": "ops/retire-obsolete-managed-8d-20261205-9e5c",
+  "path": ".github/workflows/res15-retire-obsolete-managed-8d-9e5c.yml",
+  "group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-8d1124216ecfb96573079af31c3c73238cb4a690",
+  "yaml": "name: Retire obsolete managed update 8d\n\non:\n  push:\n    branches: ['ops/retire-obsolete-managed-8d-20261205-9e5c']\n\npermissions: {}\n\nconcurrency:\n  # Retire only the reviewed obsolete run; later events use a unique inert group.\n  group: ${{ (github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/retire-obsolete-managed-8d-20261205-9e5c' && github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 && github.run_number == 1) && 'carr-managed-update-Oleksii-debug/AudioTacticalFPS-8d1124216ecfb96573079af31c3c73238cb4a690' || format('inactive-managed-retirement-9e5c-{0}-{1}', github.run_id, github.run_attempt) }}\n  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/retire-obsolete-managed-8d-20261205-9e5c' && github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 && github.run_number == 1 }}\n\njobs:\n  retired:\n    if: ${{ false }}\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo 'Operational retirement records no product qualification.'\n",
+  "blob": "e1a22c1630c95837afda09663a5762681466348b",
+  "tree": "9272f5570beff466c977e9f11194e9b2532b6d1f",
+  "commit": "9bd782c269494fbec4e7627973605437845659e8"
+}

@@ -1,0 +1,19 @@
+name: Retire obsolete managed update 8d
+
+on:
+  push:
+    branches: ['ops/retire-obsolete-managed-8d-20261205-9e5c']
+
+permissions: {}
+
+concurrency:
+  # Retire only the reviewed obsolete run; later events use a unique inert group.
+  group: ${{ (github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/retire-obsolete-managed-8d-20261205-9e5c' && github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 && github.run_number == 1) && 'carr-managed-update-Oleksii-debug/AudioTacticalFPS-8d1124216ecfb96573079af31c3c73238cb4a690' || format('inactive-managed-retirement-9e5c-{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/retire-obsolete-managed-8d-20261205-9e5c' && github.event.before == '0000000000000000000000000000000000000000' && github.run_attempt == 1 && github.run_number == 1 }}
+
+jobs:
+  retired:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo 'Operational retirement records no product qualification.'
