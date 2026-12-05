@@ -1,0 +1,351 @@
+name: RES15 finite final queue cleanup
+
+on:
+  push:
+    branches: ['diagnostics/res15-finish-queue-cleanup-20261205-c11']
+    paths: ['.github/workflows/res15-final-queue-cleanup.yml']
+
+permissions: {}
+
+jobs:
+  cleanup:
+    if: >-
+      github.repository == 'Oleksii-debug/AudioTacticalFPS' &&
+      github.ref == 'refs/heads/diagnostics/res15-finish-queue-cleanup-20261205-c11' &&
+      github.event_name == 'push' && github.run_attempt == 1 && github.run_number == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Request only freshly eligible finite cancellations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt
+          import json
+          import os
+          import time
+          import urllib.error
+          import urllib.request
+          from collections import Counter
+          
+          REPO = "Oleksii-debug/AudioTacticalFPS"
+          BRANCH = "resonance/unified-product-final-20261205"
+          CLEANUP_REF = "refs/heads/diagnostics/res15-finish-queue-cleanup-20261205-c11"
+          CUTOFF = dt.datetime(2026, 12, 5, 21, 30, tzinfo=dt.timezone.utc)
+          DEADLINE = time.monotonic() + 420
+          TOKEN = os.environ.get("GH_TOKEN", "")
+          CANDIDATES = {
+              47568151074: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 432135074, ".github/workflows/carr-audio.yml", 47568265623),
+              47567824878: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 432135074, ".github/workflows/carr-audio.yml", 47568265623),
+              47567431127: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 432135074, ".github/workflows/carr-audio.yml", 47568265623),
+              47567170744: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 432135074, ".github/workflows/carr-audio.yml", 47568265623),
+              47566925859: ("4cade720060037588274052236f29cb1360521ca", 432135074, ".github/workflows/carr-audio.yml", 47568265623),
+              47568151055: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 432147816, ".github/workflows/carr-bibliography.yml", 47568265687),
+              47567824860: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 432147816, ".github/workflows/carr-bibliography.yml", 47568265687),
+              47567431123: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 432147816, ".github/workflows/carr-bibliography.yml", 47568265687),
+              47568151061: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 432528043, ".github/workflows/carr-managed-update.yml", 47568265660),
+              47567824935: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 432528043, ".github/workflows/carr-managed-update.yml", 47568265660),
+              47567431129: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 432528043, ".github/workflows/carr-managed-update.yml", 47568265660),
+              47567824868: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 432451164, ".github/workflows/carr-publication.yml", 47568265628),
+              47567431230: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 432451164, ".github/workflows/carr-publication.yml", 47568265628),
+              47567170543: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 432451164, ".github/workflows/carr-publication.yml", 47568265628),
+              47568151126: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 432209783, ".github/workflows/carr-sync.yml", 47568265677),
+              47567824859: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 432209783, ".github/workflows/carr-sync.yml", 47568265677),
+              47567431099: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 432209783, ".github/workflows/carr-sync.yml", 47568265677),
+              47567824896: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 432398822, ".github/workflows/carr-trusted-client.yml", 47568151096),
+              47567431174: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 432398822, ".github/workflows/carr-trusted-client.yml", 47568151096),
+              47567170596: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 432398822, ".github/workflows/carr-trusted-client.yml", 47568151096),
+              47568151047: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 431790676, ".github/workflows/carr-windows.yml", 47568265705),
+              47567824939: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 431790676, ".github/workflows/carr-windows.yml", 47568265705),
+              47567431057: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 431790676, ".github/workflows/carr-windows.yml", 47568265705),
+              47567170588: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 431790676, ".github/workflows/carr-windows.yml", 47568265705),
+              47566925828: ("4cade720060037588274052236f29cb1360521ca", 431790676, ".github/workflows/carr-windows.yml", 47568265705),
+              47567825022: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47568151153),
+              47567431154: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47568151153),
+              47567170642: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml", 47568151153),
+              47568151078: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437675877, ".github/workflows/res02-source-reading.yml", 47568265691),
+              47567824908: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 437675877, ".github/workflows/res02-source-reading.yml", 47568265691),
+              47568151064: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437857633, ".github/workflows/res03-source-audio.yml", 47568265617),
+              47567824847: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 437857633, ".github/workflows/res03-source-audio.yml", 47568265617),
+              47567431082: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 437857633, ".github/workflows/res03-source-audio.yml", 47568265617),
+              47567170680: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 437857633, ".github/workflows/res03-source-audio.yml", 47568265617),
+              47567170676: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 436842486, ".github/workflows/res07-source-qualification.yml", 47567431219),
+              47566925829: ("4cade720060037588274052236f29cb1360521ca", 436842486, ".github/workflows/res07-source-qualification.yml", 47567431219),
+              47567824937: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 439423875, ".github/workflows/res09-qwen-admission.yml", 47568151150),
+              47567431134: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 439423875, ".github/workflows/res09-qwen-admission.yml", 47568151150),
+              47567170569: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 439423875, ".github/workflows/res09-qwen-admission.yml", 47568151150),
+              47568151120: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47568265695),
+              47567824899: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47568265695),
+              47567431052: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47568265695),
+              47567170655: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47568265695),
+              47566925856: ("4cade720060037588274052236f29cb1360521ca", 437943682, ".github/workflows/res09-wire-literals-receiver.yml", 47568265695),
+              47568151046: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 441403665, ".github/workflows/res12-recovery-source.yml", 47568265609),
+              47567825052: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 441403665, ".github/workflows/res12-recovery-source.yml", 47568265609),
+              47567431298: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 441403665, ".github/workflows/res12-recovery-source.yml", 47568265609),
+              47567170542: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 441403665, ".github/workflows/res12-recovery-source.yml", 47568265609),
+              47566925891: ("4cade720060037588274052236f29cb1360521ca", 441403665, ".github/workflows/res12-recovery-source.yml", 47568265609),
+              47568151138: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47568265661),
+              47567824887: ("5b694edf77917d76cbfe7197c14f68d1b6d42b54", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47568265661),
+              47567431079: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47568265661),
+              47567170568: ("eb00542fa8d3a50cd0ede5122e61dd2680add995", 437948318, ".github/workflows/res14-provider-receiver-source.yml", 47568265661),
+          }
+          KEEPERS = {
+              47568265623: ("f691576af97c697f2a89c815d002038939aeb4af", 432135074, ".github/workflows/carr-audio.yml"),
+              47568265687: ("f691576af97c697f2a89c815d002038939aeb4af", 432147816, ".github/workflows/carr-bibliography.yml"),
+              47568265660: ("f691576af97c697f2a89c815d002038939aeb4af", 432528043, ".github/workflows/carr-managed-update.yml"),
+              47568265628: ("f691576af97c697f2a89c815d002038939aeb4af", 432451164, ".github/workflows/carr-publication.yml"),
+              47568265677: ("f691576af97c697f2a89c815d002038939aeb4af", 432209783, ".github/workflows/carr-sync.yml"),
+              47568151096: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 432398822, ".github/workflows/carr-trusted-client.yml"),
+              47568265705: ("f691576af97c697f2a89c815d002038939aeb4af", 431790676, ".github/workflows/carr-windows.yml"),
+              47568151153: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 437860177, ".github/workflows/res01-omnivoice-receiver-source.yml"),
+              47568265691: ("f691576af97c697f2a89c815d002038939aeb4af", 437675877, ".github/workflows/res02-source-reading.yml"),
+              47568265617: ("f691576af97c697f2a89c815d002038939aeb4af", 437857633, ".github/workflows/res03-source-audio.yml"),
+              47567431219: ("b1b53e5dea15c187af8b23fb824831636fc3e794", 436842486, ".github/workflows/res07-source-qualification.yml"),
+              47568151150: ("ec05db0718057a9f8702cbbccef4d3b895ee9d93", 439423875, ".github/workflows/res09-qwen-admission.yml"),
+              47568265695: ("f691576af97c697f2a89c815d002038939aeb4af", 437943682, ".github/workflows/res09-wire-literals-receiver.yml"),
+              47568265664: ("f691576af97c697f2a89c815d002038939aeb4af", 437991087, ".github/workflows/res11-convergence-source.yml"),
+              47568265609: ("f691576af97c697f2a89c815d002038939aeb4af", 441403665, ".github/workflows/res12-recovery-source.yml"),
+              47568265661: ("f691576af97c697f2a89c815d002038939aeb4af", 437948318, ".github/workflows/res14-provider-receiver-source.yml"),
+          }
+          # Only the separately authorized exact old Studio below may be active.
+          PROTECTED = {47567380492, 47567759253, 47565347018, 47557173458,
+                       47567109475, 47557173446, 47557165886}
+          OLD_STUDIO, OLD_JOB = 47557173458, 145789958268
+          NEW_STUDIO, NEW_JOB = 47565347018, 145815723802
+          OLD_HEAD = "7acd8a97b8ca0a0e3fc51ca42e3be1c02c9eec6e"
+          NEW_HEAD = "3045a5d3964583ed96994a163cced76e5dca2d38"
+          STUDIO_PATH = ".github/workflows/carr-audio.yml"
+          STUDIO_BLOB = "fb41045e4ce4f6926d236a6f533bfaf8ad24c291"
+          COMPARE_CACHE = {}
+          
+          class Skip(Exception):
+              pass
+          
+          class PostUnknown(Exception):
+              pass
+          
+          def require(condition, reason):
+              if not condition:
+                  raise Skip(reason)
+          
+          def budget():
+              left = min(DEADLINE - time.monotonic(),
+                         (CUTOFF - dt.datetime.now(dt.timezone.utc)).total_seconds())
+              require(left > 10, "cutoff_or_time_budget")
+              return min(8, left - 2)
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          
+          OPENER = urllib.request.build_opener(NoRedirect())
+          
+          def api(path, method="GET"):
+              timeout = budget()
+              req = urllib.request.Request(
+                  "https://api.github.com/repos/" + REPO + "/" + path,
+                  data=b"" if method == "POST" else None, method=method,
+                  headers={"Authorization": "Bearer " + TOKEN,
+                           "Accept": "application/vnd.github+json",
+                           "X-GitHub-Api-Version": "2022-11-28",
+                           "User-Agent": "res15-finite-queue-cleanup"})
+              try:
+                  with OPENER.open(req, timeout=timeout) as response:
+                      if method == "POST":
+                          if response.status != 202:
+                              raise PostUnknown("post_http_" + str(response.status))
+                          return None
+                      raw = response.read(2 * 1024 * 1024 + 1)
+                      require(len(raw) <= 2 * 1024 * 1024, "response_too_large")
+                      result = json.loads(raw)
+                      require(type(result) is dict, "unexpected_api_shape")
+                      return result
+              except urllib.error.HTTPError as error:
+                  kind = PostUnknown if method == "POST" else Skip
+                  raise kind("http_" + str(error.code)) from None
+              except (OSError, ValueError, urllib.error.URLError) as error:
+                  kind = PostUnknown if method == "POST" else Skip
+                  raise kind("request_" + type(error).__name__) from None
+          
+          def fields(run, run_id, head, workflow_id, path):
+              require(run.get("id") == run_id and run.get("head_sha") == head, "run_identity")
+              require(run.get("repository", {}).get("full_name") == REPO
+                      and run.get("head_repository", {}).get("full_name") == REPO, "run_repository")
+              require(run.get("workflow_id") == workflow_id and run.get("path") == path,
+                      "workflow_identity")
+              require(run.get("head_branch") == BRANCH and run.get("event") == "pull_request"
+                      and run.get("run_attempt") == 1, "branch_event_attempt")
+          
+          def live_or_success(run):
+              return ((run.get("status") in ("queued", "in_progress") and run.get("conclusion") is None)
+                      or (run.get("status") == "completed" and run.get("conclusion") == "success"))
+          
+          def queued(run):
+              require(run.get("status") == "queued" and run.get("conclusion") is None, "no_longer_queued")
+          
+          def when(value):
+              return dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+          
+          def ahead(old, new):
+              key = (old, new)
+              if key not in COMPARE_CACHE:
+                  value = api("compare/" + old + "..." + new + "?per_page=1&page=1")
+                  require(value.get("status") == "ahead" and value.get("behind_by") == 0
+                          and type(value.get("ahead_by")) is int and value["ahead_by"] > 0
+                          and value.get("base_commit", {}).get("sha") == old
+                          and value.get("merge_base_commit", {}).get("sha") == old,
+                          "not_strict_ancestor")
+                  COMPARE_CACHE[key] = value
+              return COMPARE_CACHE[key]
+          
+          def idle_jobs(run_id):
+              report = api(f"actions/runs/{run_id}/attempts/1/jobs?per_page=100&page=1")
+              jobs = report.get("jobs")
+              require(type(jobs) is list and 0 < len(jobs) <= 100
+                      and report.get("total_count") == len(jobs), "incomplete_jobs")
+              for job in jobs:
+                  require(job.get("run_id") == run_id and job.get("status") == "queued"
+                          and job.get("conclusion") is None and type(job.get("runner_id")) is int
+                          and job["runner_id"] == 0, "job_started_or_runner_assigned")
+                  require(type(job.get("steps")) is list, "missing_job_steps")
+                  for step in job["steps"]:
+                      require(step.get("status") in ("queued", "pending")
+                              and step.get("conclusion") is None and step.get("started_at") is None
+                              and step.get("completed_at") is None, "step_has_executed")
+          
+          def cancel_queued(run_id):
+              require(run_id not in PROTECTED and run_id not in KEEPERS
+                      and run_id != int(os.environ["GITHUB_RUN_ID"]), "protected_run")
+              head, workflow, path, keeper_id = CANDIDATES[run_id]
+              keeper_head, keeper_workflow, keeper_path = KEEPERS[keeper_id]
+              require((workflow, path) == (keeper_workflow, keeper_path)
+                      and not any(word in path for word in ("owner", "consumer", "nvda")),
+                      "protected_workflow")
+              candidate = api(f"actions/runs/{run_id}")
+              fields(candidate, run_id, head, workflow, path)
+              queued(candidate)
+              keeper = api(f"actions/runs/{keeper_id}")
+              fields(keeper, keeper_id, keeper_head, workflow, path)
+              require(live_or_success(keeper), "keeper_not_available")
+              require(when(keeper["created_at"]) > when(candidate["created_at"]), "keeper_not_newer")
+              ahead(head, keeper_head)
+              idle_jobs(run_id)
+              fresh = api(f"actions/runs/{run_id}")
+              fields(fresh, run_id, head, workflow, path)
+              queued(fresh)
+              api(f"actions/runs/{run_id}/cancel", "POST")
+          
+          def studio_run(run_id, head, old=False):
+              run = api(f"actions/runs/{run_id}")
+              fields(run, run_id, head, 432135074, STUDIO_PATH)
+              require(run.get("status") == "in_progress" and run.get("conclusion") is None
+                      if old else ((run.get("status") == "in_progress" and run.get("conclusion") is None) or
+                                   (run.get("status") == "completed" and run.get("conclusion") == "success")),
+                      "studio_run_not_eligible")
+              return run
+          
+          def studio_job(job_id, run_id, head, old=False):
+              job = api(f"actions/jobs/{job_id}")
+              require(job.get("id") == job_id and job.get("run_id") == run_id
+                      and job.get("head_sha") == head, "studio_job_identity")
+              require(job.get("status") == "in_progress" and job.get("conclusion") is None
+                      if old else ((job.get("status") == "in_progress" and job.get("conclusion") is None) or
+                                   (job.get("status") == "completed" and job.get("conclusion") == "success")),
+                      "studio_job_not_eligible")
+              steps = job.get("steps", [])
+              require(type(steps) is list and len({s.get("number") for s in steps}) == len(steps),
+                      "studio_steps_shape")
+              by_number = {s["number"]: s for s in steps}
+              require(all(by_number.get(n, {}).get("status") == "completed"
+                          and by_number[n].get("conclusion") == "success" for n in range(1, 14)),
+                      "studio_first_13_not_success")
+              fourteenth = by_number.get(14, {})
+              if old:
+                  require(fourteenth.get("status") == "in_progress"
+                          and fourteenth.get("conclusion") is None
+                          and when(fourteenth["started_at"]) == when("2026-12-05T19:28:10Z"),
+                          "old_studio_not_original_stuck_step")
+              else:
+                  require(fourteenth.get("status") == "in_progress"
+                          or (fourteenth.get("status") == "completed"
+                              and fourteenth.get("conclusion") == "success"),
+                          "replacement_studio_step14_adverse")
+                  require(not any(s.get("conclusion") in ("failure", "cancelled", "timed_out")
+                                  for s in steps), "replacement_studio_adverse")
+          
+          def cancel_explicit_old_studio():
+              studio_run(OLD_STUDIO, OLD_HEAD, old=True)
+              replacement = api("git/commits/" + NEW_HEAD)
+              require(replacement.get("sha") == NEW_HEAD
+                      and [p.get("sha") for p in replacement.get("parents", [])] == [OLD_HEAD],
+                      "replacement_not_sole_child")
+              comparison = ahead(OLD_HEAD, NEW_HEAD)
+              files = comparison.get("files", [])
+              require(comparison.get("ahead_by") == 1 and len(files) == 1
+                      and files[0].get("filename") == "carr-library/tests/audio/test_res03_receipt_provenance.py"
+                      and files[0].get("status") == "modified"
+                      and files[0].get("sha") == "1df484be6ecc3b74570355370dc36b63871883f8",
+                      "replacement_has_other_changes")
+              for head in (OLD_HEAD, NEW_HEAD):
+                  proof = api("contents/" + STUDIO_PATH + "?ref=" + head)
+                  require(proof.get("type") == "file" and proof.get("sha") == STUDIO_BLOB
+                          and proof.get("size") == 21104, "studio_workflow_changed")
+              studio_run(NEW_STUDIO, NEW_HEAD)
+              studio_job(NEW_JOB, NEW_STUDIO, NEW_HEAD)
+              studio_job(OLD_JOB, OLD_STUDIO, OLD_HEAD, old=True)
+              studio_run(OLD_STUDIO, OLD_HEAD, old=True)
+              api(f"actions/runs/{OLD_STUDIO}/cancel", "POST")
+          
+          def main():
+              global_reason = None
+              try:
+                  require(os.environ.get("GITHUB_REPOSITORY") == REPO
+                          and os.environ.get("GITHUB_REF") == CLEANUP_REF
+                          and os.environ.get("GITHUB_EVENT_NAME") == "push"
+                          and os.environ.get("GITHUB_RUN_ATTEMPT") == "1"
+                          and os.environ.get("GITHUB_RUN_NUMBER") == "1", "execution_context")
+                  require(bool(TOKEN) and os.environ.get("GITHUB_API_URL") == "https://api.github.com",
+                          "api_or_token_unavailable")
+                  require(len(CANDIDATES) == 53 and len(KEEPERS) == 16
+                          and not (set(CANDIDATES) & (PROTECTED | set(KEEPERS))), "fixed_inventory")
+                  budget()
+              except Exception as error:
+                  global_reason = str(error) if isinstance(error, Skip) else type(error).__name__
+              rows = []
+              # The single reviewed stale-active exception is distinct from the 53 queued IDs.
+              for run_id, kind in [(OLD_STUDIO, "explicit_old_studio")] + [
+                      (run_id, "superseded_queued") for run_id in sorted(CANDIDATES)]:
+                  row = {"run_id": run_id, "scope": kind}
+                  try:
+                      require(global_reason is None, global_reason or "global_guard")
+                      cancel_explicit_old_studio() if kind == "explicit_old_studio" else cancel_queued(run_id)
+                      row.update(outcome="CANCEL_REQUEST_ACCEPTED", reason="HTTP_202")
+                  except PostUnknown as error:
+                      row.update(outcome="POST_OUTCOME_UNCERTAIN", reason=str(error))
+                  except Exception as error:
+                      row.update(outcome="SKIPPED", reason=str(error) if isinstance(error, Skip)
+                                 else "guard_error_" + type(error).__name__)
+                  rows.append(row)
+                  print(json.dumps(row, sort_keys=True), flush=True)
+              totals = dict(Counter(row["outcome"] for row in rows))
+              print(json.dumps({"queued_allowlist": 53, "explicit_active_exceptions": 1,
+                                "totals": totals, "force_cancel": False}, sort_keys=True), flush=True)
+              summary = os.environ.get("GITHUB_STEP_SUMMARY")
+              if summary:
+                  with open(summary, "a", encoding="utf-8") as stream:
+                      stream.write("# Finite final queue cleanup\n\n")
+                      stream.write("53 fixed queued candidates; one separately guarded old Studio exception.\n\n")
+                      stream.write("Accepted means HTTP 202, not a claimed terminal cancellation.\n\n")
+                      stream.write("| Run | Scope | Outcome | Reason |\n|---|---|---|---|\n")
+                      for row in rows:
+                          stream.write("| {run_id} | {scope} | {outcome} | {reason} |\n".format(**row))
+                      stream.write("\nTotals: " + json.dumps(totals, sort_keys=True) + "\n")
+              return 0
+          
+          if __name__ == "__main__":
+              raise SystemExit(main())
+          PY
