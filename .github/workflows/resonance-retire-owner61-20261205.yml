@@ -1,0 +1,20 @@
+name: Retire exact obsolete owner61 Windows run
+# Original run47441714259, source61c575c582773001036c47bd374ff9286d558c3c.
+# Current ownerK is its proved descendant; no builder or control job executes.
+# The original is RUNNING: preserve current metadata/logs before approved retirement.
+'on':
+  push:
+    branches: ['docs/resonance-retire-owner61-20261205']
+    paths: ['.github/workflows/resonance-retire-owner61-20261205.yml']
+permissions: {}
+concurrency:
+  group: resonance-owner-install-61c575c582773001036c47bd374ff9286d558c3c
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/docs/resonance-retire-owner61-20261205' && github.event.before == '16f7bcbb512a7355bf555a53433530ca0d19dba3' }}
+jobs:
+  no-execution:
+    name: Skip-only obsolete owner61 retirement
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - run: exit 0
