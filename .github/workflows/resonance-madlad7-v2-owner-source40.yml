@@ -1,0 +1,264 @@
+name: MADLAD7 v2 installed owner source40
+on:
+  push:
+    branches: [resonance/madlad7-v2-owner-source40-20261204-764ac38]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  owner-source40:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - name: Preserve committed source bytes
+        shell: bash
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11"
+          architecture: x64
+      - name: Admit exact APP016 child and all owner source bytes
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import ast, hashlib, json, os, pathlib, stat, struct, subprocess, sys
+          assert sys.platform == "win32" and sys.implementation.name == "cpython"
+          assert sys.version_info[:2] == (3, 11) and struct.calcsize("P") == 8
+          assert sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode
+          PINS = {
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py": "981f25b24890e91667d4529238a0a0dfc14e5276",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py": "49c55ac30ecb49b1d3cae4215251fea8613ad24b",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py": "7a0c68559d8e95500475b44d8f812d83e041c2ac",
+              "carr-library/scripts/qualification/madlad7_v2/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+              "carr-library/tests/qualification/test_madlad7_v2_core.py": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+              "carr-library/tests/qualification/test_madlad7_v2_owner_worker.py": "d8e023a92d57b7575f9dc1c84311130c785de06d",
+              "carr-library/tests/qualification/test_madlad7_owner_runtime.py": "5a00c0f95269f5f8bed839ec44667002a036e79c",
+              "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py": "734122dae8ab9d8566c6fd5456836f330b4dae5a",
+              "carr-library/scripts/qualification/madlad7/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+              "carr-library/tests/qualification/test_madlad7_runtime.py": "07f055dd84355ea584217e8b184bf30c771a8847",
+              "carr-library/scripts/qualification/madlad7/model-input-metadata.json": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835"
+          }
+          root = pathlib.Path.cwd().resolve(strict=True)
+          parent = "016373a0dbb7270d5f2da8ba45112a91b4d784fa"
+          parent_tree = "a3f2de3c828f153484be9fb28efb37d6c1051203"
+          workflow = ".github/workflows/resonance-madlad7-v2-owner-source40.yml"
+          run_root = pathlib.Path(os.environ["RUNNER_TEMP"]) / (
+              "madlad7-v2-owner-source40-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])
+          evidence = run_root / "evidence"
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)
+          def leaves(ref):
+              result = {}
+              for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):
+                  if row:
+                      metadata, name = row.split(b"\t", 1)
+                      mode, kind, blob = metadata.decode("ascii").split()
+                      name = name.decode("utf-8")
+                      assert name not in result
+                      result[name] = (mode, kind, blob)
+              return result
+          assert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [parent]
+          assert git("rev-parse", parent + "^{tree}").decode().strip() == parent_tree
+          before, after = leaves(parent), leaves("HEAD")
+          assert len(before) == 3260 and len(after) == 3273 and len(PINS) == 12
+          assert not set(PINS) & set(before)
+          assert set(after) - set(before) == set(PINS) | {workflow}
+          assert all(after[name] == row for name, row in before.items())
+          sources = {}
+          for name, expected in PINS.items():
+              path = root / name
+              info = path.lstat()
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+              assert not getattr(info, "st_file_attributes", 0) & 0x400
+              raw = path.read_bytes()
+              blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+              assert after[name] == ("100644", "blob", expected) and blob == expected
+              if name.endswith(".py"):
+                  ast.parse(raw.decode("utf-8"), filename=name, feature_version=(3, 11))
+                  compile(raw, name, "exec")
+              sources[name] = dict(blob=blob, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+          raw = (root / workflow).read_bytes()
+          blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+          assert after[workflow] == ("100644", "blob", blob)
+          sources[workflow] = dict(blob=blob, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+          assert not git("status", "--porcelain=v1", "-z")
+          run_root.mkdir()
+          evidence.mkdir()
+          record = dict(schema="resonance-madlad7-v2-owner-source-admission/1", status="PASS",
+              application_commit=parent, application_tree=parent_tree,
+              qualification_commit=os.environ["GITHUB_SHA"], run=int(os.environ["GITHUB_RUN_ID"]),
+              attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), python=sys.version, executable=sys.executable,
+              sources=sources, application_leaves_unchanged=3260, added_sources=12,
+              current_components=dict(worker="49c55ac30ecb49b1d3cae4215251fea8613ad24b",
+                  installed_runtime="7a0c68559d8e95500475b44d8f812d83e041c2ac"),
+              component_peer="1029f745a6786ca619f227be19df0d2dfe69533e",
+              scope="Fresh source40 only; real finite files/HTTP/stdio/Win32 handles, no model acquisition or inference",
+              installed_CORE="NOT_RUN", model_acquisition="NOT_RUN", model_inference="NOT_RUN",
+              current_quality_acceptance="NOT_CLAIMED")
+          with (evidence / "source-admission.json").open("x", encoding="ascii", newline="\n") as stream:
+              json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+          print("MADLAD7_V2_OWNER_SOURCE_ADMITTED " + json.dumps(
+              dict(pins=len(PINS), application_leaves=3260, expected_tests=40, python=sys.version), sort_keys=True), flush=True)
+          PY
+      - name: Execute exactly worker18 and installed-runtime22
+        timeout-minutes: 7
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          PINS = {
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py": "981f25b24890e91667d4529238a0a0dfc14e5276",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py": "49c55ac30ecb49b1d3cae4215251fea8613ad24b",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py": "7a0c68559d8e95500475b44d8f812d83e041c2ac",
+              "carr-library/scripts/qualification/madlad7_v2/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+              "carr-library/tests/qualification/test_madlad7_v2_core.py": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+              "carr-library/tests/qualification/test_madlad7_v2_owner_worker.py": "d8e023a92d57b7575f9dc1c84311130c785de06d",
+              "carr-library/tests/qualification/test_madlad7_owner_runtime.py": "5a00c0f95269f5f8bed839ec44667002a036e79c",
+              "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py": "734122dae8ab9d8566c6fd5456836f330b4dae5a",
+              "carr-library/scripts/qualification/madlad7/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+              "carr-library/tests/qualification/test_madlad7_runtime.py": "07f055dd84355ea584217e8b184bf30c771a8847",
+              "carr-library/scripts/qualification/madlad7/model-input-metadata.json": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835"
+          }
+          root = pathlib.Path.cwd().resolve(strict=True)
+          workflow = ".github/workflows/resonance-madlad7-v2-owner-source40.yml"
+          run_root = pathlib.Path(os.environ["RUNNER_TEMP"]) / (
+              "madlad7-v2-owner-source40-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])
+          evidence = run_root / "evidence"
+          admission = json.loads((evidence / "source-admission.json").read_bytes())
+          assert admission["status"] == "PASS" and admission["qualification_commit"] == os.environ["GITHUB_SHA"]
+          names = [*PINS, workflow]
+          def snapshot():
+              result = {}
+              for name in names:
+                  raw = (root / name).read_bytes()
+                  blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+                  assert name == workflow or blob == PINS[name]
+                  result[name] = dict(blob=blob, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+              return result
+          before = snapshot()
+          assert before == admission["sources"]
+          cases = [
+              ("worker", "carr-library/tests/qualification/test_madlad7_v2_owner_worker.py", "OwnerContracts", 18),
+              ("runtime", "carr-library/tests/qualification/test_madlad7_owner_runtime.py", "OwnerRuntimeContracts", 22),
+          ]
+          code = "import json,pathlib,runpy,sys,unittest\nvalues=runpy.run_path(sys.argv[1],run_name=\"madlad7_owner_contract_module\")\nsuite=unittest.TestLoader().loadTestsFromTestCase(values[sys.argv[3]])\nexpected=int(sys.argv[4])\nassert suite.countTestCases()==expected\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\npassed=(result.wasSuccessful() and result.testsRun==expected and not result.skipped and\n        not result.expectedFailures and not result.unexpectedSuccesses)\nvalue=dict(status=\"PASS\" if passed else \"FAIL\",tests=result.testsRun,\n    failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped),\n    expected_failures=len(result.expectedFailures),unexpected_successes=len(result.unexpectedSuccesses))\nwith pathlib.Path(sys.argv[2]).open(\"x\",encoding=\"ascii\",newline=\"\\n\") as stream:\n    json.dump(value,stream,sort_keys=True,indent=2);stream.write(\"\\n\")\nraise SystemExit(0 if passed else 1)\n"
+          results = []
+          primary = None
+          try:
+              for label, path, class_name, count in cases:
+                  result_path = evidence / ("source40-" + label + ".json")
+                  timeout_error = None
+                  try:
+                      result = subprocess.run([sys.executable, "-I", "-S", "-B", "-X", "utf8", "-c", code,
+                          str(root / path), str(result_path), class_name, str(count)],
+                          cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=150, check=False)
+                  except subprocess.TimeoutExpired as error:
+                      timeout_error = error
+                      result = subprocess.CompletedProcess(error.cmd, None,
+                          stdout=error.stdout if error.stdout is not None else b"",
+                          stderr=error.stderr if error.stderr is not None else b"")
+                  streams = {}
+                  for stream_name, raw in (("stdout", result.stdout), ("stderr", result.stderr)):
+                      assert len(raw) <= 4 * 1024**2
+                      (evidence / ("source40-" + label + "." + stream_name + ".log")).write_bytes(raw)
+                      streams[stream_name] = dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+                      text = raw.decode("utf-8", errors="replace")
+                      for offset in range(0, len(text), 4096):
+                          item = dict(module=label, stream=stream_name, offset=offset, text=text[offset:offset+4096])
+                          escaped = json.dumps(item, ensure_ascii=True, sort_keys=True).replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+                          assert json.loads(escaped) == item
+                          print("MADLAD7_V2_OWNER_SOURCE_CHILD " + escaped, flush=True)
+                  value = (json.loads(result_path.read_bytes())
+                           if timeout_error is None and result_path.is_file() else None)
+                  expected = dict(status="PASS", tests=count, failures=0, errors=0, skipped=0,
+                                  expected_failures=0, unexpected_successes=0)
+                  passed = (result.returncode == 0 and value == expected and
+                            all(type(value[key]) is int for key in expected if key != "status"))
+                  results.append(dict(module=label, path=path, class_name=class_name, expected_tests=count,
+                      returncode=result.returncode, status="PASS" if passed else "FAIL", report=value, logs=streams,
+                      error_type="TimeoutExpired" if timeout_error is not None else None))
+                  if timeout_error is not None:
+                      raise timeout_error
+          except BaseException as error:
+              primary = error
+          finally:
+              after = snapshot()
+              clean = subprocess.run(["git", "--no-replace-objects", "diff", "--exit-code", "HEAD", "--"],
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30, check=False)
+              untracked = subprocess.check_output(["git", "--no-replace-objects", "status", "--porcelain=v1", "-z"], timeout=30)
+              passed = (primary is None and len(results) == 2 and all(row["status"] == "PASS" for row in results)
+                        and before == after and clean.returncode == 0 and not untracked)
+              actual_tests = sum(row["report"]["tests"] for row in results
+                                 if type(row["report"]) is dict and type(row["report"].get("tests")) is int)
+              record = dict(schema="resonance-madlad7-v2-owner-source40/1",
+                  status="PASS" if passed else "FAIL", tests=actual_tests, expected_tests=40,
+                  results=results, source_before=before, source_after=after,
+                  qualification_commit=os.environ["GITHUB_SHA"],
+                  application_commit="016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+                  application_tree="a3f2de3c828f153484be9fb28efb37d6c1051203",
+                  python=sys.version, executable=sys.executable,
+                  error_type=type(primary).__name__ if primary is not None else None,
+                  source_worktree_unchanged=(clean.returncode == 0 and not untracked),
+                  supporting_core14_and_diagnostic24="SOURCE_PINNED_SUPPORT_ONLY_NOT_REEXECUTED",
+                  installed_CORE="NOT_RUN", model_acquisition="NOT_RUN", model_inference="NOT_RUN",
+                  UI_qualification="NOT_RUN", model_quality="NOT_CLAIMED", owner_publication="NOT_RUN")
+              with (evidence / "source40.json").open("x", encoding="ascii", newline="\n") as stream:
+                  json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+              print("MADLAD7_V2_OWNER_SOURCE40 " + json.dumps(
+                  dict(status=record["status"], tests=actual_tests, expected_tests=40,
+                       modules=[dict(name=row["module"], status=row["status"]) for row in results]), sort_keys=True), flush=True)
+          if primary is not None:
+              raise primary
+          assert passed and actual_tests == 40, "The complete fresh owner source40 gate did not pass."
+          PY
+      - name: Retain complete original source evidence inventory
+        if: always()
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat
+          evidence = pathlib.Path(os.environ["RUNNER_TEMP"]) / (
+              "madlad7-v2-owner-source40-" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"]) / "evidence"
+          if evidence.is_dir():
+              files, total = {}, 0
+              for path in sorted(evidence.rglob("*")):
+                  info = path.lstat()
+                  assert not stat.S_ISLNK(info.st_mode) and not getattr(info, "st_file_attributes", 0) & 0x400
+                  if path.is_dir():
+                      continue
+                  assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size <= 4 * 1024**2
+                  relative = path.relative_to(evidence).as_posix()
+                  assert relative not in files and len(files) < 32
+                  raw = path.read_bytes()
+                  assert len(raw) == info.st_size
+                  total += len(raw)
+                  assert total <= 24 * 1024**2
+                  files[relative] = dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+              value = dict(schema="resonance-source-evidence-inventory/1", files=files,
+                  count=len(files), bytes=total, complete_original_stdout_and_stderr=True,
+                  model_payload_included=False, inference="NOT_RUN")
+              with (evidence / "evidence-inventory.json").open("x", encoding="ascii", newline="\n") as stream:
+                  json.dump(value, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+              print("MADLAD7_V2_OWNER_SOURCE_INVENTORY " + json.dumps(
+                  dict(files=len(files), bytes=total, model_payload_included=False), sort_keys=True), flush=True)
+          PY
+      - name: Preserve all source40 reports and original logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: madlad7-v2-owner-source40-${{ github.run_id }}
+          path: ${{ runner.temp }}/madlad7-v2-owner-source40-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+          if-no-files-found: warn
+          retention-days: 14

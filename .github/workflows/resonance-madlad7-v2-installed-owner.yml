@@ -1,0 +1,715 @@
+name: MADLAD7 v2 delivered owner and installed full93 qualification
+run-name: MADLAD7 v2 installed owner / 016373a0dbb7 / ${{ github.sha }}
+on:
+  push:
+    branches: ["resonance/madlad7-v2-installed-owner-rootpath-20261205-764ac38"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: resonance-madlad7-v2-installed-owner-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  installed-owner:
+    permissions:
+      contents: write
+    runs-on: windows-2025
+    timeout-minutes: 360
+    defaults:
+      run:
+        working-directory: qualification
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - name: Preserve exact committed source bytes
+        working-directory: .
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot preserve committed source bytes.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 016373a0dbb7270d5f2da8ba45112a91b4d784fa
+          path: application
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6556e370c7b179161148c03ee74c375ccdf99be5
+          path: original-application
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ba7d1f056e747907f6c1207ca61103910a2c75e0
+          path: setup-qualification
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11.9"
+          architecture: x64
+      - name: Admit exact current sources and retain historical gates and full diagnostic acceptance
+        id: source_admission
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import ast, hashlib, json, os, pathlib, re, stat, struct, subprocess, sys
+          assert sys.platform == "win32" and sys.implementation.name == "cpython"
+          assert sys.version_info[:2] == (3, 11) and struct.calcsize("P") == 8
+          assert sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode
+          PINS = {
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py": "981f25b24890e91667d4529238a0a0dfc14e5276",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py": "49558d4678f3c14fbea9b944dd8f43453fed1e19",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py": "15dc55ddd3f5e8e262c64b415c5d6cc9e3ca8f72",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py": "eb5528cd94983d82c5143b076d7640231f61e96a",
+              "carr-library/scripts/qualification/madlad7_v2/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+              "carr-library/tests/qualification/test_madlad7_v2_core.py": "b48b4d4734e063e6edcb7be2c0212e438db8e2b2",
+              "carr-library/tests/qualification/test_madlad7_v2_owner_worker.py": "d8e023a92d57b7575f9dc1c84311130c785de06d",
+              "carr-library/tests/qualification/test_madlad7_owner_runtime.py": "5a00c0f95269f5f8bed839ec44667002a036e79c",
+              "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py": "734122dae8ab9d8566c6fd5456836f330b4dae5a",
+              "carr-library/scripts/qualification/madlad7/wheel_admission.py": "ac847a4319d2a62d86cfa328c3ef0ff1c9e25245",
+              "carr-library/tests/qualification/test_madlad7_runtime.py": "07f055dd84355ea584217e8b184bf30c771a8847",
+              "carr-library/scripts/qualification/madlad7/model-input-metadata.json": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",
+              "carr-library/packaging/madlad7-v2-setup/setup_madlad7_translation.py.in": "19e126b2f22bb54ed7917ae993213ffc5e316c3e",
+              "carr-library/packaging/madlad7-v2-setup/MADLAD7_V2_OWNER_SETUP.txt": "39758ef0dc2b0f8991f8347627a9add281e98a64",
+              "carr-library/packaging/madlad7-v2-setup/madlad7-v2-owner.ps1": "5c3c0212928297de9bc11828ad8516da2da113a8",
+              "carr-library/packaging/madlad7-v2-setup/SetupMadlad7V2.cmd": "439c0b06fe0c53dcc279e88f6a08d7252371fa84",
+              "carr-library/packaging/madlad7-v2-setup/StartMadlad7V2.cmd": "5e46358f981eab6dd15a10aec580c1e66de61fcd",
+              "carr-library/packaging/madlad7-v2-setup/MODEL-CARD.md": "9026a1887ab01cd37b6f59a415b51774fd909c94",
+              "carr-library/packaging/madlad7-v2-setup/MODEL-LICENSE.txt": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+              "carr-library/packaging/madlad7-v2-setup/CTRANSLATE2-LICENSE.txt": "aaa6a320e1facba1a794fdfe084ded21ee350c9b",
+              "carr-library/packaging/madlad7-v2-setup/SENTENCEPIECE-LICENSE.txt": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+              "carr-library/packaging/madlad7-v2-setup/SENTENCEPIECE-DARTS-LICENSE.txt": "28203b3b2d937ad240a79425d6ffe15001d2a298",
+              "carr-library/packaging/madlad7-v2-setup/SENTENCEPIECE-LIBSAIS-LICENSE.txt": "efb04af9daa8b1a7c8ad0afe1024f322e0825a9c",
+              "carr-library/scripts/qualification/madlad7_v2/runtime-inputs.json": "f3e3c2d96c4c6c13d5795e34ec3a83dbbdc55835",
+              "carr-library/scripts/qualification/madlad7_v2/original-wheel-notices.json": "2ef32ad94a52d684e2736b2cde6dafd949520234",
+              "carr-library/scripts/qualification/madlad7_v2/runtime-notice-origins.json": "8f6af4f83b6d760e9ecc0de7160657fca7109dc4",
+              "carr-library/packaging/build_madlad7_v2_owner_kit.py": "8894b6beb24b4b44c0a6b76ea1a054dfffffb22a",
+              "carr-library/tests/qualification/test_madlad7_v2_owner_setup.py": "209a55799e11609ac7e04ecb9f0541bb416719c8",
+              "carr-library/scripts/qualification/madlad7_v2/probe_installed_madlad7_v2.py": "eba144fc9276e135af3e789bb960b0135299d9b9",
+              "carr-library/tests/qualification/test_madlad7_v2_installed_probe.py": "ddce55ba93588bdeb8e0454b57fc0edb7c025bda",
+              "carr-library/tests/qualification/test_madlad7_v2_owner_builder.py": "765b0d75217169bcebcf1cc9fe2e9254f412400c",
+              "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_session_evidence.py": "79733d66a5ae8f9dcbc7aa1a97168a80bb720372",
+              "carr-library/scripts/qualification/madlad7_v2/frozen-request-geometry.json": "87c51b0af5e7844f04bd6a0d5db1714125b2b763",
+              "carr-library/tests/qualification/test_madlad7_v2_session_evidence.py": "d69b123d0d575b406ce78acf2ac90df4790e74ab",
+              "carr-library/tests/qualification/test_madlad7_v2_native_witness.py": "e333174f430b82955fb95f1aefbf55ec67991e7e",
+              "carr-library/scripts/res09_quality_cases.py": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+              "carr-library/src/carr_library/assistant/models.py": "a7ca04dd22ed13df3776f7c5283443a36b36285d",
+              "carr-library/src/carr_library/assistant/translation_state.py": "488c9c23209933b86d266e0548064cbf8171cb5e",
+              "carr-library/src/carr_library/assistant/translation_literals.py": "ae794ffb16428082e23805d9ff4a5fa0a2ebddd3",
+              "carr-library/src/carr_library/assistant/translation_structure.py": "14180814455addc6e47f9dbb0bf74fa62a291078",
+              "carr-library/scripts/qualification/madlad7_v2/qualify_madlad7_v2_owner.py": "f3d15817f3186931a23edaec3371407b4a3423a5",
+              "carr-library/tests/qualification/test_madlad7_v2_owner_controller.py": "c5bba5efed2c26f6afae7e19b2611a9470326e84",
+              "carr-library/tests/qualification/test_madlad7_v2_exports.py": "26e1639e0124f8b873053dda0067345d4aa79244",
+              "carr-library/scripts/qualification/application/installed_core_identity.py": "b7f54dbcf4fb560db410516d7230cff74e5c4991",
+              "carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1": "cc60a76e83f37759a5b40d90ab71b1216421cb5b",
+              ".github/workflows/resonance-madlad7-v2-owner-source40.yml": "52a6c77eabb51c54b26820c53ce31d5538e9272f",
+              ".github/workflows/resonance-madlad7-v2-owner-boundary62.yml": "c60688bb792a1c4245ff614a4ccf2c7a02e41a50",
+              ".github/workflows/resonance-madlad7-v2-observer-source22.yml": "75d87ecaffa65c447577b5811328af8e3e80a0b2",
+              "carr-library/scripts/qualification/application/prepare_retained_setup_core.py": "02a22f065235e9c599b64a1ff181023ca085044f",
+              "carr-library/scripts/qualification/madlad7_v2/acceptance/source40.json": "f6408d1f198240acb30ec2c6852ffd58779fa54d",
+              "carr-library/scripts/qualification/madlad7_v2/acceptance/source62.json": "5f0e563cf48b203de62521bbb798d8a9f43939e3",
+              "carr-library/scripts/qualification/madlad7_v2/acceptance/diagnostic-semantic.json": "12e747b22ec618ece84a9c1517a18c21f92859a6",
+              "carr-library/tests/qualification/test_madlad7_v2_installed_bundle_profiles.py": "92e9c2235ac00fb6f72fd5cca3d972c23b11ebdd",
+              "carr-library/packaging/windows-sbom.cdx.json": "9999ae35146cc13ffc070e9407829e795eb4df5f",
+              "carr-library/packaging/windows-semantic-sbom.cdx.json": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415"
+          }
+          ROOT = pathlib.Path.cwd().resolve(strict=True)
+          APP = "016373a0dbb7270d5f2da8ba45112a91b4d784fa"
+          TREE = "a3f2de3c828f153484be9fb28efb37d6c1051203"
+          WORKFLOW = ".github/workflows/resonance-madlad7-v2-installed-owner.yml"
+          STAGE = pathlib.Path(os.environ["RUNNER_TEMP"]) / ("madlad7-v2-installed-owner-" +
+              os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"])
+          assert not os.path.lexists(STAGE)
+          STAGE.mkdir()
+          EVIDENCE = STAGE / "evidence"
+          EVIDENCE.mkdir()
+          for name in ("control", "source", "inputs", "core"):
+              (EVIDENCE / name).mkdir()
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8", newline="\n") as stream:
+              stream.write("MADLAD_OWNER_STAGE=" + str(STAGE) + "\n")
+              stream.write("MADLAD_OWNER_EVIDENCE=" + str(EVIDENCE) + "\n")
+          def git(*args):
+              value = subprocess.check_output(["git", "--no-replace-objects", *args], timeout=30)
+              assert len(value) <= 8 * 1024**2
+              return value
+          def leaves(ref):
+              result = {}
+              for row in git("ls-tree", "-r", "-z", "--full-tree", ref).split(b"\0"):
+                  if row:
+                      metadata, path = row.split(b"\t", 1)
+                      mode, kind, identity = metadata.decode("ascii").split()
+                      name = path.decode("utf-8")
+                      assert name not in result
+                      result[name] = (mode, kind, identity)
+              return result
+          def identity(path):
+              info = path.lstat()
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+              assert not getattr(info, "st_file_attributes", 0) & 0x400
+              assert info.st_size <= 16 * 1024**2
+              raw = path.read_bytes()
+              assert len(raw) == info.st_size
+              return raw, dict(blob=hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+                               bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+          assert git("rev-parse", "HEAD").decode().strip() == os.environ["GITHUB_SHA"]
+          assert git("rev-list", "--parents", "-n", "1", "HEAD").decode().split()[1:] == [APP]
+          assert git("rev-parse", APP + "^{tree}").decode().strip() == TREE
+          before, after = leaves(APP), leaves("HEAD")
+          assert len(before) == 3260 and len(PINS) == 55 and len(after) == 3309
+          assert set(after) - set(before) == (set(PINS) - set(before)) | {WORKFLOW}
+          assert all(after[name] == row for name, row in before.items())
+          sources = {}
+          for name, expected in PINS.items():
+              assert re.fullmatch("[0-9a-f]{40}", expected), "An authority is deliberately unbound."
+              raw, observed = identity(ROOT / name)
+              assert observed["blob"] == expected and after[name] == ("100644", "blob", expected)
+              if name.endswith(".py"):
+                  ast.parse(raw.decode("utf-8"), filename=name, feature_version=(3, 11))
+                  compile(raw, name, "exec")
+              sources[name] = observed
+          _, sources[WORKFLOW] = identity(ROOT / WORKFLOW)
+          assert after[WORKFLOW] == ("100644", "blob", sources[WORKFLOW]["blob"])
+          assert git("diff", "--exit-code", "HEAD", "--") == b""
+          assert not git("status", "--porcelain=v1", "-z")
+          def unique(pairs):
+              value = {}
+              for key, item in pairs:
+                  assert key not in value
+                  value[key] = item
+              return value
+          GATES = [
+              ("source40", "resonance-madlad7-v2-owner-source40/1",
+               "3544871d40ee187c59c2582c854717d9894d2acb", 47428182980, 145374104680, 40,
+               [("worker", "OwnerContracts", 18), ("runtime", "OwnerRuntimeContracts", 22)]),
+              ("source62", "resonance-madlad7-v2-owner-boundary-source62/1",
+               "6ad11fbe943766044959add6443220902250f748", 47434144247, 145394850934, 62,
+               [("setup", "OwnerSetupContracts", 31), ("probe", "ProbeObservationContracts", 8),
+                ("builder", "MadladV2OwnerBuilderContracts", 23)]),
+          ]
+          GATE_SOURCE_NAMES = {
+              "source40": [
+                  "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py",
+                  "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py",
+                  "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py",
+                  "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py",
+                  "carr-library/scripts/qualification/madlad7_v2/wheel_admission.py",
+                  "carr-library/tests/qualification/test_madlad7_v2_core.py",
+                  "carr-library/tests/qualification/test_madlad7_v2_owner_worker.py",
+                  "carr-library/tests/qualification/test_madlad7_owner_runtime.py",
+                  "carr-library/scripts/qualification/madlad7/prepare_madlad7_runtime.py",
+                  "carr-library/scripts/qualification/madlad7/wheel_admission.py",
+                  "carr-library/tests/qualification/test_madlad7_runtime.py",
+                  "carr-library/scripts/qualification/madlad7/model-input-metadata.json",
+                  ".github/workflows/resonance-madlad7-v2-owner-source40.yml"
+              ],
+              "source62": [
+                  "carr-library/packaging/madlad7-v2-setup/setup_madlad7_translation.py.in",
+                  "carr-library/packaging/madlad7-v2-setup/MADLAD7_V2_OWNER_SETUP.txt",
+                  "carr-library/packaging/madlad7-v2-setup/madlad7-v2-owner.ps1",
+                  "carr-library/packaging/madlad7-v2-setup/SetupMadlad7V2.cmd",
+                  "carr-library/packaging/madlad7-v2-setup/StartMadlad7V2.cmd",
+                  "carr-library/packaging/madlad7-v2-setup/MODEL-CARD.md",
+                  "carr-library/packaging/madlad7-v2-setup/MODEL-LICENSE.txt",
+                  "carr-library/packaging/madlad7-v2-setup/CTRANSLATE2-LICENSE.txt",
+                  "carr-library/packaging/madlad7-v2-setup/SENTENCEPIECE-LICENSE.txt",
+                  "carr-library/packaging/madlad7-v2-setup/SENTENCEPIECE-DARTS-LICENSE.txt",
+                  "carr-library/packaging/madlad7-v2-setup/SENTENCEPIECE-LIBSAIS-LICENSE.txt",
+                  "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_owner_worker.py",
+                  "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_core.py",
+                  "carr-library/scripts/qualification/madlad7_v2/madlad7_v2_backend.py",
+                  "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py",
+                  "carr-library/scripts/qualification/madlad7_v2/wheel_admission.py",
+                  "carr-library/scripts/qualification/madlad7_v2/runtime-inputs.json",
+                  "carr-library/scripts/qualification/madlad7_v2/original-wheel-notices.json",
+                  "carr-library/scripts/qualification/madlad7_v2/runtime-notice-origins.json",
+                  "carr-library/packaging/build_madlad7_v2_owner_kit.py",
+                  "carr-library/tests/qualification/test_madlad7_v2_owner_setup.py",
+                  "carr-library/scripts/qualification/madlad7_v2/probe_installed_madlad7_v2.py",
+                  "carr-library/tests/qualification/test_madlad7_v2_installed_probe.py",
+                  "carr-library/tests/qualification/test_madlad7_v2_owner_builder.py",
+                  ".github/workflows/resonance-madlad7-v2-owner-boundary62.yml"
+              ]
+          }
+          GATE_MODULE_PATHS = {
+              "source40": {
+                  "worker": "carr-library/tests/qualification/test_madlad7_v2_owner_worker.py",
+                  "runtime": "carr-library/tests/qualification/test_madlad7_owner_runtime.py"
+              },
+              "source62": {
+                  "setup": "carr-library/tests/qualification/test_madlad7_v2_owner_setup.py",
+                  "probe": "carr-library/tests/qualification/test_madlad7_v2_installed_probe.py",
+                  "builder": "carr-library/tests/qualification/test_madlad7_v2_owner_builder.py"
+              }
+          }
+          historical_proofs = []
+          for label, schema, commit, run, job, count, modules in GATES:
+              path = "carr-library/scripts/qualification/madlad7_v2/acceptance/" + label + ".json"
+              raw, row = identity(ROOT / path)
+              value = json.loads(raw, object_pairs_hook=unique)
+              assert type(value) is dict and value["schema"] == schema and value["status"] == "PASS"
+              assert value["qualification_commit"] == commit
+              assert value["application_commit"] == APP and value["application_tree"] == TREE
+              assert type(value["tests"]) is int and value["tests"] == value["expected_tests"] == count
+              assert value["source_worktree_unchanged"] is True and value["error_type"] is None
+              assert value["source_before"] == value["source_after"]
+              assert value["installed_CORE"] == value["model_acquisition"] == value["model_inference"] == "NOT_RUN"
+              assert value["model_quality"] == "NOT_CLAIMED" and value["owner_publication"] == "NOT_RUN"
+              assert type(value["results"]) is list and len(value["results"]) == len(modules)
+              for result, (module, class_name, tests) in zip(value["results"], modules):
+                  expected = dict(status="PASS", tests=tests, failures=0, errors=0, skipped=0,
+                      expected_failures=0, unexpected_successes=0)
+                  assert result["module"] == module and result["class_name"] == class_name
+                  assert type(result["expected_tests"]) is int and result["expected_tests"] == tests
+                  assert type(result["returncode"]) is int and result["returncode"] == 0
+                  assert result["status"] == "PASS" and result["error_type"] is None and result["report"] == expected
+                  assert all(type(result["report"][key]) is int for key in expected if key != "status")
+                  assert result["path"] == GATE_MODULE_PATHS[label][module] and result["path"] in sources
+                  for stream in ("stdout", "stderr"):
+                      assert type(result["logs"][stream]["bytes"]) is int and 0 <= result["logs"][stream]["bytes"] <= 4 * 1024**2
+                      assert re.fullmatch("[0-9a-f]{64}", result["logs"][stream]["sha256"])
+              assert type(value["source_before"]) is dict and set(value["source_before"]) == set(GATE_SOURCE_NAMES[label])
+              # Exact historical bytes are retained; their old subjects give no current PASS credit.
+              assert row["blob"] == PINS[path]
+              with (EVIDENCE / "source" / (label + "-original.json")).open("xb") as stream:
+                  stream.write(raw)
+              historical_proofs.append(dict(label=label, run=run, job=job, commit=commit, tests=count,
+                                            original=row, used_for_current_qualification=False))
+          semantic_path = "carr-library/scripts/qualification/madlad7_v2/acceptance/diagnostic-semantic.json"
+          semantic_raw, semantic_row = identity(ROOT / semantic_path)
+          semantic = json.loads(semantic_raw, object_pairs_hook=unique)
+          assert semantic["schema"] == "resonance-madlad7-v2-complete-diagnostic-semantic-acceptance/1"
+          assert semantic["status"] == "ACCEPTED"
+          assert semantic["engine"] == "madlad7-ct2-cpu-v2" and semantic["protocol"] == "madlad7b-ct2-translation/2"
+          assert semantic["core_blob"] == "981f25b24890e91667d4529238a0a0dfc14e5276"
+          assert semantic["backend_blob"] == "49558d4678f3c14fbea9b944dd8f43453fed1e19"
+          assert semantic["recipe_sha256"] == "9b87f6a61af2d572090c4f58a5035e72f5c4b054aef8afbd7e39d8a216352efb"
+          assert semantic["model_revision"] == "3a41f00d28a9018ca7106a47c5bb789f1b237718"
+          assert semantic["model_sha256"] == "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5"
+          assert semantic["geometry_sha256"] == "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56"
+          assert semantic["original_run"] == 47421800008 and semantic["original_job"] == 145351955291
+          assert semantic["coverage"] == dict(application_requests=93, quality_cases=64, note_directions=2,
+              long_directions=2, reconstructed_parts=464, native_generation_calls=328, native_score_calls=2624)
+          assert semantic["output_repair"] is False and semantic["all_original_candidates_retained"] is True
+          assert set(semantic["reviews"]) == {"root", "product", "integrity"}
+          assert all(type(row) is dict and set(row) == {"blob", "bytes", "sha256"}
+                     and re.fullmatch("[0-9a-f]{40}", row["blob"]) and type(row["bytes"]) is int
+                     and 0 < row["bytes"] <= 16 * 1024**2 and re.fullmatch("[0-9a-f]{64}", row["sha256"])
+                     for row in semantic["reviews"].values())
+          with (EVIDENCE / "source/diagnostic-semantic-original.json").open("xb") as stream:
+              stream.write(semantic_raw)
+          for name, commit, tree in (
+              ("application", APP, TREE),
+              ("original-application", "6556e370c7b179161148c03ee74c375ccdf99be5", "9e9e9ff2c419461e5584fe6059311dcd2d69f464"),
+              ("setup-qualification", "ba7d1f056e747907f6c1207ca61103910a2c75e0", "2d54abc499848ecd2b72f89c569453dead28dc7c")):
+              root = pathlib.Path(os.environ["GITHUB_WORKSPACE"]) / name
+              assert git("-C", str(root), "rev-parse", "HEAD").decode().strip() == commit
+              assert git("-C", str(root), "rev-parse", "HEAD^{tree}").decode().strip() == tree
+              assert git("-C", str(root), "diff", "--exit-code", "HEAD", "--") == b""
+              assert not git("-C", str(root), "status", "--porcelain=v1", "-z")
+          record = dict(schema="resonance-madlad7-v2-installed-owner-source-admission/2", status="PASS",
+              qualification_commit=os.environ["GITHUB_SHA"], application_commit=APP, application_tree=TREE,
+              sources=sources, historical_gates=historical_proofs, semantic_acceptance=semantic_row,
+              qualification_basis="FRESH_COMPLETE_CURRENT_SOURCE_CONTRACTS",
+              historical_contracts=102, reused_current_contracts=0, fresh_contracts=154,
+              native_setup_owner_and_model="NOT_RUN", source_worktree_unchanged=True)
+          with (EVIDENCE / "source/source-admission.json").open("x", encoding="ascii", newline="\n") as stream:
+              json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+          print("MADLAD7_V2_INSTALLED_SOURCE_ADMISSION " + json.dumps(dict(status="PASS",
+              source_files=len(sources), historical_tests=102, reused_tests=0, fresh_tests=154, native="NOT_RUN"), sort_keys=True), flush=True)
+          PY
+      - name: Execute all154 current owner and full Setup profile contracts
+        id: source_contracts
+        timeout-minutes: 30
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          root = pathlib.Path.cwd().resolve(strict=True)
+          evidence = pathlib.Path(os.environ["MADLAD_OWNER_EVIDENCE"]) / "source"
+          admission = json.loads((evidence / "source-admission.json").read_bytes())
+          assert admission["status"] == "PASS" and admission["qualification_commit"] == os.environ["GITHUB_SHA"]
+          names = tuple(admission["sources"])
+          def snapshot():
+              result = {}
+              for name in names:
+                  raw = (root / name).read_bytes()
+                  blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+                  result[name] = dict(blob=blob, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+              return result
+          before = snapshot()
+          assert before == admission["sources"]
+          cases = [('worker', 'carr-library/tests/qualification/test_madlad7_v2_owner_worker.py', 'OwnerContracts', 18), ('runtime', 'carr-library/tests/qualification/test_madlad7_owner_runtime.py', 'OwnerRuntimeContracts', 22), ('setup', 'carr-library/tests/qualification/test_madlad7_v2_owner_setup.py', 'OwnerSetupContracts', 31), ('probe', 'carr-library/tests/qualification/test_madlad7_v2_installed_probe.py', 'ProbeObservationContracts', 8), ('builder', 'carr-library/tests/qualification/test_madlad7_v2_owner_builder.py', 'MadladV2OwnerBuilderContracts', 23), ('session', 'carr-library/tests/qualification/test_madlad7_v2_session_evidence.py', 'MadladV2SessionEvidenceContracts', 15), ('witness', 'carr-library/tests/qualification/test_madlad7_v2_native_witness.py', 'MadladV2NativeWitnessContracts', 7), ('controller', 'carr-library/tests/qualification/test_madlad7_v2_owner_controller.py', 'OwnerLifetimeContracts', 10), ('exports', 'carr-library/tests/qualification/test_madlad7_v2_exports.py', 'CompleteExportContracts', 14), ('bundle_profiles', 'carr-library/tests/qualification/test_madlad7_v2_installed_bundle_profiles.py', 'InstalledBundleProfileContracts', 6)]
+          assert sum(row[3] for row in cases) == 154 and len(cases) == 10
+          code = "import json,pathlib,runpy,sys,unittest\nvalues=runpy.run_path(sys.argv[1],run_name=\"madlad7_owner_contract_module\")\nsuite=unittest.TestLoader().loadTestsFromTestCase(values[sys.argv[3]])\nexpected=int(sys.argv[4])\nassert suite.countTestCases()==expected\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\npassed=(result.wasSuccessful() and result.testsRun==expected and not result.skipped and\n        not result.expectedFailures and not result.unexpectedSuccesses)\nvalue=dict(status=\"PASS\" if passed else \"FAIL\",tests=result.testsRun,\n    failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped),\n    expected_failures=len(result.expectedFailures),unexpected_successes=len(result.unexpectedSuccesses))\nwith pathlib.Path(sys.argv[2]).open(\"x\",encoding=\"ascii\",newline=\"\\n\") as stream:\n    json.dump(value,stream,sort_keys=True,indent=2);stream.write(\"\\n\")\nraise SystemExit(0 if passed else 1)\n"
+          results = []
+          primary = None
+          try:
+              for label, path, class_name, count in cases:
+                  result_path = evidence / ("source-contracts-" + label + ".json")
+                  timeout_error = None
+                  try:
+                      result = subprocess.run([sys.executable, "-I", "-S", "-B", "-X", "utf8", "-c", code,
+                          str(root / path), str(result_path), class_name, str(count)],
+                          cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=150, check=False)
+                  except subprocess.TimeoutExpired as error:
+                      timeout_error = error
+                      result = subprocess.CompletedProcess(error.cmd, None,
+                          stdout=error.stdout if error.stdout is not None else b"",
+                          stderr=error.stderr if error.stderr is not None else b"")
+                  streams = {}
+                  for stream_name, raw in (("stdout", result.stdout), ("stderr", result.stderr)):
+                      assert len(raw) <= 4 * 1024**2
+                      (evidence / ("source-contracts-" + label + "." + stream_name + ".log")).write_bytes(raw)
+                      streams[stream_name] = dict(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+                      text = raw.decode("utf-8", errors="replace")
+                      for offset in range(0, len(text), 4096):
+                          item = dict(module=label, stream=stream_name, offset=offset, text=text[offset:offset+4096])
+                          escaped = json.dumps(item, ensure_ascii=True, sort_keys=True).replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+                          assert json.loads(escaped) == item
+                          print("MADLAD7_V2_OWNER_SOURCE_CHILD " + escaped, flush=True)
+                  value = (json.loads(result_path.read_bytes())
+                           if timeout_error is None and result_path.is_file() else None)
+                  expected = dict(status="PASS", tests=count, failures=0, errors=0, skipped=0,
+                                  expected_failures=0, unexpected_successes=0)
+                  passed = (result.returncode == 0 and value == expected and
+                            all(type(value[key]) is int for key in expected if key != "status"))
+                  results.append(dict(module=label, path=path, class_name=class_name, expected_tests=count,
+                      returncode=result.returncode, status="PASS" if passed else "FAIL", report=value, logs=streams,
+                      error_type="TimeoutExpired" if timeout_error is not None else None))
+                  if timeout_error is not None:
+                      raise timeout_error
+          except BaseException as error:
+              primary = error
+          finally:
+              after = snapshot()
+              clean = subprocess.run(["git", "--no-replace-objects", "diff", "--exit-code", "HEAD", "--"],
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30, check=False)
+              untracked = subprocess.check_output(["git", "--no-replace-objects", "status", "--porcelain=v1", "-z"], timeout=30)
+              passed = (primary is None and len(results) == len(cases) and all(row["status"] == "PASS" for row in results)
+                        and before == after and clean.returncode == 0 and not untracked)
+              actual_tests = sum(row["report"]["tests"] for row in results
+                                 if type(row["report"]) is dict and type(row["report"].get("tests")) is int)
+              record = dict(schema="resonance-madlad7-v2-installed-owner-source-contracts/1",
+                  status="PASS" if passed else "FAIL", tests=actual_tests, expected_tests=154,
+                  results=results, source_before=before, source_after=after,
+                  qualification_commit=os.environ["GITHUB_SHA"],
+                  application_commit="016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+                  application_tree="a3f2de3c828f153484be9fb28efb37d6c1051203",
+                  python=sys.version, executable=sys.executable,
+                  error_type=type(primary).__name__ if primary is not None else None,
+                  source_worktree_unchanged=(clean.returncode == 0 and not untracked),
+                  historical_source_gates="RETAINED_ONLY_NOT_CURRENT_SOURCE_AUTHORITY",
+                  installed_CORE="NOT_RUN", model_acquisition="NOT_RUN", model_inference="NOT_RUN",
+                  UI_qualification="NOT_RUN", model_quality="NOT_CLAIMED", owner_publication="NOT_RUN")
+              with (evidence / "source-contracts.json").open("x", encoding="ascii", newline="\n") as stream:
+                  json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+              print("MADLAD7_V2_INSTALLED_SOURCE_CONTRACTS " + json.dumps(
+                  dict(status=record["status"], tests=actual_tests, expected_tests=154,
+                       modules=[dict(name=row["module"], status=row["status"]) for row in results]), sort_keys=True), flush=True)
+          if primary is not None:
+              raise primary
+          assert passed and actual_tests == 154, "The complete fresh installed owner source-contracts gate did not pass."
+          PY
+      - name: Materialize the exact current private Setup and its qualification
+        id: setup_inputs
+        timeout-minutes: 80
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setupQualification = Join-Path $env:GITHUB_WORKSPACE 'setup-qualification'
+          python -I -B -X utf8 (Join-Path $setupQualification 'carr-library/scripts/read_successor_setup_with_wait.py') --qualification-root $setupQualification --qualification-commit ba7d1f056e747907f6c1207ca61103910a2c75e0 --output (Join-Path $env:MADLAD_OWNER_STAGE 'setup-inputs') --receipt (Join-Path $env:MADLAD_OWNER_EVIDENCE 'inputs/current-setup-assets.json') --observation (Join-Path $env:MADLAD_OWNER_EVIDENCE 'inputs/current-setup-private-requests.json')
+          if ($LASTEXITCODE -ne 0) { throw 'The exact current Setup materialization failed.' }
+      - name: Prepare the separate unchanged original CORE launch authority
+        id: driver
+        timeout-minutes: 30
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN) { throw 'Original CORE preparation must not inherit API credentials.' }
+          $setupQualification = Join-Path $env:GITHUB_WORKSPACE 'setup-qualification'
+          & (Join-Path $setupQualification 'carr-library/scripts/prepare_setup_nvda_core.ps1') -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'original-application/carr-library') -Work (Join-Path $env:MADLAD_OWNER_STAGE 'original-driver') -Evidence (Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/driver') -Stage Prepare
+          if ($LASTEXITCODE -ne 0) { throw 'The original separate CORE driver failed.' }
+          if ([string]::IsNullOrWhiteSpace($env:pythonLocation)) { throw 'The pinned setup-python installation directory is missing.' }
+          $hostPython = Join-Path $env:pythonLocation 'python.exe'
+          if (-not (Test-Path -LiteralPath $hostPython -PathType Leaf)) { throw 'The exact setup-python executable is missing.' }
+          & $hostPython -I -S -B -X utf8 -c "import json,os,struct,sys; assert sys.platform == 'win32' and sys.implementation.name == 'cpython' and sys.version_info[:3] == (3,11,9) and struct.calcsize('P') == 8; assert sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode and sys.flags.utf8_mode; assert os.path.isabs(sys.argv[1]) and os.path.normcase(os.path.abspath(sys.executable)) == os.path.normcase(os.path.abspath(sys.argv[1])); print(json.dumps(dict(python=sys.executable, version=sys.version, version_info=list(sys.version_info[:3]), pointer_bytes=struct.calcsize('P'), selected_by='pinned_setup_python_pythonLocation'), sort_keys=True))" $hostPython
+          if ($LASTEXITCODE -ne 0) { throw 'The selected build host is not the exact isolated Windows x64 CPython3.11.9.' }
+          & $hostPython -I -B -m pip install --disable-pip-version-check --only-binary=:all: --no-deps packaging==26.4 2>&1 | Tee-Object (Join-Path $env:MADLAD_OWNER_EVIDENCE 'control/build-host-packaging.log')
+          if ($LASTEXITCODE -ne 0) { throw 'The exact existing build-host verifier dependency could not be selected.' }
+          & $hostPython -I -B -X utf8 -c "import importlib.metadata,sys; assert importlib.metadata.version('packaging') == '26.4'; print(sys.version)"
+          if ($LASTEXITCODE -ne 0) { throw 'The existing build-host source verifier dependency changed.' }
+          "MADLAD_BUILD_HOST_PYTHON=$hostPython" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Install and admit the exact current Setup CORE in a fresh owned target
+        id: current_core
+        timeout-minutes: 35
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN -or $env:HF_TOKEN -or $env:HUGGING_FACE_HUB_TOKEN) { throw 'The current CORE phase must not inherit acquisition credentials.' }
+          $driverStatePath = Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/driver/core-state.json'
+          $driverState = Get-Content -LiteralPath $driverStatePath -Raw | ConvertFrom-Json
+          if ($driverState.status -cne 'READY' -or $driverState.application_commit -cne '6556e370c7b179161148c03ee74c375ccdf99be5') { throw 'The original driver state is incomplete.' }
+          $coreArguments = @(
+              '--stage', 'Prepare',
+              '--driver-state', $driverStatePath,
+              '--source-root', (Join-Path $env:GITHUB_WORKSPACE 'original-application/carr-library'),
+              '--application', (Join-Path $env:GITHUB_WORKSPACE 'application'),
+              '--setup-qualification', (Join-Path $env:GITHUB_WORKSPACE 'setup-qualification'),
+              '--qualification', (Get-Location).Path,
+              '--qualification-commit', $env:GITHUB_SHA,
+              '--inputs', (Join-Path $env:MADLAD_OWNER_STAGE 'setup-inputs'),
+              '--work', (Join-Path $env:MADLAD_OWNER_STAGE 'current-core'),
+              '--evidence', (Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/current'),
+              '--host-python', $env:MADLAD_BUILD_HOST_PYTHON
+          )
+          & $driverState.installed_python -I -B -X utf8 carr-library/scripts/qualification/application/prepare_retained_setup_core.py @coreArguments 2>&1 | Tee-Object (Join-Path $env:MADLAD_OWNER_EVIDENCE 'control/current-core-prepare.log')
+          if ($LASTEXITCODE -ne 0) { throw 'The actual current Setup CORE Prepare failed.' }
+      - name: Acquire only the four original small Windows wheels
+        id: wheels
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, runpy, time
+          root = pathlib.Path.cwd().resolve(strict=True)
+          stage = pathlib.Path(os.environ["MADLAD_OWNER_STAGE"])
+          evidence = pathlib.Path(os.environ["MADLAD_OWNER_EVIDENCE"])
+          assert not any(os.environ.get(key) for key in ("GH_TOKEN", "GITHUB_TOKEN", "HF_TOKEN", "HUGGING_FACE_HUB_TOKEN"))
+          source = root / "carr-library/scripts/qualification/madlad7_v2/madlad7_owner_runtime.py"
+          raw = source.read_bytes()
+          assert hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest() == "eb5528cd94983d82c5143b076d7640231f61e96a"
+          module = runpy.run_path(str(source), run_name="madlad7_owner_public_wheel_acquisition")
+          rows = module["WHEELS"]
+          assert len(rows) == 4 and sum(row["bytes"] for row in rows) == 37527990
+          output = stage / "wheel-sources"
+          assert not os.path.lexists(output)
+          output.mkdir()
+          report = dict(schema="resonance-madlad7-v2-original-wheel-acquisition/1", status="FAIL",
+              helper_blob="eb5528cd94983d82c5143b076d7640231f61e96a", files={},
+              model_acquisition="NOT_RUN", target_site_installation="NOT_RUN", native_import="NOT_RUN")
+          started = time.monotonic()
+          deadline = started + 180
+          primary = None
+          try:
+              for row in rows:
+                  result = module["fetch"](row, output / row["filename"], deadline)
+                  assert result["status"] == "PASS" and result["bytes"] == row["bytes"] and result["sha256"] == row["sha256"]
+                  report["files"][row["filename"]] = result
+              assert time.monotonic() <= deadline and source.read_bytes() == raw
+              assert set(path.name for path in output.iterdir()) == {row["filename"] for row in rows}
+              report["status"] = "PASS"
+          except BaseException as error:
+              primary = error
+              report["error_type"] = type(error).__name__
+              raise
+          finally:
+              report["seconds"] = round(time.monotonic() - started, 3)
+              try:
+                  with (evidence / "inputs/original-four-wheels.json").open("x", encoding="ascii", newline="\n") as stream:
+                      json.dump(report, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+              except BaseException as error:
+                  if primary is not None:
+                      primary.add_note("Wheel acquisition evidence also failed: " + type(error).__name__)
+                  else:
+                      raise
+          print("MADLAD7_V2_ORIGINAL_FOUR_WHEELS " + json.dumps(dict(status="PASS", bytes=37527990,
+              files=4, model_acquisition="NOT_RUN"), sort_keys=True), flush=True)
+          PY
+      - name: Build and reextract the exact small owner kit without model payload
+        id: kit
+        timeout-minutes: 12
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN -or $env:HF_TOKEN) { throw 'Kit construction must not inherit credentials.' }
+          python -I -S -B -X utf8 carr-library/packaging/build_madlad7_v2_owner_kit.py --qualification-source (Join-Path (Get-Location) 'carr-library') --qualification-commit $env:GITHUB_SHA --application-checkout (Join-Path $env:GITHUB_WORKSPACE 'application') --wheel-sources (Join-Path $env:MADLAD_OWNER_STAGE 'wheel-sources') --output (Join-Path $env:MADLAD_OWNER_STAGE 'kit') --receipt (Join-Path $env:MADLAD_OWNER_EVIDENCE 'kit-build.json') 2>&1 | Tee-Object (Join-Path $env:MADLAD_OWNER_EVIDENCE 'control/kit-build.log')
+          if ($LASTEXITCODE -ne 0) { throw 'The complete owner kit build or extraction failed.' }
+          $kitReceipt = Get-Content -LiteralPath (Join-Path $env:MADLAD_OWNER_EVIDENCE 'kit-build.json') -Raw | ConvertFrom-Json
+          if ($kitReceipt.status -cne 'KIT_READY_FOR_INSTALLED_QUALIFICATION' -or $kitReceipt.archive.member_count -ne 45 -or $kitReceipt.model_payload_included -ne $false) { throw 'The complete small kit receipt changed.' }
+          $delivered = Join-Path $env:MADLAD_OWNER_EVIDENCE 'delivered-kit'
+          New-Item -ItemType Directory -Path $delivered | Out-Null
+          $archive = Join-Path $env:MADLAD_OWNER_STAGE 'kit/Resonance-MADLAD7-V2-Owner-Kit.zip'
+          $copy = Join-Path $delivered 'Resonance-MADLAD7-V2-Owner-Kit.zip'
+          [System.IO.File]::Copy($archive, $copy, $false)
+          if ((Get-Item -LiteralPath $copy).Length -ne $kitReceipt.archive.bytes -or (Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash.ToLowerInvariant() -cne $kitReceipt.archive.sha256) { throw 'The retained exact kit bytes changed.' }
+      - name: Run delivered model Setup then moved Start and every installed source request
+        id: native
+        timeout-minutes: 190
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN -or $env:HF_TOKEN -or $env:HUGGING_FACE_HUB_TOKEN) { throw 'The installed owner must not inherit credentials.' }
+          $statePath = Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/current/current-core-state.json'
+          $state = Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json
+          if ($state.status -cne 'READY' -or $state.application_commit -cne '016373a0dbb7270d5f2da8ba45112a91b4d784fa') { throw 'The current installed CORE state is incomplete.' }
+          if ((Get-FileHash -LiteralPath $state.source_proof -Algorithm SHA256).Hash.ToLowerInvariant() -cne $state.source_proof_sha256) { throw 'The complete current source proof changed.' }
+          $kitReceipt = Join-Path $env:MADLAD_OWNER_EVIDENCE 'kit-build.json'
+          $nativeEvidence = Join-Path $env:MADLAD_OWNER_EVIDENCE 'native'
+          if (Test-Path -LiteralPath $nativeEvidence) { throw 'The actual native evidence output must be new.' }
+          New-Item -ItemType Directory -Path $nativeEvidence | Out-Null
+          $kitHash = (Get-FileHash -LiteralPath $kitReceipt -Algorithm SHA256).Hash.ToLowerInvariant()
+          & $state.python -I -B -X utf8 carr-library/scripts/qualification/madlad7_v2/qualify_madlad7_v2_owner.py --application (Join-Path $env:GITHUB_WORKSPACE 'application') --qualification (Get-Location).Path --qualification-commit $env:GITHUB_SHA --bundle $state.bundle --source-proof $state.source_proof --source-proof-sha256 $state.source_proof_sha256 --kit (Join-Path $env:MADLAD_OWNER_STAGE 'kit/extracted-kit') --kit-receipt $kitReceipt --kit-receipt-sha256 $kitHash --runtime (Join-Path $env:MADLAD_OWNER_STAGE 'owner-runtime-original') --moved-runtime (Join-Path $env:MADLAD_OWNER_STAGE 'owner-runtime-moved') --evidence $nativeEvidence 2>&1 | Tee-Object (Join-Path $env:MADLAD_OWNER_EVIDENCE 'control/installed-owner.log')
+          if ($LASTEXITCODE -ne 0) { throw 'The actual installed Setup/move/Start/full93 controller failed.' }
+      - name: Recheck the complete installed current CORE and the separate original driver
+        id: core_after
+        if: always() && steps.current_core.outcome == 'success'
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN -or $env:HF_TOKEN -or $env:HUGGING_FACE_HUB_TOKEN) { throw 'The current CORE phase must not inherit acquisition credentials.' }
+          $driverStatePath = Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/driver/core-state.json'
+          $driverState = Get-Content -LiteralPath $driverStatePath -Raw | ConvertFrom-Json
+          if ($driverState.status -cne 'READY' -or $driverState.application_commit -cne '6556e370c7b179161148c03ee74c375ccdf99be5') { throw 'The original driver state is incomplete.' }
+          $coreArguments = @(
+              '--stage', 'Verify',
+              '--driver-state', $driverStatePath,
+              '--source-root', (Join-Path $env:GITHUB_WORKSPACE 'original-application/carr-library'),
+              '--application', (Join-Path $env:GITHUB_WORKSPACE 'application'),
+              '--setup-qualification', (Join-Path $env:GITHUB_WORKSPACE 'setup-qualification'),
+              '--qualification', (Get-Location).Path,
+              '--qualification-commit', $env:GITHUB_SHA,
+              '--inputs', (Join-Path $env:MADLAD_OWNER_STAGE 'setup-inputs'),
+              '--work', (Join-Path $env:MADLAD_OWNER_STAGE 'current-core'),
+              '--evidence', (Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/current'),
+              '--host-python', $env:MADLAD_BUILD_HOST_PYTHON
+          )
+          & $driverState.installed_python -I -B -X utf8 carr-library/scripts/qualification/application/prepare_retained_setup_core.py @coreArguments 2>&1 | Tee-Object (Join-Path $env:MADLAD_OWNER_EVIDENCE 'control/current-core-verify.log')
+          if ($LASTEXITCODE -ne 0) { throw 'The actual current Setup CORE Verify failed.' }
+      - name: Always uninstall only this owned current Setup target
+        id: current_cleanup
+        if: always() && steps.current_core.outcome != 'skipped' && steps.driver.outcome == 'success'
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GH_TOKEN -or $env:GITHUB_TOKEN -or $env:HF_TOKEN -or $env:HUGGING_FACE_HUB_TOKEN) { throw 'The current CORE phase must not inherit acquisition credentials.' }
+          $intent = Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/current/prepare-intent.json'
+          if (-not (Test-Path -LiteralPath $intent -PathType Leaf)) {
+              Write-Output 'No current Setup owned intent was created; native Cleanup is not invoked.'
+              return
+          }
+          $driverStatePath = Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/driver/core-state.json'
+          $driverState = Get-Content -LiteralPath $driverStatePath -Raw | ConvertFrom-Json
+          if ($driverState.status -cne 'READY' -or $driverState.application_commit -cne '6556e370c7b179161148c03ee74c375ccdf99be5') { throw 'The original driver state is incomplete.' }
+          $coreArguments = @(
+              '--stage', 'Cleanup',
+              '--driver-state', $driverStatePath,
+              '--source-root', (Join-Path $env:GITHUB_WORKSPACE 'original-application/carr-library'),
+              '--application', (Join-Path $env:GITHUB_WORKSPACE 'application'),
+              '--setup-qualification', (Join-Path $env:GITHUB_WORKSPACE 'setup-qualification'),
+              '--qualification', (Get-Location).Path,
+              '--qualification-commit', $env:GITHUB_SHA,
+              '--inputs', (Join-Path $env:MADLAD_OWNER_STAGE 'setup-inputs'),
+              '--work', (Join-Path $env:MADLAD_OWNER_STAGE 'current-core'),
+              '--evidence', (Join-Path $env:MADLAD_OWNER_EVIDENCE 'core/current'),
+              '--host-python', $env:MADLAD_BUILD_HOST_PYTHON
+          )
+          & $driverState.installed_python -I -B -X utf8 carr-library/scripts/qualification/application/prepare_retained_setup_core.py @coreArguments 2>&1 | Tee-Object (Join-Path $env:MADLAD_OWNER_EVIDENCE 'control/current-core-cleanup.log')
+          if ($LASTEXITCODE -ne 0) { throw 'The actual current Setup CORE Cleanup failed.' }
+      - name: Recheck every consumed source after the complete owned scope
+        id: source_after
+        if: always() && steps.source_admission.outcome == 'success'
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          root = pathlib.Path.cwd().resolve(strict=True)
+          evidence = pathlib.Path(os.environ["MADLAD_OWNER_EVIDENCE"])
+          before = json.loads((evidence / "source/source-admission.json").read_bytes())
+          after = {}
+          for name, expected in before["sources"].items():
+              raw = (root / name).read_bytes()
+              after[name] = dict(blob=hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+                                bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+          assert after == before["sources"]
+          checkouts = {}
+          for name in ("qualification", "application", "original-application", "setup-qualification"):
+              path = pathlib.Path(os.environ["GITHUB_WORKSPACE"]) / name
+              def git(*args):
+                  return subprocess.check_output(["git", "--no-replace-objects", "-C", str(path), *args], timeout=30)
+              assert git("diff", "--exit-code", "HEAD", "--") == b""
+              assert not git("status", "--porcelain=v1", "-z")
+              checkouts[name] = dict(commit=git("rev-parse", "HEAD").decode().strip(),
+                                    tree=git("rev-parse", "HEAD^{tree}").decode().strip())
+          assert checkouts["qualification"]["commit"] == os.environ["GITHUB_SHA"]
+          assert checkouts["application"] == dict(commit="016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+              tree="a3f2de3c828f153484be9fb28efb37d6c1051203")
+          assert checkouts["original-application"] == dict(commit="6556e370c7b179161148c03ee74c375ccdf99be5",
+              tree="9e9e9ff2c419461e5584fe6059311dcd2d69f464")
+          assert checkouts["setup-qualification"] == dict(commit="ba7d1f056e747907f6c1207ca61103910a2c75e0",
+              tree="2d54abc499848ecd2b72f89c569453dead28dc7c")
+          record = dict(schema="resonance-madlad7-v2-installed-owner-source-after/2", status="PASS",
+              source_before=before["sources"], source_after=after, checkouts=checkouts,
+              historical_gate_receipts_reexecuted=False, current_source_basis="source-contracts.json", model_or_output_repair=False)
+          with (evidence / "source/source-after.json").open("x", encoding="ascii", newline="\n") as stream:
+              json.dump(record, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+          print("MADLAD7_V2_INSTALLED_SOURCE_AFTER " + json.dumps(dict(status="PASS", files=len(after)), sort_keys=True))
+          PY
+      - name: Retain the complete bounded original evidence inventory
+        if: always() && env.MADLAD_OWNER_EVIDENCE != ''
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path(os.environ["MADLAD_OWNER_EVIDENCE"])
+          files, total = {}, 0
+          for path in sorted(root.rglob("*")):
+              info = path.lstat()
+              assert not stat.S_ISLNK(info.st_mode) and not getattr(info, "st_file_attributes", 0) & 0x400
+              if path.is_dir():
+                  continue
+              assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+              assert info.st_size <= 64 * 1024**2 and len(files) < 2000
+              name = path.relative_to(root).as_posix()
+              assert name not in files and len(name) <= 512
+              with path.open("rb") as stream:
+                  checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+              after = path.stat()
+              assert (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns) == (
+                  after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+              files[name] = dict(bytes=info.st_size, sha256=checksum)
+              total += info.st_size
+              assert total <= 256 * 1024**2
+          value = dict(schema="resonance-madlad7-v2-installed-owner-evidence-inventory/1",
+              files=files, count=len(files), bytes=total, complete_original_bytes=True,
+              maximum_files=2000, maximum_member_bytes=64*1024**2, maximum_total_bytes=256*1024**2,
+              controller_native_aggregate_bound=160*1024**2,
+              worker_sink_bound=36*1024**2, runtime_context_member_bound=16*1024**2,
+              model_payload_included=False, current_setup_binary="SEPARATE_IMMUTABLE_PRIVATE_ASSET_NOT_COPIED",
+              private_owner_publication="NOT_RUN", linguistic_quality="SEPARATE_REVIEW_REQUIRED")
+          with (root / "evidence-inventory.json").open("x", encoding="ascii", newline="\n") as stream:
+              json.dump(value, stream, ensure_ascii=True, sort_keys=True, indent=2); stream.write("\n")
+          print("MADLAD7_V2_INSTALLED_OWNER_INVENTORY " + json.dumps(dict(files=len(files), bytes=total,
+              model_payload_included=False, private_owner_publication="NOT_RUN"), sort_keys=True), flush=True)
+          PY
+      - name: Preserve exact delivered kit and complete installed qualification originals
+        if: always() && env.MADLAD_OWNER_EVIDENCE != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: madlad7-v2-installed-owner-evidence-${{ github.run_id }}
+          path: ${{ env.MADLAD_OWNER_EVIDENCE }}/
+          if-no-files-found: warn
+          retention-days: 14
