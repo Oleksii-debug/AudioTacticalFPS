@@ -12,7 +12,7 @@ def corpus():
     db.execute('CREATE TABLE active_page(id,workspace,edition,revision,asset,ordinal,physical,printed,verified,raw,digest)')
     texts = [
         (1, 'w', 'e1', 'r1', 1, '12', 1, 'Архів\x00 історична пам’ять. Straße. cafe\u0301.'),
-        (2, 'w', 'e2', 'r2', None, 'invented', 0, 'Historical memory\x00 archival evidence.'),
+        (2, 'w', 'e2', 'r2', None, None, 0, 'Historical memory\x00 archival evidence.'),
         (3, 'w', 'e3', 'r3', 2, '99', 0, 'pamäť a archív. historical\x00memory.'),
         (4, 'other', 'e1', 'r4', 1, '1', 1, 'історична пам’ять. archival evidence.'),
         (5, 'w', 'e4', 'r5', None, None, 0, 'irrelevant document about chemistry.'),

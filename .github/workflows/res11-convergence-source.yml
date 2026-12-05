@@ -124,6 +124,9 @@ jobs:
             tests/citations/test_res11_word_transport_boundaries.py \
             tests/search/test_res11_excerpt_control_signals.py \
             tests/search/test_res11_literal_control_signals.py \
+            tests/search/test_res11_search_locator.py \
+            tests/search/test_res11_literal_admission.py \
+            tests/ui/test_search_paging.py \
             tests/search/test_res11_model_manifest_admission.py \
             tests/test_res11_metadata_aliases.py \
             tests/test_res11_metadata_cleanup.py \
@@ -180,7 +183,6 @@ jobs:
             tests/ui/test_federated_labels.py \
             tests/citations/test_res11_span_preflight.py \
             tests/research/test_res11_csl_metadata_roundtrip.py \
-            tests/search/test_res11_search_locator.py \
             tests/research/test_res11_ris_date_interchange.py \
             2>&1 | tee res11-source-results/strict-source.txt
       - if: always()

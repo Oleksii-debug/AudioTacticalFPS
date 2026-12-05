@@ -318,7 +318,7 @@ def _decode(value, text, identity, budget, backend, worker_hash):
         if (type(row) is not list or len(row) != 4 or type(row[0]) is not int or type(row[1]) is not int
                 or not previous <= row[0] < row[1] <= len(text) or text[row[0]:row[1]] != row[2]
                 or not 1 <= row[1] - row[0] <= 96
-                or not any(unicodedata.category(char)[0] in 'LM' for char in row[2])
+                or not any(unicodedata.category(char).startswith('L') for char in row[2])
                 or type(row[3]) is not list or len(row[3]) > budget.max_suggestions):
             raise ValueError('The spelling worker returned invalid reading positions.')
         suggestions = []
