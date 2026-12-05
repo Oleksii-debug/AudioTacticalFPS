@@ -1,0 +1,118 @@
+name: RES-14 exact NumPy Microsoft CRT signature evidence (diagnostic only)
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/res14-msvc-runtime-evidence.yml'
+      - 'carr-library/docs/acceptance/res14-msvc-runtime-20261204/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-crt:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library/docs/acceptance/res14-msvc-runtime-20261204
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Synthetic admission tests
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m unittest -v test_extract_msvc.py 2>&1 | Tee-Object synthetic-tests.log
+          if ($LASTEXITCODE -ne 0) { throw 'Synthetic admission failed' }
+      - name: Download exact wheels without installing or importing them
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pins = @{
+            '2.3.5' = 'a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c'
+            '2.4.6' = '1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147'
+          }
+          foreach ($version in $pins.Keys) {
+            "numpy==$version --hash=sha256:$($pins[$version])" | Set-Content -Encoding ascii exact.lock
+            python -m pip --isolated download --index-url https://pypi.org/simple --no-deps --only-binary=:all: --platform win_amd64 --python-version 311 --implementation cp --abi cp311 --require-hashes --no-cache-dir --retries 2 --timeout 20 -r exact.lock -d wheels
+            if ($LASTEXITCODE -ne 0) { throw 'Pinned download failed' }
+          }
+          python extract_msvc.py wheels scratch
+          if ($LASTEXITCODE -ne 0) { throw 'CRT admission failed' }
+      - name: Inspect exact Windows Authenticode and installed redist candidates
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Get-Receipt([string]$Path) {
+            $item = Get-Item -LiteralPath $Path
+            $sig = Get-AuthenticodeSignature -LiteralPath $Path
+            $cert = $sig.SignerCertificate
+            $timestamp = $sig.TimeStamperCertificate
+            [ordered]@{
+              bytes = $item.Length
+              sha256 = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+              file_version = $item.VersionInfo.FileVersion
+              product_version = $item.VersionInfo.ProductVersion
+              original_filename = $item.VersionInfo.OriginalFilename
+              company = $item.VersionInfo.CompanyName
+              signature_status = $sig.Status.ToString()
+              signature_message = $sig.StatusMessage
+              signer_subject = $cert.Subject
+              signer_issuer = $cert.Issuer
+              signer_thumbprint = $cert.Thumbprint
+              timestamp_subject = $timestamp.Subject
+              timestamp_thumbprint = $timestamp.Thumbprint
+            }
+          }
+          $identity = Get-Content -Raw scratch/identity.json | ConvertFrom-Json
+          $crt = Get-Receipt (Join-Path $PWD 'scratch/msvcp140.dll')
+          if ($crt.sha256 -ne 'a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde') {
+            throw 'CRT changed before signature inspection'
+          }
+          $candidates = @()
+          $vswhere = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio/Installer/vswhere.exe'
+          if (Test-Path -LiteralPath $vswhere -PathType Leaf) {
+            $locations = & $vswhere -all -products '*' -property installationPath
+            if ($LASTEXITCODE -ne 0) { throw 'vswhere failed' }
+            foreach ($location in $locations) {
+              $root = Join-Path $location 'VC/Redist/MSVC'
+              if (-not (Test-Path -LiteralPath $root -PathType Container)) { continue }
+              foreach ($versionDir in Get-ChildItem -LiteralPath $root -Directory) {
+                $arch = Join-Path $versionDir.FullName 'x64'
+                if (-not (Test-Path -LiteralPath $arch -PathType Container)) { continue }
+                foreach ($crtDir in Get-ChildItem -LiteralPath $arch -Directory -Filter 'Microsoft.VC*.CRT') {
+                  $file = Join-Path $crtDir.FullName 'msvcp140.dll'
+                  if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { continue }
+                  $record = Get-Receipt $file
+                  $record['redist_version_folder'] = $versionDir.Name
+                  $record['redist_component_folder'] = $crtDir.Name
+                  $record['exact_match'] = $record.sha256 -eq $crt.sha256
+                  $candidates += $record
+                }
+              }
+            }
+          }
+          $head = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot identify checkout' }
+          $result = [ordered]@{
+            schema = 1
+            tested_commit = $head
+            wheels = $identity
+            crt = $crt
+            redist_candidates = $candidates
+            microsoft_redistribution_clearance = 'NOT_ESTABLISHED'
+            no_execution_or_installation = $true
+          }
+          $result | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 msvc-evidence.json
+          Get-Content -Raw msvc-evidence.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-msvc-runtime-evidence
+          path: |
+            carr-library/docs/acceptance/res14-msvc-runtime-20261204/msvc-evidence.json
+            carr-library/docs/acceptance/res14-msvc-runtime-20261204/synthetic-tests.log
+          if-no-files-found: warn
+          retention-days: 7
