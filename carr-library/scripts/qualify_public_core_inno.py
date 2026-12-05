@@ -1,8 +1,8 @@
 """Build and exercise the actual public current-core Inno lifecycle.
 
 Only public4fbf source and its existing base18/PBS/launcher/Inno authorities
-enter this job. The complete unchanged native smoke owns real install, repair,
-uninstall, launcher/lease checks and preservation of synthetic user data.
+enter this job. The same complete native smoke, with observer-only stage markers,
+owns real install, repair, uninstall, launcher/lease checks and synthetic user data.
 This is PUBLIC_CORE_ONLY, not the private21 delivery or full18 native proof.
 """
 from __future__ import annotations
@@ -26,8 +26,13 @@ from uuid import uuid4
 
 PRODUCT = "4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525"
 PRODUCT_TREE = "a35cc0a0b54092396bd28f4dd2815b5a8451c625"
-BRANCH = "verification/current-public-core-inno-lifecycle-20261205"
+BRANCH = "verification/current-public-core-inno-observer-trace-20261205"
 SCOPE = "PUBLIC_CURRENT_CORE_INNO_LIFECYCLE_ONLY_NOT_PRIVATE21_OR_FULL18"
+PROBE_SCOPE = "SAME_COMPLETE_NATIVE_PROBE_WITH_OBSERVER_ONLY_INSTRUMENTATION"
+TRACE_PROBE_PATH = "carr-library/scripts/windows_standard_installer_smoke_trace.py"
+TRACE_PROBE = dict(bytes=21942,
+    git_blob="4075580b6d13a41c371a73a41c1ec75c2febe51d",
+    sha256="32dd3922c2e2a7a9cbd1f6939ff31c9a9613a8ea9e8bbb8a48fb75631d42e151")
 TOTAL_SECONDS = 4500
 RETENTION_SECONDS = 120
 PREPARATION_SECONDS = 1800
@@ -350,6 +355,16 @@ def source_snapshot(product, window):
                 "A fixed product source changed: " + relative)
         rows[relative] = fingerprint(raw)
     return rows
+
+
+def trace_probe_identity(control, window):
+    raw = read(control / TRACE_PROBE_PATH, window, TRACE_PROBE["bytes"])
+    require(fingerprint(raw) == TRACE_PROBE,
+            "The complete control-owned observer probe differs from its exact source.")
+    return dict(scope=PROBE_SCOPE, path=TRACE_PROBE_PATH,
+        baseline=dict(path="scripts/windows_standard_installer_smoke.py",
+                      **INPUTS["scripts/windows_standard_installer_smoke.py"]),
+        **fingerprint(raw))
 
 
 @contextmanager
@@ -798,7 +813,7 @@ def qualify(product, output, python_archive):
     first, records = None, {}
     built, compiler, launcher = work / "core", work / "inno", work / "launcher"
     setup, probe = work / "setup", work / "lifecycle-originals"
-    sources = entry_raw = None
+    sources = entry_raw = probe_identity = None
     try:
         retain(python_archive.parent / "controller.json", public / "controller.json", window)
         archive_raw = read(python_archive, window, 128 * 1024**2)
@@ -809,6 +824,7 @@ def qualify(product, output, python_archive):
         del archive_raw
         sources = source_snapshot(product, window)
         entry_raw = read(Path(__file__).resolve(strict=True), window, 256 * 1024)
+        probe_identity = trace_probe_identity(control, window)
         with ci_scope(product, window) as ci:
             try:
                 p = git_identity(ci, "product-before", product.parent, public, env, window, records)
@@ -821,6 +837,7 @@ def qualify(product, output, python_archive):
                                public, env, window, records)
                 selected = tree_inputs(tree_raw)
                 before = dict(product=p, control=c, fixed_sources=sources, entry=fingerprint(entry_raw),
+                               native_probe=probe_identity,
                               selected_sources=actual_sources(product, selected, window),
                               complete_tree_output=fingerprint(tree_raw), python_archive=archive_fingerprint)
                 save(public / "before.json", before, window)
@@ -882,8 +899,10 @@ def qualify(product, output, python_archive):
                     "--output", setup, "--iscc", compiler / "tools/ISCC.exe",
                     "--toolchain-receipt", compiler / "toolchain-receipt.json"),
                     product, public, env, window, records)
-                # The full unchanged probe creates its own fresh work/report paths and real synthetic library.
-                run_owned(ci, "lifecycle", python_script(product, "scripts/windows_standard_installer_smoke.py",
+                # Same complete probe; only its shortcut observer emits additional ASCII stage markers.
+                require(trace_probe_identity(control, window) == probe_identity,
+                        "The complete observer probe changed before its owned invocation.")
+                run_owned(ci, "lifecycle", python_script(product, control / TRACE_PROBE_PATH,
                     "--setup", setup / "compiled/ResonanceSetup.exe", "--build-evidence", setup / "setup-build.json",
                     "--work", work / "native-lifecycle", "--report", probe),
                     product, public, env, window, records)
@@ -899,6 +918,7 @@ def qualify(product, output, python_archive):
                         if before is not None and selected is not None:
                             after = dict(product=p, control=c, fixed_sources=source_snapshot(product, window),
                                 entry=fingerprint(read(Path(__file__).resolve(strict=True), window, 256 * 1024)),
+                                native_probe=trace_probe_identity(control, window),
                                 selected_sources=actual_sources(product, selected, window),
                                 complete_tree_output=before["complete_tree_output"],
                                 python_archive=fingerprint(read(python_archive, window, 128 * 1024**2)))
@@ -937,6 +957,7 @@ def qualify(product, output, python_archive):
         product=dict(commit=PRODUCT, tree=PRODUCT_TREE), control=os.environ["GITHUB_SHA"],
         run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"],
         runtime=runtime, before=before, after=after, commands=records, actual=actual,
+        native_probe=probe_identity,
         child_generated_originals=("CLOSED_OWNER_RETURNS_OBSERVED" if owner_returns_observed
                                    else "NOT_READ_OWNER_RETURN_UNOBSERVED"),
         original_window=window.receipt(), error=error_record(first),

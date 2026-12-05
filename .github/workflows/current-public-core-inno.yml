@@ -3,7 +3,7 @@ name: Public current-core compiled Inno lifecycle
 on:
   push:
     branches:
-      - verification/current-public-core-inno-lifecycle-20261205
+      - verification/current-public-core-inno-observer-trace-20261205
 
 permissions:
   contents: read
@@ -81,11 +81,11 @@ jobs:
                   raise SystemExit('The executable checkout contains changed or extra source files.')
           script = control / 'carr-library/scripts/qualify_public_core_inno.py'
           with script.open('rb') as stream:
-              source = stream.read(48675)
-          if (len(source) != 48674
-              or hashlib.sha256(source).hexdigest() != '151287edfc3380d233d17833dc652445b97570dff11eb74f8006e09204e009de'
+              source = stream.read(49923)
+          if (len(source) != 49922
+              or hashlib.sha256(source).hexdigest() != '3e5bdb7c03c30a04d892d1f5594a3951e79a1cdda8f34a55a147769463484705'
               or hashlib.sha1(b'blob ' + str(len(source)).encode('ascii') + b'\0' + source).hexdigest()
-                  != 'fcd4570a7e791f7e01d2287f91d9352bc1da2b3d'):
+                  != '772de8f3344a0e49217b41cfeb61a7db349877ca'):
               raise SystemExit('The exact reviewed public lifecycle source changed.')
           raw = (product / 'carr-library/packaging/windows-python.json').read_bytes()
           if hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':
