@@ -1,0 +1,20 @@
+# Finite handoff for superseded Studio run 47567170744 only.
+# Retain healthy newer Studio47568151074 and distinct3045/f691 runs.
+# No existing workflow, API token, checkout or product file is changed.
+name: RES15 superseded Studio 2 slot handoff
+on:
+  push:
+    branches: ['diagnostics/res15-studio-superseded-unblock-20261205-c11']
+    paths: ['.github/workflows/res15-superseded-studio-2-c11.yml']
+permissions: {}
+concurrency:
+  group: ${{ (github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/diagnostics/res15-studio-superseded-unblock-20261205-c11' && github.event_name == 'push' && github.event.before == 'f691576af97c697f2a89c815d002038939aeb4af' && github.run_attempt == 1 && github.run_number == 1) && 'carr-audio-eb00542fa8d3a50cd0ede5122e61dd2680add995' || format('res15-studio-2-noop-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/diagnostics/res15-studio-superseded-unblock-20261205-c11' && github.event_name == 'push' && github.event.before == 'f691576af97c697f2a89c815d002038939aeb4af' && github.run_attempt == 1 && github.run_number == 1 }}
+jobs:
+  record:
+    if: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/diagnostics/res15-studio-superseded-unblock-20261205-c11' && github.event_name == 'push' && github.event.before == 'f691576af97c697f2a89c815d002038939aeb4af' && github.run_attempt == 1 && github.run_number == 1 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Record the exact reviewed concurrency handoff
+        run: echo 'Requested only superseded Studio47567170744 handoff; actual cancellation is verified separately through Actions.'
