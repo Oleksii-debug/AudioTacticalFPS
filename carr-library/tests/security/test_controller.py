@@ -2,6 +2,7 @@ from hashlib import sha256
 import json
 import threading
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -138,8 +139,23 @@ def test_schedule_observer_failure_keeps_successful_signed_import(
 
 @pytest.mark.parametrize('stop', ['cancel', 'deadline'])
 def test_manual_job_rejects_late_transport_reply_without_advancing_grant(
-        tmp_path, signer, policy, clock, integration_context, stop):
+        tmp_path, signer, policy, clock, integration_context, stop, monkeypatch):
+    import carr_library.security.controller as controller_module
+    import carr_library.security.refresh as refresh_module
+
     entered, release, cancelled = threading.Event(), threading.Event(), threading.Event()
+    expired = threading.Event()
+    timeout_seconds = .06 if stop == 'deadline' else 20
+    # This case expires an admitted transport. Real vault/signature admission
+    # must not consume its 60ms deadline before the transport is even entered.
+    # Advance both production clocks only at the observed transport boundary;
+    # real Event waits and thread scheduling keep their independent watchdogs.
+    monotonic_time = SimpleNamespace(
+        monotonic=lambda: 1000.0 + (timeout_seconds if expired.is_set() else 0),
+        sleep=time.sleep,
+    )
+    monkeypatch.setattr(controller_module, 'time', monotonic_time)
+    monkeypatch.setattr(refresh_module, 'time', monotonic_time)
     store = EntitlementStore(tmp_path / 'client', policy, MemoryAnchor(), clock=clock)
     original = envelope(signer, grant(clock))
     accept(store, original)
@@ -149,12 +165,12 @@ def test_manual_job_rejects_late_transport_reply_without_advancing_grant(
         def renew(self, request, stopped):
             self.calls += 1
             entered.set()
-            assert release.wait(2)
+            assert release.wait(10)
             return envelope(signer, grant(clock, sequence=2, request_nonce=request.nonce))
 
     provider = Provider()
     worker = RefreshWorker(store, provider, REFERENCE, profile_id='trust-test', clock=clock,
-                           timeout_seconds=.06 if stop == 'deadline' else 20)
+                           timeout_seconds=timeout_seconds)
     controller = TrustController(entitlement=store, refresh=worker, context=integration_context)
     outcome = []
     def job():
@@ -165,18 +181,23 @@ def test_manual_job_rejects_late_transport_reply_without_advancing_grant(
     thread = threading.Thread(target=job)
     try:
         thread.start()
-        assert entered.wait(1)
+        assert entered.wait(5)
         if stop == 'cancel':
             cancelled.set()
-        thread.join(.5)
+        else:
+            expired.set()
+        thread.join(5)
         assert not thread.is_alive()
-        assert len(outcome) == 1 and isinstance(outcome[0], (TrustError, InterruptedError))
+        expected = InterruptedError if stop == 'cancel' else TrustError
+        assert len(outcome) == 1 and isinstance(outcome[0], expected)
+        assert ('cancelled' if stop == 'cancel' else 'time budget') in str(outcome[0])
         assert worker.running
+        assert worker._cancel.is_set()
     finally:
         release.set()
-        thread.join(2)
+        thread.join(5)
         if worker._thread is not None:
-            worker._thread.join(2)
+            worker._thread.join(5)
         worker.close()
     assert provider.calls == 1
     assert store.anchor.load().sequence == 1

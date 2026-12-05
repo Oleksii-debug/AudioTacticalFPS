@@ -111,17 +111,14 @@ def at_publication_boundary(engine, stages, volume, boundary, monkeypatch, actio
 
 
 def replace_pcm_preserving_stat(path):
+    """Change actual PCM without assuming native ChangeTime must advance."""
     before = path.stat()
     identity = jobs.file_identity(before)
-    with jobs.verified_reader(path) as stream:
-        native_before = native_file_metadata.stream_change_time(stream)
     original = path.read_bytes()
     write_pcm(path, sample=b'\x21\x22')
     os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
     assert path.read_bytes() != original
     assert jobs.file_identity(path.stat()) == identity
-    with jobs.verified_reader(path) as stream:
-        assert native_file_metadata.stream_change_time(stream) != native_before
 
 
 @pytest.mark.parametrize('volume', [1, .5])
@@ -200,7 +197,7 @@ def test_named_output_unchanged_control(local_voice, tmp_path, volume):
     assert engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume) == target
     assert named._wave_info(target)['frames'] == 2400
     assert not stages[0].parent.exists()
-    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-6'
+    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-7'
 
 
 @pytest.mark.parametrize('volume', [1, .5])
@@ -273,3 +270,38 @@ def test_named_refuses_stereo_transfer(local_voice, tmp_path, monkeypatch):
         engine.synthesize('Тест', target, voice=engine.voice_id, language='uk')
     assert not target.exists()
     assert not stages[0].parent.exists()
+
+
+@pytest.mark.parametrize('stop', [False, True])
+@pytest.mark.parametrize('volume', [1, .5])
+@pytest.mark.parametrize('boundary', ['after-reader-close', 'publisher-admission', 'post-flush'])
+def test_named_equal_change_time_mutation(
+        local_voice, tmp_path, monkeypatch, windows_stat_contract, volume, boundary, stop):
+    """A collided native timestamp cannot admit changed PCM or mask Stop."""
+    monkeypatch.setattr(native_file_metadata, 'stream_change_time', lambda stream: 1)
+    monkeypatch.setattr(named, 'stream_change_time', lambda stream: 1)
+    engine, stages = local_voice
+    target = tmp_path / 'take.wav'
+    stopped = InterruptedError('The caller stopped this voice operation.')
+
+    def action(path):
+        before = path.stat()
+        identity = jobs.file_identity(before)
+        original = path.read_bytes()
+        write_pcm(path, sample=b'\x21\x22')
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        assert path.read_bytes() != original
+        assert jobs.file_identity(path.stat()) == identity
+        if stop:
+            raise stopped
+        return False
+
+    cancelled, events = at_publication_boundary(engine, stages, volume, boundary, monkeypatch, action)
+    with pytest.raises(InterruptedError if stop else ValueError) as caught:
+        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk',
+                          volume=volume, cancelled=cancelled)
+    if stop:
+        assert caught.value is stopped
+    else:
+        assert 'digest changed' in str(caught.value)
+    assert len(events) == 1 and not target.exists() and not stages[0].parent.exists()
