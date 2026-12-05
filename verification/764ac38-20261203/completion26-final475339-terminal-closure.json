@@ -1,0 +1,95 @@
+{
+  "schema": "resonance-final-owner-source-and-terminal-stage-record/1",
+  "status": "ACTUAL_FAILURE_RETAINED",
+  "actual": {
+    "qualifier": "58ca0c8ac613b58e220acfed9dc8a154d515390b",
+    "tree": "6b41a0a1e339db1de247f90d8e546682bbb46720",
+    "parent": "c884db7fd30321b4f76b791ebff986b7bc110bb1",
+    "workflow_path": ".github/workflows/resonance-final-owner-setup.yml",
+    "workflow_blob": "83e7fb6363ec4614b76dc2a89c2e9531db860f58",
+    "branch": "resonance/current-final-owner-setup-20261204-764ac38",
+    "run_id": 47533966224,
+    "job_id": 145717147462,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "job_started_at": "2026-12-05T15:03:29Z",
+    "job_completed_at": "2026-12-05T15:04:52Z"
+  },
+  "source_peer": {
+    "blob": "23c324206cedfd94d730fb67d05e6e8f62f9cc18",
+    "bytes": 5328,
+    "sha256": "7d470eeb8aab3070c0db0b00ad3eaa35b85d29ffb614252e63c6bd466c463522"
+  },
+  "originals": [
+    {
+      "role": "registration",
+      "blob": "48958c60462a271dd098f2bd3d33c4161c16149c",
+      "bytes": 13732,
+      "sha256": "0124fe242b4da39e3060f48f8fdde03adf3d947ece72395ee0d4e8caa2b6a713"
+    },
+    {
+      "role": "initial_jobs",
+      "blob": "3a3bd959e4831a6d0a545d3ea0dad2ec13db32bb",
+      "bytes": 4275,
+      "sha256": "d9a0994ab82718ffa72e19fe166dee511f5bcbe880329f55f4db82ee22943667"
+    },
+    {
+      "role": "terminal_run",
+      "blob": "70d312bb0e43567ebe7c464228f712ccebb0131b",
+      "bytes": 13699,
+      "sha256": "32f7be9364d9b63414b7b304cf34cad9b6b558715b8054d8fb018a1b0b66c474"
+    },
+    {
+      "role": "terminal_jobs",
+      "blob": "7b1aeedc04b97f680a44dfd16b43689fbcfac4f8",
+      "bytes": 4858,
+      "sha256": "974527acab65669ec151a920d96981bec10b9bcea71c92907e656343fa078a67"
+    },
+    {
+      "role": "terminal_artifacts",
+      "blob": "79b7b67ece97fce29f1857c9c92fd1e1a6ea2bce",
+      "bytes": 798,
+      "sha256": "8a64628aab99975c02db5f7a07638d517396840fe677edb98395bb0cf075b306"
+    }
+  ],
+  "observed": {
+    "source12_and_acceptance_admission": "PASS",
+    "all_five_exact_inputs": "PASS",
+    "evidence_and_guide_reassembly": "FAILURE",
+    "after_source_identity": "PASS",
+    "private_five_asset_retention": "SKIPPED",
+    "inventory_and_upload": "PASS",
+    "job_cleanup": "PASS",
+    "failure_cause": "NOT_YET_READ_FROM_ORIGINAL_ERROR",
+    "failed_steps": [
+      {
+        "name": "Reassemble the original evidence and complete guides without native execution",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 10,
+        "started_at": "2026-12-05T15:04:37Z",
+        "completed_at": "2026-12-05T15:04:39Z"
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 15938610983,
+      "name": "final-owner-setup-47533966224-1",
+      "bytes": 24015,
+      "digest": "sha256:a9c180dfc9617b7b1946e050007e4f624e8d25e6f77c3daf651be642cb4bc318",
+      "expired": false
+    }
+  ],
+  "scope": {
+    "no_rerun": true,
+    "no_cancellation": true,
+    "no_dispatch": true,
+    "no_archive_download": true,
+    "no_job_log_download": true,
+    "no_native_or_model_execution": true,
+    "source_peer_not_relabelled_as_successful_finalization": true
+  },
+  "handoff": "Parent alerted immediately; release_state received exact terminal metadata for parent-assigned failure-original recovery."
+}

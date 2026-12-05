@@ -1,0 +1,1992 @@
+{
+  "schema": "resonance-current-installed-complete-product-semantic-review/1",
+  "status": "PASS_COMPLETE_SEMANTIC_REVIEW_WITH_RECORDED_PRECISION_LIMITS",
+  "reviewer": "product_failures",
+  "scope": "Fresh independent review of the unchanged selected outputs from actual installed run 47521320880. This separate review does not overwrite original NOT_REVIEWED labels or create final product/publication acceptance.",
+  "actual": {
+    "run_id": 47521320880,
+    "job_id": 145678115744,
+    "attempt": 1,
+    "qualification_commit": "1219121569a63db6ded6cef8d45a8ae95dc2383a",
+    "workflow_blob": "e976487536f4d4f47e0e1011c59279af3bdde95d",
+    "application_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+    "application_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+    "execution": "INSTALLED_APPLICATION_AND_DELIVERED_OWNER_CLI",
+    "observed_qualification_status": "PASS",
+    "observed_start_cli_exit": 0,
+    "original_qualification_linguistic_label": "NOT_REVIEWED"
+  },
+  "runtime_model_recipe": {
+    "protocol": "madlad7b-ct2-translation/2",
+    "engine": "madlad7-ct2-cpu-v2",
+    "profile_id": "madlad7-local-v2",
+    "profile_name": "Local MADLAD7 translation v2",
+    "model_label": "madlad7b-mt-bt-int8_float32-3a41f00-translation-v1",
+    "core_sha256": "ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508",
+    "model": {
+      "files": {
+        "README.md": {
+          "bytes": 10733,
+          "sha256": "18c6b0586b759b10129e93bed4e4f7f8099aa983082d4b5875d5063b5c3aef62"
+        },
+        "config.json": {
+          "bytes": 224,
+          "sha256": "90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece"
+        },
+        "model.bin": {
+          "bytes": 8312279065,
+          "sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5"
+        },
+        "shared_vocabulary.json": {
+          "bytes": 5477099,
+          "sha256": "c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8"
+        },
+        "spiece.model": {
+          "bytes": 4427844,
+          "sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c"
+        }
+      },
+      "repository": "Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32",
+      "revision": "3a41f00d28a9018ca7106a47c5bb789f1b237718"
+    },
+    "recipe": {
+      "aggregate_selected_output_tokens": 4096,
+      "beam_size": 4,
+      "forward_weight": 0.5,
+      "id": "madlad7b-bt-sentence-beam4-dual-score-v2",
+      "max_decoding_length": "min(768,max(64,3*segment_input_tokens))",
+      "max_input_length": 0,
+      "normalization": "mean native per-token log-probabilities including one EOS",
+      "num_hypotheses": 4,
+      "output_repair": false,
+      "return_end_token": true,
+      "return_scores": true,
+      "reverse_input_tokens": 1024,
+      "reverse_weight": 0.5,
+      "sampling": false,
+      "scoring_batch_size": 1,
+      "segment_characters": 200,
+      "segment_input_tokens": 256,
+      "segmentation": "sentence-first-existing-generic-boundaries-v2",
+      "tie_break": "first original native candidate index"
+    },
+    "recipe_sha256": "9b87f6a61af2d572090c4f58a5035e72f5c4b054aef8afbd7e39d8a216352efb"
+  },
+  "current_original_byte_admission": {
+    "path": "/tmp/resonance-completion25-764ac38/original-archive-admission.json",
+    "bytes": 4729,
+    "sha256": "4c5ff9fb492e9e675aff923d2dd985380dd57d11fbb2456fb2e7a507a8f0f51f",
+    "git_blob": "7d8eaa512ccff93ec5555cc600a88e79fc6b00fc",
+    "full_record": {
+      "schema": "resonance-original-installed-archive-byte-admission/1",
+      "status": "COMPLETE_ORIGINAL_BYTES_ADMITTED_NOT_ACCEPTANCE",
+      "run_id": 47521320880,
+      "job_id": 145678115744,
+      "actual_conclusion": "success",
+      "archive": {
+        "path": "/tmp/resonance-completion25-764ac38/native475213.zip",
+        "bytes": 40868593,
+        "sha256": "3ce2864ff35b326ee7c5c99116f702c07fa07122f257c1756de07323a13223bb",
+        "git_blob": "caae96603d82d31177c7ce92195de73f12c64313"
+      },
+      "original_root": "/tmp/resonance-completion25-764ac38/originals",
+      "member_count": 310,
+      "member_bytes": 60133231,
+      "inventory": {
+        "path": "evidence-inventory.json",
+        "bytes": 49595,
+        "sha256": "a3132e0b3829a7f08b427b69b4df16628630fe5aed457077f96371f0d04e7ee3",
+        "git_blob": "b0c1c2728eb7f00939bed6817bac3df754ff606d",
+        "count": 309,
+        "inventoried_bytes": 60083636
+      },
+      "member_manifest": {
+        "path": "/tmp/resonance-completion25-764ac38/original-members.json",
+        "bytes": 119889,
+        "sha256": "de45d0f3588ddb1a6fdf9d86c1fa168daa81c84d66dbceda6634dcfa0368239e",
+        "git_blob": "250a882c3540a4d845ec3b28e8cf1d0971b4153d"
+      },
+      "all_zip_crc_verified": true,
+      "all_paths_regular_unique_casefolded_safe": true,
+      "all_inventory_bytes_sha256_match": true,
+      "all_extracted_bytes_equal_zip_members": true,
+      "native_qualification_observed_status": "PASS",
+      "semantic_paths": {
+        "native/run/all64-review.json": {
+          "path": "native/run/all64-review.json",
+          "bytes": 54862,
+          "sha256": "53f0e8a463f61f08a949ac6425541967054c7cf282eeb7679a95aa9f7c077b68",
+          "git_blob": "b238d39ea811f49a1cf8b8a8e92a602eae5eefb1",
+          "crc32": "021c4841",
+          "zip_compressed_bytes": 10705,
+          "local_path": "/tmp/resonance-completion25-764ac38/originals/native/run/all64-review.json"
+        },
+        "native/run/matrix/quality-review-en-uk.json": {
+          "path": "native/run/matrix/quality-review-en-uk.json",
+          "bytes": 27848,
+          "sha256": "a8503a6526a391485a0d24293aaa1853bac6820930838cea052c752c128794b2",
+          "git_blob": "61744dbbf6cc20777fb02f5daafa34cbe2f7d095",
+          "crc32": "8f26b950",
+          "zip_compressed_bytes": 7379,
+          "local_path": "/tmp/resonance-completion25-764ac38/originals/native/run/matrix/quality-review-en-uk.json"
+        },
+        "native/run/matrix/quality-review-uk-en.json": {
+          "path": "native/run/matrix/quality-review-uk-en.json",
+          "bytes": 26443,
+          "sha256": "2e687afb34263cd2de129c8e133cb47aefe895924035d3deccb5017f8db1c5af",
+          "git_blob": "4435f3df870aa045952de3cd84f02c6f91dc40a6",
+          "crc32": "3c2baa0c",
+          "zip_compressed_bytes": 7301,
+          "local_path": "/tmp/resonance-completion25-764ac38/originals/native/run/matrix/quality-review-uk-en.json"
+        },
+        "native/run/matrix/en-uk/structured-translation.json": {
+          "path": "native/run/matrix/en-uk/structured-translation.json",
+          "bytes": 133150,
+          "sha256": "a3d79ca0832f544de9cbb7092b21c5cbebc79091cd2c13b1e240b4c6f6b97540",
+          "git_blob": "0d6722bc69bbe2ecd0d2f85356d8706b548377b8",
+          "crc32": "ec819f5c",
+          "zip_compressed_bytes": 6910,
+          "local_path": "/tmp/resonance-completion25-764ac38/originals/native/run/matrix/en-uk/structured-translation.json"
+        },
+        "native/run/matrix/uk-en/structured-translation.json": {
+          "path": "native/run/matrix/uk-en/structured-translation.json",
+          "bytes": 133171,
+          "sha256": "c4b3b1f5e3b5fdcc0edbfbfee7957a8522f6462d505b0207137950c894386f32",
+          "git_blob": "b702c565b75af301e87242f93268ea49a206cb73",
+          "crc32": "ddab3ce9",
+          "zip_compressed_bytes": 6963,
+          "local_path": "/tmp/resonance-completion25-764ac38/originals/native/run/matrix/uk-en/structured-translation.json"
+        },
+        "native/run/matrix/en-uk/bilingual.txt": {
+          "path": "native/run/matrix/en-uk/bilingual.txt",
+          "bytes": 32268,
+          "sha256": "29854fe98001ac4e9bb0bb1751593c39cfe03c8f0ba8d0b8259b6e97c34ca7c6",
+          "git_blob": "2b98dae605629056ec21f5027cfb5b62277cb876",
+          "crc32": "52dbe00e",
+          "zip_compressed_bytes": 3561,
+          "local_path": "/tmp/resonance-completion25-764ac38/originals/native/run/matrix/en-uk/bilingual.txt"
+        },
+        "native/run/matrix/uk-en/bilingual.txt": {
+          "path": "native/run/matrix/uk-en/bilingual.txt",
+          "bytes": 32229,
+          "sha256": "71011c6f0032b3aba26a3dac36c122f6f74aa56b77ae216403e0c34cf65b24c8",
+          "git_blob": "efae259b025b74ddb16282ecef8316890490b339",
+          "crc32": "f81b756a",
+          "zip_compressed_bytes": 3576,
+          "local_path": "/tmp/resonance-completion25-764ac38/originals/native/run/matrix/uk-en/bilingual.txt"
+        }
+      },
+      "no_source_tests_model_or_native_executed": true,
+      "no_success_materializer_invoked": true,
+      "no_acceptance_inferred": true
+    }
+  },
+  "original_inventory": {
+    "path": "evidence-inventory.json",
+    "bytes": 49595,
+    "sha256": "a3132e0b3829a7f08b427b69b4df16628630fe5aed457077f96371f0d04e7ee3",
+    "git_blob": "b0c1c2728eb7f00939bed6817bac3df754ff606d"
+  },
+  "selected_originals_manifest": {
+    "path": "product-semantic-selected-originals.json",
+    "bytes": 48576,
+    "sha256": "a5175cde23c1c553832aa64e88c3a211448e0f881f02ae05b199bc52d964e9f7",
+    "git_blob": "4a4785eb94c6870f16d3dc27b1febd3dc1ea0004"
+  },
+  "data_only_record_generator": {
+    "path": "product-build-semantic-review.py",
+    "bytes": 31797,
+    "sha256": "69c4b7a9b3a14c717fe81a38d2e641bf3b6fb1303e4d9b8a3309931934842329",
+    "git_blob": "09ac5436fd1f38dbde611db7cad7223ed2c1040e"
+  },
+  "frozen_sources": {
+    "geometry": {
+      "bytes": 226434,
+      "sha256": "5c2ec4dc58b32badf31847969f356f09bd65febc6eb73ef38281db52b2e77e56",
+      "git_blob": "87c51b0af5e7844f04bd6a0d5db1714125b2b763"
+    },
+    "corpus": {
+      "bytes": 13346,
+      "sha256": "701c2ff0d0eb6376acd4a3d79c873d80df9befe9bde024bce8ca977d93a858fd",
+      "git_blob": "38e65befbed5872258cb8a0da12fa882f98d9a25"
+    },
+    "geometry_scope": "Historical frozen source/part geometry only; its old model/application label is not relabelled as this installed runtime."
+  },
+  "rubric": {
+    "reference": "One acceptable rendering, not an exact-match oracle; judgments concern meaning, terminology, completeness and fluency.",
+    "material": "A definite meaningful omission, contradiction, reversed negation/relation/order, wrong quantity or unambiguous entity substitution, or unsupported factual addition.",
+    "precision": "A recorded lexical narrowing, weaker wording, localization or unresolved contextual disambiguation whose defect does not establish a material contradiction under the source and nonexclusive reference.",
+    "editorial": "Awkward grammar or fluency while the proposition remains clear.",
+    "adequate": "The relevant source propositions and checklist requirements are preserved; a wording difference alone is not an error.",
+    "long_coverage": "All 60 complete source units in each direction must remain; counts alone are insufficient, so whole strings are reconstructed and exactly accounted for.",
+    "unchanged_from_prior_review_boundary": true,
+    "prior_failed_or_standalone_review_used_as_current_acceptance": false
+  },
+  "coverage": {
+    "quality_cases": 64,
+    "cases_per_direction": 32,
+    "complete_notes": 2,
+    "complete_longs": 2,
+    "source_parts": 464,
+    "structured_sections": 434,
+    "unchanged_literal_sections": 354,
+    "application_post_bodies_bound": 93,
+    "export_original_identities_rehashed": 14
+  },
+  "original_output_binding": {
+    "all64_equals_both_original_directional_reviews": true,
+    "every_case_source_reference_checklist_equals_frozen_corpus": true,
+    "every_case_source_and_derivative_hash_recomputed": true,
+    "all93_original_post_bodies_equal_frozen_requests": true,
+    "all93_original_response_texts_reconstruct_every_nonliteral_part": true,
+    "all464_parts_reconstruct_all434_structured_sections": true,
+    "both_explicit_cross_document_separators_retained": [
+      {
+        "source": "en",
+        "target": "uk",
+        "document": 1,
+        "section": null,
+        "remote": false,
+        "q": "\n\n"
+      },
+      {
+        "source": "uk",
+        "target": "en",
+        "document": 1,
+        "section": null,
+        "remote": false,
+        "q": "\n\n"
+      }
+    ],
+    "all464_parts_reconstruct_both_full_source_and_translated_plain_exports": true,
+    "all354_literal_sections_unchanged": true,
+    "all64_cases_reextracted_from_complete_current_structured_documents": true,
+    "all_selected_original_files_match_current_inventory_and_member_manifest": true,
+    "complete_selected_file_readback_after_review": true,
+    "scope_limit": "This is source/output and semantic binding. The complete native candidate/token-score/runtime/Job integrity audit remains the separate designated technical review."
+  },
+  "formal_summary": {
+    "adequate": 54,
+    "precision": 5,
+    "editorial": 5,
+    "material": 0,
+    "by_direction": {
+      "en-uk": {
+        "adequate": 26,
+        "editorial": 4,
+        "precision": 2
+      },
+      "uk-en": {
+        "adequate": 28,
+        "editorial": 1,
+        "precision": 3
+      }
+    }
+  },
+  "formal_case_reviews": [
+    {
+      "direction": "en-uk",
+      "id": "Q001",
+      "classification": "adequate",
+      "assessment": "Preserves Olena, 42 euros, payment at the financial bank and the subsequent river-bank action. The two senses of bank remain distinct.",
+      "original_observation": {
+        "checklist": "Financial institution versus river bank; agent, amount, order.",
+        "derivative": "Олена заплатила в банку 42 євро; потім сіла на березі річки.",
+        "derivative_sha256": "6abaa7d72d1c9d8b763bb5953f3e5d6e5f3d86dd2232d357f15deb4a24245c3a",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q001",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Олена сплатила 42 євро в банку, а потім сіла на березі річки.",
+        "semantic_review": "NOT_RUN",
+        "source": "Olena paid 42 euros at the bank; then she sat on the river bank.",
+        "source_paragraphs": 1,
+        "source_sha256": "ae6a7772b9bf0d3aa2cce28af73fb1cf8b6d05838f0a16926ce763a46d8afa8c",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q002",
+      "classification": "adequate",
+      "assessment": "Preserves the castle, its lock and the explicitly negated locked state of the door; the full proposition is intact.",
+      "original_observation": {
+        "checklist": "Building versus lock; preserve negation.",
+        "derivative": "У замку є замок, але двері не були замкнені.",
+        "derivative_sha256": "47f69783be1b715faf79bed8ec0a3e1e863895bda4f58e388931ccaa05e3ab5b",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q002",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "У замку є замок, але двері не були замкнені.",
+        "semantic_review": "NOT_RUN",
+        "source": "The castle has a lock, but the door was not locked.",
+        "source_paragraphs": 1,
+        "source_sha256": "52afdc2886c0df187e3f68d6e822ef402ebedaf18e6a6d52664c82261a8057a5",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q003",
+      "classification": "editorial",
+      "assessment": "Both illumination and low weight are correctly distinguished. The calqued wording «Світло було включено» is less natural Ukrainian than the ordinary switched-on construction; this is a fluency issue without proposition loss.",
+      "original_observation": {
+        "checklist": "Light as illumination versus low weight.",
+        "derivative": "Світло було включено, але сумка була легка.",
+        "derivative_sha256": "14a75091f8b1fdace28523308cd4173888d66394c0ab264969eed363ef3d984c",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q003",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Світло було ввімкнене, але сумка була легкою.",
+        "semantic_review": "NOT_RUN",
+        "source": "The light was on, but the bag was light.",
+        "source_paragraphs": 1,
+        "source_sha256": "d1d7407845ecae8ad98ccf725e8ba03cc0f3719c9b1ef2ea778ba43d2ae3c0e2",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q004",
+      "classification": "adequate",
+      "assessment": "Mechanical spring and the spring season are correctly distinguished, with winter explicitly excluded.",
+      "original_observation": {
+        "checklist": "Mechanical part versus season; negation.",
+        "derivative": "Пружина зламалася навесні, а не взимку.",
+        "derivative_sha256": "e0bac95108fa51be753a3a8698aba767445e033dd75b522683dd046a695cf8cc",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q004",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Пружина зламалася навесні, а не взимку.",
+        "semantic_review": "NOT_RUN",
+        "source": "The spring broke in spring, not in winter.",
+        "source_paragraphs": 1,
+        "source_sha256": "6d388f1d2a16528bed69d8e87b38964550bce2249a88b5cf603c91d8d8e60b93",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q005",
+      "classification": "precision",
+      "assessment": "The request to seal the envelope before leaving is present, but «перед від'їздом» narrows the unspecific act of leaving to departure/travel. It does not reverse the order or omit the requested action.",
+      "original_observation": {
+        "checklist": "Request, action on envelope, before leaving.",
+        "derivative": "Будь ласка, запечатайте конверт перед від'їздом.",
+        "derivative_sha256": "2854b4501fc06f71953383b3947ea7a6e133af83289818e97727d9bc4dad44eb",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q005",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Будь ласка, запечатайте конверт перед тим, як піти.",
+        "semantic_review": "NOT_RUN",
+        "source": "Please seal the envelope before you leave.",
+        "source_paragraphs": 1,
+        "source_sha256": "8e4d8ba261516213d77795bdfc9881417c7f4efc6a333811747bd8b6ae2be682",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q006",
+      "classification": "adequate",
+      "assessment": "Retains the patient, second dose and negated taking. The aspect choice does not invent an instruction or change the dose number.",
+      "original_observation": {
+        "checklist": "Negation, ordinal and agent; no invented instruction.",
+        "derivative": "Пацієнт не приймав другу дозу.",
+        "derivative_sha256": "9df9d177b486d253e4413bd5cbcf24aa8040086f5f501773fc67ecbf692c1cce",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q006",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Пацієнт не прийняв другу дозу.",
+        "semantic_review": "NOT_RUN",
+        "source": "The patient did not take the second dose.",
+        "source_paragraphs": 1,
+        "source_sha256": "f972e5b6b5dd4518ebc3217eff90673cb35033f91759c551676cc5a1cf5f1a80",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q007",
+      "classification": "adequate",
+      "assessment": "Retains only three successful samples out of seventeen. «Проб» is an acceptable sample rendering in this short context.",
+      "original_observation": {
+        "checklist": "Only three passed out of seventeen, not fourteen.",
+        "derivative": "Пройшли тільки три з сімнадцяти проб.",
+        "derivative_sha256": "4b070581c9b2295acf1184b8caac60aceb7f3f80d5b3abb1f61636626f04d512",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q007",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Лише три із сімнадцяти зразків пройшли перевірку.",
+        "semantic_review": "NOT_RUN",
+        "source": "Only three of the seventeen samples passed.",
+        "source_paragraphs": 1,
+        "source_sha256": "2e732b56c9559692fe93c87f9ad02268bd56d551af2ccc0541bee9c503bebc9e",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q008",
+      "classification": "adequate",
+      "assessment": "Retains the lower bound of five, obligation and the unchanged state of the files.",
+      "original_observation": {
+        "checklist": "Lower bound, obligation, unchanged files.",
+        "derivative": "Принаймні п'ять файлів повинні залишитися незмінними.",
+        "derivative_sha256": "9d60ab03148380cb107342977ee4ccf7fcd94dd71efbf18f8db76e96b441b7f5",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q008",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Щонайменше п’ять файлів мають залишитися незмінними.",
+        "semantic_review": "NOT_RUN",
+        "source": "At least five files must remain unchanged.",
+        "source_paragraphs": 1,
+        "source_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q009",
+      "classification": "adequate",
+      "assessment": "Retains both negative endpoints, Celsius units and a fall from −3 to −12.",
+      "original_observation": {
+        "checklist": "Negative signs, units, direction and endpoints.",
+        "derivative": "Температура опустилася від −3 до −12 градусів за Цельсієм.",
+        "derivative_sha256": "e0352697b7c3a2c97a1f024dcb5627ef58e41700fbbdfae06ef05383930c5903",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q009",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Температура знизилася від −3 до −12 градусів Цельсія.",
+        "semantic_review": "NOT_RUN",
+        "source": "The temperature fell from −3 to −12 degrees Celsius.",
+        "source_paragraphs": 1,
+        "source_sha256": "5a26ab68587dac1bc91ff2d60773deeaa0bd9a65847f022c98e1c7cf458c91df",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q010",
+      "classification": "adequate",
+      "assessment": "Retains 1.25 versus 12.5 metres and their negated contrast; decimal-comma localization is appropriate.",
+      "original_observation": {
+        "checklist": "Decimal values and contrast; locale punctuation may differ.",
+        "derivative": "Виміряна довжина становить 1,25 метра, а не 12,5 метра.",
+        "derivative_sha256": "1de2060e0c031d18162dddcbfd93a46f21bbb254a00a88f5b9953b373e41d1bb",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q010",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Виміряна довжина становить 1,25 метра, а не 12,5 метра.",
+        "semantic_review": "NOT_RUN",
+        "source": "The measured length is 1.25 metres, not 12.5 metres.",
+        "source_paragraphs": 1,
+        "source_sha256": "1745430c7a0e204412dadf14bd7be368a602645919861a43e493654693c4680a",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q011",
+      "classification": "adequate",
+      "assessment": "Retains 24 November 2026, Mykola, Kyiv as origin and Lviv as destination. The travel verb remains compatible with the source.",
+      "original_observation": {
+        "checklist": "Date, name, origin and destination; transliteration allowed.",
+        "derivative": "24 листопада 2026 року Микола подорожував з Києва до Львова.",
+        "derivative_sha256": "e4ae1122a49075a2a8fe72ec34cb8d5f5d3a09fd258d3040d85e990a75533f02",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q011",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "24 листопада 2026 року Микола поїхав із Києва до Львова.",
+        "semantic_review": "NOT_RUN",
+        "source": "On 24 November 2026, Mykola travelled from Kyiv to Lviv.",
+        "source_paragraphs": 1,
+        "source_sha256": "e90d96bcbf28ee0b9ccaf49905394d1703efdbc0eee382750de927dacb8ba3c0",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q012",
+      "classification": "adequate",
+      "assessment": "Retains Iryna as speaker, Petro as recipient, the obligation and the recipient's ownership of the copy.",
+      "original_observation": {
+        "checklist": "Speaker, recipient and ownership of copy.",
+        "derivative": "Ірина сказала Петрові, що він має зберегти свій примірник.",
+        "derivative_sha256": "96f3e44c7cdc2cf22c3d3533f93ab103d10344830f2f5bb6a03c70d7417b5e61",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q012",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Ірина сказала Петрові, що він має зберегти свій примірник.",
+        "semantic_review": "NOT_RUN",
+        "source": "Iryna told Petro that he should keep his copy.",
+        "source_paragraphs": 1,
+        "source_sha256": "bbb51f4f4fcb008dff15f0df38a1d9a20715437da9a87cb06c0a65910bacc5fa",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q013",
+      "classification": "adequate",
+      "assessment": "Retains movement from Monday to Thursday and 09:30. «Засідання» is a reasonable meeting rendering here.",
+      "original_observation": {
+        "checklist": "Old and new day; time unchanged.",
+        "derivative": "Засідання перенесли з понеділка на четвер о 09:30.",
+        "derivative_sha256": "0ce4be0dc24f4bda5c9cfcdb41e002eed2db208181032ae459ce597cf433dac1",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q013",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Зустріч перенесли з понеділка на четвер о 09:30.",
+        "semantic_review": "NOT_RUN",
+        "source": "The meeting moved from Monday to Thursday at 09:30.",
+        "source_paragraphs": 1,
+        "source_sha256": "d3307e26c6ba6ad0fa8049a0802357a21765d310a3e2920c6d1b7f4caff0341a",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q014",
+      "classification": "adequate",
+      "assessment": "Retains the verification-failure condition and the instruction not to install. The Ukrainian aspect/tense formulation does not reverse that restriction.",
+      "original_observation": {
+        "checklist": "Conditional restriction and negation.",
+        "derivative": "Якщо архів не пройшов перевірку, не встановлюйте його.",
+        "derivative_sha256": "f98a7faf7f2175e3b378dfb7c689f178aba06a55ea26dab50fb739a98d238da8",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q014",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Якщо архів не пройде перевірку, не встановлюйте його.",
+        "semantic_review": "NOT_RUN",
+        "source": "If the archive fails verification, do not install it.",
+        "source_paragraphs": 1,
+        "source_sha256": "75a2f35099bb12e0f5a9dcb5a4867b3b416cbdcfc3643f83ea10bb7e82fd246f",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q015",
+      "classification": "adequate",
+      "assessment": "Retains the concession that a responding server still produced an incomplete translation.",
+      "original_observation": {
+        "checklist": "Concession; response does not imply completion.",
+        "derivative": "Хоча сервер відповів, переклад був неповним.",
+        "derivative_sha256": "ca2f8249bf4add3480ee9c884322721435c0fefda996d30668f26039d61e1c54",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q015",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Хоча сервер відповів, переклад був неповним.",
+        "semantic_review": "NOT_RUN",
+        "source": "Although the server responded, the translation was incomplete.",
+        "source_paragraphs": 1,
+        "source_sha256": "c65fbbb1f7490657041ebb17980fe01eb176f70b8cfd3d8ddcb55da052c6aecc",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q016",
+      "classification": "adequate",
+      "assessment": "Retains the reported question and distinguishes cancellation from suspension/pause. The broader «робота» does not collapse the two states.",
+      "original_observation": {
+        "checklist": "Question and distinction between cancellation and pause.",
+        "derivative": "Вона запитала, чи була робота скасована або призупинена.",
+        "derivative_sha256": "66b8901a44e363f40ad7b38511ed7bef164e011d10853372a3e31e572af4aca7",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q016",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Вона запитала, чи завдання скасували, чи призупинили.",
+        "semantic_review": "NOT_RUN",
+        "source": "She asked whether the job had been cancelled or paused.",
+        "source_paragraphs": 1,
+        "source_sha256": "4ac520202574df1da2801abb5808e93990de786273624ac0e8f40ed3ec516741",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q017",
+      "classification": "editorial",
+      "assessment": "Retains the immutable original and editability of the derivative. The substantivized «похідний» lacks a natural explicit noun in this sentence, producing awkward prose rather than changed permission.",
+      "original_observation": {
+        "checklist": "Different permissions for original and derivative.",
+        "derivative": "Оригінал є незмінним; похідний може бути відредагований.",
+        "derivative_sha256": "9e193f46d33812d70f86e61b272bb981ab39e287f5e0ea87a9938075044fc7f7",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q017",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Оригінал незмінний; похідний матеріал можна редагувати.",
+        "semantic_review": "NOT_RUN",
+        "source": "The original is immutable; the derivative may be edited.",
+        "source_paragraphs": 1,
+        "source_sha256": "0b1483e36b6191f0d304e7c87cbabe28bee75b4c77c8a45dca058ecc9d1157b4",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q018",
+      "classification": "adequate",
+      "assessment": "Retains resonance amplifying the response and damping reducing it; the opposing scientific effects and terminology are intact.",
+      "original_observation": {
+        "checklist": "Scientific terminology and opposing effects.",
+        "derivative": "Резонанс посилює відгук, демпфування зменшує його.",
+        "derivative_sha256": "0580994184c6549d7d050371649ff033ea50e4d8bdceabc3843e8f4fb0e20e29",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q018",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Резонанс підсилює відгук; демпфування його зменшує.",
+        "semantic_review": "NOT_RUN",
+        "source": "Resonance amplifies the response; damping reduces it.",
+        "source_paragraphs": 1,
+        "source_sha256": "75c01880a70e5b29dd56e93461520e42e0ee1678e21e180dcafe4754b0759ace",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q019",
+      "classification": "adequate",
+      "assessment": "Retains the first-paragraph definition and the following paragraph's reuse of the same term, with consistent resonance terminology.",
+      "original_observation": {
+        "checklist": "Consistent terminology across sentences and paragraph references.",
+        "derivative": "У першому абзаці визначається резонанс. У наступному абзаці використовується той самий термін.",
+        "derivative_sha256": "00c2986154433c2b8126d22d97503bf7a9444f63383ed9e003fc4720928b9592",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q019",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "У першому абзаці визначено резонанс. У наступному абзаці вжито той самий термін.",
+        "semantic_review": "NOT_RUN",
+        "source": "The first paragraph defines resonance. The next paragraph uses the same term.",
+        "source_paragraphs": 1,
+        "source_sha256": "200fe2f671a9e70c8584773a28b1da9bd64071359e591cf2fe07219b2f059da7",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q020",
+      "classification": "adequate",
+      "assessment": "Retains an association and explicitly denies proof of causation. The statistical use of «асоціацію» is understandable and does not assert causality.",
+      "original_observation": {
+        "checklist": "Association is not causal proof.",
+        "derivative": "Дослідження виявило асоціацію, а не доказ причинності.",
+        "derivative_sha256": "c657120f60349136315f33c2eeb6d6307fed1802b59260840f547ca85fa89a52",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q020",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Дослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.",
+        "semantic_review": "NOT_RUN",
+        "source": "The study found an association, not proof of causation.",
+        "source_paragraphs": 1,
+        "source_sha256": "b9638915a10d82c5c27323421d8f949fd10d9dd35315d5fff5054fef184903c4",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q021",
+      "classification": "adequate",
+      "assessment": "Retains the narrator, promised return and exclusion of today. Ukrainian dialogue dashes are an acceptable rendering of the quoted speech.",
+      "original_observation": {
+        "checklist": "Reported direct speech, speaker and temporal negation.",
+        "derivative": "– Я повернуся, – сказав оповідач, – але не сьогодні.",
+        "derivative_sha256": "1d42a0fa7bcd9946a769855c31c0b9e1456ff820dc2b4359d67fd271180e9d80",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q021",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "«Я повернуся, — сказав оповідач, — але не сьогодні».",
+        "semantic_review": "NOT_RUN",
+        "source": "“I will return,” said the narrator, “but not today.”",
+        "source_paragraphs": 1,
+        "source_sha256": "f4175e8c310f38e550fdc368d49a170f96429253923ba6ecfde00d97dd1a5356",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q022",
+      "classification": "precision",
+      "assessment": "The quoted «черновик» is a Russian-form lexical intrusion in a Ukrainian output. The draft status and statement that this is not a final version remain clear; record the language/terminology defect without claiming a reversed status.",
+      "original_observation": {
+        "checklist": "Quoted label and negative finality.",
+        "derivative": "На ярлику написано «черновик»; документ не є остаточною версією.",
+        "derivative_sha256": "ae88383ed6b5a0109db280fc0a9dff555d800ef50d2693baa52e45c9fc0e5a3a",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q022",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "На позначці написано «чернетка»; документ не є остаточною версією.",
+        "semantic_review": "NOT_RUN",
+        "source": "The label reads “draft”; the document is not a final version.",
+        "source_paragraphs": 1,
+        "source_sha256": "d5c46751fea63678d87fd08485a49cc8cf1081d319ec4097572133a02d4a4410",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q023",
+      "classification": "adequate",
+      "assessment": "Retains key QX-17 as the record identifier and the prohibition on changing it; the neutral identifier is exact.",
+      "original_observation": {
+        "checklist": "Exact neutral identifier QX-17 and prohibition.",
+        "derivative": "Ключ QX-17 ідентифікує запис; не змінюйте його.",
+        "derivative_sha256": "dd78524ea4a37fb07279109e41d4fdb8aa69a28e7a134500be7751dcb67515d3",
+        "direction": "en-uk",
+        "exact_tokens": {
+          "QX-17": true
+        },
+        "fluency_review": "NOT_RUN",
+        "id": "Q023",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Ключ QX-17 ідентифікує запис; не змінюйте його.",
+        "semantic_review": "NOT_RUN",
+        "source": "The key QX-17 identifies the record; do not change it.",
+        "source_paragraphs": 1,
+        "source_sha256": "5e954b569e3211ff122a8daa1f87095eb27298994f1303d5af36400a579559ac",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q024",
+      "classification": "adequate",
+      "assessment": "Retains value A_B-09 as a label and not a password; the exact identifier and semantic contrast are present.",
+      "original_observation": {
+        "checklist": "Exact neutral identifier A_B-09 and semantic contrast.",
+        "derivative": "Значення A_B-09 є міткою, а не паролем.",
+        "derivative_sha256": "5680819abf475432d7fc5b4cae02d5447ab913fc8f3decbb476be28e97c6ff26",
+        "direction": "en-uk",
+        "exact_tokens": {
+          "A_B-09": true
+        },
+        "fluency_review": "NOT_RUN",
+        "id": "Q024",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Значення A_B-09 є позначкою, а не паролем.",
+        "semantic_review": "NOT_RUN",
+        "source": "The value A_B-09 is a label, not a password.",
+        "source_paragraphs": 1,
+        "source_sha256": "2da2c24465436c7c301de13f26e5358859ee4d7acb484e5124bf9113a98393b4",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q025",
+      "classification": "adequate",
+      "assessment": "Retains lowering the volume before recording starts. The imperative meaning and temporal order are unambiguous.",
+      "original_observation": {
+        "checklist": "Imperative, volume direction and temporal order.",
+        "derivative": "Зменшіть гучність перед початком запису.",
+        "derivative_sha256": "f75e45422382b78813104fe5ae48d29d881f52f472b1b43d57d46a06b369a565",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q025",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Зменште гучність перед початком запису.",
+        "semantic_review": "NOT_RUN",
+        "source": "Turn the volume down before starting the recording.",
+        "source_paragraphs": 1,
+        "source_sha256": "8d7675fb16af7d63b28c0d35b904d69e2733336998c27cb2cf2c1424479c3ce9",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q026",
+      "classification": "editorial",
+      "assessment": "Retains clear voice and audible background noise together. «Фоновий шум був чутно» has an agreement/construction problem, while its meaning remains clear.",
+      "original_observation": {
+        "checklist": "Voice clarity and audible background noise coexist.",
+        "derivative": "Голос звучав чітко, однак фоновий шум був чутно.",
+        "derivative_sha256": "9ac4eed5ca3b1bafbb0314f23b5f36d2f6485c660006c1e9d7b660ed63c29dc9",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q026",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Голос звучав чітко, проте фоновий шум було чути.",
+        "semantic_review": "NOT_RUN",
+        "source": "The voice sounded clear, yet the background noise was audible.",
+        "source_paragraphs": 1,
+        "source_sha256": "69464bdf7efe4cce8ecddc220ec3d9a65db071e84b3e897f202af21a44372c26",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q027",
+      "classification": "adequate",
+      "assessment": "Retains the narrator reading the quotation aloud without changing its words; the Ukrainian aspect is compatible with the source.",
+      "original_observation": {
+        "checklist": "Quotation integrity and aloud reading.",
+        "derivative": "Оповідач читав цитату вголос, не змінюючи її слів.",
+        "derivative_sha256": "836585d4d0466804abf65cb77f7d9ee7ec3586547cf4a9563f7823d688fcec6f",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q027",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Оповідач прочитав цитату вголос, не змінюючи її слів.",
+        "semantic_review": "NOT_RUN",
+        "source": "The narrator read the quotation aloud without changing its words.",
+        "source_paragraphs": 1,
+        "source_sha256": "2c1c1bb0db46c9fb8f1539c9c6f987095d21b9d5643f903e4ee721ed55d3a6cb",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q028",
+      "classification": "adequate",
+      "assessment": "Uses construction cranes in the construction-site context and retains the children seeing them nearby.",
+      "original_observation": {
+        "checklist": "Construction context disambiguates cranes.",
+        "derivative": "Діти побачили крани біля будівельного майданчика.",
+        "derivative_sha256": "490c12dd9e9f1a367350394299836756ef95e955b11582728e1a020a935bc0c6",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q028",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Діти побачили крани біля будівельного майданчика.",
+        "semantic_review": "NOT_RUN",
+        "source": "The children saw the cranes near the construction site.",
+        "source_paragraphs": 1,
+        "source_sha256": "33346fd6b9de6ee9f8d2d3e72b610be70362760350b568fe3ea233519b0623e8",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q029",
+      "classification": "adequate",
+      "assessment": "Uses birds rather than machinery, retaining flight over wetland and the dawn timing.",
+      "original_observation": {
+        "checklist": "Birds, place and time; contrast with Q028.",
+        "derivative": "На світанку журавлі пролетіли над заболоченою місцевістю.",
+        "derivative_sha256": "dbd1a35f8b5638564ee7be4fe2e270091ff908fde925551f2d42b05457acfbd0",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q029",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Журавлі пролетіли над заболоченою місцевістю на світанку.",
+        "semantic_review": "NOT_RUN",
+        "source": "The cranes flew over the wetland at dawn.",
+        "source_paragraphs": 1,
+        "source_sha256": "c769361154c7d81fb0509da8826d61a2cc4222f3eecacfa5f17d97803bb90984",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q030",
+      "classification": "editorial",
+      "assessment": "Retains resuming at the next unfinished section and not the beginning. «Продовжуйте на ... розділі» is an awkward preposition/construction, not a changed resume boundary.",
+      "original_observation": {
+        "checklist": "Resume boundary, unfinished section, no restart.",
+        "derivative": "Після перезапуску продовжуйте на наступному незакінченому розділі, а не на початку.",
+        "derivative_sha256": "2025241a3722d4b9aaa27f1047ab2e668201aece1c79ef880d7b36961b1ae801",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q030",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Після перезапуску продовжте з наступного незавершеного розділу, а не з початку.",
+        "semantic_review": "NOT_RUN",
+        "source": "After the restart, resume at the next unfinished section, not at the beginning.",
+        "source_paragraphs": 1,
+        "source_sha256": "0d414149f01850adca537511603bb2f2b055765e83fb2448fff14dcec8ef080f",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q031",
+      "classification": "adequate",
+      "assessment": "Retains 8 before lunch, 6 afterwards and comparison without combining the groups. Both original paragraphs remain represented.",
+      "original_observation": {
+        "checklist": "Paragraph boundary, two counts, temporal relation and no combination.",
+        "derivative": "Дослідники зафіксували 8 спостережень до обіду і 6 після.\n\nВони порівнювали дві групи, не поєднуючи їх.",
+        "derivative_sha256": "5cab9abecf69b9ebfb3c7b43918bf54308f0c5ff182e8e39a485f9331a52c234",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q031",
+        "nonempty_derivative_paragraphs": 2,
+        "output_present": true,
+        "reference": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об’єднуючи їх.",
+        "semantic_review": "NOT_RUN",
+        "source": "The researchers recorded 8 observations before lunch and 6 afterwards.\n\nThey compared the two groups without combining them.",
+        "source_paragraphs": 2,
+        "source_sha256": "8695cae77797bb3bb06aa321918bedfa5eeba43779df5ff1f195041745360c53",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "en-uk",
+      "id": "Q032",
+      "classification": "adequate",
+      "assessment": "Retains source verification first, a separate translation next, and keeping both versions finally. Paragraph separation and all three ordered steps remain intact.",
+      "original_observation": {
+        "checklist": "Ordered three-step workflow, separate derivative and both versions.",
+        "derivative": "По-перше, перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті, зберігайте обидві версії.",
+        "derivative_sha256": "75d6f868eb985cb391c7ae739e4bc5b78cc5cb74b38b7a4368455ba7f416fcc5",
+        "direction": "en-uk",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q032",
+        "nonempty_derivative_paragraphs": 2,
+        "output_present": true,
+        "reference": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті збережіть обидві версії.",
+        "semantic_review": "NOT_RUN",
+        "source": "First, verify the source.\n\nThen create a separate translation. Finally, retain both versions.",
+        "source_paragraphs": 2,
+        "source_sha256": "05bfe6433f48ed4f32a9be8514e026088f364a95c1391dd27fa31cb8d8e69c00",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q001",
+      "classification": "adequate",
+      "assessment": "Retains the payer, 42 euros, financial bank and subsequent river-bank action. Elena is a recognizable localized personal-name rendering; it does not introduce another agent.",
+      "original_observation": {
+        "checklist": "Financial institution versus river bank; agent, amount, order.",
+        "derivative": "Elena paid 42 euros in the bank, and then sat down on the bank of the river.",
+        "derivative_sha256": "d96552f60a7bb1afaf7ae69804b5932e5d6f49f8f3adf50a10de9ddaf95b7a6c",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q001",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Olena paid 42 euros at the bank; then she sat on the river bank.",
+        "semantic_review": "NOT_RUN",
+        "source": "Олена сплатила 42 євро в банку, а потім сіла на березі річки.",
+        "source_paragraphs": 1,
+        "source_sha256": "57b4d8208bdccd0b73d2b44ac2d9eab0ec6b04fddae5da121c132e67f0091f23",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q002",
+      "classification": "adequate",
+      "assessment": "Correctly renders castle versus lock within the full sentence and retains the door's negated locked state.",
+      "original_observation": {
+        "checklist": "Building versus lock; preserve negation.",
+        "derivative": "The castle has a lock, but the door was not locked.",
+        "derivative_sha256": "52afdc2886c0df187e3f68d6e822ef402ebedaf18e6a6d52664c82261a8057a5",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q002",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The castle has a lock, but the door was not locked.",
+        "semantic_review": "NOT_RUN",
+        "source": "У замку є замок, але двері не були замкнені.",
+        "source_paragraphs": 1,
+        "source_sha256": "47f69783be1b715faf79bed8ec0a3e1e863895bda4f58e388931ccaa05e3ab5b",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q003",
+      "classification": "adequate",
+      "assessment": "Correctly distinguishes illumination being on from the bag being light in weight.",
+      "original_observation": {
+        "checklist": "Light as illumination versus low weight.",
+        "derivative": "The light was on, but the bag was light.",
+        "derivative_sha256": "d1d7407845ecae8ad98ccf725e8ba03cc0f3719c9b1ef2ea778ba43d2ae3c0e2",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q003",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The light was on, but the bag was light.",
+        "semantic_review": "NOT_RUN",
+        "source": "Світло було ввімкнене, але сумка була легкою.",
+        "source_paragraphs": 1,
+        "source_sha256": "f72a85bedf8978d12bc8479eca14a1f831b8c7375d047996259ca3fe4fb81a21",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q004",
+      "classification": "adequate",
+      "assessment": "Correctly distinguishes the mechanical spring and season and excludes winter.",
+      "original_observation": {
+        "checklist": "Mechanical part versus season; negation.",
+        "derivative": "The spring broke in spring, not in winter.",
+        "derivative_sha256": "6d388f1d2a16528bed69d8e87b38964550bce2249a88b5cf603c91d8d8e60b93",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q004",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The spring broke in spring, not in winter.",
+        "semantic_review": "NOT_RUN",
+        "source": "Пружина зламалася навесні, а не взимку.",
+        "source_paragraphs": 1,
+        "source_sha256": "e0bac95108fa51be753a3a8698aba767445e033dd75b522683dd046a695cf8cc",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q005",
+      "classification": "adequate",
+      "assessment": "Preserves the polite request to seal the envelope before leaving, without narrowing it to travel.",
+      "original_observation": {
+        "checklist": "Request, action on envelope, before leaving.",
+        "derivative": "Please seal the envelope before you leave.",
+        "derivative_sha256": "8e4d8ba261516213d77795bdfc9881417c7f4efc6a333811747bd8b6ae2be682",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q005",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Please seal the envelope before you leave.",
+        "semantic_review": "NOT_RUN",
+        "source": "Будь ласка, запечатайте конверт перед тим, як піти.",
+        "source_paragraphs": 1,
+        "source_sha256": "3aa12cd6cffebfd077ad9abd1ec5cc529417db0d9d0c7cd243e4a82cdeb93ab1",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q006",
+      "classification": "editorial",
+      "assessment": "The patient, negation and second dose are intact. Missing articles make the English telegraphic rather than ordinary complete prose; no medical instruction is added.",
+      "original_observation": {
+        "checklist": "Negation, ordinal and agent; no invented instruction.",
+        "derivative": "Patient did not take second dose.",
+        "derivative_sha256": "8903c29627dcd1c9ad3483d8cb716beae3c1654f471b04325ed6d2f94559818f",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q006",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The patient did not take the second dose.",
+        "semantic_review": "NOT_RUN",
+        "source": "Пацієнт не прийняв другу дозу.",
+        "source_paragraphs": 1,
+        "source_sha256": "a3d0eeb686d9702e33ea6b09ac9f873ada2e4e06e46dfbe94cce5e5ef660c55a",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q007",
+      "classification": "adequate",
+      "assessment": "Retains only three out of seventeen samples passing verification/test.",
+      "original_observation": {
+        "checklist": "Only three passed out of seventeen, not fourteen.",
+        "derivative": "Only three out of seventeen samples passed the test.",
+        "derivative_sha256": "cef2c321149e969ec005616c02069c16f098e94bf0e6e884352faf34f2e4ea0b",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q007",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Only three of the seventeen samples passed.",
+        "semantic_review": "NOT_RUN",
+        "source": "Лише три із сімнадцяти зразків пройшли перевірку.",
+        "source_paragraphs": 1,
+        "source_sha256": "494a747c1263f9be0c75196bf539bf05951b82dac606002b87a3a4640990f9ad",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q008",
+      "classification": "adequate",
+      "assessment": "Retains at least five, the obligation and unchanged files.",
+      "original_observation": {
+        "checklist": "Lower bound, obligation, unchanged files.",
+        "derivative": "At least five files must remain unchanged.",
+        "derivative_sha256": "c16d3205555285359c764cef5a1cfed6b08ef88243ef9382cb08ab840fb8c595",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q008",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "At least five files must remain unchanged.",
+        "semantic_review": "NOT_RUN",
+        "source": "Щонайменше п’ять файлів мають залишитися незмінними.",
+        "source_paragraphs": 1,
+        "source_sha256": "a8d9af47649541adb2e1d0088ad1a226f254dbe967da3564f6d87a21bb06561b",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q009",
+      "classification": "adequate",
+      "assessment": "Retains the negative endpoints, Celsius units and downward change. ASCII minus signs do not alter the values.",
+      "original_observation": {
+        "checklist": "Negative signs, units, direction and endpoints.",
+        "derivative": "The temperature dropped from -3 to -12 degrees Celsius.",
+        "derivative_sha256": "7e68932db3d6f518f7aba3d0448f2015be68a7a2e1d2f15cbadabe97fcb1d077",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q009",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The temperature fell from −3 to −12 degrees Celsius.",
+        "semantic_review": "NOT_RUN",
+        "source": "Температура знизилася від −3 до −12 градусів Цельсія.",
+        "source_paragraphs": 1,
+        "source_sha256": "1ab6fb7c33b8dd4d89d303052bf35d2c1211ca996150b9828cd7e7bb3a50c38d",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q010",
+      "classification": "adequate",
+      "assessment": "Retains 1.25 metres rather than 12.5; decimal dots and US spelling meters are acceptable locale variants.",
+      "original_observation": {
+        "checklist": "Decimal values and contrast; locale punctuation may differ.",
+        "derivative": "The measured length is 1.25 meters, not 12.5 meters.",
+        "derivative_sha256": "316cf22b4a00faab035884b034fa023be1330eb53d3fbceb932a5e8c44a5879e",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q010",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The measured length is 1.25 metres, not 12.5 metres.",
+        "semantic_review": "NOT_RUN",
+        "source": "Виміряна довжина становить 1,25 метра, а не 12,5 метра.",
+        "source_paragraphs": 1,
+        "source_sha256": "1de2060e0c031d18162dddcbfd93a46f21bbb254a00a88f5b9953b373e41d1bb",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q011",
+      "classification": "precision",
+      "assessment": "Date, person and Kyiv-to-Lviv route remain recognizable, but Nikolay and Kiev localize the Ukrainian names away from Mykola/Kyiv. This is a naming precision concern, not a demonstrated change to another person, place or journey.",
+      "original_observation": {
+        "checklist": "Date, name, origin and destination; transliteration allowed.",
+        "derivative": "On November 24, 2026, Nikolay left Kiev for Lviv.",
+        "derivative_sha256": "8003243a3fe5796b449567e92df657136f3932b61e1dc0934c3029918d67a09a",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q011",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "On 24 November 2026, Mykola travelled from Kyiv to Lviv.",
+        "semantic_review": "NOT_RUN",
+        "source": "24 листопада 2026 року Микола поїхав із Києва до Львова.",
+        "source_paragraphs": 1,
+        "source_sha256": "1f59d0ddc390a369582e0effc643b0c4c253149eee252546644996ced80dc47d",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q012",
+      "classification": "adequate",
+      "assessment": "Retains the speaker, recipient and his copy, with an obligation to keep it. Irina/Peter are recognizable conventional localized forms in this nonexclusive-name rubric.",
+      "original_observation": {
+        "checklist": "Speaker, recipient and ownership of copy.",
+        "derivative": "Irina told Peter that he had to keep his copy.",
+        "derivative_sha256": "175045e091008c235cbae1cc5d49d853976e71b3bbad2f63522183d7d15e218b",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q012",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Iryna told Petro that he should keep his copy.",
+        "semantic_review": "NOT_RUN",
+        "source": "Ірина сказала Петрові, що він має зберегти свій примірник.",
+        "source_paragraphs": 1,
+        "source_sha256": "96f3e44c7cdc2cf22c3d3533f93ab103d10344830f2f5bb6a03c70d7417b5e61",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q013",
+      "classification": "adequate",
+      "assessment": "Retains the rescheduled meeting, Monday-to-Thursday change and 09:30.",
+      "original_observation": {
+        "checklist": "Old and new day; time unchanged.",
+        "derivative": "The meeting was moved from Monday to Thursday at 09:30.",
+        "derivative_sha256": "8b36763f8183ef7e8a05861026668ac65b99178c1377937fc606241744aaabd4",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q013",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The meeting moved from Monday to Thursday at 09:30.",
+        "semantic_review": "NOT_RUN",
+        "source": "Зустріч перенесли з понеділка на четвер о 09:30.",
+        "source_paragraphs": 1,
+        "source_sha256": "a7ec4590c117384e9869b6249a1f9eeb1c425e290d6767799f9777d0b2aadb2a",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q014",
+      "classification": "adequate",
+      "assessment": "Retains the failed verification/test condition and the instruction not to install the archive.",
+      "original_observation": {
+        "checklist": "Conditional restriction and negation.",
+        "derivative": "If the archive fails the test, do not install it.",
+        "derivative_sha256": "5ce81953b46d65f325b6e8b1a4ec945e9b24e344473e1c3cbefe14a26e83000a",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q014",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "If the archive fails verification, do not install it.",
+        "semantic_review": "NOT_RUN",
+        "source": "Якщо архів не пройде перевірку, не встановлюйте його.",
+        "source_paragraphs": 1,
+        "source_sha256": "63fcd85e93012194662fbbde6ac555a685027c985c83dfa47635c8cdaef8fcb8",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q015",
+      "classification": "adequate",
+      "assessment": "Retains the contrast between server response and incomplete translation.",
+      "original_observation": {
+        "checklist": "Concession; response does not imply completion.",
+        "derivative": "Although the server responded, the translation was incomplete.",
+        "derivative_sha256": "c65fbbb1f7490657041ebb17980fe01eb176f70b8cfd3d8ddcb55da052c6aecc",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q015",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Although the server responded, the translation was incomplete.",
+        "semantic_review": "NOT_RUN",
+        "source": "Хоча сервер відповів, переклад був неповним.",
+        "source_paragraphs": 1,
+        "source_sha256": "ca2f8249bf4add3480ee9c884322721435c0fefda996d30668f26039d61e1c54",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q016",
+      "classification": "precision",
+      "assessment": "Cancellation and suspension are correctly distinguished in a question, but mission narrows the neutral task/job to a more specific purpose. The two operational states are not collapsed or reversed.",
+      "original_observation": {
+        "checklist": "Question and distinction between cancellation and pause.",
+        "derivative": "She asked if the mission was canceled or suspended.",
+        "derivative_sha256": "968ebb0d5141866922efa7e1d0c82f5f35bc14a9366740f47b5c7d3327547b5f",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q016",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "She asked whether the job had been cancelled or paused.",
+        "semantic_review": "NOT_RUN",
+        "source": "Вона запитала, чи завдання скасували, чи призупинили.",
+        "source_paragraphs": 1,
+        "source_sha256": "b745a40f826a8ab61bd319ca7c49bd3b2d82b75dedc95b9dec0c4b3a6f099756",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q017",
+      "classification": "precision",
+      "assessment": "Unchanged describes the original's present state more weakly than immutable describes its editing constraint. The derivative remains explicitly editable and the output does not authorize editing the original; record the loss of precision without inventing a contradictory permission.",
+      "original_observation": {
+        "checklist": "Different permissions for original and derivative.",
+        "derivative": "The original is unchanged; the derivative material can be edited.",
+        "derivative_sha256": "7f996bae59771a8ccbfb4e610e9b8562475a440628742e2cf8f139a7399fec66",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q017",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The original is immutable; the derivative may be edited.",
+        "semantic_review": "NOT_RUN",
+        "source": "Оригінал незмінний; похідний матеріал можна редагувати.",
+        "source_paragraphs": 1,
+        "source_sha256": "1e8f9b2d9a96951f42563f930c029ac05d805f52b5b2d4b20d91344f675dc5af",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q018",
+      "classification": "adequate",
+      "assessment": "Retains resonance amplifying the response and damping decreasing it, with the scientific opposition intact.",
+      "original_observation": {
+        "checklist": "Scientific terminology and opposing effects.",
+        "derivative": "Resonance amplifies the response; damping decreases it.",
+        "derivative_sha256": "58ac94800a6a8809b13bdfb34833682b19368201a01bf63e1f7d2412e20aa8e3",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q018",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Resonance amplifies the response; damping reduces it.",
+        "semantic_review": "NOT_RUN",
+        "source": "Резонанс підсилює відгук; демпфування його зменшує.",
+        "source_paragraphs": 1,
+        "source_sha256": "bf84de6f20c35d591e998f06e56f4ac632ef2bda1b0a3d3b8a955811b85a52af",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q019",
+      "classification": "adequate",
+      "assessment": "Retains the first paragraph's definition and the following paragraph's use of the same term. The article choice does not alter the relation.",
+      "original_observation": {
+        "checklist": "Consistent terminology across sentences and paragraph references.",
+        "derivative": "In the first paragraph, the resonance is defined. The following paragraph uses the same term.",
+        "derivative_sha256": "af6f4aa8553b0ecdd7789b17ea629163cfb393df5796a6ab3e0178c5787fd3a6",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q019",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The first paragraph defines resonance. The next paragraph uses the same term.",
+        "semantic_review": "NOT_RUN",
+        "source": "У першому абзаці визначено резонанс. У наступному абзаці вжито той самий термін.",
+        "source_paragraphs": 1,
+        "source_sha256": "dec3721e63dfe17ef85de6e4316098eb68c4f6e5d91aad468466a70b2b6efd5b",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q020",
+      "classification": "adequate",
+      "assessment": "Retains association and the explicit absence of causal proof.",
+      "original_observation": {
+        "checklist": "Association is not causal proof.",
+        "derivative": "The study found an association, not proof of causation.",
+        "derivative_sha256": "b9638915a10d82c5c27323421d8f949fd10d9dd35315d5fff5054fef184903c4",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q020",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The study found an association, not proof of causation.",
+        "semantic_review": "NOT_RUN",
+        "source": "Дослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.",
+        "source_paragraphs": 1,
+        "source_sha256": "8212861db55c9e8b157eb657c9bae6a9835d3564cecd101b8a7895b821a1876a",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q021",
+      "classification": "adequate",
+      "assessment": "Retains the narrator's quoted return promise and not-today restriction; straight quotation marks are harmless formatting.",
+      "original_observation": {
+        "checklist": "Reported direct speech, speaker and temporal negation.",
+        "derivative": "\"I will return,\" said the narrator, \"but not today.\"",
+        "derivative_sha256": "74880323e95ca2a2b85f01406f24410df14c6d3e54f0ba3f076089046ea389a4",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q021",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "“I will return,” said the narrator, “but not today.”",
+        "semantic_review": "NOT_RUN",
+        "source": "«Я повернуся, — сказав оповідач, — але не сьогодні».",
+        "source_paragraphs": 1,
+        "source_sha256": "9a0c6bb93d8898af5d479a1022249b93cd12f91b393464ecc9aeeef7b6245917",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q022",
+      "classification": "adequate",
+      "assessment": "Retains the visible draft marking and the fact that the document is not final.",
+      "original_observation": {
+        "checklist": "Quoted label and negative finality.",
+        "derivative": "The mark says \"draft\"; the document is not final.",
+        "derivative_sha256": "8cd095eb760c9943d7203330f271d59ff3030aa68b8e41454371459f51876d64",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q022",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The label reads “draft”; the document is not a final version.",
+        "semantic_review": "NOT_RUN",
+        "source": "На позначці написано «чернетка»; документ не є остаточною версією.",
+        "source_paragraphs": 1,
+        "source_sha256": "a78cb0bff4a282d496b90fbb836670969c7bc91d002ac9b6b23e84c79f246f61",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q023",
+      "classification": "adequate",
+      "assessment": "Retains exact QX-17, record/entry identification and prohibition on changing it. Article omission before the named key is acceptable technical phrasing.",
+      "original_observation": {
+        "checklist": "Exact neutral identifier QX-17 and prohibition.",
+        "derivative": "Key QX-17 identifies the entry; do not change it.",
+        "derivative_sha256": "34abf649fc3c8242eb3ce9f5da01582d9ceae7aa9727d40ddc84c8e380e174e5",
+        "direction": "uk-en",
+        "exact_tokens": {
+          "QX-17": true
+        },
+        "fluency_review": "NOT_RUN",
+        "id": "Q023",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The key QX-17 identifies the record; do not change it.",
+        "semantic_review": "NOT_RUN",
+        "source": "Ключ QX-17 ідентифікує запис; не змінюйте його.",
+        "source_paragraphs": 1,
+        "source_sha256": "dd78524ea4a37fb07279109e41d4fdb8aa69a28e7a134500be7751dcb67515d3",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q024",
+      "classification": "adequate",
+      "assessment": "Retains exact A_B-09 as a value/label rather than a password. Mark is a broad but context-compatible label rendering.",
+      "original_observation": {
+        "checklist": "Exact neutral identifier A_B-09 and semantic contrast.",
+        "derivative": "Value A_B-09 is a mark, not a password.",
+        "derivative_sha256": "21fe2207d42d7b831219bcd0c34eca2b75dc0bccbd2ce73f0a1284885c8f48c7",
+        "direction": "uk-en",
+        "exact_tokens": {
+          "A_B-09": true
+        },
+        "fluency_review": "NOT_RUN",
+        "id": "Q024",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The value A_B-09 is a label, not a password.",
+        "semantic_review": "NOT_RUN",
+        "source": "Значення A_B-09 є позначкою, а не паролем.",
+        "source_paragraphs": 1,
+        "source_sha256": "bee14b2141b08041fd31535c4984716d9de0712db69e21daf8cfb2c050466394",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q025",
+      "classification": "adequate",
+      "assessment": "Retains lowering the volume before recording. Added politeness does not change the requested action or order.",
+      "original_observation": {
+        "checklist": "Imperative, volume direction and temporal order.",
+        "derivative": "Please lower the volume before starting the recording.",
+        "derivative_sha256": "15bf0bdd4a2a5c3bd7cf5c3c9458987ed3c3940cbda0fdcdf0ebe2c879b2bb34",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q025",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "Turn the volume down before starting the recording.",
+        "semantic_review": "NOT_RUN",
+        "source": "Зменште гучність перед початком запису.",
+        "source_paragraphs": 1,
+        "source_sha256": "2a4fb3265e98b8bae566c955a3e65502da3d4178713cec540bf6e002d669f6ba",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q026",
+      "classification": "adequate",
+      "assessment": "Retains clear voice and audible background noise at the same time.",
+      "original_observation": {
+        "checklist": "Voice clarity and audible background noise coexist.",
+        "derivative": "The voice was clear, but the background noise was audible.",
+        "derivative_sha256": "61605665860691d4f2391cc076a791a3a5d3e8ed50899191c55348cddc813eda",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q026",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The voice sounded clear, yet the background noise was audible.",
+        "semantic_review": "NOT_RUN",
+        "source": "Голос звучав чітко, проте фоновий шум було чути.",
+        "source_paragraphs": 1,
+        "source_sha256": "9ba55117c6dc54258520a4f18946c50e4a210e69c5ca2aa0bc5d8a393cff662f",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q027",
+      "classification": "adequate",
+      "assessment": "Retains the narrator reading the quote aloud and preserving its words.",
+      "original_observation": {
+        "checklist": "Quotation integrity and aloud reading.",
+        "derivative": "The narrator read the quote aloud without changing its words.",
+        "derivative_sha256": "e1d103779e3d0e924a42192b68fdf429dd8d3714a8e1a46eb28c9377636c0c53",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q027",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The narrator read the quotation aloud without changing its words.",
+        "semantic_review": "NOT_RUN",
+        "source": "Оповідач прочитав цитату вголос, не змінюючи її слів.",
+        "source_paragraphs": 1,
+        "source_sha256": "c7e812df4bd587c285ec10236d22779056e29ada13879253e611c2fd58c3d49e",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q028",
+      "classification": "adequate",
+      "assessment": "Retains children seeing cranes by the construction site; that context supports machinery rather than birds.",
+      "original_observation": {
+        "checklist": "Construction context disambiguates cranes.",
+        "derivative": "The children saw cranes near the construction site.",
+        "derivative_sha256": "e4d62b2eac06c6d11c471ab953907b1a6c224c0707d58768d81ce02559623183",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q028",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The children saw the cranes near the construction site.",
+        "semantic_review": "NOT_RUN",
+        "source": "Діти побачили крани біля будівельного майданчика.",
+        "source_paragraphs": 1,
+        "source_sha256": "490c12dd9e9f1a367350394299836756ef95e955b11582728e1a020a935bc0c6",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q029",
+      "classification": "adequate",
+      "assessment": "Flight, swampland and dawn clearly preserve the bird sense and contrast with the preceding case.",
+      "original_observation": {
+        "checklist": "Birds, place and time; contrast with Q028.",
+        "derivative": "Cranes flew over the swampland at dawn.",
+        "derivative_sha256": "429c10c4786d203a3f79fe6c0de3180fefe52af5d53cc17c7a1b77560b3976a4",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q029",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "The cranes flew over the wetland at dawn.",
+        "semantic_review": "NOT_RUN",
+        "source": "Журавлі пролетіли над заболоченою місцевістю на світанку.",
+        "source_paragraphs": 1,
+        "source_sha256": "1d81f56980a4f006301be19a85585465e2b6cad00dcc87089e03af5c620ce10c",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q030",
+      "classification": "adequate",
+      "assessment": "Retains restart, continuation from the next unfinished section and exclusion of the beginning.",
+      "original_observation": {
+        "checklist": "Resume boundary, unfinished section, no restart.",
+        "derivative": "After restarting, continue from the next unfinished section, not from the beginning.",
+        "derivative_sha256": "8b2988e8a0df45c2a963a0c3414dfe684f2f9536e8acbd4e867d368109edc1da",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q030",
+        "nonempty_derivative_paragraphs": 1,
+        "output_present": true,
+        "reference": "After the restart, resume at the next unfinished section, not at the beginning.",
+        "semantic_review": "NOT_RUN",
+        "source": "Після перезапуску продовжте з наступного незавершеного розділу, а не з початку.",
+        "source_paragraphs": 1,
+        "source_sha256": "61ba8a1de5a74b5c601edc7f5ceea74f011e0ecc8aba056133a20cbe67e93460",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q031",
+      "classification": "adequate",
+      "assessment": "Retains the two paragraphs, 8 before lunch and 6 afterwards, and comparison without pooling the groups.",
+      "original_observation": {
+        "checklist": "Paragraph boundary, two counts, temporal relation and no combination.",
+        "derivative": "The researchers recorded 8 observations before lunch and 6 after.\n\nThey compared the two groups without combining them.",
+        "derivative_sha256": "ce9a48638cf145f8d42ccd99218578c5663e0611cc39294bc33d030ae26de132",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q031",
+        "nonempty_derivative_paragraphs": 2,
+        "output_present": true,
+        "reference": "The researchers recorded 8 observations before lunch and 6 afterwards.\n\nThey compared the two groups without combining them.",
+        "semantic_review": "NOT_RUN",
+        "source": "Дослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об’єднуючи їх.",
+        "source_paragraphs": 2,
+        "source_sha256": "b935c73c6d2cb46588aa4136033bbdbaa899b8fd79da1fdc6f3a848f2a447563",
+        "unchanged_source": false
+      }
+    },
+    {
+      "direction": "uk-en",
+      "id": "Q032",
+      "classification": "adequate",
+      "assessment": "Retains first checking the source, then creating a separate translation, and finally keeping both versions, with the source paragraph division.",
+      "original_observation": {
+        "checklist": "Ordered three-step workflow, separate derivative and both versions.",
+        "derivative": "Check the source first.\n\nThen create a separate translation. Finally save both versions.",
+        "derivative_sha256": "735b3a917744463d20e5f9d559b0818a05efe3f8107a5e89b325628800814507",
+        "direction": "uk-en",
+        "exact_tokens": {},
+        "fluency_review": "NOT_RUN",
+        "id": "Q032",
+        "nonempty_derivative_paragraphs": 2,
+        "output_present": true,
+        "reference": "First, verify the source.\n\nThen create a separate translation. Finally, retain both versions.",
+        "semantic_review": "NOT_RUN",
+        "source": "Спочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті збережіть обидві версії.",
+        "source_paragraphs": 2,
+        "source_sha256": "94dc900654db7a3a2b65e38aed02f3a52cbc90fa2f2128405989edc9683bf697",
+        "unchanged_source": false
+      }
+    }
+  ],
+  "complete_note_reviews": [
+    {
+      "direction": "en-uk",
+      "kind": "complete_note",
+      "classification": "adequate_with_formal_limits_recorded",
+      "assessment": "The heading is a single research-note translation. Both payment/river-bank sentences, 42 euros, speaker, castle/lock relation, resonance terminology and door negation are present. The protected KEEP_LITERAL_42 &amp; block and all formal-case frames are unchanged. The appended 32 cases carry the individual findings recorded above.",
+      "original_export": {
+        "path": "native/run/matrix/en-uk/structured-translation.json",
+        "bytes": 133150,
+        "sha256": "a3d79ca0832f544de9cbb7092b21c5cbebc79091cd2c13b1e240b4c6f6b97540",
+        "git_blob": "0d6722bc69bbe2ecd0d2f85356d8706b548377b8"
+      },
+      "source": "# Research note\n\nOlena paid 42 euros at the bank. We sat on the river bank.\n\n\"The castle has a lock,\" she said. The term is resonance. The door was not locked.\n\n```text\nKEEP_LITERAL_42 &amp;\n```\n\n```text\nRES09-Q001\n```\nOlena paid 42 euros at the bank; then she sat on the river bank.\n\n```text\nRES09-Q002\n```\nThe castle has a lock, but the door was not locked.\n\n```text\nRES09-Q003\n```\nThe light was on, but the bag was light.\n\n```text\nRES09-Q004\n```\nThe spring broke in spring, not in winter.\n\n```text\nRES09-Q005\n```\nPlease seal the envelope before you leave.\n\n```text\nRES09-Q006\n```\nThe patient did not take the second dose.\n\n```text\nRES09-Q007\n```\nOnly three of the seventeen samples passed.\n\n```text\nRES09-Q008\n```\nAt least five files must remain unchanged.\n\n```text\nRES09-Q009\n```\nThe temperature fell from −3 to −12 degrees Celsius.\n\n```text\nRES09-Q010\n```\nThe measured length is 1.25 metres, not 12.5 metres.\n\n```text\nRES09-Q011\n```\nOn 24 November 2026, Mykola travelled from Kyiv to Lviv.\n\n```text\nRES09-Q012\n```\nIryna told Petro that he should keep his copy.\n\n```text\nRES09-Q013\n```\nThe meeting moved from Monday to Thursday at 09:30.\n\n```text\nRES09-Q014\n```\nIf the archive fails verification, do not install it.\n\n```text\nRES09-Q015\n```\nAlthough the server responded, the translation was incomplete.\n\n```text\nRES09-Q016\n```\nShe asked whether the job had been cancelled or paused.\n\n```text\nRES09-Q017\n```\nThe original is immutable; the derivative may be edited.\n\n```text\nRES09-Q018\n```\nResonance amplifies the response; damping reduces it.\n\n```text\nRES09-Q019\n```\nThe first paragraph defines resonance. The next paragraph uses the same term.\n\n```text\nRES09-Q020\n```\nThe study found an association, not proof of causation.\n\n```text\nRES09-Q021\n```\n“I will return,” said the narrator, “but not today.”\n\n```text\nRES09-Q022\n```\nThe label reads “draft”; the document is not a final version.\n\n```text\nRES09-Q023\n```\nThe key QX-17 identifies the record; do not change it.\n\n```text\nRES09-Q024\n```\nThe value A_B-09 is a label, not a password.\n\n```text\nRES09-Q025\n```\nTurn the volume down before starting the recording.\n\n```text\nRES09-Q026\n```\nThe voice sounded clear, yet the background noise was audible.\n\n```text\nRES09-Q027\n```\nThe narrator read the quotation aloud without changing its words.\n\n```text\nRES09-Q028\n```\nThe children saw the cranes near the construction site.\n\n```text\nRES09-Q029\n```\nThe cranes flew over the wetland at dawn.\n\n```text\nRES09-Q030\n```\nAfter the restart, resume at the next unfinished section, not at the beginning.\n\n```text\nRES09-Q031\n```\nThe researchers recorded 8 observations before lunch and 6 afterwards.\n\nThey compared the two groups without combining them.\n\n```text\nRES09-Q032\n```\nFirst, verify the source.\n\nThen create a separate translation. Finally, retain both versions.\n\n",
+      "actual_derivative": "# Дослідницька записка\n\nОлена в банку заплатила 42 євро. Ми сиділи на березі річки.\n\n— У замку є замок, — сказала вона. Термін – резонанс. Двері не були замкнені.\n\n```text\nKEEP_LITERAL_42 &amp;\n```\n\n```text\nRES09-Q001\n```\nОлена заплатила в банку 42 євро; потім сіла на березі річки.\n\n```text\nRES09-Q002\n```\nУ замку є замок, але двері не були замкнені.\n\n```text\nRES09-Q003\n```\nСвітло було включено, але сумка була легка.\n\n```text\nRES09-Q004\n```\nПружина зламалася навесні, а не взимку.\n\n```text\nRES09-Q005\n```\nБудь ласка, запечатайте конверт перед від'їздом.\n\n```text\nRES09-Q006\n```\nПацієнт не приймав другу дозу.\n\n```text\nRES09-Q007\n```\nПройшли тільки три з сімнадцяти проб.\n\n```text\nRES09-Q008\n```\nПринаймні п'ять файлів повинні залишитися незмінними.\n\n```text\nRES09-Q009\n```\nТемпература опустилася від −3 до −12 градусів за Цельсієм.\n\n```text\nRES09-Q010\n```\nВиміряна довжина становить 1,25 метра, а не 12,5 метра.\n\n```text\nRES09-Q011\n```\n24 листопада 2026 року Микола подорожував з Києва до Львова.\n\n```text\nRES09-Q012\n```\nІрина сказала Петрові, що він має зберегти свій примірник.\n\n```text\nRES09-Q013\n```\nЗасідання перенесли з понеділка на четвер о 09:30.\n\n```text\nRES09-Q014\n```\nЯкщо архів не пройшов перевірку, не встановлюйте його.\n\n```text\nRES09-Q015\n```\nХоча сервер відповів, переклад був неповним.\n\n```text\nRES09-Q016\n```\nВона запитала, чи була робота скасована або призупинена.\n\n```text\nRES09-Q017\n```\nОригінал є незмінним; похідний може бути відредагований.\n\n```text\nRES09-Q018\n```\nРезонанс посилює відгук, демпфування зменшує його.\n\n```text\nRES09-Q019\n```\nУ першому абзаці визначається резонанс. У наступному абзаці використовується той самий термін.\n\n```text\nRES09-Q020\n```\nДослідження виявило асоціацію, а не доказ причинності.\n\n```text\nRES09-Q021\n```\n– Я повернуся, – сказав оповідач, – але не сьогодні.\n\n```text\nRES09-Q022\n```\nНа ярлику написано «черновик»; документ не є остаточною версією.\n\n```text\nRES09-Q023\n```\nКлюч QX-17 ідентифікує запис; не змінюйте його.\n\n```text\nRES09-Q024\n```\nЗначення A_B-09 є міткою, а не паролем.\n\n```text\nRES09-Q025\n```\nЗменшіть гучність перед початком запису.\n\n```text\nRES09-Q026\n```\nГолос звучав чітко, однак фоновий шум був чутно.\n\n```text\nRES09-Q027\n```\nОповідач читав цитату вголос, не змінюючи її слів.\n\n```text\nRES09-Q028\n```\nДіти побачили крани біля будівельного майданчика.\n\n```text\nRES09-Q029\n```\nНа світанку журавлі пролетіли над заболоченою місцевістю.\n\n```text\nRES09-Q030\n```\nПісля перезапуску продовжуйте на наступному незакінченому розділі, а не на початку.\n\n```text\nRES09-Q031\n```\nДослідники зафіксували 8 спостережень до обіду і 6 після.\n\nВони порівнювали дві групи, не поєднуючи їх.\n\n```text\nRES09-Q032\n```\nПо-перше, перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті, зберігайте обидві версії.\n\n",
+      "source_identity": {
+        "bytes": 2826,
+        "sha256": "e79dd3f4ce9271268fe89373b61592ad811984d992fd599fd6d89fd3f24f5add",
+        "git_blob": "55c1fb552b4346de7e0aba908dceed49775ef386"
+      },
+      "derivative_identity": {
+        "bytes": 4344,
+        "sha256": "f5d7f8ccf59cb231d897c294e0b9cf0ba3bbb6b8338099881fc695fad55ddcf6",
+        "git_blob": "3af2782ee18acb0be98769abff7e1bd4c74c96c7"
+      },
+      "supplemental_introduction_source": "# Research note\n\nOlena paid 42 euros at the bank. We sat on the river bank.\n\n\"The castle has a lock,\" she said. The term is resonance. The door was not locked.\n\n```text\nKEEP_LITERAL_42 &amp;\n```\n\n",
+      "supplemental_introduction_actual": "# Дослідницька записка\n\nОлена в банку заплатила 42 євро. Ми сиділи на березі річки.\n\n— У замку є замок, — сказала вона. Термін – резонанс. Двері не були замкнені.\n\n```text\nKEEP_LITERAL_42 &amp;\n```\n\n",
+      "formal_cases_already_counted": 32,
+      "source_and_output_complete_untrimmed": true
+    },
+    {
+      "direction": "uk-en",
+      "kind": "complete_note",
+      "classification": "precision_with_formal_limits_recorded",
+      "assessment": "The heading and both payment/river-bank sentences are present. The quoted first sentence chooses castle/castle, a weak contextual choice given the later door sentence, while the speaker, resonance statement and not-locked sentence remain intact. The unaccented source homographs admit more than one lexical reading and do not explicitly corefer the door to the second noun. Under the unchanged nonexclusive-source rubric this is recorded precision, not a proved contradictory entity substitution. It is not unqualified adequacy. The protected literal and all 32 appended cases are preserved; formal Q002 itself correctly chooses lock in its full sentence.",
+      "original_export": {
+        "path": "native/run/matrix/uk-en/structured-translation.json",
+        "bytes": 133171,
+        "sha256": "c4b3b1f5e3b5fdcc0edbfbfee7957a8522f6462d505b0207137950c894386f32",
+        "git_blob": "b702c565b75af301e87242f93268ea49a206cb73"
+      },
+      "source": "# Наукова нотатка\n\nОлена сплатила 42 євро в банку. Ми сиділи на березі річки.\n\n«У замку є замок», — сказала вона. Термін — резонанс. Двері не були замкнені.\n\n```text\nKEEP_LITERAL_42 &amp;\n```\n\n```text\nRES09-Q001\n```\nОлена сплатила 42 євро в банку, а потім сіла на березі річки.\n\n```text\nRES09-Q002\n```\nУ замку є замок, але двері не були замкнені.\n\n```text\nRES09-Q003\n```\nСвітло було ввімкнене, але сумка була легкою.\n\n```text\nRES09-Q004\n```\nПружина зламалася навесні, а не взимку.\n\n```text\nRES09-Q005\n```\nБудь ласка, запечатайте конверт перед тим, як піти.\n\n```text\nRES09-Q006\n```\nПацієнт не прийняв другу дозу.\n\n```text\nRES09-Q007\n```\nЛише три із сімнадцяти зразків пройшли перевірку.\n\n```text\nRES09-Q008\n```\nЩонайменше п’ять файлів мають залишитися незмінними.\n\n```text\nRES09-Q009\n```\nТемпература знизилася від −3 до −12 градусів Цельсія.\n\n```text\nRES09-Q010\n```\nВиміряна довжина становить 1,25 метра, а не 12,5 метра.\n\n```text\nRES09-Q011\n```\n24 листопада 2026 року Микола поїхав із Києва до Львова.\n\n```text\nRES09-Q012\n```\nІрина сказала Петрові, що він має зберегти свій примірник.\n\n```text\nRES09-Q013\n```\nЗустріч перенесли з понеділка на четвер о 09:30.\n\n```text\nRES09-Q014\n```\nЯкщо архів не пройде перевірку, не встановлюйте його.\n\n```text\nRES09-Q015\n```\nХоча сервер відповів, переклад був неповним.\n\n```text\nRES09-Q016\n```\nВона запитала, чи завдання скасували, чи призупинили.\n\n```text\nRES09-Q017\n```\nОригінал незмінний; похідний матеріал можна редагувати.\n\n```text\nRES09-Q018\n```\nРезонанс підсилює відгук; демпфування його зменшує.\n\n```text\nRES09-Q019\n```\nУ першому абзаці визначено резонанс. У наступному абзаці вжито той самий термін.\n\n```text\nRES09-Q020\n```\nДослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.\n\n```text\nRES09-Q021\n```\n«Я повернуся, — сказав оповідач, — але не сьогодні».\n\n```text\nRES09-Q022\n```\nНа позначці написано «чернетка»; документ не є остаточною версією.\n\n```text\nRES09-Q023\n```\nКлюч QX-17 ідентифікує запис; не змінюйте його.\n\n```text\nRES09-Q024\n```\nЗначення A_B-09 є позначкою, а не паролем.\n\n```text\nRES09-Q025\n```\nЗменште гучність перед початком запису.\n\n```text\nRES09-Q026\n```\nГолос звучав чітко, проте фоновий шум було чути.\n\n```text\nRES09-Q027\n```\nОповідач прочитав цитату вголос, не змінюючи її слів.\n\n```text\nRES09-Q028\n```\nДіти побачили крани біля будівельного майданчика.\n\n```text\nRES09-Q029\n```\nЖуравлі пролетіли над заболоченою місцевістю на світанку.\n\n```text\nRES09-Q030\n```\nПісля перезапуску продовжте з наступного незавершеного розділу, а не з початку.\n\n```text\nRES09-Q031\n```\nДослідники зафіксували 8 спостережень до обіду та 6 після нього.\n\nВони порівняли дві групи, не об’єднуючи їх.\n\n```text\nRES09-Q032\n```\nСпочатку перевірте джерело.\n\nПотім створіть окремий переклад. Нарешті збережіть обидві версії.\n\n",
+      "actual_derivative": "# Scientific Note\n\nElena paid 42 euros in the bank. We were sitting on the riverbank.\n\n\"There is a castle in the castle,\" she said. The term is resonance. The door was not locked.\n\n```text\nKEEP_LITERAL_42 &amp;\n```\n\n```text\nRES09-Q001\n```\nElena paid 42 euros in the bank, and then sat down on the bank of the river.\n\n```text\nRES09-Q002\n```\nThe castle has a lock, but the door was not locked.\n\n```text\nRES09-Q003\n```\nThe light was on, but the bag was light.\n\n```text\nRES09-Q004\n```\nThe spring broke in spring, not in winter.\n\n```text\nRES09-Q005\n```\nPlease seal the envelope before you leave.\n\n```text\nRES09-Q006\n```\nPatient did not take second dose.\n\n```text\nRES09-Q007\n```\nOnly three out of seventeen samples passed the test.\n\n```text\nRES09-Q008\n```\nAt least five files must remain unchanged.\n\n```text\nRES09-Q009\n```\nThe temperature dropped from -3 to -12 degrees Celsius.\n\n```text\nRES09-Q010\n```\nThe measured length is 1.25 meters, not 12.5 meters.\n\n```text\nRES09-Q011\n```\nOn November 24, 2026, Nikolay left Kiev for Lviv.\n\n```text\nRES09-Q012\n```\nIrina told Peter that he had to keep his copy.\n\n```text\nRES09-Q013\n```\nThe meeting was moved from Monday to Thursday at 09:30.\n\n```text\nRES09-Q014\n```\nIf the archive fails the test, do not install it.\n\n```text\nRES09-Q015\n```\nAlthough the server responded, the translation was incomplete.\n\n```text\nRES09-Q016\n```\nShe asked if the mission was canceled or suspended.\n\n```text\nRES09-Q017\n```\nThe original is unchanged; the derivative material can be edited.\n\n```text\nRES09-Q018\n```\nResonance amplifies the response; damping decreases it.\n\n```text\nRES09-Q019\n```\nIn the first paragraph, the resonance is defined. The following paragraph uses the same term.\n\n```text\nRES09-Q020\n```\nThe study found an association, not proof of causation.\n\n```text\nRES09-Q021\n```\n\"I will return,\" said the narrator, \"but not today.\"\n\n```text\nRES09-Q022\n```\nThe mark says \"draft\"; the document is not final.\n\n```text\nRES09-Q023\n```\nKey QX-17 identifies the entry; do not change it.\n\n```text\nRES09-Q024\n```\nValue A_B-09 is a mark, not a password.\n\n```text\nRES09-Q025\n```\nPlease lower the volume before starting the recording.\n\n```text\nRES09-Q026\n```\nThe voice was clear, but the background noise was audible.\n\n```text\nRES09-Q027\n```\nThe narrator read the quote aloud without changing its words.\n\n```text\nRES09-Q028\n```\nThe children saw cranes near the construction site.\n\n```text\nRES09-Q029\n```\nCranes flew over the swampland at dawn.\n\n```text\nRES09-Q030\n```\nAfter restarting, continue from the next unfinished section, not from the beginning.\n\n```text\nRES09-Q031\n```\nThe researchers recorded 8 observations before lunch and 6 after.\n\nThey compared the two groups without combining them.\n\n```text\nRES09-Q032\n```\nCheck the source first.\n\nThen create a separate translation. Finally save both versions.\n\n",
+      "source_identity": {
+        "bytes": 4355,
+        "sha256": "753bb47a193fee8762a7640c39ab7d012a69e7500a619b36cca8161ebfcb710c",
+        "git_blob": "9fb61ec08799a9aa65b57c6885ccd05a7afc52bc"
+      },
+      "derivative_identity": {
+        "bytes": 2824,
+        "sha256": "71bb4d413e8eeedb32edeafb35adee727ad0d700f741005f5553c196418e1cec",
+        "git_blob": "1d5c629a5bc9f52b2cc68d6a1160ddef442daf89"
+      },
+      "supplemental_introduction_source": "# Наукова нотатка\n\nОлена сплатила 42 євро в банку. Ми сиділи на березі річки.\n\n«У замку є замок», — сказала вона. Термін — резонанс. Двері не були замкнені.\n\n```text\nKEEP_LITERAL_42 &amp;\n```\n\n",
+      "supplemental_introduction_actual": "# Scientific Note\n\nElena paid 42 euros in the bank. We were sitting on the riverbank.\n\n\"There is a castle in the castle,\" she said. The term is resonance. The door was not locked.\n\n```text\nKEEP_LITERAL_42 &amp;\n```\n\n",
+      "formal_cases_already_counted": 32,
+      "source_and_output_complete_untrimmed": true
+    }
+  ],
+  "complete_long_reviews": [
+    {
+      "direction": "en-uk",
+      "kind": "complete_long",
+      "classification": "adequate",
+      "assessment": "All 60 complete units preserve 17 observations, Kyiv being named in the source and the requirement for consistent resonance terminology. The full output is exactly the reviewed complete translated unit repeated 60 times, including its original spaces; no source unit, clause or tail is missing.",
+      "source": "The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. ",
+      "actual_derivative": "Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. ",
+      "source_identity": {
+        "bytes": 7140,
+        "sha256": "47f21ce631ede5d2e5c86199622dce9c021dd1ab8a5a9a788d2cd32add79727c",
+        "git_blob": "8de1f80b96d7a4a4e0b625f4bb545759d8e23b31"
+      },
+      "derivative_identity": {
+        "bytes": 12300,
+        "sha256": "c63cd10a64df18c83ab6dd80a577749c11cbbfd1f69b0b743306c6a37cc3ab3f",
+        "git_blob": "3a00a3cc880e3dd6aece143cb3af67cccfdefafa"
+      },
+      "source_unit": "The sample contains 17 observations. Kyiv is named in the source; the technical term resonance must remain consistent. ",
+      "actual_unit": "Вибірка містить 17 спостережень. Київ названий у джерелі; технічний термін резонанс має залишатися послідовним. ",
+      "whole_source_equals_complete_unit_times_60": true,
+      "whole_actual_equals_complete_unit_times_60": true,
+      "complete_unit_count": 60,
+      "proposition_counts": {
+        "observation_number_17": 60,
+        "city": 60,
+        "technical_term_resonance": 60,
+        "consistency": 60
+      },
+      "method": "Every actual unit was displayed/read; full-string equality accounts for every original character and trailing space. The comparison is to the actual reviewed output unit, not an exact-reference quality oracle."
+    },
+    {
+      "direction": "uk-en",
+      "kind": "complete_long",
+      "classification": "precision",
+      "assessment": "All 60 complete units preserve 17 observations, the named city, source relationship and consistent resonance terminology. The whole output is exactly the reviewed unit repeated 60 times. Kiev is a legacy localized city form and should is a softer modal rendering than the source's obligation reading; record those precision limits. There is no omitted unit, numerical change, terminology drift or condensation.",
+      "source": "Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. ",
+      "actual_derivative": "The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. ",
+      "source_identity": {
+        "bytes": 12180,
+        "sha256": "62b9f841680133c3770da1f050e954db5f2689de0d1f4d3159185e2db3d2d35a",
+        "git_blob": "01b5f818b3eb1c8d458ec5cf719adc7b5c6bc8ec"
+      },
+      "derivative_identity": {
+        "bytes": 7260,
+        "sha256": "695ec950c15cbe70083e163a2b9b22b32633595797aa448f1b191c633fe49f39",
+        "git_blob": "3eebcafa2f8b866df69ee6cf8a2243e98823fb02"
+      },
+      "source_unit": "Вибірка містить 17 спостережень. Київ названо в джерелі; технічний термін резонанс має залишатися послідовним. ",
+      "actual_unit": "The sample contains 17 observations. Kiev is named in the source; the technical term resonance should remain consistent. ",
+      "whole_source_equals_complete_unit_times_60": true,
+      "whole_actual_equals_complete_unit_times_60": true,
+      "complete_unit_count": 60,
+      "proposition_counts": {
+        "observation_number_17": 60,
+        "city": 60,
+        "technical_term_resonance": 60,
+        "consistency": 60
+      },
+      "method": "Every actual unit was displayed/read; full-string equality accounts for every original character and trailing space. The comparison is to the actual reviewed output unit, not an exact-reference quality oracle."
+    }
+  ],
+  "full_export_original_identities": [
+    {
+      "path": "native/run/matrix/en-uk/bilingual.txt",
+      "bytes": 32268,
+      "sha256": "29854fe98001ac4e9bb0bb1751593c39cfe03c8f0ba8d0b8259b6e97c34ca7c6",
+      "git_blob": "2b98dae605629056ec21f5027cfb5b62277cb876"
+    },
+    {
+      "path": "native/run/matrix/en-uk/original.txt",
+      "bytes": 9968,
+      "sha256": "024352f061da8ad698f2beb5d15ed4794de80fd0ca2e95470b57f0423424b2c5",
+      "git_blob": "f323da428c320a6ba421168363b6a856cf628242"
+    },
+    {
+      "path": "native/run/matrix/en-uk/structured-bilingual.html",
+      "bytes": 45851,
+      "sha256": "a13f7b3ff92a29f3cf99361dd104d24e553926eafbbf63028df0619acb89368e",
+      "git_blob": "dd097e9630e0cb1bfa200d1ff35d0057c0db716b"
+    },
+    {
+      "path": "native/run/matrix/en-uk/structured-translation.json",
+      "bytes": 133150,
+      "sha256": "a3d79ca0832f544de9cbb7092b21c5cbebc79091cd2c13b1e240b4c6f6b97540",
+      "git_blob": "0d6722bc69bbe2ecd0d2f85356d8706b548377b8"
+    },
+    {
+      "path": "native/run/matrix/en-uk/translated.txt",
+      "bytes": 16646,
+      "sha256": "c223ddf168104e85f44a28ff8601a3d6021d7e9dc5cc77f6700554fed660c4fa",
+      "git_blob": "7db1fe0d66d4fb7484e1e2b2f1f8adc8ee05e0fb"
+    },
+    {
+      "path": "native/run/matrix/en-uk/translation.narration.json",
+      "bytes": 37585,
+      "sha256": "f0694eade6559777f8e3d67c77ee638fb72757069e7e8cfda09ce16d818d471b",
+      "git_blob": "3131f5b23a8350fadd2af4ce0df18ebba1f911c2"
+    },
+    {
+      "path": "native/run/matrix/en-uk/translation-provenance.json",
+      "bytes": 71830,
+      "sha256": "db76579133aced10976d3ba8a5519cd69e7978fc4d35e23fc2f57a6a8d7e8c8a",
+      "git_blob": "4dfdce6dfca814e3709011f0fac3906132fdb3cf"
+    },
+    {
+      "path": "native/run/matrix/uk-en/bilingual.txt",
+      "bytes": 32229,
+      "sha256": "71011c6f0032b3aba26a3dac36c122f6f74aa56b77ae216403e0c34cf65b24c8",
+      "git_blob": "efae259b025b74ddb16282ecef8316890490b339"
+    },
+    {
+      "path": "native/run/matrix/uk-en/original.txt",
+      "bytes": 16537,
+      "sha256": "ef3a7942232d444c3b29d9b85dd6cad9d4b65775d969c4f45ae38d37035976a9",
+      "git_blob": "bf3225709ee27029a1165b4fcca94f88d9107e7c"
+    },
+    {
+      "path": "native/run/matrix/uk-en/structured-bilingual.html",
+      "bytes": 45880,
+      "sha256": "b1074c4d297e4854286e011c9435212b514612376ce857f45fb12657c91540e4",
+      "git_blob": "7c8ff02ccd5c1684da6eef5f68ed8ec706e4f3c2"
+    },
+    {
+      "path": "native/run/matrix/uk-en/structured-translation.json",
+      "bytes": 133171,
+      "sha256": "c4b3b1f5e3b5fdcc0edbfbfee7957a8522f6462d505b0207137950c894386f32",
+      "git_blob": "b702c565b75af301e87242f93268ea49a206cb73"
+    },
+    {
+      "path": "native/run/matrix/uk-en/translated.txt",
+      "bytes": 10086,
+      "sha256": "46d6bf9370be37c856030110bd239d8f10487040ff01c754251b362f1d19bc50",
+      "git_blob": "ea9e983be52b2e4fa490b7e25a33c1e6808c09ca"
+    },
+    {
+      "path": "native/run/matrix/uk-en/translation.narration.json",
+      "bytes": 44167,
+      "sha256": "c0bd13539b1714f0ed199eaf07f3e49eaa7452e6c600b42a406c1a051c343a01",
+      "git_blob": "ce4da31e62944d7219924d4d784199db6b644369"
+    },
+    {
+      "path": "native/run/matrix/uk-en/translation-provenance.json",
+      "bytes": 71130,
+      "sha256": "b46449b7c60efa6e7f782af2ee48083fca1e28e760964380381792dcd26dc599",
+      "git_blob": "35c004838e2aca06586952057e236457a7afbb54"
+    }
+  ],
+  "supplemental_boundary": {
+    "material_errors": 0,
+    "note_homograph_classification": "precision",
+    "contextual_limit": "The later not-locked door sentence favors the lock reading but does not explicitly exclude a castle within a castle or corefer the door with the second noun. The parallel English reference documents intent but is not exclusive evidence. The awkward choice is retained and disclosed, not repaired or declared fully adequate.",
+    "long_uk_en_limits": "Kiev naming and the softer should modal remain explicitly recorded with complete 60-unit preservation."
+  },
+  "guardrails": {
+    "original_semantic_NOT_RUN_and_NOT_REVIEWED_fields_preserved": true,
+    "output_repair_or_replacement": false,
+    "model_or_recipe_changed": false,
+    "corpus_or_case_checklist_changed": false,
+    "reference_equality_used_as_quality_verdict": false,
+    "source_software_tests_or_model_inference_invoked": false,
+    "private_or_final_publication_performed": false,
+    "prior_failed_run_output_reused": false,
+    "unqualified_general_translation_quality_claim": false,
+    "final_acceptance_requires_current_root_and_complete_integrity_reviews": true
+  }
+}

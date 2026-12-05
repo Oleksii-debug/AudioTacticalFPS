@@ -1,0 +1,136 @@
+{
+  "schema": "resonance-final-translation-acceptance/2",
+  "status": "ACCEPTED_FOR_OWNER_DELIVERY",
+  "application_commit": "016373a0dbb7270d5f2da8ba45112a91b4d784fa",
+  "application_tree": "a3f2de3c828f153484be9fb28efb37d6c1051203",
+  "application_wheel": {
+    "bytes": 2737463,
+    "sha256": "24099299ef97b68aef58129c2f2faab49bb934a9a0e2805cdaba1b6d3a556b46"
+  },
+  "recipe": {
+    "alias": "madlad7b-mt-bt-int8_float32-3a41f00-translation-v1",
+    "protocol": "madlad7b-ct2-translation/2",
+    "engine": "madlad7-ct2-cpu-v2",
+    "profile_id": "madlad7-local-v2",
+    "endpoint": "http://127.0.0.1:18093",
+    "model_repository": "Nextcloud-AI/madlad400-7b-mt-bt-ct2-int8_float32",
+    "model_revision": "3a41f00d28a9018ca7106a47c5bb789f1b237718",
+    "model_name": "model.bin",
+    "model_bytes": 8312279065,
+    "model_sha256": "028675a47ec8a287161d24c01a62796595124d48e9972eacba4b08150ef09ba5",
+    "ctranslate2": "4.9.1",
+    "sentencepiece": "0.2.3",
+    "numpy": "2.4.6",
+    "pyyaml": "6.0.4",
+    "device": "cpu",
+    "compute_type": "int8_float32",
+    "intra_threads": 2,
+    "inter_threads": 1,
+    "max_request_characters": 1000,
+    "core_sha256": "ced48052532214f63c62468261cd9dd0ebd64b62038fecb74ead1feb094fb508",
+    "backend_sha256": "6ac0342e341e5fd006eeb4f72ad53cb3997ef7ddb52376ce6b8eacd7e3e8b1c6",
+    "recipe_sha256": "9b87f6a61af2d572090c4f58a5035e72f5c4b054aef8afbd7e39d8a216352efb",
+    "policy": {
+      "id": "madlad7b-bt-sentence-beam4-dual-score-v2",
+      "segmentation": "sentence-first-existing-generic-boundaries-v2",
+      "segment_characters": 200,
+      "segment_input_tokens": 256,
+      "reverse_input_tokens": 1024,
+      "beam_size": 4,
+      "num_hypotheses": 4,
+      "max_input_length": 0,
+      "return_end_token": true,
+      "return_scores": true,
+      "max_decoding_length": "min(768,max(64,3*segment_input_tokens))",
+      "forward_weight": 0.5,
+      "reverse_weight": 0.5,
+      "normalization": "mean native per-token log-probabilities including one EOS",
+      "tie_break": "first original native candidate index",
+      "scoring_batch_size": 1,
+      "aggregate_selected_output_tokens": 4096,
+      "sampling": false,
+      "output_repair": false
+    }
+  },
+  "actual": {
+    "qualifier": "1219121569a63db6ded6cef8d45a8ae95dc2383a",
+    "tree": "b2431403848c4d13834400bce541cd1f7725d6c0",
+    "run_id": 47521320880,
+    "job_id": 145678115744,
+    "attempt": 1
+  },
+  "coverage": {
+    "short_cases": 64,
+    "directions": [
+      "en-to-uk",
+      "uk-to-en"
+    ],
+    "note_sources": 2,
+    "long_sources": 2,
+    "source_parts": 464,
+    "export_files": 14,
+    "provider_posts": 93,
+    "retained_wire": 94,
+    "native_generation_calls": 328,
+    "native_scoring_calls": 2624
+  },
+  "semantic_review": "INDEPENDENT_COMPLETE_SOURCE_AND_OUTPUT_REVIEW_PASS",
+  "prior_failed_results": "PRESERVED_SEPARATELY_NOT_RELABELLED",
+  "owner": {
+    "release_id": 470403914,
+    "tag": "resonance-owner-47532934929-1-d27b4b2d",
+    "container_commit": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/releases/tag/untagged-75c896e2f036e6338288",
+    "publication": "PASS_GUARDED_PRIVATE_DRAFT_AND_GENUINE_ANONYMOUS404",
+    "publication_evidence": {
+      "bytes": 255755,
+      "git_blob": "69e22d5766c5434477fc9f0839ea9566053bde2a",
+      "path": "carr-library/packaging/final-setup-evidence/translation/private-publication.json",
+      "sha256": "13b58d3c4afa04c1efc452fe6d7893a9be757d23916e7bc8254df125fa77c9f4"
+    }
+  },
+  "evidence": {
+    "actual_wire_and_runtime": {
+      "bytes": 2674199,
+      "git_blob": "c182e5a290936f5be533ae1718a3d4efb7e6cd6d",
+      "path": "carr-library/packaging/final-setup-evidence/translation/actual-wire-and-runtime.json",
+      "sha256": "fcc5eea5f1a0b5f722526d6fb3949c94cb36dd60f1b4566bdcb9fc7e4033aa81"
+    },
+    "all14_exports": {
+      "bytes": 743980,
+      "git_blob": "862e3727ecc56808a3c3c733722a06237a357401",
+      "path": "carr-library/packaging/final-setup-evidence/translation/all14-exports.json",
+      "sha256": "47919705944dff1f237e390bc8cf7044c40a0150e081739bdfea63cfdbd829c2"
+    },
+    "both_long_source_output": {
+      "bytes": 744009,
+      "git_blob": "356b7ff742f0baa7a3dd9c1493551d413da6f0d4",
+      "path": "carr-library/packaging/final-setup-evidence/translation/both-long-source-output.json",
+      "sha256": "e7c2630545f839858b97700947951200761e9c6a2c5368575e4aef6e94e08e70"
+    },
+    "full64_source_output": {
+      "bytes": 410345,
+      "git_blob": "db935fdefcbcc5e7813089a539f0bca4c230b92f",
+      "path": "carr-library/packaging/final-setup-evidence/translation/full64-source-output.json",
+      "sha256": "56d2f9f2024dddb02a492991413a37dcc52e3eab959edad9f306d47439d45c4e"
+    },
+    "private_publication": {
+      "bytes": 255755,
+      "git_blob": "69e22d5766c5434477fc9f0839ea9566053bde2a",
+      "path": "carr-library/packaging/final-setup-evidence/translation/private-publication.json",
+      "sha256": "13b58d3c4afa04c1efc452fe6d7893a9be757d23916e7bc8254df125fa77c9f4"
+    },
+    "review_en_to_uk": {
+      "bytes": 507519,
+      "git_blob": "c6c86ee89ae7d47883531534aa344b568d42b094",
+      "path": "carr-library/packaging/final-setup-evidence/translation/review-en-to-uk.json",
+      "sha256": "b303339b8be686d06b42878049286252c69de8279b4b029a244b5a27b4ce3f0e"
+    },
+    "review_uk_to_en": {
+      "bytes": 506159,
+      "git_blob": "af99e22de66ee77a211982d12067f098aec8e324",
+      "path": "carr-library/packaging/final-setup-evidence/translation/review-uk-to-en.json",
+      "sha256": "d5d9bedb24f771928a5259d2750c9ca72e1632ad28d7ddeee214836db0401b2d"
+    }
+  }
+}
