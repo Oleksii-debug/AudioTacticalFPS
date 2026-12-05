@@ -33,8 +33,8 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def generate(root, per_format):
-    valid = len(FORMATS) * per_format
+def generate(root, per_format, *, extra_txt=0):
+    valid = len(FORMATS) * per_format + extra_txt
     root.mkdir()
     authority = {}
     examples = {}
@@ -65,6 +65,13 @@ def generate(root, per_format):
             assert h not in authority
             authority[h] = (kind, marker)
             examples.setdefault(kind, path)
+    for index in range(extra_txt):
+        path = root / f'extra-{index}-ї.txt'
+        marker = f'rescrashextratxt{index}'
+        path.write_text(marker + ' Ґанок, knižnica.', encoding='utf-8')
+        h = digest(path)
+        assert h not in authority
+        authority[h] = ('txt', marker)
     duplicates = root / 'zz-дублікати'
     duplicates.mkdir()
     for kind, path in examples.items():
@@ -216,12 +223,17 @@ def verify_scope(app, scope, cols, final, authority, *, edition_scoped=False, ch
     return expected_editions, expected_revisions
 
 
-@pytest.mark.parametrize('per_format', (12, 24, 48))
+@pytest.mark.parametrize('per_format', (1248,) if os.environ.get('RES10_FULL_PUBLICATION') == '1'
+                         else (12, 24, 48))
 def test_process_death_mixed_corpus(tmp_path, per_format):
-    valid = len(FORMATS) * per_format
+    extra_txt = 2 if per_format == 1248 else 0
+    valid = len(FORMATS) * per_format + extra_txt
     started = time.monotonic()
     source = tmp_path / 'Матеріали-č'
-    authority, originals = generate(source, per_format)
+    authority, originals = generate(source, per_format, extra_txt=extra_txt)
+    assert len(authority) == valid and len(originals) == valid + 6
+    formats = dict.fromkeys(FORMATS, per_format)
+    formats['txt'] += extra_txt
     app = LibraryApp(tmp_path / 'Бібліотеки-ľ')
     scopes = [app.create_workspace('Перша незалежна бібліотека'),
               app.create_workspace('Druhá nezávislá knižnica')]
@@ -230,7 +242,7 @@ def test_process_death_mixed_corpus(tmp_path, per_format):
     report = {'source': 'public batch/worker import; synthetic; no UI or app installation',
               'unique_documents': valid, 'original_files': len(originals),
               'workspaces': len(scopes), 'collections_per_workspace': 2,
-              'formats': dict.fromkeys(FORMATS, per_format), 'scopes': []}
+              'formats': formats, 'scopes': []}
     identities = []
     output = os.environ.get('RES10_CRASH_REPORT')
     phase_path = None
@@ -317,7 +329,7 @@ def test_process_death_mixed_corpus(tmp_path, per_format):
         identities.append(ids)
         report['scopes'].append({'before_worker_crash': first, 'after_commit_crash': second,
             'same_request_and_revision': True, 'cancelled_after': 8, 'counts': final['counts'],
-            'verified_source_markers': valid, 'verified_txt_copies': per_format,
+            'verified_source_markers': valid, 'verified_txt_copies': formats['txt'],
             'search_scope': 'edition + per-format collection' if valid > 100 else 'collection',
             'catalog_metadata': 'PASS',
             'integrity': 'PASS', 'foreign_keys': 'PASS', 'idempotent_replay': 'PASS',
