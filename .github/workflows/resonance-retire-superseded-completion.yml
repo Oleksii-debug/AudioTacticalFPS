@@ -1,0 +1,23 @@
+# One-time supersession of the obsolete completion run on our original branch.
+# Current product source, producer and replacement completion refs stay unchanged.
+# This workflow executes no runner work and grants no token permissions.
+name: Retire obsolete owned Resonance completion
+
+on:
+  push:
+    branches: [docs/resonance-retire-completion-20261204]
+    paths: [.github/workflows/resonance-retire-superseded-completion.yml]
+
+permissions: {}
+
+concurrency:
+  group: resonance-product-completion-refs/heads/resonance/product-completion-20261204
+  cancel-in-progress: true
+
+jobs:
+  supersession-record:
+    name: No execution and no product qualification
+    if: ${{ false }}
+    runs-on: ubuntu-24.04
+    steps:
+      - run: exit 1
