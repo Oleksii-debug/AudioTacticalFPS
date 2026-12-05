@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "review_scope": "original artifact/source binding, native Windows environment rejection and all23 unchanged-body cases",
+  "run_id": 47537719825,
+  "job_id": 145728784568,
+  "artifact_id": 15940656286,
+  "source_commit": "5e9d161909c7ce3b96195825da8d0dbb55b18788",
+  "control_commit": "a2b242eed20b5300556623941cc4ac3bd6d954b2",
+  "original_zip_bytes": 34593,
+  "original_zip_sha256": "20b38ed7ac85de29364c59989e5fb2d8542b0dc766cab8384cf208cd8c29d83e",
+  "zip_members": 20,
+  "member_hashes_checked": 19,
+  "crc": "PASS",
+  "native_old_node_utf16_units": 1000093,
+  "native_old_assignment_utf16_units_with_nul": 1000122,
+  "native_rejection": {
+    "type": "ValueError",
+    "errno": null,
+    "winerror": null
+  },
+  "native_short_assignment_accepted": true,
+  "environment_restored": true,
+  "original_collected": 23,
+  "baseline_tests_executed": false,
+  "corrected_passed": 23,
+  "failed": 0,
+  "skipped": 0,
+  "preserved_original_ids": 22,
+  "new_nodeid": "tests/reader/test_res02_desk_admission.py::test_invalid_digest_is_not_transferred_to_python[oversized-digest]",
+  "strict_driver_seconds": 0.59,
+  "cli_seconds": 0.6981529,
+  "module_log_sha256": "99fc53ae3bef1cd941ed14d4bda9429b91ecbe0ed5240a61a521d5489bccded0",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.20348-SP0",
+  "identity_files": {
+    "scripts/ci_check.py": {
+      "git_blob": "daae210d5b34f516da18a874d323db65fcafeb25",
+      "bytes": 25463,
+      "sha256": "2db70d005abe65cdc9ad05cfccb64da8ac9274e85a08ce2d5d0428ea6565ba53"
+    },
+    "packaging/windows-cp311.lock": {
+      "git_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "bytes": 34447,
+      "sha256": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c"
+    },
+    "packaging/prepare_ffmpeg_runtime.py": {
+      "git_blob": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+      "bytes": 9055,
+      "sha256": "d14ec8d07b4b6d6ad07674b270ef6c887c7add6655042c865c50cb0cee24992e"
+    },
+    "src/carr_library/audio/runtime.py": {
+      "git_blob": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088",
+      "bytes": 18264,
+      "sha256": "f9febdfd4d2850ca62507b5b58ee1a6c66e5064b01da3b99d067478793eb565b"
+    },
+    "tests/reader/test_res02_desk_admission.py": {
+      "git_blob": "3cb27ed6d75e744f0026d1299a78d5dfae654b6f",
+      "bytes": 6830,
+      "sha256": "7ada393e93bb08e492359f4e8bf70db19f3be89681b2fb0c92678e08f7f5de47"
+    }
+  },
+  "evidence_limits": {
+    "junit": "XML_NOT_RETAINED_BY_UNCHANGED_DRIVER",
+    "original_16_module_diagnostic": "SEPARATE_RUN_NOT_RELABELLED",
+    "reader_acceptance": "NOT_RUN",
+    "all_16_aggregate_acceptance": "NOT_EVALUATED",
+    "nvda": "NOT_RUN",
+    "application_installation": "NOT_RUN",
+    "release_build": "NOT_RUN"
+  }
+}
