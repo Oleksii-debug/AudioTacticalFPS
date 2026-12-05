@@ -1,0 +1,161 @@
+RUN: required suite: tests/search/test_res11_large_catalog_complete.py
+PASS: isolated installed package bytes match this exact source checkout; 489 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-final-installed-0078/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res11-final-source-0078/carr-library
+configfile: pyproject.toml
+collecting ... collected 28 items
+
+tests/search/test_res11_large_catalog_complete.py::test_complete_literal_finds_last_catalog_edition_with_exact_source[phrase-501] PASSED [  3%]
+tests/search/test_res11_large_catalog_complete.py::test_complete_literal_finds_last_catalog_edition_with_exact_source[phrase-601] PASSED [  7%]
+tests/search/test_res11_large_catalog_complete.py::test_complete_literal_finds_last_catalog_edition_with_exact_source[word-501] PASSED [ 10%]
+tests/search/test_res11_large_catalog_complete.py::test_complete_literal_finds_last_catalog_edition_with_exact_source[word-601] PASSED [ 14%]
+tests/search/test_res11_large_catalog_complete.py::test_complete_literal_finds_last_catalog_edition_with_exact_source[terms-501] PASSED [ 17%]
+tests/search/test_res11_large_catalog_complete.py::test_complete_literal_finds_last_catalog_edition_with_exact_source[terms-601] PASSED [ 21%]
+tests/search/test_res11_large_catalog_complete.py::test_complete_literal_finds_last_catalog_edition_with_exact_source[advanced-501] PASSED [ 25%]
+tests/search/test_res11_large_catalog_complete.py::test_complete_literal_finds_last_catalog_edition_with_exact_source[advanced-601] PASSED [ 28%]
+tests/search/test_res11_large_catalog_complete.py::test_exactly_five_hundred_keeps_the_existing_id_route[500] PASSED [ 32%]
+tests/search/test_res11_large_catalog_complete.py::test_catalog_filters_are_retained_beyond_five_hundred[collection] PASSED [ 35%]
+tests/search/test_res11_large_catalog_complete.py::test_catalog_filters_are_retained_beyond_five_hundred[title] PASSED [ 39%]
+tests/search/test_res11_large_catalog_complete.py::test_catalog_filters_are_retained_beyond_five_hundred[author] PASSED [ 42%]
+tests/search/test_res11_large_catalog_complete.py::test_catalog_filters_are_retained_beyond_five_hundred[language] PASSED [ 46%]
+tests/search/test_res11_large_catalog_complete.py::test_catalog_filters_are_retained_beyond_five_hundred[edition] PASSED [ 50%]
+tests/search/test_res11_large_catalog_complete.py::test_global_literal_order_limit_and_exact_edition_remain_stable PASSED [ 53%]
+tests/search/test_res11_large_catalog_complete.py::test_ranked_complete_search_keeps_its_existing_scope_contract[thematic] PASSED [ 57%]
+tests/search/test_res11_large_catalog_complete.py::test_ranked_complete_search_keeps_its_existing_scope_contract[semantic] PASSED [ 60%]
+tests/search/test_res11_large_catalog_complete.py::test_complete_literal_budget_covers_all_sources_before_limit[MAX_PAGES] PASSED [ 64%]
+tests/search/test_res11_large_catalog_complete.py::test_complete_literal_budget_covers_all_sources_before_limit[MAX_CHARS] PASSED [ 67%]
+tests/search/test_res11_large_catalog_complete.py::test_late_scan_control_failure_keeps_previous_results_and_allows_retry[stop] PASSED [ 71%]
+tests/search/test_res11_large_catalog_complete.py::test_late_scan_control_failure_keeps_previous_results_and_allows_retry[callback-error] PASSED [ 75%]
+tests/search/test_res11_large_catalog_complete.py::test_large_catalog_and_source_search_share_one_wal_snapshot PASSED [ 78%]
+tests/search/test_res11_large_catalog_complete.py::test_large_scope_still_reauthorizes_archived_and_foreign_collections PASSED [ 82%]
+tests/search/test_res11_large_catalog_complete.py::test_federated_complete_search_reuses_large_catalog_service PASSED [ 85%]
+tests/search/test_res11_large_catalog_complete.py::test_catalog_route_validates_nonmatching_source_after_five_hundred[digest] PASSED [ 89%]
+tests/search/test_res11_large_catalog_complete.py::test_catalog_route_validates_nonmatching_source_after_five_hundred[locator] PASSED [ 92%]
+tests/search/test_res11_large_catalog_complete.py::test_catalog_route_validates_nonmatching_source_after_five_hundred[asset] PASSED [ 96%]
+tests/search/test_res11_large_catalog_complete.py::test_actual_mixed_imports_are_searchable_in_the_large_complete_scope PASSED [100%]
+
+--- generated xml file: /tmp/res11-final-test-tmp/carr-ci-lceuh5l8/junit.xml ---
+============================= slowest 5 durations ==============================
+2.92s call     tests/search/test_res11_large_catalog_complete.py::test_actual_mixed_imports_are_searchable_in_the_large_complete_scope
+1.40s setup    tests/search/test_res11_large_catalog_complete.py::test_complete_literal_finds_last_catalog_edition_with_exact_source[word-601]
+1.39s setup    tests/search/test_res11_large_catalog_complete.py::test_complete_literal_finds_last_catalog_edition_with_exact_source[phrase-601]
+1.30s setup    tests/search/test_res11_large_catalog_complete.py::test_catalog_filters_are_retained_beyond_five_hundred[collection]
+1.29s setup    tests/search/test_res11_large_catalog_complete.py::test_catalog_filters_are_retained_beyond_five_hundred[title]
+============================= 28 passed in 32.99s ==============================
+PASS: tests/search/test_res11_large_catalog_complete.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=33.42
+RUN: required suite: tests/search/test_res11_literal_admission.py
+PASS: isolated installed package bytes match this exact source checkout; 489 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-final-installed-0078/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res11-final-source-0078/carr-library
+configfile: pyproject.toml
+collecting ... collected 34 items
+
+tests/search/test_res11_literal_admission.py::test_exact_quotation[\u0456\u0441\u0442\u043e\u0440\u0438\u0447\u043d\u0430 \u043f\u0430\u043c\u2019\u044f\u0442\u044c-expected0] PASSED [  2%]
+tests/search/test_res11_literal_admission.py::test_exact_quotation[STRASSE-expected1] PASSED [  5%]
+tests/search/test_res11_literal_admission.py::test_exact_quotation[caf\xe9-expected2] PASSED [  8%]
+tests/search/test_res11_literal_admission.py::test_exact_quotation[archival evidence-expected3] PASSED [ 11%]
+tests/search/test_res11_literal_admission.py::test_exact_quotation[arch\xedv-expected4] PASSED [ 14%]
+tests/search/test_res11_literal_admission.py::test_exact_quotation[Historical memory-expected5] PASSED [ 17%]
+tests/search/test_res11_literal_admission.py::test_exact_quotation[historical memory archival-expected6] PASSED [ 20%]
+tests/search/test_res11_literal_admission.py::test_exact_quotation[chemistry-expected7] PASSED [ 23%]
+tests/search/test_res11_literal_admission.py::test_exact_quotation[cafe-expected8] PASSED [ 26%]
+tests/search/test_res11_literal_admission.py::test_exact_quotation[fiction-expected9] PASSED [ 29%]
+tests/search/test_res11_literal_admission.py::test_exact_quotation[\u0410\u0440\u0445\u0456\u0432 \u0456\u0441\u0442\u043e\u0440\u0438\u0447\u043d\u0430-expected10] PASSED [ 32%]
+tests/search/test_res11_literal_admission.py::test_terms_after_nul PASSED [ 35%]
+tests/search/test_res11_literal_admission.py::test_locators PASSED       [ 38%]
+tests/search/test_res11_literal_admission.py::test_logical_segment_rejects_printed_label PASSED [ 41%]
+tests/search/test_res11_literal_admission.py::test_blank_cancelled[phrase] PASSED [ 44%]
+tests/search/test_res11_literal_admission.py::test_blank_cancelled[word] PASSED [ 47%]
+tests/search/test_res11_literal_admission.py::test_blank_cancelled[terms] PASSED [ 50%]
+tests/search/test_res11_literal_admission.py::test_blank_cancelled[advanced] PASSED [ 52%]
+tests/search/test_res11_literal_admission.py::test_cancelled_during_normalization PASSED [ 55%]
+tests/search/test_res11_literal_admission.py::test_empty_advanced PASSED [ 58%]
+tests/search/test_res11_literal_admission.py::test_empty_normal[phrase] PASSED [ 61%]
+tests/search/test_res11_literal_admission.py::test_empty_normal[word] PASSED [ 64%]
+tests/search/test_res11_literal_admission.py::test_empty_normal[terms] PASSED [ 67%]
+tests/search/test_res11_literal_admission.py::test_workspace_rejected_before_sql[w\x00suffix] PASSED [ 70%]
+tests/search/test_res11_literal_admission.py::test_workspace_rejected_before_sql[\ud800] PASSED [ 73%]
+tests/search/test_res11_literal_admission.py::test_workspace_rejected_before_sql[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 76%]
+tests/search/test_res11_literal_admission.py::test_edition_rejected_before_sql[e1\x00suffix] PASSED [ 79%]
+tests/search/test_res11_literal_admission.py::test_edition_rejected_before_sql[\ud800] PASSED [ 82%]
+tests/search/test_res11_literal_admission.py::test_edition_rejected_before_sql[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 85%]
+tests/search/test_res11_literal_admission.py::test_invalid_cancellation[] PASSED [ 88%]
+tests/search/test_res11_literal_admission.py::test_invalid_cancellation[memory] PASSED [ 91%]
+tests/search/test_res11_literal_admission.py::test_invalid_file_cancellation PASSED [ 94%]
+tests/search/test_res11_literal_admission.py::test_filter_isolation PASSED [ 97%]
+tests/search/test_res11_literal_admission.py::test_digest_failure_not_suppressed PASSED [100%]
+
+--- generated xml file: /tmp/res11-final-test-tmp/carr-ci-hj0x648i/junit.xml ---
+============================= slowest 5 durations ==============================
+0.00s call     tests/search/test_res11_literal_admission.py::test_exact_quotation[\u0456\u0441\u0442\u043e\u0440\u0438\u0447\u043d\u0430 \u043f\u0430\u043c\u2019\u044f\u0442\u044c-expected0]
+0.00s setup    tests/search/test_res11_literal_admission.py::test_exact_quotation[\u0456\u0441\u0442\u043e\u0440\u0438\u0447\u043d\u0430 \u043f\u0430\u043c\u2019\u044f\u0442\u044c-expected0]
+0.00s call     tests/search/test_res11_literal_admission.py::test_locators
+0.00s call     tests/search/test_res11_literal_admission.py::test_filter_isolation
+0.00s call     tests/search/test_res11_literal_admission.py::test_exact_quotation[Historical memory-expected5]
+============================== 34 passed in 0.09s ==============================
+PASS: tests/search/test_res11_literal_admission.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56
+RUN: required suite: tests/search/test_res11_literal_control_signals.py
+PASS: isolated installed package bytes match this exact source checkout; 489 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-final-installed-0078/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/res11-final-source-0078/carr-library
+configfile: pyproject.toml
+collecting ... collected 41 items
+
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-direct-index-CREATE VIRTUAL TABLE] PASSED [  2%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-direct-index-INSERT INTO scoped] PASSED [  4%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-direct-index-SELECT rowid FROM scoped] PASSED [  7%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-file-source-PRAGMA foreign_keys] PASSED [  9%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-file-source-SELECT id,workspace] PASSED [ 12%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-file-index-CREATE VIRTUAL TABLE] PASSED [ 14%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-file-index-INSERT INTO scoped] PASSED [ 17%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-file-index-SELECT rowid FROM scoped] PASSED [ 19%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-direct-index-CREATE VIRTUAL TABLE] PASSED [ 21%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-direct-index-INSERT INTO scoped] PASSED [ 24%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-direct-index-SELECT rowid FROM scoped] PASSED [ 26%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-file-source-PRAGMA foreign_keys] PASSED [ 29%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-file-source-SELECT id,workspace] PASSED [ 31%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-file-index-CREATE VIRTUAL TABLE] PASSED [ 34%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-file-index-INSERT INTO scoped] PASSED [ 36%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-file-index-SELECT rowid FROM scoped] PASSED [ 39%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-direct-index-CREATE VIRTUAL TABLE] PASSED [ 41%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-direct-index-INSERT INTO scoped] PASSED [ 43%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-direct-index-SELECT rowid FROM scoped] PASSED [ 46%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-file-source-PRAGMA foreign_keys] PASSED [ 48%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-file-source-SELECT id,workspace] PASSED [ 51%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-file-index-CREATE VIRTUAL TABLE] PASSED [ 53%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-file-index-INSERT INTO scoped] PASSED [ 56%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-file-index-SELECT rowid FROM scoped] PASSED [ 58%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-direct-index-CREATE VIRTUAL TABLE] PASSED [ 60%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-direct-index-INSERT INTO scoped] PASSED [ 63%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-direct-index-SELECT rowid FROM scoped] PASSED [ 65%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-file-source-PRAGMA foreign_keys] PASSED [ 68%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-file-source-SELECT id,workspace] PASSED [ 70%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-file-index-CREATE VIRTUAL TABLE] PASSED [ 73%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-file-index-INSERT INTO scoped] PASSED [ 75%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-file-index-SELECT rowid FROM scoped] PASSED [ 78%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-direct-index-CREATE VIRTUAL TABLE] PASSED [ 80%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-direct-index-INSERT INTO scoped] PASSED [ 82%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-direct-index-SELECT rowid FROM scoped] PASSED [ 85%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-file-source-PRAGMA foreign_keys] PASSED [ 87%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-file-source-SELECT id,workspace] PASSED [ 90%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-file-index-CREATE VIRTUAL TABLE] PASSED [ 92%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-file-index-INSERT INTO scoped] PASSED [ 95%]
+tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-file-index-SELECT rowid FROM scoped] PASSED [ 97%]
+tests/search/test_res11_literal_control_signals.py::test_unrelated_sql_failure_is_not_relabelled PASSED [100%]
+
+--- generated xml file: /tmp/res11-final-test-tmp/carr-ci-tb7q9by3/junit.xml ---
+============================= slowest 5 durations ==============================
+0.00s call     tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-file-index-SELECT rowid FROM scoped]
+0.00s call     tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-file-index-SELECT rowid FROM scoped]
+0.00s call     tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-file-index-SELECT rowid FROM scoped]
+0.00s call     tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-file-index-SELECT rowid FROM scoped]
+0.00s call     tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-file-index-INSERT INTO scoped]
+============================== 41 passed in 0.13s ==============================
+PASS: tests/search/test_res11_literal_control_signals.py: junit_passed=41, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.39
+Required suites complete: 3; passed=3; failed=0
