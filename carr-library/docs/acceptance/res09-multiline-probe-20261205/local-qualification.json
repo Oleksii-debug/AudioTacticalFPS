@@ -1,0 +1,429 @@
+{
+  "schema": "res09-multiline-local-qualification/1",
+  "base_commit": "97ccbc2b8aeac862bb2e81aa0a94d4719dacd247",
+  "published_commit": "dca419dceb934add1163c4c3bf43f7caf85af32c",
+  "root_tree": "096da7ae23498ec9ef5f6126c74f9b69dac0aacb",
+  "local_source": {
+    "commit": "56f818998fd2681ea007f9fa6124555382f076b6",
+    "python": "3.12.16",
+    "platform": "Linux",
+    "command": [
+      "python",
+      "scripts/ci_check.py",
+      "--jobs",
+      "2",
+      "tests/assistant/test_res09_chunk_separators.py",
+      "tests/assistant/test_res09_join_consumers.py",
+      "tests/assistant/test_res09_runtime_probe.py",
+      "tests/assistant/test_res09_probe_export_binding.py",
+      "tests/assistant/test_res09_cli_boundaries.py",
+      "tests/assistant/test_res09_export_payload_integrity.py",
+      "tests/assistant/test_res09_export_folder_binding.py",
+      "tests/assistant/test_res09_structured_export_cancellation.py",
+      "tests/assistant/test_res09_inventory_case_boundaries.py",
+      "tests/assistant/test_res09_literal_reconciliation.py",
+      "tests/assistant/test_res09_plain_identifiers.py",
+      "tests/assistant/test_res09_local_detection_receipts.py",
+      "tests/assistant/test_res09_inline_literals.py",
+      "tests/assistant/test_res09_autolink_literals.py",
+      "tests/assistant/test_translation_markdown_boundaries.py",
+      "tests/assistant/test_res09_section_receipts.py",
+      "tests/assistant/test_translation_local_wire.py",
+      "tests/assistant/test_translation.py",
+      "tests/assistant/test_translation_advanced.py",
+      "tests/assistant/test_translation_structure.py",
+      "tests/assistant/test_translation_multiline_paragraphs.py",
+      "tests/assistant/test_translation_retained_page_fences.py",
+      "tests/assistant/test_res09_probe_current_export.py",
+      "tests/assistant/test_res09_structure_job_compatibility.py",
+      "tests/assistant/test_res09_resume_admission.py",
+      "tests/ui/test_translation_locale.py",
+      "tests/ui/test_res15_translation_lifecycle.py",
+      "tests/ui/test_res09_dialog_admission.py",
+      "tests/ui/test_translation_dialog.py",
+      "tests/ui/test_translation_advanced.py",
+      "tests/assistant/test_res09_quality_cases.py",
+      "tests/assistant/test_res09_quality_capture.py",
+      "tests/assistant/test_res09_quality_literal_slices.py",
+      "tests/assistant/test_res09_local_header_budget.py",
+      "tests/assistant/test_res09_observer_schema.py",
+      "tests/assistant/test_res09_wire_response_binding.py",
+      "tests/assistant/test_res09_archive_pair_cli.py",
+      "tests/assistant/test_res09_archive_pair_freshness.py",
+      "tests/assistant/test_res09_archive_pair_content.py",
+      "tests/assistant/test_res09_installed_ci.py",
+      "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+      "tests/assistant/test_res09_literal_cancellation.py",
+      "tests/assistant/test_res09_escaped_backticks.py",
+      "tests/assistant/test_res09_escaped_shared_index.py"
+    ],
+    "module_count": 44,
+    "passed": 2692,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_seconds": 19.995,
+    "files_unchanged": true,
+    "files_sha256": {
+      "src/carr_library/assistant/translation_structure.py": "137daafb32e9532c5f926793df54c03c44b734e43d501124d54f064373e69f4c",
+      "scripts/res09_local_runtime_probe.py": "be9f03b9d69376f845b71d3386412db9107477073de36cc066feedf06061056f",
+      "tests/assistant/test_res09_chunk_separators.py": "2b614931a3cce757b51472f5198f35179652b59b0d06ce5c9bc487c1c94fc22f",
+      "tests/assistant/test_res09_join_consumers.py": "48ced769d8f62f6f0fa2fd11e84c6411beb665200aa4f61d71bc43a801eb66d0",
+      "tests/assistant/test_res09_runtime_probe.py": "2ddf7979c1fde59fbed864b24bb92ba816981127e987f9c3b20423228aece9be",
+      "tests/assistant/test_res09_probe_export_binding.py": "ecc25ebf75d8c7e7631257ac3dbc352d23167609e6d4bb353f6976e49520c153",
+      "tests/assistant/test_res09_cli_boundaries.py": "bf2fe9072a1b00ae2e1c81311de998ac7dcc8ba562e5fa38f8f63d3ad84135ab",
+      "tests/assistant/test_res09_export_payload_integrity.py": "4a6c8249a5607eb6e39e2fc586122c6b6e3a956391113c148f3b5ae471e47aa6",
+      "tests/assistant/test_res09_export_folder_binding.py": "6f83220af7ab99962f83a8f0d18e563d3f1842e796c54e6e6cf026d3aa44248d",
+      "tests/assistant/test_res09_structured_export_cancellation.py": "6d131afbb36024cd1019598ccab1b8d2767e37a93bed3fbd5332e66378928264",
+      "tests/assistant/test_res09_inventory_case_boundaries.py": "8d807a7d94a20771df57de466e1a88714842a9142b196af5416061d23116dbf6",
+      "tests/assistant/test_res09_literal_reconciliation.py": "7100b03b2c1ada923638645ea2dfbb547e081c972f415cdc343a8089353d2630",
+      "tests/assistant/test_res09_plain_identifiers.py": "8ab41caadb3f241f58d7dd55aafa9d37f8e5eaf25b12fe0d886c17c395c3678e",
+      "tests/assistant/test_res09_local_detection_receipts.py": "7f52363a41bf951b32810fbc9b27c65cde7779003b533781bae99e1d8d9f7513",
+      "tests/assistant/test_res09_inline_literals.py": "562c3d83f4e207f2a5150455da868284c95c45f34a51a35c46514127cbb037da",
+      "tests/assistant/test_res09_autolink_literals.py": "2cc2eebe6e8a2413fe77e697879a0ec6f15655cd28a3134e0b617f9309f35cd4",
+      "tests/assistant/test_translation_markdown_boundaries.py": "972f263bb4fb7d31d539895d2cdbc247930d61836e1220d0380bc6e76a03f7d8",
+      "tests/assistant/test_res09_section_receipts.py": "8124a5354597e1b8b47d43a4c7b69c8407b6ea8927afc19c8e9ecd079e6bd354",
+      "tests/assistant/test_translation_local_wire.py": "2ac2bbb95b320f91d2c23b3da6e56aa4589ada8036ab99f8667627aeca81e97c",
+      "tests/assistant/test_translation.py": "c5678d03d359773bff0e290b956ef5c3cfe2d5fed195a5f5ee0876496a732827",
+      "tests/assistant/test_translation_advanced.py": "feacf3382a4c09b56a0e39fca74058fb66676c46f25a12ebb6ea0c8ea980bc2b",
+      "tests/assistant/test_translation_structure.py": "7b0b0d0a09660a14a48c388e49d3346241a42d21d3557edc13101b86c5bf5dac",
+      "tests/assistant/test_translation_multiline_paragraphs.py": "1b21ff1abce880c82b23fdfea1fb874d660247ff6fe47b9197b26c34e204f3e7",
+      "tests/assistant/test_translation_retained_page_fences.py": "04fd9e6042876aee7a76f1eaa77f4ca837975e5077763b1a48023d7b380d57ba",
+      "tests/assistant/test_res09_probe_current_export.py": "19474734f93e2c4e85771fb54ecc08c4bdea41fe0dd0ce90f22020916d79b96e",
+      "tests/assistant/test_res09_structure_job_compatibility.py": "f5e2c849828f9cb7bc8ccc92f0fb6150a28afb6cb719c72e2b7728b183baeb21",
+      "tests/assistant/test_res09_resume_admission.py": "5ae2bbc564e37e1cd21ee7c5afa8d25d191d627df89a79a22ee308a68cc18794",
+      "tests/ui/test_translation_locale.py": "d9ef2512ed0db86a7ec28102dd91cab89a1dd3c12abc43405991b3611a6920e8",
+      "tests/ui/test_res15_translation_lifecycle.py": "86d69ac7a12e9d797ce8c326ce020e0f6e3250eaabb65bbc3598943e1984dcba",
+      "tests/ui/test_res09_dialog_admission.py": "88b6ec6b5cb69c2141656c2cf7d7b221bc2d356354f3dbd885313e086984d84d",
+      "tests/ui/test_translation_dialog.py": "647036ea56a1569e5230ba6720d1624f295eac3cfd891b49d30bea4a13a76f29",
+      "tests/ui/test_translation_advanced.py": "cc53ead9437698e2c4e098aab55fb1ff4dd9667d08059ccc080e977988e21ec9",
+      "tests/assistant/test_res09_quality_cases.py": "06d70e8a2d4387893c4710eb1d94499a685f03ac8c977c94cf7e1e2a1c4fabae",
+      "tests/assistant/test_res09_quality_capture.py": "49b85d487a9722e83e5596c8426f14115249e2fb232e03ed7b6d023eb9285f55",
+      "tests/assistant/test_res09_quality_literal_slices.py": "4aea69f06bbb7be8657b521a2b8c1f5fa6a870d7532b7c2cdbb7ac42f3eea789",
+      "tests/assistant/test_res09_local_header_budget.py": "75446dba420e82ec687799e1e21c55d3d36662f2b0c5369ec884ceedc1160fc0",
+      "tests/assistant/test_res09_observer_schema.py": "5e69736097522aff08e6694036ace2615144e7426951470207bf098fb3a4b2e8",
+      "tests/assistant/test_res09_wire_response_binding.py": "3f4b4e42a7464971a96792a88d0952290a146d05ad6ee7cb1614a4329aecdfc0",
+      "tests/assistant/test_res09_archive_pair_cli.py": "e906a3970070273dbf1cdcf29f30938fefcb3bd3043178f4686a9a62fe1ea4f8",
+      "tests/assistant/test_res09_archive_pair_freshness.py": "bbc76568ee5180b5f0c4c35c6986f02c97ee2d9c12c40cd1d2a50e1b62fb91fc",
+      "tests/assistant/test_res09_archive_pair_content.py": "d500ab62c91ab5d4e66750faed38ce39bb6f90d341cf01394eaa04388bd5c043",
+      "tests/assistant/test_res09_installed_ci.py": "9e0177d4ed29af13cd0ad1c13fd70753124def92f71824fbef6bd7ebf0c58ba4",
+      "tests/assistant/test_res09_identifier_punctuation_boundary.py": "ff321e1d25f7625755bcd997be90e201c63d012b75f0449532479e1757afb58f",
+      "tests/assistant/test_res09_literal_cancellation.py": "41f1815c9183dd2de04b025b1a7d18d0da43660ed1d92954628ae6c4eb2d523d",
+      "tests/assistant/test_res09_escaped_backticks.py": "52dd209da54f38fb718e2fa4a8665addfecd1aed3b56cbe972f117e3d964c7df",
+      "tests/assistant/test_res09_escaped_shared_index.py": "159f456f08867f9e4fe4df8c007ab153b5505e8e000ce2dbe1df9c5fd5d1bb1e"
+    },
+    "results": [
+      {
+        "module": "tests/assistant/test_res09_join_consumers.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_runtime_probe.py",
+        "passed": 61,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_probe_export_binding.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_cli_boundaries.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_chunk_separators.py",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_export_folder_binding.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_structured_export_cancellation.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_inventory_case_boundaries.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_export_payload_integrity.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_literal_reconciliation.py",
+        "passed": 129,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_plain_identifiers.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_local_detection_receipts.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_inline_literals.py",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_translation_markdown_boundaries.py",
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_section_receipts.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_translation_local_wire.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_autolink_literals.py",
+        "passed": 662,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_translation.py",
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_translation_advanced.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_translation_structure.py",
+        "passed": 99,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_translation_retained_page_fences.py",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_translation_multiline_paragraphs.py",
+        "passed": 69,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_structure_job_compatibility.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_resume_admission.py",
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/ui/test_translation_locale.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/ui/test_res15_translation_lifecycle.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_probe_current_export.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/ui/test_res09_dialog_admission.py",
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/ui/test_translation_dialog.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/ui/test_translation_advanced.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_quality_capture.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_quality_cases.py",
+        "passed": 385,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_quality_literal_slices.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_local_header_budget.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_observer_schema.py",
+        "passed": 224,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_wire_response_binding.py",
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_archive_pair_freshness.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_archive_pair_cli.py",
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_archive_pair_content.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_literal_cancellation.py",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_escaped_backticks.py",
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_escaped_shared_index.py",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_installed_ci.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "loopback_before_canonical_intake": {
+    "total_passed": 121,
+    "results": [
+      {
+        "module": "tests/assistant/test_res09_gateway_loopback.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/loopback/test_translation_local_adapter.py",
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "module": "tests/loopback/test_translation_qwen_adapter.py",
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "model": "synthetic responses only",
+    "network": "numeric loopback only"
+  },
+  "original_logs": {
+    "final-source-result.json": {
+      "bytes": 18355,
+      "sha256": "640be6ec0f9a3930c03df4c6e543b5752b21f381a10ff19fe5d07857bd44cf00"
+    },
+    "final-source-union.log": {
+      "bytes": 464783,
+      "sha256": "c14a191da17f4aa4bda3fbbf6be8c6937e06d29f7dd901ace561fc6d04ba8d1a"
+    },
+    "loopback-union.log": {
+      "bytes": 81486,
+      "sha256": "4926e0ad6bf9e46970e353e1421dbfde95adc8199c3a170e8e9f4942d14d4c9e"
+    },
+    "loopback-baseline.log": {
+      "bytes": 72605,
+      "sha256": "929b67049442d4ac427b7540ba88401900efab17da82b2522e61d825461fc3f3"
+    }
+  },
+  "current_windows_linux_ci": "PENDING",
+  "real_model_inference": "NOT_RUN",
+  "linguistic_quality": "NOT_RUN",
+  "installed_product": "NOT_RUN",
+  "nvda": "NOT_RUN"
+}
