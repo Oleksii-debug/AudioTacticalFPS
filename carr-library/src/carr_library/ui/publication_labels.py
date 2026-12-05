@@ -48,6 +48,7 @@ _UK = {
     'Publication preparation cancelled.': 'Підготовку видання скасовано.',
     'No synchronized publication is loaded.': 'Синхронізоване видання не завантажено.',
     'Verifying audio and preparing the selected playback controls...': 'Перевірка звуку й підготовка вибраних параметрів відтворення...',
+    'Playback settings changed. Choose Play again to use the current settings.': 'Параметри відтворення змінилися. Натисніть «Відтворити» повторно, щоб застосувати поточні параметри.',
     'Stopping audio and waiting for preparation to release its files...': 'Зупинка звуку й очікування звільнення файлів підготовки...',
     'Stopped. The position is saved for these exact publication bytes.': 'Зупинено. Позицію збережено для цих точних байтів видання.',
     'Stopped. No synchronized publication is loaded; no reading position was saved.': 'Зупинено. Синхронізоване видання не завантажено; позицію читання не збережено.',
