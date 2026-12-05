@@ -1,0 +1,18 @@
+# Finite handoff for one freshly rechecked unstarted obsolete run 47569193154.
+# Group is the exact immutable original head; current PR replacements are separate.
+# The job is deliberately skipped; cancellation outcomes are read from Actions.
+name: RES15 finite queued handoff 2
+on:
+  push:
+    branches: ['diagnostics/res15-studio-superseded-unblock-20261205-c11']
+    paths: ['.github/workflows/res15-queued-handoff-2-c11.yml']
+permissions: {}
+concurrency:
+  group: ${{ (github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/diagnostics/res15-studio-superseded-unblock-20261205-c11' && github.event_name == 'push' && github.event.before == 'cfb4937f587b4a95ef22744b5ff2d3171aead8a1' && github.run_attempt == 1 && github.run_number == 1) && 'carr-managed-update-Oleksii-debug/AudioTacticalFPS-5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3' || format('res15-queued-2-noop-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/diagnostics/res15-studio-superseded-unblock-20261205-c11' && github.event_name == 'push' && github.event.before == 'cfb4937f587b4a95ef22744b5ff2d3171aead8a1' && github.run_attempt == 1 && github.run_number == 1 }}
+jobs:
+  no_runner_needed:
+    if: ${{ false }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: 'true'
