@@ -2,7 +2,7 @@ name: Resonance final recovery and audio regressions
 
 on:
   push:
-    branches: ['resonance/final-regressions-20261203', 'resonance/finish-canonical-guards-20261204']
+    branches: ['resonance/final-regressions-20261203', 'resonance/finish-canonical-guards-20261204', 'resonance/owner-l-content-regressions-20261205']
     paths:
       - 'carr-library/src/**'
       - 'carr-library/tests/**'
@@ -164,6 +164,11 @@ jobs:
             tests/research/test_academic_editions.py \
             tests/citations/test_bibliography_workbench.py \
             tests/citations/test_custom_workbench.py \
+            tests/audio/test_res01_named_openvoice_output_authority.py \
+            tests/security/test_controller.py \
+            tests/ui/test_audio_publication.py \
+            tests/test_res13_publication_dialog.py \
+            tests/ui/test_audio_native_probe_policy.py \
             2>&1 | tee final-regression-results/source-contracts.txt
       - name: Install the exact source wheel
         if: ${{ !cancelled() && steps.source.outcome == 'success' }}
@@ -220,7 +225,58 @@ jobs:
             tests/research/test_academic_editions.py \
             tests/citations/test_bibliography_workbench.py \
             tests/citations/test_custom_workbench.py \
+            tests/audio/test_res01_named_openvoice_output_authority.py \
+            tests/security/test_controller.py \
+            tests/ui/test_audio_publication.py \
+            tests/test_res13_publication_dialog.py \
+            tests/ui/test_audio_native_probe_policy.py \
             2>&1 | tee final-regression-results/installed-contracts.txt
+      - name: Prepare the exact installed native publication probe
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.installed.outcome == 'success' }}
+        id: publication_desktop
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: wxPython==4.2.4
+          python -m pip check
+          python -I -B -X utf8 - <<'PY' | tee final-regression-results/native-publication-origin.json
+          import hashlib
+          import importlib
+          import importlib.metadata as metadata
+          import json
+          from pathlib import Path
+          import subprocess
+          import sys
+          import sysconfig
+          import wx
+          assert sys.platform == 'win32' and metadata.version('wxPython') == '4.2.4'
+          project = Path.cwd().resolve(strict=True)
+          site = Path(sysconfig.get_path('purelib')).resolve(strict=True)
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert commit == (project / 'final-regression-results/tested-commit.txt').read_text().strip()
+          modules = {}
+          for name in ('carr_library', 'carr_library.ui.audio_publication',
+                       'carr_library.ui.studio_dialog_language'):
+              path = Path(importlib.import_module(name).__file__).resolve(strict=True)
+              assert path.is_relative_to(site / 'carr_library')
+              assert not path.is_relative_to(project / 'src')
+              relative = path.relative_to(site).as_posix()
+              raw = path.read_bytes()
+              expected = subprocess.check_output(['git', 'show', commit + ':carr-library/src/' + relative])
+              assert raw == expected == (project / 'src' / relative).read_bytes(), name
+              modules[name] = {'path': str(path), 'sha256': hashlib.sha256(raw).hexdigest()}
+          print(json.dumps({'status': 'PASS_INSTALLED_ORIGIN', 'source_commit': commit,
+                            'wxpython': metadata.version('wxPython'), 'wx': wx.version(),
+                            'modules': modules, 'native_gui': 'NOT_RUN'}, sort_keys=True))
+          PY
+      - name: Exercise the installed native publication metadata dialog
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.publication_desktop.outcome == 'success' }}
+        timeout-minutes: 3
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 scripts/windows_publication_smoke.py 2>&1 | Tee-Object 'final-regression-results/native-audiobook-metadata.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve original text evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

@@ -45,14 +45,17 @@ def local_voice(tmp_path, monkeypatch):
     return engine, stages
 
 
-@pytest.fixture
-def windows_stat_contract(monkeypatch):
-    """Use native Windows metadata there, its creation-time shape on POSIX.
+@pytest.fixture(params=['native-change-time', 'unchanged-change-time'])
+def windows_stat_contract(monkeypatch, request):
+    """Keep the ordinary Windows stat shape, with real or unchanged ChangeTime.
 
     The portable case retains real files, writes, readers and publication. Only
-    ordinary stat's creation-time field is held stable; a separate real POSIX
-    change time models the native Windows ChangeTime query. It is not a native
-    Windows execution claim.
+    ordinary stat's creation-time field is held stable. The native case uses
+    real Windows ChangeTime (POSIX ctime in the portable reproduction). The
+    unchanged case also holds that query stable: native Windows showed equal
+    ChangeTime despite an actual write and restored mtime. Neither timestamp
+    case may authorize bytes different from the admitted PCM. A POSIX run is
+    not a native Windows execution claim.
     """
     if os.name != 'nt':
         creation_times = {}
@@ -61,6 +64,9 @@ def windows_stat_contract(monkeypatch):
         change_time = lambda stream: os.fstat(stream.fileno()).st_ctime_ns
         monkeypatch.setattr(native_file_metadata, 'stream_change_time', change_time)
         monkeypatch.setattr(named, 'stream_change_time', change_time, raising=False)
+    if request.param == 'unchanged-change-time':
+        monkeypatch.setattr(native_file_metadata, 'stream_change_time', lambda stream: 7)
+        monkeypatch.setattr(named, 'stream_change_time', lambda stream: 7, raising=False)
 
 
 def at_publication_boundary(engine, stages, volume, boundary, monkeypatch, action):
@@ -113,15 +119,13 @@ def at_publication_boundary(engine, stages, volume, boundary, monkeypatch, actio
 def replace_pcm_preserving_stat(path):
     before = path.stat()
     identity = jobs.file_identity(before)
-    with jobs.verified_reader(path) as stream:
-        native_before = native_file_metadata.stream_change_time(stream)
     original = path.read_bytes()
     write_pcm(path, sample=b'\x21\x22')
     os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
     assert path.read_bytes() != original
     assert jobs.file_identity(path.stat()) == identity
-    with jobs.verified_reader(path) as stream:
-        assert native_file_metadata.stream_change_time(stream) != native_before
+    # Native ChangeTime is allowed to remain unchanged; the actual bytes and
+    # restored ordinary identity above are the mutation contract.
 
 
 @pytest.mark.parametrize('volume', [1, .5])
@@ -140,6 +144,40 @@ def test_named_rejects_restored_mtime_after_reader_close(
     engine, stages = local_voice
     cancelled, events = at_publication_boundary(
         engine, stages, volume, boundary, monkeypatch, replace_pcm_preserving_stat)
+    target = tmp_path / 'take.wav'
+    with pytest.raises((RuntimeError, ValueError), match='changed'):
+        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk',
+                          volume=volume, cancelled=cancelled)
+    assert len(events) == 1
+    assert not target.exists()
+    assert not stages[0].parent.exists()
+
+
+@pytest.mark.parametrize('volume', [1, .5])
+def test_named_content_binding_reaches_the_last_pcm_block(
+        local_voice, tmp_path, monkeypatch, windows_stat_contract, volume):
+    engine, stages = local_voice
+
+    def transfer(toolkit, recording, embedding, output, **kwargs):
+        # Exceeds a verification block; checking only a prefix must not pass.
+        write_pcm(output, frames=600000)
+        stages.append(output)
+
+    monkeypatch.setattr(named, 'transfer_voice_profile', transfer)
+
+    def replace_tail(path):
+        before = path.stat()
+        with path.open('r+b') as stream:
+            stream.seek(-1, os.SEEK_END)
+            last = stream.read(1)
+            stream.seek(-1, os.SEEK_END)
+            stream.write(bytes([last[0] ^ 1]))
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        assert jobs.file_identity(path.stat()) == jobs.file_identity(before)
+        return False
+
+    cancelled, events = at_publication_boundary(
+        engine, stages, volume, 'post-flush', monkeypatch, replace_tail)
     target = tmp_path / 'take.wav'
     with pytest.raises((RuntimeError, ValueError), match='changed'):
         engine.synthesize('Тест', target, voice=engine.voice_id, language='uk',
@@ -200,7 +238,7 @@ def test_named_output_unchanged_control(local_voice, tmp_path, volume):
     assert engine.synthesize('Тест', target, voice=engine.voice_id, language='uk', volume=volume) == target
     assert named._wave_info(target)['frames'] == 2400
     assert not stages[0].parent.exists()
-    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-6'
+    assert engine.cache_identity(engine.voice_id)['adapter'] == 'kx47-registered-voice-7'
 
 
 @pytest.mark.parametrize('volume', [1, .5])

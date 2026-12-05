@@ -7,7 +7,7 @@ import re
 from tempfile import TemporaryDirectory
 
 from ..native_file_metadata import stream_change_time
-from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
+from .engines import (MAX_PCM_BYTES, EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
                       _invoke, _number, _output, _wave_info)
 from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
                    file_identity, publish_noreplace, regular_file, verified_reader)
@@ -25,6 +25,29 @@ _PROFILE = 'profile.npz'
 _SHA = re.compile('[0-9a-f]{64}')
 _LANGUAGE = re.compile('[a-z]{2,3}(?:-[a-z0-9]{2,8})*')
 _MAX_LANGUAGES = 1024
+
+
+def _output_digest(stream, size):
+    """Hash the admitted bounded PCM without dispatching another observer.
+
+    A caller may change an earlier block from its next cancellation callback.
+    The final content sweep therefore has no callbacks; Stop is checked before
+    each sweep. The existing per-request PCM budget bounds both work and memory.
+    """
+    if not 0 < size <= MAX_PCM_BYTES + 4096:
+        raise ValueError('OpenVoice output changed outside its PCM budget.')
+    stream.seek(0)
+    checksum = sha256()
+    remaining = size
+    while remaining:
+        block = stream.read(min(1024 * 1024, remaining))
+        if not block:
+            raise ValueError('OpenVoice output changed during content verification.')
+        checksum.update(block)
+        remaining -= len(block)
+    if stream.read(1):
+        raise ValueError('OpenVoice output changed during content verification.')
+    return checksum.digest()
 
 
 def _locale(value):
@@ -247,7 +270,7 @@ class NamedOpenVoiceEngine:
         if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
             raise EngineUnavailable('The OpenVoice model changed. Prepare and review a new voice profile revision.')
         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
-                'adapter': 'kx47-registered-voice-6'}
+                'adapter': 'kx47-registered-voice-7'}
 
     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
         _cancelled(cancelled)
@@ -294,6 +317,7 @@ class NamedOpenVoiceEngine:
                         raise ValueError('OpenVoice gain changed output geometry.')
                     ready = adjusted
                     output_identity = _replacement_identity(adjusted_stat)
+                output_digest = _output_digest(output_reader, output_identity[2])
                 current, _, _, _ = self._selected(voice, cancelled)
                 if current.manifest_sha256 != manifest.manifest_sha256:
                     raise EngineUnavailable('The local voice registration changed during synthesis.')
@@ -301,15 +325,18 @@ class NamedOpenVoiceEngine:
                 if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
                     raise EngineUnavailable('The OpenVoice model changed during synthesis.')
             # Windows publication needs the readers closed for its writable
-            # flush and rename. Retain native ChangeTime across that interval:
-            # ordinary Windows stat identity contains creation time and can
-            # miss a same-size write whose mtime was restored by caller code.
+            # flush and rename. Retain the admitted digest across that interval:
+            # even native ChangeTime can stay equal after a same-size write
+            # whose mtime was restored. Recheck bytes after every caller callback
+            # used by the publisher, including its post-flush cancellation check.
             def publication_cancelled():
                 _cancelled(cancelled)
                 if _replacement_identity(regular_file(ready)) != output_identity:
                     raise ValueError('Publication stage changed before admission.')
                 with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
                     if stream_change_time(stream) != output_change_time:
+                        raise ValueError('OpenVoice output changed after validation.')
+                    if _output_digest(stream, output_identity[2]) != output_digest:
                         raise ValueError('OpenVoice output changed after validation.')
                 return False
 
