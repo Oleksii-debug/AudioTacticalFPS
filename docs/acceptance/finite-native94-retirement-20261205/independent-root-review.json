@@ -1,0 +1,36 @@
+{
+  "schema": "independent-native94-root-review/1",
+  "at": "2026-12-05T23:15:31.196Z",
+  "reviewer": "root",
+  "decision": "ACCEPT_SINGLE_SUPERSEDED_DIAGNOSTIC",
+  "workflow_sha256": "276211b0070eceebc3a94c9248407618c5fcd33509855f1d915bb7f82e23e89e",
+  "workflow_blob": "0f7b10687441cda5d14ae195df9964d58adbc6ad",
+  "candidate": "d2ccda310fffa0f4b74bbb846e605f924b91e476",
+  "branch": "evidence/retire-finite-native94-20261205",
+  "target": {
+    "run": 47574765744,
+    "job": 145845459730,
+    "head": "169e47050b45dc9e75ebfb4444a7b5e009c8b12d",
+    "branch": "evidence/res12-native-snapshot-70-24-20261205",
+    "group": "res15-owner-native-70-24-169e47050b45dc9e75ebfb4444a7b5e009c8b12d"
+  },
+  "protected_owner": {
+    "run": 47579430698,
+    "head": "c36269a6d02db726fda0b03150ab6b9961c232fd"
+  },
+  "protected_source": "aaccdd5f63ea6331143737bdf7e7168035bfd9b9",
+  "protected_carr": 47578124931,
+  "findings": [
+    "Root read full exact workflow: one immutable old diagnostic group, all three repository/ref/attempt1/created-push guards, inert fallback and bounded read-only record job.",
+    "The older diagnostic used pre-repair backup8f555, whereas final source contains accepted740e. Its fixture-only PR2506 is closed as received through2522.",
+    "Current owner299source/330installed allocations include the whole updated27-case snapshot and original70 module, preserving all native cases. Original70 separately has actual Windows PASS; portable24PASS/3nativeSKIP remains separate.",
+    "This explicit retirement of the superseded own diagnostic does not infer a native PASS, does not claim ancestry for its sibling control branch, and does not remove any current-owner coverage."
+  ],
+  "activation_conditions": [
+    "One fresh exact public sole workflow-member group query; no retry or extra target.",
+    "Immediate exact old run/job/branch/head/workflow/attempt1 and complete one-job-set read; target must be nonterminal with unfinished work.",
+    "Current owner ref/run c362 and current source/CARRaacc remain the expected live work; intended branch absent.",
+    "Worker may create reviewed branch once now after checks, without another handoff/approval. Omit terminal/changed target and record NOOP if already finished.",
+    "Preserve truthful original outcome and source separation; no current product/owner/consumer changes."
+  ]
+}

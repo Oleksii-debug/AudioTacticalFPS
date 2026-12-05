@@ -1,0 +1,792 @@
+name: Resonance owner-local Windows installation and delivery
+on:
+  push:
+    branches: ['resonance/owner-delivery-20261203', 'resonance/product-finish-20261202', 'resonance/owner-cli-dispatch-2133-20261204', 'resonance/owner-canonical-convergence-20261204', 'resonance/sapi4-canonical-2167-20261204']
+    paths: ['carr-library/**', '.github/workflows/resonance-owner-install.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  # One reviewed fast-forward replaces only the obsolete owner-source group.
+  # Every other event retains its original SHA group and non-cancelling policy.
+  group: resonance-owner-install-${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/resonance/owner-canonical-convergence-20261204' && github.event.before == '46a5165e5217344e69c39a75285f7856e664366e' && '46a5165e5217344e69c39a75285f7856e664366e' || github.sha }}
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/resonance/owner-canonical-convergence-20261204' && github.event.before == '46a5165e5217344e69c39a75285f7856e664366e' }}
+jobs:
+  owner-install:
+    name: Windows x64 / real owner setup and transferred base
+    runs-on: windows-2022
+    timeout-minutes: 240
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      SOURCE_DATE_EPOCH: '315532800'
+      PYTHONHASHSEED: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - name: Preserve the exact original LF source bytes
+        timeout-minutes: 2
+        working-directory: ${{ runner.temp }}
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 61
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Bind the exact unified source and owner qualification controls
+        timeout-minutes: 3
+        run: |
+          . (Join-Path $env:GITHUB_WORKSPACE '.github/scripts/canonical_product_source_binding.ps1')
+
+      - name: Require native CMD argument routing before assembling the delivery
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force 'owner-install-results' | Out-Null
+          git rev-parse HEAD | Set-Content 'owner-install-results/launcher-source.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py scripts/qualification/test_windows_launcher_command_routing.py 2>&1 | Tee-Object 'owner-install-results/native-command-routing.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require current owner-setup and transfer contracts
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force 'owner-install-results' | Out-Null
+          git rev-parse HEAD | Set-Content 'owner-install-results/source.txt'
+          python -m pip install setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-build-isolation '.[test,desktop,sync]'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -c "import ast; from pathlib import Path; ast.parse(Path('tests/nvda/run_owned_research_probe.py').read_text(encoding='utf-8')); ast.parse(Path('scripts/qualify_owner_setup_cmd.py').read_text(encoding='utf-8'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Only the early source-contract shell needs this separate test runtime.
+          # The actual owner setup must still discover its own locally installed audio.
+          if (Test-Path Env:CARR_FFMPEG) { throw 'Unexpected early FFmpeg override.' }
+          $sourceAudioRoot = Join-Path $env:RUNNER_TEMP 'owner-source-pinned-audio'
+          New-Item -ItemType Directory -Force $sourceAudioRoot | Out-Null
+          $pin = python -I -B -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $sourceAudioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $sourceAudioRoot 'audio-runtime'
+          python -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object 'owner-install-results/source-audio-runtime.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sourcePath = $env:PATH
+          $sourceContractsExit = 1
+          try {
+            $env:CARR_FFMPEG = Join-Path $audioBin 'ffmpeg.exe'
+            $env:PATH = "$audioBin;$sourcePath"
+            python -I -B -c "import os; from pathlib import Path; from carr_library.audio.runtime import resolve_ffmpeg; p=Path(os.environ['CARR_FFMPEG']); assert resolve_ffmpeg()==p and p.with_name('ffprobe.exe').is_file()"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            python -B scripts/ci_check.py --jobs 2 tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_local_install_setup.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_launcher_bundle.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_native_nvda_research_keyboard.py tests/ui/test_nvda_portable_setup.py tests/ui/test_res13_job_control_state.py tests/packaging/test_source_wheel.py tests/e2e/test_search_operation_budget.py tests/audio/test_dordiai_native_child.py tests/packaging/test_launcher_command_routing.py tests/packaging/test_installer_command_help.py tests/assistant/test_resume_control_ownership.py tests/assistant/test_local_assistant.py tests/assistant/test_scheduling.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_res12_owned_checkpoint.py tests/assistant/test_state_validation.py tests/research/test_academic_library.py tests/research/test_bibtex_import.py tests/research/test_academic_editions.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_cli_boundaries.py tests/assistant/test_res09_export_payload_integrity.py tests/assistant/test_res09_export_folder_binding.py tests/assistant/test_res09_structured_export_cancellation.py tests/assistant/test_res09_inventory_case_boundaries.py tests/assistant/test_res09_literal_reconciliation.py tests/assistant/test_res09_local_detection_receipts.py tests/assistant/test_res09_inline_literals.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_res09_section_receipts.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_structure.py tests/assistant/test_res09_structure_job_compatibility.py tests/assistant/test_res09_resume_admission.py tests/storage/test_translation_structure_backup.py tests/ui/test_translation_locale.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_incremental_backup_native_probe.py tests/ui/test_desktop_handlers.py tests/extract/test_document_formats_text.py tests/extract/test_document_formats_xml.py tests/citations/test_pdf_review_attestation.py tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_job_status_locale.py tests/packaging/test_installed_bulk_qualification.py tests/packaging/test_res14_staged_wheel_runtime.py tests/ingest/test_res12_catalog_acknowledgement.py tests/ingest/test_res12_catalog_postcheck.py tests/ingest/test_res12_catalog_publication_recovery.py tests/ingest/test_res12_terminal_receipt.py tests/storage/test_res12_storage_transaction_owners.py tests/ingest/test_res12_ingest_journal_owners.py tests/storage/test_res12_revision_savepoint_owners.py tests/ingest/test_res12_sqlite_commit_death.py tests/packaging/test_ci_check.py tests/packaging/test_ci_check_spawn_origins.py tests/ingest/test_res12_catalog_commit.py tests/ingest/test_res12_catalog_commit_receipt.py tests/ingest/test_res12_post_commit_validation.py tests/ingest/test_res12_retained_verifier_readers.py tests/ingest/test_res12_catalog_publisher_receipt.py tests/ingest/test_res12_catalog_commit_ack.py tests/ingest/test_streamed_ingest.py tests/ingest/test_terminal_replay_registration.py tests/ingest/test_application_atomic_gate.py tests/ingest/test_pipeline.py tests/ingest/test_import_replay_identity.py tests/ingest/test_large_source_profiles.py tests/ingest/test_canonical_publication_binding.py tests/ingest/test_res10_txt_checkpoint_source.py tests/ingest/test_res10_checkpoint_canonical.py tests/ingest/test_txt_replay_registration.py tests/storage/test_revisions.py tests/ingest/test_worker_publication_boundary.py tests/ingest/test_publication_config_compatibility.py tests/storage/test_res12_outer_transaction_owners.py tests/assistant/test_res06_inspection_identity.py tests/audio/test_res03_dialogue_playback_settlement.py tests/e2e/test_google_translation_v3.py tests/ui/test_res09_dialog_admission.py tests/audio/test_res03_landmark_cancel.py tests/reader/test_res02_reading_state_cancel.py tests/storage/test_media_conversion_backup.py tests/test_transcription_quality.py tests/test_res07_minimum_edit_trace.py tests/ui/test_transcription_dialog.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_res07_word_review_control.py tests/test_res07_unicode_word_review.py tests/test_transcription_service.py tests/ui/test_res07_transcription_progress_delivery.py tests/ui/test_transcription_dialog_language.py tests/ui/test_res07_session_guards.py scripts/qualification/res07/test_product_diarization_probe.py scripts/qualification/res07/test_product_smoke_matrix.py scripts/qualification/res07/test_score_observation.py tests/assistant/test_canonical_backup.py tests/assistant/test_dialog_lifecycle.py tests/assistant/test_execution_deadline.py tests/assistant/test_production_bridge.py tests/assistant/test_res06_artifact_receipts.py tests/assistant/test_res06_completion_marker.py tests/assistant/test_res06_local_director_piper.py tests/assistant/test_res06_local_path_prefix.py tests/assistant/test_res06_review_voice_binding.py tests/assistant/test_res06_studio_snapshot_boundary.py tests/assistant/test_res06_submit_snapshot.py tests/assistant/test_res06_voice_result_budget.py tests/assistant/test_res06_workflow_batch_budget.py tests/assistant/test_res09_autolink_literals.py tests/assistant/test_res09_plain_identifiers.py tests/assistant/test_res09_qwen_control_preflight.py tests/assistant/test_res09_qwen_receipt_json.py tests/assistant/test_scheduling_cli.py tests/assistant/test_scheduling_handlers.py tests/assistant/test_translation_checkpoint_validation.py tests/assistant/test_typed_local_tools.py tests/audio/test_book_plans.py tests/audio/test_kx47_input_cancellation.py tests/audio/test_kx47_voice_profile.py tests/audio/test_media_conversion.py tests/audio/test_music_directions.py tests/audio/test_omnivoice_runtime_union.py tests/audio/test_omnivoice_worker_admission.py tests/audio/test_openvoice_admission_boundaries.py tests/audio/test_openvoice_cancel.py tests/audio/test_openvoice_direct_semantics.py tests/audio/test_openvoice_npz_dispatch.py tests/audio/test_openvoice_pcm_output.py tests/audio/test_openvoice_reference_signal.py tests/audio/test_publication.py tests/audio/test_res01_ci_scope.py tests/audio/test_res01_direct_stage_authority.py tests/audio/test_res01_named_manifest_authority.py tests/audio/test_res01_named_publication.py tests/audio/test_res01_omnivoice_avx2_guard.py tests/audio/test_res01_omnivoice_reference_abi.py tests/audio/test_res01_portable_receipt.py tests/audio/test_res01_voice_final_admission.py tests/audio/test_res03_book_dispatch_stop.py tests/audio/test_res03_dialogue_admission.py tests/audio/test_res03_dialogue_pcm_binding.py tests/audio/test_res03_dialogue_range_cancel.py tests/audio/test_res03_literal_silent_publication.py tests/audio/test_res03_marker_receipt_integration.py tests/audio/test_res03_publication_verify_boundary.py tests/audio/test_res03_retained_asset_review.py tests/audio/test_res03_utf8_plan_admission.py tests/audio/test_res05_musicgen_preflight.py tests/audio/test_res08_device_buffers.py tests/audio/test_res08_device_size_receipt.py tests/audio/test_res12_chunk_recovery.py tests/audio/test_res12_production_journal_failure.py tests/audio/test_res12_production_stage_failure.py tests/audio/test_res12_restore_tree_integrity.py tests/audio/test_voiceworkshop_complete_pcm.py tests/audio/test_voiceworkshop_contour_seal.py tests/catalog/test_epub_metadata.py tests/catalog/test_metadata_preview.py tests/conversion/test_conversion.py tests/conversion/test_selected_adapters.py tests/e2e/test_google_translation_gateway.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_res14_http_response_framing.py tests/extract/test_ocr_orientation_cancellation.py tests/extract/test_res10_eml_effective_charset.py tests/extract/test_res10_native_inventory_delimiters.py tests/extract/test_res10_orientation_layout.py tests/extract/test_res10_pinned_staged_readback.py tests/ingest/test_scan_pagination.py tests/packaging/test_local_private_qualification.py tests/packaging/test_omnivoice_cpu_setup.py tests/packaging/test_res14_https_workflow_admission.py tests/reader/test_reading_desk.py tests/reader/test_reading_state.py tests/security/test_controller.py tests/security/test_managed_registration.py tests/security/test_res12_retained_lease_maintenance.py tests/security/test_res14_cached_metadata_limits.py tests/security/test_res14_download_identity.py tests/security/test_res14_real_tuf_roles.py tests/security/test_res14_release_review_binding.py tests/security/test_res14_update_commit_authority.py tests/security/test_res14_update_path_identity.py tests/security/test_schema_transition_health.py tests/security/test_updates.py tests/storage/test_incremental_backup_cli.py tests/storage/test_incremental_media_cancellation.py tests/storage/test_library_backup.py tests/sync/test_cli.py tests/sync/test_complete_state.py tests/sync/test_media_cancellation.py tests/sync/test_res12_portable_pending_binding.py tests/sync/test_service.py tests/sync/test_service_commit_boundaries.py tests/test_res06_effect_handoff.py tests/test_res06_studio_result_callback.py tests/test_res06_studio_result_reopen.py tests/test_res08_legacy_final_cancel.py tests/test_res12_resource_boundaries.py tests/test_res12_retained_legacy_leases.py tests/test_res13_publication_dialog.py tests/test_translation_cli.py tests/ui/test_accessible_edit_name.py tests/ui/test_audio_native_probe_policy.py tests/ui/test_desktop_evidence_jobs.py tests/ui/test_desktop_query_jobs.py tests/ui/test_incremental_backup_dialog.py tests/ui/test_keyboard_manager.py tests/ui/test_library_lifecycle.py tests/ui/test_literal_static_text.py tests/ui/test_media_conversion.py tests/ui/test_nvda_acceptance_evidence.py tests/ui/test_nvda_audio_sidecar.py tests/ui/test_nvda_distribution_admission.py tests/ui/test_nvda_feed_integration.py tests/ui/test_nvda_installed_research.py tests/ui/test_nvda_owned_research.py tests/ui/test_nvda_pcm_observer.py tests/ui/test_nvda_probe_contracts.py tests/ui/test_nvda_process_ownership.py tests/ui/test_nvda_source_origin.py tests/ui/test_nvda_wasapi_binding.py tests/ui/test_portable_sync.py tests/ui/test_productivity.py tests/ui/test_res01_reference_review_ui.py tests/ui/test_res03_recovery_ownership.py tests/ui/test_res13_assistant_shell_locale.py tests/ui/test_res13_cancel_feedback.py tests/ui/test_res13_catalog_locale.py tests/ui/test_res13_desktop_status_locale.py tests/ui/test_res13_dynamic_menu_registration.py tests/ui/test_res13_kx47_registration_locale.py tests/ui/test_res13_literal_edit_name.py tests/ui/test_save_all.py tests/ui/test_save_all_current_drafts.py tests/ui/test_save_all_receipt_delivery.py tests/ui/test_translation_advanced.py tests/ui/test_translation_dialog.py tests/ui/test_translation_structure.py tests/ui/test_windows_audio_session_observer.py tests/ui/test_windows_render_endpoints.py tests/ui/test_windows_wasapi_capture.py tests/assistant/test_res06_cross_receipt.py tests/reader/test_res02_desk_admission.py tests/audio/test_res04_stage_output_set.py tests/audio/test_res04_completed_output_set.py tests/audio/test_res03_retained_stop.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_export_control.py tests/audio/test_book_batch.py tests/audio/test_res04_strict_completion_stop.py tests/audio/test_res03_snapshot_content_authority.py tests/audio/test_res03_content_stop_forwarding.py tests/assistant/test_library_search_pages.py tests/search/test_res11_large_catalog_complete.py tests/assistant/test_res06_modal_proposal_authority.py tests/assistant/test_res06_review_display_controls.py tests/assistant/test_res06_strict_plan_clarification_receiver.py tests/assistant/test_res06_voice_availability.py tests/assistant/test_res06_voice_review_metadata.py tests/audio/test_bounded_seek.py tests/audio/test_clip_render.py tests/audio/test_res03_export_receipt_identity.py tests/audio/test_res04_implicit_clip_identity.py tests/audio/test_res04_loudness_measurement.py tests/audio/test_res05_acestep_weight_preflight.py tests/audio/test_res05_musicgen_strict_receipt.py tests/audio/test_res05_neural_checkpoint_revision.py tests/audio/test_res08_adts_partial_id3.py tests/audio/test_res08_repeat_arming.py tests/audio/test_res12_cache_final_digest.py tests/audio/test_res12_cache_native_stamps.py tests/e2e/test_streamed_import_cli.py tests/storage/test_res12_combined_final_settlement.py tests/storage/test_res12_library_digest_settlement.py tests/storage/test_res12_library_final_native_stamps.py tests/storage/test_res12_pending_digest_settlement.py tests/storage/test_res12_pending_final_native_stamps.py tests/ui/test_transcription_subtitle_editor.py tests/audio/test_res12_cache_io_failure.py tests/audio/test_res12_snapshot_native_stamp.py tests/packaging/test_res15_check_junit.py 2>&1 | Tee-Object 'owner-install-results/source-contracts.txt'
+            $sourceContractsExit = $LASTEXITCODE
+          } finally {
+            Remove-Item Env:CARR_FFMPEG -ErrorAction SilentlyContinue
+            $env:PATH = $sourcePath
+          }
+          if ($sourceContractsExit -ne 0) { exit $sourceContractsExit }
+          $sourceOnlyDriver = Join-Path $env:GITHUB_WORKSPACE '.github/scripts/run_canonical_focused_cohort.py'
+          python -I -B -X utf8 $sourceOnlyDriver --source-diagnostics --project (Get-Location).Path 2>&1 | Tee-Object 'owner-install-results/source-only-diagnostic-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/ui/probe_workspace_shell.py 2>&1 | Tee-Object 'owner-install-results/source-workspace-probe.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py --jobs 2 --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/assistant/test_res09_runtime_probe_wire.py tests/security/test_update_https.py tests/assistant/test_res06_durable_review_handoff.py tests/assistant/test_res09_gateway_loopback.py tests/loopback/test_translation_schema_convergence.py 2>&1 | Tee-Object 'owner-install-results/source-translation-loopback.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $testWheels = Join-Path $env:RUNNER_TEMP 'owner-test-wheels'
+          python -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 openpyxl==3.1.5
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip download --only-binary=:all: --require-hashes --dest $testWheels -r packaging/trusted-client.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Assemble current complete source and transferable first-party base
+        timeout-minutes: 35
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $build = Join-Path $env:RUNNER_TEMP 'owner-delivery-build'
+          "RESONANCE_OWNER_BUILD=$build" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          python -B packaging/assemble_owner_delivery.py --work $build --source-commit $env:GITHUB_SHA 2>&1 | Tee-Object 'owner-install-results/assembly.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $build 'assembly.json') 'owner-install-results/assembly.json'
+          Copy-Item (Join-Path $build 'transfer-base/bundle-manifest.json') 'owner-install-results/transfer-base-manifest.json'
+          Copy-Item (Join-Path $build 'transfer-base/application-source.json') 'owner-install-results/application-source.json'
+          Copy-Item (Join-Path $build 'launcher/build-evidence.json') 'owner-install-results/launcher-build.json'
+
+      - name: Qualify the advertised Setup.cmd on a fresh sealed copy
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $script = 'scripts/qualify_owner_setup_cmd.py'
+          $expected = '0e9fb22cf12c7c3297f023044ab7dc6ab761f352ba2aebb056fce051d70551fc'
+          if ((Get-FileHash -LiteralPath $script -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) { throw 'The advertised Setup.cmd controller changed.' }
+          python -B -c "import ast, pathlib; ast.parse(pathlib.Path('scripts/qualify_owner_setup_cmd.py').read_text(encoding='utf-8'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $head = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'The advertised setup source differs from this run.' }
+          $tree = git rev-parse 'HEAD^{tree}'
+          if ($LASTEXITCODE -ne 0 -or $tree -cnotmatch '^[0-9a-f]{40}$') { throw 'The advertised setup tree identity is unavailable.' }
+          $base = Join-Path $env:RESONANCE_OWNER_BUILD 'transfer-base'
+          $work = Join-Path $env:RUNNER_TEMP 'Owner Setup CMD Україна'
+          $evidence = Join-Path (Resolve-Path 'owner-install-results').Path 'advertised-setup'
+          python -B $script --base $base --work $work --evidence $evidence --source-commit $env:GITHUB_SHA --source-tree $tree 2>&1 | Tee-Object 'owner-install-results/advertised-setup.txt'
+          $setupExit = $LASTEXITCODE
+          git diff --exit-code HEAD -- .
+          $sourceExit = $LASTEXITCODE
+          if ($setupExit -ne 0) { exit $setupExit }
+          if ($sourceExit -ne 0) { throw 'The advertised setup gate changed tracked public source.' }
+
+      - name: Execute the shipped bootstrap with no installed Python dependency
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = Join-Path $env:RESONANCE_OWNER_BUILD 'transfer-base'
+          $bootstrap = Join-Path $base 'runtime/python.exe'
+          $helper = Join-Path $base 'tools/install-setup/setup_local_install.py'
+          $plan = Join-Path $env:RUNNER_TEMP 'owner-plan-no-write'
+          & $bootstrap -I -B -X utf8 $helper --output $plan 2>&1 | Tee-Object 'owner-install-results/plan-only.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Test-Path -LiteralPath $plan) { throw 'Unconfirmed setup created its proposed output.' }
+          $work = Join-Path $env:RUNNER_TEMP 'Owner Resonance Україна'
+          "RESONANCE_OWNER_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $driver = Join-Path $env:GITHUB_WORKSPACE '.github/scripts/run_canonical_focused_cohort.py'
+          python -I -B -X utf8 $driver --project (Get-Location).Path --mode owner-cmd --owner-build $env:RESONANCE_OWNER_BUILD --owner-work $work 2>&1 | Tee-Object 'owner-install-results/actual-owner-setup.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $work 'local-install-receipt.json') 'owner-install-results/local-install-receipt.json'
+          $receipt = Get-Content (Join-Path $work 'local-install-receipt.json') -Raw | ConvertFrom-Json
+          if ($receipt.status -ne 'PASS' -or $receipt.source_commit -ne $env:GITHUB_SHA) { throw 'Owner setup did not confirm this exact installed source.' }
+          if (Test-Path -LiteralPath (Join-Path $base '.venv')) { throw 'Owner setup changed the transferred base.' }
+
+      - name: Qualify SAPI voice identity against real prepared Windows audio
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $audio = Join-Path $env:RESONANCE_OWNER_WORK 'audio/runtime'
+          if (!(Test-Path -LiteralPath (Join-Path $audio 'ffmpeg.exe') -PathType Leaf)) { throw 'Verified owner audio is required for the native speech contracts.' }
+          $env:PATH = "$audio;$env:PATH"
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/audio/test_media_verification_coherence.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_sapi4_contract.py tests/ui/test_sapi4_setup.py tests/ui/test_engine_settings.py tests/ui/test_res02_voice_status.py tests/ui/test_res13_engine_locale.py tests/ui/test_res13_engine_projection.py tests/audio/test_engine_profiles.py tests/audio/test_model_manifest.py tests/ui/test_transcription_dialog.py tests/audio/test_res02_engine_unavailable_status.py tests/ui/test_res13_sapi4_accessible_names.py tests/packaging/test_sapi4_native_abi.py tests/audio/test_clip_consolidation.py tests/audio/test_res04_consolidation_receipt_bounds.py tests/audio/test_res01_named_openvoice_output_authority.py tests/audio/test_pcm_windows_source.py tests/test_supplied_asr_v43_bridge.py tests/audio/test_omnivoice_output_authority.py tests/audio/test_native_stream_cleanup.py 2>&1 | Tee-Object 'owner-install-results/source-sapi-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Qualify exact source backup dialogs in English and Ukrainian
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sourceCommit = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $sourceCommit -cne $env:GITHUB_SHA) { throw 'Backup qualification requires the exact event source.' }
+          python -I -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit $sourceCommit --output owner-install-results/native-incremental-source.json 2>&1 | Tee-Object 'owner-install-results/native-incremental-source.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -c "import json, sys; from pathlib import Path; r=json.loads(Path('owner-install-results/native-incremental-source.json').read_text(encoding='utf-8')); assert r['status']=='PASS' and r['mode']=='source-only' and r['source_commit']==sys.argv[1]; checks=r['checks']; assert len(checks)==len(set(checks))==46; assert sum(c.startswith('en: ') for c in checks)==sum(c.startswith('uk: ') for c in checks)==23; print('PASS: exact source, English 23 and Ukrainian 23 native backup checks')" $sourceCommit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed native desktop and real local runtime with egress blocked
+        timeout-minutes: 90
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RESONANCE_OWNER_WORK
+          $bundle = Join-Path $work 'bundle'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $audio = Join-Path $work 'audio/runtime'
+          $env:CARR_PROGRAM_DIR = $bundle
+          $env:CARR_TEST_MODEL_DIR = Join-Path $bundle 'models/minilm'
+          $env:CARR_OCR_DIR = Join-Path $bundle 'ocr'
+          $env:CARR_CI_OCR_DIR = $env:CARR_OCR_DIR
+          $env:TESSDATA_PREFIX = Join-Path $bundle 'ocr/tessdata'
+          $env:PATH = "$($env:CARR_OCR_DIR);$env:PATH"
+          $programs = @(
+            (Join-Path $bundle 'runtime/python.exe'),
+            (Join-Path $bundle 'runtime/pythonw.exe'),
+            $installed,
+            (Join-Path $bundle '.venv/Scripts/pythonw.exe'),
+            (Join-Path $bundle 'ocr/tesseract.exe'),
+            (Join-Path $audio 'ffmpeg.exe'),
+            (Join-Path $audio 'ffprobe.exe')
+          )
+          $profilesBefore = @(Get-NetFirewallProfile | Select-Object Name, Enabled)
+          $rules = @()
+          try {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            foreach ($program in $programs) {
+              if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw "Required installed runtime missing: $program" }
+              $rule = 'Resonance-owner-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
+              $rules += $rule
+            }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Runtime outbound blocks are not active.' }
+            @{status='PASS'; phase='installed runtime after explicit setup acquisition'; blocked_programs=$programs} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/runtime-firewall.json'
+            & $installed -I -B -X utf8 -m pip check 2>&1 | Tee-Object 'owner-install-results/pip-check.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object 'owner-install-results/native-checks.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m carr_library --self-test 2>&1 | Tee-Object 'owner-install-results/self-test.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:GITHUB_SHA --report (Join-Path (Resolve-Path 'owner-install-results').Path 'native-desktop.json') 2>&1 | Tee-Object 'owner-install-results/native-desktop.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object 'owner-install-results/command-launchers.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_incremental_backup_smoke.py --native --output owner-install-results/native-incremental-installed.json 2>&1 | Tee-Object 'owner-install-results/native-incremental-installed.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -c "import json; from pathlib import Path; r=json.loads(Path('owner-install-results/native-incremental-installed.json').read_text(encoding='utf-8')); assert r['status']=='PASS' and r['mode']=='installed-wheel' and len(r['checks'])==7; print('PASS: installed English 7 native backup checks')"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 packaging/native-launcher/probe_installed_windows.py --bundle-root $bundle --report 'owner-install-results/native-launcher.json'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $activationCheck = @'
+          import json, os, sys
+          from pathlib import Path
+          from carr_library.audio.runtime import resolve_ffmpeg
+          if "CARR_FFMPEG" in os.environ:
+              raise RuntimeError("Automatic owner-runtime qualification requires no FFmpeg override.")
+          receipt = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          selected = resolve_ffmpeg()
+          expected = Path(receipt["ffmpeg"]).resolve(strict=True)
+          if selected is None or selected.resolve(strict=True) != expected:
+              raise RuntimeError("The installed application did not select the prepared owner audio runtime.")
+          print(json.dumps({"status": "PASS", "source_commit": receipt["source_commit"],
+                            "selected_ffmpeg": str(selected), "automatic_activation": True}))
+          '@
+            & $installed -I -B -X utf8 -c $activationCheck (Join-Path $work 'local-install-receipt.json') 2>&1 | Tee-Object 'owner-install-results/automatic-audio-activation.json'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $sealedHelpers = @'
+          import hashlib, json, sys
+          from pathlib import Path
+          from carr_library import transcription_setup as setup
+          environment = Path(sys.prefix).resolve(strict=True)
+          bundle = environment.parent
+          module = Path(setup.__file__).resolve(strict=True)
+          if environment.name != ".venv" or not module.is_relative_to(environment) or "site-packages" not in module.parts:
+              raise RuntimeError("Transcription preparation was not imported from the installed application.")
+          inventory = json.loads((bundle / "bundle-manifest.json").read_text(encoding="utf-8"))["files"]
+          checked = {}
+          for name, pinned in setup.HELPERS.items():
+              key = "tools/transcription-setup/" + name
+              raw = setup._helper_bytes(name)
+              digest = hashlib.sha256(raw).hexdigest()
+              if raw != (bundle / key).read_bytes() or digest != pinned or digest != inventory[key]:
+                  raise RuntimeError("Installed transcription helper is not the exact sealed file.")
+              checked[key] = digest
+          print(json.dumps({"schema": 1, "status": "PASS", "installed_module": str(module),
+                            "helpers": checked, "inference": "NOT_RUN"}, sort_keys=True))
+          '@
+            $helperCwd = Join-Path $env:RUNNER_TEMP ('sealed-helper-probe-' + [Guid]::NewGuid().ToString('N'))
+            New-Item -ItemType Directory $helperCwd -ErrorAction Stop | Out-Null
+            $helperLog = Join-Path (Resolve-Path 'owner-install-results').Path 'installed-transcription-helpers.json'
+            Push-Location $helperCwd
+            try {
+              & $installed -I -B -X utf8 -c $sealedHelpers 2>&1 | Tee-Object $helperLog
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            } finally { Pop-Location }
+            $nativeProbe = @'
+          import runpy, sys
+          from carr_library.native_runtime import activate_bundled_runtime
+          handle = activate_bundled_runtime(bundle_root=sys.argv[1])
+          if handle is None:
+              raise RuntimeError("Installed native runtime was not activated.")
+          try:
+              probe = sys.argv[2]
+              sys.argv = sys.argv[2:]
+              runpy.run_path(probe, run_name="__main__")
+          finally:
+              handle.close()
+          '@
+            & $installed -I -B -X utf8 -c $nativeProbe $bundle (Resolve-Path scripts/windows_audio_smoke.py).Path 2>&1 | Tee-Object 'owner-install-results/native-sapi-studio-production.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -c $nativeProbe $bundle (Resolve-Path tests/ui/native_reading_desk_smoke.py).Path --native --ui-language uk 2>&1 | Tee-Object 'owner-install-results/native-reading-desk-uk.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -c $nativeProbe $bundle (Resolve-Path scripts/windows_live_reading_smoke.py).Path --native --ui-language uk 2>&1 | Tee-Object 'owner-install-results/native-live-reading-uk.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object 'owner-install-results/native-media-conversion.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RUNNER_TEMP 'owner-test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 openpyxl==3.1.5
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --require-hashes --find-links (Join-Path $env:RUNNER_TEMP 'owner-test-wheels') -r packaging/trusted-client.lock
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $env:PATH = "$audio;$env:PATH"
+            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/e2e/test_semantic_runtime.py tests/e2e/test_managed_ocr_import.py tests/e2e/test_epub_import.py tests/reader/test_res02_long_language_route.py tests/test_transcription_setup.py tests/ui/test_transcription_setup.py tests/ui/test_reader_localization.py tests/ui/test_res13_job_control_state.py tests/audio/test_engines.py tests/audio/test_sapi_native_worker_admission.py tests/reader/test_live_speech.py tests/assistant/test_res06_concrete_sapi_voice.py tests/assistant/test_resume_control_ownership.py tests/assistant/test_local_assistant.py tests/assistant/test_scheduling.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_res12_owned_checkpoint.py tests/assistant/test_state_validation.py tests/research/test_academic_library.py tests/research/test_bibtex_import.py tests/research/test_academic_editions.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/audio/test_media_verification_coherence.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_media_recovery.py tests/test_res08_portable_media_names.py tests/storage/test_media_conversion_backup.py tests/test_res08_read_cancellation.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_cli_boundaries.py tests/assistant/test_res09_export_payload_integrity.py tests/assistant/test_res09_export_folder_binding.py tests/assistant/test_res09_structured_export_cancellation.py tests/assistant/test_res09_inventory_case_boundaries.py tests/assistant/test_res09_literal_reconciliation.py tests/assistant/test_res09_local_detection_receipts.py tests/assistant/test_res09_inline_literals.py tests/assistant/test_translation_markdown_boundaries.py tests/assistant/test_res09_section_receipts.py tests/assistant/test_translation_local_wire.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_structure.py tests/assistant/test_res09_structure_job_compatibility.py tests/assistant/test_res09_resume_admission.py tests/storage/test_translation_structure_backup.py tests/ui/test_translation_locale.py tests/ui/test_res15_translation_lifecycle.py tests/packaging/test_incremental_backup_native_probe.py tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py tests/ui/test_desktop_handlers.py tests/extract/test_document_formats_text.py tests/extract/test_document_formats_xml.py tests/citations/test_pdf_review_attestation.py tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_job_status_locale.py tests/packaging/test_installed_bulk_qualification.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_sapi4_contract.py tests/ui/test_sapi4_setup.py tests/ui/test_engine_settings.py tests/ui/test_res02_voice_status.py tests/ui/test_res13_engine_locale.py tests/ui/test_res13_engine_projection.py tests/audio/test_engine_profiles.py tests/audio/test_model_manifest.py tests/ui/test_transcription_dialog.py tests/audio/test_res02_engine_unavailable_status.py tests/ui/test_res13_sapi4_accessible_names.py tests/packaging/test_sapi4_native_abi.py tests/audio/test_clip_consolidation.py tests/audio/test_res04_consolidation_receipt_bounds.py tests/audio/test_res01_named_openvoice_output_authority.py tests/ingest/test_res12_catalog_acknowledgement.py tests/ingest/test_res12_catalog_postcheck.py tests/ingest/test_res12_catalog_publication_recovery.py tests/ingest/test_res12_terminal_receipt.py tests/storage/test_res12_storage_transaction_owners.py tests/ingest/test_res12_ingest_journal_owners.py tests/storage/test_res12_revision_savepoint_owners.py tests/ingest/test_res12_sqlite_commit_death.py tests/ingest/test_res12_catalog_commit.py tests/ingest/test_res12_catalog_commit_receipt.py tests/ingest/test_res12_post_commit_validation.py tests/ingest/test_res12_retained_verifier_readers.py tests/ingest/test_res12_catalog_publisher_receipt.py tests/ingest/test_res12_catalog_commit_ack.py tests/ingest/test_streamed_ingest.py tests/ingest/test_terminal_replay_registration.py tests/ingest/test_application_atomic_gate.py tests/ingest/test_pipeline.py tests/ingest/test_import_replay_identity.py tests/ingest/test_large_source_profiles.py tests/ingest/test_canonical_publication_binding.py tests/ingest/test_res10_txt_checkpoint_source.py tests/ingest/test_res10_checkpoint_canonical.py tests/ingest/test_txt_replay_registration.py tests/storage/test_revisions.py tests/ingest/test_worker_publication_boundary.py tests/ingest/test_publication_config_compatibility.py tests/storage/test_res12_outer_transaction_owners.py tests/assistant/test_res06_inspection_identity.py tests/audio/test_res03_dialogue_playback_settlement.py tests/e2e/test_google_translation_v3.py tests/ui/test_res09_dialog_admission.py tests/audio/test_res03_landmark_cancel.py tests/reader/test_res02_reading_state_cancel.py tests/test_transcription_quality.py tests/test_res07_minimum_edit_trace.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_res07_word_review_control.py tests/test_res07_unicode_word_review.py tests/test_transcription_service.py tests/audio/test_pcm_windows_source.py tests/test_supplied_asr_v43_bridge.py tests/audio/test_omnivoice_output_authority.py tests/audio/test_native_stream_cleanup.py tests/ui/test_res07_transcription_progress_delivery.py tests/ui/test_transcription_dialog_language.py tests/ui/test_res07_session_guards.py scripts/qualification/res07/test_product_diarization_probe.py scripts/qualification/res07/test_product_smoke_matrix.py scripts/qualification/res07/test_score_observation.py tests/assistant/test_canonical_backup.py tests/assistant/test_dialog_lifecycle.py tests/assistant/test_execution_deadline.py tests/assistant/test_production_bridge.py tests/assistant/test_res06_artifact_receipts.py tests/assistant/test_res06_completion_marker.py tests/assistant/test_res06_local_director_piper.py tests/assistant/test_res06_local_path_prefix.py tests/assistant/test_res06_review_voice_binding.py tests/assistant/test_res06_studio_snapshot_boundary.py tests/assistant/test_res06_submit_snapshot.py tests/assistant/test_res06_voice_result_budget.py tests/assistant/test_res06_workflow_batch_budget.py tests/assistant/test_res09_autolink_literals.py tests/assistant/test_res09_plain_identifiers.py tests/assistant/test_res09_qwen_control_preflight.py tests/assistant/test_res09_qwen_receipt_json.py tests/assistant/test_scheduling_cli.py tests/assistant/test_scheduling_handlers.py tests/assistant/test_translation_checkpoint_validation.py tests/assistant/test_typed_local_tools.py tests/audio/test_book_plans.py tests/audio/test_kx47_input_cancellation.py tests/audio/test_kx47_voice_profile.py tests/audio/test_media_conversion.py tests/audio/test_music_directions.py tests/audio/test_omnivoice_runtime_union.py tests/audio/test_omnivoice_worker_admission.py tests/audio/test_openvoice_admission_boundaries.py tests/audio/test_openvoice_cancel.py tests/audio/test_openvoice_direct_semantics.py tests/audio/test_openvoice_npz_dispatch.py tests/audio/test_openvoice_pcm_output.py tests/audio/test_openvoice_reference_signal.py tests/audio/test_publication.py tests/audio/test_res01_ci_scope.py tests/audio/test_res01_direct_stage_authority.py tests/audio/test_res01_named_manifest_authority.py tests/audio/test_res01_named_publication.py tests/audio/test_res01_omnivoice_avx2_guard.py tests/audio/test_res01_omnivoice_reference_abi.py tests/audio/test_res01_portable_receipt.py tests/audio/test_res01_voice_final_admission.py tests/audio/test_res03_book_dispatch_stop.py tests/audio/test_res03_dialogue_admission.py tests/audio/test_res03_dialogue_pcm_binding.py tests/audio/test_res03_dialogue_range_cancel.py tests/audio/test_res03_literal_silent_publication.py tests/audio/test_res03_marker_receipt_integration.py tests/audio/test_res03_publication_verify_boundary.py tests/audio/test_res03_retained_asset_review.py tests/audio/test_res03_utf8_plan_admission.py tests/audio/test_res05_musicgen_preflight.py tests/audio/test_res08_device_buffers.py tests/audio/test_res08_device_size_receipt.py tests/audio/test_res12_chunk_recovery.py tests/audio/test_res12_production_journal_failure.py tests/audio/test_res12_production_stage_failure.py tests/audio/test_res12_restore_tree_integrity.py tests/audio/test_voiceworkshop_complete_pcm.py tests/audio/test_voiceworkshop_contour_seal.py tests/catalog/test_epub_metadata.py tests/catalog/test_metadata_preview.py tests/conversion/test_conversion.py tests/conversion/test_selected_adapters.py tests/e2e/test_google_translation_gateway.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_res14_http_response_framing.py tests/extract/test_ocr_orientation_cancellation.py tests/extract/test_res10_eml_effective_charset.py tests/extract/test_res10_native_inventory_delimiters.py tests/extract/test_res10_orientation_layout.py tests/extract/test_res10_pinned_staged_readback.py tests/ingest/test_scan_pagination.py tests/packaging/test_ci_check.py tests/packaging/test_delivery_archive.py tests/packaging/test_local_private_qualification.py tests/packaging/test_omnivoice_cpu_setup.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_res14_https_workflow_admission.py tests/packaging/test_res14_staged_wheel_runtime.py tests/packaging/test_source_wheel.py tests/packaging/test_windows_bundle.py tests/reader/test_reading_desk.py tests/reader/test_reading_state.py tests/security/test_controller.py tests/security/test_managed_registration.py tests/security/test_res12_retained_lease_maintenance.py tests/security/test_res14_cached_metadata_limits.py tests/security/test_res14_download_identity.py tests/security/test_res14_real_tuf_roles.py tests/security/test_res14_release_review_binding.py tests/security/test_res14_update_commit_authority.py tests/security/test_res14_update_path_identity.py tests/security/test_schema_transition_health.py tests/security/test_updates.py tests/storage/test_incremental_backup_cli.py tests/storage/test_incremental_media_cancellation.py tests/storage/test_library_backup.py tests/sync/test_cli.py tests/sync/test_complete_state.py tests/sync/test_media_cancellation.py tests/sync/test_res12_portable_pending_binding.py tests/sync/test_service.py tests/sync/test_service_commit_boundaries.py tests/test_res06_effect_handoff.py tests/test_res06_studio_result_callback.py tests/test_res06_studio_result_reopen.py tests/test_res08_legacy_final_cancel.py tests/test_res12_resource_boundaries.py tests/test_res12_retained_legacy_leases.py tests/test_res13_publication_dialog.py tests/test_translation_cli.py tests/ui/test_accessible_edit_name.py tests/ui/test_audio_native_probe_policy.py tests/ui/test_desktop_evidence_jobs.py tests/ui/test_desktop_query_jobs.py tests/ui/test_incremental_backup_dialog.py tests/ui/test_keyboard_manager.py tests/ui/test_library_lifecycle.py tests/ui/test_literal_static_text.py tests/ui/test_media_conversion.py tests/ui/test_nvda_acceptance_evidence.py tests/ui/test_nvda_audio_sidecar.py tests/ui/test_nvda_distribution_admission.py tests/ui/test_nvda_feed_integration.py tests/ui/test_nvda_installed_research.py tests/ui/test_nvda_owned_research.py tests/ui/test_nvda_pcm_observer.py tests/ui/test_nvda_portable_setup.py tests/ui/test_nvda_probe_contracts.py tests/ui/test_nvda_process_ownership.py tests/ui/test_nvda_source_origin.py tests/ui/test_nvda_wasapi_binding.py tests/ui/test_portable_sync.py tests/ui/test_productivity.py tests/ui/test_res01_reference_review_ui.py tests/ui/test_res03_recovery_ownership.py tests/ui/test_res13_assistant_shell_locale.py tests/ui/test_res13_cancel_feedback.py tests/ui/test_res13_catalog_locale.py tests/ui/test_res13_desktop_status_locale.py tests/ui/test_res13_dynamic_menu_registration.py tests/ui/test_res13_kx47_registration_locale.py tests/ui/test_res13_literal_edit_name.py tests/ui/test_save_all.py tests/ui/test_save_all_current_drafts.py tests/ui/test_save_all_receipt_delivery.py tests/ui/test_translation_advanced.py tests/ui/test_translation_dialog.py tests/ui/test_translation_structure.py tests/ui/test_windows_audio_session_observer.py tests/ui/test_windows_render_endpoints.py tests/ui/test_windows_wasapi_capture.py tests/assistant/test_res06_cross_receipt.py tests/reader/test_res02_desk_admission.py tests/audio/test_res04_stage_output_set.py tests/audio/test_res04_completed_output_set.py tests/audio/test_res03_retained_stop.py tests/audio/test_res03_export_control.py tests/audio/test_res04_strict_completion_stop.py tests/audio/test_res03_snapshot_content_authority.py tests/audio/test_res03_content_stop_forwarding.py tests/assistant/test_library_search_pages.py tests/search/test_res11_large_catalog_complete.py tests/assistant/test_res06_modal_proposal_authority.py tests/assistant/test_res06_review_display_controls.py tests/assistant/test_res06_strict_plan_clarification_receiver.py tests/assistant/test_res06_voice_availability.py tests/assistant/test_res06_voice_review_metadata.py tests/audio/test_bounded_seek.py tests/audio/test_clip_render.py tests/audio/test_res03_export_receipt_identity.py tests/audio/test_res04_implicit_clip_identity.py tests/audio/test_res04_loudness_measurement.py tests/audio/test_res05_acestep_weight_preflight.py tests/audio/test_res05_musicgen_strict_receipt.py tests/audio/test_res05_neural_checkpoint_revision.py tests/audio/test_res08_adts_partial_id3.py tests/audio/test_res08_repeat_arming.py tests/audio/test_res12_cache_final_digest.py tests/audio/test_res12_cache_native_stamps.py tests/e2e/test_streamed_import_cli.py tests/extract/test_runtime_identity.py tests/storage/test_res12_combined_final_settlement.py tests/storage/test_res12_library_digest_settlement.py tests/storage/test_res12_library_final_native_stamps.py tests/storage/test_res12_pending_digest_settlement.py tests/storage/test_res12_pending_final_native_stamps.py tests/ui/test_transcription_subtitle_editor.py tests/audio/test_res12_cache_io_failure.py tests/audio/test_res12_snapshot_native_stamp.py tests/packaging/test_res15_check_junit.py 2>&1 | Tee-Object 'owner-install-results/installed-contracts.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/ci_check.py --installed tests/ui/probe_workspace_shell.py 2>&1 | Tee-Object 'owner-install-results/installed-workspace-probe.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/assistant/test_res09_runtime_probe_wire.py tests/security/test_update_https.py tests/assistant/test_res06_durable_review_handoff.py tests/assistant/test_res09_gateway_loopback.py tests/loopback/test_translation_schema_convergence.py 2>&1 | Tee-Object 'owner-install-results/installed-translation-loopback.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $integritySuites = @(
+              'tests/audio/test_res08_declared_extent.py',
+              'tests/audio/test_res08_matroska_extent.py',
+              'tests/audio/test_res08_avi_extent.py',
+              'tests/audio/test_media_conversion.py',
+              'tests/audio/test_res08_mov_extent.py',
+              'tests/audio/test_res08_asf_extent.py',
+              'tests/reader/test_res02_capture_original.py',
+              'tests/citations/test_text_attestation.py',
+              'tests/citations/test_res10_attestation_cancellation.py',
+              'tests/reader/test_book_source.py',
+              'tests/reader/test_reading_desk.py',
+              'tests/reader/test_res02_desk_admission.py',
+              'tests/reader/test_res02_ordered_selection_snapshot.py',
+              'tests/conversion/test_publication_text_identity.py',
+              'tests/conversion/test_conversion.py',
+              'tests/conversion/test_reading_handoff.py'
+            )
+            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 1 @integritySuites 2>&1 | Tee-Object 'owner-install-results/installed-integrity-contracts.txt'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+            foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue }
+          }
+
+      - name: Require all 69 source modules against the admitted owner inputs
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $build = $env:RESONANCE_OWNER_BUILD
+          $work = $env:RESONANCE_OWNER_WORK
+          $bundle = Join-Path $work 'bundle'
+          $driver = Join-Path $env:GITHUB_WORKSPACE '.github/scripts/run_canonical_focused_cohort.py'
+          python -I -B -X utf8 $driver --project (Get-Location).Path --mode source --owner-build $build --owner-work $work 2>&1 | Tee-Object 'owner-install-results/focused-source.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $record = Get-Content 'owner-install-results/focused-source-cohort.json' -Raw | ConvertFrom-Json
+          if ($record.status -cne 'PASS' -or $record.mode -cne 'source' -or $record.producer_commit -cne $env:GITHUB_SHA -or @($record.records).Count -ne 69 -or $record.collected -ne 3566 -or $record.skipped -ne 6 -or $record.passed -ne (3566 - 6) -or $record.unchanged_production_files -ne 566) { throw 'The exact complete focused cohort did not pass.' }
+          if ($record.owner_before.scope -cne 'ORIGINAL_TRANSFER_B_TO_ACTUAL_OWNER_INSTALLED_I' -or $record.owner_after.base_manifest.sha256 -cne $record.owner_before.base_manifest.sha256 -or $record.owner_after.installed_manifest.sha256 -cne $record.owner_before.installed_manifest.sha256) { throw 'The owner transfer and installed receipt binding changed.' }
+
+      - name: Require all 69 installed modules and exact source outcome parity
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $build = $env:RESONANCE_OWNER_BUILD
+          $work = $env:RESONANCE_OWNER_WORK
+          $bundle = Join-Path $work 'bundle'
+          $driver = Join-Path $env:GITHUB_WORKSPACE '.github/scripts/run_canonical_focused_cohort.py'
+          & (Join-Path $bundle '.venv/Scripts/python.exe') -I -B -X utf8 $driver --project (Get-Location).Path --mode installed --bundle $bundle --owner-build $build --owner-work $work 2>&1 | Tee-Object 'owner-install-results/focused-installed.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $record = Get-Content 'owner-install-results/focused-installed-cohort.json' -Raw | ConvertFrom-Json
+          if ($record.status -cne 'PASS' -or $record.mode -cne 'installed' -or $record.producer_commit -cne $env:GITHUB_SHA -or @($record.records).Count -ne 69 -or $record.collected -ne 3566 -or $record.skipped -ne 6 -or $record.passed -ne (3566 - 6) -or $record.unchanged_production_files -ne 566) { throw 'The exact complete focused cohort did not pass.' }
+          if ($record.owner_before.scope -cne 'ORIGINAL_TRANSFER_B_TO_ACTUAL_OWNER_INSTALLED_I' -or $record.owner_after.base_manifest.sha256 -cne $record.owner_before.base_manifest.sha256 -or $record.owner_after.installed_manifest.sha256 -cne $record.owner_before.installed_manifest.sha256) { throw 'The owner transfer and installed receipt binding changed.' }
+          if ($record.installed_identity.declared_python_files -ne 489 -or $record.exact_source_installed_case_identity -ne $true -or $record.installed_package_and_original_complete_seal -cne 'UNCHANGED') { throw 'The installed whole-cohort identity, outcomes or original seal changed.' }
+
+      - name: Qualify installed Search Center with actual NVDA text in both languages
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Research NVDA checkout identity mismatch.' }
+          $bundle = Join-Path $env:RESONANCE_OWNER_WORK 'bundle'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $env:CARR_PROGRAM_DIR = $bundle
+          $evidence = Join-Path (Resolve-Path 'owner-install-results').Path 'research-nvda'
+          if (Test-Path -LiteralPath $evidence) { throw 'Research NVDA evidence must be new.' }
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          $work = Join-Path $env:RUNNER_TEMP 'owner-research-nvda'
+          if (Test-Path -LiteralPath $work) { throw 'Research NVDA runtime must be new.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          $portable = Join-Path $work 'portable'
+          $probe = (Resolve-Path 'tests/nvda/native_nvda_research_smoke.py').Path
+          $ownedProbe = (Resolve-Path 'tests/nvda/run_owned_research_probe.py').Path
+          $inputs = [ordered]@{}
+          $expectedHelpers = [ordered]@{
+            'tests/nvda/native_nvda_research_smoke.py' = 'ce5409803119b3921127928ec4b802de3e8fc1a2'
+            'tests/nvda/nvda_capture_plugin.py' = '81461ceb09294396ce7ccbc39954719a38c2ab31'
+            'tests/nvda/run_owned_research_probe.py' = '78547f7cc87a81841bd7c6df3d353b47073636a0'
+          }
+          $paths = @($expectedHelpers.Keys) + @('src/carr_library/application.py', 'src/carr_library/ui/desktop_app.py', 'src/carr_library/ui/federated_search.py')
+          foreach ($relative in $paths) {
+            $blob = (git rev-parse "HEAD:carr-library/$relative").Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -cnotmatch '^[0-9a-f]{40}$') { throw 'Research NVDA input Git identity is missing.' }
+            if ($expectedHelpers.Contains($relative) -and $blob -cne $expectedHelpers[$relative]) { throw 'The existing research NVDA probe or observer changed.' }
+            $inputs[$relative] = [ordered]@{ git_blob = $blob; sha256 = (Get-FileHash -LiteralPath $relative -Algorithm SHA256).Hash.ToLowerInvariant() }
+          }
+          git diff --exit-code HEAD -- @paths
+          if ($LASTEXITCODE -ne 0) { throw 'Research NVDA inputs differ from this exact source.' }
+          [ordered]@{ source_sha = $env:GITHUB_SHA; inputs = $inputs } | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $evidence 'inputs-before.json')
+          $manifestBefore = (Get-FileHash -LiteralPath (Join-Path $bundle 'bundle-manifest.json') -Algorithm SHA256).Hash
+          $profilesBefore = @()
+          $rules = @()
+          $failed = $false
+          $ownedFamiliesSettled = $true
+          $diagnostics = @'
+          import hashlib, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          for language in ("en", "uk"):
+              for relative, maximum in (("result.json", 1048576),
+                                        ("profile/resonance-speech.jsonl", 1048576),
+                                        ("nvda.log", 2097152)):
+                  path = root / language / relative
+                  if not path.is_file():
+                      print(json.dumps({"language": language, "file": relative, "status": "NOT_CREATED"}), flush=True)
+                      continue
+                  with path.open("rb") as stream:
+                      raw = stream.read(maximum + 1)
+                  if len(raw) > maximum:
+                      print(json.dumps({"language": language, "file": relative, "status": "EXCEEDS_PRINT_BOUND",
+                                        "bytes": path.stat().st_size, "retained_in_artifact": True}), flush=True)
+                      continue
+                  text = raw.decode("utf-8-sig", errors="replace")
+                  if relative != "result.json":
+                      text = "\n".join(text.splitlines()[-100:])[-64000:]
+                  print(json.dumps({"language": language, "file": relative, "bytes": len(raw),
+                                    "sha256": hashlib.sha256(raw).hexdigest(),
+                                    "actual_text": text}, ensure_ascii=False), flush=True)
+          '@
+          try {
+            $installer = Join-Path $work 'nvda_2026.3.2.exe'
+            $url = 'https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe'
+            Invoke-WebRequest -Uri $url -OutFile $installer -TimeoutSec 180
+            $digest = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($digest -cne 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e' -or (Get-Item -LiteralPath $installer).Length -ne 70215952) { throw 'Official research NVDA release identity mismatch.' }
+            $signature = Get-AuthenticodeSignature -LiteralPath $installer
+            if ($signature.Status -ne 'Valid') { throw 'The official research NVDA signature is not valid.' }
+            & $installed -I -B -X utf8 scripts/prepare_nvda_portable.py --source-commit $env:GITHUB_SHA --installer $installer --portable $portable --log (Join-Path $evidence 'portable-setup.log') 2>&1 | Tee-Object (Join-Path $evidence 'portable-family.txt')
+            if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath (Join-Path $portable 'nvda.exe') -PathType Leaf)) { throw 'Owned portable research NVDA creation failed.' }
+            [ordered]@{
+              source_sha = $env:GITHUB_SHA; version = '2026.3.2'; source_url = $url
+              upstream_source = '4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42'
+              sha256 = $digest; bytes = 70215952
+              authenticode = $signature.Status.ToString(); signer = $signature.SignerCertificate.Subject
+              portable_path = $portable; observation = 'NVDA generated text; audio synthesis excluded'
+              transferred_runtime = $false
+            } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $evidence 'runtime.json')
+            $programs = @((Join-Path $bundle 'runtime/python.exe'), (Join-Path $bundle 'runtime/pythonw.exe'),
+                          $installed, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $portable 'nvda.exe'))
+            $profilesBefore = @(Get-NetFirewallProfile | Select-Object Name, Enabled)
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            foreach ($program in $programs) {
+              if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw "Required research runtime missing: $program" }
+              $rule = 'Resonance-owner-research-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
+              $rules += $rule
+            }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Research runtime outbound blocks are not active.' }
+            @{status='PASS'; source_sha=$env:GITHUB_SHA; blocked_programs=$programs} | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $evidence 'firewall.json')
+            $nativeProbe = @'
+          import runpy, sys
+          from carr_library.native_runtime import activate_bundled_runtime
+          handle = activate_bundled_runtime(bundle_root=sys.argv[1])
+          if handle is None:
+              raise RuntimeError("Installed native runtime was not activated.")
+          try:
+              probe = sys.argv[2]
+              sys.argv = sys.argv[2:]
+              runpy.run_path(probe, run_name="__main__")
+          finally:
+              handle.close()
+          '@
+            foreach ($language in @('en', 'uk')) {
+              $ownedFamiliesSettled = $false
+              & $installed -I -B -X utf8 $ownedProbe $nativeProbe $bundle $probe $portable (Join-Path $evidence $language) $language 2>&1 | Tee-Object (Join-Path $evidence "$language.log")
+              $code = $LASTEXITCODE
+              $code | Set-Content (Join-Path $evidence "$language-exit.txt")
+              $owner = Get-Content -LiteralPath (Join-Path $evidence "$language-ownership.json") -Raw -ErrorAction Stop | ConvertFrom-Json
+              if ($owner.source_sha -cne $env:GITHUB_SHA -or $owner.language -cne $language -or $owner.family_settled -ne $true) { throw 'Research process family has not confirmed settlement; the next language and firewall cleanup remain blocked.' }
+              $ownedFamiliesSettled = $true
+              if ($code -ne 0) { $failed = $true }
+            }
+            $verify = @'
+          import hashlib, json, os, pathlib, sys
+          root, bundle, portable, source = map(pathlib.Path, sys.argv[1:5])
+          environment = (bundle / ".venv").resolve(strict=True)
+          site = environment / "Lib/site-packages"
+          assert pathlib.Path(sys.prefix).resolve(strict=True) == environment
+          assert pathlib.Path(sys.executable).resolve(strict=True) == (environment / "Scripts/python.exe").resolve(strict=True)
+          assert sys.platform == "win32" and sys.version_info[:2] == (3, 11)
+          assert sys.flags.isolated and sys.flags.dont_write_bytecode and sys.flags.utf8_mode
+          before = json.loads((root / "inputs-before.json").read_text(encoding="utf-8-sig"))
+          assert before["source_sha"] == os.environ["GITHUB_SHA"]
+          for relative, identity in before["inputs"].items():
+              assert hashlib.sha256((source / relative).read_bytes()).hexdigest() == identity["sha256"], relative
+          runtime = json.loads((root / "runtime.json").read_text(encoding="utf-8-sig"))
+          assert runtime["source_sha"] == os.environ["GITHUB_SHA"]
+          assert runtime["version"] == "2026.3.2" and runtime["authenticode"] == "Valid"
+          assert runtime["sha256"] == "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e"
+          assert runtime["bytes"] == 70215952 and runtime["transferred_runtime"] is False
+          executable = (portable / "nvda.exe").resolve(strict=True)
+          offline = json.loads((root / "firewall.json").read_text(encoding="utf-8-sig"))
+          assert offline["status"] == "PASS" and offline["source_sha"] == os.environ["GITHUB_SHA"]
+          assert executable in {pathlib.Path(path).resolve(strict=True) for path in offline["blocked_programs"]}
+          observer_hash = before["inputs"]["tests/nvda/nvda_capture_plugin.py"]["sha256"]
+          expected = (
+              "dialog and search input", "selected source library", "unchecked source state",
+              "checked source state", "source result identity", "read-only details name",
+              "exact quotation in native details", "original context window",
+              "original English and Ukrainian source text", "result after context dismissal",
+              "result after copying source", "original unsaved research note")
+          cases = {}
+          for language, dialog, query in (
+                  ("en", "Research Search Center", "Search query (Enter starts search)"),
+                  ("uk", "Центр наукового пошуку", "Пошуковий запит (Enter запускає пошук)")):
+              folder = root / language
+              raw = (folder / "result.json").read_bytes()
+              result = json.loads(raw)
+              owner_raw = (root / (language + "-ownership.json")).read_bytes()
+              owner = json.loads(owner_raw)
+              assert owner["schema"] == 1 and owner["status"] == "PASS"
+              assert owner["source_sha"] == os.environ["GITHUB_SHA"] and owner["language"] == language
+              assert owner["process_type"] == "JobProcess" and owner["family_settled"] is True
+              assert type(owner["pid"]) is int and owner["pid"] > 0
+              assert type(owner["returncode"]) is int and owner["returncode"] == 0
+              assert owner["timeout_seconds"] == 300 and not owner["errors"]
+              assert owner["membership_method"] == "retained_handle_IsProcessInJob"
+              owned_pids = owner["verified_family_pids"]
+              assert type(owned_pids) is list and owned_pids
+              assert all(type(pid) is int and pid > 0 for pid in owned_pids)
+              assert owned_pids == sorted(set(owned_pids))
+              assert owner["log_limit_bytes"] == 8 * 1024 * 1024
+              child_log = root / (language + "-child.log")
+              assert child_log.stat().st_size <= owner["log_limit_bytes"]
+              log_raw = child_log.read_bytes()
+              assert type(owner["log_bytes"]) is int and len(log_raw) == owner["log_bytes"]
+              assert len(log_raw) <= owner["log_limit_bytes"]
+              assert hashlib.sha256(log_raw).hexdigest() == owner["log_sha256"]
+              assert (root / (language + "-exit.txt")).read_text(encoding="utf-8-sig").strip() == "0"
+              assert result["status"] == "PASS" and not result["failures"]
+              assert result["ui_language"] == language and result["source_override"] is None
+              assert result["speech_output"] == "text" and result["requested_synth"] == "silence"
+              assert result["nvda_ui_language"] == "en"
+              for key in ("manual_listening", "physical_audio", "physical_keyboard"):
+                  assert result[key] == "NOT_RUN"
+              identity = result["nvda"]
+              assert type(identity["pid"]) is int and identity["pid"] > 0
+              assert identity["nvda_version"] == "2026.3.2" and identity["synth"] == "silence"
+              assert pathlib.Path(identity["executable_path"]).resolve(strict=True) == executable
+              assert pathlib.Path(identity["config_path"]).resolve(strict=True) == (folder / "profile").resolve(strict=True)
+              assert result["observer_sha256"] == observer_hash
+              assert result["keyboard_events"] and result["checks"] and result["speech_event_count"] > 0
+              assertions = result["speech_assertions"]
+              assert tuple(item["name"] for item in assertions) == expected
+              query_assertion = assertions[0]
+              assert query_assertion["required_text"] == [dialog, query]
+              event_raw = (folder / "profile/resonance-speech.jsonl").read_bytes()
+              events = [json.loads(line) for line in event_raw.splitlines() if line]
+              generated = [event for event in events if event["kind"] == "generated_speech"]
+              assert len(generated) >= result["speech_event_count"]
+              assert all(event["pid"] == identity["pid"] and event["synth"] == "silence" for event in generated)
+              by_sequence = {event["sequence"]: event for event in generated}
+              assert len(by_sequence) == len(generated)
+              app_pids = set()
+              previous = 0
+              speech = []
+              for item in assertions:
+                  sequence = item["sequences"]
+                  assert sequence and sequence == sorted(set(sequence)) and sequence[0] > previous
+                  previous = sequence[-1]
+                  rows = [by_sequence[number] for number in sequence]
+                  actual = [event["text"] for event in rows]
+                  assert actual == item["actual_text"]
+                  joined = " ".join(actual).casefold()
+                  assert item["required_text"] and all(part.casefold() in joined for part in item["required_text"])
+                  if item["name"] == "checked source state":
+                      assert "not checked" not in joined
+                  app_pids.update(event["focus"]["process_id"] for event in rows)
+                  speech.append({"name": item["name"], "required_text": item["required_text"],
+                                 "sequences": sequence, "actual_text": actual})
+              assert len(app_pids) == 1 and all(type(pid) is int and pid > 0 for pid in app_pids)
+              assert app_pids.issubset(set(owned_pids))
+              assert any(event["kind"] == "focus" and event.get("process_id") in app_pids for event in events)
+              assert events[-1]["kind"] == "observer_stopped" and events[-1]["pid"] == identity["pid"]
+              assert set(result["origins"]) == {
+                  "carr_library.application", "carr_library.ui.desktop_app", "carr_library.ui.federated_search"}
+              for module, origin in result["origins"].items():
+                  installed = pathlib.Path(origin["path"]).resolve(strict=True)
+                  relative = "src/" + module.replace(".", "/") + ".py"
+                  assert installed.is_relative_to(site.resolve(strict=True))
+                  assert not installed.is_relative_to(source.resolve(strict=True))
+                  assert hashlib.sha256(installed.read_bytes()).hexdigest() == origin["sha256"] == before["inputs"][relative]["sha256"]
+              cases[language] = {
+                  "status": "PASS", "app_pid": next(iter(app_pids)), "nvda_pid": identity["pid"],
+                  "observations": speech, "origins": result["origins"],
+                  "result_sha256": hashlib.sha256(raw).hexdigest(),
+                  "events_sha256": hashlib.sha256(event_raw).hexdigest(),
+                  "owned_family": owner, "ownership_sha256": hashlib.sha256(owner_raw).hexdigest()}
+          report = {
+              "schema": 1, "status": "PASS", "source_sha": os.environ["GITHUB_SHA"],
+              "scope": "INSTALLED_RESEARCH_NVDA_GENERATED_TEXT", "cases": cases,
+              "inputs": before["inputs"], "nvda_runtime": runtime,
+              "audio_synthesis": "NOT_RUN", "manual_listening": "NOT_RUN",
+              "physical_audio": "NOT_RUN", "physical_keyboard": "NOT_RUN", "braille": "NOT_RUN",
+              "official_spy_matrix": "SEPARATE_REQUIRED_GATE"}
+          text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+          (root / "acceptance.json").write_text(text, encoding="utf-8")
+          print(text, flush=True)
+          '@
+            & $installed -I -B -X utf8 -c $verify $evidence $bundle $portable (Get-Location).Path 2>&1 | Tee-Object (Join-Path $evidence 'acceptance.log')
+            if ($LASTEXITCODE -ne 0 -or $failed) { throw 'Actual installed research NVDA did not pass both complete language scenarios.' }
+            if ((Get-FileHash -LiteralPath (Join-Path $bundle 'bundle-manifest.json') -Algorithm SHA256).Hash -cne $manifestBefore) { throw 'The installed manifest changed during research NVDA acceptance.' }
+            git diff --exit-code HEAD -- @paths
+            if ($LASTEXITCODE -ne 0) { throw 'Research NVDA changed tracked inputs.' }
+          } finally {
+            if ($ownedFamiliesSettled) {
+              foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+              foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue }
+            } else {
+              Write-Host 'Research ownership is unconfirmed; retain its outbound blocks and original failure evidence.'
+            }
+            try {
+              & $installed -I -B -X utf8 -c $diagnostics $evidence
+              if ($LASTEXITCODE -ne 0) { Write-Host 'Research NVDA diagnostic printing failed; original evidence remains in the artifact.' }
+            } catch { Write-Host ('Research NVDA diagnostic printing failed: ' + $_.Exception.Message) }
+          }
+
+      - name: Archive only the unchanged transferable base after native acceptance
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = Join-Path $env:RESONANCE_OWNER_BUILD 'transfer-base'
+          $focusedSource = Get-Content 'owner-install-results/focused-source-cohort.json' -Raw | ConvertFrom-Json
+          $focusedInstalled = Get-Content 'owner-install-results/focused-installed-cohort.json' -Raw | ConvertFrom-Json
+          if ($focusedSource.status -cne 'PASS' -or $focusedInstalled.status -cne 'PASS' -or $focusedSource.producer_commit -cne $env:GITHUB_SHA -or $focusedInstalled.producer_commit -cne $env:GITHUB_SHA -or $focusedInstalled.exact_source_installed_case_identity -ne $true) { throw 'Final delivery requires both exact current 69-module focused receipts.' }
+          $ownerCommand = Get-Content 'owner-install-results/actual-owner-cmd/receipt.json' -Raw | ConvertFrom-Json
+          if ($ownerCommand.status -cne 'PASS' -or $ownerCommand.source_commit -cne $env:GITHUB_SHA -or $ownerCommand.entrypoint -cne 'SetupOnThisPC.cmd' -or $ownerCommand.exit_code -ne 0 -or $ownerCommand.process_cleanup -cne 'CONFIRMED' -or $ownerCommand.transfer_base_unchanged -ne $true) { throw 'The actual shipped owner CMD did not qualify this unchanged transfer base.' }
+          $original = Get-Content 'owner-install-results/assembly.json' -Raw | ConvertFrom-Json
+          if ((Get-FileHash (Join-Path $base 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant() -ne $original.manifest_sha256) { throw 'The transferable base changed during local setup.' }
+          $output = Join-Path $env:RUNNER_TEMP 'Resonance-Windows-Delivery'
+          "RESONANCE_OWNER_DELIVERY=$output" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          python -B packaging/create_delivery.py --bundle $base --source-commit $env:GITHUB_SHA --output $output --single-archive --installation-route owner-local 2>&1 | Tee-Object 'owner-install-results/archive-creation.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $output 'delivery-verification.json') 'owner-install-results/delivery-verification.json'
+          Copy-Item (Join-Path $output 'START_HERE_UK.txt') 'owner-install-results/START_HERE_UK.txt'
+          $delivery = Get-Content (Join-Path $output 'delivery-verification.json') -Raw | ConvertFrom-Json
+          $archiveName = 'Resonance-Windows-' + $env:GITHUB_SHA.Substring(0, 12) + '.zip'
+          if ($delivery.source_commit -cne $env:GITHUB_SHA -or $delivery.kind -cne 'private-local-complete-delivery' -or $delivery.archives.complete.path -cne $archiveName) { throw 'The verified complete ZIP does not match this source.' }
+          if ($original.installation_route -cne 'owner-local' -or $delivery.installation_route -cne 'owner-local' -or $original.setup_entrypoint -cne 'SetupOnThisPC.cmd' -or $delivery.setup_entrypoint -cne $original.setup_entrypoint) { throw 'The delivered setup instructions must select the exact owner-local entrypoint exercised by this job.' }
+          "RESONANCE_OWNER_DELIVERY_ZIP=$(Join-Path $output $archiveName)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $setupAcceptance = Get-Content 'owner-install-results/advertised-setup/acceptance.json' -Raw | ConvertFrom-Json
+          if ($setupAcceptance.status -cne 'PASS' -or $setupAcceptance.scope -cne 'PUBLIC_ADVERTISED_SETUP_CMD' -or $setupAcceptance.source_commit -cne $env:GITHUB_SHA -or $setupAcceptance.source_tree -cne $delivery.source_tree -or $setupAcceptance.transfer_base_unchanged -ne $true) { throw 'The advertised Setup.cmd receipt is not for this unchanged source and transfer base.' }
+          $researchNvda = Get-Content 'owner-install-results/research-nvda/acceptance.json' -Raw | ConvertFrom-Json
+          $researchLanguages = @($researchNvda.cases.PSObject.Properties.Name | Sort-Object)
+          if ($researchNvda.status -cne 'PASS' -or $researchNvda.scope -cne 'INSTALLED_RESEARCH_NVDA_GENERATED_TEXT' -or $researchNvda.source_sha -cne $env:GITHUB_SHA -or ($researchLanguages -join ',') -cne 'en,uk' -or $researchNvda.audio_synthesis -cne 'NOT_RUN') { throw 'The generated-text NVDA receipt does not cover both languages on this source.' }
+          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; advertised_setup_cmd='PASS'; actual_research_nvda_generated_text='PASS'; nvda_audio_synthesis='NOT_RUN'; installed_native_desktop='PASS'; native_launcher='PASS'; installed_command_help='PASS'; native_cmd_argument_routing='PASS'; source_sapi_voice_identity='PASS'; installed_sapi_voice_identity='PASS'; source_book_export_receipts='PASS'; installed_book_export_receipts='PASS'; installed_container_reader_conversion_integrity='PASS'; source_sapi4_contracts='PASS'; installed_sapi4_contracts='PASS'; native_sapi4_x86_abi='PASS'; real_licensed_sapi4_voice='NOT_RUN'; source_backup_dialogs_en_uk='PASS'; installed_backup_dialogs_en='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
+          $driver = Join-Path $env:GITHUB_WORKSPACE '.github/scripts/run_canonical_focused_cohort.py'
+          python -I -B -X utf8 $driver --project (Get-Location).Path --mode retain-wheel --owner-build $env:RESONANCE_OWNER_BUILD --owner-work $env:RESONANCE_OWNER_WORK 2>&1 | Tee-Object 'owner-install-results/tested-application-wheel.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheelReceipt = Get-Content 'owner-install-results/tested-application-wheel.json' -Raw | ConvertFrom-Json
+          if ($wheelReceipt.schema -cne 'resonance.owner-tested-wheel/1' -or $wheelReceipt.status -cne 'PASS' -or $wheelReceipt.source_commit -cne $env:GITHUB_SHA -or $wheelReceipt.source_run_id -ne [long]$env:GITHUB_RUN_ID -or $wheelReceipt.source_run_attempt -ne [int]$env:GITHUB_RUN_ATTEMPT -or $wheelReceipt.base_manifest_sha256 -cne $original.manifest_sha256 -or $wheelReceipt.installed_manifest_sha256 -cne $ownerCommand.installed_manifest_sha256 -or $wheelReceipt.wheel_rebuilt_for_retention -ne $false) { throw 'The retained original wheel is not bound to this actual owner installation.' }
+
+      - name: Retain the exact complete ZIP for one extraction
+        id: delivery-upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ env.RESONANCE_OWNER_DELIVERY_ZIP }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Require the consumer download to preserve the verified ZIP bytes
+        env:
+          DELIVERY_ARTIFACT_ID: ${{ steps.delivery-upload.outputs.artifact-id }}
+          DELIVERY_ARTIFACT_URL: ${{ steps.delivery-upload.outputs.artifact-url }}
+          DELIVERY_ARTIFACT_DIGEST: ${{ steps.delivery-upload.outputs.artifact-digest }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $delivery = Get-Content 'owner-install-results/delivery-verification.json' -Raw | ConvertFrom-Json
+          $expected = $delivery.archives.complete.sha256
+          if ($delivery.source_commit -cne $env:GITHUB_SHA -or $expected -cnotmatch '^[0-9a-f]{64}$' -or $env:DELIVERY_ARTIFACT_DIGEST -cne $expected) { throw 'The direct upload digest differs from the original verified complete ZIP.' }
+          [long]$artifactId = 0
+          if (![long]::TryParse($env:DELIVERY_ARTIFACT_ID, [ref]$artifactId) -or $artifactId -le 0 -or !$env:DELIVERY_ARTIFACT_URL) { throw 'The direct upload did not return its artifact identity.' }
+          [ordered]@{
+            schema = 1; status = 'PASS'; source_commit = $env:GITHUB_SHA
+            source_tree = $delivery.source_tree; source_run_id = [long]$env:GITHUB_RUN_ID
+            source_run_attempt = [int]$env:GITHUB_RUN_ATTEMPT
+            archive_name = $delivery.archives.complete.path
+            archive_bytes = [long]$delivery.archives.complete.bytes
+            archive_sha256 = $expected; manifest_sha256 = $delivery.manifest_sha256
+            artifact_id = $artifactId; artifact_url = $env:DELIVERY_ARTIFACT_URL
+            artifact_digest = $env:DELIVERY_ARTIFACT_DIGEST
+            user_extractions_required = 1; payload_rebuilt = $false; payload_rearchived = $false
+            transferred_supplemental_runtime = $false; transferred_ffmpeg = $false
+          } | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/direct-delivery.json'
+      - name: Retain the exact installation instructions beside the complete ZIP
+        id: delivery-guide-upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ env.RESONANCE_OWNER_DELIVERY }}/START_HERE_UK.txt
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Retain the exact delivery verification beside the complete ZIP
+        id: delivery-verification-upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ env.RESONANCE_OWNER_DELIVERY }}/delivery-verification.json
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Require both user-facing sidecar uploads to preserve their original bytes
+        env:
+          DELIVERY_GUIDE_ARTIFACT_ID: ${{ steps.delivery-guide-upload.outputs.artifact-id }}
+          DELIVERY_GUIDE_ARTIFACT_URL: ${{ steps.delivery-guide-upload.outputs.artifact-url }}
+          DELIVERY_GUIDE_ARTIFACT_DIGEST: ${{ steps.delivery-guide-upload.outputs.artifact-digest }}
+          DELIVERY_VERIFICATION_ARTIFACT_ID: ${{ steps.delivery-verification-upload.outputs.artifact-id }}
+          DELIVERY_VERIFICATION_ARTIFACT_URL: ${{ steps.delivery-verification-upload.outputs.artifact-url }}
+          DELIVERY_VERIFICATION_ARTIFACT_DIGEST: ${{ steps.delivery-verification-upload.outputs.artifact-digest }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $output = $env:RESONANCE_OWNER_DELIVERY
+          $delivery = Get-Content (Join-Path $output 'delivery-verification.json') -Raw | ConvertFrom-Json
+          $direct = Get-Content 'owner-install-results/direct-delivery.json' -Raw | ConvertFrom-Json
+          if ($direct.status -cne 'PASS' -or $direct.source_commit -cne $env:GITHUB_SHA -or $delivery.source_commit -cne $env:GITHUB_SHA -or $delivery.source_tree -cne $direct.source_tree -or $delivery.manifest_sha256 -cne $direct.manifest_sha256 -or $delivery.archives.complete.path -cne $direct.archive_name -or [long]$delivery.archives.complete.bytes -ne [long]$direct.archive_bytes -or $delivery.archives.complete.sha256 -cne $direct.archive_sha256) { throw 'User-facing sidecars do not identify the already verified direct ZIP.' }
+          $sidecars = @(
+            @{ name='START_HERE_UK.txt'; id=$env:DELIVERY_GUIDE_ARTIFACT_ID; url=$env:DELIVERY_GUIDE_ARTIFACT_URL; digest=$env:DELIVERY_GUIDE_ARTIFACT_DIGEST },
+            @{ name='delivery-verification.json'; id=$env:DELIVERY_VERIFICATION_ARTIFACT_ID; url=$env:DELIVERY_VERIFICATION_ARTIFACT_URL; digest=$env:DELIVERY_VERIFICATION_ARTIFACT_DIGEST }
+          )
+          $files = @()
+          $ids = @([long]$direct.artifact_id)
+          foreach ($sidecar in $sidecars) {
+            $path = Join-Path $output $sidecar.name
+            $copy = Join-Path (Resolve-Path 'owner-install-results').Path $sidecar.name
+            $item = Get-Item -LiteralPath $path -ErrorAction Stop
+            if ($item.PSIsContainer -or $item.Length -le 0 -or $item.Length -gt 1048576) { throw 'User-facing sidecar is missing or exceeds its finite text bound.' }
+            $expected = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($expected -cnotmatch '^[0-9a-f]{64}$' -or $sidecar.digest -cne $expected -or (Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) { throw 'A user-facing sidecar upload differs from its exact original and retained copy.' }
+            [long]$artifactId = 0
+            if (![long]::TryParse([string]$sidecar.id, [ref]$artifactId) -or $artifactId -le 0 -or !$sidecar.url -or $ids -contains $artifactId) { throw 'A sidecar upload did not return its own artifact identity.' }
+            $ids += $artifactId
+            $files += [ordered]@{ name=$sidecar.name; bytes=[long]$item.Length; sha256=$expected; artifact_id=$artifactId; artifact_url=$sidecar.url; artifact_digest=$sidecar.digest }
+          }
+          [ordered]@{
+            schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; source_tree=$delivery.source_tree
+            archive_name=$direct.archive_name; archive_sha256=$direct.archive_sha256; archive_artifact_id=[long]$direct.artifact_id
+            archive_artifact_url=$direct.artifact_url; files=$files
+            user_extractions_required=1; payload_rebuilt=$false; payload_rearchived=$false
+          } | ConvertTo-Json -Depth 5 | Set-Content 'owner-install-results/user-delivery-files.json'
+
+      - name: Collect owned setup failure logs
+        if: always()
+        run: |
+          $destination = Join-Path $env:GITHUB_WORKSPACE 'carr-library/owner-install-results'
+          New-Item -ItemType Directory -Force $destination | Out-Null
+          if ($env:RESONANCE_OWNER_WORK -and (Test-Path -LiteralPath $env:RESONANCE_OWNER_WORK -PathType Container)) {
+            $receipt = Join-Path $env:RESONANCE_OWNER_WORK 'local-install-receipt.json'
+            if (Test-Path -LiteralPath $receipt -PathType Leaf) { Copy-Item -LiteralPath $receipt -Destination (Join-Path $destination 'local-install-receipt.json') -Force }
+            $logs = Join-Path $env:RESONANCE_OWNER_WORK '.setup'
+            if (Test-Path -LiteralPath $logs -PathType Container) {
+              $saved = Join-Path $destination 'setup-logs'
+              New-Item -ItemType Directory -Force $saved | Out-Null
+              Get-ChildItem -LiteralPath $logs -File -Filter '*.log' | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $saved }
+            }
+          }
+      - name: Retain exact-source owner-install evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-owner-install-evidence-${{ github.sha }}
+          path: carr-library/owner-install-results/
+          if-no-files-found: warn
+          retention-days: 30
