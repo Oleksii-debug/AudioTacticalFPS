@@ -502,3 +502,38 @@ def test_direct_worker_tls_context_never_enables_ambient_keylog(tmp_path, monkey
     else:
         assert not ambient.exists()
     assert os.environ['SSLKEYLOGFILE'] == str(ambient)
+
+# The worker protocol has a narrower contract than generic integer bounds.
+# Exercise its parent admission without network, private data, or model weights.
+@pytest.mark.parametrize('status,start,size,offset,total,observed,valid', [
+    (200, 0, 8, 0, 0, 8, True),
+    (200, 0, 10, 4, 10, 10, True),  # Server ignored Range; full replacement.
+    (206, 4, 10, 4, 10, 10, True),
+    (404, 0, 0, 0, 0, 0, True),
+    (404, 4, 4, 4, 10, 4, True),
+    (200, 4, 10, 4, 10, 10, False),
+    (206, 0, 10, 4, 10, 10, False),
+    (206, 3, 10, 4, 10, 10, False),
+    (206, 0, 10, 0, 10, 10, False),
+    (206, 0, 8, 0, 0, 8, False),
+    (404, 0, 4, 4, 10, 4, False),
+    (404, 4, 5, 4, 10, 5, False),
+    (404, 0, 1, 0, 0, 1, False),
+    (200, 0, 0, 0, 0, 0, False),
+    (206, 4, 9, 4, 10, 9, False),
+    (200, 0, 10, 0, 10, 9, False),
+    (200, 0, 11, 0, 10, 11, False),
+    (302, 0, 8, 0, 0, 8, False),
+    (200, False, 8, 0, 0, 8, False),
+    (200, 0, 8.0, 0, 0, 8, False),
+])
+def test_parent_admits_only_request_bound_https_receipt(status, start, size, offset,
+                                                        total, observed, valid):
+    from carr_library.security.update_transport import _validate_transfer_receipt
+    reply = {'schema': 1, 'status': status, 'bytes': size, 'start': start}
+    kwargs = dict(offset=offset, maximum=total or 10, total=total, observed=observed)
+    if valid:
+        assert _validate_transfer_receipt(reply, **kwargs) == status
+    else:
+        with pytest.raises(TrustError):
+            _validate_transfer_receipt(reply, **kwargs)
