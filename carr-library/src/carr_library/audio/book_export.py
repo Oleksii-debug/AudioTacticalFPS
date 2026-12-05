@@ -158,7 +158,9 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
                 from .jobs import atomic_json
                 atomic_json(stage / 'complete.json', receipt)
                 atomic_json(stage / 'book-source.json', provenance)
-                if _source(plan, index, result, root, stopping)[1] != receipt:
+                # Python equality conflates bool/int/float; retain the exact
+                # canonical receipt identity used by the exported provenance.
+                if encode(_source(plan, index, result, root, stopping)[1]) != encode(receipt):
                     raise ValueError('The accepted production changed during export.')
                 _existing(stage, receipt, provenance, stopping, project=plan.project(index))
                 try:
