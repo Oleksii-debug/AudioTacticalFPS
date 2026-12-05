@@ -63,8 +63,12 @@ class CIEntrypointTests(unittest.TestCase):
                 (root / 'conftest.py').write_text(conftest, encoding='utf-8')
             env = dict(os.environ)
             env.update(extra_env or {})
+            # The runner relays UTF-8 pytest logs, including Unicode temp paths.
+            # Pair child text output with strict parent decoding on Windows too.
+            env['PYTHONIOENCODING'] = 'utf-8'
             return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],
-                                  cwd=root, env=env, capture_output=True, text=True, timeout=60)
+                                  cwd=root, env=env, capture_output=True, text=True,
+                                  encoding='utf-8', timeout=60)
 
     def test_pass(self):
         result = self.run_fixture('def test_ok(): assert True\n', 'test_sample.py')
@@ -477,7 +481,7 @@ def test_child(tmp_path):
             'assert Path(carr_source_fixture.__file__).resolve().parent == Path('
             + repr(str(root / 'src/carr_source_fixture')) + ').resolve()')
     child = subprocess.run([sys.executable, '-c', code], cwd=tmp_path,
-                           capture_output=True, text=True, timeout=10)
+                           capture_output=True, text=True, encoding='utf-8', timeout=10)
     assert child.returncode == 0, child.stderr
 """
         result = self.run_fixture(source, 'test_sample.py')
