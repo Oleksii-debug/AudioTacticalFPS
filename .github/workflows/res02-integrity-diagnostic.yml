@@ -1,0 +1,769 @@
+name: RES-02 exact-source integrity execution diagnostic
+
+# Diagnostic only: this workflow does not replace the required Reader gate.
+# It executes the original sixteen whole modules on the immutable reviewed source.
+# The original thirty-minute job cap remains; unfinished modules are never PASS.
+on:
+  push:
+    branches:
+      - 'resonance/res02-integrity-diagnostic-20261205'
+    paths:
+      - '.github/workflows/res02-integrity-diagnostic.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res02-integrity-diagnostic-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  windows-integrity-diagnostic:
+    name: Exact-source Reader integrity module diagnosis
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      RES02_QUALIFIED_SHA: '70fb26ae2cac8bca0a3583f19dc70c360cf1db37'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONPATH: '${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '70fb26ae2cac8bca0a3583f19dc70c360cf1db37'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Acquire pinned dependencies and attest exact source imports
+        id: dependencies
+        run: |
+          New-Item -ItemType Directory -Force res02-source-results | Out-Null
+          git rev-parse HEAD | Tee-Object res02-source-results/tested-commit.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock 2>&1 | Tee-Object res02-source-results/dependency-install.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 2>&1 | Tee-Object res02-source-results/test-runner-install.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check 2>&1 | Tee-Object res02-source-results/dependency-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Out-File -Encoding utf8 res02-source-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib
+          import importlib
+          import importlib.metadata as metadata
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import re
+          import struct
+          import subprocess
+          import sys
+          root = Path.cwd().resolve()
+          source = root / 'src'
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert commit == os.environ['RES02_QUALIFIED_SHA'], (commit, os.environ['RES02_QUALIFIED_SHA'])
+          assert sys.version_info[:2] == (3, 11) and struct.calcsize('P') == 8
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification cannot use an installed application.')
+          lock = root / 'packaging/windows-cp311.lock'
+          pins = re.findall(r'^([A-Za-z0-9][A-Za-z0-9_.-]*)==([^\s\\]+)', lock.read_text(), re.M)
+          assert pins, 'The pinned dependency inventory must not be empty.'
+          versions = {name: metadata.version(name) for name, _ in pins}
+          assert all(versions[name] == version for name, version in pins), versions
+          assert metadata.version('pytest') == '9.0.2'
+          assert metadata.version('reportlab') == '4.4.9'
+          modules = {}
+          for name in ('carr_library', 'carr_library.audio.jobs', 'carr_library.audio.engines',
+                       'carr_library.audio.playback',
+                       'carr_library.reader.live_speech', 'carr_library.reader.publication_state',
+                       'carr_library.reader.pacing', 'carr_library.reader.speech_normalization',
+                       'carr_library.reader.book_source', 'carr_library.reader._capture_original',
+                       'carr_library.reader.reading_desk', 'carr_library.citations.text_attestation',
+                       'carr_library.reader.media_overlay', 'carr_library.reader.reading_state',
+                       'carr_library.reader.ebook', 'carr_library.reader.ebook_contents',
+                       'carr_library.ui.live_reading', 'carr_library.ui.reading_desk',
+                       'carr_library.ui.paced_reading', 'carr_library.ui.speech_preparation',
+                       'carr_library.audio.sapi_native_worker', 'carr_library.audio.piper_module_worker',
+                       'carr_library.reader.language_routing', 'carr_library.ui.reader_appearance',
+                       'carr_library.reader.narration', 'carr_library.reader.pronunciation_worker',
+                       'carr_library.reader.spellcheck', 'carr_library.reader.spell_worker',
+                       'carr_library.audio.media_worker', 'carr_library.citations.text_attestation',
+                       'carr_library.reader._capture_original', 'carr_library.reader.book_source',
+                       'carr_library.reader.reading_desk', 'carr_library.conversion.service'):
+              path = Path(importlib.import_module(name).__file__).resolve(strict=True)
+              expected = source.joinpath(*name.split('.'))
+              expected = expected / '__init__.py' if name == 'carr_library' else expected.with_suffix('.py')
+              assert path == expected.resolve(strict=True), (name, path, expected)
+              modules[name] = {'path': path.relative_to(root).as_posix(),
+                               'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+          result = {'schema': 'res02-source-identity/1', 'commit': commit,
+                    'product_tree': subprocess.check_output(
+                        ['git', 'rev-parse', 'HEAD:carr-library'], text=True).strip(),
+                    'python': sys.version, 'platform': platform.platform(), 'modules': modules,
+                    'dependency_lock_sha256': hashlib.sha256(lock.read_bytes()).hexdigest(),
+                    'locked_versions': versions, 'pytest': metadata.version('pytest'),
+                    'reportlab': metadata.version('reportlab'),
+                    'application_installation': 'NOT_RUN', 'release_build': 'NOT_RUN',
+                    'physical_playback': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN',
+                    'nvda': 'NOT_RUN', 'neural_inference': 'NOT_RUN'}
+          Path('res02-source-results/source-identity.json').write_text(
+              json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(result, ensure_ascii=False, indent=2))
+          '@ | python - 2>&1 | Tee-Object res02-source-results/source-identity.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare the existing hash-pinned FFmpeg test runtime
+        id: runtime
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res02-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pinJson = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pinJson | Out-File -Encoding utf8 res02-source-results/ffmpeg-pin.json
+          $pin = $pinJson | ConvertFrom-Json
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object res02-source-results/ffmpeg-preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version 2>&1 | Tee-Object res02-source-results/ffmpeg-version.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $filters = & $binary -hide_banner -filters 2>&1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $filters | Out-File -Encoding utf8 res02-source-results/ffmpeg-filters.txt
+          if (($filters -join "`n") -match '(?m)^\s*\S+\s+flite\s') {
+            'flite=true' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          } else {
+            'flite=false' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+            'NOT_RUN: optional Flite speech E2E; pinned runtime has no flite filter. Actual SAPI has a separate required probe.' | Tee-Object res02-source-results/flite-e2e.txt
+          }
+
+      - name: Retain completed source and runtime preparation before module execution
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-preparation
+          path: carr-library/res02-source-results/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 01/16 - tests/audio/test_res08_declared_extent.py
+        id: integrity_01
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/audio/test_res08_declared_extent.py'
+            ordinal = 1
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-01-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/audio/test_res08_declared_extent.py' 2>&1 | Tee-Object res02-source-results/integrity-01.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-01.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-01-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 01 evidence before the next module
+        if: ${{ always() && steps.integrity_01.outcome != '' && steps.integrity_01.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-01
+          path: |
+            carr-library/res02-source-results/integrity-01.txt
+            carr-library/res02-source-results/integrity-01-started.json
+            carr-library/res02-source-results/integrity-01-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 02/16 - tests/audio/test_res08_matroska_extent.py
+        id: integrity_02
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/audio/test_res08_matroska_extent.py'
+            ordinal = 2
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-02-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/audio/test_res08_matroska_extent.py' 2>&1 | Tee-Object res02-source-results/integrity-02.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-02.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-02-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 02 evidence before the next module
+        if: ${{ always() && steps.integrity_02.outcome != '' && steps.integrity_02.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-02
+          path: |
+            carr-library/res02-source-results/integrity-02.txt
+            carr-library/res02-source-results/integrity-02-started.json
+            carr-library/res02-source-results/integrity-02-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 03/16 - tests/audio/test_res08_avi_extent.py
+        id: integrity_03
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/audio/test_res08_avi_extent.py'
+            ordinal = 3
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-03-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/audio/test_res08_avi_extent.py' 2>&1 | Tee-Object res02-source-results/integrity-03.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-03.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-03-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 03 evidence before the next module
+        if: ${{ always() && steps.integrity_03.outcome != '' && steps.integrity_03.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-03
+          path: |
+            carr-library/res02-source-results/integrity-03.txt
+            carr-library/res02-source-results/integrity-03-started.json
+            carr-library/res02-source-results/integrity-03-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 04/16 - tests/audio/test_media_conversion.py
+        id: integrity_04
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/audio/test_media_conversion.py'
+            ordinal = 4
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-04-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/audio/test_media_conversion.py' 2>&1 | Tee-Object res02-source-results/integrity-04.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-04.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-04-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 04 evidence before the next module
+        if: ${{ always() && steps.integrity_04.outcome != '' && steps.integrity_04.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-04
+          path: |
+            carr-library/res02-source-results/integrity-04.txt
+            carr-library/res02-source-results/integrity-04-started.json
+            carr-library/res02-source-results/integrity-04-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 05/16 - tests/audio/test_res08_mov_extent.py
+        id: integrity_05
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/audio/test_res08_mov_extent.py'
+            ordinal = 5
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-05-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/audio/test_res08_mov_extent.py' 2>&1 | Tee-Object res02-source-results/integrity-05.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-05.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-05-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 05 evidence before the next module
+        if: ${{ always() && steps.integrity_05.outcome != '' && steps.integrity_05.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-05
+          path: |
+            carr-library/res02-source-results/integrity-05.txt
+            carr-library/res02-source-results/integrity-05-started.json
+            carr-library/res02-source-results/integrity-05-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 06/16 - tests/audio/test_res08_asf_extent.py
+        id: integrity_06
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/audio/test_res08_asf_extent.py'
+            ordinal = 6
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-06-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/audio/test_res08_asf_extent.py' 2>&1 | Tee-Object res02-source-results/integrity-06.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-06.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-06-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 06 evidence before the next module
+        if: ${{ always() && steps.integrity_06.outcome != '' && steps.integrity_06.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-06
+          path: |
+            carr-library/res02-source-results/integrity-06.txt
+            carr-library/res02-source-results/integrity-06-started.json
+            carr-library/res02-source-results/integrity-06-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 07/16 - tests/reader/test_res02_capture_original.py
+        id: integrity_07
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/reader/test_res02_capture_original.py'
+            ordinal = 7
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-07-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/reader/test_res02_capture_original.py' 2>&1 | Tee-Object res02-source-results/integrity-07.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-07.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-07-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 07 evidence before the next module
+        if: ${{ always() && steps.integrity_07.outcome != '' && steps.integrity_07.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-07
+          path: |
+            carr-library/res02-source-results/integrity-07.txt
+            carr-library/res02-source-results/integrity-07-started.json
+            carr-library/res02-source-results/integrity-07-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 08/16 - tests/citations/test_text_attestation.py
+        id: integrity_08
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/citations/test_text_attestation.py'
+            ordinal = 8
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-08-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/citations/test_text_attestation.py' 2>&1 | Tee-Object res02-source-results/integrity-08.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-08.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-08-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 08 evidence before the next module
+        if: ${{ always() && steps.integrity_08.outcome != '' && steps.integrity_08.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-08
+          path: |
+            carr-library/res02-source-results/integrity-08.txt
+            carr-library/res02-source-results/integrity-08-started.json
+            carr-library/res02-source-results/integrity-08-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 09/16 - tests/citations/test_res10_attestation_cancellation.py
+        id: integrity_09
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/citations/test_res10_attestation_cancellation.py'
+            ordinal = 9
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-09-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/citations/test_res10_attestation_cancellation.py' 2>&1 | Tee-Object res02-source-results/integrity-09.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-09.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-09-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 09 evidence before the next module
+        if: ${{ always() && steps.integrity_09.outcome != '' && steps.integrity_09.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-09
+          path: |
+            carr-library/res02-source-results/integrity-09.txt
+            carr-library/res02-source-results/integrity-09-started.json
+            carr-library/res02-source-results/integrity-09-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 10/16 - tests/reader/test_book_source.py
+        id: integrity_10
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/reader/test_book_source.py'
+            ordinal = 10
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-10-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/reader/test_book_source.py' 2>&1 | Tee-Object res02-source-results/integrity-10.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-10.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-10-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 10 evidence before the next module
+        if: ${{ always() && steps.integrity_10.outcome != '' && steps.integrity_10.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-10
+          path: |
+            carr-library/res02-source-results/integrity-10.txt
+            carr-library/res02-source-results/integrity-10-started.json
+            carr-library/res02-source-results/integrity-10-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 11/16 - tests/reader/test_reading_desk.py
+        id: integrity_11
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/reader/test_reading_desk.py'
+            ordinal = 11
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-11-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/reader/test_reading_desk.py' 2>&1 | Tee-Object res02-source-results/integrity-11.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-11.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-11-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 11 evidence before the next module
+        if: ${{ always() && steps.integrity_11.outcome != '' && steps.integrity_11.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-11
+          path: |
+            carr-library/res02-source-results/integrity-11.txt
+            carr-library/res02-source-results/integrity-11-started.json
+            carr-library/res02-source-results/integrity-11-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 12/16 - tests/reader/test_res02_desk_admission.py
+        id: integrity_12
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/reader/test_res02_desk_admission.py'
+            ordinal = 12
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-12-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/reader/test_res02_desk_admission.py' 2>&1 | Tee-Object res02-source-results/integrity-12.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-12.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-12-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 12 evidence before the next module
+        if: ${{ always() && steps.integrity_12.outcome != '' && steps.integrity_12.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-12
+          path: |
+            carr-library/res02-source-results/integrity-12.txt
+            carr-library/res02-source-results/integrity-12-started.json
+            carr-library/res02-source-results/integrity-12-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 13/16 - tests/reader/test_res02_ordered_selection_snapshot.py
+        id: integrity_13
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/reader/test_res02_ordered_selection_snapshot.py'
+            ordinal = 13
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-13-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/reader/test_res02_ordered_selection_snapshot.py' 2>&1 | Tee-Object res02-source-results/integrity-13.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-13.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-13-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 13 evidence before the next module
+        if: ${{ always() && steps.integrity_13.outcome != '' && steps.integrity_13.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-13
+          path: |
+            carr-library/res02-source-results/integrity-13.txt
+            carr-library/res02-source-results/integrity-13-started.json
+            carr-library/res02-source-results/integrity-13-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 14/16 - tests/conversion/test_publication_text_identity.py
+        id: integrity_14
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/conversion/test_publication_text_identity.py'
+            ordinal = 14
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-14-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/conversion/test_publication_text_identity.py' 2>&1 | Tee-Object res02-source-results/integrity-14.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-14.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-14-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 14 evidence before the next module
+        if: ${{ always() && steps.integrity_14.outcome != '' && steps.integrity_14.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-14
+          path: |
+            carr-library/res02-source-results/integrity-14.txt
+            carr-library/res02-source-results/integrity-14-started.json
+            carr-library/res02-source-results/integrity-14-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 15/16 - tests/conversion/test_conversion.py
+        id: integrity_15
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/conversion/test_conversion.py'
+            ordinal = 15
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-15-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/conversion/test_conversion.py' 2>&1 | Tee-Object res02-source-results/integrity-15.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-15.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-15-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 15 evidence before the next module
+        if: ${{ always() && steps.integrity_15.outcome != '' && steps.integrity_15.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-15
+          path: |
+            carr-library/res02-source-results/integrity-15.txt
+            carr-library/res02-source-results/integrity-15-started.json
+            carr-library/res02-source-results/integrity-15-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Integrity 16/16 - tests/conversion/test_reading_handoff.py
+        id: integrity_16
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          $record = [ordered]@{
+            schema = 'res02-whole-module-diagnostic/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            module = 'tests/conversion/test_reading_handoff.py'
+            ordinal = 16
+            started_at = [DateTime]::UtcNow.ToString('o')
+          }
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-16-started.json
+          python -B scripts/ci_check.py --jobs 1 'tests/conversion/test_reading_handoff.py' 2>&1 | Tee-Object res02-source-results/integrity-16.txt
+          $exitCode = $LASTEXITCODE
+          $record['exit_code'] = $exitCode
+          $record['completed_at'] = [DateTime]::UtcNow.ToString('o')
+          $record['log_sha256'] = (Get-FileHash -LiteralPath res02-source-results/integrity-16.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/integrity-16-completed.json
+          if ($exitCode -ne 0) { exit $exitCode }
+
+      - name: Retain module 16 evidence before the next module
+        if: ${{ always() && steps.integrity_16.outcome != '' && steps.integrity_16.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-16
+          path: |
+            carr-library/res02-source-results/integrity-16.txt
+            carr-library/res02-source-results/integrity-16-started.json
+            carr-library/res02-source-results/integrity-16-completed.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Require every original whole module to have completed successfully
+        if: always()
+        env:
+          MODULE_01_OUTCOME: ${{ steps.integrity_01.outcome }}
+          MODULE_02_OUTCOME: ${{ steps.integrity_02.outcome }}
+          MODULE_03_OUTCOME: ${{ steps.integrity_03.outcome }}
+          MODULE_04_OUTCOME: ${{ steps.integrity_04.outcome }}
+          MODULE_05_OUTCOME: ${{ steps.integrity_05.outcome }}
+          MODULE_06_OUTCOME: ${{ steps.integrity_06.outcome }}
+          MODULE_07_OUTCOME: ${{ steps.integrity_07.outcome }}
+          MODULE_08_OUTCOME: ${{ steps.integrity_08.outcome }}
+          MODULE_09_OUTCOME: ${{ steps.integrity_09.outcome }}
+          MODULE_10_OUTCOME: ${{ steps.integrity_10.outcome }}
+          MODULE_11_OUTCOME: ${{ steps.integrity_11.outcome }}
+          MODULE_12_OUTCOME: ${{ steps.integrity_12.outcome }}
+          MODULE_13_OUTCOME: ${{ steps.integrity_13.outcome }}
+          MODULE_14_OUTCOME: ${{ steps.integrity_14.outcome }}
+          MODULE_15_OUTCOME: ${{ steps.integrity_15.outcome }}
+          MODULE_16_OUTCOME: ${{ steps.integrity_16.outcome }}
+        run: |
+          New-Item -ItemType Directory -Force res02-source-results | Out-Null
+          $outcomes = [ordered]@{
+            'tests/audio/test_res08_declared_extent.py' = $env:MODULE_01_OUTCOME
+            'tests/audio/test_res08_matroska_extent.py' = $env:MODULE_02_OUTCOME
+            'tests/audio/test_res08_avi_extent.py' = $env:MODULE_03_OUTCOME
+            'tests/audio/test_media_conversion.py' = $env:MODULE_04_OUTCOME
+            'tests/audio/test_res08_mov_extent.py' = $env:MODULE_05_OUTCOME
+            'tests/audio/test_res08_asf_extent.py' = $env:MODULE_06_OUTCOME
+            'tests/reader/test_res02_capture_original.py' = $env:MODULE_07_OUTCOME
+            'tests/citations/test_text_attestation.py' = $env:MODULE_08_OUTCOME
+            'tests/citations/test_res10_attestation_cancellation.py' = $env:MODULE_09_OUTCOME
+            'tests/reader/test_book_source.py' = $env:MODULE_10_OUTCOME
+            'tests/reader/test_reading_desk.py' = $env:MODULE_11_OUTCOME
+            'tests/reader/test_res02_desk_admission.py' = $env:MODULE_12_OUTCOME
+            'tests/reader/test_res02_ordered_selection_snapshot.py' = $env:MODULE_13_OUTCOME
+            'tests/conversion/test_publication_text_identity.py' = $env:MODULE_14_OUTCOME
+            'tests/conversion/test_conversion.py' = $env:MODULE_15_OUTCOME
+            'tests/conversion/test_reading_handoff.py' = $env:MODULE_16_OUTCOME
+          }
+          $missingOrAdverse = @($outcomes.GetEnumerator() | Where-Object { $_.Value -ne 'success' })
+          $result = [ordered]@{
+            schema = 'res02-integrity-diagnostic-summary/1'
+            source_commit = $env:RES02_QUALIFIED_SHA
+            required_module_count = 16
+            outcomes = $outcomes
+            all_whole_modules_successful = ($missingOrAdverse.Count -eq 0)
+            scope = 'DIAGNOSTIC_ONLY_NOT_REQUIRED_READER_OR_PRODUCT_ACCEPTANCE'
+            required_reader_gate = 'NOT_REPLACED'
+            application_installation = 'NOT_RUN'
+            native_reader_sapi = 'NOT_RUN'
+            nvda = 'NOT_RUN'
+          }
+          $result | ConvertTo-Json -Depth 4 | Out-File -Encoding utf8 res02-source-results/diagnostic-summary.json
+          if ($missingOrAdverse.Count -ne 0) { throw 'At least one original whole module did not complete successfully.' }
+
+      - name: Retain diagnostic summary without claiming the required Reader gate
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-integrity-${{ env.RES02_QUALIFIED_SHA }}-${{ github.run_id }}-${{ github.run_attempt }}-summary
+          path: carr-library/res02-source-results/diagnostic-summary.json
+          if-no-files-found: error
+          retention-days: 7
