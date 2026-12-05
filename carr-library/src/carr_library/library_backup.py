@@ -1045,18 +1045,28 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
             raise RestoreError('published catalog or original has an external hard link')
         return info
 
+    def native_stamp(path, before):
+        # Windows stat supplies creation time rather than write freshness.
+        # Keep the native change time across hashes of later components.
+        if os.name != 'nt':
+            return None
+        from .native_file_metadata import stream_change_time
+        with _backup_read_lease(path, before) as stream:
+            return stream_change_time(stream)
+
     def verify(path, entry, inspect):
         stopping()
         before = inspect(path)
         if before.st_size != entry['size_bytes']:
             raise RestoreError('published library payload size mismatch')
         try:
+            stamp = native_stamp(path, before)
             actual = sha256_file(path, cancelled=stopping, expected_identity=file_identity(before))
         except (ValueError, RuntimeError) as exc:
             raise RestoreError('published library payload changed during verification') from exc
         if actual != entry['sha256']:
             raise RestoreError('published library payload digest mismatch')
-        checked.append((path, inspect, _identity(before)))
+        checked.append((path, inspect, _identity(before), stamp))
 
     def directory_identity(path):
         info = _plain(path, directory=True)
@@ -1068,11 +1078,11 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
     originals_identity = directory_identity(originals)
     expected_names = {entry['filename'] for entry in assets}
 
-    def original_names():
+    def original_names(check=stopping):
         seen = set()
         with os.scandir(originals) as children:
             for child in children:
-                stopping()
+                check()
                 if child.name not in expected_names:
                     raise RestoreError('published library original inventory mismatch')
                 seen.add(child.name)
@@ -1100,15 +1110,25 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
                                                         cancelled=cancelled)}
         if actual_roots != expected_roots:
             raise RestoreError('published library root inventory mismatch')
-    for path, inspect, identity in checked:
-        stopping()
-        if _identity(inspect(path)) != identity:
-            raise RestoreError('published library payload changed during final verification')
+    # Complete cancellable work first. A Stop callback may dispatch a writer;
+    # do not invoke one between the final admission of different members.
     stopping()
     if (directory_identity(root) != root_identity
             or directory_identity(originals) != originals_identity
-            or original_names() != expected_names):
+            or original_names(check=lambda: None) != expected_names):
         raise RestoreError('published library original inventory changed during verification')
+    if sidecar_root == root:
+        _verify_sidecar_tree(root, sidecars, len(sidecars) + len(ignored), ignored=ignored,
+                             output_directories=output_directories)
+    else:
+        _verify_sidecar_tree(sidecar_root, sidecars, len(sidecars),
+                             output_directories=output_directories)
+        if {path.name for path in _children(root, len(expected_roots) + 1)} != expected_roots:
+            raise RestoreError('published library root inventory changed during verification')
+    for path, inspect, identity, stamp in checked:
+        before = inspect(path)
+        if _identity(before) != identity or native_stamp(path, before) != stamp:
+            raise RestoreError('published library payload changed during final verification')
 
 
 def _preserved_source_schema(app, version, expected=None):
