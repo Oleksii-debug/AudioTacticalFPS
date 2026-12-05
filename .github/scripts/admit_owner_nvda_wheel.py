@@ -19,9 +19,9 @@ import zipfile
 
 PROFILE = {
     'repository': 'Oleksii-debug/AudioTacticalFPS',
-    'source_commit': '00b801c1a3340e00122d53a3b952e18ef55fd5e7',
-    'source_tree': '9c1712d14d2fd8e2cc5dd8d2d3ba09d3fd62b28c',
-    'run_id': 47501884260, 'run_attempt': 1, 'workflow_id': 438995974, 'job_id': 145617559852,
+    'source_commit': 'UNBOUND_FINAL_PRODUCER_SOURCE',
+    'source_tree': 'UNBOUND_FINAL_PRODUCER_TREE',
+    'run_id': 0, 'run_attempt': 0, 'workflow_id': 0, 'job_id': 0,
     'workflow_path': '.github/workflows/resonance-owner-install.yml',
     'branch': 'resonance/owner-canonical-convergence-20261204',
     'job_key': 'owner-install',
