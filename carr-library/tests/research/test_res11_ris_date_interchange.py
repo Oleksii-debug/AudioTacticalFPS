@@ -22,7 +22,7 @@ def row(year, identity='reference-1'):
 
 @pytest.mark.parametrize('year', [
     '2020/2021', '2020/05/03', '2020/', '/2020', 'близько 950/951',
-    ' 2020', '2020 ', ' 2020 ', ' ', '\u00a02020',
+    ' 2020', '2020 ', '2020\u00a0', ' ', '\u00a02020',
 ])
 def test_lossy_ris_date_refused_and_csl_exact(year):
     original = row(year)
