@@ -1,6 +1,6 @@
-"""Exact multilingual utterance boundaries; no engine or playback assertions."""
+"""Exact multilingual utterance boundaries and bounded source language routing."""
 import pytest
-from carr_library.reader.live_speech import next_utterance, select_range
+from carr_library.reader.live_speech import next_utterance, select_range, SpeechSelection, text_hash
 
 
 @pytest.mark.parametrize('separator', ['\n', '\r\n', '\r', '\u0085', '\u2028', '\u2029'])
@@ -90,3 +90,87 @@ def test_mixed_terminal_marks_cannot_extend_explicit_budget():
     for maximum in range(1, len(source) + 1):
         span = next_utterance(source, 0, len(source), maximum=maximum)
         assert 0 < span.end <= maximum
+
+
+# Exact splitlines boundaries in live reading; no engine or NVDA assertions.
+BREAKS = ('\n', '\r\n', '\r', '\v', '\f', '\x1c', '\x1d', '\x1e', '\x85', '\u2028', '\u2029')
+FIRST = 'Український уривок за́мок 42'
+SECOND = 'English excerpt New York 3.14'
+
+
+@pytest.mark.parametrize('separator', BREAKS)
+@pytest.mark.parametrize('mode', ['line', 'sentence'])
+def test_navigation_keeps_every_source_line(separator, mode):
+    source = FIRST + separator + SECOND
+    assert source.splitlines() == [FIRST, SECOND]
+    first = select_range(source, mode, cursor=0)
+    assert source[first.start:first.end] == FIRST
+    for cursor in range(len(FIRST), len(FIRST) + len(separator) + 1):
+        span = select_range(source, mode, cursor=cursor)
+        assert source[span.start:span.end] == SECOND
+
+
+@pytest.mark.parametrize('separator', BREAKS)
+def test_live_utterance_does_not_mix_adjacent_source_lines(separator):
+    source = FIRST + separator + SECOND
+    digest = text_hash(source)
+    first = next_utterance(source, 0, len(source))
+    assert first == SpeechSelection(0, len(FIRST))
+    second = next_utterance(source, first.end, len(source))
+    assert source[second.start:second.end] == SECOND
+    assert next_utterance(source, second.end, len(source)) is None
+    assert text_hash(source) == digest
+
+
+@pytest.mark.parametrize('separator', BREAKS)
+@pytest.mark.parametrize('gap', ['', '\t ', '\u00a0', '\u2003\u202f'])
+def test_paragraph_keeps_exact_blank_line_separator(separator, gap):
+    # CR followed by LF would be a single break; using the same break twice
+    # avoids that ambiguity and preserves CRLF as one token.
+    boundary = separator + gap + separator
+    source = FIRST + boundary + SECOND
+    first = select_range(source, 'paragraph', cursor=0)
+    assert first == SpeechSelection(0, len(FIRST))
+    for cursor in range(len(FIRST), len(FIRST) + len(boundary) + 1):
+        span = select_range(source, 'paragraph', cursor=cursor)
+        assert source[span.start:span.end] == boundary + SECOND
+
+
+@pytest.mark.parametrize('separator', BREAKS[:-1])
+def test_single_linebreak_stays_in_paragraph(separator):
+    source = FIRST + separator + SECOND
+    assert select_range(source, 'paragraph', cursor=len(source)) == SpeechSelection(0, len(source))
+
+
+@pytest.mark.parametrize('separator', BREAKS)
+def test_leading_blank_lines_never_hide_first_readable_unit(separator):
+    source = separator + '\u00a0' + separator + FIRST
+    assert select_range(source, 'paragraph', cursor=0) == SpeechSelection(0, len(source))
+
+
+@pytest.mark.parametrize('separator', ['\v', '\f', '\x1c', '\x1d', '\x1e'])
+def test_source_line_break_after_size_cap_resets_full_session_language_route(
+        tmp_path, monkeypatch, separator):
+    # Exercise the receiving owner's retained route after a bounded slice,
+    # using the existing synthetic PCM fixture rather than native synthesis.
+    from tests.reader.test_res02_long_language_route import configured_session
+
+    first = 'Український ' * 100
+    assert len(first) == 1200
+    source = first + separator + 'Yes.'
+    session, engine, ranked = configured_session(tmp_path, monkeypatch, source, maximum=None)
+    try:
+        initial = session.render_next()
+        assert initial.language == 'uk'
+        assert source[initial.selection.end:len(first)] == ' '
+        session.release(completed=True)
+        following = session.render_next()
+        assert following.language == 'en'
+        assert source[following.selection.start:following.selection.end] == 'Yes.'
+        assert engine.calls[-1][1]['voice'] == 'fixture:voice'
+        session.release(completed=True)
+        assert session.render_next() is None
+        assert session.cursor == len(source)
+    finally:
+        session.close()
+    assert len(ranked) == 1
