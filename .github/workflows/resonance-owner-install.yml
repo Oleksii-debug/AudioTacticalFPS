@@ -7,13 +7,15 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: resonance-owner-install-${{ github.sha }}
-  cancel-in-progress: false
+  # One reviewed fast-forward replaces only the obsolete owner-source group.
+  # Every other event retains its original SHA group and non-cancelling policy.
+  group: resonance-owner-install-${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/resonance/owner-canonical-convergence-20261204' && github.event.before == '46a5165e5217344e69c39a75285f7856e664366e' && '46a5165e5217344e69c39a75285f7856e664366e' || github.sha }}
+  cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/resonance/owner-canonical-convergence-20261204' && github.event.before == '46a5165e5217344e69c39a75285f7856e664366e' }}
 jobs:
   owner-install:
     name: Windows x64 / real owner setup and transferred base
     runs-on: windows-2022
-    timeout-minutes: 90
+    timeout-minutes: 240
     defaults:
       run:
         shell: pwsh
@@ -21,6 +23,8 @@ jobs:
     env:
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
+      SOURCE_DATE_EPOCH: '315532800'
+      PYTHONHASHSEED: '0'
       PYTHONDONTWRITEBYTECODE: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
       HF_HUB_OFFLINE: '1'
@@ -31,14 +35,25 @@ jobs:
       OMP_THREAD_LIMIT: '1'
       OPENBLAS_NUM_THREADS: '1'
     steps:
+      - name: Preserve the exact original LF source bytes
+        timeout-minutes: 2
+        working-directory: ${{ runner.temp }}
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 4
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
           architecture: x64
+
+      - name: Bind the exact unified source and owner qualification controls
+        timeout-minutes: 3
+        run: |
+          . (Join-Path $env:GITHUB_WORKSPACE '.github/scripts/canonical_product_source_binding.ps1')
 
       - name: Require native CMD argument routing before assembling the delivery
         timeout-minutes: 6
@@ -124,7 +139,8 @@ jobs:
           if (Test-Path -LiteralPath $plan) { throw 'Unconfirmed setup created its proposed output.' }
           $work = Join-Path $env:RUNNER_TEMP 'Owner Resonance Україна'
           "RESONANCE_OWNER_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          & $bootstrap -I -B -X utf8 $helper --download --with-audio --output $work 2>&1 | Tee-Object 'owner-install-results/actual-owner-setup.txt'
+          $driver = Join-Path $env:GITHUB_WORKSPACE '.github/scripts/run_canonical_focused_cohort.py'
+          python -I -B -X utf8 $driver --project (Get-Location).Path --mode owner-cmd --owner-build $env:RESONANCE_OWNER_BUILD --owner-work $work 2>&1 | Tee-Object 'owner-install-results/actual-owner-setup.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item (Join-Path $work 'local-install-receipt.json') 'owner-install-results/local-install-receipt.json'
           $receipt = Get-Content (Join-Path $work 'local-install-receipt.json') -Raw | ConvertFrom-Json
@@ -303,6 +319,35 @@ jobs:
             foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
             foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled -ErrorAction SilentlyContinue }
           }
+
+      - name: Require all 69 source modules against the admitted owner inputs
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $build = $env:RESONANCE_OWNER_BUILD
+          $work = $env:RESONANCE_OWNER_WORK
+          $bundle = Join-Path $work 'bundle'
+          $driver = Join-Path $env:GITHUB_WORKSPACE '.github/scripts/run_canonical_focused_cohort.py'
+          python -I -B -X utf8 $driver --project (Get-Location).Path --mode source --owner-build $build --owner-work $work 2>&1 | Tee-Object 'owner-install-results/focused-source.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $record = Get-Content 'owner-install-results/focused-source-cohort.json' -Raw | ConvertFrom-Json
+          if ($record.status -cne 'PASS' -or $record.mode -cne 'source' -or $record.producer_commit -cne $env:GITHUB_SHA -or @($record.records).Count -ne 69 -or $record.collected -ne 3408 -or $record.skipped -ne 6 -or $record.passed -ne (3408 - 6) -or $record.unchanged_production_files -ne 566) { throw 'The exact complete focused cohort did not pass.' }
+          if ($record.owner_before.scope -cne 'ORIGINAL_TRANSFER_B_TO_ACTUAL_OWNER_INSTALLED_I' -or $record.owner_after.base_manifest.sha256 -cne $record.owner_before.base_manifest.sha256 -or $record.owner_after.installed_manifest.sha256 -cne $record.owner_before.installed_manifest.sha256) { throw 'The owner transfer and installed receipt binding changed.' }
+
+      - name: Require all 69 installed modules and exact source outcome parity
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $build = $env:RESONANCE_OWNER_BUILD
+          $work = $env:RESONANCE_OWNER_WORK
+          $bundle = Join-Path $work 'bundle'
+          $driver = Join-Path $env:GITHUB_WORKSPACE '.github/scripts/run_canonical_focused_cohort.py'
+          & (Join-Path $bundle '.venv/Scripts/python.exe') -I -B -X utf8 $driver --project (Get-Location).Path --mode installed --bundle $bundle --owner-build $build --owner-work $work 2>&1 | Tee-Object 'owner-install-results/focused-installed.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $record = Get-Content 'owner-install-results/focused-installed-cohort.json' -Raw | ConvertFrom-Json
+          if ($record.status -cne 'PASS' -or $record.mode -cne 'installed' -or $record.producer_commit -cne $env:GITHUB_SHA -or @($record.records).Count -ne 69 -or $record.collected -ne 3408 -or $record.skipped -ne 6 -or $record.passed -ne (3408 - 6) -or $record.unchanged_production_files -ne 566) { throw 'The exact complete focused cohort did not pass.' }
+          if ($record.owner_before.scope -cne 'ORIGINAL_TRANSFER_B_TO_ACTUAL_OWNER_INSTALLED_I' -or $record.owner_after.base_manifest.sha256 -cne $record.owner_before.base_manifest.sha256 -or $record.owner_after.installed_manifest.sha256 -cne $record.owner_before.installed_manifest.sha256) { throw 'The owner transfer and installed receipt binding changed.' }
+          if ($record.installed_identity.declared_python_files -ne 489 -or $record.exact_source_installed_case_identity -ne $true -or $record.installed_package_and_original_complete_seal -cne 'UNCHANGED') { throw 'The installed whole-cohort identity, outcomes or original seal changed.' }
 
       - name: Qualify installed Search Center with actual NVDA text in both languages
         timeout-minutes: 15
@@ -570,6 +615,11 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $base = Join-Path $env:RESONANCE_OWNER_BUILD 'transfer-base'
+          $focusedSource = Get-Content 'owner-install-results/focused-source-cohort.json' -Raw | ConvertFrom-Json
+          $focusedInstalled = Get-Content 'owner-install-results/focused-installed-cohort.json' -Raw | ConvertFrom-Json
+          if ($focusedSource.status -cne 'PASS' -or $focusedInstalled.status -cne 'PASS' -or $focusedSource.producer_commit -cne $env:GITHUB_SHA -or $focusedInstalled.producer_commit -cne $env:GITHUB_SHA -or $focusedInstalled.exact_source_installed_case_identity -ne $true) { throw 'Final delivery requires both exact current 69-module focused receipts.' }
+          $ownerCommand = Get-Content 'owner-install-results/actual-owner-cmd/receipt.json' -Raw | ConvertFrom-Json
+          if ($ownerCommand.status -cne 'PASS' -or $ownerCommand.source_commit -cne $env:GITHUB_SHA -or $ownerCommand.entrypoint -cne 'SetupOnThisPC.cmd' -or $ownerCommand.exit_code -ne 0 -or $ownerCommand.process_cleanup -cne 'CONFIRMED' -or $ownerCommand.transfer_base_unchanged -ne $true) { throw 'The actual shipped owner CMD did not qualify this unchanged transfer base.' }
           $original = Get-Content 'owner-install-results/assembly.json' -Raw | ConvertFrom-Json
           if ((Get-FileHash (Join-Path $base 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant() -ne $original.manifest_sha256) { throw 'The transferable base changed during local setup.' }
           $output = Join-Path $env:RUNNER_TEMP 'Resonance-Windows-Delivery'
@@ -589,6 +639,11 @@ jobs:
           $researchLanguages = @($researchNvda.cases.PSObject.Properties.Name | Sort-Object)
           if ($researchNvda.status -cne 'PASS' -or $researchNvda.scope -cne 'INSTALLED_RESEARCH_NVDA_GENERATED_TEXT' -or $researchNvda.source_sha -cne $env:GITHUB_SHA -or ($researchLanguages -join ',') -cne 'en,uk' -or $researchNvda.audio_synthesis -cne 'NOT_RUN') { throw 'The generated-text NVDA receipt does not cover both languages on this source.' }
           @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; advertised_setup_cmd='PASS'; actual_research_nvda_generated_text='PASS'; nvda_audio_synthesis='NOT_RUN'; installed_native_desktop='PASS'; native_launcher='PASS'; installed_command_help='PASS'; native_cmd_argument_routing='PASS'; source_sapi_voice_identity='PASS'; installed_sapi_voice_identity='PASS'; source_book_export_receipts='PASS'; installed_book_export_receipts='PASS'; installed_container_reader_conversion_integrity='PASS'; source_sapi4_contracts='PASS'; installed_sapi4_contracts='PASS'; native_sapi4_x86_abi='PASS'; real_licensed_sapi4_voice='NOT_RUN'; source_backup_dialogs_en_uk='PASS'; installed_backup_dialogs_en='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
+          $driver = Join-Path $env:GITHUB_WORKSPACE '.github/scripts/run_canonical_focused_cohort.py'
+          python -I -B -X utf8 $driver --project (Get-Location).Path --mode retain-wheel --owner-build $env:RESONANCE_OWNER_BUILD --owner-work $env:RESONANCE_OWNER_WORK 2>&1 | Tee-Object 'owner-install-results/tested-application-wheel.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheelReceipt = Get-Content 'owner-install-results/tested-application-wheel.json' -Raw | ConvertFrom-Json
+          if ($wheelReceipt.schema -cne 'resonance.owner-tested-wheel/1' -or $wheelReceipt.status -cne 'PASS' -or $wheelReceipt.source_commit -cne $env:GITHUB_SHA -or $wheelReceipt.source_run_id -ne [long]$env:GITHUB_RUN_ID -or $wheelReceipt.source_run_attempt -ne [int]$env:GITHUB_RUN_ATTEMPT -or $wheelReceipt.base_manifest_sha256 -cne $original.manifest_sha256 -or $wheelReceipt.installed_manifest_sha256 -cne $ownerCommand.installed_manifest_sha256 -or $wheelReceipt.wheel_rebuilt_for_retention -ne $false) { throw 'The retained original wheel is not bound to this actual owner installation.' }
 
       - name: Retain the exact complete ZIP for one extraction
         id: delivery-upload
