@@ -1,0 +1,22 @@
+RUN: required suite: tests/packaging/test_ci_check_spawn_origins.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res15-spawn-pth-diagnostic\source-environment\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[source-with-unrelated-tests-package] PASSED [ 33%]
+tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[installed-spawned-package-origins] PASSED [ 66%]
+tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[installed-with-unrelated-tests-package] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-c_rv0ptq\junit.xml -
+============================= slowest 5 durations =============================
+1.59s call     tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[source-with-unrelated-tests-package]
+1.26s call     tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[installed-spawned-package-origins]
+0.76s call     tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[installed-with-unrelated-tests-package]
+0.00s setup    tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[installed-spawned-package-origins]
+0.00s setup    tests/packaging/test_ci_check_spawn_origins.py::test_spawn_keeps_package_origins_and_checkout_helpers[source-with-unrelated-tests-package]
+============================== 3 passed in 4.03s ==============================
+PASS: tests/packaging/test_ci_check_spawn_origins.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.86
+Required suites complete: 1; passed=1; failed=0

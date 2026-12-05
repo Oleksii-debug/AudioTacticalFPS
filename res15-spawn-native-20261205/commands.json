@@ -1,0 +1,217 @@
+[
+  {
+    "label": "base-without-pytest",
+    "command": [
+      "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+      "-I",
+      "-B",
+      "-c",
+      "import importlib.util,sys; assert importlib.util.find_spec('pytest') is None; print(sys.version)"
+    ],
+    "exit": 0,
+    "seconds": 0.032,
+    "log_sha256": "b84e9bc1c69151fcfe791f360d5a9bac16dcd20ac53eb6b119f681ab58e83e37"
+  },
+  {
+    "label": "source-environment",
+    "command": [
+      "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "venv",
+      "--copies",
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\source-environment"
+    ],
+    "exit": 0,
+    "seconds": 4.109,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "label": "download-dependencies",
+    "command": [
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\source-environment\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "pip",
+      "download",
+      "--only-binary=:all:",
+      "--dest",
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\dependency-wheels",
+      "pytest==9.0.2",
+      "setuptools==84.2.1",
+      "wheel==0.48.0"
+    ],
+    "exit": 0,
+    "seconds": 4.734,
+    "log_sha256": "eb4cd5875242884e4e677d77331647952fb8d9e097a84694b9959baad865fa1d"
+  },
+  {
+    "label": "source-dependencies",
+    "command": [
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\source-environment\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "pip",
+      "install",
+      "--no-index",
+      "--only-binary=:all:",
+      "--find-links",
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\dependency-wheels",
+      "pytest==9.0.2",
+      "setuptools==84.2.1",
+      "wheel==0.48.0"
+    ],
+    "exit": 0,
+    "seconds": 2.469,
+    "log_sha256": "b0b682dd22b9ad3c9e232886f5e4810eec462b70f8e0b03cfee0f83b2cabc52d"
+  },
+  {
+    "label": "source-three",
+    "command": [
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\source-environment\\Scripts\\python.exe",
+      "-B",
+      "-X",
+      "utf8",
+      "scripts/ci_check.py",
+      "tests/packaging/test_ci_check_spawn_origins.py"
+    ],
+    "exit": 0,
+    "seconds": 6.64,
+    "log_sha256": "98818663bc86e52eb1d84fff7c511cc8a9f4060c530f6617f2dcfc490a6765de"
+  },
+  {
+    "label": "build-wheel",
+    "command": [
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\source-environment\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "pip",
+      "wheel",
+      "--no-deps",
+      "--no-build-isolation",
+      "--wheel-dir",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\spawn-pth-diagnostic-results\\wheel",
+      "."
+    ],
+    "exit": 0,
+    "seconds": 4.157,
+    "log_sha256": "c3628fd4016238dc020cef04edcd690e1aa234bcd63b193eeee9915ad9cf2415"
+  },
+  {
+    "label": "wheel-source-proof",
+    "command": [
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\source-environment\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-c",
+      "import json,runpy,sys; from pathlib import Path; verify=runpy.run_path('packaging/source_wheel.py')['verify_application_wheel']; proof=verify(Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3]); Path(sys.argv[4]).write_text(json.dumps(proof,indent=2)+'\\n',encoding='utf-8'); print(json.dumps(proof))",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\spawn-pth-diagnostic-results\\wheel\\universal_research_library-0.2.0.dev3-py3-none-any.whl",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS",
+      "913597ebb1f7175a8883ed7ddd954b4a5a719743",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\spawn-pth-diagnostic-results\\wheel-source-proof.json"
+    ],
+    "exit": 0,
+    "seconds": 14.265,
+    "log_sha256": "82c2a5e3e08288dd9d1124540d607c943dd2c3554e1e2525b6d60702c2632be2"
+  },
+  {
+    "label": "installed-environment",
+    "command": [
+      "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "venv",
+      "--copies",
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\Owner Resonance \u0423\u043a\u0440\u0430\u0457\u043d\u0430\\bundle\\.venv"
+    ],
+    "exit": 0,
+    "seconds": 3.25,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "label": "installed-dependencies",
+    "command": [
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\Owner Resonance \u0423\u043a\u0440\u0430\u0457\u043d\u0430\\bundle\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "pip",
+      "install",
+      "--no-index",
+      "--only-binary=:all:",
+      "--find-links",
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\dependency-wheels",
+      "pytest==9.0.2"
+    ],
+    "exit": 0,
+    "seconds": 1.844,
+    "log_sha256": "53026fafb532a67b74b6e21c9e08582461efa560bd7bea3f2531464f6873e24d"
+  },
+  {
+    "label": "install-original-wheel",
+    "command": [
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\Owner Resonance \u0423\u043a\u0440\u0430\u0457\u043d\u0430\\bundle\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "pip",
+      "install",
+      "--no-index",
+      "--no-deps",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\spawn-pth-diagnostic-results\\wheel\\universal_research_library-0.2.0.dev3-py3-none-any.whl"
+    ],
+    "exit": 0,
+    "seconds": 2.094,
+    "log_sha256": "59b0f7b8aabc2414ea0db8420f2ec6521b5cf5973add964fcf90d61c5f3a1301"
+  },
+  {
+    "label": "actual-cp1252-pth-reproduction",
+    "command": [
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\Owner Resonance \u0423\u043a\u0440\u0430\u0457\u043d\u0430\\bundle\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-c",
+      "\nimport importlib.util, json, locale, os, pathlib, subprocess, sys, sysconfig, venv\nroot = pathlib.Path(sys.argv[1])\nparent_dependencies = pathlib.Path(sysconfig.get_path('purelib'))\nassert '\u0423\u043a\u0440\u0430\u0457\u043d\u0430' in str(parent_dependencies)\nassert pathlib.Path(importlib.util.find_spec('pytest').origin).is_relative_to(parent_dependencies)\nvenv.EnvBuilder(with_pip=False, system_site_packages=True).create(root)\nchild = root / 'Scripts/python.exe'\nsite = pathlib.Path(subprocess.check_output([str(child), '-I', '-B', '-c',\n    'import sysconfig; print(sysconfig.get_path(\"purelib\"))'], text=True, encoding='utf-8').strip())\npth = site / 'test_dependencies.pth'\nprobe = ('import importlib.util,json,locale,sys; '\n         'spec=importlib.util.find_spec(\"pytest\"); '\n         'print(json.dumps({\"encoding\":locale.getencoding(),\"utf8_mode\":sys.flags.utf8_mode,'\n         '\"pytest\":None if spec is None else spec.origin,\"sys_path\":sys.path}))')\ndef observe():\n    return json.loads(subprocess.check_output([str(child), '-I', '-B', '-X', 'utf8=0', '-c', probe],\n        text=True, encoding='ascii', timeout=30))\npth.write_text(str(parent_dependencies) + '\\n', encoding='utf-8')\nbefore = observe()\nassert before['encoding'].lower() == 'cp1252' and before['utf8_mode'] == 0\nassert before['pytest'] is None and str(parent_dependencies) not in before['sys_path'], before\npth.write_text('import sys; dependency_path = ' + ascii(str(parent_dependencies)) + '; '\n    'sys.path.append(dependency_path) if dependency_path not in sys.path else None\\n', encoding='ascii')\nafter = observe()\nassert after['encoding'].lower() == 'cp1252' and after['utf8_mode'] == 0\nassert pathlib.Path(after['pytest']).is_relative_to(parent_dependencies), after\nassert after['sys_path'].count(str(parent_dependencies)) == 1, after\nassert [p for p in after['sys_path'] if p != str(parent_dependencies)] == before['sys_path'], (before,after)\nassert after['sys_path'].index(str(parent_dependencies)) == after['sys_path'].index(str(site)) + 1, after\nresult = {'status':'PASS','parent_dependencies':str(parent_dependencies),'before':before,'after':after,\n          'scope':'Actual CPython3.11 Windows fresh venv and Unicode installed-parent dependency directory'}\npathlib.Path(sys.argv[2]).write_text(json.dumps(result,indent=2)+'\\n',encoding='utf-8')\nprint(json.dumps(result))\n",
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\original-pth-fresh-environment",
+      "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\spawn-pth-diagnostic-results\\pth-reproduction.json"
+    ],
+    "exit": 0,
+    "seconds": 0.14,
+    "log_sha256": "0ce3109e63bd307a760136a8fafa03c7130b1f9997b3d1d39fe0151fe2720e86"
+  },
+  {
+    "label": "installed-three",
+    "command": [
+      "D:\\a\\_temp\\res15-spawn-pth-diagnostic\\Owner Resonance \u0423\u043a\u0440\u0430\u0457\u043d\u0430\\bundle\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "scripts/ci_check.py",
+      "--installed",
+      "tests/packaging/test_ci_check_spawn_origins.py"
+    ],
+    "exit": 0,
+    "seconds": 2.688,
+    "log_sha256": "7f769d2c1dedfcaf33fdaa554fafce265cc7d4f5fb74213540035b5f4fdca55b"
+  }
+]
