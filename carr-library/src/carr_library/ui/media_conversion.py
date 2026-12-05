@@ -129,7 +129,12 @@ _MEDIA_UK = {
     "Stopped. Prepared inputs and completed files remain available for review.": "Зупинено. Підготовлені файли й завершені результати залишаються доступними для перегляду.",
     "A local file could not be accessed: {details}": "Не вдалося отримати доступ до локального файла: {details}",
     "check the selected files and available space.": "перевірте вибрані файли й доступне місце.",
-    "The local transcription operation could not complete.": "Не вдалося завершити локальну операцію.",
+    "The local media operation could not complete.": "Не вдалося завершити локальну медіаоперацію.",
+    "Choose files explicitly from a folder with more than 4096 entries.": "Явно виберіть файли з папки, що містить понад 4096 елементів.",
+    "Choose at most 1000 explicit media files per job.": "Явно виберіть не більше 1000 медіафайлів на завдання.",
+    "The selected media folder changed; choose it again.": "Вибрана папка медіа змінилася; виберіть її повторно.",
+    "No supported media filenames were found directly in that folder.": "У цій папці не знайдено підтримуваних медіафайлів.",
+    "Install the shared Tools menu before media conversion.": "Перед перетворенням медіа встановіть спільне меню інструментів.",
 }
 
 
@@ -264,9 +269,7 @@ class MediaConversionDialog:
         self.dialog.SetName(self._t('Prepared media conversion workspace'))
         try:
             self._build()
-            self.session = TranscriptionSession(frame, dispatch=wx.CallAfter,
-                changed=self.controls, report=self.report, close=self._finish_close,
-                request_stop=self._request_stop)
+            self.session = self._make_session(self._finish_close)
             self._bind()
             self.controls()
         except BaseException:
@@ -274,7 +277,26 @@ class MediaConversionDialog:
             raise
 
     def _t(self, message, **values):
+        if message == 'The local transcription operation could not complete.':
+            message = 'The local media operation could not complete.'
         return dialog_translator(self.frame, _MEDIA_UK)(message, **values)
+
+    def _make_session(self, close):
+        # Keep the existing operation lifetime and generic session messages,
+        # but use the owning media dialog for its errors and empty diagnostics.
+        session = TranscriptionSession(self.frame, dispatch=self.wx.CallAfter,
+            changed=self.controls, report=lambda message: self.report(self._t(message)),
+            close=close, request_stop=self._request_stop)
+        shared_translate = session.t
+
+        def translate(message, **values):
+            if (message in _MEDIA_UK or
+                    message == 'The local transcription operation could not complete.'):
+                return self._t(message, **values)
+            return shared_translate(message, **values)
+
+        session.t = translate
+        return session
 
     def _build(self):
         wx = self.wx
