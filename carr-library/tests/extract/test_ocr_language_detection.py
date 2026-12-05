@@ -219,6 +219,7 @@ def test_manual_serialization_keeps_exact_nine_fields_and_automatic_is_opt_in():
     manual = Config()
     expected = asdict(manual)
     assert expected.pop('automatic_languages') is False
+    assert expected.pop('rotation_clockwise') == 0
     assert config_dict(manual) == expected and len(expected) == 9
     assert config_dict(Config(automatic_languages=True)) == dict(expected, automatic_languages=True)
 

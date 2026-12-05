@@ -43,13 +43,16 @@ def _model_observations(exe, languages, remaining, run):
     return observed
 
 
-def orientation_candidate(image, config, exe, remaining, run, recognize, *, native_cli=False):
+def orientation_candidate(image, config, exe, remaining, run, recognize, *, native_cli=False,
+                          source_coordinate_frame='source_render_pixels_top_left'):
     """Never overwrite baseline OCR/boxes; use only remaining subprocess budget."""
     result = dict(status='not_run', algorithm='pr32-osd-v1-dpi', dpi=config.dpi,
                   min_confidence=15.0, source_size=image.size,
                   source_rgb_sha256=sha256(image.tobytes()).hexdigest(),
                   coordinate_frame='orientation_candidate_pixels_top_left',
                   traineddata_sha256_observed={})
+    if source_coordinate_frame != 'source_render_pixels_top_left':
+        result['source_coordinate_frame'] = source_coordinate_frame
     pinned = config.model_policy == POLICY
     try:
         if pinned or native_cli:
