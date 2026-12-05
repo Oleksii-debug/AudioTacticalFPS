@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: a94d27050ff91d94e246d44dd24ad60bbf11ee47
+          ref: 86bfaa06d060a37a0171d33017f4e654b8aa5215
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -44,7 +44,7 @@ jobs:
         id: dependencies
         run: |
           New-Item -ItemType Directory -Force res08-source-results | Out-Null
-          if ((git rev-parse HEAD).Trim() -ne 'a94d27050ff91d94e246d44dd24ad60bbf11ee47') { throw 'Unexpected source SHA' }
+          if ((git rev-parse HEAD).Trim() -ne '86bfaa06d060a37a0171d33017f4e654b8aa5215') { throw 'Unexpected source SHA' }
           git rev-parse HEAD | Set-Content res08-source-results/tested-commit.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $source = (Join-Path $PWD 'src') + ';' + $PWD
@@ -195,7 +195,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             $receipt = Get-Content -Raw -LiteralPath $json | ConvertFrom-Json
             if ($receipt.status -ne 'PASS' -or $receipt.ui_language -ne 'uk' -or $receipt.execution_mode -ne 'source' -or $receipt.actual_ffmpeg -ne 'PASS' -or $receipt.nvda -ne 'NOT_RUN' -or $receipt.uia_msaa -ne 'NOT_RUN' -or $receipt.physical_keyboard -ne 'NOT_RUN' -or $receipt.physical_audio -ne 'NOT_RUN' -or $receipt.checks.Count -lt 30) { throw "Invalid UK media receipt: $case" }
-            foreach ($captionCheck in @('all eight output settings have distinct localized accessible names','localized status and close controls retain accessible names','prepared status is in the selected interface language','verified status is in the selected interface language','distinct native media action mnemonics')) {
+            foreach ($captionCheck in @('all eight output settings have distinct localized accessible names','all eight output settings have exact localized names by field identity','all nineteen native media buttons have exact localized names by action','all thirteen other controls have exact localized names by identity','localized status and close controls retain accessible names','prepared status is in the selected interface language','verified status is in the selected interface language','distinct native media action mnemonics')) {
               if ($captionCheck -notin $receipt.checks) { throw "Missing UK caption check: $captionCheck" }
             }
           }
@@ -228,7 +228,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: a94d27050ff91d94e246d44dd24ad60bbf11ee47
+          ref: 86bfaa06d060a37a0171d33017f4e654b8aa5215
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -237,7 +237,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res08-linux-results
-          test "$(git rev-parse HEAD)" = a94d27050ff91d94e246d44dd24ad60bbf11ee47
+          test "$(git rev-parse HEAD)" = 86bfaa06d060a37a0171d33017f4e654b8aa5215
           git rev-parse HEAD > res08-linux-results/tested-commit.txt
           python - <<'PY'
           import importlib.metadata as m
