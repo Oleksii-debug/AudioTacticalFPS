@@ -839,6 +839,127 @@ def module_origins(mode, *, required_modules=None):
     return hashes
 
 
+class NativeReadAll:
+    """Use native caret movement, then NVDA+Down, without altering source text.
+
+    One key edge per event-loop turn also gives NVDA's asynchronous gesture
+    reinjection time to finish before a modifier release. Only this object's
+    attempted keys are released on error; no global keyboard state is reset.
+    """
+    def __init__(self, wx, simulator, foreground, actions, control, target, seek_target=False):
+        self.wx, self.simulator, self.foreground = wx, simulator, foreground
+        self.actions, self.control = actions, control
+        self.hwnd, self.source = int(control.GetHandle()), control.GetValue()
+        if target not in self.source:
+            raise AssertionError("The native reader does not contain the exact source quotation.")
+        self.seek_target = seek_target
+        self.target_index = self.source.index(target)
+        if seek_target and (self.source.count(target) != 1 or
+                            (self.target_index and self.source[self.target_index - 1] != '\n')):
+            raise AssertionError("Native excerpt reading requires one exact quotation at a line start.")
+        self.previous_position, self.line_steps = None, 0
+        self.phase = self.tick = 0
+        self.pending, self.held = [], []
+        self.reported = self.closed = False
+
+    def _guard(self):
+        wx, control = self.wx, self.control
+        focus = wx.Window.FindFocus()
+        owner = wx.GetTopLevelParent(focus) if focus is not None else None
+        if (not isinstance(control, wx.TextCtrl) or control.IsEditable()
+                or focus != control or int(control.GetHandle()) != self.hwnd
+                or owner is None or self.foreground() != owner.GetHandle()
+                or control.GetValue() != self.source):
+            raise RuntimeError("Native reading lost its exact immutable control or foreground owner.")
+
+    def _emit(self, event, key, *, cleanup=False):
+        row = dict(event=event, key=key, hwnd=self.hwnd, tick=self.tick, cleanup=cleanup)
+        try:
+            method = self.simulator.KeyDown if event == "key_down" else self.simulator.KeyUp
+            accepted = method(key)
+        except BaseException as error:
+            row["error"] = type(error).__name__
+            self.actions.append(row)
+            raise
+        row["wx_accepted"] = bool(accepted)
+        self.actions.append(row)
+        if not accepted:
+            raise RuntimeError("Windows key-edge request was rejected.")
+
+    def close(self, *, suppress_errors=False):
+        self.closed = True
+        self.pending.clear()
+        errors = []
+        for key in reversed(self.held):
+            try:
+                self._emit("key_up", key, cleanup=True)
+            except BaseException as error:
+                errors.append(error)
+        self.held.clear()
+        if errors and not suppress_errors:
+            raise RuntimeError("Owned native reading keys could not all be released.") from errors[0]
+
+    def __call__(self):
+        self.tick += 1
+        completed = False
+        try:
+            if self.closed:
+                raise RuntimeError("Native reading has already been closed.")
+            self._guard()
+            if self.reported:
+                completed = True
+                return True
+            if not self.pending:
+                wx = self.wx
+                if self.phase == 2:
+                    self.reported = completed = True
+                    return True
+                if self.phase == 1:
+                    caret = self.control.GetInsertionPoint()
+                    if self.previous_position is None and caret != 0:
+                        raise AssertionError("Native Ctrl+Home did not reach the start of the source.")
+                    if self.seek_target:
+                        # wx GetRange uses actual native positions and returns
+                        # the same exact text form as GetValue. This handles
+                        # Windows CRLF/UTF-16 offsets and visual wrapping without
+                        # guessing offsets or changing the native selection.
+                        prefix = self.control.GetRange(0, caret)
+                        if type(prefix) is not str or not self.source.startswith(prefix):
+                            raise AssertionError("Native caret prefix differs from the original source.")
+                        position = len(prefix)
+                        if (position > self.target_index or
+                                (self.previous_position is not None and position <= self.previous_position)):
+                            raise AssertionError("Native Down did not advance toward the exact quotation.")
+                        if position < self.target_index:
+                            if self.line_steps >= 32:
+                                raise AssertionError("Native excerpt navigation exceeded 32 lines.")
+                            self.previous_position = position
+                            self.line_steps += 1
+                            keys = (wx.WXK_DOWN,)
+                        else:
+                            keys = (wx.WXK_INSERT, wx.WXK_DOWN)
+                            self.phase += 1
+                    else:
+                        keys = (wx.WXK_INSERT, wx.WXK_DOWN)
+                        self.phase += 1
+                else:
+                    keys = (wx.WXK_CONTROL, wx.WXK_HOME)
+                    self.phase += 1
+                self.pending = ([("key_down", key) for key in keys]
+                                + [("key_up", key) for key in reversed(keys)])
+            event, key = self.pending.pop(0)
+            if event == "key_down":
+                self.held.append(key)
+            self._emit(event, key)
+            if event == "key_up":
+                self.held.remove(key)
+            completed = True
+            return False
+        finally:
+            if not completed:
+                self.close(suppress_errors=True)
+
+
 def exercise_reader(private, events, nvda, native, report):
     import wx
     from carr_library.application import LibraryApp
@@ -871,17 +992,33 @@ def exercise_reader(private, events, nvda, native, report):
             wx.MilliSleep(20)
         return False
 
-    def checkpoint(label, after, text, name=None, native_text=None):
+    def checkpoint(label, after, text, name=None, native_text=None, read_action=None):
         found = None
+        next_edge = 0
         def locate():
-            nonlocal found
+            nonlocal found, next_edge
+            if read_action is not None:
+                now = monotonic()
+                if not read_action.reported and now < next_edge:
+                    return False
+                next_edge = now + .12
+                if not read_action():
+                    return False
             found = spoken(read_events(events), after, own_pid, text=text, name=name,
                            native_text=native_text)
             return found is not None
-        require(pump(locate), 'NVDA did not queue the actual ' + label + ': ' + text)
-        observations.append(dict(check=label, sequence=found['sequence'],
-                                 focus=found['focus'], text=found['text']))
-        report['checks'].append(label)
+        completed = False
+        try:
+            # Native reading and observed speech share the existing ten-second
+            # checkpoint, including when navigation leaves the control focused.
+            require(pump(locate), 'NVDA did not queue the actual ' + label + ': ' + text)
+            observations.append(dict(check=label, sequence=found['sequence'],
+                                     focus=found['focus'], text=found['text']))
+            report['checks'].append(label)
+            completed = True
+        finally:
+            if read_action is not None:
+                read_action.close(suppress_errors=not completed)
 
     def mark():
         rows = read_events(events)
@@ -949,7 +1086,9 @@ def exercise_reader(private, events, nvda, native, report):
                 press(wx.WXK_PAGEDOWN, wx.MOD_CONTROL)
                 require(pump(lambda: at_page(2)), 'Actual Ctrl+PageDown did not navigate the source.')
                 checkpoint('next exact source announced after native shortcut', before, second,
-                           source_name, source.split('\f')[1])
+                           source_name, source.split('\f')[1],
+                           NativeReadAll(wx, simulator, native.GetForegroundWindow,
+                                         report.setdefault('keyboard_events', []), reader.text, second))
 
                 before = mark()
                 press(ord('L'), wx.MOD_CONTROL | wx.MOD_SHIFT)
@@ -968,7 +1107,9 @@ def exercise_reader(private, events, nvda, native, report):
                 press(wx.WXK_PAGEUP, wx.MOD_CONTROL)
                 require(pump(lambda: at_page(1)), 'Actual Ctrl+PageUp did not restore the first source.')
                 checkpoint('previous exact source announced after native shortcut', before, first,
-                           source_name, source.split('\f')[0])
+                           source_name, source.split('\f')[0],
+                           NativeReadAll(wx, simulator, native.GetForegroundWindow,
+                                         report.setdefault('keyboard_events', []), reader.text, first))
 
                 before = mark()
                 press(wx.WXK_TAB)

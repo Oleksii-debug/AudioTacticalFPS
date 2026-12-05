@@ -2,6 +2,7 @@ param(
     [Parameter(Mandatory = $true)][string]$WorkDirectory,
     [Parameter(Mandatory = $true)][string]$EvidenceDirectory,
     [string]$PythonExecutable = $env:NVDA_SOURCE_PYTHON,
+    [string]$SourceCommit = $env:GITHUB_SHA,
     [switch]$CleanupAudio
 )
 $ErrorActionPreference = 'Stop'
@@ -29,6 +30,17 @@ function Assert-NoNvdaProcess {
     }
 }
 Assert-NoNvdaProcess
+if (-not $CleanupAudio) {
+    if ($SourceCommit -cnotmatch '^[0-9a-f]{40}$') {
+        throw 'Use an exact product source commit for NVDA preparation.'
+    }
+    $productCheckout = Split-Path -Parent $PSScriptRoot
+    $actualSource = @(& git --no-replace-objects -C $productCheckout rev-parse HEAD)
+    if ($LASTEXITCODE -ne 0 -or $actualSource.Count -ne 1 -or
+        $actualSource[0] -cne $SourceCommit) {
+        throw 'The NVDA preparation checkout differs from the admitted product source.'
+    }
+}
 
 # GitHub Windows VMs have no render hardware. Give this disposable test VM an
 # actual Windows audio endpoint; never replace NVDA's synthesizer or WavePlayer.
@@ -676,7 +688,7 @@ if ((Get-Item -LiteralPath $archive).Length -ne $size -or
 }
 Assert-NoNvdaProcess
 $setupLog = Join-Path ([IO.Path]::GetFullPath($EvidenceDirectory)) 'nvda-portable-setup.log'
-& $PythonExecutable -I -B -X utf8 (Join-Path $PSScriptRoot 'prepare_nvda_portable.py') --source-commit $env:GITHUB_SHA --installer $archive --portable $portable --log $setupLog
+& $PythonExecutable -I -B -X utf8 (Join-Path $PSScriptRoot 'prepare_nvda_portable.py') --source-commit $SourceCommit --installer $archive --portable $portable --log $setupLog
 if ($LASTEXITCODE -ne 0) { throw 'Owned portable NVDA preparation failed.' }
 $setupInfo = Get-Item -LiteralPath $setupLog
 if ($setupInfo.Length -le 0 -or $setupInfo.Length -gt 4194304) {
@@ -685,7 +697,7 @@ if ($setupInfo.Length -le 0 -or $setupInfo.Length -gt 4194304) {
 $prepared = Get-Content -LiteralPath $setupLog -Raw | ConvertFrom-Json
 if ($prepared.schema -ne 1 -or $prepared.status -cne 'PREPARED' -or
     $prepared.preparation -cne 'pinned_distribution_portable_copy' -or
-    $prepared.source_commit -cne $env:GITHUB_SHA -or $prepared.version -cne $version -or
+    $prepared.source_commit -cne $SourceCommit -or $prepared.version -cne $version -or
     $prepared.installer_bytes -ne $size -or $prepared.installer_sha256 -cne $digest -or
     $prepared.owned_family -cne 'SETTLED' -or $prepared.temporary_stage -cne 'REMOVED' -or
     $prepared.nvda_started -isnot [bool] -or $prepared.nvda_started -ne $false -or
@@ -716,7 +728,7 @@ if ($prepared.executable -cne $executable -or
     official_release = 'https://github.com/nvaccess/nvda/releases/tag/release-2026.3.2'
     executable = $executable
     executable_sha256 = (Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash.ToLowerInvariant()
-    source_commit = $env:GITHUB_SHA
+    source_commit = $SourceCommit
     preparation = 'pinned_distribution_portable_copy'
     portable_preparation = $portablePreparation
     audio_endpoint = (Get-Content -LiteralPath $audioReceipt -Raw | ConvertFrom-Json)

@@ -628,5 +628,239 @@ class NativeReadAllTests(unittest.TestCase):
         f.simulator.KeyUp.assert_called_once_with(1)
 
 
+class NativeExcerptNavigationTests(unittest.TestCase):
+    def fixture(self, *, source=None, extra_wrap=None):
+        f = NativeReadAllTests().fixture()
+        f.control.value = source or ('Бібліотека: fixture\n' + 'Long source notice.\n' * 8
+                                    + research.RAW_SOURCE + '\nCitation follows unchanged.')
+        native = f.control.value.replace('\n', '\r\n').encode('utf-16-le')
+        starts = [0]
+        for line in f.control.value.splitlines(keepends=True)[:-1]:
+            starts.append(starts[-1] + len(line.replace('\n', '\r\n').encode('utf-16-le')) // 2)
+        if extra_wrap is not None:
+            starts.append(extra_wrap)
+            starts.sort()
+        f.control.GetRange = lambda begin, end: native[begin * 2:end * 2].decode('utf-16-le').replace('\r\n', '\n')
+        held, read_at = set(), []
+        def edge(direction, key):
+            f.calls.append((direction, key))
+            if direction == 'down':
+                held.add(key)
+                if key == f.wx.WXK_HOME and f.wx.WXK_CONTROL in held:
+                    f.control.caret = 0
+                if key == f.wx.WXK_DOWN:
+                    if f.wx.WXK_INSERT in held:
+                        read_at.append(f.control.caret)
+                    else:
+                        position = starts.index(f.control.caret)
+                        f.control.caret = starts[min(position + 1, len(starts) - 1)]
+            else:
+                held.remove(key)
+            return True
+        f.simulator.KeyDown = lambda key: edge('down', key)
+        f.simulator.KeyUp = lambda key: edge('up', key)
+        f.reader = research.NativeReadAll(f.wx, f.simulator, lambda: f.state.foreground,
+                                         f.actions, f.control, research.RAW_SOURCE, True)
+        f.read_at, f.starts = read_at, starts
+        return f
+
+    def finish(self, f):
+        for _ in range(80):
+            if f.reader():
+                return
+        self.fail('Native excerpt navigation exceeded its finite key-edge bound.')
+
+    def test_exact_native_prefix_reaches_quotation_before_real_read_all(self):
+        f = self.fixture()
+        original = f.control.value
+        self.finish(f)
+        self.assertEqual(len(f.read_at), 1)
+        prefix = f.control.GetRange(0, f.read_at[0])
+        self.assertEqual(prefix, original[:original.index(research.RAW_SOURCE)])
+        self.assertEqual(f.control.value, original)
+        self.assertLessEqual(len(f.calls), 72)
+        self.assertEqual(f.calls[-4:], [('down', 3), ('down', 4), ('up', 4), ('up', 3)])
+
+    def test_native_crlf_utf16_and_wrapped_lines_preserve_exact_source(self):
+        source = 'Long 😀 Ukrainian header that wraps.\nЩе один рядок.\n' + research.RAW_SOURCE
+        f = self.fixture(source=source, extra_wrap=12)
+        self.finish(f)
+        self.assertEqual(f.control.GetRange(0, f.read_at[0]), source[:source.index(research.RAW_SOURCE)])
+        self.assertEqual(f.control.value, source)
+
+    def test_ambiguous_or_midline_quotation_cannot_start_native_input(self):
+        for source in (research.RAW_SOURCE + '\n' + research.RAW_SOURCE,
+                       'Wrong line prefix: ' + research.RAW_SOURCE):
+            with self.subTest(source=source), self.assertRaises(AssertionError):
+                self.fixture(source=source)
+
+    def test_stalled_native_down_fails_before_read_all(self):
+        f = self.fixture()
+        old = f.simulator.KeyDown
+        def down(key):
+            before = f.control.caret
+            accepted = old(key)
+            if key == f.wx.WXK_DOWN:
+                f.control.caret = before
+            return accepted
+        f.simulator.KeyDown = down
+        with self.assertRaises(AssertionError):
+            self.finish(f)
+        self.assertEqual(f.read_at, [])
+        self.assertEqual(f.reader.held, [])
+
+    def test_native_caret_overshoot_cannot_qualify_another_line(self):
+        f = self.fixture()
+        old = f.simulator.KeyDown
+        def down(key):
+            accepted = old(key)
+            if key == f.wx.WXK_DOWN:
+                f.control.caret = f.starts[-1]
+            return accepted
+        f.simulator.KeyDown = down
+        with self.assertRaises(AssertionError):
+            self.finish(f)
+        self.assertEqual(f.read_at, [])
+
+    def test_inconsistent_native_prefix_never_becomes_a_caret_position(self):
+        f = self.fixture()
+        f.control.GetRange = lambda begin, end: 'Different source'
+        with self.assertRaises(AssertionError):
+            self.finish(f)
+        self.assertEqual(f.read_at, [])
+
+    def test_32_native_lines_are_a_hard_input_bound(self):
+        f = self.fixture(source='x\n' * 33 + research.RAW_SOURCE)
+        with self.assertRaises(AssertionError):
+            self.finish(f)
+        self.assertEqual(f.read_at, [])
+        self.assertEqual(sum(call == ('down', 4) for call in f.calls), 32)
+        self.assertEqual(f.reader.held, [])
+
+    def test_exact_32_line_boundary_can_reach_original_quote(self):
+        f = self.fixture(source='x\n' * 32 + research.RAW_SOURCE)
+        self.finish(f)
+        self.assertEqual(len(f.read_at), 1)
+        self.assertEqual(f.control.GetRange(0, f.read_at[0]), 'x\n' * 32)
+
+    def test_mutation_after_cursor_move_preserves_failure_and_releases_owned_key(self):
+        f = self.fixture()
+        for _ in range(5):
+            f.reader()
+        f.control.value += 'changed'
+        with self.assertRaisesRegex(RuntimeError, 'exact immutable'):
+            f.reader()
+        self.assertEqual(f.read_at, [])
+        self.assertEqual(f.reader.held, [])
+        self.assertEqual(f.calls[-1], ('up', f.wx.WXK_DOWN))
+
+
+class NativeClipboardExpectationTests(unittest.TestCase):
+    def exercise(self, actual, *, loaded=True, expected=None, source_text=None, primary=None):
+        data = SimpleNamespace(GetText=lambda: actual)
+        clipboard = SimpleNamespace(GetData=Mock(return_value=loaded, side_effect=primary), Close=Mock())
+        wx = SimpleNamespace(TextDataObject=lambda: data, TheClipboard=clipboard)
+        report, checks = {}, []
+        def check(name, condition):
+            if not condition:
+                raise AssertionError(name)
+            checks.append(name)
+        namespace = dict(wx=wx, QUOTE=research.QUOTE if expected is None else expected,
+                         hit=SimpleNamespace(quote='Railway'), report=report, check=check)
+        tree = ast.parse(source_text or Path(research.__file__).read_text(encoding='utf-8'))
+        node, = [n for n in ast.walk(tree) if isinstance(n, ast.Try)
+                 and any(isinstance(c, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'clipboard'
+                         for t in c.targets) for c in n.body)]
+        try:
+            exec(compile(ast.Module(body=[node], type_ignores=[]), research.__file__, 'exec'), namespace)
+        finally:
+            clipboard.Close.assert_called_once_with()
+        return report, checks
+
+    def test_native_short_sentence_is_independent_of_default_fixture_match(self):
+        report, checks = self.exercise(research.QUOTE)
+        self.assertEqual(report['clipboard']['expected_text'], research.QUOTE)
+        self.assertEqual(report['clipboard']['actual_text'], research.QUOTE)
+        self.assertTrue(report['clipboard']['data_loaded'])
+        self.assertEqual(checks, ['native copy publishes the exact source quotation'])
+
+    def test_word_only_changed_case_or_extra_text_cannot_replace_the_quote(self):
+        for actual in ('Railway', research.QUOTE.lower(), research.QUOTE + ' ', research.QUOTE + '\r\n'):
+            with self.subTest(actual=actual), self.assertRaises(AssertionError):
+                self.exercise(actual)
+
+    def test_clipboard_comparison_does_not_normalize_line_endings(self):
+        self.exercise('first\nsecond', expected='first\nsecond')
+        with self.assertRaises(AssertionError):
+            self.exercise('first\r\nsecond', expected='first\nsecond')
+
+    def test_unavailable_or_failed_clipboard_read_cannot_accept_stale_text(self):
+        with self.assertRaises(AssertionError):
+            self.exercise(research.QUOTE, loaded=False)
+        primary = OSError('native clipboard read failed')
+        with self.assertRaises(OSError) as caught:
+            self.exercise(research.QUOTE, primary=primary)
+        self.assertIs(caught.exception, primary)
+
+
+class FreshCopyPublicationTests(unittest.TestCase):
+    def test_exact_localized_success_and_existing_flush_suffix_are_accepted(self):
+        for language, success, suffix in (
+                ('en', 'Quote copied from NVDA synthetic library.', ' Keep the application open while pasting.'),
+                ('uk', 'Цитату скопійовано з бібліотеки NVDA synthetic library.',
+                 ' Не закривайте застосунок, доки не вставите текст.')):
+            for ending in ('', suffix):
+                with self.subTest(language=language, ending=ending):
+                    self.assertTrue(research.fresh_copy_status('Verifying selected quote…', success + ending,
+                                                             language, 'NVDA synthetic library'))
+
+    def test_prior_success_cannot_make_stale_clipboard_a_fresh_publication(self):
+        success = 'Quote copied from NVDA synthetic library.'
+        variants = (success, success + ' Keep the application open while pasting.')
+        for before in variants:
+            for after in variants:
+                self.assertFalse(research.fresh_copy_status(before, after, 'en', 'NVDA synthetic library'))
+
+    def test_wrong_library_locale_or_unapproved_suffix_never_qualifies(self):
+        for current in ('Quote copied from Other library.', 'Citation copied from NVDA synthetic library.',
+                        'quote copied from NVDA synthetic library.', 'Quote copied from NVDA synthetic library. ',
+                        'Quote copied from NVDA synthetic library. Unexpected warning.',
+                        'Цитату скопійовано з бібліотеки NVDA synthetic library.'):
+            with self.subTest(current=current):
+                self.assertFalse(research.fresh_copy_status('Before', current, 'en', 'NVDA synthetic library'))
+
+    def test_idle_restored_focus_cannot_precede_actual_copy_status(self):
+        tree = ast.parse(Path(research.__file__).read_text(encoding='utf-8'))
+        call, = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
+                 and len(node.args) >= 2 and isinstance(node.args[1], ast.Constant)
+                 and node.args[1].value == 'verified copy completes and restores selected result']
+        state = SimpleNamespace(working=False, focus=object(), status='Verifying selected quote…')
+        results = state.focus
+        namespace = dict(frame=state, wx=SimpleNamespace(Window=SimpleNamespace(FindFocus=lambda: state.focus)),
+                         results=results, fresh_copy_status=research.fresh_copy_status,
+                         copy_status_before='Context opened.', status_control=SimpleNamespace(GetValue=lambda: state.status),
+                         args=SimpleNamespace(ui_language='en'), library_name='NVDA synthetic library')
+        predicate = eval(compile(ast.Expression(call.args[0]), research.__file__, 'eval'), namespace)
+        self.assertEqual(call.args[2].value, 20)
+        self.assertFalse(predicate())
+        state.status = 'Quote copied from NVDA synthetic library.'
+        self.assertTrue(predicate())
+        state.working = True
+        self.assertFalse(predicate())
+        state.working, state.focus = False, object()
+        self.assertFalse(predicate())
+
+    def test_failed_or_missing_status_never_qualifies_matching_clipboard_text(self):
+        for before, current in ((None, 'Quote copied from NVDA synthetic library.'),
+                                ('Before', None), ('Before', 'Operation not completed: clipboard busy.'),
+                                ('Before', 'Verifying selected quote…')):
+            self.assertFalse(research.fresh_copy_status(before, current, 'en', 'NVDA synthetic library'))
+
+    def test_unknown_copy_locale_is_refused(self):
+        with self.assertRaises(ValueError):
+            research.fresh_copy_status('Before', 'Quote copied from NVDA synthetic library.',
+                                       'unqualified-locale', 'NVDA synthetic library')
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -4,11 +4,14 @@ These are parser/identity unit tests. They do not execute or impersonate NVDA,
 and their results never qualify native speech, focus, keyboard or audio.
 """
 from copy import deepcopy
+import ast
 import importlib.util
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/windows_nvda_reader_smoke.py'
@@ -594,6 +597,85 @@ class VbCablePinTests(unittest.TestCase):
                     finally:
                         path.write_bytes(data)
                 probe.validate_vbcable_files(audio, root, pf, system)
+
+
+class NativeReaderCheckpointTests(unittest.TestCase):
+    def fixture(self, *, queued=True, exact=True, pump_seconds=10):
+        source, name = 'Second exact source abcdefghijklmnop.', 'Повна сторінка або фрагмент тексту джерела'
+        row = dict(sequence=8, kind='speech', target_pid=17,
+                   focus=dict(process_id=17, name=name, role='EDITABLETEXT', states=['READONLY'],
+                              value=source, text_info=source if exact else source + 'changed'), text=[source])
+        clock, edge_times, observations, report = [0.0], [], [], dict(checks=[])
+        class Action:
+            reported = False
+            def __call__(self):
+                if not self.reported:
+                    edge_times.append(clock[0])
+                    self.reported = len(edge_times) == 8
+                return self.reported
+        action = Action()
+        action.close = Mock()
+        pump_calls = []
+        def pump(predicate, seconds=10):
+            pump_calls.append(seconds)
+            while clock[0] < min(seconds, pump_seconds):
+                if predicate():
+                    return True
+                clock[0] += .02
+            return False
+        namespace = dict(monotonic=lambda: clock[0], read_events=lambda path: [row] if queued else [],
+                         events=None, spoken=probe.spoken, own_pid=17, pump=pump,
+                         require=probe.require, observations=observations, report=report)
+        tree = ast.parse(SCRIPT.read_text(encoding='utf-8'))
+        node, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == 'checkpoint']
+        exec(compile(ast.Module(body=[node], type_ignores=[]), str(SCRIPT), 'exec'), namespace)
+        def run():
+            return namespace['checkpoint']('next page', 7, source, name, source, action)
+        return SimpleNamespace(run=run, action=action, times=edge_times, observations=observations,
+                               report=report, pump_calls=pump_calls)
+
+    def test_same_focus_page_requires_real_read_edges_then_exact_fresh_speech(self):
+        f = self.fixture()
+        f.run()
+        self.assertEqual(len(f.times), 8)
+        self.assertTrue(all(b - a >= .12 for a, b in zip(f.times, f.times[1:])))
+        self.assertEqual(f.pump_calls, [10])
+        self.assertEqual(f.report['checks'], ['next page'])
+        self.assertEqual(f.observations[0]['sequence'], 8)
+        f.action.close.assert_called_once_with(suppress_errors=False)
+
+    def test_keyboard_completion_without_genuine_speech_is_not_acceptance(self):
+        f = self.fixture(queued=False)
+        with self.assertRaisesRegex(AssertionError, 'did not queue'):
+            f.run()
+        self.assertEqual(f.pump_calls, [10])
+        self.assertEqual(f.report['checks'], [])
+        self.assertEqual(f.observations, [])
+        f.action.close.assert_called_once_with(suppress_errors=True)
+
+    def test_wrong_native_source_stays_failed_after_successful_keyboard_reading(self):
+        f = self.fixture(exact=False)
+        with self.assertRaisesRegex(AssertionError, 'did not queue'):
+            f.run()
+        self.assertEqual(f.report['checks'], [])
+        f.action.close.assert_called_once_with(suppress_errors=True)
+
+    def test_gesture_and_speech_share_one_checkpoint_budget(self):
+        f = self.fixture(pump_seconds=.5)
+        with self.assertRaisesRegex(AssertionError, 'did not queue'):
+            f.run()
+        self.assertLess(len(f.times), 8)
+        self.assertEqual(f.pump_calls, [10])
+        f.action.close.assert_called_once_with(suppress_errors=True)
+
+    def test_successful_speech_does_not_hide_failed_owned_key_cleanup(self):
+        f = self.fixture()
+        primary = RuntimeError('owned release failure')
+        f.action.close.side_effect = primary
+        with self.assertRaises(RuntimeError) as caught:
+            f.run()
+        self.assertIs(caught.exception, primary)
+        f.action.close.assert_called_once_with(suppress_errors=False)
 
 
 if __name__ == '__main__':
