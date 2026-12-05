@@ -110,7 +110,8 @@ class PreparedPlayback:
         owner = verified_reader(self.audio, expected_identity=self.audio_identity)
         stream = owner.__enter__()
         try:
-            hashed, remaining = sha256(), regular_file(self.audio).st_size
+            native = stream_change_time(stream)
+            hashed, remaining = sha256(), self.audio_identity[2]
             while remaining:
                 if cancelled():
                     raise InterruptedError('Playback preparation cancelled.')
@@ -123,7 +124,10 @@ class PreparedPlayback:
                 raise ValueError('Prepared playback PCM changed; prepare it again.')
             if cancelled():
                 raise InterruptedError('Playback preparation cancelled.')
-            native = stream_change_time(stream)
+            if (stream_change_time(stream) != native
+                    or file_identity(os.fstat(stream.fileno())) != self.audio_identity
+                    or file_identity(regular_file(self.audio)) != self.audio_identity):
+                raise ValueError('Prepared playback PCM changed; prepare it again.')
         except BaseException:
             owner.__exit__(None, None, None)
             raise
@@ -317,6 +321,7 @@ def prepare_playback(source, controls, *, library_root, budget=None, ffmpeg=None
             finally:
                 leases.clear()
         check()
+        result.ready()
         return result
     except BaseException:
         if result is not None:
