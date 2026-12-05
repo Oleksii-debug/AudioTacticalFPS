@@ -1,0 +1,113 @@
+{
+  "schema": "resonance.final-carr-first-run/1",
+  "status": "FAIL_PRESERVED",
+  "source_commit": "86f04a1eef91e73a1db2989d3e2fed4477734f0c",
+  "source_tree": "4a08ddd268b647261e475afb4327648db8ea763c",
+  "run_id": 47513709864,
+  "run_attempt": 1,
+  "jobs": {
+    "integrated_windows": {
+      "id": 145654479954,
+      "status": "FAIL",
+      "failed_step": 11,
+      "source_contract_scopes": {
+        "transcription-contracts.txt": {
+          "module_rows": 19,
+          "passed_modules": 19,
+          "failed_modules": [],
+          "passed_cases": 880,
+          "summary": [
+            "Required suites complete: 19; passed=19; failed=0"
+          ]
+        },
+        "transcription-setup-contracts.txt": {
+          "module_rows": 1,
+          "passed_modules": 1,
+          "failed_modules": [],
+          "passed_cases": 39,
+          "summary": [
+            "Required suites complete: 1; passed=1; failed=0"
+          ]
+        },
+        "v3-shared-contracts.txt": {
+          "module_rows": 120,
+          "passed_modules": 119,
+          "failed_modules": [
+            {
+              "module": "tests/ui/test_translation_structure.py",
+              "passed": 6,
+              "failed": 3,
+              "skipped": 0,
+              "pytest_exit": 1
+            }
+          ],
+          "passed_cases": 3163,
+          "summary": [
+            "Required suites complete: 120; passed=119; failed=1"
+          ]
+        }
+      }
+    },
+    "linux": {
+      "id": 145654479783,
+      "status": "FAIL",
+      "failed_step": 7,
+      "original_evidence": "../final-translation-harness-20261205/original-evidence.tar.xz",
+      "cause": "Same three missing lexical-scope helper cases"
+    },
+    "keyboard": {
+      "id": 145654480102,
+      "status": "PASS",
+      "complete_modules": 10,
+      "passed_cases": 320,
+      "failed_cases": 0,
+      "skipped_cases": 0,
+      "actual_native_reports": 14
+    }
+  },
+  "only_observed_source_failure_module": "tests/ui/test_translation_structure.py",
+  "scoped_source_fix": "b0737ff4f5f84c0a8225e4a723c6fae1f34bd5c5",
+  "fix_complete_module_passed": 9,
+  "integrated_installed_bulk": "NOT_RUN",
+  "integrated_standard_installer_lifecycle": "NOT_RUN",
+  "keyboard_manual_nvda": "NOT_RUN",
+  "archive": {
+    "path": "original-evidence.tar.xz",
+    "bytes": 285276,
+    "sha256": "c6bed8c8e9250ccbb8250531a7ac103d10e48c6d31d76f8bd25bbb5086add2d3",
+    "members": {
+      "final-artifact-provider-fields.json": {
+        "bytes": 2698,
+        "sha256": "a50425b3f5550a138222822867136ca37cc034560d0398d604fb6ac2b7874a16"
+      },
+      "final-jobs-provider-fields.json": {
+        "bytes": 18196,
+        "sha256": "5c5fc44b022e34d1276a224db00d5d722172b1a460ca963477e18f716f082a46"
+      },
+      "final-run-api-original.json": {
+        "bytes": 13974,
+        "sha256": "59c2bdac8b94c0126479b908bc7ea3715b6f75bbf704962766a757ffe524e7e3"
+      },
+      "keyboard-job-original.log": {
+        "bytes": 217434,
+        "sha256": "16089b9b1ec278413f47f2efef9da9e00543356abeef5a76d92af2c7a2ca7d32"
+      },
+      "keyboard-native-qualification.json": {
+        "bytes": 46850,
+        "sha256": "f1ce3f5d80695905b53a2d20f1ffea30a4b067d4a93b1d43a5b8b0215f32cf8b"
+      },
+      "keyboard-original.zip": {
+        "bytes": 27356,
+        "sha256": "3d3eb0c091e16146f00431a17eefb8c77504bfc08c3c2483f01b3d9d0fbf9307"
+      },
+      "windows-job-original.log": {
+        "bytes": 1193019,
+        "sha256": "65ea42b326105556561a1911b5b4ab1da81505f0fb59065ba7ce3b56dcc883f6"
+      },
+      "windows-original.zip": {
+        "bytes": 110785,
+        "sha256": "7a57a32e88747311fbb74eb2da282c204571a026910a63cecad4874dd3ab9f1e"
+      }
+    }
+  }
+}

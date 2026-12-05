@@ -1,0 +1,74 @@
+{
+  "schema": "resonance.final-translation-ui-harness-correction/1",
+  "status": "DONE_SOURCE_CONTRACT",
+  "source_base": "108b617bff66c9a4d80b662462f51807092d5059",
+  "original_failure": {
+    "producer": "86f04a1eef91e73a1db2989d3e2fed4477734f0c",
+    "run": 47513709864,
+    "job": 145654479783,
+    "artifact": 15930173032,
+    "artifact_bytes": 154944,
+    "artifact_sha256": "9b060afb76bd0004e43c1f8cf12d4a0d5a5eaf3f3557e8ded12801f0cacc43e9",
+    "failed_module": "carr-library/tests/ui/test_translation_structure.py",
+    "failed_case_ids": [
+      "tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit]",
+      "tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure]",
+      "tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure]"
+    ],
+    "module_passed": 6,
+    "module_failed": 3,
+    "module_skipped": 0,
+    "all_module_rows": 234,
+    "summary": [
+      "Required suites complete: 234; passed=233; failed=1"
+    ]
+  },
+  "correction": {
+    "path": "carr-library/tests/ui/test_translation_structure.py",
+    "before_blob": "fda75e652d975c47c56670e24ab17f48120f0453",
+    "after_blob": "99db40de22880e540316b1b5c6fadffb75b22b32",
+    "change": "Include the actual scope_current closure in the existing AST factory so production begin has its real lexical dependency.",
+    "production_files_changed": 0,
+    "original_test_functions_preserved": 7,
+    "original_test_bodies_decorators_assertions": "EXACT_AST_EQUAL"
+  },
+  "complete_required_module": {
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "command": "python -B scripts/ci_check.py tests/ui/test_translation_structure.py"
+  },
+  "collection_transfer": "REJECT_OLD_SELECTED_INPUT_BLOB; fresh exact Windows COLLECTION_ONLY required before successor controls",
+  "current_c_owner_acceptance": "NOT_INFERRED",
+  "archive": {
+    "path": "original-evidence.tar.xz",
+    "bytes": 335360,
+    "sha256": "8e500bed3f39713284b9564343d2b05c9a17b73343dcea48514a58dbd78e1976",
+    "members": {
+      "corrected-whole-module.log": {
+        "bytes": 2742,
+        "sha256": "7d855eb9345d83b45b1b4580672571473577a31299097d1801347b8ab3867774"
+      },
+      "original-artifact-provider-fields.json": {
+        "bytes": 1807,
+        "sha256": "10d3f177ab0f8d060e521dfd34c21d0993ca8d805d0a1011dc1e800fa0a329aa"
+      },
+      "original-carr-run.json": {
+        "bytes": 13966,
+        "sha256": "45de4d8453d7b11df3f412911c97d3a79f073c4711a289c7c4147527010d690f"
+      },
+      "original-linux-artifact.zip": {
+        "bytes": 154944,
+        "sha256": "9b060afb76bd0004e43c1f8cf12d4a0d5a5eaf3f3557e8ded12801f0cacc43e9"
+      },
+      "original-linux-job.log": {
+        "bytes": 1852623,
+        "sha256": "4228a1a4506c50eed533ed83ab50ab423d4c06989720b1e9bd021480802f7fea"
+      },
+      "source.patch": {
+        "bytes": 918,
+        "sha256": "53e47f9d4fb04c1eced5b276db5e878ba934dbb37202fcef9901d385d198ad84"
+      }
+    }
+  }
+}
