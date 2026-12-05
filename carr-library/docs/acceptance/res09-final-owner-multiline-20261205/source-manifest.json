@@ -1,0 +1,107 @@
+{
+  "owner_base": "d4b0ce997be7401e8e9bbc2990034f7d02950ec4",
+  "donor_candidate": "dca419dceb934add1163c4c3bf43f7caf85af32c",
+  "paths": {
+    ".github/workflows/res09-wire-literals-receiver.yml": {
+      "sha256": "c46ed6d6e6a8f72f8eb2c131213ec5676c91687c5d805df6c8bdac4422170ed4",
+      "git_blob": "20309b0a870c8437b0be7ffbe840a93217408a3d",
+      "bytes": 8240
+    },
+    "carr-library/scripts/res09_local_runtime_probe.py": {
+      "sha256": "6e14e015a2933b9c07bddd55ecfaf3a2e3ff7594486e992c58f9a2c209f910e2",
+      "git_blob": "fb329f7ae9b66e07af67144bf2b330430c489002",
+      "bytes": 46100
+    },
+    "carr-library/src/carr_library/assistant/translation_structure.py": {
+      "sha256": "137daafb32e9532c5f926793df54c03c44b734e43d501124d54f064373e69f4c",
+      "git_blob": "80f9a9e7f5638bbf615488f47d70f378dafbb071",
+      "bytes": 37993
+    },
+    "carr-library/tests/assistant/test_res09_gateway_loopback.py": {
+      "sha256": "29c1f22a647fdf04ba7b67bedabc4f9db70c80e1bc0823a1688908bbbcfc2bfa",
+      "git_blob": "0f1855310fecc524070396e4025f40cbb9e48d65",
+      "bytes": 21289
+    },
+    "carr-library/tests/assistant/test_res09_join_consumers.py": {
+      "sha256": "aa0c3d595f232f9dc1d2dd4945c24756c3f77d104509d4d4a5235cda2a17fd9a",
+      "git_blob": "bfc4fbbe82ab45099b639dfe16920143672bc731",
+      "bytes": 11836
+    },
+    "carr-library/tests/assistant/test_res09_probe_current_export.py": {
+      "sha256": "1d68c8a0e1322386e18dd12e776e7e2a65d826272f0e95505a8152ded0a897df",
+      "git_blob": "26b58086bdccf45db9f4074bd2cbaf5d680c041b",
+      "bytes": 9044
+    },
+    "carr-library/tests/assistant/test_res09_probe_export_binding.py": {
+      "sha256": "c0ec703d26d807757336d80f01714417da9b024ad9b21c3c176f85f59db223c1",
+      "git_blob": "935ab7dbec82dcc5b5009aca9380f50939dfd847",
+      "bytes": 9936
+    },
+    "carr-library/tests/assistant/test_translation_multiline_paragraphs.py": {
+      "sha256": "1b21ff1abce880c82b23fdfea1fb874d660247ff6fe47b9197b26c34e204f3e7",
+      "git_blob": "68d604db192085f8fd94f66cff518e4df68d770e",
+      "bytes": 12014
+    },
+    "carr-library/tests/loopback/test_translation_local_adapter.py": {
+      "sha256": "674f7218d6f20bd1ac8e5c6a262eba00f94e6f0128fcfdc1a0bd2e5feee2bca4",
+      "git_blob": "b28c534c350c5633276a6add2942820d2f214138",
+      "bytes": 39409
+    }
+  },
+  "owner_run_sha256": "2dc159bbf2d4863e98ca0f83f11cd927fe5da65dc34ee19082d785c6126c1a0a",
+  "owner_binding_test_function_inventory_preserved": [
+    "test_counter_binds_exact_selected_profile",
+    "test_exact_all_exports",
+    "test_rehashed_export_cannot_pass_acceptance",
+    "test_rehashed_html_language_change_is_rejected"
+  ],
+  "focused_local_tests": {
+    "passed": 135,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 5.24,
+    "python": "3.12.16",
+    "command": "python -m pytest -q -p no:cacheprovider tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_probe_current_export.py tests/assistant/test_translation_multiline_paragraphs.py"
+  },
+  "patch_sha256": "67cd047c6532f06acb7f9a6edc20a9e546ab8e2a6b88ecaa0f426ec02d40cc89",
+  "local_frozen_commit": "4ced459f2eb3bc1509aa9b886a5fa5f95e6bd758",
+  "local_frozen_tree": "644776a052b133a1750e93aa2d095cb239db3ddc",
+  "focused_log_sha256": "52b2220df382e075e88ffba7bc4a6f1eb95994b362f37b6196ed74d579e49429",
+  "loopback_adapter_recheck": {
+    "local_commit": "4ced459f2eb3bc1509aa9b886a5fa5f95e6bd758",
+    "local_tree": "644776a052b133a1750e93aa2d095cb239db3ddc",
+    "exit_code": 0,
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "source_test_files": 2489,
+    "source_tests_unchanged": true,
+    "elapsed_seconds": 10.536,
+    "passed": 93,
+    "failed": 0,
+    "skipped": 0,
+    "log_sha256": "5a2915e39b7157816e7935d533f518c502eceff4c05bd07b3e19e07d8abcdfd7"
+  },
+  "initial_independent_union": {
+    "evidence_directory": "../res09-ci-review-pr2449/owner-graft-qualification",
+    "source_passed": 1490,
+    "qwen_loopback_passed": 52,
+    "runtime_wire_passed": 4,
+    "gateway_loopback_passed": 27,
+    "local_adapter_passed": 83,
+    "local_adapter_failed": 10,
+    "source_tests_unchanged": true,
+    "source_test_files": 2489,
+    "status": "FAIL",
+    "reason": "10 owner language mutation test cases: 8 exact legacy error-message expectations and 2 assumed separate inline-literal HTML sections"
+  },
+  "qualification_summary": {
+    "passed_after_narrow_fixture_correction": 1801,
+    "modules": 35,
+    "limitations": [
+      "Composed local qualification across Python3.11 and3.12.",
+      "Initial unionFAIL retained; only93case adapter module rerun after2line fixture correction.",
+      "No actual model inference, Windows execution, or final product acceptance is claimed."
+    ]
+  },
+  "remote_detached_commit": "b6287b773be97545ee71fc6b850d064d184771c1",
+  "remote_tree_verified_equal_local": "644776a052b133a1750e93aa2d095cb239db3ddc"
+}
