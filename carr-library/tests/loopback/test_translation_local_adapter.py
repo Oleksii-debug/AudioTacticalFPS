@@ -693,7 +693,7 @@ def test_runtime_observer_rejects_relabelled_structured_language(local, tmp_path
     spec = importlib.util.spec_from_file_location('language_tag_probe', path)
     probe = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(probe)
-    value = 'Read `QX-17` now.'
+    value = 'Read `QX-17` now.\n\n```text\nDO_NOT_SEND(42)\n```'
     document = capture_text(value, markdown=True)
     service, selected = local.service, local.profile
     identity = service.submit(selected, value, source, target, structure=document,
@@ -717,5 +717,5 @@ def test_runtime_observer_rejects_relabelled_structured_language(local, tmp_path
     raw = html.read_text(encoding='utf-8')
     assert old in raw
     html.write_text(raw.replace(old, new, 1), encoding='utf-8')
-    with pytest.raises(RuntimeError, match='Structured HTML derivative changed'):
+    with pytest.raises(RuntimeError, match='Current structured HTML'):
         probe.verify_export_details(folder, job, parts, split_section)

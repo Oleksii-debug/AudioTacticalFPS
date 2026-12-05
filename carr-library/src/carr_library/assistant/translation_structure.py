@@ -139,7 +139,7 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
 
 
 def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lambda: False,
-            initial_fence=None):
+            initial_fence=None, paragraph_ranges=None):
     """Return page-local source spans and the outgoing Markdown fence state."""
     text(value, 'selected translation text', maximum=MAX_CHARACTERS, empty=True)
     if not value:
@@ -183,7 +183,10 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
             # receipt/chunk numbering remain untouched.
             endings = '\r\n' if markdown else '\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029'
             content = fragment.rstrip(endings)
+            first = len(rows)
             emit('paragraph', content, paragraph_start)
+            if paragraph_ranges is not None and len(rows) > first:
+                paragraph_ranges.append((first, len(rows)))
             emit('literal', fragment[len(content):], paragraph_start + len(content))
             paragraph.clear()
 
@@ -369,8 +372,7 @@ def join_translation_chunks(parts, translated, *, boundaries=(), cancelled=lambd
         _structure_stop(cancelled)
         separator = ''
         if index and index not in boundaries:
-            separator = missing_chunk_separator(parts[index - 1], part,
-                                                translated[index - 1], result)
+            separator = missing_chunk_separator(parts[index - 1], part, translated[index - 1], result)
         size += len(separator) + len(result)
         if size > MAX_OUTPUT_CHARACTERS:
             raise ValueError('Translation output exceeds its storage budget.')
@@ -464,12 +466,178 @@ def _heading_body(value, *, cancelled):
     return value[:body_end], value[body_end:]
 
 
+def _html_edge_paragraph(sections, start, *, cancelled):
+    """Recover a single physical paragraph only when capture reproduces its spans.
+
+    Retained sections have no capture-mode field. Test both supported modes,
+    without modifying saved structure or interpreting an unproven literal as prose.
+    A standalone line-ending slice (or document edge) is required on each side.
+    """
+    from .translation_literals import LINE_BREAK_CHARACTERS, inline_parts
+
+    breaks = tuple(LINE_BREAK_CHARACTERS)
+    if start and (sections[start - 1]['kind'] != 'literal'
+                  or not sections[start - 1]['text'].endswith(breaks)):
+        return None
+    end = start
+    while end < len(sections):
+        _structure_stop(cancelled)
+        item = sections[end]
+        if (item['kind'] not in ('paragraph', 'literal')
+                or any(char in item['text'] for char in breaks)):
+            break
+        end += 1
+    if end <= start + 1:
+        return None
+    if end < len(sections):
+        boundary = sections[end]
+        if (boundary['kind'] != 'literal'
+                or boundary['text'].strip(LINE_BREAK_CHARACTERS)):
+            return None
+    pieces = sections[start:end]
+    if (pieces[0]['kind'] != 'literal' and pieces[-1]['kind'] != 'literal'
+            or not any(item['kind'] == 'paragraph' for item in pieces)):
+        return None
+    expected = tuple((item['kind'] == 'literal', item['text']) for item in pieces)
+    source = ''.join(item['text'] for item in pieces)
+    for markdown in (False, True):
+        try:
+            actual = inline_parts(source, cancelled=cancelled, markdown=markdown)
+        except ValueError:
+            # Historical receipts can exceed a newer scanner allowance.
+            # Keep their original export layout rather than reject the export.
+            continue
+        if actual == expected:
+            _structure_stop(cancelled)
+            return end, {'kind': 'paragraph', 'level': 0, 'text': source,
+                         'translated': ''.join(item['translated'] for item in pieces)}
+    return None
+
+
+def _html_paragraph_ranges(sections, *, cancelled):
+    """Prove paragraph spans by replaying the complete capture in each mode.
+
+    Only complete source-bound rows participate. A retained page is replayed
+    separately, with the original Markdown fence carry; page separators and
+    terminal line endings never become paragraph content. Saved structures
+    from another capture grammar keep the conservative historical renderer.
+    The two bounded passes also avoid rescanning every suffix of a code block.
+    """
+    if not sections or any('origin' not in row for row in sections):
+        return {}
+    pages = []
+    cursor = 0
+    retained = any(row['origin'] is not None for row in sections)
+    if not retained:
+        pages.append((0, len(sections)))
+    else:
+        while cursor < len(sections):
+            _structure_stop(cancelled)
+            first = cursor
+            origin = sections[first]['origin']
+            if origin is None:
+                separator = sections[first]
+                if (separator['kind'] != 'literal' or separator['level'] != 0
+                        or separator['text'] != '\n\n'):
+                    return {}
+                # Empty retained pages can leave leading, consecutive or
+                # trailing separators. Keep those rows outside every replay;
+                # skipping an empty page must not change its carried fence.
+                cursor += 1
+                continue
+            if origin['start'] != 0:
+                return {}
+            offset = 0
+            while cursor < len(sections) and sections[cursor]['origin'] is not None:
+                _structure_stop(cancelled)
+                row = sections[cursor]
+                current = row['origin']
+                if (current['ordinal'] != origin['ordinal']
+                        or current['location'] != origin['location']
+                        or current['start'] != offset
+                        or current['end'] != offset + len(row['text'])):
+                    return {}
+                offset = current['end']
+                cursor += 1
+            pages.append((first, cursor))
+
+    proven = []
+    for markdown in (False, True):
+        ranges = set()
+        fence = None
+        for first, last in pages:
+            _structure_stop(cancelled)
+            pieces = sections[first:last]
+            source = ''.join(row['text'] for row in pieces)
+            captured_ranges = []
+            try:
+                replay, fence = _blocks(source, markdown=markdown, cancelled=cancelled,
+                    initial_fence=fence, paragraph_ranges=captured_ranges)
+            except ValueError:
+                # A newer capture allowance must not invalidate old receipts.
+                break
+            if [(row['kind'], row['level'], row['text']) for row in replay] != [
+                    (row['kind'], row['level'], row['text']) for row in pieces]:
+                break
+            for start, end in captured_ranges:
+                _structure_stop(cancelled)
+                kinds = {row['kind'] for row in replay[start:end]}
+                if end > start + 1 and kinds == {'paragraph', 'literal'}:
+                    ranges.add((first + start, first + end))
+        else:
+            proven.append(ranges)
+    _structure_stop(cancelled)
+    if not proven:
+        return {}
+    return dict(set.intersection(*proven))
+
+
 def _html_sections(sections, *, cancelled):
-    """Rejoin split ATX heading bodies for HTML only; receipts/JSON stay exact."""
+    """Rejoin proven inline prose and ATX heading slices for HTML only."""
+    paragraphs = _html_paragraph_ranges(sections, cancelled=cancelled)
     cursor = 0
     while cursor < len(sections):
         _structure_stop(cancelled)
         row = sections[cursor]
+        end = paragraphs.get(cursor)
+        if end is not None:
+            pieces = sections[cursor:end]
+            yield {'kind': 'paragraph', 'level': 0,
+                   'text': ''.join(item['text'] for item in pieces),
+                   'translated': ''.join(item['translated'] for item in pieces)}
+            cursor = end
+            continue
+        edge = _html_edge_paragraph(sections, cursor, cancelled=cancelled)
+        if edge is not None:
+            cursor, combined = edge
+            yield combined
+            continue
+        # An exact literal protected inside one paragraph is not a block.
+        # Rejoin internal literal runs bracketed by prose on the same
+        # physical line; do not cross fences, headings, or page separators.
+        if row['kind'] == 'paragraph':
+            breaks = tuple('\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029')
+            end = cursor + 1
+            while end < len(sections) and not sections[end - 1]['text'].endswith(breaks):
+                scan = end
+                while scan < len(sections) and sections[scan]['kind'] == 'literal':
+                    _structure_stop(cancelled)
+                    if any(char in sections[scan]['text'] for char in breaks):
+                        break
+                    scan += 1
+                if (scan == end or scan >= len(sections)
+                        or sections[scan]['kind'] != 'paragraph'
+                        or sections[scan]['text'].startswith(breaks)):
+                    break
+                end = scan + 1
+            if end > cursor + 1:
+                _structure_stop(cancelled)
+                pieces = sections[cursor:end]
+                yield {'kind': 'paragraph', 'level': 0,
+                       'text': ''.join(item['text'] for item in pieces),
+                       'translated': ''.join(item['translated'] for item in pieces)}
+                cursor = end
+                continue
         yield row
         match = (re.fullmatch(r'[ ]{0,3}(#{1,6})[ \t]+', row['text'])
                  if row['kind'] == 'literal' and (not cursor or
