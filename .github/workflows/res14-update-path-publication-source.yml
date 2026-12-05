@@ -53,6 +53,7 @@ on:
       - 'carr-library/src/carr_library/installation_lease.py'
       - 'carr-library/tests/security/test_managed_maintenance_entry.py'
       - 'carr-library/tests/security/test_managed_installation.py'
+      - 'carr-library/tests/security/test_managed_registration.py'
 permissions:
   contents: read
 jobs:
@@ -149,6 +150,11 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -ra -q tests/security/test_academic_managed_migration.py tests/security/test_managed_academic_migration.py --junitxml=res14-update-results/academic.xml 2>&1 | tee res14-update-results/academic.txt
+      - name: Installer registration and retry source regression
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/security/test_managed_registration.py --junitxml=res14-update-results/registration.xml 2>&1 | tee res14-update-results/registration.txt
       - name: Synthetic bundle admission and sealed setup source regression
         if: ${{ !cancelled() && matrix.os == 'ubuntu-24.04' }}
         run: |
@@ -178,6 +184,7 @@ jobs:
               'authority': {'security.test_res14_update_commit_authority': 52},
               'recovery': {'security.test_updates': 31, 'security.test_installation': 21, 'security.test_res14_populated_update_recovery': 7, 'security.test_res14_real_tuf_roles': 25},
               'academic': {'security.test_academic_managed_migration': 32, 'security.test_managed_academic_migration': 41},
+              'registration': {'security.test_managed_registration': 16},
               'delivery-focused': {'packaging.test_res14_delivery_shared_admission': 57, 'packaging.test_res14_update_metadata_admission': 26, 'packaging.test_res14_runtime_transfer_rights': 36},
               'delivery-existing': {'packaging.test_delivery_archive': 70, 'packaging.test_res14_update_target_admission': 9, 'packaging.test_res14_delivery_publication': 13},
               'pending': {'storage.test_res12_nested_pending_schema': 64, 'storage.test_res12_pending_cancel_admission': 104},
