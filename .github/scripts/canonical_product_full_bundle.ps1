@@ -53,7 +53,7 @@ assert base['bomFormat'] == 'CycloneDX' and base['specVersion'] == '1.5'
 assert len(pins) == len(base['components']) == len(actual) == 55
 assert actual == {(name, version) for name, (version, _hashes) in pins.items()}
 spelling = builder.spellcheck_snapshot(pathlib.Path(sys.argv[1]))
-expected = builder.spellcheck_sbom_bytes(base, spelling)
+expected = builder.spellcheck_sbom_bytes(base, spelling, pins)
 print(hashlib.sha256(expected).hexdigest())
 '@
 $expectedSbom = $deriveSbom | & $env:CARR_PYTHON -I -B - $env:CARR_SPELLCHECK_WHEEL

@@ -156,7 +156,7 @@ def test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is
     base = json.loads(original[1])
     assert len(base['components']) == count
     accepted = builder.spellcheck_snapshot(prepared_code_wheel)
-    extended = json.loads(builder.spellcheck_sbom_bytes(base, accepted))
+    extended = json.loads(builder.spellcheck_sbom_bytes(base, accepted, pins))
     assert len(extended['components']) == count + 1
     assert extended['components'][:-1] == base['components']
     assert extended['dependencies'][:-1] == base.get('dependencies', [])

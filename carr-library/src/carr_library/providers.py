@@ -116,7 +116,8 @@ def google_oauth_token(record, endpoint):
         value = json.loads(record, object_pairs_hook=_unique_json,
                            parse_constant=lambda item: (_ for _ in ()).throw(ValueError()))
         if (type(value) is not dict or set(value) != {'schema', 'access_token', 'expires_at', 'endpoint'}
-                or value['schema'] != 'carr-google-oauth/1' or value['endpoint'] != endpoint):
+                or value['schema'] != 'carr-google-oauth/1' or value['endpoint'] != endpoint
+                or type(value['expires_at']) not in (int, float)):
             raise ValueError
         google_oauth_credential(value['access_token'], value['expires_at'], endpoint)
         return value['access_token'], value['expires_at']
