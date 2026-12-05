@@ -42,9 +42,9 @@ OWNED_SERVICE_BLOB = "8c6d97b1e9e38ce445226f92607a2146c4d05c9a"
 OWNED_SERVICE_CLEANUP_PATH = "carr-library/scripts/cleanup_current_product_vbcable.ps1"
 OWNED_SERVICE_CLEANUP_BLOB = "13cd686ba859d780f09f42ed84cc89255016cebc"
 MANIFEST_PATH = "carr-library/tests/current_product_nvda_source_cases.json"
-DRIVER_BLOB = "d721b47799cd18fef7a2bf03dd1fc39f80caa5f2"
+DRIVER_BLOB = "4daaea3c1fd05f9eae5d6865c5c78f72223aa8d6"
 DIAGNOSTIC_BLOB = "ee5d30ecf35b5debf359e0d780f77c15f731f694"
-MANIFEST_BLOB = "94ab45c5268c990a6bc296da80b4094b8884a4ff"
+MANIFEST_BLOB = "3775b678b2a865515010ef839a488e13044ebd0f"
 SUPPORT_BLOB = "021aae187fb401c925abb80724737f90def8e393"
 METHOD_COUNT = 266
 PRIOR_PRODUCT_GATE = {
@@ -65,20 +65,34 @@ PRIOR_PRODUCT_GATE = {
     "native_product_acceptance": "SEPARATE_GATE",
 }
 CURRENT_PRODUCT_SOURCE_GATE_REFERENCE = {
+    "source_repository": "Oleksii-debug/AudioTacticalFPS",
+    "execution_repository": "Oleksii-debug/AudioTacticalFPS",
     "product": {
-        "commit": "75ffb29717a42551e1d248a17be595ac572446fc",
-        "tree": "91200dafa2634699c4347e22eeb56348857ebe52",
-        "source_tree": "832bfac916a5b0eb40007cdb0031b9f9670eab10",
+        "commit": "4406cd27de1f3542a93e8ea3d3c23589d66494cb",
+        "tree": "3f554041da0af82824e59a1a69699e2e9f347fcc",
+        "source_tree": "72540a1a97228a15372ede1b8fe297c129b7d318",
         "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
     },
-    "control": "b8e604298f47af384e2352a958a7f6557e36c13a",
-    "control_tree": "953d5728848584a4d1ef2efa55a160738c9d0391",
-    "run_id": "47297077535",
-    "run_attempt": "1",
-    "scope": "SEPARATE_FULL320_CURRENT_PRODUCT_SOURCE",
-    "status": "PENDING_ROOT_ORIGINAL_REVIEW",
+    "control": "721d787dfeaff60b7b9cb1189b295f44672e1bcd",
+    "control_tree": "95dbe75ac4c8de84dda0ca4e892c2d6c20cf10dd",
+    "workflow_path": ".github/workflows/current-product-hymt3-source.yml",
+    "controller_git_blob": "f4941df2fd1399c67ec399354ecf8b04ffe53de7",
+    "manifest_git_blob": "ded98b1fb3557852c510557d45fad54bd375851d",
+    "run_id": "UNBOUND",
+    "run_attempt": "UNBOUND",
+    "original_proof_commit": "UNBOUND",
+    "original_proof_tree": "UNBOUND",
+    "scope": "SEPARATE_FULL375_FINAL_PRODUCT_SOURCE",
+    "status": "UNBOUND_NOT_ACCEPTED",
     "proof_readmission_in_this_run": "NOT_RUN",
-    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL320_AND_CURRENT429_ORIGINALS"
+    "native_publication_authority": "SEPARATE_ROOT_REVIEW_OF_FULL375_AND_CURRENT429_ORIGINALS",
+    "native_execution_repository": "UNBOUND",
+    "native_execution_visibility": "PRIVATE_REQUIRED",
+    "native_execution_workflow": "UNBOUND",
+    "native_execution_head": "UNBOUND",
+    "native_execution_run_id": "UNBOUND",
+    "native_execution_run_attempt": "UNBOUND",
+    "native_original_proof": "UNBOUND"
 }
 MAX_JSON, CHUNK, MAX_FRAME = 8 * 1024 * 1024, 6144, 16384
 SOURCE_CLAIMS = dict(source_only=True, application_build="NOT_RUN", application_install="NOT_RUN",
