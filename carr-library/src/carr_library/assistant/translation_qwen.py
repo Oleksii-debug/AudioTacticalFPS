@@ -92,6 +92,61 @@ def _exact_identifier_matches(value):
             yield match
 
 
+def _standalone_identifier_counts(value):
+    """Count exact identifiers bounded by conservative prose delimiters.
+
+    Keep the existing broad matcher for segmentation and total occurrences.
+    A standalone source code must not survive merely as a substring of a
+    path, URL, filename, compound suffix or invisible/combining character.
+    """
+    delimiters = frozenset("()[]{}\"'«»“”‘’`!,;—–")
+
+    def boundary(index):
+        return (index < 0 or index >= len(value) or value[index].isspace()
+                or value[index] in delimiters)
+
+    return Counter(match.group() for match in _exact_identifier_matches(value)
+                   if boundary(match.start() - 1)
+                   and (boundary(match.end())
+                        or (value[match.end()] in '.:?' and boundary(match.end() + 1))))
+
+
+# Conservative segment-level HTTP(S) token boundaries, not URL canonicalization.
+# Retain query, fragment, case, percent escapes, Unicode and balanced brackets.
+_URL = re.compile(r'(?<![\w+.-])(?i:https?://)[^\s<>"«»“”‘’`]+')
+_URL_QUOTES = {'<': '>', '"': '"', '«': '»', '“': '”', '‘': '’', '`': '`'}
+
+
+def _url_counts(value):
+    tokens = Counter()
+    for match in _URL.finditer(value):
+        token = match.group()
+        left = value[match.start() - 1] if match.start() else ''
+        right = value[match.end():match.end() + 1]
+        if left in _URL_QUOTES and right == _URL_QUOTES[left]:
+            end = len(token)  # Explicit delimiters remove punctuation ambiguity.
+        else:
+            # In unquoted prose only, ignore conventional sentence punctuation
+            # and unmatched closing brackets. Never normalize URL internals.
+            end = len(token)
+            balance = {close: token.count(close) - token.count(opening)
+                       for opening, close in ('()', '[]', '{}')}
+            while end:
+                char = token[end - 1]
+                if char in '.,;:!?…':
+                    end -= 1
+                elif char in balance and balance[char] > 0:
+                    balance[char] -= 1
+                    end -= 1
+                else:
+                    break
+            if left == "'" and token[end - 1:end] == "'":
+                end -= 1
+        if end > token.index('://') + 3:
+            tokens[token[:end]] += 1
+    return tokens
+
+
 def split_text(value):
     """Current segmentation: preserve exact identifiers at forced boundaries."""
     return _split_text(value, preserve_identifiers=True)
@@ -255,4 +310,10 @@ def response(raw, *, operation, text='', source='auto', target='en'):
         return Counter(match.group() for match in _exact_identifier_matches(fragment))
     if identifiers(text) != identifiers(output):
         raise ValueError('The Qwen result changed an exact source identifier; no result was accepted.')
+    standalone_source = _standalone_identifier_counts(text)
+    standalone_output = _standalone_identifier_counts(output)
+    if any(standalone_output[token] != count for token, count in standalone_source.items()):
+        raise ValueError('The Qwen result changed a standalone source identifier; no result was accepted.')
+    if _url_counts(text) != _url_counts(output):
+        raise ValueError('The Qwen result changed an exact HTTP(S) URL; no result was accepted.')
     return {'text': output, 'detected_source': None}
