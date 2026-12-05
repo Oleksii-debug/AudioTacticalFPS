@@ -3,7 +3,7 @@ from pathlib import Path
 
 from ..conversion import ConversionBudget, ConversionService, capabilities
 from ..conversion.capabilities import CALIBRE_SUFFIXES, IMAGES, OFFICE_SUFFIXES
-from ..extract.document_formats import file_dialog_wildcard
+from ..extract.document_formats import file_dialog_wildcard, format_help_translations
 from .studio_dialog_language import dialog_translator, accessible_caption
 
 
@@ -119,7 +119,40 @@ def open_completed_documents(frame, results, *, library, active,
         failed(error)
 
 
-def formats_text():
+_CONVERSION_FORMATS_UK = {
+    **format_help_translations(),
+    "Reading document formats": "Формати документів для читання",
+    "Reading document conversion": "Перетворення документів для читання",
+    "Create new UTF-8 text plus a source-hash provenance report. Original documents remain unchanged.": "Створюється новий текст UTF-8 і звіт про походження з хешем джерела. Оригінали залишаються незмінними.",
+    "Logical positions and physical PDF pages are retained separately from printed pagination.": "Логічні позиції та фізичні сторінки PDF зберігаються окремо від друкованої нумерації.",
+    "OCR and converted text require review before quotation; installed dependencies alone do not prove fidelity.": "OCR і перетворений текст потребують перевірки перед цитуванням; наявність залежностей сама по собі не підтверджує точність.",
+    "No model, converter or remote content is downloaded.": "Моделі, конвертери та віддалений вміст не завантажуються.",
+    "Explicit local tool/model selection required": "Потрібно явно вибрати локальний засіб або модель",
+    "Reader dependencies present": "Залежності засобу читання наявні",
+    "Unavailable": "Недоступно",
+    "Required: {packages}": "Потрібно: {packages}",
+    "Strict UTF-8 reading text; a UTF-8 BOM is omitted. Form-feed boundaries and other characters remain.": "Текст для читання у строгому UTF-8; позначку BOM UTF-8 пропущено. Межі розривів сторінок та інші символи зберігаються.",
+    "Physical page order through the existing PDF/OCR reader. OCR is unverified; missing or failed OCR and mixed native/image pages need the existing reviewed import workflow.": "Порядок фізичних сторінок через наявний засіб читання PDF/OCR. OCR не перевірено; відсутній або невдалий OCR та змішані текстові й графічні сторінки потребують наявного процесу імпорту з перевіркою.",
+    "Existing ordered body paragraphs and simple tables. Unsupported structures fail; no printed page numbers are invented.": "Абзаци основного тексту та прості таблиці в початковому порядку. Непідтримувані структури відхиляються; номери друкованих сторінок не вигадуються.",
+    "Existing static XHTML/spine reader. Logical locations remain separate from printed pagination.": "Наявний засіб читання статичного XHTML у порядку spine. Логічні позиції залишаються окремими від друкованої нумерації.",
+    "Select an installed compatible Pandoc executable explicitly. Only fixed RTF-to-plain-text arguments are used; no custom filters, templates, external resources or exact layout.": "Явно виберіть установлений сумісний виконуваний файл Pandoc. Використовуються лише фіксовані аргументи перетворення RTF на простий текст; без власних фільтрів, шаблонів, зовнішніх ресурсів і точного оформлення.",
+    "Explicit OCR language/profile or verified model-pack selection is required. Every bounded image/TIFF frame becomes unverified reading text; printed pagination and exact layout are not invented.": "Потрібно явно вибрати мову або профіль OCR чи перевірений пакет моделей. Кожен кадр зображення/TIFF у межах обмежень стає неперевіреним текстом для читання; друкована нумерація й точне оформлення не вигадуються.",
+    "Unprotected books only, fixed plain UTF-8 output and a private configuration. DjVu requires an existing text layer; PRC requires Mobipocket or PalmDoc. No recipes, custom plugins, DRM removal, new OCR, exact layout or printed pagination are supplied.": "Лише незахищені книжки, фіксований простий текст UTF-8 і приватна конфігурація. DjVu потребує наявного текстового шару; PRC — Mobipocket або PalmDoc. Рецепти, власні плагіни, зняття DRM, новий OCR, точне оформлення та друкована нумерація не надаються.",
+    "Selected binary Word/PowerPoint/Excel, WordPerfect header family or PalmDoc TEXt/REAd PDB only. Fixed verified installed filters create ODF for the existing guarded reader; no macros, external-link updates, exact layout or printed pagination are admitted. Unsupported content remains an explicit error.": "Лише вибрані двійкові Word/PowerPoint/Excel, сімейство заголовків WordPerfect або PalmDoc TEXt/REAd PDB. Фіксовані перевірені встановлені фільтри створюють ODF для наявного захищеного засобу читання; макроси, оновлення зовнішніх посилань, точне оформлення та друкована нумерація не допускаються. Непідтримуваний вміст залишається явною помилкою.",
+    "Use a separately reviewed conversion tool and import the resulting supported copy. No converter, model, decryption or DRM bypass is supplied.": "Скористайтеся окремо перевіреним засобом перетворення та імпортуйте отриману підтримувану копію. Конвертер, модель, розшифрування або обхід DRM не надаються.",
+    "Budgets: 64 MiB input, 32 MiB reading text, 10,000 logical segments or 1,000 PDF pages/image frames per file; 20 million pixels per frame and 80 million per image file.": "Обмеження: 64 MiB вхідних даних, 32 MiB тексту для читання, 10 000 логічних сегментів або 1 000 сторінок PDF/кадрів зображення на файл; 20 мільйонів пікселів на кадр і 80 мільйонів на файл зображення.",
+    "Each isolated worker has a 120-second default deadline. Cancel current operation also stops that worker.": "Кожен ізольований процес має стандартне обмеження часу 120 секунд. Скасування поточної операції також зупиняє цей процес.",
+    "PDFs and images use the existing local OCR model chooser. Image OCR requires explicit selection and preserves image-frame boundaries. Unreadable or mixed native/image PDF pages require the reviewed import workflow.": "PDF і зображення використовують наявний локальний вибір моделі OCR. OCR зображень потребує явного вибору та зберігає межі кадрів. Нечитабельні або змішані текстові й графічні сторінки PDF потребують процесу імпорту з перевіркою.",
+    "RTF requires explicit selection of an installed Pandoc executable. The worker checks its exact bytes and uses fixed --sandbox RTF-to-plain-text options.": "RTF потребує явного вибору встановленого виконуваного файла Pandoc. Процес перевіряє його точні байти й використовує фіксовані параметри --sandbox для перетворення RTF на простий текст.",
+    "DOC/PPT/XLS, supported WordPerfect and PalmDoc PDB require selection of the actual installed LibreOffice program/soffice executable. Each worker uses a new profile with macros, active content and untrusted links disabled; converted ODF passes the existing reader checks.": "DOC/PPT/XLS, підтримувані WordPerfect і PalmDoc PDB потребують вибору фактично встановленого файла LibreOffice program/soffice. Кожен процес використовує новий профіль із вимкненими макросами, активним вмістом і недовіреними посиланнями; перетворений ODF проходить наявні перевірки читання.",
+    "AZW/AZW3/CHM/DjVu/LIT/MOBI/PRC/TCR require an explicitly selected self-contained Calibre ebook-convert installation. A fresh private configuration excludes user plugins and recipes. Only unprotected documents are admitted; DjVu needs an existing text layer, with no new OCR.": "AZW/AZW3/CHM/DjVu/LIT/MOBI/PRC/TCR потребують явно вибраної самодостатньої інсталяції Calibre ebook-convert. Нова приватна конфігурація виключає користувацькі плагіни й рецепти. Допускаються лише незахищені документи; DjVu потребує наявного текстового шару, без нового OCR.",
+    "A batch keeps already completed file/report pairs if a later input fails or is cancelled.": "Пакет зберігає вже завершені пари файл/звіт, якщо наступний вхідний документ спричиняє помилку або операцію скасовано.",
+    "A report is the completion marker. A publication error is reported even if a moved file remains for inspection.": "Звіт є ознакою завершення. Помилка публікації повідомляється, навіть якщо переміщений файл залишився для перевірки.",
+}
+
+
+def formats_text(frame=None):
+    tr = dialog_translator(frame, _CONVERSION_FORMATS_UK)
     lines = [
         'Reading document conversion', '',
         'Create new UTF-8 text plus a source-hash provenance report. Original documents remain unchanged.',
@@ -127,15 +160,16 @@ def formats_text():
         'OCR and converted text require review before quotation; installed dependencies alone do not prove fidelity.',
         'No model, converter or remote content is downloaded.', '',
     ]
+    lines = [tr(line) for line in lines]
     for row in capabilities():
         status = ('Explicit local tool/model selection required'
                   if row['qualification'] == 'explicit_selection_required'
                   else 'Reader dependencies present' if row['available'] else 'Unavailable')
-        lines.extend((row['extension'] + ': ' + status, row['limitation']))
+        lines.extend((row['extension'] + ': ' + tr(status), tr(row['limitation'])))
         if row['missing']:
-            lines.append('Required: ' + ', '.join(row['missing']))
+            lines.append(tr('Required: {packages}', packages=', '.join(row['missing'])))
         lines.append('')
-    lines.extend((
+    lines.extend(tr(line) for line in (
         'Budgets: 64 MiB input, 32 MiB reading text, 10,000 logical segments or 1,000 PDF pages/image frames per file; 20 million pixels per frame and 80 million per image file.',
         'Each isolated worker has a 120-second default deadline. Cancel current operation also stops that worker.',
         'PDFs and images use the existing local OCR model chooser. Image OCR requires explicit selection and preserves image-frame boundaries. Unreadable or mixed native/image PDF pages require the reviewed import workflow.',
@@ -150,7 +184,8 @@ def formats_text():
 
 def show_formats(frame):
     from .desktop_app import show_text
-    show_text(frame, 'Reading document formats', formats_text())
+    tr = dialog_translator(frame, _CONVERSION_FORMATS_UK)
+    show_text(frame, tr('Reading document formats'), formats_text(frame))
 
 
 def choose_pandoc(frame):
