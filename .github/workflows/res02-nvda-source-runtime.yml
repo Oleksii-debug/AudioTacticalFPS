@@ -143,10 +143,16 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun == 151 and result.wasSuccessful()
+          assert result.testsRun == 164 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pwsh -NoProfile -File tests/ui/test_nvda_render_selection.ps1 2>&1 | Tee-Object nvda-source-results/render-selection-contracts.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pinContracts = Get-Content -LiteralPath nvda-source-results/render-selection-contracts.json -Raw | ConvertFrom-Json
+          if ($pinContracts.tests -ne 31 -or $pinContracts.failures -ne 0 -or $pinContracts.actual_native -cne 'NOT_RUN') {
+            throw 'All 31 synthetic signed-INF render-selection contracts are required.'
+          }
       - name: Require complete source reader and search regressions
         id: product_contracts
         if: ${{ always() && steps.dependencies.outcome == 'success' }}
@@ -315,8 +321,32 @@ jobs:
                       "carr_library.ui.federated_search"}
           def require_bound_wasapi(report, directory, receipt, startup, transcript):
               selected = receipt["render_capture"]
-              assert selected["schema"] == 1 and selected["backend"] == "wasapi-loopback"
+              assert set(selected) == {"schema", "backend", "endpoint", "pin_category_contract"}
+              assert type(selected["schema"]) is int and selected["schema"] == 2
+              assert selected["backend"] == "wasapi-loopback"
+              expected_pin_contract = {
+                  "schema": 1,
+                  "inf": {"path": "vbMmeCable64_win10.inf", "bytes": 11361,
+                          "sha256": "cecf9181b6c85842d707330efc594824a749a1d9e01db46eba0e60e72f0a66ee"},
+                  "required_pin_category": "b961f7fd-8c2d-4378-9da3-5a3a89511b74",
+                  "admitted_pin_categories": ["b961f7fd-8c2d-4378-9da3-5a3a89511b74",
+                                              "b961f7fd-8c2d-4378-9da3-5a3a89511b75"],
+              }
+              contract = selected["pin_category_contract"]
+              assert type(contract) is dict and type(contract["schema"]) is int
+              assert type(contract["inf"]) is dict and type(contract["inf"]["bytes"]) is int
+              assert type(contract["admitted_pin_categories"]) is list and contract == expected_pin_contract
               endpoint = selected["endpoint"]
+              assert set(endpoint) == {"endpoint_id", "adapter_device_id", "adapter_instance_id",
+                                       "state", "data_flow", "connector_count", "adapter_pin_category"}
+              assert endpoint["adapter_pin_category"] == expected_pin_contract["required_pin_category"]
+              prepared_audio = receipt["audio_endpoint"]
+              assert type(prepared_audio["schema"]) is int and prepared_audio["schema"] == 2
+              assert prepared_audio["status"] == "PASS"
+              assert prepared_audio["preparation"] == "ordinary_signed_vbcable_pack46_win10_x64"
+              original_inf = [item for item in prepared_audio["files"] if item.get("path") == expected_pin_contract["inf"]["path"]]
+              assert len(original_inf) == 1 and type(original_inf[0]["bytes"]) is int
+              assert original_inf[0] == expected_pin_contract["inf"]
               assert report["selected_render_endpoint"] == endpoint
               assert endpoint["adapter_instance_id"] == receipt["audio_endpoint"]["device_ids"][0]
               audio = report["loopback_render_audio"]
