@@ -1,0 +1,57 @@
+name: Retire eight superseded active heavy checks
+
+on:
+  push:
+    branches:
+      - 'evidence/retire-finite-active-heavy8-20261205'
+
+permissions:
+  contents: read
+
+# This isolated operational control has no product qualification claim.
+# Only freshly reviewed members of the original finite227 table may appear.
+# Exact old-SHA groups exclude current-source, owner, consumer and native gates.
+# Terminal protected3045 and every original/current keeper remain outside this matrix.
+# Preparation is bound to J778a; every selected target has an assigned active job.
+# Completed sibling outcomes are retained, and terminal target runs must be excluded.
+# A later step cannot guard admission-time cancellation: primary group/run/job
+# checks are performed immediately before creating this branch, with receipts.
+concurrency:
+  group: resonance-finite-active-heavy8-retirement-${{ github.run_id }}-${{ github.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  retire:
+    name: Retire obsolete active run ${{ matrix.run_id }}
+    if: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-active-heavy8-20261205' && github.run_attempt == 1 && github.event.created == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"run_id":47569193164,"source":"5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3","keeper_run":47578124931},{"run_id":47568975034,"source":"d4b0ce997be7401e8e9bbc2990034f7d02950ec4","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-d4b0ce997be7401e8e9bbc2990034f7d02950ec4","keeper_run":47578124931},{"run_id":47568921787,"source":"9d9b4bf0aadbd4f932ec9540bb4baafb0decd554","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-9d9b4bf0aadbd4f932ec9540bb4baafb0decd554","keeper_run":47578124931},{"run_id":47568863536,"source":"1baef31e9106869868a2002c7f8d7ca14f9a8d0c","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-1baef31e9106869868a2002c7f8d7ca14f9a8d0c","keeper_run":47578124931},{"run_id":47568718738,"source":"1c9f67c91c309421b2438d90d40a198a77f7faba","group":"carr-audio-1c9f67c91c309421b2438d90d40a198a77f7faba","keeper_run":47578124911},{"run_id":47568628155,"source":"8d1124216ecfb96573079af31c3c73238cb4a690","group":"carr-audio-8d1124216ecfb96573079af31c3c73238cb4a690","keeper_run":47578124911},{"run_id":47568863532,"source":"1baef31e9106869868a2002c7f8d7ca14f9a8d0c","group":"carr-audio-1baef31e9106869868a2002c7f8d7ca14f9a8d0c","keeper_run":47578124911},{"run_id":47569301067,"source":"a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81","keeper_run":47578124931}]
+    concurrency:
+      group: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-active-heavy8-20261205' && github.run_attempt == 1 && github.event.created == true && matrix.group || format('resonance-active-heavy8-retirement-inert-{0}-{1}-{2}', github.run_id, github.run_attempt, matrix.run_id) }}
+      cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-active-heavy8-20261205' && github.run_attempt == 1 && github.event.created == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Record ordinary retirement request without a product PASS
+        shell: bash
+        env:
+          RETIRED_RUN: ${{ matrix.run_id }}
+          RETIRED_SOURCE: ${{ matrix.source }}
+          PRESERVED_RUN: ${{ matrix.keeper_run }}
+          PRESERVED_SOURCE: aaccdd5f63ea6331143737bdf7e7168035bfd9b9
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          print(json.dumps({
+              "operation": "ordinary same-group cancellation request",
+              "target_run": int(os.environ["RETIRED_RUN"]),
+              "target_source": os.environ["RETIRED_SOURCE"],
+              "preserved_run": int(os.environ["PRESERVED_RUN"]),
+              "preserved_source": os.environ["PRESERVED_SOURCE"],
+              "qualification_claim": "none",
+              "completion": "requires independent original-run status readback"
+          }), flush=True)
+          PY
