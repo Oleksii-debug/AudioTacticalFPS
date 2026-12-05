@@ -111,6 +111,26 @@ def _edit_effects(arguments):
     return editor.script()
 
 
+def _editable_effects(arguments, *, cancelled):
+    """Use the same reconstruction and language gates as editable audio.plan."""
+    from ..audio.models import speech_language
+    from ..audio.production import parse_script
+    from ..audio.studio_document import reconstruct_studio_settings
+    from .production import _synthesis_lines
+
+    _check(cancelled)
+    script = _edit_effects(arguments)
+    _check(cancelled)
+    defaults = dict(voice=arguments.get('voice', 'sapi5:default'),
+                    language=arguments.get('language', 'en'))
+    plan = parse_script(script, **defaults)
+    for _, language in _synthesis_lines(plan, cancelled):
+        speech_language(language)
+    reconstruct_studio_settings(plan, studio_defaults=defaults, cancelled=cancelled)
+    _check(cancelled)
+    return script, plan, defaults
+
+
 def _conversion(scope):
     from ..conversion.models import ConversionBudget, MAX_REPORT_BYTES, MAX_SOURCE_BYTES, MAX_TEXT_BYTES
     from ..conversion.service import ConversionService
@@ -156,6 +176,10 @@ def validate_admission(service, step, scope, *, cancelled=lambda: False):
         converter._output(scope.output(args['name']))
     if tool in ('voice.list', 'audio.plan') and service.production is None:
         raise RuntimeError('Configure the existing local voice/production service first.')
+    if tool == 'audio.effects':
+        # Keep pure backup/schema validation compatible with older journals,
+        # but do not approve a new effect result the Studio cannot open.
+        _editable_effects(args, cancelled=cancelled)
     if tool == 'audio.plan':
         # Real local production shares the Studio's exact reconstruction gate.
         # Older adapters retain their original validation contract.
@@ -229,16 +253,8 @@ def execute(service, step, scope, *, workspace, cancelled):
         if defaults is not None:
             result['studio_defaults'] = defaults
     elif tool == 'audio.effects':
-        from ..audio.production import parse_script
-        script = _edit_effects(args)
-        _check(cancelled)
-        # The Studio opens a detached, reconstructable ProductionPlan. Keep the
-        # old script result and its source checksum, and carry the exact selected
-        # defaults into the same parser used by the manual effect editor.
-        defaults = dict(voice=args.get('voice', 'sapi5:default'),
-                        language=args.get('language', 'en'))
-        plan = parse_script(script, **defaults)
-        _check(cancelled)
+        # Also revalidate pending legacy jobs that predate the review gate.
+        script, plan, defaults = _editable_effects(args, cancelled=cancelled)
         result = dict(script=script, production_plan=plan.to_dict(), studio_defaults=defaults,
                       original_sha256=sha256(args['script'].encode('utf-8')).hexdigest(),
                       target=args['target'], draft_modified=False, rendered=False)
