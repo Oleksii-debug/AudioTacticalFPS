@@ -127,7 +127,7 @@ class ProfileBindingTests(unittest.TestCase):
             portable.mkdir()
             (portable / "nvda.exe").write_bytes(b"unexecuted profile fixture")
             with patch.object(research.subprocess, "run", return_value=SimpleNamespace(returncode=1)), \
-                 patch.object(research.subprocess, "Popen") as launch:
+                 patch('carr_library.audio.capture_process.start_owned_process') as launch:
                 for index, value in enumerate(values):
                     with self.subTest(value=value):
                         with self.assertRaisesRegex(AssertionError, "ConfigObj interpolation token"):
@@ -169,7 +169,7 @@ class ProfileBindingTests(unittest.TestCase):
             portable.mkdir()
             (portable / "nvda.exe").write_bytes(b"unexecuted profile fixture")
             with patch.object(research.subprocess, "run", return_value=SimpleNamespace(returncode=1)), \
-                 patch.object(research.subprocess, "Popen", side_effect=LaunchBlocked):
+                 patch('carr_library.audio.capture_process.start_owned_process', side_effect=LaunchBlocked):
                 with self.assertRaises(LaunchBlocked):
                     research.start_nvda(portable, root / "profile", root / "nvda.log", "espeak",
                                         output_device=ENDPOINT["endpoint_id"])
@@ -369,14 +369,16 @@ class ReaderCleanupTests(unittest.TestCase):
             events.write_text("synthetic transcript\n", encoding="utf-8")
             report = {"checks": []}
             with patch.object(reader, "shutdown_owned_nvda", side_effect=RuntimeError("shutdown failed")), \
+                 patch('carr_library.audio.capture_process.stop_owned_process') as stop, \
                  patch.object(reader.shutil, "copyfile", side_effect=OSError("copy failed")), \
                  patch.dict(os.environ, {"APPDATA": "temporary", "LOCALAPPDATA": "temporary"}):
                 reader.finish_owned_reader(process, object(), events, report, root,
                     {"APPDATA": "original", "LOCALAPPDATA": None}, first)
                 self.assertEqual(os.environ["APPDATA"], "original")
                 self.assertNotIn("LOCALAPPDATA", os.environ)
-            process.terminate.assert_called_once()
-            process.wait.assert_called_once_with(timeout=10)
+            stop.assert_called_once_with(process)
+            process.terminate.assert_not_called()
+            process.wait.assert_not_called()
             self.assertIn("shutdown failed", " ".join(first.__notes__))
             self.assertIn("copy failed", " ".join(first.__notes__))
 
@@ -384,11 +386,13 @@ class ReaderCleanupTests(unittest.TestCase):
         first = RuntimeError("first shutdown failure")
         process = SimpleNamespace(poll=Mock(return_value=0))
         with TemporaryDirectory() as temporary, \
+             patch('carr_library.audio.capture_process.stop_owned_process') as stop, \
              patch.object(reader, "shutdown_owned_nvda", side_effect=first):
             root = Path(temporary)
             with self.assertRaises(RuntimeError) as raised:
                 reader.finish_owned_reader(process, object(), root / "absent", {"checks": []}, root, {})
         self.assertIs(raised.exception, first)
+        stop.assert_called_once_with(process)
 
 
 if __name__ == "__main__":

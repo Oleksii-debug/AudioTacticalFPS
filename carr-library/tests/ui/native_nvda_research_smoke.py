@@ -48,6 +48,7 @@ def read_events(path):
 
 def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
                output_device=None):
+    from carr_library.audio.capture_process import start_owned_process, stop_owned_process
     executable = root / "nvda.exe"
     if not executable.is_file():
         raise FileNotFoundError("Portable NVDA executable is absent.")
@@ -85,9 +86,10 @@ def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
         "speakTypedWords = False\n" + (owned_source_support().render_capture_support()
             .profile_audio_section(output_device) if output_device is not None else ""),
         encoding="utf-8")
-    process = subprocess.Popen([str(executable), "--minimal", "--no-sr-flag",
+    process = start_owned_process([str(executable), "--minimal", "--ease-of-access", "--no-sr-flag",
                                 "--config-path=" + str(profile),
-                                "--log-file=" + str(log), "--log-level=12"])
+                                "--log-file=" + str(log), "--log-level=12"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     events_path = profile / "resonance-speech.jsonl"
     deadline = monotonic() + 40
     try:
@@ -110,12 +112,12 @@ def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
                 return process, events_path, ready[0]
             sleep(0.1)
         raise TimeoutError("NVDA did not start its speech observer within 40 seconds.")
-    except BaseException:
-        # Startup ownership was not established. Stop this process handle only,
-        # without sending NVDA's global quit command to any unrelated process.
-        if process.poll() is None:
-            process.terminate()
-            process.wait(timeout=15)
+    except BaseException as error:
+        # A launcher may already have exited while its owned descendants live.
+        try:
+            stop_owned_process(process)
+        except BaseException as cleanup:
+            error.add_note('NVDA startup cleanup also failed: ' + str(cleanup))
         raise
 
 
@@ -544,19 +546,18 @@ def main():
                 report["failures"].append(traceback.format_exc())
         if process is not None:
             try:
-                if support is not None:
-                    report["nvda_shutdown"] = {}
-                    support.shutdown_owned_nvda(process, native, report["nvda_shutdown"])
-                else:
-                    # Preserve the historical standalone CLI. The owned source
-                    # contract above always uses the verified process/window path.
-                    stopped = subprocess.run([str(args.nvda_root.resolve() / "nvda.exe"), "--quit"],
-                                             timeout=15, check=False, capture_output=True)
-                    process.wait(timeout=15)
-                    if stopped.returncode != 0:
-                        raise RuntimeError(f"Owned NVDA quit returned {stopped.returncode}.")
+                shutdown_support = support if support is not None else owned_source_support()
+                shutdown_native = native if support is not None else shutdown_support.native_functions()
+                report["nvda_shutdown"] = {}
+                shutdown_support.shutdown_owned_nvda(process, shutdown_native, report["nvda_shutdown"])
             except BaseException:
                 report["failures"].append(traceback.format_exc())
+            finally:
+                try:
+                    from carr_library.audio.capture_process import stop_owned_process
+                    stop_owned_process(process)
+                except BaseException:
+                    report["failures"].append(traceback.format_exc())
         if support is not None and events_path is not None:
             try:
                 captured = support.read_events(events_path, complete=True)

@@ -909,6 +909,7 @@ def admit_owned_runtime(nvda_receipt, source_commit):
 
 def finish_owned_reader(nvda, native, events, report, report_directory, old_locations, primary=None):
     """Retain the first failure while attempting every owned cleanup action."""
+    from carr_library.audio.capture_process import stop_owned_process
     errors = []
     if nvda is not None:
         try:
@@ -918,9 +919,7 @@ def finish_owned_reader(nvda, native, events, report, report_directory, old_loca
         except BaseException as error:
             errors.append(error)
         try:
-            if nvda.poll() is None:
-                nvda.terminate()
-                nvda.wait(timeout=10)
+            stop_owned_process(nvda)
         except BaseException as error:
             errors.append(error)
     try:
@@ -955,6 +954,7 @@ def run(args, report):
     if args.mode == 'source':
         sys.path[:0] = [str(CHECKOUT / 'src'), str(CHECKOUT)]
     importlib.import_module('bootstrap')
+    from carr_library.audio.capture_process import start_owned_process
     native = native_functions()
     require_no_nvda(native)
     report['nvda_runtime'] = receipt
@@ -976,10 +976,10 @@ def run(args, report):
         primary = None
         try:
             require_no_nvda(native)
-            nvda = subprocess.Popen([str(executable), '--minimal', '--no-sr-flag',
+            nvda = start_owned_process([str(executable), '--minimal', '--ease-of-access', '--no-sr-flag',
                 '--config-path', str(profile), '--log-file', str(args.report.parent / 'nvda.log'),
                 '--log-level', '20', '--lang', 'en'], env=environment,
-                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             deadline = monotonic() + 40
             ready = None
             while monotonic() < deadline and nvda.poll() is None:

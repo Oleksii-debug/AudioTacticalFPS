@@ -113,14 +113,25 @@ jobs:
         timeout-minutes: 2
         run: |
           @'
+          import importlib.metadata as metadata
           import json
           from pathlib import Path
+          import sys
           import unittest
+          root = Path(".").resolve(strict=True)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          assert not list(metadata.distributions(name="universal-research-library"))
+          sys.path[:0] = [str(root / "src"), str(root)]
+          import carr_library
+          import bootstrap
+          assert Path(carr_library.__file__).resolve() == root / "src/carr_library/__init__.py"
+          assert Path(bootstrap.__file__).resolve() == root / "bootstrap/__init__.py"
           suite = unittest.TestSuite()
           loader = unittest.TestLoader()
           modules = ("test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py",
                      "test_nvda_owned_research.py", "test_nvda_wasapi_binding.py",
-                     "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py")
+                     "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py",
+                     "test_nvda_process_ownership.py", "test_nvda_portable_setup.py")
           for pattern in modules:
               suite.addTests(loader.discover("tests/ui", pattern=pattern))
           result = unittest.TextTestRunner(verbosity=2).run(suite)
@@ -132,7 +143,7 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun == 106 and result.wasSuccessful()
+          assert result.testsRun == 151 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

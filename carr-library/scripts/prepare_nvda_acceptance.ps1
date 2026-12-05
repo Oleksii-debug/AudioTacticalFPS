@@ -660,19 +660,6 @@ $renderCapture = Get-OwnedRenderCapture $PythonExecutable
 Assert-NoNvdaProcess
 $archive = Join-Path $work 'nvda_2026.3.2.exe'
 $portable = Join-Path $work 'portable'
-$bootstrap = Join-Path $work 'bootstrap-config'
-$null = New-Item -ItemType Directory -Path $bootstrap
-@'
-[general]
-language = en
-showWelcomeDialogAtStartup = False
-saveConfigurationOnExit = False
-[update]
-askedAllowUsageStats = True
-autoCheck = False
-startupNotification = False
-allowUsageStats = False
-'@ | Set-Content -Encoding utf8 -LiteralPath (Join-Path $bootstrap 'nvda.ini')
 Invoke-WebRequest -Uri $url -OutFile $archive -TimeoutSec 120
 if ((Get-Item -LiteralPath $archive).Length -ne $size -or
     (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $digest) {
@@ -680,18 +667,8 @@ if ((Get-Item -LiteralPath $archive).Length -ne $size -or
 }
 Assert-NoNvdaProcess
 $setupLog = Join-Path ([IO.Path]::GetFullPath($EvidenceDirectory)) 'nvda-portable-setup.log'
-$arguments = @('--create-portable-silent', '--minimal', '--no-sr-flag',
-    "--portable-path=`"$portable`"", "--config-path=`"$bootstrap`"", "--log-file=`"$setupLog`"")
-$process = Start-Process -FilePath $archive -ArgumentList $arguments -PassThru
-if (-not $process.WaitForExit(120000)) {
-    # This is the exact process returned by our own Start-Process, never a
-    # process-name kill and never nvda --quit (which can affect another copy).
-    # The self-extracting installer may own an extraction child. /T is bounded
-    # to this still-live process ID, never a machine-wide NVDA process name.
-    & taskkill.exe /PID $process.Id /T /F | Out-Null
-    throw 'The owned portable NVDA extraction exceeded its deadline.'
-}
-if ($process.ExitCode -ne 0) { throw "Portable NVDA extraction failed: $($process.ExitCode)" }
+& $PythonExecutable -I -B -X utf8 (Join-Path $PSScriptRoot 'prepare_nvda_portable.py') --source-commit $env:GITHUB_SHA --installer $archive --portable $portable --log $setupLog
+if ($LASTEXITCODE -ne 0) { throw 'Owned portable NVDA preparation failed.' }
 Assert-NoNvdaProcess
 $executable = Join-Path $portable 'nvda.exe'
 if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {

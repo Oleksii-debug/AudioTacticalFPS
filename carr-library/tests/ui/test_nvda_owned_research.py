@@ -13,6 +13,8 @@ from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
+from carr_library.audio import capture_process
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -76,7 +78,7 @@ class ResearchProfileTests(unittest.TestCase):
             log = root / "nvda.log"
             with patch.object(research.subprocess, "run",
                               return_value=SimpleNamespace(returncode=1)) as check_running, \
-                 patch.object(research.subprocess, "Popen", side_effect=LaunchBlocked) as launch:
+                 patch.object(capture_process, "start_owned_process", side_effect=LaunchBlocked) as launch:
                 with self.assertRaises(LaunchBlocked):
                     research.start_nvda(portable, profile, log, "espeak")
                 check_running.assert_called_once_with(
