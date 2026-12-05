@@ -1,0 +1,19 @@
+--- original/admit_originals.py
++++ held-c362/admit_originals.py
+@@ -13,6 +13,7 @@
+ HELPER = ROOT / 'nvda-loopback-consumer-preparation/control/.github/scripts/admit_owner_nvda_wheel.py'
+ HELPER_SHA = 'c91f4d1503c66dc3f80dec128a2a758e6a9be19c24a88b6e4e2199d613779ec1'
+ WITHDRAWN_OWNERS = frozenset({'8da96214219e1639fd8917bb4fbf5cd3923322aa'})
++HELD_OWNERS = frozenset({'c36269a6d02db726fda0b03150ab6b9961c232fd'})
+ 
+ 
+ def pinned(path, checksum):
+@@ -38,6 +39,8 @@
+     args = parser.parse_args()
+     if args.owner in WITHDRAWN_OWNERS:
+         parser.error('This exact owner was withdrawn from delivery and cannot be admitted.')
++    if args.owner in HELD_OWNERS:
++        parser.error('This exact owner is on HOLD and is inadmissible for final delivery pending the elected successor.')
+     namespace = {'__name__': 'selected_owner_validator', '__file__': str(HELPER)}
+     exec(compile(pinned(HELPER, HELPER_SHA), str(HELPER), 'exec'), namespace)
+     freeze = json.loads(pinned(args.freeze, args.freeze_sha256))
