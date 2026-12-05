@@ -97,6 +97,10 @@ def validate_cursor(value, *, root_count=None, binding=None):
         raw = b64decode(value.encode('ascii'), altchars=b'-_', validate=True)
         if len(raw) > MAX_CURSOR_BYTES:
             raise ValueError('size')
+        # Successor IDs hash the serialized cursor, not just its decoded state.
+        # Accept only the spelling emitted by _encode (including padding bits).
+        if urlsafe_b64encode(raw).decode('ascii') != value:
+            raise ValueError('noncanonical base64')
         def pairs(items):
             result = {}
             for key, item in items:
@@ -134,6 +138,10 @@ def validate_cursor(value, *, root_count=None, binding=None):
             if previous is not None and previous_after != parts[-1]:
                 raise ValueError('parent position differs from active child')
             previous, previous_after = parts, frame['after']
+        # JSON whitespace, alternate key order, escaped Unicode and alternate
+        # byte encodings must not mint another ID for the same scan position.
+        if _canonical(row) != raw:
+            raise ValueError('noncanonical JSON')
         return row
     except (ValueError, TypeError, UnicodeError, RecursionError) as exc:
         raise ValueError('Invalid import scan continuation or changed source selection.') from exc
