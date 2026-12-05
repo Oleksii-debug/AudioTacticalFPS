@@ -1,0 +1,159 @@
+name: Retain exact current Resonance CORE originals in an owner draft
+
+on:
+  push:
+    branches:
+      - resonance/release-preflight-2ada-20261205
+      - resonance/release-draft-2ada-20261205
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: resonance-current-core-retention-2adac96b248a
+  cancel-in-progress: false
+
+# Preparation branches do not trigger this workflow. The publish branch must
+# carry the same immutable control commit as an actual successful preflight.
+# The source and accepted read-only receiver below never follow moving refs.
+jobs:
+  preflight:
+    name: Preflight original owner files
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/resonance/release-preflight-2ada-20261205'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - name: Read this exact retention control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read the exact original product
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2adac96b248a8069cb4827fdd2613ec084357b9d
+          path: product
+          persist-credentials: false
+      - name: Read the unchanged accepted receiver
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d2bd3b9e9f8b3f5c533fa6821f2db26947e706e3
+          path: receiver
+          persist-credentials: false
+      - name: Use exact CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Prepare only the pinned source verifier dependency
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B -m venv "$RUNNER_TEMP/retention-python"
+          printf '%s\n' 'packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2 --hash=sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a' > "$RUNNER_TEMP/retention-python/bootstrap.txt"
+          "$RUNNER_TEMP/retention-python/bin/python" -I -B -m pip install --disable-pip-version-check --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes -r "$RUNNER_TEMP/retention-python/bootstrap.txt"
+          printf '%s\n' "$RUNNER_TEMP/retention-python/bin" >> "$GITHUB_PATH"
+      - name: Execute finite retention contracts without credentials or network
+        env:
+          RETENTION_PRODUCT_ROOT: ${{ github.workspace }}/product
+          RETENTION_RECEIVER_ROOT: ${{ github.workspace }}/receiver
+        run: python -I -B -m unittest discover -s control/carr-library/tests/packaging -p test_current_core_retention.py -v
+      - name: Verify immutable helper checkouts without network
+        run: >-
+          python -I -B control/.github/scripts/retain_current_core_release.py offline-preflight
+          --product-root "$GITHUB_WORKSPACE/product" --receiver-root "$GITHUB_WORKSPACE/receiver"
+          --output "$RUNNER_TEMP/resonance-retention-offline-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Require exact successful runs then receive all fifteen originals
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python -I -B control/.github/scripts/retain_current_core_release.py preflight
+          --product-root "$GITHUB_WORKSPACE/product" --receiver-root "$GITHUB_WORKSPACE/receiver"
+          --output "$RUNNER_TEMP/resonance-retention-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Retain read-only metadata and receipt evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-current-core-retention-preflight-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/resonance-retention-offline-${{ github.run_id }}-${{ github.run_attempt }}/release-retention.json
+            ${{ runner.temp }}/resonance-retention-${{ github.run_id }}-${{ github.run_attempt }}/release-retention.json
+            ${{ runner.temp }}/resonance-retention-${{ github.run_id }}-${{ github.run_attempt }}/bound-receiver-profile.json
+            ${{ runner.temp }}/resonance-retention-${{ github.run_id }}-${{ github.run_attempt }}/independent-canonical-delivery.json
+            ${{ runner.temp }}/resonance-retention-${{ github.run_id }}-${{ github.run_attempt }}/api/*.json
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Create draft with original owner files
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/resonance/release-draft-2ada-20261205'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Read this exact retention control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read the exact original product
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2adac96b248a8069cb4827fdd2613ec084357b9d
+          path: product
+          persist-credentials: false
+      - name: Read the unchanged accepted receiver
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d2bd3b9e9f8b3f5c533fa6821f2db26947e706e3
+          path: receiver
+          persist-credentials: false
+      - name: Use exact CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Prepare only the pinned source verifier dependency
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B -m venv "$RUNNER_TEMP/retention-python"
+          printf '%s\n' 'packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2 --hash=sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a' > "$RUNNER_TEMP/retention-python/bootstrap.txt"
+          "$RUNNER_TEMP/retention-python/bin/python" -I -B -m pip install --disable-pip-version-check --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes -r "$RUNNER_TEMP/retention-python/bootstrap.txt"
+          printf '%s\n' "$RUNNER_TEMP/retention-python/bin" >> "$GITHUB_PATH"
+      - name: Execute finite retention contracts without credentials or network
+        env:
+          RETENTION_PRODUCT_ROOT: ${{ github.workspace }}/product
+          RETENTION_RECEIVER_ROOT: ${{ github.workspace }}/receiver
+        run: python -I -B -m unittest discover -s control/carr-library/tests/packaging -p test_current_core_retention.py -v
+      - name: Verify immutable helper checkouts without network
+        run: >-
+          python -I -B control/.github/scripts/retain_current_core_release.py offline-preflight
+          --product-root "$GITHUB_WORKSPACE/product" --receiver-root "$GITHUB_WORKSPACE/receiver"
+          --output "$RUNNER_TEMP/resonance-retention-offline-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Require this control preflight and all original gates then retain only a draft
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python -I -B control/.github/scripts/retain_current_core_release.py publish
+          --product-root "$GITHUB_WORKSPACE/product" --receiver-root "$GITHUB_WORKSPACE/receiver"
+          --output "$RUNNER_TEMP/resonance-retention-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Retain actual draft and asset readback evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-current-core-retention-draft-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/resonance-retention-offline-${{ github.run_id }}-${{ github.run_attempt }}/release-retention.json
+            ${{ runner.temp }}/resonance-retention-${{ github.run_id }}-${{ github.run_attempt }}/release-retention.json
+            ${{ runner.temp }}/resonance-retention-${{ github.run_id }}-${{ github.run_attempt }}/bound-receiver-profile.json
+            ${{ runner.temp }}/resonance-retention-${{ github.run_id }}-${{ github.run_attempt }}/independent-canonical-delivery.json
+            ${{ runner.temp }}/resonance-retention-${{ github.run_id }}-${{ github.run_attempt }}/api/*.json
+            ${{ runner.temp }}/resonance-retention-${{ github.run_id }}-${{ github.run_attempt }}/api-before-mutation/*.json
+          if-no-files-found: error
+          retention-days: 30
