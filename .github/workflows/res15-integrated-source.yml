@@ -50,7 +50,7 @@ concurrency:
 
 jobs:
   windows-source:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'resonance/res15-pr-') || startsWith(github.head_ref, 'resonance/res15-qualification-') || startsWith(github.head_ref, 'resonance/res03-stem-label-authority-')))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'resonance/res15-pr-') || startsWith(github.head_ref, 'resonance/res15-qualification-') || startsWith(github.head_ref, 'resonance/res03-stem-label-authority-') || startsWith(github.head_ref, 'resonance/product-completion-')))
     name: Windows / exact source / academic, translation, reader and production
     runs-on: windows-2022
     timeout-minutes: 90
@@ -517,7 +517,7 @@ jobs:
           retention-days: 7
 
   linux-retention:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'resonance/res15-pr-') || startsWith(github.head_ref, 'resonance/res15-qualification-') || startsWith(github.head_ref, 'resonance/res03-stem-label-authority-')))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (startsWith(github.head_ref, 'resonance/res15-pr-') || startsWith(github.head_ref, 'resonance/res15-qualification-') || startsWith(github.head_ref, 'resonance/res03-stem-label-authority-') || startsWith(github.head_ref, 'resonance/product-completion-')))
     name: Linux / exact retained source and POSIX permissions
     runs-on: ubuntu-24.04
     timeout-minutes: 20
