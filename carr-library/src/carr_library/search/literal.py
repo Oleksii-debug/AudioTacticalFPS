@@ -13,6 +13,7 @@ import sqlite3
 from time import monotonic
 import unicodedata as ud
 
+from ..citations.anchors import Locator
 from .thematic import _close_owned
 
 MAX_PAGES = 20000
@@ -264,6 +265,11 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
             check()
             if row[1] != workspace:
                 raise ValueError('foreign workspace row')
+            ordinal, physical, printed, verified = row[5:9]
+            if type(verified) is not int or verified not in (0, 1):
+                raise ValueError('invalid active source label state')
+            Locator('logical_segment' if physical is None else 'physical_page',
+                    ordinal if physical is None else physical, printed, bool(verified))
             raw = row[9]
             size += len(raw)
             if len(rows) >= MAX_PAGES or size > MAX_CHARS:
