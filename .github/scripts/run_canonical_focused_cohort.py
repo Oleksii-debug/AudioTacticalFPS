@@ -18,11 +18,11 @@ import time
 import traceback
 import xml.etree.ElementTree as ET
 
-PRODUCT = '3b1885cb0d090fc4a0cb1844c6235397af1c1694'
-PRODUCT_TREE = 'b2df663a44ceb71af0660b6abe2633b4a241bcc3'
+PRODUCT = '2eddc3e96118b06758ee24a91d76ed70565a289e'
+PRODUCT_TREE = 'a2aa21783119cdf52e2ad65226724772dd0bbeef'
 DRIVER_BLOB = 'daae210d5b34f516da18a874d323db65fcafeb25'
-MODULES = json.loads('{"tests/assistant/test_res06_real_studio_production.py":"d5acc3204f20d79b4fdb29f814f3e3804712cbf0","tests/assistant/test_res06_render_stop_contract.py":"162a5d2b77207b9bbf24b9bedb5c6e264e65d211","tests/audio/test_clip_crossfade.py":"5f0c3ad22e59510b9b7c2f69c575d5a83ba007c3","tests/audio/test_dordiai_native_child.py":"8992da753b66357d1d13c902c8376476aaf7e963","tests/audio/test_engine_boundaries.py":"762d52231e2ff9568b6815b45ebc0125c80615e5","tests/audio/test_engine_profiles.py":"b62cdd1abc44ba987aa73ac411f3a2ac24c3d986","tests/audio/test_engine_registry_transaction.py":"10fdae75dbee50dbab0de41c7b502c5034fe0576","tests/audio/test_engines.py":"5dfa01be41e120b800f1bd2edd42f2612f056136","tests/audio/test_kx47_omnivoice.py":"605a5574c622ed548eb865d76a9c2d2278044b96","tests/audio/test_local_setup_runtime.py":"b2c1440e43017170de820ca88e9c14ca2bdd0dd2","tests/audio/test_model_manifest.py":"8e950bf86c48858250fac5cdb33f70b65f12d4ed","tests/audio/test_omnivoice_avx2_admission.py":"c0f61846f31d82098dcb4250020693252e41f622","tests/audio/test_omnivoice_avx2_contract.py":"9f4803a58cb5dd79e5182c72cc4ac393a7378507","tests/audio/test_omnivoice_avx2_handoff.py":"cd8c9270f8c3c200f30cb5c8800937819f6f7dd5","tests/audio/test_omnivoice_avx2_legacy_compatibility.py":"816c14eaea409988f713160b00145c73dab54d76","tests/audio/test_omnivoice_cpu_runtime.py":"45b2e6bcdaab8cbd77e7cdd61931acee073fc829","tests/audio/test_omnivoice_output_signal.py":"bf35b19e11519de3e545cf7f8b8b36e664dccc40","tests/audio/test_omnivoice_profile_cancel.py":"8c877b8eef5bcda9273e8254b07b6fe53c1189d0","tests/audio/test_omnivoice_runtime_inventory.py":"c3cb66d503046f32dc232aa1f140066fe24c3b90","tests/audio/test_production_integrity.py":"53bfda2b544824d48032c5bd2a9de524a6ac00c9","tests/audio/test_production.py":"0fff9a0bd6147de3bb946fefce0b3abb2967060f","tests/audio/test_res01_copy_enrollment.py":"5fdbcfbcebba1b4c349e90f22df21036876b7986","tests/audio/test_res01_dialog_manifest_authority.py":"c0fac69e0aaaaa12283dad57ca462f63e32758b6","tests/audio/test_res01_omnivoice_final_admission.py":"c3836fbbda7b32074abf171048f2c036e4de8135","tests/audio/test_res02_engine_unavailable_status.py":"9ea7fc8039256b5e81f0f9158711481c4e1affbe","tests/audio/test_res03_master_playback_preflight.py":"c144f3020ec853af15ffb1512fe0af7ce0e61d55","tests/audio/test_res03_speech_boundaries.py":"1fe11e89f3beb70966920af809cf49d9e59e6390","tests/audio/test_res04_output_inventory.py":"873a5f3c0e3968632a85c6b928bc9993b4e497d8","tests/audio/test_res05_encoded_production.py":"b22021877e7c5410b50e2f7429d2758e9a30b483","tests/audio/test_res12_audio_snapshot_reads.py":"b7fcbe8ff1891c8adb463414ea44c152e5f7bd7d","tests/audio/test_voice_profile_exchange.py":"33ff32e5d9eae835dedddf6295efa34ed7245997","tests/audio/test_voice_profiles.py":"162e0604ede78bd5bf544db97da58b47c08c2c30","tests/packaging/test_installer_launcher_streams.py":"05e82095598a827281839c390c4c3916d3d1715c","tests/packaging/test_prepare_omnivoice_avx2_toolkit.py":"c722fa5e478320672ae6272b90715a4d14c07aaa","tests/reader/test_live_playback_controls.py":"01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0","tests/reader/test_live_speech.py":"d5a4b6b0791dab1f68f71bb5a4934b4abfdac704","tests/reader/test_omnivoice_avx2_lease_routing.py":"80c8b5b2da39bddad908acdfe21992c4745bb546","tests/reader/test_res02_live_source_boundaries.py":"dd793e5d1b2c224c16ac9b2e76929da37c25979f","tests/reader/test_res02_live_transport.py":"38a54e4d393a6ac6bc22aed9748833c7c343ef28","tests/reader/test_res02_long_language_route.py":"d29538d49684bf670ff2104e829b6872b1b0926c","tests/reader/test_res02_native_newlines.py":"a512fd042b3c7c1083719ed6572bb40cc4596635","tests/reader/test_res02_speech_commit_guard.py":"c4c74c92227edad089dda86b81550aa8e0159d74","tests/reader/test_utterance_boundaries.py":"01230eeebc1f83eb93ff90b8dab34ebcb5e63fc2","tests/storage/test_voice_profile_backup.py":"ee89861cc24ea33fe82bafcc9b59790f4ca2c587","tests/ui/test_api_connections_locale.py":"f74d4f0edb6b582f2129a0ae3c5b07778878f554","tests/ui/test_api_connections.py":"0b0872fd5871c0a671be2a8652d880ac3c5d6325","tests/ui/test_audio_studio.py":"bea3fcf3820c2965638432f7ae2e07af03a578d0","tests/ui/test_engine_settings.py":"04beb7660477fdb91793753e0d6a2c58cbadd78a","tests/ui/test_managed_voice_profiles.py":"142d0d66c15f77d8e7651ad9541861b41890bace","tests/ui/test_omnivoice_toolkit_setup.py":"6a96fdf23fc04f9d2dbe954d2658966c89faad6a","tests/ui/test_res13_engine_locale.py":"0aae9c619f6480392db3c9acd40ab5b695fe4a66","tests/ui/test_res13_engine_projection.py":"198ace23e7f0578926ba4491a28d0fa524af5f02","tests/ui/test_res13_studio_action_locale.py":"f4cbd21b954769da471830d9186254c4ef5967f4","tests/ui/test_studio_control_language.py":"75d8462027d5a35b6efdc2909a9d1fa74e67fbe0","tests/packaging/test_local_model_setup.py":"5166b1e93de16e962cb06fc63d362f5fa33dc522","tests/test_transcription_diarization.py":"fe0f4d54223c70ae2dfe38c92b3d709cb8f93493","tests/e2e/test_res06_local_llm_wait.py":"43be96c8e71d16bde7becfad1f57418742352f16","tests/e2e/test_provider_transport_boundaries.py":"e3d25f498f1314bbea0a16dc4d0c501d6e23fbf0","tests/assistant/test_res06_prompt_studio_contract.py":"5204ca9e8f68f66307df7320ef4d7a2e3d318661","tests/assistant/test_local_llm.py":"6df217bd1df49f73f5270368ebef341efece25fe","tests/assistant/test_planning_handlers.py":"3178c8149f24cc820848ac0f3f77220a18de8056","tests/assistant/test_res06_proposal_review_source.py":"2bbe0f3e55d2c1b7bc3c5ab3356c21c2fb5c89cd","tests/assistant/test_res06_final_review_admission.py":"e485421da80fb5229b758371add51a676a4b5268","tests/assistant/test_res06_proposal_authority.py":"4d052635140cd3d6ab82ece4dbad5567a8be7b5e","tests/assistant/test_res09_local_header_budget.py":"6cf52c02cff4ea6e6dbb25afdbbe4e4b49cdad77","tests/audio/test_res01_named_openvoice_output_authority.py":"ad58fa25297d983c56e595e439579ce7f22329dc","tests/ui/test_res12_save_revision.py":"550f459c52db6d2c7ca57c8a5a2fe1d78f727ec8","tests/audio/test_res04_consolidation_receipt_bounds.py":"0fe24637bbc164ebf6c6819fa9523f02eb3658b0","tests/packaging/test_ci_check_spawn_origins.py":"b75ec9a731cf71532be96d6a1aac5113bc2b05c7"}')
-KNOWN_COUNTS = json.loads('{"tests/ui/test_api_connections.py":5,"tests/ui/test_api_connections_locale.py":18,"tests/packaging/test_installer_launcher_streams.py":5,"tests/audio/test_dordiai_native_child.py":36,"tests/audio/test_local_setup_runtime.py":40,"tests/packaging/test_prepare_omnivoice_avx2_toolkit.py":49,"tests/audio/test_omnivoice_avx2_contract.py":70,"tests/audio/test_omnivoice_avx2_admission.py":51,"tests/audio/test_omnivoice_avx2_handoff.py":22,"tests/ui/test_omnivoice_toolkit_setup.py":18,"tests/audio/test_res01_dialog_manifest_authority.py":135,"tests/audio/test_omnivoice_avx2_legacy_compatibility.py":11,"tests/reader/test_omnivoice_avx2_lease_routing.py":6,"tests/audio/test_clip_crossfade.py":56,"tests/audio/test_omnivoice_output_signal.py":91,"tests/audio/test_res01_copy_enrollment.py":17,"tests/audio/test_res01_omnivoice_final_admission.py":31,"tests/audio/test_res03_master_playback_preflight.py":742,"tests/audio/test_res04_output_inventory.py":51,"tests/audio/test_res12_audio_snapshot_reads.py":18,"tests/assistant/test_res06_render_stop_contract.py":8,"tests/packaging/test_local_model_setup.py":35,"tests/test_transcription_diarization.py":94,"tests/e2e/test_res06_local_llm_wait.py":28,"tests/e2e/test_provider_transport_boundaries.py":12,"tests/assistant/test_res06_prompt_studio_contract.py":222,"tests/assistant/test_local_llm.py":124,"tests/assistant/test_planning_handlers.py":42,"tests/assistant/test_res06_proposal_review_source.py":33,"tests/assistant/test_res06_final_review_admission.py":7,"tests/assistant/test_res06_proposal_authority.py":19,"tests/assistant/test_res09_local_header_budget.py":24,"tests/audio/test_res01_named_openvoice_output_authority.py":43,"tests/ui/test_res12_save_revision.py":45,"tests/audio/test_res04_consolidation_receipt_bounds.py":33,"tests/packaging/test_ci_check_spawn_origins.py":3}')
+MODULES = json.loads('{"tests/assistant/test_res06_real_studio_production.py":"d5acc3204f20d79b4fdb29f814f3e3804712cbf0","tests/assistant/test_res06_render_stop_contract.py":"162a5d2b77207b9bbf24b9bedb5c6e264e65d211","tests/audio/test_clip_crossfade.py":"5f0c3ad22e59510b9b7c2f69c575d5a83ba007c3","tests/audio/test_dordiai_native_child.py":"8992da753b66357d1d13c902c8376476aaf7e963","tests/audio/test_engine_boundaries.py":"762d52231e2ff9568b6815b45ebc0125c80615e5","tests/audio/test_engine_profiles.py":"b62cdd1abc44ba987aa73ac411f3a2ac24c3d986","tests/audio/test_engine_registry_transaction.py":"10fdae75dbee50dbab0de41c7b502c5034fe0576","tests/audio/test_engines.py":"5dfa01be41e120b800f1bd2edd42f2612f056136","tests/audio/test_kx47_omnivoice.py":"605a5574c622ed548eb865d76a9c2d2278044b96","tests/audio/test_local_setup_runtime.py":"b2c1440e43017170de820ca88e9c14ca2bdd0dd2","tests/audio/test_model_manifest.py":"8e950bf86c48858250fac5cdb33f70b65f12d4ed","tests/audio/test_omnivoice_avx2_admission.py":"c0f61846f31d82098dcb4250020693252e41f622","tests/audio/test_omnivoice_avx2_contract.py":"9f4803a58cb5dd79e5182c72cc4ac393a7378507","tests/audio/test_omnivoice_avx2_handoff.py":"cd8c9270f8c3c200f30cb5c8800937819f6f7dd5","tests/audio/test_omnivoice_avx2_legacy_compatibility.py":"9851179e83993aa5cb52f08d8635d6cbdf321546","tests/audio/test_omnivoice_cpu_runtime.py":"ef3c65dbe812be7bfbd1ed08115866825baf0c64","tests/audio/test_omnivoice_output_signal.py":"983cccda2efaeb84162c919b40b5b72ddeab9880","tests/audio/test_omnivoice_profile_cancel.py":"8c877b8eef5bcda9273e8254b07b6fe53c1189d0","tests/audio/test_omnivoice_runtime_inventory.py":"c3cb66d503046f32dc232aa1f140066fe24c3b90","tests/audio/test_production_integrity.py":"53bfda2b544824d48032c5bd2a9de524a6ac00c9","tests/audio/test_production.py":"4ee3689bae3e665d4f33ef35b68d94af60e4355f","tests/audio/test_res01_copy_enrollment.py":"5fdbcfbcebba1b4c349e90f22df21036876b7986","tests/audio/test_res01_dialog_manifest_authority.py":"c0fac69e0aaaaa12283dad57ca462f63e32758b6","tests/audio/test_res01_omnivoice_final_admission.py":"c3836fbbda7b32074abf171048f2c036e4de8135","tests/audio/test_res02_engine_unavailable_status.py":"9ea7fc8039256b5e81f0f9158711481c4e1affbe","tests/audio/test_res03_master_playback_preflight.py":"c144f3020ec853af15ffb1512fe0af7ce0e61d55","tests/audio/test_res03_speech_boundaries.py":"1fe11e89f3beb70966920af809cf49d9e59e6390","tests/audio/test_res04_output_inventory.py":"873a5f3c0e3968632a85c6b928bc9993b4e497d8","tests/audio/test_res05_encoded_production.py":"b22021877e7c5410b50e2f7429d2758e9a30b483","tests/audio/test_res12_audio_snapshot_reads.py":"b7fcbe8ff1891c8adb463414ea44c152e5f7bd7d","tests/audio/test_voice_profile_exchange.py":"33ff32e5d9eae835dedddf6295efa34ed7245997","tests/audio/test_voice_profiles.py":"162e0604ede78bd5bf544db97da58b47c08c2c30","tests/packaging/test_installer_launcher_streams.py":"05e82095598a827281839c390c4c3916d3d1715c","tests/packaging/test_prepare_omnivoice_avx2_toolkit.py":"c722fa5e478320672ae6272b90715a4d14c07aaa","tests/reader/test_live_playback_controls.py":"01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0","tests/reader/test_live_speech.py":"d5a4b6b0791dab1f68f71bb5a4934b4abfdac704","tests/reader/test_omnivoice_avx2_lease_routing.py":"80c8b5b2da39bddad908acdfe21992c4745bb546","tests/reader/test_res02_live_source_boundaries.py":"dd793e5d1b2c224c16ac9b2e76929da37c25979f","tests/reader/test_res02_live_transport.py":"38a54e4d393a6ac6bc22aed9748833c7c343ef28","tests/reader/test_res02_long_language_route.py":"d29538d49684bf670ff2104e829b6872b1b0926c","tests/reader/test_res02_native_newlines.py":"a512fd042b3c7c1083719ed6572bb40cc4596635","tests/reader/test_res02_speech_commit_guard.py":"c4c74c92227edad089dda86b81550aa8e0159d74","tests/reader/test_utterance_boundaries.py":"01230eeebc1f83eb93ff90b8dab34ebcb5e63fc2","tests/storage/test_voice_profile_backup.py":"ee89861cc24ea33fe82bafcc9b59790f4ca2c587","tests/ui/test_api_connections_locale.py":"f74d4f0edb6b582f2129a0ae3c5b07778878f554","tests/ui/test_api_connections.py":"0b0872fd5871c0a671be2a8652d880ac3c5d6325","tests/ui/test_audio_studio.py":"bea3fcf3820c2965638432f7ae2e07af03a578d0","tests/ui/test_engine_settings.py":"04beb7660477fdb91793753e0d6a2c58cbadd78a","tests/ui/test_managed_voice_profiles.py":"142d0d66c15f77d8e7651ad9541861b41890bace","tests/ui/test_omnivoice_toolkit_setup.py":"6a96fdf23fc04f9d2dbe954d2658966c89faad6a","tests/ui/test_res13_engine_locale.py":"0aae9c619f6480392db3c9acd40ab5b695fe4a66","tests/ui/test_res13_engine_projection.py":"198ace23e7f0578926ba4491a28d0fa524af5f02","tests/ui/test_res13_studio_action_locale.py":"f4cbd21b954769da471830d9186254c4ef5967f4","tests/ui/test_studio_control_language.py":"75d8462027d5a35b6efdc2909a9d1fa74e67fbe0","tests/packaging/test_local_model_setup.py":"5166b1e93de16e962cb06fc63d362f5fa33dc522","tests/test_transcription_diarization.py":"fe0f4d54223c70ae2dfe38c92b3d709cb8f93493","tests/e2e/test_res06_local_llm_wait.py":"43be96c8e71d16bde7becfad1f57418742352f16","tests/e2e/test_provider_transport_boundaries.py":"e3d25f498f1314bbea0a16dc4d0c501d6e23fbf0","tests/assistant/test_res06_prompt_studio_contract.py":"5204ca9e8f68f66307df7320ef4d7a2e3d318661","tests/assistant/test_local_llm.py":"6df217bd1df49f73f5270368ebef341efece25fe","tests/assistant/test_planning_handlers.py":"3178c8149f24cc820848ac0f3f77220a18de8056","tests/assistant/test_res06_proposal_review_source.py":"2bbe0f3e55d2c1b7bc3c5ab3356c21c2fb5c89cd","tests/assistant/test_res06_final_review_admission.py":"e485421da80fb5229b758371add51a676a4b5268","tests/assistant/test_res06_proposal_authority.py":"4d052635140cd3d6ab82ece4dbad5567a8be7b5e","tests/assistant/test_res09_local_header_budget.py":"6cf52c02cff4ea6e6dbb25afdbbe4e4b49cdad77","tests/audio/test_res01_named_openvoice_output_authority.py":"d7aeba10fbb057740e2ecb86e9417e4280e53c03","tests/ui/test_res12_save_revision.py":"550f459c52db6d2c7ca57c8a5a2fe1d78f727ec8","tests/audio/test_res04_consolidation_receipt_bounds.py":"0fe24637bbc164ebf6c6819fa9523f02eb3658b0","tests/packaging/test_ci_check_spawn_origins.py":"b75ec9a731cf71532be96d6a1aac5113bc2b05c7"}')
+KNOWN_COUNTS = json.loads('{"tests/ui/test_api_connections.py":5,"tests/ui/test_api_connections_locale.py":18,"tests/packaging/test_installer_launcher_streams.py":5,"tests/audio/test_dordiai_native_child.py":36,"tests/audio/test_local_setup_runtime.py":40,"tests/packaging/test_prepare_omnivoice_avx2_toolkit.py":49,"tests/audio/test_omnivoice_avx2_contract.py":70,"tests/audio/test_omnivoice_avx2_admission.py":51,"tests/audio/test_omnivoice_avx2_handoff.py":22,"tests/ui/test_omnivoice_toolkit_setup.py":18,"tests/audio/test_res01_dialog_manifest_authority.py":135,"tests/audio/test_omnivoice_avx2_legacy_compatibility.py":11,"tests/reader/test_omnivoice_avx2_lease_routing.py":6,"tests/audio/test_clip_crossfade.py":56,"tests/audio/test_omnivoice_output_signal.py":91,"tests/audio/test_res01_copy_enrollment.py":17,"tests/audio/test_res01_omnivoice_final_admission.py":31,"tests/audio/test_res03_master_playback_preflight.py":742,"tests/audio/test_res04_output_inventory.py":51,"tests/audio/test_res12_audio_snapshot_reads.py":18,"tests/assistant/test_res06_render_stop_contract.py":8,"tests/packaging/test_local_model_setup.py":35,"tests/test_transcription_diarization.py":94,"tests/e2e/test_res06_local_llm_wait.py":28,"tests/e2e/test_provider_transport_boundaries.py":12,"tests/assistant/test_res06_prompt_studio_contract.py":222,"tests/assistant/test_local_llm.py":124,"tests/assistant/test_planning_handlers.py":42,"tests/assistant/test_res06_proposal_review_source.py":33,"tests/assistant/test_res06_final_review_admission.py":7,"tests/assistant/test_res06_proposal_authority.py":19,"tests/assistant/test_res09_local_header_budget.py":24,"tests/audio/test_res01_named_openvoice_output_authority.py":61,"tests/ui/test_res12_save_revision.py":45,"tests/audio/test_res04_consolidation_receipt_bounds.py":33,"tests/packaging/test_ci_check_spawn_origins.py":3}')
 SEVEN_MODULES = tuple(json.loads(r'''["tests/audio/test_clip_crossfade.py","tests/audio/test_omnivoice_output_signal.py","tests/audio/test_res01_copy_enrollment.py","tests/audio/test_res01_omnivoice_final_admission.py","tests/audio/test_res03_master_playback_preflight.py","tests/audio/test_res04_output_inventory.py","tests/audio/test_res12_audio_snapshot_reads.py"]'''))
 EXPECTED_SKIPS = json.loads(r'''{"tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-json]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-payload]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-snapshot]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-json]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-payload]":"POSIX FIFO/symlink race","tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-snapshot]":"POSIX FIFO/symlink race"}''')
 RETAINED_AUDIO_NODE_SHA256 = '334ce5196a4a63c14fa190b88d6e9eb67298ee1dcf679902c7f727b136862667'
@@ -30,7 +30,7 @@ LOOPBACK_MODULES = frozenset(('tests/assistant/test_res06_real_studio_production
                               'tests/packaging/test_local_model_setup.py',
                               'tests/assistant/test_res06_proposal_authority.py'))
 FINAL_REGRESSION_MODULES = ('tests/audio/test_res01_named_openvoice_output_authority.py', 'tests/ui/test_res12_save_revision.py', 'tests/audio/test_res04_consolidation_receipt_bounds.py', 'tests/packaging/test_ci_check_spawn_origins.py')
-FINAL_REGRESSION_NODE_SHA256 = 'f945416ff31290aab3ae6889d9ecc3e2f40c318cedc27804582976311cf4ae8f'
+FINAL_REGRESSION_NODE_SHA256 = '24848f3176ea4a5c79f9f3c0550552c74eea2ebe03a9136c76d83a45198c0ef3'
 MAX_XML = 8 * 1024 * 1024
 MAX_REPORT = 8 * 1024 * 1024
 WORKERS = 2
@@ -40,7 +40,163 @@ EVIDENCE_DIRECTORY = 'owner-install-results'
 EXPECTED_PRODUCTION_FILES = 566
 EXPECTED_PRODUCTION_PYTHON_FILES = 491
 EXPECTED_INSTALLED_PYTHON_FILES = 489
-EXPECTED_COHORT_CASES = 3420
+EXPECTED_COHORT_CASES = 3441
+
+
+CASE_RETENTION = json.loads('{"current_cases":3441,"current_sha256":"dcf4a50bca9041d33a977059148d1b48e0489837617524cf26dd6d0c3bc80fc3","predecessor_sha256":"1bca58091ae35a76bc5880345dd09a7044450771e326b2fd69b6ae99af231549","original_sha256":"97489779e1685dabd599dc5cb7497c157fc302ff81bc526b43d92881054842a4","added_since_predecessor":["tests/audio/test_production.py::ProductionRenderTests::test_asset_change_after_output_snapshot_verification_is_rejected","tests/audio/test_production.py::ProductionRenderTests::test_late_asset_change_does_not_publish_and_retry_reuses_speech","tests/audio/test_production.py::ProductionRenderTests::test_late_asset_change_during_replay_preserves_old_completion","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_content_binding_reaches_the_last_pcm_block[0.5]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_content_binding_reaches_the_last_pcm_block[1]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_initial_content_digest_preserves_speech_stop[raised-0.5]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_initial_content_digest_preserves_speech_stop[raised-1]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_initial_content_digest_preserves_speech_stop[requested-0.5]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_initial_content_digest_preserves_speech_stop[requested-1]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_preserves_primary_stop_when_native_time_coincides[after-reader-close-0.5]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_preserves_primary_stop_when_native_time_coincides[after-reader-close-1]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_preserves_primary_stop_when_native_time_coincides[post-flush-0.5]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_preserves_primary_stop_when_native_time_coincides[post-flush-1]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_preserves_primary_stop_when_native_time_coincides[publisher-admission-0.5]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_preserves_primary_stop_when_native_time_coincides[publisher-admission-1]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_changed_pcm_when_native_time_coincides[after-reader-close-0.5]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_changed_pcm_when_native_time_coincides[after-reader-close-1]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_changed_pcm_when_native_time_coincides[post-flush-0.5]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_changed_pcm_when_native_time_coincides[post-flush-1]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_changed_pcm_when_native_time_coincides[publisher-admission-0.5]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_changed_pcm_when_native_time_coincides[publisher-admission-1]"],"predecessor_added_since_L":["tests/audio/test_res01_named_openvoice_output_authority.py::test_named_equal_change_time_mutation[after-reader-close-0.5-False]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_equal_change_time_mutation[after-reader-close-0.5-True]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_equal_change_time_mutation[after-reader-close-1-False]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_equal_change_time_mutation[after-reader-close-1-True]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_equal_change_time_mutation[post-flush-0.5-False]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_equal_change_time_mutation[post-flush-0.5-True]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_equal_change_time_mutation[post-flush-1-False]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_equal_change_time_mutation[post-flush-1-True]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_equal_change_time_mutation[publisher-admission-0.5-False]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_equal_change_time_mutation[publisher-admission-0.5-True]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_equal_change_time_mutation[publisher-admission-1-False]","tests/audio/test_res01_named_openvoice_output_authority.py::test_named_equal_change_time_mutation[publisher-admission-1-True]"],"original_final_sha256":"16b56342f530b0472ac4c064aea672ec5cc5d6be0e0e458893617cb6ead54b0d","predecessor_final_sha256":"f945416ff31290aab3ae6889d9ecc3e2f40c318cedc27804582976311cf4ae8f","current_audio_cases":1006,"current_audio_sha256":"334ce5196a4a63c14fa190b88d6e9eb67298ee1dcf679902c7f727b136862667"}')
+
+
+def verify_retained_case_identity(nodes):
+    """Require every historical ID as well as the entire current inventory."""
+    current = set(nodes)
+    assert len(current) == len(nodes) == CASE_RETENTION['current_cases']
+    encode = lambda values: json.dumps(sorted(values), ensure_ascii=True, separators=(',', ':')).encode('ascii')
+    check = lambda values, expected: hashlib.sha256(encode(values)).hexdigest() == expected
+    assert check(current, CASE_RETENTION['current_sha256'])
+    new = set(CASE_RETENTION['added_since_predecessor'])
+    assert new <= current
+    predecessor = current - new
+    assert len(predecessor) == 3420 and check(predecessor, CASE_RETENTION['predecessor_sha256'])
+    earlier = set(CASE_RETENTION['predecessor_added_since_L'])
+    assert earlier <= predecessor
+    original = predecessor - earlier
+    assert len(original) == 3408 and check(original, CASE_RETENTION['original_sha256'])
+    original_final = {n for n in original if n.split('::')[0] in FINAL_REGRESSION_MODULES}
+    predecessor_final = {n for n in predecessor if n.split('::')[0] in FINAL_REGRESSION_MODULES}
+    assert len(original_final) == 112 and check(original_final, CASE_RETENTION['original_final_sha256'])
+    assert len(predecessor_final) == 124 and check(predecessor_final, CASE_RETENTION['predecessor_final_sha256'])
+    assert set(EXPECTED_SKIPS) <= original
+    return predecessor
+
+
+SOURCE_ONLY_CONTRACTS = json.loads('[{"path":".github/scripts/test_windows_nvda_audio_sessions.py","cwd":".","module":".github/scripts/test_windows_nvda_audio_sessions.py","cases":33,"kind":"PORTABLE_AUDIO_SESSION_DIAGNOSTIC_SOURCE_CONTRACTS","blob":"1ee0f0c222c937c3ca1962894f84e4d82c93aae9","nodes":[".github/scripts/test_windows_nvda_audio_sessions.py::CommandLineContracts::test_cli_does_not_call_attempted_native_work_not_run_when_first_observation_fails",".github/scripts/test_windows_nvda_audio_sessions.py::CommandLineContracts::test_cli_retains_completed_snapshots_and_attempted_status_on_later_native_failure",".github/scripts/test_windows_nvda_audio_sessions.py::CommandLineContracts::test_existing_output_is_never_overwritten",".github/scripts/test_windows_nvda_audio_sessions.py::CommandLineContracts::test_stop_sentinel_is_absent_initially_and_only_an_empty_regular_file_stops",".github/scripts/test_windows_nvda_audio_sessions.py::CommandLineContracts::test_stop_sentinel_refuses_symlink_and_directory_metadata",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_absent_default_is_observed_without_fallback_or_new_endpoint",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_channel_values_and_native_session_states_are_validated",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_cleanup_only_failure_inside_caller_except_remains_a_failure",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_cross_process_creator_pid_is_ambiguous_never_exact_target",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_deadline_after_native_acquisition_cannot_skip_release",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_endpoint_session_target_and_channel_cardinality_caps_release_everything",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_exact_native_getters_report_owned_pid_without_changing_routing",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_failed_call_with_owned_output_still_releases_its_reference",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_invalid_target_pid_is_rejected_before_com_initialization",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_malformed_allocated_native_string_is_freed_on_decode_error",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_native_scalar_values_must_be_finite_and_in_the_documented_range",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_negative_native_session_count_is_rejected_before_indexing",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_optional_unsupported_interfaces_are_explicit_and_never_report_zero",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_pending_native_call_is_not_returned_as_a_complete_snapshot",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_primary_native_failure_retains_cleanup_error_without_masking_it",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_public_snapshot_keeps_acquisition_and_release_on_one_fresh_mta_worker",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_public_worker_preserves_the_original_cleanup_baseexception",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_real_native_failure_is_not_relabelled_optional_unavailable",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_same_pid_sessions_on_multiple_endpoints_are_retained_without_selection",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_successful_existing_apartment_is_balanced_but_failed_initialization_is_not",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_unknown_success_or_failed_process_identity_never_qualifies_target",".github/scripts/test_windows_nvda_audio_sessions.py::SamplingContracts::test_existing_owner_stop_performs_no_native_observation",".github/scripts/test_windows_nvda_audio_sessions.py::SamplingContracts::test_invalid_finite_bounds_reject_before_observation",".github/scripts/test_windows_nvda_audio_sessions.py::SamplingContracts::test_observer_baseexception_is_preserved_and_no_second_sample_is_attempted",".github/scripts/test_windows_nvda_audio_sessions.py::SamplingContracts::test_output_budget_is_enforced_before_another_sample",".github/scripts/test_windows_nvda_audio_sessions.py::SamplingContracts::test_owner_stop_stops_after_the_current_complete_observation",".github/scripts/test_windows_nvda_audio_sessions.py::SamplingContracts::test_sample_cap_is_independent_of_clock_progress",".github/scripts/test_windows_nvda_audio_sessions.py::SamplingContracts::test_time_bound_stops_fresh_observations"],"nodes_sha256":"9fd13cddedf22c7f12ee373c43475fd6b4012342e043b3a38aa8f21751e65276","repository_nodes":[".github/scripts/test_windows_nvda_audio_sessions.py::CommandLineContracts::test_cli_does_not_call_attempted_native_work_not_run_when_first_observation_fails",".github/scripts/test_windows_nvda_audio_sessions.py::CommandLineContracts::test_cli_retains_completed_snapshots_and_attempted_status_on_later_native_failure",".github/scripts/test_windows_nvda_audio_sessions.py::CommandLineContracts::test_existing_output_is_never_overwritten",".github/scripts/test_windows_nvda_audio_sessions.py::CommandLineContracts::test_stop_sentinel_is_absent_initially_and_only_an_empty_regular_file_stops",".github/scripts/test_windows_nvda_audio_sessions.py::CommandLineContracts::test_stop_sentinel_refuses_symlink_and_directory_metadata",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_absent_default_is_observed_without_fallback_or_new_endpoint",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_channel_values_and_native_session_states_are_validated",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_cleanup_only_failure_inside_caller_except_remains_a_failure",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_cross_process_creator_pid_is_ambiguous_never_exact_target",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_deadline_after_native_acquisition_cannot_skip_release",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_endpoint_session_target_and_channel_cardinality_caps_release_everything",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_exact_native_getters_report_owned_pid_without_changing_routing",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_failed_call_with_owned_output_still_releases_its_reference",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_invalid_target_pid_is_rejected_before_com_initialization",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_malformed_allocated_native_string_is_freed_on_decode_error",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_native_scalar_values_must_be_finite_and_in_the_documented_range",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_negative_native_session_count_is_rejected_before_indexing",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_optional_unsupported_interfaces_are_explicit_and_never_report_zero",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_pending_native_call_is_not_returned_as_a_complete_snapshot",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_primary_native_failure_retains_cleanup_error_without_masking_it",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_public_snapshot_keeps_acquisition_and_release_on_one_fresh_mta_worker",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_public_worker_preserves_the_original_cleanup_baseexception",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_real_native_failure_is_not_relabelled_optional_unavailable",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_same_pid_sessions_on_multiple_endpoints_are_retained_without_selection",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_successful_existing_apartment_is_balanced_but_failed_initialization_is_not",".github/scripts/test_windows_nvda_audio_sessions.py::NativeSessionContracts::test_unknown_success_or_failed_process_identity_never_qualifies_target",".github/scripts/test_windows_nvda_audio_sessions.py::SamplingContracts::test_existing_owner_stop_performs_no_native_observation",".github/scripts/test_windows_nvda_audio_sessions.py::SamplingContracts::test_invalid_finite_bounds_reject_before_observation",".github/scripts/test_windows_nvda_audio_sessions.py::SamplingContracts::test_observer_baseexception_is_preserved_and_no_second_sample_is_attempted",".github/scripts/test_windows_nvda_audio_sessions.py::SamplingContracts::test_output_budget_is_enforced_before_another_sample",".github/scripts/test_windows_nvda_audio_sessions.py::SamplingContracts::test_owner_stop_stops_after_the_current_complete_observation",".github/scripts/test_windows_nvda_audio_sessions.py::SamplingContracts::test_sample_cap_is_independent_of_clock_progress",".github/scripts/test_windows_nvda_audio_sessions.py::SamplingContracts::test_time_bound_stops_fresh_observations"],"repository_nodes_sha256":"9fd13cddedf22c7f12ee373c43475fd6b4012342e043b3a38aa8f21751e65276"}]')
+SOURCE_ONLY_INPUT_BLOBS = json.loads('{".github/scripts/test_windows_nvda_audio_sessions.py":"1ee0f0c222c937c3ca1962894f84e4d82c93aae9",".github/scripts/windows_nvda_audio_sessions.py":"d456ce069bfab51f27b05ae2b067bd05e7e832fd"}')
+
+
+def verify_source_only_result(spec, observed, exit_code):
+    """Require every collected diagnostic case and every clean pytest phase."""
+    nodes = observed['nodes']
+    assert nodes == sorted(set(nodes)) == spec['nodes']
+    assert len(nodes) == spec['cases']
+    assert all(node.split('::')[0] == spec['module'] for node in nodes)
+    encoded = json.dumps(nodes, ensure_ascii=True, separators=(',', ':')).encode('ascii')
+    assert hashlib.sha256(encoded).hexdigest() == spec['nodes_sha256']
+    assert exit_code == 0 and observed['unexpected_outcome'] is False
+    expected = sorted([node, phase, 1] for node in nodes for phase in ('setup', 'call', 'teardown'))
+    assert observed['completed_phases'] == expected
+    repository_nodes = [spec['path'] + '::' + node.split('::', 1)[1] for node in nodes]
+    assert repository_nodes == spec['repository_nodes']
+    encoded = json.dumps(repository_nodes, ensure_ascii=True, separators=(',', ':')).encode('ascii')
+    assert hashlib.sha256(encoded).hexdigest() == spec['repository_nodes_sha256']
+    return repository_nodes
+
+
+def source_diagnostics_main():
+    """Execute only the explicitly bound portable/source probes, never installed acceptance."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--source-diagnostics', action='store_true', required=True)
+    parser.add_argument('--project', type=Path, required=True)
+    args = parser.parse_args()
+    project = args.project.resolve(strict=True)
+    root = project.parent
+    before = source_binding(project)
+    assert SOURCE_ONLY_CONTRACTS == before['source_only_contracts']
+    assert SOURCE_ONLY_INPUT_BLOBS == before['source_only_input_blobs']
+    assert [(row['path'], row['cases']) for row in SOURCE_ONLY_CONTRACTS] == [
+        ('.github/scripts/test_windows_nvda_audio_sessions.py', 33)]
+    for path, expected in SOURCE_ONLY_INPUT_BLOBS.items():
+        assert blob(held_read(root / path, 2 * 1024 * 1024)) == expected, path
+    driver = load_driver(project)
+    output = project / EVIDENCE_DIRECTORY / 'source-only-diagnostic-contracts'
+    output.mkdir()
+    report = {'schema': 'resonance.source-only-diagnostic-contracts/1', 'status': 'FAIL',
+        'producer_commit': before['producer_commit'], 'source_commit': PRODUCT,
+        'source_tree': PRODUCT_TREE, 'scope': 'SOURCE_ONLY_DIAGNOSTIC_CONTRACTS',
+        'installed_acceptance': 'NOT_RUN', 'native_acceptance': 'NOT_RUN',
+        'module_timeout_seconds': 600, 'module_log_limit_bytes': 16 * 1024 * 1024,
+        'records': []}
+    primary = None
+    try:
+        environment = dict(os.environ)
+        for key in ('PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'PYTHONPATH', 'CARR_CI_ALLOW_LOOPBACK'):
+            environment.pop(key, None)
+        environment.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD='1', PYTHONDONTWRITEBYTECODE='1',
+            ORT_DISABLE_TELEMETRY='1', HF_HUB_DISABLE_TELEMETRY='1',
+            HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', DO_NOT_TRACK='1')
+        for index, spec in enumerate(SOURCE_ONLY_CONTRACTS):
+            path = root / spec['path']
+            assert blob(held_read(path, 2 * 1024 * 1024)) == spec['blob'], spec['path']
+            cwd = (root / spec['cwd']).resolve(strict=True)
+            assert (cwd / spec['module']).resolve(strict=True) == path.resolve(strict=True)
+            row = {'path': spec['path'], 'kind': spec['kind'], 'status': 'FAIL',
+                   'module_blob': spec['blob'], 'scope': 'SOURCE_ONLY', 'errors': []}
+            report['records'].append(row)
+            try:
+                with driver._report_directory(spec['path']) as temporary:
+                    result_path = Path(temporary) / 'source-only-result.json'
+                    junit = Path(temporary) / 'junit.xml'
+                    # Execute the entire original child unchanged. Its strict policy
+                    # decides exit status; finally retains its actual selected/phase data.
+                    child = ('import json\nfrom pathlib import Path\n'
+                        + 'scope = {"REQUIRE_ALL_COLLECTED": True}\n'
+                        + 'try:\n    exec(' + repr(driver.PYTEST_CHILD) + ', scope)\n'
+                        + 'finally:\n'
+                        + '    policy = scope.get("policy")\n'
+                        + '    record = {"nodes": sorted(policy.selected.elements()) if policy else [], '
+                        + '"unexpected_outcome": policy.seen if policy else True, '
+                        + '"completed_phases": sorted([node, phase, count] for (node, phase), count '
+                        + 'in policy.completed.items()) if policy else []}\n'
+                        + '    with Path(' + repr(str(result_path)) + ').open("x", encoding="utf-8") as stream:\n'
+                        + '        json.dump(record, stream, sort_keys=True)\n')
+                    command = [sys.executable, '-I', '-B', '-X', 'utf8', '-c', child,
+                        'offline', 'source', str(project), '--import-mode=importlib', '--rootdir=.',
+                        '-p', 'no:cacheprovider', '-o', 'addopts=', '-o', 'xfail_strict=true',
+                        '-o', 'faulthandler_timeout=120', '-vv', '--durations=5',
+                        '--junitxml', str(junit), '--basetemp', str(Path(temporary) / 'pytest'),
+                        '--', spec['module']]
+                    code = driver._run_test_process(command, env=environment, cwd=cwd)
+                    raw = held_read(result_path, MAX_REPORT)
+                    observed = json.loads(raw)
+                    write_new(output / f'{index:02d}-result.json', raw, MAX_REPORT)
+                    xml = held_read(junit, MAX_XML)
+                    write_new(output / f'{index:02d}.xml', xml, MAX_XML)
+                    row.update(pytest_exit=code, selected=len(observed['nodes']),
+                        result_sha256=hashlib.sha256(raw).hexdigest(),
+                        junit_sha256=hashlib.sha256(xml).hexdigest())
+                    row['repository_nodes'] = verify_source_only_result(spec, observed, code)
+                    row['repository_nodes_sha256'] = spec['repository_nodes_sha256']
+                # The original owned family and private report directory have settled.
+                row['status'] = 'PASS'
+            except BaseException as error:
+                row['errors'].append({'type': type(error).__name__, 'message': str(error)})
+                raise
+            finally:
+                write_new(output / f'{index:02d}.json', json_bytes(row), MAX_REPORT)
+        after = source_binding(project)
+        assert after == before
+        for path, expected in SOURCE_ONLY_INPUT_BLOBS.items():
+            assert blob(held_read(root / path, 2 * 1024 * 1024)) == expected, path
+        assert len(report['records']) == 1 and all(row['status'] == 'PASS' for row in report['records'])
+        report['cases'] = sum(row['selected'] for row in report['records'])
+        assert report['cases'] == 33
+        report['status'] = 'PASS'
+    except BaseException as error:
+        primary = error
+        report['error'] = {'type': type(error).__name__, 'message': str(error)}
+        traceback.print_exc()
+    finally:
+        try:
+            write_new(project / EVIDENCE_DIRECTORY / 'source-only-diagnostic-contracts.json',
+                      json_bytes(report), MAX_REPORT)
+            print(json.dumps({key: value for key, value in report.items() if key != 'records'},
+                             sort_keys=True), flush=True)
+        except BaseException as retention_error:
+            if primary is None:
+                raise
+            primary.add_note('Source-only receipt retention also failed: ' + type(retention_error).__name__)
+    if primary is not None:
+        raise primary
+    return 0
 
 
 def blob(raw):
@@ -823,8 +979,18 @@ def main():
         all_cases = [case for row in report['records'] for case in row['cases']]
         nodes = [case['nodeid'] for case in all_cases]
         assert len(nodes) == len(set(nodes))
-        retained_audio_nodes = sorted(case['nodeid'] for row in report['records']
-                                  if row['module'] in SEVEN_MODULES for case in row['cases'])
+        predecessor_nodes = verify_retained_case_identity(nodes)
+        report['retained_original_cohort_cases'] = 3408
+        report['retained_predecessor_cohort_cases'] = 3420
+        report['current_cohort_node_sha256'] = CASE_RETENTION['current_sha256']
+        current_audio_nodes = sorted(case['nodeid'] for row in report['records']
+                                   if row['module'] in SEVEN_MODULES for case in row['cases'])
+        assert len(current_audio_nodes) == CASE_RETENTION['current_audio_cases']
+        current_audio_encoded = json.dumps(current_audio_nodes, ensure_ascii=True, separators=(',', ':')).encode('ascii')
+        assert hashlib.sha256(current_audio_encoded).hexdigest() == CASE_RETENTION['current_audio_sha256']
+        report['current_audio_cases'] = len(current_audio_nodes)
+        report['current_audio_node_sha256'] = CASE_RETENTION['current_audio_sha256']
+        retained_audio_nodes = sorted(node for node in current_audio_nodes if node in predecessor_nodes)
         assert len(retained_audio_nodes) == 1006
         encoded = json.dumps(retained_audio_nodes, ensure_ascii=True, separators=(',', ':')).encode('ascii')
         assert hashlib.sha256(encoded).hexdigest() == RETAINED_AUDIO_NODE_SHA256
@@ -832,10 +998,10 @@ def main():
         report['retained_audio_node_sha256'] = RETAINED_AUDIO_NODE_SHA256
         final_nodes = sorted(case['nodeid'] for row in report['records']
                              if row['module'] in FINAL_REGRESSION_MODULES for case in row['cases'])
-        assert len(final_nodes) == 124
+        assert len(final_nodes) == 142
         final_encoded = json.dumps(final_nodes, ensure_ascii=True, separators=(',', ':')).encode('ascii')
         assert hashlib.sha256(final_encoded).hexdigest() == FINAL_REGRESSION_NODE_SHA256
-        report['final_regression_cases'] = 124
+        report['final_regression_cases'] = 142
         report['final_regression_node_sha256'] = FINAL_REGRESSION_NODE_SHA256
         assert len(all_cases) == EXPECTED_COHORT_CASES
         report['collected'] = len(all_cases)
@@ -890,4 +1056,4 @@ def main():
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    raise SystemExit(source_diagnostics_main() if sys.argv[1:2] == ['--source-diagnostics'] else main())
