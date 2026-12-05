@@ -32,6 +32,16 @@ loopback permission. Existing source selection, immutable sections, accepted
 receipts, cancellation, partial resume, jobs, CLI and exports are shared with
 the current translation implementation.
 
+New plain-text structure captures protect the same narrow exact identifiers
+(e.g. QX-17 and A_B-09) as the Markdown profile. They remain source-bound literal
+sections, not provider requests; other Markdown syntax stays ordinary text in
+plain mode. The automatic local selection path uses this plain capture. A
+selection with no translatable prose is rejected. Previously stored structures
+and their receipt numbering are not reparsed. General numbers, names and
+terminology are not covered by this identifier grammar; splitting around a
+literal may affect linguistic context and the existing bilingual HTML section
+layout. Real model quality and native accessibility still require qualification.
+
 A local /languages declaration lists directional pairs. It is not evidence for
 all-to-all translation, 135 languages or actual quality. Before every new local
 chunk, the exact saved inventory hash and selected pair are checked. Automatic
