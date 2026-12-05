@@ -1,6 +1,10 @@
 """Research Search Center captions; no translation of source material or IDs."""
 
 _UK = {
+    'Thematic search requires all search concepts in one source span. Try fewer keywords, or semantic search for a full question.':
+        'Тематичний пошук вимагає всіх пошукових понять в одному фрагменті джерела. Спробуйте менше ключових слів або семантичний пошук для повного запитання.',
+    'No semantic excerpts were returned on this search page. This does not prove that the answer is absent. Try another wording or exact keywords.':
+        'На цій сторінці пошуку немає семантичних уривків. Це не доводить, що відповіді немає. Спробуйте інше формулювання або точні ключові слова.',
     '{total} results. {counts}. Up to {limit} results per library. Results are grouped by selected library, not ranked across libraries.':
         'Результатів: {total}. {counts}. До {limit} результатів на бібліотеку. Результати згруповано за вибраними бібліотеками, а не ранжовано між ними.',
     ' This request inspected {segments} segments in {scanned} of {selected} selected libraries. Relevance is local to each bounded source window. ':
