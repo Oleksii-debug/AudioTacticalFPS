@@ -429,6 +429,13 @@ jobs:
               require(when(keeper["created_at"]) > when(candidate["created_at"]), "keeper_not_newer")
               ahead(head, keeper_head)
               idle_jobs(run_id)
+              live_ref = api("git/ref/heads/" + BRANCH)
+              live_object = live_ref.get("object", {})
+              require(live_ref.get("ref") == "refs/heads/" + BRANCH
+                      and live_object.get("type") == "commit"
+                      and type(live_object.get("sha")) is str
+                      and len(live_object["sha"]) == 40, "live_branch_identity")
+              require(live_object["sha"] != head, "current_live_branch_head")
               fresh = api(f"actions/runs/{run_id}")
               fields(fresh, run_id, head, workflow, path)
               queued(fresh)
