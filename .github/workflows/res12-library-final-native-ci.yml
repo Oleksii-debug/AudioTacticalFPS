@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 8afadf58c9632eb5584e06e7c52f7ead75e9cbb7
+          ref: f65d98d59a4fd40c7431fd6d82c6f82a249b5be0
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -38,9 +38,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res12-native-results
-          test "$(git rev-parse HEAD)" = 8afadf58c9632eb5584e06e7c52f7ead75e9cbb7
+          test "$(git rev-parse HEAD)" = f65d98d59a4fd40c7431fd6d82c6f82a249b5be0
           test "$(git rev-parse HEAD:carr-library/src/carr_library/library_backup.py)" = 93c468443c349059bba3c1e8c961579cf2b3f6a5
-          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_library_final_native_stamps.py)" = 0552081a330e2c1c0de5dcf92a2f69c374e6814d
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_library_final_native_stamps.py)" = 9d825e6dd7449da4bbeb23f5034eb75ba2e32046
           git rev-parse HEAD > res12-native-results/tested-commit.txt
           git rev-parse HEAD:carr-library/src > res12-native-results/source-tree.txt
           if [[ "$RUNNER_OS" == Windows ]]; then
@@ -123,4 +123,118 @@ jobs:
         if: always()
         with:
           name: res12-library-final-native-${{ matrix.os }}
+          path: carr-library/res12-native-results/
+  pending:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e31cbc784540cf0bc421310e114f9cb9b457cb13
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact source, dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res12-native-results
+          test "$(git rev-parse HEAD)" = e31cbc784540cf0bc421310e114f9cb9b457cb13
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/pending_backup.py)" = 3974298ae2dc1840fb9748376566d349cbcf56dd
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_pending_final_native_stamps.py)" = 1733d1a71a30bc039416abd80aadc71674a24d7b
+          git rev-parse HEAD > res12-native-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-native-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0 zstandard==0.25.0 pytesseract==0.3.13
+          else
+            python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+          fi
+          python - <<'PY'
+          import importlib.metadata as m
+          import os
+          from pathlib import Path
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application installation is prohibited in this source gate.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-native-results/dependencies.json
+      - name: Exact pending receipt candidate
+        run: |
+          set -euo pipefail
+          test "$(git hash-object src/carr_library/pending_backup.py)" = 3974298ae2dc1840fb9748376566d349cbcf56dd
+          python -m pytest -ra -q tests/storage/test_res12_pending_final_native_stamps.py --junitxml=res12-native-results/candidate.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/candidate.xml').getroot().findall('.//testcase')
+          assert len(cases) == 10, len(cases)
+          assert not any(c.find('failure') is not None or c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          PY
+      - name: Adjacent pending import backup and restore regressions
+        run: python -m pytest -ra -q tests/storage/test_pending_backup.py tests/storage/test_complete_pending_backup.py tests/storage/test_res12_final_pending_recheck.py tests/storage/test_res12_pending_restore_route.py tests/storage/test_res12_pending_identity.py --junitxml=res12-native-results/adjacent.xml
+      - name: Exact original Windows timestamp preserving mutation
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          module=src/carr_library/pending_backup.py
+          git show be12c88eda2f9486cfd28d9c9aa2ba0792858238:carr-library/$module > "$module"
+          test "$(git hash-object "$module")" = 6c6c105ce3277ba9ab9f42096416168a93880b38
+          trap 'git restore --source=HEAD -- "$module"' EXIT
+          rc=0
+          python -m pytest -ra -q tests/storage/test_res12_pending_final_native_stamps.py -k 'test_pending_final_stamp and not None' --junitxml=res12-native-results/baseline.xml || rc=$?
+          test "$rc" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/baseline.xml').getroot().findall('.//testcase')
+          assert len(cases) == 4, len(cases)
+          assert all(c.find('failure') is not None and 'DID NOT RAISE' in c.find('failure').attrib.get('message', '') for c in cases)
+          assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          PY
+      - name: Exact original pending callback reentry
+        run: |
+          set -euo pipefail
+          module=src/carr_library/pending_backup.py
+          git show be12c88eda2f9486cfd28d9c9aa2ba0792858238:carr-library/$module > "$module"
+          test "$(git hash-object "$module")" = 6c6c105ce3277ba9ab9f42096416168a93880b38
+          trap 'git restore --source=HEAD -- "$module"' EXIT
+          rc=0
+          python -m pytest -ra -q tests/storage/test_res12_pending_final_native_stamps.py -k no_callback --junitxml=res12-native-results/callback-baseline.xml || rc=$?
+          test "$rc" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/callback-baseline.xml').getroot().findall('.//testcase')
+          assert len(cases) == 2, len(cases)
+          assert all(c.find('failure') is not None and 'assert not True' in c.find('failure').attrib.get('message', '') for c in cases)
+          assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-pending-final-native-${{ matrix.os }}
           path: carr-library/res12-native-results/
