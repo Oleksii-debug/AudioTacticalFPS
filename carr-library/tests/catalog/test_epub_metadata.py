@@ -63,3 +63,49 @@ def test_hash_mismatch():
 
 def test_markup_not_flattened():
     assert preview_epub(fixture('<dc:title>Prefix<b>nested</b></dc:title>')).titles == ()
+
+
+@pytest.mark.parametrize('roots', [
+    ROOT + '<rootfiles>' + ROOT + '</rootfiles>',
+    ROOT + '<ignored>' + ROOT + '</ignored>',
+    ROOT + '<unexpected/>',
+    ROOT.replace('/>', '>hidden</rootfile>'),
+    ROOT + 'unexpected text',
+    ROOT.replace('/>', ' xml:base="elsewhere/"/>'),
+], ids=['nested-rootfiles', 'hidden-rootfile', 'unexpected-child',
+        'rootfile-text', 'tail-text', 'xml-base'])
+def test_metadata_root_admission_matches_extractor(roots):
+    with pytest.raises(ValueError, match='preview rejected'):
+        preview_epub(fixture(roots=roots))
+
+
+@pytest.mark.parametrize('fields', [
+    '<metadata><dc:title>Hidden</dc:title></metadata>',
+    '<x xml:base="elsewhere/"/>',
+    '<x>' * 130 + 'deep' + '</x>' * 130,
+    '<x/>' * 100001,
+], ids=['nested-metadata', 'xml-base', 'depth', 'nodes'])
+def test_metadata_package_admission_is_bounded(fields):
+    with pytest.raises(ValueError, match='preview rejected'):
+        preview_epub(fixture(fields=fields))
+
+
+@pytest.mark.parametrize('name,href', [
+    ('EPUB/книга.opf', 'EPUB/%D0%BA%D0%BD%D0%B8%D0%B3%D0%B0.opf'),
+    ('EPUB/čítanie.opf', 'EPUB/%C4%8D%C3%ADtanie.opf'),
+    ('EPUB/content.opf', './EPUB/content.opf'),
+    ('EPUB/package.xml', 'EPUB/package.xml'),
+])
+def test_metadata_root_uses_same_local_resource_resolution(name, href):
+    stream = BytesIO()
+    with ZipFile(stream, 'w') as z:
+        z.writestr('mimetype', 'application/epub+zip')
+        root = ROOT.replace('EPUB/content.opf', href)
+        z.writestr('META-INF/container.xml', f'<container xmlns="{OCF}"><rootfiles>{root}</rootfiles></container>')
+        z.writestr(name, f'<package xmlns="{OPF}" xmlns:dc="{DC}"><metadata><dc:title>Ґанок Čítanie</dc:title></metadata></package>')
+    data = stream.getvalue()
+    snapshot = SimpleNamespace(data=data, digest=sha256(data).hexdigest(), size=len(data), mime='application/epub+zip')
+    hints = preview_epub(snapshot)
+    assert hints.titles == ('Ґанок Čítanie',)
+    assert hints.asset_sha256 == sha256(snapshot.data).hexdigest()
+    assert hints.verification == 'unverified'
