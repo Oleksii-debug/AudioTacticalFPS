@@ -323,3 +323,26 @@ Linux 1101 + 859 passed (9 skipped), Windows 1100 + 840 passed (1 + 28 skipped),
 real offline FluidSynth 37 passed; all three jobs successful. Integrated as
 `cda20280491fdd968251053f810881992fc92f69`. This verifies the selector defense
 in depth, not a new MusicGen or ACE-Step inference or installed release.
+
+## Independent-file ACE-Step source qualification (2026-12-05)
+
+DONE: PR [#2406](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2406),
+exact candidate `d237093188734cda7156f6d0aa727193c1324778`,
+[run 47558776374](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47558776374).
+Linux 1101 + 865 passed, 9 skipped; Windows 1100 + 846 passed, 1 + 28
+skipped; real offline FluidSynth 37 passed. All three jobs SUCCESS.
+Merged as `483a4619e83544ce5937c4b437e16053c40a15fd`.
+This accepts the exact source policy and synthetic hard-link regressions,
+not real ACE-Step inference, new Windows neural inference, listening,
+installation or distribution clearance.
+
+## Production music profile engine binding
+
+The production inventory maps each manifest reference to one reviewed model.
+A reference used by multiple scenes must retain the same engine, otherwise
+inventory admission fails before rendering; identical-engine references
+retain their existing deduplication, and distinct references remain independent.
+This prevents the unbrokered path from silently reusing the wrong engine's
+model identity. Fifteen synthetic regression cases cover all ordered pairs,
+matching-engine reuse, procedural interleaving and distinct references.
+Exact integrated source qualification remains pending.
