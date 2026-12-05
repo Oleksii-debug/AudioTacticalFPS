@@ -67,6 +67,7 @@ jobs:
       - name: Require all integrated corrections and current-schema import replay
         run: |
           set -euo pipefail
+          export RES10_CRASH_REPORT="$PWD/res10-qualification-results/scale.json"
           python -B scripts/ci_check.py --jobs 2 \
             tests/conversion/test_publication_text_identity.py \
             tests/conversion/test_conversion.py \
@@ -97,6 +98,17 @@ jobs:
             tests/ingest/test_batch_scan.py \
             tests/ingest/test_scan_pagination.py \
             tests/ingest/test_res10_scan_lookup_integrity.py \
+            tests/extract/test_res10_native_inventory_delimiters.py \
+            tests/extract/test_res10_eml_effective_charset.py \
+            tests/conversion/test_selected_adapters.py \
+            tests/extract/test_res10_pinned_staged_readback.py \
+            tests/extract/test_ocr_orientation_cancellation.py \
+            tests/extract/test_res10_orientation_layout.py \
+            tests/catalog/test_metadata_preview.py \
+            tests/catalog/test_epub_metadata.py \
+            tests/e2e/test_epub_import.py \
+            tests/e2e/test_res10_mixed_corpus.py \
+            scripts/qualification/res10/test_scale_preflight.py \
             2>&1 | tee res10-qualification-results/strict-source.txt
       - name: Preserve exact source receipts
         if: always()
