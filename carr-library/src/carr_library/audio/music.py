@@ -591,7 +591,7 @@ def _acestep_index_shards(manifest, prefix, name, inventory, cancelled):
     asset = manifest.asset(relative)
     try:
         index, digest = _read_json_snapshot(asset, max_bytes=16 * 1024**2)
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, RecursionError) as exc:
         raise ModelManifestError('ACE-Step weights artifact index is unreadable or invalid.') from exc
     if cancelled():
         raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
@@ -615,7 +615,7 @@ def _acestep_index_shards(manifest, prefix, name, inventory, cancelled):
         shard_relative = prefix + '/' + shard
         if shard_relative not in inventory:
             raise ModelManifestError('ACE-Step weights artifact index references an unlisted shard.')
-        shard_path = manifest.asset(shard_relative)
+        shard_path = manifest._asset(shard_relative, inventory)
         if not shard_path.is_file() or shard_path.stat().st_size == 0:
             raise ModelManifestError('ACE-Step weights artifact index references an empty or invalid shard.')
 
