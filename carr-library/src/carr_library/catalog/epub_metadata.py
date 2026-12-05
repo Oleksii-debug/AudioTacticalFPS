@@ -9,7 +9,8 @@ from .metadata_preview import _hint
 OCF = '{urn:oasis:names:tc:opendocument:xmlns:container}'
 OPF = '{http://www.idpf.org/2007/opf}'
 DC = '{http://purl.org/dc/elements/1.1/}'
-MAX_XML = 1024 * 1024
+from ..extract.epub_ordered import (MAX_PACKAGE_XML as MAX_XML, _Budget, _xml,
+                                    _resource, _one, _flat_package_descriptors)
 
 
 @dataclass(frozen=True)
@@ -21,18 +22,6 @@ class EpubHints:
     identifiers: tuple[str, ...]
     publishers: tuple[str, ...]
     verification: str = field(default='unverified', init=False)
-
-
-def _read_xml(archive, name):
-    from defusedxml.ElementTree import fromstring
-    info = archive.getinfo(name)
-    if info.is_dir() or info.file_size > MAX_XML:
-        raise ValueError('invalid metadata member')
-    with archive.open(info) as stream:
-        data = stream.read(MAX_XML + 1)
-    if len(data) > MAX_XML or len(data) != info.file_size:
-        raise ValueError('metadata size mismatch')
-    return fromstring(data, forbid_dtd=True, forbid_entities=True, forbid_external=True)
 
 
 def _values(metadata, tag):
@@ -56,17 +45,21 @@ def preview_epub(snapshot):
     try:
         validate_office(data, '.epub')
         with ZipFile(BytesIO(data)) as archive:
-            container = _read_xml(archive, 'META-INF/container.xml')
-            roots = container.findall(OCF + 'rootfiles/' + OCF + 'rootfile')
-            if (container.tag != OCF + 'container' or len(roots) != 1
-                    or roots[0].get('media-type') != 'application/oebps-package+xml'):
+            budget = _Budget()
+            container = _xml(archive, 'META-INF/container.xml', budget)
+            if container.tag != OCF + 'container':
+                raise ValueError('invalid EPUB container')
+            rootfiles = _one(container, OCF + 'rootfiles', 'missing or ambiguous EPUB rootfiles')
+            roots = rootfiles.findall(OCF + 'rootfile')
+            if len(roots) != 1 or roots[0].get('media-type') != 'application/oebps-package+xml':
                 raise ValueError('missing or ambiguous EPUB rendition')
-            name = roots[0].get('full-path', '')
-            if not name or not name.lower().endswith('.opf') or '%' in name:
-                raise ValueError('unsupported rootfile path')
-            package = _read_xml(archive, name)
+            _flat_package_descriptors(container, rootfiles, OCF + 'rootfile',
+                                      'unsupported EPUB rootfiles structure')
+            name = _resource('', roots[0].get('full-path', ''))
+            package = _xml(archive, name, budget)
             metadata = package.findall(OPF + 'metadata')
-            if package.tag != OPF + 'package' or len(metadata) != 1:
+            if (package.tag != OPF + 'package' or len(metadata) != 1
+                    or sum(1 for _ in package.iter(OPF + 'metadata')) != 1):
                 raise ValueError('missing or ambiguous metadata')
             return EpubHints(snapshot.digest, *(_values(metadata[0], tag) for tag in
                 ('title', 'creator', 'language', 'identifier', 'publisher')))

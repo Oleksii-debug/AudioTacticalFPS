@@ -51,6 +51,25 @@ def stage_pinned_models(report, languages, destination, remaining, *, osd=False)
                 out.write(chunk)
         if count != size or digest.hexdigest() != expected:
             raise ValueError('pinned OCR model digest mismatch')
+    # The source hash alone does not attest the bytes handed to Tesseract.
+    # Verify all staged files after their writers have closed, within the same
+    # deadline and size ceilings. This is not a same-user race guarantee.
+    for lang in selected:
+        size, expected = table[lang]
+        digest = sha256()
+        count = 0
+        with (destination / (lang + '.traineddata')).open('rb') as saved:
+            while True:
+                remaining()
+                chunk = saved.read(min(1024 * 1024, size - count + 1))
+                if not chunk:
+                    break
+                count += len(chunk)
+                if count > size:
+                    raise ValueError('staged pinned OCR model size mismatch')
+                digest.update(chunk)
+        if count != size or digest.hexdigest() != expected:
+            raise ValueError('staged pinned OCR model digest or size mismatch')
     remaining()
     return ['--tessdata-dir', str(destination), '--oem', '0' if osd else '1'], {
         'policy': POLICY, 'upstream_revision': REVISION,
