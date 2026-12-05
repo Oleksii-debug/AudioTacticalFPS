@@ -3,7 +3,7 @@ name: Complete installed Hy3 integration helper source
 on:
   push:
     branches:
-      - verification/hymt3-installed-final-ui-source-repair-20261205
+      - verification/hymt3-installed-final-ui-source-copies-20261205
 
 permissions:
   contents: read
@@ -155,9 +155,11 @@ jobs:
                           'import sys; assert sys.version_info[:3] == (3, 11, 18); assert sys.maxsize > 2**32; print(sys.version)'],
                          timeout=60, check=True)
           environment = stage / 'environment'
-          subprocess.run([str(base_python), '-I', '-B', '-X', 'utf8', '-m', 'venv', str(environment)],
+          subprocess.run([str(base_python), '-I', '-B', '-X', 'utf8', '-m', 'venv', '--copies', str(environment)],
                          timeout=180, check=True)
           python = environment / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+          if python.is_symlink() or python.resolve(strict=True) != python or not python.is_file():
+              raise SystemExit('The logical source interpreter must be the genuine canonical venv copy.')
           (evidence / 'controller.json').write_text(json.dumps(observed, indent=2) + '\n', encoding='utf-8')
           with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
               for name, value in dict(HY3_SOURCE_PYTHON=python, HY3_CONTROL_PROJECT=control / 'carr-library',
