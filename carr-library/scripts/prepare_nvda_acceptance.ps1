@@ -52,6 +52,239 @@ $audioServiceKey = 'HKLM:\SYSTEM\CurrentControlSet\Services\VBAudioVACMME'
 function Save-AudioReceipt($receipt) {
     $receipt | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 -LiteralPath $audioReceipt
 }
+# The pinned SYS reads this native-view DWORD during driver initialization.
+# Its default is zero; the vendor installer writes one. Prepare only an absent
+# Cable configuration before our first DevCon install, never a live device.
+$loopbackParentKey = 'SOFTWARE\VB-Audio'
+$loopbackPreferredKey = 'SOFTWARE\VB-Audio\Cable'
+$loopbackFallbackKey = 'SYSTEM\CurrentControlSet\Services\VB-Cable'
+$loopbackValueName = 'VBAudioCableWDM_LoopBack'
+function Get-VbCableDevices {
+    @(Get-CimInstance Win32_PnPEntity | Where-Object {
+        $_.Service -ceq 'VBAudioVACMME' -or @($_.HardwareID) -ccontains 'VBAudioVACWDM'
+    })
+}
+function Open-LoopbackRegistry {
+    [Microsoft.Win32.RegistryKey]::OpenBaseKey(
+        [Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryView]::Registry64)
+}
+function Save-LoopbackOwnership($receipt) {
+    Save-AudioReceipt $receipt
+    # Complete the ownership journal before the corresponding registry change.
+    $stream = [IO.FileStream]::new($audioReceipt, [IO.FileMode]::Open,
+        [IO.FileAccess]::ReadWrite, [IO.FileShare]::Read)
+    try { $stream.Flush($true) } finally { $stream.Dispose() }
+}
+function New-OwnedLoopbackKey($root, [string]$path, $receipt) {
+    if (-not ('ResonanceOwnedLoopbackRegistry' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using Microsoft.Win32;
+using Microsoft.Win32.SafeHandles;
+public static class ResonanceOwnedLoopbackRegistry {
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int RegCreateKeyExW(IntPtr parent, string path, uint reserved,
+        string keyClass, uint options, int access, IntPtr security,
+        out SafeRegistryHandle result, out uint disposition);
+    public static RegistryKey CreateNew(RegistryKey parent, string path) {
+        SafeRegistryHandle handle;
+        uint disposition;
+        // KEY_READ | KEY_WRITE | KEY_WOW64_64KEY; no default registry view.
+        int error = RegCreateKeyExW(parent.Handle.DangerousGetHandle(), path, 0,
+            null, 0, 0x20019 | 0x20006 | 0x0100, IntPtr.Zero, out handle, out disposition);
+        if (error != 0) {
+            if (handle != null) handle.Dispose();
+            throw new Win32Exception(error, "Cannot create the owned loopback key.");
+        }
+        if (disposition != 1) {
+            handle.Dispose();
+            throw new InvalidOperationException("Refusing a pre-existing loopback key.");
+        }
+        try { return RegistryKey.FromHandle(handle, RegistryView.Registry64); }
+        catch { handle.Dispose(); throw; }
+    }
+}
+'@
+    }
+    $receipt.loopback_registry.pending_key = $path
+    Save-LoopbackOwnership $receipt
+    $key = [ResonanceOwnedLoopbackRegistry]::CreateNew($root, $path)
+    $receipt.loopback_registry.created_keys += $path
+    $receipt.loopback_registry.pending_key = $null
+    try { Save-LoopbackOwnership $receipt } catch { $key.Dispose(); throw }
+    return $key
+}
+function Initialize-OwnedLoopbackRegistry($receipt) {
+    if ((Test-Path -LiteralPath $audioServiceKey) -or @(Get-VbCableDevices).Count -ne 0) {
+        throw 'The previously absent VB-CABLE driver appeared before loopback preparation.'
+    }
+    Assert-NoNvdaProcess
+    $root = Open-LoopbackRegistry
+    try {
+        $software = $root.OpenSubKey('SOFTWARE')
+        if ($null -eq $software) { throw 'The existing native SOFTWARE registry root is absent.' }
+        $software.Dispose()
+        foreach ($path in @($loopbackPreferredKey, $loopbackFallbackKey)) {
+            $existing = $root.OpenSubKey($path)
+            if ($null -ne $existing) {
+                $existing.Dispose()
+                throw 'A vendor Cable configuration already exists; it will not be changed.'
+            }
+        }
+        $parent = $root.OpenSubKey($loopbackParentKey)
+        $parentExisted = $null -ne $parent
+        if ($null -ne $parent) { $parent.Dispose() }
+        $receipt.loopback_registry = [ordered]@{
+            schema = 1; hive = 'LocalMachine'; view = 'Registry64'
+            preferred_key = $loopbackPreferredKey; fallback_key = $loopbackFallbackKey
+            value_name = $loopbackValueName; value_kind = 'DWord'; value = 1
+            preferred_before = 'ABSENT'; fallback_before = 'ABSENT'
+            parent_existed = $parentExisted; created_keys = @(); pending_key = $null
+            value_intent = $false; value_written = $false; status = 'PREPARING'
+            readback = $null
+            cleanup = 'NOT_RUN'; cleanup_error = $null; cleanup_verified_absent = @()
+        }
+        Save-LoopbackOwnership $receipt
+        if (-not $parentExisted) {
+            $createdParent = New-OwnedLoopbackKey $root $loopbackParentKey $receipt
+            $createdParent.Dispose()
+        }
+        $key = New-OwnedLoopbackKey $root $loopbackPreferredKey $receipt
+        try {
+            if ($key.GetValueNames().Count -ne 0 -or $key.GetSubKeyNames().Count -ne 0) {
+                throw 'The newly owned Cable key received unexpected data.'
+            }
+            $receipt.loopback_registry.value_intent = $true
+            Save-LoopbackOwnership $receipt
+            $key.SetValue($loopbackValueName, [int]1, [Microsoft.Win32.RegistryValueKind]::DWord)
+            $key.Flush()
+            $actual = $key.GetValue($loopbackValueName, $null,
+                [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+            if ($key.GetValueKind($loopbackValueName) -ne [Microsoft.Win32.RegistryValueKind]::DWord -or
+                $actual -isnot [int] -or $actual -ne 1 -or $key.GetValueNames().Count -ne 1 -or
+                $key.GetSubKeyNames().Count -ne 0) {
+                throw 'The exact native loopback DWORD did not retain its prepared value.'
+            }
+            $receipt.loopback_registry.value_written = $true
+            $receipt.loopback_registry.readback = [ordered]@{
+                key = $key.Name; view = $key.View.ToString()
+                value_kind = $key.GetValueKind($loopbackValueName).ToString(); value = $actual
+                before_first_device_install = $true
+            }
+            $receipt.loopback_registry.status = 'PREPARED'
+            Save-LoopbackOwnership $receipt
+        } finally { $key.Dispose() }
+    } finally { $root.Dispose() }
+}
+function Remove-OwnedLoopbackRegistry($receipt) {
+    # Historical receipts did not prepare registry state and own no such data.
+    if ($receipt.PSObject.Properties.Name -cnotcontains 'loopback_registry' -or
+        $null -eq $receipt.loopback_registry) { return }
+    $journal = $receipt.loopback_registry
+    try {
+        if ($journal.schema -ne 1 -or $journal.hive -cne 'LocalMachine' -or
+            $journal.view -cne 'Registry64' -or $journal.preferred_key -cne $loopbackPreferredKey -or
+            $journal.fallback_key -cne $loopbackFallbackKey -or $journal.value_name -cne $loopbackValueName -or
+            $journal.value_kind -cne 'DWord' -or $journal.value -ne 1 -or
+            $journal.preferred_before -cne 'ABSENT' -or $journal.fallback_before -cne 'ABSENT' -or
+            $journal.parent_existed -isnot [bool] -or $journal.value_intent -isnot [bool] -or
+            $journal.value_written -isnot [bool]) {
+            throw 'The loopback ownership journal does not describe this fixed preparation.'
+        }
+        $order = @()
+        if (-not $journal.parent_existed) { $order += $loopbackParentKey }
+        $order += $loopbackPreferredKey
+        $created = @($journal.created_keys)
+        if ($created.Count -gt $order.Count) { throw 'Unexpected loopback key ownership.' }
+        for ($index = 0; $index -lt $created.Count; $index++) {
+            if ($created[$index] -cne $order[$index]) { throw 'Loopback key ownership changed.' }
+        }
+        if ($null -ne $journal.pending_key -and
+            ($created.Count -ge $order.Count -or $journal.pending_key -cne $order[$created.Count])) {
+            throw 'Unexpected pending loopback key creation.'
+        }
+        if ($journal.value_written -and -not $journal.value_intent) {
+            throw 'Loopback value ownership is inconsistent.'
+        }
+        # PnP removal can precede the corresponding CIM inventory refresh.
+        # Wait only for exact rows already owned by this receipt, never another
+        # device, and keep zero devices mandatory before changing registry data.
+        $settlementDeadline = [DateTime]::UtcNow.AddSeconds(5)
+        do {
+            $remainingDevices = @(Get-VbCableDevices)
+            if ($remainingDevices.Count -eq 0) { break }
+            foreach ($device in $remainingDevices) {
+                if ($receipt.installation_started -ne $true -or
+                    @($receipt.device_ids) -cnotcontains $device.PNPDeviceID -or
+                    $device.Service -cne 'VBAudioVACMME' -or
+                    @($device.HardwareID) -cnotcontains 'VBAudioVACWDM') {
+                    throw 'A foreign audio device prevents owned registry cleanup.'
+                }
+            }
+            if ([DateTime]::UtcNow -ge $settlementDeadline) {
+                throw 'The owned VB-CABLE device remains in CIM after bounded removal settlement.'
+            }
+            Start-Sleep -Milliseconds 250
+        } while ($true)
+        $journal.cleanup = 'PENDING'
+        Save-LoopbackOwnership $receipt
+        $root = Open-LoopbackRegistry
+        try {
+            if ($null -ne $journal.pending_key) {
+                $pending = $root.OpenSubKey($journal.pending_key)
+                if ($null -ne $pending) {
+                    $pending.Dispose()
+                    throw 'A pending key has no confirmed creation ownership; refusing to remove it.'
+                }
+            }
+            for ($index = $created.Count - 1; $index -ge 0; $index--) {
+                $path = $created[$index]
+                $key = $root.OpenSubKey($path, $true)
+                if ($null -ne $key) {
+                    try {
+                        if ($key.GetSubKeyNames().Count -ne 0) { throw 'An owned key now contains foreign subkeys.' }
+                        $names = @($key.GetValueNames())
+                        if ($path -ceq $loopbackPreferredKey -and $names.Count -eq 1 -and
+                            $names[0] -ceq $loopbackValueName -and $journal.value_intent) {
+                            $actual = $key.GetValue($loopbackValueName, $null,
+                                [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+                            if ($key.GetValueKind($loopbackValueName) -ne [Microsoft.Win32.RegistryValueKind]::DWord -or
+                                $actual -isnot [int] -or $actual -ne 1) {
+                                throw 'The owned loopback value changed; it will not be deleted.'
+                            }
+                            $key.DeleteValue($loopbackValueName, $false)
+                        } elseif ($names.Count -ne 0) {
+                            throw 'An owned key contains unexpected registry values.'
+                        }
+                        if ($key.GetValueNames().Count -ne 0 -or $key.GetSubKeyNames().Count -ne 0) {
+                            throw 'The owned key is not empty after value cleanup.'
+                        }
+                    } finally { $key.Dispose() }
+                    $root.DeleteSubKey($path, $false)
+                }
+                $remaining = $root.OpenSubKey($path)
+                if ($null -ne $remaining) {
+                    $remaining.Dispose()
+                    throw 'An owned loopback key remains after cleanup.'
+                }
+                $journal.cleanup_verified_absent += $path
+                Save-LoopbackOwnership $receipt
+            }
+        } finally { $root.Dispose() }
+        $journal.cleanup = 'PASS'
+        Save-LoopbackOwnership $receipt
+    } catch {
+        $primary = $_
+        $journal.cleanup = 'FAIL'
+        $journal.cleanup_error = $_.Exception.ToString()
+        try { Save-AudioReceipt $receipt } catch {
+            $primary.Exception.Data['loopback_cleanup_receipt_error'] = $_.Exception.ToString()
+        }
+        throw $primary
+    }
+}
 function Invoke-OwnedProcess([string]$executablePath, [string[]]$processArguments,
                             [string]$logPath, [int]$seconds = 60) {
     $invoke = @{
@@ -82,6 +315,9 @@ function Remove-OwnedAudioEndpoint {
     $legacy = $receipt.schema -eq 1 -and $receipt.preparation -ceq 'ordinary_signed_scream_4.0_driver'
     $vbcable = $receipt.schema -eq 2 -and $receipt.preparation -ceq 'ordinary_signed_vbcable_pack46_win10_x64'
     if (-not $legacy -and -not $vbcable) { throw 'Unknown owned audio cleanup contract.' }
+    $primaryCleanup = $null
+    $cleanupErrors = [Collections.Generic.List[string]]::new()
+    try {
     foreach ($instance in @($receipt.device_ids)) {
         $device = Get-PnpDevice -InstanceId $instance -ErrorAction SilentlyContinue
         if ($null -ne $device) {
@@ -107,17 +343,30 @@ function Remove-OwnedAudioEndpoint {
     if ($legacy -and (Test-Path -LiteralPath $legacyOptions)) {
         Remove-Item -LiteralPath $legacyOptions -Recurse
     }
+    } catch {
+        $primaryCleanup = $_
+        $cleanupErrors.Add($_.Exception.ToString())
+    }
+    if ($vbcable) {
+        try { Remove-OwnedLoopbackRegistry $receipt } catch {
+            if ($null -eq $primaryCleanup) { $primaryCleanup = $_ }
+            $cleanupErrors.Add($_.Exception.ToString())
+        }
+    }
+    if ($null -ne $primaryCleanup) {
+        $receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'FAIL' -Force
+        $receipt | Add-Member -NotePropertyName cleanup_errors -NotePropertyValue ($cleanupErrors.ToArray()) -Force
+        try { Save-AudioReceipt $receipt } catch {
+            $primaryCleanup.Exception.Data['audio_cleanup_receipt_error'] = $_.Exception.ToString()
+        }
+        throw $primaryCleanup
+    }
     $receipt | Add-Member -NotePropertyName cleanup -NotePropertyValue 'PASS' -Force
     Save-AudioReceipt $receipt
 }
 if ($CleanupAudio) {
     Remove-OwnedAudioEndpoint
     exit 0
-}
-function Get-VbCableDevices {
-    @(Get-CimInstance Win32_PnPEntity | Where-Object {
-        $_.Service -ceq 'VBAudioVACMME' -or @($_.HardwareID) -ccontains 'VBAudioVACWDM'
-    })
 }
 function Initialize-OwnedAudioEndpoint {
     if ((Test-Path -LiteralPath $audioServiceKey) -or @(Get-VbCableDevices).Count -ne 0) {
@@ -151,6 +400,7 @@ function Initialize-OwnedAudioEndpoint {
         kernel_verifications = @()
         devcon = $null
         installation_started = $false
+        loopback_registry = $null
         installed_driver = $null
         device_ids = @()
         device_status = @()
@@ -510,6 +760,7 @@ try {
     try {
         Assert-DevConCopyIdentity $audio.devcon.copied $usedDevCon.Observation
         $audio.devcon.used = $usedDevCon.Observation
+        Initialize-OwnedLoopbackRegistry $audio
         $audio.installation_started = $true
         Save-AudioReceipt $audio
         $inf = Join-Path $package 'vbMmeCable64_win10.inf'
