@@ -1,27 +1,10 @@
-name: RES-14 source-only trust qualification
+name: CI ONLY RES-14 exact spelling caller qualification
 
 # Never use the acceptance branch pattern: its native release jobs compile
 # and install complete applications, which are outside this source-only gate.
 on:
-  pull_request:
-    branches: [resonance/cloud-handoff]
-    paths:
-      - '.github/workflows/res14-source-trust.yml'
-      - 'carr-library/src/carr_library/security/entitlements.py'
-      - 'carr-library/src/carr_library/security/refresh.py'
-      - 'carr-library/src/carr_library/security/anchors.py'
-      - 'carr-library/src/carr_library/security/credentials.py'
-      - 'carr-library/tests/security/test_res14_anchor_primitives.py'
-      - 'carr-library/tests/packaging/test_res14_staged_wheel_runtime.py'
-      - 'carr-library/tests/security/test_res14_policy_snapshot.py'
-      - 'carr-library/tests/security/test_res14_refresh_clock.py'
-      - 'carr-library/tests/security/test_res14_envelope_bytes.py'
   push:
-    branches:
-      - resonance/res14-compose-633-650-653-d1949c9
-      - 'resonance/res14-source-*'
-      - 'resonance/res14-delivery-*'
-  workflow_dispatch:
+    branches: ['resonance/res14-source-spelling-pins-f1f49dc']
 
 permissions:
   contents: read
@@ -51,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: f1f49dc9b5e6f4920ea8113f12dc3a507a04210a
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -83,6 +66,114 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res14-source-results/dependencies.json
+      - name: Require actual spelling component and final SBOM caller contracts
+        run: |
+          set -euo pipefail
+          python - res14-source-results <<'PY'
+          import hashlib
+          import importlib.metadata
+          import io
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import runpy
+          import subprocess
+          import sys
+          import tempfile
+          import textwrap
+          import urllib.request
+          import xml.etree.ElementTree as ET
+          
+          source = "f1f49dc9b5e6f4920ea8113f12dc3a507a04210a"
+          assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == source
+          assert not list(importlib.metadata.distributions(name="universal-research-library"))
+          results = Path(sys.argv[1]).absolute()
+          results.mkdir(parents=True, exist_ok=True)
+          helper = runpy.run_path("scripts/repack_spellcheck.py")
+          work = Path(tempfile.mkdtemp(prefix="res14-spelling-calls-"))
+          upstream = work / helper["UPSTREAM_NAME"]
+          with urllib.request.urlopen("https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl", timeout=60) as response:
+              raw = response.read(helper["UPSTREAM_SIZE"] + 1)
+          assert len(raw) == helper["UPSTREAM_SIZE"]
+          assert hashlib.sha256(raw).hexdigest() == helper["UPSTREAM_SHA256"]
+          upstream.write_bytes(raw)
+          wheel = work / helper["OUTPUT_NAME"]
+          repacked = helper["repack"](upstream, wheel)
+          assert repacked["size"] == 224323
+          assert repacked["sha256"] == "10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66"
+          subprocess.check_call([sys.executable, "-m", "pip", "--isolated", "install", "--no-deps", "--no-index",
+                                 "--require-hashes", "--find-links", str(work), "-r", "packaging/spellcheck.lock"])
+          env = dict(os.environ, CARR_SPELLCHECK_WHEEL=str(wheel), PYTHONIOENCODING="utf-8",
+                     PYTHONDONTWRITEBYTECODE="1", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
+          test_path = Path("tests/spelling/test_component.py")
+          fixed_test = test_path.read_bytes()
+          fixed_call = b"builder.spellcheck_sbom_bytes(base, accepted, pins)"
+          old_call = b"builder.spellcheck_sbom_bytes(base, accepted)"
+          assert fixed_test.count(fixed_call) == 1
+          old_test = fixed_test.replace(fixed_call, old_call)
+          assert hashlib.sha1(b"blob " + str(len(old_test)).encode() + b"\0" + old_test).hexdigest() == "6b49d136f606d893c35317a0a5935b780a8aa560"
+          
+          def run(args, stem):
+              completed = subprocess.run([sys.executable, "-B", *args], env=env, encoding="utf-8",
+                                         errors="strict", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              (results / (stem + ".txt")).write_text(completed.stdout, encoding="utf-8")
+              print(completed.stdout)
+              return completed
+          
+          baseline_xml = results / "spelling-baseline.xml"
+          try:
+              test_path.write_bytes(old_test)
+              baseline = run(["-m", "pytest", "-ra", "-q", "tests/spelling/test_component.py",
+                              "--junitxml=" + str(baseline_xml)], "spelling-baseline")
+          finally:
+              test_path.write_bytes(fixed_test)
+          baseline_cases = list(ET.parse(baseline_xml).getroot().iter("testcase"))
+          failures = [case for case in baseline_cases if case.find("failure") is not None]
+          assert baseline.returncode == 1 and len(failures) == 2, (baseline.returncode, len(failures))
+          assert all(case.find("error") is None and case.find("skipped") is None for case in baseline_cases)
+          assert all(case.get("name", "").startswith("test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended")
+                     and "missing 1 required positional argument: 'pins'" in "".join(case.find("failure").itertext())
+                     for case in failures)
+          fixed_xml = results / "spelling-fixed.xml"
+          fixed = run(["scripts/res15_check_junit.py", "--pytest", "-ra", "-q",
+                       "tests/spelling/test_component.py", "tests/packaging/test_res14_spelling_sbom_composition.py",
+                       "--junitxml=" + str(fixed_xml)], "spelling-fixed")
+          assert fixed.returncode == 0
+          fixed_cases = list(ET.parse(fixed_xml).getroot().iter("testcase"))
+          assert len(fixed_cases) > len(baseline_cases)
+          assert all(case.find(tag) is None for case in fixed_cases for tag in ("failure", "error", "skipped"))
+          workflow = Path("../.github/workflows/carr-windows.yml").read_text(encoding="utf-8")
+          assert workflow.count("$deriveSbom = @'") == 1
+          block = workflow.split("$deriveSbom = @'", 1)[1].split("'@", 1)[0]
+          block = textwrap.dedent(block).strip() + "\n"
+          assert block.count("builder.spellcheck_sbom_bytes(base, spelling, pins)") == 1
+          old_block = block.replace("builder.spellcheck_sbom_bytes(base, spelling, pins)",
+                                    "builder.spellcheck_sbom_bytes(base, spelling)")
+          old_probe = run(["-c", old_block, str(wheel)], "workflow-baseline")
+          assert old_probe.returncode != 0
+          assert "missing 1 required positional argument: 'pins'" in old_probe.stdout
+          probe = run(["-c", block, str(wheel)], "workflow-fixed")
+          assert probe.returncode == 0 and re.fullmatch("[0-9a-f]{64}\\s*", probe.stdout)
+          base = json.loads(Path("packaging/windows-semantic-sbom.cdx.json").read_bytes())
+          spelling = json.loads(Path("packaging/spellcheck-sbom.json").read_bytes())
+          expected = dict(base, components=base["components"] + spelling["components"],
+                          dependencies=base.get("dependencies", []) + spelling["dependencies"])
+          expected_hash = hashlib.sha256((json.dumps(expected, sort_keys=True, indent=2) + "\n").encode()).hexdigest()
+          assert probe.stdout.strip() == expected_hash
+          assert test_path.read_bytes() == fixed_test
+          subprocess.check_call(["git", "diff", "--exit-code", "HEAD", "--"])
+          receipt = dict(source_commit=source, source_tree=subprocess.check_output(
+              ["git", "rev-parse", "HEAD:carr-library"], text=True).strip(),
+              upstream_sha256=helper["UPSTREAM_SHA256"], spelling_sha256=repacked["sha256"],
+              baseline_cases=len(baseline_cases), baseline_expected_failures=[case.get("name") for case in failures],
+              fixed_cases=len(fixed_cases), fixed_status="PASS", original_workflow_python="EXPECTED_TYPE_ERROR",
+              corrected_workflow_python="PASS", derived_sbom_sha256=expected_hash, tracked_source_after="UNCHANGED",
+              application_build="NOT_RUN", application_install="NOT_RUN")
+          (results / "spelling-calls-qualification.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(receipt, sort_keys=True))
+          
+          PY
       - name: Require exact signed renewal regression without installing application
         if: ${{ github.event_name == 'pull_request' || hashFiles('carr-library/tests/security/test_res14_policy_snapshot.py') != '' }}
         run: |
@@ -314,7 +405,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: f1f49dc9b5e6f4920ea8113f12dc3a507a04210a
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -330,6 +421,114 @@ jobs:
           python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
           python -m pip check
           python -c "import importlib.metadata as m; assert not any(d.metadata.get('Name','').lower() == 'universal-research-library' for d in m.distributions())"
+      - name: Require actual spelling component and final SBOM caller contracts
+        run: |
+          set -euo pipefail
+          python - res14-vault-results <<'PY'
+          import hashlib
+          import importlib.metadata
+          import io
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import runpy
+          import subprocess
+          import sys
+          import tempfile
+          import textwrap
+          import urllib.request
+          import xml.etree.ElementTree as ET
+          
+          source = "f1f49dc9b5e6f4920ea8113f12dc3a507a04210a"
+          assert subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == source
+          assert not list(importlib.metadata.distributions(name="universal-research-library"))
+          results = Path(sys.argv[1]).absolute()
+          results.mkdir(parents=True, exist_ok=True)
+          helper = runpy.run_path("scripts/repack_spellcheck.py")
+          work = Path(tempfile.mkdtemp(prefix="res14-spelling-calls-"))
+          upstream = work / helper["UPSTREAM_NAME"]
+          with urllib.request.urlopen("https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl", timeout=60) as response:
+              raw = response.read(helper["UPSTREAM_SIZE"] + 1)
+          assert len(raw) == helper["UPSTREAM_SIZE"]
+          assert hashlib.sha256(raw).hexdigest() == helper["UPSTREAM_SHA256"]
+          upstream.write_bytes(raw)
+          wheel = work / helper["OUTPUT_NAME"]
+          repacked = helper["repack"](upstream, wheel)
+          assert repacked["size"] == 224323
+          assert repacked["sha256"] == "10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66"
+          subprocess.check_call([sys.executable, "-m", "pip", "--isolated", "install", "--no-deps", "--no-index",
+                                 "--require-hashes", "--find-links", str(work), "-r", "packaging/spellcheck.lock"])
+          env = dict(os.environ, CARR_SPELLCHECK_WHEEL=str(wheel), PYTHONIOENCODING="utf-8",
+                     PYTHONDONTWRITEBYTECODE="1", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
+          test_path = Path("tests/spelling/test_component.py")
+          fixed_test = test_path.read_bytes()
+          fixed_call = b"builder.spellcheck_sbom_bytes(base, accepted, pins)"
+          old_call = b"builder.spellcheck_sbom_bytes(base, accepted)"
+          assert fixed_test.count(fixed_call) == 1
+          old_test = fixed_test.replace(fixed_call, old_call)
+          assert hashlib.sha1(b"blob " + str(len(old_test)).encode() + b"\0" + old_test).hexdigest() == "6b49d136f606d893c35317a0a5935b780a8aa560"
+          
+          def run(args, stem):
+              completed = subprocess.run([sys.executable, "-B", *args], env=env, encoding="utf-8",
+                                         errors="strict", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              (results / (stem + ".txt")).write_text(completed.stdout, encoding="utf-8")
+              print(completed.stdout)
+              return completed
+          
+          baseline_xml = results / "spelling-baseline.xml"
+          try:
+              test_path.write_bytes(old_test)
+              baseline = run(["-m", "pytest", "-ra", "-q", "tests/spelling/test_component.py",
+                              "--junitxml=" + str(baseline_xml)], "spelling-baseline")
+          finally:
+              test_path.write_bytes(fixed_test)
+          baseline_cases = list(ET.parse(baseline_xml).getroot().iter("testcase"))
+          failures = [case for case in baseline_cases if case.find("failure") is not None]
+          assert baseline.returncode == 1 and len(failures) == 2, (baseline.returncode, len(failures))
+          assert all(case.find("error") is None and case.find("skipped") is None for case in baseline_cases)
+          assert all(case.get("name", "").startswith("test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended")
+                     and "missing 1 required positional argument: 'pins'" in "".join(case.find("failure").itertext())
+                     for case in failures)
+          fixed_xml = results / "spelling-fixed.xml"
+          fixed = run(["scripts/res15_check_junit.py", "--pytest", "-ra", "-q",
+                       "tests/spelling/test_component.py", "tests/packaging/test_res14_spelling_sbom_composition.py",
+                       "--junitxml=" + str(fixed_xml)], "spelling-fixed")
+          assert fixed.returncode == 0
+          fixed_cases = list(ET.parse(fixed_xml).getroot().iter("testcase"))
+          assert len(fixed_cases) > len(baseline_cases)
+          assert all(case.find(tag) is None for case in fixed_cases for tag in ("failure", "error", "skipped"))
+          workflow = Path("../.github/workflows/carr-windows.yml").read_text(encoding="utf-8")
+          assert workflow.count("$deriveSbom = @'") == 1
+          block = workflow.split("$deriveSbom = @'", 1)[1].split("'@", 1)[0]
+          block = textwrap.dedent(block).strip() + "\n"
+          assert block.count("builder.spellcheck_sbom_bytes(base, spelling, pins)") == 1
+          old_block = block.replace("builder.spellcheck_sbom_bytes(base, spelling, pins)",
+                                    "builder.spellcheck_sbom_bytes(base, spelling)")
+          old_probe = run(["-c", old_block, str(wheel)], "workflow-baseline")
+          assert old_probe.returncode != 0
+          assert "missing 1 required positional argument: 'pins'" in old_probe.stdout
+          probe = run(["-c", block, str(wheel)], "workflow-fixed")
+          assert probe.returncode == 0 and re.fullmatch("[0-9a-f]{64}\\s*", probe.stdout)
+          base = json.loads(Path("packaging/windows-semantic-sbom.cdx.json").read_bytes())
+          spelling = json.loads(Path("packaging/spellcheck-sbom.json").read_bytes())
+          expected = dict(base, components=base["components"] + spelling["components"],
+                          dependencies=base.get("dependencies", []) + spelling["dependencies"])
+          expected_hash = hashlib.sha256((json.dumps(expected, sort_keys=True, indent=2) + "\n").encode()).hexdigest()
+          assert probe.stdout.strip() == expected_hash
+          assert test_path.read_bytes() == fixed_test
+          subprocess.check_call(["git", "diff", "--exit-code", "HEAD", "--"])
+          receipt = dict(source_commit=source, source_tree=subprocess.check_output(
+              ["git", "rev-parse", "HEAD:carr-library"], text=True).strip(),
+              upstream_sha256=helper["UPSTREAM_SHA256"], spelling_sha256=repacked["sha256"],
+              baseline_cases=len(baseline_cases), baseline_expected_failures=[case.get("name") for case in failures],
+              fixed_cases=len(fixed_cases), fixed_status="PASS", original_workflow_python="EXPECTED_TYPE_ERROR",
+              corrected_workflow_python="PASS", derived_sbom_sha256=expected_hash, tracked_source_after="UNCHANGED",
+              application_build="NOT_RUN", application_install="NOT_RUN")
+          (results / "spelling-calls-qualification.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(receipt, sort_keys=True))
+          
+          PY
       - name: Actual Windows credential API and protected anchor regression
         run: |
           set -euo pipefail
