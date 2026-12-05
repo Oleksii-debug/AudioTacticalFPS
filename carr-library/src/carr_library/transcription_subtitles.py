@@ -498,12 +498,30 @@ def parse_timestamp(value):
                     0, MAX_DURATION_MS)
 
 
+class WebVttTimingError(ValueError):
+    """A retained, visible cue cannot be represented as valid WebVTT."""
+    def __init__(self, cue_id):
+        self.cue_id = cue_id
+        super().__init__(f'WebVTT cue {cue_id} has zero duration. Correct its timing before export.')
+
+
+def require_webvtt_timing(project, *, cancelled=lambda: False):
+    """Check a validated project without altering the retained timestamps."""
+    for cue in project['cues']:
+        check_cancelled(cancelled)
+        if cue['start_ms'] == cue['end_ms'] and cue['text'].strip():
+            raise WebVttTimingError(cue['id'])
+    check_cancelled(cancelled)
+
+
 def render(project, format, *, cancelled=lambda: False):
     validate_project(project, cancelled=cancelled)
     if format not in FORMATS:
         raise ValueError('Choose TXT, SRT, VTT or JSON.')
     if format == 'json':
         return _bytes(project, cancelled=cancelled)
+    if format == 'vtt':
+        require_webvtt_timing(project, cancelled=cancelled)
     raw = bytearray(b'WEBVTT\n\n' if format == 'vtt' else b'')
     number = 0
     for cue in project['cues']:
