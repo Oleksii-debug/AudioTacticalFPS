@@ -76,7 +76,7 @@ def test_unsafe_or_empty_hint_is_unknown(title):
     assert result.title is None
 
 
-@pytest.mark.parametrize("mime,data", [(PDF, b"damaged PDF"), (DOCX, b"damaged ZIP"), (PDF, pdf(encrypted=True)), ("text/plain", b"text")])
+@pytest.mark.parametrize("mime,data", [(PDF, b"damaged PDF"), (DOCX, b"damaged ZIP"), (PDF, pdf(encrypted=True)), ("text/plain", b"text")], ids=[None, None, "encrypted-pdf", None])
 def test_reject_unsupported_damaged_encrypted(mime, data):
     with pytest.raises(MetadataUnavailable):
         preview_metadata(snapshot(data, mime))
