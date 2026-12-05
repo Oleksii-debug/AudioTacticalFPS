@@ -1,3 +1,5 @@
+> **Historical scope — withdrawn from delivery.** Root withdrew S41287/O8da after the already assigned primary backup defect was confirmed; see [withdrawal coordination](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7446625410) and `delivery-scope-withdrawal.json`. The original freeze and qualification below remain valid historical records. They must not be used as the current delivery gate or to launch an O8da consumer. Original pre-success IDs remain null; later activation is recorded separately.
+
 # Exact final source collection for the existing original-wheel NVDA consumer
 
 Source S: `41287d861d2d4c62085d4d04096d5d8a7d818eef`; root tree `0a806f1d4e50f4eb8e3b696c41e5012473fd82a4`; product tree `ecbe96149fc336aa2e67c309b783d64b66355447`.
