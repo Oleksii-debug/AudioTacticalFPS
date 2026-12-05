@@ -31,7 +31,13 @@ def profile(root, monkeypatch, *, component=None, bad=None, name=NAMES[0]):
         prefix = 'checkpoints/' + selected + '/'
         payloads[prefix + 'config.json'] = b'{}'
         if selected != component or bad != 'missing':
-            payloads[prefix + name] = b'' if selected == component and bad == 'empty' else b'synthetic'
+            if name.endswith('.index.json'):
+                suffix = '.safetensors' if name.endswith('.safetensors.index.json') else '.bin'
+                shard = 'model-00001-of-00001' + suffix
+                payloads[prefix + name] = json.dumps({'weight_map': {'tensor': shard}}).encode()
+                payloads[prefix + shard] = b'synthetic'
+            else:
+                payloads[prefix + name] = b'' if selected == component and bad == 'empty' else b'synthetic'
     for relative, data in payloads.items():
         path = root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -93,3 +99,81 @@ def test_checkpoint_preflight_cancellation(tmp_path, monkeypatch):
         return calls >= 3
     with pytest.raises(InterruptedError, match='checkpoint preflight'):
         music._acestep_component_weights(manifest, COMPONENTS[0], cancelled)
+
+def indexed_profile(root, monkeypatch, raw, shards):
+    manifest = profile(root, monkeypatch)
+    prefix = 'checkpoints/' + COMPONENTS[0] + '/'
+    (root / (prefix + NAMES[0])).unlink()
+    (root / (prefix + NAMES[1])).write_bytes(raw)
+    for name, payload in shards.items():
+        (root / (prefix + name)).write_bytes(payload)
+    document = json.loads(manifest.path.read_text(encoding='utf-8'))
+    document['files'] = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                         for p in root.rglob('*') if p.is_file() and p != manifest.path}
+    manifest.path.write_text(json.dumps(document), encoding='utf-8')
+    return music.LocalModelManifest.load(manifest.path, engine='ace-step')
+
+
+def index_map(mapping):
+    return json.dumps({'weight_map': mapping}).encode()
+
+
+@pytest.mark.parametrize('raw,shards', [
+    (b'not json', {}),
+    (b'[]', {}),
+    (b'{}', {}),
+    (b'{"weight_map":{}}', {}),
+    (b'{"weight_map":[]}', {}),
+    (b'{"weight_map":{"x":"part.safetensors","x":"other.safetensors"}}', {}),
+    (index_map({'x': 1}), {}),
+    (index_map({'': 'part.safetensors'}), {'part.safetensors': b'fixture'}),
+    (index_map({'x': '../part.safetensors'}), {}),
+    (index_map({'x': 'sub/part.safetensors'}), {}),
+    (index_map({'x': 'C:part.safetensors'}), {}),
+    (index_map({'x': 'part.bin'}), {'part.bin': b'fixture'}),
+    (index_map({'x': 'part.safetensors'}), {}),
+    (index_map({'x': 'part.safetensors'}), {'part.safetensors': b''}),
+    (b'[' * 2000 + b']' * 2000, {}),
+])
+def test_bad_shard_index_refused_before_score_ownership(tmp_path, monkeypatch, raw, shards):
+    manifest = indexed_profile(tmp_path / 'model', monkeypatch, raw, shards)
+    target = tmp_path / 'score.wav'
+    with pytest.raises(music.ModelManifestError, match='weights artifact index'):
+        until_binary(target, manifest, monkeypatch)
+    assert not target.exists()
+    assert not (tmp_path / 'score.music-work').exists()
+    repaired = profile(tmp_path / 'repaired', monkeypatch)
+    with pytest.raises(_ReachedBinary):
+        until_binary(target, repaired, monkeypatch)
+
+
+def test_two_shards_shared_by_multiple_tensors(tmp_path, monkeypatch):
+    manifest = indexed_profile(tmp_path / 'model', monkeypatch,
+        index_map({'x': 'part1.safetensors', 'y': 'part1.safetensors', 'z': 'part2.safetensors'}),
+        {'part1.safetensors': b'first', 'part2.safetensors': b'second'})
+    with pytest.raises(_ReachedBinary):
+        until_binary(tmp_path / 'score.wav', manifest, monkeypatch)
+
+
+def test_index_replacement_after_manifest_verification(tmp_path, monkeypatch):
+    manifest = indexed_profile(tmp_path / 'model', monkeypatch,
+        index_map({'x': 'part.safetensors'}), {'part.safetensors': b'fixture'})
+    manifest.verify(require_complete=True)
+    asset = manifest.asset('checkpoints/' + COMPONENTS[0] + '/' + NAMES[1])
+    asset.write_bytes(index_map({'y': 'part.safetensors'}))
+    with pytest.raises(music.ModelManifestError, match='index changed'):
+        music._acestep_component_weights(manifest, COMPONENTS[0], lambda: False)
+
+
+def test_shard_index_iteration_cancellation(tmp_path, monkeypatch):
+    manifest = indexed_profile(tmp_path / 'model', monkeypatch,
+        index_map({'x': 'part.safetensors', 'y': 'part.safetensors'}),
+        {'part.safetensors': b'fixture'})
+    calls = 0
+    def cancelled():
+        nonlocal calls
+        calls += 1
+        return calls >= 3
+    with pytest.raises(InterruptedError, match='checkpoint preflight'):
+        music._acestep_index_shards(manifest, 'checkpoints/' + COMPONENTS[0], NAMES[1],
+                                   dict(manifest.files), cancelled)
