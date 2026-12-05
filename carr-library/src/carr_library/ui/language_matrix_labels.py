@@ -16,6 +16,7 @@ MATRIX_UK = {
     "Tone": "Тон",
     "Punctuation": "Пунктуація",
     "Text segmentation": "Сегментація тексту",
+    "Indexing": "Індексація",
     "Lexical retrieval": "Лексичний пошук",
     "Semantic retrieval": "Семантичний пошук",
     "Translation": "Переклад",

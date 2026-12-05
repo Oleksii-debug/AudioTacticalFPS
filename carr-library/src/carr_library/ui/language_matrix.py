@@ -16,6 +16,7 @@ CAPABILITY_LABELS = {
     "voice_cloning": "Voice cloning", "asr": "Speech transcription",
     "phonemization": "Phonemization", "stress": "Word stress", "tone": "Tone",
     "punctuation": "Punctuation", "segmentation": "Text segmentation",
+    "indexing": "Indexing",
     "lexical_retrieval": "Lexical retrieval", "semantic_retrieval": "Semantic retrieval",
     "translation": "Translation", "accessible_reading": "Accessible reading",
     "keyboard_input": "Keyboard input", "number_rules": "Number rules",
