@@ -1,0 +1,93 @@
+{
+  "verdict": "APPROVE_STATIC_COMPOSITION_ONLY",
+  "observed_utc": "2026-12-05 00:29:37 UTC",
+  "source_commit": "034eccee395e7d586bdfe57185c547519311fea5",
+  "tree": "d73413411db3a7be8b2b15a8f2c2d43f6ec7831b",
+  "parents": [
+    "7f2895e72b017be3c3f1b51c60808ca6da3e9d04",
+    "a53e92b6363b3c52f410c32a85c2c7cab91d81e8"
+  ],
+  "modified_files_vs_a53": 9,
+  "seven_source_test_blobs_exactly_preserved_from_7f": [
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "sha": "6c860bb97645aa5127fcfe9305403ee613de21b6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "sha": "84f248d818e1022197814270a25f9a22747ac0c6"
+    },
+    {
+      "path": "carr-library/tests/audio/test_openvoice_pcm_output.py",
+      "sha": "b877cbbd3f171c3d84055a9c56d36cae8bab7814"
+    },
+    {
+      "path": "carr-library/tests/audio/test_openvoice_reference_signal.py",
+      "sha": "e2bf254eebcc1c9140ce86d0864f0125f2118614"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+      "sha": "c99d7911853ae61bbcbfe12afbbbc7aff7ec15f2"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+      "sha": "9aef7d3a549bcb892f0f6aea20653b961cbfcb38"
+    },
+    {
+      "path": "carr-library/tests/loopback/test_translation_schema_convergence.py",
+      "sha": "adcbb06320f61dfcb617058a8625f345720a458f"
+    }
+  ],
+  "asr_operational_paths": 14,
+  "asr_paths_preserved_without_change": 12,
+  "overlap_only_controller_and_workflow": true,
+  "controller": {
+    "git_blob": "d63547a4cd3acbbd5526621940bd4cb623ba7420",
+    "only_three_count_literals_differ_from_each_parent": true,
+    "declared_python_files": 482,
+    "declared_A": 6688,
+    "declared_B": 118,
+    "declared_total": 6806,
+    "execution_result": "NOT_RUN"
+  },
+  "workflow": {
+    "git_blob": "3055bfa2d63d520d4b2fe55aa0ffc73813dec4b0",
+    "only_one_controller_pin_diff_from_a53": true,
+    "all_six_pins_match_actual_composite_blobs": true,
+    "pins": [
+      {
+        "path": "carr-library/scripts/installed_bulk_qualification.py",
+        "sha": "d63547a4cd3acbbd5526621940bd4cb623ba7420"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+        "sha": "7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7"
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "sha": "daae210d5b34f516da18a874d323db65fcafeb25"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_process.py",
+        "sha": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_types.py",
+        "sha": "a94b63e644f800b80b0cb507d52377c8416052bb"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_job.py",
+        "sha": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+      }
+    ]
+  },
+  "full_7f_tree_equal_completed_local_feff_preflight": true,
+  "donor_equivalence_basis": "Completed local preflight verified nine exact donor blobs and38 selected test blobs before outage; remote7f tree equals that localfeff tree. Local donor commit IDs themselves return404 via remote Git API, so no second remote donor-commit verification is claimed.",
+  "runtime_review": "Schema6/7 discrimination remains bound to exact provider/model and historical partitions; OpenVoice final publication rechecks native ChangeTime after callback and keeps caller stop exceptions and no-replace admission. Source tests246/1000 are existing separate proof only.",
+  "build_session64728": "OUTCOME_UNKNOWN",
+  "new_union_installation_and38_tests": "NOT_STARTED",
+  "new_composite_build_and_tests": "NOT_RUN",
+  "remote_mutations": 0,
+  "shell_calls_while_offline": 0,
+  "limitations": "Cloud Git metadata/content review only. Does not establish installed/native/Windows/model/final-product acceptance; old730 qualification is not relabelled as a new composite execution."
+}

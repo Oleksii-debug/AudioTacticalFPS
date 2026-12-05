@@ -891,3 +891,12 @@ DONE: 21 повний модуль/1073 parentPASS окремо source та fres
 DONE: усі109 finite-plan bindings,6 consumer pins, попередні239 bulk selector occurrences та mandatory owner gates збережені. Нова11-case вибірка дає requiredA6532+B117=6649; повнийbulk тут NOT_RUN. Новий Windows package, real model/voice, фізичне прослуховування й ручне приймання лишаються окремими відкритими умовами. Наявний815 owner run47441798226 не перезапускався й не оголошувався PASS.
 
 Канонічний PR #2190 фактично merged peer якcc22fef9315ac8a9abf3b98f3e0dd0dcdbed0250. Незалежний повний diff з виконанимbc1fd254 містить лише14 peer evidence-файлів; усі product/test/workflow/packaging та інші байти однакові. Новий receipt додає лише докази1073/1073, зберігаючи обидва пакети й чинну канонічну реалізацію.
+
+
+## 2026-12-05 UTC — DONE: історії Qwen/Hy та остаточна публікація OpenVoice
+
+**DONE_SOURCE_AND_INSTALLED — exact034eccee395e7d586bdfe57185c547519311fea5**, tree `d73413411db3a7be8b2b15a8f2c2d43f6ec7831b`. Збережені опубліковані Qwen5/6/7 та Hy6/7 за точними provider/model, старий Hy4 і незмінні writer defaults. OpenVoice утримує native ChangeTime до остаточного no-replace збереження, з cache6 та чинним Stop. Усі ASR-зміни a53 збережено; bulk requirement A6688+B118=6806, без зміни селекторів і бюджетів.
+
+**38 повних ordinary installed-модулів/1246 PASS/0FAIL/0SKIP**, три exit0,38 фактичних checks по482Python-файли. Fresh wheel554/482,2818108bytes,SHA256 `9eeb0f0ce8b634e3a58c76c17dfc0bf7b9977b3a34e4689a88c418ffd35df2e0`. Окремі донорські source-набори1000 і246PASS, первинні17 і6 regressionFAIL, незалежні APPROVE та попереднє невідоме збирання session64728 збережені. [Поточний звіт, первинні архіви та точні межі](acceptance/final-history-voice-20261205/README_UK.md). [Попередній86-файловий checkpoint730](acceptance/canonical-reception-730-20261205/README_UK.md) має окрему область65/4451.
+
+Новий Windows/native/installer/model і whole-product FINAL цим записом не прийняті. Нормальні CI-gates PR/merge залишено; додаткових owner/model producers не створено.

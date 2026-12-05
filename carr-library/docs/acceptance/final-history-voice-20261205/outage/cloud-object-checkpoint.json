@@ -1,0 +1,827 @@
+{
+  "recovery": {
+    "schema": "resonance.offline-recovery/1",
+    "recorded_at_utc": "2026-12-05 00:28:16 UTC",
+    "status": "DONE_SOURCE_IMPLEMENTATION_AND_REMOTE_RETENTION; INSTALLED_ACCEPTANCE_PENDING_INFRASTRUCTURE",
+    "current_composition": {
+      "commit": "034eccee395e7d586bdfe57185c547519311fea5",
+      "tree": "d73413411db3a7be8b2b15a8f2c2d43f6ec7831b",
+      "parents": [
+        "7f2895e72b017be3c3f1b51c60808ca6da3e9d04",
+        "a53e92b6363b3c52f410c32a85c2c7cab91d81e8"
+      ],
+      "execution": "NOT_RUN"
+    },
+    "prior_frozen_composition": {
+      "local_commit": "feff0451cb277d5d5f12ec316d289d80d02bed71",
+      "remote_commit": "7f2895e72b017be3c3f1b51c60808ca6da3e9d04",
+      "tree": "a8a161cf87197117f9f17796bd347647928eacb7",
+      "local_path": "/resonance-work-65d05310cdc5/final-history-voice-work"
+    },
+    "source_results": [
+      {
+        "scope": "Published Qwen/Hy history",
+        "local_commit": "d09c460c95a373420640f4de64f7abf6218eb4ed",
+        "tree": "b8f36921ec1d9f0d42ac8dd37da22cdd4491ea6a",
+        "whole_modules": 34,
+        "passed": 1000,
+        "failed": 0,
+        "skipped": 0,
+        "source_input_blobs": 2517,
+        "record": "evidence-temp/schema7-history-20261205/source-qualification.json",
+        "record_sha256": "82628aa67f4a24ba6d4cb4a168dd9fab0adbc3505295c4280e99d1019ef36042",
+        "baseline": {
+          "passed": 60,
+          "failed": 17
+        },
+        "independent_functional_review": "APPROVE",
+        "independent_full_log_and_count_closeout": "INCOMPLETE: final reader assertion and then environment outage; not recorded as PASS",
+        "local_primary_packet": "PRESENT_BEFORE_OUTAGE; compressed publication packet NOT_CREATED"
+      },
+      {
+        "scope": "Named OpenVoice final callback identity",
+        "local_commit": "4d2ebcfc4291616c76bebe4713ce94566f503c40",
+        "tree": "4bb790763a787da98c1268db5812e361e0745268",
+        "whole_modules": 4,
+        "passed": 246,
+        "failed": 0,
+        "skipped": 0,
+        "additional_subreports": 41,
+        "baseline": {
+          "failed": 6,
+          "actual_false_success_wav_files": 6,
+          "mutated_pcm_sample": 2122
+        },
+        "packet": "evidence-temp/res01-named-final-boundary-reception/publication-packet",
+        "packet_files": 26,
+        "packet_bytes": 100572,
+        "manifest_sha256": "1ce442381e3eee01e3774d39d970f2f767845eaf1ea7d5af7889c8cffc834f92",
+        "independent_functional_review": "No blocker found; full six-file/log-hash closure INCOMPLETE",
+        "primary_packet": "PRESENT_BEFORE_OUTAGE; not uploaded by this receipt"
+      }
+    ],
+    "infrastructure": {
+      "status": "EXECUTION_ENVIRONMENT_OFFLINE",
+      "error": "exec-server transport disconnected; recovery timed out after 45s",
+      "new_wheel_build": "STARTED_OUTCOME_UNKNOWN",
+      "build_session": 64728,
+      "build_exit_code": null,
+      "new_wheel_sha256": null,
+      "new_wheel_bytes": null,
+      "new_wheel_installation": "NOT_STARTED",
+      "pip_check": "NOT_STARTED",
+      "installed_origin_preflight": "NOT_STARTED",
+      "installed_38_modules": "NOT_STARTED",
+      "expected_cases_from_donor_receipts": 1246,
+      "remote_wheel_binding": "NOT_RUN",
+      "qualification_root": "/resonance-work-65d05310cdc5/reader-union-feff0451-qualification",
+      "evidence_files_written": [
+        "qualification-plan.json",
+        "donor-schema-source.json",
+        "donor-audio-source.json",
+        "donor-source-binding.json",
+        "environment-preparation.json",
+        "build_committed_wheel.py",
+        "verify_existing_wheel.py"
+      ],
+      "unknown_after_outage": [
+        "evidence/wheel-build.stdout.log",
+        "wheel-build/source-snapshot.tar",
+        "wheel-build/build-source/",
+        "wheel-build/dist/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+        "evidence/wheel-source-verification.json"
+      ],
+      "verified_preflight": {
+        "clean_frozen_source": true,
+        "all_nine_changed_blobs_equal_donors": true,
+        "all_38_test_blobs_equal_donors": true,
+        "unique_modules": 38,
+        "payload_files": 554,
+        "python_files": 482,
+        "numpy": "2.3.5",
+        "temporary_mode": "0700",
+        "temporary_device": 34,
+        "last_free_bytes": 4485132288,
+        "suite_seconds": 600,
+        "resource_limits_unchanged": true,
+        "shared_environments_unchanged": true
+      },
+      "resume_steps": [
+        "Inspect the existing session, build log and possible wheel before any repeat build; do not infer failure from missing terminal collection.",
+        "Recover original source logs and inventories; complete the two unfinished independent mechanical readbacks and publish exact primary packets.",
+        "Read the current canonical and this branch before selecting the receiving source. Preserve a53 ASR changes and the two fixes.",
+        "Bind an actual wheel to the chosen exact source; perform ordinary installed selected modules with existing offline/loopback guards and actual child origins.",
+        "Retain original failures/skips/unknown outcomes. Run native Windows and model gates through their existing workflows; do not relabel local Python acceptance as full product FINAL."
+      ]
+    },
+    "preservation": {
+      "operational_changes_vs_a53": 9,
+      "exact_paths": [
+        {
+          "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "3055bfa2d63d520d4b2fe55aa0ffc73813dec4b0"
+        },
+        {
+          "path": "carr-library/scripts/installed_bulk_qualification.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "d63547a4cd3acbbd5526621940bd4cb623ba7420"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation_state.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "6c860bb97645aa5127fcfe9305403ee613de21b6"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "84f248d818e1022197814270a25f9a22747ac0c6"
+        },
+        {
+          "path": "carr-library/tests/audio/test_openvoice_pcm_output.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b877cbbd3f171c3d84055a9c56d36cae8bab7814"
+        },
+        {
+          "path": "carr-library/tests/audio/test_openvoice_reference_signal.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "e2bf254eebcc1c9140ce86d0864f0125f2118614"
+        },
+        {
+          "path": "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "c99d7911853ae61bbcbfe12afbbbc7aff7ec15f2"
+        },
+        {
+          "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "9aef7d3a549bcb892f0f6aea20653b961cbfcb38"
+        },
+        {
+          "path": "carr-library/tests/loopback/test_translation_schema_convergence.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "adcbb06320f61dfcb617058a8625f345720a458f"
+        }
+      ],
+      "bulk": {
+        "A": 6688,
+        "B": 118,
+        "total": 6806,
+        "python_files": 482,
+        "selector_occurrences": 240,
+        "unique_modules": 235,
+        "execution": "NOT_RUN"
+      },
+      "owner_workflow_and_ci_runner": "UNCHANGED",
+      "current_writer_defaults": {
+        "qwen": "carr-translation-job/7",
+        "hymt": "carr-translation-job/6"
+      }
+    },
+    "historical_730_checkpoint": {
+      "branch": "resonance/reception-qualified-checkpoint-20261205",
+      "code": "f0a64bbe44beeb2b6f1314d007177564767fb85b",
+      "evidence_head": "09483c9be83e56866965097ee1f929f044f1434e",
+      "code_tree": "224082dc8c809abe743ec5d81e7487f2470bbab2",
+      "evidence_tree": "7415405f1e0fcc5824f6e4b34c08954681bf5d57",
+      "complete_files": 86,
+      "bytes": 1301209,
+      "manifest_sha256": "1be8920244f9c36f8248bedbe168cc73f888b03e9bcb2e6b0f4b246943da71fa",
+      "source_unique_cases": 4451,
+      "installed_cases": 4451,
+      "installed_modules": 65,
+      "source_initial_exit": 1,
+      "source_initial_skip_reports": 410,
+      "source_retake_only_failed_modules": 6,
+      "installed_failed": 0,
+      "installed_skipped": 0,
+      "wheel_sha256": "5a89fb2c3af413d5848a5036ebb9ba63160680f527fdb3a8b6100e952edfdf6b",
+      "independent_remote_binding_sha256": "18b0c64a13becb6bb9c3302de9df534864b9642c8d960aafb212da38e4f4e613",
+      "qualification_transfer": "NONE to changed code; historical exact scope retained"
+    }
+  },
+  "composite": {
+    "sha": "034eccee395e7d586bdfe57185c547519311fea5",
+    "tree": "d73413411db3a7be8b2b15a8f2c2d43f6ec7831b",
+    "parents": [
+      "7f2895e72b017be3c3f1b51c60808ca6da3e9d04",
+      "a53e92b6363b3c52f410c32a85c2c7cab91d81e8"
+    ],
+    "entries": [
+      {
+        "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3055bfa2d63d520d4b2fe55aa0ffc73813dec4b0"
+      },
+      {
+        "path": "carr-library/scripts/installed_bulk_qualification.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d63547a4cd3acbbd5526621940bd4cb623ba7420"
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/translation_state.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6c860bb97645aa5127fcfe9305403ee613de21b6"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "84f248d818e1022197814270a25f9a22747ac0c6"
+      },
+      {
+        "path": "carr-library/tests/audio/test_openvoice_pcm_output.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b877cbbd3f171c3d84055a9c56d36cae8bab7814"
+      },
+      {
+        "path": "carr-library/tests/audio/test_openvoice_reference_signal.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e2bf254eebcc1c9140ce86d0864f0125f2118614"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c99d7911853ae61bbcbfe12afbbbc7aff7ec15f2"
+      },
+      {
+        "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9aef7d3a549bcb892f0f6aea20653b961cbfcb38"
+      },
+      {
+        "path": "carr-library/tests/loopback/test_translation_schema_convergence.py",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "adcbb06320f61dfcb617058a8625f345720a458f"
+      }
+    ],
+    "controller_blob": "d63547a4cd3acbbd5526621940bd4cb623ba7420",
+    "workflow_blob": "3055bfa2d63d520d4b2fe55aa0ffc73813dec4b0"
+  },
+  "unreferenced_evidence_tree": "22050e648c53fe5008c2ef320dbdf413e40a3d90",
+  "entries": [
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/README_UK.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dfad61e618d62f810350fb08b46b036bb252fff5"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/checkpoint-primary-readback.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a5fa9a9d340367d9e3226d2eea4ead192f6dbc5"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/README_UK.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e34601afa217af298085a34104f1d34fd4a6c9b0"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/build-staging-cleanup.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "52bc52201c2d1c7e25c3de662cd3c7ed67aae99a"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/build_exact.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9692903502c257a690adce0d83276d6b213f2d4"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/combine_source.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a743898f511bc7d43d9ba06a6e59e7a02f14f9b"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/compressed-log-verification.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a5593a61d90b42f28173e80d13b48eaa4c15ad8f"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/environment-preparation.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "696f4d40f42508f242c690939efb3d5198248957"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/install-record.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "496fcf9e4a94d101ad5693639b3d1c6a1f75af6e"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/install.stdout.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "52f2115942a4f958c6d3a4ef67274a0604f51523"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/installed-origin.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f6c7d6fded6daf3bfeba1d76ed59b19e5e0db588"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/installed-storage-context.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9536400401a2b665a7787a03b4b8361eae3b1c8f"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/installed-strict.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5c94d7dfd7a5243961ca59c92c473d8bb1e74448"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/installed-strict.receipts.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5841d2a33277ff3b22173a5439a7a78434a10ab7"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/installed-strict.stdout.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9eac161fd47d739acc7a83b9cf833e368c398785"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f28a70b0dabc9f0555516c0826df2f1ec76c965e"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/pip-check.stdout.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2fa240b32e7faef1a77c03e1f4fce7fa711318f9"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/preserved-wheel-source-verification.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d251f4fa8e9cf553e473630d30976b3787220467"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/resource-remediation.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7524567019c992c17ae367408e9317720d49f7af"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/run_exact.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "277b437d401e607d4eeceae4f3d234dbb4a01984"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/run_failed_source.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1dabcaeb0b46c40dfca5b36908c300dc8245acae"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/source-acquisition-and-delta.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e9dbce434c1e0c6cefe6c826368c317c95bc755a"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/source-combined.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bdd420f8ca401ee31d78f0877f15b7294aeac473"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/source-failed-retake/source-strict.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f24ed8695ebb46df95f6fa70ec92c153cae90781"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/source-failed-retake/source-strict.receipts.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0d4c01b1a1545eaa882d86724fd148bf2ae5c170"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/source-failed-retake/source-strict.stdout.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f7f162b9ea6b0d820a3710ca6583965c2c33efa0"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/source-strict.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "566d438c313afc7600f30b143dc80f92a7e441fc"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/source-strict.receipts.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f1d5a4a3aaa56cd5e9bf30aa34c5f2236a2665a0"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/source-strict.stdout.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1449f8511a53a9d54531e52ec05aeb1b95a86770"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/verify_existing_wheel.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bcc0303a2b9ac53398dafbdc378ba41d24db415e"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/wheel-build.stdout.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e19d55d7beef5e79749822d5831d98e2d5ab3d6f"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/wheel-preservation.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d04d86c4db38ddc093c07bff38e2d9e20b2f8b4a"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-integrity/wheel-source-verification.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "82818933a5523ed4b937e23cdb252b19874d870d"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-primary49-review/independent-payload-inventory.json.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "933ee5f0aa922131130b4b5dc3f1095e7eafbdf3"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-primary49-review/independent-primary-readback.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "81be79ecdf592d218bec3c0ec27dc2a3fe1a59b9"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-primary49-review/independent-selection-manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "808fc70fba4a986010d2d36eb85fc43b4d77d43b"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/common-298-primary49-review/live-metadata-20261204T233913Z.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8d266499af47d42163f53b28382aee861c13b57"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/complete-manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "81676bec7473fb6cd4d91fd7dfef08e096b2f037"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/independent-package-inventory.json.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dbe690b364ba1bbc43784e2c6efdc1b9776bb2ee"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/independent-reception-review.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "755d2a6100a41a4363f185f6fd31738f60f9bc44"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/posterior-packet-review.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5191c6cf177de6c3e3181a8c91f8474852222d82"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/posterior-trace-publication.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8695ca5a5ed5e3a70d7b4244350c39ea1bac6347"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/reader-298-cleanup.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f113e8b537f84292c61bb868a22b5edfc265a97"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/README_UK.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6463d564111182b8b69dc51de5aad006eedd6448"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/build_exact.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9692903502c257a690adce0d83276d6b213f2d4"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/combine_source.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5f51dfec278e62e09c9f8cec85c60e71049000c"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/compressed-log-verification.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c6a0b90ddd85b037d4000464d765697ffe3c219"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/environment-preparation.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3cc4f849c0c26bf601d9ba3847d403d81a35ef1c"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/final-source-and-storage.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b60d9a75b4843a2d0a64a8fb1c45ea0b725e4c6"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/finalize_packet.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "52044c18acd997f0dd821bdcf9e9f4012cbb468b"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/install-record.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dc292cc2f769c352b73d220b0de4833a0de1cb22"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/install.stdout.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d6bc6e1d96d7a0be2cb079cbd8992998f90b3414"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/install_exact.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e91ea2009f4f589034121f6916fba8466abab9c"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/installed-origin.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "26840a3696d90e9d74bda5760a48cf3f720e7ba5"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/installed-strict.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "83d91061218e163786ad5a88cebb9992aace1603"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/installed-strict.receipts.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a5b70ce6b8769df698b882573ea4bf0286f9194"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/installed-strict.stdout.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c437c1118e80648b7ab5bac05c4d0a4e58e80d9e"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "30e2437bf159765d2363b40bdbed3ce6f54b489f"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/numpy-dependency-repair.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fcbdf9ea217fe3bd2d88b27421fee97738b34fd8"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/pip-check.stdout.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2fa240b32e7faef1a77c03e1f4fce7fa711318f9"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/preserved-wheel-source-verification.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "77ead4fc96eb424febc7677658d1dab5716aeed3"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/qualification-plan.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d0490bf9c489004a4042145d16f704b0282a8e3"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/run_exact.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "277b437d401e607d4eeceae4f3d234dbb4a01984"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/run_failed_source.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "009cc33cf2b9e047be0e8aea15a97aa73f62a99d"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/run_reception.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5cf9e15e7ab6ec5503b597a8f7babd5881744286"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/source-acquisition-and-delta.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "287ad0ee026ea3843e92e9d75170054781201d4a"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/source-combined.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fd7c15610a094dc60789e2b076fa3c99bf201a3c"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/source-failed-retake/source-strict.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2f08ae7f5bd7f10f1aaccf588ed93c5531848979"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/source-failed-retake/source-strict.receipts.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c6344f1ede24d97a76c64fbbe05f67f18ec83fb"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/source-failed-retake/source-strict.stdout.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0664e0d7489c29a7c529351db11d599669fa3725"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/source-strict.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "35d85a367c80f7171332336ce6cf40db397c03df"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/source-strict.receipts.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48b44a4bbe933e013ea1f14adae669c3ef2506f8"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/source-strict.stdout.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4fec49317bf4e4d210c16105cf830a9e212e0572"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/verify_existing_wheel.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bcc0303a2b9ac53398dafbdc378ba41d24db415e"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/wheel-build.stdout.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb33c012e0a166322d0855ed54ddd83716d0305c"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/wheel-preservation.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cdf1280cdc75821780df32646820d28dbe196466"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/receiving-730-integrity/wheel-source-verification.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a5a6627a9ee13c80b623c67afe8f42d2c66e5189"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/runner-and-diarization/README_UK.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d7f12d029c8771cc8e9c4669310cae5d54683587"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/runner-and-diarization/frozen-binding.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f99324acb5870111ca66b20547fe5ae6c1b1028f"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/runner-and-diarization/installed-control.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "747c91bbae4a0b6ef775aa6bc01ac63eadd66ec8"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/runner-and-diarization/installed-control.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f5d4abc73a1d1b9c45858c0d9ad3bc9113681f0"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/runner-and-diarization/manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "112cebc1e927dfeb5f3d1dcfe93c5cfd8998dcf8"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/runner-and-diarization/qualification.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7dd31374053e0ded4c217c490c9bdcb059cf4c8"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/runner-and-diarization/source-control.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "45f3e1c139efb7027d22f8e7f83017e162de241b"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/runner-and-diarization/source-control.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "17c862d3ad04ccbbd3938998683bc405d48e9836"
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reception-730-20261205/scheduler-merged-readback.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d55321f249e88a2b27508b9cf91912a8ff945baf"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-history-voice-20261205/README_UK.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d6f49eba948b3f9a9cfa05e3f90c43aea9e81568"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-history-voice-20261205/offline-recovery.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2aefd13e79dab6e8d69c1b7ffb385cecc6106d61"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-history-voice-20261205/cloud-composition.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c1958949a2f792092fd0d632f494aeb6350c615d"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-history-voice-20261205/independent-release-cloud-review.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "99b7c7eeee043e5909f34307f373b66464c93393"
+    },
+    {
+      "path": "carr-library/docs/acceptance/final-history-voice-20261205/manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca146f638fe38930d01b699652d5c1cace3c6eb1"
+    }
+  ]
+}

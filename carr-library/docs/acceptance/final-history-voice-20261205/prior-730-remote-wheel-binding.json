@@ -1,0 +1,103 @@
+{
+  "schema": "canonical-checkpoint-independent-remote-wheel-binding/1",
+  "status": "DONE",
+  "created_utc": "2026-12-05T00:18:20.770896+00:00",
+  "observed_remote_utc": "2026-12-05 00:18:17 UTC",
+  "remote_ref": {
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/ref/heads/resonance/reception-qualified-checkpoint-20261205",
+    "ref": "refs/heads/resonance/reception-qualified-checkpoint-20261205",
+    "head": "09483c9be83e56866965097ee1f929f044f1434e"
+  },
+  "remote_objects": {
+    "code": {
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/commits/f0a64bbe44beeb2b6f1314d007177564767fb85b",
+      "sha": "f0a64bbe44beeb2b6f1314d007177564767fb85b",
+      "tree": "224082dc8c809abe743ec5d81e7487f2470bbab2",
+      "parents": [
+        "4c93ea8a1a6ea916986a5a81d70b9d2bd3c95849",
+        "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088"
+      ],
+      "message": "DONE: receive canonical recovery and installed child guards with exact qualification [skip ci]"
+    },
+    "evidence": {
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/commits/09483c9be83e56866965097ee1f929f044f1434e",
+      "sha": "09483c9be83e56866965097ee1f929f044f1434e",
+      "tree": "7415405f1e0fcc5824f6e4b34c08954681bf5d57",
+      "parents": [
+        "f0a64bbe44beeb2b6f1314d007177564767fb85b"
+      ],
+      "message": "DONE: preserve exact 65-module source and installed reception qualification [skip ci]"
+    }
+  },
+  "git_fetch": {
+    "command": [
+      "git",
+      "-C",
+      "/resonance-work-65d05310cdc5/integration-work",
+      "fetch",
+      "--no-tags",
+      "origin",
+      "refs/heads/resonance/reception-qualified-checkpoint-20261205"
+    ],
+    "exit_code": 0,
+    "local_objects_match_remote": true
+  },
+  "tree_equivalence": {
+    "local_qualified_source": "730934e44f4761453443677a36336aaf78c03c84",
+    "published_code": "f0a64bbe44beeb2b6f1314d007177564767fb85b",
+    "same_code_tree": "224082dc8c809abe743ec5d81e7487f2470bbab2",
+    "local_reviewed_evidence": "ab3457a9c99751005bcbbb33e5f91f49155f345b",
+    "published_evidence": "09483c9be83e56866965097ee1f929f044f1434e",
+    "same_evidence_tree": "7415405f1e0fcc5824f6e4b34c08954681bf5d57"
+  },
+  "evidence_added_files": 86,
+  "operational_changes_between_code_and_evidence": 0,
+  "wheel": {
+    "path": "/workspace/scratch/65d05310cdc5/installed-730934e4-qualification/dist/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "bytes": 2816876,
+    "sha256": "5a89fb2c3af413d5848a5036ebb9ba63160680f527fdb3a8b6100e952edfdf6b",
+    "unchanged": true
+  },
+  "source_wheel_verifier_sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c",
+  "verification_results": [
+    {
+      "source_commit": "f0a64bbe44beeb2b6f1314d007177564767fb85b",
+      "source_tree": "224082dc8c809abe743ec5d81e7487f2470bbab2",
+      "wheel_sha256": "5a89fb2c3af413d5848a5036ebb9ba63160680f527fdb3a8b6100e952edfdf6b",
+      "project_name": "universal-research-library",
+      "project_version": "0.2.0.dev3",
+      "payload_files": 554,
+      "required_runtime_files": 482
+    },
+    {
+      "source_commit": "09483c9be83e56866965097ee1f929f044f1434e",
+      "source_tree": "7415405f1e0fcc5824f6e4b34c08954681bf5d57",
+      "wheel_sha256": "5a89fb2c3af413d5848a5036ebb9ba63160680f527fdb3a8b6100e952edfdf6b",
+      "project_name": "universal-research-library",
+      "project_version": "0.2.0.dev3",
+      "payload_files": 554,
+      "required_runtime_files": 482
+    }
+  ],
+  "workflow_run_observations": {
+    "code_runs": {
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs?head_sha=f0a64bbe44beeb2b6f1314d007177564767fb85b&per_page=100",
+      "all_events": true,
+      "total_count": 0,
+      "workflow_runs": []
+    },
+    "evidence_runs": {
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs?head_sha=09483c9be83e56866965097ee1f929f044f1434e&per_page=100",
+      "all_events": true,
+      "total_count": 0,
+      "workflow_runs": []
+    }
+  },
+  "workflow_absence_scope": "Actual all-event queries at the recorded observation time; no future guarantee or CI success inferred.",
+  "preserved_local_730_checkout_clean": true,
+  "preserved_730_environment_unchanged": true,
+  "tests_executed": 0,
+  "wheels_built": 0,
+  "remote_mutations": 0,
+  "scope": "Historical published730 checkpoint only. No qualification is transferred by this receipt to later canonical91bdec or PR2162 head1ad81fe0 or future source fixes."
+}

@@ -1,0 +1,558 @@
+{
+  "schema": "current034-installed-independent-audio-review/1",
+  "status": "APPROVE_SCOPED_INSTALLED_QUALIFICATION",
+  "recorded_at_utc": "2026-12-05T00:42:09.985137+00:00",
+  "reviewer": "/root/audio_audit",
+  "source_commit": "034eccee395e7d586bdfe57185c547519311fea5",
+  "source_tree": "d73413411db3a7be8b2b15a8f2c2d43f6ec7831b",
+  "scope": "Independent readback of completed ordinary Linux installed execution. No tests, build, application imports, model/native run, source edits or remote mutation during this review.",
+  "primary_execution": {
+    "whole_modules": 38,
+    "distinct_parent_cases": 1246,
+    "failed": 0,
+    "skipped": 0,
+    "exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "all_primary_node_sets_equal_actual_donor_source_node_sets": true,
+    "distinct_node_set_sha256": "fdf49fe3824bbbb3afb5c9554ad7b477cc69167d51208ae812e20964c5155f33",
+    "installed_origin_checks": 38,
+    "declared_python_files_each": 482,
+    "each_origin_check_matched_to_exact_module_collection_and_receipt": true,
+    "elapsed_seconds_sum": 41.0935254779979,
+    "phases": {
+      "schema-offline": {
+        "whole_modules": 30,
+        "unique_primary_passed": 852,
+        "failed": 0,
+        "skipped": 0,
+        "returncode": 0,
+        "installed_origin_checks": 30,
+        "python_files_per_child": 482,
+        "complete_collections_and_strict_receipts_agree": true,
+        "source_donor_exact_node_set_match": true,
+        "node_set_sha256": "7a7052ca6a487f3189d4150f723151e11b7e653a45083130c707e4ffd594301b",
+        "source_donor_logs": {
+          "/workspace/scratch/65d05310cdc5/evidence-temp/schema7-history-20261205/adjacent-source.log": {
+            "bytes": 271245,
+            "sha256": "221641f0747765e23dad6c631e242296accd46aa3acb9a5db844f34f33a40acc"
+          }
+        },
+        "log": {
+          "bytes": 276753,
+          "sha256": "a392197971086093c0572d593c92f892659ea7f681a27e8506c44381c9df9912"
+        },
+        "compressed_log": {
+          "bytes": 17657,
+          "sha256": "474740a9aab5a1ff118b272df14a4e3b5f63804a3f9f149516f938c41d3c02cd"
+        },
+        "receipt_json": {
+          "bytes": 90103,
+          "sha256": "131ca4c32b9b2b360dfc86b9f2489a8430feafce46d748892763fa801c07fe63"
+        },
+        "lossless_gzip_and_packet_copy_verified": true,
+        "input_files": 598,
+        "modules": [
+          {
+            "suite": "tests/assistant/test_res09_cli_boundaries.py",
+            "collected": 22,
+            "primary_passed": 22,
+            "distinct_node_set_sha256": "82649ca08b6faf4721e20e2bad74bbf8525fc5a1fd4cf39ffe3eceba34c7cc01",
+            "installed_python_files_checked": 482,
+            "test_blob": "0def0cbec0e939739a9f7d7f6a44c8fccf0b91ca",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_export_folder_binding.py",
+            "collected": 20,
+            "primary_passed": 20,
+            "distinct_node_set_sha256": "5513fe0ca44eae3cdbf47612823309315e9e25d545ffeb89bc9c04612d1f940b",
+            "installed_python_files_checked": 482,
+            "test_blob": "ecfc67552844e57c4c4a8eb7095b038ef83dba6c",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_chunk_separators.py",
+            "collected": 26,
+            "primary_passed": 26,
+            "distinct_node_set_sha256": "35f5ff28aa71e5972e0c72eb1389a07da84a4f7227fd3c5e87ae1bc25956bcdd",
+            "installed_python_files_checked": 482,
+            "test_blob": "f9040468e53e8cc1364029f574d90a47da535214",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_inline_literals.py",
+            "collected": 30,
+            "primary_passed": 30,
+            "distinct_node_set_sha256": "ece5c284ccfd51769cd25ab9e247f49f2e4b2646928005a33b54ce069c414499",
+            "installed_python_files_checked": 482,
+            "test_blob": "8e39b24f8ad4fcd0bc54c6c55e64b746e9c253e2",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_inventory_case_boundaries.py",
+            "collected": 26,
+            "primary_passed": 26,
+            "distinct_node_set_sha256": "321eafdf978db5e7889131844ee75d43dd38dbd626ddeb5999dcdb6e21f1d11d",
+            "installed_python_files_checked": 482,
+            "test_blob": "221124eec4547f01171da7dbc8378f9463eef6f7",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_export_payload_integrity.py",
+            "collected": 32,
+            "primary_passed": 32,
+            "distinct_node_set_sha256": "7159c3f1ce5608e3e58c2bfb98fc5fa1aeead856461c77721d53541d9c9da1dd",
+            "installed_python_files_checked": 482,
+            "test_blob": "2df592a49dfd598fa93ca388c0070edd830d151e",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_join_consumers.py",
+            "collected": 32,
+            "primary_passed": 32,
+            "distinct_node_set_sha256": "3c7d289d47d57add4d186e17557e4e02c991d9495d9da6120bd175867c2d35a5",
+            "installed_python_files_checked": 482,
+            "test_blob": "33832f204749de3786ede45494b2eb79d609ddf9",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_literal_reconciliation.py",
+            "collected": 129,
+            "primary_passed": 129,
+            "distinct_node_set_sha256": "0e498402840decea5dc31e34d5e956901d1fce66f34aa5c71e03dc5ae3f26bf5",
+            "installed_python_files_checked": 482,
+            "test_blob": "ab02e182b389ba9f5fab1bc69e8c9603cb6da4a8",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_local_detection_receipts.py",
+            "collected": 21,
+            "primary_passed": 21,
+            "distinct_node_set_sha256": "be4283c786ee0f2ce2bd70ea2bf0cf051cda12d56e6a23b9b6075a04549b5959",
+            "installed_python_files_checked": 482,
+            "test_blob": "1a049e177c6e0d17512e4f6e4a092950a9d7b40c",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_probe_export_binding.py",
+            "collected": 22,
+            "primary_passed": 22,
+            "distinct_node_set_sha256": "83aaacfac37d0497bcfb549cbb4031087deddf7797ccff2dcc7208a2d59abc78",
+            "installed_python_files_checked": 482,
+            "test_blob": "7614e184696f9c418c7a39776d727eea6240b12f",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_qwen_receipt_json.py",
+            "collected": 31,
+            "primary_passed": 31,
+            "distinct_node_set_sha256": "fb471d1567b7ea0520cfc3db76e311d880e77e608a441b6e33c9bdb9eb0b31d6",
+            "installed_python_files_checked": 482,
+            "test_blob": "0a236e2299dc640822db671716178fd2aaed52d0",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_qwen_control_preflight.py",
+            "collected": 50,
+            "primary_passed": 50,
+            "distinct_node_set_sha256": "b95b1d52ca0d8d5e52f8a2d3e4dc5b5a368341bd5a100d3cc7474ccbd6e3c587",
+            "installed_python_files_checked": 482,
+            "test_blob": "2773929c50976a8ba7e9a1770228c0048e2de2d3",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_runtime_probe.py",
+            "collected": 61,
+            "primary_passed": 61,
+            "distinct_node_set_sha256": "38d023fdccae79c420c7c081cd14f2bf4d4755c613c5958111f736bf8c50d9bd",
+            "installed_python_files_checked": 482,
+            "test_blob": "2c539db98f3532d312b2d7e5fe65964919f250fa",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_resume_admission.py",
+            "collected": 49,
+            "primary_passed": 49,
+            "distinct_node_set_sha256": "9b7b7eb16a1908944c7f7e2bedcac4b817df746771dcf1813964e6ffafb2e9a6",
+            "installed_python_files_checked": 482,
+            "test_blob": "255b04076d506844d94cc3f2d2ab6413e57a5d87",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_section_receipts.py",
+            "collected": 28,
+            "primary_passed": 28,
+            "distinct_node_set_sha256": "30b5de1c265cfb3e3c7861ed56cf7abe3c7e4e9730d5b901d5222e82f24d315c",
+            "installed_python_files_checked": 482,
+            "test_blob": "6b0d966bb531cb739379b26f65cfa16b24e838c8",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_structured_export_cancellation.py",
+            "collected": 21,
+            "primary_passed": 21,
+            "distinct_node_set_sha256": "e7e3787baa616c770af47bd314a42ae1e7af148b403a4cd2f63d57acf8b8487d",
+            "installed_python_files_checked": 482,
+            "test_blob": "0fd98d0480f09263ad16f2c7613268d135216e26",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_res09_structure_job_compatibility.py",
+            "collected": 6,
+            "primary_passed": 6,
+            "distinct_node_set_sha256": "bce4079a385f63bcde2f16448a2ab9936c3d3f6af2754c445a0027edce68ec0c",
+            "installed_python_files_checked": 482,
+            "test_blob": "71b94c725b0d8adf35c06a2060d69f7a78c558ec",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_translation.py",
+            "collected": 41,
+            "primary_passed": 41,
+            "distinct_node_set_sha256": "c1f55148fb114e837d74d30950548ed4c08c90ef70ed2c9ac29659551257a1e6",
+            "installed_python_files_checked": 482,
+            "test_blob": "fc702cc97b487f0c3a6b176e780f27a7f0fc2917",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_translation_checkpoint_validation.py",
+            "collected": 14,
+            "primary_passed": 14,
+            "distinct_node_set_sha256": "00fb5ca9ce682f3eeaebf4e8291c9b98e4aff56e6c9a605eadf1b8c70971eb20",
+            "installed_python_files_checked": 482,
+            "test_blob": "1202d35fc29c4b39a317be462b8683f48a589a62",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_translation_advanced.py",
+            "collected": 17,
+            "primary_passed": 17,
+            "distinct_node_set_sha256": "fc224af5444f174be951cbbec40dc895e3cb62cd6a196426a2e3ffc565a11bde",
+            "installed_python_files_checked": 482,
+            "test_blob": "721cfd55dfd08561f1f94efe8724a4fbdd36ff81",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_translation_local_wire.py",
+            "collected": 34,
+            "primary_passed": 34,
+            "distinct_node_set_sha256": "905f109d0585b9278780da8ae408fc7f30362d132fc6f3acc4e932bfc6cae70a",
+            "installed_python_files_checked": 482,
+            "test_blob": "32ce732bcbd79bce26bb4b1870ef3557be5cf74c",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_translation_markdown_boundaries.py",
+            "collected": 49,
+            "primary_passed": 49,
+            "distinct_node_set_sha256": "b87f719024f99ea6cb595be60e5bd824823d5075ec5262af7b22e14a5da1b0cb",
+            "installed_python_files_checked": 482,
+            "test_blob": "9ae363d688d0eb02b8761cc7c71aaa1ced9793c4",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/storage/test_translation_structure_backup.py",
+            "collected": 3,
+            "primary_passed": 3,
+            "distinct_node_set_sha256": "40872cc1df5e91fef0b003eb73d5c351316f35d1725e00cf51d0c417aac581a9",
+            "installed_python_files_checked": 482,
+            "test_blob": "ee122f3ca2d2c27e494dc7f77a698948f1cbbaed",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/assistant/test_translation_structure.py",
+            "collected": 17,
+            "primary_passed": 17,
+            "distinct_node_set_sha256": "9055da20038fc91a2ba5fc619ac3408baa37efecfd5dcf1bfec62f09eeb20a6b",
+            "installed_python_files_checked": 482,
+            "test_blob": "f04d575656d57b45dbcbe51bb3317c9704ef7124",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/ui/test_res15_translation_lifecycle.py",
+            "collected": 16,
+            "primary_passed": 16,
+            "distinct_node_set_sha256": "ca77b0167e9c645ceb0d56caac859f75c4ff3f5859ae176a3437b33820936885",
+            "installed_python_files_checked": 482,
+            "test_blob": "2d4b5d5e334e55f26ebd8c406d9ccdaf65563708",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/test_translation_cli.py",
+            "collected": 12,
+            "primary_passed": 12,
+            "distinct_node_set_sha256": "0be9a9788db87a7bfef2c2feb6cec98a63b9462c392dbeded45e61e976b4da5e",
+            "installed_python_files_checked": 482,
+            "test_blob": "2edcd5308348700274c1c4954fcde1dc89253fe5",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/ui/test_translation_advanced.py",
+            "collected": 10,
+            "primary_passed": 10,
+            "distinct_node_set_sha256": "1441771d75f2198913c33bcc3a12e18a91eca854cb11408b9e52fa5bfed07a1d",
+            "installed_python_files_checked": 482,
+            "test_blob": "f45d9fe081a4d0851667d5995ab406a2b3c4da9a",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/ui/test_translation_dialog.py",
+            "collected": 16,
+            "primary_passed": 16,
+            "distinct_node_set_sha256": "6ccb47cdf74066d21e5b44a2584a9f0b950d3c9adbd064473d81066413a95e26",
+            "installed_python_files_checked": 482,
+            "test_blob": "4a32b02d4234b2959c19013770f5b37e8f3b50a8",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/ui/test_translation_locale.py",
+            "collected": 8,
+            "primary_passed": 8,
+            "distinct_node_set_sha256": "a41f59b1bb4c69bde9d0d2760825db2819f64d5ce554dba18874daacbd16b698",
+            "installed_python_files_checked": 482,
+            "test_blob": "e61fea05bfa8f3f96420698b7a2bf24de5e8f876",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/ui/test_translation_structure.py",
+            "collected": 9,
+            "primary_passed": 9,
+            "distinct_node_set_sha256": "5d7fe09b5620b71c759212559feca635fe2953782faa9fc0496f685deb2862fc",
+            "installed_python_files_checked": 482,
+            "test_blob": "fda75e652d975c47c56670e24ab17f48120f0453",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          }
+        ],
+        "jobs": 2,
+        "allow_loopback": false,
+        "elapsed_seconds": 12.368645141999878
+      },
+      "schema-loopback": {
+        "whole_modules": 4,
+        "unique_primary_passed": 148,
+        "failed": 0,
+        "skipped": 0,
+        "returncode": 0,
+        "installed_origin_checks": 4,
+        "python_files_per_child": 482,
+        "complete_collections_and_strict_receipts_agree": true,
+        "source_donor_exact_node_set_match": true,
+        "node_set_sha256": "1a33b33d622db61f0db1e870d84e792bb5c25e5584aa5d083f7d9ab1b6198738",
+        "source_donor_logs": {
+          "/workspace/scratch/65d05310cdc5/evidence-temp/schema7-history-20261205/shared-history-loopback.log": {
+            "bytes": 130131,
+            "sha256": "a7c2bbaf2bdc2ce4e864bab76fc2aea2f7df91eb9c7d68ab5ab41425126282c3"
+          },
+          "/workspace/scratch/65d05310cdc5/evidence-temp/schema7-history-20261205/runtime-wire-source.log": {
+            "bytes": 2659,
+            "sha256": "5b2161c6727bcbbeebc76e3a29754f799f47b7f0cd84e2d496d8b0eb168573de"
+          }
+        },
+        "log": {
+          "bytes": 133476,
+          "sha256": "ee3a1cc312ca66d07a461707fe2e169ece5fc2b044fefedc611d7d204ec1d134"
+        },
+        "compressed_log": {
+          "bytes": 5028,
+          "sha256": "b3a14dbcd0a7ce4f3eeb278d06b0c9c958778d49d437dcc8edcf3bcc73a884fc"
+        },
+        "receipt_json": {
+          "bytes": 77974,
+          "sha256": "db95baa9488d639c18d40c9770c0d183d4d117edecea419fc82e129af6574008"
+        },
+        "lossless_gzip_and_packet_copy_verified": true,
+        "input_files": 572,
+        "modules": [
+          {
+            "suite": "tests/assistant/test_res09_runtime_probe_wire.py",
+            "collected": 4,
+            "primary_passed": 4,
+            "distinct_node_set_sha256": "f2292b84177c6f101a3c9cd0e384cb646609dd8e7ee92d6cbb9a6476b10b5f59",
+            "installed_python_files_checked": 482,
+            "test_blob": "e1b759fe89a9aa007b4d3deb9493d1fbc3efb63e",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/loopback/test_translation_local_adapter.py",
+            "collected": 77,
+            "primary_passed": 77,
+            "distinct_node_set_sha256": "b69f6508855afab963a03f78825f0034dd5aa1dcb67f60e655b6d3bdd131f24f",
+            "installed_python_files_checked": 482,
+            "test_blob": "9aef7d3a549bcb892f0f6aea20653b961cbfcb38",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/loopback/test_translation_schema_convergence.py",
+            "collected": 27,
+            "primary_passed": 27,
+            "distinct_node_set_sha256": "99a666c7a64b298dab76f28737e204d67eb7b8fffe77715126ed5823f245c059",
+            "installed_python_files_checked": 482,
+            "test_blob": "adcbb06320f61dfcb617058a8625f345720a458f",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          },
+          {
+            "suite": "tests/loopback/test_translation_qwen_adapter.py",
+            "collected": 40,
+            "primary_passed": 40,
+            "distinct_node_set_sha256": "38309378b6a611b0cb2b4fd4592b6cd33a1735f4fdefd4425b1a4638605e1156",
+            "installed_python_files_checked": 482,
+            "test_blob": "c241e0a0b92727f6293d830faacf9fdecd3a2e03",
+            "test_blob_equals_source_donor": "d09c460c95a373420640f4de64f7abf6218eb4ed"
+          }
+        ],
+        "jobs": 2,
+        "allow_loopback": true,
+        "elapsed_seconds": 18.306439656000293
+      },
+      "audio-offline": {
+        "whole_modules": 4,
+        "unique_primary_passed": 246,
+        "failed": 0,
+        "skipped": 0,
+        "returncode": 0,
+        "installed_origin_checks": 4,
+        "python_files_per_child": 482,
+        "complete_collections_and_strict_receipts_agree": true,
+        "source_donor_exact_node_set_match": true,
+        "node_set_sha256": "25980cac5befb060fded843dc6b335de2686da5180a029d865a4cc56709e500b",
+        "source_donor_logs": {
+          "/workspace/scratch/65d05310cdc5/evidence-temp/res01-named-final-boundary-reception/fixed-source.log": {
+            "bytes": 36022,
+            "sha256": "ea1af6cbdab960c722a654a814382b5860390d715b9e1b1ee2c6ed11abde36a7"
+          }
+        },
+        "log": {
+          "bytes": 36595,
+          "sha256": "b079716926fd376a277bf45a5e01bd1fe96d406b81578db28add36e4abd807b4"
+        },
+        "compressed_log": {
+          "bytes": 3585,
+          "sha256": "0bb4960528a9e49cc4a4d281a48fbab8acd571e5c684265443272d8e14cab6f0"
+        },
+        "receipt_json": {
+          "bytes": 77950,
+          "sha256": "8c5540da83e8e1bd012a116f3cdb3e36a408e2dcd002fc33d0b2434746095c84"
+        },
+        "lossless_gzip_and_packet_copy_verified": true,
+        "input_files": 572,
+        "modules": [
+          {
+            "suite": "tests/audio/test_res01_named_openvoice_output_authority.py",
+            "collected": 31,
+            "primary_passed": 31,
+            "distinct_node_set_sha256": "c0974c9d40e1c8965bb55bb243f6e5f50cbdb797e348a87c93f0917abe2d175c",
+            "installed_python_files_checked": 482,
+            "test_blob": "c99d7911853ae61bbcbfe12afbbbc7aff7ec15f2",
+            "test_blob_equals_source_donor": "4d2ebcfc4291616c76bebe4713ce94566f503c40"
+          },
+          {
+            "suite": "tests/audio/test_openvoice_pcm_output.py",
+            "collected": 73,
+            "primary_passed": 73,
+            "distinct_node_set_sha256": "44c3a4ab0d88998cefe6c523b1d8a73559ba9a8289462f487b4641afb7b04a29",
+            "installed_python_files_checked": 482,
+            "test_blob": "b877cbbd3f171c3d84055a9c56d36cae8bab7814",
+            "test_blob_equals_source_donor": "4d2ebcfc4291616c76bebe4713ce94566f503c40"
+          },
+          {
+            "suite": "tests/audio/test_openvoice_reference_signal.py",
+            "collected": 115,
+            "primary_passed": 115,
+            "distinct_node_set_sha256": "dedf121498fa5c132950a713ac3809009db9dca6aea6456222d522ff96a4e1a5",
+            "installed_python_files_checked": 482,
+            "test_blob": "e2bf254eebcc1c9140ce86d0864f0125f2118614",
+            "test_blob_equals_source_donor": "4d2ebcfc4291616c76bebe4713ce94566f503c40"
+          },
+          {
+            "suite": "tests/packaging/test_installed_bulk_qualification.py",
+            "collected": 27,
+            "primary_passed": 27,
+            "distinct_node_set_sha256": "056de30d2831874be15e7f7378c83c5790af3f9c71c6d48462fa9500089d263f",
+            "installed_python_files_checked": 482,
+            "test_blob": "7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7",
+            "test_blob_equals_source_donor": "4d2ebcfc4291616c76bebe4713ce94566f503c40"
+          }
+        ],
+        "jobs": 1,
+        "allow_loopback": false,
+        "elapsed_seconds": 10.41844067999773
+      }
+    }
+  },
+  "input_integrity": {
+    "distinct_paths": 606,
+    "common_paths_each_phase": 568,
+    "phase_specific_test_paths": 38,
+    "phase_maps_cover_complete_committed_src_bootstrap_all_conftests_selected_tests_and_guards": true,
+    "shared_hashes_equal_across_phases": true,
+    "all_observed_hashes_match_actual_committed_git_blobs": true,
+    "before_after_scope": "Each original phase receipt records before/after equality and empty source_changes. The retained driver enforces both filesystem SHA256 equality and Git diff/untracked guards; reviewer independently bound the complete maps to actual034 objects.",
+    "combined_input_map_gzip": {
+      "bytes": 29924,
+      "sha256": "2518161580b0aa3be622f3a587b8945567329303fb64c842c3127d02aec1ff89"
+    },
+    "combined_input_map_decoded_sha256": "07b5fa74408bc2706052d860406a6c0b96e1934d2c594e340e722513b402789a",
+    "ci_check_blob": "daae210d5b34f516da18a874d323db65fcafeb25",
+    "ci_check_identity_guard": "Before pytest in each isolated installed child, both real package roots must differ from source and every declared Python file set and SHA256 must match. The 38 raw receipts occur once per complete module.",
+    "command_policy": "All phases use -I -B -X utf8 and --installed; full module selectors; offline jobs2, loopback jobs2, audio jobs1; only four approved loopback modules enable loopback. No custom budget or retry flags."
+  },
+  "wheel_and_installed_bytes": {
+    "wheel": "/workspace/scratch/65d05310cdc5/installed-034eccee-qualification/dist/universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "bytes": 2818108,
+    "sha256": "9eeb0f0ce8b634e3a58c76c17dfc0bf7b9977b3a34e4689a88c418ffd35df2e0",
+    "source_wheel_verifier_readback": {
+      "bytes": 353,
+      "sha256": "9da04804af272eda553b6b59d20205afc3e048ae1320e19237e4e2fda1226e98"
+    },
+    "pure_file_and_Git_verifier_no_build": true,
+    "payload_files": 554,
+    "runtime_python_files": 482,
+    "current_installed_554_payload_files_byte_equal_to_preserved_wheel": true,
+    "current_installed_python_inventory_exact": true,
+    "isolated_origin_modules": 14,
+    "all_14_origin_paths_and_bytes_match_wheel_and_committed_source": true,
+    "private_reader_helper_included": true,
+    "dependencies": {
+      "numpy": "2.3.5",
+      "pytest": "9.0.2",
+      "reportlab": "4.4.9"
+    }
+  },
+  "aggregate_readback": {
+    "path": "/workspace/scratch/65d05310cdc5/evidence-temp/final-history-voice-20261205/installed-composite-034eccee-packet/qualification.json",
+    "bytes": 3358,
+    "sha256": "83f99406deb417a6ec41717c7fa94d06d373daca9bb93079bd1d14bd71b2e485",
+    "counts_exits_elapsed_source_wheel_and_snapshot_match_actual_evidence": true
+  },
+  "packet_manifest_identity_only": {
+    "path": "/workspace/scratch/65d05310cdc5/evidence-temp/final-history-voice-20261205/installed-composite-034eccee-packet/manifest.json",
+    "bytes": 6407,
+    "sha256": "25913efddbbb0434b7b68941b71b062d28c922cbd28a5f62a4795423121fcac1",
+    "scope": "Manifest-wide/archive/publication review belongs to release_state; this review covers actual execution, copied phase evidence and input/wheel bindings."
+  },
+  "all_existing_raw_and_packet_files_rehashed_unchanged": 80,
+  "prior_interruption": {
+    "source": "feff0451cb277d5d5f12ec316d289d80d02bed71",
+    "session": 64728,
+    "build": "STARTED_OUTCOME_UNKNOWN",
+    "post_recovery": "Original root temporary source/env/evidence paths absent",
+    "installed_tests": "NOT_STARTED",
+    "new_source_is_distinct_current_composite": true
+  },
+  "limitations": {
+    "new_source_union_run": "NOT_RUN; retained donor source results remain separate.",
+    "windows_full_bulk_6806": "DECLARED_ONLY_NOT_RUN",
+    "windows_installer_native_models_physical_playback_or_whole_product": "NOT_ACCEPTED_BY_THIS_SCOPED_LINUX_GATE",
+    "execution_history": "The lost feff64728 build remains UNKNOWN, installed NOT_STARTED; this completed034 execution is distinct.",
+    "review_tests_or_builds": "NONE"
+  },
+  "review_preflight_correction": "The initial read-only audit assertion treated combined-inputs.json as a bare file map. Its actual envelope is {source_commit, files}; both fields are now checked explicitly. Original evidence, product and tests were not modified or executed.",
+  "blocking_findings": [],
+  "review_driver": {
+    "bytes": 20076,
+    "sha256": "39eec12528a85bc719034b25fb1e7042769c2f50c232e4c14069d6d899907652"
+  }
+}

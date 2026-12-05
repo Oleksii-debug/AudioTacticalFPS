@@ -1,0 +1,157 @@
+{
+  "schema": "res01-named-boundary-independent-review/1",
+  "verdict": "APPROVE_SOURCE_AND_RETAINED_EXECUTION_EVIDENCE",
+  "reviewed_at_utc": "2026-12-05T00:32:01.191767+00:00",
+  "source_commit": "4d2ebcfc4291616c76bebe4713ce94566f503c40",
+  "source_tree": "4bb790763a787da98c1268db5812e361e0745268",
+  "parent": "730934e44f4761453443677a36336aaf78c03c84",
+  "donor": "2adac96b248a8069cb4827fdd2613ec084357b9d",
+  "six_changed_paths_and_exact_bindings": [
+    {
+      "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+      "bytes": 12619,
+      "sha256": "2e6b499f29b8a08b60ae35abfbc358c4f7d7102dc75b19b814e6fc9ed56946b0",
+      "git_blob": "f3f42feb5e955a5534b5458d29f13a493dbaffe5"
+    },
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "bytes": 52800,
+      "sha256": "9c0c47094f64a15b4df47e26d8aeb5cc43b549b01e99ab977b39edfeb07cf542",
+      "git_blob": "cdd50bb77bef9c8c429a82d0174738951144a9f6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "bytes": 18800,
+      "sha256": "cc7d063c6f8f44d92533fb58ec93d11b2d9224bbf7da5dbd72226d30fe516d54",
+      "git_blob": "84f248d818e1022197814270a25f9a22747ac0c6",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_openvoice_pcm_output.py",
+      "bytes": 5898,
+      "sha256": "d6d29f4c2fbf404ea1a4730f99ca84341d8b83f149a0304d568035c96ac2ab25",
+      "git_blob": "b877cbbd3f171c3d84055a9c56d36cae8bab7814",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_openvoice_reference_signal.py",
+      "bytes": 4015,
+      "sha256": "8f6a7b55d68e7a4f45aebafcfb0b98459ee4786f6001bd04d2a0b58fd61df4c5",
+      "git_blob": "e2bf254eebcc1c9140ce86d0864f0125f2118614",
+      "exact_donor_blob": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res01_named_openvoice_output_authority.py",
+      "bytes": 11547,
+      "sha256": "0930d35b3f9b3df085c6b5e67055cb38189ddba3eedfc44d2d56daa62535fb0b",
+      "git_blob": "c99d7911853ae61bbcbfe12afbbbc7aff7ec15f2",
+      "exact_donor_blob": true
+    }
+  ],
+  "runtime_review": [
+    "Native ChangeTime captured with the retained admitted reader.",
+    "Late cancellation is checked before fresh identity and ChangeTime.",
+    "Existing publisher probes revalidate after fsync and before no-replace publication.",
+    "Foreign destination and original Stop precedence remain.",
+    "Cache revision6 prevents reusing older admission behavior."
+  ],
+  "source_execution": {
+    "whole_modules": 4,
+    "distinct_parent_cases": 246,
+    "failed": 0,
+    "skipped": 0,
+    "module_cases": {
+      "tests/audio/test_openvoice_pcm_output.py": 73,
+      "tests/audio/test_openvoice_reference_signal.py": 115,
+      "tests/audio/test_res01_named_openvoice_output_authority.py": 31,
+      "tests/packaging/test_installed_bulk_qualification.py": 27
+    },
+    "log_bytes": 36022,
+    "log_sha256": "ea1af6cbdab960c722a654a814382b5860390d715b9e1b1ee2c6ed11abde36a7",
+    "ordinary_source_mode": true,
+    "harness_blob": "daae210d5b34f516da18a874d323db65fcafeb25",
+    "budgets_unchanged": true
+  },
+  "negative_control": {
+    "cases": 6,
+    "expected_failures": 6,
+    "errors": 0,
+    "skips": 0,
+    "all_failures_are_missing_rejection": true,
+    "runtime_blob": "b78b601c450c46d2dbf6f9152d8dc7b6aa3a664f",
+    "runtime_bytes_unchanged": true,
+    "baseline_log_sha256": "31bd0e781d70d962a90d6b8dabb8ea2ec55ffc59c06e605c7f34082a79fc9e43",
+    "junit_sha256": "62dede503ea6b43b08f9a67a38879fa72248777c32be8e5ec29c215ef8524c47",
+    "six_original_mutated_wavs_verified": true,
+    "symlink_current_alias_not_counted_again": true
+  },
+  "origin_observation": {
+    "scope": "Separate natural collection-only child, not another test execution or per-child audit.",
+    "cases_collected": 219,
+    "source_cache_revision": 6,
+    "distinct_installed730_cache_revision": 5,
+    "sha256": "309237358687c6ecb5ecebd8f8959ff3d8c0b5f9ef912f5e3b44b4472dc227e5"
+  },
+  "preservation": {
+    "controller_inverse_byte_exact": true,
+    "workflow_single_pin_inverse_byte_exact": true,
+    "all_other_Git_paths_unchanged": true,
+    "expected_bulk": {
+      "A": 6685,
+      "B": 118,
+      "total": 6803,
+      "python_files": 482
+    },
+    "full_bulk_execution": "NOT_RUN"
+  },
+  "publication_packet": {
+    "payload_files": 25,
+    "all_payload_sizes_hashes_verified": true,
+    "manifest_sha256": "1ce442381e3eee01e3774d39d970f2f767845eaf1ea7d5af7889c8cffc834f92",
+    "compressed_logs_lossless": [
+      {
+        "raw_path": "baseline.log",
+        "raw_bytes": 157800,
+        "raw_sha256": "31bd0e781d70d962a90d6b8dabb8ea2ec55ffc59c06e605c7f34082a79fc9e43",
+        "compressed_path": "baseline.log.gz",
+        "compressed_bytes": 13127,
+        "compressed_sha256": "415a78b246ce89e5c7cdd1c62d00ec93239b9d94b4c7ce682ca57ab7e8ba9483",
+        "lossless_readback": true,
+        "mtime": 0
+      },
+      {
+        "raw_path": "fixed-source.log",
+        "raw_bytes": 36022,
+        "raw_sha256": "ea1af6cbdab960c722a654a814382b5860390d715b9e1b1ee2c6ed11abde36a7",
+        "compressed_path": "fixed-source.log.gz",
+        "compressed_bytes": 3524,
+        "compressed_sha256": "bcdd3681ba04c6468e6b812b26d6e091d73a8a2e30aa16b7378519293aeec335",
+        "lossless_readback": true,
+        "mtime": 0
+      },
+      {
+        "raw_path": "source-origin-collection.log",
+        "raw_bytes": 21678,
+        "raw_sha256": "9cf9ea43dfb4840eb2150ec165938775bdf9e37297beb497aeddf06253b53f16",
+        "compressed_path": "source-origin-collection.log.gz",
+        "compressed_bytes": 1361,
+        "compressed_sha256": "cbd07f329bc046c1ea987965bb867e016a8c08bb5d06757717e515af381bb806",
+        "lossless_readback": true,
+        "mtime": 0
+      }
+    ]
+  },
+  "outage_history": {
+    "initial_source_review_completed": true,
+    "mechanical_closeout_initially_incomplete": true,
+    "recovered_from_retained_workspace_Git_and_original_logs": true,
+    "original_logs_or_results_reconstructed": false,
+    "product_tests_rerun": false,
+    "lost_external_worktree_recreated": false
+  },
+  "findings": [],
+  "new_installed_wheel": "NOT_RUN",
+  "native_windows": "NOT_RUN",
+  "model_inference": "NOT_RUN",
+  "remote_mutations": false
+}
