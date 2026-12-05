@@ -36,8 +36,15 @@ class ObservedRegistry:
         return getattr(self.registry, name)
 
     def synthesize(self, text, output, **settings):
+        return self._observe(self.registry.synthesize, text, output, **settings)
+
+    def synthesize_admitted(self, text, output, *, resource_lease, **settings):
+        return self._observe(self.registry.synthesize_admitted, text, output,
+                             resource_lease=resource_lease, **settings)
+
+    def _observe(self, synthesize, text, output, **settings):
         started = time.monotonic()
-        result = self.registry.synthesize(text, output, **settings)
+        result = synthesize(text, output, **settings)
         self.calls.append({'text_sha256': hashlib.sha256(text.encode()).hexdigest(),
                            'voice': settings['voice'], 'language': settings['language'],
                            'pcm_sha256': sha(output), 'elapsed_seconds': time.monotonic() - started})
