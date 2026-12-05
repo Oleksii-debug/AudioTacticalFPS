@@ -1,0 +1,53 @@
+name: Retire finite superseded queued heavy checks
+
+on:
+  push:
+    branches:
+      - 'evidence/retire-finite-queued-heavy-20261205'
+
+permissions:
+  contents: read
+
+# This isolated operational control has no product qualification claim.
+# Only freshly reviewed members of the original finite227 table may appear.
+# Exact old-SHA groups exclude current-source, owner, consumer and native gates.
+# Protected3045Studio and all original/current keepers remain outside this matrix.
+# A later step cannot guard admission-time cancellation: primary group/run/job
+# checks are performed immediately before creating this branch, with receipts.
+concurrency:
+  group: resonance-finite-heavy-retirement-${{ github.run_id }}-${{ github.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  retire:
+    name: Retire obsolete queued run ${{ matrix.run_id }}
+    if: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-queued-heavy-20261205' && github.run_attempt == 1 && github.event.created == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"run_id":47570540479,"source":"12293574091fe14989a9d3983ca8b82b1b924b8a","group":"carr-managed-update-Oleksii-debug/AudioTacticalFPS-12293574091fe14989a9d3983ca8b82b1b924b8a","keeper_run":47577305205},{"run_id":47570540542,"source":"12293574091fe14989a9d3983ca8b82b1b924b8a","group":"carr-audio-12293574091fe14989a9d3983ca8b82b1b924b8a","keeper_run":47577305152},{"run_id":47570540529,"source":"12293574091fe14989a9d3983ca8b82b1b924b8a","group":"carr-sync-12293574091fe14989a9d3983ca8b82b1b924b8a","keeper_run":47577305166},{"run_id":47570540496,"source":"12293574091fe14989a9d3983ca8b82b1b924b8a","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-12293574091fe14989a9d3983ca8b82b1b924b8a","keeper_run":47577305150},{"run_id":47570361134,"source":"ead5586f6b3a7cb904fe3bc502df76712cf8924c","group":"carr-sync-ead5586f6b3a7cb904fe3bc502df76712cf8924c","keeper_run":47577305166},{"run_id":47570360992,"source":"ead5586f6b3a7cb904fe3bc502df76712cf8924c","group":"carr-audio-ead5586f6b3a7cb904fe3bc502df76712cf8924c","keeper_run":47577305152},{"run_id":47570361007,"source":"ead5586f6b3a7cb904fe3bc502df76712cf8924c","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-ead5586f6b3a7cb904fe3bc502df76712cf8924c","keeper_run":47577305150},{"run_id":47570361064,"source":"ead5586f6b3a7cb904fe3bc502df76712cf8924c","group":"carr-managed-update-Oleksii-debug/AudioTacticalFPS-ead5586f6b3a7cb904fe3bc502df76712cf8924c","keeper_run":47577305205},{"run_id":47570017180,"source":"d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9","group":"carr-sync-d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9","keeper_run":47577305166},{"run_id":47570017158,"source":"d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9","group":"carr-audio-d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9","keeper_run":47577305152},{"run_id":47570017182,"source":"d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9","keeper_run":47577305150},{"run_id":47569620688,"source":"c41523674befb9baf807dc4c47c1b792a1d091b3","group":"carr-audio-c41523674befb9baf807dc4c47c1b792a1d091b3","keeper_run":47577305152},{"run_id":47569620702,"source":"c41523674befb9baf807dc4c47c1b792a1d091b3","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-c41523674befb9baf807dc4c47c1b792a1d091b3","keeper_run":47577305150},{"run_id":47569455262,"source":"82202bd716ecf143432906a4678e6fd21926a745","group":"carr-audio-82202bd716ecf143432906a4678e6fd21926a745","keeper_run":47577305152},{"run_id":47569455305,"source":"82202bd716ecf143432906a4678e6fd21926a745","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-82202bd716ecf143432906a4678e6fd21926a745","keeper_run":47577305150},{"run_id":47569301013,"source":"a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81","group":"carr-audio-a78d77b32ff54dd135ecddcf4c07fbbd10ec2f81","keeper_run":47577305152},{"run_id":47569193205,"source":"5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3","group":"carr-audio-5fe2441ce0126c24b3a492b33212c8f3d7d7bdb3","keeper_run":47577305152},{"run_id":47568921743,"source":"9d9b4bf0aadbd4f932ec9540bb4baafb0decd554","group":"carr-audio-9d9b4bf0aadbd4f932ec9540bb4baafb0decd554","keeper_run":47577305152}]
+    concurrency:
+      group: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-queued-heavy-20261205' && github.run_attempt == 1 && github.event.created == true && matrix.group || format('resonance-retirement-inert-{0}-{1}-{2}', github.run_id, github.run_attempt, matrix.run_id) }}
+      cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-queued-heavy-20261205' && github.run_attempt == 1 && github.event.created == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Record ordinary retirement request without a product PASS
+        shell: bash
+        env:
+          RETIRED_RUN: ${{ matrix.run_id }}
+          RETIRED_SOURCE: ${{ matrix.source }}
+          PRESERVED_RUN: ${{ matrix.keeper_run }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          print(json.dumps({
+              "operation": "ordinary same-group cancellation request",
+              "target_run": int(os.environ["RETIRED_RUN"]),
+              "target_source": os.environ["RETIRED_SOURCE"],
+              "preserved_run": int(os.environ["PRESERVED_RUN"]),
+              "qualification_claim": "none",
+              "completion": "requires independent original-run status readback"
+          }), flush=True)
+          PY
