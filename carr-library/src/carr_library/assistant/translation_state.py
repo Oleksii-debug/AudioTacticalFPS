@@ -113,15 +113,11 @@ def job_parts(value):
                           splitter=job_splitter(value))
 
 
-def rendered_translation(value, *, cancelled=lambda: False):
-    """Assemble a validated checkpoint's accepted prefix without changing it."""
-    from .translation_structure import join_translation_chunks, section_parts
+def translation_chunk_boundaries(value, *, cancelled=lambda: False):
+    """Identify exact section starts and retained inter-document separators."""
+    from .translation_structure import section_parts
     if cancelled():
         raise InterruptedError('Translation document validation cancelled.')
-    parts, _ = job_parts(value)
-    receipts = value['receipts']
-    if len(receipts) > len(parts):
-        raise ValueError('The translated chunk inventory does not match its source.')
     boundaries = set()
     document = value.get('structure')
     if document is not None:
@@ -138,6 +134,19 @@ def rendered_translation(value, *, cancelled=lambda: False):
                     raise InterruptedError('Translation document validation cancelled.')
                 boundaries.add(cursor)
                 cursor += len(section_parts(section, splitter=splitter))
+    return boundaries
+
+
+def rendered_translation(value, *, cancelled=lambda: False):
+    """Assemble a validated checkpoint's accepted prefix without changing it."""
+    from .translation_structure import join_translation_chunks
+    if cancelled():
+        raise InterruptedError('Translation document validation cancelled.')
+    parts, _ = job_parts(value)
+    receipts = value['receipts']
+    if len(receipts) > len(parts):
+        raise ValueError('The translated chunk inventory does not match its source.')
+    boundaries = translation_chunk_boundaries(value, cancelled=cancelled)
     return join_translation_chunks(parts[:len(receipts)], [row['text'] for row in receipts],
                                    boundaries=boundaries, cancelled=cancelled)
 

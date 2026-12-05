@@ -1,0 +1,155 @@
+{
+  "status": "DONE_SOURCE_AND_INSTALLED_EXECUTION; FINAL_RAW_AUDIT_PENDING_ENVIRONMENT_RECOVERY",
+  "source_commit": "5283965573ad6b4afc967fdbb3a78fe91d622d9a",
+  "source_tree": "c18ed5f2ed764cb117a94eb6556e67f141b22401",
+  "canonical_base": "91bdec2d76a6f314b87238a5a1bd32863c5cdec6",
+  "evidence_authority": "Execution agents completed and wrote frozen receipts before the environment disconnected. This checkpoint preserves their recorded outcomes and exact hashes; it is not the unfinished independent raw-evidence audit.",
+  "source": {
+    "status": "PASS",
+    "whole_modules": 105,
+    "ordinary_modules": 104,
+    "ordinary_pass": 3471,
+    "tls_modules": 1,
+    "tls_pass": 33,
+    "distinct_pass": 3504,
+    "failed": 0,
+    "skipped": 0,
+    "exit_codes": [
+      0,
+      0
+    ],
+    "git_bound_inputs": 2743,
+    "inputs_unchanged": true,
+    "summary_sha256": "a1f767655b92361c9206afc0845937327b1a1d917fa012c01ed62712e9bc8bd6",
+    "ordinary_log_sha256": "aa1431d3a341fe96f2aa40e5c4f4aa7e71338b15cd6c05d0b4a6e67c478c009d",
+    "tls_log_sha256": "069e10f6061674986c726e407825f2927d9dedd8c1f8463a37b2b415856aa486"
+  },
+  "installed": {
+    "status": "PASS",
+    "whole_modules": 105,
+    "ordinary_modules": 104,
+    "ordinary_pass": 3471,
+    "tls_modules": 1,
+    "tls_pass": 33,
+    "distinct_pass": 3504,
+    "failed": 0,
+    "skipped": 0,
+    "exit_codes": [
+      0,
+      0
+    ],
+    "git_bound_inputs": 2743,
+    "inputs_unchanged": true,
+    "payload_files": 554,
+    "python_files": 482,
+    "wheel_sha256": "ac630c21f619c6e89e3f564ea89b60105f332f919c09222e6276f0e7bca0bca3",
+    "primary_log_sha256": "bc80c2ee0177cfb13ea74f5d71d74f883ebf9f6cec38536b3b3b71064e898463",
+    "automatic_origin_audit": "PASS",
+    "process_receipts": 310,
+    "pytest_parents": 105,
+    "sqlite_death_children": 9,
+    "observed_production_modules": 253,
+    "https_worker_launches": 125,
+    "all_https_launches_match_observed_child_parent_pid_argv_and_installed_main": true,
+    "ui_source_read_compile_cases": 23,
+    "application_prebinding": false
+  },
+  "independent_reviews": {
+    "source_ports": "APPROVE before publication",
+    "owner_workflow": "APPROVE by two reviewers",
+    "controller_pins": "APPROVE",
+    "installed_driver_and_tls_observer": "APPROVE",
+    "installed_driver_review_sha256": "19cdbc8546b58a68673153e3bd48e3c6c14094b4dd2faa0fa625b7458311af7d",
+    "published_input_binding": "PASS",
+    "published_input_binding_sha256": "b44ed289da87659e8bfe1a357f46591741ff6cbe2f14cefe35754d0fc751433b",
+    "final_exact_node_parity": "NOT_RUN",
+    "final_raw_outcome_audit": "NOT_RUN",
+    "final_approval_receipt_created": false
+  },
+  "bounded_current_gates": {
+    "translation_bookmarks": {
+      "modules": 14,
+      "passed": 367,
+      "log_sha256": "162c042ab853d46dd4a715c7b5fc105c6eb79d543203e084725d12679b724542"
+    },
+    "media": {
+      "modules": 5,
+      "passed": 101,
+      "log_sha256": "9ad4889eb113938acf206f88b4637014ff1fc80e76fb1a96d90b0560d46ee608"
+    },
+    "transcript": {
+      "modules": 8,
+      "passed": 244,
+      "log_sha256": "23c9cc1b6cd0a41bf0c6f9dea99ab165b934a8ff424ea5fb6f8d00631aa097de"
+    },
+    "security": {
+      "modules": 8,
+      "passed": 279
+    },
+    "res07_reports": {
+      "modules": 7,
+      "passed": 260,
+      "subtest_reports_separate": 82,
+      "log_sha256": "a0b9a07c06534a91cdffa60d7fae66f74e104c7360ef7e9edbdd3471b3aa18d8"
+    },
+    "controllers": {
+      "modules": 3,
+      "passed": 100,
+      "log_sha256": "1ab2482cbea9a4e7cb712ac0a1fb59b8503996f22268b03a4be00221634ba14f"
+    },
+    "counting": "Overlapping component results are not added to the3504 runtime inventory."
+  },
+  "owner_requirements": {
+    "ordinary_source_modules": 103,
+    "ordinary_installed_modules": 125,
+    "loopback_modules_each": 4,
+    "bulk_a": 6668,
+    "bulk_b": 121,
+    "bulk_total": 6789,
+    "bulk_execution_status": "NOT_RUN for this composition",
+    "runtime_python_files": 482,
+    "trusted_client_dependencies": "Existing hash-locked source acquisition and offline installed component-test overlay; no claim the base distribution acquired this optional extra."
+  },
+  "outage": {
+    "state": "OFFLINE",
+    "after_tests_and_receipt_writes": true,
+    "error": "exec-server transport disconnected; failed to resume exec-server session; recovery timed out after45s",
+    "final_audit_process_created": false,
+    "primary_archive_persistence_for_528": "PENDING; primary files remain only in offline execution environment",
+    "historical22fe_archive": "Already durable in19eba5668e4c9acf6f84cf4c437116c566998c44 and this branch;305 primary files verified."
+  },
+  "resume": {
+    "canonical_checkout": "/tmp/resonance-late-final-convergence",
+    "source_evidence": "/tmp/resonance-final-composed-source-evidence",
+    "installed_evidence": "/tmp/resonance-converged-final-installed-validation",
+    "component_evidence": "/tmp/resonance-late-final-convergence-evidence",
+    "media_evidence": "/tmp/resonance-final-media-budget-evidence",
+    "audit_script": "/tmp/resonance-final-composed-source-evidence/independent_review.py",
+    "action": "First inspect retained files and actual command state. Run the prepared read-only audit once, archive all raw evidence, verify hashes/readback, then record its actual verdict. Do not repeat completed product tests merely because the transport dropped. If primary evidence is lost, explicitly retain this reported execution history and requalify exact source as a new run without relabeling."
+  },
+  "cloud_receiver": {
+    "base": "016b36f80149c2f756538dbb7f9a535512d5008a",
+    "prepared_prs": [
+      2151,
+      2181,
+      2183,
+      2185,
+      2200
+    ],
+    "checkout": "/tmp/resonance-cloud-final-boundaries",
+    "patch_process_session": 73199,
+    "patch_completion": "NOT_CONFIRMED",
+    "candidate_tree": "NOT_CONFIRMED",
+    "execution": "NOT_RUN",
+    "modules_present": 26,
+    "ordinary_modules": 25,
+    "tls_modules": 1,
+    "absent_canonical_only_module": "tests/assistant/test_translation_checkpoint_validation.py",
+    "action": "Inspect partial state before any repeated patch. Exact cloud receiving tests remain separate from canonical3504."
+  },
+  "limits": [
+    "No Windows/native owner ZIP success is claimed by Linux source/installed execution.",
+    "Physical playback, manual NVDA, model/acoustic/linguistic quality, all135 languages and whole-product FINAL remain separate acceptance conditions.",
+    "Matching totals alone do not substitute for the pending independent exact-node/raw-evidence comparison."
+  ]
+}
