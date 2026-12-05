@@ -1,3 +1,17 @@
+# Current finite owner allocation
+
+DONE: the generator now admits the exact original assistant21/literal28 additions followed by the26 explicitly approved modules from PR2227 comment7445904582, preserving their exact order and blob identities. Current generator SHA256:202603ca31027b9ac9626edcbc130f02d9817781f6807fece4dce062ad5fb672.
+
+Actual mechanical validation compiled both the generator and its embedded binder, transformed the original owner workflow from270/300 to298/328 distinct ordinary selectors, verified every original ordered prefix, and reconstructed the original workflow byte for byte with the inverse. The23 owner steps and all resource/time budgets remain. This is transformation validation; actual current binder/owner execution remains NOT_RUN.
+
+The new26 entries intentionally declare no executed-case counts. Focused69 remains exactly3566, preserving original3441 plus reviewed103+22 and all36 existing per-module guards. Runtime/source pins must be re-read from actual final S after receiving; a stale or changed named postimage is refused.
+
+The original fixed collection request and historical/additional IDs are preserved in recovered-original-case-and-selection-evidence.json. The existing14ff worker owns the ONE current-source product/external collection. No competing collection, producer, consumer, native diagnostic or release ref is activated by this evidence branch.
+
+## Historical checkpoint at fecc872d
+
+The following records refer to the unchanged older generator at fecc872d6391805cd07792fbba522be63a115478, before the explicitly approved26-module allocation.
+
 # Reviewed owner successor generator — preserved checkpoint
 
 DONE: exact independently reviewed generator, SHA256 7c661c42490607b5e1ce7f069d057785aa27cbecbc97c030058382c38c022e86.
