@@ -1,0 +1,295 @@
+{
+  "schema": "resonance.final-routes.windows-source-admission/1",
+  "status": "PASS",
+  "observed_at_utc": "2026-12-05 22:11:02 UTC",
+  "source": {
+    "pure_commit": "df697458bb960b8977c3b995e2df5270b8b117dd",
+    "pure_tree": "69dcd20e69ada5f19d1f834724063b47a9e8a813",
+    "control_commit": "251b0758cecdff799e7921a1883e8ed8621ca38e",
+    "control_tree": "d9411a44d0225323bd9db2a100c1b86678d3d463",
+    "control_parents": [
+      "df697458bb960b8977c3b995e2df5270b8b117dd"
+    ],
+    "product_subtree": "cfe656eee3bcbe0468dda11d5fd4399960eab77f",
+    "product_subtree_identical": true,
+    "changed_paths": [
+      {
+        "path": ".github/workflows/res06-composed-source.yml",
+        "sha": "f3ca33388a836556936d0f98ceb1e0caca676288",
+        "additions": 10,
+        "deletions": 0,
+        "patch": "@@ -100,6 +100,16 @@ jobs:\n             tests/assistant/test_res06_voice_result_budget.py \\\n             tests/assistant/test_res06_workflow_batch_budget.py \\\n             tests/assistant/test_typed_local_tools.py \\\n+            tests/assistant/test_library_search_pages.py \\\n+            tests/assistant/test_local_assistant.py \\\n+            tests/assistant/test_workflow_templates.py \\\n+            tests/assistant/test_canonical_backup.py \\\n+            tests/assistant/test_local_llm.py \\\n+            tests/assistant/test_execution_deadline.py \\\n+            tests/search/test_source_pagination.py \\\n+            tests/language_qualification/test_catalog.py \\\n+            tests/language_qualification/test_ui.py \\\n+            tests/language_qualification/test_res15_language_boundary.py \\\n             tests/test_res06_effect_handoff.py \\\n             tests/test_res06_studio_result_callback.py \\\n             tests/test_res06_studio_result_reopen.py \\"
+      }
+    ]
+  },
+  "execution": {
+    "run_id": 47568852451,
+    "job_id": 145826767488,
+    "run_attempt": 1,
+    "runner": "windows-2022",
+    "python": "3.11.9",
+    "pytest": "9.0.2",
+    "status": "completed",
+    "conclusion": "success",
+    "offline": {
+      "whole_modules": 23,
+      "passed": 548
+    },
+    "loopback": {
+      "whole_modules": 1,
+      "passed": 20
+    },
+    "whole_modules": 24,
+    "passed": 568,
+    "failed": 0,
+    "skipped": 0,
+    "unique_executed_case_ids": 568,
+    "all_per_module_case_counts_equal_strict_receipts": true,
+    "all_pytest_exit_codes": 0,
+    "strict_suites": [
+      {
+        "module": "tests/assistant/test_res06_local_path_prefix.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.94
+      },
+      {
+        "module": "tests/assistant/test_res06_studio_snapshot_boundary.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.88
+      },
+      {
+        "module": "tests/assistant/test_res06_submit_snapshot.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.61
+      },
+      {
+        "module": "tests/assistant/test_res06_voice_result_budget.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.61
+      },
+      {
+        "module": "tests/assistant/test_res06_workflow_batch_budget.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.64
+      },
+      {
+        "module": "tests/assistant/test_res06_completion_marker.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 5.03
+      },
+      {
+        "module": "tests/assistant/test_typed_local_tools.py",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 26.64
+      },
+      {
+        "module": "tests/assistant/test_local_assistant.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 12.5
+      },
+      {
+        "module": "tests/assistant/test_library_search_pages.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 39.39
+      },
+      {
+        "module": "tests/assistant/test_canonical_backup.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 29.02
+      },
+      {
+        "module": "tests/assistant/test_workflow_templates.py",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 41.2
+      },
+      {
+        "module": "tests/assistant/test_execution_deadline.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 4.84
+      },
+      {
+        "module": "tests/assistant/test_local_llm.py",
+        "passed": 124,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 28.78
+      },
+      {
+        "module": "tests/language_qualification/test_catalog.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.72
+      },
+      {
+        "module": "tests/language_qualification/test_ui.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.95
+      },
+      {
+        "module": "tests/language_qualification/test_res15_language_boundary.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.91
+      },
+      {
+        "module": "tests/test_res06_effect_handoff.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.69
+      },
+      {
+        "module": "tests/test_res06_studio_result_callback.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.83
+      },
+      {
+        "module": "tests/test_res06_studio_result_reopen.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.58
+      },
+      {
+        "module": "tests/assistant/test_res06_local_step_schema.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.62
+      },
+      {
+        "module": "tests/assistant/test_res06_guided_editable.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.88
+      },
+      {
+        "module": "tests/assistant/test_res06_direct_operation_receipt.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.78
+      },
+      {
+        "module": "tests/search/test_source_pagination.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 37.84
+      },
+      {
+        "module": "tests/assistant/test_res06_durable_review_handoff.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 6.7
+      }
+    ],
+    "language_subset": {
+      "catalog": 32,
+      "ui": 14,
+      "boundary": 11,
+      "passed": 57
+    }
+  },
+  "artifact": {
+    "id": 15955597065,
+    "file": "original-artifact.zip",
+    "bytes": 15468,
+    "sha256": "94588be3739f752105e8bf7748aa5953a18600cfc4adebf3c64fd63f3391e1b7",
+    "members": 5,
+    "all_crc_valid": true,
+    "original_tested_commit_and_tree_verified": true
+  },
+  "fresh_job_log": {
+    "file": "windows-job-145826767488-api.log",
+    "bytes": 182074,
+    "sha256": "853b1d721180a9cbace676a3966dcbd684be08389ddda9e6a735f05607b6adda",
+    "utf8_bom": true,
+    "crlf_pairs": 1508,
+    "bare_lf": 2,
+    "preservation": "Fresh complete GitHub API decoded text saved as UTF-8 without changing BOM or line endings. Earlier LF-normalized working copy is not used as primary evidence."
+  },
+  "node_id_reconciliation": {
+    "file": "node-id-reconciliation.json",
+    "naive_count": 565,
+    "correct_count": 568,
+    "reason": "Three lines use horizontal alignment padding after PASSED; a pattern requiring exactly one space omitted them. No missing test execution or embedded-CR parameter IDs were involved.",
+    "padded_cases": [
+      "tests/test_res06_effect_handoff.py::test_defaults",
+      "tests/test_res06_effect_handoff.py::test_master_target",
+      "tests/test_res06_effect_handoff.py::test_cancel_at_entry"
+    ]
+  },
+  "separate_scopes": {
+    "linux_sibling": {
+      "job_id": 145826767694,
+      "status": "queued",
+      "conclusion": null
+    },
+    "prior_pure_source_linux358": "df697458 CPython3.12.16; separate prior execution, overlapping cases are not summed.",
+    "prior_merged_source_linux358": "5fe2441 CPython3.12.16; separate prior execution, not relabelled as this Windows source.",
+    "later_language_cancellation": "This source has UI14/catalog32/boundary11=57. Later UI17 and three late-cancel cases retain separate qualification.",
+    "later_final_composition": "No blanket execution claim for later product heads.",
+    "installed": "NOT_RUN in this source job",
+    "native_gui_nvda_physical_devices_models": "Separate acceptance; not supplied by this source job."
+  },
+  "preservation_only": true,
+  "runtime_or_final_owner_controls_changed": false,
+  "new_ci_started": false
+}
