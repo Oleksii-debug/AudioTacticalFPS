@@ -1,0 +1,533 @@
+"""Freeze source-owned NVDA expectations, then render only admitted binding data.
+
+No network, Git mutation, application execution, build, test, model or CI activation.
+The source phase accepts collection evidence only. The later renderer reuses the
+reviewed consumer's validators on original successful run/job/artifact metadata.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+from collections import Counter
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import pprint
+import re
+import subprocess
+import tomllib
+
+
+HELPER = ".github/scripts/admit_owner_nvda_wheel.py"
+WORKFLOW = ".github/workflows/resonance-owner-wheel-nvda.yml"
+OWNER_WORKFLOW = ".github/workflows/resonance-owner-install.yml"
+OWNER_CONTROLS = {
+    ".github/scripts/canonical_product_source_binding.ps1",
+    ".github/scripts/run_canonical_focused_cohort.py",
+    OWNER_WORKFLOW,
+}
+PREDECESSOR = "fd94a0d98d417f5b1a9a64748ac0b802b9e7ae3f"
+HELPER_SHA256 = "c91f4d1503c66dc3f80dec128a2a758e6a9be19c24a88b6e4e2199d613779ec1"
+WHEEL_INVENTORY = "carr-library/packaging/source_wheel.py"
+WHEEL_INVENTORY_SHA256 = "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c"
+PRODUCTION_PREFIXES = ("carr-library/src/carr_library/", "carr-library/bootstrap/")
+EXTERNAL_TEST = ".github/scripts/test_windows_nvda_audio_sessions.py"
+EXTERNAL_HELPER = ".github/scripts/windows_nvda_audio_sessions.py"
+FROZEN_SCHEMA = "resonance.source-owned-consumer-expectations/1"
+ENV_FIELDS = {
+    "PRODUCT_SOURCE_SHA": ("source_commit", "UNBOUND_FINAL_PRODUCER_SOURCE"),
+    "PRODUCT_SOURCE_TREE": ("source_tree", "UNBOUND_FINAL_PRODUCER_TREE"),
+    "PRODUCT_PRODUCER_RUN": ("run_id", "'0'"),
+    "PRODUCT_PRODUCER_ATTEMPT": ("run_attempt", "'0'"),
+    "PRODUCT_PRODUCER_JOB": ("job_id", "'0'"),
+    "PRODUCT_PRODUCER_WORKFLOW": ("workflow_id", "'0'"),
+    "PRODUCT_SOURCE_COHORT_SHA256": (None, "''"),
+}
+API_FILES = ("owner-producer-run.json", "owner-producer-attempt-jobs.json",
+             "owner-producer-artifacts.json")
+
+
+def require(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def identity(raw):
+    return {"bytes": len(raw), "sha256": sha(raw),
+            "git_blob": hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
+
+
+def assignment(source, name):
+    rows = [node for node in ast.parse(source).body if isinstance(node, ast.Assign)
+            and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id == name]
+    require(len(rows) == 1, "One literal assignment is required: " + name)
+    return rows[0]
+
+
+def value_of(source, name):
+    """Same bounded constant forms used by the existing owner preparer."""
+    value = assignment(source, name).value
+    if isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute):
+        require(ast.unparse(value.func) == "json.loads" and len(value.args) == 1
+                and not value.keywords, "Unexpected constant expression: " + name)
+        return json.loads(ast.literal_eval(value.args[0]))
+    if isinstance(value, ast.Call) and isinstance(value.func, ast.Name):
+        require(value.func.id in ("tuple", "frozenset") and len(value.args) == 1
+                and not value.keywords, "Unexpected constant expression: " + name)
+        inner = value.args[0]
+        if isinstance(inner, ast.Call):
+            require(ast.unparse(inner.func) == "json.loads" and len(inner.args) == 1
+                    and not inner.keywords, "Unexpected wrapped constant: " + name)
+            return tuple(json.loads(ast.literal_eval(inner.args[0])))
+        return tuple(ast.literal_eval(inner))
+    return ast.literal_eval(value)
+
+
+def templates(root, workflow_sha256):
+    require(re.fullmatch("[0-9a-f]{64}", workflow_sha256 or ""), "Explicit reviewed workflow SHA256 required.")
+    # Execute only the already reviewed, fixed helper bytes. Its held-read and
+    # duplicate-key JSON guards handle every subsequent input.
+    with (root / HELPER).open("rb") as stream:
+        raw = stream.read(2 * 1024 * 1024 + 1)
+    require(sha(raw) == HELPER_SHA256, "The reviewed stronger helper changed.")
+    helper = {"__name__": "_reviewed_consumer_validator", "__file__": str(root / HELPER)}
+    exec(compile(raw, str(root / HELPER), "exec"), helper)
+    require(helper["read"](root / HELPER, 2 * helper["MIB"]) == raw, "Helper changed while loading.")
+    workflow = helper["read"](root / WORKFLOW, 2 * helper["MIB"])
+    require(sha(workflow) == workflow_sha256, "The explicitly pinned workflow changed.")
+    require(helper["SOURCE_EXPECTATIONS"] is None, "Template expectations must remain unbound.")
+    profile = helper["PROFILE"]
+    require(profile["source_commit"] == "UNBOUND_FINAL_PRODUCER_SOURCE"
+            and profile["source_tree"] == "UNBOUND_FINAL_PRODUCER_TREE"
+            and all(type(profile[k]) is int and profile[k] == 0
+                    for k in ("run_id", "run_attempt", "workflow_id", "job_id")),
+            "Template producer identities must remain unbound.")
+    text = workflow.decode("utf-8")
+    for key, (_, old) in ENV_FIELDS.items():
+        require(len(re.findall(r"^  " + key + ": " + re.escape(old) + r"$", text, re.M)) == 1,
+                "Unbound workflow environment location differs: " + key)
+    return {HELPER: raw, WORKFLOW: workflow}, helper
+
+
+def git(root, *args):
+    env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0",
+               GIT_ALLOW_PROTOCOL="", GIT_OPTIONAL_LOCKS="0")
+    return subprocess.run(["git", "--no-replace-objects", "-C", str(root), *args],
+                          check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          timeout=30, env=env).stdout
+
+
+def git_text(root, *args):
+    return git(root, *args).decode("utf-8").strip()
+
+
+def tree(root, commit):
+    result = {}
+    for row in git(root, "ls-tree", "-rz", "--full-tree", commit).split(b"\0"):
+        if row:
+            header, name = row.split(b"\t", 1)
+            result[name.decode("utf-8")] = tuple(header.decode("ascii").split())
+    return result
+
+
+def read_json(helper, path, limit=32):
+    raw = helper["read"](path, limit * helper["MIB"])
+    return raw, helper["decoded"](raw)
+
+
+def collection(helper, path, source, source_tree, source_entries, *, external=False):
+    raw, record = read_json(helper, path)
+    require(record.get("phase") == "COLLECT_ONLY" and record.get("test_execution") == "NOT_RUN"
+            and type(record.get("exit_code")) is int and record["exit_code"] == 0
+            and record.get("source") == source and record.get("source_tree") == source_tree
+            and record.get("source_bytes_before") == record.get("source_bytes_after") == "MATCH_GIT_TREE",
+            "Independent exact-source collection evidence is required.")
+    modules, nodes = record.get("requested_modules"), record.get("nodes")
+    require(type(modules) is list and modules == sorted(set(modules))
+            and (modules == [EXTERNAL_TEST] if external else
+                 all(helper["contract_module_path"](name) for name in modules))
+            and type(nodes) is list and all(type(n) is str and "::" in n for n in nodes)
+            and nodes == sorted(set(nodes)), "Whole-module collection identities differ.")
+    counts = dict(sorted(Counter(n.split("::")[0] for n in nodes).items()))
+    require(set(counts) == set(modules) and type(record.get("module_counts")) is dict
+            and all(type(value) is int for value in record["module_counts"].values())
+            and record["module_counts"] == counts, "Original collection counts differ.")
+    require(record.get("module_blobs") == {
+        name: source_entries[name if external else "carr-library/" + name][2] for name in modules},
+        "Original collection module blobs differ from S.")
+    originals = {path.name: helper["identity"](raw)}
+    if record.get("schema") == "resonance.control-source-collection/1":
+        require(not external, "Canonical product collection cannot stand in for external scripts.")
+        require(record.get("nodes_sha256") == helper["nodes_digest"](nodes),
+                "Canonical collection fingerprint differs.")
+        log = record.get("log", {})
+        require(log.get("filename") == "collection-original.log", "Unexpected canonical original log.")
+        log_raw = helper["read"](path.parent / log["filename"], 64 * helper["MIB"])
+        require(helper["identity"](log_raw) == {"bytes": log.get("bytes"), "sha256": log.get("sha256")},
+                "Original canonical collection log differs.")
+        prefix = ["--collect-only", "--import-mode=importlib", "-q", "-p", "no:cacheprovider"]
+        require(record.get("pytest_argv") == prefix + modules
+                and record.get("windows_acceptance") == "NOT_RUN",
+                "Canonical collection command or acceptance scope differs.")
+    else:
+        require(type(record.get("schema")) is int and record["schema"] == 1
+                and record.get("collection_failed") is False
+                and record.get("windows_acceptance") == "NOT_GRANTED_BY_COLLECTION",
+                "Unknown independent collection profile.")
+        require(record.get("nodes_sha256") == sha(("\n".join(nodes) + "\n").encode("utf-8")),
+                "Original CI newline-delimited collection fingerprint differs.")
+        log_raw = helper["read"](path.parent / "collection-original.log", 64 * helper["MIB"])
+        require(sha(log_raw) == record.get("log_sha256"), "Original CI collection log differs.")
+        detail_raw, detail = read_json(helper, path.parent / "pytest-collection.json")
+        args_raw = helper["read"](path.parent / "arguments.json", 2 * helper["MIB"])
+        args = json.loads(args_raw)
+        prefix = ["--collect-only", "-q", "--color=no", "-o", "addopts=", "-o",
+                  "xfail_strict=true"]
+        namespace = record.get("collection_namespace")
+        if external or namespace == "product":
+            cwd = record.get("working_directory")
+            require(namespace == ("external" if external else "product")
+                    and record.get("log_file") == "collection-original.log"
+                    and type(cwd) is str and Path(cwd).is_absolute() and ".." not in Path(cwd).parts
+                    and (external or Path(cwd).name == "carr-library"),
+                    "Namespaced collection must declare its exact absolute source root.")
+            prefix += ["-o", "pythonpath=", "--import-mode=importlib", "--rootdir=" + cwd]
+        else:
+            require(namespace is None,
+                    "External inventory cannot enter the product namespace.")
+            prefix += ["--import-mode=importlib"]
+        require(args == detail.get("pytest_argv") == prefix + modules
+                and type(detail.get("nodes")) is list
+                and all(type(node) is str for node in detail["nodes"])
+                and sorted(detail["nodes"]) == nodes and type(detail.get("exit_code")) is int
+                and detail["exit_code"] == 0 and detail.get("collection_failed") is False
+                and detail.get("adverse_collection") == [],
+                "Original CI collection command/result differs.")
+        originals.update({"pytest-collection.json": helper["identity"](detail_raw),
+                          "arguments.json": helper["identity"](args_raw)})
+    originals["collection-original.log"] = helper["identity"](log_raw)
+    return raw, record, originals
+
+
+def freeze(root, owner, inventory, originals, helper, external_inventory=None):
+    require(re.fullmatch("[0-9a-f]{40}", owner or ""), "An immutable reviewed owner commit is required.")
+    require(Path(git_text(root, "rev-parse", "--show-toplevel")).resolve() == root.resolve()
+            and git_text(root, "rev-parse", "HEAD") == owner
+            and not git_text(root, "status", "--porcelain", "--untracked-files=no"),
+            "The reviewed owner checkout is not exact and clean.")
+    parents = git_text(root, "show", "-s", "--format=%P", owner).split()
+    require(len(parents) == 1, "O must have exactly one source parent.")
+    source = parents[0]
+    require(git_text(root, "show", "-s", "--format=%P", source).split() == [PREDECESSOR],
+            "S must be a direct sole child of the reviewed fd94 predecessor.")
+    ot, st, pt = tree(root, owner), tree(root, source), tree(root, PREDECESSOR)
+    require({p for p in set(ot) | set(st) if ot.get(p) != st.get(p)} == OWNER_CONTROLS,
+            "O must change exactly the three owner controls.")
+    require(all(st.get(p) == pt.get(p) for p in OWNER_CONTROLS),
+            "S must preserve all three fd94 controls.")
+
+    def source_file(path):
+        require(ot.get(path, ())[:2] in (("100644", "blob"), ("100755", "blob")),
+                "A regular immutable source blob is required: " + path)
+        data = helper["read"](root / path, 2 * helper["MIB"])
+        require(identity(data)["git_blob"] == ot[path][2], "Checkout bytes differ: " + path)
+        return data
+
+    owner_tree = git_text(root, "rev-parse", owner + "^{tree}")
+    source_tree = git_text(root, "rev-parse", source + "^{tree}")
+    for path in OWNER_CONTROLS:
+        source_file(path)
+    inv_raw, inv, collection_originals = collection(helper, inventory, source, source_tree, st)
+    external_record = None
+    require(bool(external_inventory) == (EXTERNAL_TEST in st),
+            "The exact external script requires its own separate original collection.")
+    if external_inventory:
+        ext_raw, ext, ext_originals = collection(
+            helper, external_inventory, source, source_tree, st, external=True)
+        source_file(EXTERNAL_TEST)
+        source_file(EXTERNAL_HELPER)
+        external_record = {
+            "namespace": "EXACT_EXTERNAL_ROOT_SCRIPT",
+            "source": source, "source_tree": source_tree,
+            "module": EXTERNAL_TEST, "module_blob": st[EXTERNAL_TEST][2],
+            "helper": EXTERNAL_HELPER, "helper_blob": st[EXTERNAL_HELPER][2],
+            "collected": len(ext["nodes"]), "nodes": ext["nodes"],
+            "nodeids_sha256": helper["nodes_digest"](ext["nodes"]),
+            "original_nodes_sha256": ext["nodes_sha256"],
+            "collection_sha256": sha(ext_raw), "originals": ext_originals,
+            "focused_or_product_contract_membership": False,
+            "execution_acceptance": "NOT_GRANTED_BY_COLLECTION",
+        }
+    for name in inv["requested_modules"]:
+        source_file("carr-library/" + name)
+    controller_path, driver_path = helper["CONTROLLER_PATH"], helper["DRIVER_PATH"]
+    control_raw = source_file(controller_path)
+    control = lambda name: value_of(control_raw, name)
+    require(control("PRODUCT") == source and control("PRODUCT_TREE") == source_tree
+            and control("DRIVER_BLOB") == ot[driver_path][2], "Controller product or driver binding differs.")
+    source_file(driver_path)
+    modules = control("MODULES")
+    require(set(modules) == set(helper["RETAINED_MODULES"])
+            and modules == {name: ot["carr-library/" + name][2] for name in modules}
+            and set(modules) <= set(inv["requested_modules"]), "The complete original focused map differs.")
+    selected_nodes = {name: [n for n in inv["nodes"] if n.startswith(name + "::")] for name in modules}
+    focused_nodes = sorted(n for rows in selected_nodes.values() for n in rows)
+    require(control("EXPECTED_COHORT_CASES") == len(focused_nodes)
+            and control("EXPECTED_SKIPS") == helper["EXACT_POSIX_SKIPS"]
+            and set(helper["EXACT_POSIX_SKIPS"]) <= set(focused_nodes),
+            "Actual focused inventory or original POSIX exceptions differ.")
+    known = control("KNOWN_COUNTS")
+    require(set(known) <= set(modules) and all(known[m] == len(selected_nodes[m]) for m in known),
+            "Controller known counts differ from independent collection.")
+    production = {p: row for p, row in ot.items() if p.startswith(PRODUCTION_PREFIXES)}
+    for path in production:
+        source_file(path)
+    require(control("EXPECTED_PRODUCTION_FILES") == len(production)
+            and control("EXPECTED_PRODUCTION_PYTHON_FILES") == sum(p.endswith(".py") for p in production),
+            "Controller production inventory differs from the immutable tree.")
+    inventory_raw = source_file(WHEEL_INVENTORY)
+    require(sha(inventory_raw) == WHEEL_INVENTORY_SHA256, "The reviewed pure wheel inventory recipe changed.")
+    wheel = {"__name__": "_pure_source_wheel_inventory", "__file__": str(root / WHEEL_INVENTORY)}
+    exec(compile(inventory_raw, str(root / WHEEL_INVENTORY), "exec"), wheel)
+    config = tomllib.loads(source_file("carr-library/pyproject.toml").decode("utf-8"))
+    payload, runtime = wheel["_inventory"](config, ot)
+    require(control("EXPECTED_INSTALLED_PYTHON_FILES") == len(runtime), "Declared installed inventory differs.")
+    lock = source_file("carr-library/packaging/windows-semantic-cp311.lock").decode("utf-8")
+    expected = {
+        "source_commit": owner, "source_tree": owner_tree,
+        "controller_blob": ot[controller_path][2], "driver_blob": ot[driver_path][2],
+        "collection_sha256": sha(inv_raw), "collected": len(focused_nodes),
+        "nodeids_sha256": helper["nodes_digest"](focused_nodes),
+        "production_files": len(production),
+        "production_python_files": sum(p.endswith(".py") for p in production),
+        "runtime_python_files": len(runtime), "wheel_payload_files": len(payload),
+        "locked_dependencies": len(re.findall(r"^([A-Za-z0-9_.-]+)==([^\s]+)", lock, re.M)),
+        "modules": {name: {"blob": modules[name], "case_count": len(selected_nodes[name]),
+                           "nodeids_sha256": helper["nodes_digest"](selected_nodes[name])}
+                    for name in sorted(modules)},
+        "subsets": {},
+    }
+    for key, (module_key, digest_key) in helper["SUBSETS"].items():
+        names = list(control(module_key))
+        require(set(names) <= set(modules), "Unknown focused subset module.")
+        nodes = [node for name in names for node in selected_nodes[name]]
+        digest = helper["nodes_digest"](nodes)
+        require(digest == control(digest_key), "Actual source subset fingerprint differs.")
+        expected["subsets"][key] = {"modules": names, "case_count": len(nodes), "nodeids_sha256": digest}
+    workflow = source_file(OWNER_WORKFLOW)
+    workflow_text = workflow.decode("utf-8")
+    headers = list(re.finditer(r"^      - name: (.+)$", workflow_text, re.M))
+    gates = {}
+    for mode in ("source", "installed"):
+        suffix = " 2>&1 | Tee-Object 'owner-install-results/" + mode + "-contracts.txt'"
+        lines = [row for row in re.finditer(r"^.*$", workflow_text, re.M)
+                 if "scripts/ci_check.py " in row.group() and row.group().rstrip().endswith(suffix)]
+        require(len(lines) == 1, "The original paired owner contract command is not unique.")
+        preceding = [row for row in headers if row.start() < lines[0].start()]
+        require(preceding, "The paired command has no named owner step.")
+        name = preceding[-1].group(1)
+        block = helper["owner_contract_step"](workflow, name)
+        selectors, digest = helper["owner_contract_command"](block, mode)
+        gates[mode] = {"step_name": name, "step_sha256": sha(block),
+                       "command_sha256": digest, "selectors": selectors}
+    common = set(gates["source"]["selectors"]) & set(gates["installed"]["selectors"])
+    require(set(helper["MANDATORY_CONTRACT_MODULES"]) | set(helper["EXACT_SCRIPT_CONTRACT_MODULES"]) <= common,
+            "A mandatory paired module or finite RES07 fixture is absent.")
+    for name in set(gates["source"]["selectors"]) | set(gates["installed"]["selectors"]):
+        source_file("carr-library/" + name)
+    expected["paired_contracts"] = {
+        "workflow_blob": ot[OWNER_WORKFLOW][2],
+        "module_blobs": {name: ot["carr-library/" + name][2] for name in sorted(common)},
+        "gates": gates,
+    }
+    helper["SOURCE_EXPECTATIONS"] = expected
+    helper["source_expectations"]({"source_commit": owner, "source_tree": owner_tree})
+    require(git_text(root, "rev-parse", "HEAD") == owner
+            and not git_text(root, "status", "--porcelain", "--untracked-files=no")
+            and helper["read"](inventory, 32 * helper["MIB"]) == inv_raw
+            and (not external_inventory or helper["read"](
+                external_inventory, 32 * helper["MIB"]) == ext_raw),
+            "Reviewed source or collection changed during the freeze.")
+    return {
+        "schema": FROZEN_SCHEMA, "status": "SOURCE_EXPECTATIONS_FROZEN_PRODUCER_IDS_UNBOUND",
+        "frozen_at_utc": datetime.now(timezone.utc).isoformat(),
+        "owner": {"commit": owner, "tree": owner_tree, "sole_parent": source},
+        "product": {"commit": source, "tree": source_tree, "sole_parent": PREDECESSOR},
+        "owner_control_blobs": {p: ot[p][2] for p in sorted(OWNER_CONTROLS)},
+        "template_files": {p: identity(raw) for p, raw in originals.items()},
+        "source_collection_originals": collection_originals,
+        "external_collection": external_record,
+        "collection_scope": {"whole_modules": len(inv["requested_modules"]), "whole_nodes": len(inv["nodes"]),
+                             "focused_modules": len(modules), "focused_nodes": len(focused_nodes)},
+        "source_wheel_inventory_helper": identity(inventory_raw),
+        "expectations": expected, "expectations_sha256": helper["expectations_digest"](expected),
+        "run_id": None, "run_attempt": None, "workflow_id": None, "job_id": None,
+        "owner_success_receipts_used": False, "native_execution": "NOT_RUN", "activation": "NOT_RUN",
+    }
+
+
+def render(frozen_path, frozen_sha256, admission_path, api_root, originals, helper):
+    frozen_raw, frozen = read_json(helper, frozen_path)
+    require(re.fullmatch("[0-9a-f]{64}", frozen_sha256 or "") and sha(frozen_raw) == frozen_sha256,
+            "The independently retained frozen expectation file changed.")
+    require(frozen.get("schema") == FROZEN_SCHEMA
+            and frozen.get("status") == "SOURCE_EXPECTATIONS_FROZEN_PRODUCER_IDS_UNBOUND"
+            and frozen.get("owner_success_receipts_used") is False
+            and all(frozen.get(k) is None for k in ("run_id", "run_attempt", "workflow_id", "job_id"))
+            and type(frozen.get("template_files")) is dict
+            and set(frozen["template_files"]) == {HELPER, WORKFLOW}
+            and frozen["template_files"][HELPER] == identity(originals[HELPER]),
+            "Unknown, bound or differently guarded expectation freeze.")
+    expected = frozen["expectations"]
+    helper["SOURCE_EXPECTATIONS"] = expected
+    require(helper["expectations_digest"](expected) == frozen.get("expectations_sha256"),
+            "Frozen expectation digest differs.")
+    admission_raw, admission = read_json(helper, admission_path, 2)
+    require(type(admission.get("schema")) is int and admission["schema"] == 1
+            and admission.get("status") == "EXACT_SUCCESSFUL_OWNER_PRODUCER",
+            "A genuine successful owner admission record is required.")
+    profile = helper["binding"](admission.get("binding", {}))
+    require(set(profile) == set(helper["PROFILE"])
+            and profile["source_commit"] == frozen["owner"]["commit"]
+            and profile["source_tree"] == frozen["owner"]["tree"],
+            "Admitted producer differs from the independently frozen owner.")
+    metadata = {name: read_json(helper, api_root / name, 2) for name in API_FILES}
+    require(admission.get("original_api_metadata") == {
+        name: helper["identity"](raw) for name, (raw, _) in metadata.items()},
+        "Original run, attempt-job or artifact metadata hashes differ.")
+    run, jobs, artifacts = (metadata[name][1] for name in API_FILES)
+    require(helper["admit_run"](run, jobs, profile) == admission.get("owner_job")
+            and helper["admit_artifact"](artifacts, profile) == admission.get("artifact"),
+            "Original successful producer metadata was not admitted.")
+    frozen_time = datetime.fromisoformat(frozen["frozen_at_utc"])
+    completed = datetime.fromisoformat(jobs["jobs"][0]["completed_at"].replace("Z", "+00:00"))
+    require(frozen_time.tzinfo is not None and completed.tzinfo is not None and frozen_time <= completed,
+            "Source expectations were not frozen before owner completion.")
+    changes = {p: [] for p in originals}
+    text = originals[HELPER].decode("utf-8")
+    for name, value in (("PROFILE", profile), ("SOURCE_EXPECTATIONS", expected)):
+        old = ast.get_source_segment(text, assignment(text, name))
+        changes[HELPER].append((old, name + " = " + pprint.pformat(value, sort_dicts=True, width=100)))
+    for key, (field, old) in ENV_FIELDS.items():
+        value = helper["expectations_digest"](expected) if field is None else profile[field]
+        new = "'" + str(value) + "'" if field in ("run_id", "run_attempt", "workflow_id", "job_id") else str(value)
+        changes[WORKFLOW].append(("  " + key + ": " + old, "  " + key + ": " + new))
+    result, receipts = {}, []
+    for path, raw in originals.items():
+        text = raw.decode("utf-8")
+        for old, new in changes[path]:
+            require(text.count(old) == 1, "An exact binding location changed.")
+            text = text.replace(old, new, 1)
+        inverse = text
+        for old, new in reversed(changes[path]):
+            require(inverse.count(new) == 1, "The binding inverse is ambiguous.")
+            inverse = inverse.replace(new, old, 1)
+        require(inverse.encode("utf-8") == raw and "UNBOUND_FINAL_PRODUCER" not in text,
+                "Nonbinding template bytes changed or producer data remains unbound.")
+        result[path] = text.encode("utf-8")
+        receipts.append({"path": path, "before": identity(raw), "after": identity(result[path]),
+                         "exact_inverse": True, "binding_replacements": len(changes[path])})
+    def nonbinding_ast(raw):
+        body = ast.parse(raw)
+        body.body = [n for n in body.body if not (isinstance(n, ast.Assign)
+                     and any(isinstance(t, ast.Name) and t.id in ("PROFILE", "SOURCE_EXPECTATIONS")
+                             for t in n.targets))]
+        return ast.dump(body, include_attributes=False)
+    require(nonbinding_ast(originals[HELPER]) == nonbinding_ast(result[HELPER]),
+            "A helper function or nonbinding AST changed.")
+    require(value_of(result[HELPER], "PROFILE") == profile
+            and value_of(result[HELPER], "SOURCE_EXPECTATIONS") == expected,
+            "Rendered binding data differs.")
+    require(helper["read"](frozen_path, 32 * helper["MIB"]) == frozen_raw
+            and helper["read"](admission_path, 2 * helper["MIB"]) == admission_raw
+            and all(helper["read"](api_root / name, 2 * helper["MIB"]) == raw
+                    for name, (raw, _) in metadata.items()), "An admitted input changed while rendering.")
+    return result, {
+        "schema": "resonance.source-owned-consumer-render/1",
+        "status": "ADMITTED_BINDING_DATA_RENDERED_NOT_ACTIVATED",
+        "required_sole_parent": profile["source_commit"], "profile": profile,
+        "frozen_file": helper["identity"](frozen_raw),
+        "expectations_sha256": helper["expectations_digest"](expected),
+        "producer_admission": helper["identity"](admission_raw),
+        "original_api_metadata": admission["original_api_metadata"],
+        "freeze_template_files": frozen["template_files"],
+        "render_template_files": {p: identity(raw) for p, raw in originals.items()},
+        "separate_external_collection": frozen.get("external_collection"),
+        "files": receipts, "all_helper_functions_unchanged": True,
+        "artifact_download": "NOT_RUN", "owner_wheel_admission": "REQUIRED_BY_UNCHANGED_CONSUMER",
+        "native_execution": "NOT_RUN", "activation": "NOT_RUN",
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("operation", choices=("check-template", "freeze", "render"))
+    parser.add_argument("--template-root", type=Path, required=True)
+    parser.add_argument("--workflow-sha256", required=True)
+    parser.add_argument("--owner-checkout", type=Path)
+    parser.add_argument("--owner")
+    parser.add_argument("--source-inventory", type=Path)
+    parser.add_argument("--external-inventory", type=Path)
+    parser.add_argument("--frozen", type=Path)
+    parser.add_argument("--frozen-sha256")
+    parser.add_argument("--admission", type=Path)
+    parser.add_argument("--api-directory", type=Path)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--report", type=Path)
+    args = parser.parse_args(argv)
+    originals, helper = templates(args.template_root.resolve(strict=True), args.workflow_sha256)
+    if args.operation == "check-template":
+        require(not any((args.owner_checkout, args.owner, args.source_inventory, args.external_inventory, args.frozen,
+                         args.frozen_sha256, args.admission, args.api_directory, args.output, args.report)),
+                "Template inspection takes no source, producer or output inputs.")
+        print(json.dumps({"status": "PINNED_UNBOUND_TEMPLATES_CHECKED",
+                          "files": {p: identity(raw) for p, raw in originals.items()},
+                          "source_expectations": None, "activation": "NOT_RUN"}, indent=2))
+        return 0
+    require(args.output and not args.output.exists(), "A fresh output path is required.")
+    if args.operation == "freeze":
+        require(all((args.owner_checkout, args.owner, args.source_inventory))
+                and not any((args.frozen, args.frozen_sha256, args.admission, args.api_directory, args.report)),
+                "Freeze requires only reviewed owner source and original independent collection.")
+        root = args.owner_checkout.resolve(strict=True)
+        require(not args.output.resolve().is_relative_to(root)
+                and not args.output.resolve().is_relative_to(args.template_root.resolve()),
+                "Freeze output must be outside source and templates.")
+        record = freeze(root, args.owner, args.source_inventory.resolve(strict=True), originals, helper,
+                        args.external_inventory.resolve(strict=True) if args.external_inventory else None)
+        helper["write_new"](args.output, record)
+        print(json.dumps({"status": record["status"], "output": str(args.output),
+                          "frozen_sha256": sha(args.output.read_bytes()),
+                          "expectations_sha256": record["expectations_sha256"],
+                          "scope": record["collection_scope"], "activation": "NOT_RUN"}, indent=2))
+        return 0
+    require(all((args.frozen, args.frozen_sha256, args.admission, args.api_directory, args.report))
+            and not any((args.owner_checkout, args.owner, args.source_inventory, args.external_inventory))
+            and not args.report.exists() and not args.report.resolve().is_relative_to(args.output.resolve()),
+            "Render needs retained freeze hash, original successful admission/API metadata and fresh separate outputs.")
+    require(not args.output.resolve().is_relative_to(args.template_root.resolve()),
+            "Rendered controls must be outside templates.")
+    files, report = render(args.frozen, args.frozen_sha256, args.admission,
+                           args.api_directory, originals, helper)
+    args.output.mkdir()
+    for name, raw in files.items():
+        path = args.output / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        helper["write_raw"](path, raw)
+    require({p.relative_to(args.output).as_posix() for p in args.output.rglob("*") if p.is_file()}
+            == {HELPER, WORKFLOW}, "Exactly two generated controls are required.")
+    helper["write_new"](args.report, report)
+    print(json.dumps({"status": report["status"], "required_sole_parent": report["required_sole_parent"],
+                      "report": str(args.report), "activation": "NOT_RUN"}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
