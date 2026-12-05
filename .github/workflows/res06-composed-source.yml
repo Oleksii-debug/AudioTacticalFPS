@@ -106,6 +106,9 @@ jobs:
             tests/assistant/test_res06_local_step_schema.py \
             tests/assistant/test_res06_guided_editable.py \
             tests/assistant/test_res06_direct_operation_receipt.py \
+            tests/assistant/test_res06_voice_availability.py \
+            tests/assistant/test_res06_modal_proposal_authority.py \
+            tests/assistant/test_res06_voice_review_metadata.py \
             2>&1 | tee res06-source-results/offline.txt
       - name: Require the explicit numeric-loopback review and refusal fixture
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
