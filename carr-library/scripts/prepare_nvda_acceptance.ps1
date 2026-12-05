@@ -666,6 +666,29 @@ $null = New-Item -ItemType Directory -Path $work
 $null = New-Item -ItemType Directory -Force -Path $EvidenceDirectory
 Initialize-OwnedAudioEndpoint
 $renderCapture = Get-OwnedRenderCapture $PythonExecutable
+$gainScript = Join-Path $PSScriptRoot 'prepare_owned_audio_gain.py'
+$gainFile = Join-Path ([IO.Path]::GetFullPath($EvidenceDirectory)) 'nvda-owned-audio-gain.json'
+$renderFile = Join-Path ([IO.Path]::GetFullPath($EvidenceDirectory)) 'nvda-render-endpoints.json'
+foreach ($argument in @($gainScript, $gainFile, $renderFile, $audioReceipt)) {
+    if ($argument.Contains('"') -or $argument.Contains([string][char]0) -or
+        $argument.Contains([string][char]13) -or $argument.Contains([string][char]10) -or
+        $argument.EndsWith('\')) {
+        throw 'An owned gain argument cannot be represented literally.'
+    }
+}
+Invoke-OwnedProcess $PythonExecutable @('-I', '-B', '-X', 'utf8', ('"' + $gainScript + '"'),
+    '--audio-receipt', ('"' + $audioReceipt + '"'), '--render-receipt', ('"' + $renderFile + '"'),
+    '--source-commit', $env:GITHUB_SHA, '--output', ('"' + $gainFile + '"')) (Join-Path $work 'owned-audio-gain.log') 30 | Out-Host
+$gain = Get-Content -LiteralPath $gainFile -Raw | ConvertFrom-Json
+if ($gain.status -cne 'PREPARED' -or $gain.source_commit -cne $env:GITHUB_SHA -or
+    $gain.run_id -cne $env:GITHUB_RUN_ID -or $gain.run_attempt -cne $env:GITHUB_RUN_ATTEMPT -or
+    $gain.endpoint.endpoint_id -cne $renderCapture.endpoint.endpoint_id -or
+    $gain.changed_scope -cne 'NEW_OWNED_VIRTUAL_ENDPOINT_ONLY' -or
+    $gain.default_routing_changed -ne $false -or $gain.session_gain_changed -ne $false -or
+    $gain.after.muted -ne $false -or $gain.after.volume -ne 1.0 -or
+    $gain.cleanup -cne 'OWNED_COM_REFERENCES_CLOSED' -or $gain.non_silent_acceptance -cne 'NOT_RUN') {
+    throw 'The exact owned virtual endpoint did not retain its audible gain.'
+}
 Assert-NoNvdaProcess
 $archive = Join-Path $work 'nvda_2026.3.2.exe'
 $portable = Join-Path $work 'portable'
@@ -721,6 +744,7 @@ if ($prepared.executable -cne $executable -or
     portable_preparation = $portablePreparation
     audio_endpoint = (Get-Content -LiteralPath $audioReceipt -Raw | ConvertFrom-Json)
     render_capture = $renderCapture
+    owned_audio_gain = $gain
     existing_nvda = 'ABSENT'
     run_id = $env:GITHUB_RUN_ID
     run_attempt = $env:GITHUB_RUN_ATTEMPT

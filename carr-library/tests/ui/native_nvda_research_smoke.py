@@ -35,6 +35,103 @@ NVDA_VERSION = "2026.3.2"
 QUOTE = "Railway libraries support academic research."
 RAW_SOURCE = QUOTE + " Український оригінал залишається незмінним."
 DRAFT = "Unsaved NVDA research note remains separate."
+ESPEAK_VOICES = {"en": "en", "uk": "uk"}
+
+
+class NativeKeyChord:
+    """One actual key edge per native timer tick, with owned-key cleanup.
+
+    Pinned NVDA temporarily ignores injected events while forwarding native
+    caret gestures. A same-turn modifier release can fall into that interval.
+    The existing 120 ms timer separates every down/up edge and lets NVDA and
+    the real control process each event before the next observation.
+    """
+    def __init__(self, simulator, keys, require_foreground, actions):
+        self.simulator = simulator
+        self.require_foreground = require_foreground
+        self.actions = actions
+        self.pending = [("down", key) for key in keys] + [("up", key) for key in reversed(keys)]
+        self.held = []
+        self.closed = False
+        self.tick = 0
+
+    def _emit(self, edge, key, *, cleanup=False):
+        row = dict(native_key_edge=edge, key=key, tick=self.tick, cleanup=cleanup)
+        self.actions.append(row)
+        try:
+            send = self.simulator.KeyDown if edge == "down" else self.simulator.KeyUp
+            accepted = send(key)
+        except BaseException as error:
+            row["error"] = type(error).__name__
+            raise
+        row["wx_accepted"] = bool(accepted)
+        if not accepted:
+            raise RuntimeError("Windows did not accept the native key " + edge + " edge.")
+
+    def close(self, primary=None):
+        self.closed = True
+        self.pending.clear()
+        errors = []
+        for key in reversed(self.held):
+            try:
+                self._emit("up", key, cleanup=True)
+            except BaseException as error:
+                errors.append(error)
+        self.held.clear()
+        if errors:
+            if primary is None:
+                raise RuntimeError("Owned native reading keys could not all be released.") from errors[0]
+            for error in errors:
+                primary.add_note("Owned native key cleanup also failed: " + str(error))
+
+    def __call__(self):
+        self.tick += 1
+        try:
+            if self.closed:
+                raise RuntimeError("Native reading chord was already closed.")
+            self.require_foreground()
+            if not self.pending:
+                return True
+            edge, key = self.pending.pop(0)
+            if edge == "down":
+                # A rejected request may already have reached the native hook.
+                self.held.append(key)
+            self._emit(edge, key)
+            if edge == "up":
+                self.held.remove(key)
+            return False
+        except BaseException as error:
+            self.close(primary=error)
+            raise
+
+
+def fail_native_sequence(wx, gui, timers, failures, reason, *, owned_keys=None):
+    """End owned modal loops, then exit the outer loop without losing failure.
+
+    Calling ExitMainLoop while still inside ShowModal exits that inner loop.
+    Defer the outer exit until the modal EndModal calls have unwound, and stop
+    the watchdog so it cannot replace or delay the original failed assertion.
+    """
+    if failures:
+        return
+    failures.append(reason)
+    for timer in timers:
+        try:
+            timer.Stop()
+        except BaseException:
+            failures.append("Owned timer cleanup also failed: " + traceback.format_exc())
+    if owned_keys is not None:
+        try:
+            owned_keys.close()
+        except BaseException:
+            failures.append("Owned native key cleanup also failed: " + traceback.format_exc())
+    for window in list(wx.GetTopLevelWindows()):
+        try:
+            if isinstance(window, wx.Dialog) and window.IsModal():
+                window.EndModal(wx.ID_CANCEL)
+        except BaseException:
+            failures.append("Owned modal cleanup also failed: " + traceback.format_exc())
+    wx.CallAfter(gui.ExitMainLoop)
 
 
 def read_events(path):
@@ -47,8 +144,10 @@ def read_events(path):
 
 
 def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
-               output_device=None):
+               output_device=None, voice=None):
     from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+    if voice is not None and (requested_synth != "espeak" or voice not in ESPEAK_VOICES.values()):
+        raise ValueError("Select an exact bundled eSpeak voice for the private acceptance profile.")
     executable = root / "nvda.exe"
     if not executable.is_file():
         raise FileNotFoundError("Portable NVDA executable is absent.")
@@ -80,7 +179,7 @@ def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
         f"synth = {requested_synth}\n"
         "[[espeak]]\n"
         "rate = 100\n"
-        "volume = 100\n"
+        "volume = 100\n" + ("" if voice is None else "voice = " + voice + "\n") +
         "[keyboard]\n"
         "speakTypedCharacters = False\n"
         "speakTypedWords = False\n" + (owned_source_support().render_capture_support()
@@ -107,6 +206,9 @@ def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
                     raise RuntimeError("Unexpected or duplicated owned NVDA identity: " + repr(ready))
                 if ready[0]["synth"] != requested_synth:
                     raise RuntimeError("Requested bundled NVDA driver was not selected: " + repr(ready))
+                if voice is not None and (type(ready[0].get("voice")) is not str
+                                           or ready[0]["voice"] != voice):
+                    raise RuntimeError("Requested private eSpeak voice was not selected: " + repr(ready))
                 if output_device is not None and ready[0].get("configured_output_device") != output_device:
                     raise RuntimeError("The actual NVDA configuration did not retain the literal endpoint ID.")
                 return process, events_path, ready[0]
@@ -228,11 +330,14 @@ def main():
             raise AssertionError("Installed acceptance imported application code from the checkout.")
         report.update(python=sys.version, windows=platform.platform(), wx=wx.version(),
                       source_override=str(args.source) if args.source else None, origins=origins)
+        voice = ESPEAK_VOICES[args.ui_language] if requested_synth == "espeak" else None
         process, events_path, identity = start_nvda(args.nvda_root.resolve(), output / "profile",
                                                   output / "nvda.log", requested_synth,
                                                   event_reader=event_reader,
-                                                  output_device=endpoint['endpoint_id'] if endpoint else None)
+                                                  output_device=endpoint['endpoint_id'] if endpoint else None,
+                                                  voice=voice)
         report["nvda"] = identity
+        report["requested_espeak_voice"] = voice
         report["nvda_profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
         report["observer_sha256"] = sha256(Path(identity["observer_path"]).read_bytes()).hexdigest()
         if support is not None:
@@ -246,14 +351,8 @@ def main():
         state = {}
 
         def fail(reason):
-            failures.append(reason)
-            for window in list(wx.GetTopLevelWindows()):
-                try:
-                    if isinstance(window, wx.Dialog) and window.IsModal():
-                        window.EndModal(wx.ID_CANCEL)
-                except RuntimeError:
-                    pass
-            gui.ExitMainLoop()
+            fail_native_sequence(wx, gui, timers, failures, reason,
+                                 owned_keys=state.get("native_chord"))
 
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
@@ -283,14 +382,24 @@ def main():
             text = " ".join(row["text"] for row in speech_since(mark_name))
             return all(part.casefold() in text.casefold() for part in required)
 
-        def press(code, modifiers=wx.MOD_NONE):
+        def require_foreground(control=None):
             focus = wx.Window.FindFocus()
             owner = wx.GetTopLevelParent(focus) if focus is not None else None
-            if owner is None or foreground() != owner.GetHandle():
+            if (owner is None or foreground() != owner.GetHandle()
+                    or control is not None and focus != control):
                 raise RuntimeError("The tested window does not own native foreground input.")
+
+        def press(code, modifiers=wx.MOD_NONE):
+            require_foreground()
             if not simulator.Char(code, modifiers):
                 raise RuntimeError("Windows did not accept the requested keyboard event.")
             actions.append({"key": code, "modifiers": modifiers})
+
+        def reading_chord(control, keys, label):
+            chord = NativeKeyChord(simulator, keys, lambda: require_foreground(control), actions)
+            state["native_chord"] = chord
+            yield from wait(chord, label)
+            state.pop("native_chord")
 
         def type_query(text):
             if not simulator.Text(text.encode("ascii")):
@@ -408,11 +517,21 @@ def main():
                 yield from speech("details", [captions["details"]], "read-only details name")
                 check("details contain the exact immutable quotation", hit.quote in details.GetValue())
                 check("source details are native read-only text", not details.IsEditable())
-                # Selecting text asks NVDA to announce an actual native text
-                # selection, including the source excerpt, through its normal
-                # text provider and the explicitly selected observation path.
+                # Selection is still an actual native keyboard action. Long
+                # selections report their length; request genuine NVDA reading
+                # from the native caret before requiring the exact quotation.
+                yield from reading_chord(details, (wx.WXK_CONTROL, ord("A")),
+                                         "native Ctrl+A in details")
+                yield from wait(lambda: details.GetSelection() == (0, details.GetLastPosition()),
+                                "Ctrl+A selects the exact native details")
+                yield from reading_chord(details, (wx.WXK_CONTROL, wx.WXK_HOME),
+                                         "native Ctrl+Home in details")
+                yield from wait(lambda: details.GetInsertionPoint() == 0,
+                                "Ctrl+Home anchors native details reading")
                 mark("excerpt")
-                press(ord("A"), wx.MOD_CONTROL)
+                # Pinned globalCommands.py binds desktop NVDA+Down to Say All.
+                yield from reading_chord(details, (wx.WXK_INSERT, wx.WXK_DOWN),
+                                         "native NVDA Say All in details")
                 yield from speech("excerpt", [QUOTE], "exact quotation in native details")
                 press(wx.WXK_TAB)
                 yield from wait(lambda: isinstance(wx.Window.FindFocus(), wx.Button), "Tab to source context")
@@ -424,8 +543,17 @@ def main():
                 yield from wait(lambda: wx.Window.FindFocus() == reader, "context reading focus")
                 yield from speech("context", [captions["context"]], "original context window")
                 check("original context is unmodified and read-only", RAW_SOURCE in reader.GetValue() and not reader.IsEditable())
+                yield from reading_chord(reader, (wx.WXK_CONTROL, ord("A")),
+                                         "native Ctrl+A in original context")
+                yield from wait(lambda: reader.GetSelection() == (0, reader.GetLastPosition()),
+                                "Ctrl+A selects the exact native original context")
+                yield from reading_chord(reader, (wx.WXK_CONTROL, wx.WXK_HOME),
+                                         "native Ctrl+Home in original context")
+                yield from wait(lambda: reader.GetInsertionPoint() == 0,
+                                "Ctrl+Home anchors native original reading")
                 mark("context_text")
-                press(ord("A"), wx.MOD_CONTROL)
+                yield from reading_chord(reader, (wx.WXK_INSERT, wx.WXK_DOWN),
+                                         "native NVDA Say All in original context")
                 yield from speech("context_text", [QUOTE, "Український оригінал"], "original English and Ukrainian source text")
                 mark("return")
                 press(wx.WXK_ESCAPE)

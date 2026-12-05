@@ -59,6 +59,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         synth = synthDriverHandler.getSynth()
         self._write("ready", nvda_version=versionInfo.version,
                     synth=synth.name if synth is not None else None,
+                    voice=getattr(synth, "voice", None) if synth is not None else None,
                     config_path=str(Path(globalVars.appArgs.configPath).resolve()),
                     configured_output_device=config.conf['audio']['outputDevice'],
                     observer_path=str(Path(__file__).resolve()),

@@ -48,6 +48,18 @@ PORTABLE_COPY_PIN = dict(
 )
 MAX_TRANSCRIPT_BYTES = 8 * 1024 * 1024
 TIMEOUT = 120
+READER_LANGUAGE = 'uk'
+# Independent native-oracle labels for the explicitly selected product locale.
+# The old English expectations rejected the correctly localized real provider.
+READER_NAMES = dict(
+    library='Бібліотека й тема дослідження',
+    source='Повна сторінка або фрагмент тексту джерела',
+    location='Поточне місце в джерелі та стан перевірки',
+    previous='Попереднє місце в джерелі',
+)
+# The pinned driver's _getAvailableVoices uses voice-file basenames as IDs:
+# synthDrivers/espeak-ng-data/lang/gmw/en and lang/zle/uk in NVDA 2026.3.2.
+ESPEAK_VOICES = dict(en='en', uk='uk')
 
 
 def require(condition, message):
@@ -614,7 +626,25 @@ def native_text_matches(actual, expected):
     return type(actual) is str and actual.replace('\r\n', '\n') == expected.replace('\r\n', '\n')
 
 
-def validate_ready(row, *, pid, target_pid, profile, observer, output_device=None):
+def owned_choice_focus(rows, after, target_pid, *, hwnd, name, value):
+    """Require the real focused combo provider, not a matching label elsewhere."""
+    for row in rows:
+        focus = row.get('focus')
+        if (row.get('kind') != 'focus' or row.get('sequence', 0) <= after
+                or row.get('target_pid') != target_pid or type(focus) is not dict
+                or focus.get('process_id') != target_pid or focus.get('hwnd') != hwnd
+                or focus.get('role') != 'COMBOBOX' or focus.get('name') != name
+                or focus.get('value') != value):
+            continue
+        states = focus.get('states')
+        if (type(states) is list and all(type(state) is str for state in states)
+                and {'FOCUSED', 'FOCUSABLE', 'COLLAPSED'} <= set(states)
+                and 'UNAVAILABLE' not in states):
+            return row
+    return None
+
+
+def validate_ready(row, *, pid, target_pid, profile, observer, output_device=None, voice=None):
     require(row.get('kind') == 'ready' and row.get('nvda_pid') == pid
             and row.get('target_pid') == target_pid and row.get('version') == VERSION
             and row.get('synthesizer') == 'espeak',
@@ -626,6 +656,8 @@ def validate_ready(row, *, pid, target_pid, profile, observer, output_device=Non
             'NVDA did not use this run\'s isolated configuration and passive observer.')
     require(output_device is None or row.get('configured_output_device') == output_device,
             'The actual NVDA configuration did not retain the selected literal endpoint ID.')
+    require(voice is None or type(row.get('voice')) is str and row['voice'] == voice,
+            'The actual eSpeak driver did not select the requested private-profile voice.')
 
 
 def native_functions():
@@ -703,7 +735,9 @@ def require_no_nvda(native):
             'An NVDA process already exists. No instance or configuration will be replaced.')
 
 
-def isolated_profile(private, events, *, output_device=None):
+def isolated_profile(private, events, *, output_device=None, voice=None):
+    require(voice is None or voice in ESPEAK_VOICES.values(),
+            'Select an exact bundled eSpeak voice for the private acceptance profile.')
     profile = private / 'nvda-profile'
     plugin = profile / 'scratchpad/globalPlugins/resonanceAcceptanceObserver.py'
     plugin.parent.mkdir(parents=True)
@@ -722,6 +756,7 @@ allowUsageStats = False
 synth = espeak
 [[espeak]]
 rate = 100
+''' + ('' if voice is None else 'voice = ' + voice + '\n') + '''
 [development]
 enableScratchpadDir = True
 [virtualBuffers]
@@ -730,6 +765,20 @@ autoSayAllOnPageLoad = False
     environment = dict(os.environ, RESONANCE_NVDA_TARGET_PID=str(os.getpid()),
                        RESONANCE_NVDA_EVENTS=str(events))
     return profile, plugin, environment
+
+
+def reader_source_fixture():
+    """Keep a fresh 128-bit source marker intact through NVDA text processing.
+
+    NVDA inserts boundaries into mixed letter/digit hex tokens before queuing
+    speech. A one-to-one lowercase alphabetic encoding retains the full random
+    identity without relaxing the actual queued-speech equality checks.
+    """
+    nonce = uuid4().hex.translate(str.maketrans('0123456789', 'ghijklmnop'))
+    first = 'First exact source ' + nonce
+    second = 'Second exact source ' + nonce
+    source = first + '. Україна.\f' + second + '. Slovenská citácia.'
+    return nonce, first, second, source
 
 
 
@@ -852,10 +901,7 @@ def exercise_reader(private, events, nvda, native, report):
         return not reader.busy and reader.controller.current is not None and \
             reader.controller.current.ordinal == ordinal
 
-    nonce = uuid4().hex
-    first = 'First exact source ' + nonce
-    second = 'Second exact source ' + nonce
-    source = first + '. Україна.\f' + second + '. Slovenská citácia.'
+    nonce, first, second, source = reader_source_fixture()
     library = LibraryApp(private / 'library')
     workspace = library.create_workspace('Synthetic NVDA acceptance library')
     book = library.add_text(workspace, 'Synthetic screen reader source', source)
@@ -864,7 +910,7 @@ def exercise_reader(private, events, nvda, native, report):
     reading_state = ReadingState(library.root)
     try:
         before_main = mark()
-        frame = DesktopFrame(library, ui_language='uk')
+        frame = DesktopFrame(library, ui_language=READER_LANGUAGE)
         gui.SetTopWindow(frame)
         frame.Show()
         frame.Raise()
@@ -872,6 +918,14 @@ def exercise_reader(private, events, nvda, native, report):
         require(pump(lambda: frame.active is not None and frame.active[0] == workspace
                      and not frame.working), 'The actual desktop did not open its synthetic library.')
         checkpoint('Ukrainian main window announced by real NVDA', before_main, 'Резонанс')
+        checkpoint('localized library chooser announced by real NVDA', before_main,
+                   READER_NAMES['library'], READER_NAMES['library'])
+        require(wx.Window.FindFocus() == frame.choice and owned_choice_focus(
+                    read_events(events), before_main, own_pid,
+                    hwnd=int(frame.choice.GetHandle()), name=READER_NAMES['library'],
+                    value=frame.choice.GetStringSelection()) is not None,
+                'NVDA did not expose the exact focused library chooser with its localized native label.')
+        report['checks'].append('exact localized library chooser HWND, value and focus state')
         actions = ReadingActions(frame)
         scope = actions._scope()
         reader = ReadingDialog(frame, ReadingDesk(library, workspace, book['edition']),
@@ -886,26 +940,28 @@ def exercise_reader(private, events, nvda, native, report):
                         and reader.text.GetValue() == source.split('\f')[0],
                         'Reader must expose the actual immutable source in its real modal.')
                 checkpoint('first source text announced', before_reader, first,
-                           'Full source page or text segment')
+                           READER_NAMES['source'])
                 source_focus = [row for row in read_events(events) if row.get('kind') == 'focus'
-                                and row.get('focus', {}).get('name') == 'Full source page or text segment'
+                                and row.get('focus', {}).get('name') == READER_NAMES['source']
                                 and row.get('focus', {}).get('process_id') == own_pid]
                 require(source_focus, 'NVDA did not receive a real source-control focus event.')
+                require(any(native_text_matches(row['focus'].get('text_info'), source.split('\f')[0])
+                            for row in source_focus),
+                        'The real NVDA source provider did not expose the exact first source bytes.')
                 report['checks'].append('real NVDA source-control focus provider')
 
                 before = mark()
                 press(wx.WXK_PAGEDOWN, wx.MOD_CONTROL)
                 require(pump(lambda: at_page(2)), 'Actual Ctrl+PageDown did not navigate the source.')
                 checkpoint('next exact source announced after native shortcut', before, second,
-                           'Full source page or text segment')
+                           READER_NAMES['source'])
 
                 before = mark()
                 press(ord('L'), wx.MOD_CONTROL | wx.MOD_SHIFT)
                 require(pump(lambda: not reader.busy and wx.Window.FindFocus() == reader.location),
                         'Actual Where am I shortcut did not focus the source location.')
                 checkpoint('source location name announced after native shortcut', before,
-                           'Current source location and verification status',
-                           'Current source location and verification status')
+                           READER_NAMES['location'], READER_NAMES['location'])
                 location = reader.location.GetValue()
                 require(any(row.get('kind') == 'focus' and row.get('sequence', 0) > before
                             and native_text_matches(row.get('focus', {}).get('text_info'), location)
@@ -917,12 +973,12 @@ def exercise_reader(private, events, nvda, native, report):
                 press(wx.WXK_PAGEUP, wx.MOD_CONTROL)
                 require(pump(lambda: at_page(1)), 'Actual Ctrl+PageUp did not restore the first source.')
                 checkpoint('previous exact source announced after native shortcut', before, first,
-                           'Full source page or text segment')
+                           READER_NAMES['source'])
 
                 before = mark()
                 press(wx.WXK_TAB)
                 checkpoint('Tab reaches an announced native navigation button', before,
-                           'Previous source location', 'Previous source location')
+                           READER_NAMES['previous'], READER_NAMES['previous'])
                 require(wx.Window.FindFocus() == reader.command_buttons['reader.previous'][0],
                         'Actual Tab did not focus the expected production navigation button.')
                 before = mark()
@@ -930,7 +986,7 @@ def exercise_reader(private, events, nvda, native, report):
                 require(pump(lambda: wx.Window.FindFocus() == reader.text),
                         'Actual Shift+Tab did not return to exact source text.')
                 checkpoint('Shift Tab returns to announced exact source', before, first,
-                           'Full source page or text segment')
+                           READER_NAMES['source'])
                 press(wx.WXK_ESCAPE)
                 report['checks'].append('actual Escape closes the production reader')
             except BaseException:
@@ -1043,7 +1099,9 @@ def run(args, report):
     with TemporaryDirectory(prefix='resonance-nvda-reader-', dir=runner_temp) as temporary:
         private = Path(temporary)
         events = private / 'nvda-events.ndjson'
-        profile, observer, environment = isolated_profile(private, events, output_device=output_device)
+        voice = ESPEAK_VOICES[READER_LANGUAGE]
+        profile, observer, environment = isolated_profile(private, events,
+            output_device=output_device, voice=voice)
         profile_digest = sha256((profile / 'nvda.ini').read_bytes()).hexdigest()
         # All product preferences/cache locations also belong to this CI run.
         old_locations = {key: os.environ.get(key) for key in ('APPDATA', 'LOCALAPPDATA')}
@@ -1070,8 +1128,9 @@ def run(args, report):
             require(ready is not None, 'The actual isolated NVDA did not report startup; inspect nvda.log.')
             report['nvda_startup'] = ready
             validate_ready(ready, pid=nvda.pid, target_pid=os.getpid(), profile=profile,
-                           observer=observer, output_device=output_device)
+                           observer=observer, output_device=output_device, voice=voice)
             report.update(nvda_pid=nvda.pid, product_pid=os.getpid(),
+                          requested_espeak_voice=voice,
                           nvda_profile_sha256=profile_digest,
                           observer_sha256=sha256(observer.read_bytes()).hexdigest())
             report['checks'].append('owned official NVDA and actual eSpeak driver started in fresh profile')

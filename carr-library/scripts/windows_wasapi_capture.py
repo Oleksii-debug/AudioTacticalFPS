@@ -29,6 +29,7 @@ SILENT = 2
 DISCONTINUITY = 1
 TIMESTAMP_ERROR = 4
 BUFFER_EMPTY = 0x08890001
+NO_SINGLE_PROCESS = 0x0889000D
 PCM_SUBFORMAT = "00000001-0000-0010-8000-00aa00389b71"
 FLOAT_SUBFORMAT = "00000003-0000-0010-8000-00aa00389b71"
 
@@ -302,6 +303,86 @@ class _NativeWasapi:
         self._call(self.client, 10, (), (), "IAudioClient.Start")
         self.started = True
 
+    def render_levels(self):
+        """Observe endpoint and session gains without changing any stream.
+
+        Endpoint/session gain is separate from the synthesizer's own volume.
+        These original native observations diagnose all-zero loopback samples;
+        they never substitute for the existing non-silent PCM requirement.
+        """
+        iid = _guid("5CDF2C82-841E-4546-9722-0CF74078229A")
+        volume = self._interface(self.device, 3,
+            (ctypes.POINTER(GUID), U32, PTR), (ctypes.byref(iid), 1, None),
+            "IMMDevice.Activate(IAudioEndpointVolume)")
+        count, level, mute = U32(), ctypes.c_float(), I32()
+        self._call(volume, 5, (ctypes.POINTER(U32),),
+                   (ctypes.byref(count),), "IAudioEndpointVolume.GetChannelCount")
+        require(0 < count.value <= 32, "Endpoint channel count exceeds its bound.")
+        self._call(volume, 9, (ctypes.POINTER(ctypes.c_float),),
+                   (ctypes.byref(level),), "IAudioEndpointVolume.GetMasterVolumeLevelScalar")
+        self._call(volume, 15, (ctypes.POINTER(I32),),
+                   (ctypes.byref(mute),), "IAudioEndpointVolume.GetMute")
+        require(math.isfinite(level.value) and 0 <= level.value <= 1 and mute.value in (0, 1),
+                "Endpoint volume or mute state is invalid.")
+        channels = []
+        for index in range(count.value):
+            value = ctypes.c_float()
+            self._call(volume, 13, (U32, ctypes.POINTER(ctypes.c_float)),
+                       (index, ctypes.byref(value)), "IAudioEndpointVolume.GetChannelVolumeLevelScalar")
+            require(math.isfinite(value.value) and 0 <= value.value <= 1,
+                    "Endpoint channel volume is invalid.")
+            channels.append(value.value)
+        iid = _guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F")
+        manager = self._interface(self.device, 3,
+            (ctypes.POINTER(GUID), U32, PTR), (ctypes.byref(iid), 1, None),
+            "IMMDevice.Activate(IAudioSessionManager2)")
+        sessions = self._interface(manager, 5, (), (), "IAudioSessionManager2.GetSessionEnumerator")
+        length = I32()
+        self._call(sessions, 3, (ctypes.POINTER(I32),),
+                   (ctypes.byref(length),), "IAudioSessionEnumerator.GetCount")
+        require(0 <= length.value <= 64, "Audio session inventory exceeds its bound.")
+        rows = []
+        for index in range(length.value):
+            control = self._interface(sessions, 4, (I32,), (index,),
+                                      "IAudioSessionEnumerator.GetSession")
+            state, pid, session_level, session_mute = I32(), U32(), ctypes.c_float(), I32()
+            self._call(control, 3, (ctypes.POINTER(I32),),
+                       (ctypes.byref(state),), "IAudioSessionControl.GetState")
+            require(state.value in (0, 1, 2), "Audio session state is invalid.")
+            iid = _guid("BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D")
+            identity = self._interface(control, 0, (ctypes.POINTER(GUID),),
+                                       (ctypes.byref(iid),), "IAudioSessionControl.QueryInterface(Control2)")
+            process_status = self._call(identity, 14, (ctypes.POINTER(U32),),
+                       (ctypes.byref(pid),), "IAudioSessionControl2.GetProcessId",
+                       allowed=(0, NO_SINGLE_PROCESS))
+            iid = _guid("87CE5498-68D6-44E5-9215-6DA47EF883D8")
+            gain = self._interface(control, 0, (ctypes.POINTER(GUID),),
+                                   (ctypes.byref(iid),), "IAudioSessionControl.QueryInterface(SimpleAudioVolume)")
+            self._call(gain, 4, (ctypes.POINTER(ctypes.c_float),),
+                       (ctypes.byref(session_level),), "ISimpleAudioVolume.GetMasterVolume")
+            self._call(gain, 6, (ctypes.POINTER(I32),),
+                       (ctypes.byref(session_mute),), "ISimpleAudioVolume.GetMute")
+            require(math.isfinite(session_level.value) and 0 <= session_level.value <= 1
+                    and session_mute.value in (0, 1), "Audio session gain is invalid.")
+            rows.append(dict(pid=pid.value, single_process=process_status == 0,
+                             process_status=process_status, state=state.value,
+                             volume=session_level.value, muted=bool(session_mute.value)))
+        return dict(endpoint_id=self._id(), volume=level.value, muted=bool(mute.value),
+                    channels=channels, sessions=rows)
+
+    def prepare_owned_endpoint_gain(self):
+        """Used only after the separate hosted-runner owned-adapter admission."""
+        require(not self.started, "Prepare owned gain before starting any capture.")
+        _same_endpoint(self.snapshot(), self.endpoint_id)
+        iid = _guid("5CDF2C82-841E-4546-9722-0CF74078229A")
+        volume = self._interface(self.device, 3,
+            (ctypes.POINTER(GUID), U32, PTR), (ctypes.byref(iid), 1, None),
+            "IMMDevice.Activate(IAudioEndpointVolume)")
+        self._call(volume, 7, (ctypes.c_float, PTR), (1.0, None),
+                   "IAudioEndpointVolume.SetMasterVolumeLevelScalar", allowed=(0, 1))
+        self._call(volume, 14, (I32, PTR), (0, None),
+                   "IAudioEndpointVolume.SetMute", allowed=(0, 1))
+
     def packet(self, remaining_bytes):
         count = U32()
         self._call(self.capture, 5, (ctypes.POINTER(U32),),
@@ -484,6 +565,8 @@ def _capture_session(backend, endpoint_id, output, seconds, max_bytes, *,
             _same_endpoint(snapshot, endpoint_id)
             require(snapshot["format_bytes"] == fmt.raw, "The endpoint format changed before capture.")
             evidence["format"] = fmt.record()
+            if callable(getattr(backend, "render_levels", None)):
+                evidence["render_levels_before"] = backend.render_levels()
             with _WaveSink(output, fmt) as sink:
                 backend.start()
                 started = clock()
@@ -540,6 +623,8 @@ def _capture_session(backend, endpoint_id, output, seconds, max_bytes, *,
                 _same_endpoint(final, endpoint_id)
                 require(final["format_bytes"] == fmt.raw, "The endpoint format changed at capture completion.")
                 evidence["capture_seconds"] = clock() - started
+                if callable(getattr(backend, "render_levels", None)):
+                    evidence["render_levels_after"] = backend.render_levels()
                 require(evidence["signal_packets"] > 0 and evidence["nonzero_samples"] > 0,
                         "The endpoint produced no non-silent sample evidence.")
                 evidence["audio_sha256"] = sink.digest.hexdigest()
