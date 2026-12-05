@@ -1112,23 +1112,28 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
             raise RestoreError('published library root inventory mismatch')
     # Complete cancellable work first. A Stop callback may dispatch a writer;
     # do not invoke one between the final admission of different members.
+    def settle():
+        """Re-admit the same hashed members without calling the external Stop."""
+        if (directory_identity(root) != root_identity
+                or directory_identity(originals) != originals_identity
+                or original_names(check=lambda: None) != expected_names):
+            raise RestoreError('published library original inventory changed during verification')
+        if sidecar_root == root:
+            _verify_sidecar_tree(root, sidecars, len(sidecars) + len(ignored), ignored=ignored,
+                                 output_directories=output_directories)
+        else:
+            _verify_sidecar_tree(sidecar_root, sidecars, len(sidecars),
+                                 output_directories=output_directories)
+            if {path.name for path in _children(root, len(expected_roots) + 1)} != expected_roots:
+                raise RestoreError('published library root inventory changed during verification')
+        for path, inspect, identity, stamp in checked:
+            before = inspect(path)
+            if _identity(before) != identity or native_stamp(path, before) != stamp:
+                raise RestoreError('published library payload changed during final verification')
+
     stopping()
-    if (directory_identity(root) != root_identity
-            or directory_identity(originals) != originals_identity
-            or original_names(check=lambda: None) != expected_names):
-        raise RestoreError('published library original inventory changed during verification')
-    if sidecar_root == root:
-        _verify_sidecar_tree(root, sidecars, len(sidecars) + len(ignored), ignored=ignored,
-                             output_directories=output_directories)
-    else:
-        _verify_sidecar_tree(sidecar_root, sidecars, len(sidecars),
-                             output_directories=output_directories)
-        if {path.name for path in _children(root, len(expected_roots) + 1)} != expected_roots:
-            raise RestoreError('published library root inventory changed during verification')
-    for path, inspect, identity, stamp in checked:
-        before = inspect(path)
-        if _identity(before) != identity or native_stamp(path, before) != stamp:
-            raise RestoreError('published library payload changed during final verification')
+    settle()
+    return settle
 
 
 def _preserved_source_schema(app, version, expected=None):
@@ -1612,19 +1617,30 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 verify_published_pending(destination / PENDING, pending['files'], cancelled=cancelled)
             if cancelled():
                 raise InterruptedError('Library backup cancelled before manifest publication.')
-            _verify_published_payloads(destination, manifest['database'], manifest['assets'],
+            settle_payloads = _verify_published_payloads(destination, manifest['database'], manifest['assets'],
                 sidecars, destination / SIDECARS if managed else destination,
                 other_roots=(PENDING,) if pending is not None else (), cancelled=cancelled)
-            # Pending is deliberately excluded from the enclosing payload walk.
-            # Re-admit it after that walk and before publishing the completion marker.
+            # Keep the pending journal lease through the enclosing commit.
             if pending is not None:
-                verify_published_pending(destination / PENDING, pending['files'], cancelled=cancelled)
-            if source_identity is not None:
-                _preserved_source_schema(app, selected_schema, source_identity)
-            _publish_verified_payload(stage / MANIFEST, destination / MANIFEST,
-                dict(size_bytes=len(raw), sha256=sha256(raw).hexdigest()), cancelled)
-            _sync_directory(destination)
-            _sync_directory(destination.parent)
+                from .pending_backup import _admitted_published_pending
+                admission = _admitted_published_pending(destination / PENDING, pending['files'],
+                                                        cancelled=cancelled)
+            else:
+                admission = nullcontext(lambda: None)
+            with admission as settle_pending:
+                if source_identity is not None:
+                    _preserved_source_schema(app, selected_schema, source_identity)
+                if cancelled():
+                    raise InterruptedError('Library backup cancelled before manifest publication.')
+                # The last external callback may dispatch a writer to either
+                # component. Settle both captured inventories before commit,
+                # without rehashing originals or dispatching another callback.
+                settle_payloads()
+                settle_pending()
+                _publish_verified_payload(stage / MANIFEST, destination / MANIFEST,
+                    dict(size_bytes=len(raw), sha256=sha256(raw).hexdigest()), lambda: False)
+                _sync_directory(destination)
+                _sync_directory(destination.parent)
     return sha256(raw).hexdigest()
 
 
@@ -2153,20 +2169,24 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
     # A stop after commit (marker removal) cannot undo the published root.
     if cancelled():
         raise InterruptedError('Library restore cancelled before completion.')
-    _verify_published_payloads(destination, manifest['database'], _asset_manifest(entries) + pending['assets'],
-        sidecars, destination, other_roots=(INCOMPLETE, *pending['paths']),
-        output_directories=output_directories, cancelled=cancelled)
-    # Re-admit pending records after the potentially lengthy final payload
-    # readback, which intentionally excludes their reserved root paths.
+    settle_payloads = _verify_published_payloads(destination, manifest['database'],
+        _asset_manifest(entries) + pending['assets'], sidecars, destination,
+        other_roots=(INCOMPLETE, *pending['paths']), output_directories=output_directories,
+        cancelled=cancelled)
     if manifest.get('pending') is not None:
-        verify_published_pending(destination, pending['publication_files'],
-                                 restored_paths=pending['paths'], cancelled=cancelled)
-    # Final payload re-admission can be lengthy; Stop may arrive after its
-    # last internal check. Do not remove the durable incomplete marker then.
-    if cancelled():
-        raise InterruptedError('Library restore cancelled before completion.')
-    # Every published file now belongs to the restored namespace.
-    (destination / INCOMPLETE).unlink()
-    _sync_directory(destination)
-    _sync_directory(destination.parent)
+        from .pending_backup import _admitted_published_pending
+        admission = _admitted_published_pending(destination, pending['publication_files'],
+                    restored_paths=pending['paths'], cancelled=cancelled)
+    else:
+        admission = nullcontext(lambda: None)
+    with admission as settle_pending:
+        # Stop remains observable after the expensive verification. No external
+        # callback runs between the combined settlement and marker removal.
+        if cancelled():
+            raise InterruptedError('Library restore cancelled before completion.')
+        settle_payloads()
+        settle_pending()
+        (destination / INCOMPLETE).unlink()
+        _sync_directory(destination)
+        _sync_directory(destination.parent)
     return destination
