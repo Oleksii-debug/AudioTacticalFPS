@@ -1,0 +1,489 @@
+name: RES-02 exact Reader parameter ID qualification
+'on':
+  push:
+    branches:
+    - verification/res02-desk-short-id-20261205
+permissions:
+  contents: read
+concurrency:
+  group: res02-desk-short-id-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  exact-module:
+    name: Windows / Reader short parameter ID
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      RES02_QUALIFIED_SHA: 5e9d161909c7ce3b96195825da8d0dbb55b18788
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONPATH: ${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: 5e9d161909c7ce3b96195825da8d0dbb55b18788
+        persist-credentials: false
+        fetch-depth: 2
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+        architecture: x64
+    - name: Acquire pinned dependencies and attest exact source imports
+      id: dependencies
+      run: |
+        New-Item -ItemType Directory -Force res02-source-results | Out-Null
+        git rev-parse HEAD | Tee-Object res02-source-results/tested-commit.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock 2>&1 | Tee-Object res02-source-results/dependency-install.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 2>&1 | Tee-Object res02-source-results/test-runner-install.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip check 2>&1 | Tee-Object res02-source-results/dependency-check.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip list --format=json | Out-File -Encoding utf8 res02-source-results/dependencies.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        @'
+        import hashlib
+        import importlib
+        import importlib.metadata as metadata
+        import json
+        import os
+        from pathlib import Path
+        import platform
+        import re
+        import struct
+        import subprocess
+        import sys
+        root = Path.cwd().resolve()
+        source = root / 'src'
+        commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        assert commit == os.environ['RES02_QUALIFIED_SHA'], (commit, os.environ['RES02_QUALIFIED_SHA'])
+        assert sys.version_info[:2] == (3, 11) and struct.calcsize('P') == 8
+        try:
+            metadata.distribution('universal-research-library')
+        except metadata.PackageNotFoundError:
+            pass
+        else:
+            raise SystemExit('Source qualification cannot use an installed application.')
+        lock = root / 'packaging/windows-cp311.lock'
+        pins = re.findall(r'^([A-Za-z0-9][A-Za-z0-9_.-]*)==([^\s\\]+)', lock.read_text(), re.M)
+        assert pins, 'The pinned dependency inventory must not be empty.'
+        versions = {name: metadata.version(name) for name, _ in pins}
+        assert all(versions[name] == version for name, version in pins), versions
+        assert metadata.version('pytest') == '9.0.2'
+        assert metadata.version('reportlab') == '4.4.9'
+        modules = {}
+        for name in ('carr_library', 'carr_library.audio.jobs', 'carr_library.audio.engines',
+                     'carr_library.audio.playback',
+                     'carr_library.reader.live_speech', 'carr_library.reader.publication_state',
+                     'carr_library.reader.pacing', 'carr_library.reader.speech_normalization',
+                     'carr_library.reader.book_source', 'carr_library.reader._capture_original',
+                     'carr_library.reader.reading_desk', 'carr_library.citations.text_attestation',
+                     'carr_library.reader.media_overlay', 'carr_library.reader.reading_state',
+                     'carr_library.reader.ebook', 'carr_library.reader.ebook_contents',
+                     'carr_library.ui.live_reading', 'carr_library.ui.reading_desk',
+                     'carr_library.ui.paced_reading', 'carr_library.ui.speech_preparation',
+                     'carr_library.audio.sapi_native_worker', 'carr_library.audio.piper_module_worker',
+                     'carr_library.reader.language_routing', 'carr_library.ui.reader_appearance',
+                     'carr_library.reader.narration', 'carr_library.reader.pronunciation_worker',
+                     'carr_library.reader.spellcheck', 'carr_library.reader.spell_worker',
+                     'carr_library.audio.media_worker', 'carr_library.citations.text_attestation',
+                     'carr_library.reader._capture_original', 'carr_library.reader.book_source',
+                     'carr_library.reader.reading_desk', 'carr_library.conversion.service'):
+            path = Path(importlib.import_module(name).__file__).resolve(strict=True)
+            expected = source.joinpath(*name.split('.'))
+            expected = expected / '__init__.py' if name == 'carr_library' else expected.with_suffix('.py')
+            assert path == expected.resolve(strict=True), (name, path, expected)
+            modules[name] = {'path': path.relative_to(root).as_posix(),
+                             'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+        result = {'schema': 'res02-source-identity/1', 'commit': commit,
+                  'product_tree': subprocess.check_output(
+                      ['git', 'rev-parse', 'HEAD:carr-library'], text=True).strip(),
+                  'python': sys.version, 'platform': platform.platform(), 'modules': modules,
+                  'dependency_lock_sha256': hashlib.sha256(lock.read_bytes()).hexdigest(),
+                  'locked_versions': versions, 'pytest': metadata.version('pytest'),
+                  'reportlab': metadata.version('reportlab'),
+                  'application_installation': 'NOT_RUN', 'release_build': 'NOT_RUN',
+                  'physical_playback': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN',
+                  'nvda': 'NOT_RUN', 'neural_inference': 'NOT_RUN'}
+        Path('res02-source-results/source-identity.json').write_text(
+            json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        '@ | python - 2>&1 | Tee-Object res02-source-results/source-identity.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Prepare the existing hash-pinned FFmpeg test runtime
+      id: runtime
+      if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+      timeout-minutes: 8
+      run: |
+        $audioRoot = Join-Path $env:RUNNER_TEMP 'res02-pinned-audio'
+        New-Item -ItemType Directory -Force $audioRoot | Out-Null
+        $pinJson = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $pinJson | Out-File -Encoding utf8 res02-source-results/ffmpeg-pin.json
+        $pin = $pinJson | ConvertFrom-Json
+        $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+        Invoke-WebRequest -Uri $pin.url -OutFile $archive
+        if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+        $audioBin = Join-Path $audioRoot 'audio-runtime'
+        python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object res02-source-results/ffmpeg-preparation.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $binary = Join-Path $audioBin 'ffmpeg.exe'
+        "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        & $binary -version 2>&1 | Tee-Object res02-source-results/ffmpeg-version.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $filters = & $binary -hide_banner -filters 2>&1
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $filters | Out-File -Encoding utf8 res02-source-results/ffmpeg-filters.txt
+        if (($filters -join "`n") -match '(?m)^\s*\S+\s+flite\s') {
+          'flite=true' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+        } else {
+          'flite=false' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          'NOT_RUN: optional Flite speech E2E; pinned runtime has no flite filter. Actual SAPI has a separate required probe.' | Tee-Object res02-source-results/flite-e2e.txt
+        }
+    - name: Bind exact source, module and diagnostic environment
+      id: diagnostic_identity
+      if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+      timeout-minutes: 1
+      env:
+        DIAGNOSTIC_CONTROL_SHA: ${{ github.sha }}
+        DIAGNOSTIC_MODULE: tests/reader/test_res02_desk_admission.py
+        DIAGNOSTIC_MODULE_BLOB: 3cb27ed6d75e744f0026d1299a78d5dfae654b6f
+      run: |
+        @'
+        import hashlib
+        import importlib.metadata as metadata
+        import json
+        import os
+        from pathlib import Path
+        import platform
+        import subprocess
+        import sys
+        import tempfile
+
+        root = Path.cwd().resolve()
+        source = '5e9d161909c7ce3b96195825da8d0dbb55b18788'
+        commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        assert commit == source == os.environ['RES02_QUALIFIED_SHA'], (commit, source)
+        control = os.environ['DIAGNOSTIC_CONTROL_SHA']
+        assert control == os.environ['GITHUB_SHA'] and control != source
+        module = os.environ['DIAGNOSTIC_MODULE']
+        expected = {'scripts/ci_check.py': 'daae210d5b34f516da18a874d323db65fcafeb25', 'packaging/windows-cp311.lock': '70203838a49053d37fb3f3edc79bcdf223a40f4b', 'packaging/prepare_ffmpeg_runtime.py': 'd8b2fbef5defb741a12f553bd5555e0bdbd94bd8', 'src/carr_library/audio/runtime.py': '6f318d73c57f1fd6e1cfbc1245ff777ea0117088'}
+        expected[module] = os.environ['DIAGNOSTIC_MODULE_BLOB']
+        files = {}
+        for relative, expected_blob in expected.items():
+            path = root / relative
+            data = path.read_bytes()
+            blob = hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
+            assert blob == expected_blob, (relative, blob, expected_blob)
+            files[relative] = {'git_blob': blob, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+        keys = ('CARR_FFMPEG', 'TMP', 'TEMP', 'RUNNER_TEMP', 'PYTHONPATH', 'PYTHONNOUSERSITE',
+                'PYTEST_DISABLE_PLUGIN_AUTOLOAD', 'PYTHONDONTWRITEBYTECODE', 'PYTHONHASHSEED',
+                'SOURCE_DATE_EPOCH', 'OMP_THREAD_LIMIT', 'OPENBLAS_NUM_THREADS',
+                'HF_HUB_OFFLINE', 'TRANSFORMERS_OFFLINE', 'ORT_DISABLE_TELEMETRY',
+                'HF_HUB_DISABLE_TELEMETRY', 'HF_HUB_DISABLE_IMPLICIT_TOKEN', 'DO_NOT_TRACK')
+        identity = {
+            'schema': 'res02-step6-diagnostic-identity/1', 'source_commit': source,
+            'diagnostic_control_commit': control, 'workflow_ref': os.environ['GITHUB_WORKFLOW_REF'],
+            'workflow_sha': os.environ.get('GITHUB_WORKFLOW_SHA'), 'module': module,
+            'run_id': os.environ['GITHUB_RUN_ID'], 'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+            'python': sys.version, 'platform': platform.platform(), 'files': files,
+            'environment': {key: os.environ.get(key) for key in keys},
+            'temp_directory': tempfile.gettempdir(),
+            'distributions': sorted([{'name': item.metadata['Name'], 'version': item.version}
+                                     for item in metadata.distributions()], key=lambda item: (item['name'].lower(), item['version'])),
+            'driver_argv': [sys.executable, '-B', 'scripts/ci_check.py', '--jobs', '1', module],
+            'driver_timeout_seconds': 600,
+            'xml': 'XML_NOT_RETAINED_BY_UNCHANGED_DRIVER',
+            'reader_acceptance': 'NOT_RUN', 'all_16_aggregate_acceptance': 'NOT_EVALUATED',
+        }
+        Path('res02-source-results/diagnostic-identity.json').write_text(
+            json.dumps(identity, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        print(json.dumps(identity, ensure_ascii=False, indent=2))
+        '@ | python - 2>&1 | Tee-Object res02-source-results/diagnostic-identity.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Collect the pinned original ID and require real Windows environment rejection
+      id: baseline
+      if: ${{ !cancelled() && steps.diagnostic_identity.outcome == 'success' }}
+      timeout-minutes: 1
+      run: |
+        @'
+        """Collect the exact old fixture and probe the real Windows environment API."""
+        import contextlib
+        import hashlib
+        import io
+        import json
+        import os
+        from pathlib import Path
+        import subprocess
+        import sys
+        import tempfile
+
+        import pytest
+
+        BASE = '0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba'
+        SOURCE = '5e9d161909c7ce3b96195825da8d0dbb55b18788'
+        MODULE = 'tests/reader/test_res02_desk_admission.py'
+        OLD_BLOB = 'c4a752f5f98cb64c67e2177ab4b0d8cf11298a58'
+        NEW_BLOB = '3cb27ed6d75e744f0026d1299a78d5dfae654b6f'
+        OLD_NODE_SHA256 = '550e6af74f9a33da11d3a74c6e16c7f9c3f5a814cd0beaa35d0ae515c6422cab'
+        SHORT_NODE = MODULE + '::test_invalid_digest_is_not_transferred_to_python[oversized-digest]'
+        project = Path.cwd().resolve()
+        output = project / 'res02-source-results'
+
+
+        def sha(raw):
+            return hashlib.sha256(raw).hexdigest()
+
+
+        def git(*args):
+            return subprocess.check_output(['git', *args], cwd=project.parent)
+
+
+        def blob(raw):
+            return hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+
+
+        def record_node(node):
+            return {'nodeid': node if len(node) <= 1024 else None,
+                    'sha256': sha(node.encode('utf-8')),
+                    'utf16_units': len(node.encode('utf-16-le')) // 2}
+
+
+        assert sys.platform == 'win32' and os.name == 'nt'
+        assert sys.version_info[:2] == (3, 11) and pytest.__version__ == '9.0.2'
+        assert git('rev-parse', 'HEAD').decode().strip() == SOURCE == os.environ['RES02_QUALIFIED_SHA']
+        assert git('show', '-s', '--format=%P', SOURCE).decode().split() == [BASE]
+        assert git('diff', '--name-only', BASE, SOURCE).decode().splitlines() == ['carr-library/' + MODULE]
+        original = git('show', BASE + ':carr-library/' + MODULE)
+        assert blob(original) == OLD_BLOB
+        assert blob((project / MODULE).read_bytes()) == NEW_BLOB
+        from carr_library.reader import reading_desk
+        origin = Path(reading_desk.__file__).resolve()
+        assert origin == project / 'src/carr_library/reader/reading_desk.py'
+        assert origin.read_bytes() == git('show', BASE + ':carr-library/src/carr_library/reader/reading_desk.py')
+
+
+        class Collected:
+            def __init__(self):
+                self.nodes = []
+
+            def pytest_collection_finish(self, session):
+                self.nodes = [item.nodeid for item in session.items]
+
+
+        collected = Collected()
+        suppressed = io.StringIO()
+        with tempfile.TemporaryDirectory(prefix='res02-original-id-') as temporary:
+            selected = Path(temporary)
+            test = selected / MODULE
+            test.parent.mkdir(parents=True)
+            test.write_bytes(original)
+            conftest = selected / 'tests/conftest.py'
+            conftest.write_bytes(git('show', BASE + ':carr-library/tests/conftest.py'))
+            # No test or fixture executes; disable terminal output so the raw million
+            # character ID cannot enter the Actions log or the evidence artifact.
+            with contextlib.redirect_stdout(suppressed), contextlib.redirect_stderr(suppressed):
+                status = pytest.main(['--collect-only', '-p', 'no:terminal', '-p', 'no:cacheprovider',
+                                      '-o', 'addopts=', '-o', 'pythonpath=', '--import-mode=importlib',
+                                      '--rootdir=' + str(selected), str(test)], plugins=[collected])
+            assert status == 0, 'Original fixture collection did not complete.'
+        assert len(collected.nodes) == len(set(collected.nodes)) == 23
+        assert all(node.startswith(MODULE + '::') for node in collected.nodes)
+        large = [node for node in collected.nodes if len(node) > 1024]
+        assert len(large) == 1 and sha(large[0].encode()) == OLD_NODE_SHA256
+        assert len(large[0].encode('utf-16-le')) // 2 == 1000093
+
+        name = 'PYTEST_CURRENT_TEST'
+        previous = os.environ.get(name)
+        error = None
+        accepted = False
+        restored = False
+        short_accepted = False
+        try:
+            short_value = SHORT_NODE + ' (setup)'
+            os.environ[name] = short_value
+            short_accepted = os.environ.get(name) == short_value
+            assert short_accepted, 'The bounded native environment control failed.'
+            try:
+                os.environ[name] = large[0] + ' (setup)'
+                accepted = True
+            except (OSError, ValueError) as exc:
+                # Exception messages may contain input values. Retain only finite
+                # native error metadata, never a repr of the rejected assignment.
+                error = {'type': type(exc).__name__, 'errno': getattr(exc, 'errno', None),
+                         'winerror': getattr(exc, 'winerror', None)}
+        finally:
+            if previous is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = previous
+            restored = os.environ.get(name) == previous
+
+        raw_output = suppressed.getvalue().encode('utf-8')
+        result = {'schema': 'res02-original-id-native-probe/1', 'phase': 'COLLECT_ONLY_AND_NATIVE_ENVIRONMENT_PROBE',
+                  'base_source': BASE, 'candidate_source': SOURCE,
+                  'control_commit': os.environ['GITHUB_SHA'], 'run_id': os.environ['GITHUB_RUN_ID'],
+                  'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'], 'module': MODULE,
+                  'original_fixture_blob': OLD_BLOB, 'candidate_fixture_blob': NEW_BLOB,
+                  'original_fixture_sha256': sha(original), 'reading_desk_origin': str(origin),
+                  'collection_exit': int(status), 'collected': len(collected.nodes),
+                  'nodes': [record_node(node) for node in collected.nodes],
+                  'suppressed_collection_output': {'bytes': len(raw_output), 'sha256': sha(raw_output)},
+                  'original_node': record_node(large[0]), 'short_node': record_node(SHORT_NODE),
+                  'variable': name, 'phase_suffix': ' (setup)',
+                  'original_assignment_utf16_units_with_nul': len((name + '=' + large[0] + ' (setup)\0').encode('utf-16-le')) // 2,
+                  'short_assignment_accepted': short_accepted, 'oversized_assignment_accepted': accepted,
+                  'native_error': error, 'prior_variable_restored': restored,
+                  'baseline_tests_executed': False, 'modelled_platform_or_stat': False,
+                  'status': 'PASS' if short_accepted and error is not None and not accepted and restored else 'FAIL'}
+        (output / 'baseline-native-id-probe.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+        print(json.dumps({key: value for key, value in result.items() if key != 'nodes'}, indent=2))
+        if result['status'] != 'PASS':
+            raise SystemExit('The expected original-ID native rejection was not established.')
+        '@ | python - 2>&1 | Tee-Object res02-source-results/baseline-native-id-probe.log
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Run all23 corrected cases through the unchanged strict driver
+      id: module
+      if: ${{ !cancelled() && steps.diagnostic_identity.outcome == 'success' }}
+      timeout-minutes: 12
+      run: |
+        $module = 'tests/reader/test_res02_desk_admission.py'
+        $record = [ordered]@{
+          schema = 'res02-step6-module-execution/1'
+          source_commit = $env:RES02_QUALIFIED_SHA
+          diagnostic_control_commit = $env:GITHUB_SHA
+          module = $module
+          status = 'STARTED'
+          started_utc = [DateTime]::UtcNow.ToString('o')
+          xml = 'XML_NOT_RETAINED_BY_UNCHANGED_DRIVER'
+        }
+        $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/module-start.json
+        $elapsed = [Diagnostics.Stopwatch]::StartNew()
+        $ciExit = $null
+        $invocationError = $null
+        try {
+          python -B scripts/ci_check.py --jobs 1 $module 2>&1 | Tee-Object res02-source-results/module-original.log
+          $ciExit = $LASTEXITCODE
+        } catch {
+          $invocationError = $_
+        } finally {
+          $elapsed.Stop()
+          $record.ended_utc = [DateTime]::UtcNow.ToString('o')
+          $record.elapsed_seconds = $elapsed.Elapsed.TotalSeconds
+          $record.driver_exit_code = $ciExit
+          $record.status = if ($null -eq $ciExit) { 'INCOMPLETE' } else { 'COMPLETED' }
+          if ($null -ne $invocationError) { $record.invocation_error = $invocationError.Exception.Message }
+          try {
+            $record | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/module-execution.json
+          } catch {
+            Write-Warning "Could not retain the execution receipt: $($_.Exception.Message)"
+          }
+        }
+        if ($null -ne $invocationError) { throw $invocationError }
+        if ($null -eq $ciExit) { throw 'The original strict driver did not return an exit code.' }
+        exit $ciExit
+    - name: Require native rejection and complete unchanged23 acceptance
+      if: always()
+      timeout-minutes: 1
+      env:
+        DIAGNOSTIC_MODULE: tests/reader/test_res02_desk_admission.py
+        DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+        RUNTIME_OUTCOME: ${{ steps.runtime.outcome }}
+        IDENTITY_OUTCOME: ${{ steps.diagnostic_identity.outcome }}
+        MODULE_OUTCOME: ${{ steps.module.outcome }}
+        BASELINE_OUTCOME: ${{ steps.baseline.outcome }}
+      run: |
+        @'
+        """Retain native-negative and whole-module outcomes without changing either."""
+        import hashlib
+        import json
+        import os
+        from pathlib import Path
+        import re
+
+        MODULE = 'tests/reader/test_res02_desk_admission.py'
+        SHORT_NODE = MODULE + '::test_invalid_digest_is_not_transferred_to_python[oversized-digest]'
+        output = Path('res02-source-results')
+        output.mkdir(exist_ok=True)
+
+
+        def load(name):
+            path = output / name
+            return json.loads(path.read_text(encoding='utf-8-sig')) if path.is_file() else None
+
+
+        outcomes = {key: os.environ.get(key) for key in ('DEPENDENCIES_OUTCOME', 'RUNTIME_OUTCOME',
+                    'IDENTITY_OUTCOME', 'BASELINE_OUTCOME', 'MODULE_OUTCOME')}
+        execution = load('module-execution.json')
+        baseline = load('baseline-native-id-probe.json')
+        log = output / 'module-original.log'
+        raw = log.read_bytes() if log.is_file() else b''
+        text = raw.decode('utf-8-sig', errors='strict')
+        rows = []
+        for line in text.splitlines():
+            if line.startswith(MODULE + '::'):
+                match = re.fullmatch(r'(.+?) (PASSED|FAILED|SKIPPED|ERROR)\s+\[.*\]', line)
+                if match is not None:
+                    rows.append(match.groups())
+        summary = re.findall(r'PASS: ' + re.escape(MODULE)
+                             + r': junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+), elapsed_seconds=([0-9.]+)', text)
+        whole23 = (outcomes['MODULE_OUTCOME'] == 'success' and execution is not None
+                   and execution.get('driver_exit_code') == 0 and len(rows) == 23
+                   and len({node for node, _ in rows}) == 23 and all(status == 'PASSED' for _, status in rows)
+                   and len(summary) == 1 and summary[0][:4] == ('23', '0', '0', '0'))
+        retained22 = False
+        if baseline is not None and whole23:
+            prior = [row['nodeid'] for row in baseline.get('nodes', []) if row.get('nodeid') is not None]
+            current = [node for node, _ in rows if node != SHORT_NODE]
+            retained22 = len(prior) == len(current) == 22 and prior == current and sum(node == SHORT_NODE for node, _ in rows) == 1
+        negative = (outcomes['BASELINE_OUTCOME'] == 'success' and baseline is not None
+                    and baseline.get('status') == 'PASS' and baseline.get('prior_variable_restored') is True
+                    and baseline.get('oversized_assignment_accepted') is False)
+        completed = (whole23 and retained22 and negative
+                     and all(outcomes[key] == 'success' for key in ('DEPENDENCIES_OUTCOME', 'RUNTIME_OUTCOME', 'IDENTITY_OUTCOME')))
+        result = {'schema': 'res02-desk-short-id-qualification/1',
+                  'source_commit': os.environ['RES02_QUALIFIED_SHA'], 'control_commit': os.environ['GITHUB_SHA'],
+                  'run_id': os.environ['GITHUB_RUN_ID'], 'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+                  'module': MODULE, 'step_outcomes': outcomes, 'execution': execution,
+                  'whole23_strict_result': 'PASS' if whole23 else 'NOT_PASSED',
+                  'native_original_id_rejection': 'PASS' if negative else 'NOT_PASSED',
+                  'same22_original_ids': retained22, 'candidate_cases': [{'nodeid': n, 'outcome': s} for n, s in rows],
+                  'driver_junit_summary': summary, 'status': 'PASS' if completed else 'NOT_PASSED',
+                  'xml': 'XML_NOT_RETAINED_BY_UNCHANGED_DRIVER',
+                  'original_16_module_diagnostic': 'SEPARATE_RUN_NOT_RELABELLED',
+                  'reader_acceptance': 'NOT_RUN', 'all_16_aggregate_acceptance': 'NOT_EVALUATED',
+                  'native_reader_and_sapi': 'NOT_RUN', 'nvda': 'NOT_RUN',
+                  'application_installation': 'NOT_RUN', 'release_build': 'NOT_RUN'}
+        (output / 'ci-results.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+        hashes = [{'name': path.name, 'bytes': path.stat().st_size, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+                  for path in sorted(output.iterdir()) if path.is_file() and path.name != 'artifact-hashes.json']
+        (output / 'artifact-hashes.json').write_text(json.dumps(hashes, indent=2) + '\n', encoding='utf-8')
+        print(json.dumps(result, indent=2))
+        if not completed:
+            raise SystemExit('Native negative proof and exact whole23 qualification are not both accepted.')
+        '@ | python -
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Retain this module original log and source-bound diagnostic records
+      if: always()
+      timeout-minutes: 2
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: res02-desk-short-id-${{ github.sha }}-${{ github.run_attempt }}
+        path: carr-library/res02-source-results/
+        if-no-files-found: error
+        retention-days: 7
