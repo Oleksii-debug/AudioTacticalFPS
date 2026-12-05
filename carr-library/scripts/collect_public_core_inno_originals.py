@@ -53,7 +53,7 @@ ARTIFACT = {
     "bytes": 1542356,
     "sha256": "db7193efaad7188a357ccf46d78ab2f2f4d5c411b8559e9ca5b9f25c2eefd898",
 }
-BRANCH = "verification/current-public-core-inno-originals-20261205"
+BRANCH = "verification/current-public-core-inno-originals-retry-20261205"
 WORKFLOW = ".github/workflows/current-public-core-inno-originals.yml"
 SCRIPT = "carr-library/scripts/collect_public_core_inno_originals.py"
 TEST = "carr-library/tests/packaging/test_public_core_inno_originals.py"
