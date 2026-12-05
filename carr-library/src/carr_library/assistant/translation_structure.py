@@ -393,8 +393,11 @@ def section_results(document, receipts, *, cancelled=lambda: False, splitter=Non
             raise ValueError('The structured translation receipt does not match its source chunk.')
         # Preserve the same source-bound literal allowance used by the durable
         # checkpoint validator; provider-generated text keeps its original cap.
+        raw_text = row.get('text')
+        if not remote and type(raw_text) is str and len(raw_text) > len(part):
+            raise ValueError('Literal translation chunks and document separators must remain unchanged.')
         maximum = 200000 if remote else len(part)
-        translated = text(row.get('text'), 'accepted translation text', maximum=maximum, empty=not remote)
+        translated = text(raw_text, 'accepted translation text', maximum=maximum, empty=not remote)
         if row.get('translation_sha256') != text_hash(translated):
             raise ValueError('The structured translation receipt failed its output hash check.')
         if not remote and (translated != part or any(key not in row or row[key] is not None for key in (
