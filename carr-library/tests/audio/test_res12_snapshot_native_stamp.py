@@ -103,7 +103,16 @@ def test_snapshot_native_windows_timestamp_preserved_edit(tmp_path, monkeypatch,
         os.utime(asset, ns=(info.st_atime_ns, info.st_mtime_ns))
         assert jobs.file_identity(asset.stat()) == original_identity
         with asset.open('rb') as stream:
-            assert native_file_metadata.stream_change_time(stream) != original_stamp
+            changed_stamp = native_file_metadata.stream_change_time(stream)
+            changed = stream.read()
+        # Actual bytes establish the mutation even when native stamps coincide;
+        # the required backup rejection below must still be exercised.
+        assert changed == expected[::-1]
+        assert hashlib.sha256(changed).digest() != hashlib.sha256(expected).digest()
+        print(json.dumps({'member': member, 'native_stamp_before': original_stamp,
+                          'native_stamp_after': changed_stamp,
+                          'sha256_before': hashlib.sha256(expected).hexdigest(),
+                          'sha256_after': hashlib.sha256(changed).hexdigest()}), flush=True)
     with pytest.raises(ValueError, match='changed after it was read'):
         backup.backup_project(project, target, on_status=progress)
     assert mutated and asset.read_bytes() == expected[::-1]
