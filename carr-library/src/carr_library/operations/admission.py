@@ -4,6 +4,7 @@ import os
 from .models import ResourceRequest, ResourceUnavailable
 
 MIB = 1024 ** 2
+# Presence, not truthiness: an empty visibility mask can hide every GPU.
 GPU_REMAPPING = ('CUDA_VISIBLE_DEVICES', 'CUDA_DEVICE_ORDER', 'HIP_VISIBLE_DEVICES', 'ROCR_VISIBLE_DEVICES')
 
 
@@ -18,7 +19,7 @@ def transcription_request(definition, job, limits):
     capacity = dict(limits.gpu_devices).get(gpu, 0) if gpu else 0
     if gpu and not capacity:
         raise ResourceUnavailable('The selected CUDA device needs an explicit shared resource allowance.')
-    if gpu and any(os.environ.get(name) for name in GPU_REMAPPING):
+    if gpu and any(name in os.environ for name in GPU_REMAPPING):
         raise ResourceUnavailable('Clear inherited GPU device remapping before reserving the selected CUDA device.')
     sizes = sorted((row['bytes'] for row in definition['inputs']), reverse=True)
     captures = sum(sizes[:settings['parallel_files']])
@@ -39,7 +40,7 @@ def _music_device_allowance(limits, devices):
     capacity = dict(limits.gpu_devices).get(gpu, 0) if gpu else 0
     if gpu and not capacity:
         raise ResourceUnavailable('The selected music CUDA device needs an explicit shared resource allowance.')
-    if gpu and any(os.environ.get(name) for name in GPU_REMAPPING):
+    if gpu and any(name in os.environ for name in GPU_REMAPPING):
         raise ResourceUnavailable('Clear inherited GPU device remapping before reserving the selected music device.')
     return gpu, capacity
 
