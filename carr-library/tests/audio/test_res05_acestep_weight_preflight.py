@@ -134,6 +134,7 @@ def index_map(mapping):
     (index_map({'x': 'part.safetensors'}), {}),
     (index_map({'x': 'part.safetensors'}), {'part.safetensors': b''}),
     (b'[' * 2000 + b']' * 2000, {}),
+    (b' ' * (16 * 1024**2 + 1), {}),
 ])
 def test_bad_shard_index_refused_before_score_ownership(tmp_path, monkeypatch, raw, shards):
     manifest = indexed_profile(tmp_path / 'model', monkeypatch, raw, shards)
