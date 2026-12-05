@@ -1,0 +1,373 @@
+{
+  "schema_version": 1,
+  "scope": "PR2443 exact Windows source qualification; durable original evidence only",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "pull_request": 2443,
+  "source": {
+    "commit": "3bfcc435dd6b929e60538b4d7558ecfa43e2d3ec",
+    "root_tree": "fb90adb219d4799f4d049aaf5e91412a04fcfec4",
+    "parent": "b5c5ca708ebc92aa9d7a71858f258221217a8a05",
+    "source_tree": "fb7e4ad97b74e0c49bdcdd3a447cc11927c4a656",
+    "changes": [
+      {
+        "path": ".github/workflows/res09-wire-literals-receiver.yml",
+        "blob": "59ae72f613496550d7f2570206edda74d7d26f85",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "carr-library/tests/ui/test_translation_structure.py",
+        "blob": "ce4a9d0ab8d62f6d9771306da98063f2c279f5dc",
+        "additions": 1,
+        "deletions": 1
+      }
+    ]
+  },
+  "merge": {
+    "commit": "c04a86239cf8a7a7fe3eb59ff58b62c2b75466c1",
+    "root_tree": "5ba98ba98d7024613e091d12d1a6a3724b60c06b",
+    "parents": [
+      "688c3e574b1158090cf436f3ff57c22d8b01779c",
+      "3bfcc435dd6b929e60538b4d7558ecfa43e2d3ec"
+    ],
+    "completed_at_utc": "2026-12-05T21:00:59Z",
+    "changes": [
+      {
+        "path": ".github/workflows/res09-wire-literals-receiver.yml",
+        "blob": "59ae72f613496550d7f2570206edda74d7d26f85",
+        "additions": 2,
+        "deletions": 0
+      },
+      {
+        "path": "carr-library/tests/ui/test_translation_structure.py",
+        "blob": "ce4a9d0ab8d62f6d9771306da98063f2c279f5dc",
+        "additions": 1,
+        "deletions": 1
+      }
+    ]
+  },
+  "execution": {
+    "run_id": 47566888638,
+    "run_attempt": 1,
+    "job_id": 145820556068,
+    "status": "SUCCESS",
+    "completed_at_utc": "2026-12-05T20:59:45Z",
+    "os": "windows-2022",
+    "python": "3.11.9",
+    "pytest": "9.0.2",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47566888638/job/145820556068"
+  },
+  "artifact": {
+    "id": 15953217065,
+    "name": "res09-receiver-windows-2022-3bfcc435dd6b929e60538b4d7558ecfa43e2d3ec",
+    "file": "windows-original.zip",
+    "bytes": 29196,
+    "sha256": "110495e3369e3f78f8496fc8cad4acd1c3b0a80e9f36a1347fd26d9b5dffa283",
+    "git_blob": "2205f1c9e8d510304dd6f433718c4ec47fd608e7",
+    "downloaded_and_verified": true,
+    "crc": "PASS",
+    "members": [
+      {
+        "name": "dependencies.json",
+        "bytes": 2505,
+        "crc32": "17bf8fc8",
+        "sha256": "bf8232434d4c27384a2ca0e55fd376f9eb654fc1604586e685a701a430225247"
+      },
+      {
+        "name": "local-adapter-loopback.txt",
+        "bytes": 76399,
+        "crc32": "4b770ac3",
+        "sha256": "dbb8814236e45ac2d0634dea6392a81e656ef70a3d04aa5674518cc45af2d3c0"
+      },
+      {
+        "name": "module-blobs.txt",
+        "bytes": 780,
+        "crc32": "f520c172",
+        "sha256": "299128a8b6b83e82298953364208535198598a9bb022a401cbfbe02caf4d4567"
+      },
+      {
+        "name": "source-tree.txt",
+        "bytes": 41,
+        "crc32": "59c704b2",
+        "sha256": "8d24029523b673ca3768c89dc660f6943834aacfd65e125249c8ddbea24b9704"
+      },
+      {
+        "name": "strict-source.txt",
+        "bytes": 355128,
+        "crc32": "2f821a62",
+        "sha256": "ecde2eccd7158e2dd239300bd8e21dda090737b8242f177187ded3425eb94cae"
+      },
+      {
+        "name": "tested-commit.txt",
+        "bytes": 41,
+        "crc32": "d38640a7",
+        "sha256": "5c3553b0ea5f4000bf9b8ffd2b609b70720b368be378ac67ad657ddc21e1f59d"
+      }
+    ]
+  },
+  "evidence_commit_parent": "c04a86239cf8a7a7fe3eb59ff58b62c2b75466c1",
+  "qualification_comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2443#issuecomment-7445318985",
+  "unchanged_scope": {
+    "production_source": true,
+    "original_assertions": true,
+    "only_received_fixture_and_its_existing_workflow_selector": true
+  },
+  "limits": {
+    "ubuntu_full_suite": "NOT_CLAIMED; job145820556127 was queued at the original acceptance readback",
+    "local_linux_nine": "Recorded separately; not added to this packet's Windows counts",
+    "installed_final_owner": "NOT_CLAIMED",
+    "linguistic_quality": "NOT_CLAIMED",
+    "product_release": "NOT_CLAIMED",
+    "new_test_execution_for_preservation": false
+  },
+  "verification": {
+    "groups": [
+      {
+        "log": "strict-source.txt",
+        "whole_modules": 28,
+        "unique_passed": 1567,
+        "failed": 0,
+        "skipped": 0,
+        "modules": [
+          {
+            "path": "tests/assistant/test_res09_join_consumers.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_runtime_probe.py",
+            "passed": 61,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_probe_export_binding.py",
+            "passed": 22,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_cli_boundaries.py",
+            "passed": 22,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_chunk_separators.py",
+            "passed": 36,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_export_folder_binding.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_structured_export_cancellation.py",
+            "passed": 21,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_inventory_case_boundaries.py",
+            "passed": 26,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_literal_reconciliation.py",
+            "passed": 129,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_plain_identifiers.py",
+            "passed": 20,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_local_detection_receipts.py",
+            "passed": 21,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_inline_literals.py",
+            "passed": 30,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_autolink_literals.py",
+            "passed": 662,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_translation_markdown_boundaries.py",
+            "passed": 49,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_section_receipts.py",
+            "passed": 28,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_translation_local_wire.py",
+            "passed": 34,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_export_payload_integrity.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_translation_advanced.py",
+            "passed": 17,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_translation.py",
+            "passed": 46,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_structure_job_compatibility.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_res09_resume_admission.py",
+            "passed": 49,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/ui/test_translation_locale.py",
+            "passed": 8,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/ui/test_res15_translation_lifecycle.py",
+            "passed": 16,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/ui/test_res09_dialog_admission.py",
+            "passed": 46,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/ui/test_translation_dialog.py",
+            "passed": 16,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/ui/test_translation_advanced.py",
+            "passed": 10,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/assistant/test_translation_structure.py",
+            "passed": 99,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/ui/test_translation_structure.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          }
+        ]
+      },
+      {
+        "log": "local-adapter-loopback.txt",
+        "whole_modules": 2,
+        "unique_passed": 94,
+        "failed": 0,
+        "skipped": 0,
+        "modules": [
+          {
+            "path": "tests/loopback/test_translation_local_adapter.py",
+            "passed": 46,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "path": "tests/loopback/test_translation_qwen_adapter.py",
+            "passed": 48,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          }
+        ]
+      }
+    ],
+    "whole_modules": 30,
+    "unique_passed": 1661,
+    "failed": 0,
+    "skipped": 0,
+    "all_pytest_exits": 0,
+    "all_cases_sorted_sha256": "33d71860b999eab06c97753f394a1191e4cd0a78303437a924f19916988af0f9",
+    "case_hash_encoding": "UTF-8; lexicographically sorted complete node IDs, one per line including final LF",
+    "ui_structure_nine_case_ids": [
+      "tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources",
+      "tests/ui/test_translation_structure.py::test_changed_filter_cannot_reuse_another_catalog_cursor",
+      "tests/ui/test_translation_structure.py::test_source_range_and_document_are_distinct_current_capture_choices",
+      "tests/ui/test_translation_structure.py::test_current_source_guard_rejects_changed_library_before_capture",
+      "tests/ui/test_translation_structure.py::test_structure_and_source_context_are_bound_to_the_current_controller_review",
+      "tests/ui/test_translation_structure.py::test_shared_operation_cancel_stops_the_real_retained_source_capture",
+      "tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit]",
+      "tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure]",
+      "tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure]"
+    ]
+  }
+}
