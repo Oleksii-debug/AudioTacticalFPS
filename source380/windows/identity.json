@@ -1,0 +1,533 @@
+{
+  "schema": 1,
+  "phase": "identity",
+  "status": "PASS",
+  "started_at": "2026-12-05T10:01:57.621864+00:00",
+  "source_only": true,
+  "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+  "actual_model_qualification": "NOT_RUN",
+  "application_build": "NOT_RUN",
+  "application_install": "NOT_RUN",
+  "native_uia_msaa_acceptance": "NOT_RUN",
+  "nvda_acceptance": "NOT_RUN",
+  "managed_windows_update": "NOT_RUN",
+  "identity_before": {
+    "product": {
+      "commit": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
+      "tree": "87e9c778072aaed72f059cf93aa20d9ac0d64310",
+      "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
+    },
+    "qualification_checkout": {
+      "commit": "8f4d950925c90a58308b482fb381f2845dc7a9e9",
+      "tree": "c7cf3dbc1c12b88384f41758ed53b1946b4cc653",
+      "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
+    },
+    "fixture_changes": [
+      {
+        "path": "carr-library/tests/audio/test_job_integrity.py",
+        "before": {
+          "mode": "100644",
+          "bytes": 13199,
+          "git_blob": "423c7c0e48126d6c5f718a2208071c5309f7ed04",
+          "sha256": "e68c37dfc6d297a98a51f81136dcb1cebf5fb5ffaafabf69f43616ef80bc954b"
+        },
+        "after": {
+          "mode": "100644",
+          "bytes": 13262,
+          "git_blob": "96566bf0ad18e23905e6dc6beccec4643b347394",
+          "sha256": "2f206fcec6cff29c889274b90ba024bdc4aefa603ff1b97c8c3832fff3d15608"
+        }
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_render_stop.py",
+        "before": {
+          "mode": "100644",
+          "bytes": 5962,
+          "git_blob": "3d8609c968b04e575043076b25f211735b271cd6",
+          "sha256": "f51448ef5a5edba004f49cc84f434ede55dd7c4489506ee483732d1f757ba6f1"
+        },
+        "after": {
+          "mode": "100644",
+          "bytes": 6274,
+          "git_blob": "8b696dc8e242a420898e063889a75ac906694402",
+          "sha256": "1f8c0c36fdb206fb99eb999f7a9c97754195a5546105b943caccfeb6f24eb342"
+        }
+      },
+      {
+        "path": "carr-library/tests/ui/test_academic_export_handler.py",
+        "before": {
+          "mode": "100644",
+          "bytes": 17552,
+          "git_blob": "ca6013cc92ed4e96f97d99fe46631b7f167e2b61",
+          "sha256": "cbf2a791e27f7908d683fd97472ffadef75498a5bbe35dea448a18d637191172"
+        },
+        "after": {
+          "mode": "100644",
+          "bytes": 17773,
+          "git_blob": "f7816e2d1343a4c8644e361b2160801ada4f173c",
+          "sha256": "4e450b5b2b285aa9a0f33f71ba3fba3fb8341366b660caad883f3d50541af2d2"
+        }
+      }
+    ],
+    "tracked_leaves": 3694,
+    "control_commit": "48ad16d569e5378dd4fc6da8fd788e3268f9b042",
+    "control_tree": "7dbbe43448d30f6d02efb7225710870d8bb80e62",
+    "manifest_sha256": "a16fea0c3c2f12f1c3ae2e6ecd2f05aaa41550ec73607dd14ad079111ecf020d",
+    "driver_sha256": "0016143ad7e6699fe86216b0b037a5344ca30abf4b9792485567f4257575c8ac"
+  },
+  "runtime": {
+    "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+    "executable": "D:\\a\\_temp\\composed-source-runtime\\environment\\Scripts\\python.exe",
+    "operating_system": "Windows-10-10.0.20348-SP0",
+    "isolated": 1,
+    "dont_write_bytecode": true,
+    "utf8_mode": 1,
+    "application_distribution": "ABSENT",
+    "source_origins": {
+      "bootstrap": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\bootstrap\\__init__.py",
+        "sha256": "a90e8b1d37413ef4fbc54cdbea7f67a8c2a09ac01ed8cee54e5b9c47fe8fc930"
+      },
+      "carr_library": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\src\\carr_library\\__init__.py",
+        "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+      },
+      "carr_library.storage.revisions": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\src\\carr_library\\storage\\revisions.py",
+        "sha256": "81d868b08e017a0cb6187f1189c1ddcacbc5da3caa7829718c15a7374c29a452"
+      }
+    },
+    "schema": 6,
+    "native_dependencies": {
+      "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+      "comtypes": "1.5.0"
+    },
+    "numerical_dependencies": {
+      "numpy": "2.3.5",
+      "scipy": "1.16.3",
+      "pandas": "2.3.3",
+      "pyannote_core": "6.1.0",
+      "sortedcontainers": "2.4.0",
+      "dateutil": "2.9.0.post0",
+      "pytz": "2025.2",
+      "tzdata": "2025.2",
+      "six": "1.17.0"
+    },
+    "linux_native_fixtures": null,
+    "dependencies": [
+      {
+        "name": "annotated-doc",
+        "version": "0.0.7"
+      },
+      {
+        "name": "annotated-types",
+        "version": "0.8.0"
+      },
+      {
+        "name": "anyio",
+        "version": "4.16.0"
+      },
+      {
+        "name": "beautifulsoup4",
+        "version": "4.15.0"
+      },
+      {
+        "name": "bibtexparser",
+        "version": "2.1.0"
+      },
+      {
+        "name": "certifi",
+        "version": "2026.11.20"
+      },
+      {
+        "name": "cffi",
+        "version": "2.1.1"
+      },
+      {
+        "name": "charset-normalizer",
+        "version": "3.5.3"
+      },
+      {
+        "name": "click",
+        "version": "8.5.1"
+      },
+      {
+        "name": "cloudpickle",
+        "version": "3.1.3"
+      },
+      {
+        "name": "colorama",
+        "version": "0.4.6"
+      },
+      {
+        "name": "comtypes",
+        "version": "1.5.0"
+      },
+      {
+        "name": "cryptography",
+        "version": "50.0.2"
+      },
+      {
+        "name": "defusedxml",
+        "version": "0.7.1"
+      },
+      {
+        "name": "et_xmlfile",
+        "version": "2.0.0"
+      },
+      {
+        "name": "fastembed",
+        "version": "0.9.1"
+      },
+      {
+        "name": "filelock",
+        "version": "3.29.0"
+      },
+      {
+        "name": "flatbuffers",
+        "version": "25.12.19"
+      },
+      {
+        "name": "fsspec",
+        "version": "2026.9.0"
+      },
+      {
+        "name": "h11",
+        "version": "0.16.0"
+      },
+      {
+        "name": "hf-xet",
+        "version": "1.8.0"
+      },
+      {
+        "name": "httpcore",
+        "version": "1.0.9"
+      },
+      {
+        "name": "httpx",
+        "version": "0.28.1"
+      },
+      {
+        "name": "huggingface_hub",
+        "version": "1.16.1"
+      },
+      {
+        "name": "idna",
+        "version": "3.20"
+      },
+      {
+        "name": "iniconfig",
+        "version": "2.3.1"
+      },
+      {
+        "name": "installer",
+        "version": "0.7.0"
+      },
+      {
+        "name": "joblib",
+        "version": "1.6.0"
+      },
+      {
+        "name": "loguru",
+        "version": "0.7.3"
+      },
+      {
+        "name": "lxml",
+        "version": "6.1.3"
+      },
+      {
+        "name": "markdown-it-py",
+        "version": "4.3.0"
+      },
+      {
+        "name": "mdurl",
+        "version": "0.1.2"
+      },
+      {
+        "name": "mmh3",
+        "version": "5.3.1"
+      },
+      {
+        "name": "nltk",
+        "version": "3.9.2"
+      },
+      {
+        "name": "numpy",
+        "version": "2.3.5"
+      },
+      {
+        "name": "onnxruntime",
+        "version": "1.32.0"
+      },
+      {
+        "name": "openpyxl",
+        "version": "3.1.5"
+      },
+      {
+        "name": "packaging",
+        "version": "26.4"
+      },
+      {
+        "name": "pandas",
+        "version": "2.3.3"
+      },
+      {
+        "name": "pillow",
+        "version": "13.0.0"
+      },
+      {
+        "name": "pip",
+        "version": "26.3"
+      },
+      {
+        "name": "platformdirs",
+        "version": "4.10.0"
+      },
+      {
+        "name": "pluggy",
+        "version": "1.7.0"
+      },
+      {
+        "name": "protobuf",
+        "version": "7.36.2"
+      },
+      {
+        "name": "py3langid",
+        "version": "0.4.0"
+      },
+      {
+        "name": "py_rust_stemmers",
+        "version": "0.1.8"
+      },
+      {
+        "name": "pyannote-core",
+        "version": "6.1.0"
+      },
+      {
+        "name": "pycparser",
+        "version": "3.12"
+      },
+      {
+        "name": "pydantic",
+        "version": "2.14.4"
+      },
+      {
+        "name": "pydantic_core",
+        "version": "2.50.5"
+      },
+      {
+        "name": "Pygments",
+        "version": "2.21.0"
+      },
+      {
+        "name": "pylatexenc",
+        "version": "2.11"
+      },
+      {
+        "name": "pypdf",
+        "version": "7.1.1"
+      },
+      {
+        "name": "pypdfium2",
+        "version": "5.13.0"
+      },
+      {
+        "name": "pytesseract",
+        "version": "0.3.13"
+      },
+      {
+        "name": "pytest",
+        "version": "9.0.2"
+      },
+      {
+        "name": "python-dateutil",
+        "version": "2.9.0.post0"
+      },
+      {
+        "name": "python-docx",
+        "version": "1.2.0"
+      },
+      {
+        "name": "pytz",
+        "version": "2025.2"
+      },
+      {
+        "name": "PyYAML",
+        "version": "6.0.4"
+      },
+      {
+        "name": "quickjs-ng",
+        "version": "0.18.0.2"
+      },
+      {
+        "name": "RapidFuzz",
+        "version": "3.14.6"
+      },
+      {
+        "name": "regex",
+        "version": "2026.12.2"
+      },
+      {
+        "name": "reportlab",
+        "version": "4.4.9"
+      },
+      {
+        "name": "requests",
+        "version": "2.34.2"
+      },
+      {
+        "name": "rich",
+        "version": "15.0.0"
+      },
+      {
+        "name": "scipy",
+        "version": "1.16.3"
+      },
+      {
+        "name": "securesystemslib",
+        "version": "1.6.0"
+      },
+      {
+        "name": "setuptools",
+        "version": "84.2.1"
+      },
+      {
+        "name": "shellingham",
+        "version": "1.5.4"
+      },
+      {
+        "name": "six",
+        "version": "1.17.0"
+      },
+      {
+        "name": "sortedcontainers",
+        "version": "2.4.0"
+      },
+      {
+        "name": "soupsieve",
+        "version": "4.1.4"
+      },
+      {
+        "name": "tokenizers",
+        "version": "0.23.3"
+      },
+      {
+        "name": "tqdm",
+        "version": "4.70.1"
+      },
+      {
+        "name": "tuf",
+        "version": "7.0.1"
+      },
+      {
+        "name": "typer",
+        "version": "0.29.3"
+      },
+      {
+        "name": "typing-inspection",
+        "version": "0.4.5"
+      },
+      {
+        "name": "typing_extensions",
+        "version": "4.16.0"
+      },
+      {
+        "name": "tzdata",
+        "version": "2025.2"
+      },
+      {
+        "name": "urllib3",
+        "version": "2.8.0"
+      },
+      {
+        "name": "wheel",
+        "version": "0.48.0"
+      },
+      {
+        "name": "win32_setctime",
+        "version": "1.2.1"
+      },
+      {
+        "name": "wxPython",
+        "version": "4.2.4"
+      },
+      {
+        "name": "zstandard",
+        "version": "0.25.0"
+      }
+    ]
+  },
+  "identity_after": {
+    "product": {
+      "commit": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
+      "tree": "87e9c778072aaed72f059cf93aa20d9ac0d64310",
+      "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
+    },
+    "qualification_checkout": {
+      "commit": "8f4d950925c90a58308b482fb381f2845dc7a9e9",
+      "tree": "c7cf3dbc1c12b88384f41758ed53b1946b4cc653",
+      "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39"
+    },
+    "fixture_changes": [
+      {
+        "path": "carr-library/tests/audio/test_job_integrity.py",
+        "before": {
+          "mode": "100644",
+          "bytes": 13199,
+          "git_blob": "423c7c0e48126d6c5f718a2208071c5309f7ed04",
+          "sha256": "e68c37dfc6d297a98a51f81136dcb1cebf5fb5ffaafabf69f43616ef80bc954b"
+        },
+        "after": {
+          "mode": "100644",
+          "bytes": 13262,
+          "git_blob": "96566bf0ad18e23905e6dc6beccec4643b347394",
+          "sha256": "2f206fcec6cff29c889274b90ba024bdc4aefa603ff1b97c8c3832fff3d15608"
+        }
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_render_stop.py",
+        "before": {
+          "mode": "100644",
+          "bytes": 5962,
+          "git_blob": "3d8609c968b04e575043076b25f211735b271cd6",
+          "sha256": "f51448ef5a5edba004f49cc84f434ede55dd7c4489506ee483732d1f757ba6f1"
+        },
+        "after": {
+          "mode": "100644",
+          "bytes": 6274,
+          "git_blob": "8b696dc8e242a420898e063889a75ac906694402",
+          "sha256": "1f8c0c36fdb206fb99eb999f7a9c97754195a5546105b943caccfeb6f24eb342"
+        }
+      },
+      {
+        "path": "carr-library/tests/ui/test_academic_export_handler.py",
+        "before": {
+          "mode": "100644",
+          "bytes": 17552,
+          "git_blob": "ca6013cc92ed4e96f97d99fe46631b7f167e2b61",
+          "sha256": "cbf2a791e27f7908d683fd97472ffadef75498a5bbe35dea448a18d637191172"
+        },
+        "after": {
+          "mode": "100644",
+          "bytes": 17773,
+          "git_blob": "f7816e2d1343a4c8644e361b2160801ada4f173c",
+          "sha256": "4e450b5b2b285aa9a0f33f71ba3fba3fb8341366b660caad883f3d50541af2d2"
+        }
+      }
+    ],
+    "tracked_leaves": 3694,
+    "control_commit": "48ad16d569e5378dd4fc6da8fd788e3268f9b042",
+    "control_tree": "7dbbe43448d30f6d02efb7225710870d8bb80e62",
+    "manifest_sha256": "a16fea0c3c2f12f1c3ae2e6ecd2f05aaa41550ec73607dd14ad079111ecf020d",
+    "driver_sha256": "0016143ad7e6699fe86216b0b037a5344ca30abf4b9792485567f4257575c8ac"
+  },
+  "finished_at": "2026-12-05T10:02:00.061380+00:00"
+}
