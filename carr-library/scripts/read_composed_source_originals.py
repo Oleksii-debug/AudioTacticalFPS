@@ -1,4 +1,4 @@
-"""Collect exact full380 phase JSON originals after both fixed source artifacts are bound."""
+"""Collect exact full383 phase JSON originals after both fixed source artifacts are bound."""
 from __future__ import annotations
 import base64
 import hashlib
@@ -15,16 +15,16 @@ import urllib.request
 import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-RUN = 47507085127
+RUN = 47523006178
 ATTEMPT = 1
-CONTROL = "48ad16d569e5378dd4fc6da8fd788e3268f9b042"
-CONTROL_TREE = "7dbbe43448d30f6d02efb7225710870d8bb80e62"
-BRANCH = "verification/current-product-final-source380-fixtures-20261205"
+CONTROL = "e6d452b73c0a8d101003c94c9c51e0f9cbcba703"
+CONTROL_TREE = "0f04d1e8e4601cbdc7858783bd24f776082971d5"
+BRANCH = "verification/current-product-managed-fixtures-source383-20261205"
 WORKFLOW = ".github/workflows/current-product-hymt3-source.yml"
-CASE_BLOB = "950455808916b2b418369bc92519b17737c70b2e"
+CASE_BLOB = "4c6003049b311c7d98301c38ab8978e02dcfdff3"
 PRODUCT = {
-    "commit": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
-    "tree": "87e9c778072aaed72f059cf93aa20d9ac0d64310",
+    "commit": "4fbf6ead8c7d9d531e9a4fb5b91c88fef5732525",
+    "tree": "a35cc0a0b54092396bd28f4dd2815b5a8451c625",
     "source_tree": "9e2d381fa8d26d5a1a050a0b8c24f6d48c848c12",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "67fe07711fbac9685945ef806ec3abab2b3bad39",
@@ -32,18 +32,18 @@ PRODUCT = {
 PHASES = ("identity", "common", "platform", "media", "loopback", "mixed", "final")
 PINS = {
     "linux": {
-        "job_id": 145633740664, "job_name": "Composed source / ubuntu-24.04",
-        "id": 15926823589,
-        "name": "composed-source-ubuntu-24.04-48ad16d569e5378dd4fc6da8fd788e3268f9b042-1",
-        "bytes": 37184645,
-        "sha256": "329fa28746b848b9fa09cd954973f9e5e685cbcf5d5118b8134ad05bd305b1a0",
+        "job_id": 145683273194, "job_name": "Composed source / ubuntu-24.04",
+        "id": 15934666416,
+        "name": "composed-source-ubuntu-24.04-e6d452b73c0a8d101003c94c9c51e0f9cbcba703-1",
+        "bytes": 37193932,
+        "sha256": "49cec9f58ef59d919be5839f9f4f442b4bdb9f6e35e7c5fbffca1eb4cc6164c3",
     },
     "windows": {
-        "job_id": 145633740439, "job_name": "Composed source / windows-2022",
-        "id": 15928722405,
-        "name": "composed-source-windows-2022-48ad16d569e5378dd4fc6da8fd788e3268f9b042-1",
-        "bytes": 429435,
-        "sha256": "f63cd819fb84f1fa7922b5b7e539b0fae578faa38a811c7c899549dae4d0c3c3",
+        "job_id": 145683273425, "job_name": "Composed source / windows-2022",
+        "id": "UNBOUND",
+        "name": "composed-source-windows-2022-e6d452b73c0a8d101003c94c9c51e0f9cbcba703-1",
+        "bytes": "UNBOUND",
+        "sha256": "UNBOUND",
     },
 }
 DEADLINE = time.monotonic() + 240
