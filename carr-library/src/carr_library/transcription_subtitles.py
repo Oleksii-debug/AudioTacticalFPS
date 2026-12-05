@@ -378,6 +378,10 @@ def find_cue(project, query, *, after=-1, backwards=False):
     if type(after) is not int or not -1 <= after < count or type(backwards) is not bool:
         raise ValueError('Choose a current subtitle cue before searching.')
     query = query.casefold()
+    # -1 is the unselected sentinel, not the last cue. Start reverse
+    # search after the end so the last cue is inspected first.
+    if after == -1 and backwards:
+        after = count
     for step in range(1, count + 1):
         index = (after + (-step if backwards else step)) % count
         cue = project['cues'][index]
