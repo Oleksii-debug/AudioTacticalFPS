@@ -63,6 +63,8 @@ def test_frozen_corpus_through_real_capture_and_receipts(language, preamble):
         assert item['source_sha256'] == digest(case[field])
         assert item['derivative_sha256'] == digest(case[3-field])
         assert all(item['exact_tokens'].values())
+        assert item['derivative_paragraphs'] == item['source_paragraphs']
+        assert item['paragraph_count_matches_source'] is True
     assert source_text(document) == original
 
 
