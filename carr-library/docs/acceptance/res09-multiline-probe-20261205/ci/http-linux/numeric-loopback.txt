@@ -1,0 +1,46 @@
+RUN: required suite: tests/assistant/test_res09_gateway_loopback.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/assistant/test_res09_gateway_loopback.py::test_real_discovery_is_get_and_has_no_text_or_credentials PASSED [  3%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_utf8_translation_and_exact_zero_budget_receipt[uk-en-None] PASSED [  7%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_utf8_translation_and_exact_zero_budget_receipt[en-uk-None] PASSED [ 11%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_utf8_translation_and_exact_zero_budget_receipt[auto-en-uk] PASSED [ 14%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_utf8_translation_and_exact_zero_budget_receipt[auto-uk-en] PASSED [ 18%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_failed_response_is_uncertain_and_never_automatically_replayed[redirect] PASSED [ 22%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_failed_response_is_uncertain_and_never_automatically_replayed[wrong_type] PASSED [ 25%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_failed_response_is_uncertain_and_never_automatically_replayed[truncated] PASSED [ 29%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_failed_response_is_uncertain_and_never_automatically_replayed[malformed] PASSED [ 33%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_failed_response_is_uncertain_and_never_automatically_replayed[missing_detection] PASSED [ 37%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_failed_response_is_uncertain_and_never_automatically_replayed[oversized] PASSED [ 40%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_gateway_blocks_unapproved_local_requests_without_network[no_consent] PASSED [ 44%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_gateway_blocks_unapproved_local_requests_without_network[paid_budget] PASSED [ 48%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_gateway_blocks_unapproved_local_requests_without_network[paid_estimate] PASSED [ 51%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_gateway_blocks_unapproved_local_requests_without_network[wrong_mode] PASSED [ 55%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_gateway_blocks_unapproved_local_requests_without_network[wrong_hash] PASSED [ 59%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_gateway_blocks_unapproved_local_requests_without_network[cancelled] PASSED [ 62%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_unsent_reservation_can_resume_once PASSED [ 66%]
+tests/assistant/test_res09_gateway_loopback.py::test_real_quiet_local_inference_stops_without_replaying_sent_request PASSED [ 70%]
+tests/assistant/test_res09_gateway_loopback.py::test_local_mixed_heading_reopens_without_replay_and_refuses_changed_inventory[en-uk-words0] PASSED [ 74%]
+tests/assistant/test_res09_gateway_loopback.py::test_local_mixed_heading_reopens_without_replay_and_refuses_changed_inventory[uk-en-words1] PASSED [ 77%]
+tests/assistant/test_res09_gateway_loopback.py::test_multiline_paragraph_resume_and_offline_export[lf-en-uk-words0] PASSED [ 81%]
+tests/assistant/test_res09_gateway_loopback.py::test_multiline_paragraph_resume_and_offline_export[lf-uk-en-words1] PASSED [ 85%]
+tests/assistant/test_res09_gateway_loopback.py::test_multiline_paragraph_resume_and_offline_export[crlf-en-uk-words0] PASSED [ 88%]
+tests/assistant/test_res09_gateway_loopback.py::test_multiline_paragraph_resume_and_offline_export[crlf-uk-en-words1] PASSED [ 92%]
+tests/assistant/test_res09_gateway_loopback.py::test_multiline_paragraph_resume_and_offline_export[cr-en-uk-words0] PASSED [ 96%]
+tests/assistant/test_res09_gateway_loopback.py::test_multiline_paragraph_resume_and_offline_export[cr-uk-en-words1] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-z9x13njm/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.26s call     tests/assistant/test_res09_gateway_loopback.py::test_local_mixed_heading_reopens_without_replay_and_refuses_changed_inventory[en-uk-words0]
+0.21s call     tests/assistant/test_res09_gateway_loopback.py::test_real_quiet_local_inference_stops_without_replaying_sent_request
+0.18s call     tests/assistant/test_res09_gateway_loopback.py::test_real_discovery_is_get_and_has_no_text_or_credentials
+0.17s call     tests/assistant/test_res09_gateway_loopback.py::test_local_mixed_heading_reopens_without_replay_and_refuses_changed_inventory[uk-en-words1]
+0.14s call     tests/assistant/test_res09_gateway_loopback.py::test_multiline_paragraph_resume_and_offline_export[lf-en-uk-words0]
+============================== 27 passed in 2.27s ==============================
+PASS: tests/assistant/test_res09_gateway_loopback.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.68
+Required suites complete: 1; passed=1; failed=0

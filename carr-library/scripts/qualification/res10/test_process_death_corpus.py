@@ -33,23 +33,24 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def generate(root, per_format):
+def generate(root, per_format, *, common_marker=''):
     valid = len(FORMATS) * per_format
     root.mkdir()
     authority = {}
     examples = {}
+    prefix = common_marker + ' ' if common_marker else ''
     for kind in FORMATS:
         directory = root / ('Джерела-' + kind + '-ľščť')
         directory.mkdir()
         for index in range(per_format):
             path = directory / f'{index:03d}-Ґанок-ž.{kind}'
             marker = f'rescrash{kind}{index:03d}'
-            text = marker + ' Ґанок, їжак, knižnica ľščť.'
+            text = prefix + marker + ' Ґанок, їжак, knižnica ľščť.'
             if kind == 'txt':
                 path.write_bytes((text + '\r\nSecond synthetic paragraph.').encode('utf-8'))
             elif kind == 'pdf':
                 canvas = Canvas(str(path), invariant=1)
-                canvas.drawString(72, 700, marker + ' exact source.')
+                canvas.drawString(72, 700, prefix + marker + ' exact source.')
                 canvas.showPage()
                 canvas.drawString(72, 700, 'Second synthetic physical page.')
                 canvas.showPage()
