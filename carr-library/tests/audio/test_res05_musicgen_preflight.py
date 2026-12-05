@@ -260,6 +260,10 @@ def test_reviewed_small_ref_changed_to_other_installed_snapshot(tmp_path, monkey
 
 def test_reviewed_small_cancel_after_selector_read(tmp_path):
     manifest = _small_manifest(tmp_path / 'model', 'valid')
+    # If the read callback reports cancellation and the selector has become
+    # invalid, cancellation must win over the structural validation error.
+    ref = manifest.asset(_T5_PREFIX + 'refs/main')
+    ref.write_bytes(b'bad selector')
     calls = 0
     def cancelled():
         nonlocal calls
