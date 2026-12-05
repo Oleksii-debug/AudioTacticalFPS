@@ -139,6 +139,27 @@ def selected_inputs(sources, *, cancelled=lambda: False):
     return tuple(selected)
 
 
+def _observed_progress(status, run_id, input_count, last_status):
+    """Project only typed, monotonic observations; never certify worker success."""
+    if (type(status) is not dict or status.get('run_id') != run_id
+            or status.get('protocol') != PROTOCOL):
+        return None
+    done, total, state = status.get('done'), status.get('total'), status.get('state')
+    if (type(done) is not int or type(total) is not int
+            or not 0 <= done <= total == input_count or type(state) is not str):
+        return None
+    if state in ('completed', 'завершено'):
+        if done != total:
+            return None
+        state = 'verifying'
+    elif state not in ('running', 'processing', 'paused'):
+        return None
+    pair = done, total, state
+    if last_status is not None and (pair == last_status or done < last_status[0]):
+        return None
+    return pair
+
+
 class TranscriptionService:
     def __init__(self, library_root, *, broker=None):
         self.library_root = checked_directory(library_root)
@@ -417,19 +438,16 @@ class TranscriptionService:
                                     status, _ = _read_json_snapshot(status_path, max_bytes=1024 * 1024)
                                 except (OSError, ValueError):
                                     status = None
-                                if (type(status) is dict and status.get('run_id') == run_id
-                                        and status.get('protocol') == PROTOCOL):
-                                    pair = status.get('done'), status.get('total'), status.get('state')
-                                    if (pair != last_status and type(pair[0]) is int and type(pair[1]) is int
-                                            and 0 <= pair[0] <= pair[1] == len(inputs)):
-                                        if progress is not None:
-                                            try:
-                                                progress(pair[0], pair[1], str(pair[2])[:100])
-                                            except Exception:
-                                                # Observers cannot revoke accepted output.
-                                                # Cancellation has its separate checked signal.
-                                                pass
-                                        last_status = pair
+                                pair = _observed_progress(status, run_id, len(inputs), last_status)
+                                if pair is not None:
+                                    if progress is not None:
+                                        try:
+                                            progress(*pair)
+                                        except Exception:
+                                            # Observers cannot revoke accepted output.
+                                            # Cancellation has its separate checked signal.
+                                            pass
+                                    last_status = pair
                             exit_code = process.poll()
                             if exit_code is not None:
                                 exit_observation = 'before_cleanup'

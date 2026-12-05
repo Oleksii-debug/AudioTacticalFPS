@@ -53,16 +53,17 @@ def _hash(path, expected, cancelled, *, observed=None):
         if media_worker.stream_hash(stream, cancelled) != expected['sha256']:
             raise ValueError('Retained media bytes differ from their verified checksum.')
         if observed is not None:
-            observed.append((path, identity, stream_change_time(stream)))
+            observed.append((path, identity, stream_change_time(stream), expected['sha256']))
     return info
 
 
 def _recheck_results(files, directories):
     """Recheck the observed prefix after its last external stop callback.
 
-    Files are hashed once, with bounded metadata retained for at most MAX_ITEMS
-    inputs/results/receipts. Reopen one reader at a time for Windows change time;
-    no multi-thousand-handle lease or second full audio read is required.
+    Windows change time may remain equal after a real same-size write. Retain
+    the accepted digest and rehash through one protected reader at a time, with
+    bounded memory and no external callback that could invalidate an earlier
+    file. This final content pass also covers the exact receipt bytes.
     """
     for path, (owner, names) in directories.items():
         if owner is None:
@@ -80,12 +81,14 @@ def _recheck_results(files, directories):
                 current.add(entry.name)
         if current != names:
             raise ValueError('The verified media result inventory changed.')
-    for path, identity, native_change in files:
+    for path, identity, native_change, checksum in files:
         if file_identity(regular(path)) != identity:
             raise ValueError('A verified media file changed before acceptance.')
         with verified_reader(path, expected_identity=identity) as stream:
             if stream_change_time(stream) != native_change:
                 raise ValueError('A verified media file changed before acceptance.')
+            if media_worker.stream_hash(stream, lambda: False) != checksum:
+                raise ValueError('A verified media file digest changed before acceptance.')
 
 
 def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=True, _observed=None):
@@ -135,7 +138,8 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
         receipt_identity = file_identity(regular(receipt_path))
         with verified_reader(receipt_path, expected_identity=receipt_identity) as stream:
             receipt = validate_receipt(read_json(receipt_path, limit=MAX_RECEIPT_BYTES), definition, row)
-            files.append((receipt_path, receipt_identity, stream_change_time(stream)))
+            receipt_checksum = media_worker.stream_hash(stream, lambda: False)
+            files.append((receipt_path, receipt_identity, stream_change_time(stream), receipt_checksum))
         if found != {'receipt.json', receipt['output']['path']}:
             raise ValueError('A completed media item differs from its verified receipt.')
         _hash(directory / receipt['output']['path'], receipt['output'], cancelled, observed=files)
@@ -146,11 +150,12 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
     media_worker.check(cancelled)
     # A non-stopping observer can change an earlier file while a later input
     # is being checked. No external callbacks may follow this final sweep.
-    _recheck_results(files, directories)
     if _observed is not None:
-        # Owning services with later cleanup/observation boundaries retain the
-        # same identities for a final metadata recheck, without hashing again.
+        # The owning verify service uses these same digests after its lock
+        # cleanup and final observer; avoid a redundant full content pass here.
         _observed.append((files, directories))
+    else:
+        _recheck_results(files, directories)
     return tuple(answer)
 
 
@@ -433,7 +438,7 @@ class MediaConversionService:
         media_worker.check(cancelled)
         # Preserve Stop after inventory verification and lock cleanup. Its last
         # observer may change accepted files, so recheck the same observations
-        # after it returns, without another callback or full audio hash pass.
+        # and content after it returns, without another external callback.
         for files, directories in observed:
             _recheck_results(files, directories)
         return summary

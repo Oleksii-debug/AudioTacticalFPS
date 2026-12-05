@@ -8,6 +8,8 @@ import shutil
 import pytest
 
 from carr_library.audio import media_conversion as conversion
+from carr_library.audio import jobs
+from carr_library import native_file_metadata
 from carr_library.audio.media_types import output_name
 from tests.audio.test_res12_media_graph import fixture
 
@@ -181,3 +183,55 @@ def test_final_cancel_preserves_completed_checkpoint(completed):
         service.verify(job.name, cancelled=lambda: len(hashed) == 6)
     assert (job / 'job.json').read_bytes() == before
     assert json.loads(before)['status'] == 'complete'
+
+
+@pytest.mark.parametrize('target', ['input', 'output', 'receipt'])
+@pytest.mark.parametrize('boundary', ['helper-later', 'helper-final', 'service-lock-exit', 'service-final'])
+def test_equal_change_time_cannot_hide_verified_media_mutation(completed, monkeypatch, target, boundary):
+    """Real byte changes remain visible even when both Windows clocks collide."""
+    service, job, definition, hashed, paths = completed
+    creation_times = {}
+    monkeypatch.setattr(jobs, 'identity_timestamp_ns', lambda info:
+                        creation_times.setdefault((info.st_dev, info.st_ino), info.st_ctime_ns))
+    monkeypatch.setattr(native_file_metadata, 'stream_change_time', lambda stream: 1)
+    monkeypatch.setattr(conversion, 'stream_change_time', lambda stream: 1)
+    changed, released = [], []
+    state = (job / 'job.json').read_bytes()
+
+    def mutate():
+        path = paths[target]
+        before = path.stat()
+        identity = jobs.file_identity(before)
+        raw = path.read_bytes()
+        path.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        assert path.read_bytes() != raw
+        assert jobs.file_identity(path.stat()) == identity
+        changed.append(path)
+
+    native_lock = conversion.project_lock
+
+    @contextmanager
+    def observed_lock(*args, **kwargs):
+        with native_lock(*args, **kwargs):
+            yield
+        released.append(True)
+        if boundary == 'service-lock-exit':
+            mutate()
+
+    def cancelled():
+        if not changed and (
+                boundary == 'helper-later' and paths['output'] in hashed
+                or boundary == 'helper-final' and len(hashed) == 6
+                or boundary == 'service-final' and released):
+            mutate()
+        return False
+
+    monkeypatch.setattr(conversion, 'project_lock', observed_lock)
+    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+        if boundary.startswith('helper-'):
+            conversion.verified_results(job, definition, cancelled=cancelled)
+        else:
+            service.verify(job.name, cancelled=cancelled)
+    assert changed == [paths[target]]
+    assert (job / 'job.json').read_bytes() == state
