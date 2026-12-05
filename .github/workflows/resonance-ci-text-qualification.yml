@@ -1,0 +1,140 @@
+name: Resonance CI text transport Windows qualification
+on:
+  push:
+    branches: ['resonance/ci-text-qualification-20261205']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-ci-text-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  native-cp1252:
+    name: Windows CP1252 / ${{ matrix.scope }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scope: owner-70
+            source: b352edc7c2623c03a8a10ca11d6e0654b2575053
+            baseline: 7acd8a97b8ca0a0e3fc51ca42e3be1c02c9eec6e
+            before: 6214737ae9a9ff3467203429e2d69c1d2a204884
+            after: cc0e9bac9d157e74f87de4279e251037bfb2f9d7
+            cases: '70'
+          - scope: current-54
+            source: 9de7c5dfc1d440fab593bf07031d6fdfd438d096
+            baseline: 61377d10d1000ad52cf40a8efae44d6bf5b4be57
+            before: 8d0e0b9392863631cc5b6e7c503eee857688fad2
+            after: 849f09635b632551201932ed62d31d4f039b0f3c
+            cases: '54'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      TESTED_SOURCE: ${{ matrix.source }}
+      BASELINE_SOURCE: ${{ matrix.baseline }}
+      BEFORE_BLOB: ${{ matrix.before }}
+      AFTER_BLOB: ${{ matrix.after }}
+      EXPECTED_CASES: ${{ matrix.cases }}
+      PYTHONUTF8: '0'
+      PYTHONIOENCODING: utf-8
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact LF source bytes
+        working-directory: ${{ runner.temp }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.source }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare only test dependencies and require native CP1252
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force ci-text-results | Out-Null
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -X utf8=0 -c "import json,locale,platform,sys; assert sys.platform=='win32'; assert sys.flags.utf8_mode==0; assert locale.getencoding().lower()=='cp1252'; print(json.dumps(dict(python=sys.version,platform=platform.platform(),utf8_mode=sys.flags.utf8_mode,encoding=locale.getencoding())))" | Tee-Object ci-text-results/native-environment.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Reproduce original failure and require all unchanged cases
+        timeout-minutes: 12
+        run: |
+          @'
+          import hashlib, json, os, re, subprocess, sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          project = Path.cwd()
+          output = project / 'ci-text-results'
+          source = os.environ['TESTED_SOURCE']
+          predecessor = os.environ['BASELINE_SOURCE']
+          expected_cases = int(os.environ['EXPECTED_CASES'])
+          relative = 'carr-library/tests/packaging/test_ci_check.py'
+          def git(*args):
+              return subprocess.check_output(['git', *args], cwd=project.parent)
+          assert git('rev-parse', 'HEAD').decode('ascii').strip() == source
+          assert git('rev-parse', 'HEAD^').decode('ascii').strip() == predecessor
+          before = git('show', predecessor + ':' + relative)
+          after = (project / 'tests/packaging/test_ci_check.py').read_bytes()
+          def blob(data):
+              return hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
+          assert blob(before) == os.environ['BEFORE_BLOB']
+          assert blob(after) == os.environ['AFTER_BLOB']
+          assert len(re.findall(rb'^    def test_', before, re.M)) == len(re.findall(rb'^    def test_', after, re.M)) == expected_cases
+          assert git('diff', '--name-only', predecessor, source).decode('utf-8').splitlines() == [relative]
+          names = ['test_pass', 'test_failure_not_green', 'test_source_subprocess_imports_both_reviewed_package_roots']
+          baseline = project / 'tests/packaging/test_ci_check_before_utf8.py'
+          assert not baseline.exists()
+          baseline.write_bytes(before)
+          env = dict(os.environ)
+          env.update(PYTHONUTF8='0', PYTHONIOENCODING='utf-8', PYTEST_DISABLE_PLUGIN_AUTOLOAD='1')
+          results = {}
+          def run(label, selectors, expected, adverse):
+              xml = output / (label + '.xml')
+              command = [sys.executable, '-X', 'utf8=0', '-m', 'pytest', '--noconftest', '-ra', '-q', *selectors, '--junitxml=' + str(xml)]
+              result = subprocess.run(command, cwd=project, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8', errors='strict', timeout=540)
+              (output / (label + '.txt')).write_text(result.stdout, encoding='utf-8')
+              cases = list(ET.parse(xml).getroot().iter('testcase'))
+              failures = sum(case.find('failure') is not None or case.find('error') is not None for case in cases)
+              skipped = sum(case.find('skipped') is not None for case in cases)
+              record = dict(command=command, exit_code=result.returncode, cases=len(cases), failures=failures, skipped=skipped)
+              results[label] = record
+              (output / 'outcomes.json').write_text(json.dumps(results, indent=2) + '\n', encoding='utf-8')
+              assert len(cases) == expected and failures == adverse and skipped == 0, record
+              assert result.returncode == (1 if adverse else 0), record
+              if adverse:
+                  assert 'UnicodeDecodeError' in result.stdout and '0x81' in result.stdout
+              else:
+                  assert 'UnicodeDecodeError' not in result.stdout
+              return record
+          try:
+              run('baseline-native-cp1252', ['tests/packaging/' + baseline.name + '::CIEntrypointTests::' + name for name in names], 3, 3)
+          finally:
+              baseline.unlink()
+          run('corrected-native-cp1252', ['tests/packaging/test_ci_check.py'], expected_cases, 0)
+          assert (project / 'tests/packaging/test_ci_check.py').read_bytes() == after
+          assert not git('diff', '--name-only')
+          receipt = dict(schema='resonance.ci-text-transport/1', status='PASS', source=source, source_tree=git('rev-parse', 'HEAD^{tree}').decode('ascii').strip(), original_source=predecessor, original_blob=blob(before), corrected_blob=blob(after), results=results, scope=f'actual Windows source fixture, CP1252 parent, original {expected_cases} cases; final installed owner remains separate')
+          (output / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(receipt))
+          '@ | python -X utf8=0 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain original diagnostics and complete JUnit outcomes
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ci-text-native-cp1252-${{ matrix.scope }}-${{ github.sha }}
+          path: carr-library/ci-text-results/
+          if-no-files-found: error
+          retention-days: 7
