@@ -60,6 +60,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         synth = synthDriverHandler.getSynth()
         self.write('ready', version=versionInfo.version,
                    synthesizer=None if synth is None else synth.name,
+                   voice=None if synth is None else synth.voice,
+                   voice_language=None if synth is None else synth.language,
                    config_path=globalVars.appArgs.configPath,
                    configured_output_device=config.conf['audio']['outputDevice'],
                    observer_path=str(Path(__file__).resolve()))
@@ -82,6 +84,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     def terminate(self):
         pre_speechQueued.unregister(self.on_speech)
         core.postNvdaStartup.unregister(self.on_started)
-        self.write('stopped', configured_output_device=config.conf['audio']['outputDevice'])
+        synth = synthDriverHandler.getSynth()
+        self.write('stopped', configured_output_device=config.conf['audio']['outputDevice'],
+                   voice=None if synth is None else synth.voice,
+                   voice_language=None if synth is None else synth.language)
         self.stream.close()
         super().terminate()

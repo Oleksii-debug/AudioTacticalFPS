@@ -37,6 +37,97 @@ RAW_SOURCE = QUOTE + " Український оригінал залишаєт�
 DRAFT = "Unsaved NVDA research note remains separate."
 
 
+class NativeReadAll:
+    """Use native Ctrl+Home, then NVDA+Down, without altering source text.
+
+    One key edge per event-loop turn also gives NVDA's asynchronous gesture
+    reinjection time to finish before a modifier release. Only this object's
+    attempted keys are released on error; no global keyboard state is reset.
+    """
+    def __init__(self, wx, simulator, foreground, actions, control, target):
+        self.wx, self.simulator, self.foreground = wx, simulator, foreground
+        self.actions, self.control = actions, control
+        self.hwnd, self.source = int(control.GetHandle()), control.GetValue()
+        if target not in self.source:
+            raise AssertionError("The native reader does not contain the exact source quotation.")
+        self.phase = self.tick = 0
+        self.pending, self.held = [], []
+        self.reported = self.closed = False
+
+    def _guard(self):
+        wx, control = self.wx, self.control
+        focus = wx.Window.FindFocus()
+        owner = wx.GetTopLevelParent(focus) if focus is not None else None
+        if (not isinstance(control, wx.TextCtrl) or control.IsEditable()
+                or focus != control or int(control.GetHandle()) != self.hwnd
+                or owner is None or self.foreground() != owner.GetHandle()
+                or control.GetValue() != self.source):
+            raise RuntimeError("Native reading lost its exact immutable control or foreground owner.")
+
+    def _emit(self, event, key, *, cleanup=False):
+        row = dict(event=event, key=key, hwnd=self.hwnd, tick=self.tick, cleanup=cleanup)
+        try:
+            method = self.simulator.KeyDown if event == "key_down" else self.simulator.KeyUp
+            accepted = method(key)
+        except BaseException as error:
+            row["error"] = type(error).__name__
+            self.actions.append(row)
+            raise
+        row["wx_accepted"] = bool(accepted)
+        self.actions.append(row)
+        if not accepted:
+            raise RuntimeError("Windows key-edge request was rejected.")
+
+    def close(self, *, suppress_errors=False):
+        self.closed = True
+        self.pending.clear()
+        errors = []
+        for key in reversed(self.held):
+            try:
+                self._emit("key_up", key, cleanup=True)
+            except BaseException as error:
+                errors.append(error)
+        self.held.clear()
+        if errors and not suppress_errors:
+            raise RuntimeError("Owned native reading keys could not all be released.") from errors[0]
+
+    def __call__(self):
+        self.tick += 1
+        completed = False
+        try:
+            if self.closed:
+                raise RuntimeError("Native reading has already been closed.")
+            self._guard()
+            if self.reported:
+                completed = True
+                return True
+            if not self.pending:
+                wx = self.wx
+                if self.phase == 2:
+                    self.reported = completed = True
+                    return True
+                if self.phase == 1:
+                    if self.control.GetInsertionPoint() != 0:
+                        raise AssertionError("Native Ctrl+Home did not reach the start of the source.")
+                    keys = (wx.WXK_INSERT, wx.WXK_DOWN)
+                else:
+                    keys = (wx.WXK_CONTROL, wx.WXK_HOME)
+                self.pending = ([("key_down", key) for key in keys]
+                                + [("key_up", key) for key in reversed(keys)])
+                self.phase += 1
+            event, key = self.pending.pop(0)
+            if event == "key_down":
+                self.held.append(key)
+            self._emit(event, key)
+            if event == "key_up":
+                self.held.remove(key)
+            completed = True
+            return False
+        finally:
+            if not completed:
+                self.close(suppress_errors=True)
+
+
 def read_events(path):
     if not path.is_file():
         return []
@@ -47,8 +138,9 @@ def read_events(path):
 
 
 def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
-               output_device=None):
+                output_device=None, ui_language="en"):
     from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+    voice, _language = owned_source_support().espeak_voice(ui_language)
     executable = root / "nvda.exe"
     if not executable.is_file():
         raise FileNotFoundError("Portable NVDA executable is absent.")
@@ -79,9 +171,12 @@ def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
         "[speech]\n"
         f"synth = {requested_synth}\n"
         "[[espeak]]\n"
+        f"voice = {voice}\n"
         "rate = 100\n"
         "volume = 100\n"
         "[keyboard]\n"
+        "keyboardLayout = desktop\n"
+        "NVDAModifierKeys = 6\n"
         "speakTypedCharacters = False\n"
         "speakTypedWords = False\n" + (owned_source_support().render_capture_support()
             .profile_audio_section(output_device) if output_device is not None else ""),
@@ -107,6 +202,8 @@ def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
                     raise RuntimeError("Unexpected or duplicated owned NVDA identity: " + repr(ready))
                 if ready[0]["synth"] != requested_synth:
                     raise RuntimeError("Requested bundled NVDA driver was not selected: " + repr(ready))
+                if requested_synth == "espeak":
+                    owned_source_support().validate_voice(ready[0], ui_language)
                 if output_device is not None and ready[0].get("configured_output_device") != output_device:
                     raise RuntimeError("The actual NVDA configuration did not retain the literal endpoint ID.")
                 return process, events_path, ready[0]
@@ -231,8 +328,11 @@ def main():
         process, events_path, identity = start_nvda(args.nvda_root.resolve(), output / "profile",
                                                   output / "nvda.log", requested_synth,
                                                   event_reader=event_reader,
-                                                  output_device=endpoint['endpoint_id'] if endpoint else None)
+                                                   output_device=endpoint['endpoint_id'] if endpoint else None,
+                                                   ui_language=args.ui_language)
         report["nvda"] = identity
+        report.setdefault("audio_session_diagnostics", {})["after_ready"] = (
+            owned_source_support().observe_owned_audio(endpoint['endpoint_id'] if endpoint else None, process))
         report["nvda_profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
         report["observer_sha256"] = sha256(Path(identity["observer_path"]).read_bytes()).hexdigest()
         if support is not None:
@@ -246,14 +346,35 @@ def main():
         state = {}
 
         def fail(reason):
+            if state.get("failed"):
+                return
+            state["failed"] = True
             failures.append(reason)
+            reader = state.get("native_reader")
+            if reader is not None:
+                try:
+                    reader.close()
+                except BaseException:
+                    failures.append("Native key cleanup also failed: " + traceback.format_exc())
+            for timer in timers:
+                try:
+                    timer.Stop()
+                except BaseException:
+                    failures.append("Scenario timer cleanup also failed: " + traceback.format_exc())
+            # ExitMainLoop does nothing while a modal loop is active in the
+            # pinned wxWidgets 3.2.8. Schedule the actual outer loop explicitly.
+            try:
+                outer = gui.GetMainLoop()
+                if outer is not None:
+                    outer.ScheduleExit()
+            except BaseException:
+                failures.append("Outer event-loop cleanup also failed: " + traceback.format_exc())
             for window in list(wx.GetTopLevelWindows()):
                 try:
                     if isinstance(window, wx.Dialog) and window.IsModal():
                         window.EndModal(wx.ID_CANCEL)
-                except RuntimeError:
-                    pass
-            gui.ExitMainLoop()
+                except BaseException:
+                    failures.append("Native modal cleanup also failed: " + traceback.format_exc())
 
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
@@ -331,12 +452,30 @@ def main():
 
         def speech(mark_name, parts, label):
             yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label)
+            record_speech(mark_name, parts, label)
+
+        def record_speech(mark_name, parts, label):
             rows = speech_since(mark_name)
             report.setdefault("speech_assertions", []).append({
                 "name": label, "required_text": parts,
                 "sequences": [r["sequence"] for r in rows],
                 "actual_text": [r["text"] for r in rows],
             })
+
+        def read_source(control, target, mark_name, parts, label):
+            mark(mark_name)
+            reader = NativeReadAll(wx, simulator, foreground, actions, control, target)
+            state["native_reader"] = reader
+            completed = False
+            try:
+                # The gesture and its genuine synth observation share the
+                # original 12-second checkpoint; neither gets a fresh budget.
+                yield from wait(lambda: reader() and spoken(mark_name, parts), "NVDA speech: " + label)
+                record_speech(mark_name, parts, label)
+                completed = True
+            finally:
+                state.pop("native_reader", None)
+                reader.close(suppress_errors=not completed)
 
         with TemporaryDirectory(prefix="resonance-nvda-fixture-") as temporary:
             root = Path(temporary)
@@ -408,12 +547,9 @@ def main():
                 yield from speech("details", [captions["details"]], "read-only details name")
                 check("details contain the exact immutable quotation", hit.quote in details.GetValue())
                 check("source details are native read-only text", not details.IsEditable())
-                # Selecting text asks NVDA to announce an actual native text
-                # selection, including the source excerpt, through its normal
-                # text provider and the explicitly selected observation path.
-                mark("excerpt")
-                press(ord("A"), wx.MOD_CONTROL)
-                yield from speech("excerpt", [QUOTE], "exact quotation in native details")
+                # Pinned NVDA reports only a count for selections >=512 chars.
+                # Its real read-all gesture reads the unchanged native provider.
+                yield from read_source(details, QUOTE, "excerpt", [QUOTE], "exact quotation in native details")
                 press(wx.WXK_TAB)
                 yield from wait(lambda: isinstance(wx.Window.FindFocus(), wx.Button), "Tab to source context")
                 mark("context")
@@ -424,9 +560,8 @@ def main():
                 yield from wait(lambda: wx.Window.FindFocus() == reader, "context reading focus")
                 yield from speech("context", [captions["context"]], "original context window")
                 check("original context is unmodified and read-only", RAW_SOURCE in reader.GetValue() and not reader.IsEditable())
-                mark("context_text")
-                press(ord("A"), wx.MOD_CONTROL)
-                yield from speech("context_text", [QUOTE, "Український оригінал"], "original English and Ukrainian source text")
+                yield from read_source(reader, RAW_SOURCE, "context_text", [QUOTE, "Український оригінал"],
+                                       "original English and Ukrainian source text")
                 mark("return")
                 press(wx.WXK_ESCAPE)
                 yield from wait(lambda: modal(captions["context"]) is None and not frame.working
@@ -502,7 +637,18 @@ def main():
 
             timers.append(wx.CallLater(300, step))
             timers.append(wx.CallLater(180000, fail, "NVDA keyboard acceptance exceeded 180 seconds."))
-            gui.MainLoop()
+            try:
+                gui.MainLoop()
+            finally:
+                try:
+                    driver.close()
+                except BaseException:
+                    failures.append("Native scenario cleanup also failed: " + traceback.format_exc())
+                for timer in timers:
+                    try:
+                        timer.Stop()
+                    except BaseException:
+                        failures.append("Scenario timer cleanup also failed: " + traceback.format_exc())
             report["keyboard_events"] = actions
             report["speech_event_count"] = len([r for r in event_reader(events_path)
                                                 if r["kind"] == event_kind])
@@ -546,6 +692,12 @@ def main():
                 report["failures"].append(traceback.format_exc())
         if process is not None:
             try:
+                report.setdefault("audio_session_diagnostics", {})["before_shutdown"] = (
+                    owned_source_support().observe_owned_audio(
+                        endpoint['endpoint_id'] if endpoint else None, process))
+            except BaseException:
+                report["failures"].append(traceback.format_exc())
+            try:
                 shutdown_support = support if support is not None else owned_source_support()
                 shutdown_native = native if support is not None else shutdown_support.native_functions()
                 report["nvda_shutdown"] = {}
@@ -567,6 +719,7 @@ def main():
                 support.require(endpoint is None
                     or captured[-1].get("configured_output_device") == endpoint['endpoint_id'],
                     "The actual NVDA configuration changed the selected render endpoint.")
+                support.validate_voice(captured[-1], args.ui_language)
                 report.update(transcript_sha256=sha256(events_path.read_bytes()).hexdigest(),
                               transcript_records=len(captured))
                 support.application_identity("source", require_uninstalled=True)
