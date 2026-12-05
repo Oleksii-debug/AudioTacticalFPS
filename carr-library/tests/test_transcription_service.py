@@ -274,7 +274,6 @@ def real_protocol_child(monkeypatch):
     return calls
 
 
-@pytest.mark.skipif(os.name != 'nt', reason='Native Windows current-directory constraint')
 def test_owned_worker_completes_and_reopens_a_deep_unicode_job(prepared_environment, real_protocol_child, tmp_path):
     _, manifest, source, settings = prepared_environment()
     library = tmp_path / ('Бібліотека ' + 'я' * 64) / ('Аудіопроєкти ' + 'и' * 64) / ('Матеріали ' + 'і' * 64)
