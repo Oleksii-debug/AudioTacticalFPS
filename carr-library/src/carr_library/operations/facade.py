@@ -332,20 +332,25 @@ class OperationFacade:
         _check(cancelled)
         if self.broker is None:
             result = tuple(values)
-            _check(cancelled)
-            return result
-        active = {row['operation_id'] for row in resource_view(
-            self.broker.snapshot(cancelled=cancelled))['leases']}
-        # Non-heavy and older operations may not participate in this broker.
-        result = tuple(replace(value, live=True) if value.key in active else value for value in values)
+        else:
+            active = {row['operation_id'] for row in resource_view(
+                self.broker.snapshot(cancelled=cancelled))['leases']}
+            # Non-heavy and older operations may not participate in this broker.
+            result = tuple(replace(value, live=True) if value.key in active else value for value in values)
+        # Even without a broker, do not return observations from a directory
+        # that was replaced or deselected while its checkpoints were read.
         self._validate_scope()
         _check(cancelled)
         return result
 
     def list(self, *, workspace=None, limit=1000, cancelled=lambda: False):
+        _check(cancelled)
         self._validate_scope()
         _check(cancelled)
         self._authorize(workspace)
+        _check(cancelled)
+        self._validate_scope()
+        _check(cancelled)
         if type(limit) is not int or not 1 <= limit <= _MAX_DISCOVERY:
             raise ValueError('Choose a dashboard limit between 1 and 10000.')
         values, budget = [], _Budget(cancelled)
@@ -385,7 +390,10 @@ class OperationFacade:
     def get(self, kind, identity, *, workspace=None, cancelled=lambda: False):
         _check(cancelled)
         self._validate_scope()
+        _check(cancelled)
         self._authorize(workspace)
+        _check(cancelled)
+        self._validate_scope()
         _check(cancelled)
         value = self._read_view(kind, identity, _Budget(cancelled))
         if workspace is not None and value.workspace not in (None, workspace):
