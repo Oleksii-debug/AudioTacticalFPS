@@ -37,6 +37,11 @@ on:
       - 'carr-library/tests/ui/test_translation_advanced.py'
 permissions:
   contents: read
+# Keep running PR2227 proofs and one pending run; other runs stay independent.
+concurrency:
+  group: res09-wire-literals-receiver-${{ github.event_name == 'pull_request' && github.event.pull_request.number == 2227 && 'pr-2227' || format('run-{0}', github.run_id) }}
+  cancel-in-progress: false
+
 jobs:
   source:
     runs-on: ${{ matrix.os }}
