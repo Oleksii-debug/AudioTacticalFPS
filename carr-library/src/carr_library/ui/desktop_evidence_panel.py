@@ -394,14 +394,25 @@ class DesktopEvidencePanel(EvidencePanel):
                 self._capture_recovery()
             elif getattr(self, '_recovery_store', None) is not None:
                 self._recovery_pending = None
-            self.status.SetValue('Note saved.' if self.note.GetValue() == note else
-                                 'Note saved. Your newer unsaved edits are retained.')
+            message = ('Note saved.' if self.note.GetValue() == note else
+                       'Note saved. Your newer unsaved edits are retained.')
             if getattr(self, '_recovery_error', ''):
-                self.status.SetValue(self.status.GetValue() + ' ' + self._recovery_error)
-            self.note.SetFocus()
+                message += ' ' + self._recovery_error
+            try:
+                self.status.SetValue(message)
+                self.note.SetFocus()
+            except Exception:
+                # The transaction and saved baseline are already complete.
+                # A native presentation failure must not turn them into retry.
+                try:
+                    self.frame.report(message)
+                except Exception:
+                    pass
             finish(True)
 
         def failed(error):
+            if notified:
+                return
             message = 'Note not saved. Check the library and original source, then retry.'
             try:
                 self._failed(epoch, message)

@@ -176,3 +176,53 @@ def test_changed_definition_cannot_rebind_a_verified_transcript(
     with pytest.raises(ValueError, match='source definition changed'):
         edits.from_verified(app, identity, row['path'])
     assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('name', [
+    'transcript.txt', 'transcript.srt', 'transcript.vtt', 'transcript.json',
+    'subtitle-project.json', 'edited-export.json', 'extra.txt',
+])
+def test_edited_export_rechecks_stage_after_directory_sync(project, tmp_path, monkeypatch, name):
+    root = tmp_path / 'library'
+    root.mkdir()
+    target = tmp_path / 'export'
+    original_sync = edits.jobs._sync_directory
+
+    def sync(path):
+        original_sync(path)
+        if path.name.startswith('.subtitle-export-'):
+            changed = path / name
+            if name == 'extra.txt':
+                changed.write_bytes(b'unexpected')
+            else:
+                data = changed.read_bytes()
+                changed.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+
+    monkeypatch.setattr(edits.jobs, '_sync_directory', sync)
+    with pytest.raises(ValueError, match='changed before publication|Unexpected file'):
+        edits.export_project(project, target, private_root=root)
+    assert not target.exists()
+    assert not list(tmp_path.glob('.subtitle-export-*'))
+
+
+def test_edited_export_cancels_receipt_serialization(project, tmp_path, monkeypatch):
+    root = tmp_path / 'library'
+    root.mkdir()
+    target = tmp_path / 'export'
+    state = {'stop': False, 'completed': False}
+    original = edits._bytes
+
+    def encode(value, **kwargs):
+        if value.get('schema') == 'carr-edited-transcription-export/1':
+            state['stop'] = True
+            raw = original(value, **kwargs)
+            state['completed'] = True
+            return raw
+        return original(value, **kwargs)
+
+    monkeypatch.setattr(edits, '_bytes', encode)
+    with pytest.raises(InterruptedError):
+        edits.export_project(project, target, private_root=root, cancelled=lambda: state['stop'])
+    assert not state['completed']
+    assert not target.exists()
+    assert not list(tmp_path.glob('.subtitle-export-*'))

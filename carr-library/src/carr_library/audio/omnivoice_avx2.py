@@ -20,7 +20,7 @@ from .capture_process import run_process, wait_for_cleanup
 from .capture_types import AudioBudget, AudioCleanupPending
 from .engines import EngineUnavailable, _apply_pcm16_gain, _cancelled, _number, _output, _wave_info
 from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
-                   file_identity, publish_noreplace, regular_file, verified_reader)
+                   file_identity, publish_noreplace, regular_file, sha256_file, verified_reader)
 from .kx47_voice_profile import _copy_input
 from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path
 from .models import digest, text
@@ -383,17 +383,21 @@ def synthesize(engine, manifest, languages, spoken, output, *, voice, language, 
                     if _wave_info(adjusted, cancelled=stopped) != info:
                         raise ModelManifestError('OmniVoice gain changed output geometry.')
                     ready, output_identity = adjusted, _replacement_identity(adjusted_stat)
+                output_sha256 = sha256_file(ready, cancelled=stopped,
+                                            expected_identity=output_identity[:5])
                 current, _ = engine._selected(voice, stopped)
                 if current.manifest_sha256 != manifest.manifest_sha256:
                     raise ModelManifestError('The registration changed during local synthesis.')
-        # Keep native output identity after readers close for the publisher's
-        # writable flush, and recheck after each caller/broker cancellation poll.
+        # Keep exact content after readers close for the publisher's writable
+        # flush; even native timestamps can coincide after an actual write.
         def publication_cancelled():
             stopped()
             if _replacement_identity(regular_file(ready)) != output_identity:
                 raise ModelManifestError('Publication stage changed before admission.')
             with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
                 if stream_change_time(stream) != output_change_time:
+                    raise ModelManifestError('OmniVoice output changed after validation.')
+                if sha256_file(ready, expected_identity=output_identity[:5]) != output_sha256:
                     raise ModelManifestError('OmniVoice output changed after validation.')
             return False
 

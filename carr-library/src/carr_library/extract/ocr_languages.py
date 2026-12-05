@@ -145,10 +145,15 @@ def parse_language_report(report, *, expected_directory=None):
         raise OcrLanguageError('The OCR engine returned an invalid Unicode inventory.') from exc
     if size > MAX_REPORT_BYTES:
         raise OcrLanguageError('The OCR engine returned an oversized model inventory.')
-    lines = tuple(line for line in report.lstrip('\ufeff').splitlines() if line)
+    # Native reports use LF or CRLF, not Python's broader Unicode line
+    # boundaries. Other separators may occur inside a legitimate Unicode
+    # directory name but cannot separate model identifiers. Preserve empty
+    # interior rows so malformed output cannot become a valid inventory.
+    normalized = report.removeprefix('\ufeff').replace('\r\n', '\n')
+    lines = normalized.removesuffix('\n').split('\n')
     if any(line != line.strip() for line in lines):
         raise OcrLanguageError('The OCR engine returned whitespace in a model identifier.')
-    if not lines:
+    if lines == ['']:
         raise OcrLanguageError('The OCR engine returned no model inventory.')
     header = re.fullmatch(r'List of available languages in "([^"\r\n]+)" \(([0-9]{1,5})\):', lines[0])
     if header is None or '\x00' in header[1]:

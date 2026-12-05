@@ -9,6 +9,10 @@ from unittest.mock import patch
 
 class Control:
     def __init__(self, *args, **kw):
+        self.parent = args[0] if args else None
+        self.children = []
+        if isinstance(self.parent, Control):
+            self.parent.children.append(self)
         self.items, self.pages = [], []
         self.selection, self.value = -1, ''
         self.destroyed = self.focused = self.hidden = False
@@ -66,9 +70,15 @@ def load():
         mod = ModuleType('shell_probe.' + path)
         setattr(mod, name, Child)
         mods[mod.__name__] = mod
-    source = Path(__file__).resolve().parent / 'workspace_shell.py'
-    if not source.exists():
-        source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/workspace_shell.py'
+    # Installed qualification preloads the verified application package.
+    # Honor that selected package instead of reopening the checkout fallback.
+    package = sys.modules.get('carr_library')
+    if package is not None:
+        source = Path(package.__file__).resolve().parent / 'ui/workspace_shell.py'
+    else:
+        source = Path(__file__).resolve().parent / 'workspace_shell.py'
+        if not source.exists():
+            source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/workspace_shell.py'
     pkg.__path__ = [str(source.parent)]
     spec = importlib.util.spec_from_file_location('shell_probe.workspace_shell', source)
     mod = importlib.util.module_from_spec(spec)
@@ -215,6 +225,28 @@ class Tests(unittest.TestCase):
     def switch(self, language):
         self.f.ui_language = language
         self.f.apply_workspace_language()
+
+    def test_native_scope_label_is_adjacent_without_changing_focusable_sibling_order(self):
+        # This models native creation order, independently of layout.Add and
+        # SetName. Actual Windows MSAA/NVDA admission remains a separate gate.
+        children = self.f.host.children
+        self.assertEqual(children[:3], [self.f.citation_credit, self.f.scope_caption, self.f.choice])
+        self.assertEqual([child for child in children if child not in
+                          (self.f.citation_credit, self.f.scope_caption)],
+                         [self.f.choice, *(button for button, _ in self.f._shell_buttons), self.f.status])
+        self.f.choice.SetSelection(1)
+        self.f.choice.SetFocus()
+        for language, caption in (('uk', 'Бібліотека й тема дослідження'),
+                                  ('en', 'Library and research topic')):
+            with self.subTest(language=language):
+                self.switch(language)
+                previous = children[children.index(self.f.choice) - 1]
+                self.assertIs(previous, self.f.scope_caption)
+                self.assertEqual(previous.label, caption)
+                self.assertEqual(self.f.choice.name, caption)
+                self.assertEqual(self.f.choice.GetSelection(), 1)
+                self.assertTrue(self.f.choice.focused)
+                self.assertEqual(self.f.scopes, [('a', 't'), ('b', 't'), ('b', None)])
 
     def test_locale_round_trip_preserves_identity_and_focus(self):
         self.open(0)

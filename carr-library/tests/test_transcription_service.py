@@ -496,8 +496,8 @@ def test_post_move_sync_failure_retains_recoverable_published_job(prepared_envir
     app, manifest, source, settings = prepared_environment()
     publish = service.publish_noreplace
 
-    def moved_then_failed(stage, target):
-        publish(stage, target)
+    def moved_then_failed(stage, target, **kwargs):
+        publish(stage, target, **kwargs)
         if target.parent == app.root and target.is_dir():
             raise OSError('Synthetic directory sync failure')
 
@@ -844,6 +844,171 @@ def test_standalone_worker_lock_preserves_live_controls_and_execution_before_adm
         except subprocess.TimeoutExpired:
             holder.kill()
             holder.communicate(timeout=5)
+
+
+def test_metadata_read_honors_stop_before_definition_validation(prepared_environment, monkeypatch):
+    app, manifest, source, settings = prepared_environment()
+    identity = app.prepare([source], manifest, settings)
+    stopped = threading.Event()
+    snapshot = service._read_json_snapshot
+
+    def read_then_stop(*args, **kwargs):
+        result = snapshot(*args, **kwargs)
+        stopped.set()
+        return result
+
+    def must_not_validate(*args, **kwargs):
+        pytest.fail('A stopped metadata read entered definition validation.')
+
+    monkeypatch.setattr(service, '_read_json_snapshot', read_then_stop)
+    monkeypatch.setattr(service, 'validate_definition', must_not_validate)
+    with pytest.raises(InterruptedError):
+        app.definition(identity, verify_inputs=False, cancelled=stopped.is_set)
+
+
+def test_metadata_read_propagates_stop_to_validation(prepared_environment, monkeypatch):
+    app, manifest, source, settings = prepared_environment()
+    identity = app.prepare([source], manifest, settings)
+    stopped = threading.Event()
+    validate = service.validate_definition
+    observed = []
+
+    def validate_after_stop(value, **kwargs):
+        stopped.set()
+        observed.append(kwargs.get('cancelled', lambda: False)())
+        return validate(value, **kwargs)
+
+    monkeypatch.setattr(service, 'validate_definition', validate_after_stop)
+    with pytest.raises(InterruptedError):
+        app.definition(identity, verify_inputs=False, cancelled=stopped.is_set)
+    assert observed == [True]
+
+
+def test_metadata_read_rejects_replaced_definition(prepared_environment, monkeypatch):
+    app, manifest, source, settings = prepared_environment()
+    identity = app.prepare([source], manifest, settings)
+    path = app._job(identity) / 'job.json'
+    validate = service.validate_definition
+    original = path.read_bytes()
+
+    def replace_after_validation(value, **kwargs):
+        result = validate(value, **kwargs)
+        atomic_json(path, dict(value, title='X' * len(value['title'])))
+        assert path.stat().st_size == len(original)
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(service, 'validate_definition', replace_after_validation)
+        with pytest.raises(ValueError, match='definition changed'):
+            app.definition(identity, verify_inputs=False)
+    assert app.definition(identity, verify_inputs=False)['title'] == 'X' * len('Local transcription')
+
+
+def test_metadata_read_does_not_require_retained_audio(prepared_environment):
+    app, manifest, source, settings = prepared_environment()
+    identity = app.prepare([source], manifest, settings)
+    definition = app.definition(identity, verify_inputs=False)
+    (app._job(identity) / definition['inputs'][0]['path']).unlink()
+    assert app.definition(identity, verify_inputs=False) == definition
+    assert app.jobs() == (dict(id=identity, title=definition['title'], inputs=1),)
+
+
+def test_prepare_stop_during_inventory_never_allocates_stage(prepared_environment, monkeypatch):
+    app, manifest, source, settings = prepared_environment()
+    retained = app.prepare([source], manifest, settings)
+    stopped = threading.Event()
+    iterdir = Path.iterdir
+
+    def stop_during_inventory(path):
+        for entry in iterdir(path):
+            if path == app.root:
+                stopped.set()
+            yield entry
+
+    def must_not_stage(*args, **kwargs):
+        pytest.fail('A cancelled inventory allocated a preparation stage.')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, 'iterdir', stop_during_inventory)
+        patch.setattr(service.tempfile, 'mkdtemp', must_not_stage)
+        with pytest.raises(InterruptedError):
+            app.prepare([source], manifest, settings, cancelled=stopped.is_set)
+    assert [row['id'] for row in app.jobs()] == [retained]
+    assert not list(app.root.glob('.prepare-*'))
+
+
+def test_prepare_stop_in_validation_never_writes_definition(prepared_environment, monkeypatch):
+    app, manifest, source, settings = prepared_environment()
+    original = source.read_bytes()
+    stopped = threading.Event()
+    validate = service.validate_definition
+    identity = 'd' * 32
+
+    def stop_during_validation(value, **kwargs):
+        stopped.set()
+        return validate(value, **kwargs)
+
+    def must_not_write(*args, **kwargs):
+        pytest.fail('A stopped preparation wrote its job definition.')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(service, 'validate_definition', stop_during_validation)
+        patch.setattr(service, 'atomic_json', must_not_write)
+        with pytest.raises(InterruptedError):
+            app.prepare([source], manifest, settings, cancelled=stopped.is_set, job_id=identity)
+    assert app.jobs() == ()
+    assert not list(app.root.glob('.prepare-*'))
+    assert source.read_bytes() == original
+    assert app.prepare([source], manifest, settings, job_id=identity) == identity
+
+
+def test_prepare_stop_at_publisher_keeps_original_and_allows_retry(prepared_environment, monkeypatch):
+    app, manifest, source, settings = prepared_environment()
+    original = source.read_bytes()
+    stopped = threading.Event()
+    publish = service.publish_noreplace
+    identity = 'e' * 32
+
+    def stop_at_publication(stage, target, **kwargs):
+        stopped.set()
+        return publish(stage, target, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(service, 'publish_noreplace', stop_at_publication)
+        with pytest.raises(InterruptedError):
+            app.prepare([source], manifest, settings, cancelled=stopped.is_set, job_id=identity)
+    assert not (app.root / identity).exists()
+    assert not list(app.root.glob('.prepare-*'))
+    assert source.read_bytes() == original
+    assert app.prepare([source], manifest, settings, job_id=identity) == identity
+
+
+def test_stop_marker_during_admission_validation_never_reserves(prepared_environment, monkeypatch):
+    from types import SimpleNamespace
+    from carr_library.operations import admission
+
+    app, manifest, source, settings = prepared_environment()
+    identity = app.prepare([source], manifest, settings)
+    validate = service.validate_definition
+    job = app._job(identity)
+
+    def stop_during_validation(value, **kwargs):
+        (job / 'stop.flag').write_bytes(b'')
+        return validate(value, **kwargs)
+
+    def must_not_reserve(*args, **kwargs):
+        pytest.fail('A stop during metadata validation reached resource admission.')
+
+    app._broker = SimpleNamespace(root=app.library_root / 'runtime' / 'resources',
+        policy_path=app.library_root / 'state' / 'operations' / 'resources.json',
+        limits=None, reserve=must_not_reserve)
+    monkeypatch.setattr(service, 'validate_definition', stop_during_validation)
+    monkeypatch.setattr(admission, 'transcription_request', must_not_reserve)
+    with pytest.raises(InterruptedError):
+        with app._admission(identity, cancelled=lambda: False):
+            pytest.fail('A stopped job acquired a resource lease.')
+    assert (job / 'stop.flag').is_file()
+
 
 @pytest.mark.parametrize('changes', [
     {'state': None}, {'state': False}, {'state': 42}, {'state': {'private': 'text'}},

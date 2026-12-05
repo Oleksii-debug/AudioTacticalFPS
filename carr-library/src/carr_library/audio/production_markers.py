@@ -88,7 +88,7 @@ def retained_markers_match(directory, plan, result, cancelled):
             if (info.frames != chapter['end_frame'] - chapter['start_frame']
                     or info.rate != plan.sample_rate or info.channels != 2):
                 return False
-    except InterruptedError:
+    except (InterruptedError, TimeoutError):
         raise
     except (OSError, ValueError, KeyError, TypeError, OverflowError):
         check_cancelled(cancelled)

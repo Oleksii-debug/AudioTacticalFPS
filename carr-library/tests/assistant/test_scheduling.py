@@ -320,3 +320,49 @@ def test_cancelled_completed_schedule_verification_preserves_exact_historical_re
     with pytest.raises(InterruptedError, match='saved result is retained'):
         service.resume(identity, cancelled=lambda: True)
     assert service.store.path(identity).read_bytes() == before and len(app.workspaces()) == 1
+
+
+@pytest.mark.parametrize('route', ['caller-event', 'explicit-caller', 'disarm', 'close'])
+def test_scheduled_backup_stop_reaches_actual_final_media_read(tmp_path, monkeypatch, route):
+    from tests.storage.test_incremental_media_cancellation import (
+        add_completed_media, media_bytes, stop_during_content_read,
+    )
+    app = LibraryApp(tmp_path / 'library')
+    app.create_workspace('Retained scheduled media')
+    add_completed_media(app, tmp_path)
+    output = tmp_path / 'output'
+    output.mkdir()
+    service = AssistantService(app)
+    plan = Plan(Scope(output_root=output, allow_full_backup=True), (
+        Step('library.list'), Step('library.backup', {'name': 'stopped-media'})))
+    identity = service.submit(plan)
+    clock = [datetime(2026, 12, 5, 12, tzinfo=timezone.utc)]
+    manager = ScheduleManager(service, clock=lambda: clock[0])
+    view = manager.create(identity, clock[0] + timedelta(seconds=2),
+        expected_plan_sha256=plan.digest, lateness_seconds=60)
+    session = ScheduleSession(manager)
+    session.arm({identity: view.schedule_sha256})
+    clock[0] += timedelta(seconds=2)
+    before, stop = media_bytes(app.root), Event()
+    signal_stop = (session.close if route == 'close' else session.disarm
+                   if route == 'disarm' else stop.set)
+    active, visits, reads = stop_during_content_read(monkeypatch, signal_stop)
+
+    def observer():
+        assert not active, 'The ordinary schedule observer entered the content fence.'
+        return False
+
+    options = {'cancelled': stop.is_set if route == 'caller-event' else observer}
+    if route == 'explicit-caller':
+        options['content_cancelled'] = stop.is_set
+    result = session.tick(**options)
+    assert result.status == 'paused' and result.completed == 1, result.message
+    assert len(visits) == 1 and reads == [1024**2]
+    assert not (output / 'stopped-media').exists()
+    assert not list(output.glob('.assistant-backup-*'))
+    assert media_bytes(app.root) == before
+    saved = service.store.load(identity)
+    assert [row['status'] for row in saved['steps']] == ['complete', 'running']
+    assert saved['steps'][1]['result'] is None
+    assert saved['schedule']['state'] == 'attention'
+    assert session.tick() is None

@@ -23,6 +23,10 @@ def current_studio_result(service, captured, selected, *, cancelled=lambda: Fals
     current = studio_results(service.get(job_id))
     if cancelled():
         raise InterruptedError('Studio result review stopped.')
-    if current != captured:
+    # The final cancellation probe can return False after the saved job or
+    # its approved paths changed. Re-read all selectable audio rows after
+    # that probe, without another external callback before returning.
+    # This is a read-only boundary check, not an atomic job/UI transaction.
+    if current != captured or studio_results(service.get(job_id)) != captured:
         raise ValueError('The saved audio result changed or needs attention. Select the current job again.')
     return json.loads(encoded)
