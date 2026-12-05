@@ -24,7 +24,7 @@ import zipfile
 
 PRODUCT = "c3df7ef157cc132f607ffe2fec68a2432aa13457"
 PRODUCT_TREE = "87e9c778072aaed72f059cf93aa20d9ac0d64310"
-BRANCH = "verification/current-core-wheel-dll-inventory-20261205"
+BRANCH = "verification/current-core-wheel-readonly-input-20261205"
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
 ARTIFACT_URL = "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15928722405"
 ARTIFACT_HEAD = "48ad16d569e5378dd4fc6da8fd788e3268f9b042"
@@ -174,6 +174,45 @@ def parse_headers(raw):
             "original": fingerprint(raw)}
 
 
+@contextmanager
+def curl_input(raw, directory, check):
+    """Keep genuine read-only stdin and its private inode through family closure."""
+    require(type(raw) is bytes and len(raw) <= 8192, "The curl input exceeds its fixed bound.")
+    check()
+    writer = tempfile.NamedTemporaryFile(mode="wb", prefix="curl-config-", dir=directory, delete=False)
+    path = Path(writer.name)
+    owner = None
+    expected = None
+    def discard():
+        current = path.lstat()
+        require(owner is not None and stat.S_ISREG(current.st_mode) and not path.is_symlink()
+                and (current.st_dev, current.st_ino) == (owner.st_dev, owner.st_ino),
+                "The owned curl input path was replaced; it was not removed.")
+        require(expected is None or stamp(current) == expected,
+                "The owned curl input changed during close; it was not removed.")
+        path.unlink()
+    with closing(path, check, discard):
+        with closing(writer, check):
+            owner = os.fstat(writer.fileno())
+            require(stat.S_ISREG(owner.st_mode) and stat.S_IMODE(owner.st_mode) == 0o600
+                    and owner.st_nlink == 1, "Expected an owned 0600 regular curl input.")
+            require(writer.write(raw) == len(raw), "Incomplete curl input write.")
+            writer.flush()
+            os.fsync(writer.fileno())
+            expected = stamp(os.fstat(writer.fileno()))
+        require(stamp(path.lstat()) == expected, "Curl input changed during writer close.")
+        with closing(path.open("rb"), check) as stream:
+            require(stream.readable() and not stream.writable()
+                    and stamp(os.fstat(stream.fileno())) == expected
+                    and stamp(path.lstat()) == expected, "Curl stdin is not the admitted read-only file.")
+            require(stream.read(8193) == raw, "Curl input readback changed.")
+            stream.seek(0)
+            check()
+            yield stream
+            require(stamp(os.fstat(stream.fileno())) == expected
+                    and stamp(path.lstat()) == expected, "Curl input changed during its owned use.")
+
+
 def curl_get(capture, curl, url, destination, cap, window, commands, *, token=None):
     """Existing owned family plus curl's total timeout bounds all HTTP framing."""
     window.check()
@@ -209,12 +248,9 @@ def curl_get(capture, curl, url, destination, cap, window, commands, *, token=No
     commands.append(record)
     process = None
     first = None
-    with closing(tempfile.TemporaryFile(), window.check) as incoming, \
+    with curl_input(configuration.encode("ascii"), destination.parent, window.check) as incoming, \
             closing(tempfile.TemporaryFile(), window.check) as stdout, \
             closing(tempfile.TemporaryFile(), window.check) as stderr:
-        incoming.write(configuration.encode("ascii"))
-        incoming.flush()
-        incoming.seek(0)
         try:
             process = capture.start_owned_process(command, cwd=str(destination.parent), env=env,
                 stdin_file=incoming, stdout=stdout, stderr=stderr)
@@ -475,8 +511,8 @@ def main(argv=None):
             body, headers = curl_get(capture, curl, ARTIFACT_URL, work / "github-artifact.json",
                                       MIB, window, report["commands"], token=token)
             write_original(output, "github-artifact.headers.txt", headers, window.check)
-            artifact = json_value(body)
             write_original(output, "github-artifact.json", body, window.check)
+            artifact = json_value(body)
             require(parse_headers(headers)["status"] == 200, "The public artifact did not return HTTP 200.")
             require(artifact["id"] == 15928722405 and artifact["name"] == ARTIFACT_NAME
                     and artifact["size_in_bytes"] == 429435 and artifact["digest"] == "sha256:" + ARTIFACT_SHA256
@@ -496,8 +532,8 @@ def main(argv=None):
                         "The current product SBOM authority changed.")
                 metadata, headers = curl_get(capture, curl, f"https://pypi.org/pypi/{package}/{version}/json",
                     work / (package + ".json"), 4 * MIB, window, report["commands"])
-                json_value(metadata)
                 write_original(output, package + ".pypi.json", metadata, window.check)
+                json_value(metadata)
                 require(parse_headers(headers)["status"] == 200, "The fixed PyPI version did not return HTTP 200.")
                 row = wheel_row(metadata, spec)
                 raw, headers = curl_get(capture, curl, row["url"], work / row["filename"], 128 * MIB,
