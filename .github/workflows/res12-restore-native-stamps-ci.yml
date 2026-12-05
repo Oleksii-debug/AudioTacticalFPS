@@ -1,0 +1,108 @@
+name: RES12 restore native stamps exact source
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-restore-native-stamps-ci.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1a15d6e63ea46e07e2b544db656c216c45d4a705
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit exact source, dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res12-native-results
+          test "$(git rev-parse HEAD)" = 1a15d6e63ea46e07e2b544db656c216c45d4a705
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/backup.py)" = 8f555ef346b83d8538d680a73b2b9185d256bdcf
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_restore_tree_integrity.py)" = 145d3e52202b3463a997578dff5dcd9651ab6550
+          git rev-parse HEAD > res12-native-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-native-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0 zstandard==0.25.0 pytesseract==0.3.13
+          else
+            python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+          fi
+          python - <<'PY'
+          import importlib.metadata as m
+          import os
+          from pathlib import Path
+          import tomllib
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          try:
+              m.distribution(p['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application installation is prohibited in this source gate.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-native-results/dependencies.json
+      - name: Reproduce timestamp-preserving file mutation on exact original Windows module
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          module=src/carr_library/audio/backup.py
+          git show 4288d9a5dc355df53c68a45bd377a3fa0e04ec29:carr-library/$module > "$module"
+          test "$(git hash-object "$module")" = 352e638740f64e2840806ea657b4f6b329671ae9
+          trap 'git restore --source=HEAD -- "$module"' EXIT
+          rc=0
+          python -m pytest -ra -q tests/audio/test_res12_restore_tree_integrity.py -k timestamp_preserving_file --junitxml=res12-native-results/baseline.xml || rc=$?
+          test "$rc" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/baseline.xml').getroot().findall('.//testcase')
+          assert len(cases) == 15, len(cases)
+          failed = [c for c in cases if c.find('failure') is not None]
+          assert len(failed) == 15, len(failed)
+          assert all('DID NOT RAISE' in c.find('failure').attrib.get('message', '') for c in failed)
+          assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          print('Baseline: fifteen same-size timestamp-preserving writes escaped rejection.')
+          PY
+      - name: Exact candidate restore tree suite
+        run: |
+          set -euo pipefail
+          test "$(git hash-object src/carr_library/audio/backup.py)" = 8f555ef346b83d8538d680a73b2b9185d256bdcf
+          python -m pytest -ra -q tests/audio/test_res12_restore_tree_integrity.py --junitxml=res12-native-results/candidate.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/candidate.xml').getroot().findall('.//testcase')
+          new = [c for c in cases if 'timestamp_preserving_' in c.attrib['name']]
+          assert len(new) == 19, len(new)
+          assert not any(c.find('failure') is not None or c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          print(f'Candidate: {len(cases)} passing cases, including all 19 new controls.')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-restore-native-stamps-${{ matrix.os }}
+          path: carr-library/res12-native-results/
