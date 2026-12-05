@@ -128,6 +128,7 @@ def test_progress_and_output_templates_do_not_translate_worker_payloads(tmp_path
     view, _ = ukrainian_view(tmp_path)
     view.current_job = 'a' * 32
     view.session.busy, view.session.generation = True, 3
+    view.session.kind = 'run'
     phase = 'Local transcription {raw}& worker state'
     view._progress(3, 1, 2, phase)
     assert view.status.GetValue() == 'Файлів: 1/2. ' + phase
