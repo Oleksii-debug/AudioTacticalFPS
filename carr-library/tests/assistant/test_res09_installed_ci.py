@@ -24,9 +24,9 @@ def fixture(*, excluded=True):
 
 def test_exact_native_matrix():
     assert len(policy.windows_exclusions()) == 44
-    assert policy.verify_cases(fixture(), windows=True) == (416, policy.windows_exclusions())
-    assert policy.verify_cases(fixture(excluded=False), windows=False) == (460, {})
-    assert policy.verify_cases(fixture(excluded=False), windows=True) == (460, {})
+    assert policy.verify_cases(fixture(), windows=True) == (424, policy.windows_exclusions())
+    assert policy.verify_cases(fixture(excluded=False), windows=False) == (468, {})
+    assert policy.verify_cases(fixture(excluded=False), windows=True) == (468, {})
 
 
 @pytest.mark.parametrize('kind', ('linux_skip', 'unexpected_skip', 'reason', 'xfail',
@@ -61,7 +61,7 @@ def test_partial_native_exclusion_is_not_counted_as_pass():
     cases = fixture()
     cases[0].remove(cases[0].find('skipped'))
     passed, exclusions = policy.verify_cases(cases, windows=True)
-    assert passed == 417 and len(exclusions) == 43
+    assert passed == 425 and len(exclusions) == 43
 
 
 @pytest.mark.parametrize('direction', ('en-uk', 'uk-en'))

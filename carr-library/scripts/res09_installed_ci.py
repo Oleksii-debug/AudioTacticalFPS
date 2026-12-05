@@ -1,16 +1,25 @@
-"""Qualify the installed Argos evidence suite with explicit native exclusions.
+"""Qualify Argos evidence with explicit source or installed package selection.
 
-The common strict runner still rejects all skips. Only this source suite has
+The common strict runner still rejects all skips. Only this suite has
 a documented Windows filesystem matrix; retain every collected case in XML.
 """
 import argparse
+import importlib.util
 import os
 from pathlib import Path
 import shutil
 import sys
 import xml.etree.ElementTree as ET
 
-import ci_check
+# An isolated parent does not add this script's directory to sys.path.
+# Load only the exact sibling tooling module, without exposing application source.
+_ci_spec = importlib.util.spec_from_file_location(
+    '_carr_res09_ci_check', Path(__file__).resolve().with_name('ci_check.py'))
+if _ci_spec is None or _ci_spec.loader is None:
+    raise ImportError('The exact sibling ci_check helper is unavailable.')
+ci_check = importlib.util.module_from_spec(_ci_spec)
+sys.modules[_ci_spec.name] = ci_check
+_ci_spec.loader.exec_module(ci_check)
 
 SUITE = 'tests/assistant/test_res09_argos_installed_evidence.py'
 MODULE = 'test_res09_argos_installed_evidence'
@@ -91,14 +100,18 @@ policy = ScopedNativeExclusions()'''
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--report', type=Path, required=True)
+    parser.add_argument('--installed', action='store_true',
+                        help='Use isolated installed packages and verify their Python bytes against this checkout.')
     args = parser.parse_args()
+    mode = 'installed' if args.installed else 'source'
     env = dict(os.environ)
     for key in ('PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'PYTHONPATH', 'CARR_CI_ALLOW_LOOPBACK'):
         env.pop(key, None)
     env.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD='1',
-               PYTHONPATH=os.pathsep.join((str(ci_check.ROOT / 'src'), str(ci_check.ROOT))),
                ORT_DISABLE_TELEMETRY='1', HF_HUB_DISABLE_TELEMETRY='1',
                HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', DO_NOT_TRACK='1')
+    if not args.installed:
+        env['PYTHONPATH'] = os.pathsep.join((str(ci_check.ROOT / 'src'), str(ci_check.ROOT)))
     report = args.report.resolve()
     try:
         # Never leave a stale prior success report at the selected CI destination.
@@ -106,9 +119,16 @@ def main():
         with ci_check._report_directory(SUITE) as directory:
             tmp = Path(directory)
             xml = tmp / 'junit.xml'
+            child_code = scoped_pytest_child(windows=os.name == 'nt')
+            if args.installed:
+                # Keep the shared installed-spawn guard alive through family cleanup.
+                child_code = ('INSTALLED_SPAWN_MAIN = ' + repr(str(tmp / 'installed-spawn.py'))
+                              + '\n' + child_code)
             status = ci_check._run_test_process([
-                sys.executable, '-c', scoped_pytest_child(windows=os.name == 'nt'), 'offline', 'source',
-                str(ci_check.ROOT), '-o', 'addopts=', '-o', 'xfail_strict=true',
+                sys.executable, *(['-I', '-B'] if args.installed else []), '-c', child_code,
+                'offline', mode, str(ci_check.ROOT),
+                *(['-o', 'pythonpath=.', '--import-mode=importlib'] if args.installed else []),
+                '-o', 'addopts=', '-o', 'xfail_strict=true',
                 '-vv', '-rs', '--junitxml', str(xml), '--basetemp', str(tmp / 'pytest'),
                 '--', str(ci_check.ROOT / SUITE),
             ], env=env)
@@ -120,11 +140,11 @@ def main():
                 list(ET.parse(xml).iter('testcase')), windows=os.name == 'nt')
         for name, reason in sorted(exclusions.items()):
             print(f'PLATFORM_EXCLUDED: {name}: {reason}')
-        print(f'PASS scoped installed evidence: {passed} passed; '
+        print(f'PASS scoped {mode} Argos evidence: {passed} passed; '
               f'{len(exclusions)} platform exclusions; {EXPECTED_CASES} collected.')
         return 0
     except (OSError, ValueError, RuntimeError, ET.ParseError) as exc:
-        print(f'FAIL installed evidence: {exc}', file=sys.stderr)
+        print(f'FAIL {mode} Argos evidence: {exc}', file=sys.stderr)
         return 1
 
 
