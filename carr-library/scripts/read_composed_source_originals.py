@@ -15,13 +15,13 @@ import urllib.request
 import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-RUN = 47476776128
+RUN = 47507085127
 ATTEMPT = 1
-CONTROL = "f45b215b033ab6729aa019519b3773680f6966ec"
-CONTROL_TREE = "167f67f1b25d576c083e0f759574671e209aa87e"
-BRANCH = "verification/current-product-final-source380-20261205"
+CONTROL = "48ad16d569e5378dd4fc6da8fd788e3268f9b042"
+CONTROL_TREE = "7dbbe43448d30f6d02efb7225710870d8bb80e62"
+BRANCH = "verification/current-product-final-source380-fixtures-20261205"
 WORKFLOW = ".github/workflows/current-product-hymt3-source.yml"
-CASE_BLOB = "1f53ea32ce7c929c4184079370a1f4b35da02547"
+CASE_BLOB = "950455808916b2b418369bc92519b17737c70b2e"
 PRODUCT = {
     "commit": "c3df7ef157cc132f607ffe2fec68a2432aa13457",
     "tree": "87e9c778072aaed72f059cf93aa20d9ac0d64310",
@@ -32,14 +32,14 @@ PRODUCT = {
 PHASES = ("identity", "common", "platform", "media", "loopback", "mixed", "final")
 PINS = {
     "linux": {
-        "job_id": 145537983417, "job_name": "Composed source / ubuntu-24.04",
-        "id": "UNBOUND",
-        "name": "UNBOUND",
-        "bytes": "UNBOUND",
-        "sha256": "UNBOUND",
+        "job_id": 145633740664, "job_name": "Composed source / ubuntu-24.04",
+        "id": 15926823589,
+        "name": "composed-source-ubuntu-24.04-48ad16d569e5378dd4fc6da8fd788e3268f9b042-1",
+        "bytes": 37184645,
+        "sha256": "329fa28746b848b9fa09cd954973f9e5e685cbcf5d5118b8134ad05bd305b1a0",
     },
     "windows": {
-        "job_id": 145537983758, "job_name": "Composed source / windows-2022",
+        "job_id": 145633740439, "job_name": "Composed source / windows-2022",
         "id": "UNBOUND",
         "name": "UNBOUND",
         "bytes": "UNBOUND",
