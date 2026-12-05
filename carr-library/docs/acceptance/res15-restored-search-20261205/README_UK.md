@@ -130,3 +130,17 @@ backup/delete/restore assertions збережені; 2626 input-файлів н�
 повні первинні докази. **Windows, installed/NVDA та current-final — NOT_RUN
 для цього прогону.** Він має власне джерело й не змінює нативний результат
 `5e7d571` / `dffcc842` або його історичний legacy guard.
+
+## Окреме приймання зведеного source d01 на Linux
+
+Exact source `d01f84eacbb83eee3b8f81373c1aa343b4a7e4b9` пройшов той самий
+520-source/524-import backup/delete/restore і complete literal сценарій:
+**1 PASS, 0 FAIL/ERROR/SKIP**, JUnit **42.038 s**, driver **42.348870658 s**,
+**2743 незмінні input-файли**. Відносно прийнятого probe `a581` змінено
+тільки `SOURCE_SHA`, усі 55 assertions збережені.
+[Окремий ZIP, result і derivation](complete-search-final-d01/README_UK.md)
+фіксують composition application `931b16465854df8f1444d3f968d1f01572e4b281`
+і literal `947bf6cd8e83e418a49aef511506a1f4d911e860`.
+**Windows, installed/NVDA, наступні ревізії та поточний Windows-кандидат
+мають окреме приймання.** Цей Linux source-результат не змінює ідентичності
+чи підрахунки нативного `5e7`/`dff` і donor `a581` доказів.
