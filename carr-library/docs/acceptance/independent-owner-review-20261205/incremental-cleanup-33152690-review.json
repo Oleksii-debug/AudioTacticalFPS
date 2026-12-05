@@ -1,0 +1,82 @@
+{
+  "scope": "Independent exact committed incremental verification cleanup correction acceptance.",
+  "decision": "ACCEPTED_FOR_NARROW_DONOR_SCOPE",
+  "commit": "331526904117df4cefad4b7f9f0cea71fd8fe463",
+  "tree": "4cec0c2a3de7e9b20bbebb69cbe367568e16c174",
+  "parent": "361bc91dddcd29c7a45f5ac814d892ad9b575ca2",
+  "independent_primary_Stop": {
+    "cases": 2,
+    "passed": 2,
+    "executions": 1,
+    "operations": [
+      "verify",
+      "parent-create"
+    ],
+    "same_original_InterruptedError_returned": true,
+    "real_bytes_read_before_Stop_per_case": 1048576,
+    "media_and_published_snapshots_unchanged": true
+  },
+  "no_primary_cleanup_failure": {
+    "cases": 2,
+    "passed": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "executions": 1,
+    "source": "Author regression function, False primary_stop cases only.",
+    "same_original_cleanup_OSError_propagated": true,
+    "unrelated_cases_deselected": 2
+  },
+  "reviewed_semantics": [
+    "Both temporary verification contexts use existing jobs._close_stage_resource with explicit directory.cleanup().",
+    "Primary operation exceptions survive a declared cleanup OSError; the existing helper records cleanup detail as an exception note.",
+    "When the body succeeds, cleanup OSError remains an error and is not suppressed.",
+    "The create_snapshot direct Event extraction before _admitted is structurally identical to the parent.",
+    "CLI pure cancellation source and tests, media content guard and jobs helper blobs are unchanged from the parent."
+  ],
+  "source_files": {
+    "carr-library/src/carr_library/incremental_backup.py": {
+      "git_blob": "3a6627daf9d04b9e8322d152502f54de0e047734",
+      "sha256": "93ff2265df0a8dad7dfd240b1dc284d9f07e24f8a737d33ea0402029a832e463"
+    },
+    "carr-library/tests/storage/test_incremental_media_cancellation.py": {
+      "git_blob": "026f619a578791f3a02b402443e19b170d01189d",
+      "sha256": "dee380c97ad7389183c6c9ae15129c81b36eb5e105d6a326e74220aad5e1806f"
+    },
+    "carr-library/src/carr_library/incremental_backup_cli.py": {
+      "git_blob": "1508711c207d65f3037294e86c7412281a44e45b",
+      "sha256": "5f099e759b88b72d51c1d6f9c928f0c804370f75ac3474293174df2468087612"
+    },
+    "carr-library/tests/storage/test_incremental_backup_cli.py": {
+      "git_blob": "57c9453f8480395037177de7f35f036cbd131dad",
+      "sha256": "afc7e7b16de27ae881e2bc9d429ffe700ce5563802e0d5faf71c85f1a906c15c"
+    },
+    "carr-library/src/carr_library/audio/media_conversion.py": {
+      "git_blob": "c0c17e34051c063bb66cb7eec4987e099bc9ae65",
+      "sha256": "e933c5370de95d34c289226759a918c4c940acf19577c79bcba1eb90fb4cae98"
+    },
+    "carr-library/src/carr_library/audio/jobs.py": {
+      "git_blob": "0530e5c0022767a48ba5213a3853f05b66c6d3fc",
+      "sha256": "2ebbbb2d49df5906a4e0c7042ebf93c4cee3adf441fc3c259070cff9de6350c9"
+    }
+  },
+  "original_red_evidence": {
+    "commit": "c06dce10e8d16a20a7541a9383b9594b0a67c39a",
+    "cases": 2,
+    "classification": "masked",
+    "file": "incremental-cleanup-c06d.json",
+    "sha256": "0a0350d3f255c0f1f49d90256111a7aa3279fbeb0bf891aae37292354bc42212",
+    "retained_without_rerun_or_overwrite": true
+  },
+  "independent_harness": {
+    "file": "check_incremental_cleanup_stop.py",
+    "sha256": "b21913593ecab23ff8c87f51bb17ebe7926e6f883e804813fca4996216b3d637"
+  },
+  "limits": [
+    "Linux CPython 3.11.18 source execution, not native Windows.",
+    "Cleanup OSError is intentionally injected after actual temporary cleanup.",
+    "This is acceptance of the exact separate donor; final receiving-commit composition remains a separate identity.",
+    "Previously accepted d742 core was not rerun or relabeled.",
+    "No active source edits, producer activation, GitHub writes, raw logs or local absolute paths in this summary."
+  ]
+}
