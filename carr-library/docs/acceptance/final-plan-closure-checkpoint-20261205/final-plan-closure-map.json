@@ -1,0 +1,1649 @@
+{
+  "authoritative_inputs": {
+    "acceptance": "carr-library/docs/acceptance.md",
+    "matrix": "carr-library/docs/acceptance/RES15_PLATFORM_MATRIX.md",
+    "release_plan": "carr-library/docs/RELEASE_PLAN_UK.md"
+  },
+  "candidate": "995dfdb74761146a0601be25c520ddd82dd0987b",
+  "confirmed_current_prerequisites": {
+    "source_and_controls": {
+      "status": "DONE_EXACT_SOURCE_AND_THREE_CONTROL_PREPARATION",
+      "source": "64bbc03bdecf9461c4376dfb1c5540489fb3c1c5",
+      "owner": "995dfdb74761146a0601be25c520ddd82dd0987b",
+      "evidence": "b28941c01351b37f03156463984105b72a32cfce",
+      "real_depth_positive": 16,
+      "real_insufficient_depth_refusal": 15,
+      "negative_refusals": 14,
+      "review": "../review-evidence/final-owner-successor-64bbc/actual-depth-proof-review.json"
+    },
+    "actual_source_collection": {
+      "status": "DONE_ORIGINAL_COLLECTION_ONLY",
+      "source": "64bbc03bdecf9461c4376dfb1c5540489fb3c1c5",
+      "modules": 317,
+      "product_nodes": 12686,
+      "external_nodes": 33,
+      "inventory_sha256": "0b73429ee2ae54371595eecf3cc66c7c6e7aeaf1d87b77b10b980f2d0df56268"
+    },
+    "independent_source_expectation_freeze": {
+      "status": "DONE_BEFORE_ACTIVATION",
+      "commit": "f90fac86a2187e40dc26ad8a089a6524ecdb50fb",
+      "frozen_at_utc": "2026-12-05T15:11:34.403417+00:00",
+      "sha256": "dc694b31d34e63273038e462e770c887fe3a5bd6d7031fe3d28329ae52481f97",
+      "producer_ids_at_freeze": null,
+      "activation_evidence": "1464bddf695b72a58912c680c6ce612dfc8cb5e6"
+    },
+    "separate_host539": {
+      "status": "DONE_EXACT_SOURCE_AND_FRESH_WHEEL",
+      "source": "64bbc03bdecf9461c4376dfb1c5540489fb3c1c5",
+      "source_pass": 539,
+      "installed_pass": 539,
+      "adverse": 0,
+      "fresh_wheel_sha256": "0196a0dbc2d03e7e34d4c69c7532ec3ce79f099ec3fc24529f4581a08c0ad732",
+      "source_result": "../final-source-64bbc-posix539-qualification/result.json",
+      "installed_result": "../final-installed-64bbc-posix539-qualification/result.json"
+    },
+    "separate_host15": {
+      "status": "DONE_EXACT_SOURCE_AND_FRESH_WHEEL",
+      "source": "64bbc03bdecf9461c4376dfb1c5540489fb3c1c5",
+      "source_pass": 15,
+      "installed_pass": 15,
+      "adverse": 0,
+      "result": "../final-host-64bbc-native-adapters-qualification/result.json"
+    },
+    "native_artifact_receipts_correction": {
+      "status": "DONE_EXACT_DONOR_WINDOWS71_RECEIVED",
+      "donor": "43fb7532b4d74d6cc1b4709594058efb91f684a2",
+      "run": 47532934065,
+      "job": 145713930378,
+      "passed": 71,
+      "adverse": 0,
+      "received_into_source": "64bbc03bdecf9461c4376dfb1c5540489fb3c1c5",
+      "final_owner_execution": "FAIL_FINAL_STOP_IDENTITY_70_PASS_1_FAIL_0_SKIP",
+      "final_owner_evidence": "8be47a10f6354d3912ecce31217b1731b1607371",
+      "scope": "Historical donor71 PASS and exact receiving only; current O995 native failure is retained and requires causal repair."
+    },
+    "installed_sync_staging_correction": {
+      "status": "DONE_COMPONENT_CORRECTION_ONLY",
+      "code": "d76bd1505d4b05924d78652051b29a357a200320",
+      "evidence": "769180aca547444e781c8b2881ceafd93d24748c",
+      "source_component": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+      "actual_linux_installed_tests": 408,
+      "failed_or_skipped": 0,
+      "installed_python_files_verified": 489,
+      "seconds": 68.2130077810034,
+      "deadline_seconds_unchanged": 480,
+      "future_windows_and_canonical_gates": "CURRENT_G_SYNC_SUCCESS_CANONICAL_OWNER_FAILED_BEFORE_INSTALL",
+      "received_into_source": "64bbc03bdecf9461c4376dfb1c5540489fb3c1c5",
+      "historical_actual_windows_result": {
+        "head": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+        "run": 47536442783,
+        "job": 145724861150,
+        "passed": 393,
+        "failed_or_skipped": 0,
+        "collected": 408,
+        "reviewed_existing_posix_deselections": 15,
+        "declared_python_files_verified": 489,
+        "policy_sha256": "611c5cb8aea70a4e3e06c386053ab3d8555b33fe3d4e0722bd3bcadd545c6c3c",
+        "admission": "../sibling-ci-980addec/terminal/47536442783/admission.json",
+        "current_G_verdict": "SUCCESS_OWN_ACTUAL_WORKFLOW",
+        "durable_evidence": "b1f97664a2be96e049129e57d0767c37eb158712"
+      },
+      "current_G_workflow_admission": {
+        "status": "DONE_EXACT_NAMED_WORKFLOW_SCOPE",
+        "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+        "run": 47538138866,
+        "attempt": 1,
+        "workflow": ".github/workflows/carr-sync.yml",
+        "name": "CARR portable encrypted snapshots",
+        "jobs": [
+          145730100901
+        ],
+        "conclusion": "success",
+        "completed_at": "2026-12-05T16:09:56Z",
+        "paired_platform_conditional_steps": [],
+        "original_run_sha256": "03b7b8f7d57971bbcc00ca5f194d450913d31eab888667be3611c8875f577968",
+        "original_jobs_sha256": "70e669553ea1967e3b8de2c7eabfb8c943828c8e9cc1e8e7f037620c7b61f7da",
+        "scope": "Named original actual workflow only; no case counts, canonical artifact or other-head acceptance inferred."
+      }
+    },
+    "full_bundle_fixture_correction": {
+      "commit": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+      "sole_parent": "995dfdb74761146a0601be25c520ddd82dd0987b",
+      "only_changed_path": "carr-library/tests/packaging/test_full_bundle_evidence.py",
+      "normal_source_outcome": "12_PASS_0_ADVERSE",
+      "original_C_failure_retained": true,
+      "first_11PASS_1FAIL_attempt_retained": true,
+      "all_other_entries_and_modes_unchanged": 6022,
+      "production_files_unchanged": 566,
+      "wheel_payload_files_unchanged": 561,
+      "owner317_modules_unchanged": 317,
+      "owner_controls_unchanged": 3,
+      "code": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+      "evidence": "7a8b9ea1ccd0edd92e570ba13ceecd9295e3895f",
+      "canonical_owner_unchanged": "995dfdb74761146a0601be25c520ddd82dd0987b",
+      "new_required_PR_gates": "PENDING_ACTUAL_WINDOWS_AND_OTHER_RESULTS"
+    },
+    "seven_received_source_fixes": {
+      "status": "DONE_SOURCE_RECEIVING_ONLY",
+      "pr_numbers": [
+        2282,
+        2284,
+        2288,
+        2300,
+        2269,
+        2286,
+        2306
+      ],
+      "review_file": "received-source-pr-closure-review.json",
+      "original_readback_sha256": "01526e1127c0e8d34e8c0a0d9ef51a1144025566f607dc024691f510934eb361"
+    },
+    "studio_aggregate_budget_preparation": {
+      "status": "DONE_IMPLEMENTATION_AND_ORIGINAL_EVIDENCE_ONLY",
+      "commit": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "sole_parent": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+      "path": ".github/workflows/carr-audio.yml",
+      "changed_field": "jobs.windows-audio.timeout-minutes",
+      "old": 90,
+      "new": 180,
+      "full_byte_inverse": true,
+      "other6022_entries_modes_unchanged": true,
+      "canonical_owner_unchanged": "995dfdb74761146a0601be25c520ddd82dd0987b",
+      "root_activation_at_utc": "2026-12-05T15:46:28Z",
+      "code_evidence": "f23b29670e6f6c262401866c56fd76d8100d4825",
+      "actual_Studio_gate": "FAIL_COMPLETE_CORPUS_FOUR_ASSERTIONS_NOT_AGGREGATE_TIMEOUT",
+      "run": 47538139029,
+      "actual_failure_evidence": "62371130cc702463b432f8b313ddd953fb4a2203"
+    },
+    "reader_desk_metadata_correction": {
+      "status": "DONE_EXACT_COMPONENT_WINDOWS_PROOF_ONLY",
+      "source": "db37c4cf2f08225b1816f45d71a48ea87d556fa8",
+      "control": "01f34b81f0b2e881de2aaf26d21cfc56eb190455",
+      "run": 47546822244,
+      "attempt": 1,
+      "job": 145757193364,
+      "unique_whole_module_green_cases": 130,
+      "same_Desk_cases_powershell_replay": 23,
+      "failed_or_skipped": 0,
+      "renamed_Desk_ids": 4,
+      "unchanged_Desk_ids": 19,
+      "unchanged_prior_native_cases": 107,
+      "admission": "../res02-desk-native-qualification/native-originals/native-admission-review.json",
+      "admission_sha256": "6fe489241d0db587d5897075b88c8ff6ba8c2af342b51e19356674665c6f22e5",
+      "required_Reader_acceptance": "PENDING_ACTUAL_FINAL_HEAD; diagnostic does not replace required workflow",
+      "causal_limit": "Original G isolated module12 stalled; corrected exact same PowerShell route completed. Internal Windows runner cause is not asserted.",
+      "durable_evidence": "04e854ee54d674a1b427fe8702101ad3d0ceb6c0",
+      "root_admitted_source_sha256": "aef6461cb0d0821774258a010985dde8b0b68a9eff1c4368ad99dd1ea74a9265"
+    },
+    "db37_finite_collection_and_paired579": {
+      "status": "DONE_EXACT_COMPONENT_SCOPE_OWNER_HELD",
+      "source": "db37c4cf2f08225b1816f45d71a48ea87d556fa8",
+      "source_tree": "d7f788429189d8a43ea4285af97da93e30cdfa77",
+      "collection_modules": 319,
+      "collection_cases": 12726,
+      "external_cases": 33,
+      "source_pass": 579,
+      "installed_pass": 579,
+      "failed_or_skipped": 0,
+      "fresh_wheel_payload": 561,
+      "fresh_wheel_python": 489,
+      "root_admitted_source_sha256": "aef6461cb0d0821774258a010985dde8b0b68a9eff1c4368ad99dd1ea74a9265",
+      "root_review_file": "final-source-db37-preparation/reviewed-source-delta.admitted.json",
+      "whole_owner_acceptance": "NOT_RUN_HELD_FOR_SEPARATE_NEW_AUDIO_FAILURES"
+    }
+  },
+  "open_execution_gates": {
+    "canonical_owner": {
+      "owner": "ci_acceptance",
+      "head": "995dfdb74761146a0601be25c520ddd82dd0987b",
+      "run": 47535188244,
+      "attempt": 1,
+      "job": 145720912146,
+      "status": "FAIL_ACTUAL_SOURCE_STEP_ORIGINAL_RETAINED",
+      "created_at": "2026-12-05T15:15:55Z",
+      "monitor": "../final-owner-995d-monitor",
+      "failed_step": 7,
+      "failed_at_utc": "2026-12-05T15:54:40Z",
+      "failed_phase": "source contracts; build/install not completed",
+      "cause": "Actual tests/assistant/test_res06_artifact_receipts.py::test_bind_budget_and_digest_to_one_file_identity[overwrite-restored-mtime] final-Stop subcheck line239 DID NOT RAISE; initial pre-open subcheck passed.",
+      "primary_evidence_owner": "ci_acceptance",
+      "ordinary_modules": {
+        "completed": 259,
+        "passed": 258,
+        "failed": 1
+      },
+      "native_artifact_cases": {
+        "passed": 70,
+        "failed": 1,
+        "skipped": 0
+      },
+      "repair_owner": "voice_integrity",
+      "ref_or_runtime_change_in_monitor_lane": "NONE",
+      "durable_failure_evidence": "8be47a10f6354d3912ecce31217b1731b1607371",
+      "actual_ordinary_cases": {
+        "passed": 9365,
+        "failed": 1,
+        "skipped": 0
+      }
+    },
+    "delivery_and_canonical_readback": {
+      "owner": "root",
+      "status": "NOT_RUN"
+    },
+    "final_installed_local_profile_join": {
+      "owner": "root",
+      "public_private_boundary": "Private source, model and account details omitted.",
+      "status": "NOT_RUN"
+    },
+    "installed_original_wheel_consumer": {
+      "owner": "root/voice_integrity",
+      "status": "NOT_RUN",
+      "template": "cc0d1a5f9b6eabd77e519c870164fdc23b641a28"
+    },
+    "original_owner_artifact_admission": {
+      "owner": "root",
+      "status": "NOT_RUN"
+    },
+    "required_sibling_scopes": {
+      "owner": "project_context",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "inventory": "../sibling-ci-70fb26ae/inventory.json",
+      "status": "IN_PROGRESS_WITH_READER_CANCELLED_STUDIO_FAIL",
+      "workflows": 16,
+      "jobs": 30,
+      "completed_workflow_scopes": 13,
+      "old_results": "C/F original results retained under their own identity, no current-head acceptance transfer.",
+      "remaining_workflows": 3,
+      "running_workflows": 1,
+      "failed_workflows": 1,
+      "cancelled_workflows": 1,
+      "last_primary_observation": "2026-12-05T17:37:23Z",
+      "running_integrated_step": {
+        "run": 47538139024,
+        "job": 145730101545,
+        "step": 47,
+        "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+        "started_at": "2026-12-05T17:21:55Z"
+      }
+    },
+    "reader_diagnosis": {
+      "status": "TERMINAL_CANCELLED_ORIGINAL_RETAINED_CONTROLLED_FIX_PROVED",
+      "source": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "diagnostic_commit": "dd414d2dea77a8adb522b6e190eb6cf32e255d6b",
+      "run": 47542216371,
+      "attempt": 1,
+      "job": 145742825668,
+      "module_count": 16,
+      "required_reader_acceptance": "NOT_GRANTED",
+      "started_at": "2026-12-05T16:39:29Z",
+      "last_observation": "2026-12-05T17:15:06Z",
+      "completed_whole_module_steps": 11,
+      "active_whole_module": "tests/reader/test_res02_desk_admission.py",
+      "original_api": "../reader-causal-preparation/terminal/jobs-original.json",
+      "completed_whole_module_passed_cases": 2484,
+      "completed_whole_module_failed_cases": 0,
+      "completed_whole_module_skipped_cases": 0,
+      "completed_strict_driver_seconds": 245.02,
+      "active_module_started_at": "2026-12-05T16:44:49Z",
+      "active_module_authored_bound_seconds": 360,
+      "first11_original_admission": "../reader-causal-preparation/artifacts/first11-admission.json",
+      "finite_metadata_fix": "ACTUAL_WINDOWS130_PLUS_SAME23_POWERSHELL_REPLAY_PASS_ON_DB37",
+      "root_cause": "INTERNAL_CAUSE_NOT_OBSERVED; isolated old module12 route stalled; corrected same-route whole23 actualPASS",
+      "completed_at": "2026-12-05T17:14:29Z",
+      "durable_evidence": "7c48452d91ff00f52ef786f58a17cb2a6a33d293"
+    },
+    "studio_audio_identity_repair": {
+      "status": "THREE_NEW_AUDIO_ASSERTION_FAILURES_OWNED_REPAIR_PENDING",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538139029,
+      "attempt": 1,
+      "job": 145730101358,
+      "completed_at": "2026-12-05T17:22:14Z",
+      "original_case_elements": 28949,
+      "failed": 4,
+      "skipped": 211,
+      "errors": 0,
+      "known_old_assistant_failure_fixed_in_db37": 1,
+      "new_audio_failures": 3,
+      "audio_module_outcomes": {
+        "tests/audio/test_res03_retained_asset_review.py": {
+          "passed": 9,
+          "failed": 2,
+          "skipped": 0,
+          "selected_in_owner_both_modes": true
+        },
+        "tests/audio/test_res04_stage_output_set.py": {
+          "passed": 61,
+          "failed": 1,
+          "skipped": 0,
+          "selected_in_previous_owner": false
+        }
+      },
+      "runtime_repair_owner": "voice_integrity",
+      "durable_original_evidence": "62371130cc702463b432f8b313ddd953fb4a2203",
+      "classification": "../sibling-ci-70fb26ae/studio-terminal/failure-classification.json",
+      "next_owner_activation": "HELD_PENDING_REVIEWED_REPAIR_AND_ACTUAL_REQUIRED_PROOF"
+    }
+  },
+  "plans": [
+    {
+      "completed_component_scope": [
+        "Точний склад OmniVoice/named guards і каталог підтриманих можливостей збережено в S; focused69/3441 зафіксовано до owner запуску."
+      ],
+      "current_sibling_runs": [
+        47538138766
+      ],
+      "directions": [
+        1,
+        18
+      ],
+      "name": "Голос і мови",
+      "plan": 1,
+      "remaining_acceptance": [
+        "Фактичний Windows owner і його встановлений пакет.",
+        "Остаточне installed-приймання прийнятого комплекту локальних рушіїв, прив’язане до фактичного owner.",
+        "Зіставлення раніше прийнятих доказів референсу, мови та якості з незмінними входами; чисельність каталогу не є кількістю перевірених мов."
+      ],
+      "whole_plan_status": "IN_PROGRESS",
+      "historical_owner_sibling_runs": [
+        47526149117
+      ],
+      "completed_current_sibling_runs": [
+        47538138766
+      ],
+      "remaining_current_sibling_runs": [],
+      "historical_PR_runs": {
+        "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba": {
+          "all": [
+            47528112884
+          ],
+          "completed": [
+            47528112884
+          ],
+          "remaining": []
+        },
+        "980addec8fd351c1b2bb7957b5e9a402676b35c0": {
+          "all": [
+            47536442745
+          ],
+          "completed": [],
+          "remaining": [
+            47536442745
+          ]
+        }
+      }
+    },
+    {
+      "completed_component_scope": [
+        "Прийняті Piper admission, durable render/restore та cancellation складові містяться в S.",
+        "Точний ec publication gate завершив EPUBCheck та offline DAISY DTD, із негативними контрольними документами.",
+        "Загальний Studio job limit виправлено 90 → 180 хвилин після фактичного cutoff. Усі selectors, long-audio випадки та окремі step limits збережено; повний actual Studio gate завершився FAIL через чотири assertions, первинні докази збережено."
+      ],
+      "current_sibling_runs": [
+        47538139029,
+        47538139027,
+        47538138807
+      ],
+      "directions": [
+        3,
+        4
+      ],
+      "name": "Виробництво",
+      "plan": 2,
+      "remaining_acceptance": [
+        "Поточні Windows Studio/SAPI/FFmpeg і chapter маршрути.",
+        "Оригінальний встановлений артефакт із перевіреними експортом, окремими дублями та відновленням.",
+        "Раніше завершені довгі сценарії зберігають власні ідентичності; слухова/пристроєва оцінка не випливає з форматного валідатора."
+      ],
+      "whole_plan_status": "IN_PROGRESS",
+      "historical_owner_sibling_runs": [
+        47526149095,
+        47526149176,
+        47526149149
+      ],
+      "completed_current_sibling_runs": [
+        47538139027,
+        47538138807
+      ],
+      "remaining_current_sibling_runs": [
+        47538139029
+      ],
+      "historical_PR_runs": {
+        "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba": {
+          "all": [
+            47528112805,
+            47528112880,
+            47528112747
+          ],
+          "completed": [
+            47528112880,
+            47528112747
+          ],
+          "remaining": [
+            47528112805
+          ]
+        },
+        "980addec8fd351c1b2bb7957b5e9a402676b35c0": {
+          "all": [
+            47536442687,
+            47536442677,
+            47536442696
+          ],
+          "completed": [
+            47536442677,
+            47536442696
+          ],
+          "remaining": [
+            47536442687
+          ]
+        }
+      }
+    },
+    {
+      "completed_component_scope": [
+        "Зведено прийняті локальні runtime/режисерські контракти та видимі межі підтриманих рушіїв."
+      ],
+      "current_sibling_runs": [
+        47538139024
+      ],
+      "directions": [
+        5,
+        6
+      ],
+      "name": "Локальна генерація",
+      "plan": 3,
+      "remaining_acceptance": [
+        "Фактичний встановлений owner і фінальний прийнятий комплект локальних рушіїв.",
+        "Прив’язка вже прийнятих реальних inference/long-run доказів до незмінних моделей та входів; без повтору закритих незачеплених довгих прогонів.",
+        "Редагований результат і ручний маршрут через ті самі production services; ліцензійний склад саме поставленого комплекту."
+      ],
+      "whole_plan_status": "IN_PROGRESS",
+      "historical_owner_sibling_runs": [
+        47526149190
+      ],
+      "completed_current_sibling_runs": [],
+      "remaining_current_sibling_runs": [
+        47538139024
+      ],
+      "historical_PR_runs": {
+        "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba": {
+          "all": [
+            47528112753
+          ],
+          "completed": [],
+          "remaining": [
+            47528112753
+          ]
+        },
+        "980addec8fd351c1b2bb7957b5e9a402676b35c0": {
+          "all": [
+            47536442705
+          ],
+          "completed": [],
+          "remaining": [
+            47536442705
+          ]
+        }
+      }
+    },
+    {
+      "completed_component_scope": [
+        "Підготовка NVDA/loopback остаточного helper прийнята; окремий source-native run1d6 завершив SUCCESS, його межа не переноситься на owner wheel.",
+        "Workspace23 має окремі строгі source/installed owner команди."
+      ],
+      "current_sibling_runs": [
+        47538138786,
+        47538139029,
+        47538139024,
+        47538138807
+      ],
+      "directions": [
+        2,
+        8,
+        16
+      ],
+      "name": "Керування",
+      "plan": 4,
+      "remaining_acceptance": [
+        "Поточні Windows Reader/SAPI, keyboard, player та GUI гілки.",
+        "Строгий original-owner-wheel consumer: читання, EN/UK research, ненульовий PCM та завершення власних ресурсів.",
+        "Фізичний Braille, повна DAISY-rule/WCAG відповідність і слухове приймання зберігають окремі межі доказів."
+      ],
+      "whole_plan_status": "IN_PROGRESS",
+      "historical_owner_sibling_runs": [
+        47526149119,
+        47526149095,
+        47526149190,
+        47526149149
+      ],
+      "completed_current_sibling_runs": [
+        47538138807
+      ],
+      "remaining_current_sibling_runs": [
+        47538138786,
+        47538139029,
+        47538139024
+      ],
+      "historical_PR_runs": {
+        "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba": {
+          "all": [
+            47528112811,
+            47528112805,
+            47528112753,
+            47528112747
+          ],
+          "completed": [
+            47528112747
+          ],
+          "remaining": [
+            47528112811,
+            47528112805,
+            47528112753
+          ]
+        },
+        "980addec8fd351c1b2bb7957b5e9a402676b35c0": {
+          "all": [
+            47536442740,
+            47536442687,
+            47536442705,
+            47536442696
+          ],
+          "completed": [
+            47536442696
+          ],
+          "remaining": [
+            47536442740,
+            47536442687,
+            47536442705
+          ]
+        }
+      }
+    },
+    {
+      "completed_component_scope": [
+        "Прийняті RES07 finite fixtures, Qwen control/receipt, metadata IDs та OCR/format guards містяться в S.",
+        "Окремий маршрут із фактичними Pandoc і Tesseract має 15 source + 15 installed PASS на точному S64bbc і його свіжому wheel; Windows owner зберігає власний обсяг."
+      ],
+      "current_sibling_runs": [
+        47538139114,
+        47538138837,
+        47538138835,
+        47538139024
+      ],
+      "directions": [
+        7,
+        9,
+        10
+      ],
+      "name": "Обробка матеріалу",
+      "plan": 5,
+      "remaining_acceptance": [
+        "Фактичні поточні RES07/RES09 та інтегровані OCR/import маршрути.",
+        "Фінальне installed-приймання наданого локального worker/моделей у прийнятому профілі.",
+        "Незалежні WER/DER, мовна якість перекладу та OCR corpus докази звіряються окремо; транспортні тести не змінюють первинний quality FAIL."
+      ],
+      "whole_plan_status": "IN_PROGRESS",
+      "historical_owner_sibling_runs": [
+        47526149085,
+        47526149118,
+        47526149146,
+        47526149190
+      ],
+      "completed_current_sibling_runs": [
+        47538139114,
+        47538138837,
+        47538138835
+      ],
+      "remaining_current_sibling_runs": [
+        47538139024
+      ],
+      "historical_PR_runs": {
+        "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba": {
+          "all": [
+            47528112842,
+            47528112750,
+            47528112767,
+            47528112753
+          ],
+          "completed": [
+            47528112842,
+            47528112750,
+            47528112767
+          ],
+          "remaining": [
+            47528112753
+          ]
+        },
+        "980addec8fd351c1b2bb7957b5e9a402676b35c0": {
+          "all": [
+            47536442690,
+            47536442840,
+            47536442686,
+            47536442705
+          ],
+          "completed": [],
+          "remaining": [
+            47536442690,
+            47536442840,
+            47536442686,
+            47536442705
+          ]
+        }
+      }
+    },
+    {
+      "completed_component_scope": [
+        "Збережено прийняті source/citation/edition та research guards; native-host, retained wheel і109 pins звірено."
+      ],
+      "current_sibling_runs": [
+        47538138762,
+        47538138911,
+        47538139024
+      ],
+      "directions": [
+        11,
+        12,
+        13
+      ],
+      "name": "Бібліотеки й дослідження",
+      "plan": 6,
+      "remaining_acceptance": [
+        "Поточні installed bibliography, collection/search та інтегровані semantic/research маршрути.",
+        "Original-wheel EN/UK research/NVDA з точним текстом і джерелом.",
+        "Інтероперабельність Word/Zotero, corpus/scale та незалежна релевантність зберігають власні ідентичності й перевіряються за заявленим комплектом."
+      ],
+      "whole_plan_status": "IN_PROGRESS",
+      "historical_owner_sibling_runs": [
+        47526149084,
+        47526149138,
+        47526149190
+      ],
+      "completed_current_sibling_runs": [
+        47538138762,
+        47538138911
+      ],
+      "remaining_current_sibling_runs": [
+        47538139024
+      ],
+      "historical_PR_runs": {
+        "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba": {
+          "all": [
+            47528112752,
+            47528112758,
+            47528112753
+          ],
+          "completed": [
+            47528112752,
+            47528112758
+          ],
+          "remaining": [
+            47528112753
+          ]
+        },
+        "980addec8fd351c1b2bb7957b5e9a402676b35c0": {
+          "all": [
+            47536442710,
+            47536442689,
+            47536442705
+          ],
+          "completed": [],
+          "remaining": [
+            47536442710,
+            47536442689,
+            47536442705
+          ]
+        }
+      }
+    },
+    {
+      "completed_component_scope": [
+        "В S прийнято усі сильніші COMMIT/restore/Stop/Save All guards і українські повідомлення.",
+        "Точний Linux recovery sibling уже SUCCESS; це не Windows приймання.",
+        "Native donor71 PASS збережено як історичний доказ; O995 виявив новий final-Stop FAIL, тому остаточне native-приймання не закрито.",
+        "Виправлення sync staging має Linux408 PASS і окремий historical F Windows393 PASS із15 початковими POSIX deselections. Поточний G Sync workflow має власний SUCCESS; canonical installed-приймання ще не завершене.",
+        "POSIX-приймання на точному S64bbc: 539 source + 539 installed PASS із перевіркою всіх 561 payload і 489 Python файлів свіжого wheel."
+      ],
+      "current_sibling_runs": [
+        47538138801,
+        47538138815,
+        47538138866,
+        47538138771
+      ],
+      "directions": [
+        14,
+        15
+      ],
+      "name": "Збереження й опції",
+      "plan": 7,
+      "remaining_acceptance": [
+        "Поточні Windows Save All/Ctrl+S, crash/restore, encrypted snapshot і native transfer.",
+        "Поточні provider/credential/consent/security маршрути та final owner recovery.",
+        "Віддалені платні провайдери та повторні списання оцінюються лише в межах наданих дозволів і реальних доказів."
+      ],
+      "whole_plan_status": "IN_PROGRESS",
+      "historical_owner_sibling_runs": [
+        47526149103,
+        47526149134,
+        47526149168,
+        47526149089
+      ],
+      "completed_current_sibling_runs": [
+        47538138801,
+        47538138815,
+        47538138866,
+        47538138771
+      ],
+      "remaining_current_sibling_runs": [],
+      "historical_PR_runs": {
+        "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba": {
+          "all": [
+            47528112936,
+            47528112860,
+            47528112847,
+            47528112763
+          ],
+          "completed": [
+            47528112936,
+            47528112860,
+            47528112763
+          ],
+          "remaining": [
+            47528112847
+          ]
+        },
+        "980addec8fd351c1b2bb7957b5e9a402676b35c0": {
+          "all": [
+            47536442675,
+            47536442732,
+            47536442783,
+            47536442564
+          ],
+          "completed": [
+            47536442564
+          ],
+          "remaining": [
+            47536442675,
+            47536442732,
+            47536442783
+          ]
+        }
+      }
+    },
+    {
+      "completed_component_scope": [
+        "Склад S64bbc/O995 завершений: рівно три керівні файли, фактичний depth 16 PASS, справжній depth 15 refusal та 14 негативних перевірок збережено.",
+        "Очікування джерела заморожено о 15:11:34 UTC до активації owner о 15:15:55 UTC; ідентифікатори виробника на момент замороження були порожні.",
+        "PR980 містить лише виправлення CI fixture: усі 12 початкових випадків PASS, усі 566 production / 561 payload / 317 module entries і три owner controls збігаються з O995. Канонічний producer не змінено.",
+        "PR70 додає лише одну aggregate-timeout зміну до test-only PR980. Усі runtime/tests і три canonical owner controls збережено; фінальні PR70 workflow приймаються за власними реальними результатами."
+      ],
+      "current_sibling_runs": [
+        47538138763,
+        47538138771,
+        47538139024
+      ],
+      "directions": [
+        17
+      ],
+      "name": "Поставка",
+      "plan": 8,
+      "remaining_acceptance": [
+        "Канонічний owner terminal SUCCESS та допуск саме його оригінальних B/I/N/A/wheel/run/attempt/job/artifact.",
+        "Обов’язкові sibling scopes, original-wheel NVDA consumer і фінальне installed-приймання локального комплекту.",
+        "Точна поставка/хеші/права, прийняті install/update/rollback результати та canonical integration/readback.",
+        "Артефакт іншого sibling run не підміняє канонічний owner artifact."
+      ],
+      "whole_plan_status": "IN_PROGRESS",
+      "historical_owner_sibling_runs": [
+        47526149170,
+        47526149089,
+        47526149190
+      ],
+      "completed_current_sibling_runs": [
+        47538138763,
+        47538138771
+      ],
+      "remaining_current_sibling_runs": [
+        47538139024
+      ],
+      "historical_PR_runs": {
+        "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba": {
+          "all": [
+            47528112794,
+            47528112763,
+            47528112753
+          ],
+          "completed": [
+            47528112794,
+            47528112763
+          ],
+          "remaining": [
+            47528112753
+          ]
+        },
+        "980addec8fd351c1b2bb7957b5e9a402676b35c0": {
+          "all": [
+            47536442742,
+            47536442564,
+            47536442705
+          ],
+          "completed": [
+            47536442564
+          ],
+          "remaining": [
+            47536442742,
+            47536442705
+          ]
+        }
+      }
+    }
+  ],
+  "rules": [
+    "Close only an actually admitted scope, preserving its exact source/runtime/artifact identity.",
+    "A terminal sibling result does not admit a different owner artifact.",
+    "Never sum overlapping run counts as unique tests.",
+    "No queued or future gate becomes DONE by this map.",
+    "Old quality FAIL and NOT_RUN records remain until their own actual accepted replacement evidence."
+  ],
+  "schema": "final-declared-plan-closure-map/1",
+  "scope": "Eight existing release plans /18 existing directions; no new feature intake",
+  "source": "64bbc03bdecf9461c4376dfb1c5540489fb3c1c5",
+  "pr_head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+  "completed_current_pr_workflow_scopes": [
+    {
+      "status": "DONE_EXACT_NAMED_WORKFLOW_SCOPE",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538138835,
+      "attempt": 1,
+      "workflow": ".github/workflows/res09-wire-literals-receiver.yml",
+      "name": "RES-09 local wire and literal receiver source qualification",
+      "jobs": [
+        145730100467,
+        145730100739
+      ],
+      "conclusion": "success",
+      "completed_at": "2026-12-05T15:57:10Z",
+      "paired_platform_conditional_steps": [],
+      "original_run_sha256": "f6328da4aec4ac8460ef553e3269e19a844a76f72a7104a1ea9457f6ebc6aa6c",
+      "original_jobs_sha256": "fe7d632773131a4a812a0b42d1ecae0ee07df228de2fa700dadc1822ad7984e2",
+      "scope": "Named original actual workflow only; no case counts, canonical artifact or other-head acceptance inferred."
+    },
+    {
+      "status": "DONE_EXACT_NAMED_WORKFLOW_SCOPE",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538138763,
+      "attempt": 1,
+      "workflow": ".github/workflows/carr-managed-update.yml",
+      "name": "CARR actual managed A-to-B update",
+      "jobs": [
+        145730100723
+      ],
+      "conclusion": "success",
+      "completed_at": "2026-12-05T16:31:26Z",
+      "all_original_jobs_and_steps_succeeded": true,
+      "original_run_sha256": "410d376c86dc3116ce0ec5ccc4dbbc9e157e2b360348abb740bdf46a679cc444",
+      "original_jobs_sha256": "fffa88c55015aaeb3ad804a658149a228918535dd6a1d5e48827a769d0996500",
+      "scope": "Named original actual workflow only; no case counts, canonical artifact or other-head acceptance inferred."
+    },
+    {
+      "status": "DONE_EXACT_NAMED_WORKFLOW_SCOPE",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538139027,
+      "attempt": 1,
+      "workflow": ".github/workflows/res03-source-audio.yml",
+      "name": "RES-03 source-only chapter qualification",
+      "jobs": [
+        145730101480
+      ],
+      "conclusion": "success",
+      "completed_at": "2026-12-05T16:00:34Z",
+      "paired_platform_conditional_steps": [],
+      "original_run_sha256": "4d29befeda8c4a9e858cf4c2d8eea7752ac0bdb00b0c6296a3be6d5b41bf3253",
+      "original_jobs_sha256": "00141979d7e068abae1b88677d0c45895c96e57bf80c5d711137d227d6eba9a9",
+      "scope": "Named original actual workflow only; no case counts, canonical artifact or other-head acceptance inferred."
+    },
+    {
+      "status": "DONE_EXACT_NAMED_WORKFLOW_SCOPE",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538138801,
+      "attempt": 1,
+      "workflow": ".github/workflows/res14-provider-receiver-source.yml",
+      "name": "RES-14 provider profile and response framing source qualification",
+      "jobs": [
+        145730100542,
+        145730100751
+      ],
+      "conclusion": "success",
+      "completed_at": "2026-12-05T15:54:48Z",
+      "paired_platform_conditional_steps": [
+        {
+          "job": 145730100751,
+          "step": "Native Windows credential manager roundtrip",
+          "actual_success_counterpart_jobs": [
+            145730100542
+          ]
+        }
+      ],
+      "original_run_sha256": "2e7e3e59267586841a6729ee2338ef9a03fa630193e08207d5d82d16fedb8a92",
+      "original_jobs_sha256": "e81df3456feebe2789d3b98d5b4d2bfc26b7ae97d464102c88ed67cd98cf3cd7",
+      "scope": "Named original actual workflow only; no case counts, canonical artifact or other-head acceptance inferred."
+    },
+    {
+      "status": "DONE_EXACT_NAMED_WORKFLOW_SCOPE",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538138837,
+      "attempt": 1,
+      "workflow": ".github/workflows/res09-qwen-admission.yml",
+      "name": "RES-09 Qwen source admission qualification",
+      "jobs": [
+        145730100717,
+        145730100904
+      ],
+      "conclusion": "success",
+      "completed_at": "2026-12-05T16:01:09Z",
+      "paired_platform_conditional_steps": [],
+      "original_run_sha256": "eee4aacd5937c3d42dc7922d576298f925138e16c1b64917a487856b608b52a3",
+      "original_jobs_sha256": "f59999ed4522b599493dd8148e2d2cc210a2dccaa8d32690864948bea2f9f586",
+      "scope": "Named original actual workflow only; no case counts, canonical artifact or other-head acceptance inferred."
+    },
+    {
+      "status": "DONE_EXACT_NAMED_WORKFLOW_SCOPE",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538139114,
+      "attempt": 1,
+      "workflow": ".github/workflows/res07-source-qualification.yml",
+      "name": "RES-07 source qualification",
+      "jobs": [
+        145730101846,
+        145730102068,
+        145730102071,
+        145730102200,
+        145730102285
+      ],
+      "conclusion": "success",
+      "completed_at": "2026-12-05T16:03:47Z",
+      "paired_platform_conditional_steps": [
+        {
+          "job": 145730102285,
+          "step": "Prepare independent Linux test decoder and synthesizer (not the product runtime)",
+          "actual_success_counterpart_jobs": [
+            145730101846
+          ]
+        },
+        {
+          "job": 145730102285,
+          "step": "Generate and verify actual synthetic English fixture audio and video",
+          "actual_success_counterpart_jobs": [
+            145730101846
+          ]
+        },
+        {
+          "job": 145730102285,
+          "step": "Generate and verify actual Ukrainian and bilingual synthetic fixture audio",
+          "actual_success_counterpart_jobs": [
+            145730101846
+          ]
+        },
+        {
+          "job": 145730102285,
+          "step": "Retain the exact tested synthetic bilingual corpus and source evidence",
+          "actual_success_counterpart_jobs": [
+            145730101846
+          ]
+        },
+        {
+          "job": 145730102285,
+          "step": "Test actual Linux video decoding and export comparison",
+          "actual_success_counterpart_jobs": [
+            145730101846
+          ]
+        }
+      ],
+      "original_run_sha256": "4134b12cfc2d14528bc97d24cc2651a9e1044bada0a264043e4cf1a4a9c22b02",
+      "original_jobs_sha256": "19fa8f94e4c27ffe95a29889c49f6ffa3be7540f9f53d6c39f4b9975409d1007",
+      "scope": "Named original actual workflow only; no case counts, canonical artifact or other-head acceptance inferred."
+    },
+    {
+      "status": "DONE_EXACT_NAMED_WORKFLOW_SCOPE",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538138866,
+      "attempt": 1,
+      "workflow": ".github/workflows/carr-sync.yml",
+      "name": "CARR portable encrypted snapshots",
+      "jobs": [
+        145730100901
+      ],
+      "conclusion": "success",
+      "completed_at": "2026-12-05T16:09:56Z",
+      "paired_platform_conditional_steps": [],
+      "original_run_sha256": "03b7b8f7d57971bbcc00ca5f194d450913d31eab888667be3611c8875f577968",
+      "original_jobs_sha256": "70e669553ea1967e3b8de2c7eabfb8c943828c8e9cc1e8e7f037620c7b61f7da",
+      "scope": "Named original actual workflow only; no case counts, canonical artifact or other-head acceptance inferred."
+    },
+    {
+      "status": "DONE_EXACT_NAMED_WORKFLOW_SCOPE",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538138807,
+      "attempt": 1,
+      "workflow": ".github/workflows/carr-publication.yml",
+      "name": "CARR independent audiobook conformance",
+      "jobs": [
+        145730100488
+      ],
+      "conclusion": "success",
+      "completed_at": "2026-12-05T15:49:50Z",
+      "all_original_jobs_and_steps_succeeded": true,
+      "original_run_sha256": "c7cf542b1877bdfdac72acaa07ae6afca8b4ef27f0a2a6d397f95bd2e0e7ca39",
+      "original_jobs_sha256": "112b81e9d69b63dbcd37303a5a6da14cd7edd1fa2164c1fab4ebd1a7eda317a8",
+      "scope": "Named original actual workflow only; no canonical artifact or other-head acceptance inferred."
+    },
+    {
+      "status": "DONE_EXACT_NAMED_WORKFLOW_SCOPE",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538138762,
+      "attempt": 1,
+      "workflow": ".github/workflows/carr-bibliography.yml",
+      "name": "CARR bibliography and import acceptance",
+      "jobs": [
+        145730100312
+      ],
+      "conclusion": "success",
+      "completed_at": "2026-12-05T15:59:50Z",
+      "paired_platform_conditional_steps": [],
+      "original_run_sha256": "c4250d3582746b26ad17cf48754724b6b8a1682db0cd68d2b1427c89a04a0aec",
+      "original_jobs_sha256": "07e3da53fef424150ba29e63bd0cdf0c0fa52ed39854054700f944fc43fd21fe",
+      "scope": "Named original actual workflow only; no case counts, canonical artifact or other-head acceptance inferred."
+    },
+    {
+      "status": "DONE_EXACT_NAMED_WORKFLOW_SCOPE",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538138766,
+      "attempt": 1,
+      "workflow": ".github/workflows/res01-omnivoice-receiver-source.yml",
+      "name": "RES-01 OmniVoice receiver source qualification",
+      "jobs": [
+        145730100295,
+        145730100595
+      ],
+      "conclusion": "success",
+      "completed_at": "2026-12-05T15:52:09Z",
+      "all_original_jobs_and_steps_succeeded": true,
+      "original_run_sha256": "75d93ced7f35856db1062fad3339620856b038b7a1042960e3fc8db4acb1b98b",
+      "original_jobs_sha256": "045cdcd70f8a8ecdf778cf4fe1ccac0bd7bcf830ffb2683a6ea4c90c77a90acc",
+      "scope": "Named original actual workflow only; no canonical artifact or other-head acceptance inferred."
+    },
+    {
+      "status": "DONE_EXACT_NAMED_WORKFLOW_SCOPE",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538138911,
+      "attempt": 1,
+      "workflow": ".github/workflows/res11-convergence-source.yml",
+      "name": "RES-11 exact source convergence",
+      "jobs": [
+        145730104202,
+        145730104427
+      ],
+      "conclusion": "success",
+      "completed_at": "2026-12-05T16:00:38Z",
+      "paired_platform_conditional_steps": [],
+      "original_run_sha256": "2854773666bbca5cb688236d8f12e7697893a96796396214e4188979516c5f03",
+      "original_jobs_sha256": "26a0553d83e0c6ab770e8386922d9cf07cfbcbc3fd640e08d8f3acc8945dd9e9",
+      "scope": "Named original actual workflow only; no case counts, canonical artifact or other-head acceptance inferred."
+    },
+    {
+      "status": "DONE_EXACT_NAMED_WORKFLOW_SCOPE",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538138815,
+      "attempt": 1,
+      "workflow": ".github/workflows/res12-recovery-source.yml",
+      "name": "RES-12 durable import and Save All source acceptance",
+      "jobs": [
+        145730100818,
+        145730101105
+      ],
+      "conclusion": "success",
+      "completed_at": "2026-12-05T16:08:22Z",
+      "paired_platform_conditional_steps": [
+        {
+          "job": 145730100818,
+          "step": "Native Windows Save All, Ctrl+S and safe closing in English and Ukrainian",
+          "actual_success_counterpart_jobs": [
+            145730101105
+          ]
+        }
+      ],
+      "original_run_sha256": "1dfc4a56c4f08d7fa9b9225ad7a5c88c65b41100d9fe609a902a077807405f35",
+      "original_jobs_sha256": "a93e5853ca7ca0967d1fb0e584024dbf16257c3a77fa0d0fc1364c55511c8fbc",
+      "scope": "Named original actual workflow only; no case counts, canonical artifact or other-head acceptance inferred."
+    },
+    {
+      "status": "DONE_EXACT_NAMED_WORKFLOW_SCOPE",
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538138771,
+      "attempt": 1,
+      "workflow": ".github/workflows/carr-trusted-client.yml",
+      "name": "CARR signed client and maintenance boundaries",
+      "jobs": [
+        145730100674,
+        145730101023
+      ],
+      "conclusion": "success",
+      "completed_at": "2026-12-05T16:02:35Z",
+      "paired_platform_conditional_steps": [
+        {
+          "job": 145730101023,
+          "step": "Install the native Windows desktop profile",
+          "actual_success_counterpart_jobs": [
+            145730100674
+          ]
+        },
+        {
+          "job": 145730101023,
+          "step": "Require an actual Windows Credential Manager round trip",
+          "actual_success_counterpart_jobs": [
+            145730100674
+          ]
+        },
+        {
+          "job": 145730101023,
+          "step": "Exercise installed native signed-status and explicit permission review controls",
+          "actual_success_counterpart_jobs": [
+            145730100674
+          ]
+        }
+      ],
+      "original_run_sha256": "cfa929c7359b6693cf43c75e3258c0fed65d6732e0576d7891c35a6ebc25956b",
+      "original_jobs_sha256": "cdc18b80fb3f8fc6c16545bf6f015e6d90607072495e7d758bb0137a9096f3e4",
+      "scope": "Named original actual workflow only; no case counts, canonical artifact or other-head acceptance inferred."
+    }
+  ],
+  "candidate_status": "CANONICAL_OWNER_FAILED_CURRENT_PR_SIBLINGS_CONTINUE",
+  "historical_candidates": [
+    {
+      "owner": "ec5903c2f8613d1c1b4c3f55ad05784ec645731f",
+      "source": "2eddc3e96118b06758ee24a91d76ed70565a289e",
+      "PR_head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+      "status": "ORIGINAL_OWNER_FAILED_SUCCESSOR_NOT_ACTIVATED",
+      "completed_sibling_workflow_scopes": [
+        {
+          "run_id": 47528112752,
+          "attempt": 1,
+          "head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+          "workflow": ".github/workflows/carr-bibliography.yml",
+          "name": "CARR bibliography and import acceptance",
+          "status": "DONE_CURRENT_HEAD_WORKFLOW",
+          "job_ids": [
+            145699082490
+          ],
+          "paired_platform_conditional_steps": [],
+          "basis": "Complete original run/job/step API metadata; no test counts or model-quality verdict inferred."
+        },
+        {
+          "run_id": 47528112750,
+          "attempt": 1,
+          "head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+          "workflow": ".github/workflows/res09-qwen-admission.yml",
+          "name": "RES-09 Qwen source admission qualification",
+          "status": "DONE_CURRENT_HEAD_WORKFLOW",
+          "job_ids": [
+            145699082749,
+            145699083133
+          ],
+          "paired_platform_conditional_steps": [],
+          "basis": "Complete original run/job/step API metadata; no test counts or model-quality verdict inferred."
+        },
+        {
+          "run_id": 47528112842,
+          "attempt": 1,
+          "head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+          "workflow": ".github/workflows/res07-source-qualification.yml",
+          "name": "RES-07 source qualification",
+          "status": "DONE_CURRENT_HEAD_WORKFLOW",
+          "job_ids": [
+            145699083224,
+            145699083431,
+            145699083433,
+            145699083462,
+            145699083614
+          ],
+          "paired_platform_conditional_steps": [
+            {
+              "job": 145699083224,
+              "step": "Prepare independent Linux test decoder and synthesizer (not the product runtime)",
+              "actual_success_counterpart_jobs": [
+                145699083433
+              ]
+            },
+            {
+              "job": 145699083224,
+              "step": "Generate and verify actual synthetic English fixture audio and video",
+              "actual_success_counterpart_jobs": [
+                145699083433
+              ]
+            },
+            {
+              "job": 145699083224,
+              "step": "Generate and verify actual Ukrainian and bilingual synthetic fixture audio",
+              "actual_success_counterpart_jobs": [
+                145699083433
+              ]
+            },
+            {
+              "job": 145699083224,
+              "step": "Retain the exact tested synthetic bilingual corpus and source evidence",
+              "actual_success_counterpart_jobs": [
+                145699083433
+              ]
+            },
+            {
+              "job": 145699083224,
+              "step": "Test actual Linux video decoding and export comparison",
+              "actual_success_counterpart_jobs": [
+                145699083433
+              ]
+            }
+          ],
+          "basis": "Complete original run/job/step API metadata; no test counts or model-quality verdict inferred."
+        },
+        {
+          "run_id": 47528112936,
+          "attempt": 1,
+          "head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+          "workflow": ".github/workflows/res14-provider-receiver-source.yml",
+          "name": "RES-14 provider profile and response framing source qualification",
+          "status": "DONE_CURRENT_HEAD_WORKFLOW",
+          "job_ids": [
+            145699083289,
+            145699083467
+          ],
+          "paired_platform_conditional_steps": [
+            {
+              "job": 145699083289,
+              "step": "Native Windows credential manager roundtrip",
+              "actual_success_counterpart_jobs": [
+                145699083467
+              ]
+            }
+          ],
+          "basis": "Complete original run/job/step API metadata; no test counts or model-quality verdict inferred."
+        },
+        {
+          "run_id": 47528112767,
+          "attempt": 1,
+          "head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+          "workflow": ".github/workflows/res09-wire-literals-receiver.yml",
+          "name": "RES-09 local wire and literal receiver source qualification",
+          "status": "DONE_CURRENT_HEAD_WORKFLOW",
+          "job_ids": [
+            145699082616,
+            145699082992
+          ],
+          "paired_platform_conditional_steps": [],
+          "basis": "Complete original run/job/step API metadata; no test counts or model-quality verdict inferred."
+        },
+        {
+          "run_id": 47528112763,
+          "attempt": 1,
+          "head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+          "workflow": ".github/workflows/carr-trusted-client.yml",
+          "name": "CARR signed client and maintenance boundaries",
+          "status": "DONE_CURRENT_HEAD_WORKFLOW",
+          "job_ids": [
+            145699083212,
+            145699083395
+          ],
+          "paired_platform_conditional_steps": [
+            {
+              "job": 145699083212,
+              "step": "Install the native Windows desktop profile",
+              "actual_success_counterpart_jobs": [
+                145699083395
+              ]
+            },
+            {
+              "job": 145699083212,
+              "step": "Require an actual Windows Credential Manager round trip",
+              "actual_success_counterpart_jobs": [
+                145699083395
+              ]
+            },
+            {
+              "job": 145699083212,
+              "step": "Exercise installed native signed-status and explicit permission review controls",
+              "actual_success_counterpart_jobs": [
+                145699083395
+              ]
+            }
+          ],
+          "basis": "Complete original run/job/step API metadata; no test counts or model-quality verdict inferred."
+        },
+        {
+          "run_id": 47528112747,
+          "attempt": 1,
+          "head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+          "workflow": ".github/workflows/carr-publication.yml",
+          "status": "DONE_EXACT_EPUBCHECK_AND_OFFLINE_DTD_GATE",
+          "admission_file": "../sibling-ci-0ccfb475/publication/admission.json"
+        },
+        {
+          "run_id": 47528112884,
+          "attempt": 1,
+          "head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+          "workflow": ".github/workflows/res01-omnivoice-receiver-source.yml",
+          "status": "DONE_EXACT_OMNIVOICE_SOURCE_CONTRACT_GATE",
+          "admission_file": "../sibling-ci-0ccfb475/omni/admission.json"
+        },
+        {
+          "run_id": 47528112880,
+          "attempt": 1,
+          "head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+          "workflow": ".github/workflows/res03-source-audio.yml",
+          "status": "DONE_EXACT_CORRECTED_RES03_SIBLING",
+          "admission_file": "../sibling-ci-0ccfb475/res03/admission.json"
+        },
+        {
+          "run_id": 47528112758,
+          "attempt": 1,
+          "head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+          "workflow": ".github/workflows/res11-convergence-source.yml",
+          "name": "RES-11 exact source convergence",
+          "status": "DONE_CURRENT_HEAD_WORKFLOW",
+          "job_ids": [
+            145699155629,
+            145699155979
+          ],
+          "paired_platform_conditional_steps": [],
+          "basis": "Complete original run/job/step API metadata; no test counts or model-quality verdict inferred."
+        },
+        {
+          "run_id": 47528112860,
+          "attempt": 1,
+          "head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+          "workflow": ".github/workflows/res12-recovery-source.yml",
+          "name": "RES-12 durable import and Save All source acceptance",
+          "status": "DONE_CURRENT_HEAD_WORKFLOW",
+          "job_ids": [
+            145699083839,
+            145699084076
+          ],
+          "paired_platform_conditional_steps": [
+            {
+              "job": 145699084076,
+              "step": "Native Windows Save All, Ctrl+S and safe closing in English and Ukrainian",
+              "actual_success_counterpart_jobs": [
+                145699083839
+              ]
+            }
+          ],
+          "basis": "Complete original run/job/step API metadata; no test counts or model-quality verdict inferred."
+        },
+        {
+          "run_id": 47528112794,
+          "attempt": 1,
+          "head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+          "workflow": ".github/workflows/carr-managed-update.yml",
+          "name": "CARR actual managed A-to-B update",
+          "status": "DONE_CURRENT_HEAD_WORKFLOW",
+          "job_ids": [
+            145699083003
+          ],
+          "paired_platform_conditional_steps": [],
+          "basis": "Complete original run/job/step API metadata; no test counts or model-quality verdict inferred."
+        }
+      ],
+      "execution_gates": {
+        "canonical_owner": {
+          "owner": "ci_acceptance",
+          "head": "995dfdb74761146a0601be25c520ddd82dd0987b",
+          "run": 47535188244,
+          "attempt": 1,
+          "job": 145720912146,
+          "status": "IN_PROGRESS_NOT_YET_ACCEPTED",
+          "created_at": "2026-12-05T15:15:55Z",
+          "monitor": "../final-owner-995d-monitor"
+        },
+        "delivery_and_canonical_readback": {
+          "owner": "root",
+          "status": "NOT_RUN"
+        },
+        "final_installed_local_profile_join": {
+          "owner": "root",
+          "public_private_boundary": "Private source, model and account details omitted.",
+          "status": "NOT_RUN"
+        },
+        "installed_original_wheel_consumer": {
+          "owner": "root/voice_integrity",
+          "status": "NOT_RUN",
+          "template": "cc0d1a5f9b6eabd77e519c870164fdc23b641a28"
+        },
+        "original_owner_artifact_admission": {
+          "owner": "root",
+          "status": "NOT_RUN"
+        },
+        "required_sibling_scopes": {
+          "owner": "project_context",
+          "head": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+          "inventory": "../sibling-ci-980addec/inventory.json",
+          "status": "IN_PROGRESS",
+          "workflows": 16,
+          "jobs": 30,
+          "completed_workflow_scopes": 0,
+          "old_C_results": "Retained under their own identity; not transferred to current PR."
+        }
+      },
+      "pr_only_workflow_correction": {
+        "commit": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+        "canonical_owner_unchanged": "ec5903c2f8613d1c1b4c3f55ad05784ec645731f",
+        "original_res03_run": 47526149176,
+        "original_res03_status": "FAILURE_RETAINED",
+        "cause": "28 actual PASS followed by obsolete exact20 JUnit assertion",
+        "actual_new_res03_run": 47528112880,
+        "new_pr_verdicts": "PENDING_ACTUAL_EXECUTION"
+      }
+    }
+  ],
+  "updated_at_utc": "2026-12-05T16:56:37.896321+00:00",
+  "pr_only_test_fixture_correction": {
+    "commit": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+    "sole_parent": "995dfdb74761146a0601be25c520ddd82dd0987b",
+    "only_changed_path": "carr-library/tests/packaging/test_full_bundle_evidence.py",
+    "normal_source_outcome": "12_PASS_0_ADVERSE",
+    "original_C_failure_retained": true,
+    "first_11PASS_1FAIL_attempt_retained": true,
+    "all_other_entries_and_modes_unchanged": 6022,
+    "production_files_unchanged": 566,
+    "wheel_payload_files_unchanged": 561,
+    "owner317_modules_unchanged": 317,
+    "owner_controls_unchanged": 3,
+    "code": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+    "evidence": "7a8b9ea1ccd0edd92e570ba13ceecd9295e3895f",
+    "canonical_owner_unchanged": "995dfdb74761146a0601be25c520ddd82dd0987b",
+    "new_required_PR_gates": "PENDING_ACTUAL_WINDOWS_AND_OTHER_RESULTS"
+  },
+  "historical_prerequisites": {
+    "actual_source_collection": "DONE 31dc6b750a092333417012049661de4f6b004030",
+    "independent_source_expectation_freeze": "DONE 8ec61a2832fa1af2b9cf3110776a5c0363843ee6",
+    "publication_validation_sibling": "DONE run47526149149/attempt1/job145693027075",
+    "separate_host15": "DONE 91dd18b9b62635f0a818c6ea876f9c1fec8ea8a1",
+    "source_and_controls": "DONE d847623557efdf8637abdc6682ce7a9eb97ea837",
+    "seven_received_source_fixes": {
+      "status": "DONE_SOURCE_RECEIVING_ONLY",
+      "pr_numbers": [
+        2282,
+        2284,
+        2288,
+        2300,
+        2269,
+        2286,
+        2306
+      ],
+      "review_file": "received-source-pr-closure-review.json",
+      "original_readback_sha256": "01526e1127c0e8d34e8c0a0d9ef51a1144025566f607dc024691f510934eb361"
+    },
+    "corrected_res03_sibling": {
+      "status": "DONE_EXACT_C_RUN",
+      "run": 47528112880,
+      "head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+      "evidence": "e8cba20e342cc49986084d4d089ad95afbd6043b"
+    },
+    "installed_sync_staging_correction": {
+      "status": "DONE_COMPONENT_CORRECTION_ONLY",
+      "code": "d76bd1505d4b05924d78652051b29a357a200320",
+      "evidence": "769180aca547444e781c8b2881ceafd93d24748c",
+      "source_component": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+      "actual_linux_installed_tests": 408,
+      "failed_or_skipped": 0,
+      "installed_python_files_verified": 489,
+      "seconds": 68.2130077810034,
+      "deadline_seconds_unchanged": 480,
+      "future_windows_and_canonical_gates": "RUNNING_NOT_YET_ACCEPTED",
+      "received_into_source": "64bbc03bdecf9461c4376dfb1c5540489fb3c1c5"
+    }
+  },
+  "historical_C_terminal_summary": {
+    "head": "0ccfb475fa6c341ec730a9ac75d21e0f1227d8ba",
+    "studio": "CANCELLED_AT_EXACT_90_MINUTE_JOB_BOUND",
+    "studio_run": 47528112805,
+    "studio_job": 145699083345,
+    "evidence": "../sibling-ci-0ccfb475/studio-cancelled/timeout-review.json",
+    "serial_completed_ordinals": 19936,
+    "serial_collected": 28949,
+    "source_outcomes": "UNKNOWN_NO_JUNIT_FULL_LOG_TRANSPORT_FAILED",
+    "current_PR_acceptance": "NOT_INFERRED"
+  },
+  "historical_PR_candidates": [
+    {
+      "head": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+      "completed_workflow_scopes": [
+        {
+          "status": "DONE_EXACT_CURRENT_PR_WORKFLOW_SCOPE",
+          "head": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+          "run": 47536442564,
+          "attempt": 1,
+          "workflow": ".github/workflows/carr-trusted-client.yml",
+          "name": "CARR signed client and maintenance boundaries",
+          "jobs": [
+            145724860646,
+            145724860927
+          ],
+          "conclusion": "success",
+          "completed_at": "2026-12-05T15:40:20Z",
+          "paired_platform_conditional_steps": [
+            {
+              "job": 145724860646,
+              "step": "Install the native Windows desktop profile",
+              "actual_success_counterpart_jobs": [
+                145724860927
+              ]
+            },
+            {
+              "job": 145724860646,
+              "step": "Require an actual Windows Credential Manager round trip",
+              "actual_success_counterpart_jobs": [
+                145724860927
+              ]
+            },
+            {
+              "job": 145724860646,
+              "step": "Exercise installed native signed-status and explicit permission review controls",
+              "actual_success_counterpart_jobs": [
+                145724860927
+              ]
+            }
+          ],
+          "original_run_sha256": "65e12dde7d8f51c32de707d940af877435d35359760b5a8e68a469d486c1af38",
+          "original_jobs_sha256": "468f36321c4691ff38c54f71f451772165d0ebf7d2e59031a0502cb236562184",
+          "scope": "Actual complete named workflow, all primary jobs/steps. No test counts, model-quality, canonical artifact or other-head acceptance inferred."
+        },
+        {
+          "status": "DONE_EXACT_CURRENT_PR_WORKFLOW_SCOPE",
+          "head": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+          "run": 47536442696,
+          "attempt": 1,
+          "workflow": ".github/workflows/carr-publication.yml",
+          "name": "CARR independent audiobook conformance",
+          "jobs": [
+            145724861084
+          ],
+          "conclusion": "success",
+          "completed_at": "2026-12-05T15:38:08Z",
+          "paired_platform_conditional_steps": [],
+          "original_run_sha256": "b88a68e26b5eaf8f5a12e600dfb71373e6992f8376ac166ea487ed0d0b16ce59",
+          "original_jobs_sha256": "54e79ec8c9600cd289081c54446394a13ecee6b95601f293f083ae2916183df8",
+          "scope": "Actual complete named workflow, all primary jobs/steps. No test counts, model-quality, canonical artifact or other-head acceptance inferred."
+        },
+        {
+          "status": "DONE_EXACT_CURRENT_PR_WORKFLOW_SCOPE",
+          "head": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+          "run": 47536442677,
+          "attempt": 1,
+          "workflow": ".github/workflows/res03-source-audio.yml",
+          "name": "RES-03 source-only chapter qualification",
+          "jobs": [
+            145724860742
+          ],
+          "conclusion": "success",
+          "completed_at": "2026-12-05T15:37:30Z",
+          "paired_platform_conditional_steps": [],
+          "original_run_sha256": "32643bb1cf265c8d7f6bd4846865d74b2b91f1ea8af4756e211dcae806589e66",
+          "original_jobs_sha256": "900e4d8e65d3ad0ad12608cb03406821ee2de7c456d45b795d5e53e3ab357f07",
+          "scope": "Actual complete named workflow, all primary jobs/steps. No test counts, model-quality, canonical artifact or other-head acceptance inferred."
+        }
+      ],
+      "required_sibling_scope": {
+        "owner": "project_context",
+        "head": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+        "inventory": "../sibling-ci-980addec/inventory.json",
+        "status": "IN_PROGRESS",
+        "workflows": 16,
+        "jobs": 30,
+        "completed_workflow_scopes": 3,
+        "old_C_results": "Retained under their own identity; not transferred to current PR."
+      },
+      "boundary": "Actual F outcomes remain bound to F; byte-identical scopes may be reviewed independently, but are not current G head PASS."
+    }
+  ],
+  "pr_only_aggregate_budget_correction": {
+    "commit": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+    "sole_parent": "980addec8fd351c1b2bb7957b5e9a402676b35c0",
+    "path": ".github/workflows/carr-audio.yml",
+    "changed_field": "jobs.windows-audio.timeout-minutes",
+    "old": 90,
+    "new": 180,
+    "full_byte_inverse": true,
+    "other6022_entries_modes_unchanged": true,
+    "canonical_owner_unchanged": "995dfdb74761146a0601be25c520ddd82dd0987b",
+    "root_activation_at_utc": "2026-12-05T15:46:28Z",
+    "code_evidence": "f23b29670e6f6c262401866c56fd76d8100d4825",
+    "actual_Studio_gate": "PENDING",
+    "run": 47538139029
+  },
+  "current_terminal_adverse_workflow_scopes": [
+    {
+      "head": "70fb26ae2cac8bca0a3583f19dc70c360cf1db37",
+      "run": 47538138786,
+      "attempt": 1,
+      "job": 145730100397,
+      "conclusion": "cancelled",
+      "started_at": "2026-12-05T15:59:49Z",
+      "completed_at": "2026-12-05T16:34:49Z",
+      "job_seconds": 2100,
+      "last_reported_step": {
+        "name": "Require finite containers, bounded book capture and completed text publication",
+        "status": "in_progress",
+        "conclusion": null,
+        "number": 6,
+        "started_at": "2026-12-05T16:00:37Z",
+        "completed_at": null
+      },
+      "artifact_count": 0,
+      "cause": "UNDETERMINED",
+      "logs": "NO_REPEATED_REQUEST",
+      "original_files": {
+        "run-original.json": "95c1f499085da9c610b2d3676748cb8c0eb1f3025b672e596f628f6b1494ab2b",
+        "jobs-original.json": "e89c2862611972ad9d563ddcfaa9e714698e125e0a31470adc8e506a30b8a6e9",
+        "artifacts-original.json": "244563f989470892c537c9a4622920af0d228ee4528f7d00c64a06d6cd95856c"
+      }
+    }
+  ],
+  "last_updated_at_utc": "2026-12-05T17:28:36.628206+00:00",
+  "checkpoint_at_utc": "2026-12-05T17:37:23Z"
+}
