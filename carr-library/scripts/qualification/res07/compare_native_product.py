@@ -12,6 +12,67 @@ def _same_json(left, right):
         return False
 
 
+def _valid_der_diagnostics(result, duration):
+    """Validate the existing scorer's optional overlap and speaker receipts."""
+    if 'diagnostics' not in result:
+        return True  # Retain historical core-only observations.
+    diagnostics = result['diagnostics']
+    if type(diagnostics) is not dict:
+        return False
+    strata = diagnostics.get('reference_strata')
+    speakers = diagnostics.get('per_reference_speaker')
+    if (type(strata) is not dict or set(strata) != {'silence', 'single', 'overlap'}
+            or type(speakers) is not dict or len(speakers) != result['reference_speakers']):
+        return False
+    nr, nh = result['reference_speakers'], result['hypothesis_speakers']
+    components = ('reference_speaker_ms', 'hypothesis_speaker_ms', 'missed_speaker_ms',
+                  'false_alarm_speaker_ms', 'confusion_speaker_ms', 'correct_speaker_ms',
+                  'error_speaker_ms')
+    totals = dict.fromkeys(('wall_ms', *components), 0)
+
+    def rate(value, numerator, denominator):
+        if not denominator:
+            return value is None
+        return type(value) in (int, float) and value == numerator / denominator
+
+    for name, row in strata.items():
+        if (type(row) is not dict or 'der' not in row
+                or any(type(row.get(key)) is not int or row[key] < 0 for key in totals)):
+            return False
+        wall, ref, hyp = row['wall_ms'], row['reference_speaker_ms'], row['hypothesis_speaker_ms']
+        missed, false_alarm = row['missed_speaker_ms'], row['false_alarm_speaker_ms']
+        confusion, correct, error = (row[key] for key in
+            ('confusion_speaker_ms', 'correct_speaker_ms', 'error_speaker_ms'))
+        minimum, maximum = {'silence': (0, 0), 'single': (wall, wall),
+                            'overlap': (2 * wall, nr * wall)}[name]
+        if (wall > duration or not minimum <= ref <= maximum or hyp > nh * wall
+                or ref != missed + confusion + correct or hyp != false_alarm + confusion + correct
+                or error != missed + false_alarm + confusion or not rate(row['der'], error, ref)):
+            return False
+        for key in totals:
+            totals[key] += row[key]
+    if (totals['wall_ms'] != duration or strata['overlap']['wall_ms'] != result['reference_overlap_ms']
+            or any(totals[key] != result[key] for key in components)):
+        return False
+
+    assigned = {r: h for h, r in result['hypothesis_to_reference'].items()}
+    if not assigned.keys() <= speakers.keys():
+        return False
+    ref_total = correct_total = 0
+    for label, row in speakers.items():
+        if (type(label) is not str or not label.strip() or type(row) is not dict
+                or not {'reference_ms', 'correct_ms', 'recall', 'hypothesis_label'} <= row.keys()):
+            return False
+        ref, correct = row['reference_ms'], row['correct_ms']
+        if (type(ref) is not int or type(correct) is not int or not 0 < ref <= duration
+                or not 0 <= correct <= ref or row['hypothesis_label'] != assigned.get(label)
+                or (correct > 0) != (label in assigned) or not rate(row['recall'], correct, ref)):
+            return False
+        ref_total += ref
+        correct_total += correct
+    return ref_total == result['reference_speaker_ms'] and correct_total == result['correct_speaker_ms']
+
+
 def _same_der_result(left, right, duration):
     # The current review_speaker_timing contract always returns these core
     # fields. Matching a truncated result is not component parity.
@@ -44,7 +105,8 @@ def _same_der_result(left, right, duration):
             or len(set(mapping.values())) != len(mapping)):
         return False
     # DER is undefined on reference silence and may legitimately exceed 1.
-    return der is None if not ref else type(der) is float and der == error / ref
+    return (der is None if not ref else type(der) is float and der == error / ref) \
+        and _valid_der_diagnostics(left, duration)
 
 
 def compare(standalone, score, case, *, fixture, source_commit, manifest_sha256, inference_mode):

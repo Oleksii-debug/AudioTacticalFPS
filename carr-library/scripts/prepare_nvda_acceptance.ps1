@@ -606,7 +606,7 @@ function Get-OwnedRenderCapture([string]$runtimePath) {
     }
     Invoke-OwnedProcess $python @('-I', '-B', '-X', 'utf8', ('"' + $observer + '"'),
         '--output', ('"' + $observationFile + '"'), '--adapter-instance-id',
-        ('"' + $devices[0] + '"')) (Join-Path $work 'render-endpoint-observation.log') 30 | Out-Host
+        ('"' + $devices[0] + '"'), '--form-factor', 'speakers') (Join-Path $work 'render-endpoint-observation.log') 30 | Out-Host
     $observation = Get-Content -LiteralPath $observationFile -Raw | ConvertFrom-Json
     $observerHash = (Get-FileHash -LiteralPath $observer -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($observation.status -cne 'PASS' -or $observation.schema -ne 1 -or
@@ -615,6 +615,8 @@ function Get-OwnedRenderCapture([string]$runtimePath) {
         $observation.observation_passes -ne 2 -or
         $observation.source_script_sha256 -cne $observerHash -or
         $observation.requested_adapter_instance_id -cne $devices[0] -or
+        -not ($observation.requested_form_factor -is [int] -or $observation.requested_form_factor -is [long]) -or
+        $observation.requested_form_factor -ne 1 -or
         $observation.default_routing_changed -ne $false -or
         $observation.driver_operations -cne 'NOT_RUN' -or
         $observation.audio_capture -cne 'NOT_RUN' -or $observation.nvda -cne 'NOT_RUN') {
@@ -626,6 +628,8 @@ function Get-OwnedRenderCapture([string]$runtimePath) {
         $observation.endpoint_count -ne $rows.Count -or
         $selected.adapter_instance_id -cne $devices[0] -or
         $selected.state -ne 1 -or $selected.data_flow -cne 'eRender' -or
+        -not ($selected.form_factor -is [int] -or $selected.form_factor -is [long]) -or
+        $selected.form_factor -ne 1 -or
         $selected.connector_count -ne 1) {
         throw 'Exactly one active native render endpoint must belong to the admitted adapter.'
     }
@@ -636,10 +640,15 @@ function Get-OwnedRenderCapture([string]$runtimePath) {
             throw 'The native endpoint selection has an invalid bounded identity.'
         }
     }
-    $matching = @($rows | Where-Object { $_.adapter_instance_id -ceq $devices[0] })
+    # Pack46 exposes both Speakers and LineLevel pins on the same owned adapter.
+    # Bind the explicit native Speakers property; never choose by name or order.
+    $matching = @($rows | Where-Object {
+        $_.adapter_instance_id -ceq $devices[0] -and
+        ($_.form_factor -is [int] -or $_.form_factor -is [long]) -and $_.form_factor -eq 1
+    })
     if ($matching.Count -ne 1) { throw 'The admitted adapter has an ambiguous render endpoint.' }
     foreach ($field in @('endpoint_id', 'adapter_device_id', 'adapter_instance_id',
-                         'state', 'data_flow', 'connector_count')) {
+                         'state', 'data_flow', 'connector_count', 'form_factor')) {
         if ($matching[0].$field -cne $selected.$field) {
             throw 'The selected endpoint differs from the complete native topology row.'
         }

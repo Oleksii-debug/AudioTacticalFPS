@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "scope": "owned-native-render-endpoint-form-factor-selection",
+  "status": "DONE",
+  "source_parent": "de26a2ffda0dd7a94988d0e3a4c2e7d6135002cf",
+  "code": [
+    {
+      "path": ".github/workflows/res02-nvda-source-runtime.yml",
+      "sha256": "4506ffbf1ed6c7345bdab384b7d427279057547392c9b0f5b00b8ce732280f86",
+      "bytes": 26113
+    },
+    {
+      "path": "carr-library/scripts/nvda_render_capture.py",
+      "sha256": "ea18c084ab22af6f1df2fa2622f7d39581894e08cb17ca3810fbd963433d5b31",
+      "bytes": 12864
+    },
+    {
+      "path": "carr-library/scripts/prepare_nvda_acceptance.ps1",
+      "sha256": "96f40047ac94306caf54698b16573c43c09c179a76e8707a6a83cb38685f339b",
+      "bytes": 36378
+    },
+    {
+      "path": "carr-library/scripts/windows_render_endpoints.py",
+      "sha256": "2b71b7b034c0608ec7be3e4c5cfe61253e46e2de5fa260ede1e8ed4e193890fa",
+      "bytes": 20986
+    },
+    {
+      "path": "carr-library/tests/ui/test_nvda_wasapi_binding.py",
+      "sha256": "0f2ddd68893dd802214ad63d908a4789271873ee31a2d4f7caabfb1dc4e689ee",
+      "bytes": 30182
+    },
+    {
+      "path": "carr-library/tests/ui/test_windows_render_endpoints.py",
+      "sha256": "be10b70bffd5b1a901218ab6e8b611ba9a8e0290bef7eb70dd03ef557974811d",
+      "bytes": 32663
+    }
+  ],
+  "qualification": {
+    "modules": [
+      "test_nvda_acceptance_evidence.py",
+      "test_nvda_source_origin.py",
+      "test_nvda_owned_research.py",
+      "test_nvda_wasapi_binding.py",
+      "test_windows_wasapi_capture.py",
+      "test_windows_render_endpoints.py",
+      "test_nvda_process_ownership.py",
+      "test_nvda_portable_setup.py"
+    ],
+    "tests": 170,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "native_nvda_acceptance": "NOT_RUN"
+  },
+  "regressions": {
+    "original_methods_retained": 35,
+    "added_methods": 19,
+    "complete_two_modules": 54,
+    "failures": 0,
+    "skips": 0
+  },
+  "original_windows": {
+    "run_id": 47508319362,
+    "job_id": 145637587816,
+    "status": "FAIL",
+    "stage": "prepare owned audio render endpoint",
+    "reason": "Two active render endpoints share the exact admitted signed VB-CABLE adapter.",
+    "driver_signature_and_owned_install": "PASS",
+    "native_reader_and_research": "PASS",
+    "actual_nvda": "NOT_RUN"
+  },
+  "changed_windows_native": "NOT_RUN",
+  "raw_evidence": [
+    {
+      "path": "nvda-endpoint-first-windows-failure.log",
+      "sha256": "d90d8c6baa2e32275fe2ae469a3dcd56cc27c46eb98f88043086ebeb6764c26f",
+      "bytes": 297771
+    },
+    {
+      "path": "endpoint-selector-regressions.log",
+      "sha256": "533ac5f4c10778e9c99bd1faf8930cd61d8337404ac901e98e2232d605e35b9f",
+      "bytes": 14017
+    },
+    {
+      "path": "endpoint-complete-source-contracts.log",
+      "sha256": "c49128cf20e95170513e199a48ce250ca5ae24ea9ea552bf6bfa8fc7d2e8796d",
+      "bytes": 31671
+    },
+    {
+      "path": "endpoint-complete-source-contracts.json",
+      "sha256": "4b6fd3400d607d7efa014e17c71fe2c9543bbc387d08b6ea18222081d828a2fe",
+      "bytes": 475
+    }
+  ],
+  "archive_sha256": "afc5510d649384d375b418869755598d572fa8176165941fcff730b27b9cbd61"
+}

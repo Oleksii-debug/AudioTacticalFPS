@@ -197,8 +197,36 @@ def review_recognized_text(expected, recognized, *, cancelled=lambda: False):
     reference_text, transcript_text = _normalized(expected), _normalized(recognized)
     if not any(_UNSEGMENTED_SCRIPT.fullmatch(char) and char.isalpha() for char in reference_text):
         return review_recognized_words(expected, recognized, cancelled=cancelled)
+    return _review_character_units(reference_text, transcript_text, cancelled=cancelled)
+
+
+def review_recognized_characters(expected, recognized, *, cancelled=lambda: False,
+                                   allow_empty_reference=False):
+    """Explicit normalized CER for any script, including Ukrainian and English.
+
+    Use the existing character units (letters/numbers with attached marks),
+    NFC, orthographic normalization and case folding; ignore editorial spaces
+    and punctuation. This is not a raw Unicode code-point CER. An exact empty
+    reference is allowed only for explicitly declared silence; CER is then
+    undefined, while inserted character units remain countable.
+    """
+    _check_cancelled(cancelled)
+    reference_text = _normalized(expected)
+    _check_cancelled(cancelled)
+    transcript_text = _normalized(recognized)
+    return _review_character_units(reference_text, transcript_text, cancelled=cancelled,
+                                   allow_empty_reference=allow_empty_reference is True and expected == '')
+
+
+def _review_character_units(reference_text, transcript_text, *, cancelled,
+                            allow_empty_reference=False):
+    _check_cancelled(cancelled)
     reference = _characters(reference_text)
+    _check_cancelled(cancelled)
     transcript = _characters(transcript_text)
+    _check_cancelled(cancelled)
+    if not reference and not allow_empty_reference:
+        raise ValueError('Enter the exact characters that should have been spoken.')
     counts, alignment = _word_error_alignment(tuple(unit.casefold() for unit in reference),
         tuple(unit.casefold() for unit in transcript), cancelled=cancelled)
     distance, substitutions, deletions, insertions = counts
@@ -211,4 +239,4 @@ def review_recognized_text(expected, recognized, *, cancelled=lambda: False):
     return {'reference_characters': len(reference), 'recognized_characters': len(transcript),
             'matches': distance == 0, 'differences': edits,
             'character_errors': distance, 'substitutions': substitutions, 'deletions': deletions,
-            'insertions': insertions, 'character_error_rate': distance / len(reference)}
+            'insertions': insertions, 'character_error_rate': distance / len(reference) if reference else None}

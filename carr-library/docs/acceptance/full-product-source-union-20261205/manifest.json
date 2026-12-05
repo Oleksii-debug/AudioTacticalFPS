@@ -1,0 +1,147 @@
+{
+  "schema": "resonance.full-product-source-union/1",
+  "status": "SOURCE_SCOPES_DONE_CONTROL_UNQUALIFIED",
+  "local_source_before_evidence": "46551abc4cace4e80fe27eb2ddcf762384541a5a",
+  "tree_before_evidence": "5e6b8b867755eb4383802a084c5e0c8800f2f32e",
+  "retained_public_inputs": [
+    "3d7dec4515270055b851c8960a6c5046253e042c",
+    "434017f5d4af23fe96154e093a4beeafaa81af1b",
+    "54a032be5d1ab595fb4f90655cfe2ecbe83da937",
+    "c86d291d08a0c0bf653fd8063a88bf28ea33b87b",
+    "9f5cae30ddf932e63d12113d6e7d162ef62c4d4f"
+  ],
+  "source_gates": [
+    {
+      "log": "full-product-union-translation-director.log",
+      "modules": 41,
+      "passed": 1718,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "log": "full-product-union-audio-recovery.log",
+      "modules": 13,
+      "passed": 348,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "log": "full-union-asr-required.log",
+      "modules": 18,
+      "passed": 753,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "log": "full-product-media-required.log",
+      "modules": 37,
+      "passed": 1242,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "log": "full-product-c86-bulk-required.log",
+      "modules": 2,
+      "passed": 125,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "translation_reconciliation": {
+    "loopback_whole_modules": 4,
+    "loopback_passed": 160,
+    "offline_whole_modules": 3,
+    "offline_passed": 121,
+    "failed": 0,
+    "skipped": 0
+  },
+  "counts_not_additive": "Some whole modules were rerun after their exact correction; retain each receipt rather than summing overlapping cases.",
+  "original_loopback_failure": {
+    "failed": 9,
+    "log": "full-product-union-loopback.log",
+    "status": "PRESERVED; subsequent same whole modules pass, all original156 test IDs retained plus4 historical cases"
+  },
+  "media_three_way": {
+    "module": "tests/audio/test_media_verification_coherence.py",
+    "passed": 97,
+    "all_three_donor_groups": "retained"
+  },
+  "installed_bulk": {
+    "original_ordered_occurrences": 242,
+    "final_occurrences": 243,
+    "worker_A": 237,
+    "worker_B": 6,
+    "new_complete_module": "tests/storage/test_incremental_media_cancellation.py",
+    "new_module_cases": 14,
+    "actual_windows_totals": "PENDING_COLLECTION"
+  },
+  "source_inventories": "four final_core module blobs refreshed; every original selector and Windows counterpart preserved",
+  "limits": [
+    "No Windows installer acceptance is claimed by these POSIX source results.",
+    "Inherited owner controls deliberately remain unqualified for this graph until fresh Windows collection and a direct three-control child.",
+    "No native model quality inference is claimed."
+  ],
+  "original_receipts": {
+    "full-product-union-resolutions.json": {
+      "bytes": 7032,
+      "sha256": "be27578754d94bdf5174eca73a2c52f37adcda0657d0d7e845732e208d9d77e2"
+    },
+    "full-union-asr-resolution.json": {
+      "bytes": 6545,
+      "sha256": "c996c4e1faf2a8990c1f14124bde84b8201eb4aa408c183dcbe9e4e53c463580"
+    },
+    "full-union-asr-required.log": {
+      "bytes": 260778,
+      "sha256": "6f8f0a0290255fb064803145ba8298463648d846ccc5912e876c969a1fb523a4"
+    },
+    "full-product-union-translation-director.log": {
+      "bytes": 363869,
+      "sha256": "a982ee3c4fb87574b5e9008743cb08ac61991f61b0b372a56b7fcdba77cae02d"
+    },
+    "full-product-union-audio-recovery.log": {
+      "bytes": 65868,
+      "sha256": "6373338459fd103feb00e353353f9dcafcadc3f2f25a908f2451d8dbd60fc304"
+    },
+    "full-product-union-loopback.log": {
+      "bytes": 16164496,
+      "sha256": "7a0f35e55b8a38ba957435e65629c48a18c60a8930d287e0f26e7d598daebcbe"
+    },
+    "full-product-media-selectors.json": {
+      "bytes": 1940,
+      "sha256": "4bb1b6a2fb9d25655b719b4484265c0af9d0fe8081f8a85222bc00c9bdaf2a26"
+    },
+    "full-product-media-resolutions.json": {
+      "bytes": 5468,
+      "sha256": "c5a38346450b54bfb11b3c4bce627e6c82cd6ce354ade898f61de17bbfd4cb06"
+    },
+    "full-product-media-required.log": {
+      "bytes": 211469,
+      "sha256": "a8fb4a6dca08b9f59da62ee3175c905d029d071aa72b18aa24c802609aca729a"
+    },
+    "full-product-c86-bulk-required.log": {
+      "bytes": 22562,
+      "sha256": "54ee0b6a3042181918de802e5759a2de4970b2a0bc10d05adcc93b751ff7a35b"
+    },
+    "full-union-translation-reconciliation.json": {
+      "bytes": 6754,
+      "sha256": "3807183efd8147865c1901576811c1a0c7d9027db5cb2eaab562dc2390579e97"
+    },
+    "full-product-source-inventory-refresh.json": {
+      "bytes": 1063,
+      "sha256": "ac38757b088805d084adceb726fd72add91d7fee7f63f190795f2a9399f0d4ae"
+    },
+    "full-product-union-loopback-corrected.log": {
+      "bytes": 135018,
+      "sha256": "4acef082d60bd0e9012c0b08f63702c4a6789949335b5ae4969f64103745b56b"
+    },
+    "full-product-union-probe-corrected.log": {
+      "bytes": 19064,
+      "sha256": "61981509e354702bad681705e1517bea5750866884cf62e594b56fcdbb86b645"
+    }
+  },
+  "archive": {
+    "path": "original-evidence.tar.xz",
+    "bytes": 80476,
+    "sha256": "45ea815ca585f3c2e8281e40f7ca4ff070662a8ffb7a2c1acfd564c5425f818b"
+  }
+}

@@ -209,3 +209,113 @@ def test_expired_page_after_real_snapshot_keeps_exact_continuation_retryable(tmp
     retry = scan_paths_page([root], cursor=saved)
     assert [row['file'] for row in retry.rows] == ['b.txt', 'c.txt']
     assert retry.complete
+
+
+def test_rejected_entries_do_not_force_quadratic_directory_refills(tmp_path, monkeypatch):
+    from carr_library.ingest import scan_pages
+    root = tmp_path / 'mixed'
+    root.mkdir()
+    for number in range(2048):
+        (root / f'{number:06d}.unsupported').touch()
+    good = [write(root / f'zz-{i:03d}-книга-Žilina.txt', f'Оригінал {i}') for i in range(3)]
+    before = [p.read_bytes() for p in good]
+    observed = []
+    original = scan_pages._names
+
+    def counted(path, after, maximum, expected, check):
+        observed.append(maximum)
+        return original(path, after, maximum, expected, check)
+
+    monkeypatch.setattr(scan_pages, '_names', counted)
+    first = scan_paths_page([root], file_budget=1, entry_budget=3000, timeout=300)
+    assert first.examined_files == 1 and first.rejected_entries == 2048
+    assert first.scanned_entries == 2049 and first.next_cursor
+    assert observed[0] == 1
+    assert len(observed) <= 16
+    assert max(observed) <= 3000
+    rows = [r for r in first.rows if r['state'] == 'queued']
+    cursor = first.next_cursor
+    for _ in range(5):
+        if cursor is None:
+            break
+        page = scan_paths_page([root], cursor=cursor, file_budget=1, entry_budget=3000)
+        rows.extend(r for r in page.rows if r['state'] == 'queued')
+        assert page.rejected_entries == 0
+        cursor = page.next_cursor
+    assert cursor is None
+    assert [r['source'] for r in rows] == [str(p) for p in good]
+    from hashlib import sha256
+    assert [r['manifest']['sha256'] for r in rows] == [sha256(raw).hexdigest() for raw in before]
+    assert [p.read_bytes() for p in good] == before
+
+
+def test_supported_only_page_keeps_first_lexical_window_small(tmp_path, monkeypatch):
+    from carr_library.ingest import scan_pages
+    root = tmp_path / 'selected'
+    for i in range(20):
+        write(root / f'{i:03d}.txt', str(i))
+    calls = []
+    original = scan_pages._names
+
+    def counted(path, after, maximum, expected, check):
+        calls.append(maximum)
+        return original(path, after, maximum, expected, check)
+
+    monkeypatch.setattr(scan_pages, '_names', counted)
+    first = scan_paths_page([root], file_budget=1, entry_budget=100)
+    assert calls == [1]
+    assert first.examined_files == first.scanned_entries == 1
+
+
+def test_adaptive_window_keeps_entry_budget_and_retry_cursor(tmp_path, monkeypatch):
+    from carr_library.ingest import scan_pages
+    root = tmp_path / 'bounded'
+    root.mkdir()
+    for i in range(12):
+        (root / f'{i:03d}.unsupported').touch()
+    first_source = write(root / 'zz-1.txt', 'One')
+    second_source = write(root / 'zz-2.txt', 'Two')
+    calls = []
+    original = scan_pages._names
+
+    def counted(path, after, maximum, expected, check):
+        calls.append(maximum)
+        return original(path, after, maximum, expected, check)
+
+    monkeypatch.setattr(scan_pages, '_names', counted)
+    first = scan_paths_page([root], file_budget=1, entry_budget=7)
+    assert first.scanned_entries == first.rejected_entries == 7
+    assert first.examined_files == 0 and first.next_cursor
+    assert calls == [1, 2, 4]
+    saved = first.next_cursor
+    with pytest.raises(InterruptedError, match='previous saved page'):
+        scan_paths_page([root], cursor=saved, file_budget=1, entry_budget=7,
+                        cancelled=lambda: True)
+    second = scan_paths_page([root], cursor=saved, file_budget=1, entry_budget=7)
+    assert second.rejected_entries == 5 and second.examined_files == 1
+    assert [r['source'] for r in second.rows if r['state'] == 'queued'] == [str(first_source)]
+    third = scan_paths_page([root], cursor=second.next_cursor, file_budget=1, entry_budget=7)
+    assert [r['source'] for r in third.rows if r['state'] == 'queued'] == [str(second_source)]
+
+
+def test_adaptive_window_resets_on_descent(tmp_path, monkeypatch):
+    from carr_library.ingest import scan_pages
+    root = tmp_path / 'nested'
+    root.mkdir()
+    for i in range(5):
+        (root / f'{i:03d}.unsupported').touch()
+    child = root / 'папка'
+    source = write(child / 'a.txt', 'One')
+    write(child / 'b.txt', 'Two')
+    calls = []
+    original = scan_pages._names
+
+    def counted(path, after, maximum, expected, check):
+        calls.append((path, maximum))
+        return original(path, after, maximum, expected, check)
+
+    monkeypatch.setattr(scan_pages, '_names', counted)
+    page = scan_paths_page([root], file_budget=1, entry_budget=100)
+    assert any(path == root and maximum > 1 for path, maximum in calls)
+    assert [maximum for path, maximum in calls if path == child] == [1]
+    assert [r['source'] for r in page.rows if r['state'] == 'queued'] == [str(source)]

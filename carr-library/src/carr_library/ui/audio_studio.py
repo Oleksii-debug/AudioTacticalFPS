@@ -441,6 +441,14 @@ class StudioController:
         if detach_output:
             value_data['output_dir'] = None
         value = _json_text(value_data)
+        value_hash = hashlib.sha256(value.encode('utf-8')).hexdigest()
+        check_stop()
+        if same and expected != value_hash:
+            recovery = selected.with_name(selected.name + '.recovery.json')
+            if recovery.exists():
+                raw = read_document(recovery, byte_budget=self.loading_budget)
+                check_stop()
+                self._review_recovery_replacement(raw, value)
         check_stop()
         if selected_root is not None:
             managed.write(self.project_id, selected, value,
@@ -450,8 +458,10 @@ class StudioController:
         if detach_output:
             self.output_dir = None
             self.result = None
+        if not same:
+            self._recovery_hash = None
         self.project_path = selected
-        self._file_hash = hashlib.sha256(value.encode('utf-8')).hexdigest()
+        self._file_hash = value_hash
         self._saved_value = value
         return selected
 
@@ -534,25 +544,49 @@ class StudioController:
         self._clip_clipboard = None
         return self
 
+    def _review_recovery_replacement(self, raw, proposed):
+        """Only replace a recovery copy already reviewed or represented in saved/proposed bytes."""
+        actual = hashlib.sha256(raw).hexdigest()
+        if self._recovery_hash is not None:
+            if actual != self._recovery_hash:
+                raise ValueError('The recovery draft changed outside Audio Studio.')
+            return actual
+        previous = decode_json(raw.decode('utf-8'))
+        if (type(previous) is not dict
+                or set(previous) != {'kind', 'version', 'project_id', 'base_sha256', 'project'}
+                or previous['kind'] != 'audio-studio-recovery'
+                or type(previous['version']) is not int or previous['version'] != 1
+                or previous['project_id'] != self.project_id
+                or type(previous['project']) is not dict
+                or previous['project'].get('project_id') != self.project_id
+                or type(previous['base_sha256']) is not str
+                or len(previous['base_sha256']) != 64
+                or any(c not in '0123456789abcdef' for c in previous['base_sha256'])):
+            raise ValueError('The recovery filename is already used by another document.')
+        if _json_text(previous['project']) not in (self._saved_value, proposed):
+            raise ValueError('A different recovery draft is already saved. Recover it or use Save As.')
+        return actual
+
     def save_recovery(self, *, cancelled=lambda: False):
         if self.project_path is None or self._file_hash is None:
             return None
         path = self.project_path.with_name(self.project_path.name + '.recovery.json')
         self._protect_original(path)
+        if cancelled():
+            raise TimeoutError('Export cancelled; the destination was not changed.')
+        if _path_digest(self.project_path, budget=self.loading_budget) != self._file_hash:
+            raise ValueError('The saved project changed outside Audio Studio. Use Save As to preserve both versions.')
+        if cancelled():
+            raise TimeoutError('Export cancelled; the destination was not changed.')
+        project = self.to_dict()
         expected = None
         if path.exists():
             raw = read_document(path, byte_budget=self.loading_budget)
-            actual = hashlib.sha256(raw).hexdigest()
-            expected = actual
-            if self._recovery_hash is None:
-                previous = decode_json(raw.decode('utf-8'))
-                if (not isinstance(previous, dict) or previous.get('kind') != 'audio-studio-recovery'
-                        or previous.get('project_id') != self.project_id):
-                    raise ValueError('The recovery filename is already used by another document.')
-            elif actual != self._recovery_hash:
-                raise ValueError('The recovery draft changed outside Audio Studio.')
+            if cancelled():
+                raise TimeoutError('Export cancelled; the destination was not changed.')
+            expected = self._review_recovery_replacement(raw, _json_text(project))
         payload = {'kind': 'audio-studio-recovery', 'version': 1, 'project_id': self.project_id,
-                   'base_sha256': self._file_hash, 'project': self.to_dict()}
+                   'base_sha256': self._file_hash, 'project': project}
         text = _json_text(payload)
         managed = ManagedProjects(self.private_root)
         if managed.locate(path, self.project_id) is not None:
@@ -1558,7 +1592,8 @@ class AudioStudioDialog:
             self.controller.save_recovery()
             self._message(_studio_text(self, 'Recovery draft saved. Ctrl+S commits the project.'))
         except Exception as exc:
-            self._message(_studio_text(self, 'Recovery draft was not saved: {error}', error=str(exc)))
+            self._message(_studio_text(self, 'Recovery draft was not saved: {error}',
+                                       error=_studio_text(self, str(exc))))
 
     def import_text(self, event=None):
         if self.busy or not self._unsaved():
