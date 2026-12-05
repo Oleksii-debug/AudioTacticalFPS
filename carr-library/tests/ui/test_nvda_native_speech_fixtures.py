@@ -206,6 +206,156 @@ class PrivateVoiceTests(unittest.TestCase):
                 self.assertIn("settlement failure", " ".join(caught.exception.__notes__))
 
 
+class NativeQuotationFixtureTests(unittest.TestCase):
+    def test_native_short_result_and_verified_copy_are_bound_to_actual_search_options(self):
+        from carr_library.application import LibraryApp
+        from carr_library.search.federated import FederatedSearch
+        from carr_library.ui.federated_search import SearchOptions
+
+        with TemporaryDirectory() as temporary:
+            library = LibraryApp(Path(temporary) / 'library')
+            workspace = library.create_workspace('Native quotation fixture')
+            imported = library.add_text(workspace, 'Source title', research.RAW_SOURCE,
+                                        authors=('Source author',), language='en')
+            match_hit, = library.search(workspace, 'Railway')
+            expected = research.expected_short_quotation(library, workspace, imported)
+            self.assertEqual(expected.quote, research.QUOTE)
+            self.assertEqual(match_hit.quote, 'Railway')
+            self.assertNotEqual(match_hit.quote, expected.quote)
+            self.assertIn(match_hit.quote, expected.quote)
+            options = SearchOptions((workspace,), 'Railway')
+            service = FederatedSearch(library)
+            session = service.search(options.workspaces, options.query,
+                                     mode=options.mode, result_mode=options.result_mode)
+            actual, = session.hits
+            self.assertEqual(actual.result.quote, expected.quote)
+            self.assertEqual(actual.result.revision, imported['id'])
+            self.assertEqual(service.copy(actual, 'quote'), research.QUOTE)
+
+
+class OwnedSpeechProgressTests(unittest.TestCase):
+    def setUp(self):
+        self.now = 0
+        self.rows = []
+
+    def event(self, sequence, text='Real metadata', kind='synth_speech', **changes):
+        row = dict(sequence=sequence, pid=81, synth='espeak', kind=kind,
+                   focus=dict(process_id=17), text=text)
+        row.update(changes)
+        return row
+
+    def waiter(self, after=0):
+        return research.OwnedSpeechWait(lambda: self.rows, after=after, nvda_pid=81,
+            target_pid=17, synth='espeak', kind='synth_speech', required=[research.QUOTE],
+            label='exact source quotation', deadline=180, clock=lambda: self.now)
+
+    def test_real_owned_synth_progress_can_reach_later_exact_text_without_longer_idle_allowance(self):
+        waiting = self.waiter()
+        self.now = 11
+        self.rows.append(self.event(1))
+        self.assertFalse(waiting())
+        self.now = 22
+        self.rows.append(self.event(2, kind='synth_done'))
+        self.assertFalse(waiting())
+        self.now = 33
+        self.rows.append(self.event(3, research.QUOTE))
+        self.assertTrue(waiting())
+        self.assertEqual([row['sequence'] for row in waiting.rows], [1, 3])
+
+    def test_replayed_unchanged_delivery_does_not_extend_twelve_second_inactivity(self):
+        waiting = self.waiter()
+        self.rows.append(self.event(1))
+        self.assertFalse(waiting())
+        self.now = 11.9
+        self.assertFalse(waiting())
+        self.now = 12
+        with self.assertRaisesRegex(TimeoutError, 'no owned progress for 12 seconds'):
+            waiting()
+
+    def test_generated_quote_alone_cannot_qualify_or_keep_the_actual_synth_wait_alive(self):
+        waiting = self.waiter()
+        self.now = 11
+        self.rows.append(self.event(1, research.QUOTE, kind='generated_speech'))
+        self.assertFalse(waiting())
+        self.now = 12
+        with self.assertRaisesRegex(TimeoutError, 'no owned progress'):
+            waiting()
+
+    def test_foreign_process_focus_driver_and_unowned_completions_cannot_renew_or_pass(self):
+        for change in (dict(pid=82), dict(focus=dict(process_id=18)), dict(synth='silence'),
+                       dict(kind='synth_done'), dict(focus=None)):
+            with self.subTest(change=change):
+                self.now, self.rows = 0, []
+                waiting = self.waiter()
+                self.now = 11
+                self.rows.append(self.event(1, research.QUOTE, **change))
+                self.assertFalse(waiting())
+                self.now = 12
+                with self.assertRaisesRegex(TimeoutError, 'no owned progress'):
+                    waiting()
+
+    def test_exact_quote_before_phase_marker_cannot_satisfy_new_native_reading(self):
+        self.rows.append(self.event(1, research.QUOTE))
+        waiting = self.waiter(after=1)
+        self.assertFalse(waiting())
+        self.now = 11
+        self.rows.append(self.event(2))
+        self.assertFalse(waiting())
+        self.now = 13
+        self.rows.append(self.event(3, research.QUOTE))
+        self.assertTrue(waiting())
+        self.assertEqual([row['sequence'] for row in waiting.rows], [2, 3])
+
+    def test_intervening_foreign_delivery_withdraws_completion_progress_eligibility(self):
+        for change in (dict(focus=dict(process_id=18)), dict(synth='silence'), dict(focus=None)):
+            with self.subTest(change=change):
+                self.now, self.rows = 0, [self.event(1)]
+                waiting = self.waiter()
+                self.assertFalse(waiting())
+                self.now = 11
+                self.rows.append(self.event(2, **change))
+                self.assertFalse(waiting())
+                self.now = 11.5
+                self.rows.append(self.event(3, kind='synth_done'))
+                self.assertFalse(waiting())
+                self.now = 12
+                with self.assertRaisesRegex(TimeoutError, 'no owned progress'):
+                    waiting()
+
+    def test_one_owned_delivery_cannot_authorize_repeated_fresh_completions(self):
+        waiting = self.waiter()
+        self.rows.append(self.event(1))
+        self.assertFalse(waiting())
+        self.now = 10
+        self.rows.append(self.event(2, kind='synth_done'))
+        self.assertFalse(waiting())
+        self.now = 21
+        self.rows.append(self.event(3, kind='synth_done'))
+        self.assertFalse(waiting())
+        self.now = 22
+        with self.assertRaisesRegex(TimeoutError, 'no owned progress'):
+            waiting()
+
+    def test_progress_never_extends_the_original_absolute_native_deadline(self):
+        waiting = self.waiter()
+        for sequence in range(1, 18):
+            self.now = sequence * 10
+            self.rows.append(self.event(sequence))
+            self.assertFalse(waiting())
+        self.now = 180
+        self.rows.append(self.event(18, research.QUOTE))
+        with self.assertRaisesRegex(TimeoutError, 'absolute deadline'):
+            waiting()
+
+    def test_changed_or_partial_text_still_cannot_satisfy_exact_quotation(self):
+        waiting = self.waiter()
+        self.rows = [self.event(1, research.QUOTE[:-1]), self.event(2, 'Unrelated source')]
+        self.assertFalse(waiting())
+        self.now = 12
+        with self.assertRaisesRegex(TimeoutError, 'no owned progress'):
+            waiting()
+
+
 class NativeSayAllTests(unittest.TestCase):
     def setUp(self):
         self.events = []
@@ -339,6 +489,11 @@ class ModalFailureTests(unittest.TestCase):
                                   GetTopLevelWindows=lambda: [self.frame, self.nonmodal, self.dialog],
                                   CallAfter=lambda action: self.queued.append(action))
         self.gui = SimpleNamespace(ExitMainLoop=Mock(side_effect=lambda: events.append("outer exited")))
+        def schedule_outer_exit():
+            events.append("outer scheduled")
+            self.queued.append(self.gui.ExitMainLoop)
+        self.outer = SimpleNamespace(ScheduleExit=Mock(side_effect=schedule_outer_exit))
+        self.gui.GetMainLoop = Mock(return_value=self.outer)
         self.timers = [SimpleNamespace(Stop=Mock(side_effect=lambda: events.append("timer stopped")))
                        for _ in range(2)]
         self.failures = []
@@ -349,8 +504,10 @@ class ModalFailureTests(unittest.TestCase):
     def test_failure_unwinds_owned_modal_before_queued_outer_exit(self):
         self.fail()
         self.assertEqual(self.failures, ["Original failed native speech assertion"])
-        self.assertEqual(self.events, ["timer stopped", "timer stopped", "modal ended"])
+        self.assertEqual(self.events, ["timer stopped", "timer stopped", "outer scheduled", "modal ended"])
         self.gui.ExitMainLoop.assert_not_called()
+        self.gui.GetMainLoop.assert_called_once()
+        self.outer.ScheduleExit.assert_called_once()
         self.assertEqual(self.dialog.ended, [5101])
         self.assertEqual(self.nonmodal.ended, [])
         self.frame.EndModal.assert_not_called()
@@ -380,7 +537,8 @@ class ModalFailureTests(unittest.TestCase):
         keys = SimpleNamespace(close=Mock(side_effect=lambda: self.events.append("keys released")))
         research.fail_native_sequence(self.wx, self.gui, self.timers, self.failures,
                                       "Original timeout", owned_keys=keys)
-        self.assertEqual(self.events, ["timer stopped", "timer stopped", "keys released", "modal ended"])
+        self.assertEqual(self.events, ["timer stopped", "timer stopped", "keys released",
+                                       "outer scheduled", "modal ended"])
         self.assertEqual(self.failures, ["Original timeout"])
         self.assertEqual(self.queued, [self.gui.ExitMainLoop])
 
@@ -392,6 +550,14 @@ class ModalFailureTests(unittest.TestCase):
         self.assertIn("release failure", self.failures[1])
         self.assertEqual(self.dialog.ended, [5101])
         self.assertEqual(self.queued, [self.gui.ExitMainLoop])
+
+    def test_outer_loop_cleanup_failure_preserves_primary_and_still_closes_modals(self):
+        self.outer.ScheduleExit.side_effect = RuntimeError("outer schedule failure")
+        self.fail()
+        self.assertEqual(self.failures[0], "Original failed native speech assertion")
+        self.assertIn("outer schedule failure", self.failures[1])
+        self.assertEqual(self.dialog.ended, [5101])
+        self.gui.ExitMainLoop.assert_not_called()
 
 
 if __name__ == "__main__":

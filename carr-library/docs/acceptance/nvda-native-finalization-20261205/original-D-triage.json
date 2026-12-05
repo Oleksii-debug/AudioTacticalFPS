@@ -1,0 +1,232 @@
+{
+  "status": "FAILED_NATIVE_RUN_TRIAGE",
+  "source_commit": "afe3c272f396809e9d04732f609d53d0e5a68fbe",
+  "run_id": 47516822449,
+  "job_id": 145664112144,
+  "artifact_id": 15932010690,
+  "archive": {
+    "path": "/workspace/scratch/060ec3625a11/nvda-afe-original-evidence.zip",
+    "bytes": 1148594,
+    "sha256": "4e0962d2b1c3f66412f052e46f7e3d589f30de18c4819d07e4766da1c89845d9"
+  },
+  "source": {
+    "status": "FAIL",
+    "checks": [
+      "owned official NVDA and actual eSpeak driver started in fresh profile",
+      "Ukrainian main window announced by real NVDA",
+      "localized library chooser announced by real NVDA",
+      "exact localized library chooser HWND, value and focus state",
+      "first source text announced",
+      "real NVDA source-control focus provider",
+      "only the owned NVDA process shut down normally"
+    ],
+    "first_error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 1179, in main\n    run(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 1140, in run\n    exercise_reader(private, events, nvda, native, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 998, in exercise_reader\n    require(not failures, '\\n'.join(failures))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 67, in require\n    raise AssertionError(message)\nAssertionError: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 956, in scenario\n    checkpoint('next exact source announced after native shortcut', before, second,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 883, in checkpoint\n    require(pump(locate), 'NVDA did not queue the actual ' + label + ': ' + text)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 67, in require\n    raise AssertionError(message)\nAssertionError: NVDA did not queue the actual next exact source announced after native shortcut: Second exact source lckhghblajgnkgbaoimjppomfjiojhjn\n\nWASAPI capture also failed: WASAPI capture did not qualify: The endpoint produced no non-silent sample evidence.\nOwned render capture also failed: WASAPI capture did not qualify: The endpoint produced no non-silent sample evidence.\nOwned render capture also failed: The real selected-endpoint capture did not complete with owned cleanup.\n",
+    "result_bytes": 443785,
+    "result_sha256": "f49d40a5c9f1390746da19dcb3fab333f1c5c82f62b8a929293a667d55828bc7",
+    "capture": {
+      "capture_seconds": 13.342999999999961,
+      "packet_count": 1332,
+      "frames": 639360,
+      "captured_bytes": 5114880,
+      "nonzero_samples": 0,
+      "signal_packets": 0,
+      "silent_packets": 0,
+      "peak_normalized": 0.0,
+      "endpoint_id": "{0.0.0.00000000}.{bb799928-ae9e-48e2-bfb7-ecdca2d79123}",
+      "render_levels_before": {
+        "endpoint_id": "{0.0.0.00000000}.{bb799928-ae9e-48e2-bfb7-ecdca2d79123}",
+        "volume": 1.0,
+        "muted": false,
+        "channels": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "sessions": [
+          {
+            "pid": 3364,
+            "single_process": true,
+            "process_status": 0,
+            "state": 0,
+            "volume": 1.0,
+            "muted": false
+          },
+          {
+            "pid": 4840,
+            "single_process": true,
+            "process_status": 0,
+            "state": 0,
+            "volume": 1.0,
+            "muted": false
+          },
+          {
+            "pid": 0,
+            "single_process": false,
+            "process_status": 143196173,
+            "state": 0,
+            "volume": 1.0,
+            "muted": false
+          }
+        ]
+      },
+      "render_levels_after": {
+        "endpoint_id": "{0.0.0.00000000}.{bb799928-ae9e-48e2-bfb7-ecdca2d79123}",
+        "volume": 1.0,
+        "muted": false,
+        "channels": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "sessions": [
+          {
+            "pid": 3364,
+            "single_process": true,
+            "process_status": 0,
+            "state": 1,
+            "volume": 1.0,
+            "muted": false
+          },
+          {
+            "pid": 4840,
+            "single_process": true,
+            "process_status": 0,
+            "state": 1,
+            "volume": 1.0,
+            "muted": false
+          },
+          {
+            "pid": 0,
+            "single_process": false,
+            "process_status": 143196173,
+            "state": 0,
+            "volume": 1.0,
+            "muted": false
+          }
+        ]
+      }
+    },
+    "nvda_shutdown": {
+      "status": "PASS",
+      "owned_pid": 3364,
+      "forced_termination": false,
+      "window_handle": 197326,
+      "request": "WM_QUIT to owned PID window",
+      "exit_code": 0
+    }
+  },
+  "research_en": {
+    "status": "INCOMPLETE_STEP_TIMEOUT",
+    "result_file_present": false,
+    "transcript_records": 122,
+    "kinds": {
+      "observer_loaded": 1,
+      "ready": 1,
+      "focus": 21,
+      "generated_speech": 44,
+      "synth_speech": 38,
+      "synth_done": 17
+    },
+    "transcript_sha256": "ac12581de635e467e9defea52d243074fa5a3afc4d83278356e0e3df3a4938c1",
+    "observer_stopped": false,
+    "actual_last_events": [
+      {
+        "sequence": 113,
+        "kind": "generated_speech",
+        "monotonic": 817.5205553,
+        "text": "Resonance"
+      },
+      {
+        "sequence": 114,
+        "kind": "synth_speech",
+        "monotonic": 817.5209834,
+        "text": "Resonance  "
+      },
+      {
+        "sequence": 115,
+        "kind": "generated_speech",
+        "monotonic": 817.5219348,
+        "text": "tab control"
+      },
+      {
+        "sequence": 116,
+        "kind": "focus",
+        "monotonic": 817.5224228,
+        "text": null
+      },
+      {
+        "sequence": 117,
+        "kind": "generated_speech",
+        "monotonic": 817.5236898,
+        "text": "edit multi line Unsaved NVDA research note remains separate."
+      },
+      {
+        "sequence": 118,
+        "kind": "synth_done",
+        "monotonic": 817.7629664,
+        "text": null
+      },
+      {
+        "sequence": 119,
+        "kind": "synth_speech",
+        "monotonic": 817.7713511,
+        "text": "tab control  "
+      },
+      {
+        "sequence": 120,
+        "kind": "synth_done",
+        "monotonic": 818.1248417,
+        "text": null
+      },
+      {
+        "sequence": 121,
+        "kind": "synth_speech",
+        "monotonic": 818.1313292,
+        "text": "edit   multi line   Unsaved NVDA research note remains separate.  "
+      },
+      {
+        "sequence": 122,
+        "kind": "synth_done",
+        "monotonic": 819.6663688,
+        "text": null
+      }
+    ]
+  },
+  "research_uk": {
+    "status": "NOT_RUN",
+    "result_file_present": false
+  },
+  "followup": {
+    "commit": "07e0b029aff5bc627fa57dc144bb2f5180b14737",
+    "native_acceptance": "NOT_RUN",
+    "source_tests": 239,
+    "source_plus_installed_probe_contract_tests": 307,
+    "scope": "Native probe and regression changes only; D production bytes unchanged"
+  }
+}

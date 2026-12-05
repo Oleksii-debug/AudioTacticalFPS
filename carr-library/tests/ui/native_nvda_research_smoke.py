@@ -38,79 +38,82 @@ DRAFT = "Unsaved NVDA research note remains separate."
 ESPEAK_VOICES = {"en": "en", "uk": "uk"}
 
 
-class NativeKeyChord:
-    """One actual key edge per native timer tick, with owned-key cleanup.
+def expected_short_quotation(library, workspace, imported):
+    """The native Search Center defaults to phrase retrieval and short excerpts."""
+    hit, = library.search(workspace, "Railway", mode="phrase", result_mode="short")
+    if (hit.quote != QUOTE or hit.verified is not True or hit.workspace != workspace
+            or hit.revision != imported["id"] or hit.edition_id != imported["edition"]):
+        raise AssertionError("The native short quotation fixture is not exact and source-bound.")
+    return hit
 
-    Pinned NVDA temporarily ignores injected events while forwarding native
-    caret gestures. A same-turn modifier release can fall into that interval.
-    The existing 120 ms timer separates every down/up edge and lets NVDA and
-    the real control process each event before the next observation.
+
+class OwnedSpeechWait:
+    """Exact observed text, bounded by real driver progress and the whole run.
+
+    A long source has to pass through the unmodified speech queue. Fresh owned
+    synth delivery/completion can renew the 12-second inactivity allowance;
+    generated text alone, foreign events and replayed records cannot do so.
+    The existing absolute native deadline always remains authoritative.
     """
-    def __init__(self, simulator, keys, require_foreground, actions):
-        self.simulator = simulator
-        self.require_foreground = require_foreground
-        self.actions = actions
-        self.pending = [("down", key) for key in keys] + [("up", key) for key in reversed(keys)]
-        self.held = []
-        self.closed = False
-        self.tick = 0
-
-    def _emit(self, edge, key, *, cleanup=False):
-        row = dict(native_key_edge=edge, key=key, tick=self.tick, cleanup=cleanup)
-        self.actions.append(row)
-        try:
-            send = self.simulator.KeyDown if edge == "down" else self.simulator.KeyUp
-            accepted = send(key)
-        except BaseException as error:
-            row["error"] = type(error).__name__
-            raise
-        row["wx_accepted"] = bool(accepted)
-        if not accepted:
-            raise RuntimeError("Windows did not accept the native key " + edge + " edge.")
-
-    def close(self, primary=None):
-        self.closed = True
-        self.pending.clear()
-        errors = []
-        for key in reversed(self.held):
-            try:
-                self._emit("up", key, cleanup=True)
-            except BaseException as error:
-                errors.append(error)
-        self.held.clear()
-        if errors:
-            if primary is None:
-                raise RuntimeError("Owned native reading keys could not all be released.") from errors[0]
-            for error in errors:
-                primary.add_note("Owned native key cleanup also failed: " + str(error))
+    def __init__(self, events, *, after, nvda_pid, target_pid, synth, kind,
+                 required, label, deadline, clock=monotonic):
+        self.events, self.after = events, after
+        self.nvda_pid, self.target_pid = nvda_pid, target_pid
+        self.synth, self.kind = synth, kind
+        self.required, self.label = tuple(required), label
+        self.deadline, self.clock = deadline, clock
+        self.last_progress = clock()
+        self.last_sequence = 0
+        self.owned_delivery = False
+        self.rows = []
 
     def __call__(self):
-        self.tick += 1
-        try:
-            if self.closed:
-                raise RuntimeError("Native reading chord was already closed.")
-            self.require_foreground()
-            if not self.pending:
-                return True
-            edge, key = self.pending.pop(0)
-            if edge == "down":
-                # A rejected request may already have reached the native hook.
-                self.held.append(key)
-            self._emit(edge, key)
-            if edge == "up":
-                self.held.remove(key)
-            return False
-        except BaseException as error:
-            self.close(primary=error)
-            raise
+        now = self.clock()
+        if now >= self.deadline:
+            raise TimeoutError("Native absolute deadline: " + self.label)
+        rows = self.events()[self.after:]
+        delivered = []
+        for row in rows:
+            if row.get("pid") != self.nvda_pid:
+                continue
+            sequence = row.get("sequence")
+            if type(sequence) is not int or sequence <= 0:
+                continue
+            focus = row.get("focus")
+            owned = (row.get("synth") == self.synth and row.get("kind") == self.kind and type(focus) is dict
+                     and focus.get("process_id") == self.target_pid
+                     and type(row.get("text")) is str)
+            if owned:
+                delivered.append(row)
+            if sequence <= self.last_sequence:
+                continue
+            self.last_sequence = sequence
+            if row.get("kind") == self.kind:
+                # A completion carries no target identity. It can extend the
+                # allowance only once, for the most recent owned delivery;
+                # intervening foreign-focus/driver speech withdraws eligibility.
+                self.owned_delivery = owned
+                if owned:
+                    self.last_progress = now
+            elif self.kind == "synth_speech" and row.get("kind") == "synth_done":
+                if self.owned_delivery and row.get("synth") == self.synth:
+                    self.last_progress = now
+                self.owned_delivery = False
+        self.rows = delivered
+        text = " ".join(row["text"] for row in delivered).casefold()
+        if all(part.casefold() in text for part in self.required):
+            return True
+        if now - self.last_progress >= 12:
+            raise TimeoutError("NVDA speech made no owned progress for 12 seconds: " + self.label)
+        return False
 
 
 def fail_native_sequence(wx, gui, timers, failures, reason, *, owned_keys=None):
-    """End owned modal loops, then exit the outer loop without losing failure.
+    """Schedule the exact outer loop to exit, then unwind its owned modals.
 
-    Calling ExitMainLoop while still inside ShowModal exits that inner loop.
-    Defer the outer exit until the modal EndModal calls have unwound, and stop
-    the watchdog so it cannot replace or delay the original failed assertion.
+    ExitMainLoop dispatches through the active-loop state, which may still be a
+    native modal even in CallAfter. GetMainLoop identifies the application's
+    actual outer loop; ScheduleExit retains that request through modal unwind.
     """
     if failures:
         return
@@ -125,13 +128,19 @@ def fail_native_sequence(wx, gui, timers, failures, reason, *, owned_keys=None):
             owned_keys.close()
         except BaseException:
             failures.append("Owned native key cleanup also failed: " + traceback.format_exc())
+    try:
+        outer = gui.GetMainLoop()
+        if outer is None:
+            raise RuntimeError("The owned application's outer event loop is absent.")
+        outer.ScheduleExit()
+    except BaseException:
+        failures.append("Owned outer event-loop cleanup also failed: " + traceback.format_exc())
     for window in list(wx.GetTopLevelWindows()):
         try:
             if isinstance(window, wx.Dialog) and window.IsModal():
                 window.EndModal(wx.ID_CANCEL)
         except BaseException:
             failures.append("Owned modal cleanup also failed: " + traceback.format_exc())
-    wx.CallAfter(gui.ExitMainLoop)
 
 
 def read_events(path):
@@ -244,6 +253,10 @@ def owned_source_support():
     support = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(support)
     return support
+
+
+# Both native probes use the same owned, one-edge-per-tick keyboard contract.
+NativeKeyChord = owned_source_support().NativeKeyChord
 
 
 def main():
@@ -396,8 +409,18 @@ def main():
             actions.append({"key": code, "modifiers": modifiers})
 
         def reading_chord(control, keys, label):
-            chord = NativeKeyChord(simulator, keys, lambda: require_foreground(control), actions)
+            hwnd, source = int(control.GetHandle()), control.GetValue()
+
+            def guard():
+                require_foreground(control)
+                if (not isinstance(control, wx.TextCtrl) or control.IsEditable()
+                        or int(control.GetHandle()) != hwnd or control.GetValue() != source):
+                    raise RuntimeError("Native reading lost its exact immutable text control.")
+
+            chord = NativeKeyChord(simulator, keys, guard, actions)
             state["native_chord"] = chord
+            report.setdefault("native_reading_chords", []).append(dict(
+                command=label, hwnd=hwnd, source_sha256=sha256(source.encode("utf-8")).hexdigest()))
             yield from wait(chord, label)
             state.pop("native_chord")
 
@@ -439,8 +462,12 @@ def main():
             yield (predicate, label, timeout)
 
         def speech(mark_name, parts, label):
-            yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label)
-            rows = speech_since(mark_name)
+            observed = OwnedSpeechWait(lambda: event_reader(events_path), after=marks[mark_name],
+                nvda_pid=identity["pid"], target_pid=os.getpid(), synth=requested_synth,
+                kind=event_kind, required=parts, label=label, deadline=native_deadline)
+            yield from wait(observed, "NVDA speech: " + label,
+                            max(0, native_deadline - monotonic()))
+            rows = observed.rows
             report.setdefault("speech_assertions", []).append({
                 "name": label, "required_text": parts,
                 "sequences": [r["sequence"] for r in rows],
@@ -455,6 +482,7 @@ def main():
             imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
                                         authors=("NVDA synthetic author",), language="en")
             hit, = library.search(workspace, "Railway")
+            expected_hit = expected_short_quotation(library, workspace, imported)
             evidence_id = library.save_hit(workspace, topic, hit.ref, hit.revision, "Saved note.")
             before_evidence = library.evidence(workspace, topic)
             before_source = library.assets.resolve(imported["asset"]).read_bytes()
@@ -515,7 +543,7 @@ def main():
                 press(wx.WXK_TAB)
                 yield from wait(lambda: wx.Window.FindFocus() == details, "Tab to source details")
                 yield from speech("details", [captions["details"]], "read-only details name")
-                check("details contain the exact immutable quotation", hit.quote in details.GetValue())
+                check("details contain the exact immutable quotation", expected_hit.quote in details.GetValue())
                 check("source details are native read-only text", not details.IsEditable())
                 # Selection is still an actual native keyboard action. Long
                 # selections report their length; request genuine NVDA reading
@@ -576,8 +604,12 @@ def main():
                     raise RuntimeError("Native clipboard could not be opened for verification.")
                 try:
                     clipboard = wx.TextDataObject()
+                    received = wx.TheClipboard.GetData(clipboard)
+                    report["quotation_clipboard"] = dict(received=bool(received),
+                        expected=expected_hit.quote, actual=clipboard.GetText(),
+                        source_revision=expected_hit.revision, source_edition=expected_hit.edition_id)
                     check("native copy publishes the exact source quotation",
-                          wx.TheClipboard.GetData(clipboard) and clipboard.GetText() == hit.quote)
+                          received and clipboard.GetText() == expected_hit.quote)
                 finally:
                     wx.TheClipboard.Close()
                 yield from speech("copy", ["NVDA source title"], "result after copying source")
@@ -628,6 +660,7 @@ def main():
                 except BaseException:
                     fail(traceback.format_exc())
 
+            native_deadline = monotonic() + 180
             timers.append(wx.CallLater(300, step))
             timers.append(wx.CallLater(180000, fail, "NVDA keyboard acceptance exceeded 180 seconds."))
             gui.MainLoop()

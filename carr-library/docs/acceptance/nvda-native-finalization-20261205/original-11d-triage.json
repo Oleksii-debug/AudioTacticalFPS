@@ -1,0 +1,444 @@
+{
+  "status": "FAILED_NATIVE_RUN_TRIAGE",
+  "source_commit": "11d794379f843ccf4703e82e641e8d70352b2f94",
+  "run_id": 47515852059,
+  "job_id": 145661107329,
+  "artifact_id": 15930309329,
+  "archive": {
+    "path": "/workspace/scratch/060ec3625a11/nvda-11d-original-evidence.zip",
+    "bytes": 2079644,
+    "sha256": "b4b0d46e0f50b455f349520302163e131a6ffb0da6edb99c9a54c2f7727ba25c"
+  },
+  "actual": {
+    "source": {
+      "status": "FAIL",
+      "checks": [
+        "owned official NVDA and actual eSpeak driver started in fresh profile",
+        "Ukrainian main window announced by real NVDA",
+        "first source text announced",
+        "real NVDA source-control focus provider",
+        "only the owned NVDA process shut down normally"
+      ],
+      "first_error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 1181, in main\n    run(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 1141, in run\n    exercise_reader(private, events, nvda, native, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 993, in exercise_reader\n    require(not failures, '\\n'.join(failures))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 55, in require\n    raise AssertionError(message)\nAssertionError: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 951, in scenario\n    checkpoint('next exact source announced after native shortcut', before, second,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 881, in checkpoint\n    require(pump(locate), 'NVDA did not queue the actual ' + label + ': ' + text)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_nvda_reader_smoke.py\", line 55, in require\n    raise AssertionError(message)\nAssertionError: NVDA did not queue the actual next exact source announced after native shortcut: Second exact source jhcidlbiklmcecaejjlikpockjjfebcg\n\nWASAPI capture also failed: WASAPI capture did not qualify: The endpoint produced no non-silent sample evidence.\nOwned render capture also failed: WASAPI capture did not qualify: The endpoint produced no non-silent sample evidence.\nOwned render capture also failed: The real selected-endpoint capture did not complete with owned cleanup.\n",
+      "result_bytes": 435940,
+      "result_sha256": "c4521f97fe2aea1c6f8f5e4fd688f625f4ced984a4152f4c1267753696fc7235",
+      "capture": {
+        "capture_seconds": 13.094000000000051,
+        "packet_count": 1308,
+        "frames": 627840,
+        "captured_bytes": 5022720,
+        "nonzero_samples": 0,
+        "signal_packets": 0,
+        "silent_packets": 0,
+        "peak_normalized": 0.0,
+        "endpoint_id": "{0.0.0.00000000}.{0a82373a-4d69-4427-8a2a-f0f7e495c7b1}"
+      },
+      "audio_session_diagnostics": {
+        "after_ready": {
+          "schema": 1,
+          "status": "PASS_READ_ONLY_OBSERVATION",
+          "endpoint_id": "{0.0.0.00000000}.{0a82373a-4d69-4427-8a2a-f0f7e495c7b1}",
+          "expected_process_id": 2728,
+          "monotonic_ns": 2048906000000,
+          "scope": "READ_ONLY_EXPLICIT_ENDPOINT_SESSION_STATE",
+          "audio_acceptance": "NOT_ESTABLISHED",
+          "audio_settings_changed": false,
+          "observer_sha256": "df89af69ce1ca522f487569b1645f9b78285fde8796ad1841563dfb60541933e",
+          "endpoint_state": "active",
+          "data_flow": "eRender",
+          "endpoint_volume": 0.9999989867210388,
+          "endpoint_muted": false,
+          "sessions": [
+            {
+              "index": 0,
+              "process_id": 2728,
+              "process_id_hresult": "0x00000000",
+              "single_process": true,
+              "expected_process": true,
+              "state": "inactive",
+              "volume": 1.0,
+              "muted": false
+            },
+            {
+              "index": 1,
+              "process_id": 0,
+              "process_id_hresult": "0x0889000D",
+              "single_process": false,
+              "expected_process": false,
+              "state": "inactive",
+              "volume": 1.0,
+              "muted": false
+            }
+          ],
+          "expected_process_sessions": 1,
+          "cleanup": "OWNED_REFERENCES_RELEASED"
+        },
+        "before_shutdown": {
+          "schema": 1,
+          "status": "PASS_READ_ONLY_OBSERVATION",
+          "endpoint_id": "{0.0.0.00000000}.{0a82373a-4d69-4427-8a2a-f0f7e495c7b1}",
+          "expected_process_id": 2728,
+          "monotonic_ns": 2062078000000,
+          "scope": "READ_ONLY_EXPLICIT_ENDPOINT_SESSION_STATE",
+          "audio_acceptance": "NOT_ESTABLISHED",
+          "audio_settings_changed": false,
+          "observer_sha256": "df89af69ce1ca522f487569b1645f9b78285fde8796ad1841563dfb60541933e",
+          "endpoint_state": "active",
+          "data_flow": "eRender",
+          "endpoint_volume": 0.9999989867210388,
+          "endpoint_muted": false,
+          "sessions": [
+            {
+              "index": 0,
+              "process_id": 2728,
+              "process_id_hresult": "0x00000000",
+              "single_process": true,
+              "expected_process": true,
+              "state": "active",
+              "volume": 1.0,
+              "muted": false
+            },
+            {
+              "index": 1,
+              "process_id": 5976,
+              "process_id_hresult": "0x00000000",
+              "single_process": true,
+              "expected_process": false,
+              "state": "inactive",
+              "volume": 1.0,
+              "muted": false
+            },
+            {
+              "index": 2,
+              "process_id": 0,
+              "process_id_hresult": "0x0889000D",
+              "single_process": false,
+              "expected_process": false,
+              "state": "inactive",
+              "volume": 1.0,
+              "muted": false
+            }
+          ],
+          "expected_process_sessions": 1,
+          "cleanup": "OWNED_REFERENCES_RELEASED"
+        }
+      },
+      "shutdown": {
+        "status": "PASS",
+        "owned_pid": 2728,
+        "forced_termination": false,
+        "window_handle": 524568,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      }
+    },
+    "research-en": {
+      "status": "FAIL",
+      "checks": [
+        "initial evidence load",
+        "initial unsaved research note",
+        "Search Center accelerator",
+        "native accelerator opens the production Search Center",
+        "initial query focus",
+        "NVDA speech: dialog and search input",
+        "Shift+Tab to libraries",
+        "NVDA speech: selected source library",
+        "the current library alone starts checked",
+        "Space unchecks source",
+        "NVDA speech: unchecked source state",
+        "Space checks source",
+        "NVDA speech: checked source state",
+        "Tab returns to query",
+        "typed query",
+        "source search and result focus",
+        "NVDA speech: source result identity",
+        "Tab to source details",
+        "NVDA speech: read-only details name",
+        "details contain the exact immutable quotation",
+        "source details are native read-only text",
+        "NVDA speech: exact quotation in native details",
+        "Tab to source context",
+        "fresh original context",
+        "context reading focus",
+        "NVDA speech: original context window",
+        "original context is unmodified and read-only",
+        "NVDA speech: original English and Ukrainian source text",
+        "context closes to exact result",
+        "NVDA speech: result after context dismissal",
+        "native Tab delivery",
+        "native Tab delivery",
+        "native Tab delivery",
+        "three Tab keys reach the verified quotation action",
+        "verified copy completes and restores selected result"
+      ],
+      "first_error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 629, in step\n    predicate, label, seconds = next(driver)\n                                ^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 586, in sequence\n    check(\"native copy publishes the exact source quotation\",\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 391, in check\n    raise AssertionError(name)\nAssertionError: native copy publishes the exact source quotation\n",
+      "result_bytes": 1127881,
+      "result_sha256": "45ca3bc441bd58cf2e1343c572d79704456acf6f41039095962b4a6538da6014",
+      "capture": {
+        "capture_seconds": 35.15599999999995,
+        "packet_count": 3514,
+        "frames": 1686720,
+        "captured_bytes": 13493760,
+        "nonzero_samples": 0,
+        "signal_packets": 0,
+        "silent_packets": 0,
+        "peak_normalized": 0.0,
+        "endpoint_id": "{0.0.0.00000000}.{0a82373a-4d69-4427-8a2a-f0f7e495c7b1}"
+      },
+      "audio_session_diagnostics": {
+        "after_ready": {
+          "schema": 1,
+          "status": "PASS_READ_ONLY_OBSERVATION",
+          "endpoint_id": "{0.0.0.00000000}.{0a82373a-4d69-4427-8a2a-f0f7e495c7b1}",
+          "expected_process_id": 8004,
+          "monotonic_ns": 2072515000000,
+          "scope": "READ_ONLY_EXPLICIT_ENDPOINT_SESSION_STATE",
+          "audio_acceptance": "NOT_ESTABLISHED",
+          "audio_settings_changed": false,
+          "observer_sha256": "df89af69ce1ca522f487569b1645f9b78285fde8796ad1841563dfb60541933e",
+          "endpoint_state": "active",
+          "data_flow": "eRender",
+          "endpoint_volume": 0.9999989867210388,
+          "endpoint_muted": false,
+          "sessions": [
+            {
+              "index": 0,
+              "process_id": 8004,
+              "process_id_hresult": "0x00000000",
+              "single_process": true,
+              "expected_process": true,
+              "state": "inactive",
+              "volume": 1.0,
+              "muted": false
+            },
+            {
+              "index": 1,
+              "process_id": 0,
+              "process_id_hresult": "0x0889000D",
+              "single_process": false,
+              "expected_process": false,
+              "state": "inactive",
+              "volume": 1.0,
+              "muted": false
+            }
+          ],
+          "expected_process_sessions": 1,
+          "cleanup": "OWNED_REFERENCES_RELEASED"
+        },
+        "before_shutdown": {
+          "schema": 1,
+          "status": "PASS_READ_ONLY_OBSERVATION",
+          "endpoint_id": "{0.0.0.00000000}.{0a82373a-4d69-4427-8a2a-f0f7e495c7b1}",
+          "expected_process_id": 8004,
+          "monotonic_ns": 2107765000000,
+          "scope": "READ_ONLY_EXPLICIT_ENDPOINT_SESSION_STATE",
+          "audio_acceptance": "NOT_ESTABLISHED",
+          "audio_settings_changed": false,
+          "observer_sha256": "df89af69ce1ca522f487569b1645f9b78285fde8796ad1841563dfb60541933e",
+          "endpoint_state": "active",
+          "data_flow": "eRender",
+          "endpoint_volume": 0.9999989867210388,
+          "endpoint_muted": false,
+          "sessions": [
+            {
+              "index": 0,
+              "process_id": 8004,
+              "process_id_hresult": "0x00000000",
+              "single_process": true,
+              "expected_process": true,
+              "state": "active",
+              "volume": 1.0,
+              "muted": false
+            },
+            {
+              "index": 1,
+              "process_id": 1268,
+              "process_id_hresult": "0x00000000",
+              "single_process": true,
+              "expected_process": false,
+              "state": "inactive",
+              "volume": 1.0,
+              "muted": false
+            },
+            {
+              "index": 2,
+              "process_id": 0,
+              "process_id_hresult": "0x0889000D",
+              "single_process": false,
+              "expected_process": false,
+              "state": "inactive",
+              "volume": 1.0,
+              "muted": false
+            }
+          ],
+          "expected_process_sessions": 1,
+          "cleanup": "OWNED_REFERENCES_RELEASED"
+        }
+      },
+      "shutdown": {
+        "status": "PASS",
+        "owned_pid": 8004,
+        "forced_termination": false,
+        "window_handle": 524736,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      }
+    },
+    "research-uk": {
+      "status": "FAIL",
+      "checks": [
+        "initial evidence load",
+        "initial unsaved research note",
+        "Search Center accelerator",
+        "native accelerator opens the production Search Center",
+        "initial query focus",
+        "NVDA speech: dialog and search input",
+        "Shift+Tab to libraries",
+        "NVDA speech: selected source library",
+        "the current library alone starts checked",
+        "Space unchecks source",
+        "NVDA speech: unchecked source state",
+        "Space checks source",
+        "NVDA speech: checked source state",
+        "Tab returns to query",
+        "typed query",
+        "source search and result focus",
+        "NVDA speech: source result identity",
+        "Tab to source details",
+        "NVDA speech: read-only details name",
+        "details contain the exact immutable quotation",
+        "source details are native read-only text"
+      ],
+      "first_error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 627, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA speech: exact quotation in native details\n",
+      "result_bytes": 795973,
+      "result_sha256": "e09ac9eeba655523540384c154c2cde3f98a373a2c61fa3e03789f0574830748",
+      "capture": {
+        "capture_seconds": 24.03099999999995,
+        "packet_count": 2401,
+        "frames": 1152480,
+        "captured_bytes": 9219840,
+        "nonzero_samples": 0,
+        "signal_packets": 0,
+        "silent_packets": 0,
+        "peak_normalized": 0.0,
+        "endpoint_id": "{0.0.0.00000000}.{0a82373a-4d69-4427-8a2a-f0f7e495c7b1}"
+      },
+      "audio_session_diagnostics": {
+        "after_ready": {
+          "schema": 1,
+          "status": "PASS_READ_ONLY_OBSERVATION",
+          "endpoint_id": "{0.0.0.00000000}.{0a82373a-4d69-4427-8a2a-f0f7e495c7b1}",
+          "expected_process_id": 5304,
+          "monotonic_ns": 2117125000000,
+          "scope": "READ_ONLY_EXPLICIT_ENDPOINT_SESSION_STATE",
+          "audio_acceptance": "NOT_ESTABLISHED",
+          "audio_settings_changed": false,
+          "observer_sha256": "df89af69ce1ca522f487569b1645f9b78285fde8796ad1841563dfb60541933e",
+          "endpoint_state": "active",
+          "data_flow": "eRender",
+          "endpoint_volume": 0.9999989867210388,
+          "endpoint_muted": false,
+          "sessions": [
+            {
+              "index": 0,
+              "process_id": 5304,
+              "process_id_hresult": "0x00000000",
+              "single_process": true,
+              "expected_process": true,
+              "state": "inactive",
+              "volume": 1.0,
+              "muted": false
+            },
+            {
+              "index": 1,
+              "process_id": 0,
+              "process_id_hresult": "0x0889000D",
+              "single_process": false,
+              "expected_process": false,
+              "state": "inactive",
+              "volume": 1.0,
+              "muted": false
+            }
+          ],
+          "expected_process_sessions": 1,
+          "cleanup": "OWNED_REFERENCES_RELEASED"
+        },
+        "before_shutdown": {
+          "schema": 1,
+          "status": "PASS_READ_ONLY_OBSERVATION",
+          "endpoint_id": "{0.0.0.00000000}.{0a82373a-4d69-4427-8a2a-f0f7e495c7b1}",
+          "expected_process_id": 5304,
+          "monotonic_ns": 2141234000000,
+          "scope": "READ_ONLY_EXPLICIT_ENDPOINT_SESSION_STATE",
+          "audio_acceptance": "NOT_ESTABLISHED",
+          "audio_settings_changed": false,
+          "observer_sha256": "df89af69ce1ca522f487569b1645f9b78285fde8796ad1841563dfb60541933e",
+          "endpoint_state": "active",
+          "data_flow": "eRender",
+          "endpoint_volume": 0.9999989867210388,
+          "endpoint_muted": false,
+          "sessions": [
+            {
+              "index": 0,
+              "process_id": 5304,
+              "process_id_hresult": "0x00000000",
+              "single_process": true,
+              "expected_process": true,
+              "state": "active",
+              "volume": 1.0,
+              "muted": false
+            },
+            {
+              "index": 1,
+              "process_id": 7036,
+              "process_id_hresult": "0x00000000",
+              "single_process": true,
+              "expected_process": false,
+              "state": "inactive",
+              "volume": 1.0,
+              "muted": false
+            },
+            {
+              "index": 2,
+              "process_id": 0,
+              "process_id_hresult": "0x0889000D",
+              "single_process": false,
+              "expected_process": false,
+              "state": "inactive",
+              "volume": 1.0,
+              "muted": false
+            }
+          ],
+          "expected_process_sessions": 1,
+          "cleanup": "OWNED_REFERENCES_RELEASED"
+        }
+      },
+      "shutdown": {
+        "status": "PASS",
+        "owned_pid": 5304,
+        "forced_termination": false,
+        "window_handle": 1310766,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      }
+    }
+  },
+  "production_blobs": {
+    "carr-library/src/carr_library/ui/reading_desk.py": {
+      "11d794379f843ccf4703e82e641e8d70352b2f94": "a333b312cc4cb19b38636b51393df53b662c9cba",
+      "afe3c272f396809e9d04732f609d53d0e5a68fbe": "a333b312cc4cb19b38636b51393df53b662c9cba"
+    },
+    "carr-library/src/carr_library/ui/federated_search.py": {
+      "11d794379f843ccf4703e82e641e8d70352b2f94": "e4b50db2686ad5e7130e9f22dc73460d2d5efa24",
+      "afe3c272f396809e9d04732f609d53d0e5a68fbe": "e4b50db2686ad5e7130e9f22dc73460d2d5efa24"
+    }
+  },
+  "followup": {
+    "commit": "07e0b029aff5bc627fa57dc144bb2f5180b14737",
+    "native_acceptance": "NOT_RUN",
+    "source_tests": 239,
+    "source_plus_installed_probe_contract_tests": 307,
+    "changed_scope": "Three native probe/regression paths only; no production or audio changes",
+    "original_failure_log": "/workspace/scratch/060ec3625a11/nvda-native-progress-first.log"
+  }
+}

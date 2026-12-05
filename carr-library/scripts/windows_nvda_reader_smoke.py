@@ -62,6 +62,73 @@ READER_NAMES = dict(
 ESPEAK_VOICES = dict(en='en', uk='uk')
 
 
+class NativeKeyChord:
+    """One actual key edge per native timer tick, with owned-key cleanup.
+
+    Pinned NVDA temporarily ignores injected events while forwarding native
+    caret gestures. A same-turn modifier release can fall into that interval.
+    The existing 120 ms timer separates every down/up edge and lets NVDA and
+    the real control process each event before the next observation.
+    """
+    def __init__(self, simulator, keys, require_foreground, actions):
+        self.simulator = simulator
+        self.require_foreground = require_foreground
+        self.actions = actions
+        self.pending = [("down", key) for key in keys] + [("up", key) for key in reversed(keys)]
+        self.held = []
+        self.closed = False
+        self.tick = 0
+
+    def _emit(self, edge, key, *, cleanup=False):
+        row = dict(native_key_edge=edge, key=key, tick=self.tick, cleanup=cleanup)
+        self.actions.append(row)
+        try:
+            send = self.simulator.KeyDown if edge == "down" else self.simulator.KeyUp
+            accepted = send(key)
+        except BaseException as error:
+            row["error"] = type(error).__name__
+            raise
+        row["wx_accepted"] = bool(accepted)
+        if not accepted:
+            raise RuntimeError("Windows did not accept the native key " + edge + " edge.")
+
+    def close(self, primary=None):
+        self.closed = True
+        self.pending.clear()
+        errors = []
+        for key in reversed(self.held):
+            try:
+                self._emit("up", key, cleanup=True)
+            except BaseException as error:
+                errors.append(error)
+        self.held.clear()
+        if errors:
+            if primary is None:
+                raise RuntimeError("Owned native reading keys could not all be released.") from errors[0]
+            for error in errors:
+                primary.add_note("Owned native key cleanup also failed: " + str(error))
+
+    def __call__(self):
+        self.tick += 1
+        try:
+            if self.closed:
+                raise RuntimeError("Native reading chord was already closed.")
+            self.require_foreground()
+            if not self.pending:
+                return True
+            edge, key = self.pending.pop(0)
+            if edge == "down":
+                # A rejected request may already have reached the native hook.
+                self.held.append(key)
+            self._emit(edge, key)
+            if edge == "up":
+                self.held.remove(key)
+            return False
+        except BaseException as error:
+            self.close(primary=error)
+            raise
+
+
 def require(condition, message):
     if not condition:
         raise AssertionError(message)
@@ -884,6 +951,7 @@ def exercise_reader(private, events, nvda, native, report):
         observations.append(dict(check=label, sequence=found['sequence'],
                                  focus=found['focus'], text=found['text']))
         report['checks'].append(label)
+        return found
 
     def mark():
         rows = read_events(events)
@@ -896,6 +964,43 @@ def exercise_reader(private, events, nvda, native, report):
                 and window_pid(native, owner.GetHandle()) == own_pid,
                 'The owned product window must hold foreground focus before any simulated key.')
         require(simulator.Char(key, modifiers), 'Windows refused the native keyboard event.')
+
+    def read_changed_source(expected):
+        # The production guide specifies ordinary screen-reader text commands.
+        # Updating an already-focused native edit does not request automatic
+        # NVDA speech. Ask NVDA to read its real caret, without changing text,
+        # selection, speech queues, thresholds, or the passive observer.
+        control = reader.text
+        hwnd = int(control.GetHandle())
+        require(control.GetValue() == expected and not control.IsEditable()
+                and control.GetInsertionPoint() == 0,
+                'The changed source must be exact, read-only and at its native first caret position.')
+
+        def guarded_focus():
+            focus = wx.Window.FindFocus()
+            owner = wx.GetTopLevelParent(focus) if focus is not None else None
+            require(focus == control and int(control.GetHandle()) == hwnd
+                    and owner is not None and native.GetForegroundWindow() == owner.GetHandle()
+                    and window_pid(native, owner.GetHandle()) == own_pid
+                    and control.GetValue() == expected and not control.IsEditable(),
+                    'Native source reading lost its exact immutable control or foreground owner.')
+
+        edges = []
+        chord = NativeKeyChord(simulator, (wx.WXK_INSERT, wx.WXK_DOWN), guarded_focus, edges)
+        try:
+            while not chord():
+                next_tick = monotonic() + 0.12
+                require(pump(lambda: monotonic() >= next_tick, 1),
+                        'Native source reading did not deliver the next owned key edge.')
+        except BaseException as error:
+            chord.close(primary=error)
+            raise
+        else:
+            chord.close()
+        finally:
+            report.setdefault('native_reading_gestures', []).append(dict(
+                command='NVDA+Down / Say All', hwnd=hwnd,
+                source_sha256=sha256(expected.encode('utf-8')).hexdigest(), edges=edges))
 
     def at_page(ordinal):
         return not reader.busy and reader.controller.current is not None and \
@@ -953,8 +1058,11 @@ def exercise_reader(private, events, nvda, native, report):
                 before = mark()
                 press(wx.WXK_PAGEDOWN, wx.MOD_CONTROL)
                 require(pump(lambda: at_page(2)), 'Actual Ctrl+PageDown did not navigate the source.')
-                checkpoint('next exact source announced after native shortcut', before, second,
-                           READER_NAMES['source'])
+                read_changed_source(source.split('\f')[1])
+                announced = checkpoint('next exact source announced after native shortcut', before, second,
+                                       READER_NAMES['source'])
+                require(native_text_matches(announced['focus'].get('text_info'), source.split('\f')[1]),
+                        'The actual NVDA page-two provider did not retain the exact source bytes.')
 
                 before = mark()
                 press(ord('L'), wx.MOD_CONTROL | wx.MOD_SHIFT)
@@ -972,8 +1080,11 @@ def exercise_reader(private, events, nvda, native, report):
                 before = mark()
                 press(wx.WXK_PAGEUP, wx.MOD_CONTROL)
                 require(pump(lambda: at_page(1)), 'Actual Ctrl+PageUp did not restore the first source.')
-                checkpoint('previous exact source announced after native shortcut', before, first,
-                           READER_NAMES['source'])
+                read_changed_source(source.split('\f')[0])
+                announced = checkpoint('previous exact source announced after native shortcut', before, first,
+                                       READER_NAMES['source'])
+                require(native_text_matches(announced['focus'].get('text_info'), source.split('\f')[0]),
+                        'The actual NVDA restored-page provider did not retain the exact source bytes.')
 
                 before = mark()
                 press(wx.WXK_TAB)

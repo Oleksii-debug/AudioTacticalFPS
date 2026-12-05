@@ -133,7 +133,8 @@ jobs:
                      "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py",
                      "test_nvda_process_ownership.py", "test_nvda_portable_setup.py",
                      "test_nvda_distribution_admission.py", "test_nvda_native_speech_fixtures.py",
-                     "test_windows_owned_audio_gain.py")
+                     "test_windows_owned_audio_gain.py", "test_owned_render_diagnostic.py",
+                     "test_owned_vbcable_control_panel.py")
           for pattern in modules:
               suite.addTests(loader.discover("tests/ui", pattern=pattern))
           result = unittest.TextTestRunner(verbosity=2).run(suite)
@@ -145,7 +146,7 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun == 243 and result.wasSuccessful()
+          assert result.testsRun == 283 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -202,6 +203,14 @@ jobs:
         run: |
           pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -PythonExecutable $env:NVDA_SOURCE_PYTHON 2>&1 | Tee-Object nvda-source-results/preparation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Observe the original owned driver settings before starting NVDA
+        id: driver_before
+        if: ${{ always() && steps.prepare.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/observe_owned_vbcable_control_panel.py --source-commit $env:EXPECTED_SOURCE --audio-receipt nvda-source-results/nvda-audio.json --render-receipt nvda-source-results/nvda-render-endpoints.json --phase before-nvda --output nvda-source-results/vbcable-before.json 2>&1 | Tee-Object nvda-source-results/vbcable-before.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require real NVDA speech native keys focus and non-silent render output
         id: source
         if: ${{ always() && steps.prepare.outcome == 'success' }}
@@ -234,6 +243,21 @@ jobs:
           if ($outcomes.Count -ne 2 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {
             throw 'At least one required real research NVDA flow failed; both independent outcomes are retained.'
           }
+      - name: Observe original driver settings after a failed native scenario
+        id: driver_after
+        if: ${{ always() && steps.prepare.outcome == 'success' && (steps.source.outcome == 'failure' || steps.research.outcome == 'failure') }}
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/observe_owned_vbcable_control_panel.py --source-commit $env:EXPECTED_SOURCE --audio-receipt nvda-source-results/nvda-audio.json --render-receipt nvda-source-results/nvda-render-endpoints.json --phase after-nvda --output nvda-source-results/vbcable-after.json 2>&1 | Tee-Object nvda-source-results/vbcable-after.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Diagnose the isolated render path only after all owned NVDA processes exited
+        id: render_diagnostic
+        if: ${{ always() && steps.prepare.outcome == 'success' && steps.source.outcome != 'skipped' && steps.research.outcome != 'skipped' && (steps.source.outcome == 'failure' || steps.research.outcome == 'failure') }}
+        timeout-minutes: 1
+        run: |
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/diagnose_owned_render_signal.py --evidence-directory nvda-source-results --source-commit $env:EXPECTED_SOURCE 2>&1 | Tee-Object nvda-source-results/render-diagnostic.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Remove only the temporary audio endpoint owned by this runner attempt
         id: cleanup
         if: ${{ always() && steps.identity.outcome == 'success' }}
