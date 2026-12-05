@@ -49,6 +49,19 @@ def verify_model_bundle(directory, manifest=None):
         return root
 
 
+def _check_model_inventory(root, hashes, error):
+    # Reject the first unexpected entry without materializing a directory of
+    # arbitrary size. At most len(hashes) distinct names are retained.
+    found = set()
+    with os.scandir(root) as entries:
+        for entry in entries:
+            if entry.name not in hashes or entry.name in found:
+                raise ValueError(error)
+            found.add(entry.name)
+    if found != set(hashes):
+        raise ValueError(error)
+
+
 @contextmanager
 def _verified_model_bundle(directory, manifest):
     from .audio.jobs import file_identity, read_json, verified_reader
@@ -69,8 +82,7 @@ def _verified_model_bundle(directory, manifest):
                 or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
             raise ValueError('Model directories must be local and unlinked.')
     hashes = APPROVED_MANIFEST['hashes']
-    if {path.name for path in root.iterdir()} != set(hashes):
-        raise ValueError('Missing or unexpected model files.')
+    _check_model_inventory(root, hashes, 'Missing or unexpected model files.')
     with ExitStack() as readers:
         for name, expected in hashes.items():
             path = root / name
@@ -83,8 +95,7 @@ def _verified_model_bundle(directory, manifest):
             if actual != expected:
                 raise ValueError('Model file SHA256 mismatch: ' + name)
         yield root
-        if {path.name for path in root.iterdir()} != set(hashes):
-            raise ValueError('The model inventory changed during initialization.')
+        _check_model_inventory(root, hashes, 'The model inventory changed during initialization.')
 
 
 def _unit(vector):
