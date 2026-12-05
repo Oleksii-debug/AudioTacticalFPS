@@ -189,3 +189,51 @@ def test_stop_during_restored_tree_readback(tmp_path, monkeypatch):
     assert snapshot.read_bytes() == before
     assert all(path.read_bytes() == data for path, data in originals.items())
     assert not list(tmp_path.glob('.audio-restore-*'))
+
+
+@pytest.mark.parametrize('point', [PROJECT, RECOVERY, CACHE, RENDER,
+                                   'restore-manifest.json', 'extra-file', 'cancel'])
+@pytest.mark.parametrize('probe', [1, 2])
+def test_restore_revalidates_nested_tree_after_publication_stop_probe(
+        tmp_path, monkeypatch, point, probe):
+    snapshot, originals = _snapshot(tmp_path, 23)
+    before = snapshot.read_bytes()
+    target = tmp_path / 'restored'
+    real_publish = backup.publish_noreplace
+    active = False
+    checks = 0
+
+    def publish(source, destination, **kwargs):
+        nonlocal active
+        active = True
+        try:
+            return real_publish(source, destination, **kwargs)
+        finally:
+            active = False
+
+    def cancel():
+        nonlocal checks
+        if active:
+            checks += 1
+            if checks == probe:
+                if point == 'cancel':
+                    return True
+                stage = next(tmp_path.glob('.audio-restore-*')) / 'project'
+                if point == 'extra-file':
+                    (stage / 'audio' / 'foreign.txt').write_bytes(b'foreign')
+                else:
+                    path = stage / point
+                    path.write_bytes(path.read_bytes() + b'late')
+        return False
+
+    monkeypatch.setattr(backup, 'publish_noreplace', publish)
+    if point == 'cancel':
+        with pytest.raises(jobs.RenderCancelled):
+            backup.restore_project(snapshot, target, cancelled=cancel)
+    else:
+        with pytest.raises(ValueError, match='Restored snapshot tree changed'):
+            backup.restore_project(snapshot, target, cancelled=cancel)
+    assert checks == probe and not target.exists()
+    assert snapshot.read_bytes() == before
+    assert all(path.read_bytes() == data for path, data in originals.items())
+    assert not list(tmp_path.glob('.audio-restore-*'))
