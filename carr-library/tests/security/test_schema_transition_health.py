@@ -511,3 +511,77 @@ def test_namespace_aliases_or_extra_search_locations_are_not_silently_ignored(tm
                                __path__=paths, __spec__=spec)
     with pytest.raises(TrustError, match='namespace'):
         subject._module_origin(proposed, packages)
+
+
+def _inject_payload_scan_fault(monkeypatch, blocked, fault):
+    original = os.scandir
+
+    class InterruptedScan:
+        def __init__(self, path):
+            self.scan = original(path)
+            self.started = False
+
+        def __enter__(self):
+            self.scan.__enter__()
+            return self
+
+        def __exit__(self, *exc):
+            return self.scan.__exit__(*exc)
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if self.started:
+                raise OSError('synthetic directory iteration failure')
+            self.started = True
+            return next(self.scan)
+
+    def scandir(path):
+        if Path(path) != blocked:
+            return original(path)
+        if fault == 'open':
+            raise PermissionError('synthetic directory open failure')
+        return InterruptedScan(path)
+
+    monkeypatch.setattr(os, 'scandir', scandir)
+
+
+@pytest.mark.parametrize('profile', [None, LARGE_SOURCE_PROFILE])
+@pytest.mark.parametrize('point', ['root', 'subtree'])
+@pytest.mark.parametrize('fault', ['open', 'iterate'])
+def test_payload_snapshot_refuses_incomplete_enumeration(tmp_path, monkeypatch, profile, point, fault):
+    root = tmp_path / 'staged-data'
+    private = root / 'retained-private'
+    private.mkdir(parents=True)
+    (root / 'library.sqlite').write_bytes(b'catalog')
+    (root / 'root.txt').write_bytes(b'root')
+    (private / 'audio.pcm').write_bytes(b'voice')
+    (private / 'notes.txt').write_bytes(b'notes')
+    before = files(root)
+    expected = snapshots.payload_snapshot(root, lambda: None, capacity_profile=profile)
+    assert expected['files'] == 3 and expected['bytes'] == 14
+    with monkeypatch.context() as patch:
+        _inject_payload_scan_fault(patch, root if point == 'root' else private, fault)
+        with pytest.raises(TrustError, match='could not be enumerated completely') as error:
+            snapshots.payload_snapshot(root, lambda: None, capacity_profile=profile)
+        assert isinstance(error.value.__cause__, OSError)
+    assert files(root) == before
+    assert snapshots.payload_snapshot(root, lambda: None, capacity_profile=profile) == expected
+
+
+@pytest.mark.parametrize('point', ['root', 'subtree'])
+@pytest.mark.parametrize('fault', ['open', 'iterate'])
+def test_staged_migration_refuses_incomplete_enumeration(paired, monkeypatch, point, fault):
+    d = paired
+    live_before, staged_before = files(d.live), files(d.staged)
+    blocked = d.staged if point == 'root' else d.staged / 'retained-private'
+    monkeypatch.setattr(application, 'LibraryApp', lambda *a, **k: pytest.fail(
+        'The ordinary constructor must not run after incomplete payload enumeration'))
+    with monkeypatch.context() as patch:
+        _inject_payload_scan_fault(patch, blocked, fault)
+        with pytest.raises(TrustError, match='could not be enumerated completely'):
+            subject._migrate_staged(d.staged, d.prepared['staged'], lambda: None)
+    assert files(d.live) == live_before
+    assert files(d.staged) == staged_before
+    assert not (d.work / subject.HEALTH_FILE).exists()
