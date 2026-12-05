@@ -312,7 +312,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $installedPython -I -B -X utf8 scripts/ci_check.py --installed tests/test_transcription_setup.py 2>&1 | Tee-Object 'ci-results/full-bundle-transcription-setup.txt'
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-& $installedPython -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/audio/test_clip_consolidation.py tests/audio/test_res04_consolidation_receipt_bounds.py tests/audio/test_pcm_windows_source.py tests/test_supplied_asr_v43_bridge.py tests/audio/test_omnivoice_output_authority.py 2>&1 | Tee-Object 'ci-results/full-bundle-consolidation-contracts.txt'
+& $installedPython -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 tests/audio/test_clip_consolidation.py tests/audio/test_res04_consolidation_receipt_bounds.py tests/audio/test_pcm_windows_source.py tests/test_supplied_asr_v43_bridge.py tests/audio/test_omnivoice_output_authority.py tests/audio/test_native_stream_cleanup.py 2>&1 | Tee-Object 'ci-results/full-bundle-consolidation-contracts.txt'
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $installedPython -I -B -X utf8 scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_translation_schema_convergence.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/full-bundle-local-translation-http.txt'
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
