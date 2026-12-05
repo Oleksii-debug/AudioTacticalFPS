@@ -14,7 +14,7 @@ import ci_check
 
 SUITE = 'tests/assistant/test_res09_argos_installed_evidence.py'
 MODULE = 'test_res09_argos_installed_evidence'
-EXPECTED_CASES = 460
+EXPECTED_CASES = 468
 
 
 def windows_exclusions():
