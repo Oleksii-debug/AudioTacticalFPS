@@ -48,6 +48,20 @@ def _error(error):
     return (type(error).__name__ + ': ' + str(error))[:2048]
 
 
+def _interpreter():
+    # Windows venv python.exe redirects to a second process. This stdlib-only
+    # diagnostic must run directly in the current CPython base executable so
+    # its actual os.getpid() remains the exact process owned by JobProcess.
+    selection = 'sys._base_executable' if sys.platform == 'win32' else 'sys.executable'
+    selected = getattr(sys, '_base_executable', None) if sys.platform == 'win32' else sys.executable
+    if type(selected) is not str or not selected or not Path(selected).is_absolute():
+        raise ValueError('The current diagnostic interpreter requires an absolute executable identity.')
+    executable = Path(selected).resolve(strict=True)
+    if not executable.is_file():
+        raise ValueError('The current diagnostic interpreter must be a regular executable file.')
+    return executable, selection
+
+
 class AudioSessionSampler:
     """One worker owns launch, deadline enforcement and native-family cleanup."""
 
@@ -70,7 +84,8 @@ class AudioSessionSampler:
             raise ValueError('The private sampler output and stop paths must be absent.')
         self.sources = {name: sha256(_regular_bytes(ROOT / name, MAX_REPORT_BYTES)).hexdigest()
                         for name in SOURCES}
-        self.command = [str(Path(sys.executable).resolve(strict=True)), '-I', '-B', '-X', 'utf8',
+        executable, selection = _interpreter()
+        self.command = [str(executable), '-I', '-B', '-X', 'utf8',
                         str(ROOT / SOURCES[0]), '--selected-endpoint-id', endpoint_id,
                         '--nvda-pid', str(self.pid), '--output', str(self.output),
                         '--stop-file', str(self.stop_file), '--seconds', '12',
@@ -85,7 +100,11 @@ class AudioSessionSampler:
         self.evidence.update(status='STARTING', nvda_pid=self.pid, selected_endpoint_id=endpoint_id,
                              seconds=12, interval_seconds=.25, snapshot_timeout_seconds=2,
                              external_deadline_seconds=DEADLINE_SECONDS,
-                             source_files_sha256=self.sources, family_quiescent=False)
+                             source_files_sha256=self.sources, family_quiescent=False,
+                             diagnostic_interpreter=dict(selection=selection, executable=str(executable),
+                                 current_executable=str(Path(sys.executable).resolve(strict=True)),
+                                 stdlib_only=True, isolated=True, bytecode_writes=False),
+                             maximum_report_bytes=MAX_REPORT_BYTES)
         self.worker = threading.Thread(target=self._run, name='owned-nvda-session-sampler', daemon=True)
 
     def start(self):
@@ -185,13 +204,25 @@ class AudioSessionSampler:
         self.worker.join()
         if not self.collected:
             self.collected = True
+            raw = None
+            retained = False
             try:
                 if not self.evidence['family_quiescent']:
                     raise RuntimeError('The diagnostic family did not confirm shutdown.')
+                # Read only after owned-family settlement. Keep this bounded
+                # original even if its identity or JSON is subsequently refused.
+                raw = _regular_bytes(self.output, MAX_REPORT_BYTES)
+                destination = self.report_directory / 'audio-session-samples.json'
+                with destination.open('xb') as stream:
+                    if stream.write(raw) != len(raw):
+                        raise OSError('Incomplete retained diagnostic write.')
+                retained = True
+                self.evidence.update(raw_report_status='REJECTED_NOT_ADMITTED',
+                    raw_report_file=destination.name, raw_report_bytes=len(raw),
+                    raw_report_sha256=sha256(raw).hexdigest())
                 if any(sha256(_regular_bytes(ROOT / name, MAX_REPORT_BYTES)).hexdigest() != digest
                        for name, digest in self.sources.items()):
                     raise RuntimeError('An admitted diagnostic helper changed during sampling.')
-                raw = _regular_bytes(self.output, MAX_REPORT_BYTES)
                 payload = json.loads(raw)
                 if (type(payload) is not dict or payload.get('schema') != 1
                         or payload.get('kind') != 'carr-nvda-audio-session-samples'
@@ -204,11 +235,8 @@ class AudioSessionSampler:
                         or payload.get('source_script_sha256') != self.sources[SOURCES[0]]
                         or payload.get('endpoint_helper_sha256') != self.sources[SOURCES[1]]):
                     raise ValueError('The diagnostic payload does not bind the owned PID and endpoint.')
-                destination = self.report_directory / 'audio-session-samples.json'
-                with destination.open('xb') as stream:
-                    if stream.write(raw) != len(raw):
-                        raise OSError('Incomplete retained diagnostic write.')
-                self.evidence.update(report_file=destination.name, report_bytes=len(raw),
+                self.evidence.update(raw_report_status='ADMITTED_DIAGNOSTIC_ONLY',
+                                     report_file=destination.name, report_bytes=len(raw),
                                      report_sha256=sha256(raw).hexdigest(),
                                      sampler_status=payload.get('status'),
                                      sample_count=payload.get('sample_count'),
@@ -219,6 +247,12 @@ class AudioSessionSampler:
                         and payload.get('status') == 'OBSERVED' else 'DIAGNOSTIC_ERROR')
             except Exception as error:
                 self.evidence.update(status='DIAGNOSTIC_ERROR', collection_error=_error(error))
+                if retained:
+                    self.evidence.update(rejected_report_status='REJECTED_NOT_ADMITTED',
+                        rejected_report_file=destination.name, rejected_report_bytes=len(raw),
+                        rejected_report_sha256=sha256(raw).hexdigest())
+                elif raw is not None:
+                    self.evidence['rejected_report_retention_error'] = _error(error)
         if interrupted is not None:
             raise interrupted
         if self.interrupt is not None:

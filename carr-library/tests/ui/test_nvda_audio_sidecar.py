@@ -1,6 +1,8 @@
 """Portable owned-sampler lifecycle contracts; actual Windows/audio NOT_RUN."""
+from contextlib import redirect_stdout
 from hashlib import sha256
 import importlib.util
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -89,6 +91,157 @@ class SamplerTests(unittest.TestCase):
     def execute(self):
         self.make().start()
         return self.sampler.collect()
+
+    def windows_interpreters(self):
+        self.launcher = self.root / 'venv/Scripts/python.exe'
+        self.base_interpreter = self.root / 'base/python.exe'
+        for path in (self.launcher, self.base_interpreter):
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b'Synthetic interpreter identity; never executed.')
+        return SimpleNamespace(platform='win32', executable=str(self.launcher),
+                               _base_executable=str(self.base_interpreter))
+
+    def launch_actual_cli(self, argv, **kwargs):
+        """Run the real CLI schema/writer with finite synthetic Core Audio data.
+
+        The Windows redirector creates a second process: its os.getpid() is
+        different from the owned launcher's PID. A direct base executable has
+        the exact owned PID. No Windows COM or synthetic audio is executed.
+        """
+        spec = importlib.util.spec_from_file_location('nvda_sampler_actual_cli',
+            subject.ROOT / subject.SOURCES[0])
+        cli = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cli)
+        actual_sample = cli.sample_sessions
+        now = [0.0]
+        observer_pid = self.child.pid + (argv[0] == str(self.launcher.resolve()))
+        def observe(**request):
+            return dict(cli._metadata(request['selected_endpoint_id'], request['nvda_pid']),
+                        actual_native='CORE_AUDIO_SESSIONS_OBSERVED', endpoints=[],
+                        selected_endpoint_present=False)
+        def sample(**request):
+            return actual_sample(**request, clock=lambda: now[0],
+                                 sleep=lambda seconds: now.__setitem__(0, now[0] + seconds))
+        with patch.object(cli, 'observe_sessions', side_effect=observe), \
+             patch.object(cli, 'sample_sessions', side_effect=sample), \
+             patch.object(cli.os, 'getpid', return_value=observer_pid), redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(argv[6:]), 0)
+        return self.child
+
+    def test_actual_cli_windows_base_interpreter_keeps_exact_owned_pid(self):
+        identity = self.windows_interpreters()
+        self.start.side_effect = self.launch_actual_cli
+        with patch.object(subject, 'sys', identity):
+            result = self.execute()
+        self.assertEqual(result['status'], 'OBSERVED')
+        self.assertEqual(self.sampler.command[0], str(self.base_interpreter.resolve()))
+        self.assertEqual(result['diagnostic_interpreter']['selection'], 'sys._base_executable')
+        self.assertEqual(result['diagnostic_interpreter']['current_executable'], str(self.launcher.resolve()))
+        retained = json.loads((self.output / 'audio-session-samples.json').read_bytes())
+        self.assertEqual(retained['observer_pid'], result['diagnostic_pid'])
+        self.assertEqual(retained['nvda_pid'], self.nvda.pid)
+        self.assertEqual(retained['selected_endpoint_id'], ENDPOINT)
+        self.assertEqual(retained['sample_count'], 48)
+        self.assertEqual(result['audio_acceptance'], 'NOT_ESTABLISHED')
+        self.assertTrue(self.child.closed)
+
+    def test_windows_embedded_interpreter_keeps_same_owned_executable(self):
+        identity = self.windows_interpreters()
+        identity.executable = identity._base_executable
+        self.start.side_effect = self.launch_actual_cli
+        with patch.object(subject, 'sys', identity):
+            result = self.execute()
+        self.assertEqual(result['status'], 'OBSERVED')
+        self.assertEqual(self.sampler.command[0], str(self.base_interpreter.resolve()))
+        selected = result['diagnostic_interpreter']
+        self.assertEqual(selected['current_executable'], selected['executable'])
+        self.assertTrue(selected['stdlib_only'])
+        self.assertTrue(selected['isolated'])
+        self.assertFalse(selected['bytecode_writes'])
+        self.assertEqual(result['raw_report_status'], 'ADMITTED_DIAGNOSTIC_ONLY')
+        self.assertEqual(result['audio_acceptance'], 'NOT_ESTABLISHED')
+
+    def test_actual_cli_redirector_child_pid_remains_strictly_rejected(self):
+        identity = self.windows_interpreters()
+        self.start.side_effect = self.launch_actual_cli
+        with patch.object(subject, 'sys', identity):
+            sampler = self.make()
+            sampler.command[0] = str(self.launcher.resolve())
+            sampler.start()
+            result = sampler.collect()
+        self.assertEqual(result['status'], 'DIAGNOSTIC_ERROR')
+        self.assertIn('owned PID', result['collection_error'])
+        self.assertNotIn('report_file', result)
+        rejected = json.loads((self.output / result['rejected_report_file']).read_bytes())
+        self.assertNotEqual(rejected['observer_pid'], result['diagnostic_pid'])
+        self.assertEqual(result['rejected_report_status'], 'REJECTED_NOT_ADMITTED')
+        self.assertEqual(result['audio_acceptance'], 'NOT_ESTABLISHED')
+
+    def test_non_windows_keeps_current_executable_when_base_differs(self):
+        current = subject.sys.executable
+        identity = self.windows_interpreters()
+        identity.platform, identity.executable = 'linux', current
+        with patch.object(subject, 'sys', identity):
+            sampler = self.make()
+        self.assertEqual(sampler.command[0], str(Path(current).resolve(strict=True)))
+        self.assertEqual(self.evidence['diagnostic_interpreter']['selection'], 'sys.executable')
+        self.start.assert_not_called()
+
+    def test_windows_missing_base_identity_cannot_fall_back_to_redirector(self):
+        identity = self.windows_interpreters()
+        del identity._base_executable
+        with patch.object(subject, 'sys', identity), self.assertRaisesRegex(ValueError, 'absolute executable'):
+            self.make()
+        self.start.assert_not_called()
+
+    def test_rejected_binding_retains_exact_bounded_bytes_and_hash(self):
+        self.payload_changes['nvda_pid'] = 999
+        result = self.execute()
+        raw = self.sampler.output.read_bytes()
+        self.assertEqual(result['status'], 'DIAGNOSTIC_ERROR')
+        self.assertEqual(result['rejected_report_status'], 'REJECTED_NOT_ADMITTED')
+        self.assertEqual((self.output / result['rejected_report_file']).read_bytes(), raw)
+        self.assertEqual(result['raw_report_status'], 'REJECTED_NOT_ADMITTED')
+        self.assertEqual(result['raw_report_file'], result['rejected_report_file'])
+        self.assertEqual(result['rejected_report_bytes'], len(raw))
+        self.assertEqual(result['rejected_report_sha256'], sha256(raw).hexdigest())
+        self.assertLessEqual(len(raw), result['maximum_report_bytes'])
+        self.assertNotIn('sample_count', result)
+        self.assertNotIn('report_file', result)
+        self.assertEqual(result['audio_acceptance'], 'NOT_ESTABLISHED')
+
+    def test_malformed_json_is_retained_only_as_rejected_diagnostic(self):
+        raw = b'{"schema":'
+        def malformed(*args, **kwargs):
+            self.sampler.output.write_bytes(raw)
+            return self.child
+        self.start.side_effect = malformed
+        result = self.execute()
+        self.assertEqual(result['status'], 'DIAGNOSTIC_ERROR')
+        self.assertIn('JSONDecodeError', result['collection_error'])
+        self.assertEqual(result['rejected_report_status'], 'REJECTED_NOT_ADMITTED')
+        self.assertEqual((self.output / result['rejected_report_file']).read_bytes(), raw)
+        self.assertNotIn('report_file', result)
+
+    def test_existing_rejected_report_is_never_overwritten(self):
+        destination = self.output / 'audio-session-samples.json'
+        destination.write_bytes(b'Earlier rejected diagnostic.')
+        self.payload_changes['observer_pid'] = 999
+        result = self.execute()
+        self.assertEqual(destination.read_bytes(), b'Earlier rejected diagnostic.')
+        self.assertEqual(result['status'], 'DIAGNOSTIC_ERROR')
+        self.assertIn('FileExistsError', result['collection_error'])
+        self.assertIn('FileExistsError', result['rejected_report_retention_error'])
+        self.assertNotIn('rejected_report_file', result)
+
+    def test_rejected_bytes_cannot_be_read_before_family_quiescence(self):
+        sampler = self.make().start()
+        self.assertTrue(sampler.done.wait(2))
+        self.evidence['family_quiescent'] = False
+        result = sampler.collect()
+        self.assertEqual(result['status'], 'DIAGNOSTIC_ERROR')
+        self.assertIn('did not confirm shutdown', result['collection_error'])
+        self.assertFalse((self.output / 'audio-session-samples.json').exists())
 
     def test_exact_owned_command_and_retained_original_bytes(self):
         result = self.execute()

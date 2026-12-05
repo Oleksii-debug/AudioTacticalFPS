@@ -1071,6 +1071,9 @@ def exercise_reader(private, events, nvda, native, report):
     source_name = 'Повна сторінка або фрагмент тексту джерела'
     location_name = 'Поточне місце в джерелі та стан перевірки'
     previous_name = 'Попередня позиція джерела'
+    # The native BUTTON provider exposes the visible caption with its default
+    # shortcut; wx.GetName retains the separate stable command name.
+    previous_native_name = 'Попередня позиція джерела (Ctrl+PageUp)'
     library = LibraryApp(private / 'library')
     workspace = library.create_workspace('Synthetic NVDA acceptance library')
     book = library.add_text(workspace, 'Synthetic screen reader source', source)
@@ -1140,7 +1143,7 @@ def exercise_reader(private, events, nvda, native, report):
                 before = mark()
                 press(wx.WXK_TAB)
                 checkpoint('Tab reaches an announced native navigation button', before,
-                           previous_name, previous_name)
+                           previous_name, previous_native_name)
                 require(wx.Window.FindFocus() == reader.command_buttons['reader.previous'][0],
                         'Actual Tab did not focus the expected production navigation button.')
                 before = mark()

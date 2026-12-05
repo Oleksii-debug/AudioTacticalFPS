@@ -720,5 +720,123 @@ class RefreshedReaderNavigationNameTests(unittest.TestCase):
         reader.dialog.SetAcceleratorTable.assert_called_once_with(())
 
 
+class NativeNavigationCaptionTests(unittest.TestCase):
+    def oracle(self):
+        tree = ast.parse(SCRIPT.read_text(encoding='utf-8'))
+        exercise = next(node for node in tree.body
+                        if isinstance(node, ast.FunctionDef) and node.name == 'exercise_reader')
+        assignments = [node for node in exercise.body if isinstance(node, ast.Assign)
+                       and any(isinstance(target, ast.Name)
+                               and target.id in ('previous_name', 'previous_native_name')
+                               for target in node.targets)]
+        namespace = {}
+        exec(compile(ast.Module(body=assignments, type_ignores=[]), str(SCRIPT), 'exec'), namespace)
+        call, = [node for node in ast.walk(exercise) if isinstance(node, ast.Call)
+                 and isinstance(node.func, ast.Name) and node.func.id == 'checkpoint'
+                 and node.args and isinstance(node.args[0], ast.Constant)
+                 and node.args[0].value == 'Tab reaches an announced native navigation button']
+        value = lambda index: eval(compile(ast.Expression(call.args[index]), str(SCRIPT), 'eval'), namespace)
+        scenario = next(node for node in ast.walk(exercise)
+                        if isinstance(node, ast.FunctionDef) and node.name == 'scenario')
+        return SimpleNamespace(text=value(2), name=value(3), namespace=namespace, scenario=scenario)
+
+    @staticmethod
+    def native_row():
+        # Authored parser fixture matching the observed native BUTTON shape;
+        # it is not evidence that a screen reader or audio ran in this test.
+        return dict(sequence=8, kind='speech', target_pid=17,
+            focus=dict(process_id=17, hwnd=101, role='BUTTON', states=['FOCUSABLE', 'FOCUSED'],
+                       name='Попередня позиція джерела (Ctrl+PageUp)'),
+            text=['Попередня позиція джерела (Ctrl плюс Page Up)  ', 'button  '])
+
+    def test_native_caption_matches_actual_refresh_with_real_default_shortcut(self):
+        from carr_library.ui.builtin_keyboard_commands import builtin_commands
+        from carr_library.ui.command_registry import CommandRegistry
+        from carr_library.ui.keyboard_labels import command_label, interface_language
+        from carr_library.ui.reader_labels import reader_text
+
+        frame = SimpleNamespace(ui_language='uk')
+        command = next(item for item in builtin_commands() if item.command_id == 'reader.previous')
+        registry = CommandRegistry((command,))
+        state = SimpleNamespace(name=reader_text(frame, 'Previous source location'), label=None)
+        button = SimpleNamespace(GetName=lambda: state.name,
+            SetName=lambda name: setattr(state, 'name', name),
+            SetLabel=lambda label: setattr(state, 'label', label))
+        dialog = SimpleNamespace(SetAcceleratorTable=Mock())
+        adapter = SimpleNamespace(_disposed=False, _button_captions={}, _ids={'reader.previous': 901},
+            reader=SimpleNamespace(closed=False, command_buttons={'reader.previous': (button, Mock())},
+                                   dialog=dialog),
+            manager=SimpleNamespace(frame=frame, registry=registry,
+                                    shortcut=lambda identity: registry.shortcut(identity, {})))
+        path = SCRIPT.parents[1] / 'src/carr_library/ui/reading_shortcuts.py'
+        tree = ast.parse(path.read_text(encoding='utf-8'))
+        cls = next(node for node in tree.body
+                   if isinstance(node, ast.ClassDef) and node.name == 'ReaderKeyboardAdapter')
+        refresh = next(node for node in cls.body
+                       if isinstance(node, ast.FunctionDef) and node.name == 'refresh')
+        accelerator = Mock(return_value=(1, 2, 901))
+        namespace = dict(command_label=command_label, interface_language=interface_language,
+                         accelerator_tuple=accelerator)
+        exec(compile(ast.Module(body=[refresh], type_ignores=[]), str(path), 'exec'), namespace)
+        with patch.dict('sys.modules', wx=SimpleNamespace(AcceleratorTable=tuple)):
+            namespace['refresh'](adapter)
+        self.assertEqual(registry.shortcut('reader.previous', {}), 'Ctrl+PageUp')
+        self.assertEqual(state.name, 'Попередня позиція джерела')
+        self.assertEqual(state.label, 'Попередня позиція джерела (Ctrl+PageUp)')
+        self.assertNotEqual(state.name, state.label)
+        expectation = self.oracle()
+        self.assertEqual(expectation.text, state.name)
+        self.assertEqual(expectation.name, state.label)
+        accelerator.assert_called_once_with('Ctrl+PageUp', 901)
+        dialog.SetAcceleratorTable.assert_called_once_with(((1, 2, 901),))
+
+    def test_native_caption_match_keeps_exact_name_owner_freshness_and_real_speech(self):
+        expectation = self.oracle()
+        row = self.native_row()
+        find = lambda candidate: probe.spoken([candidate], 7, 17,
+                                               text=expectation.text, name=expectation.name)
+        self.assertIs(find(row), row)
+        wrong = []
+        for name in ('Попередня позиція джерела',
+                     'Попередня позиція джерела (Ctrl+PageDown)',
+                     'Наступна позиція джерела (Ctrl+PageDown)'):
+            candidate = deepcopy(row)
+            candidate['focus']['name'] = name
+            wrong.append(candidate)
+        wrong.extend(({**row, 'kind': 'focus'}, {**row, 'sequence': 7},
+                      {**row, 'target_pid': 18}, {**row, 'text': ['Наступна позиція джерела']}))
+        foreign = deepcopy(row)
+        foreign['focus']['process_id'] = 18
+        wrong.append(foreign)
+        for candidate in wrong:
+            with self.subTest(candidate=candidate):
+                self.assertIsNone(find(candidate))
+
+    def test_actual_tab_section_still_requires_the_previous_native_control(self):
+        expectation = self.oracle()
+        statements = expectation.scenario.body[0].body
+        start, = [index for index, node in enumerate(statements)
+                  if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
+                  and isinstance(node.value.func, ast.Name) and node.value.func.id == 'press'
+                  and len(node.value.args) == 1 and isinstance(node.value.args[0], ast.Attribute)
+                  and node.value.args[0].attr == 'WXK_TAB']
+        block = ast.Module(body=statements[start:start + 3], type_ignores=[])
+        button, foreign = object(), object()
+        focused = [button]
+        press = Mock()
+        row = self.native_row()
+        def checkpoint(label, after, text, name):
+            probe.require(probe.spoken([row], after, 17, text=text, name=name) is row,
+                          'The exact queued native speech is absent.')
+        namespace = dict(expectation.namespace, before=7, press=press, checkpoint=checkpoint,
+            require=probe.require, reader=SimpleNamespace(command_buttons={'reader.previous': (button, None)}),
+            wx=SimpleNamespace(WXK_TAB=9, Window=SimpleNamespace(FindFocus=lambda: focused[0])))
+        exec(compile(block, str(SCRIPT), 'exec'), namespace)
+        press.assert_called_once_with(9)
+        focused[0] = foreign
+        with self.assertRaisesRegex(AssertionError, 'expected production navigation button'):
+            exec(compile(block, str(SCRIPT), 'exec'), namespace)
+
+
 if __name__ == '__main__':
     unittest.main()
