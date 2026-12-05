@@ -177,6 +177,11 @@ def _small_manifest(root, case):
         payloads[_T5_SNAPSHOT + 'pytorch_model.bin'] = payloads.pop(_T5_SNAPSHOT + 'model.safetensors')
     elif case == 'legacy_tokenizer':
         del payloads[_T5_SNAPSHOT + 'tokenizer.json']
+    elif case == 'two_snapshots':
+        second = _T5_PREFIX + 'snapshots/' + 'a' * 40 + '/'
+        for name, data in list(payloads.items()):
+            if name.startswith(_T5_SNAPSHOT):
+                payloads[second + name[len(_T5_SNAPSHOT):]] = data
     (root / 'hf-cache').mkdir(parents=True, exist_ok=True)
     for name, data in payloads.items():
         path = root / name
@@ -239,3 +244,27 @@ def test_reviewed_small_checks_cancellation_during_encoder_preflight(tmp_path, m
         return calls >= 3
     with pytest.raises(InterruptedError, match='text-encoder preflight'):
         music._music_profile(manifest, 'musicgen', cancelled)
+
+
+def test_reviewed_small_ref_changed_to_other_installed_snapshot(tmp_path, monkeypatch):
+    manifest = _small_manifest(tmp_path / 'model', 'two_snapshots')
+    manifest.verify(require_complete=True)
+    ref = manifest.asset(_T5_PREFIX + 'refs/main')
+    ref.write_bytes(b'a' * 40)
+    monkeypatch.setattr(music, '_binary', lambda path: path)
+    with pytest.raises(music.ModelManifestError, match='reference changed after verification'):
+        music._music_profile(manifest, 'musicgen')
+    ref.write_bytes(_T5_REVISION.encode('ascii'))
+    music._music_profile(manifest, 'musicgen')
+
+
+def test_reviewed_small_cancel_after_selector_read(tmp_path):
+    manifest = _small_manifest(tmp_path / 'model', 'valid')
+    calls = 0
+    def cancelled():
+        nonlocal calls
+        calls += 1
+        return calls >= 2
+    with pytest.raises(InterruptedError, match='text-encoder preflight'):
+        music._musicgen_small_text_encoder(manifest, cancelled)
+    assert calls == 2
