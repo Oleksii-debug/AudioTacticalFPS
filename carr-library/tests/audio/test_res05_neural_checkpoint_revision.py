@@ -49,6 +49,20 @@ def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revi
     assert state['settings_sha256']==settings_hash(state['settings'])
     assert state['chunks']['0']['sha256']==original_digest
     assert len(calls)==1 and calls[0][1] is None
+    if engine in ('musicgen', 'ace-step'):
+        assert state['settings']['neural_cache_environment_revision'] == 1
+        legacy = json.loads(original)
+        del legacy['settings']['neural_cache_environment_revision']
+        legacy['settings_sha256'] = settings_hash(legacy['settings'])
+        state_path.write_text(json.dumps(legacy), encoding='utf-8')
+        old_bytes = state_path.read_bytes()
+        with pytest.raises(ValueError, match='another score'):
+            music._render_music(target, **options)
+        assert not target.exists() and len(calls) == 1
+        assert digest(part) == original_digest and state_path.read_bytes() == old_bytes
+        state_path.write_bytes(original)
+    else:
+        assert 'neural_cache_environment_revision' not in state['settings']
     if engine=='musicgen':
         assert state['settings']['musicgen_context_revision']==1
         legacy=json.loads(original)

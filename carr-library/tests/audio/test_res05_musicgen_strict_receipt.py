@@ -57,6 +57,12 @@ def run_chunk(monkeypatch,tmp_path,reply,case=None):
     out=tmp_path/'out.wav';(tmp_path/'out.neural.wav').write_bytes(b'untouched sibling')
     profile=SimpleNamespace(root=root,files=(),settings={'source_revision':music.MUSICGEN_SOURCE,'python':'python.exe','device':'cpu'},asset=lambda name:root/name)
     (root/'python.exe').write_bytes(b'synthetic worker placeholder')
+    # A caller's cache selectors must not redirect the verified model worker.
+    aliases = ('HF_HOME', 'HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE', 'TRANSFORMERS_CACHE',
+               'PYTORCH_TRANSFORMERS_CACHE', 'PYTORCH_PRETRAINED_BERT_CACHE',
+               'HF_MODULES_CACHE', 'HF_ASSETS_CACHE', 'HUGGINGFACE_ASSETS_CACHE', 'HF_XET_CACHE')
+    for key in aliases:
+        monkeypatch.setenv(key, str(tmp_path / 'outside-cache'))
     calls=[];stopped=False
     def run(command,**kwargs):
         nonlocal stopped
@@ -64,7 +70,17 @@ def run_chunk(monkeypatch,tmp_path,reply,case=None):
         if 'data' in kwargs:
             request=json.loads(kwargs['data']);raw=Path(request['output'])
             assert raw.parent!=tmp_path and request['previous'] is None
-            assert kwargs['env']['HF_HOME']==str(root/'hf-cache')
+            env = kwargs['env']
+            cache = root / 'hf-cache'
+            assert env['HF_HOME'] == str(cache)
+            for key in ('HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE', 'TRANSFORMERS_CACHE',
+                        'PYTORCH_TRANSFORMERS_CACHE', 'PYTORCH_PRETRAINED_BERT_CACHE'):
+                assert env[key] == str(cache / 'hub')
+            for key, leaf in (('HF_MODULES_CACHE', 'modules'), ('HF_ASSETS_CACHE', 'assets'),
+                              ('HUGGINGFACE_ASSETS_CACHE', 'assets'), ('HF_XET_CACHE', 'xet')):
+                assert env[key] == str(cache / leaf)
+            assert all(env[key] != str(tmp_path / 'outside-cache') for key in aliases)
+            assert __import__('os').environ['HF_HUB_CACHE'] == str(tmp_path / 'outside-cache')
             assert request['duration']==1.0 and request['seed']==17
             with wave.open(str(raw),'wb') as stream:
                 stream.setparams((1,2,8000,0,'NONE','not compressed'))
