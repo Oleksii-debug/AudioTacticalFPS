@@ -19,8 +19,10 @@ from .translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, LOCAL_SCHEMA, MAX_CACHE_BYTES,
     QWEN_SCHEMA, QWEN_CACHE_SCHEMA, profile_splitter,
     MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job,
-    allocations, approval_from_dict, rendered_translation, split_text, text_hash, validate_language_cache)
-from .translation_structure import parts_and_mask, structure_hash, validate_structure, export_structure
+    allocations, approval_from_dict, rendered_translation, split_text, text_hash, validate_language_cache,
+    translation_chunk_boundaries)
+from .translation_structure import (parts_and_mask, structure_hash, validate_structure, export_structure,
+                                    join_translation_chunks, missing_chunk_separator)
 from ..ingest.writer_guard import exclusive_writer
 from ..providers import (
     BudgetLedger, GoogleTranslationRequest, JobApproval, ProfileStore, ProviderError,
@@ -388,6 +390,14 @@ class TranslationService:
             job['status'] = 'running'
             self.jobs.save(job)
             try:
+                # The published derivative includes exact source whitespace restored
+                # at artificial seams. Count the accepted prefix once on reopen,
+                # then account for each new seam before committing its receipt.
+                # This must not change provider response bytes or retry authority.
+                boundaries = translation_chunk_boundaries(job, cancelled=cancelled)
+                prefix = [row['text'] for row in job['receipts']]
+                output_size = len(join_translation_chunks(parts[:len(prefix)], prefix,
+                                                          boundaries=boundaries, cancelled=cancelled))
                 for index in range(len(job['receipts']), len(parts)):
                     if cancelled():
                         job['status'] = 'paused'
@@ -425,7 +435,12 @@ class TranslationService:
                     if is_advanced_job(job):
                         row.update(reported_model=result['reported_model'] if mask[index] else None,
                                    glossary=result['glossary'] if mask[index] else None)
-                    if sum(len(item['text']) for item in job['receipts']) + len(row['text']) > MAX_OUTPUT_CHARACTERS:
+                    separator = ''
+                    if index and index not in boundaries:
+                        separator = missing_chunk_separator(parts[index - 1], chunk,
+                                                            job['receipts'][-1]['text'], row['text'])
+                    output_size += len(separator) + len(row['text'])
+                    if output_size > MAX_OUTPUT_CHARACTERS:
                         raise ValueError('The accepted output exceeds the translation storage budget. Do not repeat this request.')
                     job['receipts'].append(row)
                     job['pending'] = None
