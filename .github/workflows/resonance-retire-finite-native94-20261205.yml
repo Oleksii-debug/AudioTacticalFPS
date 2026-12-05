@@ -1,0 +1,57 @@
+name: Retire superseded native snapshot diagnostic
+
+on:
+  push:
+    branches:
+      - 'evidence/retire-finite-native94-20261205'
+
+permissions:
+  contents: read
+
+# This isolated operational control has no product qualification claim.
+# Retire only obsolete diagnostic47574765744 on exact pre-repair source169e4705.
+# Its SHA-specific group excludes current owner c362 and current CARR aacc.
+# Current owner selects whole updated27 snapshot and original70 fixture modules.
+# Allocation is not native PASS; actual current-owner acceptance remains required.
+# Terminal or changed targets are omitted; no replacement or second activation.
+# A later step cannot guard admission-time cancellation: primary group/run/job
+# checks are performed immediately before creating this branch, with receipts.
+concurrency:
+  group: resonance-finite-native94-retirement-${{ github.run_id }}-${{ github.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  retire:
+    name: Retire obsolete active run ${{ matrix.run_id }}
+    if: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-native94-20261205' && github.run_attempt == 1 && github.event.created == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"run_id":47574765744,"source":"169e47050b45dc9e75ebfb4444a7b5e009c8b12d","group":"res15-owner-native-70-24-169e47050b45dc9e75ebfb4444a7b5e009c8b12d","keeper_run":47579430698}]
+    concurrency:
+      group: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-native94-20261205' && github.run_attempt == 1 && github.event.created == true && matrix.group || format('resonance-native94-retirement-inert-{0}-{1}-{2}', github.run_id, github.run_attempt, matrix.run_id) }}
+      cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-native94-20261205' && github.run_attempt == 1 && github.event.created == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Record ordinary retirement request without a product PASS
+        shell: bash
+        env:
+          RETIRED_RUN: ${{ matrix.run_id }}
+          RETIRED_SOURCE: ${{ matrix.source }}
+          PRESERVED_RUN: ${{ matrix.keeper_run }}
+          PRESERVED_SOURCE: c36269a6d02db726fda0b03150ab6b9961c232fd
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          print(json.dumps({
+              "operation": "ordinary same-group cancellation request",
+              "target_run": int(os.environ["RETIRED_RUN"]),
+              "target_source": os.environ["RETIRED_SOURCE"],
+              "preserved_run": int(os.environ["PRESERVED_RUN"]),
+              "preserved_source": os.environ["PRESERVED_SOURCE"],
+              "qualification_claim": "none",
+              "completion": "requires independent original-run status readback"
+          }), flush=True)
+          PY
