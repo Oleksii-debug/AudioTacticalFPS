@@ -44,30 +44,39 @@ def require(condition, message):
 
 
 def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def tone(path, frequency, frames=5700):
     with wave.open(str(path), 'wb') as output:
         output.setparams((1, 2, RATE, frames, 'NONE', 'not compressed'))
-        output.writeframes(b''.join(
-            struct.pack('<h', round(5000 * math.sin(i * frequency * math.tau / RATE)
-                                    * min(i / 120, (frames - i) / 120, 1)))
-            for i in range(frames)))
+        for start in range(0, frames, 4096):
+            output.writeframesraw(b''.join(
+                struct.pack('<h', round(5000 * math.sin(i * frequency * math.tau / RATE)
+                                        * min(i / 120, (frames - i) / 120, 1)))
+                for i in range(start, min(start + 4096, frames))))
 
 
 class SyntheticVoice:
-    def __init__(self):
+    def __init__(self, *, frames=5700):
         self.calls = []
+        self.frames = frames
 
     def cache_identity(self, voice):
-        return {'synthetic_text_keyed_tone': 2, 'voice': voice}
+        identity = {'synthetic_text_keyed_tone': 2, 'voice': voice}
+        if self.frames != 5700:
+            identity['frames'] = self.frames
+        return identity
 
     def synthesize(self, text, output, *, voice, language, **kwargs):
         self.calls.append((voice, language, text))
         key = json.dumps([voice, language, text], ensure_ascii=False).encode('utf-8')
         frequency = 300 + int.from_bytes(hashlib.sha256(key).digest()[:4], 'big') % 1200
-        tone(output, frequency)
+        tone(output, frequency, self.frames)
         return output
 
 
@@ -154,10 +163,10 @@ def verify_srt_cues(document, lines, rate):
         require(rows[2] == payload, 'SRT role or spoken text mismatch')
 
 
-def verify_reaction_pcm(source, stem, total_frames):
+def verify_reaction_pcm(source, stem, total_frames, *, max_frames=1000000):
     """Independent PCM oracle for the fixed 0.25 s, -12 dB centered fixture clip."""
     start, count = 2000, 1040
-    require(start + count <= total_frames <= 1000000, 'Reaction fixture geometry mismatch')
+    require(start + count <= total_frames <= max_frames, 'Reaction fixture geometry mismatch')
     with wave.open(str(source), 'rb') as audio:
         require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
                 == (RATE, 1, 2, count), 'Reaction input PCM geometry mismatch')
@@ -213,7 +222,7 @@ def verify_chapter_pcm(folder, chapters, rate):
 
 def verify_output(result, expected_text, ffmpeg, *, chapter_count=2,
                   profiles=SHORT_PROFILES, language_overrides=SHORT_LANGUAGE_OVERRIDES,
-                  expected_roles=SHORT_ROLES):
+                  expected_roles=SHORT_ROLES, max_frames=1000000):
     folder = Path(result['output']).parent
     require(result['status'] == 'complete', 'Production did not complete')
     require(Path(result['output']).name == 'master.mp3', 'MP3 was not selected')
@@ -268,7 +277,7 @@ def verify_output(result, expected_text, ffmpeg, *, chapter_count=2,
                   if label in ('Clip track: sfx', 'Clip track: sfx (pre-master)')]
     require(len(candidates) == 1 and candidates[0] in result['stem_names'],
             'Reaction stem routing mismatch')
-    verify_reaction_pcm(source, folder / candidates[0], master.frames)
+    verify_reaction_pcm(source, folder / candidates[0], master.frames, max_frames=max_frames)
     subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i',
                     str(folder / 'master.mp3'), '-f', 'null', '-'],
                    check=True, timeout=60)
