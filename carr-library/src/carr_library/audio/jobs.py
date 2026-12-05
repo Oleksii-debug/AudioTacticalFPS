@@ -73,7 +73,7 @@ def file_identity(info):
 
 
 @contextmanager
-def verified_reader(path, *, expected_identity=None):
+def verified_reader(path, *, expected_identity=None, expected_change_time=None):
     from ..native_file_metadata import stream_change_time
     before = file_identity(regular_file(path))
     if expected_identity is not None and before != expected_identity:
@@ -82,6 +82,8 @@ def verified_reader(path, *, expected_identity=None):
         if file_identity(os.fstat(stream.fileno())) != before:
             raise RuntimeError('An audio input changed while it was being opened.')
         native_before = stream_change_time(stream)
+        if expected_change_time is not None and native_before != expected_change_time:
+            raise RuntimeError('An audio input changed before its content was opened.')
         yield stream
         if (stream_change_time(stream) != native_before
                 or file_identity(os.fstat(stream.fileno())) != before
@@ -89,9 +91,10 @@ def verified_reader(path, *, expected_identity=None):
             raise RuntimeError('An audio input changed while it was being read. Restart the production.')
 
 
-def sha256_file(path, *, cancelled=lambda: False, expected_identity=None):
+def sha256_file(path, *, cancelled=lambda: False, expected_identity=None, expected_change_time=None):
     check_cancelled(cancelled)
-    with verified_reader(path, expected_identity=expected_identity) as stream:
+    with verified_reader(path, expected_identity=expected_identity,
+                         expected_change_time=expected_change_time) as stream:
         # A later fstat must not enlarge an already admitted read allowance.
         size = expected_identity[2] if expected_identity is not None else os.fstat(stream.fileno()).st_size
         result = _sha256_stream(stream, size, cancelled=cancelled)

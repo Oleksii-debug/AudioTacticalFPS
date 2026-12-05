@@ -291,6 +291,8 @@ class AssistantService:
 
     def _artifacts(self, result, scope, cancelled):
         from ..audio.jobs import file_identity, regular_file, sha256_file
+        from ..audio.paths import filename_component
+        from ..native_file_metadata import path_change_time
 
         def check_stopped():
             if cancelled():
@@ -319,19 +321,23 @@ class AssistantService:
             seen.add(path)
             # Distinct read-only render/cache artifacts may be intentional hard links.
             # Bind the byte budget to the same file identity that is hashed.
+            filename_component(path.name)
+            native_before = path_change_time(path)
             info = regular_file(path)
             total += info.st_size
             if total > scope.max_bytes:
                 raise ValueError('Produced artifacts exceed the approved byte budget.')
             identity = file_identity(info)
-            checksum = sha256_file(path, cancelled=check_stopped, expected_identity=identity)
-            snapshots.append((path, identity))
+            checksum = sha256_file(path, cancelled=check_stopped, expected_identity=identity,
+                                   expected_change_time=native_before)
+            snapshots.append((path, identity, native_before))
             records.append({'path': str(path), 'size': info.st_size, 'sha256': checksum})
         check_stopped()
         # The last stop probe or verification of a later file may have changed
         # an earlier file. Do not invoke external callbacks after this sweep.
-        for path, identity in snapshots:
-            if file_identity(regular_file(path)) != identity:
+        for path, identity, native_before in snapshots:
+            if (file_identity(regular_file(path)) != identity
+                    or path_change_time(path) != native_before):
                 raise PermissionError('A verified assistant artifact changed before acceptance.')
         return records
 

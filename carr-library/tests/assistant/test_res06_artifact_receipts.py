@@ -175,12 +175,20 @@ def test_artifact_budgets(setup, condition):
 
 @pytest.mark.parametrize('mutation', ['replace-same-size','grow','truncate','overwrite-restored-mtime'])
 def test_bind_budget_and_digest_to_one_file_identity(setup, monkeypatch, mutation):
-    if mutation == 'overwrite-restored-mtime' and os.name == 'nt':
-        pytest.skip('Pre-open same-size writes with restored mtime need separate native Windows qualification.')
     _, _, output, _ = setup
     path = create(output, data=b'1234')
     real = jobs.regular_file
     changed = False
+
+    if mutation == 'overwrite-restored-mtime' and os.name != 'nt':
+        # Exercise Windows creation-time stat semantics on POSIX too. Native
+        # Windows keeps its actual path/descriptor ChangeTime queries below.
+        from carr_library import native_file_metadata
+        monkeypatch.setattr(jobs, 'identity_timestamp_ns', lambda info: 1)
+        monkeypatch.setattr(native_file_metadata, 'path_change_time',
+                            lambda path: 1 + int(changed), raising=False)
+        monkeypatch.setattr(native_file_metadata, 'stream_change_time',
+                            lambda stream: 1 + int(changed))
 
     def mutate_after_first_stat(candidate):
         nonlocal changed
@@ -203,6 +211,34 @@ def test_bind_budget_and_digest_to_one_file_identity(setup, monkeypatch, mutatio
     with pytest.raises((RuntimeError, ValueError)):
         collect(setup, [str(path)], scope=Scope(output_root=output, max_bytes=4))
     assert changed
+
+    if mutation == 'overwrite-restored-mtime':
+        # A final Stop query can mutate a file after its digest was returned.
+        # Keep the original file identity and byte budget unchanged here too.
+        monkeypatch.setattr(jobs, 'regular_file', real)
+        changed = False
+        digest_returned = False
+        original_digest = jobs.sha256_file
+
+        def finish_digest(*args, **kwargs):
+            nonlocal digest_returned
+            result = original_digest(*args, **kwargs)
+            digest_returned = True
+            return result
+
+        def mutate_at_final_stop():
+            nonlocal changed
+            if digest_returned and not changed:
+                before = path.stat()
+                path.write_bytes(b'5678')
+                os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+                changed = True
+            return False
+
+        monkeypatch.setattr(jobs, 'sha256_file', finish_digest)
+        with pytest.raises(PermissionError, match='changed before acceptance'):
+            collect(setup, [str(path)], cancelled=mutate_at_final_stop)
+        assert changed
 
 
 @pytest.mark.parametrize('kind', ['no-files','empty-file','nonempty','two-files'])

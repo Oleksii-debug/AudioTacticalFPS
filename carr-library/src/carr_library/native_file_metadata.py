@@ -34,6 +34,38 @@ def _windows_file_api():
     return create, query, close
 
 
+def _handle_change_time(handle):
+    _, query, _ = _windows_file_api()
+    basic = _WindowsFileBasicInfo()
+    if not query(handle, 0, ctypes.byref(basic), ctypes.sizeof(basic)):
+        raise ctypes.WinError(ctypes.get_last_error())
+    if basic.FileAttributes & (0x400 | 0x10) or basic.ChangeTime <= 0:
+        raise ValueError('The selected input has no usable regular-file change time.')
+    return basic.ChangeTime
+
+
+def path_change_time(path):
+    """Pin Windows write freshness before the caller's first stat/content open."""
+    if os.name != 'nt':
+        return None
+    create, _, close = _windows_file_api()
+    # Read attributes only, preserve ordinary sharing, and do not follow a
+    # final-component reparse point. The caller retains its path-scope checks.
+    handle = create(os.fspath(path), 0x80, 0x7, None, 3, 0x00200000, None)
+    if handle in (None, ctypes.c_void_p(-1).value):
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        changed = _handle_change_time(handle)
+    except BaseException as exc:
+        if not close(handle):
+            exc.add_note('The native metadata handle could not be closed: '
+                         + str(ctypes.WinError(ctypes.get_last_error())))
+        raise
+    if not close(handle):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return changed
+
+
 def stream_change_time(stream):
     """Retain native write freshness without reopening or closing this stream.
 
@@ -44,11 +76,4 @@ def stream_change_time(stream):
     if os.name != 'nt':
         return None
     import msvcrt
-    _, query, _ = _windows_file_api()
-    basic = _WindowsFileBasicInfo()
-    if not query(msvcrt.get_osfhandle(stream.fileno()), 0,
-                 ctypes.byref(basic), ctypes.sizeof(basic)):
-        raise ctypes.WinError(ctypes.get_last_error())
-    if basic.FileAttributes & (0x400 | 0x10) or basic.ChangeTime <= 0:
-        raise ValueError('The selected input has no usable regular-file change time.')
-    return basic.ChangeTime
+    return _handle_change_time(msvcrt.get_osfhandle(stream.fileno()))
