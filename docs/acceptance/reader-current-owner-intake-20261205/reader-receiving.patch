@@ -1,0 +1,56 @@
+--- a/prepare_successor_controls.py
++++ b/prepare_successor_controls.py
+@@ -50,9 +50,14 @@
+     'carr-library/src/carr_library/assistant/service.py',
+     'carr-library/tests/assistant/test_res06_artifact_receipts.py',
+     'carr-library/tests/assistant/test_res06_cross_receipt.py',
++    'carr-library/tests/reader/test_res02_desk_admission.py',
+ ))
+ REQUIRED_SOURCE_PATHS = FINITE_SOURCE_PATHS
+ CROSS_MODULE = 'tests/assistant/test_res06_cross_receipt.py'
++# Already served by the inherited installed integrity route; outside the 318 collection.
++READER_MODULE = 'tests/reader/test_res02_desk_admission.py'
++READER_BEFORE = 'c4a752f5f98cb64c67e2177ab4b0d8cf11298a58'
++READER_AFTER = '3cb27ed6d75e744f0026d1299a78d5dfae654b6f'
+ SOURCE_JOBS2_REVIEW_SHA256 = 'a5bbb7228bd2d8dd20c98e2b20e8fa7b9009f12a887aad268e836533bbc40fe9'
+ FINITE_POSIX_MODULES = (
+     'tests/assistant/test_res06_artifact_receipts.py',
+@@ -200,6 +205,12 @@
+     return result
+ 
+ 
++def require_reader_fixture(before, after):
++    path = 'carr-library/' + READER_MODULE
++    require((before.get(path), after.get(path)) == (READER_BEFORE, READER_AFTER),
++            'Only the exact qualified Reader fixture correction is admitted')
++
++
+ def validate_source_delta(repo, source, manifest_path):
+     raw = manifest_path.read_bytes()
+     manifest = json.loads(raw)
+@@ -207,6 +218,7 @@
+             and manifest.get('base') == PREDECESSOR and manifest.get('source') == source,
+             'Finite reviewed delta manifest identity differs')
+     before, after = tree(repo, PREDECESSOR), tree(repo, source)
++    require_reader_fixture(before, after)
+     require(set(before) == set(after), 'This finite repair must retain the complete source path inventory')
+     delta = {p: {'before': before[p], 'after': after[p]} for p in sorted(after) if before[p] != after[p]}
+     require(set(delta) == REQUIRED_SOURCE_PATHS
+@@ -223,14 +235,15 @@
+     require(not extra_modules, 'No optional feature/module intake is admitted by this finite repair')
+     original = original_inventory()
+     before, after = tree(repo, PREDECESSOR), tree(repo, source)
++    require_reader_fixture(before, after)
+     changed = sorted(p.removeprefix('carr-library/') for p in after
+         if p.startswith('carr-library/tests/') and p.endswith('.py')
+         and Path(p).name.startswith('test_') and before.get(p) != after[p])
+     needed = sorted(set(original['requested_modules']) | {CROSS_MODULE})
+     require(len(needed) == 318 and CROSS_MODULE not in original['requested_modules'],
+             'Finite cross-receipt whole-module addition changed')
+-    require(changed == ['tests/assistant/test_res06_artifact_receipts.py', CROSS_MODULE],
+-            'Only the reviewed two existing test-file changes are admitted')
++    require(changed == ['tests/assistant/test_res06_artifact_receipts.py', CROSS_MODULE, READER_MODULE],
++            'Only the reviewed two test changes and exact qualified Reader fixture are admitted')
+     return [CROSS_MODULE], needed, changed
+ 
+ 

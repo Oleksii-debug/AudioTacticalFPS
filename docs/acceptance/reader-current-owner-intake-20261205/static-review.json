@@ -1,0 +1,74 @@
+{
+  "schema": "reader-exact-fixture-receiving-patch/1",
+  "status": "PREPARED_LOCAL_ONLY",
+  "baseline_path": "/workspace/scratch/40ce2d5a1198/final-owner-995d-successor-preparation/control-preparation/prepare_successor_controls.py",
+  "baseline": {
+    "bytes": 39235,
+    "sha256": "27780b865396bd6daf6c3bb6baf9744f8284a33386166a6f4beb62b6577ae798"
+  },
+  "candidate": {
+    "bytes": 39931,
+    "sha256": "b80d55aa8f091f33b1ed9fe36225872a0edff08ebcd55896d26d94a7a503545d",
+    "blob": "c7210ea716b737dc819c8468d5934fe9d892b537"
+  },
+  "patch": {
+    "bytes": 3016,
+    "sha256": "5bc8190c7c70970797b963941b6c6ac8124f63334a14e168a9af0a6c7ddf466a"
+  },
+  "exact_inverse": true,
+  "changed_existing_functions": [
+    "validate_source_delta",
+    "planned_modules"
+  ],
+  "added_function": "require_reader_fixture",
+  "all_other_functions_AST_unchanged": [
+    "build_binding",
+    "build_runner",
+    "historical_components",
+    "main",
+    "module_tokens",
+    "original_inventory",
+    "predecessor_inputs",
+    "prepare",
+    "readonly_history_review",
+    "renamed"
+  ],
+  "selected_collection": {
+    "modules": 318,
+    "nodes": 12703,
+    "unchanged": true
+  },
+  "focused": {
+    "modules": 69,
+    "nodes": 3441,
+    "unchanged": true
+  },
+  "ordinary_route_changes": false,
+  "integrity_route_changes": false,
+  "budget_or_history_changes": false,
+  "author_files_edited": false,
+  "source_owner_composition": "NOT_RUN",
+  "tests": "NOT_RUN",
+  "native_execution": "NOT_RUN",
+  "remote_changes": [],
+  "all_other_top_level_ASTs_unchanged": true,
+  "reader_fixture": {
+    "path": "carr-library/tests/reader/test_res02_desk_admission.py",
+    "before_blob": "c4a752f5f98cb64c67e2177ab4b0d8cf11298a58",
+    "after_blob": "3cb27ed6d75e744f0026d1299a78d5dfae654b6f",
+    "donor": "5e9d161909c7ce3b96195825da8d0dbb55b18788",
+    "old_bytes": 6761,
+    "new_bytes": 6830,
+    "donor_sha256": "7ada393e93bb08e492359f4e8bf70db19f3be89681b2fb0c92678e08f7f5de47",
+    "new_native_qualification": "NOT_RUN",
+    "existing_route": "unchanged16-module installed integrity list, jobs1"
+  },
+  "refusal_preservation": {
+    "required_source_delta": "exact four paths",
+    "reader_preimage_and_postimage": "exact two Git blobs checked by planner and delta validator",
+    "changed_tests": "exact artifact + cross + Reader list; every other added/changed test rejected",
+    "no_extra_modules": "unchanged refusal",
+    "no_final_source_id_or_control_composition": true
+  },
+  "baseline_still_current": true
+}
