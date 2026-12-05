@@ -1,0 +1,57 @@
+name: Retire five superseded CARR Windows checks
+
+on:
+  push:
+    branches:
+      - 'evidence/retire-finite-carr5-20261205'
+
+permissions:
+  contents: read
+
+# This isolated operational control has no product qualification claim.
+# Exactly five former keeper runs were reassessed after later J/aacc keepers existed.
+# Exact old-SHA groups exclude source-component, owner, consumer and native gates.
+# Protected3045, original finite227 a732 keeper, selected J and current aacc stay excluded.
+# Preparation is bound to aaccdd5f; each target has three unassigned queued jobs.
+# The already retired18 and separately owned8 active targets are excluded.
+# A later step cannot guard admission-time cancellation: primary group/run/job
+# checks are performed immediately before creating this branch, with receipts.
+concurrency:
+  group: resonance-finite-carr5-retirement-${{ github.run_id }}-${{ github.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  retire:
+    name: Retire obsolete CARR run ${{ matrix.run_id }}
+    if: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-carr5-20261205' && github.run_attempt == 1 && github.event.created == true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"run_id":47577305150,"source":"f4c09b76724ea8da53909b18112311938c4cdea5","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-f4c09b76724ea8da53909b18112311938c4cdea5","keeper_run":47578124931},{"run_id":47574731142,"source":"41287d861d2d4c62085d4d04096d5d8a7d818eef","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-41287d861d2d4c62085d4d04096d5d8a7d818eef","keeper_run":47578124931},{"run_id":47577829265,"source":"19f8696cfde1d7a396ce3fbb521eeed25a72feb9","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-19f8696cfde1d7a396ce3fbb521eeed25a72feb9","keeper_run":47578124931},{"run_id":47574629630,"source":"fc57908e408d77ae2bdd476b203c1a52a0e214ab","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-fc57908e408d77ae2bdd476b203c1a52a0e214ab","keeper_run":47578124931},{"run_id":47574599146,"source":"267a714deb0e7a519f411ccb3de1e6466c85415d","group":"carr-windows-Oleksii-debug/AudioTacticalFPS-267a714deb0e7a519f411ccb3de1e6466c85415d","keeper_run":47578124931}]
+    concurrency:
+      group: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-carr5-20261205' && github.run_attempt == 1 && github.event.created == true && matrix.group || format('resonance-carr5-retirement-inert-{0}-{1}-{2}', github.run_id, github.run_attempt, matrix.run_id) }}
+      cancel-in-progress: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref_name == 'evidence/retire-finite-carr5-20261205' && github.run_attempt == 1 && github.event.created == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Record ordinary retirement request without a product PASS
+        shell: bash
+        env:
+          RETIRED_RUN: ${{ matrix.run_id }}
+          RETIRED_SOURCE: ${{ matrix.source }}
+          PRESERVED_RUN: ${{ matrix.keeper_run }}
+          PRESERVED_SOURCE: aaccdd5f63ea6331143737bdf7e7168035bfd9b9
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          print(json.dumps({
+              "operation": "ordinary same-group cancellation request",
+              "target_run": int(os.environ["RETIRED_RUN"]),
+              "target_source": os.environ["RETIRED_SOURCE"],
+              "preserved_run": int(os.environ["PRESERVED_RUN"]),
+              "preserved_source": os.environ["PRESERVED_SOURCE"],
+              "qualification_claim": "none",
+              "completion": "requires independent original-run status readback"
+          }), flush=True)
+          PY
