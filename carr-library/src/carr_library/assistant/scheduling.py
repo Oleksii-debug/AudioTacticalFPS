@@ -247,10 +247,12 @@ class ScheduleSession:
             schedule.update(state='dispatching', started=timestamp(current), finished=None,
                             message='A single scheduled attempt was admitted; completion is not yet confirmed.')
 
-    def tick(self, *, cancelled=lambda: False, progress=None):
+    def tick(self, *, cancelled=lambda: False, content_cancelled=None, progress=None):
         """Run at most one due approved job, through the caller's ordinary worker."""
         if not callable(cancelled):
             raise TypeError('A cancellation callback is required.')
+        from ..audio.media_conversion import _cancellation_queries
+        _, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
         with self._lock:
             if self._closed.is_set() or self._running is not None or cancelled():
                 return None
@@ -272,6 +274,8 @@ class ScheduleSession:
                 return self.manager._expire(identity, expected, current)
             return self.manager.service.run(identity, _schedule_ticket=ticket,
                 cancelled=lambda: self._closed.is_set() or ticket.cancelled.is_set() or cancelled(),
+                content_cancelled=lambda: (self._closed.is_set() or ticket.cancelled.is_set()
+                                           or content_cancelled()),
                 progress=progress)
         except (OSError, ValueError, RuntimeError) as error:
             return JobReport(identity, 'attention', 0, 0, (),
