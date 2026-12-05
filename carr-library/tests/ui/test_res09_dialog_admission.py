@@ -7,6 +7,7 @@ from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
 from unittest.mock import Mock
+from uuid import uuid4
 
 import pytest
 import carr_library
@@ -33,7 +34,8 @@ def harness(frame, service, current_job):
     chooser = Mock()
     chooser.ShowModal.return_value = 1
     chooser.GetSelection.return_value = 0
-    wx = SimpleNamespace(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser))
+    wx = SimpleNamespace(ID_OK=1, NOT_FOUND=-1, SingleChoiceDialog=Mock(return_value=chooser),
+                         DirDialog=Mock(return_value=chooser))
     dialog = Mock()
     profiles = [SimpleNamespace(fingerprint='fp', provider='qwen-translation-local')]
     t = lambda message, **kwargs: message.format(**kwargs)
@@ -48,17 +50,20 @@ def harness(frame, service, current_job):
         return busy, current_job, controller.reviewed
     def languages_state():
         return source_codes, target_codes
+    def stopped():
+        return cancel.is_set()
     def close():
         nonlocal alive
         alive = False
         cancel.set()
-    return SimpleNamespace(begin=begin, jobs=jobs, state=state, close=close, cancel=cancel,
+    return SimpleNamespace(begin=begin, jobs=jobs, charges=charges, export=export, state=state, close=close, cancel=cancel,
         report=report, controls=controls, chooser=chooser, selected=selected, rate=rate,
         rendered=rendered_translation, languages_state=languages_state, load_languages=load_languages,
         source=source, target=target, provider=provider, job_title=job_title, glossary=glossary,
         result_view=result_view, budget=budget)
 ''').body[0]
-    factory.body[-1:-1] = [helpers['begin'], helpers['jobs'], helpers['load_languages']]
+    factory.body[-1:-1] = [helpers[name] for name in ('begin', 'jobs', 'load_languages',
+                            'charges', 'export', 'scope_current') if name in helpers]
     namespace = dict(globals())
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])), str(path), 'exec'), namespace)
     return namespace['harness'](frame, service, current_job)
@@ -75,7 +80,8 @@ def scenario(tmp_path):
     frame.run_job = Mock(side_effect=start)
     result = dict(id='new-job', title='Книга', status='paused', completed=1, total=2, target='en')
     job = dict(title='Книга', source_language='uk', target_language='en', source_text='Ґанок 123', receipts=[{'text':'Porch 123'}], approval=dict(profile_fingerprint='fp',budget_micros=0),profile=dict(name='Local',endpoint='http://127.0.0.1:5000'))
-    service = SimpleNamespace(root=tmp_path, list=Mock(return_value=[result]), jobs=SimpleNamespace(load=Mock(return_value=job)))
+    service = SimpleNamespace(root=tmp_path, list=Mock(return_value=[result]), jobs=SimpleNamespace(load=Mock(return_value=job)),
+                              charge_report=Mock(return_value={'cost': 0}), export=Mock(return_value={'path': 'new'}))
     return frame, service, captured
 
 
@@ -227,3 +233,90 @@ def test_qwen_with_language_inventory_selects_valid_indices(scenario):
     assert h.languages_state() == (['en', 'uk'], ['en', 'uk'])
     h.source.SetSelection.assert_called_once_with(0)
     h.target.SetSelection.assert_called_once_with(1)
+
+
+def switch_scope(frame, service, kind):
+    if kind == 'identity':
+        frame.library = SimpleNamespace(root=service.root)
+    elif kind == 'root':
+        frame.library.root = service.root / 'other'
+    else:
+        frame.library = None
+
+
+@pytest.mark.parametrize('kind', ['identity', 'root', 'closed'])
+def test_scope_change_blocks_worker_admission(scenario, kind):
+    frame, service, captured = scenario
+    h = callbacks(frame, service, current_job='previous-job')
+    switch_scope(frame, service, kind)
+    assert h.begin('resume', Mock(), Mock()) is False
+    frame.run_job.assert_not_called()
+
+
+@pytest.mark.parametrize('kind', ['identity', 'root', 'closed'])
+def test_scope_change_blocks_deferred_worker(scenario, kind):
+    frame, service, captured = scenario
+    h = callbacks(frame, service, current_job='previous-job')
+    operation = Mock()
+    assert h.begin('resume', operation, Mock())
+    switch_scope(frame, service, kind)
+    with pytest.raises(InterruptedError):
+        captured[0][0]()
+    operation.assert_not_called()
+
+
+@pytest.mark.parametrize('kind', ['identity', 'root', 'closed'])
+@pytest.mark.parametrize('terminal', ['done', 'failed'])
+def test_stale_worker_terminal_does_not_render_old_workspace(scenario, kind, terminal):
+    frame, service, captured = scenario
+    h = callbacks(frame, service, current_job='previous-job')
+    complete, fail = Mock(), Mock()
+    assert h.begin('resume', Mock(), complete, fail)
+    switch_scope(frame, service, kind)
+    captured[0][1][terminal]('old workspace payload')
+    assert h.state()[0] is False
+    complete.assert_not_called()
+    fail.assert_not_called()
+    assert 'library changed' in h.report.call_args.args[0]
+
+
+@pytest.mark.parametrize('kind', ['identity', 'root', 'closed'])
+def test_scope_change_blocks_saved_charge_read(scenario, kind):
+    frame, service, _ = scenario
+    h = callbacks(frame, service, current_job='previous-job')
+    switch_scope(frame, service, kind)
+    h.charges(None)
+    service.charge_report.assert_not_called()
+
+
+@pytest.mark.parametrize('kind', ['identity', 'root', 'closed'])
+@pytest.mark.parametrize('when', ['before', 'modal'])
+def test_scope_change_blocks_export(scenario, kind, when):
+    frame, service, captured = scenario
+    h = callbacks(frame, service, current_job='previous-job')
+    h.chooser.GetPath.return_value = str(service.root.parent)
+    if when == 'before':
+        switch_scope(frame, service, kind)
+    else:
+        def changed():
+            switch_scope(frame, service, kind)
+            return 1
+        h.chooser.ShowModal.side_effect = changed
+    h.export(None)
+    frame.run_job.assert_not_called()
+    service.export.assert_not_called()
+    assert 'library changed' in h.report.call_args.args[0]
+
+
+def test_current_scope_can_read_charge_and_export(scenario):
+    frame, service, captured = scenario
+    h = callbacks(frame, service, current_job='previous-job')
+    h.chooser.GetPath.return_value = str(service.root.parent)
+    h.charges(None)
+    service.charge_report.assert_called_once_with('previous-job')
+    h.export(None)
+    assert len(captured) == 1
+    # The actual export closure captures the current job before the modal.
+    assert captured[0][0]() == {'path': 'new'}
+    assert service.export.call_args.args[0] == 'previous-job'
+    assert service.export.call_args.args[1].parent == service.root.parent
