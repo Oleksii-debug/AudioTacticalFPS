@@ -1,0 +1,13 @@
+{
+  "attempt": "affected-whole-complete",
+  "candidate": "e7e490a145d6aa199e3db7ff7f15bea5c03c861e",
+  "exit_code": 130,
+  "interruption": "SIGINT requested through write_stdin after confirmed actual disk reserve shortage",
+  "tool_output": "",
+  "log_produced": false,
+  "xml_produced": false,
+  "case_results": "UNAVAILABLE; no pass/fail count inferred",
+  "reason": "Workspace available space observed as219MiB, then194MiB, below accepted256MiB ResourceBroker reserve. No limit/assertion changed. Driver captured stdout until process completion; interrupt prevented that capture from being written.",
+  "workspace_free_bytes_after": 179892224,
+  "environment_correction": "Same22 modules run with TMPDIR=/tmp and fresh pytest --basetemp under /tmp, with3184357376 bytes initially free; source unchanged."
+}

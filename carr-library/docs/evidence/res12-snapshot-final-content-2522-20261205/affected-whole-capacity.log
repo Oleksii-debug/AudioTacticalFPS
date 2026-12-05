@@ -1,0 +1,17 @@
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................F............................... [ 45%]
+........................................................................ [ 61%]
+...............................................................sss...... [ 76%]
+........................................................................ [ 91%]
+.......................................                                  [100%]
+=================================== FAILURES ===================================
+_______________ test_stop_during_final_publication_flush[backup] _______________
+tests/audio/test_project_backup_publication.py:63: in test_stop_during_final_publication_flush
+    with pytest.raises(jobs.RenderCancelled):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'carr_library.audio.jobs.RenderCancelled'>
+=========================== short test summary info ============================
+SKIPPED [3] tests/audio/test_res12_snapshot_native_stamp.py:87: requires actual Windows FILE_BASIC_INFO change time
+FAILED tests/audio/test_project_backup_publication.py::test_stop_during_final_publication_flush[backup]
+1 failed, 467 passed, 3 skipped in 39.21s
