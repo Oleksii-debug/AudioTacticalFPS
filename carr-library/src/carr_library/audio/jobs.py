@@ -520,9 +520,18 @@ def atomic_json(path, value, *, guard=None, limit=None, create_only=False):
             publish_noreplace(stage, path, cancelled=admit_guard,
                               expected_stage_identity=admitted,
                               expected_parent_identity=parent_identity)
+            # Rename can legitimately change ctime, but not the encoded
+            # receipt, its ownership or the admitted parent directory.
+            # Directory sync may return after an external same-size edit.
             published = regular_file(path)
             if (file_identity(published)[:4] != admitted[:4]
                     or published.st_nlink != 1):
+                raise ValueError('JSON publication identity changed during creation.')
+            confirmed = _admit_json_stage(path, owner, encoded)
+            final_parent = checked_directory(path.parent).lstat()
+            if (confirmed != _replacement_identity(published)
+                    or _replacement_identity(regular_file(path)) != confirmed
+                    or (final_parent.st_dev, final_parent.st_ino) != parent_identity):
                 raise ValueError('JSON publication identity changed during creation.')
         else:
             replace_json_file(name, path, **checks)
