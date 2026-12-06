@@ -964,8 +964,13 @@ def _export_ris(rows, include_notes):
         # Metadata-only exports may contain a multiline abstract or an explicitly
         # requested note. Continuation indentation prevents embedded RIS tags
         # from escaping their field and creating a forged reference record.
+        # RIS has no distinction between CR, CRLF and LF as field separators;
+        # our importer normalizes all three. Do not silently change a stored
+        # abstract or an explicitly selected note. CSL JSON preserves them.
         def continued(text):
-            return text.replace('\r\n', '\n').replace('\r', '\n').replace('\n', '\n      ')
+            if '\r' in text:
+                raise ValueError('RIS cannot preserve these line endings exactly; choose CSL JSON instead.')
+            return text.replace('\n', '\n      ')
         if row.abstract:
             record['abstract'] = continued(row.abstract)
         if include_notes and row.notes:

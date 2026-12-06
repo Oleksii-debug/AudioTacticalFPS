@@ -80,8 +80,12 @@ reversible JSON cells for untrusted text so formulas cannot execute in a
 spreadsheet. BibTeX uses the existing escaped-field exporter; generic theses do
 not acquire an invented doctoral degree. Metadata line breaks and tabs become
 spaces in BibTeX, as stated in its header. RIS preserves multiline abstracts and
-explicitly selected notes through safe continuation lines. RIS export refuses a
-stored literal publication date that would be shortened by RIS import (slash-
+explicitly selected notes with LF line endings through safe continuation lines.
+If an exported abstract or an explicitly selected note contains CR or CRLF,
+RIS export refuses rather than silently normalizing the stored text; choose
+CSL JSON for exact preservation. Excluded private notes do not affect RIS export.
+External RIS input still accepts CR, CRLF and LF as line separators.
+RIS export refuses a stored literal publication date that would be shortened by RIS import (slash-
 delimited date or surrounding whitespace); choose CSL JSON to preserve the
 exact date spelling. Import of external RIS dates still reports year-only
 conversion in the preview.

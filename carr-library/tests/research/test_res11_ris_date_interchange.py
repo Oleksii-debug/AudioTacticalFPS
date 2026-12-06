@@ -95,3 +95,77 @@ def test_date_refusal_translation(language):
                           'цю дату публікації; виберіть натомість CSL JSON.')
     else:
         assert result == 'Bibliography not exported: ' + REFUSAL
+
+
+LINE_ENDING_REFUSAL = 'RIS cannot preserve these line endings exactly; choose CSL JSON instead.'
+
+
+@pytest.mark.parametrize('field', ['abstract', 'notes'])
+@pytest.mark.parametrize('body', [
+    'Україна\rSlovensko', 'Study\r\nДослідження', '\rfirst\nlast\r\n',
+    'Україна\nTY  - BOOK\r\nER  -\n',
+])
+def test_lossy_ris_multiline_refused_and_csl_exact(field, body):
+    original = row('2026')
+    setattr(original, field, body)
+    with pytest.raises(ValueError, match='RIS cannot preserve these line endings'):
+        _export([original], 'ris', True)
+    [(fields, _)], _ = _parse_import(
+        _export([original], 'csl-json', True).encode(), 'csl-json')
+    assert fields[field] == body
+    assert getattr(original, field) == body
+
+
+@pytest.mark.parametrize('body', [
+    '\nУкраїна\nSlovensko\n', 'Study\nTY  - BOOK\nER  -',
+    '\n\n', ' a\tb\n      c\n',
+])
+def test_ris_lf_continuation_preserves_exact_text(body):
+    original = row('2026')
+    original.abstract = original.notes = body
+    [(fields, _)], _ = _parse_import(
+        _export([original], 'ris', True).encode(), 'ris')
+    assert fields['abstract'] == fields['notes'] == body
+
+
+def test_private_cr_note_not_examined_when_excluded():
+    original = row('2026')
+    original.notes = 'PRIVATE\r\nNOTE'
+    for fmt in ('ris', 'csl-json'):
+        wire = _export([original], fmt, False)
+        [(fields, _)], _ = _parse_import(wire.encode(), fmt)
+        assert fields['notes'] == ''
+        assert 'PRIVATE' not in wire
+
+
+@pytest.mark.parametrize('existing', [False, True])
+def test_ris_multiline_refusal_preserves_destination_and_library(tmp_path, existing):
+    app = LibraryApp(tmp_path / 'library')
+    controller = AcademicController(app, app.create_workspace('Source'))
+    good = controller.create(dict(title='A valid abstract', abstract='Line\nTwo'))
+    bad = controller.create(dict(title='Z CRLF abstract', abstract='Line\r\nTwo'))
+    target = tmp_path / 'references.ris'
+    if existing:
+        target.write_bytes(b'old export')
+    approval = capture_export_destination(target, private_root=app.root)
+    with pytest.raises(ValueError, match='RIS cannot preserve these line endings'):
+        controller.export_to(target, format='ris', approval=approval)
+    assert target.exists() is existing
+    if existing:
+        assert target.read_bytes() == b'old export'
+    assert not list(tmp_path.glob('.research-export-*'))
+    assert controller.get(good.id) == good
+    assert controller.get(bad.id) == bad
+    reopened = AcademicController(LibraryApp(app.root), controller.workspace)
+    assert reopened.get(bad.id).abstract == 'Line\r\nTwo'
+
+
+@pytest.mark.parametrize('language', ['uk', 'en'])
+def test_line_ending_refusal_translation(language):
+    t = dialog_translator(SimpleNamespace(ui_language=language), UK)
+    result = t('Bibliography not exported: {error}', error=t(LINE_ENDING_REFUSAL))
+    if language == 'uk':
+        assert result == ('Бібліографію не експортовано: RIS не може точно зберегти '
+                          'ці закінчення рядків; виберіть натомість CSL JSON.')
+    else:
+        assert result == 'Bibliography not exported: ' + LINE_ENDING_REFUSAL
