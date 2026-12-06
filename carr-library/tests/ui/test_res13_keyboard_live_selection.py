@@ -88,9 +88,11 @@ def dialog(context=0, command=0, *, empty=False):
     d.draft = {'main.one': 'Ctrl+A'}
     d.applied, d.messages, d.ended = [], [], []
     d.original_store = object()
+    d.original_overrides = dict(d.draft)
     registry = SimpleNamespace(commands=lambda c: [SimpleNamespace(command_id=c+'.one', label=c+'.one'), SimpleNamespace(command_id=c+'.two', label=c+'.two')],
                                shortcut=lambda cid, draft: draft.get(cid, ''))
-    d.manager = SimpleNamespace(store=d.original_store, registry=registry, validate=lambda value: value,
+    d.manager = SimpleNamespace(store=d.original_store, overrides=dict(d.original_overrides),
+                                registry=registry, validate=lambda value: value,
                                 apply_overrides=lambda value: d.applied.append(dict(value)))
     d._message = d.messages.append
     d.dialog, d.wx = SimpleNamespace(EndModal=d.ended.append), SimpleNamespace(ID_OK=1)
