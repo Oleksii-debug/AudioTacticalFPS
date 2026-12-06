@@ -1,0 +1,454 @@
+{
+  "schema": "res12.snapshot-native-followup-public/1",
+  "status": "DONE_COMPONENT_WINDOWS_SOURCE_AND_INSTALLED",
+  "scope": "PR2522 / incorporated PR2506 snapshot-integrity component only",
+  "source_commit": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
+  "owner_commit": "f8693bcafe4a33a9ed66b7eb474cc316ff89b78e",
+  "run_id": 47588570236,
+  "run_attempt": 1,
+  "job_id": 145889315755,
+  "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47588570236/job/145889315755",
+  "provenance": {
+    "method": "Derived read-only from the existing canonical terminal log; no new capture or execution.",
+    "canonical_capture_owner": "647",
+    "original_log_bytes": 6894491,
+    "original_log_sha256": "3b6920b8c44516d212c174cee668b19565c0b33f3f077fa315e80ebdd977cf71",
+    "original_log_line_numbering": "1-based physical lines of the exact hashed terminal log",
+    "private_derived_receipt_bytes": 19416,
+    "private_derived_receipt_sha256": "9934c419e219a80b7cdacbae6b3de05d243045385cf5b0deb5306ec84add1fd3",
+    "raw_log_exported": false,
+    "source_owner_binding_log_line": 296,
+    "historical_evidence_parent": "7f4d4b3e2b6008e68c6b81621ddbc3af052e2c55",
+    "retention_basis": "Existing exact S8ad6/Of869 postimage review, retained local file rehash, terminal source/owner binding, and installed package byte-identity assertion."
+  },
+  "retained_source_blobs": {
+    "carr-library/src/carr_library/audio/backup.py": "740eae65d48110084d121fd92af294f60a382f75",
+    "carr-library/src/carr_library/ui/audio_studio.py": "2d6906eff2cca29c7ec819deaa7f2150d637109d",
+    "carr-library/tests/audio/test_res12_snapshot_native_stamp.py": "bd7c262f6229c9afb136e1f773bd5dd8b7236132"
+  },
+  "module": "tests/audio/test_res12_snapshot_native_stamp.py",
+  "phase_results": {
+    "source": {
+      "counts": {
+        "collected": 27,
+        "unique_case_ids": 27,
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      "all_original_case_ids_retained": true,
+      "group_counts": {
+        "test_snapshot_native_stamp_after_copy": 12,
+        "test_snapshot_native_windows_timestamp_preserved_edit": 3,
+        "test_snapshot_native_recheck_does_not_read_audio_twice": 6,
+        "test_snapshot_stable_stamp_after_copy": 2,
+        "test_snapshot_stop_during_final_content_read_preserves_source": 1,
+        "test_snapshot_stop_at_native_recheck_preserves_source": 3
+      },
+      "platform": "win32",
+      "python_version": "3.11.9",
+      "platform_log_line": 16701,
+      "module_start_log_line": 16699,
+      "module_result_log_line": 16743
+    },
+    "installed": {
+      "counts": {
+        "collected": 27,
+        "unique_case_ids": 27,
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      "all_original_case_ids_retained": true,
+      "group_counts": {
+        "test_snapshot_native_stamp_after_copy": 12,
+        "test_snapshot_native_windows_timestamp_preserved_edit": 3,
+        "test_snapshot_native_recheck_does_not_read_audio_twice": 6,
+        "test_snapshot_stable_stamp_after_copy": 2,
+        "test_snapshot_stop_during_final_content_read_preserves_source": 1,
+        "test_snapshot_stop_at_native_recheck_preserves_source": 3
+      },
+      "platform": "win32",
+      "python_version": "3.11.18",
+      "platform_log_line": 40140,
+      "module_start_log_line": 40137,
+      "module_result_log_line": 40182,
+      "installed_origin_guard": {
+        "declared_python_files": 489,
+        "matches_exact_source": true,
+        "original_log_line": 40138
+      }
+    }
+  },
+  "case_results": [
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_stamp_after_copy[False-1-audio/assets/voice.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16707
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40146
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_stamp_after_copy[False-1-audio/cache/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16708
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40147
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_stamp_after_copy[False-1-audio/renders/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/master.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16709
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40148
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_stamp_after_copy[False-2-audio/assets/voice.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16710
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40149
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_stamp_after_copy[False-2-audio/cache/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16711
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40150
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_stamp_after_copy[False-2-audio/renders/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/master.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16712
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40151
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_stamp_after_copy[True-1-audio/assets/voice.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16713
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40152
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_stamp_after_copy[True-1-audio/cache/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16714
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40153
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_stamp_after_copy[True-1-audio/renders/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/master.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16715
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40154
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_stamp_after_copy[True-2-audio/assets/voice.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16716
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40155
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_stamp_after_copy[True-2-audio/cache/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16717
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40156
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_stamp_after_copy[True-2-audio/renders/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/master.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16718
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40157
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_windows_timestamp_preserved_edit[audio/assets/voice.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16719
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40158
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_windows_timestamp_preserved_edit[audio/cache/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16720
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40159
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_windows_timestamp_preserved_edit[audio/renders/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/master.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16721
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40160
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_recheck_does_not_read_audio_twice[False-audio/assets/voice.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16722
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40161
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_recheck_does_not_read_audio_twice[False-audio/cache/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16723
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40162
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_recheck_does_not_read_audio_twice[False-audio/renders/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/master.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16724
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40163
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_recheck_does_not_read_audio_twice[True-audio/assets/voice.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16725
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40164
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_recheck_does_not_read_audio_twice[True-audio/cache/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16726
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40165
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_recheck_does_not_read_audio_twice[True-audio/renders/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/master.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16727
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40166
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_stable_stamp_after_copy[audio/assets/voice.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16728
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40167
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_stable_stamp_after_copy[audio/cache/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16729
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40168
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_stop_during_final_content_read_preserves_source",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16730
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40169
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_stop_at_native_recheck_preserves_source[audio/assets/voice.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16731
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40170
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_stop_at_native_recheck_preserves_source[audio/cache/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16732
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40171
+      }
+    },
+    {
+      "case_id": "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_stop_at_native_recheck_preserves_source[audio/renders/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/master.wav]",
+      "source": {
+        "status": "PASSED",
+        "original_log_line": 16733
+      },
+      "installed": {
+        "status": "PASSED",
+        "original_log_line": 40172
+      }
+    }
+  ],
+  "native_windows_scope": {
+    "case_count_per_phase": 3,
+    "all_passed_source": true,
+    "all_passed_installed": true,
+    "assertions": "Actual byte changes with ordinary identity/timestamp preserved; required rejection; no target or owned stage residue; successful retry; archive CRC/content/hash checks.",
+    "native_equal_change_time": "NOT_OBSERVABLE_FROM_THIS_PASS_LOG",
+    "native_stamp_values_published": false,
+    "limitation": "Native cases do not assert native-stamp equality and their successful captured stdout values are absent from this terminal log."
+  },
+  "controlled_equal_stamp_scope": {
+    "case_count_per_phase": 2,
+    "mocked_native_stamp": 7,
+    "actual_byte_mutation": true,
+    "result_source": "2_PASS",
+    "result_installed": "2_PASS",
+    "native_equal_change_time_measurement": false
+  },
+  "historical_portable_proof": {
+    "candidate_commit": "612659a4bc030ef3002458dff7491b688b518f88",
+    "proof_commit": "7f4d4b3e2b6008e68c6b81621ddbc3af052e2c55",
+    "counts": {
+      "failure": 0,
+      "error": 0,
+      "skipped": 3,
+      "total": 471,
+      "passed": 468
+    },
+    "xml_sha256": "b4499ad5388215b8125fee90d335d055ad33c9373c6b5f102bbbdca6a4454abe",
+    "status": "UNCHANGED_HISTORICAL_468_PASS_3_WINDOWS_SKIP",
+    "source_case_ids_match_current_module": true
+  },
+  "overall_owner": {
+    "status": "FAILED",
+    "product_admission": "NOT_GRANTED",
+    "source_suites": {
+      "total": 300,
+      "passed": 300,
+      "failed": 0,
+      "original_log_line": 16917
+    },
+    "installed_suites": {
+      "total": 331,
+      "passed": 330,
+      "failed": 1,
+      "original_log_line": 40359
+    },
+    "unrelated_failed_module": "tests/extract/test_runtime_identity.py",
+    "unrelated_failed_case": "test_real_default_model_change_and_pinned_rejection",
+    "unrelated_module_counts": {
+      "passed": 17,
+      "failed": 1,
+      "skipped": 0,
+      "pytest_exit": 1,
+      "original_log_line": 39874
+    },
+    "job_exit_code": 1,
+    "job_exit_log_line": 40360,
+    "qualification_limit": "Component evidence applies only to the recorded source/owner; it grants no final product acceptance and is not transferred to a later head."
+  },
+  "publication_scope": {
+    "documentation_only": true,
+    "planned_evidence_branch": "evidence/res12-native-followup-f869-20261206-5df",
+    "workflow_trigger_check": {
+      "base_commit": "7f4d4b3e2b6008e68c6b81621ddbc3af052e2c55",
+      "parsed_workflows": 93,
+      "matching_push_triggers": 0,
+      "create_or_workflow_run_triggers": 0
+    },
+    "product_source_controls_or_workflows_changed": false
+  }
+}
