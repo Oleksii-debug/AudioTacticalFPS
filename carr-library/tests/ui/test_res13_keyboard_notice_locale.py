@@ -2,7 +2,6 @@
 from types import SimpleNamespace
 import pytest
 from carr_library.ui.keyboard_settings import KeyboardManager
-from carr_library.ui.keyboard_labels import localize_load_notice
 
 @pytest.mark.parametrize(("prefix", "translated"), [
     ("Keyboard settings could not be loaded. Default shortcuts are active. The existing file was kept. Open Options, Keyboard shortcuts to repair it. ", "Не вдалося завантажити налаштування клавіатури. Діють типові скорочення. Наявний файл збережено. Для виправлення відкрийте Параметри, Клавіатурні скорочення. "),
@@ -23,6 +22,7 @@ def test_notice_switches_without_mutating_original(prefix, translated):
 
 @pytest.mark.parametrize("notice", ["", "Unexpected diagnostic: Ctrl+N", "Помилка диска"])
 def test_unknown_notices_are_preserved(notice):
+    from carr_library.ui.keyboard_labels import localize_load_notice
     assert localize_load_notice("uk", notice) == notice
     assert localize_load_notice("en", notice) == notice
 
