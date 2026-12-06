@@ -212,12 +212,15 @@ def _html_encoding(data):
 
 
 class _HTMLPreview(HTMLParser):
-    def __init__(self, budget, prefix=(), *, encoding=None, allow_nonvoid_self_closing=False):
+    def __init__(self, budget, source, prefix=(), *, encoding=None, allow_nonvoid_self_closing=False):
         # Inspect numeric references before the stdlib's HTML replacement rule
         # could silently erase invalid characters or turn them into U+FFFD.
         super().__init__(convert_charrefs=False)
         self.budget, self.prefix, self.encoding = budget, prefix, encoding
         self.allow_nonvoid_self_closing = allow_nonvoid_self_closing
+        self.source = source
+        self.source_line = 1
+        self.source_line_start = 0
         self.stack = []
         self.current = []
         self.current_chars = 0
@@ -370,7 +373,26 @@ class _HTMLPreview(HTMLParser):
 
     def handle_entityref(self, name):
         self.budget.node()
-        self.handle_data(unescape('&' + name + ';'))
+        # HTMLParser reports the name but drops the optional semicolon. Adding
+        # one unconditionally changes unknown names and legacy partial matches.
+        # getpos() is a public, LF-based source coordinate; advance a bounded-
+        # memory cursor monotonically rather than indexing every source line.
+        line, column = self.getpos()
+        while self.source_line < line:
+            end = self.source.find('\n', self.source_line_start)
+            if end < 0:
+                raise ValueError('HTML reference source position is invalid.')
+            self.source_line_start = end + 1
+            self.source_line += 1
+            if self.source_line % 1024 == 0:
+                self.budget.check()
+        start = self.source_line_start + column
+        end = start + len(name) + 1
+        if self.source_line != line or self.source[start:end] != '&' + name:
+            raise ValueError('HTML reference source position is invalid.')
+        if self.source[end:end + 1] == ';':
+            end += 1
+        self.handle_data(unescape(self.source[start:end]))
 
     def handle_charref(self, name):
         self.budget.node()
@@ -420,7 +442,7 @@ class _HTMLPreview(HTMLParser):
 
 
 def _html(text, budget, prefix=(), *, encoding=None, allow_nonvoid_self_closing=False):
-    parser = _HTMLPreview(budget, prefix, encoding=encoding,
+    parser = _HTMLPreview(budget, text, prefix, encoding=encoding,
                           allow_nonvoid_self_closing=allow_nonvoid_self_closing)
     for start in range(0, len(text), _CHUNK):
         budget.check()
@@ -652,6 +674,7 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
     # settings so resumed jobs cannot mix pre-fix and post-fix segments.
     if suffix in ('.html', '.htm', '.xhtml', '.eml'):
         provenance['html_admission_revision'] = 1
+        provenance['html_named_reference_revision'] = 1
     if suffix == '.eml':
         # MIME HTML now validates declarations against each part's actual BOM.
         provenance['html_preview_revision'] = 3
