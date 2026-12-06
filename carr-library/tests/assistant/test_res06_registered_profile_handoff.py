@@ -51,6 +51,83 @@ def probe(monkeypatch):
 
 
 @pytest.mark.parametrize('languages', [('uk', 'en'), ('en', 'uk')])
+@pytest.mark.parametrize('edited', [False, True])
+def test_exact_fixture_prompt_matches_studio_grammar(probe, languages, edited):
+    import json
+    from carr_library.audio.production import parse_script
+
+    original = probe.script_for(VOICE, languages, edited=edited)
+    assert f'voice="{VOICE}" language={languages[0]}' in original
+    assert original.endswith('\n')
+    instruction = probe.fixture_instruction(original)
+    assert json.loads(instruction.split('Exact script JSON: ', 1)[1]) == original
+    assert 'Do not add voice_ids or language' in instruction
+    plan = parse_script(original)
+    assert plan.original_script == original
+    assert plan.roles[0].voice == VOICE and plan.roles[0].language == languages[0]
+
+
+@pytest.mark.parametrize('languages', [('uk', 'en'), ('en', 'uk')])
+@pytest.mark.parametrize('edited', [False, True])
+def test_terminal_lf_explicit_wire_contract(probe, languages, edited, tmp_path):
+    import json
+    from carr_library.assistant import Plan, Scope, Step
+
+    original = probe.script_for(VOICE, languages, edited=edited)
+    prefix, wire = probe.fixture_instruction(original).split('Exact script JSON: ', 1)
+    assert f'exactly {len(original)} Unicode code points' in prefix
+    assert r'JSON escape \n (U+000A)' in prefix
+    assert wire.endswith('\\n"') and json.loads(wire) == original
+    scope = Scope(output_root=tmp_path)
+    for wrong in (original[:-1], original + '\n', original[:-1] + '\r\n', original[:-1] + r'\n'):
+        plan = Plan(scope, (Step('audio.plan', {'text': wrong, 'input_kind': 'script'}),))
+        with pytest.raises(ValueError, match='first differing character'):
+            probe.validate_exact_fixture(plan, scope, original, VOICE, languages)
+
+
+def test_no_lf_does_not_invent_suffix(probe):
+    import json
+
+    original = probe.script_for(VOICE, ('uk', 'en'))[:-1]
+    prefix, wire = probe.fixture_instruction(original).split('Exact script JSON: ', 1)
+    assert 'U+000A' not in prefix and json.loads(wire) == original
+    assert f'exactly {len(original)} Unicode code points' in prefix
+
+
+@pytest.mark.parametrize('variant, message', [
+    ('extra-argument', 'unsupported fixture arguments'),
+    ('wrong-kind', 'fixture input kind'),
+    ('missing-text', 'did not return fixture text'),
+    ('unquoted', 'first differing character'),
+    ('missing-newline', 'final newline present: False'),
+    ('changed-text', 'first differing character'),
+])
+def test_exact_fixture_rejection_is_specific_without_echo(tmp_path, probe, variant, message):
+    from carr_library.assistant import Plan, Scope, Step
+
+    languages = ('uk', 'en')
+    original = probe.script_for(VOICE, languages)
+    args = {'text': original, 'input_kind': 'script'}
+    if variant == 'extra-argument':
+        args['unknown_secret_marker'] = 'secret-marker'
+    elif variant == 'wrong-kind':
+        args['input_kind'] = 'narration'
+    elif variant == 'missing-text':
+        del args['text']
+    elif variant == 'unquoted':
+        args['text'] = original.replace(f'voice="{VOICE}"', f'voice={VOICE}')
+    elif variant == 'missing-newline':
+        args['text'] = original[:-1]
+    elif variant == 'changed-text':
+        args['text'] = original.replace(probe.CASES['en'][0], 'secret-marker')
+    scope = Scope(output_root=tmp_path)
+    reviewed = Plan(scope, (Step('audio.plan', args),))
+    with pytest.raises(ValueError, match=message) as error:
+        probe.validate_exact_fixture(reviewed, scope, original, VOICE, languages)
+    assert VOICE not in str(error.value) and 'secret-marker' not in str(error.value)
+
+
+@pytest.mark.parametrize('languages', [('uk', 'en'), ('en', 'uk')])
 def test_one_profile_both_languages_real_ffmpeg(tmp_path, probe, languages):
     binary = shutil.which('ffmpeg')
     assert binary, 'This required qualification needs FFmpeg.'
