@@ -342,3 +342,85 @@ def test_reverse_search_wraps_and_accepts_empty_project(project):
     assert edits.find_cue(project, 'absent', backwards=True) is None
     project['cues'] = []
     assert edits.find_cue(project, 'мовець', backwards=True) is None
+
+
+def test_depth_scan_honors_cancel_before_json_parser(monkeypatch):
+    raw = b'{"text":"' + b'x' * (3 * 65536) + b'"}'
+    calls = []
+    def cancelled():
+        calls.append(True)
+        return len(calls) == 3
+    def unexpected(*args, **kwargs):
+        pytest.fail('JSON parser must not run after depth scan cancellation')
+    monkeypatch.setattr(edits.json, 'loads', unexpected)
+    with pytest.raises(InterruptedError):
+        edits._decode(raw, cancelled=cancelled)
+    assert len(calls) == 3
+
+
+def test_cancel_after_json_parser_does_not_return_value(monkeypatch):
+    stopped = False
+    loads = json.loads
+    def parse(*args, **kwargs):
+        nonlocal stopped
+        value = loads(*args, **kwargs)
+        stopped = True
+        return value
+    monkeypatch.setattr(edits.json, 'loads', parse)
+    with pytest.raises(InterruptedError):
+        edits._decode(b'{"text":"safe"}', cancelled=lambda: stopped)
+
+
+def test_read_cancels_after_one_bounded_block(tmp_path, monkeypatch):
+    import io
+    data = b'x' * (3 * 65536)
+    path = tmp_path / 'subtitle.json'
+    path.write_bytes(data)
+    reads = []
+    class TrackingStream(io.BytesIO):
+        def read(self, size=-1):
+            reads.append(size)
+            return super().read(size)
+    monkeypatch.setattr(edits.jobs, 'verified_reader', lambda path: TrackingStream(data))
+    with pytest.raises(InterruptedError):
+        edits._read(path, lambda: bool(reads))
+    assert reads == [65536]
+
+
+def test_read_preserves_multiblock_bytes(tmp_path):
+    data = ('Українська 😀 English\n' * 20000).encode('utf-8')
+    path = tmp_path / 'subtitles.json'
+    path.write_bytes(data)
+    assert edits._read(path, lambda: False) == data
+
+
+@pytest.mark.parametrize('raw', [b'{"a":1,"a":2}', b'{"a":NaN}', b'{"a":1e999}',
+                                b'[' * 33 + b'0' + b']' * 33])
+def test_existing_json_rejections_remain(raw):
+    with pytest.raises(ValueError):
+        edits._decode(raw)
+
+
+def test_depth_scan_preserves_bom_and_escaped_strings_at_block_boundary():
+    text = 'x' * 65523 + '\\"{[😀]} Українська'
+    raw = b'\xef\xbb\xbf' + json.dumps({'text': text}, ensure_ascii=False).encode('utf-8')
+    assert edits._decode(raw) == {'text': text}
+
+
+def test_load_project_honors_stop_between_read_and_decode(monkeypatch):
+    monkeypatch.setattr(edits, '_read', lambda path, cancelled: b'not JSON')
+    with pytest.raises(InterruptedError):
+        edits.load_project('unused.json', cancelled=lambda: True)
+
+
+def test_speaker_import_honors_stop_between_read_and_decode(project, monkeypatch):
+    before = deepcopy(project)
+    stopped = False
+    def read(path, cancelled):
+        nonlocal stopped
+        stopped = True
+        return b'not JSON'
+    monkeypatch.setattr(edits, '_read', read)
+    with pytest.raises(InterruptedError):
+        edits.import_speakers(project, 'unused.json', cancelled=lambda: stopped)
+    assert project == before
