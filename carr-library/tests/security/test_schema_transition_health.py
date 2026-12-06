@@ -585,3 +585,49 @@ def test_staged_migration_refuses_incomplete_enumeration(paired, monkeypatch, po
     assert files(d.live) == live_before
     assert files(d.staged) == staged_before
     assert not (d.work / subject.HEALTH_FILE).exists()
+
+
+class _UnprintableHealthError(Exception):
+    def __str__(self):
+        raise AssertionError('The child must not format private exception text')
+
+
+@pytest.mark.parametrize('error_type,category', [
+    (TrustError, 'trust validation'),
+    (TimeoutError, 'deadline exceeded'),
+    (PermissionError, 'filesystem or operating system'),
+    (FileExistsError, 'filesystem or operating system'),
+    (RuntimeError, 'internal error'),
+    (_UnprintableHealthError, 'internal error'),
+])
+def test_cli_failure_does_not_disclose_private_error_or_notes(monkeypatch, capsys,
+                                                         error_type, category):
+    error = error_type('SYNTHETIC_PRIVATE_SENTINEL C:/private/голос.wav\nFORGED LOG')
+    error.add_note('SYNTHETIC_PRIVATE_NOTE /private/notes.txt')
+
+    def fail(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(subject, 'run_staged_health', fail)
+    code = subject.main(['--program-root', 'synthetic-program',
+                         '--pairing', 'synthetic-pairing',
+                         '--pairing-sha256', 'a' * 64,
+                         '--lease-pid', '1', '--lease-handle', '2'])
+    captured = capsys.readouterr()
+    assert code == 1
+    assert captured.out == ''
+    assert captured.err == 'Staged schema health failed: ' + category + '\n'
+
+
+def test_cli_success_preserves_machine_readable_receipt(monkeypatch, capsys):
+    result = dict(status='STAGED_V6_VALIDATED', receipt='synthetic-receipt',
+                  sha256='a' * 64)
+    monkeypatch.setattr(subject, 'run_staged_health', lambda *args, **kwargs: result)
+    code = subject.main(['--program-root', 'synthetic-program',
+                         '--pairing', 'synthetic-pairing',
+                         '--pairing-sha256', 'a' * 64,
+                         '--lease-pid', '1', '--lease-handle', '2'])
+    captured = capsys.readouterr()
+    assert code == 0
+    assert captured.out == json_bytes(result).decode('utf-8')
+    assert captured.err == ''

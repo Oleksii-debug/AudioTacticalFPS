@@ -15,9 +15,16 @@ from .entitlements import PublicKey, TrustPolicy, verify_envelope
 from .updates import LocalRepositoryClient, UpdatePolicy
 
 
+class _PrivateArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        # argparse errors can interpolate raw arguments, including private paths.
+        self.print_usage(sys.stderr)
+        self.exit(2, f'{self.prog}: invalid arguments; use --help for accepted options.\n')
+
+
 @installed_entrypoint
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Private status and independently trusted offline verification.')
+    parser = _PrivateArgumentParser(prog='python -m carr_library.security', description='Private status and independently trusted offline verification.')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('status', help='Show the default private perpetual status.')
     entitlement = commands.add_parser('verify-permission', help='Verify a signed file without installing a grant.')
