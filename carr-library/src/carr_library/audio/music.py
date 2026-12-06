@@ -658,6 +658,63 @@ def _acestep_component_weights(manifest, component, cancelled):
         raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
 
 
+def _acestep_required_json(manifest, relative, inventory, cancelled, *, max_bytes=1024**2):
+    """Read only bounded, inventoried configuration bytes, not model code."""
+    if cancelled():
+        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+    if relative not in inventory:
+        raise ModelManifestError(f'ACE-Step configuration artifact is missing: {relative}.')
+    try:
+        value, digest = _read_json_snapshot(manifest.asset(relative), max_bytes=max_bytes)
+    except (ValueError, OSError, RecursionError) as exc:
+        raise ModelManifestError(f'ACE-Step configuration artifact is invalid: {relative}.') from exc
+    if cancelled():
+        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+    if digest != inventory[relative]:
+        raise ModelManifestError(f'ACE-Step configuration artifact changed after verification: {relative}.')
+    if not isinstance(value, dict) or not value:
+        raise ModelManifestError(f'ACE-Step configuration artifact requires a nonempty object: {relative}.')
+    return value
+
+
+def _acestep_configuration(manifest, selected, cancelled):
+    inventory = dict(manifest.files)
+    for component in ('vae', 'Qwen3-Embedding-0.6B', selected):
+        _acestep_required_json(manifest, f'checkpoints/{component}/config.json',
+                               inventory, cancelled)
+    prefix = 'checkpoints/Qwen3-Embedding-0.6B/'
+    _acestep_required_json(manifest, prefix + 'tokenizer_config.json', inventory, cancelled)
+    # The reviewed Qwen pack provides a fast tokenizer and the BPE fallback.
+    # This profile admits either; if the fast file is present it must be valid.
+    fast = prefix + 'tokenizer.json'
+    if fast in inventory:
+        tokenizer = _acestep_required_json(manifest, fast, inventory, cancelled,
+                                            max_bytes=16 * 1024**2)
+        if not isinstance(tokenizer.get('model'), dict) or not tokenizer['model']:
+            raise ModelManifestError('ACE-Step tokenizer.json requires a nonempty model object.')
+    else:
+        _acestep_required_json(manifest, prefix + 'vocab.json', inventory, cancelled,
+                               max_bytes=16 * 1024**2)
+        merges = prefix + 'merges.txt'
+        if cancelled():
+            raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+        if merges not in inventory:
+            raise ModelManifestError('ACE-Step tokenizer requires tokenizer.json or vocab.json and merges.txt.')
+        try:
+            asset = manifest.asset(merges)
+            if not asset.is_file() or asset.stat().st_size == 0:
+                raise ModelManifestError('Empty BPE merges.')
+            digest = digest_file(asset, cancelled=cancelled, max_bytes=16 * 1024**2)
+        except InterruptedError:
+            raise
+        except (ValueError, OSError) as exc:
+            raise ModelManifestError('ACE-Step tokenizer merges.txt is invalid.') from exc
+        if digest != inventory[merges]:
+            raise ModelManifestError('ACE-Step tokenizer merges.txt changed after verification.')
+    if cancelled():
+        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+
+
 def _verify_music_manifest(model, cancelled):
     """Apply the independent-file policy at every music admission boundary."""
     if model.engine == 'ace-step':
@@ -719,6 +776,7 @@ def _music_profile(manifest, engine, cancelled=lambda: False):
             raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
         for component in ('vae', 'Qwen3-Embedding-0.6B', name):
             _acestep_component_weights(manifest, component, cancelled)
+        _acestep_configuration(manifest, name, cancelled)
         _number(options.get('chunk_seconds', 30), 10, 120, 'ACE-Step chunk seconds')
         threads = options.get('threads', 2)
         steps = options.get('inference_steps', 8 if name.endswith('turbo') else 32)
