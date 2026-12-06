@@ -157,7 +157,8 @@ def _url_spans(value):
         if left in _URL_QUOTES and right == _URL_QUOTES[left]:
             start -= 1
             end += 1
-        elif left == "'" and value[end - 1:end] == "'":
+        elif left == "'":
+            # The receipt may trim prose punctuation after a closing apostrophe.
             start -= 1
         yield start, end, 'URL'
 

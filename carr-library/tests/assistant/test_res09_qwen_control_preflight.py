@@ -169,3 +169,13 @@ def test_multiple_overlapping_url_and_identifier_spans():
     assert sum((qwen._url_counts(part) for part in parts), Counter()) == qwen._url_counts(original)
     assert sum(part.count('QX-17') for part in parts) == 3
     assert sum(part.count('A_B-09') for part in parts) == 3
+
+
+@pytest.mark.parametrize('tail', ['!', ',', '…', ');'])
+def test_single_quote_context_before_trailing_prose_punctuation(tail):
+    capacity = len(qwen.legacy_split_text('!' * 4000)[0])
+    wrapped = "'https://example.test/path?'" + tail
+    original = '!' * (capacity - 1) + wrapped + ' end'
+    parts = qwen.split_text(original)
+    assert ''.join(parts) == original
+    assert sum((qwen._url_counts(part) for part in parts), Counter()) == qwen._url_counts(original)
