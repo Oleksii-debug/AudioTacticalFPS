@@ -112,9 +112,24 @@ def run(output):
             receipt['wx_destroy_event_observed'] = bool(receipt['destroy_events'])
             return receipt
 
+        dialog_ref = []
+        original_validator = publishing._text
+
+        def cancel_during_validation(value, *args, **kwargs):
+            if invalid is not None and dialog_ref:
+                dialog = dialog_ref[0]
+                if not dialog.receipt['validation_cancel_observations']:
+                    dialog.EndModal(wx.ID_CANCEL)
+                    dialog.receipt['validation_cancel_observations'].append(
+                        dict(is_modal=bool(dialog.IsModal()), is_shown=bool(dialog.IsShown())))
+                if invalid:
+                    raise ValueError('Creator cannot be represented faithfully in XML.')
+            return original_validator(value, *args, **kwargs)
+
         def ready(dialog, controls, status):
             try:
                 assert stage is None, 'failed setup must never dispatch ready'
+                dialog_ref.append(dialog)
                 assert dialog.IsModal() and dialog.GetParent() is frame
                 controls['language'].ChangeValue('uk')
                 controls['creator'].ChangeValue('Author')
@@ -124,26 +139,14 @@ def run(output):
                 assert focus and focus.GetHandle() == controls['language'].GetHandle(), 'Initial native focus differs'
                 before = status.GetValue()
                 touched = list(fields_touched)
-                original_validator = publishing._text
-
-                def cancel_during_validation(value, *args, **kwargs):
-                    if not dialog.receipt['validation_cancel_observations']:
-                        dialog.EndModal(wx.ID_CANCEL)
-                        dialog.receipt['validation_cancel_observations'].append(
-                            dict(is_modal=bool(dialog.IsModal()), is_shown=bool(dialog.IsShown())))
-                    if invalid:
-                        raise ValueError('Creator cannot be represented faithfully in XML.')
-                    return original_validator(value, *args, **kwargs)
-
                 if invalid is None:
                     dialog.EndModal(wx.ID_CANCEL)
                 else:
-                    with patch.object(publishing, '_text', cancel_during_validation):
-                        button = dialog.FindWindow(wx.ID_OK)
-                        assert isinstance(button, wx.Button) and button.IsEnabled()
-                        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
-                        event.SetEventObject(button)
-                        assert button.GetEventHandler().ProcessEvent(event), 'Native button event was not handled'
+                    button = dialog.FindWindow(wx.ID_OK)
+                    assert isinstance(button, wx.Button) and button.IsEnabled()
+                    event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+                    event.SetEventObject(button)
+                    assert button.GetEventHandler().ProcessEvent(event), 'Native button event was not handled'
                     assert dialog.receipt['validation_cancel_observations'], 'Validator hook not called'
                     assert dialog.receipt['end_calls'] == [wx.ID_CANCEL], dialog.receipt
                     assert status.GetValue() == before and fields_touched == touched, (status.GetValue(), fields_touched, touched)
@@ -153,7 +156,9 @@ def run(output):
                 if dialog.IsShown() and dialog.IsModal() and not dialog.receipt['end_calls']:
                     dialog.EndModal(wx.ID_CANCEL)
 
-        with patch.object(wx, 'Dialog', TrackedDialog), patch.object(wx, 'TextCtrl', TrackedText):
+        with (patch.object(wx, 'Dialog', TrackedDialog),
+              patch.object(wx, 'TextCtrl', TrackedText),
+              patch.object(publishing, '_text', cancel_during_validation)):
             if stage is not None:
                 try:
                     show_publication_options(frame, kind, on_ready=ready)
