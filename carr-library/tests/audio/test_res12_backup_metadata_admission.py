@@ -63,7 +63,7 @@ def test_recovery_changed_after_asset_admission_is_not_silently_snapshotted(tmp_
 
     monkeypatch.setattr(backup, '_asset_references', modify_after_validation)
     target = tmp_path / 'snapshot.zip'
-    with pytest.raises((ValueError, RuntimeError), match='metadata changed|Metadata changed'):
+    with pytest.raises((ValueError, RuntimeError), match=r'[Mm]etadata(?: bytes)? changed'):
         backup.backup_project(source, target, project_dir=root)
     assert alterations == [True] and not target.exists()
     assert not list(tmp_path.glob('.audio-snapshot-*'))
