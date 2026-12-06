@@ -128,9 +128,11 @@ def _read(path, maximum, *, cancelled=lambda: False):
         _check(cancelled)
         if _stamp(os.fstat(stream.fileno())) != _stamp(before):
             raise ValueError('Pending import file changed during read.')
+        # Keep the final Stop probe inside the verified read lease. A
+        # non-cancelling callback can still replace or rewrite this record.
+        _check(cancelled)
     if len(raw) != before.st_size or _stamp(regular(path)) != _stamp(before):
         raise ValueError('Pending import file changed during read.')
-    _check(cancelled)
     return raw
 
 
@@ -195,7 +197,8 @@ def _verify_written(path, expected, cancelled):
     actual = _entry(path, path.name, cancelled)
     if (actual['size_bytes'], actual['sha256']) != (expected['size_bytes'], expected['sha256']):
         raise ValueError('Written pending import checksum mismatch.')
-    _check(cancelled)
+    # _entry already checked Stop inside its verified read lease. Do not
+    # dispatch another callback after accepting the actual stage digest.
 
 
 def _entry(path, name, cancelled):
@@ -215,9 +218,11 @@ def _entry(path, name, cancelled):
             if size > before.st_size:
                 raise ValueError('Pending import file grew during hashing.')
             hashed.update(block)
+        # Settle the final callback before the shared reader checks identity
+        # and native change time; never return a digest after a later probe.
+        _check(cancelled)
     if _stamp(regular(path)) != _stamp(before) or size != before.st_size:
         raise ValueError('Pending import file changed during hashing.')
-    _check(cancelled)
     return {'filename': name, 'size_bytes': size, 'sha256': hashed.hexdigest()}
 
 
