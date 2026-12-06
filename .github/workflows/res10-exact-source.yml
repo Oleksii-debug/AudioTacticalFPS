@@ -113,6 +113,7 @@ jobs:
             tests/extract/test_res10_document_locator_uniqueness.py \
             tests/extract/test_res10_ooxml_visibility.py \
             tests/extract/test_res10_html_admission.py \
+            tests/extract/test_res10_text_context.py \
             tests/extract/test_res10_mime_admission.py \
             tests/extract/test_res10_named_reference_fidelity.py \
             tests/conversion/test_selected_adapters.py \
@@ -278,6 +279,7 @@ jobs:
             'tests/conversion/test_reading_handoff.py',
             'tests/extract/test_document_formats_text.py',
             'tests/extract/test_res10_html_admission.py',
+            'tests/extract/test_res10_text_context.py',
             'tests/extract/test_res10_mime_admission.py'
           )
           python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res10-reading-publication-results/strict-source.txt
