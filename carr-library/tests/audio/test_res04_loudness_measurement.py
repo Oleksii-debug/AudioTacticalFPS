@@ -157,7 +157,6 @@ def test_real_ffmpeg_metadata_does_not_change_measurements(tmp_path, codec, ext,
     assert hashlib.sha256(tagged.read_bytes()).digest() == original
 
 
-
 @pytest.mark.parametrize('codec,ext', [
     ('libmp3lame', 'mp3'), ('aac', 'm4a'),
     ('libopus', 'opus'), ('libvorbis', 'ogg'),
