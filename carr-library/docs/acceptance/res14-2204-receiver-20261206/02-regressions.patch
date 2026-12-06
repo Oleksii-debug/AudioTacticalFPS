@@ -1,0 +1,369 @@
+diff --git a/carr-library/tests/security/test_academic_managed_migration.py b/carr-library/tests/security/test_academic_managed_migration.py
+--- a/carr-library/tests/security/test_academic_managed_migration.py
++++ b/carr-library/tests/security/test_academic_managed_migration.py
+@@ -494,3 +494,59 @@
+     assert entered == [item.app.database] and not journal.exists()
+     assert files(item.app.assets_dir) == item.originals
+     assert version(item.app.database) == 5
++
++
++@pytest.mark.parametrize('route,stop_at', [
++    ('catalog', 'last-field'),
++    ('prepare', 'first-field'),
++    ('prepare', 'last-field'),
++])
++def test_stop_during_live_catalog_proof_preserves_source_and_snapshot(
++        tmp_path, monkeypatch, route, stop_at):
++    item = legacy(tmp_path)
++    source = item.app.database.read_bytes()
++    archive, originals = files(item.snapshot), files(item.app.assets_dir)
++    actual_field, actual_catalog = migration._field, migration.catalog
++    count, target, scanning = 0, None, False
++
++    def field(digest, value):
++        nonlocal count
++        actual_field(digest, value)
++        if scanning:
++            count += 1
++
++    def catalog(path, **options):
++        nonlocal scanning
++        scanning = Path(path) == item.app.database
++        try:
++            return actual_catalog(path, **options)
++        finally:
++            scanning = False
++
++    monkeypatch.setattr(migration, '_field', field)
++    monkeypatch.setattr(migration, 'catalog', catalog)
++    # Determine the actual final hashed field of this complete V5 fixture.
++    assert migration.catalog(item.app.database, required=5) == item.plan['catalog']
++    assert count > 1
++    target = 1 if stop_at == 'first-field' else count
++    count = 0
++
++    def cancelled():
++        return count >= target
++
++    with exclusive_writer(item.app.root):
++        with pytest.raises(UpdateCancelled):
++            if route == 'catalog':
++                migration.catalog(item.app.database, required=5, cancelled=cancelled)
++            else:
++                migration.prepare(item.app, item.snapshot, item.receipt,
++                                  migration.binding(item.app), cancelled=cancelled)
++    assert count >= target
++    assert item.app.database.read_bytes() == source
++    assert files(item.snapshot) == archive
++    assert files(item.app.assets_dir) == originals
++    assert version(item.app.database) == 5
++    # Retry without Stop using the same real library and completed snapshot.
++    with exclusive_writer(item.app.root):
++        assert migration.prepare(item.app, item.snapshot, item.receipt,
++                                 migration.binding(item.app)) == item.plan
+diff --git a/carr-library/tests/security/test_managed_maintenance_entry.py b/carr-library/tests/security/test_managed_maintenance_entry.py
+--- a/carr-library/tests/security/test_managed_maintenance_entry.py
++++ b/carr-library/tests/security/test_managed_maintenance_entry.py
+@@ -288,7 +288,10 @@
+     args.extend([option, 'unreviewed'])
+     with pytest.raises(SystemExit) as stopped:
+         entry.main(args, maintenance=maintenance)
+-    assert stopped.value.code == 2 and option in capsys.readouterr().err
++    assert stopped.value.code == 2
++    diagnostic = capsys.readouterr().err
++    assert 'Invalid maintenance arguments.' in diagnostic and option not in diagnostic
++    assert 'unreviewed' not in diagnostic
+     assert not configured.cache.exists() and not configured.anchors
+     assert configured.data.adapter.started == 0 and not configured.data.tx.journal.exists()
+     _assert_original(configured.data)
+diff --git a/carr-library/tests/security/test_res14_cli_privacy.py b/carr-library/tests/security/test_res14_cli_privacy.py
+new file mode 100644
+--- /dev/null
++++ b/carr-library/tests/security/test_res14_cli_privacy.py
+@@ -0,0 +1,83 @@
++"""RES-14: malformed local verification arguments must never enter diagnostics."""
++import sys
++
++import pytest
++
++from carr_library.security import __main__ as cli
++
++
++PRIVATE = 'PRIVATE-RES14-дані\nsynthetic-path'
++UPDATE = ['--repository', 'repository', '--bootstrap', 'root.json',
++          '--bootstrap-sha256', 'a' * 64, '--product', 'resonance',
++          '--channel', 'stable', '--current-build', '1', '--cache', 'cache',
++          '--target', 'release.zip']
++PERMISSION = ['permission.json', '--public-key-hex', 'a' * 64,
++              '--product', 'resonance', '--subject', 'owner',
++              '--policy-version', '1']
++
++
++def invalid_build(command):
++    args = list(UPDATE)
++    args[args.index('--current-build') + 1] = PRIVATE
++    return [command, *args, *(['--reviewed-sha256', 'b' * 64]
++                             if command == 'download-update' else [])]
++
++
++@pytest.mark.parametrize('args', [
++    [PRIVATE],
++    ['status', PRIVATE],
++    ['status', '--' + PRIVATE],
++    ['verify-permission', *PERMISSION, PRIVATE],
++    ['verify-permission', *PERMISSION, '--' + PRIVATE],
++    ['verify-permission', *PERMISSION, '--device', '--' + PRIVATE],
++    invalid_build('check-update'),
++    invalid_build('download-update'),
++    ['check-update', *UPDATE, PRIVATE],
++    ['download-update', *UPDATE, '--reviewed-sha256', 'b' * 64, PRIVATE],
++    [],
++    ['verify-permission'],
++])
++def test_parse_failure_is_private(args, capsys, monkeypatch):
++    def forbidden(*args, **kwargs):
++        pytest.fail('Operation entered after invalid argument admission')
++
++    for name in ('TrustController', 'TrustPolicy', 'UpdatePolicy', 'read_bytes',
++                 'LocalRepositoryClient', 'verify_envelope'):
++        monkeypatch.setattr(cli, name, forbidden)
++    monkeypatch.setattr(sys, 'argv', [PRIVATE])
++    # The installed-entrypoint lease is a separate boundary; exercise parser directly.
++    with pytest.raises(SystemExit) as exc:
++        cli.main.__wrapped__(args)
++    output = capsys.readouterr()
++    assert exc.value.code == 2
++    assert output.out == ''
++    assert 'usage:' in output.err
++    assert 'invalid arguments; use --help' in output.err
++    assert 'PRIVATE-RES14' not in output.err
++    assert 'synthetic-path' not in output.err
++
++
++@pytest.mark.parametrize('command', [[], ['status'], ['verify-permission'],
++                                     ['check-update'], ['download-update']])
++def test_help_keeps_public_usage(command, capsys, monkeypatch):
++    monkeypatch.setattr(sys, 'argv', [PRIVATE])
++    with pytest.raises(SystemExit) as exc:
++        cli.main.__wrapped__([*command, '--help'])
++    output = capsys.readouterr()
++    assert exc.value.code == 0
++    assert output.err == ''
++    assert 'usage: python -m carr_library.security' in output.out
++    assert '--help' in output.out
++    assert 'PRIVATE-RES14' not in output.out
++
++
++def test_valid_status_still_reaches_controller(capsys, monkeypatch):
++    class Controller:
++        def status_text(self):
++            return 'synthetic status'
++
++    monkeypatch.setattr(cli, 'TrustController', Controller)
++    assert cli.main.__wrapped__(['status']) == 0
++    output = capsys.readouterr()
++    assert output.out == 'synthetic status\n'
++    assert output.err == ''
+diff --git a/carr-library/tests/security/test_res14_managed_cli_privacy.py b/carr-library/tests/security/test_res14_managed_cli_privacy.py
+new file mode 100644
+--- /dev/null
++++ b/carr-library/tests/security/test_res14_managed_cli_privacy.py
+@@ -0,0 +1,113 @@
++"""Confidentiality of the public external maintenance command, without activation."""
++import importlib.util
++from pathlib import Path
++import subprocess
++from types import SimpleNamespace
++
++import pytest
++
++from carr_library.security import maintenance as entry
++
++SECRET = 'PRIVATE-SYNTHETIC-Ω-12345'
++HOST = Path(__file__).resolve().parents[2] / 'packaging/windows_installer/managed_update.py'
++
++
++@pytest.fixture
++def host():
++    spec = importlib.util.spec_from_file_location('res14_private_maintenance_host', HOST)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def valid_args():
++    pairs = dict(program='p', data='d', recovery='r', repository='repo',
++                 bootstrap='b', bootstrap_sha256='h', product='product',
++                 channel='stable', current_build='1', cache='c', target='t',
++                 anchor_profile='ap', anchor_reference='ar')
++    return ['apply'] + [item for key, value in pairs.items()
++                        for item in ('--' + key.replace('_', '-'), value)]
++
++
++@pytest.mark.parametrize('bad', [
++    ['--' + SECRET], [SECRET], ['--current-build', SECRET],
++    ['--data-migration', SECRET], ['--' + SECRET + '=' + SECRET],
++    ['--current-build'],
++])
++def test_private_arguments_are_never_reflected(bad, capsys, monkeypatch):
++    def forbidden(*args, **kwargs):
++        pytest.fail('Invalid command must not reach maintenance.')
++    monkeypatch.setattr(entry, 'run_maintenance', forbidden)
++    with pytest.raises(SystemExit) as stopped:
++        entry.main(valid_args() + bad, maintenance=object())
++    assert stopped.value.code == 2
++    output = capsys.readouterr()
++    assert SECRET not in output.out + output.err
++    assert 'Invalid maintenance arguments.' in output.err
++
++
++def test_private_invalid_action(capsys):
++    with pytest.raises(SystemExit) as stopped:
++        entry.argument_parser().parse_args([SECRET] + valid_args()[1:])
++    assert stopped.value.code == 2
++    assert SECRET not in capsys.readouterr().err
++
++
++def test_missing_required_args(capsys):
++    with pytest.raises(SystemExit) as stopped:
++        entry.argument_parser().parse_args(['apply'])
++    assert stopped.value.code == 2
++    assert 'Invalid maintenance arguments.' in capsys.readouterr().err
++
++
++def test_success_parser_retains_explicit_fields():
++    options = entry.argument_parser().parse_args(valid_args())
++    assert options.current_build == 1 and options.action == 'apply'
++    assert not hasattr(options, 'data_migration')
++
++
++def test_help_remains_available(host, capsys):
++    assert host._cli(['--help']) == 0
++    assert '--anchor-reference' in capsys.readouterr().out
++    with pytest.raises(SystemExit) as stopped:
++        entry.argument_parser().parse_args(['--help'])
++    assert stopped.value.code == 0
++    assert '--anchor-reference' in capsys.readouterr().out
++
++
++@pytest.mark.parametrize('failure', [OSError, PermissionError, ValueError, RuntimeError,
++                                    subprocess.CalledProcessError])
++def test_top_level_operation_failure_never_renders_exception(host, capsys, monkeypatch, failure):
++    error = (failure(1, [SECRET], output=SECRET, stderr=SECRET)
++             if failure is subprocess.CalledProcessError else failure(SECRET))
++    def fail(argv):
++        raise error
++    monkeypatch.setattr(host, 'main', fail)
++    assert host._cli([]) == 1
++    output = capsys.readouterr()
++    assert SECRET not in output.out + output.err
++    assert 'Maintenance failed.' in output.err
++
++
++def test_keyboard_interrupt_and_success_keep_exit_status(host, capsys, monkeypatch):
++    def stop(argv):
++        raise KeyboardInterrupt(SECRET)
++    monkeypatch.setattr(host, 'main', stop)
++    assert host._cli([]) == 130
++    assert SECRET not in capsys.readouterr().err
++    monkeypatch.setattr(host, 'main', lambda argv: 0)
++    assert host._cli([]) == 0
++
++
++def test_host_preflight_parser_does_not_render_bad_argument(host, capsys, monkeypatch):
++    monkeypatch.setattr(host, 'os', SimpleNamespace(name='nt'))
++    monkeypatch.setattr(host, 'sys', SimpleNamespace(flags=SimpleNamespace(isolated=True)))
++    def forbidden(*args, **kwargs):
++        pytest.fail('Invalid preflight must not bind a host.')
++    monkeypatch.setattr(host, '_owner', forbidden)
++    with pytest.raises(SystemExit) as stopped:
++        host.main(['apply', '--program', '--' + SECRET])
++    assert stopped.value.code == 2
++    output = capsys.readouterr()
++    assert SECRET not in output.out + output.err
++    assert 'Invalid maintenance arguments.' in output.err
+diff --git a/carr-library/tests/security/test_schema_transition_health.py b/carr-library/tests/security/test_schema_transition_health.py
+--- a/carr-library/tests/security/test_schema_transition_health.py
++++ b/carr-library/tests/security/test_schema_transition_health.py
+@@ -511,3 +511,49 @@
+                                __path__=paths, __spec__=spec)
+     with pytest.raises(TrustError, match='namespace'):
+         subject._module_origin(proposed, packages)
++
++
++class _UnprintableHealthError(Exception):
++    def __str__(self):
++        raise AssertionError('The child must not format private exception text')
++
++
++@pytest.mark.parametrize('error_type,category', [
++    (TrustError, 'trust validation'),
++    (TimeoutError, 'deadline exceeded'),
++    (PermissionError, 'filesystem or operating system'),
++    (FileExistsError, 'filesystem or operating system'),
++    (RuntimeError, 'internal error'),
++    (_UnprintableHealthError, 'internal error'),
++])
++def test_cli_failure_does_not_disclose_private_error_or_notes(monkeypatch, capsys,
++                                                         error_type, category):
++    error = error_type('SYNTHETIC_PRIVATE_SENTINEL C:/private/голос.wav\nFORGED LOG')
++    error.add_note('SYNTHETIC_PRIVATE_NOTE /private/notes.txt')
++
++    def fail(*args, **kwargs):
++        raise error
++
++    monkeypatch.setattr(subject, 'run_staged_health', fail)
++    code = subject.main(['--program-root', 'synthetic-program',
++                         '--pairing', 'synthetic-pairing',
++                         '--pairing-sha256', 'a' * 64,
++                         '--lease-pid', '1', '--lease-handle', '2'])
++    captured = capsys.readouterr()
++    assert code == 1
++    assert captured.out == ''
++    assert captured.err == 'Staged schema health failed: ' + category + '\n'
++
++
++def test_cli_success_preserves_machine_readable_receipt(monkeypatch, capsys):
++    result = dict(status='STAGED_V6_VALIDATED', receipt='synthetic-receipt',
++                  sha256='a' * 64)
++    monkeypatch.setattr(subject, 'run_staged_health', lambda *args, **kwargs: result)
++    code = subject.main(['--program-root', 'synthetic-program',
++                         '--pairing', 'synthetic-pairing',
++                         '--pairing-sha256', 'a' * 64,
++                         '--lease-pid', '1', '--lease-handle', '2'])
++    captured = capsys.readouterr()
++    assert code == 0
++    assert captured.out == json_bytes(result).decode('utf-8')
++    assert captured.err == ''
+diff --git a/carr-library/tests/security/test_update_https.py b/carr-library/tests/security/test_update_https.py
+--- a/carr-library/tests/security/test_update_https.py
++++ b/carr-library/tests/security/test_update_https.py
+@@ -389,3 +389,28 @@
+         assert not prefix.exists()
+         targets = [row for row in requests if '/targets/' in row[0]]
+         assert len(targets) == 2 and targets[1][1] is None
++
++
++@pytest.mark.parametrize('endpoint', [
++    'https://bücher.example/updates/',
++    'https://приклад.example/',
++    'https://ｅxample.invalid/',
++    'https://example。invalid/',
++])
++def test_non_ascii_endpoint_rejected_before_cache_creation(tmp_path, endpoint):
++    repository = Repository(tmp_path / 'repo')
++    cache = tmp_path / 'cache'
++    with pytest.raises(TrustError, match='Invalid configured HTTPS repository'):
++        HttpsRepositoryClient(cache, repository.policy(), endpoint=endpoint)
++    assert not cache.exists()
++
++
++@pytest.mark.parametrize('endpoint, expected', [
++    ('https://xn--bcher-kva.example/updates/', ('xn--bcher-kva.example', 443, '/updates/')),
++    ('https://127.0.0.1:8443/updates/', ('127.0.0.1', 8443, '/updates/')),
++    ('https://EXAMPLE.invalid/', ('example.invalid', 443, '/')),
++])
++def test_explicit_ascii_endpoint_remains_supported(endpoint, expected):
++    from carr_library.security.update_http_worker import _endpoint
++
++    assert _endpoint(endpoint) == expected
