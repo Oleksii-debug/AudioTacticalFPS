@@ -292,3 +292,40 @@ def test_metadata_status_has_native_preceding_label(ui, language, monkeypatch):
         kind, preceding = created[index - 1]
         assert kind == 'label' and preceding.parent is target.parent
         assert preceding.label == target.name
+
+
+
+@pytest.mark.parametrize('point', [
+    '_initialize_metadata_state', 'BoxSizer', 'StaticText', 'TextCtrl',
+    'Button', 'SetSizer', 'Bind', 'SetFocus',
+])
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_failed_metadata_constructor_destroys_owned_window(ui, monkeypatch, point, language):
+    module, wx, _ = ui
+    destroyed = []
+    error = RuntimeError('synthetic initialization error')
+    def fail(*args, **kwargs):
+        raise error
+    monkeypatch.setattr(Control, 'Destroy', lambda self: destroyed.append(self), raising=False)
+    owner = module.MetadataDialog if point == '_initialize_metadata_state' else (
+        Control if point in ('SetSizer', 'Bind', 'SetFocus') else wx)
+    monkeypatch.setattr(owner, point, fail)
+    with pytest.raises(RuntimeError) as caught:
+        dialog(ui, language)
+    assert caught.value is error
+    assert len(destroyed) == 1
+    assert isinstance(destroyed[0], module.MetadataDialog)
+
+
+def test_failed_metadata_cleanup_preserves_primary_diagnostic(ui, monkeypatch):
+    module, wx, _ = ui
+    primary = RuntimeError('initialization')
+    def fail(*args, **kwargs):
+        raise primary
+    def cleanup(self):
+        raise RuntimeError('cleanup')
+    monkeypatch.setattr(wx, 'BoxSizer', fail)
+    monkeypatch.setattr(Control, 'Destroy', cleanup, raising=False)
+    with pytest.raises(RuntimeError) as caught:
+        dialog(ui)
+    assert caught.value is primary
