@@ -150,7 +150,7 @@ def test_text_source_binding_matrix(text_corpus, key, index, check):
         anchor = make_anchor(identity, locator, raw, 0, len(raw) - 1, Metadata(None, 'Synthetic'), text_verified=True)
         if check == 'shifted-offset':
             with pytest.raises(ValueError, match='quotation mismatch'):
-                resolve(replace(anchor, start=1), found_id, found_loc, found_raw)
+                resolve(replace(anchor, start=1, end=len(raw)), found_id, found_loc, found_raw)
         else:
             assert resolve(anchor, found_id, found_loc, found_raw) == raw
             assert anchor.quote == raw[:-1]
