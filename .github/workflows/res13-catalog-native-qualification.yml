@@ -1,0 +1,43 @@
+name: RES-13 bilingual catalog native dialogs
+on:
+  push:
+    branches: ['resonance/res13-catalog-native-357d5ec']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONPATH: 'src'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'd1665d16853df4263267d13730efe68f952f704d'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify exact candidate and prepare dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "d1665d16853df4263267d13730efe68f952f704d"
+          python - <<'PY'
+          import tomllib, subprocess, sys
+          from pathlib import Path
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *p['dependencies'], *p['optional-dependencies']['desktop'], *p['optional-dependencies']['test'], *p['optional-dependencies']['sync']])
+          PY
+          python -m pip check
+      - name: English real wx dialogs (no physical keyboard or NVDA)
+        run: python -X utf8 -B -m tests.ui.probe_catalog_insights_native --language en
+      - name: Ukrainian real wx dialogs (no physical keyboard or NVDA)
+        run: python -X utf8 -B -m tests.ui.probe_catalog_insights_native --language uk
