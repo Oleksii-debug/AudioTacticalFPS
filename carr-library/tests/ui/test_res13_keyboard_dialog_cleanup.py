@@ -44,7 +44,7 @@ class FakeWidget:
     def __getattr__(self, name):
         if name in {"Add", "Wrap", "SetName", "SetSelection", "SetMinSize",
                     "SetSizer", "SetEscapeId", "Bind", "Set", "Enable",
-                    "ChangeValue"}:
+                    "ChangeValue", "Disable"}:
             return lambda *args, **kwargs: None
         raise AttributeError(name)
 
