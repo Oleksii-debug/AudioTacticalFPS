@@ -1,0 +1,159 @@
+name: RES-12 exact integrated 668ad7b recovery qualification
+on:
+  pull_request:
+    branches: ['resonance/cloud-handoff']
+    paths: ['.github/workflows/res12-exact-integrated-668ad7b.yml']
+permissions:
+  contents: read
+jobs:
+  exact-source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES12_TESTED_SHA: 668ad7b3d5ec9fa9551ab9c7055a6df134b4b076
+      PYTHONUTF8: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 668ad7b3d5ec9fa9551ab9c7055a6df134b4b076
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify exact integrated commit and install source test dependencies
+        id: setup
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
+          git rev-parse HEAD
+          git rev-parse HEAD:carr-library/src
+          git rev-parse HEAD:carr-library/tests
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9
+          else
+            python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PY
+          fi
+          python -m pip check
+          python -m pip list --format=json
+          python -B - <<'PY'
+          from importlib.metadata import PackageNotFoundError, distribution
+          try:
+              distribution('universal-research-library')
+          except PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Installed application cannot qualify source.')
+          PY
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        name: Strict import and transactional recovery (20 modules)
+        run: |
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/ingest/test_res12_catalog_commit_receipt.py \
+            tests/ingest/test_res12_post_commit_validation.py \
+            tests/ingest/test_res12_retained_verifier_readers.py \
+            tests/ingest/test_res12_retained_publisher_readers.py \
+            tests/ingest/test_res12_catalog_commit.py \
+            tests/ingest/test_res12_catalog_commit_ack.py \
+            tests/ingest/test_res12_catalog_publication_recovery.py \
+            tests/ingest/test_res12_catalog_publisher_receipt.py \
+            tests/ingest/test_res12_terminal_receipt.py \
+            tests/ingest/test_res12_sqlite_commit_death.py \
+            tests/ingest/test_res12_ingest_journal_owners.py \
+            tests/ingest/test_pipeline.py \
+            tests/ingest/test_streamed_ingest.py \
+            tests/ingest/test_large_source_profiles.py \
+            tests/ingest/test_publication_config_compatibility.py \
+            tests/ingest/test_res10_txt_checkpoint_source.py \
+            tests/ingest/test_res10_checkpoint_canonical.py \
+            tests/storage/test_res12_revision_savepoint_owners.py \
+            tests/storage/test_res12_storage_transaction_owners.py \
+            tests/storage/test_res12_outer_transaction_owners.py
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        name: Strict Save All, drafts and separate-root restoration (26 modules)
+        run: |
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/ui/test_res12_save_revision.py \
+            tests/ui/test_res12_cross_draft_reentry.py \
+            tests/ui/test_productivity.py \
+            tests/ui/test_audio_studio.py \
+            tests/ui/test_narration_editor.py \
+            tests/ui/test_managed_playback_queue.py \
+            tests/ui/test_evidence_draft_recovery.py \
+            tests/ui/test_desktop_evidence_jobs.py \
+            tests/ui/test_save_all.py \
+            tests/ui/test_save_all_current_drafts.py \
+            tests/ui/test_save_all_receipt_delivery.py \
+            tests/ui/test_res12_dirty_predicate_boundary.py \
+            tests/ui/test_res12_save_final_stop.py \
+            tests/ui/test_res12_save_generation.py \
+            tests/ui/test_res12_save_admission.py \
+            tests/ui/test_res12_final_stop_dirty_recheck.py \
+            tests/storage/test_backup_unified_audio.py \
+            tests/storage/test_res12_real_complete_graph.py \
+            tests/storage/test_transcription_backup.py \
+            tests/storage/test_complete_pending_backup.py \
+            tests/storage/test_backup_pending_integration.py \
+            tests/storage/test_res12_pending_restore_route.py \
+            tests/storage/test_res12_final_pending_recheck.py \
+            tests/storage/test_res12_restore_final_stop.py \
+            tests/audio/test_res12_restore_tree_integrity.py \
+            tests/audio/test_res12_snapshot_restore_route.py
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        name: Strict merged backup, queue, audio replay and GPU admission (13 modules)
+        run: |
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/audio/test_res12_studio_metadata_final_stop_20261206.py \
+            tests/operations/test_res12_disk_directory_admission.py \
+            tests/operations/test_res12_final_control_scope.py \
+            tests/operations/test_res12_policy_inventory_admission.py \
+            tests/audio/test_res12_immutable_receipt_readback.py \
+            tests/audio/test_res12_cache_directory_scope.py \
+            tests/storage/test_res12_pending_inventory_final_stop.py \
+            tests/storage/test_res12_pending_final_callback.py \
+            tests/audio/test_res12_cache_native_death.py \
+            tests/audio/test_res12_chunk_recovery.py \
+            tests/audio/test_res12_uncertain_receipt.py \
+            tests/audio/test_res12_cache_receipt_create_only.py \
+            tests/operations/test_res12_gpu_environment_admission.py
+
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        name: Strict integrated publication, locking and cleanup (8 modules)
+        run: |
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/audio/test_res12_seal_directory_binding.py \
+            tests/operations/test_res12_dashboard_scope_settlement.py \
+            tests/audio/test_res12_project_lock_native_portable.py \
+            tests/audio/test_res12_manifest_close.py \
+            tests/storage/test_res12_backup_writer_close.py \
+            tests/storage/test_res12_restore_writer_close.py \
+            tests/audio/test_res12_publication_flush_close.py \
+            tests/audio/test_res12_reader_close.py
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' && runner.os == 'Linux' }}
+        name: POSIX-only descriptor admission
+        run: python -B scripts/ci_check.py tests/audio/test_res12_project_lock_admission.py
