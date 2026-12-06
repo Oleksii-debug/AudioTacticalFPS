@@ -169,3 +169,63 @@ def test_cer_cli(case, monkeypatch, capsys):
     result = json.loads(capsys.readouterr().out)
     assert result['metrics']['cer']['result']['character_errors'] == 1
     assert result['inference'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('which', range(3))
+@pytest.mark.parametrize('stage', ['before_digest', 'after_digest'])
+def test_score_rejects_identical_input_replacement(case, monkeypatch, which, stage):
+    import os
+    import score_observation as scoring
+    paths, *_ = case
+    original = scoring.require_bound_digests
+    path = paths[which]
+
+    def replace_input():
+        old = path.with_suffix('.original')
+        info = path.stat()
+        path.rename(old)
+        path.write_bytes(old.read_bytes())
+        os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+        assert path.read_bytes() == old.read_bytes()
+
+    def settle(records, cancelled):
+        if stage == 'before_digest':
+            replace_input()
+        original(records, cancelled)
+        if stage == 'after_digest':
+            replace_input()
+
+    monkeypatch.setattr(scoring, 'require_bound_digests', settle)
+    with pytest.raises(ValueError, match='changed during qualification'):
+        score(*paths)
+
+
+@pytest.mark.parametrize('which', range(3))
+def test_score_rejects_late_changed_input(case, monkeypatch, which):
+    import score_observation as scoring
+    paths, *_ = case
+    original = scoring.require_bound_digests
+
+    def settle(records, cancelled):
+        original(records, cancelled)
+        paths[which].write_bytes(paths[which].read_bytes() + b' ')
+
+    monkeypatch.setattr(scoring, 'require_bound_digests', settle)
+    with pytest.raises(ValueError, match='changed during qualification'):
+        score(*paths)
+
+
+def test_score_cancels_after_digest_settlement(case, monkeypatch):
+    import score_observation as scoring
+    paths, *_ = case
+    original = scoring.require_bound_digests
+    stopped = False
+
+    def settle(records, cancelled):
+        nonlocal stopped
+        original(records, cancelled)
+        stopped = True
+
+    monkeypatch.setattr(scoring, 'require_bound_digests', settle)
+    with pytest.raises(InterruptedError, match='cancelled'):
+        score(*paths, cancelled=lambda: stopped)
