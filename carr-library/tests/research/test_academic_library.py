@@ -756,3 +756,67 @@ def test_duplicate_lookup_keeps_complete_stored_metadata_validation(library, db,
     with pytest.raises(ValueError):
         library.import_preview(b'[{"title":"Incoming"}]', format='csl-json')
     assert db.total_changes == before
+
+
+@pytest.mark.parametrize(('tag', 'field'), [
+    ('AB', 'abstract'), ('N2', 'abstract'), ('N1', 'notes'), ('RN', 'notes'),
+])
+@pytest.mark.parametrize('newline', ['\n', '\r\n', '\r'])
+def test_res11_ris_continuations_fold_before_vendor(monkeypatch, tag, field, newline):
+    from carr_library.catalog._rispy_parser import RisParser
+    original = RisParser.parse_lines
+    seen = []
+
+    def observe(self, lines):
+        physical = list(lines)
+        seen.extend(physical)
+        return original(self, iter(physical))
+
+    monkeypatch.setattr(RisParser, 'parse_lines', observe)
+    parts = ['Початок', 'Štúdia', '', '  leading', 'ER  -', 'TY  - BOOK', 'Кінець']
+    data = newline.join(['1.', 'TY  - BOOK', 'TI  - Study',
+        tag + '  - ' + parts[0], *('      ' + part for part in parts[1:]),
+        'ER  -', '', '2.', 'TY  - BOOK', 'TI  - Next', 'ER  -', ''])
+    parsed, _ = academic._parse_import(data.encode(), 'ris')
+    assert len(parsed) == 2
+    assert parsed[0][0][field] == '\n'.join(parts)
+    assert parsed[1][0]['title'] == 'Next'
+    assert parsed[1][0][field] == ''
+    assert seen == ['TY  - BOOK', 'TI  - Study',
+        tag + '  - ' + '\n'.join(parts), 'ER  -',
+        'TY  - BOOK', 'TI  - Next', 'ER  -']
+
+
+@pytest.mark.parametrize(('tag', 'field'), [
+    ('AB', 'abstract'), ('N2', 'abstract'), ('N1', 'notes'), ('RN', 'notes'),
+])
+def test_res11_ris_multiline_bound_before_vendor(monkeypatch, tag, field):
+    from carr_library.catalog._rispy_parser import RisParser
+
+    def unexpected(*args, **kwargs):
+        pytest.fail('oversized field reached the vendor parser')
+
+    monkeypatch.setattr(RisParser, 'parse_lines', unexpected)
+    data = ('TY  - BOOK\nTI  - Study\n' + tag + '  - ' + 'ї' * 50000
+            + '\n      ' + 'x' * 50000 + '\nER  -\n').encode()
+    with pytest.raises(ValueError, match='RIS multiline field exceeds 100,000 characters'):
+        academic._parse_import(data, 'ris')
+
+
+@pytest.mark.parametrize(('tag', 'field'), [
+    ('AB', 'abstract'), ('N2', 'abstract'), ('N1', 'notes'), ('RN', 'notes'),
+])
+def test_res11_ris_multiline_exact_bound(tag, field):
+    # 100,000 Unicode code points, not bytes; preserve the exact boundary.
+    body = 'ї' * 49999 + '\n' + 'x' * 50000
+    data = ('TY  - BOOK\nTI  - Study\n' + tag + '  - '
+            + body.replace('\n', '\n      ') + '\nER  -\n').encode()
+    parsed, _ = academic._parse_import(data, 'ris')
+    assert parsed[0][0][field] == body
+
+
+def test_res11_ris_repeated_notes_remain_distinct_and_ordered():
+    data = ('TY  - BOOK\nTI  - Study\nN1  - First\n      one\n'
+            'N1  - Second\n      two\nRN  - Third\n      three\nER  -\n')
+    parsed, _ = academic._parse_import(data.encode(), 'ris')
+    assert parsed[0][0]['notes'] == 'First\none\n\nSecond\ntwo\n\nThird\nthree'
