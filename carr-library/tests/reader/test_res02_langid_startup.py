@@ -148,3 +148,53 @@ def test_rank_process_control_exception_not_swallowed(monkeypatch):
     install(monkeypatch, lambda model: SimpleNamespace(rank=rank))
     with pytest.raises(KeyboardInterrupt):
         routing.detect_language(SAMPLE)
+
+
+@pytest.mark.parametrize('bad', [None, [], [('uk', -1.), ('uk', -21.)],
+    [('uk', -1.), ('en', -21.), ('de', -2.)],
+    [('uk', float('nan')), ('en', -21.)],
+    [('uk', -1.), ('en', -21.), ('de', True)]])
+def test_invalid_rank_instance_evicted_and_next_request_recovers(monkeypatch, bad):
+    attempts, calls = [], []
+    def factory(model):
+        attempts.append(model)
+        instance = len(attempts)
+        def rank(text):
+            calls.append((instance, text))
+            return bad if instance == 1 else [('uk', -1.), ('en', -21.)]
+        return SimpleNamespace(rank=rank)
+    install(monkeypatch, factory)
+    with pytest.raises(ValueError, match='invalid ranking.*explicitly selected voice'):
+        routing.resolve_language(SAMPLE, 'en-US', {'uk': object()})
+    assert len(attempts) == 1  # no retry in the failed request
+    assert routing._ranker.cache_info().currsize == 0
+    assert routing.resolve_language(SAMPLE, 'en-US', {'uk': object()}) == 'uk'
+    assert routing.resolve_language(SAMPLE, 'uk-UA', {}) is None
+    assert len(attempts) == 2
+    assert calls == [(1, SAMPLE), (2, SAMPLE), (2, SAMPLE)]
+    assert routing._ranker.cache_info().currsize == 1
+
+
+def test_valid_ambiguous_rank_retains_healthy_instance(monkeypatch):
+    attempts = []
+    def factory(model):
+        attempts.append(model)
+        return SimpleNamespace(rank=lambda text: [('uk', -1.), ('en', -2.)])
+    install(monkeypatch, factory)
+    assert routing.resolve_language(SAMPLE, 'en-US', {}) is None
+    assert routing.resolve_language(SAMPLE, 'uk-UA', {}) is None
+    assert len(attempts) == 1
+    assert routing._ranker.cache_info().currsize == 1
+
+
+def test_persistent_malformed_rank_does_not_retry_in_same_request(monkeypatch):
+    attempts = []
+    def factory(model):
+        attempts.append(model)
+        return SimpleNamespace(rank=lambda text: [])
+    install(monkeypatch, factory)
+    for count in (1, 2):
+        with pytest.raises(ValueError, match='invalid ranking'):
+            routing.detect_language(SAMPLE)
+        assert len(attempts) == count
+        assert routing._ranker.cache_info().currsize == 0
