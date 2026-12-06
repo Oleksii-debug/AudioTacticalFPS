@@ -177,3 +177,95 @@ def test_runtime_fault_refresh_withdraws_voice_and_restores_same_identity(
     assert (ref.read_bytes(), manifest.read_bytes(),
             (manifest.parent / "sample.wav").read_bytes(),
             (manifest.parent / "sample.txt").read_bytes()) == private_bytes
+
+
+@pytest.mark.parametrize("transcript,languages,authorized", [
+    ("", ("ja", "pl"), True),
+    (" \t\n", ("ja", "pl"), True),
+    ("word\x00word", ("ja", "pl"), True),
+    ("word\x01word", ("ja", "pl"), True),
+    ("\ud800", ("ja", "pl"), True),
+    ("x" * 4001, ("ja", "pl"), True),
+    ("Valid transcript.", (), True),
+    ("Valid transcript.", ("ja", "JA"), True),
+    ("Valid transcript.", ("ja", "en"), True),
+    ("Valid transcript.", ("ja", "auto"), True),
+    ("Valid transcript.", ("ja", "я"), True),
+    ("Valid transcript.", ("ja",) * 1025, True),
+    ("Valid transcript.", ("ja", "pl"), False),
+    ("Valid transcript.", ("ja", "pl"), 1),
+], ids=["empty", "whitespace", "nul", "control", "surrogate", "too-long",
+        "no-languages", "normalized-duplicate", "undeclared", "auto", "non-ascii",
+        "language-count", "no-consent", "non-boolean-consent"])
+def test_profile_invalid_input_leaves_no_revision(local_registration, tmp_path,
+        monkeypatch, transcript, languages, authorized):
+    root, engine, reference, existing = local_registration
+    destination = tmp_path / "rejected-profile"
+    old = (reference.read_bytes(), existing.read_bytes(),
+           (existing.parent / "sample.wav").read_bytes(),
+           (existing.parent / "sample.txt").read_bytes())
+    original_cache = engine.cache_identity(engine.voice_id)
+
+    def unexpected_worker(*args, **kwargs):
+        pytest.fail("Reference enrollment must not launch synthesis")
+
+    monkeypatch.setattr(omni, "_run", unexpected_worker)
+    with pytest.raises(PermissionError if authorized is not True else ValueError):
+        omni.prepare_profile(reference, transcript, root, destination,
+            name="Rejected synthetic fixture", languages=languages,
+            device="CPU", authorized=authorized)
+    assert not destination.exists()
+    assert not list(tmp_path.glob(".omnivoice-profile-*"))
+    assert engine.cache_identity(engine.voice_id) == original_cache
+    assert (reference.read_bytes(), existing.read_bytes(),
+            (existing.parent / "sample.wav").read_bytes(),
+            (existing.parent / "sample.txt").read_bytes()) == old
+
+
+@pytest.mark.parametrize("transcript", [
+    "  Український текст.\nДругий рядок.\t  ",
+    "\U0001f600" * 4000,
+], ids=["unicode-whitespace-contract", "exact-16000-utf8-bytes"])
+def test_profile_transcript_bytes_and_owned_wav_survive_reopen(
+        local_registration, tmp_path, monkeypatch, transcript):
+    from carr_library.audio.engines import VoiceRegistry
+
+    root, _, _, _ = local_registration
+    source = write_pcm(tmp_path / "separate.wav", 3 * RATE)
+    original = source.read_bytes()
+    destination = tmp_path / "new-profile"
+    path, receipt = omni.prepare_profile(source, transcript, root, destination,
+        name="Unicode synthetic fixture", languages=("JA", "PL"), device="CPU",
+        authorized=True, return_manifest_sha=True)
+    assert sha256(path.read_bytes()).hexdigest() == receipt
+    expected_text = transcript.strip().encode("utf-8")
+    assert (destination / "sample.txt").read_bytes() == expected_text
+    assert (destination / "sample.wav").read_bytes() == original
+    store = EngineProfileStore(tmp_path / "library")
+    profile = store.register(path, expected_sha256=receipt)
+    voice = omni.OmniVoiceEngine(store, profile).voice_id
+    original_cache = omni.OmniVoiceEngine(store, profile).cache_identity(voice)
+    source.unlink()
+    reopened = EngineProfileStore(tmp_path / "library")
+    selected = reopened.snapshot().profile(profile.id)
+    registry = VoiceRegistry((omni.OmniVoiceEngine(reopened, selected),))
+    assert registry.voices(refresh=True)[0].languages == ("ja", "pl")
+    assert registry.cache_identity(voice) == original_cache
+    calls = []
+
+    def synthetic_worker(command, *, data, cwd, output, **kwargs):
+        assert (cwd / "sample.txt").read_bytes() == expected_text
+        assert (cwd / "sample.wav").read_bytes() == original
+        calls.append((command[-3], data.decode("utf-8")))
+        write_pcm(output, RATE)
+
+    monkeypatch.setattr(omni, "_run", synthetic_worker)
+    for locale, line in (("ja", "今日は。"), ("pl", "Dzień dobry.")):
+        target = tmp_path / (locale + "-reopened.wav")
+        registry.synthesize(line, target, voice=voice, language=locale)
+        assert measure_peak(target)["frames"] == RATE
+    assert calls == [("ja", "今日は。"), ("pl", "Dzień dobry.")]
+    assert (destination / "sample.txt").read_bytes() == expected_text
+    assert (destination / "sample.wav").read_bytes() == original
+    assert sha256(path.read_bytes()).hexdigest() == receipt
+    assert not list(tmp_path.glob(".omnivoice-render-*"))
