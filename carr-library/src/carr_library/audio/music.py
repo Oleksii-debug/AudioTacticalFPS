@@ -1356,12 +1356,15 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     settings_hash = hashlib.sha256(json.dumps(settings, sort_keys=True, separators=(',', ':'),
                                               allow_nan=False).encode('utf-8')).hexdigest()
     fades = fade_in_frames or fade_out_frames
-    bytes_needed = frames * (6 if fades else 4) + 8 * 1024 * 1024
-    if shutil.disk_usage(target.parent).free < bytes_needed:
-        raise OSError('Insufficient free disk for music chunks and the final output.')
+    # Keep the fresh-render admission bound. A resumed workspace already
+    # occupies disk: do not require its verified chunks to fit a second time.
+    # These are lower bounds, not a reservation against other local writers.
+    assembly_bytes = frames * (4 if fades else 2) + 8 * 1024 * 1024
     work = local_path(target.with_name(target.stem + '.music-work'), must_exist=False)
-    work.mkdir(exist_ok=True)
     state_path = work / 'state.json'
+    if not state_path.exists() and shutil.disk_usage(target.parent).free < assembly_bytes + frames * 2:
+        raise OSError('Insufficient free disk for music chunks and the final output.')
+    work.mkdir(exist_ok=True)
     if state_path.exists():
         _require_private_music_checkpoint(state_path)
         state = read_json(state_path, max_bytes=16 * 1024 * 1024)
@@ -1377,6 +1380,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         _reject_unclaimed_music_workspace(work, cancelled)
         state = {'schema_version': 1, 'settings_sha256': settings_hash, 'settings': settings, 'chunks': {}}
         _atomic_json(state_path, state)
+    if shutil.disk_usage(work).free < assembly_bytes:
+        raise OSError('Insufficient free disk for music assembly; verified chunks are saved for resume.')
     if engine in ('procedural', 'fluidsynth'):
         chunk_size = 4 * _bar_frame_span(sample_rate, tempo, direction)
     elif engine == 'ace-step':
@@ -1433,6 +1438,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         if valid:
             reused += 1
         else:
+            # Keep enough space for this missing chunk and final assembly. Do
+            # not discard a corrupt checkpoint before checking current capacity.
+            if shutil.disk_usage(work).free < assembly_bytes + count * 2:
+                raise OSError('Insufficient free disk for the next music chunk; verified chunks are saved for resume.')
             # A status callback or another process may have changed installed
             # weights, runtime code or the SoundFont since the initial review.
             if model is not None:
@@ -1506,6 +1515,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     local_path(assembled, must_exist=False)
     assembled.unlink(missing_ok=True)
     try:
+        if shutil.disk_usage(work).free < assembly_bytes:
+            raise OSError('Insufficient free disk for music assembly; verified chunks are saved for resume.')
         check_binary()
         _assemble_music_chunks(binary, work, chunk_count, assembled, frames, sample_rate, cancelled)
         check_binary()
@@ -1525,6 +1536,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             if fade_out_frames:
                 filters.append(f'afade=t=out:ss={frames - fade_out_frames}:ns={fade_out_frames}')
             try:
+                if shutil.disk_usage(work).free < frames * 2 + 8 * 1024 * 1024:
+                    raise OSError('Insufficient free disk for music fades; verified chunks are saved for resume.')
                 check_binary()
                 diagnostics = _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
                       '-f', 'wav', '-i', assembled, '-af', ','.join(filters), '-ar', str(sample_rate), '-ac', '1',
