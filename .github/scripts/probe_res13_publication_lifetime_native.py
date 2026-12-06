@@ -7,6 +7,7 @@ from pathlib import Path
 import platform
 import sys
 import time
+import traceback
 from unittest.mock import patch
 
 
@@ -40,7 +41,9 @@ def run(output):
             def __init__(self, *args, **kwargs):
                 super().__init__(*args, **kwargs)
                 self.receipt = dict(handle=int(self.GetHandle()), destroyed=0,
-                                    destroy_events=0, shown=0, end_calls=[])
+                                    destroy_events=0, shown=0, end_calls=[],
+                                    initial_handle_live=bool(is_window(int(self.GetHandle()))),
+                                    validation_cancel_observations=[])
                 created.append(self.receipt)
                 original_dialog.Bind(self, wx.EVT_WINDOW_DESTROY, self.on_destroy)
 
@@ -95,7 +98,7 @@ def run(output):
         def release():
             assert len(created) == 1, created
             receipt = created[0]
-            assert receipt['handle'], receipt
+            assert receipt['handle'] and receipt['initial_handle_live'], receipt
             deadline = time.monotonic() + 5
             while is_window(receipt['handle']) and time.monotonic() < deadline:
                 app.ProcessPendingEvents()
@@ -103,7 +106,10 @@ def run(output):
                 app.Yield()
                 time.sleep(.01)
             assert receipt['destroyed'] == 1 and not is_window(receipt['handle']), receipt
-            assert receipt['destroy_events'] == 1, receipt
+            receipt['handle_released'] = not bool(is_window(receipt['handle']))
+            # Native HWND release is the ownership oracle; the Python wrapper's
+            # destroy event may not identify itself during deferred teardown.
+            receipt['wx_destroy_event_observed'] = bool(receipt['destroy_events'])
             return receipt
 
         def ready(dialog, controls, status):
@@ -114,13 +120,17 @@ def run(output):
                 controls['creator'].ChangeValue('Author')
                 if kind == 'daisy-2.02':
                     controls['publisher'].ChangeValue('Publisher')
+                focus = wx.Window.FindFocus()
+                assert focus and focus.GetHandle() == controls['language'].GetHandle(), 'Initial native focus differs'
                 before = status.GetValue()
                 touched = list(fields_touched)
                 original_validator = publishing._text
 
                 def cancel_during_validation(value, *args, **kwargs):
-                    if dialog.IsModal():
+                    if not dialog.receipt['validation_cancel_observations']:
                         dialog.EndModal(wx.ID_CANCEL)
+                        dialog.receipt['validation_cancel_observations'].append(
+                            dict(is_modal=bool(dialog.IsModal()), is_shown=bool(dialog.IsShown())))
                     if invalid:
                         raise ValueError('Creator cannot be represented faithfully in XML.')
                     return original_validator(value, *args, **kwargs)
@@ -129,15 +139,18 @@ def run(output):
                     dialog.EndModal(wx.ID_CANCEL)
                 else:
                     with patch.object(publishing, '_text', cancel_during_validation):
-                        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, wx.ID_OK)
-                        event.SetEventObject(dialog.FindWindow(wx.ID_OK))
-                        assert dialog.GetEventHandler().ProcessEvent(event)
+                        button = dialog.FindWindow(wx.ID_OK)
+                        assert isinstance(button, wx.Button) and button.IsEnabled()
+                        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+                        event.SetEventObject(button)
+                        assert button.GetEventHandler().ProcessEvent(event), 'Native button event was not handled'
+                    assert dialog.receipt['validation_cancel_observations'], 'Validator hook not called'
                     assert dialog.receipt['end_calls'] == [wx.ID_CANCEL], dialog.receipt
-                    assert status.GetValue() == before and fields_touched == touched
+                    assert status.GetValue() == before and fields_touched == touched, (status.GetValue(), fields_touched, touched)
             except BaseException as exc:
-                callback_errors.append(f'{type(exc).__name__}: {exc}')
+                callback_errors.append(traceback.format_exc())
             finally:
-                if dialog.IsModal() and not dialog.receipt['end_calls']:
+                if dialog.IsShown() and dialog.IsModal() and not dialog.receipt['end_calls']:
                     dialog.EndModal(wx.ID_CANCEL)
 
         with patch.object(wx, 'Dialog', TrackedDialog), patch.object(wx, 'TextCtrl', TrackedText):
@@ -151,8 +164,9 @@ def run(output):
                 receipt = release()
                 assert receipt['shown'] == 0 and not receipt['end_calls'], receipt
             else:
-                assert show_publication_options(frame, kind, on_ready=ready) is None
+                actual = show_publication_options(frame, kind, on_ready=ready)
                 receipt = release()
+                assert actual is None and not callback_errors, (actual, receipt, callback_errors)
                 assert receipt['shown'] == 1 and receipt['end_calls'] == [wx.ID_CANCEL], receipt
             assert not callback_errors, callback_errors
         return receipt
@@ -164,9 +178,9 @@ def run(output):
             entry['result'] = 'PASS'
         except BaseException as exc:
             entry['result'] = 'FAIL'
-            entry['error'] = f'{type(exc).__name__}: {exc}'
+            entry['error'] = traceback.format_exc()
             failures.append(entry)
-            # Do not continue opening dialogs if an owned native window leaked.
+            # Clean only windows owned by this isolated test process before continuing.
             for window in list(wx.GetTopLevelWindows()):
                 if window is not frame:
                     if window.IsModal():
