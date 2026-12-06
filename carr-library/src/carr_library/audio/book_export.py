@@ -101,7 +101,7 @@ def _existing(path, receipt, provenance, cancelled, *, project):
 
 
 def export_part(plan, index, result, root, parent, parent_identity, *,
-                broker, cancelled=lambda: False, source_guard=lambda: None):
+                broker, cancelled=lambda: False, source_guard=lambda: None, receipt_token=None):
     """No stored output authority; caller must pass this invocation's reviewed parent."""
     parent = Path(parent)
     target = parent / output_name(plan, index)
@@ -200,6 +200,7 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
         if not isinstance(error, Exception):
             # Keep the accepted receipt without swallowing shutdown/control signals.
             error.book_export_receipt = dict(completed)
+            error.book_export_receipt_token = receipt_token
             raise
         completed['cleanup_warning'] = 'The export is complete; resource cleanup needs attention.'
     return completed
