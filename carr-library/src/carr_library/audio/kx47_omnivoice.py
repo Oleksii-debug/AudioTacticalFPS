@@ -85,10 +85,12 @@ try:
     if (rate != 24000 or samples.ndim != 1 or not 1 <= samples.size <= 120 * rate
             or not np.isfinite(samples).all()):
         raise ValueError('OmniVoice returned invalid or excessive PCM.')
-    pcm = (np.clip(samples, -1, 32767 / 32768) * 32768).astype('<i2').tobytes()
+    pcm = (np.clip(samples, -1, 32767 / 32768) * 32768).astype('<i2')
+    if not np.any(pcm):
+        raise ValueError('OmniVoice returned silent PCM.')
     with wave.open(output, 'wb') as stream:
         stream.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
-        stream.writeframes(pcm)
+        stream.writeframes(pcm.tobytes())
 finally:
     model.close()
 '''
@@ -267,7 +269,7 @@ class OmniVoiceEngine:
         with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256']) as (_, _, _, codes):
             _languages(languages, codes)
         return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
-                'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-1'}
+                'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-2'}
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
         _cancelled(cancelled)

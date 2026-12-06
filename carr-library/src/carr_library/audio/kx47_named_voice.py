@@ -224,7 +224,7 @@ class NamedOpenVoiceEngine:
         if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
             raise EngineUnavailable('The OpenVoice model changed. Prepare and review a new voice profile revision.')
         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
-                'adapter': 'kx47-registered-voice-2'}
+                'adapter': 'kx47-registered-voice-3'}
 
     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
         _cancelled(cancelled)
