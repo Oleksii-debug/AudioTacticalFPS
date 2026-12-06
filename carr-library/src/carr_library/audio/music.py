@@ -1283,8 +1283,18 @@ def fluidsynth_resume_admission(output, *, manifest, duration, mood='calm', temp
         cancelled=cancelled)
 
 
+def neural_resume_admission(output, *, engine, manifest, duration, mood='calm', tempo=90,
+                           seed=0, gain=.18, direction=None, description='', cancelled=lambda: False):
+    """Credit a verified prefix only; MusicGen continuation is parent-dependent."""
+    if engine not in ('musicgen', 'ace-step'):
+        raise ValueError('Choose a local neural music engine for resume credit.')
+    return _independent_resume_admission(output, duration=duration, mood=mood, tempo=tempo,
+        seed=seed, gain=gain, direction=direction, engine=engine, manifest=manifest,
+        description=description, cancelled=cancelled)
+
+
 def _independent_resume_admission(output, *, duration, mood, tempo, seed, gain, direction,
-                                  engine, manifest, cancelled):
+                                  engine, manifest, cancelled, description=''):
     """The locked renderer rechecks runtime, assets, score and credited PCM."""
 
     if cancelled():
@@ -1312,7 +1322,8 @@ def _independent_resume_admission(output, *, duration, mood, tempo, seed, gain, 
             or state['settings'].get('sample_rate') != 48000):
         return 0, ()
     recorded = state['settings']
-    if engine == 'fluidsynth':
+    neural = engine in ('musicgen', 'ace-step')
+    if engine != 'procedural':
         model = manifest if isinstance(manifest, LocalModelManifest) else LocalModelManifest.load(manifest, engine=engine)
         if model.engine != engine or recorded.get('model') != model.cache_identity():
             return 0, ()
@@ -1329,21 +1340,47 @@ def _independent_resume_admission(output, *, duration, mood, tempo, seed, gain, 
         return 0, ()
     if recorded_hash != state.get('settings_sha256'):
         return 0, ()
-    span = 4 * _bar_frame_span(48000, tempo, direction)
+    if neural:
+        if recorded.get('description', '') != description or recorded.get('neural_cache_environment_revision') != 1:
+            return 0, ()
+        if engine == 'musicgen':
+            if (recorded.get('musicgen_receipt_revision') != 3 or
+                    (frames > 48000 * 25 and recorded.get('musicgen_context_revision') != 1)):
+                return 0, ()
+            span = 48000 * 25
+        else:
+            if (recorded.get('acestep_receipt_revision') != 1 or
+                    (model.settings.get('device', 'cpu') == 'cuda' and recorded.get('acestep_device_revision') != 1)):
+                return 0, ()
+            seconds = model.settings.get('chunk_seconds', 30)
+            _number(seconds, 10, 120, 'ACE-Step chunk seconds')
+            span = 48000 * seconds
+        # Numeric order without iterating over absent chunk indices or trusting
+        # JSON insertion order. Do not credit any descendant after a gap.
+        records = sorted(((int(key), key, record) for key, record in state['chunks'].items()
+                          if isinstance(key, str) and re.fullmatch(r'0|[1-9][0-9]{0,8}', key)),
+                         key=lambda item: item[0])
+        entries = ((key, record) for _, key, record in records)
+    else:
+        span = 4 * _bar_frame_span(48000, tempo, direction)
+        entries = state['chunks'].items()
     credit, chunks = 0, []
-    for key, record in state['chunks'].items():
+    previous_digest = None
+    for key, record in entries:
         if cancelled():
             raise InterruptedError('Local audio generation cancelled.')
         if (not isinstance(key, str) or not re.fullmatch(r'0|[1-9][0-9]{0,8}', key)
                 or not isinstance(record, dict)):
             continue
         number = int(key)
+        if neural and number != len(chunks):
+            break
         start = round(number * span)
         stop = min(frames, round((number + 1) * span))
         count = stop - start
         digest = record.get('sha256')
         if (count <= 0 or type(record.get('frames')) is not int
-                or record['frames'] != count or record.get('parent_sha256') is not None
+                or record['frames'] != count or record.get('parent_sha256') != (previous_digest if engine == 'musicgen' else None)
                 or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)):
             continue
         try:
@@ -1359,8 +1396,11 @@ def _independent_resume_admission(output, *, duration, mood, tempo, seed, gain, 
             raise
         except (OSError, ValueError, wave.Error):
             continue
+        # An invalid item leaves len(chunks) unchanged; the next numeric
+        # item then stops the neural prefix rather than crediting a descendant.
         credit += count * 2
         chunks.append((number, digest))
+        previous_digest = digest
     if cancelled():
         raise InterruptedError('Local audio generation cancelled.')
     return credit, tuple(sorted(chunks))
@@ -1386,8 +1426,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                         description, direction, direction_options, fade_in_frames, fade_out_frames,
                         max_output_bytes, resume_chunks=()):
     credited = dict(resume_chunks)
-    if credited and (engine not in ('procedural', 'fluidsynth') or sample_rate != 48000):
-        raise ValueError('Resume credit is only supported for independent manual music at 48 kHz.')
+    if credited and sample_rate != 48000:
+        raise ValueError('Resume credit is only supported for manual music at 48 kHz.')
+    if credited and engine in ('musicgen', 'ace-step') and set(credited) != set(range(len(credited))):
+        raise ValueError('Neural resume credit requires a contiguous checkpoint prefix.')
     model = None
     if engine != 'procedural':
         if manifest is None:
