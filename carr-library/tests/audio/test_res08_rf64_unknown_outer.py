@@ -37,3 +37,29 @@ def test_finite_extent_with_unknown_outer(tmp_path, signature, outer, mode):
             assert worker.check_declared_extent(stream, 'wav') is None
         assert stream.tell() == 7
     assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+@pytest.mark.parametrize('unknown_outer', [False, True])
+@pytest.mark.parametrize('mode', ['short_ds64', 'zero_raw_short_ds64', 'exact_ds64', 'short_raw'])
+def test_dual_data_extent(tmp_path, signature, unknown_outer, mode):
+    ds_size = 32768 if mode == 'short_raw' else 65536
+    raw_size = {'zero_raw_short_ds64': 0, 'short_raw': 65536}.get(mode, 32768)
+    payload_size = 65536 if mode == 'exact_ds64' else 49152
+    fmt = b'fmt ' + struct.pack('<IHHIIHH', 16, 1, 1, 16000, 32000, 2, 16)
+    data = b'data' + struct.pack('<I', raw_size) + b'\x11\x00' * (payload_size // 2)
+    ds = struct.pack('<QQQI', 0, ds_size, ds_size // 2, 0)
+    original = signature + b'\xff'*4 + b'WAVEds64' + struct.pack('<I', len(ds)) + ds + fmt + data
+    if not unknown_outer:
+        original = original[:20] + struct.pack('<Q', len(original) - 8) + original[28:]
+    source = tmp_path / 'Україна Ω.wav'
+    source.write_bytes(original)
+    with source.open('rb') as stream:
+        stream.seek(7)
+        if mode == 'exact_ds64':
+            assert worker.check_declared_extent(stream, 'wav') is None
+        else:
+            with pytest.raises(worker.AudioError, match='declared WAVE chunk is truncated'):
+                worker.check_declared_extent(stream, 'wav')
+        assert stream.tell() == 7
+    assert source.read_bytes() == original
