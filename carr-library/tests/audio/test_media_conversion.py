@@ -378,3 +378,79 @@ def test_corrupt_encoded_pcm_is_rejected_during_full_decode(environment, monkeyp
     root = service.root / job_id
     assert not list((root / 'results').iterdir())
     assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('point', ['entry', 'inventory', 'preflight', 'retention', 'progress'])
+def test_prepare_stop_preserves_existing_jobs_and_releases_resources(environment, monkeypatch, point):
+    """Actual service and files; only the timing of the Stop request is injected."""
+    _, service, source, broker = environment
+    before = source.read_bytes()
+    existing = [prepared(environment) for _ in range(3)] if point == 'inventory' else []
+    previous = service.jobs()
+    previous_definitions = {
+        job: (service.root / job / 'definition.json').read_bytes() for job in existing
+    }
+    selected = service.inspect([source])[0]
+    preset = ConversionPreset(format='ogg' if point == 'preflight' else 'wav')
+    choice = MediaChoice(selected, selected.streams[0].index, preset)
+    stop = threading.Event()
+    reads, stages = [], []
+    original_read = store.read_definition
+    original_preflight = worker.preflight_vorbis_choices
+    original_stage = store.tempfile.mkdtemp
+    original_publish = store.publish_new
+
+    def observed_read(job):
+        value = original_read(job)
+        reads.append(job)
+        if point == 'inventory':
+            stop.set()
+        return value
+
+    def observed_preflight(*args, **kwargs):
+        original_preflight(*args, **kwargs)
+        if point == 'preflight':
+            stop.set()
+
+    def observed_stage(*args, **kwargs):
+        if kwargs.get('prefix') == '.prepare-':
+            stages.append(True)
+        return original_stage(*args, **kwargs)
+
+    def observed_publish(*args, **kwargs):
+        result = original_publish(*args, **kwargs)
+        if point == 'retention':
+            stop.set()
+        return result
+
+    def progress(done, total, state):
+        if point == 'progress':
+            stop.set()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(store, 'read_definition', observed_read)
+        patch.setattr(worker, 'preflight_vorbis_choices', observed_preflight)
+        patch.setattr(store.tempfile, 'mkdtemp', observed_stage)
+        patch.setattr(store, 'publish_new', observed_publish)
+        if point == 'entry':
+            stop.set()
+        with pytest.raises(InterruptedError):
+            service.prepare([choice], allowance=ConversionAllowance(disk_bytes=32 * 1024**2),
+                            cancelled=stop.is_set, progress=progress)
+
+    if point == 'inventory':
+        assert len(reads) == 1
+    assert len(stages) == (1 if point in ('retention', 'progress') else 0)
+    assert service.jobs() == previous
+    assert not list(service.root.glob('.prepare-*'))
+    assert broker.snapshot()['leases'] == []
+    assert source.read_bytes() == before
+    for job, data in previous_definitions.items():
+        assert (service.root / job / 'definition.json').read_bytes() == data
+
+    # Cancelled preparation must not poison the subsequent normal run.
+    new_job = service.prepare([choice], allowance=ConversionAllowance(disk_bytes=32 * 1024**2))
+    assert service.run(new_job)['status'] == 'complete'
+    assert service.verify(new_job)['completed'] == 1
+    assert broker.snapshot()['leases'] == []
+    assert source.read_bytes() == before
