@@ -692,6 +692,19 @@ def _valid_transcript_comparison(value):
             or (value['candidate_words'] == 0) != (value['candidate_characters'] == 0)
             or (value['word_edits'] == 0 and value['character_edits'] != 0)):
         return False
+    # A single word edit changes exactly one nonempty token. With unequal
+    # word counts it is an insertion/deletion, so CER edits equal the signed
+    # character length change; with equal counts it is a substitution.
+    if value['word_edits'] == 1:
+        rw, cw = value['reference_words'], value['candidate_words']
+        rc, cc = value['reference_characters'], value['candidate_characters']
+        ce = value['character_edits']
+        if rw != cw:
+            change = (cc - rc) if cw > rw else (rc - cc)
+            if change <= 0 or ce != change:
+                return False
+        elif not 1 <= ce <= max(rc, cc) - (rw - 1):
+            return False
     return True
 
 
@@ -762,6 +775,12 @@ def compare_voiceworkshop_delivery(reference, candidate, installation, destinati
                                    'reference_pause_median_s', 'candidate_pause_median_s'))
                 or _workshop_fingerprint(assets, _WORKSHOP_MEASUREMENT_FILES, cancelled) != fingerprints):
             raise ValueError('The local VoiceWorkshop measurement receipt is invalid.')
+        for label in ('reference', 'candidate'):
+            pause = result[label + '_pause_median_s']
+            # No observed pause can exceed the selected recording duration.
+            # Match the existing 10 ms tolerance for decoded duration.
+            if pause is not None and pause > inputs[label][1] + .01:
+                raise ValueError('The local VoiceWorkshop measurement receipt is invalid.')
         # Exit the reader fences before the irreversible publication.
         guard.close()
         _publish_workshop_output(exported, destination, cancelled)
