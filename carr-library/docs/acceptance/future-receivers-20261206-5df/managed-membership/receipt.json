@@ -1,0 +1,122 @@
+{
+  "all_existing_selectors_order_and_duplicates_retained": true,
+  "all_flags_budgets_triggers_and_permissions_unchanged": true,
+  "all_other_yaml_data_equal": true,
+  "appended_whole_modules": {
+    "tests/security/test_res14_cli_privacy.py": 18,
+    "tests/security/test_res14_managed_cli_privacy.py": 17
+  },
+  "candidate_patch": {
+    "bytes": 3749,
+    "git_blob": "4e83eb3760d986e13a08e0936bf9df32db2dd0e0",
+    "sha256": "d98af9f09eb5c2b9c5a5676a322fedf4e77ca01daf63b2915c69066f08fd8355"
+  },
+  "carr_windows_deadline_path_modified": false,
+  "changed_paths": [
+    ".github/workflows/carr-managed-update.yml"
+  ],
+  "changed_steps": [
+    {
+      "index": 5,
+      "name": "Require source recovery, authority and publication regressions without skips",
+      "timeout_minutes": 8
+    },
+    {
+      "index": 8,
+      "name": "Require current installed academic migration and ownership contracts",
+      "timeout_minutes": 8
+    }
+  ],
+  "commands": [
+    {
+      "appended_selectors": [
+        "tests/security/test_res14_cli_privacy.py",
+        "tests/security/test_res14_managed_cli_privacy.py"
+      ],
+      "log": "managed-update-results/strict-managed-contracts.txt",
+      "new_command_sha256": "bd3e5d49fdda5caf49584a4a913e709ee6f1b5be96341673ddb09b93eff97cbf",
+      "new_selector_count": 17,
+      "old_command_sha256": "3ae83e040f8fdaa36a8a27aaf965a0eba766626bbf77c7b205cac00a2ea07d51",
+      "original_selector_count": 15,
+      "original_selectors": [
+        "tests/security/test_managed_installation.py",
+        "tests/security/test_managed_registration.py",
+        "tests/packaging/test_standard_installer.py",
+        "tests/packaging/test_managed_launch_boundary.py",
+        "tests/packaging/test_managed_update_native_policy.py",
+        "tests/packaging/test_native_checks.py",
+        "tests/packaging/test_windows_bundle.py",
+        "tests/packaging/test_local_audio_setup.py",
+        "tests/security/test_academic_managed_migration.py",
+        "tests/storage/test_preserved_source_graph.py",
+        "tests/security/test_managed_academic_migration.py",
+        "tests/security/test_maintenance_ownership.py",
+        "tests/security/test_managed_maintenance_entry.py",
+        "tests/packaging/test_managed_maintenance_host.py",
+        "tests/packaging/test_academic_migration_native_policy.py"
+      ]
+    },
+    {
+      "appended_selectors": [
+        "tests/security/test_res14_cli_privacy.py",
+        "tests/security/test_res14_managed_cli_privacy.py"
+      ],
+      "log": "managed-update-results/installed-academic-migration-contracts.txt",
+      "new_command_sha256": "c85d809d5d3cc343b497d5d18eb655db21952fd119d64bf0aaf80c1a2084f38a",
+      "new_selector_count": 12,
+      "old_command_sha256": "8c41991d607d6a7e4fe9d76a5e9223d10eab27b157c3769f696e85a47bcf4425",
+      "original_selector_count": 10,
+      "original_selectors": [
+        "tests/security/test_academic_managed_migration.py",
+        "tests/storage/test_preserved_source_graph.py",
+        "tests/security/test_managed_academic_migration.py",
+        "tests/security/test_maintenance_ownership.py",
+        "tests/security/test_managed_maintenance_entry.py",
+        "tests/packaging/test_managed_maintenance_host.py",
+        "tests/packaging/test_academic_migration_native_policy.py",
+        "tests/ingest/test_writer_guard.py",
+        "tests/operations/test_resources.py",
+        "tests/operations/test_heavy_admission.py"
+      ]
+    }
+  ],
+  "donor_workflow_received": false,
+  "full_byte_inverse_exact": true,
+  "installed_selector_count_after": 12,
+  "installed_selector_count_before": 10,
+  "instruction": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454236206",
+  "instruction_created_at": "2026-12-06T08:14:33Z",
+  "inverse_patch": {
+    "bytes": 3749,
+    "git_blob": "896963eda91fd54dd4800f4afee1fb79983f8a01",
+    "sha256": "554805b3378520662abe8bc6e9d6c14a947a25f40bd9c79f2e4bd23c46ca87f1"
+  },
+  "inverse_restored": {
+    "bytes": 24491,
+    "git_blob": "3a1feb0479165eba132402d5f0b36e2e062716e4",
+    "sha256": "140ae012c13ae6591e1e1371872bf770b77d2e147dd9514b9a8c9bf0162bb910"
+  },
+  "new_case_counts_role": "Already-qualified Linux module inventory; Windows source/installed acceptance remains pending actual execution",
+  "new_case_route_per_phase": 35,
+  "ordinary_requested_focused_modified": false,
+  "postimage": {
+    "bytes": 24671,
+    "git_blob": "e13d33c5a30a2ea3ba01dbbc7b9859f49d6f9ddd",
+    "sha256": "3f558dac76429ff0c771abd6b7d693aec85a996b5434e3a64f4bad20ed44fd5f"
+  },
+  "preimage": {
+    "bytes": 24491,
+    "git_blob": "3a1feb0479165eba132402d5f0b36e2e062716e4",
+    "sha256": "140ae012c13ae6591e1e1371872bf770b77d2e147dd9514b9a8c9bf0162bb910"
+  },
+  "remote_writes": 0,
+  "schema": "resonance.res14-managed-cli-membership/1",
+  "source": "d6678390a033f63452f77255c66375340cb70ba7",
+  "source_owner_refs_changed": false,
+  "source_selector_count_after": 17,
+  "source_selector_count_before": 15,
+  "source_tree": "6721bd5dfd03836f3e7daaa25a55c6c2cf5b44c8",
+  "status": "DONE_LOCAL_DATA_ONLY_RECEIVER",
+  "tests_executed": 0,
+  "windows_installed_native": "NOT_RUN"
+}
