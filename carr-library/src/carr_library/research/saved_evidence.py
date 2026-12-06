@@ -3,7 +3,7 @@ from dataclasses import asdict
 import json
 
 from ..citations.anchors import Anchor, Identity, Locator, Metadata, digest, resolve_span
-from .topic_tree import TopicTree, _id
+from .topic_tree import TopicTree, _bounded_text, _id
 from .anchored_export import SavedEvidence
 from .span_snapshot import MAX_PAYLOAD, restore_anchors, seal_span
 
@@ -164,7 +164,7 @@ class SavedEvidenceStore:
                                (self.workspace, topic)).fetchone():
             raise ValueError('unknown topic')
         cursor = self.db.execute(
-                'SELECT id,' + _READ_COLUMNS +
+                'SELECT ' + _bounded_text('id', 256) + ',' + _READ_COLUMNS +
                 ' FROM research_evidence WHERE workspace=? AND topic=? ORDER BY id',
                 (self.workspace, topic))
         try:

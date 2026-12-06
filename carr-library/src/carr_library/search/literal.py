@@ -407,9 +407,11 @@ def search_catalog_file(path, workspace, query, *, collection=None, timeout=5.0,
 
     None means all cataloged editions in the explicit workspace, not global
     search. A collection must be active in that workspace. Never accept cached
-    edition_ids as a substitute for catalog resolution. The existing 500-edition
-    search cap applies; oversized scopes fail explicitly. Results represent the
-    snapshot at the first read; subsequent actions need fresh authorization.
+    edition_ids as a substitute for catalog resolution. The complete literal
+    catalog route applies the page/character/time budgets, not the explicit-ID
+    parameter cap, and checks active asset identity for every selected source.
+    Results represent the snapshot at the first read; subsequent actions need
+    fresh authorization.
     """
     if 'edition_ids' in options:
         raise ValueError('catalog search resolves edition IDs in its own snapshot')
@@ -467,15 +469,15 @@ def _search_file(path, workspace, query, timeout, cancelled, options, *,
         db.execute('PRAGMA trusted_schema=OFF')
         check()
         if catalog_scope:
-            from carr_library.catalog.membership import Catalog
             db.execute('BEGIN')
-            # Catalog's first SELECT establishes the snapshot, and all active
-            # page reads below use that same connection and transaction.
-            rows = Catalog(db, workspace).editions(collection)
-            check()
-            options = dict(options, edition_ids=(row[0] for row in rows))
-        hits = search(db, workspace, query, timeout=timeout,
-                      cancelled=stopped, **options)
+            # Use the same authorized SQL selection as the caller-owned
+            # catalog route. Do not materialize an ID list, discard metadata
+            # filters or skip the catalog/active asset identity comparison.
+            hits = search_catalog(db, workspace, query, collection=collection,
+                                  timeout=timeout, cancelled=stopped, **options)
+        else:
+            hits = search(db, workspace, query, timeout=timeout,
+                          cancelled=stopped, **options)
         check()
         return hits
     except BaseException as exc:
