@@ -14,7 +14,8 @@ import wave
 
 from observation_file import ordinary
 from score_observation import (MAX_ANNOTATION, annotation, check, read_bound, score,
-                               decode_qualification_json, identity)
+                               decode_qualification_json, identity, SELECTED_AUDIO_FIELDS,
+                               require_bound_digests)
 
 MAX_FIXTURE = 64 * 1024**2
 MAX_DECODED_PCM = 64 * 1024**2
@@ -312,16 +313,60 @@ def score_video(media, reference, hypothesis, *, ffprobe, ffmpeg=None, cancelled
     return dict(report, video_verification=verified)
 
 
+def score_selected_video(media, reference, hypothesis, *, expected_media_sha256,
+                         audio_stream_index, ffprobe, ffmpeg, cancelled=lambda: False,
+                         include_cer=False, speaker_diagnostics=False):
+    """Score explicit track annotations only against independently decoded audio."""
+    check(cancelled)
+    paths = (media, reference, hypothesis)
+    snapshots = tuple(_video_input_snapshot(path) for path in paths)
+    ref_hash, _ = read_bound(reference, MAX_ANNOTATION, cancelled)
+    hyp_hash, _ = read_bound(hypothesis, MAX_ANNOTATION, cancelled)
+    verified = verify_selected_audio(media, expected_media_sha256, audio_stream_index,
+                                     ffprobe=ffprobe, ffmpeg=ffmpeg, cancelled=cancelled)
+    binding = {key: verified[key] for key in SELECTED_AUDIO_FIELDS}
+    # The existing scorer owns schema admission, metric math and file settlement.
+    report = score(media, reference, hypothesis, cancelled=cancelled,
+                   include_cer=include_cer, speaker_diagnostics=speaker_diagnostics,
+                   _selected_audio=binding)
+    if (report['media_sha256'] != verified['media_sha256']
+            or report['reference_sha256'] != ref_hash or report['hypothesis_sha256'] != hyp_hash
+            or report['duration_ms'] != verified['duration_ms']):
+        raise ValueError('Observation changed or duration differs from selected audio.')
+    require_bound_digests(((media, expected_media_sha256, MAX_FIXTURE),
+                           (reference, ref_hash, MAX_ANNOTATION),
+                           (hypothesis, hyp_hash, MAX_ANNOTATION)), cancelled)
+    for path, snapshot in zip(paths, snapshots):
+        check(cancelled)
+        if _video_input_snapshot(path) != snapshot:
+            raise ValueError('Input changed during selected video qualification.')
+    check(cancelled)
+    return dict(report, selected_audio=binding,
+                video_verification=dict(verified, annotation_binding='MATCHED_DECLARED_IDENTITY'))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('media', 'reference', 'hypothesis'):
         parser.add_argument(name, type=Path)
     parser.add_argument('--ffprobe', required=True, type=Path)
     parser.add_argument('--ffmpeg', type=Path, help='Also independently decode the exact fixture audio to bounded PCM.')
+    parser.add_argument('--audio-stream-index', type=int)
+    parser.add_argument('--media-sha256', help='Independent container digest for selected audio.')
     args = parser.parse_args()
-    print(json.dumps(score_video(args.media, args.reference, args.hypothesis,
-                                 ffprobe=args.ffprobe, ffmpeg=args.ffmpeg), ensure_ascii=True,
-                     allow_nan=False, indent=2))
+    if args.audio_stream_index is not None:
+        if args.media_sha256 is None or args.ffmpeg is None:
+            parser.error('Selected audio requires --media-sha256 and --ffmpeg.')
+        report = score_selected_video(args.media, args.reference, args.hypothesis,
+                                      expected_media_sha256=args.media_sha256,
+                                      audio_stream_index=args.audio_stream_index,
+                                      ffprobe=args.ffprobe, ffmpeg=args.ffmpeg)
+    else:
+        if args.media_sha256 is not None:
+            parser.error('--media-sha256 requires --audio-stream-index.')
+        report = score_video(args.media, args.reference, args.hypothesis,
+                             ffprobe=args.ffprobe, ffmpeg=args.ffmpeg)
+    print(json.dumps(report, ensure_ascii=True, allow_nan=False, indent=2))
 
 
 if __name__ == '__main__':
