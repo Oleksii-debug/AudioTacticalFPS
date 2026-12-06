@@ -31,7 +31,7 @@ def checked_checkpoint(row, asset, identity, ordinal):
         raise IngestError('invalid streamed checkpoint')
     text = value['raw_text']
     wanted = checkpoint(Fragment(text, identity.field, identity.offset), asset)
-    if (value != wanted or canonical(value) != raw or len(text) != identity.characters
+    if (canonical(wanted) != raw or len(text) != identity.characters
             or digest(text) != identity.sha256):
         raise IngestError('streamed checkpoint differs from exact original bytes')
     return value
