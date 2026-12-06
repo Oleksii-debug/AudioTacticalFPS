@@ -803,3 +803,82 @@ def test_ambiguous_audio_tracks_never_decode_or_apply_labels(environment, tmp_pa
         env['run']()
     assert env['project'] == original and env['calls'] == []
     assert_clean(env)
+
+
+@pytest.mark.parametrize('container,stop_at', [('asf', 1), ('asf', 2), ('asf', 5), ('ogg', 2), ('mp3', 2)])
+def test_stop_inside_media_extent_uses_public_cancellation_contract(
+        environment, monkeypatch, container, stop_at):
+    from types import SimpleNamespace
+    env = environment
+    env['media'].write_bytes(b'encoded fixture requiring media validation')
+    env['project']['source']['input_sha256'] = sha256(env['media'].read_bytes()).hexdigest()
+    original = deepcopy(env['project'])
+    stop = threading.Event()
+    checks = []
+
+    @contextmanager
+    def processors(**kwargs):
+        yield env['media'].parent / 'ffmpeg', env['media'].parent / 'ffprobe', ('1' * 64, '2' * 64)
+
+    def extent(stream, *, cancelled):
+        for i in range(1, 6):
+            checks.append(i)
+            if i == stop_at:
+                stop.set()
+            native.media_worker.check(cancelled)
+
+    monkeypatch.setattr(native.media_worker, 'processors', processors)
+    monkeypatch.setattr(native.media_worker, 'probe_media', lambda *args, **kwargs:
+        (container, False, (SimpleNamespace(index=0),)))
+    monkeypatch.setattr(native.media_worker, 'check_' + container + '_extent', extent)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Cancelled media validation reached decoder or native engine')
+
+    monkeypatch.setattr(native, '_run', forbidden)
+    with pytest.raises(InterruptedError, match='project was not changed') as captured:
+        env['run'](cancelled=stop.is_set)
+    assert isinstance(captured.value.__cause__, InterruptedError)
+    assert str(captured.value.__cause__) == 'Media conversion stopped; completed results are retained.'
+    assert checks == list(range(1, stop_at + 1))
+    assert env['project'] == original and env['calls'] == []
+    assert_clean(env)
+
+@pytest.mark.parametrize('phase', ['processors', 'probe', 'unrelated'])
+def test_media_preparation_interruption_preserves_cancel_or_original_error(
+        environment, monkeypatch, phase):
+    env = environment
+    env['media'].write_bytes(b'encoded fixture requiring media preparation')
+    env['project']['source']['input_sha256'] = sha256(env['media'].read_bytes()).hexdigest()
+    original = deepcopy(env['project'])
+    stop = threading.Event()
+    unrelated = InterruptedError('unrelated I/O interruption')
+
+    @contextmanager
+    def processors(**kwargs):
+        if phase == 'processors':
+            stop.set()
+            native.media_worker.check(kwargs['cancelled'])
+        yield env['media'].parent / 'ffmpeg', env['media'].parent / 'ffprobe', ('1' * 64, '2' * 64)
+
+    def probe(*args, **kwargs):
+        if phase == 'unrelated':
+            raise unrelated
+        stop.set()
+        native.media_worker.check(kwargs['cancelled'])
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Interrupted media preparation reached decoder or native engine')
+
+    monkeypatch.setattr(native.media_worker, 'processors', processors)
+    monkeypatch.setattr(native.media_worker, 'probe_media', probe)
+    monkeypatch.setattr(native, '_run', forbidden)
+    with pytest.raises(InterruptedError) as captured:
+        env['run'](cancelled=stop.is_set)
+    if phase == 'unrelated':
+        assert captured.value is unrelated
+    else:
+        assert 'project was not changed' in str(captured.value)
+        assert str(captured.value.__cause__) == 'Media conversion stopped; completed results are retained.'
+    assert env['project'] == original and env['calls'] == []
+    assert_clean(env)
