@@ -1,7 +1,7 @@
 {
   "schema": "resonance.carr-primary-capture/1",
-  "status": "PARTIAL_CAPTURE_NATIVE_AND_LINUX_SUCCESS_INTEGRATED_IN_PROGRESS",
-  "observed_at": "2026-12-06 01:08:06 UTC",
+  "status": "COMPLETE_ORIGINAL_CAPTURE_INTEGRATED_FAILURE",
+  "observed_at": "2026-12-06 02:09:31 UTC",
   "source": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
   "source_tree": "5d7cd9d809f287580183df1976f78f04622ef356",
   "product_tree": "9f82a4109020aafb6b5d54dc7a8eee4726b2e5de",
@@ -1249,13 +1249,4588 @@
       ]
     },
     "integrated": {
+      "schema": "resonance.current-carr-integrated-primary-capture/1",
+      "status": "FAIL",
+      "source": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
+      "run_id": 47587810275,
+      "attempt": 1,
       "job_id": 145886884021,
-      "status": "IN_PROGRESS",
-      "terminal_log_captured": false,
-      "terminal_artifact_captured": false,
-      "required_ocr_source_installed_and_native_acceptance": "NOT_COMPLETED",
-      "product_acceptance": "NOT_CLAIMED"
+      "completed_at": "2026-12-06T02:04:57Z",
+      "artifact_id": 15965170825,
+      "archive_bytes": 730572,
+      "archive_sha256": "e505f424dbf3216083caf322c9a5aa3656ea15721640453177e6d7dce2b98644",
+      "original_decoded_log_bytes": 5919259,
+      "original_decoded_log_sha256": "c04c3d34af397ec8afbff1f3a2dff0eedcb5bd5010fcd6a74b4a0cc87a636a73",
+      "original_decoded_log_git_blob": "222b8bdde941490fbb8c19322f91a66bc0ea80ec",
+      "step44_modules": 284,
+      "step44_modules_pass": 283,
+      "step44_modules_fail": 1,
+      "step44_case_pass_count": 8474,
+      "step44_case_failure_or_collection_error_count": 1,
+      "step44_case_skip_count": 0,
+      "failed_module": {
+        "status": "FAIL",
+        "path": "tests/extract/test_manual_ocr_rotation_native.py",
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "pytest_exit": 2,
+        "elapsed_seconds": 0.94
+      },
+      "exact_failure": "tests/extract/test_manual_ocr_rotation_native.py:8: from rapidfuzz.distance import Levenshtein; ModuleNotFoundError: No module named 'rapidfuzz'",
+      "ocr_source_modules": [
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_manual_ocr_rotation.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.16
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_ocr_language_detection.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.33
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_res13_ocr_selector_locale.py",
+          "passed": 293,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.56
+        },
+        {
+          "status": "FAIL",
+          "path": "tests/extract/test_manual_ocr_rotation_native.py",
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "pytest_exit": 2,
+          "elapsed_seconds": 0.94
+        },
+        {
+          "status": "PASS",
+          "path": "tests/conversion/test_manual_rotation_conversion.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 16.06
+        },
+        {
+          "status": "PASS",
+          "path": "tests/conversion/test_automatic_ocr.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 30.42
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_ocr_languages.py",
+          "passed": 109,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.89
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_manual_ocr_rotation_replay.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 29.55
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_ocr_language_dialog.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.5
+        }
+      ],
+      "later_full_bundle_installed_native_ocr_and_setup_gates": "NOT_RUN",
+      "files": [
+        {
+          "path": "actual-capture-publication.txt",
+          "bytes": 161872,
+          "sha256": "0065fd4fafa8d90a10920030f10eec0431416d981f0f35e2d19280ab0b629221"
+        },
+        {
+          "path": "assistant-policy-contracts.txt",
+          "bytes": 4714,
+          "sha256": "acbee072fc4776ecfe44588f8b5fb32c4bea8adee254718d4284894a3514c4c1"
+        },
+        {
+          "path": "assistant-required/007cd3310c7ea7c6.json",
+          "bytes": 408,
+          "sha256": "a2a8b769d9b614571878d6f05a88b1ac4235a6d88023879a03f462c444f6f280"
+        },
+        {
+          "path": "assistant-required/007cd3310c7ea7c6.xml",
+          "bytes": 3758,
+          "sha256": "963aedfa675876e5448eb14d225312c0dd3e60a94f1b194bd3f82cc6d181ed81"
+        },
+        {
+          "path": "assistant-required/015ad941737235a7.json",
+          "bytes": 410,
+          "sha256": "3b19ab3e2d2812a7585b048114912806c349fb384b23c54167a933d824e881be"
+        },
+        {
+          "path": "assistant-required/015ad941737235a7.xml",
+          "bytes": 1896,
+          "sha256": "b48cd41634174b0b2eedf7afc048b96fda2223bba016f9aec1f577a7cff39c78"
+        },
+        {
+          "path": "assistant-required/03b10d2e4a8846ce.json",
+          "bytes": 404,
+          "sha256": "65a0c9ebadf43fbc7384ae5a9fba6178fbb57721e1c5075d279278d500a4ef6c"
+        },
+        {
+          "path": "assistant-required/03b10d2e4a8846ce.xml",
+          "bytes": 6556,
+          "sha256": "e8e3fc3c3e849161ac6d914003184b658877cebd6cf4d569a4ba0e486bca925f"
+        },
+        {
+          "path": "assistant-required/03e933b5af3b003b.json",
+          "bytes": 759,
+          "sha256": "40c03526e5df85fb6b8bc9c3a45fb24f01ca752e1f5c2446cb561878c72bc948"
+        },
+        {
+          "path": "assistant-required/03e933b5af3b003b.xml",
+          "bytes": 9974,
+          "sha256": "57153417012635ab12ae74cfeae54d2176dc32ccad565a26f709350892c41f54"
+        },
+        {
+          "path": "assistant-required/07a82502946ae8e2.json",
+          "bytes": 405,
+          "sha256": "15e412ead99c7e2683bd8bc0146db70e5119e189bf21e47efd4fae5b51507500"
+        },
+        {
+          "path": "assistant-required/07a82502946ae8e2.xml",
+          "bytes": 3053,
+          "sha256": "69eacaa2ac9e168f9b5b887a5f595697b037ebe5315f88c7bcd3b74b798f0abc"
+        },
+        {
+          "path": "assistant-required/0c9ac26462d3ce99.json",
+          "bytes": 407,
+          "sha256": "e27dae77a9baf128726a8d44747896d25c0cdddc767510a76d1bf478fc482eda"
+        },
+        {
+          "path": "assistant-required/0c9ac26462d3ce99.xml",
+          "bytes": 12375,
+          "sha256": "a00dbaa49420c40897b16e7544a082e130f32768e182b97a6499ef6d1fc45f42"
+        },
+        {
+          "path": "assistant-required/0d09fc5dd395f44d.json",
+          "bytes": 398,
+          "sha256": "8588927b7b9bb4a721e2a547c4a630d9a8c6ed539403a26b41133e438b9d3876"
+        },
+        {
+          "path": "assistant-required/0d09fc5dd395f44d.xml",
+          "bytes": 3446,
+          "sha256": "9305e2ff7c50aa7957c3d0edcdc5028b78e797b68648a0507d85722653433a56"
+        },
+        {
+          "path": "assistant-required/0dfb90eeea41cf1c.json",
+          "bytes": 399,
+          "sha256": "74a382afa1bc020ff36592807b583467c19d127768a811642916ee564ee8e590"
+        },
+        {
+          "path": "assistant-required/0dfb90eeea41cf1c.xml",
+          "bytes": 4708,
+          "sha256": "46ff5f31c0d0c505e7b3349d55f537d7fcf53456d9ea5ca806fc9cec9ae1587f"
+        },
+        {
+          "path": "assistant-required/0f4db252796d332e.json",
+          "bytes": 404,
+          "sha256": "fd5e8d363db9435b21791b5d5e29e5499bc7d99b9e785266634c94e2a8badc75"
+        },
+        {
+          "path": "assistant-required/0f4db252796d332e.xml",
+          "bytes": 7252,
+          "sha256": "3291b6d7114ebae6c5476f80b04f7a7dfebf60f9b3425405f1635dd090a49512"
+        },
+        {
+          "path": "assistant-required/123286de1944dc79.json",
+          "bytes": 404,
+          "sha256": "15ef8165fc8d39c6c2f7508402a16111257d30da5bb98bb4b4d5bcf9ba5ea4ff"
+        },
+        {
+          "path": "assistant-required/123286de1944dc79.xml",
+          "bytes": 7242,
+          "sha256": "62a7565720984f7719a0673fc6e2eb3cd550b7b4130a7a5605a099063a54da5d"
+        },
+        {
+          "path": "assistant-required/176fa2bba040980e.json",
+          "bytes": 404,
+          "sha256": "0c454c47834e80c2058e66925eb3b868e156707574cbd01dda8bef52a2e49972"
+        },
+        {
+          "path": "assistant-required/176fa2bba040980e.xml",
+          "bytes": 9019,
+          "sha256": "9b6f78bf5736792fbb6e4d85d3c83aebcc90bfeb7eed2cb294d51d2f53a13703"
+        },
+        {
+          "path": "assistant-required/185fdd030b78172d.json",
+          "bytes": 402,
+          "sha256": "5836769df3ccb87aec01ae05dec91d04be9499bc4e77036a7001f2643cb4c764"
+        },
+        {
+          "path": "assistant-required/185fdd030b78172d.xml",
+          "bytes": 2987,
+          "sha256": "193e9b823a37ed9abeb282ce9083507ff857279fb7f39eb6e65c8cf1dc5b885f"
+        },
+        {
+          "path": "assistant-required/197efff6dac2219e.json",
+          "bytes": 406,
+          "sha256": "6d87d1cd8dfd1e50d43504c29bca40da3fa64ab362c2dd30e1d44ab70fb9e27d"
+        },
+        {
+          "path": "assistant-required/197efff6dac2219e.xml",
+          "bytes": 3309,
+          "sha256": "fe68de08800a95980cd0b22d1f90c5950bbee9baa3a946181e64f3964d74e07e"
+        },
+        {
+          "path": "assistant-required/1c765f510b83be55.json",
+          "bytes": 411,
+          "sha256": "43ef9ad4221a74a50a7fc9cd9358b821f09022773a97b14d4a5fc9e8e7658cf7"
+        },
+        {
+          "path": "assistant-required/1c765f510b83be55.xml",
+          "bytes": 50547,
+          "sha256": "2fe0965aff0b312c2d1937e57306110bfd5d2b0c398a9ff1e21615cc1408991d"
+        },
+        {
+          "path": "assistant-required/1caf4a3686d68a16.json",
+          "bytes": 392,
+          "sha256": "9b703536d9d6a4955ecad84456c05653bc5e4db6a13f555353797784f77d0e33"
+        },
+        {
+          "path": "assistant-required/1caf4a3686d68a16.xml",
+          "bytes": 1821,
+          "sha256": "76cabcf28a5e4e622681cc13fdef2ba8ad2066613abb9c1a81a8aa4031379d13"
+        },
+        {
+          "path": "assistant-required/1ce746777ff143e5.json",
+          "bytes": 403,
+          "sha256": "d5abf9663d71947fca6539ebb0333e1b26d603863bee62a76e3ab2623957b1aa"
+        },
+        {
+          "path": "assistant-required/1ce746777ff143e5.xml",
+          "bytes": 129020,
+          "sha256": "e071b63e79eea68d408783f722a1d6aa903f61c0d188f49c3d33ae80b201cfc6"
+        },
+        {
+          "path": "assistant-required/1df981036c575f1d.json",
+          "bytes": 404,
+          "sha256": "e21e9f459a38b7c744a1955be3a0e5b32d989d104fb83ee5bfe11b4fda95b524"
+        },
+        {
+          "path": "assistant-required/1df981036c575f1d.xml",
+          "bytes": 15847,
+          "sha256": "4ee00d253af4441d723d9f86f16072c623a6c4764c5e5c36cb6058b202bb310f"
+        },
+        {
+          "path": "assistant-required/2182cb0b0ac311cb.json",
+          "bytes": 402,
+          "sha256": "26baa3091350dbb83c72c360d796da8e553aa50d89b0f321f5097a31749dd9cb"
+        },
+        {
+          "path": "assistant-required/2182cb0b0ac311cb.xml",
+          "bytes": 1857,
+          "sha256": "7e6957c4b12b7147f7ac3e933132b5305dbbee2bbc19e24501b3431a7a454f1f"
+        },
+        {
+          "path": "assistant-required/24daf620941d3f0b.xml",
+          "bytes": 2519,
+          "sha256": "3e0853078c7dd9d5910941d1946eca53bca0c666c8fb495eb1811237407a8c28"
+        },
+        {
+          "path": "assistant-required/24daf620941d3f0b.json",
+          "bytes": 394,
+          "sha256": "3c3ff3a9ccab699bdc626ef25fec8e1b4699802f10c66d7b1cec68c60dfa6642"
+        },
+        {
+          "path": "assistant-required/2724297c6e5ae9c5.json",
+          "bytes": 403,
+          "sha256": "01e1d8e5ebff44cf96de5f507220c96e64fb485584d4c93482990e82a615018d"
+        },
+        {
+          "path": "assistant-required/2724297c6e5ae9c5.xml",
+          "bytes": 3551,
+          "sha256": "b1414d3715a1fc9dfe74cb6aefdd63880a0d4971b0d3b25eadb7c29c38bc5a30"
+        },
+        {
+          "path": "assistant-required/2850785656d19fdf.json",
+          "bytes": 405,
+          "sha256": "2e1e2b40fe626e27250b9768f7d23d86c3b832d8f0e851cc69d130a6002021fb"
+        },
+        {
+          "path": "assistant-required/2850785656d19fdf.xml",
+          "bytes": 3014,
+          "sha256": "b771e1e0adc92ca4dc7c29821f27608af38ff2fdebc23fbee8104a0d0fb6230a"
+        },
+        {
+          "path": "assistant-required/2946ffb6cd32cbc0.json",
+          "bytes": 402,
+          "sha256": "3a83dcb559c367d0947528632ba6e0210e7f22c2c9e31f744249cf7fef06bcd5"
+        },
+        {
+          "path": "assistant-required/2946ffb6cd32cbc0.xml",
+          "bytes": 1975,
+          "sha256": "986900b879ef42a18a97ffc918d8bfa2b7d79811ee51e0fe31930d36e42ba3b4"
+        },
+        {
+          "path": "assistant-required/2adc8a853cda0a63.json",
+          "bytes": 408,
+          "sha256": "bd6c5c687466422248b624cbce14add4d92178f8892f62c88113cd1512180cd9"
+        },
+        {
+          "path": "assistant-required/2adc8a853cda0a63.xml",
+          "bytes": 2159,
+          "sha256": "a70d9ffec467438bf192ac31eb3760e0d85864a7451ad67afdce4010bd01f9ec"
+        },
+        {
+          "path": "assistant-required/2e64caf653e88d1d.json",
+          "bytes": 396,
+          "sha256": "74d7efa25b6b588a6516c723648bb9cb157cb645e1f1924efc76e491de079269"
+        },
+        {
+          "path": "assistant-required/2e64caf653e88d1d.xml",
+          "bytes": 3331,
+          "sha256": "9631421b3b84d3e5b0d722959f73304049b004efc673556a2c3bed711b1ae1fc"
+        },
+        {
+          "path": "assistant-required/2e8113af901b24a2.json",
+          "bytes": 397,
+          "sha256": "5b88d9f70c841bc3f9008f4c43ca3c5c75bc502609151aecdb4266ec8c53d546"
+        },
+        {
+          "path": "assistant-required/2e8113af901b24a2.xml",
+          "bytes": 1346,
+          "sha256": "48a5875ee63125af702415f3b6c6c76f41fb3fa194f66acf7fd5bb38745e1e69"
+        },
+        {
+          "path": "assistant-required/31d74ecf79e133ab.xml",
+          "bytes": 866,
+          "sha256": "fb7c7d033b72c934090f72b477a3bf306edef59e705c7df81000547cf7dcb422"
+        },
+        {
+          "path": "assistant-required/31d74ecf79e133ab.json",
+          "bytes": 403,
+          "sha256": "d7056c108ceee2933b5bbc1c3c45fb528774275f5dddbf165237eeffeb83f687"
+        },
+        {
+          "path": "assistant-required/3305294f97043659.json",
+          "bytes": 404,
+          "sha256": "1a3c59409e97028897b5e3410d756983689f34e98d9966ecba2da639192623bc"
+        },
+        {
+          "path": "assistant-required/3305294f97043659.xml",
+          "bytes": 2264,
+          "sha256": "ddb6cf9035f578335ecd6dc3b91f4135b49da121687e64e08d3a80dd56f04d39"
+        },
+        {
+          "path": "assistant-required/338538a707a95810.json",
+          "bytes": 410,
+          "sha256": "034507177454870909d88c109a3ee872a791092a920441d5cfe5efab1dc45f88"
+        },
+        {
+          "path": "assistant-required/338538a707a95810.xml",
+          "bytes": 13286,
+          "sha256": "b6f9b5a204d38240533b36d598954daf1005baac385d3fc08bb9fa2fc8c1d12e"
+        },
+        {
+          "path": "assistant-required/33a7f27a0c325116.json",
+          "bytes": 399,
+          "sha256": "a4ad301afb483b6c70187b96af66fda17da10e79f3c17227f4e9adc0ca9c034a"
+        },
+        {
+          "path": "assistant-required/33a7f27a0c325116.xml",
+          "bytes": 3532,
+          "sha256": "add89b07ba1b85056aefc79d0b8a55cc5cf67fd825bc31f9f57a9d61eb583ee6"
+        },
+        {
+          "path": "assistant-required/33c204d4958f6c51.json",
+          "bytes": 400,
+          "sha256": "d33abf1c2911e9a0332504801345c917d8c10bf059a825f27dce030fc67fb4bc"
+        },
+        {
+          "path": "assistant-required/33c204d4958f6c51.xml",
+          "bytes": 4654,
+          "sha256": "b4b30042d2223f1b72afa8666bc55dcc42718b87f8ec8da9cd3f2ab07d6ea9db"
+        },
+        {
+          "path": "assistant-required/34a4147a605db791.xml",
+          "bytes": 1828,
+          "sha256": "001eb9aface03e0985dcf0bdebd42a8db55de396b3fa1524f6834cc3ca4677cd"
+        },
+        {
+          "path": "assistant-required/34a4147a605db791.json",
+          "bytes": 401,
+          "sha256": "211e2c8f9bc0ba4af86389f37dee795d830eeaa6838027c77b02e4e8f79111da"
+        },
+        {
+          "path": "assistant-required/352bb388e78e1945.json",
+          "bytes": 401,
+          "sha256": "644259329adccf03ceee596021110c0626591008293dfbe72848b9fe12be1fab"
+        },
+        {
+          "path": "assistant-required/352bb388e78e1945.xml",
+          "bytes": 35641,
+          "sha256": "4b27fcc084bab0bf55e2de15a87eec142f90adcf9ef2340956b6413f970193f3"
+        },
+        {
+          "path": "assistant-required/356612cd17946a1e.json",
+          "bytes": 397,
+          "sha256": "c387984645db9a6e807ccd10b81c37a640cb7abd4a912bf71654410f1b6a3c1c"
+        },
+        {
+          "path": "assistant-required/356612cd17946a1e.xml",
+          "bytes": 2757,
+          "sha256": "2cd71c81bf8bb39abf8f47b5f6c92c4c1da25ee868a451304fac5973a686d993"
+        },
+        {
+          "path": "assistant-required/371c0a2f20773430.json",
+          "bytes": 404,
+          "sha256": "1a386440fa22a3d33769393bc357f89eaaebcfbe9f4b7a5457cbe7782af6fd1c"
+        },
+        {
+          "path": "assistant-required/371c0a2f20773430.xml",
+          "bytes": 9980,
+          "sha256": "415ef4ff747c64974873d20194e97c489fb84e4de2b39bd79ec13773a3f37bbc"
+        },
+        {
+          "path": "assistant-required/37a3bd30bfcf8b9f.json",
+          "bytes": 400,
+          "sha256": "63f445f7b1387c0ebe0c1a11e600a921fabe8f38adb150d8715107d4c9339c39"
+        },
+        {
+          "path": "assistant-required/37a3bd30bfcf8b9f.xml",
+          "bytes": 4191,
+          "sha256": "c830e77657fe81dec9445f8d2d89c4ae993905f5ca4beffcf5512cbda7b3b972"
+        },
+        {
+          "path": "assistant-required/38184ab07cf0918d.json",
+          "bytes": 408,
+          "sha256": "fd4b517dcd9395c4f40e419714cf3416526034bc8c3586b60bb3ca733e1db68e"
+        },
+        {
+          "path": "assistant-required/38184ab07cf0918d.xml",
+          "bytes": 5904,
+          "sha256": "3cda674705b5a000c69d46aa70219656440acb58bf81f39f394baa953a48ea19"
+        },
+        {
+          "path": "assistant-required/385c47b59a0fbf3b.json",
+          "bytes": 407,
+          "sha256": "e584433bb3828769e4c6f95ace6739173130995bd399c99914050c562c14ef4d"
+        },
+        {
+          "path": "assistant-required/385c47b59a0fbf3b.xml",
+          "bytes": 18417,
+          "sha256": "a3e9648b0e4377798a8894ef50ee6007aa98975376dfdfbb2cab38e5fd8165d6"
+        },
+        {
+          "path": "assistant-required/391afa69f5a58b23.json",
+          "bytes": 402,
+          "sha256": "f7ac1e5ddbcdd40963351862552c196b60a65f03961aeb379efadc5fadcffdda"
+        },
+        {
+          "path": "assistant-required/391afa69f5a58b23.xml",
+          "bytes": 8224,
+          "sha256": "58ee78bb3d75ad6211244f4b1219b9d88fcfa709771c6a6794a3dfd542ab4fd7"
+        },
+        {
+          "path": "assistant-required/3a6658b6f5af7c88.json",
+          "bytes": 403,
+          "sha256": "bd4e9aeba94b8bf8638547ef21d3e92b004434fb282b36190d1e79ce221fd6cc"
+        },
+        {
+          "path": "assistant-required/3a6658b6f5af7c88.xml",
+          "bytes": 983,
+          "sha256": "f330e845cebbfcd16756d21c3f835f1589180b0cea6379ba91df56b45f5e7f58"
+        },
+        {
+          "path": "assistant-required/3d618a1b65837af1.json",
+          "bytes": 409,
+          "sha256": "786bbd36e3a5de3f1784beb5ec0458cc101cc57fe820305c49d00ea913ba0350"
+        },
+        {
+          "path": "assistant-required/3d618a1b65837af1.xml",
+          "bytes": 1308,
+          "sha256": "283e0a8610b7c3cafef5bcbac4d70bebd7867eba00ee44c287310fdaa95ce117"
+        },
+        {
+          "path": "assistant-required/3ee688d67356ed4b.xml",
+          "bytes": 20561,
+          "sha256": "679b95db822f47a1312ea4ad4aa6f1ea6da3d1e712435f06684bedbcd7481365"
+        },
+        {
+          "path": "assistant-required/3ee688d67356ed4b.json",
+          "bytes": 408,
+          "sha256": "57a2d1dd163c0d8cfd07c46d8a6edad417ade494af72ce0a024f5f4b6aae5728"
+        },
+        {
+          "path": "assistant-required/3ffa31219462d9ce.json",
+          "bytes": 398,
+          "sha256": "32f042c7570d20156470aa2eacef0d5457167a1e066fa8c1f30aeb492ccae551"
+        },
+        {
+          "path": "assistant-required/3ffa31219462d9ce.xml",
+          "bytes": 2946,
+          "sha256": "3a48d47919f2b5decc9b06c042cd78505c8ac36b6cbeaf6f1d6b20370cc0074f"
+        },
+        {
+          "path": "assistant-required/41580d3c6f729331.json",
+          "bytes": 395,
+          "sha256": "b66feb45660739d974fcffa5cbd6e939ec778c1e1e716e5bfcf6b66cf768287d"
+        },
+        {
+          "path": "assistant-required/41580d3c6f729331.xml",
+          "bytes": 6665,
+          "sha256": "c277c5d4c94b912d7a955dd8e7390695e6dcdd45680a73e9de3960f74ed0d875"
+        },
+        {
+          "path": "assistant-required/4223f1cb26a5d0a3.json",
+          "bytes": 401,
+          "sha256": "051805a1c87f0169a1be6358f17d2b79d2f829439ea64915a81e468272b529d1"
+        },
+        {
+          "path": "assistant-required/4223f1cb26a5d0a3.xml",
+          "bytes": 3824,
+          "sha256": "d461f909f5df9fc0dc9781f164dc79e670ae976b2ca41d3009b8f1974b4eb264"
+        },
+        {
+          "path": "assistant-required/4254170674d3ace7.json",
+          "bytes": 401,
+          "sha256": "d28a4deedbf0d828e91cafcb0a7190b2da961c8ecd8469781c51c38532ca576d"
+        },
+        {
+          "path": "assistant-required/4254170674d3ace7.xml",
+          "bytes": 4762,
+          "sha256": "6fdf92011835e1ff73d8f4cac7ed07b62295fc7209b273165025d2f708d24ca2"
+        },
+        {
+          "path": "assistant-required/42dc351f807cc6a7.json",
+          "bytes": 418,
+          "sha256": "294d9cd8706cc44e701939cc50df9f641edcebf5874df209dddda24af1c6175e"
+        },
+        {
+          "path": "assistant-required/42dc351f807cc6a7.xml",
+          "bytes": 8830,
+          "sha256": "b029b10a209e7f4b2bd61a8addb54f783af1c4b4462416bb652050c6a7c35e07"
+        },
+        {
+          "path": "assistant-required/4426e0ad24126bb7.json",
+          "bytes": 406,
+          "sha256": "41fca86e52201627e377d6e1f1aedc1cf62a9bda1465a1ce5970e2d51ba8bf7a"
+        },
+        {
+          "path": "assistant-required/4426e0ad24126bb7.xml",
+          "bytes": 7006,
+          "sha256": "482ed20212d9ee664974aa31350f7362097332d4a4b30832a41656baa9ea3628"
+        },
+        {
+          "path": "assistant-required/443e4df37f896a8b.json",
+          "bytes": 404,
+          "sha256": "b59e3e9d32465d59fd817864c898b2b12a178ed67f07d7f1a17ae9ad74ed857f"
+        },
+        {
+          "path": "assistant-required/443e4df37f896a8b.xml",
+          "bytes": 1691,
+          "sha256": "9c6e063a8bd76e691ebdf4eb83545eb9b0ded5085416037839c013abd2877b01"
+        },
+        {
+          "path": "assistant-required/4529a9367f75e56e.json",
+          "bytes": 407,
+          "sha256": "997bf48fa9e007253bf1e0b8358170209a0367aaec1f20aec63ea5edfe8b95f1"
+        },
+        {
+          "path": "assistant-required/4529a9367f75e56e.xml",
+          "bytes": 1327,
+          "sha256": "f8f079ec4304bfaec4adb765f3bd3303618e9663e03a4f3fae7ce8fa2766715d"
+        },
+        {
+          "path": "assistant-required/47507bb960b64cd4.json",
+          "bytes": 401,
+          "sha256": "817a8e6c494569e130e427e6885bdc89a8156df72748b83d17032e7aa7877192"
+        },
+        {
+          "path": "assistant-required/47507bb960b64cd4.xml",
+          "bytes": 6300,
+          "sha256": "702a3efb0d226e88c670aa1c2c84dee6ed182d61ec08ca6a0f457f08ff11265d"
+        },
+        {
+          "path": "assistant-required/48c9d1adb77b47c8.json",
+          "bytes": 400,
+          "sha256": "be8fe1517467cf739520ad4ee1144b80872d5ab15250b7495baf7d6a822f8a84"
+        },
+        {
+          "path": "assistant-required/48c9d1adb77b47c8.xml",
+          "bytes": 1169,
+          "sha256": "e6e223c4f0c07ba7f20267220f9c5609afb82d62b6aad1f387e7e5b6fa20d80f"
+        },
+        {
+          "path": "assistant-required/4954796b66d3c634.json",
+          "bytes": 400,
+          "sha256": "7107b472c45afa59a26e5c456b003a29e68ac456f9eb6bd482a22a7d6057c10c"
+        },
+        {
+          "path": "assistant-required/4954796b66d3c634.xml",
+          "bytes": 2941,
+          "sha256": "f4d88c842facba9b3b0c2c90f5c4b15e4c817c7b59c5492f005f095d9ffd81af"
+        },
+        {
+          "path": "assistant-required/49ab8e97df75a064.json",
+          "bytes": 398,
+          "sha256": "0a9e62cdd26f0733a36714a4579db70f1d5251b523ec01f603581c0d38779805"
+        },
+        {
+          "path": "assistant-required/49ab8e97df75a064.xml",
+          "bytes": 1810,
+          "sha256": "bb7d1b45e8728205bae8328b2208751c78760e6b890d03f0de769827f71f761e"
+        },
+        {
+          "path": "assistant-required/4c6b986c185e1c98.json",
+          "bytes": 399,
+          "sha256": "300d4aae4d24484447f877819413e2f737f14c761a308b908deeaad79211a32d"
+        },
+        {
+          "path": "assistant-required/4c6b986c185e1c98.xml",
+          "bytes": 4808,
+          "sha256": "32683d4fc7299e3ad54ec108500c2f341ea412a7bf568fedc06069afc574ae54"
+        },
+        {
+          "path": "assistant-required/4f25043be2ba410c.json",
+          "bytes": 404,
+          "sha256": "f5c2c9308ec183f57dbe5e5270fac99ef6c434fb95d4741fbae3640f0a1e2731"
+        },
+        {
+          "path": "assistant-required/4f25043be2ba410c.xml",
+          "bytes": 3632,
+          "sha256": "d12bc45a40d9691f743c02627714e7836719838be5a2959256e1860c8538d25c"
+        },
+        {
+          "path": "assistant-required/4f8761c5c910ac55.json",
+          "bytes": 407,
+          "sha256": "c192f4c1c6911c977846710d10071c4eaffb2002e96a0ac9e6a7be6206028265"
+        },
+        {
+          "path": "assistant-required/4f8761c5c910ac55.xml",
+          "bytes": 4498,
+          "sha256": "54c94f33181160763818c135c034e508d55239313768aedc8527b1065e689f16"
+        },
+        {
+          "path": "assistant-required/5223ac88383d8425.json",
+          "bytes": 2403,
+          "sha256": "cbd21e8777a53393494dd8274c4f0cb2b724796b5f53056a4b30cf884a68f366"
+        },
+        {
+          "path": "assistant-required/5223ac88383d8425.xml",
+          "bytes": 2734,
+          "sha256": "d34b66eb9deeff7703802c0b0f291124f73c578e747275e72bff56c0e3031fa1"
+        },
+        {
+          "path": "assistant-required/5665e95138840e95.xml",
+          "bytes": 2267,
+          "sha256": "3f8cb965bfd8ad49bbf188c0e77e5c2fb87d952497ec5d2d3fe1d3582aa117c7"
+        },
+        {
+          "path": "assistant-required/5665e95138840e95.json",
+          "bytes": 403,
+          "sha256": "4c8353093f11daa1e88053404207c64e7ae2ee2986ca395ec691843195574a64"
+        },
+        {
+          "path": "assistant-required/57af1a98be42bc7f.json",
+          "bytes": 399,
+          "sha256": "1f14eb66005fda4436b636397fd7c7434cc950865f5ba2db1e339a730866f495"
+        },
+        {
+          "path": "assistant-required/57af1a98be42bc7f.xml",
+          "bytes": 2878,
+          "sha256": "5601130ce93312b6e61ddd631ad3634065d521d0d33b8905abd8da05f29bbc0e"
+        },
+        {
+          "path": "assistant-required/58f1c7f5431d81ae.json",
+          "bytes": 403,
+          "sha256": "ff1a3e65021cf9f61909ca8a599c413335d31fea95ff2df02855e0305af85020"
+        },
+        {
+          "path": "assistant-required/58f1c7f5431d81ae.xml",
+          "bytes": 3208,
+          "sha256": "d1918d77c84f485ba08808cc999aa29626ff0d8d2e204579285c40e3215cd97d"
+        },
+        {
+          "path": "assistant-required/5be11e2306c62d20.json",
+          "bytes": 399,
+          "sha256": "c530beaa40e989f6d6c00c70e2f752fb56b6adef300f4f8d07453cfb41abcc27"
+        },
+        {
+          "path": "assistant-required/5be11e2306c62d20.xml",
+          "bytes": 2517,
+          "sha256": "95cd0f9d60c3bd5db99925bf4a62d49a56b48f78baf1b5ad162f4cc3975288f0"
+        },
+        {
+          "path": "assistant-required/5d149e3e381ea636.json",
+          "bytes": 398,
+          "sha256": "dd4591d6001d6980ccab291d2ac4c3affec8356b2dcfcf1a8537cdbd00d6e09e"
+        },
+        {
+          "path": "assistant-required/5d149e3e381ea636.xml",
+          "bytes": 3522,
+          "sha256": "7c4675d1c204b37e1a3aa1fbc25c30ff2fcb9b5e20c23180a8fcd0319c50bac3"
+        },
+        {
+          "path": "assistant-required/627aa7852aed35e8.json",
+          "bytes": 401,
+          "sha256": "f85c55e39a95b02f8ea7666d33156913e4e7161b4d9e6d4d287cd8c294a212f9"
+        },
+        {
+          "path": "assistant-required/627aa7852aed35e8.xml",
+          "bytes": 3455,
+          "sha256": "acc0e04ba64a6f278beba7ad42625839b62a7433183b3e983c0882bb9fa061dc"
+        },
+        {
+          "path": "assistant-required/66d88ec85efb2675.json",
+          "bytes": 400,
+          "sha256": "ef909d3e10de78948f83114bf8639578223ed0448b0303a60be600d7b8cca5f6"
+        },
+        {
+          "path": "assistant-required/66d88ec85efb2675.xml",
+          "bytes": 10380,
+          "sha256": "1d0e888224c5a4e2900e1cda6829c805416ac617dd3591fa061b5e7a612ba68e"
+        },
+        {
+          "path": "assistant-required/67057d5097a89c4a.xml",
+          "bytes": 1173,
+          "sha256": "9d9640fa42f6542e064155213dcc34bd48eba30bd10e3fc6bd6b596af6a1299b"
+        },
+        {
+          "path": "assistant-required/67057d5097a89c4a.json",
+          "bytes": 397,
+          "sha256": "47c50ffda12424086fa98abda04c9f926e73a8a9676f882fef74d32f8f6dcd27"
+        },
+        {
+          "path": "assistant-required/670753c0b35f6210.json",
+          "bytes": 395,
+          "sha256": "3ded43f406d606ed22893b3746b7cab373cefaf833ff94433cb31c10a022f692"
+        },
+        {
+          "path": "assistant-required/670753c0b35f6210.xml",
+          "bytes": 5710,
+          "sha256": "58772d3610e983dcb20b6be4294daf06e6a8a897b98fe38fdbe8cc01b51cf7ab"
+        },
+        {
+          "path": "assistant-required/6761f4de1cb207dd.json",
+          "bytes": 407,
+          "sha256": "e8fa096d2c9c5498fa0a833c341729050241ec2304ac9a913c17b0b3172b40f2"
+        },
+        {
+          "path": "assistant-required/6761f4de1cb207dd.xml",
+          "bytes": 1501,
+          "sha256": "2e902104d55eab3ceeb68794aac1f09dc8c1d92818c5ac7243b70662bf49a7da"
+        },
+        {
+          "path": "assistant-required/6877776c7b68a96c.json",
+          "bytes": 404,
+          "sha256": "ef96d5c8b62fd1db145ee675338d81a8b3d88de2861e3c8591080d7be499e64e"
+        },
+        {
+          "path": "assistant-required/6877776c7b68a96c.xml",
+          "bytes": 4411,
+          "sha256": "4a3664baeacaa046737000a317cb4550f6b4c6d25835de999f12acb77b16d29c"
+        },
+        {
+          "path": "assistant-required/68b99ccf485e44b6.json",
+          "bytes": 408,
+          "sha256": "93d40fbabef685c0bb8bbced895d143c909cdce4bc1beb1f4836da8ccf80a915"
+        },
+        {
+          "path": "assistant-required/68b99ccf485e44b6.xml",
+          "bytes": 44579,
+          "sha256": "9947562e24ac43a64a6aa5722f5c55aef1bbdb6ccec920b5208492baf721f60c"
+        },
+        {
+          "path": "assistant-required/68d0e5a930a6cfea.json",
+          "bytes": 403,
+          "sha256": "a63b18de8c60ae2b1c5b73bb89ebcf7bb09ec94c6c17c430d92bd59d402992cc"
+        },
+        {
+          "path": "assistant-required/68d0e5a930a6cfea.xml",
+          "bytes": 12497,
+          "sha256": "1b58f5d7ed3a6efd6b3a8d7f81a8c1c4ceadcc6d14c42005c6d4b3ca833435a2"
+        },
+        {
+          "path": "assistant-required/698c746bd7723c37.json",
+          "bytes": 389,
+          "sha256": "245abbd24a381daf5196aad24555f1c26ed3770cbc5b4d07818fce6a521cd912"
+        },
+        {
+          "path": "assistant-required/698c746bd7723c37.xml",
+          "bytes": 20566,
+          "sha256": "bbe20c94b4db5d00e96ec10c0d888463a3283f352f372eecc17b89116489b030"
+        },
+        {
+          "path": "assistant-required/6bacc5814be5c75e.json",
+          "bytes": 410,
+          "sha256": "b0c10b5eaf154cb9b29c299a0029466000c3818e125b313d2440ab74c1368811"
+        },
+        {
+          "path": "assistant-required/6bacc5814be5c75e.xml",
+          "bytes": 3134,
+          "sha256": "2d2f1b0f3bfdfbe5419fd8e37322e1fdfebc198949809b8563bdefbc24801396"
+        },
+        {
+          "path": "assistant-required/6bec57bf6122a202.json",
+          "bytes": 399,
+          "sha256": "99a669017288ffe890c5d161c8508dbd9c056d920a904f8936ccf100b176d1fa"
+        },
+        {
+          "path": "assistant-required/6bec57bf6122a202.xml",
+          "bytes": 4759,
+          "sha256": "2d63eaf5a39c8e2cec6b50c2cd50d307593ff8f4b08b2b840d8fba7d17452cc1"
+        },
+        {
+          "path": "assistant-required/6d576e3e6fa6ef3f.json",
+          "bytes": 412,
+          "sha256": "3f7299b1e798145b72225cce26a7f18b693ce47ab31f5e58f83d540f7189db6e"
+        },
+        {
+          "path": "assistant-required/6d576e3e6fa6ef3f.xml",
+          "bytes": 1781,
+          "sha256": "8ef85299bb4bfd0a4517ba30b186a650c246d67ba4cf3d0b98a5c3551bd53827"
+        },
+        {
+          "path": "assistant-required/6da9b07c1a7359e8.json",
+          "bytes": 407,
+          "sha256": "c53e68f896982d58362674b363873c7ceaf028b3f025c07c60261fb20fc2e36e"
+        },
+        {
+          "path": "assistant-required/6da9b07c1a7359e8.xml",
+          "bytes": 49324,
+          "sha256": "b73965499e63ccd88260b128d3203c0faaf7a6dac29a12da9230d78a48b2e917"
+        },
+        {
+          "path": "assistant-required/6ed0e457ec4f9a94.json",
+          "bytes": 393,
+          "sha256": "a95e0bb638a6414385fa13b98711e159cff280987855f60ae4b6178d2c63234d"
+        },
+        {
+          "path": "assistant-required/6ed0e457ec4f9a94.xml",
+          "bytes": 841,
+          "sha256": "0df39e4c6f31f390a96b2a06cc0f112ef918a60b9d7c3205388d913cf597d42a"
+        },
+        {
+          "path": "assistant-required/712225211a3084da.xml",
+          "bytes": 7405,
+          "sha256": "3bd8ddcabb1529e0e915138e8bda5bb4924790985a120f339671d98228f5e04f"
+        },
+        {
+          "path": "assistant-required/712225211a3084da.json",
+          "bytes": 409,
+          "sha256": "50296cd6a9800315add826c1c5d667642d5ac371f16e7946f9ad2ab6b07d50e4"
+        },
+        {
+          "path": "assistant-required/712bbcd451467e3b.json",
+          "bytes": 396,
+          "sha256": "ef445a4b64c176f9fee50d9ab799a1762e0b68de2dada18dfb2e94337bae2253"
+        },
+        {
+          "path": "assistant-required/712bbcd451467e3b.xml",
+          "bytes": 3943,
+          "sha256": "6a8232fdc8d958057fe428508c107366fab191b747b8a36f9d99f3da822580f2"
+        },
+        {
+          "path": "assistant-required/71e3204877eed9b2.json",
+          "bytes": 404,
+          "sha256": "846357d6be033c9c40fd61b3221e23310f9bcc05b3f80b26811eb34a44644c8e"
+        },
+        {
+          "path": "assistant-required/71e3204877eed9b2.xml",
+          "bytes": 2176,
+          "sha256": "cc3a22fbe7320d90a6049f3f02b7344107559ba85198899ef84e921ddf7468a9"
+        },
+        {
+          "path": "assistant-required/725d14aa6db58134.json",
+          "bytes": 402,
+          "sha256": "cd565d65349f01efa328d7237b17d07008e8b26a5f8436c413e1277ed83f1f14"
+        },
+        {
+          "path": "assistant-required/725d14aa6db58134.xml",
+          "bytes": 2365,
+          "sha256": "71d13d92e35f7e7b9579cdab3ee21a9cf57f6d5cf05306bf7ec5cc079f1e32b1"
+        },
+        {
+          "path": "assistant-required/75b15b16905cdb40.json",
+          "bytes": 400,
+          "sha256": "453dfcc1ad5a53ea0148e0942ff05b8f07f654a1b89faaebbc2721de815a0657"
+        },
+        {
+          "path": "assistant-required/75b15b16905cdb40.xml",
+          "bytes": 4993,
+          "sha256": "b163bf945a6f5509c04768706730bafad848f1857f7dbde5bdf41ff93f4ad39a"
+        },
+        {
+          "path": "assistant-required/75bd271cae941910.json",
+          "bytes": 389,
+          "sha256": "55b1803d04ff9f20f1edcbc10e746e023b2a000dbb0dcd795caa3e1b35428cd3"
+        },
+        {
+          "path": "assistant-required/75bd271cae941910.xml",
+          "bytes": 6706,
+          "sha256": "2357f6e269d9483e0d36308595d8d8ef98ec09d1efe07a471508bc8d373cf984"
+        },
+        {
+          "path": "assistant-required/76baba0b04e8734b.json",
+          "bytes": 392,
+          "sha256": "5e361b7269b6cf5cb1a92324b99777366772c7cc97b61a61f8613e63a791f472"
+        },
+        {
+          "path": "assistant-required/76baba0b04e8734b.xml",
+          "bytes": 1510,
+          "sha256": "81d1b1603e3f34e2569096ee9997d94f5510b78097cd2ec9f22ac1c747554e44"
+        },
+        {
+          "path": "assistant-required/7b06695c0e6db11f.json",
+          "bytes": 400,
+          "sha256": "46d53d6d88c59143e72da3de0f7623273d181d3daba5213979c50d40ccadf77d"
+        },
+        {
+          "path": "assistant-required/7b06695c0e6db11f.xml",
+          "bytes": 4253,
+          "sha256": "0dd433988c58f7b49a0cc05b98a9732dd1104e89b788f394809b4e267d807354"
+        },
+        {
+          "path": "assistant-required/7b40799bdd7ec5f4.json",
+          "bytes": 414,
+          "sha256": "3a45ca691ee03cdba44f0839e9e64961cfd5f65188c6d24ce7682a7194613759"
+        },
+        {
+          "path": "assistant-required/7b40799bdd7ec5f4.xml",
+          "bytes": 3460,
+          "sha256": "12e1585eb058df1bd4c452d1291ec6ddcc401322de5f49976e7987e522363da6"
+        },
+        {
+          "path": "assistant-required/7b6a0afb676c145c.json",
+          "bytes": 400,
+          "sha256": "11c4be50bbf3dd67bca195fd01b7132c21aff3233e3c41d093ac2809f96d5e24"
+        },
+        {
+          "path": "assistant-required/7b6a0afb676c145c.xml",
+          "bytes": 6799,
+          "sha256": "e1f90b7c444219f4e48c8bfd55618f274e33f08b468483969c38af31d576b9e4"
+        },
+        {
+          "path": "assistant-required/7bd05f123cd5b3cb.json",
+          "bytes": 396,
+          "sha256": "9bca291bb3e953ac317d6594fd192e2f12b538eb60d3fc819e6c983642add290"
+        },
+        {
+          "path": "assistant-required/7bd05f123cd5b3cb.xml",
+          "bytes": 6645,
+          "sha256": "cb5d941794914219fa806c43deb00b40c9753ec7331932ab8e7efb508a3123e9"
+        },
+        {
+          "path": "assistant-required/7c38df47a2977b8f.json",
+          "bytes": 400,
+          "sha256": "e1aa0b7f435fc3fae9cedde0bcd2cdbdeb3f9e68fe4e3782826f12fa3dc41a97"
+        },
+        {
+          "path": "assistant-required/7c38df47a2977b8f.xml",
+          "bytes": 3894,
+          "sha256": "ff489d0d6fbf495799135de2c711390276e4401d52562371950e9b5f959389dc"
+        },
+        {
+          "path": "assistant-required/810546c4c48d58a4.json",
+          "bytes": 396,
+          "sha256": "3e1343eaf5c877ea68a9b74a5bfa5fa8c2de786a8230eccc17c9310555867c0a"
+        },
+        {
+          "path": "assistant-required/810546c4c48d58a4.xml",
+          "bytes": 6954,
+          "sha256": "ec5f44e22c54fcd9aa7b8c93c64fc191490c915458e9ad318ede9da07f5cae53"
+        },
+        {
+          "path": "assistant-required/822398506a4aae49.json",
+          "bytes": 398,
+          "sha256": "8d18c1f6323733b25cd5e7b172c73dfff673e16859bd521589d8c95567b197c1"
+        },
+        {
+          "path": "assistant-required/822398506a4aae49.xml",
+          "bytes": 5445,
+          "sha256": "f436b058e2c05cb09bf37699b3b8b6d887e0ec617b922656892679670f4f118c"
+        },
+        {
+          "path": "assistant-required/84aa2ceeac610bd4.json",
+          "bytes": 394,
+          "sha256": "5014ee4f7839561c658822a9609d230021afc4b938be795d5f52f3fb69667121"
+        },
+        {
+          "path": "assistant-required/84aa2ceeac610bd4.xml",
+          "bytes": 1625,
+          "sha256": "bf1baf56be4e4816f6a27d256994e57f0d38472d7e94e9d3bf040c0cf4c1269d"
+        },
+        {
+          "path": "assistant-required/84c4adee1b6ad605.json",
+          "bytes": 400,
+          "sha256": "5bd2a53178344032fd93083764e1be8ae4b000dc568e092b533d42d06fe0f74a"
+        },
+        {
+          "path": "assistant-required/84c4adee1b6ad605.xml",
+          "bytes": 1995,
+          "sha256": "2665ba957340e499ed8dfd442fa4118ea7e674e02decce790a7c2d6a798ae15d"
+        },
+        {
+          "path": "assistant-required/8547c5f143d1701a.json",
+          "bytes": 408,
+          "sha256": "2e7312462f64ab725b7062dea66fa200e09248654e467755592a8fb7b22c2dfd"
+        },
+        {
+          "path": "assistant-required/8547c5f143d1701a.xml",
+          "bytes": 2453,
+          "sha256": "0600dfb1ef0614a5dd12c50c0e2a78d080e9cf5a1e58b3eb8a7e49e1702ff292"
+        },
+        {
+          "path": "assistant-required/85d75e678096946f.json",
+          "bytes": 398,
+          "sha256": "beabbc49d5e703050ca1138557ea19f90b290d846d0256f7c880383f8a5e027d"
+        },
+        {
+          "path": "assistant-required/85d75e678096946f.xml",
+          "bytes": 4275,
+          "sha256": "7bb5dd4b9375a192c2191cd0f385b54bfe10bdc6c9d60f18beb0fc03d2374c05"
+        },
+        {
+          "path": "assistant-required/88d428ebcdf1842d.json",
+          "bytes": 405,
+          "sha256": "9561fa59b890ff071f28303d2bbcc7c1d0039a4e1036f9ae141daff1e85f1843"
+        },
+        {
+          "path": "assistant-required/88d428ebcdf1842d.xml",
+          "bytes": 4976,
+          "sha256": "427b1cc7dab5b3477812dae1ae87b17f83ba80aa8669a0c69f3054bb9c13aeca"
+        },
+        {
+          "path": "assistant-required/8bbfdd0c866a2812.xml",
+          "bytes": 4889,
+          "sha256": "f212228efd4a04de7e480940a981b0b89dae8e1711a833e75a3222ef7316c7f8"
+        },
+        {
+          "path": "assistant-required/8bbfdd0c866a2812.json",
+          "bytes": 392,
+          "sha256": "eeb1cf84157ab55fd674e9aa56b4a8df612d1f3baada4360dd8dd0abaf1f1342"
+        },
+        {
+          "path": "assistant-required/8dabb58cac05d166.json",
+          "bytes": 411,
+          "sha256": "fd5f3bb5a84f57a59b02a06f411aaaaff3073a88fe9640fc51485f19a0c0ae71"
+        },
+        {
+          "path": "assistant-required/8dabb58cac05d166.xml",
+          "bytes": 2600,
+          "sha256": "44efa6d655111dca04e5715931cdda6d6637a1cbb581b599ccba79fcd03ffee7"
+        },
+        {
+          "path": "assistant-required/914040b1636e3a82.json",
+          "bytes": 410,
+          "sha256": "3e07536163f513c6d686b9055002d5a3cd1aeeea805326b9ed9b50ab7b945933"
+        },
+        {
+          "path": "assistant-required/914040b1636e3a82.xml",
+          "bytes": 1773,
+          "sha256": "c301ab45bc98064165c487ea418cd6bfc1f71409ea1475dd7652bd31f78dc6e4"
+        },
+        {
+          "path": "assistant-required/91547ac28a86d44b.json",
+          "bytes": 410,
+          "sha256": "3db73d4a5f08bfe3d5bce43987936d1e4dbf4b214e0a4e88319969d17e7fe812"
+        },
+        {
+          "path": "assistant-required/91547ac28a86d44b.xml",
+          "bytes": 15749,
+          "sha256": "be61c905098bea56b390f5912b393f4e4a790fbd139872b293f3c4a3c8792bc8"
+        },
+        {
+          "path": "assistant-required/92a48ae88be235c2.json",
+          "bytes": 406,
+          "sha256": "05693cc8242cd1e3233815467e9d1a169cc00de91f6a3efb6b9261e4d4faf9d1"
+        },
+        {
+          "path": "assistant-required/92a48ae88be235c2.xml",
+          "bytes": 2064,
+          "sha256": "9fc7dbf7361e5e5c67d47bd24e7b8f3c772cdef06e504abab2aa2a2a32bf9cda"
+        },
+        {
+          "path": "assistant-required/930a66c80037f087.json",
+          "bytes": 406,
+          "sha256": "611322c3477365a9b1037ebfeb9ff09f72795a551cb6328c28b8dbdb770905e4"
+        },
+        {
+          "path": "assistant-required/930a66c80037f087.xml",
+          "bytes": 2990,
+          "sha256": "33d90339cc3b17486f244c5488da9c464f076f41ca7cd1a5244c3e13dee689a8"
+        },
+        {
+          "path": "assistant-required/93fe1fe9624e85e8.json",
+          "bytes": 406,
+          "sha256": "90f50e61a26a54988dea589475a249340cbd26d312f8bd500926757c4b757e6c"
+        },
+        {
+          "path": "assistant-required/93fe1fe9624e85e8.xml",
+          "bytes": 7081,
+          "sha256": "ec1db0aae0da1157ae2b7b75a1d3cfd1a8ed3a175f2e8939367ba600c61f027b"
+        },
+        {
+          "path": "assistant-required/97e6722f29f92253.json",
+          "bytes": 400,
+          "sha256": "34b37777b9967643a6fee8c86d2a17cf5e9700632b683d00735d019bc339ee2e"
+        },
+        {
+          "path": "assistant-required/97e6722f29f92253.xml",
+          "bytes": 8873,
+          "sha256": "2a32d124a9b1e6129a0e59434a28e1179888b74df792e11f071dec6a137c49e3"
+        },
+        {
+          "path": "assistant-required/9abfa0cafd55fb4a.json",
+          "bytes": 401,
+          "sha256": "bf35acd1345ea793b4e42bc569f367b0ef8f9ef5cdb3380828b7a7bbb8702ebb"
+        },
+        {
+          "path": "assistant-required/9abfa0cafd55fb4a.xml",
+          "bytes": 5136,
+          "sha256": "45654c8148340399511bb31c17d88dc5c9295cb17280c8c18c48de896708527a"
+        },
+        {
+          "path": "assistant-required/9d898ff68dbff901.json",
+          "bytes": 403,
+          "sha256": "0870562b92074dfdb3694f90d929f85014b2cbe3ee4ac65850e91587a1326f0c"
+        },
+        {
+          "path": "assistant-required/9d898ff68dbff901.xml",
+          "bytes": 2996,
+          "sha256": "ba71a8caf56d524498130b60412bb205555c61a5f9c96127e095f321ee2f7390"
+        },
+        {
+          "path": "assistant-required/a15632e277676896.json",
+          "bytes": 402,
+          "sha256": "135a9ca142cd7ec5f1ebb8a862fe2d320642a42efa2a23798e2f9d767e29cac9"
+        },
+        {
+          "path": "assistant-required/a15632e277676896.xml",
+          "bytes": 4186,
+          "sha256": "5c48468c5a6f72ffe164bde29c700c23a99f80c0a6ec4988e209e67e15df40da"
+        },
+        {
+          "path": "assistant-required/a2d232834c01a653.json",
+          "bytes": 392,
+          "sha256": "160c618e909589e305daed75ebf72d18a69bc51a524e1c43dc6b54a6e3216bf4"
+        },
+        {
+          "path": "assistant-required/a2d232834c01a653.xml",
+          "bytes": 408,
+          "sha256": "fb6c3517e07eaef943df3d6c4a400fe3e3b90b04f80595e28b063d7d7ebbe0cd"
+        },
+        {
+          "path": "assistant-required/abf9bc7d15c37ddf.json",
+          "bytes": 398,
+          "sha256": "876143e372144ff4261e216c8663b60f3a1c1998b7b50c79638e90e74bdcccfc"
+        },
+        {
+          "path": "assistant-required/abf9bc7d15c37ddf.xml",
+          "bytes": 395,
+          "sha256": "60fb8947261d85a85ca188bdbc2a19b143bfe27fce39274a58e87209e585086f"
+        },
+        {
+          "path": "assistant-required/ac82e25f82f582d8.json",
+          "bytes": 402,
+          "sha256": "c36865df51a460b95b6e4f1abcb5f238aef60b2f40b19dff3bc9942a0159e989"
+        },
+        {
+          "path": "assistant-required/ac82e25f82f582d8.xml",
+          "bytes": 2894,
+          "sha256": "18ab6bf00b89f684fe5b87c5dd3b17c32894cab762ac8efa1fa7e1417dadbf79"
+        },
+        {
+          "path": "assistant-required/ae2aac02e11f668e.json",
+          "bytes": 407,
+          "sha256": "ff38cfe3540f63019e17f4c59271fbb45cefe1326f32d98f5e0a52f92d7586c7"
+        },
+        {
+          "path": "assistant-required/ae2aac02e11f668e.xml",
+          "bytes": 8202,
+          "sha256": "7f8ea8bc0fb80266fde017e5e6b6efb75c14dbd275346aab71e75832162c785b"
+        },
+        {
+          "path": "assistant-required/b07e51bbc6f6b6bf.json",
+          "bytes": 400,
+          "sha256": "a8fecc9ff541011b6234e7e2c450c38c78312499a2b1006ce27d099c6239fa15"
+        },
+        {
+          "path": "assistant-required/b07e51bbc6f6b6bf.xml",
+          "bytes": 2682,
+          "sha256": "a2d0441c4c937a9c4f667907406c4ac455766229373af5f2a0222a6828cc1ef8"
+        },
+        {
+          "path": "assistant-required/b1f0747a67d7ceda.json",
+          "bytes": 404,
+          "sha256": "8b1ba82183c47ab8d3b892848f6aecf04c1c33249fffd311d4f393b3ccbab419"
+        },
+        {
+          "path": "assistant-required/b1f0747a67d7ceda.xml",
+          "bytes": 4777,
+          "sha256": "7a62a806c5976b9b7222b089b188082449c38174b6270090d14f276744edb611"
+        },
+        {
+          "path": "assistant-required/b7442a637fdbdf13.json",
+          "bytes": 415,
+          "sha256": "295dc0ae696b970372634848bac90118b48f87fc6e50eaaffe1ae29c0c5ff75d"
+        },
+        {
+          "path": "assistant-required/b7442a637fdbdf13.xml",
+          "bytes": 8062,
+          "sha256": "e4262211cce05efe61fb6a8d02a1336f3dc46e9f9b30969ba154fd67d9a31130"
+        },
+        {
+          "path": "assistant-required/b87ca5e5e349d163.json",
+          "bytes": 394,
+          "sha256": "cae3ce8a040c1c74373a0353fb7dc2c9954acb24510d181cb6e272dd42371a6f"
+        },
+        {
+          "path": "assistant-required/b87ca5e5e349d163.xml",
+          "bytes": 3256,
+          "sha256": "e5fe3dc82dc03403d2219333fc54c03e683faed04907ea043d024d109d4fcb97"
+        },
+        {
+          "path": "assistant-required/bb9554df61a2bbc7.json",
+          "bytes": 398,
+          "sha256": "fbdb5c4f47da0d8dac29e388627dd0928c5e814602c834edfbfeddf99b5012d9"
+        },
+        {
+          "path": "assistant-required/bb9554df61a2bbc7.xml",
+          "bytes": 4887,
+          "sha256": "3ef2a496655aa37437ecf576a3a36ee4778de086ff212f97b5e01890b2ba5901"
+        },
+        {
+          "path": "assistant-required/bc5437550b995db8.json",
+          "bytes": 404,
+          "sha256": "a0a081392c54af9b87456ccdaac35d929156b19b59ea06bc6e1b51768c4f0aba"
+        },
+        {
+          "path": "assistant-required/bc5437550b995db8.xml",
+          "bytes": 2536,
+          "sha256": "e05f8fc7f8a144e20db3e40358782f31658d7cafc6ab4b1ea594862eb4e797ca"
+        },
+        {
+          "path": "assistant-required/bd461ef63afef27e.json",
+          "bytes": 405,
+          "sha256": "5157d1f197cada5cc9ce52873d268b01f0168c342751a37b3829162ce8618d67"
+        },
+        {
+          "path": "assistant-required/bd461ef63afef27e.xml",
+          "bytes": 7723,
+          "sha256": "23f344f642ee179b7b14ea10119baeecee2b5cb7d05de2ef74ef5f0a6f265688"
+        },
+        {
+          "path": "assistant-required/be172c046d9becfd.json",
+          "bytes": 397,
+          "sha256": "b98f1828cbdb5054738d4e843f30b4aaabdbcfb62dd7bdd77f2ad9d63dad75bd"
+        },
+        {
+          "path": "assistant-required/be172c046d9becfd.xml",
+          "bytes": 3525,
+          "sha256": "a7ce705866cb9330f38235ff13bd4e47a4dc8b996c68666cd5507ba5ff621b39"
+        },
+        {
+          "path": "assistant-required/c082adafe7d5ed34.json",
+          "bytes": 397,
+          "sha256": "85875e85004813714d8fc993071663c50355552606f17c7944f7617545b83172"
+        },
+        {
+          "path": "assistant-required/c082adafe7d5ed34.xml",
+          "bytes": 8663,
+          "sha256": "0f2603943de7b00d45a87da6432f109f9d20cf1940d9a4712339e5c0491a147c"
+        },
+        {
+          "path": "assistant-required/c0a2b7a2f6ccc583.json",
+          "bytes": 397,
+          "sha256": "4409502a7f3a5550db072256ef6c9b47026621532c51b84f44c10ea168509110"
+        },
+        {
+          "path": "assistant-required/c268f0cb9a832f82.json",
+          "bytes": 651,
+          "sha256": "ecece3fe3188be6e776c10f405bded7ca002d1307ac226e814e111f4129a6946"
+        },
+        {
+          "path": "assistant-required/c0a2b7a2f6ccc583.xml",
+          "bytes": 2721,
+          "sha256": "1ca87589f2138c43f452d6014263a5f8d05867a64ff3afce6a4d1773f8e19a99"
+        },
+        {
+          "path": "assistant-required/c268f0cb9a832f82.xml",
+          "bytes": 25463,
+          "sha256": "874aae4f6b1368feacdf3508353b1861b2f5df27cce2993794b99f0d33d1bbc7"
+        },
+        {
+          "path": "assistant-required/c4a1291501b3bd54.json",
+          "bytes": 402,
+          "sha256": "411234801c767f256784a0cdc46973ccddaa7edf87e9c2d04f33e2cb8abae613"
+        },
+        {
+          "path": "assistant-required/c4a1291501b3bd54.xml",
+          "bytes": 1556,
+          "sha256": "1a4f880f6735c69e015fc3195703425fd1445274c6141d47d5b762bbc284750c"
+        },
+        {
+          "path": "assistant-required/c506662ff5694fde.json",
+          "bytes": 404,
+          "sha256": "301e0465d07c81b0bf70e83960610df8893728c04a9398ef2c7c7831c209d794"
+        },
+        {
+          "path": "assistant-required/c506662ff5694fde.xml",
+          "bytes": 45284,
+          "sha256": "cc2ebf7107d29e37a8f8815a07ebca9fbba6a16bb6e5d877bda30781a4a95256"
+        },
+        {
+          "path": "assistant-required/c73f587c3f591b93.json",
+          "bytes": 401,
+          "sha256": "5ad215aa6d5c8f4dca531f5abf146af56edd8b9108ec6597e4f6df2e26e3aa61"
+        },
+        {
+          "path": "assistant-required/c73f587c3f591b93.xml",
+          "bytes": 1515,
+          "sha256": "c4e6e4dc2de4fffab03be7dce6d38ab7fa33842d7e453c1c398fbf78429f0ba6"
+        },
+        {
+          "path": "assistant-required/c788b699e03ba56f.json",
+          "bytes": 401,
+          "sha256": "905dd15e26db55379e4de393027e65bf13872d638b212cbbf7496eec037c3c78"
+        },
+        {
+          "path": "assistant-required/c788b699e03ba56f.xml",
+          "bytes": 33007,
+          "sha256": "37645b108b4c7380673318b56e9d127a2be55bf379b342dbaaf4e96b50ad189b"
+        },
+        {
+          "path": "assistant-required/c84d7b2d8b223662.json",
+          "bytes": 404,
+          "sha256": "7ff0db10c9a9feddd1d2e587c7e925f9ff6f3c6ccc134d48b1ea735657698ec2"
+        },
+        {
+          "path": "assistant-required/c84d7b2d8b223662.xml",
+          "bytes": 1427,
+          "sha256": "dbe804f4444cd18ad182a07ea8129219f35c0b5405def2d23b6dd58b03e8b8e1"
+        },
+        {
+          "path": "assistant-required/cb83282c3328e35a.json",
+          "bytes": 410,
+          "sha256": "631d81daee187ddd9ec03a09ccac4787f735f492e69dffb3a076bc46563937ef"
+        },
+        {
+          "path": "assistant-required/cb83282c3328e35a.xml",
+          "bytes": 47345,
+          "sha256": "b0bf37c8819cf4923d8c408c83499915102b8d32d5a743e95c4765f0cc47c61e"
+        },
+        {
+          "path": "assistant-required/cc2e36f34051a9f1.json",
+          "bytes": 399,
+          "sha256": "2c8a7ca1a7c38c1eb9d91f9ffa968bb5c7225fd3e9bb1ba28b4aafa54f6329a8"
+        },
+        {
+          "path": "assistant-required/cc2e36f34051a9f1.xml",
+          "bytes": 51141,
+          "sha256": "086620a1c87edea219b704dca1306417cd31de392080514f1fee60d22a78391e"
+        },
+        {
+          "path": "assistant-required/cd3e190d15230164.json",
+          "bytes": 406,
+          "sha256": "2f9a5ea2775cbbf83f13c3a25a3918a9eb24d0c9b18ea853d3d823fe702192b4"
+        },
+        {
+          "path": "assistant-required/cd3e190d15230164.xml",
+          "bytes": 5250,
+          "sha256": "e6e4c5e5e9e99a2a69e90884a583fd908016c9ca3b24da61b7bf9df6fd087f5a"
+        },
+        {
+          "path": "assistant-required/ce85984bf638957f.json",
+          "bytes": 409,
+          "sha256": "f195ccff18c1001515fc05cc495229b736ea1d6bc8f2afb535eba1d18231157b"
+        },
+        {
+          "path": "assistant-required/ce85984bf638957f.xml",
+          "bytes": 7720,
+          "sha256": "85caedd9315efcd7688db6804225012cabce117132c224465e4d62a2ef849021"
+        },
+        {
+          "path": "assistant-required/d15aed7beb27a393.json",
+          "bytes": 400,
+          "sha256": "3ca6165ecc0d37c2eb1ac0b628b13f7338d9f6a0df65770f1503c47451e24a2b"
+        },
+        {
+          "path": "assistant-required/d15aed7beb27a393.xml",
+          "bytes": 9127,
+          "sha256": "2a2216d1a558185418b3fe0f7089cb75473d486ed5c21e3b849d2c44f6442c65"
+        },
+        {
+          "path": "assistant-required/d72c5926cc5d74dd.json",
+          "bytes": 409,
+          "sha256": "3f111fbbac99d17e6ff3edd16266b57260e85e95c061c5d38163003d2de13128"
+        },
+        {
+          "path": "assistant-required/d72c5926cc5d74dd.xml",
+          "bytes": 28104,
+          "sha256": "fbbd6840f357e56530f680ef5f2eb3813170ae9df1503e427fc36091f86ffcd9"
+        },
+        {
+          "path": "assistant-required/d7717a04f6a4e186.json",
+          "bytes": 401,
+          "sha256": "609b5a6a3b7587243a78cbd9c4e2ae70ad65b157a6982487782df39324961de2"
+        },
+        {
+          "path": "assistant-required/d7717a04f6a4e186.xml",
+          "bytes": 1364,
+          "sha256": "952ababcae8602fa569bebc40f565c052386399ca12ba60acffff480b3adaad5"
+        },
+        {
+          "path": "assistant-required/d982333964776e86.xml",
+          "bytes": 3406,
+          "sha256": "00989bb67312ef6728c61fdaf36d5ae39ea26d6d3a099d7e029596dec38eb165"
+        },
+        {
+          "path": "assistant-required/d982333964776e86.json",
+          "bytes": 408,
+          "sha256": "7d97cae31855f9e4eeed8fdd78fcbe3c35f675c69c32fd9fbd75429924f9915b"
+        },
+        {
+          "path": "assistant-required/db2c41c5d221193c.json",
+          "bytes": 400,
+          "sha256": "016590d15302204ea20b9e7d2f646ec501a76358bc0c0cac033c00610114a433"
+        },
+        {
+          "path": "assistant-required/db2c41c5d221193c.xml",
+          "bytes": 5394,
+          "sha256": "441fef106f7e6137ec9c896d87ba30bc391154f00de8c5483055e29696b6088b"
+        },
+        {
+          "path": "assistant-required/dc3516db1729f2a3.json",
+          "bytes": 402,
+          "sha256": "d9e2b6c98cdcd7a1359f654d6bf557c6acb6041dff3953cb6e77641d5b7969ae"
+        },
+        {
+          "path": "assistant-required/dc3516db1729f2a3.xml",
+          "bytes": 7062,
+          "sha256": "e7bc7fb8b6825b9a50f1ba8316b2a8762fdb191b0cd9effe32e6843d6fb548ba"
+        },
+        {
+          "path": "assistant-required/dd35eab04e4e4336.json",
+          "bytes": 406,
+          "sha256": "c485956dda8459476b344e6667d70b69f76ba23119e19154d562f9f1a2b63989"
+        },
+        {
+          "path": "assistant-required/dd35eab04e4e4336.xml",
+          "bytes": 81818,
+          "sha256": "d8980b4fa9a15423f29690133df85a9bae388173d6356f4ae044a78831651671"
+        },
+        {
+          "path": "assistant-required/df37ef3cb1623499.json",
+          "bytes": 401,
+          "sha256": "c9625eedd6a81384a63de827713e3090867ea536a5a2967d230096c7d2e0c782"
+        },
+        {
+          "path": "assistant-required/df37ef3cb1623499.xml",
+          "bytes": 10440,
+          "sha256": "b68c0c4ade2de69a11a2cbd2190fb49a6d012a97c19c872e7beb32c2734828c6"
+        },
+        {
+          "path": "assistant-required/e42186131c4027e1.json",
+          "bytes": 401,
+          "sha256": "93c96d2735488c7ba73588b61d447f41fa9eb9c030c66841d3d936bdb5989cad"
+        },
+        {
+          "path": "assistant-required/e42186131c4027e1.xml",
+          "bytes": 8423,
+          "sha256": "ca283b760b72210597cbf96c1caf76cc00aaae96c1a23f364ef6f0def44f02de"
+        },
+        {
+          "path": "assistant-required/e5a2a82d84885059.json",
+          "bytes": 401,
+          "sha256": "ac2559ce49de163b53146f10a4196431912523bde0a3282f812c23f922f7484b"
+        },
+        {
+          "path": "assistant-required/e5a2a82d84885059.xml",
+          "bytes": 2637,
+          "sha256": "6364cf7d5da2394b1c8fd8a7b742be20d7a544f26702e94125158d826316e314"
+        },
+        {
+          "path": "assistant-required/ee2347979babc9fd.json",
+          "bytes": 401,
+          "sha256": "345b72349b6028ffc229aa0c97ad1f470ef87c0561af92404e72018093330f75"
+        },
+        {
+          "path": "assistant-required/ee2347979babc9fd.xml",
+          "bytes": 3411,
+          "sha256": "fadbfb8fb16e708d92da298f721ff9b7fc06574c4632928bc916b690e64f420f"
+        },
+        {
+          "path": "assistant-required/f068f3af396ae45c.json",
+          "bytes": 393,
+          "sha256": "682c30e0b4f300ec46e3cba0ea152dc752e0e94ff9e75f2400a37d65d55ac11e"
+        },
+        {
+          "path": "assistant-required/f068f3af396ae45c.xml",
+          "bytes": 3975,
+          "sha256": "b8d2eb4230c4931daa60f41e3b1c91861d634642767c1dfa6a091af28a9e366f"
+        },
+        {
+          "path": "assistant-required/f0a27e48e06e6a8e.json",
+          "bytes": 403,
+          "sha256": "09209fb76dd87700bdb3be0fc3c5cc9f4af7b4c9a74995210d6f9aa7ee2fd14f"
+        },
+        {
+          "path": "assistant-required/f0a27e48e06e6a8e.xml",
+          "bytes": 2753,
+          "sha256": "23144438d795de5763642a8cb8471d41897492c35732952e7ff9cd64863a1513"
+        },
+        {
+          "path": "assistant-required/f324a2ae311bedcb.json",
+          "bytes": 411,
+          "sha256": "d37948671fd720eb0f1ff89888b84f64d345ccfe580cca78b5a3c8197bb41903"
+        },
+        {
+          "path": "assistant-required/f324a2ae311bedcb.xml",
+          "bytes": 3937,
+          "sha256": "396de11da53d06eb093a6bbdd78f3fed0c4e04a50a3df97baba4061fa47f7bc3"
+        },
+        {
+          "path": "assistant-required/f4f81cd1bd9d2cfe.json",
+          "bytes": 409,
+          "sha256": "e28c23348c605edc1bf753cfcd44d2d0e33bc216683a8e275d9abb5985d64803"
+        },
+        {
+          "path": "assistant-required/f4f81cd1bd9d2cfe.xml",
+          "bytes": 4287,
+          "sha256": "16346c55cf34bb20016c6c509678a1af0c450ad8a67b86e528bd09d3e650fc0c"
+        },
+        {
+          "path": "assistant-required/f7311c1369a64fa2.json",
+          "bytes": 404,
+          "sha256": "4758cacd6bf137f9d25395303778df2d61d26b4b4d0290fe86f975399a70f82b"
+        },
+        {
+          "path": "assistant-required/f7369a64069ef73c.json",
+          "bytes": 747,
+          "sha256": "e48ee86607d52871ae8992d792140067fdf626166cdd3fa817c8d409ae447694"
+        },
+        {
+          "path": "assistant-required/f7311c1369a64fa2.xml",
+          "bytes": 9079,
+          "sha256": "d573ffed36c0361e24cf198bca5a420fb3278f308423d0858c8c5f2464c5f56a"
+        },
+        {
+          "path": "assistant-required/f7369a64069ef73c.xml",
+          "bytes": 2594,
+          "sha256": "b8b8c4eeacb462a0593309149adeb3f996fc2242d136ee3ca1ddc1ac79de06ef"
+        },
+        {
+          "path": "assistant-required/fa22c1bdcb24db77.json",
+          "bytes": 407,
+          "sha256": "85eecaf0898473bb4d32b196c132112f71ffc6161191241dcfe2cd634add1629"
+        },
+        {
+          "path": "assistant-required/fa22c1bdcb24db77.xml",
+          "bytes": 1124,
+          "sha256": "403a1e97f7dcec4d5da6b2e5e5bef6e0b2a18ac88cf5ddea6765a6feb9efaf49"
+        },
+        {
+          "path": "assistant-required/fb742411b01b4e7a.json",
+          "bytes": 13590,
+          "sha256": "4aa60be6ea64112d1d667003c17eb1e802010cd4f590756ac963d12badb83451"
+        },
+        {
+          "path": "assistant-required/fb742411b01b4e7a.xml",
+          "bytes": 67434,
+          "sha256": "941df340afbc78abdc369ca64c4bba33b2b0f1da94ebfa64924a827aed7188e5"
+        },
+        {
+          "path": "assistant-required/fc48bc9dfd7231f1.json",
+          "bytes": 399,
+          "sha256": "30dbdd330865c8d48d007e59facca5c37023fd9517d62cca74cb17c146102688"
+        },
+        {
+          "path": "assistant-required/fdb412c104f841e7.json",
+          "bytes": 404,
+          "sha256": "4fbe6ebe8004c0a5e2123875baf957577d8251b2f501caf254bec4413cb6ec2c"
+        },
+        {
+          "path": "assistant-required/fc48bc9dfd7231f1.xml",
+          "bytes": 4374,
+          "sha256": "ee818023cc024521388bb7c4755ff0397f7c3ae71d61d3c1e90496857efaf5df"
+        },
+        {
+          "path": "assistant-required/fdb412c104f841e7.xml",
+          "bytes": 8507,
+          "sha256": "f6086488e3f1984fcfafb417cbbf59cba0e4d811a5db87419a1b925d467f5cf4"
+        },
+        {
+          "path": "assistant-required/fe42bf968fc6f31a.json",
+          "bytes": 388,
+          "sha256": "4fcd8c3e4656d0c6bb04a3dbd0760a20b7d2770cf1635c45260237fd0559d14b"
+        },
+        {
+          "path": "assistant-required/fe42bf968fc6f31a.xml",
+          "bytes": 4268,
+          "sha256": "e831c97ebc2e48e7fcdfc7150fd42151e796327c87f3d27b85c3485614d45989"
+        },
+        {
+          "path": "assistant-required/fec2da2f7b5f3254.json",
+          "bytes": 406,
+          "sha256": "df32dd823b80eaa206e716a9003778b2cc5bd4c2ab16b45d097b156d5371d761"
+        },
+        {
+          "path": "assistant-required/fec2da2f7b5f3254.xml",
+          "bytes": 3239,
+          "sha256": "0aee92cbfee388fe5482ef026dea022329e4e1da47e47eb14509fc87dca5df50"
+        },
+        {
+          "path": "assistant-required/summary.json",
+          "bytes": 134751,
+          "sha256": "7b1ff8e0b74ea8e3a0c7222eabcac377c5ba1e084abab26588a99a60ea9fb33d"
+        },
+        {
+          "path": "assistant-required.txt",
+          "bytes": 1597527,
+          "sha256": "87fd7e1197111b33bbc3d5caeb49dffc1088c9c5b0bee2090638d42a91fbe6ff"
+        },
+        {
+          "path": "audio-runtime.json",
+          "bytes": 7477,
+          "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+        },
+        {
+          "path": "citation-styles-native.txt",
+          "bytes": 131082,
+          "sha256": "2d4424727e61fc08478de0bcd2bd8eaee350a7bc5deaba2411cedd2d3279a654"
+        },
+        {
+          "path": "core-fallback.txt",
+          "bytes": 3553,
+          "sha256": "6b6ef2aded52d77e0968831f164bf3c24f8b5eb6520dd8b4a11e7430b7cb598b"
+        },
+        {
+          "path": "full-lock-source-inventory.json",
+          "bytes": 1237,
+          "sha256": "43fbe1c6627a6290053535e4528c676b565bfe680e360c9b40ff3a545ecd3518"
+        },
+        {
+          "path": "installed-ocr-catalogue-console.json",
+          "bytes": 365,
+          "sha256": "8005414339a580b51ab00e5d0411e3275ba53a91c4fe53bc87433031730baa87"
+        },
+        {
+          "path": "installed-ocr-catalogue.json",
+          "bytes": 208,
+          "sha256": "b5038ce702bd733ede2f706de924fd7495ccac8cc5d483b19223dc21c5b54be3"
+        },
+        {
+          "path": "installed-packages.json",
+          "bytes": 1441,
+          "sha256": "7c06710c8b4f719ee583d746e1d61f81bbb43e87f025a9112f2bb779b0078b8b"
+        },
+        {
+          "path": "installed-self-test.json",
+          "bytes": 272,
+          "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc"
+        },
+        {
+          "path": "installed-spelling-component.json",
+          "bytes": 60,
+          "sha256": "4e5ecfb5a9932c5e2d681c50b3c26b079077c311ef89cec1c9c07d6da025047f"
+        },
+        {
+          "path": "integrated-test-selection.txt",
+          "bytes": 11509,
+          "sha256": "c6e3f6dc46c4d45130f67a2b572174b7186dbc5656b276e2c2727f700bbc3c6d"
+        },
+        {
+          "path": "integrated-tests.txt",
+          "bytes": 1543609,
+          "sha256": "d5d75326216d46a7c798775dfb960ca9d08c85da333a87cdc8392aaf9b4687a7"
+        },
+        {
+          "path": "language-matrix-native.txt",
+          "bytes": 296,
+          "sha256": "a9670673f89f1e85071701bf5461b43a30d14394713e0971738a1434b8fbbabf"
+        },
+        {
+          "path": "local-planning-loopback.txt",
+          "bytes": 144463,
+          "sha256": "0d6197422e41798f7980151f181515ced74892549311a27fbcb375aaa1651194"
+        },
+        {
+          "path": "native-academic-library.txt",
+          "bytes": 2900,
+          "sha256": "f0116275a98d2541ac6961400d21db1d242488612e674fab433bf16a41e7e16f"
+        },
+        {
+          "path": "native-academic-workflows.txt",
+          "bytes": 854,
+          "sha256": "118e308eea7c01ee6b29b3e4315a4f4ea2e6c0effafc6a1c3e327e5c18b55466"
+        },
+        {
+          "path": "native-academic.txt",
+          "bytes": 8136,
+          "sha256": "4755290a455606104a6e87d45d41e775941db57610d0f6b14d2cfad20092aaf9"
+        },
+        {
+          "path": "native-advanced-search.txt",
+          "bytes": 1110,
+          "sha256": "14241e9c2fdc923babe0c8b5156de37cf8314c6950af9e00e35465b0d5709fab"
+        },
+        {
+          "path": "native-audiobook-metadata.txt",
+          "bytes": 1016,
+          "sha256": "cdbf7de79610ea4f9a6a8d87bef11ee66bbd64042c5a2b1002b647107033a011"
+        },
+        {
+          "path": "native-book-batch.txt",
+          "bytes": 2553,
+          "sha256": "62682668925624380244ba25ac53f363c292bc79ecfd4702eba77f9fcabde3e3"
+        },
+        {
+          "path": "native-catalog-insights.txt",
+          "bytes": 1432,
+          "sha256": "b6d7ce258e54a981ef40f5e91a262f501b5a12f7ca678bf5fc5e3b3eab788b6d"
+        },
+        {
+          "path": "native-catalog-tools.txt",
+          "bytes": 1730,
+          "sha256": "fdddf2b9373ab291010ec06a37faf46c4477041cd7176f1ffc25264b0cf27cfa"
+        },
+        {
+          "path": "native-clip-editor.txt",
+          "bytes": 2256,
+          "sha256": "85d53354b3965a9c71d5c214895a29061b413a8a13cd42bd2e6127cf643b7155"
+        },
+        {
+          "path": "native-desktop.txt",
+          "bytes": 1396,
+          "sha256": "0831f82b19291428a17175bf84cd9fc22a55c04b06fa8cb6a15d20304195bc7c"
+        },
+        {
+          "path": "native-document-formats.txt",
+          "bytes": 2280,
+          "sha256": "9e5f81b72116992dd21234aed35283eb36e5c96632d4061b0bbd2f3e884374a3"
+        },
+        {
+          "path": "native-ebook-contents.txt",
+          "bytes": 852,
+          "sha256": "b593239f642f6f9b7c689e847b808423c74088bc08e6c171d19b503ca34f625f"
+        },
+        {
+          "path": "native-ebook-reader.txt",
+          "bytes": 1547,
+          "sha256": "d85e8848ab5f404739798eafcb99e22c35a1a1fe3d288d14246ffc7045f75c4b"
+        },
+        {
+          "path": "native-evidence-pages.txt",
+          "bytes": 1806,
+          "sha256": "41e69f4c448e10d2998c1b911de906015a22f51cd9f8301d8d2c4f88a0a6a3a4"
+        },
+        {
+          "path": "native-import-center.txt",
+          "bytes": 1918,
+          "sha256": "5cd7fd094c6bccfe616249262db3c9eaf36bdb95cb0b7efe8a7c41fc41ba1449"
+        },
+        {
+          "path": "native-incremental-backup.txt",
+          "bytes": 1628,
+          "sha256": "5cdcdd2f71a3a1501bd4cc5a3936b33873cfe36cfcd6273dedf861fa5e872307"
+        },
+        {
+          "path": "native-large-source.txt",
+          "bytes": 443,
+          "sha256": "137edf441a5856b272c1f5cbe77c4e1158ab902c95b17d7971c5aa0b43b3fe59"
+        },
+        {
+          "path": "native-legacy-queue.json",
+          "bytes": 969,
+          "sha256": "0ee3965f1b27af85f97cac7d828d1121240c870738775bb993149fa746ee7410"
+        },
+        {
+          "path": "native-legacy-queue.txt",
+          "bytes": 1587,
+          "sha256": "883d046c70f02d4c1fafa56ba9ad26e1fe5c2f22ca811ec5b8efe8eb9b16935c"
+        },
+        {
+          "path": "native-live-reading.txt",
+          "bytes": 4608,
+          "sha256": "4497437b0599f4268840d1b0c81545181b85e9b7f307167531fa2ebab91cfd5f"
+        },
+        {
+          "path": "native-managed-queue.json",
+          "bytes": 964,
+          "sha256": "65e8cb296f63b5508c0f1336f573f1881678914fced8da77dad3b1f63b6b802f"
+        },
+        {
+          "path": "native-managed-queue.txt",
+          "bytes": 1540,
+          "sha256": "d91623ae427fd8fe9b469220a6939db9c1fb2e9324781f9cb2ae511ced8e4a05"
+        },
+        {
+          "path": "native-media-conversion.txt",
+          "bytes": 5974,
+          "sha256": "f2bc1cee19ad74367ad912df6aca83670b2f8c3ebdfa25bc1cbe424256d0257a"
+        },
+        {
+          "path": "native-notebook-search.txt",
+          "bytes": 2403,
+          "sha256": "e47c38ce4118b24b77716a8ec90669db2e288ec09183337f9fb9f7c749bd9f38"
+        },
+        {
+          "path": "native-ocr-languages.txt",
+          "bytes": 1648,
+          "sha256": "5d09912c216ba6aa182c9c43070e575777e912b2f6e35cdb793604952ed376b5"
+        },
+        {
+          "path": "native-ocr-models.txt",
+          "bytes": 12171,
+          "sha256": "9bdd12540359cbe66fcb3c81dd1bf8a48f1248e9325bd5f9021e3d040f158eea"
+        },
+        {
+          "path": "native-playback-controls.txt",
+          "bytes": 61000,
+          "sha256": "15ce7875cfbdd18ca9f64992a49fa6d8433e0dc705d881669ecc1ccf9211cd48"
+        },
+        {
+          "path": "native-reader-appearance.txt",
+          "bytes": 3262,
+          "sha256": "66ec2edc71685a456d5e16aed0233192552ddf0d7689e66a767526934ec155bc"
+        },
+        {
+          "path": "native-reading-desk.txt",
+          "bytes": 2029,
+          "sha256": "68823d565d5c6a3f3cde1940f0862494be1dd690833a9214099906f71fe03260"
+        },
+        {
+          "path": "native-recorded-reading.txt",
+          "bytes": 5002,
+          "sha256": "58f0bca286a2b78156a30e388c7de537ab7901ddc1fc34ebaf84bf2dd3da7b95"
+        },
+        {
+          "path": "native-recording.txt",
+          "bytes": 6300,
+          "sha256": "f5cc32542c5c767a477ab79868740adaad16e72f7b59a7d0552ac48817a9c219"
+        },
+        {
+          "path": "native-runtime.json",
+          "bytes": 201,
+          "sha256": "64281eeb3711297f6bd32a6778396ab3ad7ff4ea689a9a34c070916f16b0d182"
+        },
+        {
+          "path": "native-schedule.json",
+          "bytes": 491,
+          "sha256": "ec69d9703ad03d250f20232fdc8e675f86565733ce65ee68bf0dda6166e5e705"
+        },
+        {
+          "path": "native-schedule.txt",
+          "bytes": 5675,
+          "sha256": "e754a548b836ca3029572359d9d311e1bcaab0a5ebfc1a4725493b4cac266f90"
+        },
+        {
+          "path": "native-search-pages.txt",
+          "bytes": 912,
+          "sha256": "fc0a6198bddc93fd5af88a08fb25d2ec6f5d953cca6363f5f4a9df6d8629ca84"
+        },
+        {
+          "path": "native-setup-cmd-baseline_lf.log",
+          "bytes": 416,
+          "sha256": "6eaf8078a9a7c1acb47e65eb881149f4d43b41db662ff11dae84342018215891"
+        },
+        {
+          "path": "native-setup-cmd-candidate_crlf.log",
+          "bytes": 830,
+          "sha256": "32acf6d16e96e504ba27e477557c971261848b13225b78337072c5525fe7582f"
+        },
+        {
+          "path": "native-setup-cmd.json",
+          "bytes": 3615,
+          "sha256": "ab4c5b39f9541c0a046f7a457cdcf5516ae31289ccbb80f53fd87e3b10c430d2"
+        },
+        {
+          "path": "native-setup-cmd.txt",
+          "bytes": 3615,
+          "sha256": "ab4c5b39f9541c0a046f7a457cdcf5516ae31289ccbb80f53fd87e3b10c430d2"
+        },
+        {
+          "path": "native-speech-preparation.json",
+          "bytes": 513,
+          "sha256": "a353bc727f068cfc786f11964ed5269552a11ec0f6c843114202074812f863a4"
+        },
+        {
+          "path": "native-speech-preparation.txt",
+          "bytes": 2587,
+          "sha256": "6f4b4ae3ec4b5d0ccff296ed6326949ee99d81fb772bd28c069302df52ac967b"
+        },
+        {
+          "path": "native-spelling-review.txt",
+          "bytes": 2378,
+          "sha256": "ee7da40033efe0cf6ce043744d9919d48f413021b1f942e4d5a7c93ed5585b2a"
+        },
+        {
+          "path": "native-templates.json",
+          "bytes": 513,
+          "sha256": "e81650e9981a9bddca9a47c81b870d5f54c4c06ad4d92eb968c9239a819da7fb"
+        },
+        {
+          "path": "native-streamed-import.txt",
+          "bytes": 443,
+          "sha256": "137edf441a5856b272c1f5cbe77c4e1158ab902c95b17d7971c5aa0b43b3fe59"
+        },
+        {
+          "path": "native-templates.txt",
+          "bytes": 474,
+          "sha256": "17990028847f716aac58483a1b9dd4f26c1285cd8bc7aa0e26022015dae4f29b"
+        },
+        {
+          "path": "native-v3-reading.txt",
+          "bytes": 7331,
+          "sha256": "635e3de22dee7e919f7d23a89b3ee534edfd3f51291a78baaa3d227f713b93ab"
+        },
+        {
+          "path": "ocr-preparation.json",
+          "bytes": 221,
+          "sha256": "a42014ba215e057c2f3fa3e7ff1280da06187a88c970647a79037b1d9219d31b"
+        },
+        {
+          "path": "spelling-component-repack.txt",
+          "bytes": 2802,
+          "sha256": "9417e62f0f631adcd3de598fd21cce0f1e7f6f4026c62b929ffd3c2d9e6c95ac"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 42,
+          "sha256": "8f925b6f6759a0ba148420bb8348b7b5a7890ac6aeb74eff0d7d5b52853b4912"
+        },
+        {
+          "path": "transcription-contracts.txt",
+          "bytes": 170516,
+          "sha256": "696fa81dcc8fdd996a05aa528295c24f937f52c4d2e4301dd53314edbc77e06d"
+        },
+        {
+          "path": "transcription-setup-contracts.txt",
+          "bytes": 5881,
+          "sha256": "61d814422407585e039b40c26684ca877ed425da0e4479408c535be8ee60aec0"
+        },
+        {
+          "path": "translation-native-local.json",
+          "bytes": 5734,
+          "sha256": "18c306211b2314fbc462517abf5fd9e81566de9cc12a834b492bfc774936ef6a"
+        },
+        {
+          "path": "translation-native-local.txt",
+          "bytes": 4965,
+          "sha256": "3eefd8bc8bc18235a3502bace3c18ece523e3beded1cc6b41461a50ff0d5fb70"
+        },
+        {
+          "path": "translation-native.json",
+          "bytes": 1469,
+          "sha256": "f825c50586debcfffbfae7330a8f58cabf54596ef653b3b9fd7f39487b2e88af"
+        },
+        {
+          "path": "translation-native.txt",
+          "bytes": 1561,
+          "sha256": "f80c479146360dbffc36029adbe550bb45976753bd8f713b0c84c1740d0273a2"
+        },
+        {
+          "path": "v3-shared-contracts.txt",
+          "bytes": 725628,
+          "sha256": "7738ffffb0dda439787eb1bc6cfe8dd81bb5e02e1c7c4097578a8eb4cc14c815"
+        },
+        {
+          "path": "windows-regression-boundaries.txt",
+          "bytes": 38850,
+          "sha256": "0250a74b5d4b040c6ae031765f390dd7cab84f31d17c9f43a84b593ed39ab1ca"
+        }
+      ],
+      "step44_module_results": [
+        {
+          "status": "PASS",
+          "path": "tests/test_supplied_asr_v43_bridge.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.88
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_pcm_windows_source.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.58
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_audio_runtime.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.92
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_native_stream_cleanup.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 12.64
+        },
+        {
+          "status": "PASS",
+          "path": "tests/test_res08_read_cancellation.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.92
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_media_verification_coherence.py",
+          "passed": 97,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 12.75
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_playback.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.36
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_player.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.34
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_audio_playback_controls.py",
+          "passed": 75,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.23
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_audio_boundaries.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.12
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_audio_signal_measurements.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.88
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_narration_plan.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.81
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_windows_fsync.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.86
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_provider_transport_contract.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_audio_publication.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.03
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_extended_effects.py",
+          "passed": 59,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 13.61
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_managed_projects.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.41
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_ffmpeg.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.81
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_model_manifest.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 33.44
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_music.py",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 50.88
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_input_asset_backup.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 21.58
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_production_integrity.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 28.98
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_project_backup.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 17.33
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_narration_text.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.38
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_audio_studio.py",
+          "passed": 47,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.09
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_api_connections.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.28
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_api_connections_locale.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.72
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_provider_gateway.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.31
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_provider_transport_boundaries.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.17
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_audio_cli.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.38
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_audio_bundle.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.12
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_offline_runtime_policy.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.03
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_install_bytecode.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 11.58
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_offline_startup.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.48
+        },
+        {
+          "status": "PASS",
+          "path": "bootstrap/semantic_compat/test_probe.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.7
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_application.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 12.26
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_result_presentation.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 12.16
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_import_batches.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 37.78
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_batch_scan.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.08
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_import_center.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.02
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_epub_import.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 26.02
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_document_formats_text.py",
+          "passed": 82,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.02
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_document_formats_xml.py",
+          "passed": 123,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.23
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_extended_document_workflows.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 51.64
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_epub_ordered.py",
+          "passed": 69,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.05
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_ebook_reader.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 18.25
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_omnivoice_output_authority.py",
+          "passed": 111,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 359.06
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_ebook_reader.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.76
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_epub_navigation.py",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_epub_library.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.49
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_ebook_contents.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.11
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_ebook_dialog.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.7
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_epub_reading_desk.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.34
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_production.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 323.22
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_research_workflows.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 20.66
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_catalog_insights_workflow.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 29.94
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_advanced_research_search.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.19
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_current_topic_scope.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.42
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_notebook_research_workflow.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 45.42
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_retained_source_search_integrity.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 68.22
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_nested_search_clock_budget.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.53
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_application_atomic_gate.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.69
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_application_atomic_docx_gate.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.62
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_semantic_fallback_status.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.56
+        },
+        {
+          "status": "PASS",
+          "path": "tests/search/test_semantic_cache.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.77
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_search_operation_budget.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 25.05
+        },
+        {
+          "status": "PASS",
+          "path": "tests/search/test_semantic_cache_boundary.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 12.23
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_worker_isolated_launch.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 27.64
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_export_destination.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.67
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_data_directory_containment.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.94
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_clipping_visibility.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.89
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_academic_document_export.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 21.34
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_ocr_model_catalog.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.36
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_source_file.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 34.8
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_backup_boundary.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.44
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_backup_recovery_and_verify.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 32.47
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_crash_backup.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.47
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_metadata_backup_roundtrip.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.42
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_context.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.69
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_topic_tree.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.47
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_backup_schema_identity.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 56.12
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_academic_migration.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 27.97
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_library_backup.py",
+          "passed": 42,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 137.41
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_library_backup_reading_state.py",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 137.5
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_academic_editions.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 8.39
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_academic_edition_backup.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 13.78
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_res11_bibliographic_edition_compat.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 18.39
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_res11_academic_edition.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 13.19
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_csl_author_boundaries.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 8.94
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_academic_library.py",
+          "passed": 107,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 41.59
+        },
+        {
+          "status": "PASS",
+          "path": "tests/citations/test_custom_csl.py",
+          "passed": 132,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.94
+        },
+        {
+          "status": "PASS",
+          "path": "tests/citations/test_csl.py",
+          "passed": 79,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 27.25
+        },
+        {
+          "status": "PASS",
+          "path": "tests/citations/test_custom_workbench.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.95
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_academic_workflow.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.42
+        },
+        {
+          "status": "PASS",
+          "path": "tests/citations/test_finish_label_integrity.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.97
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_printed_label_integrity.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.98
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_catalog_panel_acceptance.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.33
+        },
+        {
+          "status": "PASS",
+          "path": "tests/citations/test_documents.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 46.55
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_bibliography.py",
+          "passed": 39,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.58
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_catalog_reports.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.84
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_catalog_tools.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.62
+        },
+        {
+          "status": "PASS",
+          "path": "tests/acquisition/test_providers.py",
+          "passed": 155,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.08
+        },
+        {
+          "status": "PASS",
+          "path": "tests/acquisition/test_acquisition_security.py",
+          "passed": 87,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.81
+        },
+        {
+          "status": "PASS",
+          "path": "tests/acquisition/test_acquisition_cli.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.97
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_native_acquisition.py",
+          "passed": 112,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.14
+        },
+        {
+          "status": "PASS",
+          "path": "tests/acquisition/test_acquisition_workflow.py",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 28.62
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_catalog_tools_dialog.py",
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.38
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_insights_budget.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.91
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_review_matrix.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 27.36
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_catalog_composition.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.14
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_saved_topic_query.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.67
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_evidence_export.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.72
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_v2_recovery.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 11.33
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_file_export.py",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.28
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_export_change_time.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.02
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_bibliographic_locators.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.72
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_binary_file_export.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.03
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_academic_documents.py",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.67
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_literature_matrix.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.49
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_notebook_search.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.31
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_topic_search_runtime.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.03
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_outline_export.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.94
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_ris_apply.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 8.36
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_quality.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.06
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_topic_literature_matrix.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 35.47
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_literature_matrix.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.67
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_bibliography_import.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 8.89
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_academic_tools.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 21.89
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_catalog_quality.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.19
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_reading_state.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.83
+        },
+        {
+          "status": "PASS",
+          "path": "tests/search/test_literal_long_source.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.78
+        },
+        {
+          "status": "PASS",
+          "path": "tests/search/test_thematic_work_diversity.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.7
+        },
+        {
+          "status": "PASS",
+          "path": "tests/search/test_literal_v2_composition.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2
+        },
+        {
+          "status": "PASS",
+          "path": "tests/search/test_advanced_search.py",
+          "passed": 85,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.23
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_desktop_query_jobs.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.52
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_scope_labels.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.75
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_desktop_handlers.py",
+          "passed": 81,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.61
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_reading_desk.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 38.91
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_research_actions.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 21.36
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_notebook_search_actions.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.92
+        },
+        {
+          "status": "PASS",
+          "path": "tests/citations/test_bibliography_workbench.py",
+          "passed": 39,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 222.81
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_reading_desk_actions.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 25.08
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/probe_advanced_query_builder.py",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.86
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_desktop_result_modes.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 12.14
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_reader_keymap_context.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.05
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_command_registry.py",
+          "passed": 110,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.78
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_keyboard_manager.py",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.38
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_academic_export_handler.py",
+          "passed": 42,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 46.14
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_keyboard_preferences.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.47
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_reader_command_dispatch.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 18.31
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/probe_workspace_shell.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.69
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_evidence_draft_recovery.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 18.25
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_evidence_drafts.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 24.91
+        },
+        {
+          "status": "PASS",
+          "path": "tests/accessibility/test_pr71_catalog_scope_ux.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.64
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_source_open_handler.py",
+          "passed": 39,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.84
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_source_launch.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.83
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_reference_exchange.py",
+          "passed": 64,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.7
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_outline_export.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.42
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_academic_library_dialog.py",
+          "passed": 51,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 21.74
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_academic_actions.py",
+          "passed": 63,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.91
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_academic_workflows.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.97
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_research_search_cli.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 33.69
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/probe_catalog_insights_actions.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 88.69
+        },
+        {
+          "status": "PASS",
+          "path": "tests/search/test_federated_pagination.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 26.02
+        },
+        {
+          "status": "PASS",
+          "path": "tests/search/test_source_pagination.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 65.89
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_search_pages_cli.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 44.3
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_search_paging.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 64.34
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_scan_pages_backup.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 22.5
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_scan_pagination.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 80.25
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_streamed_text.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.95
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_import_scan_pages.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.83
+        },
+        {
+          "status": "PASS",
+          "path": "tests/citations/test_streamed_text_attestation.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.02
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_streamed_ingest.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.59
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_import_scan_pages.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 85.53
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_streamed_source_view.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 132.8
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_streamed_import_cli.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.23
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_streamed_import.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.14
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_query_manager.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 17.42
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_query_manager_actions.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.52
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_streamed_source_import.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 180.2
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_streamed_source_backup.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 163.11
+        },
+        {
+          "status": "PASS",
+          "path": "tests/search/test_federated_independent.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 26.69
+        },
+        {
+          "status": "PASS",
+          "path": "tests/search/test_federated_epub.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_saved_query_v4_upgrade.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.97
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_research_workflow_roundtrip.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.89
+        },
+        {
+          "status": "PASS",
+          "path": "tests/citations/test_authorized_action.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 14.45
+        },
+        {
+          "status": "PASS",
+          "path": "tests/citations/test_finish_pdf_authority.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 24.8
+        },
+        {
+          "status": "PASS",
+          "path": "tests/citations/test_pdf_mapping_contradiction.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.34
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_research_schema.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.66
+        },
+        {
+          "status": "PASS",
+          "path": "tests/search/test_federated.py",
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 93.8
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_federated_search.py",
+          "passed": 198,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 118.98
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_application_metadata_integrity.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 14.53
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_ci_check.py",
+          "passed": 70,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 56.36
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_docx_hidden_styles.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.77
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_finish_workspace_integrity.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 8.86
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_ocr_language_detector_inventory.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.88
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_source_wheel.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 67.01
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_windows_bundle.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.47
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_full_bundle_evidence.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.66
+        },
+        {
+          "status": "PASS",
+          "path": "tests/assistant/test_res09_local_header_budget.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.84
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_nvda_probe_contracts.py",
+          "passed": 68,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.55
+        },
+        {
+          "status": "PASS",
+          "path": "tests/test_child_package_origin.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.69
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_native_checks.py",
+          "passed": 51,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.22
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_local_piper_setup.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.84
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_local_audio_setup.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.75
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_local_native_setup.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 12.39
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_res14_wheel_admission.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.94
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_supplied_asr_companion.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 14.22
+        },
+        {
+          "status": "PASS",
+          "path": "tests/conversion/test_reading_handoff.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 22.56
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_res12_stage_close.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.05
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_res12_chunk_rollback_owner.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.09
+        },
+        {
+          "status": "PASS",
+          "path": "tests/test_installed_setup.py",
+          "passed": 68,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.72
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_res12_manifest_close.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.53
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_res12_chunk_rollback_primary.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.28
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_res12_backup_writer_close.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.25
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_publication_alias.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.16
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_collection_import_modes.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.2
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_res03_stem_inventory.py",
+          "passed": 124,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.23
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_res03_receipt_provenance.py",
+          "passed": 178,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 20.25
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_dordiai_output_identity.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.22
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_dordiai_native_child.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 23.98
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_res08_aac_cache_upgrade.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 56.22
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_txt_replay_registration.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.02
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_res08_aac_mov_timescale.py",
+          "passed": 200,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 63.83
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_res05_neural_checkpoint_revision.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 29.81
+        },
+        {
+          "status": "PASS",
+          "path": "tests/search/test_literal_unicode_memory.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.03
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_res13_job_control_state.py",
+          "passed": 271,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 8.53
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_federated_labels.py",
+          "passed": 63,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.58
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_narration.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.03
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_search_deadline.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.58
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_save_all.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.02
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_narration_editor.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.78
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_save_all_current_drafts.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.27
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_shared_progress.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.03
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_operation_progress.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.73
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_productivity.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.02
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_import_progress.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.89
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_backup_source_binding_review.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.77
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_backup_v3_compatibility.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 16.2
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_manual_ocr_rotation.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.16
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_ocr_language_detection.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.33
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_res13_ocr_selector_locale.py",
+          "passed": 293,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.56
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_terminal_replay_registration.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 44.56
+        },
+        {
+          "status": "FAIL",
+          "path": "tests/extract/test_manual_ocr_rotation_native.py",
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "pytest_exit": 2,
+          "elapsed_seconds": 0.94
+        },
+        {
+          "status": "PASS",
+          "path": "tests/conversion/test_manual_rotation_conversion.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 16.06
+        },
+        {
+          "status": "PASS",
+          "path": "tests/conversion/test_automatic_ocr.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 30.42
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_ocr_languages.py",
+          "passed": 109,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.89
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_ocr_model_cli.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.41
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_ocr_model_store.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.94
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_manual_ocr_rotation_replay.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 29.55
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_runtime_identity.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.11
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_managed_ocr.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.38
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_ocr_language_dialog.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.5
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_ocr_options.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.8
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_ocr_selection.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.56
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_ocr_model_manager.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.14
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_backup_reading_state.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 90.53
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_import_metadata_shape.py",
+          "passed": 58,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.11
+        },
+        {
+          "status": "PASS",
+          "path": "tests/packaging/test_delivery_archive.py",
+          "passed": 107,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 13.53
+        },
+        {
+          "status": "PASS",
+          "path": "tests/extract/test_ocr_runtime.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 40.67
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_backup_content_revalidation.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.64
+        },
+        {
+          "status": "PASS",
+          "path": "tests/citations/test_csl_contexts.py",
+          "passed": 67,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.36
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_citation_styles_jobs.py",
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.34
+        },
+        {
+          "status": "PASS",
+          "path": "tests/audio/test_audio_backup.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 32.36
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_export_publication_boundary.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.14
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_export_reconciliation.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.92
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_export_no_clobber.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 12.53
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_complete_pending_backup.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.34
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_backup_unified_audio.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 73.2
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_pending_backup_ocr.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.91
+        },
+        {
+          "status": "PASS",
+          "path": "tests/language_qualification/test_catalog.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.89
+        },
+        {
+          "status": "PASS",
+          "path": "tests/language_qualification/test_res15_language_boundary.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.09
+        },
+        {
+          "status": "PASS",
+          "path": "tests/language_qualification/test_ui.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.19
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_backup_pending_integration.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 39.88
+        },
+        {
+          "status": "PASS",
+          "path": "tests/test_delivery_contract.py",
+          "passed": 84,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.22
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_export_destination_approval.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.3
+        },
+        {
+          "status": "PASS",
+          "path": "tests/test_supplied_asr_preparer.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.8
+        },
+        {
+          "status": "PASS",
+          "path": "tests/conversion/test_conversion.py",
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 11.67
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_pending_backup.py",
+          "passed": 62,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 79.02
+        },
+        {
+          "status": "PASS",
+          "path": "tests/conversion/test_conversion_ui.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.22
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_google_translation_gateway.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.25
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_translation_dialog.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1
+        },
+        {
+          "status": "PASS",
+          "path": "tests/citations/test_regeneration.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 32.14
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ingest/test_worker_publication_boundary.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 64.53
+        }
+      ]
     }
   },
-  "artifact_byte_preservation": "Both ZIPs are the unchanged once-downloaded original artifact bytes. Full job logs are the exact UTF-8 bytes returned by the GitHub decoded-log endpoint. Neither signed download URLs nor authentication material is included."
+  "artifact_byte_preservation": "Both ZIPs are the unchanged once-downloaded original artifact bytes. Full job logs are the exact UTF-8 bytes returned by the GitHub decoded-log endpoint. Neither signed download URLs nor authentication material is included.",
+  "failure_coordination": {
+    "issue": 2227,
+    "comment_id": 7449711635,
+    "owner": "inspect_release_gaps",
+    "scope": "Narrow existing CARR dependency-preparation postimage; root coordinates one combined receiving source. No source mutation, test rerun, or dispatch by this capture lane."
+  },
+  "original_capture_complete": true,
+  "overall_product_acceptance": "NOT_COMPLETED"
 }
