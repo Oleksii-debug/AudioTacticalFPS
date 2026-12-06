@@ -134,3 +134,34 @@ def test_hypothesis_change_during_pcm_verification(inputs, monkeypatch, new_text
     monkeypatch.setattr(combined, 'verify_pcm_observation', changed)
     with pytest.raises(ValueError, match='changed between'):
         combined.score_pcm(*paths)
+
+
+@pytest.mark.parametrize('boundary', ['verify_pcm_observation', 'score'])
+@pytest.mark.parametrize('index', range(3))
+def test_identical_replacement(inputs, monkeypatch, boundary, index):
+    paths, *_ = inputs
+    original = getattr(combined, boundary)
+    def replace(*args, **kwargs):
+        result = original(*args, **kwargs)
+        path = paths[index]
+        other = path.with_suffix('.replacement')
+        other.write_bytes(path.read_bytes())
+        other.replace(path)
+        return result
+    monkeypatch.setattr(combined, boundary, replace)
+    with pytest.raises(ValueError, match='changed'):
+        combined.score_pcm(*paths)
+
+
+@pytest.mark.parametrize('index', range(3))
+def test_edit_after_score(inputs, monkeypatch, index):
+    paths, *_ = inputs
+    original = combined.score
+    def replace(*args, **kwargs):
+        result = original(*args, **kwargs)
+        path = paths[index]
+        path.write_bytes(path.read_bytes() + b'x')
+        return result
+    monkeypatch.setattr(combined, 'score', replace)
+    with pytest.raises(ValueError, match='changed'):
+        combined.score_pcm(*paths)
