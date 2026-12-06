@@ -128,3 +128,38 @@ def test_verified_visible_page_label_roundtrips_exactly(locator):
     metadata = fixture.installed_capture(proposal)['metadata']
     assert model.parse_metadata_xml(model.metadata_xml(metadata)) == metadata
     assert proposal == before
+
+
+# Noncharacters are permanently reserved, not printable page evidence.
+@pytest.mark.parametrize('locator', [
+    '\ufdd0', '\ufdef', '\ufffe', '\uffff', '\U0001fffe',
+    '\U0010ffff', '1\ufdd02', 'IV\U0002ffff',
+])
+def test_noncharacters_rejected_at_preview_and_reopen(locator):
+    test_verified_page_requires_visible_label_at_preview_and_reopen(locator)
+
+
+def _noncharacters():
+    return (tuple(chr(c) for c in range(0xFDD0, 0xFDF0))
+            + tuple(chr((plane << 16) | end) for plane in range(17)
+                    for end in (0xFFFE, 0xFFFF)))
+
+
+def test_all_66_noncharacters_are_not_visible_edition_bases():
+    from carr_library.citations.anchors import has_visible_label_base
+    values = _noncharacters()
+    assert len(set(values)) == 66
+    assert all(not has_visible_label_base(c) for c in values)
+
+
+def test_all_noncharacter_candidates_remain_unverified_and_unchanged():
+    from carr_library.citations.anchors import Locator
+    for c in _noncharacters():
+        loc = Locator('physical_page', 1, '12' + c, False)
+        assert loc.printed == '12' + c and not loc.verified
+        assert loc.display() == 'PDF page 1 (printed page unverified)'
+
+
+def test_noncharacters_do_not_erase_a_real_edition_base():
+    from carr_library.citations.anchors import has_visible_label_base
+    assert all(has_visible_label_base('2' + c) for c in _noncharacters())

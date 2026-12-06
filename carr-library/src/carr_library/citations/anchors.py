@@ -9,15 +9,22 @@ def digest(text):
     return sha256(text.encode('utf-8')).hexdigest()
 
 
+def _is_noncharacter(ch):
+    """Unicode permanently reserves these 66 scalar values for internal use."""
+    code = ord(ch)
+    return 0xFDD0 <= code <= 0xFDEF or (code & 0xFFFF) in (0xFFFE, 0xFFFF)
+
+
 def has_visible_label_base(value):
     """Distinguish a missing display label from a label with a real base.
 
     Do not normalize or replace stored metadata. A format control, combining
-    mark, whitespace or known blank placeholder alone is not an edition.
+    mark, whitespace, noncharacter or known blank placeholder alone is not an edition.
     The existing printed-page authority check also uses this predicate.
     """
     return isinstance(value, str) and any(
         not ch.isspace() and unicodedata.category(ch) not in ('Cc', 'Cf', 'Cs', 'Mn', 'Me')
+        and not _is_noncharacter(ch)
         and ch not in '\u115f\u1160\u3164\uffa0\u2800' for ch in value)
 
 
@@ -41,7 +48,7 @@ class Locator:
             except UnicodeError as exc:
                 raise ValueError('invalid printed label') from exc
         if self.verified and self.printed is not None and any(
-                unicodedata.category(ch) in ('Cc', 'Zl', 'Zp') or
+                unicodedata.category(ch) in ('Cc', 'Zl', 'Zp') or _is_noncharacter(ch) or
                 ch in '\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069'
                 for ch in self.printed):
             raise ValueError('invalid printed label')
