@@ -401,3 +401,34 @@ def test_res05_maximum_cue_fits_a_declared_budget_that_rejects_music(tmp_path):
     sound = generation_request(600, tmp_path, limits, sound_cue=('noise', 0))
     music = generation_request(600, tmp_path, limits)
     assert sound.disk_bytes <= limits.disk_bytes < music.disk_bytes
+
+
+def test_res05_maximum_cue_real_broker_and_ffmpeg(tmp_path):
+    import wave
+    from carr_library.operations import ResourceBroker, ResourceLimits, ResourceUnavailable
+    from carr_library.operations.admission import generation_request
+    from carr_library.audio.music import render_sound_cue
+    from carr_library.audio.runtime import resolve_ffmpeg
+    binary = resolve_ffmpeg()
+    if not binary:
+        pytest.skip('Actual local sound cue qualification requires FFmpeg.')
+    limits = ResourceLimits(disk_bytes=70 * 1024**2)
+    broker = ResourceBroker.for_app(tmp_path, limits=limits)
+    old = generation_request(600, tmp_path, limits)
+    with pytest.raises(ResourceUnavailable, match='disk_bytes'):
+        with broker.reserve(old, operation_id='res05-old-music-estimate'):
+            pytest.fail('A music-sized reservation exceeded the saved policy.')
+    assert broker.snapshot()['leases'] == []
+    request = generation_request(600, tmp_path, limits, sound_cue=('noise', 0))
+    target = tmp_path / '600-second-cue.wav'
+    with broker.reserve(request, operation_id='res05-actual-cue') as lease:
+        assert broker.snapshot()['usage']['disk_bytes'] == request.disk_bytes
+        result = render_sound_cue(target, cue='noise', duration=600, seed=0,
+                                  ffmpeg=Path(binary).resolve(), cancelled=lease.cancelled)
+        assert not lease.cancelled()
+        assert result['path'] == target
+        assert target.stat().st_size <= request.disk_bytes
+        with wave.open(str(target), 'rb') as audio:
+            assert (audio.getnframes(), audio.getframerate(), audio.getnchannels(),
+                    audio.getsampwidth()) == (14_400_000, 24000, 1, 2)
+    assert broker.snapshot()['leases'] == []
