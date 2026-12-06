@@ -860,3 +860,25 @@ def test_res11_ris_export_roundtrip_at_field_limit(library, body):
     assert len(preview.entries) == 1
     assert preview.entries[0].fields['abstract'] == original.abstract
     assert preview.entries[0].fields['notes'] == original.notes
+
+
+@pytest.mark.parametrize('tags', [
+    ('N1', 'RN', 'N1'), ('RN', 'N1', 'RN'), ('RN', 'N1'),
+    ('N1', 'RN'), ('RN', 'RN'), ('N1', 'N1'),
+])
+@pytest.mark.parametrize('newline', ['\n', '\r\n'], ids=['lf', 'crlf'])
+def test_res11_ris_note_aliases_preserve_physical_order(tags, newline):
+    notes = tuple(f'{i}: Україна / Slovensko / English\n  continuation {i}'
+                  for i in range(len(tags)))
+    def framed(tag, value):
+        return tag + '  - ' + value.replace('\n', '\n      ')
+    lines = ['TY  - BOOK', 'TI  - Study',
+             *(framed(tag, value) for tag, value in zip(tags, notes)),
+             'ER  -', 'TY  - BOOK', 'TI  - Second', 'RN  - Separate',
+             'ER  -', '']
+    data = newline.join('\n'.join(lines).split('\n')).encode()
+    parsed, _ = academic._parse_import(data, 'ris')
+    assert len(parsed) == 2
+    assert parsed[0][0]['notes'] == '\n\n'.join(notes)
+    assert parsed[1][0]['notes'] == 'Separate'
+    assert parsed[0][0]['abstract'] == ''
