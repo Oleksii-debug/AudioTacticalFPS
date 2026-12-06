@@ -1,9 +1,10 @@
 """Reader document admission: real local files and deterministic replacement boundaries."""
-from contextlib import contextmanager
+import errno
 import os
 from pathlib import Path
 
 import pytest
+from carr_library.reader import narration_text as reader
 from carr_library.reader.narration_text import read_document
 
 
@@ -46,9 +47,13 @@ def test_changed_document_rejected(tmp_path, monkeypatch, operation, boundary):
     path.write_bytes(b'original')
     replacement = tmp_path / 'replacement.txt'
     replacement.write_bytes(b'changed!')
-    original_open = Path.open
+    original_open, original_fdopen = reader.open_snapshot_descriptor, os.fdopen
+    admitted = set()
+    attempted = []
+    denied = []
 
     def mutate():
+        attempted.append(operation)
         if operation == 'replace':
             os.replace(replacement, path)
         elif operation == 'truncate':
@@ -60,30 +65,87 @@ def test_changed_document_rejected(tmp_path, monkeypatch, operation, boundary):
             path.write_bytes(b'changed!')
             os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
 
+    def mutate_during_read():
+        try:
+            mutate()
+        except OSError as exc:
+            # Windows may deny writes/replacement while an admitted handle is open.
+            if os.name != 'nt' or not (
+                    getattr(exc, 'winerror', None) in (5, 32, 33)
+                    or (getattr(exc, 'winerror', None) is None
+                        and exc.errno in (errno.EACCES, errno.EPERM))):
+                raise
+            denied.append((getattr(exc, 'winerror', None), exc.errno))
+
     class Reader:
         def __init__(self, stream):
             self.stream = stream
+
+        def __enter__(self):
+            self.stream.__enter__()
+            return self
+
+        def __exit__(self, *args):
+            return self.stream.__exit__(*args)
 
         def fileno(self):
             return self.stream.fileno()
 
         def read(self, size):
             data = self.stream.read(size)
-            if boundary == 'during_read':
-                mutate()
+            mutate_during_read()
             return data
 
-    @contextmanager
-    def changed_open(self, *args, **kwargs):
-        if self == path and args == ('rb',):
-            if boundary == 'before_open':
-                mutate()
-            with original_open(self, *args, **kwargs) as stream:
-                yield Reader(stream)
-        else:
-            with original_open(self, *args, **kwargs) as stream:
-                yield stream
+    def changed_open(name, flags, *args, **kwargs):
+        selected = name == path
+        if selected and boundary == 'before_open':
+            mutate()
+        descriptor = original_open(name, flags, *args, **kwargs)
+        if selected:
+            admitted.add(descriptor)
+        return descriptor
 
-    monkeypatch.setattr(Path, 'open', changed_open)
-    with pytest.raises((ValueError, OSError)):
-        read_document(path, byte_budget=64)
+    def changed_fdopen(descriptor, *args, **kwargs):
+        stream = original_fdopen(descriptor, *args, **kwargs)
+        if descriptor in admitted:
+            admitted.remove(descriptor)
+            if boundary == 'during_read':
+                return Reader(stream)
+        return stream
+
+    monkeypatch.setattr(reader, 'open_snapshot_descriptor', changed_open)
+    monkeypatch.setattr(os, 'fdopen', changed_fdopen)
+    try:
+        actual = read_document(path, byte_budget=64)
+    except (ValueError, OSError):
+        actual = None
+    assert attempted == [operation], 'The intended mutation boundary was not reached.'
+    if denied:
+        assert path.read_bytes() == b'original'
+        assert actual in (None, b'original')
+    else:
+        assert actual is None, 'A changed source was admitted.'
+        assert path.read_bytes() != b'original', 'The fixture did not change the source.'
+
+
+def test_existing_writer_admission_and_release(tmp_path):
+    path = tmp_path / 'book.txt'
+    path.write_bytes(b'original')
+    with path.open('r+b') as writer:
+        if os.name == 'nt':
+            with pytest.raises(ValueError, match='could not be opened safely'):
+                read_document(path)
+        else:
+            assert read_document(path) == b'original'
+        assert not writer.closed
+    assert read_document(path) == b'original'
+
+
+def test_snapshot_descriptor_releases_after_read(tmp_path):
+    path = tmp_path / 'book.txt'
+    path.write_bytes(b'original')
+    assert read_document(path) == b'original'
+    path.write_bytes(b'changed!')
+    assert read_document(path) == b'changed!'
+    path.unlink()
+    assert not path.exists()
