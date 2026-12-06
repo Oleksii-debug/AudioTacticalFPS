@@ -722,7 +722,8 @@ class ManagedVoiceEngine:
         if type(language) is not str or len(language) > 64 or not language.isascii():
             raise ValueError('Use an explicit language code such as uk or en-US.')
         normalized = _languages([language], output=True)[0]
-        from .engines import _output, _publish, _wave_info
+        from .engines import _output, _wave_info
+        from .jobs import _replacement_identity, publish_noreplace
         from tempfile import TemporaryDirectory
 
         _cancel(cancelled)
@@ -732,11 +733,18 @@ class ManagedVoiceEngine:
         retained = False
         try:
             ready = Path(stage.name) / 'speech.wav'
+            output_identity = None
 
             def publish():
+                # Publish only the exact stage admitted by the PCM check,
+                # not a replacement supplied during final voice review or Stop.
+                if output_identity is None:
+                    raise RuntimeError('The managed voice output was not validated.')
                 if not os.path.samestat(parent, checked_directory(output.parent).stat()):
                     raise RuntimeError('The selected voice output directory changed during synthesis.')
-                _publish(ready, output, cancelled=cancelled)
+                publish_noreplace(ready, output, cancelled=cancelled,
+                    expected_stage_identity=output_identity,
+                    expected_parent_identity=(parent.st_dev, parent.st_ino))
 
             with self._admitted(voice, cancelled, publish=publish) as (_, _, binding, _, _):
                 _cancel(cancelled)
@@ -744,7 +752,10 @@ class ManagedVoiceEngine:
                     raise ValueError('This profile has no reviewed binding for that language; no fallback was used.')
                 self.registry.synthesize(text, ready, voice=binding['voice_id'],
                     language=language, cancelled=cancelled, **settings)
-                _wave_info(ready, cancelled=cancelled)
+                info = regular_file(ready)
+                with verified_reader(ready, expected_identity=file_identity(info)):
+                    _wave_info(ready, cancelled=cancelled)
+                    output_identity = _replacement_identity(info)
             return output
         except AudioCleanupPending as exc:
             retained = True
