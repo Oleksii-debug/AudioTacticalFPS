@@ -215,11 +215,11 @@ diff --git a/carr-library/tests/loopback/test_translation_local_adapter.py b/car
 +    verify_backup(backup, checksum)
 +    restored_root = tmp_path / 'restored'
 +    restore_backup(backup, restored_root, checksum)
++    assert not (restored_root / 'api-connections.json').exists()
++    assert not (restored_root / 'api-operations.sqlite').exists()
 +    restored = TranslationService(restored_root)
 +    assert restored.jobs.load(identity) == complete
 +    assert restored.jobs.load(old_id) == old
-+    assert not (restored_root / 'api-connections.json').exists()
-+    assert not (restored_root / 'api-operations.sqlite').exists()
 +    restored_output = tmp_path / 'restored-export'
 +    restored.export(identity, restored_output)
 +    assert {p.name: p.read_bytes() for p in restored_output.iterdir()} == {
