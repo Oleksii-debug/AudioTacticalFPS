@@ -294,3 +294,42 @@ def test_service_counts_derivative_seam_before_accepting_receipt(trimmed, tmp_pa
         reopened.resume(identity)
     assert len(text_calls(transport)) == 2
     assert reopened.jobs.path(identity).read_bytes() == checkpoint
+
+
+@pytest.mark.parametrize('delta', [-1, 0], ids=['seam-overflow', 'exact-limit'])
+@pytest.mark.parametrize('pause', [False, True], ids=['complete', 'paused-prefix'])
+def test_checkpoint_validation_counts_assembled_seams(trimmed, monkeypatch, delta, pause):
+    service, profile, transport = trimmed
+    source = LONG_TEXT * 2 if pause else LONG_TEXT
+    identity = submit(service, profile, source)
+    stop = Event()
+    result = service.resume(identity, cancelled=stop.is_set,
+        progress=lambda done, *args: stop.set() if pause and done == 2 else None)
+    assert result['status'] == ('paused' if pause else 'complete')
+    saved = service.jobs.load(identity)
+    assert len(saved['receipts']) == 2
+    assembled = state.rendered_translation(saved)
+    raw_size = sum(len(row['text']) for row in saved['receipts'])
+    assert raw_size < len(assembled)
+    limit = len(assembled) + delta
+    assert raw_size <= limit
+    path = service.jobs.path(identity)
+    before = path.read_bytes()
+    calls = len(text_calls(transport))
+    ledger = service.gateway.ledger.report(identity)
+    monkeypatch.setattr(state, 'MAX_OUTPUT_CHARACTERS', limit)
+    if delta < 0:
+        with pytest.raises(ValueError, match='storage budget'):
+            state.validate_translation_job(saved, identity=identity)
+        with pytest.raises(ValueError, match='storage budget'):
+            state.validate_state_document(path.name, before)
+        with pytest.raises(ValueError, match='storage budget'):
+            service.jobs.load(identity)
+    else:
+        assert state.validate_translation_job(saved, identity=identity) == saved
+        assert state.validate_state_document(path.name, before) == saved
+        assert service.jobs.load(identity) == saved
+        assert state.rendered_translation(saved) == assembled
+    assert path.read_bytes() == before
+    assert service.gateway.ledger.report(identity) == ledger
+    assert len(text_calls(transport)) == calls
