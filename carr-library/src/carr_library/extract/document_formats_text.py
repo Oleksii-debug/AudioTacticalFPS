@@ -330,8 +330,11 @@ class _HTMLPreview(HTMLParser):
     def handle_startendtag(self, tag, attrs):
         # HTML ignores a self-closing slash on non-void elements. Treating
         # it as an end tag can expose text from a hidden or raw-text element.
-        # Only the explicit XHTML format admits this XML-style syntax.
-        if tag not in _VOID and not self.allow_nonvoid_self_closing:
+        # Explicit XHTML and wholly omitted SVG/MathML foreign content
+        # admit this XML-style syntax without publishing its contents.
+        foreign = tag in ('svg', 'math') or any(
+            name in ('svg', 'math') for name, _ in self.stack)
+        if tag not in _VOID and not (self.allow_nonvoid_self_closing or foreign):
             raise ValueError('HTML non-void self-closing element requires review.')
         self.handle_starttag(tag, attrs)
         if tag not in _VOID:
