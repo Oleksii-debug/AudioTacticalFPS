@@ -803,3 +803,42 @@ def test_ambiguous_audio_tracks_never_decode_or_apply_labels(environment, tmp_pa
         env['run']()
     assert env['project'] == original and env['calls'] == []
     assert_clean(env)
+
+
+@pytest.mark.parametrize('stop_at', [1, 2, 5])
+def test_stop_inside_asf_extent_uses_public_cancellation_contract(
+        environment, monkeypatch, stop_at):
+    from types import SimpleNamespace
+    env = environment
+    env['media'].write_bytes(b'encoded fixture requiring ASF validation')
+    env['project']['source']['input_sha256'] = sha256(env['media'].read_bytes()).hexdigest()
+    original = deepcopy(env['project'])
+    stop = threading.Event()
+    checks = []
+
+    @contextmanager
+    def processors(**kwargs):
+        yield env['media'].parent / 'ffmpeg', env['media'].parent / 'ffprobe', ('1' * 64, '2' * 64)
+
+    def extent(stream, *, cancelled):
+        for i in range(1, 6):
+            checks.append(i)
+            if i == stop_at:
+                stop.set()
+            native.media_worker.check(cancelled)
+
+    monkeypatch.setattr(native.media_worker, 'processors', processors)
+    monkeypatch.setattr(native.media_worker, 'probe_media', lambda *args, **kwargs:
+        ('asf', False, (SimpleNamespace(index=0),)))
+    monkeypatch.setattr(native.media_worker, 'check_asf_extent', extent)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Cancelled ASF validation reached decoder or native engine')
+
+    monkeypatch.setattr(native, '_run', forbidden)
+    with pytest.raises(InterruptedError, match='project was not changed') as captured:
+        env['run'](cancelled=stop.is_set)
+    assert isinstance(captured.value.__cause__, native.AudioCancelled)
+    assert checks == list(range(1, stop_at + 1))
+    assert env['project'] == original and env['calls'] == []
+    assert_clean(env)
