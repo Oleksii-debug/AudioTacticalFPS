@@ -541,21 +541,28 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
         except (ValueError, RecursionError) as exc:
             raise ValueError(error) from exc
         from .ffmpeg import wav_info
-        info = wav_info(raw, allow_float32=True)
-        expected = {'engine': 'musicgen', 'frames': info.frames,
-                    'sample_rate': info.rate, 'channels': info.channels}
-        if (not isinstance(receipt, dict) or receipt != expected or
-                any(type(receipt[key]) is not int for key in ('frames', 'sample_rate', 'channels'))):
-            raise ValueError(error)
-        if info.seconds + .04 < frame_count / sample_rate:
-            raise ValueError('MusicGen returned a truncated chunk.')
-        diagnostics = _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-xerror', '-nostdin', '-protocol_whitelist', 'file',
-              '-f', 'wav', '-i', raw, '-af', f'volume={gain:.8f},aresample={sample_rate},'
-              f'apad=whole_len={frame_count},atrim=end_sample={frame_count}', '-ar', str(sample_rate),
-              '-ac', '1', '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', path],
-             cancelled=cancelled, timeout=120, env=offline_environment(), return_stderr=True)
-        if diagnostics:
-            raise EngineUnavailable('Local MusicGen chunk conversion reported an error.')
+        from .jobs import file_identity, verified_reader
+        identity = file_identity(regular_file(raw))
+        # Keep the same validated raw PCM leased across the FFmpeg read.
+        # Windows rejects competing writers; POSIX detects changed identity.
+        with verified_reader(raw, expected_identity=identity):
+            info = wav_info(raw, expected_identity=identity, allow_float32=True)
+            expected = {'engine': 'musicgen', 'frames': info.frames,
+                        'sample_rate': info.rate, 'channels': info.channels}
+            if (not isinstance(receipt, dict) or receipt != expected or
+                    any(type(receipt[key]) is not int for key in ('frames', 'sample_rate', 'channels'))):
+                raise ValueError(error)
+            if info.seconds + .04 < frame_count / sample_rate:
+                raise ValueError('MusicGen returned a truncated chunk.')
+            if file_identity(regular_file(raw)) != identity:
+                raise RuntimeError('Neural music PCM changed before conversion.')
+            diagnostics = _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-xerror', '-nostdin', '-protocol_whitelist', 'file',
+                  '-f', 'wav', '-i', raw, '-af', f'volume={gain:.8f},aresample={sample_rate},'
+                  f'apad=whole_len={frame_count},atrim=end_sample={frame_count}', '-ar', str(sample_rate),
+                  '-ac', '1', '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', path],
+                 cancelled=cancelled, timeout=120, env=offline_environment(), return_stderr=True)
+            if diagnostics:
+                raise EngineUnavailable('Local MusicGen chunk conversion reported an error.')
 
 
 # Reused public interfaces from PR103, adapted to this renderer's manifest,
@@ -1166,18 +1173,25 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
         except (ValueError, RecursionError) as exc:
             raise ValueError(error) from exc
         from .ffmpeg import wav_info
-        info = wav_info(raw, allow_float32=True)
-        expected = {'engine': 'ace-step', 'frames': info.frames,
-                    'sample_rate': info.rate, 'channels': info.channels}
-        if (not isinstance(receipt, dict) or receipt != expected or
-                any(type(receipt[key]) is not int for key in ('frames', 'sample_rate', 'channels'))):
-            raise ValueError(error)
-        # Short scene tails still request the upstream ten-second minimum.
-        # Apply the same 50 ms tolerance as the shared conversion boundary.
-        if info.seconds + .05 < request['duration']:
-            raise ValueError('ACE-Step worker returned less audio than its requested generation duration.')
-        _convert_music_chunk(raw, path, frame_count=frame_count, sample_rate=sample_rate,
-                             gain=gain, ffmpeg=ffmpeg, cancelled=cancelled, allow_float32=True)
+        from .jobs import file_identity, verified_reader
+        identity = file_identity(regular_file(raw))
+        # Keep the same validated raw PCM leased across the FFmpeg read.
+        # Windows rejects competing writers; POSIX detects changed identity.
+        with verified_reader(raw, expected_identity=identity):
+            info = wav_info(raw, expected_identity=identity, allow_float32=True)
+            expected = {'engine': 'ace-step', 'frames': info.frames,
+                        'sample_rate': info.rate, 'channels': info.channels}
+            if (not isinstance(receipt, dict) or receipt != expected or
+                    any(type(receipt[key]) is not int for key in ('frames', 'sample_rate', 'channels'))):
+                raise ValueError(error)
+            # Short scene tails still request the upstream ten-second minimum.
+            # Apply the same 50 ms tolerance as the shared conversion boundary.
+            if info.seconds + .05 < request['duration']:
+                raise ValueError('ACE-Step worker returned less audio than its requested generation duration.')
+            if file_identity(regular_file(raw)) != identity:
+                raise RuntimeError('Neural music PCM changed before conversion.')
+            _convert_music_chunk(raw, path, frame_count=frame_count, sample_rate=sample_rate,
+                                 gain=gain, ffmpeg=ffmpeg, cancelled=cancelled, allow_float32=True)
 
 
 def music_capabilities():

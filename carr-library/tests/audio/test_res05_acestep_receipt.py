@@ -89,3 +89,99 @@ def test_ace_step_pcm_receipt(tmp_path, monkeypatch, case, accepted):
         assert not converted and not target.exists()
     assert unrelated.read_bytes() == b'preserve'
     assert not list(tmp_path.glob('.ace-step-*'))
+
+
+@pytest.mark.parametrize('engine', ['musicgen', 'ace-step'])
+@pytest.mark.parametrize('mutation', ['none', 'after-validation', 'before-read', 'after-read', 'replace'])
+def test_neural_raw_pcm_lease(tmp_path, monkeypatch, engine, mutation):
+    """Real PCM and FFmpeg; the neural worker itself is a contract double."""
+    import os
+    import shutil
+    import subprocess
+    from types import SimpleNamespace
+    from carr_library.audio import ffmpeg as ffmpeg_module
+
+    binary = shutil.which('ffmpeg')
+    if not binary:
+        pytest.skip('local FFmpeg unavailable')
+    root = tmp_path / 'model'
+    root.mkdir()
+    cache = root / 'hf-cache'
+    cache.mkdir()
+    manifest = SimpleNamespace(
+        root=root, files=(),
+        settings={'python': 'python', 'package_dir': 'package',
+                  'model_name': 'acestep-v15-turbo'},
+        asset=lambda name: root / name,
+        directory=lambda name: root / name)
+    monkeypatch.setattr(music, '_binary', lambda path: path)
+    monkeypatch.setattr(music, '_musicgen_profile',
+                        lambda manifest, cancelled: ('unused', 'cpu', cache))
+    target = tmp_path / 'cue.partial.wav'
+    sibling = tmp_path / 'source.wav'
+    sibling.write_bytes(b'preserve source')
+    raw = None
+    conversions = []
+    real_info = ffmpeg_module.wav_info
+
+    def change(path, *, replace=False):
+        data = bytearray(path.read_bytes())
+        data[-2] ^= 0x7f
+        if replace:
+            other = path.with_suffix('.replacement')
+            other.write_bytes(data)
+            os.replace(other, path)
+        else:
+            before = path.stat()
+            path.write_bytes(data)
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns + 2_000_000_000))
+
+    def info(path, **kwargs):
+        result = real_info(path, **kwargs)
+        if mutation == 'after-validation' and Path(path) == raw:
+            change(raw)
+        return result
+
+    def run(command, **kwargs):
+        nonlocal raw
+        if 'data' in kwargs:
+            request = json.loads(kwargs['data'])
+            raw = Path(request['output'])
+            with wave.open(str(raw), 'wb') as out:
+                out.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+                out.writeframes(b'\x00\x10' * 80000)
+            return json.dumps({'engine': engine, 'frames': 80000,
+                               'sample_rate': 8000, 'channels': 1}).encode()
+        conversions.append(command)
+        if mutation in ('before-read', 'replace'):
+            change(raw, replace=mutation == 'replace')
+        result = subprocess.run([str(x) for x in command], capture_output=True,
+                                check=True, timeout=30, env=kwargs.get('env'))
+        if mutation == 'after-read':
+            change(raw)
+        return result.stderr
+
+    monkeypatch.setattr(ffmpeg_module, 'wav_info', info)
+    monkeypatch.setattr(music, '_run', run)
+    options = dict(frame_count=8000, sample_rate=8000, mood='calm', tempo=90,
+                   seed=17, gain=.5, ffmpeg=binary, manifest=manifest,
+                   cancelled=lambda: False)
+    render = (music._render_musicgen_chunk if engine == 'musicgen'
+              else music._render_acestep_chunk)
+    if engine == 'musicgen':
+        options['previous'] = None
+    if mutation == 'none':
+        render(target, **options)
+        assert real_info(target).frames == 8000
+        assert len(conversions) == 1
+    else:
+        # Windows can refuse the competing writer immediately. POSIX may
+        # allow it, but the retained reader must reject the changed input
+        # before the caller can accept the partial chunk as a checkpoint.
+        with pytest.raises((OSError, RuntimeError)):
+            render(target, **options)
+        if mutation == 'after-validation':
+            assert not conversions
+    assert sibling.read_bytes() == b'preserve source'
+    assert not list(tmp_path.glob('.musicgen-*'))
+    assert not list(tmp_path.glob('.ace-step-*'))
