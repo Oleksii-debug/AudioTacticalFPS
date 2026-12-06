@@ -239,7 +239,6 @@ jobs:
           set -euo pipefail
           sudo unshare --net -- runuser -u "$(id -un)" -- env PATH="$PATH" HOME="$HOME" PYTHONPATH="$PWD/src:$PWD" PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 RES05_NATIVE_FIXTURES=1 CARR_FFMPEG="$(command -v ffmpeg)" "$(command -v python)" -B -m pytest -q -ra -s --import-mode=importlib --junitxml=res05-native-results/native.xml tests/audio/test_res05_native_fluidsynth_profile.py 2>&1 | tee res05-native-results/native.txt
       - name: Verify real ENOSPC and checkpoint resume on a private 16 MiB tmpfs
-        if: github.head_ref == 'resonance/res05-physical-enospc-0be534c'
         run: |
           set -euo pipefail
           fixture="$(mktemp -d "$RUNNER_TEMP/res05-enospc.XXXXXX")"
