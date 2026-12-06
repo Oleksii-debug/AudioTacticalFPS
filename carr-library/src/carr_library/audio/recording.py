@@ -1005,8 +1005,8 @@ class RecordingService:
                     or not 0 < frames <= options.max_seconds * rate):
                 raise ValueError('The recorded PCM does not match the selected format or duration allowance.')
             digest = _digest(path, cancelled)
-        if cancelled():
-            raise AudioCancelled('Recording PCM verification cancelled.')
+            if cancelled():
+                raise AudioCancelled('Recording PCM verification cancelled.')
         return {'sha256': digest, 'size_bytes': info.st_size,
                 'sample_rate': rate, 'channels': channels, 'frames': frames,
                 'sample_width': width, 'duration_seconds': frames / rate}
