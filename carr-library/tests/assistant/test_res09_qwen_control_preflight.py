@@ -1,4 +1,5 @@
 """Source-only regression: reject reserved controls before Qwen segmentation."""
+from collections import Counter
 import itertools
 import re
 
@@ -102,3 +103,69 @@ def test_legacy_splitter_retains_historical_boundary(identifier):
     assert qwen.legacy_split_text(original) == historical
     assert qwen.split_text(original) != historical
     assert ''.join(qwen.split_text(original)) == original
+
+
+@pytest.mark.parametrize('wrapped', [
+    'https://example.test/path?item=QX-17#frag',
+    'HTTP://example.test/шлях/%D0%90?q=12#кінець',
+    '<https://example.test/part?>',
+    '"https://example.test/part!"',
+    '«https://example.test/part:»',
+    '“https://example.test/part;”',
+    '‘https://example.test/part.’',
+    "'https://example.test/part?'",
+])
+@pytest.mark.parametrize('tail', [2, 5, 12])
+def test_exact_url_survives_forced_nonwhitespace_boundary(wrapped, tail):
+    capacity = len(qwen.legacy_split_text('!' * 4000)[0])
+    original = '!' * (capacity - tail) + wrapped + ' end'
+    expected = qwen._url_counts(original)
+    assert sum(expected.values()) == 1
+    parts = qwen.split_text(original)
+    assert ''.join(parts) == original
+    assert sum((qwen._url_counts(part) for part in parts), Counter()) == expected
+    for part in parts:
+        if part.strip():
+            for source, target in [('en', 'uk'), ('uk', 'en')]:
+                qwen.wire(part, source, target)
+
+
+@pytest.mark.parametrize('wrapper', ['<{}>', '"{}"', '«{}»', '“{}”', '‘{}’', "'{}'"])
+def test_explicit_url_delimiters_survive_boundary(wrapper):
+    capacity = len(qwen.legacy_split_text('!' * 4000)[0])
+    wrapped = wrapper.format('https://example.test/path?')
+    original = '!' * (capacity - len(wrapped) + 1) + wrapped + ' end'
+    parts = qwen.split_text(original)
+    assert ''.join(parts) == original
+    assert wrapped in parts or any(wrapped in part for part in parts)
+    assert sum((qwen._url_counts(part) for part in parts), Counter()) == qwen._url_counts(original)
+
+
+@pytest.mark.parametrize('prefix', ['', 'ordinary text ', 'Слово '])
+@pytest.mark.parametrize('wrapper', ['{}', '<{}>', '"{}"'])
+def test_url_exceeding_input_allowance_is_refused(prefix, wrapper):
+    original = prefix + wrapper.format('https://example.test/' + 'a' * 4000)
+    with pytest.raises(ValueError, match='exact source URL'):
+        qwen.split_text(original)
+
+
+def test_version_six_preserves_its_previous_url_boundary():
+    capacity = len(qwen.legacy_split_text('!' * 4000)[0])
+    original = '!' * (capacity - 5) + 'https://example.test/path' + '!' * 100
+    old = (original[:capacity], original[capacity:])
+    assert qwen.identifier_split_text(original) == old
+    assert qwen.legacy_split_text(original) == old
+    assert qwen.split_text(original) != old
+    assert ''.join(qwen.split_text(original)) == original
+
+
+def test_multiple_overlapping_url_and_identifier_spans():
+    capacity = len(qwen.legacy_split_text('!' * 4000)[0])
+    wrapped = '"https://example.test/QX-17?q=A_B-09#frag?"'
+    original = ('!' * (capacity - 5) + wrapped + ' ') * 3
+    parts = qwen.split_text(original)
+    assert ''.join(parts) == original
+    assert sum(part.count(wrapped) for part in parts) == 3
+    assert sum((qwen._url_counts(part) for part in parts), Counter()) == qwen._url_counts(original)
+    assert sum(part.count('QX-17') for part in parts) == 3
+    assert sum(part.count('A_B-09') for part in parts) == 3

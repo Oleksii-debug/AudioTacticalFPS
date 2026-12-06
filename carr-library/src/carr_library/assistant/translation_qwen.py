@@ -5,6 +5,7 @@ model alias is a server declaration; reviewed GGUF/runtime hashes remain separat
 evidence. The source is never edited to repair a model response.
 """
 from collections import Counter
+from heapq import merge
 import json
 import math
 import re
@@ -147,8 +148,45 @@ def _url_counts(value):
     return tokens
 
 
+def _url_spans(value):
+    """Keep the same token and adjacent explicit delimiters as receipt validation."""
+    for match in _URL.finditer(value):
+        start, end = match.span()
+        left = value[start - 1:start] if start else ''
+        right = value[end:end + 1]
+        if left in _URL_QUOTES and right == _URL_QUOTES[left]:
+            start -= 1
+            end += 1
+        elif left == "'" and value[end - 1:end] == "'":
+            start -= 1
+        yield start, end, 'URL'
+
+
+def _protected_spans(value, *, preserve_identifiers, preserve_urls):
+    identifiers = ((match.start(), match.end(), 'identifier')
+                   for match in _exact_identifier_matches(value)) if preserve_identifiers else ()
+    urls = _url_spans(value) if preserve_urls else ()
+    current = None
+    for span in merge(identifiers, urls, key=lambda row: row[:2]):
+        if current is None:
+            current = span
+        elif span[0] < current[1]:
+            current = (current[0], max(current[1], span[1]),
+                       'URL' if 'URL' in (current[2], span[2]) else 'identifier')
+        else:
+            yield current
+            current = span
+    if current is not None:
+        yield current
+
+
 def split_text(value):
-    """Current segmentation: preserve exact identifiers at forced boundaries."""
+    """Current segmentation: preserve exact identifiers and URLs at forced boundaries."""
+    return _split_text(value, preserve_identifiers=True, preserve_urls=True)
+
+
+def identifier_split_text(value):
+    """Historical /6 checkpoints retain their original approved boundaries."""
     return _split_text(value, preserve_identifiers=True)
 
 
@@ -157,7 +195,7 @@ def legacy_split_text(value):
     return _split_text(value, preserve_identifiers=False)
 
 
-def _split_text(value, *, preserve_identifiers):
+def _split_text(value, *, preserve_identifiers, preserve_urls=False):
     """Keep every source character, with separate literal boundary whitespace."""
     if type(value) is not str or not value:
         raise ValueError('Choose nonempty translation text.')
@@ -167,8 +205,9 @@ def _split_text(value, *, preserve_identifiers):
     if '\x00' in value or _contains_control(value):
         raise ValueError('The selected Qwen text contains reserved model control tokens.')
     value.encode('utf-8', errors='strict')
-    identifiers = iter(_exact_identifier_matches(value)) if preserve_identifiers else iter(())
-    identifier = next(identifiers, None)
+    spans = _protected_spans(value, preserve_identifiers=preserve_identifiers,
+                             preserve_urls=preserve_urls)
+    span = next(spans, None)
     parts, start = [], 0
     while start < len(value):
         if value[start].isspace():
@@ -195,13 +234,13 @@ def _split_text(value, *, preserve_identifiers):
                 end = boundary
         # A forced byte-budget cut must not split a token that the receipt
         # validator would otherwise require intact. Move to its start, or
-        # refuse an identifier that cannot fit even in an empty segment.
-        while identifier is not None and identifier.end() <= end:
-            identifier = next(identifiers, None)
-        if identifier is not None and identifier.start() < end < identifier.end():
-            end = identifier.start()
+        # refuse an exact literal that cannot fit even in an empty segment.
+        while span is not None and span[1] <= end:
+            span = next(spans, None)
+        if span is not None and span[0] < end < span[1]:
+            end = span[0]
             if end <= start:
-                raise ValueError('The exact source identifier cannot fit the Qwen input allowance.')
+                raise ValueError(f'The exact source {span[2]} cannot fit the Qwen input allowance.')
         while end > start and value[end - 1].isspace():
             end -= 1
         if end <= start:

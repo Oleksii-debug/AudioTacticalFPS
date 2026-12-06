@@ -37,8 +37,9 @@ ADVANCED_SCHEMA = 'carr-translation-job/2'
 STRUCTURED_SCHEMA = 'carr-translation-job/3'
 LOCAL_SCHEMA = 'carr-translation-job/4'
 QWEN_LEGACY_SCHEMA = 'carr-translation-job/5'
-QWEN_SCHEMA = 'carr-translation-job/6'
-QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, QWEN_SCHEMA)
+QWEN_IDENTIFIER_SCHEMA = 'carr-translation-job/6'
+QWEN_SCHEMA = 'carr-translation-job/7'
+QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, QWEN_IDENTIFIER_SCHEMA, QWEN_SCHEMA)
 LOCAL_CACHE_SCHEMA = 'carr-translation-languages/3'
 QWEN_CACHE_SCHEMA = 'carr-translation-languages/4'
 ADVANCED_CACHE_SCHEMA = 'carr-translation-languages/2'
@@ -147,9 +148,11 @@ def rendered_translation(value, *, cancelled=lambda: False):
 
 def profile_splitter(provider, *, schema=None):
     if provider == QWEN_TRANSLATION_PROVIDER:
-        from .translation_qwen import split_text as qwen_split_text, legacy_split_text
+        from .translation_qwen import split_text as qwen_split_text, legacy_split_text, identifier_split_text
         if schema == QWEN_LEGACY_SCHEMA:
             return legacy_split_text
+        if schema == QWEN_IDENTIFIER_SCHEMA:
+            return identifier_split_text
         if schema not in (None, QWEN_SCHEMA):
             raise ValueError('The selected Qwen checkpoint version is not supported.')
         return qwen_split_text
