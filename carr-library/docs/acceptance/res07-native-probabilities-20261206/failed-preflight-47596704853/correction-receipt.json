@@ -1,0 +1,94 @@
+{
+  "actual_windows_result": {
+    "cases": 28,
+    "errors": 6,
+    "failures": 3,
+    "pass": 19,
+    "seconds": 2.212
+  },
+  "artifact_capture_calls": 0,
+  "attempt": 1,
+  "controlled_alias_reproduction": {
+    "cases": 9,
+    "errors": 6,
+    "exit_code": 1,
+    "failures": 3
+  },
+  "files": [
+    {
+      "bytes": 601,
+      "git_blob": "01391841e31d69b98f13c0ffef7e9662ca0ce395",
+      "path": "fixture-alias-before-original.json",
+      "sha256": "744df7a1cc0dc4efb06ac93a7745be81605b10ada573eb301cbfbb91b3bf4d4f"
+    },
+    {
+      "bytes": 12778,
+      "git_blob": "1bd4669d8eee05b36b18896850004498ac5153ea",
+      "path": "fixture-alias-before-original.log",
+      "sha256": "ff294e43d7f3688bffb79e302f5748c6cea71eaa6c3a93bd83b70597b82e5fcf"
+    },
+    {
+      "bytes": 510,
+      "git_blob": "730467406c3d823c0e346c47451a3fd2ead5e0a6",
+      "path": "fixture-alias-fixed-original.json",
+      "sha256": "ffde7ac4319ef47bca12eb12a46aa8a084f5b098128639fd76fee3215c75014d"
+    },
+    {
+      "bytes": 5649,
+      "git_blob": "d88d749db7638d6fd045df769bd855e8b66af3b3",
+      "path": "fixture-alias-fixed-original.log",
+      "sha256": "2793b75d1ae4928c9907c11bcd4f6bf4b4d7021432901252d89014b9dc767e22"
+    },
+    {
+      "bytes": 23,
+      "git_blob": "16f4734af9c1109a1804cc6434b561f7985f5ba9",
+      "path": "original-artifacts.json",
+      "sha256": "7ac69e8cc7d94c7d03c158c3948a469de546601093fa9c1b7b8cec5cb2d4a7f2"
+    },
+    {
+      "bytes": 41936,
+      "git_blob": "5f406058de4cedcb9a12d83353c61a6b847ab007",
+      "path": "original-job-decoded.log",
+      "sha256": "3aced044e94d0de742776e667fc021f7aaff94c00f6ef017a55bf5fd11cf5f83"
+    },
+    {
+      "bytes": 2162,
+      "git_blob": "e26446b0cc0d584068d62cd89dac8521fdca734e",
+      "path": "original-jobs.json",
+      "sha256": "d229b811bafb4f1f08e0ae824b85e5a8ce92a9c82da9adb6eb23ae24405ab849"
+    },
+    {
+      "bytes": 15193,
+      "git_blob": "6a7df30a6d598d53d5a2dfa76caa8d92b9569100",
+      "path": "original-run.json",
+      "sha256": "b3c361867bca5a2d0c45db1dac1d39d6edba260560ae79caf512e9b47d6f7eb5"
+    },
+    {
+      "bytes": 2949,
+      "git_blob": "b2e3745b36c453190f9d598a0177c4d6a4f51898",
+      "path": "root-activation-originals.json",
+      "sha256": "cda4d209cbc6a8393e930715769ae748ebc26ea24933132859a6e4df73397dd0"
+    }
+  ],
+  "fixed_same_whole_module": {
+    "cases": 28,
+    "errors": 0,
+    "exit_code": 0,
+    "failures": 0,
+    "pass": 28,
+    "platform": "Linux with owned temporary-root alias",
+    "seconds": 0.651
+  },
+  "job_log_capture_calls": 1,
+  "native_model_download": "NOT_RUN",
+  "native_model_execution": "NOT_RUN",
+  "native_module_blob": "31139ca8485816929ec018bbdcef10f7fb283b26",
+  "original_job": 145915270773,
+  "original_run": 47596704853,
+  "original_source": "5e10e7aaec428833d40d19e1296e274f9d4c5313",
+  "schema": "res07-native-probability-preflight-correction/1",
+  "source_delta": "Only resolve the owned ProbabilityRunnerContracts temporary root before constructing work/evidence paths; all admission guards and all28 test IDs/assertions retained",
+  "test_after_blob": "19e10c0b7389b9d60e81227331bf7d53b740ef29",
+  "test_before_blob": "60a212fbef29bf4dc62310e925342eed2597f1e3",
+  "workflow_blob": "682a13c937cd73d498e1feaa55d01d837e521aca"
+}

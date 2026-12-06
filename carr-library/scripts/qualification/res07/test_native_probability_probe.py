@@ -291,7 +291,8 @@ class ProbabilityRunnerContracts(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.work, self.evidence = Path(self.tmp.name) / "work", Path(self.tmp.name) / "evidence"
+        root = Path(self.tmp.name).resolve()
+        self.work, self.evidence = root / "work", root / "evidence"
         self.work.mkdir()
         self.evidence.mkdir()
         self.source, self.manifest = "a" * 40, "b" * 64

@@ -1,0 +1,389 @@
+﻿2026-12-06T02:09:08.6399387Z Current runner version: '2.338.2'
+2026-12-06T02:09:08.6434010Z ##[group]Runner Image Provisioner
+2026-12-06T02:09:08.6435259Z Hosted Compute Agent
+2026-12-06T02:09:08.6436160Z Version: 20261111.635
+2026-12-06T02:09:08.6437224Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-06T02:09:08.6438372Z Build Date: 2026-11-11T01:49:01Z
+2026-12-06T02:09:08.6439464Z Worker ID: {7ad61b3a-b14b-4ee1-8916-46bfaa88f8cc}
+2026-12-06T02:09:08.6440588Z Region: southcentralus
+2026-12-06T02:09:08.6441467Z Cloud: Azure
+2026-12-06T02:09:08.6442291Z ##[endgroup]
+2026-12-06T02:09:08.6444243Z ##[group]Operating System
+2026-12-06T02:09:08.6445252Z Microsoft Windows Server 2022
+2026-12-06T02:09:08.6446129Z 10.0.20348
+2026-12-06T02:09:08.6446880Z Datacenter
+2026-12-06T02:09:08.6447683Z ##[endgroup]
+2026-12-06T02:09:08.6448488Z ##[group]Runner Image
+2026-12-06T02:09:08.6449363Z Image: windows-2022
+2026-12-06T02:09:08.6450303Z Version: 20261129.381.1
+2026-12-06T02:09:08.6452578Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-06T02:09:08.6455388Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-06T02:09:08.6457094Z ##[endgroup]
+2026-12-06T02:09:08.6458876Z ##[group]GITHUB_TOKEN Permissions
+2026-12-06T02:09:08.6462519Z Contents: read
+2026-12-06T02:09:08.6463492Z Metadata: read
+2026-12-06T02:09:08.6464318Z ##[endgroup]
+2026-12-06T02:09:08.6467159Z Secret source: Actions
+2026-12-06T02:09:08.6468464Z Cache mode: write
+2026-12-06T02:09:08.6469556Z Prepare workflow directory
+2026-12-06T02:09:08.7220066Z Prepare all required actions
+2026-12-06T02:09:08.7331646Z Getting action download info
+2026-12-06T02:09:09.0432171Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-06T02:09:09.1767473Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-06T02:09:09.3197461Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-06T02:09:09.5413177Z Complete job name: public-native-probabilities
+2026-12-06T02:09:09.7276154Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-06T02:09:09.7277327Z with:
+2026-12-06T02:09:09.7277769Z   ref: 5e10e7aaec428833d40d19e1296e274f9d4c5313
+2026-12-06T02:09:09.7278336Z   persist-credentials: false
+2026-12-06T02:09:09.7278854Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-06T02:09:09.7282912Z   token: ***
+2026-12-06T02:09:09.7283306Z   ssh-strict: true
+2026-12-06T02:09:09.7283695Z   ssh-user: git
+2026-12-06T02:09:09.7284067Z   clean: true
+2026-12-06T02:09:09.7284467Z   sparse-checkout-cone-mode: true
+2026-12-06T02:09:09.7284956Z   fetch-depth: 1
+2026-12-06T02:09:09.7285354Z   fetch-tags: false
+2026-12-06T02:09:09.7285750Z   show-progress: true
+2026-12-06T02:09:09.7286175Z   lfs: false
+2026-12-06T02:09:09.7286550Z   submodules: false
+2026-12-06T02:09:09.7286951Z   set-safe-directory: true
+2026-12-06T02:09:09.7287420Z   allow-unsafe-pr-checkout: false
+2026-12-06T02:09:09.7288095Z env:
+2026-12-06T02:09:09.7288597Z   RES07_SOURCE_SHA: 5e10e7aaec428833d40d19e1296e274f9d4c5313
+2026-12-06T02:09:09.7289203Z   PYTHONUTF8: 1
+2026-12-06T02:09:09.7289579Z   DO_NOT_TRACK: 1
+2026-12-06T02:09:09.7289972Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-06T02:09:09.7290414Z ##[endgroup]
+2026-12-06T02:09:09.8699444Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-06T02:09:09.8701142Z ##[group]Getting Git version info
+2026-12-06T02:09:09.8701852Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-06T02:09:09.9611718Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-06T02:09:10.8352993Z git version 2.56.1.windows.1
+2026-12-06T02:09:10.8412930Z ##[endgroup]
+2026-12-06T02:09:10.8430395Z Temporarily overriding HOME='D:\a\_temp\3d645e39-4614-491a-a1ce-7377358fc26b' before making global git config changes
+2026-12-06T02:09:10.8435127Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T02:09:10.8442069Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-06T02:09:11.0011305Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-06T02:09:11.0014991Z ##[group]Determining repository object format
+2026-12-06T02:09:11.0016817Z ##[endgroup]
+2026-12-06T02:09:11.0019314Z ##[group]Initializing the repository
+2026-12-06T02:09:11.0027743Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-06T02:09:11.0822408Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-06T02:09:11.0857567Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-06T02:09:11.1625860Z ##[endgroup]
+2026-12-06T02:09:11.1627544Z ##[group]Disabling automatic garbage collection
+2026-12-06T02:09:11.1633292Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-06T02:09:11.1910004Z ##[endgroup]
+2026-12-06T02:09:11.1912620Z ##[group]Setting up auth
+2026-12-06T02:09:11.1914163Z Removing SSH command configuration
+2026-12-06T02:09:11.1921650Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T02:09:11.2249402Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-06T02:09:12.5990096Z Removing HTTP extra header
+2026-12-06T02:09:12.5998935Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T02:09:12.6281611Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-06T02:09:13.0974615Z Removing includeIf entries pointing to credentials config files
+2026-12-06T02:09:13.0986803Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T02:09:13.1276431Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-06T02:09:13.6147961Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-8fbbbe78-9a00-45f6-9ba2-ced478592a1c.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-06T02:09:13.6447626Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-8fbbbe78-9a00-45f6-9ba2-ced478592a1c.config
+2026-12-06T02:09:13.6748947Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-8fbbbe78-9a00-45f6-9ba2-ced478592a1c.config
+2026-12-06T02:09:13.7106137Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8fbbbe78-9a00-45f6-9ba2-ced478592a1c.config
+2026-12-06T02:09:13.7393164Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8fbbbe78-9a00-45f6-9ba2-ced478592a1c.config
+2026-12-06T02:09:13.7681252Z ##[endgroup]
+2026-12-06T02:09:13.7681839Z ##[group]Fetching the repository
+2026-12-06T02:09:13.7692596Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 5e10e7aaec428833d40d19e1296e274f9d4c5313
+2026-12-06T02:09:16.6133895Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-06T02:09:16.6134813Z  * branch            5e10e7aaec428833d40d19e1296e274f9d4c5313 -> FETCH_HEAD
+2026-12-06T02:09:16.6175183Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 5e10e7aaec428833d40d19e1296e274f9d4c5313^{object}
+2026-12-06T02:09:16.6504327Z 5e10e7aaec428833d40d19e1296e274f9d4c5313
+2026-12-06T02:09:16.6531345Z ##[endgroup]
+2026-12-06T02:09:16.6531976Z ##[group]Determining the checkout info
+2026-12-06T02:09:16.6532742Z ##[endgroup]
+2026-12-06T02:09:16.6544023Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-06T02:09:16.7039634Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-06T02:09:16.7392477Z ##[group]Checking out the ref
+2026-12-06T02:09:16.7400729Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 5e10e7aaec428833d40d19e1296e274f9d4c5313
+2026-12-06T02:09:17.7277936Z Note: switching to '5e10e7aaec428833d40d19e1296e274f9d4c5313'.
+2026-12-06T02:09:17.7278631Z 
+2026-12-06T02:09:17.7279339Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-06T02:09:17.7280405Z changes and commit them, and you can discard any commits you make in this
+2026-12-06T02:09:17.7281440Z state without impacting any branches by switching back to a branch.
+2026-12-06T02:09:17.7282106Z 
+2026-12-06T02:09:17.7282523Z If you want to create a new branch to retain commits you create, you may
+2026-12-06T02:09:17.7283439Z do so (now or later) by using -c with the switch command. Example:
+2026-12-06T02:09:17.7283904Z 
+2026-12-06T02:09:17.7284120Z   git switch -c <new-branch-name>
+2026-12-06T02:09:17.7284425Z 
+2026-12-06T02:09:17.7284581Z Or undo this operation with:
+2026-12-06T02:09:17.7284862Z 
+2026-12-06T02:09:17.7284992Z   git switch -
+2026-12-06T02:09:17.7285197Z 
+2026-12-06T02:09:17.7285569Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-06T02:09:17.7286143Z 
+2026-12-06T02:09:17.7286620Z HEAD is now at 5e10e7a test(res07): prepare bounded first-crop native probability observations
+2026-12-06T02:09:17.7360841Z ##[endgroup]
+2026-12-06T02:09:17.7694629Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-06T02:09:17.7961123Z 5e10e7aaec428833d40d19e1296e274f9d4c5313
+2026-12-06T02:09:17.7992467Z ##[group]Removing auth
+2026-12-06T02:09:17.7992785Z Removing SSH command configuration
+2026-12-06T02:09:17.8003787Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T02:09:17.8305097Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-06T02:09:18.2954211Z Removing HTTP extra header
+2026-12-06T02:09:18.2963751Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T02:09:18.3261209Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-06T02:09:18.7954172Z Removing includeIf entries pointing to credentials config files
+2026-12-06T02:09:18.7963018Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T02:09:18.8247133Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-06T02:09:18.8248378Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-06T02:09:18.8249164Z includeif.gitdir:/github/workspace/.git.path
+2026-12-06T02:09:18.8249696Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-06T02:09:18.8321796Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-06T02:09:18.8584858Z D:\a\_temp\git-credentials-8fbbbe78-9a00-45f6-9ba2-ced478592a1c.config
+2026-12-06T02:09:18.8621200Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-8fbbbe78\-9a00\-45f6\-9ba2\-ced478592a1c\.config
+2026-12-06T02:09:18.8912162Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-06T02:09:18.9169307Z D:\a\_temp\git-credentials-8fbbbe78-9a00-45f6-9ba2-ced478592a1c.config
+2026-12-06T02:09:18.9202218Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-8fbbbe78\-9a00\-45f6\-9ba2\-ced478592a1c\.config
+2026-12-06T02:09:18.9488271Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-06T02:09:18.9738962Z /github/runner_temp/git-credentials-8fbbbe78-9a00-45f6-9ba2-ced478592a1c.config
+2026-12-06T02:09:18.9769922Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8fbbbe78\-9a00\-45f6\-9ba2\-ced478592a1c\.config
+2026-12-06T02:09:19.0063933Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-06T02:09:19.0360929Z /github/runner_temp/git-credentials-8fbbbe78-9a00-45f6-9ba2-ced478592a1c.config
+2026-12-06T02:09:19.0397929Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8fbbbe78\-9a00\-45f6\-9ba2\-ced478592a1c\.config
+2026-12-06T02:09:19.0699794Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-06T02:09:19.5147674Z Removing credentials config 'D:\a\_temp\git-credentials-8fbbbe78-9a00-45f6-9ba2-ced478592a1c.config'
+2026-12-06T02:09:19.5157943Z ##[endgroup]
+2026-12-06T02:09:19.5580725Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-06T02:09:19.5581185Z with:
+2026-12-06T02:09:19.5581369Z   python-version: 3.11
+2026-12-06T02:09:19.5581576Z   check-latest: false
+2026-12-06T02:09:19.5584479Z   token: ***
+2026-12-06T02:09:19.5584795Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-06T02:09:19.5585172Z   update-environment: true
+2026-12-06T02:09:19.5585396Z   allow-prereleases: false
+2026-12-06T02:09:19.5585600Z   freethreaded: false
+2026-12-06T02:09:19.5585784Z env:
+2026-12-06T02:09:19.5586001Z   RES07_SOURCE_SHA: 5e10e7aaec428833d40d19e1296e274f9d4c5313
+2026-12-06T02:09:19.5586293Z   PYTHONUTF8: 1
+2026-12-06T02:09:19.5586463Z   DO_NOT_TRACK: 1
+2026-12-06T02:09:19.5586671Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-06T02:09:19.5586887Z ##[endgroup]
+2026-12-06T02:09:19.6925458Z ##[group]Installed versions
+2026-12-06T02:09:19.7094694Z Successfully set up CPython (3.11.9)
+2026-12-06T02:09:19.7095466Z ##[endgroup]
+2026-12-06T02:09:19.7328660Z ##[group]Run $actual = git rev-parse HEAD
+2026-12-06T02:09:19.7329089Z [36;1m$actual = git rev-parse HEAD[0m
+2026-12-06T02:09:19.7329525Z [36;1mif ($actual -ne $env:RES07_SOURCE_SHA) { throw 'Checkout identity mismatch' }[0m
+2026-12-06T02:09:19.7330166Z [36;1mpython -B -m unittest discover -s scripts/qualification/res07 -p test_native_probability_probe.py -v[0m
+2026-12-06T02:09:19.7330711Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-06T02:09:19.7563252Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-06T02:09:19.7563689Z env:
+2026-12-06T02:09:19.7563991Z   RES07_SOURCE_SHA: 5e10e7aaec428833d40d19e1296e274f9d4c5313
+2026-12-06T02:09:19.7564389Z   PYTHONUTF8: 1
+2026-12-06T02:09:19.7564801Z   DO_NOT_TRACK: 1
+2026-12-06T02:09:19.7565029Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-06T02:09:19.7565404Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-06T02:09:19.7566017Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-06T02:09:19.7566596Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-06T02:09:19.7567101Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-06T02:09:19.7567669Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-06T02:09:19.7568094Z ##[endgroup]
+2026-12-06T02:09:21.9759566Z test_cleanup_error_does_not_replace_primary_and_model_is_still_destroyed (test_native_probability_probe.NativeProbabilityContracts.test_cleanup_error_does_not_replace_primary_and_model_is_still_destroyed) ... ok
+2026-12-06T02:09:21.9919154Z test_each_native_status_failure_preserves_cause_and_owned_cleanup_order (test_native_probability_probe.NativeProbabilityContracts.test_each_native_status_failure_preserves_cause_and_owned_cleanup_order) ... ok
+2026-12-06T02:09:22.0996489Z test_exact_pcm16_scaling_without_peak_normalization (test_native_probability_probe.NativeProbabilityContracts.test_exact_pcm16_scaling_without_peak_normalization) ... ok
+2026-12-06T02:09:22.1003930Z test_exact_x64_layout_integer_widths_and_explicit_cpu_lc_profiles (test_native_probability_probe.NativeProbabilityContracts.test_exact_x64_layout_integer_widths_and_explicit_cpu_lc_profiles) ... ok
+2026-12-06T02:09:22.1140166Z test_frame_zero_clamp_and_active_tail_keep_actual_end (test_native_probability_probe.NativeProbabilityContracts.test_frame_zero_clamp_and_active_tail_keep_actual_end) ... ok
+2026-12-06T02:09:22.1218790Z test_full_single_push_finish_raw_publication_precedes_segments_and_cleanup (test_native_probability_probe.NativeProbabilityContracts.test_full_single_push_finish_raw_publication_precedes_segments_and_cleanup) ... ok
+2026-12-06T02:09:22.1355037Z test_padding_and_merge_precede_minimum_duration_filter (test_native_probability_probe.NativeProbabilityContracts.test_padding_and_merge_precede_minimum_duration_filter) ... ok
+2026-12-06T02:09:22.1432845Z test_raw_retention_stop_preserves_identity_closes_both_and_never_segments (test_native_probability_probe.NativeProbabilityContracts.test_raw_retention_stop_preserves_identity_closes_both_and_never_segments) ... ok
+2026-12-06T02:09:22.1568833Z test_reference_short_turn_is_not_automatically_dropped_before_padding (test_native_probability_probe.NativeProbabilityContracts.test_reference_short_turn_is_not_automatically_dropped_before_padding) ... ok
+2026-12-06T02:09:22.1702930Z test_replay_refuses_changed_native_segments_or_raw_identity (test_native_probability_probe.NativeProbabilityContracts.test_replay_refuses_changed_native_segments_or_raw_identity) ... ok
+2026-12-06T02:09:22.1772202Z test_retained_cli_controls_are_original_two_first_crop_bytes (test_native_probability_probe.NativeProbabilityContracts.test_retained_cli_controls_are_original_two_first_crop_bytes) ... ok
+2026-12-06T02:09:22.1904056Z test_strict_float32_hysteresis_thresholds_and_lone_spike_drop (test_native_probability_probe.NativeProbabilityContracts.test_strict_float32_hysteresis_thresholds_and_lone_spike_drop) ... ok
+2026-12-06T02:09:22.2271072Z test_wrong_grid_capacity_probability_and_null_handles_fail_closed (test_native_probability_probe.NativeProbabilityContracts.test_wrong_grid_capacity_probability_and_null_handles_fail_closed) ... ok
+2026-12-06T02:09:22.6284606Z test_changed_dll_cannot_be_relabelled_in_a_rehashed_manifest (test_native_probability_probe.ProbabilityPlanContracts.test_changed_dll_cannot_be_relabelled_in_a_rehashed_manifest) ... ok
+2026-12-06T02:09:22.9658250Z test_plan_refuses_changed_case_count_crop_threshold_geometry_and_original_control (test_native_probability_probe.ProbabilityPlanContracts.test_plan_refuses_changed_case_count_crop_threshold_geometry_and_original_control) ... ok
+2026-12-06T02:09:23.3846279Z test_prepare_downloads_once_and_copies_exactly_two_independent_first_crops (test_native_probability_probe.ProbabilityPlanContracts.test_prepare_downloads_once_and_copies_exactly_two_independent_first_crops) ... ok
+2026-12-06T02:09:23.7018114Z test_stop_aborts_comparison_without_starting_another_model (test_native_probability_probe.ProbabilityPlanContracts.test_stop_aborts_comparison_without_starting_another_model) ... ok
+2026-12-06T02:09:24.0574955Z test_two_serial_cases_preserve_first_failure_and_try_second_without_quality_pass (test_native_probability_probe.ProbabilityPlanContracts.test_two_serial_cases_preserve_first_failure_and_try_second_without_quality_pass) ... ok
+2026-12-06T02:09:24.0641993Z test_workflow_is_one_exact_push_two_cases_actual_python_firewall_and_always_artifact (test_native_probability_probe.ProbabilityPlanContracts.test_workflow_is_one_exact_push_two_cases_actual_python_firewall_and_always_artifact) ... ok
+2026-12-06T02:09:24.0835574Z test_actual_child_host_firewall_owned_budget_and_sanitized_invocation (test_native_probability_probe.ProbabilityRunnerContracts.test_actual_child_host_firewall_owned_budget_and_sanitized_invocation) ... ERROR
+2026-12-06T02:09:24.0942033Z test_changed_pack_after_native_work_cannot_certify_capture (test_native_probability_probe.ProbabilityRunnerContracts.test_changed_pack_after_native_work_cannot_certify_capture) ... FAIL
+2026-12-06T02:09:24.1045647Z test_different_cli_rttm_refuses_equivalence_and_retains_raw_originals (test_native_probability_probe.ProbabilityRunnerContracts.test_different_cli_rttm_refuses_equivalence_and_retains_raw_originals) ... FAIL
+2026-12-06T02:09:24.1152936Z test_nonzero_child_keeps_original_stderr_and_bounded_raw (test_native_probability_probe.ProbabilityRunnerContracts.test_nonzero_child_keeps_original_stderr_and_bounded_raw) ... ERROR
+2026-12-06T02:09:24.1261035Z test_nonzero_primary_survives_evidence_publication_failure (test_native_probability_probe.ProbabilityRunnerContracts.test_nonzero_primary_survives_evidence_publication_failure) ... ERROR
+2026-12-06T02:09:24.1366938Z test_pending_owner_settles_before_partial_raw_is_read (test_native_probability_probe.ProbabilityRunnerContracts.test_pending_owner_settles_before_partial_raw_is_read) ... ERROR
+2026-12-06T02:09:24.1485592Z test_timeout_after_raw_publication_retains_original_without_replacing_timeout (test_native_probability_probe.ProbabilityRunnerContracts.test_timeout_after_raw_publication_retains_original_without_replacing_timeout) ... ERROR
+2026-12-06T02:09:24.1592803Z test_unsettled_cleanup_interrupt_never_reads_or_publishes_partial_trace (test_native_probability_probe.ProbabilityRunnerContracts.test_unsettled_cleanup_interrupt_never_reads_or_publishes_partial_trace) ... ERROR
+2026-12-06T02:09:24.1696685Z test_wrong_firewall_program_refuses_before_native_work (test_native_probability_probe.ProbabilityRunnerContracts.test_wrong_firewall_program_refuses_before_native_work) ... FAIL
+2026-12-06T02:09:24.1701642Z 
+2026-12-06T02:09:24.1702255Z ======================================================================
+2026-12-06T02:09:24.1704690Z ERROR: test_actual_child_host_firewall_owned_budget_and_sanitized_invocation (test_native_probability_probe.ProbabilityRunnerContracts.test_actual_child_host_firewall_owned_budget_and_sanitized_invocation)
+2026-12-06T02:09:24.1707896Z ----------------------------------------------------------------------
+2026-12-06T02:09:24.1708623Z Traceback (most recent call last):
+2026-12-06T02:09:24.1716280Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 332, in test_actual_child_host_firewall_owned_budget_and_sanitized_invocation
+2026-12-06T02:09:24.1717619Z     report = self.run_case()
+2026-12-06T02:09:24.1717932Z              ^^^^^^^^^^^^^^^
+2026-12-06T02:09:24.1718853Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 326, in run_case
+2026-12-06T02:09:24.1720057Z     return subject.qualify(self.work, self.evidence, self.manifest, self.source,
+2026-12-06T02:09:24.1720929Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-06T02:09:24.1721964Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\native_probability_probe.py", line 439, in qualify
+2026-12-06T02:09:24.1722943Z     probe._ordinary(evidence, directory=True)
+2026-12-06T02:09:24.1723966Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\native_diarization_probe.py", line 122, in _ordinary
+2026-12-06T02:09:24.1725059Z     raise ValueError("Expected an independent ordinary path.")
+2026-12-06T02:09:24.1725598Z ValueError: Expected an independent ordinary path.
+2026-12-06T02:09:24.1725921Z 
+2026-12-06T02:09:24.1726066Z ======================================================================
+2026-12-06T02:09:24.1727272Z ERROR: test_nonzero_child_keeps_original_stderr_and_bounded_raw (test_native_probability_probe.ProbabilityRunnerContracts.test_nonzero_child_keeps_original_stderr_and_bounded_raw)
+2026-12-06T02:09:24.1728558Z ----------------------------------------------------------------------
+2026-12-06T02:09:24.1729050Z Traceback (most recent call last):
+2026-12-06T02:09:24.1730294Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 381, in test_nonzero_child_keeps_original_stderr_and_bounded_raw
+2026-12-06T02:09:24.1731516Z     self.run_case(failed)
+2026-12-06T02:09:24.1732424Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 326, in run_case
+2026-12-06T02:09:24.1733589Z     return subject.qualify(self.work, self.evidence, self.manifest, self.source,
+2026-12-06T02:09:24.1734225Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-06T02:09:24.1735220Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\native_probability_probe.py", line 439, in qualify
+2026-12-06T02:09:24.1736187Z     probe._ordinary(evidence, directory=True)
+2026-12-06T02:09:24.1737174Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\native_diarization_probe.py", line 122, in _ordinary
+2026-12-06T02:09:24.1738285Z     raise ValueError("Expected an independent ordinary path.")
+2026-12-06T02:09:24.1738924Z ValueError: Expected an independent ordinary path.
+2026-12-06T02:09:24.1739293Z 
+2026-12-06T02:09:24.1739464Z ======================================================================
+2026-12-06T02:09:24.1740907Z ERROR: test_nonzero_primary_survives_evidence_publication_failure (test_native_probability_probe.ProbabilityRunnerContracts.test_nonzero_primary_survives_evidence_publication_failure)
+2026-12-06T02:09:24.1742391Z ----------------------------------------------------------------------
+2026-12-06T02:09:24.1742930Z Traceback (most recent call last):
+2026-12-06T02:09:24.1744287Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 444, in test_nonzero_primary_survives_evidence_publication_failure
+2026-12-06T02:09:24.1745527Z     self.run_case(failed)
+2026-12-06T02:09:24.1746583Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 326, in run_case
+2026-12-06T02:09:24.1747742Z     return subject.qualify(self.work, self.evidence, self.manifest, self.source,
+2026-12-06T02:09:24.1748372Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-06T02:09:24.1749367Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\native_probability_probe.py", line 439, in qualify
+2026-12-06T02:09:24.1750315Z     probe._ordinary(evidence, directory=True)
+2026-12-06T02:09:24.1751270Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\native_diarization_probe.py", line 122, in _ordinary
+2026-12-06T02:09:24.1752503Z     raise ValueError("Expected an independent ordinary path.")
+2026-12-06T02:09:24.1753056Z ValueError: Expected an independent ordinary path.
+2026-12-06T02:09:24.1753421Z 
+2026-12-06T02:09:24.1753573Z ======================================================================
+2026-12-06T02:09:24.1754745Z ERROR: test_pending_owner_settles_before_partial_raw_is_read (test_native_probability_probe.ProbabilityRunnerContracts.test_pending_owner_settles_before_partial_raw_is_read)
+2026-12-06T02:09:24.1755981Z ----------------------------------------------------------------------
+2026-12-06T02:09:24.1756446Z Traceback (most recent call last):
+2026-12-06T02:09:24.1757638Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 413, in test_pending_owner_settles_before_partial_raw_is_read
+2026-12-06T02:09:24.1758811Z     self.run_case(failed)
+2026-12-06T02:09:24.1759714Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 326, in run_case
+2026-12-06T02:09:24.1760861Z     return subject.qualify(self.work, self.evidence, self.manifest, self.source,
+2026-12-06T02:09:24.1761489Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-06T02:09:24.1762496Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\native_probability_probe.py", line 439, in qualify
+2026-12-06T02:09:24.1763474Z     probe._ordinary(evidence, directory=True)
+2026-12-06T02:09:24.1764422Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\native_diarization_probe.py", line 122, in _ordinary
+2026-12-06T02:09:24.1765471Z     raise ValueError("Expected an independent ordinary path.")
+2026-12-06T02:09:24.1765992Z ValueError: Expected an independent ordinary path.
+2026-12-06T02:09:24.1766312Z 
+2026-12-06T02:09:24.1766451Z ======================================================================
+2026-12-06T02:09:24.1767921Z ERROR: test_timeout_after_raw_publication_retains_original_without_replacing_timeout (test_native_probability_probe.ProbabilityRunnerContracts.test_timeout_after_raw_publication_retains_original_without_replacing_timeout)
+2026-12-06T02:09:24.1769454Z ----------------------------------------------------------------------
+2026-12-06T02:09:24.1769934Z Traceback (most recent call last):
+2026-12-06T02:09:24.1771319Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 392, in test_timeout_after_raw_publication_retains_original_without_replacing_timeout
+2026-12-06T02:09:24.1772555Z     self.run_case(timeout)
+2026-12-06T02:09:24.1773388Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 326, in run_case
+2026-12-06T02:09:24.1774606Z     return subject.qualify(self.work, self.evidence, self.manifest, self.source,
+2026-12-06T02:09:24.1775317Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-06T02:09:24.1776605Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\native_probability_probe.py", line 439, in qualify
+2026-12-06T02:09:24.1777712Z     probe._ordinary(evidence, directory=True)
+2026-12-06T02:09:24.1778838Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\native_diarization_probe.py", line 122, in _ordinary
+2026-12-06T02:09:24.1780027Z     raise ValueError("Expected an independent ordinary path.")
+2026-12-06T02:09:24.1780606Z ValueError: Expected an independent ordinary path.
+2026-12-06T02:09:24.1780945Z 
+2026-12-06T02:09:24.1781099Z ======================================================================
+2026-12-06T02:09:24.1782654Z ERROR: test_unsettled_cleanup_interrupt_never_reads_or_publishes_partial_trace (test_native_probability_probe.ProbabilityRunnerContracts.test_unsettled_cleanup_interrupt_never_reads_or_publishes_partial_trace)
+2026-12-06T02:09:24.1784466Z ----------------------------------------------------------------------
+2026-12-06T02:09:24.1784988Z Traceback (most recent call last):
+2026-12-06T02:09:24.1786541Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 426, in test_unsettled_cleanup_interrupt_never_reads_or_publishes_partial_trace
+2026-12-06T02:09:24.1787968Z     self.run_case(failed)
+2026-12-06T02:09:24.1788936Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 326, in run_case
+2026-12-06T02:09:24.1790128Z     return subject.qualify(self.work, self.evidence, self.manifest, self.source,
+2026-12-06T02:09:24.1790780Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-06T02:09:24.1791866Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\native_probability_probe.py", line 439, in qualify
+2026-12-06T02:09:24.1792894Z     probe._ordinary(evidence, directory=True)
+2026-12-06T02:09:24.1794004Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\native_diarization_probe.py", line 122, in _ordinary
+2026-12-06T02:09:24.1795146Z     raise ValueError("Expected an independent ordinary path.")
+2026-12-06T02:09:24.1795721Z ValueError: Expected an independent ordinary path.
+2026-12-06T02:09:24.1796058Z 
+2026-12-06T02:09:24.1796214Z ======================================================================
+2026-12-06T02:09:24.1797489Z FAIL: test_changed_pack_after_native_work_cannot_certify_capture (test_native_probability_probe.ProbabilityRunnerContracts.test_changed_pack_after_native_work_cannot_certify_capture)
+2026-12-06T02:09:24.1798836Z ----------------------------------------------------------------------
+2026-12-06T02:09:24.1799399Z ValueError: Expected an independent ordinary path.
+2026-12-06T02:09:24.1799746Z 
+2026-12-06T02:09:24.1800020Z During handling of the above exception, another exception occurred:
+2026-12-06T02:09:24.1800455Z 
+2026-12-06T02:09:24.1800586Z Traceback (most recent call last):
+2026-12-06T02:09:24.1801917Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 371, in test_changed_pack_after_native_work_cannot_certify_capture
+2026-12-06T02:09:24.1803321Z     with self.assertRaisesRegex(ValueError, "pack changed"):
+2026-12-06T02:09:24.1804099Z AssertionError: "pack changed" does not match "Expected an independent ordinary path."
+2026-12-06T02:09:24.1804705Z 
+2026-12-06T02:09:24.1804876Z ======================================================================
+2026-12-06T02:09:24.1806373Z FAIL: test_different_cli_rttm_refuses_equivalence_and_retains_raw_originals (test_native_probability_probe.ProbabilityRunnerContracts.test_different_cli_rttm_refuses_equivalence_and_retains_raw_originals)
+2026-12-06T02:09:24.1807975Z ----------------------------------------------------------------------
+2026-12-06T02:09:24.1808593Z ValueError: Expected an independent ordinary path.
+2026-12-06T02:09:24.1808951Z 
+2026-12-06T02:09:24.1810206Z During handling of the above exception, another exception occurred:
+2026-12-06T02:09:24.1810696Z 
+2026-12-06T02:09:24.1810854Z Traceback (most recent call last):
+2026-12-06T02:09:24.1812346Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 356, in test_different_cli_rttm_refuses_equivalence_and_retains_raw_originals
+2026-12-06T02:09:24.1814010Z     with self.assertRaisesRegex(ValueError, "unchanged original CLI RTTM"):
+2026-12-06T02:09:24.1815002Z AssertionError: "unchanged original CLI RTTM" does not match "Expected an independent ordinary path."
+2026-12-06T02:09:24.1815630Z 
+2026-12-06T02:09:24.1815788Z ======================================================================
+2026-12-06T02:09:24.1817783Z FAIL: test_wrong_firewall_program_refuses_before_native_work (test_native_probability_probe.ProbabilityRunnerContracts.test_wrong_firewall_program_refuses_before_native_work)
+2026-12-06T02:09:24.1819086Z ----------------------------------------------------------------------
+2026-12-06T02:09:24.1819611Z ValueError: Expected an independent ordinary path.
+2026-12-06T02:09:24.1819910Z 
+2026-12-06T02:09:24.1820145Z During handling of the above exception, another exception occurred:
+2026-12-06T02:09:24.1820518Z 
+2026-12-06T02:09:24.1820643Z Traceback (most recent call last):
+2026-12-06T02:09:24.1821912Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\qualification\res07\test_native_probability_probe.py", line 365, in test_wrong_firewall_program_refuses_before_native_work
+2026-12-06T02:09:24.1823636Z     with mock.patch.object(probe, "run_process") as native, self.assertRaisesRegex(ValueError, "Python child"):
+2026-12-06T02:09:24.1824642Z AssertionError: "Python child" does not match "Expected an independent ordinary path."
+2026-12-06T02:09:24.1825177Z 
+2026-12-06T02:09:24.1825374Z ----------------------------------------------------------------------
+2026-12-06T02:09:24.1825857Z Ran 28 tests in 2.212s
+2026-12-06T02:09:24.1826063Z 
+2026-12-06T02:09:24.1826193Z FAILED (failures=3, errors=6)
+2026-12-06T02:09:24.2444769Z ##[error]Process completed with exit code 1.
+2026-12-06T02:09:24.2660375Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-06T02:09:24.2660837Z with:
+2026-12-06T02:09:24.2661168Z   name: res07-native-probabilities-5e10e7aaec428833d40d19e1296e274f9d4c5313
+2026-12-06T02:09:24.2661606Z   path: D:\a\_temp/res07-probability-evidence/
+2026-12-06T02:09:24.2661898Z   if-no-files-found: warn
+2026-12-06T02:09:24.2662107Z   retention-days: 14
+2026-12-06T02:09:24.2662297Z   compression-level: 6
+2026-12-06T02:09:24.2662482Z   overwrite: false
+2026-12-06T02:09:24.2662674Z   include-hidden-files: false
+2026-12-06T02:09:24.2662902Z   archive: true
+2026-12-06T02:09:24.2663064Z env:
+2026-12-06T02:09:24.2663280Z   RES07_SOURCE_SHA: 5e10e7aaec428833d40d19e1296e274f9d4c5313
+2026-12-06T02:09:24.2663576Z   PYTHONUTF8: 1
+2026-12-06T02:09:24.2663744Z   DO_NOT_TRACK: 1
+2026-12-06T02:09:24.2663916Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-06T02:09:24.2664206Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-06T02:09:24.2664668Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-06T02:09:24.2665096Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-06T02:09:24.2665477Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-06T02:09:24.2665862Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-06T02:09:24.2666163Z ##[endgroup]
+2026-12-06T02:09:24.4478626Z ##[warning]No files were found with the provided path: D:\a\_temp/res07-probability-evidence/. No artifacts will be uploaded.
+2026-12-06T02:09:24.4792368Z Post job cleanup.
+2026-12-06T02:09:24.6924299Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-06T02:09:24.7206467Z git version 2.56.1.windows.1
+2026-12-06T02:09:24.7273480Z Temporarily overriding HOME='D:\a\_temp\504cb95d-2dff-4cc3-9fa6-9c3f0a8d7325' before making global git config changes
+2026-12-06T02:09:24.7274733Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T02:09:24.7285813Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-06T02:09:24.7600393Z Removing SSH command configuration
+2026-12-06T02:09:24.7616402Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T02:09:24.7925300Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-06T02:09:25.2752961Z Removing HTTP extra header
+2026-12-06T02:09:25.2762626Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T02:09:25.3045813Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-06T02:09:25.7869173Z Removing includeIf entries pointing to credentials config files
+2026-12-06T02:09:25.7879733Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T02:09:25.8165717Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-06T02:09:26.3089463Z Cleaning up orphan processes
