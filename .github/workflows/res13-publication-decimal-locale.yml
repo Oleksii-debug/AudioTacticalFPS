@@ -1,0 +1,131 @@
+name: RES-13 publication decimal source locale qualification
+on:
+  push:
+    branches: ['res13/ci-publication-decimal-7211e61']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  locale:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Attest product and tests, install test dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res13-publication-results
+          git rev-parse HEAD | tee res13-publication-results/commit.txt
+          git diff --exit-code 7211e6181c3d36741ee19605cef96564db659647 HEAD -- carr-library/src carr-library/tests
+          git rev-parse 7211e6181c3d36741ee19605cef96564db659647:carr-library/src | tee res13-publication-results/source-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock -r packaging/windows-sync-cp311.lock -r packaging/windows-sync-test-cp311.lock
+          else
+            python - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          fi
+          python - <<'PY'
+          import os, importlib.metadata as metadata
+          from pathlib import Path
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Installed product not allowed')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+      - name: Test synchronized publication and cancellation contracts
+        run: |
+          set -euo pipefail
+          python -m pytest -q -rs --junitxml=res13-publication-results/tests.xml tests/ui/test_media_overlay_labels.py tests/ui/test_media_overlay.py tests/reader/test_res02_overlay_navigation.py tests/reader/test_res02_overlay_cancellation.py | tee res13-publication-results/tests.log
+      - name: Exercise native wx text controls and real validators
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python -X utf8 -B - <<'PY' | tee res13-publication-results/native.log
+          import wx
+          from types import SimpleNamespace
+          from carr_library.ui.media_overlay_dialog import MediaOverlayDialog
+          from carr_library.audio.playback_processing import PlaybackControls
+          app = wx.App(False)
+          frame = wx.Frame(None)
+          try:
+              for language in ('en', 'uk'):
+                  frame.ui_language = language
+                  window = object.__new__(MediaOverlayDialog)
+                  window.frame, window.wx = frame, wx
+                  window.dialog = wx.Dialog(frame)
+                  try:
+                      window._build()
+                      row = {'kind': 'speech', 'start': .125, 'text': 'Original & Україна {draft}', 'source_ref': 'A & Б'}
+                      document = SimpleNamespace(intervals=(row,), chapters=({'first_interval': 0, 'title': 'A & Б'},))
+                      window.session = SimpleNamespace(document=document, index=0, cursor=.125)
+                      window._display()
+                      assert window.text.GetValue() == row['text']
+                      assert window.text.GetWindowStyle() & wx.TE_READONLY
+                      assert window.mapping.GetWindowStyle() & wx.TE_READONLY
+                      assert window.mapping.GetValue().splitlines()[:3] == (
+                          ['Тип інтервалу: speech', 'Посилання на джерело: A & Б', 'Початок аудіо: 0.125'] if language == 'uk' else
+                          ['kind: speech', 'source_ref: A & Б', 'start: 0.125'])
+                      assert window.interval.GetStringSelection() == '1. speech — 0.125 ' + ('с' if language == 'uk' else 's')
+                      assert window.chapter.GetStringSelection() == '1. A & Б'
+                      assert window.seek_seconds.GetValue() == '0.125000'
+                      assert window.dialog.GetEscapeId() == wx.ID_CLOSE
+                      for field, raw in (('playback_speed', '0.25'), ('playback_pitch', '-1.5'),
+                                         ('playback_volume', '0.75'), ('playback_pan', '-0.5'), ('minutes', '1.5')):
+                          getattr(window, field).ChangeValue(raw.replace('.', ',') if language == 'uk' else raw)
+                      settings, budget = window._playback_settings()
+                      assert settings == PlaybackControls(.25, -1.5, .75, -.5)
+                      assert budget.timeout == 90.
+                      for bad in ('1,2,3', 'nan', '5'):
+                          window.playback_speed.ChangeValue(bad)
+                          try:
+                              window._playback_settings()
+                          except ValueError:
+                              pass
+                          else:
+                              raise AssertionError('Invalid playback setting admitted')
+                      print(language, 'PASS: native wx properties and real range validators; no audio, UIA/MSAA, physical input or NVDA claim')
+                  finally:
+                      window.dialog.Destroy()
+                      app.Yield()
+          finally:
+              frame.Destroy()
+              app.Yield()
+          PY
+      - name: Preserve source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-publication-${{ matrix.os }}-${{ github.run_id }}
+          path: carr-library/res13-publication-results
+          if-no-files-found: warn
+          retention-days: 7
