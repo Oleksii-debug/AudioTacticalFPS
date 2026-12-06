@@ -1,4 +1,4 @@
-name: RES-12 exact integrated 668ad7b recovery qualification
+name: RES-12 exact platform-corrected recovery qualification
 on:
   pull_request:
     branches: ['resonance/cloud-handoff']
@@ -18,7 +18,7 @@ jobs:
         shell: bash
         working-directory: carr-library
     env:
-      RES12_TESTED_SHA: 668ad7b3d5ec9fa9551ab9c7055a6df134b4b076
+      RES12_TESTED_SHA: 2046b5bd1219a491c72a21f9bf3a06fa5af7856a
       PYTHONUTF8: '1'
       PYTHONNOUSERSITE: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 668ad7b3d5ec9fa9551ab9c7055a6df134b4b076
+          ref: 2046b5bd1219a491c72a21f9bf3a06fa5af7856a
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
