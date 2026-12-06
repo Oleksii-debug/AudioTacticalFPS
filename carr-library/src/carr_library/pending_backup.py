@@ -128,9 +128,11 @@ def _read(path, maximum, *, cancelled=lambda: False):
         _check(cancelled)
         if _stamp(os.fstat(stream.fileno())) != _stamp(before):
             raise ValueError('Pending import file changed during read.')
+        # Keep the final Stop probe inside the verified read lease. A
+        # non-cancelling callback can still replace or rewrite this record.
+        _check(cancelled)
     if len(raw) != before.st_size or _stamp(regular(path)) != _stamp(before):
         raise ValueError('Pending import file changed during read.')
-    _check(cancelled)
     return raw
 
 
@@ -195,7 +197,8 @@ def _verify_written(path, expected, cancelled):
     actual = _entry(path, path.name, cancelled)
     if (actual['size_bytes'], actual['sha256']) != (expected['size_bytes'], expected['sha256']):
         raise ValueError('Written pending import checksum mismatch.')
-    _check(cancelled)
+    # _entry already checked Stop inside its verified read lease. Do not
+    # dispatch another callback after accepting the actual stage digest.
 
 
 def _entry(path, name, cancelled):
@@ -215,9 +218,11 @@ def _entry(path, name, cancelled):
             if size > before.st_size:
                 raise ValueError('Pending import file grew during hashing.')
             hashed.update(block)
+        # Settle the final callback before the shared reader checks identity
+        # and native change time; never return a digest after a later probe.
+        _check(cancelled)
     if _stamp(regular(path)) != _stamp(before) or size != before.st_size:
         raise ValueError('Pending import file changed during hashing.')
-    _check(cancelled)
     return {'filename': name, 'size_bytes': size, 'sha256': hashed.hexdigest()}
 
 
@@ -600,15 +605,31 @@ def _checkpoint(checkpoint, job, ordinal, kind):
 
 
 def pending_roots(root, *, cancelled=lambda: False):
+    root = Path(root)
+    names = ('imports.sqlite', 'import-requests', 'import-batches')
     roots = []
-    for name in ('imports.sqlite', 'import-requests', 'import-batches'):
+    for name in names:
         _check(cancelled)
-        if optional_present(Path(root) / name):
+        if optional_present(root / name):
             roots.append(name)
+    # Stop can dispatch an import operation after an earlier root was checked.
+    _check(cancelled)
+    if tuple(name for name in names if optional_present(root / name)) != tuple(roots):
+        raise ValueError('Pending import roots changed during discovery; retry.')
     return tuple(roots)
 
 
 def _inventory(root, *, cancelled=lambda: False):
+    """Settle the bounded inventory after all caller Stop callbacks."""
+    found = _scan_inventory(root, cancelled=cancelled)
+    # The last probe can dispatch a writer after discovery. Reuse the same
+    # bounded scanner without dispatching callbacks in the settlement pass.
+    if _scan_inventory(root, cancelled=lambda: False) != found:
+        raise ValueError('Pending import inventory changed during discovery; retry.')
+    return found
+
+
+def _scan_inventory(root, *, cancelled):
     """Bound and cancel discovery, including names skipped as transient."""
     found = {}
     scanned = 0

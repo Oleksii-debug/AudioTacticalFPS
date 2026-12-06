@@ -400,6 +400,8 @@ class OperationFacade:
         result = resource_view(self.broker.snapshot(cancelled=cancelled))
         self._validate_scope()
         _check(cancelled)
+        # Stop callbacks may dispatch a library change even when returning False.
+        self._validate_scope()
         return result
 
     def control(self, kind, identity, action, *, workspace=None, cancelled=lambda: False):
@@ -409,6 +411,7 @@ class OperationFacade:
         if action not in value.controls:
             raise ValueError('This workflow does not expose that control from the shared view.')
         _check(cancelled)
+        self._validate_scope()
         service = self.services.get(kind)
         if service is None:
             if kind == 'asr':
@@ -425,6 +428,8 @@ class OperationFacade:
         # Service construction or scope validation can block. Stop before
         # sending the control request; never reinterpret an already sent one.
         _check(cancelled)
+        # No caller callback may intervene between this scope check and dispatch.
+        self._validate_scope()
         if kind == 'asr':
             service.control(identity, 'stop' if action == 'cancel' else 'pause')
         elif kind == 'media':
