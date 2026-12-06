@@ -356,6 +356,13 @@ _EN_ABBREVIATIONS = {'e.g.': 'for example', 'i.e.': 'that is', 'etc.': 'et ceter
 _UK_ABBREVIATIONS = {'напр.': 'наприклад', 'прибл.': 'приблизно', 'і т. д.': 'і так далі', 'і т. ін.': 'і таке інше'}
 _ABBREVIATIONS = '|'.join(re.escape(key) for key in sorted(
     {*_EN_ABBREVIATIONS, *_UK_ABBREVIATIONS}, key=len, reverse=True))
+_ABBREVIATION_TOKEN = r'(?<!\w)(?i:' + _ABBREVIATIONS + r')(?!\w)'
+MAX_ABBREVIATION_CHARACTERS = max(map(len, (*_EN_ABBREVIATIONS, *_UK_ABBREVIATIONS)))
+
+
+def abbreviation_ranges(text):
+    """Exact spans of the finite pronunciation-profile abbreviations."""
+    return (match.span() for match in re.finditer(_ABBREVIATION_TOKEN, text))
 _OPERATORS = {
     '+': ('plus', 'плюс'), '-': ('minus', 'мінус'), '−': ('minus', 'мінус'),
     '*': ('times', 'помножити на'), '×': ('times', 'помножити на'),
@@ -392,7 +399,7 @@ _TOKEN = re.compile(
     r'|(?P<identifier>(?<![\w.-])(?=[\w.-]*[0-9])(?:[^\W\d_][\w.-]*|[0-9][\w.-]*[^\W\d_][\w.-]*)(?!\w)'
     r'|(?<!\w)[0-9]+(?:,[0-9]+){2,}(?!\w))'
     r'|(?P<math>(?<![\w.,])' + _NUM + r'(?:[ \t]*[+\-−×÷*/=<>≤≥^][ \t]*(?>' + _GROUPED_LEXEME + r'|' + _NUM + r'))+' + _NUMBER_END + r')'
-    r'|(?P<abbreviation>(?<!\w)(?i:' + _ABBREVIATIONS + r')(?!\w))'
+    r'|(?P<abbreviation>' + _ABBREVIATION_TOKEN + r')'
     r'|(?P<number>(?<![\w.,])' + _NUM + _NUMBER_END + r')'
     r'|(?P<symbol>[' + re.escape(''.join(_SYMBOLS)) + r'])'
 )
