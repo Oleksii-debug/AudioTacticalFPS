@@ -11,8 +11,9 @@ import tempfile
 import time
 import wave
 
+from observation_file import ordinary
 from score_observation import (MAX_ANNOTATION, annotation, check, read_bound, score,
-                               decode_qualification_json)
+                               decode_qualification_json, identity)
 
 MAX_FIXTURE = 64 * 1024**2
 MAX_DECODED_PCM = 64 * 1024**2
@@ -230,9 +231,19 @@ def probe_snapshot(raw, ffprobe, cancelled, ffmpeg=None):
         return verified
 
 
+def _video_input_snapshot(path):
+    info = Path(path).lstat()
+    if not ordinary(info):
+        raise ValueError('Expected an ordinary video qualification input.')
+    return identity(info), info.st_ctime_ns
+
+
 def score_video(media, reference, hypothesis, *, ffprobe, ffmpeg=None, cancelled=lambda: False):
     if Path(media).suffix.lower() not in ('.mp4', '.mov'):
         raise ValueError('Only local MOV/MP4 qualification fixtures are supported.')
+    check(cancelled)
+    paths = (media, reference, hypothesis)
+    snapshots = tuple(_video_input_snapshot(path) for path in paths)
     # Probe immutable snapshot of the exact bytes hashed by the existing reader.
     media_hash, raw = read_bound(media, MAX_FIXTURE, cancelled, retain=True)
     ref_hash, ref = annotation(reference, 'reference', media_hash, cancelled)
@@ -246,6 +257,11 @@ def score_video(media, reference, hypothesis, *, ffprobe, ffmpeg=None, cancelled
             or report['hypothesis_sha256'] != hyp_hash
             or report['duration_ms'] != verified['duration_ms']):
         raise ValueError('Observation changed between video verification and scoring.')
+    check(cancelled)
+    for path, snapshot in zip(paths, snapshots):
+        check(cancelled)
+        if _video_input_snapshot(path) != snapshot:
+            raise ValueError('Input changed during video qualification.')
     check(cancelled)
     return dict(report, video_verification=verified)
 
