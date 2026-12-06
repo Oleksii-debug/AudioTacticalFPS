@@ -365,3 +365,39 @@ def test_composed_registry_binding_borrows_base_without_recursive_alias_discover
     assert rebound['voice_id'] == voice and composed._voices is None and not composed.notices
     assert {row.id for row in composed.voices()} == {'fixture:installed', voice}
     assert engine.calls == [] and original.is_file()
+
+
+@pytest.mark.parametrize('change', ['valid-other-pcm', 'invalid-bytes', 'removed', 'unchanged'])
+def test_managed_voice_publishes_only_the_validated_take(tmp_path, monkeypatch, change):
+    from carr_library.audio import jobs
+    store, original, saved = prepared(tmp_path)
+    engine, base, registry, voice = bound(store, saved)
+    output = tmp_path / 'managed-result.wav'
+    before = original.read_bytes()
+    actual_publish = jobs.publish_noreplace
+    attempts = []
+
+    def late_change(source, target, **kwargs):
+        if Path(target) == output:
+            attempts.append(True)
+            if change == 'valid-other-pcm':
+                replacement = wav(Path(source).with_name('replacement.wav'), sample=-4096)
+                os.replace(replacement, source)
+            elif change == 'invalid-bytes':
+                Path(source).write_bytes(b'Not a WAV')
+            elif change == 'removed':
+                Path(source).unlink()
+        return actual_publish(source, target, **kwargs)
+
+    monkeypatch.setattr(jobs, 'publish_noreplace', late_change)
+    if change == 'unchanged':
+        registry.synthesize('Reviewed take.', output, voice=voice, language='en')
+        assert output.read_bytes() == before
+    else:
+        with pytest.raises((OSError, ValueError, RuntimeError)):
+            registry.synthesize('Reviewed take.', output, voice=voice, language='en')
+        assert not output.exists()
+    assert attempts == [True]
+    assert original.read_bytes() == before
+    assert len(engine.calls) == 1
+    assert not list(tmp_path.glob('.managed-voice-*'))
