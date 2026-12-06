@@ -1,0 +1,151 @@
+{
+  "schema": "resonance.current-managed-native-failure-signature/1",
+  "status": "EXACT_ORIGINAL_SIGNATURE_IDENTIFIED_RUN_REMAINS_FAILURE",
+  "source_b": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
+  "immutable_source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+  "run_id": 47587810263,
+  "attempt": 1,
+  "job_id": 145891533624,
+  "first_failing_step": {
+    "number": 11,
+    "name": "Require immutable installed A V5 data through the explicit V6 migration host",
+    "started_at": "2026-12-06T01:12:39Z",
+    "failed_at": "2026-12-06T01:23:43Z"
+  },
+  "classification": "Final PowerShell finite elapsed-time acceptance assertion; no failed strict pytest module/case is identified in this failing phase.",
+  "exact_message": "The native migration exceeded its finite owned deadline.",
+  "generated_powershell_line": 41,
+  "actual_elapsed_seconds": 661.9380000000001,
+  "required_maximum_seconds": 660,
+  "approximate_excess_seconds": 1.938,
+  "all15_functional_native_markers_present_and_in_declared_order": true,
+  "functional_markers": [
+    {
+      "line": 2294,
+      "timestamp": "2026-12-06T01:14:21.0987026Z",
+      "text": "ACADEMIC_NATIVE_PASS immutable_installed_a_v5_source"
+    },
+    {
+      "line": 2295,
+      "timestamp": "2026-12-06T01:14:21.0991812Z",
+      "text": "ACADEMIC_NATIVE_PASS actual_public_a_import"
+    },
+    {
+      "line": 2296,
+      "timestamp": "2026-12-06T01:14:21.0995243Z",
+      "text": "ACADEMIC_NATIVE_PASS actual_public_a_v5_reference"
+    },
+    {
+      "line": 2297,
+      "timestamp": "2026-12-06T01:14:36.5936488Z",
+      "text": "ACADEMIC_NATIVE_PASS reviewed_external_v6_host_and_target"
+    },
+    {
+      "line": 2298,
+      "timestamp": "2026-12-06T01:17:38.9899285Z",
+      "text": "ACADEMIC_NATIVE_PASS actual_health_failure_and_v5_inverse"
+    },
+    {
+      "line": 2299,
+      "timestamp": "2026-12-06T01:17:40.5499894Z",
+      "text": "ACADEMIC_NATIVE_PASS old_a_reopens_after_rollback"
+    },
+    {
+      "line": 2300,
+      "timestamp": "2026-12-06T01:17:40.6777095Z",
+      "text": "ACADEMIC_NATIVE_PASS verified_preupdate_v5_snapshot"
+    },
+    {
+      "line": 2301,
+      "timestamp": "2026-12-06T01:22:00.3920694Z",
+      "text": "ACADEMIC_NATIVE_PASS committed_v6_and_protected_anchor"
+    },
+    {
+      "line": 2302,
+      "timestamp": "2026-12-06T01:22:26.1404068Z",
+      "text": "ACADEMIC_NATIVE_PASS explicit_recovery_on_both_sides"
+    },
+    {
+      "line": 2303,
+      "timestamp": "2026-12-06T01:22:26.1406932Z",
+      "text": "ACADEMIC_NATIVE_PASS complete_catalog_and_original_preserved"
+    },
+    {
+      "line": 2304,
+      "timestamp": "2026-12-06T01:22:26.5085529Z",
+      "text": "ACADEMIC_NATIVE_PASS fresh_v5_restore_then_normal_v6_open"
+    },
+    {
+      "line": 2305,
+      "timestamp": "2026-12-06T01:22:37.7941038Z",
+      "text": "ACADEMIC_NATIVE_PASS complete_previous_a_retained"
+    },
+    {
+      "line": 2306,
+      "timestamp": "2026-12-06T01:22:38.8338585Z",
+      "text": "ACADEMIC_NATIVE_PASS new_edition_refuses_inverse_without_data_loss"
+    },
+    {
+      "line": 2307,
+      "timestamp": "2026-12-06T01:23:05.7187429Z",
+      "text": "ACADEMIC_NATIVE_PASS committed_recovery_preserves_new_edition"
+    },
+    {
+      "line": 2308,
+      "timestamp": "2026-12-06T01:23:40.2703657Z",
+      "text": "ACADEMIC_NATIVE_PASS actual_standard_uninstall"
+    }
+  ],
+  "native_helper_summary_record": {
+    "line": 2309,
+    "timestamp": "2026-12-06T01:23:43.2303106Z",
+    "reported_status": "PASS",
+    "reported_cleanup": "PASS",
+    "derived_json_path": "/workspace/scratch/b7e972e06ed6/current-source-routes-8ad6/auxiliary-20261206T012424/native-summary-derived.json",
+    "derived_json_sha256": "5e7d7945aace9acc8170cf1717dff989f4b538ef4ff8e883023edb94af9dce2c"
+  },
+  "actual_exception_records": [
+    {
+      "line": 2310,
+      "timestamp": "2026-12-06T01:23:43.5364235Z",
+      "text": "Exception: D:\\a\\_temp\\fa45e82e-6dc2-4a74-b7dc-2e631f716d59.ps1:41"
+    },
+    {
+      "line": 2314,
+      "timestamp": "2026-12-06T01:23:43.5370296Z",
+      "text": "     | The native migration exceeded its finite owned deadline."
+    },
+    {
+      "line": 2315,
+      "timestamp": "2026-12-06T01:23:43.5568733Z",
+      "text": "##[error]Process completed with exit code 1."
+    }
+  ],
+  "relevant_source_paths": [
+    ".github/workflows/carr-managed-update.yml",
+    "carr-library/scripts/windows_managed_academic_migration_smoke.py"
+  ],
+  "previous_step10": "Actual A-to-B/full-wrapper rollback/Repair/Uninstall SUCCESS; retained separately from failed V5-to-V6 deadline admission.",
+  "original_log": {
+    "path": "/workspace/scratch/b7e972e06ed6/current-source-routes-8ad6/auxiliary-20261206T012424/managed-job-145891533624-original.log",
+    "bytes": 291354,
+    "sha256": "e840fc9b853676b1880e28898fd717b2611923a2c0857e228c705f671561f463",
+    "crlf": 2389,
+    "lf": 2389,
+    "log_fetch_calls": 1,
+    "artifact_downloads": 0,
+    "decoded_text_preserved_without_newline_normalization": true
+  },
+  "annotation_read": {
+    "status": "UNAVAILABLE_THROUGH_ALLOWED_FETCH_ENDPOINT",
+    "retained_reply": "/workspace/scratch/b7e972e06ed6/current-source-routes-8ad6/auxiliary-20261206T012424/annotations-primary-reply.json",
+    "message": "HTTPError 400 INVALID_ARGUMENT: GitHub Fetch URL is not an allowed public GitHub repository or search endpoint."
+  },
+  "uploaded_artifact_observed_only_in_original_log": {
+    "id": 15962439839,
+    "bytes": 205708,
+    "sha256": "baa673c979453cfe16ddb3f872783827a71586fca44402be95101a0d13b833b7",
+    "downloaded_by_this_lane": false
+  },
+  "limits": "Actual Windows/current8ad6 execution; no donor or historical result is substituted. Native functional PASS markers do not override the failed duration admission. No root cause beyond this exact assertion is claimed pending existing source review. No patch, test, retry, artifact capture, public claim or product hold was introduced."
+}
