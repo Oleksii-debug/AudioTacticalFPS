@@ -440,3 +440,35 @@ def test_matching_meta_charsets_preserve_source(placement):
     assert result['records'][0]['text_sha256'] == sha256('Ґрунт та Žilina'.encode()).hexdigest()
     assert result['status'] == 'review_required'
     assert result['records'][0]['printed_label_verified'] is False
+
+
+@pytest.mark.parametrize('content', [
+    'text/html; x-charset=cp1251',
+    'text/html; note="charset=cp1251"',
+    'text/html; note="label; charset=cp1251"; charset=utf-8',
+    'text/html; note="label; charset=cp1251"; charset="utf-8"',
+])
+@pytest.mark.parametrize('placement', ['early', 'bom', 'mime'])
+def test_legacy_charset_ignores_unrelated_parameters(content, placement):
+    from html import escape
+    source = ('<meta http-equiv="content-type" content="' + escape(content, quote=True)
+              + '"><p>Ґрунт та Žilina</p>').encode()
+    suffix = '.html'
+    if placement == 'bom':
+        source = codecs.BOM_UTF8 + source
+    elif placement == 'mime':
+        suffix = '.eml'
+        source = b'Content-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n' + source
+    result = extract(source, suffix)
+    assert texts(result) == ['Ґрунт та Žilina']
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+
+
+@pytest.mark.parametrize('content', ['text/html; charset=', 'text/html; charset=""',
+                                    'text/html; charset="utf-8"junk'])
+def test_malformed_legacy_charset_is_not_ignored(content):
+    from html import escape
+    source = ('<meta http-equiv="content-type" content="' + escape(content, quote=True)
+              + '"><p>Ґрунт та Žilina</p>').encode()
+    with pytest.raises(ValueError):
+        extract(source)
