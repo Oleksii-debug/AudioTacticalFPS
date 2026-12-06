@@ -8,6 +8,7 @@ on:
       - 'carr-library/src/carr_library/audio/jobs.py'
       - 'carr-library/src/carr_library/native_file_metadata.py'
       - 'carr-library/src/carr_library/operations/**'
+      - 'carr-library/tests/audio/test_res12_backup_metadata_admission.py'
       - 'carr-library/tests/audio/test_res12_studio_metadata_final_stop_20261206.py'
       - 'carr-library/tests/operations/test_res12_disk_directory_admission.py'
       - 'carr-library/tests/operations/test_res12_final_control_scope.py'
@@ -72,9 +73,10 @@ jobs:
           else:
               raise SystemExit('Installed application cannot qualify source.')
           PY
-      - name: Require all four recovered admission suites without skips
+      - name: Require all five recovered admission suites without skips
         run: |
           python -B scripts/ci_check.py --jobs 2 \
+            tests/audio/test_res12_backup_metadata_admission.py \
             tests/audio/test_res12_studio_metadata_final_stop_20261206.py \
             tests/operations/test_res12_disk_directory_admission.py \
             tests/operations/test_res12_final_control_scope.py \
