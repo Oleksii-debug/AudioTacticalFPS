@@ -145,3 +145,73 @@ def test_federated_continuation_cannot_change_exact_edition(sources):
     next_page = service.search_page([workspace], 'Railway', edition_id=first['edition'],
                                     cursor=page.next_cursor, limit_per_library=1)
     assert next_page.session.hits[0].result.edition_id == first['edition']
+
+
+@pytest.mark.parametrize('word,language', [('railway', 'en'), ('залізниця', 'uk'),
+                                          ('železnica', 'sk')])
+@pytest.mark.parametrize('mode', ['thematic', 'semantic'])
+@pytest.mark.parametrize('selected_only', [False, True])
+def test_app_diversity_keeps_exact_saved_evidence(tmp_path, word, language, mode, selected_only):
+    """Use real catalog work/edition relationships, not one work per gold document."""
+    app = LibraryApp(tmp_path / 'diversity-library')
+    workspace = app.create_workspace('Source comparison')
+    foreign = app.create_workspace('Separate research')
+    collection = app.create_collection(workspace, 'Selected editions')
+    # All four segments have the same term frequency and token length.
+    # Edition IDs therefore determine the BM25 tie before work/edition tiers.
+    records = [
+        ('work-a', 'edition-a', 'Shared work', 'First',
+         f'{word} alpha.\f{word} beta.', (collection,)),
+        ('work-a', 'edition-b', 'Shared work', 'Second',
+         f'{word} gamma.', (collection,)),
+        ('work-b', 'edition-c', 'Different work', 'First',
+         f'{word} delta.', ()),
+    ]
+    sources = {}
+    for work, edition_id, title, edition, raw, collections in records:
+        imported = app.add_text(workspace, title, raw, work_id=work,
+                                edition_id=edition_id, edition=edition,
+                                language=language, collections=collections)
+        assert imported['edition'] == edition_id
+        sources[edition_id] = (imported, raw)
+    app.add_text(foreign, 'Foreign work', f'{word} epsilon.', language=language)
+
+    options = dict(mode=mode, collection=collection if selected_only else None)
+    expected = ['edition-a', 'edition-b', 'edition-a'] if selected_only else [
+        'edition-a', 'edition-c', 'edition-b', 'edition-a']
+    notices = []
+    hits = app.search(workspace, word, limit=len(expected), on_status=notices.append, **options)
+    assert [h.edition_id for h in hits] == expected
+    assert bool(notices) == (mode == 'semantic')
+    assert all('keyword' in n for n in notices)
+    for cap in range(1, len(expected) + 1):
+        limited = app.search(workspace, word, limit=cap, **options)
+        assert [(h.edition_id, h.revision, h.page, h.quote) for h in limited] == [
+            (h.edition_id, h.revision, h.page, h.quote) for h in hits[:cap]]
+    for hit in hits:
+        imported, raw = sources[hit.edition_id]
+        assert hit.workspace == workspace and hit.verified
+        assert hit.revision == imported['id']
+        assert any(hit.quote in segment for segment in raw.split('\f'))
+        assert '(unpaginated)' in hit.page
+        assert app.copy(workspace, hit.ref, hit.revision, 'quote') == hit.quote
+        assert app.assets.resolve(imported['asset']).read_bytes() == raw.encode('utf-8')
+
+    # The diversity reorder must not substitute a different revision or edition
+    # when the second hit is saved, reopened and exported.
+    hit = hits[1]
+    topic = app.create_topic(workspace, 'Edition comparison')
+    note = 'Independent synthetic research note'
+    identity = app.save_hit(workspace, topic, hit.ref, hit.revision, note)
+    before, = app.evidence(workspace, topic)
+    assert before.evidence_id == identity and before.anchor.quote == hit.quote
+    reopened = LibraryApp(app.root)
+    assert reopened.evidence(workspace, topic) == (before,)
+    exported = reopened.export_topic(workspace, topic, format='text')
+    assert note in exported
+    import json
+    quotes = [json.loads(line.removeprefix('Exact quotation: '))
+              for line in exported.splitlines() if line.startswith('Exact quotation: ')]
+    assert quotes == [hit.quote]
+    for imported, raw in sources.values():
+        assert reopened.assets.resolve(imported['asset']).read_bytes() == raw.encode('utf-8')
