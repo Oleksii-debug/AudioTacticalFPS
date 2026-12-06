@@ -832,15 +832,36 @@ def project_lock(root, *, lock_name='.render.lock'):
         raise ValueError('A native project lock needs a bounded local .lock basename.')
     root = checked_directory(root, create=True)
     path = root / lock_name
-    if path.is_symlink():
-        raise ValueError('Unsafe render lock.')
-    descriptor = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0), 0o600)
-    with _close_stage_resource(descriptor, label='Project lock descriptor', close=os.close):
-        info = os.fstat(descriptor)
-        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or getattr(info, 'st_file_attributes', 0) & 0x400:
+
+    def lock_identity(info):
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or not info.st_ino
+                or getattr(info, 'st_file_attributes', 0) & 0x400):
             raise ValueError('Render lock must be a regular, unlinked local file.')
-        if info.st_size == 0:
-            os.write(descriptor, b'0')
+        return info.st_dev, info.st_ino
+
+    root_info = root.lstat()
+    root_identity = root_info.st_dev, root_info.st_ino
+    if not root_info.st_ino or not stat.S_ISDIR(root_info.st_mode):
+        raise ValueError('Render lock root identity is unavailable.')
+    try:
+        existing = lock_identity(path.lstat())
+    except FileNotFoundError:
+        existing = None
+
+    def require_bound(descriptor):
+        current_root = root.lstat()
+        if (checked_directory(root) != root
+                or (current_root.st_dev, current_root.st_ino) != root_identity):
+            raise RuntimeError('Render lock root changed during acquisition.')
+        identity = lock_identity(os.fstat(descriptor))
+        if (lock_identity(path.lstat()) != identity
+                or (existing is not None and existing != identity)):
+            raise RuntimeError('Render lock changed during acquisition.')
+
+    descriptor = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0)
+                         | getattr(os, 'O_NONBLOCK', 0), 0o600)
+    with _close_stage_resource(descriptor, label='Project lock descriptor', close=os.close):
+        require_bound(descriptor)
         os.lseek(descriptor, 0, os.SEEK_SET)
         try:
             if os.name == 'nt':
@@ -851,6 +872,12 @@ def project_lock(root, *, lock_name='.render.lock'):
                 fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as exc:
             raise RuntimeError('Another render is already using this project. Try again when it finishes.') from exc
+        require_bound(descriptor)
+        # A contending or substituted descriptor must never receive the marker.
+        # Windows byte-range locks can extend beyond EOF.
+        if os.fstat(descriptor).st_size == 0:
+            os.write(descriptor, b'0')
+        require_bound(descriptor)
         yield root
 
 
