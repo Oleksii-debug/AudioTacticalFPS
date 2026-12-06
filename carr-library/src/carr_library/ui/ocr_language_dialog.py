@@ -138,6 +138,8 @@ class OcrOptionsActions:
         return config
 
     def accept(self, event=None):
+        if self.closed or getattr(self, 'result', None) is not None:
+            return
         try:
             config = self.current_config()
         except ValueError as exc:
@@ -607,6 +609,21 @@ def create_ocr_dialog(parent, initial=None, *, preset_root=None):
         def __init__(self):
             super().__init__(parent, title=translator('Text recognition languages'), size=(800, 730),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            self.closed = False
+            self._destroy_started = False
+            self.cancel_event = None
+            self.executor = None
+            try:
+                self._build()
+            except BaseException:
+                # Preserve the construction error even if cleanup itself fails.
+                try:
+                    self.Destroy()
+                except Exception:
+                    pass
+                raise
+
+        def _build(self):
             self._translate = translator
             self.initial = initial or Config()
             self.active_model_profile = self.initial.model_profile
@@ -617,7 +634,7 @@ def create_ocr_dialog(parent, initial=None, *, preset_root=None):
             self.selected_codes = list(split_languages(self.initial.languages))
             self.catalog = None
             self.visible_codes, self.preset_items = (), ()
-            self.busy = self.closed = False
+            self.busy = False
             self.cancel_event = Event()
             self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='ocr-models')
             outer = wx.BoxSizer(wx.VERTICAL)
@@ -729,9 +746,19 @@ def create_ocr_dialog(parent, initial=None, *, preset_root=None):
             wx.CallAfter(self.rescan)
 
         def Destroy(self):
+            if self._destroy_started:
+                return False
+            self._destroy_started = True
             self.closed = True
-            self.cancel_event.set()
-            self.executor.shutdown(wait=False, cancel_futures=True)
-            return super().Destroy()
+            try:
+                if self.cancel_event is not None:
+                    self.cancel_event.set()
+            finally:
+                try:
+                    if self.executor is not None:
+                        self.executor.shutdown(wait=False, cancel_futures=True)
+                finally:
+                    native_result = super().Destroy()
+            return native_result
 
     return OcrOptionsDialog()
