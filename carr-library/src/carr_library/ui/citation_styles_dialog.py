@@ -21,17 +21,35 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
         def __init__(self):
             super().__init__(parent, title=t('Citation styles and bibliography'), size=(860, 800),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            self.pending = None
+            self.alive = True
+            self.cancelled = threading.Event()
+            self.owns_executor = executor is None
+            self.executor = None
+            self._disposed = False
+            try:
+                self.executor = executor if executor is not None else ThreadPoolExecutor(
+                    max_workers=1, thread_name_prefix='csl-preview')
+                self._build()
+            except BaseException:
+                # The caller cannot destroy a dialog whose constructor failed.
+                try:
+                    self._dispose()
+                except Exception:
+                    pass
+                try:
+                    self.Destroy()
+                except Exception:
+                    pass
+                raise
+
+        def _build(self):
             self.SetName(t('Citation styles and bibliography'))
             self.workbench = BibliographyWorkbench(controller)
             self.selected_identity = selected_identity
             self.styles = available_styles()
             self.custom_style = None
             self.preview = None
-            self.pending = None
-            self.alive = True
-            self.cancelled = threading.Event()
-            self.owns_executor = executor is None
-            self.executor = executor or ThreadPoolExecutor(max_workers=1, thread_name_prefix='csl-preview')
             layout = wx.BoxSizer(wx.VERTICAL)
             explanation = wx.StaticText(self, label=t(METADATA_NOTICE))
             explanation.Wrap(790)
@@ -131,6 +149,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 control.Enable(not pending and self.preview is not None)
 
         def on_options_changed(self, event=None):
+            if not self.alive:
+                return
             self.cancelled.set()
             if self.pending is not None:
                 self.pending.cancel()
@@ -141,7 +161,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             self.report('Options changed. Preview again before copying or exporting.', focus=False)
 
         def on_load_style(self, event=None):
-            if self.pending is not None:
+            if not self.alive or self.pending is not None:
                 return
             try:
                 chooser = wx.FileDialog(self, t('Open a custom CSL style'),
@@ -150,9 +170,13 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 try:
                     if chooser.ShowModal() != wx.ID_OK:
                         return
+                    if not self.alive or self.pending is not None:
+                        return
                     custom = load_style_file(chooser.GetPath())
                 finally:
                     chooser.Destroy()
+                if not self.alive or self.pending is not None:
+                    return
                 label = t('Custom: {title}', title=custom.info.title)
                 if self.custom_style is None:
                     self.style_choice.Append(label)
@@ -167,7 +191,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 self.report(t('Custom style not loaded: {error}', error=t(str(exc))))
 
         def on_preview(self, event=None):
-            if self.pending is not None:
+            if not self.alive or self.pending is not None:
                 return
             try:
                 style_index = self.style_choice.GetSelection()
@@ -220,6 +244,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             self.controls(pending=False)
 
         def on_copy(self, part):
+            if not self.alive or self.pending is not None:
+                return
             try:
                 content = self.workbench.copy_text(self.preview, part=part)
                 if not wx.TheClipboard.Open():
@@ -234,7 +260,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 self.report(t('Text not copied: {error}', error=t(str(exc))))
 
         def on_word(self, event=None):
-            if self.pending is not None:
+            if not self.alive or self.pending is not None:
                 return
             dialog = None
             try:
@@ -276,7 +302,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                     dialog.Destroy()
 
         def on_regenerate(self, event=None):
-            if self.pending is not None:
+            if not self.alive or self.pending is not None:
                 return
             try:
                 question = wx.MessageDialog(self,
@@ -289,6 +315,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                         return
                 finally:
                     question.Destroy()
+                if not self.alive or self.pending is not None:
+                    return
                 picker = wx.FileDialog(self, t('Open a saved citation document'),
                     wildcard=t('Word document (*.docx)|*.docx'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
                 try:
@@ -297,6 +325,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                     source = picker.GetPath()
                 finally:
                     picker.Destroy()
+                if not self.alive or self.pending is not None:
+                    return
                 chooser = wx.FileDialog(self, t('Save regenerated document to a NEW file'),
                     defaultFile='regenerated-citations.docx',
                     wildcard=t('Word document (*.docx)|*.docx'), style=wx.FD_SAVE)
@@ -306,6 +336,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                     destination = chooser.GetPath()
                 finally:
                     chooser.Destroy()
+                if not self.alive or self.pending is not None:
+                    return
                 approval = capture_export_destination(destination, private_root=controller.library.root)
                 if not approval.require_absent:
                     raise FileExistsError('Choose a new filename; regeneration never replaces an existing document.')
@@ -337,10 +369,11 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             self.controls(pending=False)
 
         def on_export(self, event=None):
-            if self.pending is not None:
+            if not self.alive or self.pending is not None:
                 return
             try:
-                self.workbench.check(self.preview)
+                selected = self.preview
+                self.workbench.check(selected)
                 choice = wx.SingleChoiceDialog(self, t('Choose the bibliography file format.'),
                     t('Export bibliography'), [t(label) for _, label, _ in EXPORT_FORMATS])
                 try:
@@ -352,6 +385,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                     format, label, extension = EXPORT_FORMATS[index]
                 finally:
                     choice.Destroy()
+                if not self.alive or self.pending is not None or self.preview is not selected:
+                    return
                 chooser = wx.FileDialog(self, t('Save formatted bibliography'),
                     defaultFile='bibliography.' + extension,
                     wildcard=f'{t(label)} (*.{extension})|*.{extension}',
@@ -362,6 +397,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                     destination = chooser.GetPath()
                 finally:
                     chooser.Destroy()
+                if not self.alive or self.pending is not None or self.preview is not selected:
+                    return
                 # Bind the exact file before showing our overwrite question.
                 # A picker prompt cannot carry its file identity into the
                 # asynchronous render, and a new path needs no-clobber.
@@ -377,10 +414,12 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                             return
                     finally:
                         question.Destroy()
+                if not self.alive or self.pending is not None or self.preview is not selected:
+                    return
                 self.cancelled = threading.Event()
                 self.controls(pending=True)
                 self.report('Preparing the bibliography file locally. Close cancels an unfinished export.', focus=False)
-                future = self.executor.submit(self.workbench.export, self.preview, destination,
+                future = self.executor.submit(self.workbench.export, selected, destination,
                     format=format, cancelled=self.cancelled.is_set,
                     require_absent=approval.require_absent, approval=approval, return_receipt=True)
                 self.pending = future
@@ -404,24 +443,37 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 self.report(t('Bibliography not exported: {error}', error=t(str(exc))))
             self.controls(pending=False)
 
-        def on_close(self, event=None):
+        def _dispose(self):
+            if self._disposed:
+                return
+            self._disposed = True
+            self.alive = False
             self.cancelled.set()
-            if self.pending is not None:
-                self.pending.cancel()
-            if self.IsModal():
-                self.EndModal(wx.ID_CANCEL)
-            else:
-                self.SetReturnCode(wx.ID_CANCEL)
-                self.Hide()
+            pending, self.pending = self.pending, None
+            try:
+                if pending is not None:
+                    pending.cancel()
+            finally:
+                if self.owns_executor and self.executor is not None:
+                    self.executor.shutdown(wait=False, cancel_futures=True)
+
+        def on_close(self, event=None):
+            if not self.alive:
+                return
+            try:
+                self._dispose()
+            finally:
+                if self.IsModal() and self.IsShown():
+                    self.EndModal(wx.ID_CANCEL)
+                else:
+                    self.SetReturnCode(wx.ID_CANCEL)
+                    self.Hide()
 
         def on_destroy(self, event):
-            if event.GetEventObject() is self:
-                self.alive = False
-                self.cancelled.set()
-                if self.pending is not None:
-                    self.pending.cancel()
-                if self.owns_executor:
-                    self.executor.shutdown(wait=False, cancel_futures=True)
-            event.Skip()
+            try:
+                if event.GetEventObject() is self:
+                    self._dispose()
+            finally:
+                event.Skip()
 
     return CitationStylesDialog()
