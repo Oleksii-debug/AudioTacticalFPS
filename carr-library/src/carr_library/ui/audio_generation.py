@@ -157,7 +157,8 @@ def show_generation(studio):
             broker = controller._resource_broker(cancelled=stopped)
             if stopped():
                 raise InterruptedError('Local audio generation cancelled.')
-            request = generation_request(duration, target.parent, broker.limits, music_device=device)
+            request = generation_request(duration, target.parent, broker.limits, music_device=device,
+                                         sound_cue=(name, seed) if sound else None)
             if stopped():
                 raise InterruptedError('Local audio generation cancelled.')
             with broker.reserve(request, operation_id='studio-generation:' + uuid4().hex, cancelled=stopped) as lease:
