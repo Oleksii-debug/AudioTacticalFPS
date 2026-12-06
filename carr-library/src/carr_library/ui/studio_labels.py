@@ -379,6 +379,7 @@ _UK = {
     'Apply sleep timer': 'Застосувати таймер сну',
     'Read playback controls': 'Прочитати параметри відтворення',
     'Rendered chapters and scene markers': 'Готові глави та маркери сцени',
+    'Marker: {title}': 'Маркер: {title}',
     'Playback chapters and segments': 'Глави й сегменти відтворення',
     'Go to selected segment': 'Перейти до вибраного сегмента',
     'Previous segment': 'Попередній сегмент', 'Next segment': 'Наступний сегмент',
