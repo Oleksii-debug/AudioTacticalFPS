@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   prepare-owner:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/ops/b0db-source-control-recovery-f8bb-20261206' && github.run_attempt == 1 && github.event.before == '2529b40095aa774cb9163d0632c048a94b9c06da'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/ops/b0db-source-control-recovery-f8bb-20261206' && github.run_attempt == 1 && github.event.before == 'caada5acf16fb9a9b6df1d41596d00e32571d771'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -37,7 +37,6 @@ jobs:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
-      B0DB_WORK: ${{ runner.temp }}/b0db-f8bb-recovery
       B0DB_HELPER: ${{ github.workspace }}/control/docs/release/evidence/2026-12-06-f8bb-cloud-recovery/recover_owner_preparation.py
     steps:
       - name: Checkout the exact recovery control
@@ -66,6 +65,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          B0DB_WORK="$RUNNER_TEMP/b0db-f8bb-recovery"
           git -C "$GITHUB_WORKSPACE/source" remote set-url origin https://github.com/Oleksii-debug/AudioTacticalFPS.git
           python -I -B "$B0DB_HELPER" prepare --source-checkout "$GITHUB_WORKSPACE/source" --work "$B0DB_WORK" --python "$(command -v python)"
       - name: Install and retain the collection environment
@@ -73,6 +73,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          B0DB_WORK="$RUNNER_TEMP/b0db-f8bb-recovery"
           mkdir -p "$B0DB_WORK/evidence"
           {
             python -m pip install -r "$B0DB_WORK/collection-requirements.txt"
@@ -86,12 +87,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          B0DB_WORK="$RUNNER_TEMP/b0db-f8bb-recovery"
           python -I -B "$B0DB_HELPER" execute --source-checkout "$GITHUB_WORKSPACE/source" --work "$B0DB_WORK" --python "$(command -v python)"
       - name: Retain original evidence on success or failure
         if: always()
         shell: bash
         run: |
           set -euo pipefail
+          B0DB_WORK="$RUNNER_TEMP/b0db-f8bb-recovery"
           if [[ -f "$B0DB_HELPER" ]]; then
             python -I -B "$B0DB_HELPER" finalize --source-checkout "$GITHUB_WORKSPACE/source" --work "$B0DB_WORK" --python "$(command -v python)"
           fi
