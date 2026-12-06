@@ -85,3 +85,20 @@ def matches_command(language, command, shortcut, query):
     return any(needle in value.casefold() for value in
                (command.label, command_label(language, command),
                 command_label('uk', command), shortcut))
+
+
+# Translate only application-owned prefixes; keep exception diagnostics verbatim.
+_NOTICE_UK = {
+    "Keyboard settings could not be loaded. Default shortcuts are active. The existing file was kept. Open Options, Keyboard shortcuts to repair it. ": "Не вдалося завантажити налаштування клавіатури. Діють типові скорочення. Наявний файл збережено. Для виправлення відкрийте Параметри, Клавіатурні скорочення. ",
+    "Some keyboard settings conflict with newly installed commands. Safe defaults are active; conflicting defaults are unassigned. The saved file was kept. Review Options, Keyboard shortcuts. ": "Деякі налаштування клавіатури конфліктують із новими командами. Діють безпечні типові скорочення; конфліктні типові скорочення не призначено. Збережений файл не змінено. Перевірте Параметри, Клавіатурні скорочення. ",
+    "The canonical keyboard preferences were kept unchanged. Review Options, Keyboard shortcuts before using them. ": "Канонічні налаштування клавіатури залишено без змін. Перед використанням перевірте Параметри, Клавіатурні скорочення. ",
+    "The older keyboard preferences were kept unchanged. Review Options, Keyboard shortcuts before using them. ": "Попередні налаштування клавіатури залишено без змін. Перед використанням перевірте Параметри, Клавіатурні скорочення. ",
+}
+
+
+def localize_load_notice(language, notice):
+    if language == 'uk':
+        for prefix, translated in _NOTICE_UK.items():
+            if notice.startswith(prefix):
+                return translated + notice[len(prefix):]
+    return notice
