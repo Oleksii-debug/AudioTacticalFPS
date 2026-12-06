@@ -677,6 +677,58 @@ def _acestep_required_json(manifest, relative, inventory, cancelled, *, max_byte
     return value
 
 
+def _acestep_bpe_fallback(manifest, prefix, inventory, cancelled):
+    """Check the text BPE fallback before invoking the reviewed tokenizer."""
+    vocab = _acestep_required_json(manifest, prefix + 'vocab.json', inventory, cancelled,
+                                   max_bytes=16 * 1024**2)
+    for token, index in vocab.items():
+        if cancelled():
+            raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+        if not token or type(index) is not int or index < 0:
+            raise ModelManifestError('ACE-Step tokenizer vocab.json requires nonempty tokens and nonnegative integer IDs.')
+    merges = prefix + 'merges.txt'
+    if cancelled():
+        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+    if merges not in inventory:
+        raise ModelManifestError('ACE-Step tokenizer requires tokenizer.json or vocab.json and merges.txt.')
+    # Interpret precisely the bytes whose digest is compared to the inventory.
+    # Do not validate a second unbound read after hashing the path.
+    from .jobs import verified_reader
+    maximum = 16 * 1024**2
+    try:
+        asset = manifest.asset(merges)
+        if not asset.is_file() or not 0 < asset.stat().st_size <= maximum:
+            raise ValueError('Invalid BPE merges size.')
+        with verified_reader(asset) as stream:
+            raw = stream.read(maximum + 1)
+        if not 0 < len(raw) <= maximum:
+            raise ValueError('Invalid BPE merges size.')
+    except InterruptedError:
+        raise
+    except (ValueError, OSError, RuntimeError) as exc:
+        raise ModelManifestError('ACE-Step tokenizer merges.txt is invalid.') from exc
+    if cancelled():
+        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+    if hashlib.sha256(raw).hexdigest() != inventory[merges]:
+        raise ModelManifestError('ACE-Step tokenizer merges.txt changed after verification.')
+    try:
+        lines = raw.decode('utf-8').split('\n')
+    except UnicodeError as exc:
+        raise ModelManifestError('ACE-Step tokenizer merges.txt is not UTF-8.') from exc
+    pairs = 0
+    for line_number, line in enumerate(lines):
+        if cancelled():
+            raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+        line = line.rstrip('\r')
+        if not line.strip() or (line_number == 0 and line.startswith('#version:')):
+            continue
+        if '\x00' in line or len(line.split()) != 2:
+            raise ModelManifestError('ACE-Step tokenizer merges.txt requires two tokens per merge.')
+        pairs += 1
+    if not pairs:
+        raise ModelManifestError('ACE-Step tokenizer merges.txt requires at least one merge.')
+
+
 def _acestep_configuration(manifest, selected, cancelled):
     inventory = dict(manifest.files)
     for component in ('vae', 'Qwen3-Embedding-0.6B', selected):
@@ -693,24 +745,7 @@ def _acestep_configuration(manifest, selected, cancelled):
         if not isinstance(tokenizer.get('model'), dict) or not tokenizer['model']:
             raise ModelManifestError('ACE-Step tokenizer.json requires a nonempty model object.')
     else:
-        _acestep_required_json(manifest, prefix + 'vocab.json', inventory, cancelled,
-                               max_bytes=16 * 1024**2)
-        merges = prefix + 'merges.txt'
-        if cancelled():
-            raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
-        if merges not in inventory:
-            raise ModelManifestError('ACE-Step tokenizer requires tokenizer.json or vocab.json and merges.txt.')
-        try:
-            asset = manifest.asset(merges)
-            if not asset.is_file() or asset.stat().st_size == 0:
-                raise ModelManifestError('Empty BPE merges.')
-            digest = digest_file(asset, cancelled=cancelled, max_bytes=16 * 1024**2)
-        except InterruptedError:
-            raise
-        except (ValueError, OSError) as exc:
-            raise ModelManifestError('ACE-Step tokenizer merges.txt is invalid.') from exc
-        if digest != inventory[merges]:
-            raise ModelManifestError('ACE-Step tokenizer merges.txt changed after verification.')
+        _acestep_bpe_fallback(manifest, prefix, inventory, cancelled)
     if cancelled():
         raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
 
