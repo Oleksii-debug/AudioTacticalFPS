@@ -1,0 +1,99 @@
+name: RES-14 exact product receiver privacy source qualification
+on:
+  push:
+    branches: ['resonance/res14-receiver-2204-privacy-20261206']
+    paths:
+      - '.github/workflows/res14-2204-receiver-privacy-source.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: candidate/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTEST_ADDOPTS: '-o xfail_strict=true'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'd7e9955f215777ad15e674edfda59ff6986d867f'
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'a75d5a9e61a64dac189e87b37ea0e0182de7041f'
+          path: evidence
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Apply exact reviewed receiver patches without changing any branch
+        working-directory: candidate
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'd7e9955f215777ad15e674edfda59ff6986d867f'
+          test -z "$(git status --porcelain)"
+          test "$(git -C ../evidence rev-parse HEAD)" = 'a75d5a9e61a64dac189e87b37ea0e0182de7041f'
+          patches=../evidence/carr-library/docs/acceptance/res14-2204-receiver-20261206
+          git apply --check "$patches/01-runtime.patch" "$patches/02-regressions.patch" "$patches/03-ci.patch"
+          git apply --index "$patches/01-runtime.patch" "$patches/02-regressions.patch" "$patches/03-ci.patch"
+          git diff --cached --check
+          git diff --cached --stat
+          test "$(git diff --cached --name-only | wc -l | tr -d '[:space:]')" = '13'
+          git write-tree
+      - name: Acquire source test dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res14-receiver-results
+          git rev-parse HEAD | tee res14-receiver-results/base.txt
+          git write-tree | tee res14-receiver-results/projected-tree.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'], *project['optional-dependencies']['test']])
+          for spec in project['optional-dependencies']['trusted-client']:
+              name, version = spec.split('==')
+              assert m.version(name) == version
+          try:
+              m.distribution(project['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification requires the application not be installed.')
+          PY
+          python -m pip check
+      - name: Strict offline privacy, migration and maintenance regression
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 tests/security/test_academic_managed_migration.py tests/security/test_managed_maintenance_entry.py tests/security/test_res14_cli_privacy.py tests/security/test_res14_managed_cli_privacy.py tests/security/test_schema_transition_health.py tests/security/test_res14_update_admission.py tests/security/test_res14_populated_update_recovery.py tests/security/test_managed_academic_migration.py 2>&1 | tee res14-receiver-results/offline.txt
+      - name: Existing synthetic TLS loopback qualification
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --allow-loopback --jobs 1 tests/security/test_update_https.py 2>&1 | tee res14-receiver-results/tls.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-2204-privacy-${{ matrix.os }}-${{ github.sha }}
+          path: candidate/carr-library/res14-receiver-results/
+          if-no-files-found: warn
+          retention-days: 7
