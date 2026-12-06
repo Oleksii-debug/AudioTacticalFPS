@@ -106,3 +106,41 @@ def test_worker_rejects_nonstress_change_in_decomposed_word(dictionary):
 def test_orphan_combining_marks_are_not_ukrainian_words():
     assert mod.WORD.search("cafe\u0300\u0308") is None
     assert mod.WORD.search("\u0308" * 24000) is None
+
+
+@pytest.mark.parametrize('original,proposed', [
+    ('abcслово', 'abcсло́во'), ('словоXYZ', 'сло́воXYZ'),
+    ('42слово', '42сло́во'), ('слово42', 'сло́во42'),
+    ('x_слово', 'x_сло́во'), ('слово_2', 'сло́во_2'),
+    ('foo-слово', 'foo-сло́во'), ('слово-bar', 'сло́во-bar'),
+    ('ыслово', 'ысло́во'), ('словоы', 'сло́воы'),
+    ('xʼслово', 'xʼсло́во'), ('слово’x', 'сло́во’x'),
+    ('x-слово-їжак', 'x-сло́во-їжак'),
+])
+def test_mixed_lexical_token_is_not_stressed(dictionary, original, proposed):
+    assert mod.WORD.search(original) is None
+    with pytest.raises(ValueError, match='outside a complete Ukrainian word'):
+        mod.validate_stress_result(original, proposed)
+    p = subprocess.run([sys.executable, '-I', '-S', '-B', '-X', 'utf8',
+                        '-c', mod._WORKER, str(dictionary), mod.WORD.pattern],
+                       input=json.dumps(original, ensure_ascii=False).encode(),
+                       capture_output=True, timeout=5)
+    assert p.returncode == 0, p.stderr
+    assert json.loads(p.stdout) == original
+
+
+@pytest.mark.parametrize('text,expected', [
+    ('abcслово, слово!', 'abcслово, сло́во!'),
+    ('«слово»', '«сло́во»'),
+    ("'слово'", "'сло́во'"),
+    ('слово / слово', 'сло́во / сло́во'),
+    ('Hello 42: слово!', 'Hello 42: сло́во!'),
+])
+def test_independent_ukrainian_words_remain_eligible(dictionary, text, expected):
+    p = subprocess.run([sys.executable, '-I', '-S', '-B', '-X', 'utf8',
+                        '-c', mod._WORKER, str(dictionary), mod.WORD.pattern],
+                       input=json.dumps(text, ensure_ascii=False).encode(),
+                       capture_output=True, timeout=5)
+    assert p.returncode == 0, p.stderr
+    assert json.loads(p.stdout) == expected
+    assert mod.validate_stress_result(text, expected) == expected
