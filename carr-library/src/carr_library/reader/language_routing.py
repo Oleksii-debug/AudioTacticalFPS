@@ -45,6 +45,9 @@ def _ranker():
     return rank_with_recovery
 
 
+# Keep eviction independent of the classifier-call test seam.
+_clear_ranker_cache = _ranker.cache_clear
+
 def _rank_entry(entry):
     if not isinstance(entry, (tuple, list)) or len(entry) != 2:
         raise ValueError(_INVALID_RANKING)
@@ -76,6 +79,16 @@ def detect_language(text):
     except Exception as exc:
         raise ValueError('The local language identifier could not analyze the reading text. '
                          'Use an explicitly selected voice to continue reading.') from exc
+    try:
+        return _validated_language(ranked)
+    except ValueError:
+        # Invalid protocol data is also a failed classifier instance, not
+        # ambiguity. Retry only on a later explicit reading request.
+        _clear_ranker_cache()
+        raise
+
+
+def _validated_language(ranked):
     # The unfiltered local classifier always has multiple candidate languages.
     # A missing/invalid ranking is a component failure, not linguistic ambiguity.
     # There are only 26**2 + 26**3 distinct admitted language codes.
