@@ -34,7 +34,7 @@ def historical_loader(db, workspace, attest_text):
         if type(verified) is not int or verified not in (0, 1):
             raise ValueError('invalid label state')
         actual_id = Identity(w,e,asset,rev)
-        actual_loc = Locator('physical_page',physical,printed,bool(verified)) if physical is not None else Locator('logical_segment',ordinal,printed,bool(verified))
+        actual_loc = Locator.from_persisted('physical_page',physical,printed,bool(verified)) if physical is not None else Locator.from_persisted('logical_segment',ordinal,printed,bool(verified))
         if actual_id != identity or actual_loc != locator:
             raise ValueError('source locator drift')
         if digest(raw) != stored_digest:

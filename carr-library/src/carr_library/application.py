@@ -987,8 +987,11 @@ class LibraryApp:
         if sha256(row['raw'].encode('utf-8')).hexdigest() != row['digest']:
             raise ValueError('The stored source text has been damaged.')
         identity = Identity(workspace, selected.edition, row['asset'], revision)
-        locator = (Locator('physical_page', row['physical'], row['printed'], bool(row['verified']))
-                   if row['physical'] is not None else Locator('logical_segment', row['ordinal']))
+        if type(row['verified']) is not int or row['verified'] not in (0, 1):
+            raise ValueError('Invalid stored source label state.')
+        physical = row['physical']
+        locator = Locator.from_persisted('physical_page' if physical is not None else 'logical_segment',
+            physical if physical is not None else row['ordinal'], row['printed'], bool(row['verified']))
         meta = db.execute('SELECT author,title,volume,edition_label FROM source_metadata '
             'WHERE workspace=? AND edition=? AND revision=?', (workspace, selected.edition, revision)).fetchone()
         if meta is None:

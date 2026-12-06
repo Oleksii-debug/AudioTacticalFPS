@@ -300,8 +300,8 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                         or len(raw) > _MAX_SCOPE_CHARS
                         or not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest)):
                     raise ValueError('invalid active source locator or digest')
-                # The same authoritative page-label boundary as citation export.
-                Locator('logical_segment' if physical is None else 'physical_page',
+                # Rehydrate the source identity; project only current authority.
+                locator = Locator.from_persisted('logical_segment' if physical is None else 'physical_page',
                         ordinal if physical is None else physical, printed, bool(verified))
                 if page_id in seen_page_ids:
                     raise ValueError('duplicate active page')
@@ -314,7 +314,8 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                 # Nonempty pages are hashed exactly once by search(), after it
                 # admits the complete structural scope and checks cancellation.
                 key = str(page_id)
-                metadata[key] = (page_id, asset, printed if verified else None, bool(verified))
+                metadata[key] = (page_id, asset, printed if locator.has_verified_printed_label else None,
+                                 locator.has_verified_printed_label)
                 passage = Passage(ws, allowed[edition], edition, revision, key, physical,
                                   0, len(raw), raw, digest, ordinal if physical is None else None)
                 try:

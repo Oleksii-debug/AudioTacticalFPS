@@ -341,7 +341,7 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
                     or not isinstance(asset, str) or not re.fullmatch('[0-9a-f]{64}', asset)
                     or not isinstance(raw, str) or '\x00' in raw):
                 raise ValueError('Invalid active semantic source identity or digest.')
-            Locator('logical_segment' if physical is None else 'physical_page',
+            locator = Locator.from_persisted('logical_segment' if physical is None else 'physical_page',
                     ordinal if physical is None else physical, printed, bool(verified))
             if page_id in seen_page_ids:
                 raise ValueError('Duplicate active semantic page identity.')
@@ -357,7 +357,8 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
                 too_many = True
                 continue
             key = str(page_id)
-            metadata[key] = page_id, asset, printed if verified else None, bool(verified)
+            metadata[key] = (page_id, asset, printed if locator.has_verified_printed_label else None,
+                             locator.has_verified_printed_label)
             passages.append(Passage(ws, allowed[edition], edition, revision, key, physical,
                                     0, len(raw), raw, raw_hash, ordinal if physical is None else None))
     except BaseException as exc:

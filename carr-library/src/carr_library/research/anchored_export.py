@@ -90,7 +90,7 @@ def export_saved(workspace, topic, rows, load_page, *, format='text', title='Res
                 raw_text_sha256=anchor.raw_sha256, kind=loc.kind,
                 physical_index=loc.index if loc.kind == 'physical_page' else None,
                 segment_index=loc.index if loc.kind == 'logical_segment' else None,
-                printed_label=loc.printed, printed_label_verified=loc.verified,
+                printed_label=loc.printed, printed_label_verified=loc.has_verified_printed_label,
                 raw_text=raw, start=anchor.start, end=anchor.end, quote=anchor.quote,
                 title=meta.title, author=meta.author or '', edition=meta.edition or '',
                 volume=meta.volume or '', verified=True, note=row.note,
