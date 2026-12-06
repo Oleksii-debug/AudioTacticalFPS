@@ -372,11 +372,11 @@ def _check_rf64_wave_data_extent(stream, end, ds64_size, data_size, *, cancelled
             return
         name, size = header[:4], int.from_bytes(header[4:], 'little')
         if name == b'data':
-            if size == 0xffffffff:
-                size = data_size
-            if size in (0, 0xffffffffffffffff):
-                return  # Preserve the unknown streaming-length policy.
-            if stream.tell() + size > end:
+            # FFmpeg uses ds64 even when the 32-bit data header is finite.
+            # Neither finite declaration may exceed the retained file extent.
+            raw_extent = 0 if size == 0xffffffff else size
+            ds_extent = 0 if data_size == 0xffffffffffffffff else data_size
+            if stream.tell() + max(raw_extent, ds_extent) > end:
                 raise AudioError('Local audio worker failed: declared WAVE chunk is truncated.')
             return
         if size == 0xffffffff:
