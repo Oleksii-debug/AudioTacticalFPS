@@ -105,6 +105,12 @@ def run(output):
                 return super().Destroy()
 
         class TrackedChoice(original_choice):
+            def Bind(self, *args, **kwargs):
+                # The clip editor binds its choice/button controls, not the dialog.
+                if scenario == 'Bind':
+                    raise fault
+                return super().Bind(*args, **kwargs)
+
             def SetFocus(self):
                 if scenario == 'SetFocus':
                     raise fault
