@@ -77,8 +77,14 @@ class FilePdfIngest(RuntimeBoundIngest):
         if (saved['ordinal'] != ordinal or ordinal > row['count'] or not isinstance(raw, str)
                 or len(raw.encode('utf-8')) > MAX_RECORD_BYTES or digest(raw) != saved['digest']):
             raise IngestError('file-backed PDF checkpoint integrity failure')
-        value = json.loads(raw)
-        if (type(value) is not dict or set(value) != _RECORD_KEYS or canonical(value) != raw
+        try:
+            value = json.loads(raw)
+            if json.dumps(value, sort_keys=True, ensure_ascii=False,
+                          separators=(',', ':'), allow_nan=False) != raw:
+                raise ValueError('noncanonical checkpoint')
+        except (ValueError, RecursionError, UnicodeError) as exc:
+            raise IngestError('invalid file-backed PDF checkpoint JSON') from exc
+        if (type(value) is not dict or set(value) != _RECORD_KEYS
                 or type(value['physical_index']) is not int or value['physical_index'] != ordinal
                 or value['printed_label'] is not None
                 or value['printed_label_verified'] is not False

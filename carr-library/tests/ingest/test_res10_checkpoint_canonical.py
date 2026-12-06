@@ -114,3 +114,68 @@ def test_physical_index_must_be_actual_int(journal, value):
     insert(ingest, canonical(record))
     with pytest.raises(IngestError, match='locator mismatch'):
         validate(ingest)
+
+
+# The large-source routes have independent streaming validators. Their
+# persisted representations must enforce the same strict identity.
+@pytest.mark.parametrize('field', ['blocks', 'warnings', 'provenance'])
+@pytest.mark.parametrize('number', [float('nan'), float('inf'), -float('inf')])
+def test_file_pdf_nonfinite_checkpoint(field, number):
+    from carr_library.ingest.file_pdf_ingest import FilePdfIngest
+    asset = digest('synthetic')
+    record = dict(physical_index=1, printed_label=None, printed_label_verified=False,
+                  raw_text='Ґанок č e\u0301', status='candidate', blocks=[], warnings=[],
+                  provenance=dict(asset_sha256=asset, method='native'))
+    if field == 'provenance':
+        record[field]['confidence'] = number
+    else:
+        record[field].append({'confidence': number})
+    raw = canonical(record)
+    saved = dict(ordinal=1, payload=raw, digest=digest(raw))
+    validator = FilePdfIngest.__new__(FilePdfIngest)
+    with pytest.raises(IngestError, match='invalid file-backed PDF checkpoint JSON'):
+        validator._record(saved, dict(count=1, asset=asset), 1)
+
+
+def test_file_pdf_finite_unicode_checkpoint():
+    from carr_library.ingest.file_pdf_ingest import FilePdfIngest
+    asset = digest('synthetic')
+    record = dict(physical_index=1, printed_label=None, printed_label_verified=False,
+                  raw_text='Ґанок č e\u0301', status='candidate', blocks=[], warnings=[],
+                  provenance=dict(asset_sha256=asset, method='native', confidence=0.75))
+    raw = canonical(record)
+    validator = FilePdfIngest.__new__(FilePdfIngest)
+    assert validator._record(dict(ordinal=1, payload=raw, digest=digest(raw)),
+                             dict(count=1, asset=asset), 1) == record
+
+
+@pytest.mark.parametrize('field,value', [
+    ('printed_label_verified', 0), ('printed_label_verified', 0.0),
+    ('field', True), ('field', 1.0), ('offset', False), ('offset', 0.0),
+])
+def test_streamed_checkpoint_rejects_numeric_type_alias(field, value):
+    from carr_library.ingest.streamed_ingest import checkpoint, checked_checkpoint
+    from carr_library.ingest.streamed_text import Fragment, FragmentIdentity
+    asset = digest('synthetic')
+    text = 'Ґанок č e\u0301'
+    identity = FragmentIdentity(digest(text), len(text), 1, 0)
+    record = checkpoint(Fragment(text, 1, 0), asset)
+    if field == 'printed_label_verified':
+        record[field] = value
+    else:
+        record['provenance'][field] = value
+    raw = canonical(record)
+    with pytest.raises(IngestError, match='differs from exact original bytes'):
+        checked_checkpoint(dict(ordinal=1, payload=raw, digest=digest(raw)), asset, identity, 1)
+
+
+def test_streamed_checkpoint_accepts_exact_unicode_identity():
+    from carr_library.ingest.streamed_ingest import checkpoint, checked_checkpoint
+    from carr_library.ingest.streamed_text import Fragment, FragmentIdentity
+    asset = digest('synthetic')
+    text = 'Ґанок č e\u0301'
+    identity = FragmentIdentity(digest(text), len(text), 1, 0)
+    record = checkpoint(Fragment(text, 1, 0), asset)
+    raw = canonical(record)
+    assert checked_checkpoint(dict(ordinal=1, payload=raw, digest=digest(raw)),
+                              asset, identity, 1) == record
