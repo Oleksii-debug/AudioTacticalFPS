@@ -342,6 +342,46 @@ def test_cancellation_reaches_real_worker_and_keeps_main_frame_available(state):
     assert PASSWORD not in '\n'.join(state.view.messages)
 
 
+@pytest.mark.parametrize('operation', ['publish', 'inspect', 'restore'])
+@pytest.mark.parametrize('signal', ['stop', 'library-change', 'closed'])
+def test_all_snapshot_routes_forward_the_pure_controller_scope_query(state, operation, signal):
+    if operation == 'publish':
+        state.controller.refresh(state.folder)
+        finish(state)
+    elif operation == 'restore':
+        verify(state)
+    executor = defer(state)
+    checks = []
+
+    def observe(name, values):
+        assert name == operation
+        pure = values['content_cancelled']
+        assert pure.__self__ is state.controller
+        assert pure.__func__ is type(state.controller)._cancelled
+        assert not pure() and not values['cancelled']()
+        if signal == 'stop':
+            state.controller.cancel_event.set()
+        elif signal == 'library-change':
+            state.frame.library = object()
+        else:
+            state.controller.alive = False
+        assert pure() and values['cancelled']()
+        checks.append((name, signal))
+        raise InterruptedError('Synthetic pure snapshot Stop')
+
+    state.service.on_call = observe
+    if operation == 'publish':
+        state.controller.publish(state.folder, 'Retained scope', confirmed=True)
+    elif operation == 'inspect':
+        state.controller.verify(state.folder, TOKEN)
+    else:
+        state.controller.restore(state.folder, TOKEN, state.destination, confirmed=True)
+    executor.run()
+    finish(state)
+    assert checks == [(operation, signal)]
+    assert not state.destination.exists()
+
+
 def test_late_cancel_after_verification_does_not_publish_preview(state):
     executor = defer(state)
     state.controller.verify(state.folder, TOKEN)

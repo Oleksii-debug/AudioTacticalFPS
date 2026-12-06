@@ -1,0 +1,88 @@
+............FFFFFFFFFFFF......                                           [100%]
+=================================== FAILURES ===================================
+_ test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-ordinary] _
+tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed
+_ test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-streamed] _
+tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed
+_ test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-file-pdf] _
+tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed
+_ test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-ordinary] _
+tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed
+_ test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-streamed] _
+tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed
+_ test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-file-pdf] _
+tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed
+_ test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-ordinary] _
+tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed
+_ test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-streamed] _
+tests/ingest/test_res12_catalog_commit_ack.py:162: in test_catalog_commit_ack_preserves_durable_outcome
+    assert caught is primary
+E   AssertionError: assert None is InterruptedError('injected catalog acknowledgement')
+_ test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-file-pdf] _
+tests/ingest/test_res12_catalog_commit_ack.py:162: in test_catalog_commit_ack_preserves_durable_outcome
+    assert caught is primary
+E   AssertionError: assert None is InterruptedError('injected catalog acknowledgement')
+_ test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-ordinary] _
+tests/ingest/test_res12_catalog_commit_ack.py:163: in test_catalog_commit_ack_preserves_durable_outcome
+    assert ingest.inspect('A', job)['state'] == expected
+E   AssertionError: assert 'failed' == 'complete'
+E     
+E     - complete
+E     + failed
+_ test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-streamed] _
+tests/ingest/test_res12_catalog_commit_ack.py:162: in test_catalog_commit_ack_preserves_durable_outcome
+    assert caught is primary
+E   AssertionError: assert None is InterruptedError('injected catalog acknowledgement')
+_ test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-file-pdf] _
+tests/ingest/test_res12_catalog_commit_ack.py:162: in test_catalog_commit_ack_preserves_durable_outcome
+    assert caught is primary
+E   AssertionError: assert None is InterruptedError('injected catalog acknowledgement')
+=========================== short test summary info ============================
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-ordinary]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-streamed]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_commit_ack_preserves_durable_outcome[after-io-storage-file-pdf]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-ordinary]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-streamed]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_commit_ack_preserves_durable_outcome[after-io-catalog-file-pdf]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-ordinary]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-streamed]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_commit_ack_preserves_durable_outcome[after-stop-storage-file-pdf]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-ordinary]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-streamed]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_commit_ack_preserves_durable_outcome[after-stop-catalog-file-pdf]
+12 failed, 18 passed in 4.89s

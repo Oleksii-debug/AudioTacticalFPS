@@ -44,6 +44,11 @@ def test_backup_localizes_without_changing_path_or_job(monkeypatch, locale, acce
                                Destroy=lambda: calls.append(("destroy",)))
     def service(src, dst, **kw):
         calls.append(("service", src, dst, kw["project_dir"]))
+        assert kw["cancelled"] == kw["content_cancelled"] == ui.cancelled.is_set
+        assert not kw["content_cancelled"]()
+        ui.cancelled.set()
+        assert kw["content_cancelled"]()
+        ui.cancelled.clear()
         return {"snapshot": dst, "files": 7, "bytes": 42}
     monkeypatch.setattr(backup, "backup_project", service)
     def run(label, action, done):

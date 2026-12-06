@@ -275,8 +275,8 @@ class ClipEditor:
             expected_sha256=expected_sha256, disk_budget_bytes=self.plan.disk_budget_bytes,
             validate_pcm=validate_pcm)
 
-    def _copy(self, clip, *, cancelled):
-        path, stamp, _ = self._retained(clip, cancelled=cancelled)
+    def _copy(self, clip, *, cancelled, readers=None):
+        path, stamp, _ = self._retained(clip, cancelled=cancelled, readers=readers)
         if regular_file(path).st_size > MAX_SOURCE_BYTES:
             raise ValueError('A copied clip exceeds the retained source budget.')
         source_sha = sha256_file(path, cancelled=cancelled, expected_identity=stamp)
@@ -285,7 +285,7 @@ class ClipEditor:
         return ClipClipboard(str(self.root), (root.st_dev, root.st_ino), clip, stamp, source_sha,
                              scope=self.scope)
 
-    def _pasted(self, clipboard, *, start, cancelled):
+    def _pasted(self, clipboard, *, start, cancelled, readers=None):
         root = checked_directory(self.root).stat()
         if (not isinstance(clipboard, ClipClipboard) or clipboard.root != str(self.root)
                 or clipboard.root_identity != (root.st_dev, root.st_ino)
@@ -293,7 +293,7 @@ class ClipEditor:
             raise ValueError('Copy a retained clip in this project before pasting.')
         candidate = replace(clipboard.clip, id=uuid4().hex,
                             start=number(start, 0, MAX_CLIP_SECONDS, 'Pasted clip start'))
-        path, stamp, _ = self._retained(candidate, cancelled=cancelled)
+        path, stamp, _ = self._retained(candidate, cancelled=cancelled, readers=readers)
         if regular_file(path).st_size > MAX_SOURCE_BYTES:
             raise ValueError('A pasted clip exceeds the retained source budget.')
         if stamp != clipboard.source_identity:
@@ -302,8 +302,8 @@ class ClipEditor:
             raise ValueError('The copied audio changed. Review it and copy the clip again.')
         return candidate
 
-    def _split(self, clip, at, *, cancelled):
-        _, _, info = self._retained(clip, cancelled=cancelled)
+    def _split(self, clip, at, *, cancelled, readers=None):
+        _, _, info = self._retained(clip, cancelled=cancelled, readers=readers)
         window = clip_window(clip, info, self.plan.sample_rate)
         number(at, 0, MAX_CLIP_SECONDS, 'Split position from clip start')
         count = round(at * info.rate)
@@ -324,11 +324,11 @@ class ClipEditor:
             raise ValueError('Choose a split position aligned with both source and project samples.')
         return first, second
 
-    def _joined(self, first, second, *, cancelled):
+    def _joined(self, first, second, *, cancelled, readers=None):
         if first.id == second.id:
             raise ValueError('Choose two different clips to join.')
-        _, _, info = self._retained(first, cancelled=cancelled)
-        self._retained(second, cancelled=cancelled)
+        _, _, info = self._retained(first, cancelled=cancelled, readers=readers)
+        self._retained(second, cancelled=cancelled, readers=readers)
         if first.asset != second.asset:
             raise ValueError('Join consecutive selections of the same retained audio source.')
         a = clip_window(first, info, self.plan.sample_rate)
@@ -399,7 +399,10 @@ class ClipEditor:
             raise ValueError('Unknown clip control.')
         check_cancelled(cancelled)
         copied = None
-        with project_lock(self.root):
+        # Keep admitted PCM immutable through script validation and the final
+        # cancellation/return boundary, as in the crossfade route. A late
+        # lease failure must not acknowledge an edit or clipboard receipt.
+        with project_lock(self.root), ExitStack() as edit_readers:
             if action == 'add':
                 index, scene = self._scene(request['scene_id'])
                 if len(scene.clips) >= 32:
@@ -413,7 +416,7 @@ class ClipEditor:
                 selected = candidate.id
             elif action == 'copy':
                 _, _, original = self._clip(request['clip_id'])
-                copied = self._copy(original, cancelled=cancelled)
+                copied = self._copy(original, cancelled=cancelled, readers=edit_readers)
                 check_cancelled(cancelled)
                 return {'clipboard': copied, 'fingerprint': self.fingerprint, 'clip_id': original.id}
             elif action == 'paste':
@@ -421,14 +424,14 @@ class ClipEditor:
                 if len(scene.clips) >= 32:
                     raise ValueError('A chapter supports at most thirty-two clips.')
                 candidate = self._pasted(request.get('clipboard'), start=request.get('position'),
-                                         cancelled=cancelled)
+                                         cancelled=cancelled, readers=edit_readers)
                 updated = self._replace([self._append(index, clip_directive(candidate))])
                 selected = candidate.id
             elif action == 'split':
                 _, scene, original = self._clip(request['clip_id'])
                 if len(scene.clips) >= 32:
                     raise ValueError('A chapter supports at most thirty-two clips.')
-                first, second = self._split(original, request.get('split_at'), cancelled=cancelled)
+                first, second = self._split(original, request.get('split_at'), cancelled=cancelled, readers=edit_readers)
                 line = self._clip_line(original.id)
                 ending = _line_ending(self.lines[line])
                 updated = self._replace([(line, line + 1,
@@ -439,7 +442,7 @@ class ClipEditor:
                 other_index, _, other = self._clip(request['other_id'])
                 if index != other_index:
                     raise ValueError('Choose both clips from the same chapter.')
-                first, second, combined = self._joined(original, other, cancelled=cancelled)
+                first, second, combined = self._joined(original, other, cancelled=cancelled, readers=edit_readers)
                 first_line, second_line = self._clip_line(first.id), self._clip_line(second.id)
                 ending = _line_ending(self.lines[first_line])
                 updated = self._replace([(first_line, first_line + 1, [clip_directive(combined) + ending]),
@@ -473,13 +476,13 @@ class ClipEditor:
                 line = self._clip_line(original.id)
                 if action == 'edit':
                     candidate = replace(original, **values)
-                    self._retained(candidate, cancelled=cancelled)
+                    self._retained(candidate, cancelled=cancelled, readers=edit_readers)
                     ending = _line_ending(self.lines[line])
                     updated = self._replace([(line, line + 1, [clip_directive(candidate) + ending])])
                     selected = candidate.id
                 else:
                     if action == 'cut':
-                        copied = self._copy(original, cancelled=cancelled)
+                        copied = self._copy(original, cancelled=cancelled, readers=edit_readers)
                     replacement = []
                     if len(scene.clips) == 1 and not scene.events and not scene.minimum_duration:
                         replacement = ['[duration 1]' + _line_ending(self.lines[line])]
@@ -490,7 +493,7 @@ class ClipEditor:
                             raise ValueError('Choose another chapter for this clip.')
                         if len(target.clips) >= 32:
                             raise ValueError('The destination chapter already has thirty-two clips.')
-                        self._retained(original, cancelled=cancelled)
+                        self._retained(original, cancelled=cancelled, readers=edit_readers)
                         edits.append(self._append(destination, clip_directive(original)))
                     updated = self._replace(edits)
                     selected = original.id if action == 'move' else None
@@ -544,24 +547,27 @@ class ClipEditor:
                 'sample_rate': self.plan.sample_rate, 'processor': audio.ffmpeg_identity(ffmpeg, cancelled=cancelled),
                 'clip_revision': CLIP_MIX_REVISION}
             def render(stopping):
-                if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
-                    raise ValueError('The retained clip changed while waiting for resources.')
-                cache = ChunkCache(self.root / 'cache', cancelled=stopping,
-                    budget_root=self.root, disk_budget_bytes=self.plan.disk_budget_bytes)
-                cache.reserve(0)
-                ready = cache.get(digest(settings))
-                if ready is None:
-                    cache.reserve(window.frames * 8 + 65536)
-                    with tempfile.TemporaryDirectory(prefix='.clip-preview-', dir=self.root) as temporary:
-                        target = Path(temporary) / 'clip.wav'
-                        process_clip(source, target, clip, ffmpeg=ffmpeg, sample_rate=self.plan.sample_rate,
-                                     cancelled=stopping, expected_identity=stamp)
-                        if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
-                            raise ValueError('The retained input changed during clip preview.')
-                        ready = cache.seal(digest(settings), target, provenance={'kind': 'clip_preview',
-                                                                              'source_sha256': source_hash})
-                check_cancelled(stopping)
-                return ready[0]
+                # A warm cache hit is also an admission boundary. Keep the
+                # source immutable until the checked preview is returned.
+                with verified_reader(source, expected_identity=stamp):
+                    if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
+                        raise ValueError('The retained clip changed while waiting for resources.')
+                    cache = ChunkCache(self.root / 'cache', cancelled=stopping,
+                        budget_root=self.root, disk_budget_bytes=self.plan.disk_budget_bytes)
+                    cache.reserve(0)
+                    ready = cache.get(digest(settings))
+                    if ready is None:
+                        cache.reserve(window.frames * 8 + 65536)
+                        with tempfile.TemporaryDirectory(prefix='.clip-preview-', dir=self.root) as temporary:
+                            target = Path(temporary) / 'clip.wav'
+                            process_clip(source, target, clip, ffmpeg=ffmpeg, sample_rate=self.plan.sample_rate,
+                                         cancelled=stopping, expected_identity=stamp)
+                            if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
+                                raise ValueError('The retained input changed during clip preview.')
+                            ready = cache.seal(digest(settings), target, provenance={'kind': 'clip_preview',
+                                                                                  'source_sha256': source_hash})
+                    check_cancelled(stopping)
+                    return ready[0]
 
             if broker is None:
                 return render(cancelled)

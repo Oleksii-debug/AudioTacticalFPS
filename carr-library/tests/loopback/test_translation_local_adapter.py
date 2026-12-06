@@ -524,7 +524,7 @@ def test_hymt_uncertain_local_request_keeps_intent_and_is_not_retried(local):
 
 
 @pytest.mark.parametrize('checkpoint_schema', ['carr-translation-job/6', 'carr-translation-job/7'])
-def test_hymt_schema6_complete_backup_preserves_exact_jobs_and_offline_exports(
+def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports(
         local, tmp_path, monkeypatch, checkpoint_schema):
     from carr_library.library_backup import create_backup, restore_backup, verify_backup
     select_hymt(local)
@@ -570,7 +570,7 @@ def test_hymt_schema6_complete_backup_preserves_exact_jobs_and_offline_exports(
 
 @pytest.mark.parametrize('checkpoint_schema', ['carr-translation-job/6', 'carr-translation-job/7'])
 @pytest.mark.parametrize('change', ['metadata', 'workspace'])
-def test_hymt_schema6_backup_checks_historical_database_lineage(
+def test_hymt_versioned_backup_checks_historical_database_lineage(
         local, tmp_path, monkeypatch, checkpoint_schema, change):
     from carr_library.library_backup import create_backup
     from carr_library.assistant.state import atomic_json
@@ -599,7 +599,7 @@ def test_hymt_schema6_backup_checks_historical_database_lineage(
 
 
 @pytest.mark.parametrize('checkpoint_schema', ['carr-translation-job/6', 'carr-translation-job/7'])
-def test_hymt_dashboard_counts_saved_schema6_parts_without_provider_construction(
+def test_hymt_dashboard_counts_saved_versioned_parts_without_provider_construction(
         local, monkeypatch, checkpoint_schema):
     from carr_library.operations import OperationFacade
     import carr_library.providers as providers
@@ -635,3 +635,125 @@ def test_hymt_full_ordinary_probe_uses_saved_policy_for_strict_export_validation
     posts = [call for call in local.state.calls if call[0] == 'POST']
     assert len(posts) == sum(row['posts'] for row in result['directions'])
     assert all(0 < len(call[2]['q'].encode('utf-8')) <= 512 for call in posts)
+
+
+@pytest.mark.parametrize('local', [True], indirect=True)
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('change', ['rename', 'add', 'same'])
+def test_local_controller_reviews_exact_catalog_before_commit(local, source, target, change):
+    from carr_library.ui.translation_dialog import TranslationController
+    service, selected, state = local.service, local.profile, local.state
+    controller = TranslationController(service.root, service=service)
+    chosen = (selected, 'Олена, 17 — bank / берег.', source, target, '0')
+    first = controller.preview(*chosen)
+    rows = [{'code': row['language'], 'name': row['name'], 'targets': row['targets']}
+            for row in service.languages(selected)]
+    if change == 'rename':
+        rows[0]['name'] = 'English revised'
+    elif change == 'add':
+        rows.append({'code': 'de', 'name': 'German', 'targets': []})
+    state.raw = json.dumps(rows, ensure_ascii=False).encode('utf-8')
+    try:
+        service.refresh_languages(selected, approval=language_approval(selected))
+    finally:
+        state.raw = None
+    current = service.preview(selected, chosen[1], source, target)
+    assert [row[0] for row in state.calls] == ['GET', 'GET']
+    if change != 'same':
+        assert first['language_catalog_sha256'] != current['language_catalog_sha256']
+        with pytest.raises(PermissionError, match='inventory changed'):
+            controller.submit(*chosen, approved=True)
+        assert service.list() == () and controller.reviewed is None
+        with pytest.raises(PermissionError, match='Preview'):
+            controller.submit(*chosen, approved=True)
+        assert [row[0] for row in state.calls] == ['GET', 'GET']
+        controller.preview(*chosen)
+    else:
+        assert first['language_catalog_sha256'] == current['language_catalog_sha256']
+    identity = controller.submit(*chosen, approved=True)
+    job = service.jobs.load(identity)
+    assert job['language_catalog_sha256'] == current['language_catalog_sha256']
+    assert job['source_text'] == chosen[1] and sum(job['allocations']) == 0
+    assert [row[0] for row in state.calls] == ['GET', 'GET']
+    assert service.resume(identity)['status'] == 'complete'
+    assert [row[0] for row in state.calls] == ['GET', 'GET', 'POST']
+    assert service.resume(identity)['status'] == 'complete'
+    assert [row[0] for row in state.calls] == ['GET', 'GET', 'POST']
+
+
+@pytest.mark.parametrize('local', [True], indirect=True)
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('pause', [False, True])
+def test_local_checkpoint_budget_covers_restored_seams_without_retransmission(local, monkeypatch, source, target, pause):
+    from carr_library.assistant import translation_state as state
+
+    service, selected = local.service, local.profile
+    paragraph = 'Hello ' * 1000 + 'world' if source == 'en' else 'Слово ' * 1000 + 'кінець'
+    original = paragraph * 2 if pause else paragraph
+    approval = translation_approval(selected, original, source, target, 0)
+    identity = service.submit(selected, original, source, target, approval=approval)
+    local.state.raw = json.dumps({'translatedText': 'X'}).encode()
+    stop = Event()
+    result = service.resume(identity, cancelled=stop.is_set,
+        progress=lambda done, *args: stop.set() if pause and done == 2 else None)
+    assert result['status'] == ('paused' if pause else 'complete')
+    saved = service.jobs.load(identity)
+    assert len(saved['receipts']) == 2
+    assert [row['text'] for row in saved['receipts']] == ['X', 'X']
+    assert state.rendered_translation(saved) == 'X X'
+    assert saved['source_text'] == original
+    path = service.jobs.path(identity)
+    before = path.read_bytes()
+    calls = len(local.state.calls)
+    ledger = service.gateway.ledger.report(identity)
+    assert len(ledger) == 2 and all(row['estimate_micros'] == 0 for row in ledger)
+    assert calls == 3  # Explicit discovery, then exactly two translations.
+    monkeypatch.setattr(state, 'MAX_OUTPUT_CHARACTERS', 2)
+    with pytest.raises(ValueError, match='storage budget'):
+        service.jobs.load(identity)
+    monkeypatch.setattr(state, 'MAX_OUTPUT_CHARACTERS', 3)
+    assert service.jobs.load(identity) == saved
+    assert state.rendered_translation(saved) == 'X X'
+    assert len(local.state.calls) == calls
+    assert service.gateway.ledger.report(identity) == ledger
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize('local', [True], indirect=True)
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('change', ['document', 'translated', 'original', 'literal', 'title'])
+def test_runtime_observer_rejects_relabelled_structured_language(local, tmp_path, source, target, change):
+    import importlib.util
+    from carr_library.assistant.translation_state import job_parts, job_splitter
+    from carr_library.assistant.translation_structure import capture_text, section_parts
+
+    path = Path(__file__).resolve().parents[2] / 'scripts/res09_local_runtime_probe.py'
+    spec = importlib.util.spec_from_file_location('language_tag_probe', path)
+    probe = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(probe)
+    value = 'Read `QX-17` now.\n\n```text\nDO_NOT_SEND(42)\n```'
+    document = capture_text(value, markdown=True)
+    service, selected = local.service, local.profile
+    identity = service.submit(selected, value, source, target, structure=document,
+        approval=translation_approval(selected, value, source, target, 0, structure=document))
+    assert service.resume(identity)['status'] == 'complete'
+    job = service.jobs.load(identity)
+    folder = tmp_path / 'language-export'
+    service.export(identity, folder)
+    parts, _ = job_parts(job)
+    split_section = lambda section: section_parts(section, splitter=job_splitter(job))
+    probe.verify_export_details(folder, job, parts, split_section)
+
+    old, new = {
+        'document': ('<html lang="en">', '<html>'),
+        'translated': ('<section lang="' + target + '">', '<section lang="de">'),
+        'original': ('<pre lang="' + source + '">', '<pre lang="de">'),
+        'literal': ('<section lang="">', '<section lang="' + target + '">'),
+        'title': ('<h1 lang="">', '<h1 lang="' + target + '">'),
+    }[change]
+    html = folder / 'structured-bilingual.html'
+    raw = html.read_text(encoding='utf-8')
+    assert old in raw
+    html.write_text(raw.replace(old, new, 1), encoding='utf-8')
+    with pytest.raises(RuntimeError, match='Current structured HTML'):
+        probe.verify_export_details(folder, job, parts, split_section)

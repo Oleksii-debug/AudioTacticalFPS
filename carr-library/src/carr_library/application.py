@@ -1020,13 +1020,20 @@ class LibraryApp:
             views = browse_editions(catalog, collection=collection, title=title, author=author,
                                     language=language, edition=edition, edition_id=edition_id, limit=500)
             budget.check()
+            large_literal_scope = False
             if len(views) == 500:
                 more = browse_editions(catalog, collection=collection, title=title, author=author,
                     language=language, edition=edition, edition_id=edition_id,
                     after=views[-1].edition_id, limit=1)
                 budget.check()
                 if more:
-                    raise ValueError('Narrow the search to at most 500 editions using filters.')
+                    if mode in ('thematic', 'semantic'):
+                        raise ValueError('Narrow the search to at most 500 editions using filters.')
+                    # The complete literal engine still admits the whole source
+                    # scope against its page/character/time budgets. Resolve a
+                    # large catalog in SQL instead of expanding an ID parameter
+                    # list or combining independently ranked search windows.
+                    large_literal_scope = True
             allowed = {v.edition_id: v.work_id for v in views}
             if mode in ('thematic', 'semantic'):
                 if mode == 'semantic' and self.semantic_ranker is not None:
@@ -1039,6 +1046,11 @@ class LibraryApp:
                         on_status('Local model unavailable; keyword search used.')
                     hits = thematic.search_active(db, workspace, allowed, query, limit=limit,
                                                   timeout=budget.remaining(), cancelled=budget.stopped)
+            elif large_literal_scope:
+                hits = literal.search_catalog(db, workspace, query, collection=collection,
+                    title=title, author=author, language=language, edition=edition,
+                    edition_id=edition_id, mode=mode, limit=limit,
+                    timeout=budget.remaining(), cancelled=budget.stopped)
             else:
                 hits = literal.search(db, workspace, query, edition_ids=tuple(allowed),
                                       mode=mode, limit=limit, timeout=budget.remaining(), cancelled=budget.stopped)
@@ -1384,9 +1396,11 @@ class LibraryApp:
             return SavedTopicQueries(SavedEvidenceStore(db, workspace, load, metadata)).run(
                 topic, identity, timeout=budget.remaining(), cancelled=budget.stopped)
 
-    def backup(self, destination, *, capacity_profile=None, cancelled=lambda: False):
+    def backup(self, destination, *, capacity_profile=None, cancelled=lambda: False,
+               content_cancelled=None):
         from .library_backup import create_backup
-        return create_backup(self, destination, capacity_profile=capacity_profile, cancelled=cancelled)
+        return create_backup(self, destination, capacity_profile=capacity_profile,
+                             cancelled=cancelled, content_cancelled=content_cancelled)
 
 
 

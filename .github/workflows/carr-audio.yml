@@ -7,7 +7,7 @@ on:
       - carr-library/**
       - .github/workflows/carr-audio.yml
   push:
-    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res02-controls-*']
+    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res02-controls-*', 'resonance/canonical-full-product-20261204']
     paths:
       - carr-library/**
       - .github/workflows/carr-audio.yml
@@ -16,11 +16,12 @@ on:
 permissions:
   contents: read
 
-# Canonical pushes share one pending slot without cancelling the active run.
-# PRs, manual runs and other refs retain the exact-source concurrency policy.
+# PR2227 shares one pending slot without cancelling its active run.
+# Canonical pushes retain their existing non-cancelling pending slot.
+# Other PRs, manual runs and other refs retain the exact-source policy.
 concurrency:
-  group: carr-audio-${{ github.event_name == 'push' && github.ref == 'refs/heads/carr-library' && format('canonical-push-{0}', github.ref) || (github.event.pull_request.head.sha || github.sha) }}
-  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/carr-library' }}
+  group: carr-audio-${{ github.event_name == 'pull_request' && github.event.pull_request.number == 2227 && 'pr-2227' || (github.event_name == 'push' && github.ref == 'refs/heads/carr-library' && format('canonical-push-{0}', github.ref) || (github.event.pull_request.head.sha || github.sha)) }}
+  cancel-in-progress: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.number == 2227) && (github.event_name != 'push' || github.ref != 'refs/heads/carr-library') }}
 
 jobs:
   windows-audio:
@@ -31,7 +32,7 @@ jobs:
     runs-on: windows-2022
     # The complete native audio selection outgrew the former 40-minute job.
     # Retain every test and each per-process timeout; budget the complete run.
-    timeout-minutes: 90
+    timeout-minutes: 180
     defaults:
       run:
         shell: pwsh

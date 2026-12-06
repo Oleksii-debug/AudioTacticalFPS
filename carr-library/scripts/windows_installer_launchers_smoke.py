@@ -112,7 +112,8 @@ def _run_model_decline(cmd, bundle, name, input_text, environment, temporary):
     from carr_library.audio.capture_process import start_owned_process, stop_owned_process
     with TemporaryDirectory(prefix='owned child input ', dir=temporary) as input_directory:
         input_path = Path(input_directory) / 'responses.txt'
-        input_path.write_bytes(input_text.encode('utf-8'))
+        with input_path.open('xb') as outgoing:
+            outgoing.write(input_text.encode('utf-8'))
         # Close the writer before admitting a genuinely read-only child input.
         with input_path.open('rb') as source, TemporaryFile(dir=temporary) as captured:
             process = start_owned_process([str(cmd), '/d', '/c', '.\\' + name],

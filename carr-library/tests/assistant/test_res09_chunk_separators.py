@@ -244,8 +244,10 @@ def test_saved_job_ui_uses_the_same_accepted_prefix(local_ready, ui_controls):
     assert service.jobs.path(identity).read_bytes() == checkpoint and len(text_calls(transport)) == 2
 
 
-@pytest.mark.parametrize('historical', [False, True], ids=['hy-schema6', 'historical-hy-schema4'])
-def test_hy_rendering_uses_saved_schema_for_prefix_resume_and_export(local_ready, tmp_path, historical):
+@pytest.mark.parametrize('schema', [state.HYMT_SCHEMA, 'carr-translation-job/7', state.LOCAL_SCHEMA],
+                         ids=['hy-schema6', 'composed-hy-schema7', 'historical-hy-schema4'])
+def test_hy_rendering_uses_saved_schema_for_prefix_resume_and_export(local_ready, tmp_path, schema):
+    historical = schema == state.LOCAL_SCHEMA
     service, profile, _, transport = local_ready
     profile = service.profiles.save(replace(profile, model=state.HYMT_MODEL))
     service.refresh_languages(profile, approval=language_approval(profile))
@@ -255,11 +257,11 @@ def test_hy_rendering_uses_saved_schema_for_prefix_resume_and_export(local_ready
     identity = submit(service, profile, original, document=document)
     queued = service.jobs.load(identity)
     assert queued['schema'] == state.HYMT_SCHEMA and queued['receipts'] == []
-    if historical:
+    if schema != state.HYMT_SCHEMA:
         # Construct a valid historical checkpoint before any provider call. Its
         # schema owns the original requests even though the saved model label
         # now selects a different policy for newly approved jobs.
-        queued['schema'] = state.LOCAL_SCHEMA
+        queued['schema'] = schema
         parts, mask = state.job_parts(queued)
         requests = [translation_request(profile, part, 'en', 'uk').fingerprint(profile)
                     for part, remote in zip(parts, mask) if remote]
@@ -267,7 +269,7 @@ def test_hy_rendering_uses_saved_schema_for_prefix_resume_and_export(local_ready
         queued['approval']['max_calls'] = len(requests)
         queued['allocations'] = state.allocations(parts, 0, mask=mask)
         service.jobs.save(queued)
-    expected_schema = state.LOCAL_SCHEMA if historical else state.HYMT_SCHEMA
+    expected_schema = schema
     parts, mask = state.job_parts(service.jobs.load(identity))
     assert sum(mask) == 4 if historical else sum(mask) > 4
     stop = Event()
@@ -343,3 +345,42 @@ def test_service_counts_derivative_seam_before_accepting_receipt(trimmed, tmp_pa
         reopened.resume(identity)
     assert len(text_calls(transport)) == 2
     assert reopened.jobs.path(identity).read_bytes() == checkpoint
+
+
+@pytest.mark.parametrize('delta', [-1, 0], ids=['seam-overflow', 'exact-limit'])
+@pytest.mark.parametrize('pause', [False, True], ids=['complete', 'paused-prefix'])
+def test_checkpoint_validation_counts_assembled_seams(trimmed, monkeypatch, delta, pause):
+    service, profile, transport = trimmed
+    source = LONG_TEXT * 2 if pause else LONG_TEXT
+    identity = submit(service, profile, source)
+    stop = Event()
+    result = service.resume(identity, cancelled=stop.is_set,
+        progress=lambda done, *args: stop.set() if pause and done == 2 else None)
+    assert result['status'] == ('paused' if pause else 'complete')
+    saved = service.jobs.load(identity)
+    assert len(saved['receipts']) == 2
+    assembled = state.rendered_translation(saved)
+    raw_size = sum(len(row['text']) for row in saved['receipts'])
+    assert raw_size < len(assembled)
+    limit = len(assembled) + delta
+    assert raw_size <= limit
+    path = service.jobs.path(identity)
+    before = path.read_bytes()
+    calls = len(text_calls(transport))
+    ledger = service.gateway.ledger.report(identity)
+    monkeypatch.setattr(state, 'MAX_OUTPUT_CHARACTERS', limit)
+    if delta < 0:
+        with pytest.raises(ValueError, match='storage budget'):
+            state.validate_translation_job(saved, identity=identity)
+        with pytest.raises(ValueError, match='storage budget'):
+            state.validate_state_document(path.name, before)
+        with pytest.raises(ValueError, match='storage budget'):
+            service.jobs.load(identity)
+    else:
+        assert state.validate_translation_job(saved, identity=identity) == saved
+        assert state.validate_state_document(path.name, before) == saved
+        assert service.jobs.load(identity) == saved
+        assert state.rendered_translation(saved) == assembled
+    assert path.read_bytes() == before
+    assert service.gateway.ledger.report(identity) == ledger
+    assert len(text_calls(transport)) == calls

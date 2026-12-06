@@ -19,6 +19,8 @@ def test_notes(formats, wma, aac):
 
 def dialog():
     result = Mock()
+    result.frame = SimpleNamespace(ui_language='en')
+    result._t = m.MediaConversionDialog._t.__get__(result, m.MediaConversionDialog)
     result.report = Mock()
     return result
 

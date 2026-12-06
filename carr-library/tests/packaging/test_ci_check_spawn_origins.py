@@ -38,7 +38,13 @@ def test_spawn_keeps_package_origins_and_checkout_helpers(tmp_path, installed, s
     ], text=True).strip())
     # Reuse the test runner's dependencies without installing the application
     # into that shared environment. Both small application roots live here.
-    (site / 'test_dependencies.pth').write_text(sysconfig.get_path('purelib') + '\n', encoding='utf-8')
+    # CPython 3.11 reads .pth files with the Windows locale even in UTF-8 mode.
+    # Keep the exact dependency path and append order using an ASCII literal.
+    # The venv startup can process this file twice, so retain path deduplication.
+    (site / 'test_dependencies.pth').write_text(
+        'import sys; dependency_path = ' + ascii(sysconfig.get_path('purelib')) + '; '
+        'sys.path.append(dependency_path) if dependency_path not in sys.path else None\n',
+        encoding='ascii')
     for package, source in [('carr_library', root / 'src/carr_library'),
                             ('bootstrap', root / 'bootstrap')]:
         for directory in (source, site / package):

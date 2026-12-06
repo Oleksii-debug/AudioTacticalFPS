@@ -55,6 +55,7 @@ _UK = {
     "Enter a profile name and nonempty test text in the selected voice language.": "Введіть назву профілю й непорожній текст перевірки мовою вибраного голосу.",
     "Verified and registered {name}. Close this window and refresh Studio or reader voices.": "Профіль «{name}» перевірено й зареєстровано. Закрийте це вікно та оновіть голоси у студії або вікні читання.",
     "Verifying real SAPI 4 PCM and saving the local registration": "Перевірка справжнього PCM від SAPI 4 і збереження локальної реєстрації",
+
     'Local audio setup is not installed with this copy. Install the Windows desktop package to use this command.': 'Налаштування локального аудіо не встановлено в цій копії програми. Для цієї команди встановіть настільний пакет для Windows.',
     'Local audio setup could not be verified. Repair this installation and try again.': 'Не вдалося перевірити налаштування локального аудіо. Відновіть установлену програму й повторіть спробу.',
     'Windows could not open local audio setup. Check this installation and try again.': 'Windows не вдалося відкрити налаштування локального аудіо. Перевірте встановлену програму й повторіть спробу.',

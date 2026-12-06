@@ -1,0 +1,126 @@
+name: RES-06 composed director source qualification
+
+# Qualification only, not a release build or a model download.
+on:
+  push:
+    branches:
+      - 'res06/compose-2208-2254-098aabc'
+      - 'resonance/res06-source-qualification-*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res06-composed-source-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: ${{ matrix.os }} / exact director source
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Attest the source and prepare existing test dependencies
+        id: prepare
+        run: |
+          set -euo pipefail
+          mkdir -p res06-source-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > res06-source-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > res06-source-results/tested-tree.txt
+          if [ "$RUNNER_OS" = Windows ]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          else
+            python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          fi
+          python -m pip check
+          python -m pip list --format=json > res06-source-results/dependencies.json
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import os
+          from pathlib import Path
+          import sys
+          root = Path.cwd()
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification must not use an installed application.')
+          sys.path.insert(0, str(root / 'src'))
+          import carr_library
+          if not Path(carr_library.__file__).resolve().is_relative_to(root / 'src'):
+              raise SystemExit('Wrong source import.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(root / 'src'), str(root))) + '\n')
+          PY
+      - name: Require offline composed director contracts
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_res06_completion_marker.py \
+            tests/assistant/test_res06_local_path_prefix.py \
+            tests/assistant/test_res06_studio_snapshot_boundary.py \
+            tests/assistant/test_res06_submit_snapshot.py \
+            tests/assistant/test_res06_voice_result_budget.py \
+            tests/assistant/test_res06_workflow_batch_budget.py \
+            tests/assistant/test_typed_local_tools.py \
+            tests/test_res06_effect_handoff.py \
+            tests/test_res06_studio_result_callback.py \
+            tests/test_res06_studio_result_reopen.py \
+            tests/assistant/test_res06_local_step_schema.py \
+            tests/assistant/test_res06_guided_editable.py \
+            tests/assistant/test_res06_direct_operation_receipt.py \
+            2>&1 | tee res06-source-results/offline.txt
+      - name: Require the explicit numeric-loopback review and refusal fixture
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --allow-loopback \
+            tests/assistant/test_res06_durable_review_handoff.py \
+            2>&1 | tee res06-source-results/loopback.txt
+      - name: Retain source receipts including failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-composed-source-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/res06-source-results/
+            carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 7

@@ -115,10 +115,10 @@ def test_named_dialog_registers_exact_prepared_manifest(tmp_path, inputs, monkey
     fields = {'name': 'Reviewed OpenVoice', 'folder': 'profile'}
     monkeypatch.setattr(dialog, 'NativeDialogs', lambda: SimpleNamespace(fields=lambda *args: fields))
     original_publish = named.publish_noreplace
-    def publish(stage, destination, *, cancelled):
+    def publish(stage, destination, *, cancelled, **kwargs):
         if fault and timing == 'before-publication':
             substitute(stage / 'manifest.json', fault)
-        original_publish(stage, destination, cancelled=cancelled)
+        original_publish(stage, destination, cancelled=cancelled, **kwargs)
         if fault and timing == 'after-publication':
             substitute(destination / 'manifest.json', fault)
     monkeypatch.setattr(named, 'publish_noreplace', publish)

@@ -38,18 +38,19 @@ def real_registry(monkeypatch):
     if not binary:
         pytest.skip('Requires installed local FFmpeg.')
     binary = Path(binary).resolve()
-    registry = VoiceRegistry([FliteEngine(binary)])
+    engine = FliteEngine(binary)
+    registry = VoiceRegistry([engine])
     voices = registry.voices(refresh=True)
     if not voices:
         pytest.skip('Requires FFmpeg with Flite.')
-    synthesize = registry.synthesize
+    synthesize = engine.synthesize
     calls = []
 
     def traced(text, output, **kwargs):
         calls.append(text)
         return synthesize(text, output, **kwargs)
 
-    monkeypatch.setattr(registry, 'synthesize', traced)
+    monkeypatch.setattr(engine, 'synthesize', traced)
     return binary, registry, voices[0].id, calls
 
 

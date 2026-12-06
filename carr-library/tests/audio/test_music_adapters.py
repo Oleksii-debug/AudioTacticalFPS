@@ -303,6 +303,11 @@ def test_ace_step_parent_excludes_space_environment(tmp_path, monkeypatch, ffmpe
         monkeypatch.setenv(name, value)
     monkeypatch.setenv('ACESTEP_PROJECT_ROOT', 'unreviewed')
     monkeypatch.setenv('EXAMPLE_API_KEY', 'synthetic-only')
+    aliases = ('HF_HOME', 'HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE', 'TRANSFORMERS_CACHE',
+               'PYTORCH_TRANSFORMERS_CACHE', 'PYTORCH_PRETRAINED_BERT_CACHE',
+               'HF_MODULES_CACHE', 'HF_ASSETS_CACHE', 'HUGGINGFACE_ASSETS_CACHE', 'HF_XET_CACHE')
+    for key in aliases:
+        monkeypatch.setenv(key, str(tmp_path / 'outside-cache'))
     package = fake_ace_package(tmp_path)
     module = package / 'acestep/inference.py'
     module.write_text(
@@ -322,7 +327,17 @@ def test_ace_step_parent_excludes_space_environment(tmp_path, monkeypatch, ffmpe
             assert env['HF_HUB_OFFLINE'] == env['TRANSFORMERS_OFFLINE'] == env['HF_DATASETS_OFFLINE'] == '1'
             assert 'ACESTEP_PROJECT_ROOT' not in env and 'EXAMPLE_API_KEY' not in env
             assert env['ACESTEP_CHECKPOINTS_DIR'] == str(tmp_path / 'checkpoints')
-            assert Path(env['HF_HOME']).parent == Path(kwargs['cwd'])
+            stage = Path(kwargs['cwd'])
+            cache = stage / 'hf-cache'
+            assert Path(env['HF_HOME']) == cache
+            for key in ('HF_HUB_CACHE', 'HUGGINGFACE_HUB_CACHE'):
+                assert Path(env[key]) == cache / 'hub'
+            for key in ('TRANSFORMERS_CACHE', 'PYTORCH_TRANSFORMERS_CACHE', 'PYTORCH_PRETRAINED_BERT_CACHE'):
+                assert Path(env[key]) == stage / 'transformers-cache'
+            for key, leaf in (('HF_MODULES_CACHE', 'modules'), ('HF_ASSETS_CACHE', 'assets'),
+                              ('HUGGINGFACE_ASSETS_CACHE', 'assets'), ('HF_XET_CACHE', 'xet')):
+                assert Path(env[key]) == cache / leaf
+            assert os.environ['HF_HUB_CACHE'] == str(tmp_path / 'outside-cache')
             environments.append(env)
         return original_run(command, **kwargs)
 

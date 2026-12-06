@@ -1,0 +1,44 @@
+RUN: required suite: tests/ingest/test_res12_post_commit_validation.py
+RUN: required suite: tests/ingest/test_res12_retained_verifier_readers.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/5df1e17f3281/res12-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/5df1e17f3281/res12-current-integration/carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/ingest/test_res12_post_commit_validation.py::test_post_publication_check_commit_reconciles_exact_revision[before-io] PASSED [ 25%]
+tests/ingest/test_res12_post_commit_validation.py::test_post_publication_check_commit_reconciles_exact_revision[before-stop] PASSED [ 50%]
+tests/ingest/test_res12_post_commit_validation.py::test_post_publication_check_commit_reconciles_exact_revision[after-io] PASSED [ 75%]
+tests/ingest/test_res12_post_commit_validation.py::test_post_publication_check_commit_reconciles_exact_revision[after-stop] PASSED [100%]
+
+- generated xml file: /home/agent/res12-tmp-5df1e17f3281/carr-ci-n5cwbwbv/junit.xml -
+============================= slowest 5 durations ==============================
+0.01s call     tests/ingest/test_res12_post_commit_validation.py::test_post_publication_check_commit_reconciles_exact_revision[before-io]
+0.01s call     tests/ingest/test_res12_post_commit_validation.py::test_post_publication_check_commit_reconciles_exact_revision[after-io]
+0.01s call     tests/ingest/test_res12_post_commit_validation.py::test_post_publication_check_commit_reconciles_exact_revision[after-stop]
+0.01s call     tests/ingest/test_res12_post_commit_validation.py::test_post_publication_check_commit_reconciles_exact_revision[before-stop]
+0.00s setup    tests/ingest/test_res12_post_commit_validation.py::test_post_publication_check_commit_reconciles_exact_revision[before-io]
+============================== 4 passed in 0.24s ===============================
+PASS: tests/ingest/test_res12_post_commit_validation.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.49
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/5df1e17f3281/res12-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/5df1e17f3281/res12-current-integration/carr-library
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/ingest/test_res12_retained_verifier_readers.py::test_corrupt_replay_releases_read_locks_with_traceback_retained[ordinary] PASSED [ 33%]
+tests/ingest/test_res12_retained_verifier_readers.py::test_corrupt_replay_releases_read_locks_with_traceback_retained[streamed] PASSED [ 66%]
+tests/ingest/test_res12_retained_verifier_readers.py::test_corrupt_replay_releases_read_locks_with_traceback_retained[file-pdf] PASSED [100%]
+
+- generated xml file: /home/agent/res12-tmp-5df1e17f3281/carr-ci-rgimf4m9/junit.xml -
+============================= slowest 5 durations ==============================
+0.49s call     tests/ingest/test_res12_retained_verifier_readers.py::test_corrupt_replay_releases_read_locks_with_traceback_retained[file-pdf]
+0.01s call     tests/ingest/test_res12_retained_verifier_readers.py::test_corrupt_replay_releases_read_locks_with_traceback_retained[ordinary]
+0.01s call     tests/ingest/test_res12_retained_verifier_readers.py::test_corrupt_replay_releases_read_locks_with_traceback_retained[streamed]
+0.00s setup    tests/ingest/test_res12_retained_verifier_readers.py::test_corrupt_replay_releases_read_locks_with_traceback_retained[ordinary]
+0.00s setup    tests/ingest/test_res12_retained_verifier_readers.py::test_corrupt_replay_releases_read_locks_with_traceback_retained[streamed]
+============================== 3 passed in 0.72s ===============================
+PASS: tests/ingest/test_res12_retained_verifier_readers.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.99
+Required suites complete: 2; passed=2; failed=0

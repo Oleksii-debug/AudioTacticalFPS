@@ -1,0 +1,354 @@
+{
+  "schema": "resonance-ingest-convergence/1",
+  "status": "DONE_SOURCE_CONVERGENCE_AND_FULL_LOCAL_QUALIFICATION",
+  "source": {
+    "canonical_base": "3ac6c43480c36b0e09c14b7eb2a7e0093f52d09a",
+    "settlement_source": "f9acc81114c0b83fc007a6401d1ca2fa3184dcd8",
+    "settlement_source_tree": "5c4947bb6809d1fe294f42d178aae118cb16512b",
+    "identity_test_source": "bcb28e50c0f4918a28481c9d70bb4fb60ac6fb5c",
+    "representation": "Checkout HEAD36077 with exact canonical3ac6 overlay, four f9 caller files, repaired shared helper and reconciled tests; publication commit assigned separately.",
+    "production_sha256": {
+      "src/carr_library/application.py": "619c3aeffc49d5dbbd0b783d8db1dce3e03b7d659f780a46242640df08d9eb21",
+      "src/carr_library/ingest/file_pdf_ingest.py": "37a4bf7461b975b1e9d01550f9b8fb93ab497654255ae0cf7c3637a753295e46",
+      "src/carr_library/ingest/pipeline.py": "92baefff808a6f155bf6ba7cdd2affa11539b60bdf7cf7151f1a4d0a5710c0e9",
+      "src/carr_library/ingest/publication_settlement.py": "46ee504fd24302997cfe73601f9bb74c3f74a19c522032e48ef805d8571b1618",
+      "src/carr_library/ingest/streamed_ingest.py": "acf565e6a234c015a8cad0a4048ec76ad89b595e5242adc0e2cec4bd09110833"
+    },
+    "five_product_files_identical_to_f9": false,
+    "other_canonical_product_files_unchanged": true,
+    "database_schema_changes": false,
+    "four_caller_files_identical_to_f9": true,
+    "shared_helper_delta_from_f9": "Active catalog transaction raises through the existing primary-preserving recovery handler instead of returning None and overwriting a pending receipt as failed.",
+    "checkout_head": "36077ec9e93d0ddca1fcae751dc0a3dff493effc",
+    "scoped_files": 2566,
+    "before_sha256": "8f88598525601fc25c0f5b031db96e4cf11dfbe550a26588490f6c11bf24f4c3",
+    "after_sha256": "8f88598525601fc25c0f5b031db96e4cf11dfbe550a26588490f6c11bf24f4c3",
+    "unchanged": true,
+    "source_manifest": "source-before.json",
+    "independent_current_bytes_review": "PASS: all2566 current source/test/workflow inputs independently rehashed and matched identical before/after manifests; only five product paths differ from canonical3ac6.",
+    "canonical_preservation_receipt": "canonical-preservation.json"
+  },
+  "current_source_qualification": {
+    "status": "PASS",
+    "complete_modules": 27,
+    "passed": 749,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "elapsed_seconds": 50.48073382899929,
+    "started_utc": "2026-12-04T22:05:45.186361+00:00",
+    "primary_log": "strict-source.log",
+    "primary_log_sha256": "c0068f89efbd64b9fb22b5692160a3dfc4d37c55d3c0052a797bfc68c642c89f",
+    "primary_log_bytes": 161071,
+    "validation_receipt": "full-source-summary.json",
+    "complete_module_counts": {
+      "tests/ingest/test_res12_catalog_acknowledgement.py": 40,
+      "tests/ingest/test_res12_catalog_commit.py": 72,
+      "tests/ingest/test_res12_catalog_postcheck.py": 12,
+      "tests/ingest/test_res12_catalog_commit_receipt.py": 45,
+      "tests/ingest/test_res12_catalog_publication_recovery.py": 51,
+      "tests/ingest/test_res12_post_commit_validation.py": 4,
+      "tests/ingest/test_res12_retained_verifier_readers.py": 3,
+      "tests/ingest/test_res12_catalog_publisher_receipt.py": 32,
+      "tests/ingest/test_res12_catalog_commit_ack.py": 42,
+      "tests/ingest/test_res12_terminal_receipt.py": 24,
+      "tests/ingest/test_res12_ingest_journal_owners.py": 23,
+      "tests/ingest/test_streamed_ingest.py": 10,
+      "tests/ingest/test_res12_sqlite_commit_death.py": 15,
+      "tests/ingest/test_terminal_replay_registration.py": 16,
+      "tests/ingest/test_application_atomic_gate.py": 1,
+      "tests/ingest/test_pipeline.py": 9,
+      "tests/ingest/test_import_replay_identity.py": 24,
+      "tests/ingest/test_large_source_profiles.py": 29,
+      "tests/ingest/test_canonical_publication_binding.py": 6,
+      "tests/ingest/test_res10_txt_checkpoint_source.py": 100,
+      "tests/ingest/test_res10_checkpoint_canonical.py": 78,
+      "tests/ingest/test_txt_replay_registration.py": 5,
+      "tests/storage/test_res12_storage_transaction_owners.py": 12,
+      "tests/storage/test_revisions.py": 5,
+      "tests/storage/test_res12_revision_savepoint_owners.py": 14,
+      "tests/search/test_res11_gold_metadata_binding.py": 37,
+      "tests/ingest/test_worker_publication_boundary.py": 40
+    },
+    "breakdown": {
+      "root_acknowledgement": 40,
+      "retained_PR2136": 45,
+      "extended_PR2140": 72,
+      "independent_postcheck": 12,
+      "canonical_recovery": 132,
+      "gold_metadata": 37,
+      "adjacent_ingest_storage": 411
+    }
+  },
+  "historical_full_source_qualification": {
+    "source_commit": "f9acc81114c0b83fc007a6401d1ca2fa3184dcd8",
+    "status": "PASS",
+    "modules": 21,
+    "passed": 544,
+    "failed": 0,
+    "skipped": 0,
+    "primary_log": "../resonance-ingest-settlement-20261204/strict-source.log",
+    "primary_log_sha256": "53b31e81f84289f77bf7ba1122ba124c332283291d1ef93a60f536e6d3f85ff8",
+    "applicability": "Historical f9 source with original helper; superseded for current source acceptance by the complete749 run. Counts are not added."
+  },
+  "installed_f9_qualification": {
+    "scope": "Linux fresh installed wheel for exact f9 source; separate from current canonical integration",
+    "status": "PASS",
+    "passed": 52,
+    "failed": 0,
+    "skipped": 0,
+    "modules": 2,
+    "receipt": "installed-f9/summary.json",
+    "primary_log": "installed-f9/strict-installed.log",
+    "source_wheel_proof": "installed-f9/source-wheel-proof.json",
+    "wheel_sha256": "ea0bd2a18229d37ef9744302b859fc454bad5cd14b0f4d29450da8d87c924d95",
+    "wheel_bytes": 2770637,
+    "required_runtime_files": 476,
+    "loaded_production_module_counts": [
+      68,
+      67
+    ],
+    "native_windows": "NOT_RUN"
+  },
+  "owner_port": {
+    "scope": "Read-only projection onto exact 7065 owner source; active owner worker branch untouched",
+    "base": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+    "status": "HISTORICAL_PASS_52_SOURCE_ONLY_PLUS_FINAL_GUARD_3_SOURCE_ONLY",
+    "receipt": "owner-7065-port/summary.json",
+    "production_patch": "owner-7065-port/owner-source.patch",
+    "test_patch": "owner-7065-port/owner-test.patch",
+    "primary_log": "owner-7065-port/strict-52.log",
+    "adoption": "Five f9 product files plus only existing Storage.transaction, Storage.stage_revision and _close_stage_resource close_errors contract. No schema/backup/migration changes.",
+    "installed_or_native_build": "NOT_RUN",
+    "previous_owner_artifact": "15892781255 belongs to 7065e4ac; it is not acceptance of f9 or this current composition.",
+    "installed_file_count": "Regenerate from actual owner wheel after including and hashing publication_settlement.py; do not substitute raw repository Python counts.",
+    "guard_followup_receipt": "owner-7065-port/guard-followup/summary.json",
+    "guard_followup_patch": "owner-7065-port/guard-followup/owner-settlement-guard.patch",
+    "guard_result": "Exact same three earliest-entry nodes:0PASS/3FAIL before,3PASS/0FAIL after only the helper delta. Other six owner product files unchanged. Historical52 is not a rerun of final owner bytes.",
+    "next_action": "Active owner worker adopts original bounded patch plus incremental guard after verifying current preimages, includes/hashes new helper, regenerates wheel inventory and uses existing exact-source installed/native producer.",
+    "active_owner_claim": "https://github.com/Oleksii-debug/AudioTacticalFPS/issues/1#issuecomment-7425565132",
+    "active_owner_trigger": "d38aaf8d1e9f007eb3d5c98c07d6b221751d8097",
+    "new_build_started_by_this_review": false,
+    "active_owner_claim_created_utc": "2026-12-04T22:07:59Z",
+    "active_owner_artifact_status": "IN_PROGRESS per exact current owner claim; no final archive acceptance transferred to this source."
+  },
+  "workflow": {
+    "file": ".github/workflows/resonance-ingest-settlement.yml",
+    "sha256": "918fb5407e53be303bf6c1741f998b4f562b1a063b47e32493510935b0126dd7",
+    "complete_modules": 27,
+    "expected_inventory_cases": 749,
+    "inventory_arithmetic": "544 historical + 36 added identity + 132 canonical + 37 gold",
+    "event": "pull_request",
+    "checkout": "github.event.pull_request.head.sha",
+    "platforms": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "skip_or_xfail_allowed": false,
+    "source_hashes_before_and_after": true,
+    "fixture_hashes_included": true,
+    "static_review": "PASS: YAML, all four embedded Python blocks, 27 unique whole-module paths, exact-head checkout, both platforms, no push trigger.",
+    "full_current_749_run": "PASS_LOCAL_SOURCE",
+    "hosted_execution": "NOT_RUN_FOR_FINAL_COMPOSITION",
+    "old_f9_run": {
+      "id": 47431055015,
+      "last_observed_status": "QUEUED",
+      "scope": "Earlier f9 only; not final composition acceptance."
+    }
+  },
+  "evidence_files": {
+    "canonical-132-final.log": {
+      "sha256": "ef8df10462115b1a17a19d1eadba9fcdcc93a4b9f023201ac841e11cf05074e8",
+      "bytes": 26180
+    },
+    "canonical-132-initial-hook.log": {
+      "sha256": "a4e379299005a87575128d5fea77ba64f193d6f6480f8a5f5e191f16a0887fc1",
+      "bytes": 26176
+    },
+    "canonical-preservation.json": {
+      "sha256": "7e28d2b367ba75696ddcbc5d8e928b07af82dbae04f07e4af379c17b87367879",
+      "bytes": 9250
+    },
+    "canonical-review.json": {
+      "sha256": "c4312c06075de3e8cfa9f642573c5cc6e7cac348370a836986a345f20a69038b",
+      "bytes": 5450
+    },
+    "full-source-summary.json": {
+      "sha256": "382746186a5f04fb40678c074a6de2cc07c4ff6d40205bc3a3177f9a81b615f1",
+      "bytes": 5501
+    },
+    "installed-f9/loaded-production-8.json": {
+      "sha256": "2f18d42b1ed110c5727c78d936a15bee6a0bd250743d4a7975515204f0ec09f1",
+      "bytes": 19946
+    },
+    "installed-f9/loaded-production-9.json": {
+      "sha256": "f1c397e573c9b8a811e8bec503269fad1741ce8c99e643d37b13b13f127a24fd",
+      "bytes": 19663
+    },
+    "installed-f9/source-wheel-proof.json": {
+      "sha256": "d231289f301342ccf28cd6679389039d4d7b36e41e2318b570c666d27b843f92",
+      "bytes": 353
+    },
+    "installed-f9/strict-installed.log": {
+      "sha256": "e5f053f170a683ef745bfeea31866dcad9fdf07def9083eb41ae3c5513b4fbe9",
+      "bytes": 10990
+    },
+    "installed-f9/summary.json": {
+      "sha256": "b4d7a0c864cb29c5ede018228611af856f2f938ccbb0d6a4662ef5d0304df50c",
+      "bytes": 4744
+    },
+    "owner-7065-port/guard-followup/baseline.log": {
+      "sha256": "9747ecc38f99a0d9088d3a83138040d86a53611d14469daa2d571fc29c1ba76d",
+      "bytes": 1661
+    },
+    "owner-7065-port/guard-followup/final.log": {
+      "sha256": "75f5f59b79835a6236802e60fa6d1e6bc93dbe292a4bae059c6ac072e8194b87",
+      "bytes": 98
+    },
+    "owner-7065-port/guard-followup/owner-settlement-guard.patch": {
+      "sha256": "d482d36dc249644f7532a6e59c42da9f6d7950ee4db8f48473ce6a0af98eeaf1",
+      "bytes": 816
+    },
+    "owner-7065-port/guard-followup/pre-guard-recovery.py": {
+      "sha256": "ef96e58c6183e30af0288e5aa09f585d15426992e18c3f0af161ebd55de0aafc",
+      "bytes": 17575
+    },
+    "owner-7065-port/guard-followup/summary.json": {
+      "sha256": "2ff746835c0dcef4b9dac248282f42636dcde9beb8a66e35c19a811f2c97a5bb",
+      "bytes": 2796
+    },
+    "owner-7065-port/owner-source.patch": {
+      "sha256": "f5309c152a82a0da719a525fa7579d0d7f20957302f3142b4ea77fd2023d072b",
+      "bytes": 34216
+    },
+    "owner-7065-port/owner-test.patch": {
+      "sha256": "07a97bcfca458d512ac0d362668984b3e1a76571645c1eb92a3f08ca346212d9",
+      "bytes": 30708
+    },
+    "owner-7065-port/strict-52.log": {
+      "sha256": "7f53375a056085d8d2ec502c342e1f54e8290029c7083b4a2d980d5981fb5c02",
+      "bytes": 10565
+    },
+    "owner-7065-port/summary.json": {
+      "sha256": "126edf9446a919d7919a2c080dbbadb7521e1b06f9a508b238b9f2c3a4816463",
+      "bytes": 4925
+    },
+    "pre-guard-baseline.log": {
+      "sha256": "29018c4cf4457ac710d6e8c696ffa90d39b8312ef8b387076441e375706dc53b",
+      "bytes": 1858
+    },
+    "pre-guard-final.log": {
+      "sha256": "e2c35f391456c7614beae07ab5829f87f8eb7c97542a6f7287dbfebda87f489d",
+      "bytes": 99
+    },
+    "source-before.json": {
+      "sha256": "121ad006058f8cbee56a9be7e79b4766a46cde08f21a0b86414fd62d01df6e50",
+      "bytes": 452178
+    },
+    "strict-source.log": {
+      "sha256": "c0068f89efbd64b9fb22b5692160a3dfc4d37c55d3c0052a797bfc68c642c89f",
+      "bytes": 161071
+    }
+  },
+  "release_acceptance": {
+    "current_composition_installed_application": "NOT_RUN",
+    "current_composition_native_windows": "NOT_RUN",
+    "current_composition_nvda": "NOT_RUN"
+  },
+  "count_correction": "Canonical catalog_commit_ack contains 42 collected cases; the earlier 66-case estimate was incorrect. Counts use actual baseline collection (132 across five modules).",
+  "independent_adaptation_review": {
+    "status": "APPROVE_FINAL_PRE_GUARD_TIMING",
+    "baseline": "3ac6c43480c36b0e09c14b7eb2a7e0093f52d09a",
+    "modules": [
+      {
+        "file": "carr-library/tests/ingest/test_res12_catalog_publication_recovery.py",
+        "sha256": "481ac2695c2a8b111ad42ccd01d2e23d93563cfe3e9c06fd4ed86cf63f6494f8",
+        "cases": 51,
+        "parameters_and_signatures_unchanged": true,
+        "canonical_loader_identical": true
+      },
+      {
+        "file": "carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py",
+        "sha256": "a0c60f7a782c442afbe403d3b2a772de58f0489ad929e1bc315cdb49371e0964",
+        "cases": 32,
+        "parameters_and_signatures_unchanged": true,
+        "canonical_loader_identical": true
+      },
+      {
+        "file": "carr-library/tests/ingest/test_res12_post_commit_validation.py",
+        "sha256": "19f47cb3f2c292d07193680449e971a87f9aedabfa5026d8b69fa91c19f90751",
+        "cases": 4,
+        "parameters_and_signatures_unchanged": true,
+        "canonical_loader_identical": true
+      },
+      {
+        "file": "carr-library/tests/ingest/test_res12_retained_verifier_readers.py",
+        "sha256": "17c2b20f842f8f96a8d8576dbcc24ea5c87e1ea35cc08454b249fb9dea8f986d",
+        "cases": 3,
+        "parameters_and_signatures_unchanged": true,
+        "canonical_loader_identical": true
+      },
+      {
+        "file": "carr-library/tests/ingest/test_res12_catalog_commit_ack.py",
+        "sha256": "c0d1bc626a227c74d7d45e17b6d32157480d43bbbbe79bf89a8ce5eeb10a0877",
+        "cases": 42,
+        "parameters_and_signatures_unchanged": true,
+        "canonical_loader_identical": true
+      }
+    ],
+    "six_mutation_bodies_identical": true,
+    "retained_reader_file_exact_canonical": true,
+    "fault_hook_review": "Before invoking the real route-imported settlement helper, require actual publish and completed journal rollback, then inject the same six corruption/owner bodies. Guard repair preserves exact original error and pending state. No source/data/reopen/no-republication assertion removed.",
+    "identity72": "All original f9 functions unchanged; bcb appended identity test differs only in the documented diagnostic literal.",
+    "gold37": "Exact bcb fixture-loader file; all original helper/test functions unchanged.",
+    "other_reviewer_receipt": "canonical-review.json"
+  },
+  "guard_correction": {
+    "status": "DONE",
+    "shared_helper_sha256": "46ee504fd24302997cfe73601f9bb74c3f74a19c522032e48ef805d8571b1618",
+    "before": "At earliest post-COMMIT/after-journal-rollback entry, an active foreign catalog transaction made settlement return None and fall through to a failed receipt.",
+    "after": "Raise through the existing primary-preserving handler; leave the journal pending and foreign transaction untouched; no false success or cancellation.",
+    "baseline_negative18": {
+      "passed": 15,
+      "failed": 3,
+      "skipped": 0,
+      "primary_log": "pre-guard-baseline.log"
+    },
+    "final_negative18": {
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "pre-guard-final.log"
+    },
+    "final_canonical132": {
+      "passed": 132,
+      "failed": 0,
+      "skipped": 0,
+      "primary_log": "canonical-132-final.log"
+    },
+    "final_full_gate": "Included in749 above; supplementary counts are not added."
+  },
+  "intermediate_attempts": {
+    "unadapted_canonical": {
+      "passed": 49,
+      "failed": 83,
+      "skipped": 0,
+      "modules": 5,
+      "cases": 132,
+      "interpretation": "Contract and fault-hook differences against the f9 restoration; not 83 independent product defects."
+    },
+    "shifted_hook132": {
+      "status": "PASS_132_INTERMEDIATE_NOT_ACCEPTED_FOR_TIMING_PARITY",
+      "modules": 5,
+      "passed": 132,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "primary_log": "canonical-132-initial-hook.log",
+      "sha256": "a4e379299005a87575128d5fea77ba64f193d6f6480f8a5f5e191f16a0887fc1",
+      "bytes": 26176,
+      "claim": "Actual successful run retained; not final timing-equivalence acceptance."
+    },
+    "interpretation": "Successful initial132 is historical intermediate evidence only; its relocated hook bypassed the earliest catalog-transaction guard. Final acceptance uses the restored pre-guard timing, corrected helper and complete749 gate."
+  }
+}

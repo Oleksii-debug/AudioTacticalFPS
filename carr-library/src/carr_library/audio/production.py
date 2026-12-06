@@ -1,6 +1,7 @@
 """Typed script-to-audio orchestration with durable, independently cached steps."""
 from __future__ import annotations
 
+from contextlib import ExitStack
 from dataclasses import asdict, replace
 import hashlib
 import inspect
@@ -15,13 +16,15 @@ import unicodedata
 import uuid
 
 from . import ffmpeg as audio
-from .engines import speech_segment_limit
+from .engines import speech_segment_limit, synthesize_with_resources
 from .export_measurement import ENCODED_MEASUREMENT_REVISION, encoded_measurement_matches
 from .peak_guard import encode_peak_guard, peak_guard_matches
+from .media_conversion import _cancellation_queries
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
-                   publish_noreplace, read_json, regular_file, sha256_file, verified_reader,
-                   _json_bytes)
+                   publish_noreplace, read_json, read_json_bytes, decode_json_bytes,
+                   regular_file, sha256_file, verified_reader,
+                   _close_stage_resource, _json_bytes, _sha256_stream)
 from ..native_file_metadata import stream_change_time
 from .models import (Clip, Delivery, DELIVERY_BOUNDS, Effect, Line, Marker, MAX_MARKERS,
                      MusicCue, MusicDirection, Pause, ProductionPlan, Role, Scene,
@@ -531,8 +534,12 @@ def plan_narration(text, *, title='Narration', voice='sapi5:default', language='
     return ProductionPlan(title, source, (role,), tuple(scenes), input_kind='narration')
 
 
-def _read_json(path, limit=16 * 1024 ** 2):
-    return read_json(path, limit=limit)
+def _read_json(path, limit=16 * 1024 ** 2, *, _content=None):
+    if _content is None:
+        return read_json(path, limit=limit)
+    if type(limit) is not int or limit < 1 or type(_content) is not bytes or len(_content) > limit:
+        raise ValueError('Invalid production JSON content allowance.')
+    return decode_json_bytes(_content)
 
 
 MAX_PLAN_JSON_BYTES = 16 * 1024 ** 2
@@ -740,25 +747,36 @@ class _ConflictingPlanReceipt(ValueError):
 
 
 def _verified_output(directory, run_key, cancelled, *, plan, book_source=None,
-                     reject_conflicting_plan=False):
+                     reject_conflicting_plan=False, content_cancelled=None):
     # Stop takes precedence over an ordinary invalid/missing completion receipt.
     # In particular, do not treat a cancelled check as permission to quarantine.
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     check_cancelled(cancelled)
     result = _inspect_verified_output(directory, run_key, cancelled, plan=plan,
-        book_source=book_source, reject_conflicting_plan=reject_conflicting_plan)
-    check_cancelled(cancelled)
+        book_source=book_source, reject_conflicting_plan=reject_conflicting_plan,
+        content_cancelled=content_cancelled)
+    check_cancelled(cancelled if result is None else content_cancelled)
     return result
 
 
-def _verify_output_snapshots(snapshots, *, cancelled=lambda: False):
-    # Reopen using the original identity and compare Windows native change
-    # time as well as stat. Do not retain one descriptor per chapter.
-    for path, identity, native_time in snapshots:
+def _verify_output_snapshots(snapshots, *, cancelled=lambda: False, content_cancelled=None):
+    # Timestamps can coincide after an in-place write. Re-read the admitted
+    # bytes and EOF against the original digest, using one reader and at most
+    # 1 MiB per read. Every freshness pass therefore costs one full read per
+    # artifact; it does not retain one descriptor per chapter.
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
+    # Legacy observers may write files. Complete them before reading any final
+    # bytes; only an explicit pure query or direct Event.is_set runs below.
+    for _ in snapshots:
         check_cancelled(cancelled)
-        with verified_reader(path, expected_identity=identity) as stream:
-            if stream_change_time(stream) != native_time:
-                raise RuntimeError('A completed production artifact changed during verification.')
     check_cancelled(cancelled)
+    for path, identity, native_time, checksum in snapshots:
+        check_cancelled(content_cancelled)
+        with verified_reader(path, expected_identity=identity) as stream:
+            if (stream_change_time(stream) != native_time
+                    or _sha256_stream(stream, identity[2], cancelled=content_cancelled) != checksum):
+                raise RuntimeError('A completed production artifact changed during verification.')
+    check_cancelled(content_cancelled)
 
 
 def _stem_inventory_matches(plan, result, cancelled):
@@ -858,7 +876,7 @@ def _collect_output_records(directory, *, cancelled):
             checksum = sha256_file(path, cancelled=cancelled, expected_identity=identity)
             check_cancelled(cancelled)
             files.append({'name': path.name, 'size': info.st_size, 'sha256': checksum})
-            snapshots.append((path, identity, native_time))
+            snapshots.append((path, identity, native_time, checksum))
     return files, snapshots
 
 
@@ -873,11 +891,13 @@ def _write_output_receipt(marker, result, *, cancelled):
         if sha256_file(marker, cancelled=cancelled, expected_identity=identity) != expected:
             raise RuntimeError('The production completion receipt changed during publication.')
         check_cancelled(cancelled)
-        return marker, identity, native_time
+        return marker, identity, native_time, expected
 
 
-def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled, source_guard):
-    expected_names = {path.name for path, _, _ in snapshots}
+def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled, source_guard,
+                             input_guard=lambda: None, content_cancelled=None):
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
+    expected_names = {path.name for path, _, _, _ in snapshots}
 
     def publication_guard():
         if cancelled():
@@ -895,17 +915,32 @@ def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled,
                 remaining.remove(entry.name)
         if remaining:
             raise RuntimeError('The staged production artifact inventory changed during publication.')
-        _verify_output_snapshots(snapshots, cancelled=cancelled)
+        recheck_inputs = input_guard()
+        _verify_output_snapshots(snapshots, cancelled=cancelled, content_cancelled=content_cancelled)
+        check_cancelled(cancelled)
+        if recheck_inputs is not None:
+            recheck_inputs()
         check_cancelled(cancelled)
         if file_identity(staged_output.lstat()) != directory_identity:
             raise RuntimeError('The staged production artifact inventory changed during publication.')
-        return bool(cancelled())
+        if cancelled():
+            return True
+        # Source/input checks and the final observer above may alter earlier
+        # outputs. Finish both sets again with pure Stop only. This adds one
+        # bounded content read per snapshot on each native publication guard.
+        _verify_output_snapshots(snapshots, cancelled=content_cancelled,
+                                 content_cancelled=content_cancelled)
+        if recheck_inputs is not None:
+            recheck_inputs(_observe=False)
+        if file_identity(staged_output.lstat()) != directory_identity:
+            raise RuntimeError('The staged production artifact inventory changed during publication.')
+        return bool(content_cancelled())
 
     publish_noreplace(staged_output, output_dir, cancelled=publication_guard)
 
 
 def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source=None,
-                             reject_conflicting_plan=False):
+                             reject_conflicting_plan=False, content_cancelled=None):
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
@@ -915,8 +950,16 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         # valid files. Keep bounded snapshots rather than one open descriptor
         # per chapter (a plan may contain up to 100,000 chapters).
         with verified_reader(marker) as stream:
-            snapshots = [(marker, file_identity(os.fstat(stream.fileno())), stream_change_time(stream))]
-            result = _read_json(marker)
+            identity = file_identity(os.fstat(stream.fileno()))
+            native_time = stream_change_time(stream)
+            # Decode and hash the same bounded strict JSON snapshot. A later
+            # stream read cannot authorize bytes different from this result.
+            content = read_json_bytes(marker, limit=16 * 1024**2)
+            result = _read_json(marker, _content=content)
+            check_cancelled(cancelled)
+            checksum = hashlib.sha256(content).hexdigest()
+            del content
+            snapshots = [(marker, identity, native_time, checksum)]
         if (not isinstance(result, dict) or type(result.get('schema_version')) is not int
                 or result['schema_version'] != 1 or result.get('run_key') != run_key
                 or result.get('status') != 'complete'):
@@ -926,7 +969,7 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         if 'plan_sha256' in result and result['plan_sha256'] != digest(plan.to_dict()):
             if reject_conflicting_plan:
                 check_cancelled(cancelled)
-                _verify_output_snapshots(snapshots, cancelled=cancelled)
+                _verify_output_snapshots(snapshots, cancelled=cancelled, content_cancelled=content_cancelled)
                 check_cancelled(cancelled)
                 raise _ConflictingPlanReceipt(
                     'The completed production has a different typed-plan receipt.')
@@ -977,9 +1020,13 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
             with verified_reader(companion) as stream:
                 identity = file_identity(os.fstat(stream.fileno()))
                 native_time = stream_change_time(stream)
-                if canonical(_read_json(companion, limit=4 * 1024**2)) != canonical(book_source):
+                content = read_json_bytes(companion, limit=4 * 1024**2)
+                if canonical(_read_json(companion, limit=4 * 1024**2, _content=content)) != canonical(book_source):
                     return None
-                snapshots.append((companion, identity, native_time))
+                check_cancelled(cancelled)
+                checksum = hashlib.sha256(content).hexdigest()
+                del content
+                snapshots.append((companion, identity, native_time, checksum))
             check_cancelled(cancelled)
         for record in records:
             check_cancelled(cancelled)
@@ -991,7 +1038,7 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
                 if (info.st_size != record['size'] or sha256_file(
                         path, cancelled=cancelled, expected_identity=identity) != record['sha256']):
                     return None
-                snapshots.append((path, identity, native_time))
+                snapshots.append((path, identity, native_time, record['sha256']))
         if expected_output != 'master.wav' and (
                 result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
                     result.get('encoded_measurements'), expected_output, records)
@@ -1023,12 +1070,14 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         check_cancelled(cancelled)
         if remaining:
             return None
-        _verify_output_snapshots(snapshots, cancelled=cancelled)
         check_cancelled(cancelled)
+        _verify_output_snapshots(snapshots, cancelled=cancelled, content_cancelled=content_cancelled)
+        check_cancelled(content_cancelled)
         if file_identity(directory.lstat()) != directory_identity:
             return None
         return result
-    except (InterruptedError, _ConflictingPlanReceipt):
+    except (InterruptedError, TimeoutError, _ConflictingPlanReceipt):
+        # A deadline is not evidence that an otherwise retained export is corrupt.
         raise
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
@@ -1089,7 +1138,7 @@ def _completed_stem_geometry_matches(directory, result, sample_rate, *, cancelle
         check_cancelled(cancelled)
         try:
             info = audio.wav_info(directory / name)
-        except InterruptedError:
+        except (InterruptedError, TimeoutError):
             raise
         except (OSError, ValueError):
             check_cancelled(cancelled)
@@ -1109,6 +1158,7 @@ def _public_result(result, directory):
 
 def _production_music_manifest(root, reference, engine_name, *, resolver, cancelled):
     from .model_manifest import LocalModelManifest
+    from .music import _verify_music_manifest
     if resolver is None:
         location = checked_directory(root / 'models').joinpath(*reference.split('/'))
         model = LocalModelManifest.load(location, engine=engine_name)
@@ -1116,17 +1166,21 @@ def _production_music_manifest(root, reference, engine_name, *, resolver, cancel
         model = resolver(reference, engine_name, cancelled=cancelled)
         if not isinstance(model, LocalModelManifest) or model.engine != engine_name:
             raise ValueError('The selected music profile belongs to another engine.')
-    model.verify(cancelled=cancelled, require_complete=True)
+    _verify_music_manifest(model, cancelled)
     return model
 
 
 def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False,
                    on_status=lambda message: None, music_manifest_resolver=None,
-                   broker=None, operation_id=None, source_guard=None, pause_requested=None):
+                   broker=None, operation_id=None, source_guard=None, pause_requested=None,
+                   content_cancelled=None):
     """Render actual local audio and checkpoints; successful chunks survive errors.
 
     The desktop supplies its shared library broker. Standalone callers can pass
     their existing broker explicitly. No path is guessed as a library root.
+    Final content reads accept a pure ``content_cancelled`` query; an original
+    Event.is_set is inferred before resource/budget wrappers hide its identity.
+    Other legacy cancellation observers run before the final content fence.
     """
     if not isinstance(plan, ProductionPlan):
         raise ValueError('Expected a validated production plan.')
@@ -1137,6 +1191,7 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
     if pause_requested is not None and not callable(pause_requested):
         raise ValueError('Use an explicit callable production pause control.')
     source_guard = source_guard or (lambda: None)
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     check_cancelled(cancelled)
     _validate_chaptered_export(plan)
     source_guard()
@@ -1146,7 +1201,8 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
         if broker is None:
             return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
                                   on_status=on_status, music_manifest_resolver=music_manifest_resolver,
-                                  source_guard=source_guard, pause_requested=pause_requested)
+                                  source_guard=source_guard, pause_requested=pause_requested,
+                                  content_cancelled=content_cancelled)
         from ..operations import ResourceBroker, ResourceCancelled, ResourceConflict
         from ..operations.admission import production_request
         if not isinstance(broker, ResourceBroker):
@@ -1188,7 +1244,9 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
                         raise ResourceConflict('A selected sound changed while waiting for resources.')
                 return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg,
                     cancelled=lease.cancelled, on_status=on_status,
-                    music_manifest_resolver=admitted_music, source_guard=source_guard, pause_requested=pause_requested)
+                    music_manifest_resolver=admitted_music, source_guard=source_guard,
+                    pause_requested=pause_requested, resource_lease=lease,
+                    content_cancelled=content_cancelled)
         except ResourceCancelled as exc:
             raise InterruptedError('Audio production stopped while waiting for shared resources.') from exc
 
@@ -1265,6 +1323,9 @@ def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
                 music_models[scene.music.model_manifest] = model
                 music_identities[scene.music.model_manifest] = model.cache_identity()
                 check_cancelled(cancelled)
+            elif (scene.music.model_manifest is not None
+                  and music_models[scene.music.model_manifest].engine != scene.music.engine):
+                raise ValueError('A music manifest cannot be shared by different music engines.')
         for events in (scene.events, scene.clips):
             for event in events:
                 check_cancelled(cancelled)
@@ -1278,6 +1339,48 @@ def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
                     assets[name] = sha256_file(asset, cancelled=cancelled, expected_identity=asset_identities[name])
     check_cancelled(cancelled)
     return assets, asset_identities, music_models, music_identities, composer_identity
+
+
+def _verify_render_assets(root, assets, identities, *, cancelled, content_cancelled=None):
+    """Retain input digests and re-read their admitted bytes on each recheck.
+
+    Equal native timestamps cannot authorize a one-hash cache. Each recheck
+    adds one full read per input, bounded by its original size plus one EOF
+    byte, with cooperative Stop checks and at most one retained reader.
+    """
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
+    check_cancelled(cancelled)
+    snapshots = []
+    if assets:
+        folder = checked_directory(root / 'assets')
+        for name, digest_value in assets.items():
+            check_cancelled(cancelled)
+            path, identity = folder / name, identities[name]
+            # Hold the existing verified reader across hashing so the native
+            # change-time stamp actually belongs to the validated input bytes.
+            with verified_reader(path, expected_identity=identity) as stream:
+                native_time = stream_change_time(stream)
+                if sha256_file(path, cancelled=cancelled, expected_identity=identity) != digest_value:
+                    raise RuntimeError('A retained audio input changed before publication. Restart the production.')
+            snapshots.append((path, identity, native_time, digest_value))
+
+    def recheck(*, _observe=True):
+        # An earlier input can change while a later input or an output is
+        # reviewed. Metadata remains a useful early refusal, while the retained
+        # digest supplies content authority even when every timestamp matches.
+        if _observe:
+            for _ in snapshots:
+                check_cancelled(cancelled)
+            check_cancelled(cancelled)
+        for path, identity, native_time, checksum in snapshots:
+            check_cancelled(content_cancelled)
+            with verified_reader(path, expected_identity=identity) as stream:
+                if (stream_change_time(stream) != native_time
+                        or _sha256_stream(stream, identity[2], cancelled=content_cancelled) != checksum):
+                    raise RuntimeError('A retained audio input changed before publication. Restart the production.')
+        check_cancelled(content_cancelled)
+
+    return recheck
 
 
 def _guard_render_budget(cache, requested_cancelled, *, clock=time.monotonic):
@@ -1301,8 +1404,30 @@ def _guard_render_budget(cache, requested_cancelled, *, clock=time.monotonic):
     return guarded_cancelled
 
 
+def _lease_content_query(lease, content_cancelled):
+    """Poll an owned lease's existing state without its arbitrary observer."""
+    from ..operations.broker import ResourceLease
+    # Injected legacy leases keep their original observer/checkpoint protocol.
+    # Only the known coordinator lease has these internal state guarantees.
+    if type(lease) is not ResourceLease:
+        return content_cancelled
+
+    def stopped():
+        return (bool(content_cancelled()) or lease._released
+                or lease._pid != os.getpid() or lease._stopped
+                or (lease._timeout is not None
+                    and time.monotonic() - lease._started >= lease._timeout))
+
+    return stopped
+
+
 def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_manifest_resolver=None,
-                   source_guard=lambda: None, pause_requested=None):
+                   source_guard=lambda: None, pause_requested=None, resource_lease=None,
+                   content_cancelled=None):
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
+    # ResourceLease.cancelled invokes the arbitrary original observer. Preserve
+    # its existing owned-state/deadline guards without that callback below.
+    content_cancelled = _lease_content_query(resource_lease, content_cancelled)
     check_cancelled(cancelled)
     source_guard()
     cache = ChunkCache(root / 'cache', cancelled=cancelled, disk_budget_bytes=plan.disk_budget_bytes,
@@ -1344,6 +1469,17 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
 
     assets, asset_identities, music_models, music_identities, composer_identity = _render_input_inventory(
         plan, root, cancelled=cancelled, selected_music_model=selected_music_model)
+
+    asset_review = None
+
+    def verify_assets():
+        nonlocal asset_review
+        if asset_review is None:
+            asset_review = _verify_render_assets(root, assets, asset_identities, cancelled=cancelled,
+                                                 content_cancelled=content_cancelled)
+        asset_review()
+        return asset_review
+
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
@@ -1424,11 +1560,20 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if output_dir.exists():
         if not output_dir.is_dir():
             raise ValueError('The output destination is not a directory.')
+        recheck_assets = verify_assets()
         previous = _verified_output(output_dir, run_key, cancelled, plan=plan,
-                                    reject_conflicting_plan=True)
+                                    reject_conflicting_plan=True, content_cancelled=content_cancelled)
         if previous:
             source_guard()
+            recheck_assets()
             check_cancelled(cancelled)
+            # The source guard and final observer ran after the first output
+            # review. Revalidate their result with pure Stop before reuse.
+            confirmed = _verified_output(output_dir, run_key, content_cancelled, plan=plan,
+                                         reject_conflicting_plan=True, content_cancelled=content_cancelled)
+            recheck_assets(_observe=False)
+            if confirmed != previous:
+                raise RuntimeError('The retained production changed before reuse.')
             # The run key above was recomputed from this exact typed plan,
             # current input identities and engines before accepting old audio.
             # Only that successful resume may bind a legacy completion marker.
@@ -1484,8 +1629,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
         wait_for_production()
 
     try:
-        with tempfile.TemporaryDirectory(prefix='.work-', dir=root) as temporary:
-            temp = Path(temporary)
+        with _close_stage_resource(tempfile.TemporaryDirectory(prefix='.work-', dir=root),
+                label='Audio production workspace', close=lambda directory: directory.cleanup()) as temporary:
+            temp = Path(temporary.name)
 
             def verify_dependencies(dependencies, identities=None):
                 identities = identities or [file_identity(regular_file(path)) for path, _ in dependencies]
@@ -1509,7 +1655,13 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 stage = temp / (key + '.wav')
                 if stage.exists():
                     stage.unlink()
-                try:
+                with ExitStack() as cleanup:
+                    # Preserve Stop/engine errors if any temporary component
+                    # cannot be removed, while attempting every component.
+                    paths = (stage, *(stage.with_suffix(suffix) for suffix in companions))
+                    for path in reversed(paths):
+                        cleanup.enter_context(_close_stage_resource(path, label='Audio step stage',
+                            close=lambda leaf: leaf.unlink(missing_ok=True)))
                     create(stage)
                     check_cancelled(cancelled)
                     verify_dependencies(dependencies, identities)
@@ -1517,11 +1669,6 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     result = cache.seal(key, stage, provenance=provenance, companions=companions)
                     checkpoint('Completed and saved an audio step.')
                     return result
-                finally:
-                    if stage.exists():
-                        stage.unlink()
-                    for suffix in companions:
-                        stage.with_suffix(suffix).unlink(missing_ok=True)
 
             def quiet(frames):
                 return cached({'kind': 'silence', 'frames': frames, 'rate': plan.sample_rate},
@@ -1588,8 +1735,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                                'language': spoken_language, 'rate': role.rate, 'pitch': role.pitch,
                                                'volume': role.volume, 'engine': identities[role.name]}
                             raw, raw_info = cached(speech_settings,
-                                lambda path, content=piece, r=role, locale=spoken_language: engine.synthesize(
-                                    content, path, voice=r.voice, language=locale, rate=r.rate,
+                                lambda path, content=piece, r=role, locale=spoken_language: synthesize_with_resources(
+                                    engine, content, path, resource_lease=resource_lease,
+                                    voice=r.voice, language=locale, rate=r.rate,
                                     pitch=r.pitch, volume=r.volume, cancelled=cancelled),
                                 provenance={'kind': 'speech', 'engine': identities[role.name], 'text_sha256': hashlib.sha256(piece.encode('utf-8')).hexdigest()})
                             processing = {'kind': 'voice_processing', 'raw_sha256': raw_info['sha256'],
@@ -1981,12 +2129,21 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             check_cancelled(cancelled)
             cache.reserve(0)
             _publish_verified_output(staged_output, output_dir, output_snapshots,
-                                     cancelled=cancelled, source_guard=source_guard)
+                                     cancelled=cancelled, source_guard=source_guard,
+                                     input_guard=verify_assets, content_cancelled=content_cancelled)
             state.update(state='complete', output=str(output_dir / output_name), duration_seconds=result['duration_seconds'])
             atomic_json(journal, state)
             on_status(f"Audio production complete: {result['duration_seconds']:.2f} seconds.")
             return _public_result(result, output_dir)
     except BaseException as exc:
         state.update(state='cancelled' if isinstance(exc, (RenderCancelled, InterruptedError)) else 'failed', message=str(exc)[:2000])
-        atomic_json(journal, state)
+        try:
+            atomic_json(journal, state)
+        except Exception as recovery:
+            # The journal is a recovery aid. A full disk or failed sync must
+            # not replace Stop/the rendering failure that caused this write.
+            # Completed chunks and published output keep their own receipts;
+            # the ordinary resume path verifies them and repairs the journal.
+            exc.add_note(f'Production recovery journal also failed ({type(recovery).__name__}); '
+                         'the last saved status may be stale until the project is reopened.')
         raise

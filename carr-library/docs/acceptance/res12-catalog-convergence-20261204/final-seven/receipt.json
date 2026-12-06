@@ -1,0 +1,37 @@
+{
+  "status": "DONE_SOURCE_REGRESSION_COVERAGE",
+  "base_commit": "7c09b754190fd081622442c2d8e22a9a5ae49073",
+  "runtime_change": false,
+  "modules": [
+    {
+      "path": "tests/ingest/test_res12_post_commit_validation.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "tests/ingest/test_res12_retained_verifier_readers.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "source_parent": "d78a1d43ef253d766b1cc9230f8894ff92bf9568 integrated by PR2150",
+  "test_donor": "38bebb9e98056c33889fb2a46149b450393e3b3f",
+  "baselines": {
+    "second_integrity_commit": "4 FAIL on d7fecbbf before correction",
+    "retained_complete_replay": "2 FAIL /1 PASS on d7fecbbf before reader closure"
+  },
+  "independent_review": "APPROVE: both modules cover boundaries distinct from accepted initial-publication/persistent cases; copy unchanged, retain all existing selectors.",
+  "files": {
+    "carr-library/tests/ingest/test_res12_post_commit_validation.py": "ee679b6b137d3c36fe3236154f45b3be2987100b",
+    "carr-library/tests/ingest/test_res12_retained_verifier_readers.py": "30ef7be9bcad97c926e70b7ae47c683a431bccb1"
+  },
+  "primary_log": {
+    "name": "required-suites.log",
+    "bytes": 4065,
+    "sha256": "3fe094fda7ae091ff621e35a31490de0c143b637c0a3a04e19175890ffabf3c4"
+  },
+  "windows_native": "The accepted runtime remains unchanged; exact native qualification is tracked by run47428485309, PENDING at recording. New CI includes both modules, with no suite removed.",
+  "counts": "These seven cases are a separate executed two-module selection. Earlier785 and658 counts refer to their exact recorded source snapshots, not a new combined run."
+}

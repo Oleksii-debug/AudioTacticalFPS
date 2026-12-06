@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 
@@ -104,3 +105,40 @@ def test_existing_cli_dispatch_remains_available(tmp_path):
         capture_output=True, timeout=20, env=environment)
     assert result.returncode == 0
     assert b'--backup' in result.stdout and b'--restore' in result.stdout
+
+
+@pytest.mark.parametrize('operation', ['create', 'verify', 'materialize', 'restore'])
+def test_cli_sigint_stops_inside_final_media_read_and_restores_handler(
+        tmp_path, monkeypatch, capsys, operation):
+    from carr_library import incremental_backup, incremental_backup_cli as cli
+    from tests.storage.test_incremental_media_cancellation import (
+        add_completed_media, media_bytes, stop_during_content_read,
+    )
+    app = LibraryApp(tmp_path / 'library')
+    app.create_workspace('Retained PCM')
+    add_completed_media(app, tmp_path)
+    repository, destination = tmp_path / 'repository', tmp_path / 'destination'
+    incremental_backup.initialize_repository(repository)
+    first = incremental_backup.create_snapshot(app, repository) if operation != 'create' else None
+    before = media_bytes(app.root)
+    snapshots = {path.name: path.read_bytes() for path in (repository / 'snapshots').iterdir()}
+    previous = signal.getsignal(signal.SIGINT)
+
+    def interrupt():
+        assert signal.getsignal(signal.SIGINT) is not previous
+        signal.raise_signal(signal.SIGINT)
+
+    _, visits, reads = stop_during_content_read(monkeypatch, interrupt)
+    arguments = [operation, '--repository', str(repository)]
+    arguments += (['--data-dir', str(app.root)] if first is None else
+                  ['--snapshot-sha256', first['snapshot_sha256']])
+    if operation in ('materialize', 'restore'):
+        arguments += ['--output', str(destination)]
+    assert cli.main(arguments) == 2
+    captured = capsys.readouterr()
+    assert not captured.out and json.loads(captured.err)['status'] == 'cancelled'
+    assert signal.getsignal(signal.SIGINT) is previous
+    assert len(visits) == 1 and reads == [1024**2]
+    assert not destination.exists()
+    assert media_bytes(app.root) == before
+    assert {path.name: path.read_bytes() for path in (repository / 'snapshots').iterdir()} == snapshots

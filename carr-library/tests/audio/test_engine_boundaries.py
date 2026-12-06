@@ -65,7 +65,7 @@ def test_lazy_voice_discovery_propagates_synthesis_cancellation(tmp_path, monkey
     script = 'import time;time.sleep(1.5);print(' + repr(json.dumps([RECORD])) + ')'
     started = time.monotonic()
     def call(request, *, cancelled=lambda: False):
-        return engines._run([Path(sys.executable).resolve(), '-I', '-c', script],
+        return engines._run([Path(sys.executable).resolve(), '-I', '-B', '-c', script],
                             cancelled=cancelled, timeout=3)
     monkeypatch.setattr(engine, '_call', call)
     with pytest.raises(InterruptedError):
@@ -121,7 +121,7 @@ def test_wav_byte_budget_is_enforced_while_worker_runs(tmp_path, monkeypatch):
     code = 'from pathlib import Path;import sys,time;Path(sys.argv[1]).write_bytes(b"x"*5000);time.sleep(2)'
     started = time.monotonic()
     with pytest.raises(ValueError, match='PCM budget'):
-        engines._run([Path(sys.executable).resolve(), '-I', '-c', code, output],
+        engines._run([Path(sys.executable).resolve(), '-I', '-B', '-c', code, output],
                      output=output, timeout=3)
     assert time.monotonic() - started < 1.0
 
@@ -209,7 +209,7 @@ def test_cancellation_stops_descendant_after_its_process_group_leader_exits(tmp_
     code = '''
 import json, os, subprocess, sys
 from pathlib import Path
-child = subprocess.Popen([sys.executable, '-I', '-c', 'import time;time.sleep(30)'])
+child = subprocess.Popen([sys.executable, '-I', '-B', '-c', 'import time;time.sleep(30)'])
 Path(sys.argv[1]).write_text(json.dumps([child.pid]), encoding='utf-8')
 '''
     original = engines.start_owned_process
@@ -259,7 +259,7 @@ Path(sys.argv[1]).write_text(json.dumps([child.pid]), encoding='utf-8')
 
     try:
         with pytest.raises(InterruptedError):
-            engines._run([Path(sys.executable).resolve(), '-I', '-c', code, record],
+            engines._run([Path(sys.executable).resolve(), '-I', '-B', '-c', code, record],
                          cancelled=cancelled, timeout=5)
         pid, = json.loads(record.read_text())
         deadline = time.monotonic() + 2
@@ -282,7 +282,7 @@ def test_native_worker_does_not_start_a_console_or_a_taskkill_helper(monkeypatch
         lambda *args, **kwargs: pytest.fail('A speech owner launched an unowned cleanup helper.'))
     code = ("import os; "
             "print(__import__('ctypes').windll.kernel32.GetConsoleWindow() if os.name=='nt' else 'posix')")
-    result = engines._run([str(Path(sys.executable).resolve()), '-I', '-c', code], timeout=5)
+    result = engines._run([str(Path(sys.executable).resolve()), '-I', '-B', '-c', code], timeout=5)
     assert result.strip() == (b'0' if os.name == 'nt' else b'posix')
 
 
@@ -299,7 +299,7 @@ time.sleep(1)
     engine.manifest = SimpleNamespace(root=tmp_path)
     engine.timeout = 5
     with pytest.raises(ValueError, match='JSON|Duplicate'):
-        engine._stream([str(Path(sys.executable).resolve()), '-I', str(worker)],
+        engine._stream([str(Path(sys.executable).resolve()), '-I', '-B', str(worker)],
                        {'text': 'Synthetic protocol test'}, tmp_path / 'audio.wav', lambda: False)
 
 

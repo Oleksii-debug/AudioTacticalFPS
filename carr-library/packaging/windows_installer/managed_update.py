@@ -189,6 +189,11 @@ def _loaded_origins(package, inventory):
         if expected.resolve(strict=True) != expected:
             raise RuntimeError('A loaded maintenance namespace changed its local directory: ' + name)
 
+class _PrivateArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, 'Invalid maintenance arguments. Use --help for the supported options.\n')
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv == ['--help'] or argv == ['-h']:
@@ -202,10 +207,10 @@ def main(argv=None):
         return 0
     if os.name != 'nt' or not sys.flags.isolated:
         raise RuntimeError('Use a separate isolated Windows Python host for standard managed maintenance.')
-    review_parser = argparse.ArgumentParser(add_help=False)
+    review_parser = _PrivateArgumentParser(prog='managed_update', add_help=False)
     review_parser.add_argument('--describe-host', action='store_true')
     review, argv = review_parser.parse_known_args(argv)
-    roots = argparse.ArgumentParser(add_help=False)
+    roots = _PrivateArgumentParser(prog='managed_update', add_help=False)
     for name in ('program', 'data', 'recovery'):
         roots.add_argument('--' + name, required=True)
     if not review.describe_host:
@@ -250,5 +255,17 @@ def main(argv=None):
     return result
 
 
+def _cli(argv=None):
+    try:
+        return main(argv)
+    except KeyboardInterrupt:
+        print('Maintenance interrupted. Review recovery status before retrying.', file=sys.stderr)
+        return 130
+    except Exception:
+        print('Maintenance failed. Check the reviewed host, local paths, trust inputs and recovery status.',
+              file=sys.stderr)
+        return 1
+
+
 if __name__ == '__main__':
-    raise SystemExit(main())
+    raise SystemExit(_cli())

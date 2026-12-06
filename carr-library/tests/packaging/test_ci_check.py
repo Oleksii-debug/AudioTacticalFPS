@@ -67,8 +67,10 @@ class CIEntrypointTests(unittest.TestCase):
                 (root / 'conftest.py').write_text(conftest, encoding='utf-8')
             env = dict(os.environ)
             env.update(extra_env or {})
+            env['PYTHONIOENCODING'] = 'utf-8'
             return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],
-                                  cwd=root, env=env, capture_output=True, text=True, timeout=60)
+                                  cwd=root, env=env, capture_output=True, text=True,
+                                  encoding='utf-8', errors='strict', timeout=60)
 
     def test_explicit_function_runs_all_parameters_without_collecting_other_functions(self):
         source = '''import pytest
@@ -92,6 +94,10 @@ def test_unselected_skip(): pass
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('Missing or inconsistent JUnit cases', result.stdout)
         self.assertNotIn('PASS: test_sample.py::test_missing:', result.stdout)
+        self.assertIn('ERROR: not found:', result.stderr)
+        self.assertIn('test_sample.py::test_missing', result.stderr)
+        self.assertIn('collected 0 items', result.stdout)
+        self.assertIn('Required suites complete: 1; passed=0; failed=1', result.stdout)
         self.assertNotIn('test_other PASSED', result.stdout)
 
     def test_selected_adverse_outcomes_remain_failed_required_suites(self):
@@ -735,7 +741,8 @@ def test_child(tmp_path):
             'assert Path(carr_source_fixture.__file__).resolve().parent == Path('
             + repr(str(root / 'src/carr_source_fixture')) + ').resolve()')
     child = subprocess.run([sys.executable, '-c', code], cwd=tmp_path,
-                           capture_output=True, text=True, timeout=10)
+                           capture_output=True, text=True, encoding='utf-8',
+                           errors='strict', timeout=10)
     assert child.returncode == 0, child.stderr
 """
         result = self.run_fixture(source, 'test_sample.py')

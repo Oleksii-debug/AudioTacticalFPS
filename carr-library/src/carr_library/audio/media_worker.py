@@ -119,16 +119,47 @@ def _integer(value, label):
     raise ValueError('Invalid reported ' + label + '.')
 
 
-def probe_media(probe, source, *, cancelled, budget):
+def _verify_output_metadata(value, preset):
+    """Verify selected tags in the actual muxer scope, not the requested command."""
+    audio = [row for row in value['streams'] if row.get('codec_type') == 'audio']
+    if len(audio) != 1:
+        raise ValueError('The encoded output differs from the selected audio profile.')
+    names = ('title', 'artist', 'album')
+    scopes = []
+    for raw in (value['format'].get('tags', {}), audio[0].get('tags', {})):
+        if type(raw) is not dict:
+            raise ValueError('Invalid encoded audio metadata.')
+        tags = {}
+        for key, tag in raw.items():
+            name = key.casefold()
+            if name in names:
+                if name in tags or type(tag) is not str:
+                    raise ValueError('Invalid or ambiguous encoded audio metadata: ' + name + '.')
+                tags[name] = tag
+        scopes.append(tags)
+    # Vorbis/Opus comments are stream tags; other supported muxers expose
+    # the selected tags at container level. Do not normalize the user's text.
+    primary = 1 if preset.format in ('ogg', 'opus') else 0
+    for name in names:
+        expected = getattr(preset, name)
+        if (scopes[primary].get(name, '') != expected
+                or scopes[1 - primary].get(name, '') not in ('', expected)):
+            raise ValueError('The encoded output differs from the selected audio metadata: ' + name + '.')
+
+
+def probe_media(probe, source, *, cancelled, budget, expected_preset=None):
     check(cancelled)
     # The MOV options forbid reading an external data reference. Other admitted
     # demuxers contain their audio bytes; playlist/concat/network demuxers and
     # protocols are absent. FFprobe accepts these explicit demuxer options.
+    entries = 'format=format_name,duration:stream=index,codec_type,codec_name,sample_rate,channels,duration,bits_per_sample,bits_per_raw_sample:stream_tags=language,title'
+    if expected_preset is not None:
+        entries += ',artist,album:format_tags=title,artist,album'
     command = [probe, '-v', 'error', '-max_alloc', str(budget.max_alloc_bytes),
         '-protocol_whitelist', 'file', '-format_whitelist', WHITELIST,
         '-enable_drefs', '0', '-use_absolute_path', '0', '-max_streams', '64',
         '-probesize', str(16 * 1024**2), '-analyzeduration', '10000000',
-        '-show_entries', 'format=format_name,duration:stream=index,codec_type,codec_name,sample_rate,channels,duration,bits_per_sample,bits_per_raw_sample:stream_tags=language,title',
+        '-show_entries', entries,
         '-of', 'json', source]
     raw = _run(command, cancelled=cancelled, budget=budget).stdout
     check(cancelled)
@@ -179,6 +210,8 @@ def probe_media(probe, source, *, cancelled, budget):
             duration, tags.get('language', ''), tags.get('title', ''), _integer(bits, 'bit depth')))
     if not streams:
         raise ValueError('The selected file has no supported audio stream to convert.')
+    if expected_preset is not None:
+        _verify_output_metadata(value, expected_preset)
     check(cancelled)
     return container, has_video, tuple(streams)
 
@@ -294,6 +327,35 @@ def preflight_vorbis_choices(choices, selected=None, *, cancelled):
     check(cancelled)
 
 
+def _check_riff_wave_data_extent(stream, end, byteorder, *, cancelled):
+    """Check the first finite WAVE data extent without decoding its payload.
+
+    The generic converter also admits non-PCM WAV, so the strict Studio PCM
+    parser cannot be required here. Unknown streaming data sizes retain the
+    existing decoder policy. A final odd-byte payload need not have padding.
+    """
+    stream.seek(12)
+    for _ in range(1024):
+        check(cancelled)
+        if stream.tell() == end:
+            return  # No data chunk: leave format admission to the decoder.
+        if end - stream.tell() < 8:
+            return  # No complete data header; keep existing decoder admission.
+        header = stream.read(8)
+        if len(header) != 8:
+            return
+        name, size = header[:4], int.from_bytes(header[4:], byteorder)
+        if name == b'data' and size in (0, 0xffffffff):
+            return
+        payload_end = stream.tell() + size
+        if payload_end > end:
+            raise AudioError('Local audio worker failed: declared WAVE chunk is truncated.')
+        if name == b'data':
+            return
+        stream.seek(payload_end + (size & 1))
+    raise AudioError('Local audio worker failed: too many WAVE chunks before audio data.')
+
+
 def check_declared_extent(stream, container, *, cancelled=lambda: False):
     """Reject truncated declared RIFF/RF64/AVI/AIFF/ASF; return native FLAC extent.
 
@@ -351,6 +413,10 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
                 declared = value
         if declared is not None and declared + 8 > total:
             raise AudioError('Local audio worker failed: declared media container is truncated.')
+        if (declared is not None and container == 'wav' and head[:4] in (b'RIFF', b'RIFX')
+                and head[8:12] == b'WAVE'):
+            _check_riff_wave_data_extent(stream, declared + 8,
+                'little' if head[:4] == b'RIFF' else 'big', cancelled=cancelled)
     finally:
         stream.seek(position)
 
@@ -769,7 +835,9 @@ def check_adts_extent(stream, *, cancelled):
             stream.seek(offset)
             head = stream.read(10)
             if head[:3] == b'ID3':
-                if (len(head) != 10 or head[3] not in (2, 3, 4)
+                if len(head) != 10:
+                    raise AudioError(error)
+                if (head[3] not in (2, 3, 4)
                         or any(b & 128 for b in head[6:10])):
                     return
                 size = 0
@@ -950,7 +1018,8 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
                     check_ogg_extent(output, cancelled=cancelled)
                 elif OUTPUT_CONTAINERS[preset.format] == 'mp3':
                     check_mp3_extent(output, cancelled=cancelled)
-                container, video, streams = probe_media(probe, target, cancelled=cancelled, budget=budget)
+                container, video, streams = probe_media(probe, target, cancelled=cancelled, budget=budget,
+                                                        expected_preset=preset)
                 if (video or len(streams) != 1 or container != OUTPUT_CONTAINERS[preset.format]
                         or streams[0].sample_rate != preset.sample_rate or streams[0].channels != preset.channels):
                     raise ValueError('The encoded output differs from the selected audio profile.')

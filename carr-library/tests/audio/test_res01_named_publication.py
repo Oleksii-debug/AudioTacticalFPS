@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import shutil
 from struct import pack
 from zipfile import ZipFile
 from pathlib import Path
@@ -36,7 +37,7 @@ def context(tmp_path, monkeypatch):
         archive.writestr('speaker.npy', npy('<f4', (1, 256, 1), pack('<256f', *([1.] * 256))))
     destination = tmp_path / 'profile'
     calls = []
-    state = SimpleNamespace(stopped=False, fault=None)
+    state = SimpleNamespace(stopped=False, fault=None, pending=None, late=None, phase=1, probes=0)
 
     def carrier(registry, identity, locale, cancelled):
         calls.append(('carrier', locale))
@@ -84,11 +85,34 @@ def context(tmp_path, monkeypatch):
             # Same bytes but no longer an independently owned private asset.
             os.link(asset, tmp_path / 'outside-link')
 
-    def publish(source, target, *, cancelled):
+    original_publish = named.publish_noreplace
+
+    def publish(source, target, *, cancelled, **kwargs):
         calls.append(('publish', None))
-        if cancelled():
-            raise InterruptedError('cancelled')
-        source.rename(target)
+        state.pending = source
+        if state.late == 'stage':
+            old = source.with_name('old-profile')
+            source.rename(old)
+            shutil.copytree(old, source)
+        return original_publish(source, target, cancelled=cancelled, **kwargs)
+
+    def cancelled():
+        if state.pending is not None:
+            state.probes += 1
+            if state.probes == state.phase:
+                if state.late == 'manifest':
+                    path = state.pending / 'manifest.json'
+                    path.write_bytes(path.read_bytes() + b' ')
+                elif state.late == 'embedding':
+                    path = state.pending / named._PROFILE
+                    path.write_bytes(b'changed embedding')
+                elif state.late == 'extra':
+                    (state.pending / 'unexpected.bin').write_bytes(b'extra')
+                elif state.late == 'hardlink':
+                    os.link(state.pending / named._PROFILE, tmp_path / 'outside-link')
+                elif state.late == 'cancel':
+                    state.stopped = True
+        return state.stopped
 
     for name, value in {'_carrier': carrier, 'openvoice_transfer_identity': runtime,
                         '_copy_input': copy, 'create_voice_profile': create,
@@ -101,7 +125,7 @@ def context(tmp_path, monkeypatch):
             toolkit, destination, name='Synthetic profile', registry=object(), authorized=True,
             carriers={lang: lang + ':voice' for lang in languages},
             recordings=None if route == 'import' else [embedding],
-            cancelled=lambda: state.stopped)
+            cancelled=cancelled)
 
     return SimpleNamespace(run=run, state=state, destination=destination, calls=calls,
                            embedding=embedding, tmp=tmp_path)
@@ -159,4 +183,39 @@ def test_direct_preparation_rejects_unreviewed_private_stage(context, route, fau
     assert ('publish', None) not in context.calls
     assert not context.destination.exists()
     assert context.embedding.read_bytes() == before
+    assert not list(context.tmp.glob('.kx47-named-voice-*'))
+
+
+@pytest.mark.parametrize('route', ['import', 'create'])
+@pytest.mark.parametrize('phase', [1, 2])
+@pytest.mark.parametrize('late', ['manifest', 'embedding', 'extra', 'hardlink'])
+def test_private_profile_revalidated_at_each_publication_probe(context, route, phase, late):
+    from carr_library.audio.model_manifest import ModelManifestError
+    original = context.embedding.read_bytes()
+    context.state.late, context.state.phase = late, phase
+    with pytest.raises(ModelManifestError):
+        context.run(route)
+    assert context.state.probes == phase
+    assert not context.destination.exists()
+    assert context.embedding.read_bytes() == original
+    assert not list(context.tmp.glob('.kx47-named-voice-*'))
+
+
+@pytest.mark.parametrize('route', ['import', 'create'])
+def test_private_profile_rejects_replaced_stage_directory(context, route):
+    context.state.late = 'stage'
+    with pytest.raises(ValueError, match='Publication stage changed'):
+        context.run(route)
+    assert not context.destination.exists()
+    assert not list(context.tmp.glob('.kx47-named-voice-*'))
+
+
+@pytest.mark.parametrize('phase', [1, 2])
+def test_private_profile_cancellation_at_commit_preserves_source(context, phase):
+    original = context.embedding.read_bytes()
+    context.state.late, context.state.phase = 'cancel', phase
+    with pytest.raises(InterruptedError):
+        context.run()
+    assert not context.destination.exists()
+    assert context.embedding.read_bytes() == original
     assert not list(context.tmp.glob('.kx47-named-voice-*'))

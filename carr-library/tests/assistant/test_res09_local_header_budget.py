@@ -121,7 +121,7 @@ def test_other_translation_routes_keep_short_io_cap(monkeypatch, profile, method
     assert sim.now == pytest.approx(30)
 
 
-@pytest.mark.parametrize('ready,success', [(31, True), (299, True), (301, False)])
+@pytest.mark.parametrize('ready,success', [(31, True), (599, True), (601, False)])
 def test_existing_local_llm_deadline_unchanged(monkeypatch, ready, success):
     sim = SimulatedHTTP(monkeypatch, ready)
     if success:

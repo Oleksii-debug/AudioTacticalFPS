@@ -219,7 +219,14 @@ class EngineProfileStore:
             raise ModelManifestError('Choose an engine installation separate from the library and its portable projects.')
         if not manifest.trusted_weights:
             raise ModelManifestError('Review the runtime and model before setting trusted_weights in its local manifest.')
-        report = manifest.verify(require_complete=True, cancelled=cancelled)
+        # OmniVoice manifests inventory only private reference bytes, never the
+        # runtime weights. Preserve the enrollment boundary on every reopen.
+        if manifest.engine == 'kx47-omnivoice':
+            from .audio.kx47_omnivoice import _REF_BYTES
+            report = manifest.verify(require_complete=True, require_unlinked=True,
+                                     max_asset_bytes=_REF_BYTES + 16000, cancelled=cancelled)
+        else:
+            report = manifest.verify(require_complete=True, cancelled=cancelled)
         if manifest.engine == 'sapi4':
             from .audio.sapi4 import review_profile
             review_profile(manifest, cancelled=cancelled)
@@ -236,7 +243,7 @@ class EngineProfileStore:
             from .audio.kx47_named_voice import profile_parameters
             profile_parameters(manifest, cancelled=cancelled)
         if manifest.engine == 'kx47-omnivoice':
-            from .audio.kx47_omnivoice import profile_parameters, _runtime, _languages
+            from .audio.kx47_omnivoice import profile_parameters, profile_runtime, _languages
             from .audio.model_manifest import local_path
             languages = profile_parameters(manifest, cancelled=cancelled)
             cfg = manifest.settings
@@ -244,9 +251,8 @@ class EngineProfileStore:
             if (toolkit.is_relative_to(self.library_root)
                     or self.library_root.is_relative_to(toolkit)):
                 raise ModelManifestError('Choose an engine installation separate from the library and its portable projects.')
-            with _runtime(toolkit, cancelled, interpreter_sha=cfg['interpreter_sha256'],
-                          device=cfg['device'], runtime_sha=cfg['runtime']) as (_, _, _, codes):
-                _languages(languages, codes)
+            with profile_runtime(manifest, cancelled) as (_, _, _, codes):
+                _languages(languages, frozenset(codes))
         _cancel(cancelled)
         self._root()
         return ReviewedEngine(manifest, report['files'], report['bytes'])

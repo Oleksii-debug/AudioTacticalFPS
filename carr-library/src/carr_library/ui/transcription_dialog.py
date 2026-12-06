@@ -636,9 +636,8 @@ class TranscriptionDialog:
                 token = getattr(event, 'token', None)
                 generation = self.session.generation
                 def advanced(done, total, phase):
-                    if progress is not None:
-                        progress.update(done, total, phase, token=token)
-                    self.wx.CallAfter(self._progress, generation, done, total, phase)
+                    # Deliver both views on the same guarded native event.
+                    self.wx.CallAfter(self._progress, generation, done, total, phase, progress, token)
                 selected_manifest = self._runtime_for(manifest, profile)
                 return self.service.run(identity, selected_manifest, cancelled=self.session.stopped, progress=advanced)
             self.session.submit(self._t('Running reviewed local transcription'), run, self._verified,
@@ -646,10 +645,20 @@ class TranscriptionDialog:
         except Exception as exc:
             self.report(_error_text(exc, self._t))
 
-    def _progress(self, generation, done, total, phase):
-        if (not self.session.closed and self.session.current()
-                and self.session.busy and generation == self.session.generation):
-            self.report(self._t('{done}/{total} files: {phase}', done=done, total=total, phase=str(phase)))
+    def _progress(self, generation, done, total, phase, progress=None, token=None):
+        if (not self.session.busy or self.session.kind != 'run'
+                or generation != self.session.generation or self.session.operation_finished
+                or self.session.stopped()):
+            return
+        # A child completion observation is not a verified product result.
+        phase = self._t('verifying' if phase in ('completed', 'завершено') else str(phase))
+        if progress is not None and token is not None:
+            try:
+                progress.update(done, total, phase, token=token)
+            except Exception:
+                # An optional progress observer cannot revoke the operation.
+                pass
+        self.report(self._t('{done}/{total} files: {phase}', done=done, total=total, phase=phase))
 
     def _request_stop(self):
         if self.session.kind == 'run' and self.current_job is not None:

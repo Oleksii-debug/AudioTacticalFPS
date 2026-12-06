@@ -9,18 +9,21 @@ from __future__ import annotations
 
 import argparse
 from contextlib import closing
-from hashlib import sha256
+from hashlib import sha1, sha256
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sqlite3
 import sys
+from tempfile import TemporaryDirectory, TemporaryFile
 import time
 import uuid
 from zipfile import ZipFile
 
 from carr_library.application import LibraryApp, open_existing_library
+from carr_library.audio.capture_process import start_owned_process, stop_owned_process
 from carr_library.library_backup import restore_backup, verify_backup
 from carr_library.security import academic_migration as migration
 from carr_library.security import maintenance as maintenance_entry
@@ -31,6 +34,9 @@ from carr_library.security.managed_installation import WindowsManagedSetupAdapte
 HERE = Path(__file__).resolve().parent
 SOURCE_A = '665acf2c1fdb5a30a05ef31c482eb02dcaf1e141'
 OWNED_SECONDS = 660
+# Child work must leave room for the existing final host inventory and vault
+# cleanup. Their actual time remains inside the same aggregate deadline.
+FINALIZATION_SECONDS = 10
 CRITERIA = (
     'immutable_installed_a_v5_source',
     'actual_public_a_import',
@@ -215,8 +221,152 @@ def _write(path, value):
         json.dump(value, stream, ensure_ascii=False, sort_keys=True, indent=2)
         stream.write('\n')
 
+
+def _work_remaining(deadline, maximum):
+    value = deadline - time.monotonic() - FINALIZATION_SECONDS
+    if value <= 1:
+        raise TimeoutError('The explicit native migration scenario exhausted its work budget.')
+    return min(maximum, value)
+
+
+def _finished_elapsed(deadline):
+    elapsed = time.monotonic() - (deadline - OWNED_SECONDS)
+    if elapsed > OWNED_SECONDS:
+        raise TimeoutError('The native migration exceeded its finite owned deadline.')
+    return elapsed
+
+
+def _git_read(repository, arguments, request, maximum, deadline, report):
+    """One finite, owned Git family; never accumulate unbounded pipe output."""
+    executable = shutil.which('git')
+    if executable is None:
+        raise ValueError('Required local Git executable is unavailable.')
+    environment = dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_TERMINAL_PROMPT='0',
+                       GIT_ALLOW_PROTOCOL='')
+    command = [str(Path(executable).resolve()), '--no-replace-objects', '-C',
+               str(repository), *arguments]
+    until = time.monotonic() + _work_remaining(deadline, 20)
+    with TemporaryDirectory(dir=report, prefix='source-git-') as scratch:
+        request_path = Path(scratch) / 'request'
+        request_path.write_bytes(request)
+        with request_path.open('rb') as incoming, TemporaryFile(dir=scratch) as output, \
+                TemporaryFile(dir=scratch) as errors:
+            process = start_owned_process(command, cwd=repository, env=environment,
+                                          stdin_file=incoming, stdout=output, stderr=errors)
+            try:
+                while True:
+                    if (os.fstat(output.fileno()).st_size > maximum
+                            or os.fstat(errors.fileno()).st_size > 64 * 1024):
+                        raise ValueError('Git source response exceeded its finite byte bound.')
+                    if time.monotonic() >= until:
+                        raise TimeoutError('Git source verification exhausted its finite deadline.')
+                    code = process.poll()
+                    if code is not None:
+                        if code != 0:
+                            raise ValueError('Required source commit or Git blob is not available locally.')
+                        break
+                    time.sleep(.01)
+            finally:
+                stop_owned_process(process)
+            _work_remaining(deadline, 20)
+            output.seek(0)
+            raw = output.read(maximum + 1)
+            if len(raw) > maximum or os.fstat(errors.fileno()).st_size > 64 * 1024:
+                raise ValueError('Git source response exceeded its finite byte bound.')
+            return raw
+
+
+def _source_objects(repository, identities, maximum, deadline, report):
+    """Read only the verifier's selected fresh objects, then verify every frame."""
+    identities = sorted(set(identities))
+    if (not identities or len(identities) > 10000
+            or any(not re.fullmatch('[0-9a-f]{40}', value) for value in identities)):
+        raise ValueError('Invalid bounded source object selection.')
+    request = ''.join(value + '\n' for value in identities).encode('ascii')
+    headers = _git_read(repository, ('cat-file', '--batch-check'), request,
+                        128 * len(identities), deadline, report).splitlines()
+    if len(headers) != len(identities):
+        raise ValueError('The source object inventory is incomplete.')
+    sizes = []
+    for identity, header in zip(identities, headers):
+        match = re.fullmatch(identity.encode() + rb' blob (0|[1-9][0-9]*)', header)
+        if match is None or int(match[1]) > maximum:
+            raise ValueError('A selected source blob is missing, changed or oversized.')
+        sizes.append(int(match[1]))
+    if sum(sizes) > maximum:
+        raise ValueError('The selected source blobs exceed their aggregate byte bound.')
+    bound = sum(size + len(header) + 2 for size, header in zip(sizes, headers))
+    raw = _git_read(repository, ('cat-file', '--batch'), request, bound, deadline, report)
+    result, offset = {}, 0
+    for identity, header, size in zip(identities, headers, sizes):
+        prefix = header + b'\n'
+        if raw[offset:offset + len(prefix)] != prefix:
+            raise ValueError('The source blob response identity or size changed.')
+        offset += len(prefix)
+        content = raw[offset:offset + size]
+        offset += size
+        if (len(content) != size or raw[offset:offset + 1] != b'\n'
+                or sha1(b'blob ' + str(size).encode() + b'\0' + content).hexdigest() != identity):
+            raise ValueError('A source blob response is truncated or differs from its Git identity.')
+        offset += 1
+        result[identity] = content
+    if offset != len(raw):
+        raise ValueError('Unexpected trailing source blob response.')
+    return result
+
+
+def _verify_source_wheel(wheel, repository, commit, verifier, deadline, report):
+    """Keep the complete verifier; batch its immutable Git reads for this call."""
+    original_git, original_blob = verifier._git, verifier._blob
+    bound_entries, objects = None, None
+    repository = Path(repository).absolute()
+
+    def git(selected, *arguments):
+        if Path(selected).absolute() != repository:
+            raise ValueError('Source verification selected another repository.')
+        return _git_read(repository, arguments, b'', 2 * verifier.MAX_UNPACKED,
+                         deadline, report)
+
+    def source_blob(selected, entries, name):
+        nonlocal bound_entries, objects
+        row = entries.get(name)
+        if row is None or row[0] not in ('100644', '100755') or row[1] != 'blob':
+            raise ValueError('Required regular source file is absent: ' + name)
+        if Path(selected).absolute() != repository:
+            raise ValueError('Source verification selected another repository.')
+        if objects is None:
+            project_name = verifier.PROJECT + '/pyproject.toml'
+            if name != project_name:
+                raise ValueError('The complete source verifier must admit its project first.')
+            project_raw = original_blob(selected, entries, name)
+            if sha1(b'blob ' + str(len(project_raw)).encode() + b'\0' + project_raw).hexdigest() != row[2]:
+                raise ValueError('The committed project bytes differ from their Git identity.')
+            project = verifier.tomllib.loads(project_raw.decode('utf-8'))
+            admitted, _ = verifier._inventory(project, entries)
+            names = {project_name, *admitted.values()}
+            for pattern in project.get('project', {}).get('license-files', []):
+                names.update(path for path in entries
+                             if verifier._pattern(path[len(verifier.PROJECT) + 1:], pattern))
+            rows = [entries.get(path) for path in names]
+            if any(row is None or row[0] not in ('100644', '100755') or row[1] != 'blob'
+                   for row in rows):
+                raise ValueError('A selected source file is not an ordinary Git blob.')
+            objects = _source_objects(repository, [row[2] for row in rows],
+                                      2 * verifier.MAX_UNPACKED, deadline, report)
+            bound_entries = entries
+        if entries is not bound_entries or row[2] not in objects:
+            raise ValueError('The complete verifier selected another source inventory.')
+        return objects[row[2]]
+
+    verifier._git, verifier._blob = git, source_blob
+    try:
+        return verifier.verify_application_wheel(wheel, repository, commit)
+    finally:
+        verifier._git, verifier._blob = original_git, original_blob
+
+
 def _installed_payload(root, repository, commit, version, schema_version, label, report,
-                       source_verifier, managed):
+                       source_verifier, managed, deadline):
     """Read the sealed wheel and existing exact Git verifier; execute no wheel."""
     manifest = _json(root / 'app/bundle-manifest.json')
     if manifest.get('source_commit') != commit:
@@ -226,7 +376,7 @@ def _installed_payload(root, repository, commit, version, schema_version, label,
     if len(names) != 1:
         raise RuntimeError('The installed bundle must contain one exact application wheel.')
     wheel = root / 'app' / names[0]
-    source = source_verifier.verify_application_wheel(wheel, repository, commit)
+    source = _verify_source_wheel(wheel, repository, commit, source_verifier, deadline, report)
     if (source['wheel_sha256'] != manifest['files'][names[0]]
             or source['project_version'] != version):
         raise RuntimeError('The installed wheel differs from its sealed source and version.')
@@ -284,10 +434,7 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, source_a_reposito
     completed = []
 
     def remaining(maximum):
-        value = deadline - time.monotonic()
-        if value <= 1:
-            raise TimeoutError('The explicit native migration scenario exhausted its owned deadline.')
-        return min(maximum, value)
+        return _work_remaining(deadline, maximum)
 
     def owned(command, label, *, maximum=300, success=True):
         return standard.owned_process(command, cwd=work, log=report / (label + '.log'),
@@ -313,7 +460,7 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, source_a_reposito
     native.verify_current(root)
     a_payload, a_digest, a_source = _installed_payload(
         root, source_a_repository, source_a, record_a['application_version'], 5,
-        'immutable-A', report, source_verifier, managed)
+        'immutable-A', report, source_verifier, managed, deadline)
 
     def installed(mode, payload, checksum, label, *, seed=None):
         output = report / (label + '.json')
@@ -528,7 +675,7 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, source_a_reposito
         same_data(6)
         b_payload, b_digest, b_source = _installed_payload(
             root, HERE.parent.parent, source_b, target_report['application_version'], 6,
-            'current-B', report, source_verifier, managed)
+            'current-B', report, source_verifier, managed, deadline)
         _, opened_b = installed('check', b_payload, b_digest, 'actual-B-opens-V6', seed=seed_path)
         if opened_b['schema_version'] != 6 or opened_b['source_commit'] != source_b:
             raise RuntimeError('The actual current B package did not open its migrated V6 research.')
@@ -659,6 +806,7 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, source_a_reposito
                 original_error.add_note('Additional native identity/cleanup failure: ' + str(identity_error))
             else:
                 raise identity_error
+    elapsed = _finished_elapsed(deadline)
     result = dict(
         schema='carr-managed-academic-native/1', status='PASS',
         checks=len(completed), check_names=list(completed),
@@ -679,7 +827,7 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, source_a_reposito
         unmodified_v5_client_accepts_v6_target='NOT_CLAIMED',
         production_publisher='NOT_CONFIGURED', authenticode='NOT_CLAIMED', nvda='NOT_RUN',
         owned_operation_deadline_seconds=OWNED_SECONDS,
-        elapsed_seconds=time.monotonic() - (deadline - OWNED_SECONDS))
+        elapsed_seconds=elapsed)
     _write(report / 'managed-academic-migration.json', result)
     return result
 

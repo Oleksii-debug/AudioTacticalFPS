@@ -1,5 +1,6 @@
 """Strict loudnorm report validation and actual FFmpeg PCM/encoded measurements."""
 from array import array
+import itertools
 import json
 import math
 import shutil
@@ -67,7 +68,7 @@ def test_real_pcm_and_lossless_decoder(tmp_path, rate, material, seconds):
     for path in (source, target):
         run = subprocess.run([binary, '-hide_banner', '-nostats', '-i', str(path),
             '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
-            capture_output=True, text=True, check=True)
+            capture_output=True, text=True, encoding='utf-8', check=True)
         reports.append(parse_loudnorm_input(run.stderr))
     assert reports[0] == reports[1]
     result = reports[0]
@@ -81,3 +82,27 @@ def test_real_pcm_and_lossless_decoder(tmp_path, rate, material, seconds):
         assert result['true_peak_dbfs'] < 0
     assert source.read_bytes() == original and target.read_bytes() == encoded
     print(rate, material, seconds, json.dumps(result))
+
+
+FIELDS = {'input_i': '-18.01', 'input_tp': '0.30', 'input_lra': '2.0'}
+
+
+@pytest.mark.parametrize('order', list(itertools.permutations(FIELDS)))
+def test_report_order(order):
+    raw = json.dumps({key: FIELDS[key] for key in order})
+    assert tuple(parse_loudnorm_input('unrelated {"tag":"fixture"}\n' + raw).values()) == (-18.01, .30, 2.)
+
+
+@pytest.mark.parametrize('second', [
+    '{"input_tp":"-9","input_lra":"0","input_i":"-30"}',
+    '{"input_lra":"0","input_i":"-30","input_tp":"-9"}',
+    '{"input_tp":"-9"}',
+    '{"input_lra":"0","input_i":"-30","input_i":"-31","input_tp":"-9"}',
+])
+@pytest.mark.parametrize('reverse', [False, True])
+def test_multiple_reports_are_rejected(second, reverse):
+    blocks = [GOOD, second]
+    if reverse:
+        blocks.reverse()
+    with pytest.raises(RuntimeError, match='measurement'):
+        parse_loudnorm_input('\n'.join(blocks))

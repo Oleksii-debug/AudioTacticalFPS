@@ -77,6 +77,7 @@ def test_only_default_renderer_uses_shared_resource_and_music_admission(tmp_path
     binary.write_text('Never executed in this handler fixture.', encoding='utf-8')
     identity = uuid4().hex
     cancelled = lambda: False
+    pure_stop = lambda: False
     progress = lambda message: None
     registry = SimpleNamespace(voices=lambda: ())
     admitted, model = object(), object()
@@ -113,7 +114,9 @@ def test_only_default_renderer_uses_shared_resource_and_music_admission(tmp_path
         atomic_json(folder / 'complete.json', published)
         return _public_result(published, folder)
     def managed(plan, folder, *, engine, ffmpeg, cancelled, on_status,
-                broker, operation_id, music_manifest_resolver):
+                broker, operation_id, music_manifest_resolver, content_cancelled):
+        assert content_cancelled is pure_stop
+        assert cancelled is admissions[0] and callable(cancelled) and not cancelled()
         assert broker is admitted and operation_id == 'assistant:' + identity
         assert engine is registry and ffmpeg == binary and on_status is progress
         assert music_manifest_resolver('profiles/' + 'a' * 32 + '.json', 'fluidsynth',
@@ -127,10 +130,10 @@ def test_only_default_renderer_uses_shared_resource_and_music_admission(tmp_path
     producer = LocalProduction(app.root, registry=registry, ffmpeg=binary,
                                **({} if default else {'renderer': legacy}))
     result = producer({'operation_id': identity, '_artifact_budget_bytes': 2 * 1024**2,
-                       'text': 'Literal fixture', 'language': 'en', 'voice_ids': ['fixture:voice']}, output, cancelled, progress)
+                       'text': 'Literal fixture', 'language': 'en', 'voice_ids': ['fixture:voice']}, output, cancelled, progress, content_cancelled=pure_stop)
     assert result['operation_id'] == identity and len(result['artifacts']) == 1
-    assert admissions == ([cancelled] if default else [])
-    assert resolutions == ([('profiles/' + 'a' * 32 + '.json', 'fluidsynth', cancelled)] if default else [])
+    assert len(admissions) == (1 if default else 0)
+    assert resolutions == ([('profiles/' + 'a' * 32 + '.json', 'fluidsynth', admissions[0])] if default else [])
 
 
 

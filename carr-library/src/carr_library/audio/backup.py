@@ -23,6 +23,7 @@ from ..research.export_file import _filename
 from .jobs import (check_cancelled, checked_directory, file_identity, project_lock,
                    publish_noreplace, _sync_directory, verified_reader, sha256_file, _replacement_identity,
                    _finish_owned_stage, _close_stage_resource)
+from .media_conversion import _cancellation_queries
 from .studio_document import document_output_settings
 
 
@@ -440,8 +441,13 @@ def _verify_written_snapshot(stage, owner, records, raw_manifest, *, cancelled):
 def backup_project(project_file, destination, *, project_dir=None, include_cache=True,
                    include_audio=True, byte_budget=DEFAULT_BYTE_BUDGET,
                    file_budget=DEFAULT_FILE_BUDGET, cancelled=lambda: False,
-                   on_status=lambda message: None):
-    """Publish a new ZIP64 snapshot of an idle project; never overwrite a file."""
+                   on_status=lambda message: None, content_cancelled=None):
+    """Publish a new ZIP64 snapshot of an idle project; never overwrite a file.
+
+    A pure content_cancelled query keeps final streaming verification responsive
+    without invoking mutation-capable observers after source contents settle.
+    """
+    cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
     _budget(byte_budget, file_budget)
     if type(include_cache) is not bool or type(include_audio) is not bool:
         raise ValueError('Choose whether to include cached chunks and rendered outputs.')
@@ -574,10 +580,25 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                                                    label='Snapshot manifest') as output:
                             output.write(raw_manifest)
             identity = _verify_written_snapshot(stage, owner, records, raw_manifest, cancelled=cancelled)
+            # Finish ZIP closing/readback and the last mutation-capable Stop
+            # callback before settling source contents. Native timestamps can
+            # coincide after a real write, so re-read the copied receipts with
+            # the existing bounded reader, one source handle at a time.
             check_cancelled(cancelled)
+            current = _inventory(source, root, include_cache=include_cache, include_audio=include_audio,
+                                 file_budget=file_budget, cancelled=content_cancelled, documents=documents)
+            if set(current) != set(paths):
+                raise ValueError('The project changed during its snapshot. Try again while it is idle.')
+            for record in records:
+                name = record['path']
+                if sha256_file(current[name], expected_identity=before[name],
+                               expected_change_time=native_stamps.get(name),
+                               cancelled=content_cancelled) != record['sha256']:
+                    raise ValueError('A source file changed after it was read for the snapshot.')
             if file_identity(_safe(target.parent, directory=True))[:2] != parent_identity:
                 raise ValueError('The snapshot destination folder changed.')
-            publish_noreplace(stage, target, cancelled=cancelled,
+            # Only the pure Stop query may run after source contents settle.
+            publish_noreplace(stage, target, cancelled=content_cancelled,
                               expected_stage_identity=identity, expected_parent_identity=parent_identity)
             return {'snapshot': str(target), 'files': len(records), 'bytes': total,
                     'project_id': project['project_id'], 'limitations': manifest['limitations']}
@@ -676,6 +697,16 @@ def _verify_restore_tree(root, expected, *, cancelled):
         _safe(directory, directory=True)
         _sync_directory(directory)
     observed, pending = {}, [root]
+    native_stamps = {}
+
+    def native_stamp(path, identity):
+        # Ordinary Windows stat uses creation time, not native change time.
+        # Capture before hashing, then retain it through the final callbacks.
+        if os.name == 'nt':
+            with verified_reader(path, expected_identity=identity) as stream:
+                return stream_change_time(stream)
+        return None
+
     while pending:
         check_cancelled(cancelled)
         directory = pending.pop()
@@ -692,6 +723,7 @@ def _verify_restore_tree(root, expected, *, cancelled):
                 elif name in remaining:
                     size, digest = remaining.pop(name)
                     info = _safe(path)
+                    native_stamps[path] = native_stamp(path, file_identity(info))
                     if (info.st_size != size or sha256_file(path, cancelled=cancelled,
                             expected_identity=file_identity(info)) != digest):
                         raise ValueError('Restored snapshot file differs from its expected checksum.')
@@ -705,7 +737,34 @@ def _verify_restore_tree(root, expected, *, cancelled):
         check_cancelled(cancelled)
         if _replacement_identity(_safe(path, directory=directory)) != admitted:
             raise ValueError('Restored snapshot tree changed during verification.')
-    return observed[root][1]
+    children = {path: set() for path, (directory, _) in observed.items() if directory}
+    for path in observed:
+        if path != root:
+            children[path.parent].add(path.name)
+
+    def require_admitted_tree():
+        # A later Stop callback can edit a file whose identity was already
+        # checked. Do not dispatch callbacks inside this final metadata pass.
+        for path, (directory, admitted) in observed.items():
+            info = _safe(path, directory=directory)
+            if _replacement_identity(info) != admitted:
+                raise ValueError('Restored snapshot tree changed during verification.')
+            if directory:
+                # Directory timestamps can be restored by a late writer.
+                # Compare exact immediate names, bounded by the admitted set.
+                unseen = children[path].copy()
+                with os.scandir(path) as entries:
+                    for entry in entries:
+                        if entry.name not in unseen:
+                            raise ValueError('Restored snapshot tree changed during verification.')
+                        unseen.remove(entry.name)
+                if unseen:
+                    raise ValueError('Restored snapshot tree changed during verification.')
+            elif native_stamp(path, file_identity(info)) != native_stamps[path]:
+                raise ValueError('Restored snapshot tree changed during verification.')
+
+    require_admitted_tree()
+    return observed[root][1], require_admitted_tree
 
 
 def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
@@ -817,13 +876,20 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
             # Use update mode so Windows can durably flush the relocated state.
             with _close_stage_resource(changed.open('r+b'), label='Restore relocated file sync') as stream:
                 os.fsync(stream.fileno())
-        stage_identity = _verify_restore_tree(Path(temporary), expected, cancelled=cancelled)
+        stage_identity, require_admitted_tree = _verify_restore_tree(
+            Path(temporary), expected, cancelled=cancelled)
+
+        def publication_cancelled():
+            # Root identity alone cannot detect an edited nested file.
+            check_cancelled(cancelled)
+            require_admitted_tree()
+            return False
         if file_identity(_safe(target.parent, directory=True))[:2] != parent_id:
             raise ValueError('The restore destination parent changed.')
         # The private temporary directory already contains the complete
         # project tree. Publish it in one no-replace move, avoiding an empty
         # destination left by a crash between reservation and publication.
-        publish_noreplace(Path(temporary), target, cancelled=cancelled,
+        publish_noreplace(Path(temporary), target, cancelled=publication_cancelled,
                           expected_stage_identity=stage_identity, expected_parent_identity=parent_id)
     return {'directory': str(target / 'project'), 'project_file': str(target / 'project' / 'studio' / 'project.json'),
             'project_dir': str(output_root), 'files': len(records), 'bytes': manifest['total_bytes'],

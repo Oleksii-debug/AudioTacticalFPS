@@ -290,5 +290,110 @@ def test_local_mixed_heading_reopens_without_replay_and_refuses_changed_inventor
         derivative = ''.join('T: ' + part if remote else part for part, remote in zip(parts, mask))
         assert (destination / 'translated.txt').read_bytes() == derivative.encode('utf-8')
         page = (destination / 'structured-bilingual.html').read_text(encoding='utf-8')
-        assert page.count('<section><h2>') == 1
+        assert page.count('<h2>') == 1
+        assert page.count(f'<section lang="{target}"><h2>') == 1
+        assert f'<pre lang="{source}">' in page
         assert code in page and 'https://a.invalid/a(b)' in page
+
+
+@pytest.mark.parametrize('source,target,words', [
+    ('en', 'uk', ('Review the chapter.', 'Keep this', 'unchanged.', 'Read', 'Second paragraph.')),
+    ('uk', 'en', ('Перегляньте розділ.', 'Залиште це', 'без змін.', 'Читайте', 'Другий абзац.')),
+])
+@pytest.mark.parametrize('ending', ['\n', '\r\n', '\r'], ids=['lf', 'crlf', 'cr'])
+def test_multiline_paragraph_resume_and_offline_export(tmp_path, source, target, words, ending):
+    """Use durable jobs and real HTTP; the synthetic reply only marks translated prose."""
+    from copy import deepcopy
+    from html import escape
+    from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
+    from carr_library.assistant.translation_structure import capture_text
+    from carr_library.providers import ProfileStore
+    from tests.assistant.test_translation import Vault
+
+    root = tmp_path / 'багаторядковий-переклад'
+    root.mkdir()
+    first, before_code, after_code, before_link, last = words
+    code = '`keep_this(12)`'
+    link = '<https://a.invalid/a(b)>'
+    original = (f'QX-17 {first}{ending}{before_code} {code} '
+                f'{after_code}{ending}{before_link} {link}{ending}{ending}{last}')
+    expected_requests = [first + ending + before_code, after_code + ending + before_link, last]
+    expected_first = (f'QX-17 T: {first}{ending}{before_code} {code} '
+                      f'T: {after_code}{ending}{before_link} {link}')
+    derivative = expected_first + ending + ending + 'T: ' + last
+    catalog = [dict(code='en', name='English', targets=['uk']),
+               dict(code='uk', name='Українська', targets=['en'])]
+
+    def reply(method, path, body):
+        if (method, path) == ('GET', '/languages'):
+            return 200, 'application/json', encoded(catalog), None
+        if (method, path) == ('POST', '/translate'):
+            request = json.loads(body)
+            return 200, 'application/json', encoded({'translatedText': 'T: ' + request['q']}), None
+        return 404, 'application/json', b'{}', None
+
+    with endpoint(reply) as server:
+        vault = Vault()
+        vault.on_get = lambda: pytest.fail('A local job must not retrieve credentials.')
+        profiles = ProfileStore(root / 'api-connections.json', vault)
+        profile = profiles.save(ProviderProfile(
+            'multiline-local', 'Synthetic local model', 'libretranslate-local',
+            server.origin, 'fixture', ('translation',), local=True))
+        gateway = ProviderGateway(BudgetLedger(root / 'api-operations.sqlite'), vault=vault)
+        service = TranslationService(root, gateway=gateway, profiles=profiles)
+        service.refresh_languages(profile, approval=language_approval(profile))
+        document = capture_text(original, markdown=True)
+        before_structure = deepcopy(document)
+        approval = translation_approval(profile, original, source, target, 0, structure=document)
+        identity = service.submit(profile, original, source, target, approval=approval, structure=document)
+
+        def posted():
+            return [json.loads(body) for method, path, _, body in server.requests
+                    if (method, path) == ('POST', '/translate')]
+
+        stop = Event()
+
+        def progress(*args):
+            if posted():
+                stop.set()
+
+        assert service.resume(identity, cancelled=stop.is_set, progress=progress)['status'] == 'paused'
+        assert [row['q'] for row in posted()] == expected_requests[:1]
+        accepted = deepcopy(service.jobs.load(identity)['receipts'])
+        reopened = TranslationService(root, gateway=gateway, profiles=profiles)
+        assert reopened.resume(identity)['status'] == 'complete'
+        reopened.resume(identity)
+        assert [row['q'] for row in posted()] == expected_requests
+        assert all(row['source'] == source and row['target'] == target for row in posted())
+        assert all('QX-17' not in row['q'] and code not in row['q'] and link not in row['q']
+                   for row in posted())
+        job = reopened.jobs.load(identity)
+        assert job['receipts'][:len(accepted)] == accepted
+        assert job['source_text'] == original and job['structure'] == before_structure
+        assert document == before_structure
+        for _, _, headers, _ in server.requests:
+            assert_no_credential(headers)
+        ledger = gateway.ledger.report(identity)
+        assert len(ledger) == 3
+        assert all(row['estimate_micros'] == 0 and row['state'] == 'complete' for row in ledger)
+        saved_job = reopened.jobs.path(identity).read_bytes()
+
+    # The server is closed: a completed job must reopen and export wholly offline.
+    offline = TranslationService(root, gateway=gateway, profiles=profiles)
+    assert offline.resume(identity)['status'] == 'complete'
+    destination = tmp_path / 'офлайн-експорт'
+    offline.export(identity, destination)
+    assert offline.jobs.path(identity).read_bytes() == saved_job
+    assert gateway.ledger.report(identity) == ledger
+    assert (destination / 'original.txt').read_bytes() == original.encode('utf-8')
+    assert (destination / 'translated.txt').read_bytes() == derivative.encode('utf-8')
+    structured = json.loads((destination / 'structured-translation.json').read_bytes())
+    sections = structured['documents'][0]['sections']
+    assert ''.join(section['text'] for section in sections) == original
+    assert ''.join(section['translated'] for section in sections) == derivative
+    assert [dict((key, value) for key, value in section.items() if key != 'translated')
+            for section in sections] == before_structure['documents'][0]['sections']
+    page = (destination / 'structured-bilingual.html').read_bytes().decode('utf-8')
+    assert page.count(f'<section lang="{target}"><p>') == 2
+    assert '<p>' + escape(expected_first) + '</p>' in page
+    assert '<p>T: ' + escape(last) + '</p>' in page

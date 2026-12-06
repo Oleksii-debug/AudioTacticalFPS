@@ -1,5 +1,6 @@
 """Gold citation evidence must bind metadata independently of returned strings."""
 from dataclasses import replace
+import importlib.util
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -9,7 +10,12 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
 from evaluate_retrieval import verify_hit_sources
 from carr_library.citations.anchors import format_citation
-from _res11_source_fixture import bound_source
+
+fixture_spec = importlib.util.spec_from_file_location('_res11_source_fixture',
+    Path(__file__).resolve().with_name('_res11_source_fixture.py'))
+source_fixture = importlib.util.module_from_spec(fixture_spec)
+fixture_spec.loader.exec_module(source_fixture)
+bound_source = source_fixture.bound_source
 
 
 def check(metadata_changes, raw, *, hit_changes=None, missing=None):

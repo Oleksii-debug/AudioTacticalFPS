@@ -103,6 +103,7 @@ def show_api_connections(frame):
             self.rows = []
             self.layout = wx.BoxSizer(wx.VERTICAL)
             self.layout.Add(wx.StaticText(self, label=t('Default: LOCAL ONLY. Profiles do not enable automatic external requests.')), 0, wx.ALL, 8)
+            self.layout.Add(wx.StaticText(self, label=t('Saved provider accounts')), 0, wx.ALL, 8)
             self.profiles = wx.ListBox(self)
             self.profiles.SetName(t('Saved provider accounts'))
             self.layout.Add(self.profiles, 1, wx.EXPAND | wx.ALL, 8)

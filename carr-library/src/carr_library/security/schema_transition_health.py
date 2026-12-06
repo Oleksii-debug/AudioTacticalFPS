@@ -310,8 +310,10 @@ def run_staged_health(program_root, pairing_path, pairing_sha256, *, owner, time
         from ..library_backup import verify_backup
         profile_manifest = backup_profile_manifest(inputs['backup_root'],
             inputs['prepared']['backup']['manifest_sha256'], check, capacity_profile=capacity_profile)
+        deadline_cancelled = lambda: check() or False
         manifest = verify_backup(inputs['backup_root'],
-            inputs['prepared']['backup']['manifest_sha256'], cancelled=lambda: check() or False)
+            inputs['prepared']['backup']['manifest_sha256'],
+            cancelled=deadline_cancelled, content_cancelled=deadline_cancelled)
         staged = inputs['prepared']['staged']
         if (manifest != profile_manifest
                 or type(manifest.get('schema_version')) is not int or manifest['schema_version'] != 5
@@ -364,9 +366,17 @@ def main(argv=None):
         result = run_staged_health(args.program_root, args.pairing, args.pairing_sha256,
                                   owner=(args.lease_pid, args.lease_handle), timeout=args.timeout)
     except Exception as error:
-        print('Staged schema health failed: ' + str(error), file=sys.stderr)
-        for note in getattr(error, '__notes__', ()):
-            print(note, file=sys.stderr)
+        # stderr crosses the child-process boundary. Exception messages and
+        # notes can contain private paths, source content or provider secrets.
+        if isinstance(error, TrustError):
+            category = 'trust validation'
+        elif isinstance(error, TimeoutError):
+            category = 'deadline exceeded'
+        elif isinstance(error, OSError):
+            category = 'filesystem or operating system'
+        else:
+            category = 'internal error'
+        print('Staged schema health failed: ' + category, file=sys.stderr)
         return 1
     print(json_bytes(result).decode('utf-8'), end='')
     return 0

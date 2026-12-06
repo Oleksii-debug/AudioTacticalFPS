@@ -37,9 +37,9 @@ MAX_REQUEST = 512 * 1024
 MAX_RESPONSE = 128 * 1024 * 1024
 # Local chat proposals are text, not binary audio. Bound them before JSON decoding.
 MAX_LOCAL_LLM_RESPONSE = 4 * 1024 * 1024
-# CPU-only local models may need minutes before sending a non-streaming reply.
-# Keep these budgets separate from remote transports and language discovery.
-LOCAL_LLM_TOTAL_SECONDS = 300
+# A cold CPU-only local model can spend over five minutes on its first prompt.
+# Keep one cancellable request bounded separately from remote transports/discovery.
+LOCAL_LLM_TOTAL_SECONDS = 600
 # A bounded 5000-character local translation can be slow on CPU-only models.
 LOCAL_TRANSLATION_TOTAL_SECONDS = 600
 _LOCAL_LLM_HEADER_POLL = 0.2
@@ -116,7 +116,8 @@ def google_oauth_token(record, endpoint):
         value = json.loads(record, object_pairs_hook=_unique_json,
                            parse_constant=lambda item: (_ for _ in ()).throw(ValueError()))
         if (type(value) is not dict or set(value) != {'schema', 'access_token', 'expires_at', 'endpoint'}
-                or value['schema'] != 'carr-google-oauth/1' or value['endpoint'] != endpoint):
+                or value['schema'] != 'carr-google-oauth/1' or value['endpoint'] != endpoint
+                or type(value['expires_at']) not in (int, float)):
             raise ValueError
         google_oauth_credential(value['access_token'], value['expires_at'], endpoint)
         return value['access_token'], value['expires_at']

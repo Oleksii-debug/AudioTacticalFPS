@@ -378,3 +378,331 @@ def test_corrupt_encoded_pcm_is_rejected_during_full_decode(environment, monkeyp
     root = service.root / job_id
     assert not list((root / 'results').iterdir())
     assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('point', ['entry', 'inventory', 'preflight', 'retention', 'progress'])
+def test_prepare_stop_preserves_existing_jobs_and_releases_resources(environment, monkeypatch, point):
+    """Actual service and files; only the timing of the Stop request is injected."""
+    _, service, source, broker = environment
+    before = source.read_bytes()
+    existing = [prepared(environment) for _ in range(3)] if point == 'inventory' else []
+    previous = service.jobs()
+    previous_definitions = {
+        job: (service.root / job / 'definition.json').read_bytes() for job in existing
+    }
+    selected = service.inspect([source])[0]
+    preset = ConversionPreset(format='ogg' if point == 'preflight' else 'wav')
+    choice = MediaChoice(selected, selected.streams[0].index, preset)
+    stop = threading.Event()
+    reads, stages = [], []
+    original_read = store.read_definition
+    original_preflight = worker.preflight_vorbis_choices
+    original_stage = store.tempfile.mkdtemp
+    original_publish = store.publish_new
+
+    def observed_read(job):
+        value = original_read(job)
+        reads.append(job)
+        if point == 'inventory':
+            stop.set()
+        return value
+
+    def observed_preflight(*args, **kwargs):
+        original_preflight(*args, **kwargs)
+        if point == 'preflight':
+            stop.set()
+
+    def observed_stage(*args, **kwargs):
+        if kwargs.get('prefix') == '.prepare-':
+            stages.append(True)
+        return original_stage(*args, **kwargs)
+
+    def observed_publish(*args, **kwargs):
+        result = original_publish(*args, **kwargs)
+        if point == 'retention':
+            stop.set()
+        return result
+
+    def progress(done, total, state):
+        if point == 'progress':
+            stop.set()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(store, 'read_definition', observed_read)
+        patch.setattr(worker, 'preflight_vorbis_choices', observed_preflight)
+        patch.setattr(store.tempfile, 'mkdtemp', observed_stage)
+        patch.setattr(store, 'publish_new', observed_publish)
+        if point == 'entry':
+            stop.set()
+        with pytest.raises(InterruptedError):
+            service.prepare([choice], allowance=ConversionAllowance(disk_bytes=32 * 1024**2),
+                            cancelled=stop.is_set, progress=progress)
+
+    if point == 'inventory':
+        assert len(reads) == 1
+    assert len(stages) == (1 if point in ('retention', 'progress') else 0)
+    assert service.jobs() == previous
+    assert not list(service.root.glob('.prepare-*'))
+    assert broker.snapshot()['leases'] == []
+    assert source.read_bytes() == before
+    for job, data in previous_definitions.items():
+        assert (service.root / job / 'definition.json').read_bytes() == data
+
+    # Cancelled preparation must not poison the subsequent normal run.
+    new_job = service.prepare([choice], allowance=ConversionAllowance(disk_bytes=32 * 1024**2))
+    assert service.run(new_job)['status'] == 'complete'
+    assert service.verify(new_job)['completed'] == 1
+    assert broker.snapshot()['leases'] == []
+    assert source.read_bytes() == before
+
+
+def _res08_disk_budget(service, definition, monkeypatch, available, *, before=None):
+    """Constrain the requested reservation without replacing the real broker."""
+    actual = service._admission
+    calls = []
+
+    @contextmanager
+    def admitted(operation_id, **options):
+        disk = options.get('disk', 0)
+        calls.append(disk)
+        assert bool(disk) == (options.get('disk_path') is not None)
+        if before is not None:
+            before(len(calls))
+        if disk > available:
+            raise OSError('Synthetic remaining reservation capacity exceeded')
+        with actual(operation_id, **options) as lease:
+            yield lease
+
+    monkeypatch.setattr(service, '_admission', admitted)
+    return calls
+
+
+@pytest.mark.parametrize('mode', ['partial', 'complete', 'unacknowledged'])
+def test_res08_resume_reserves_only_future_audio(environment, monkeypatch, tmp_path, mode):
+    _, service, source, broker = environment
+    if mode == 'partial':
+        job_id = prepared(environment, sources=[source, wav(tmp_path / 'Second Ω.wav', value=2000)])
+        stop = threading.Event()
+        with pytest.raises(InterruptedError):
+            service.run(job_id, cancelled=stop.is_set,
+                        progress=lambda done, total, state: stop.set() if done == 1 else None)
+    else:
+        job_id = prepared(environment)
+        if mode == 'complete':
+            service.run(job_id)
+        else:
+            publish = store.publish_noreplace
+            def interrupted_after_publish(source, target, **options):
+                result = publish(source, target, **options)
+                if Path(target).parent.name == 'results':
+                    raise OSError('Synthetic publication before acknowledgement')
+                return result
+            with monkeypatch.context() as patch:
+                patch.setattr(store, 'publish_noreplace', interrupted_after_publish)
+                with pytest.raises(OSError, match='publication before acknowledgement'):
+                    service.run(job_id)
+            assert service.jobs()[0]['completed'] == 0
+    definition = service.definition(job_id)
+    initial = service.verify(job_id)
+    assert initial['completed'] == 1
+    receipt = initial['outputs'][0]
+    output = service.root / job_id / 'results/000001' / receipt['path']
+    original = output.stat().st_ino, output.read_bytes()
+    full = definition['allowance']['disk_bytes'] - sum(row['bytes'] for row in definition['inputs']) - store.metadata_reserve(definition)
+    available = full - receipt['bytes'] if mode == 'partial' else 0
+    calls = _res08_disk_budget(service, definition, monkeypatch, available)
+    converted = []
+    actual = worker.convert_item
+    def observed(job, definition, row, *args, **kwargs):
+        converted.append(row['index'])
+        return actual(job, definition, row, *args, **kwargs)
+    monkeypatch.setattr(worker, 'convert_item', observed)
+    result = service.run(job_id)
+    assert result['status'] == 'complete'
+    assert calls == [0, available]
+    assert converted == ([2] if mode == 'partial' else [])
+    assert (output.stat().st_ino, output.read_bytes()) == original
+    assert service.verify(job_id)['completed'] == len(definition['inputs'])
+    assert broker.snapshot()['leases'] == []
+
+
+def test_res08_fresh_run_keeps_full_reservation(environment, monkeypatch):
+    _, service, _, broker = environment
+    job_id = prepared(environment)
+    definition = service.definition(job_id)
+    full = definition['allowance']['disk_bytes'] - sum(row['bytes'] for row in definition['inputs']) - store.metadata_reserve(definition)
+    calls = _res08_disk_budget(service, definition, monkeypatch, full)
+    assert service.run(job_id)['completed'] == 1
+    assert calls == [full]
+    assert broker.snapshot()['leases'] == []
+
+
+def test_res08_resume_does_not_discount_corrupt_output(environment, monkeypatch):
+    _, service, _, broker = environment
+    job_id = prepared(environment)
+    service.run(job_id)
+    result = service.verify(job_id)['outputs'][0]
+    path = service.root / job_id / 'results/000001' / result['path']
+    data = path.read_bytes()
+    path.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    definition = service.definition(job_id)
+    calls = _res08_disk_budget(service, definition, monkeypatch, 0)
+    monkeypatch.setattr(worker, 'convert_item', lambda *a, **k: pytest.fail('Corrupt prefix reached encoder'))
+    with pytest.raises(ValueError, match='checksum'):
+        service.run(job_id)
+    assert calls == [0]
+    assert path.read_bytes() != data
+    assert broker.snapshot()['leases'] == []
+
+
+def test_res08_resume_rechecks_prefix_after_resource_handoff(environment, monkeypatch):
+    _, service, _, broker = environment
+    job_id = prepared(environment)
+    service.run(job_id)
+    result = service.verify(job_id)['outputs'][0]
+    directory = service.root / job_id / 'results/000001'
+    path = directory / result['path']
+    data = path.read_bytes()
+    replacement = data[:-1] + bytes([data[-1] ^ 1])
+    definition = service.definition(job_id)
+    def replace_before_second(number):
+        if number == 2:
+            path.write_bytes(replacement)
+            receipt = read_json(directory / 'receipt.json')
+            receipt['output']['sha256'] = hashlib.sha256(replacement).hexdigest()
+            atomic_json(directory / 'receipt.json', receipt)
+    calls = _res08_disk_budget(service, definition, monkeypatch, 0, before=replace_before_second)
+    monkeypatch.setattr(worker, 'convert_item', lambda *a, **k: pytest.fail('Changed prefix reached encoder'))
+    with pytest.raises(ValueError, match='inventory changed'):
+        service.run(job_id)
+    assert calls == [0, 0]
+    assert broker.snapshot()['leases'] == []
+
+
+def test_res08_resume_insufficient_remaining_reservation_preserves_prefix(environment, monkeypatch, tmp_path):
+    _, service, source, broker = environment
+    job_id = prepared(environment, sources=[source, wav(tmp_path / 'Other.wav')])
+    stop = threading.Event()
+    with pytest.raises(InterruptedError):
+        service.run(job_id, cancelled=stop.is_set,
+                    progress=lambda done, total, state: stop.set() if done == 1 else None)
+    definition = service.definition(job_id)
+    first = service.verify(job_id)['outputs'][0]
+    path = service.root / job_id / 'results/000001' / first['path']
+    original = path.read_bytes()
+    full = definition['allowance']['disk_bytes'] - sum(row['bytes'] for row in definition['inputs']) - store.metadata_reserve(definition)
+    remaining = full - first['bytes']
+    calls = _res08_disk_budget(service, definition, monkeypatch, remaining - 1)
+    monkeypatch.setattr(worker, 'convert_item', lambda *a, **k: pytest.fail('Insufficient capacity reached encoder'))
+    with pytest.raises(OSError, match='remaining reservation capacity'):
+        service.run(job_id)
+    assert calls == [0, remaining]
+    assert path.read_bytes() == original
+    assert service.verify(job_id)['completed'] == 1
+    assert broker.snapshot()['leases'] == []
+
+
+def _riff_chunk(name, data, order, *, size=None, padding=True):
+    return name + (len(data) if size is None else size).to_bytes(4, order) + data + (
+        b'\0' if padding and len(data) % 2 else b'')
+
+
+def _riff_wave(order, chunks, *, outer=None):
+    body = b'WAVE' + b''.join(chunks)
+    return (b'RIFF' if order == 'little' else b'RIFX') + (
+        len(body) if outer is None else outer).to_bytes(4, order) + body
+
+
+def _riff_format(order):
+    return _riff_chunk(b'fmt ', struct.pack(('<' if order == 'little' else '>') + 'HHIIHH',
+        1, 1, 16000, 32000, 2, 16), order)
+
+
+@pytest.mark.parametrize('order', ['little', 'big'])
+@pytest.mark.parametrize('removed', [4096, 8192, 16384, 32768, 61440])
+def test_finite_data_extent_rejects_complete_packet_prefix(tmp_path, order, removed):
+    source = tmp_path / 'Україна.wav'
+    source.write_bytes(_riff_wave(order, [_riff_format(order), _riff_chunk(b'JUNK', b'abc', order),
+        _riff_chunk(b'data', b'\x11\x00' * ((65536 - removed) // 2), order, size=65536)]))
+    with source.open('rb') as stream:
+        stream.seek(5)
+        with pytest.raises(worker.AudioError, match='WAVE chunk is truncated'):
+            worker.check_declared_extent(stream, 'wav')
+        assert stream.tell() == 5
+
+
+@pytest.mark.parametrize('order', ['little', 'big'])
+@pytest.mark.parametrize('unknown', [None, 0, 0xffffffff])
+def test_finite_and_streaming_data_controls(tmp_path, order, unknown):
+    source = tmp_path / 'valid.wav'
+    source.write_bytes(_riff_wave(order, [_riff_format(order), _riff_chunk(b'JUNK', b'abc', order),
+        _riff_chunk(b'data', b'\x11\x00' * 8192, order, size=unknown)]))
+    with source.open('rb') as stream:
+        stream.seek(7)
+        assert worker.check_declared_extent(stream, 'wav') is None
+        assert stream.tell() == 7
+
+
+def test_odd_terminal_unpadded_data_is_admitted(tmp_path):
+    source = tmp_path / 'odd.wav'
+    source.write_bytes(_riff_wave('little', [_riff_format('little'),
+        _riff_chunk(b'data', b'abc', 'little', padding=False)]))
+    with source.open('rb') as stream:
+        worker.check_declared_extent(stream, 'wav')
+
+
+def test_cancellation_during_chunk_navigation_restores_cursor(tmp_path):
+    source = tmp_path / 'stop.wav'
+    source.write_bytes(_riff_wave('little', [_riff_format('little'), _riff_chunk(b'JUNK', b'abc', 'little'),
+        _riff_chunk(b'data', b'\0' * 128, 'little')]))
+    checks = iter((False, True))
+    with source.open('rb') as stream:
+        stream.seek(9)
+        with pytest.raises(InterruptedError):
+            worker.check_declared_extent(stream, 'wav', cancelled=lambda: next(checks))
+        assert stream.tell() == 9
+
+
+@pytest.mark.parametrize('format', ['mp3', 'm4a'])
+def test_finite_wave_data_extent_prevents_lossy_publication(environment, tmp_path, format, request):
+    _, service, _, broker = environment
+    damaged = tmp_path / 'Пошкоджено.wav'
+    damaged.write_bytes(_riff_wave('little', [_riff_format('little'),
+        _riff_chunk(b'data', b'\x11\x00' * 16384, 'little', size=65536)]))
+    original = damaged.read_bytes()
+    job_id = prepared(environment, sources=[damaged], preset=ConversionPreset(format=format))
+    # Observe the actual durable product result even if the expected refusal
+    # assertion fails. This finalizer never changes inputs, Stop callbacks or
+    # the original service/assertion sequence, and cannot mask the primary fail.
+    def observe_publication():
+        try:
+            actual = service.verify(job_id)
+            root = service.root / job_id
+            files = []
+            for path in sorted((root / 'results').rglob('*')):
+                if path.is_file():
+                    raw = path.read_bytes()
+                    files.append({'path': path.relative_to(root).as_posix(),
+                                  'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()})
+            value = {'format': format, 'source_bytes': len(original),
+                     'source_sha256': hashlib.sha256(original).hexdigest(),
+                     'declared_pcm_bytes': 65536, 'physical_pcm_bytes': 32768,
+                     'source_sample_rate': 16000, 'source_channels': 1, 'source_sample_width': 2,
+                     'status': actual['status'], 'completed': actual['completed'],
+                     'outputs': actual.get('outputs', []), 'published_files': files,
+                     'work_entries': sorted(path.name for path in root.glob('.work-*')),
+                     'lease_count': len(broker.snapshot()['leases']),
+                     'original_unchanged': damaged.read_bytes() == original}
+        except Exception as error:
+            value = {'format': format, 'observation_error_type': type(error).__name__}
+        request.node.user_properties.append(('res08_riff_production_observation', json.dumps(value, sort_keys=True)))
+
+    request.addfinalizer(observe_publication)
+    with pytest.raises(RuntimeError, match='WAVE chunk is truncated'):
+        service.run(job_id)
+    summary = service.verify(job_id)
+    assert summary['completed'] == 0 and summary['status'] == 'failed'
+    root = service.root / job_id
+    assert not list((root / 'results').iterdir())
+    assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
+    assert damaged.read_bytes() == original

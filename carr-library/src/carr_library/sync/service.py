@@ -3,6 +3,8 @@
 The transport never opens a live database. A portable checkpoint is an immutable
 backup, not a live shared SQLite file. Restoring creates a separate data folder;
 publishing requires the locally remembered history to agree with the vault.
+An optional pure content cancellation query keeps final media validation
+responsive without moving ordinary operation observers into its content fence.
 """
 from __future__ import annotations
 
@@ -327,7 +329,7 @@ class SyncService:
         return sorted(result, key=lambda row: (row['created_at'], row['id']), reverse=True)
 
     def publish(self, folder, label, expected_head, password=None, *,
-                cancelled=lambda: False, on_status=None):
+                cancelled=lambda: False, content_cancelled=None, on_status=None):
         from .vault import Vault
         label = _label(label)
         if expected_head is not None:
@@ -356,7 +358,8 @@ class SyncService:
                 with TemporaryDirectory(prefix='prepare-', dir=cache) as transient:
                     transient = Path(transient)
                     backup = transient / 'backup'
-                    checksum = create_backup(self.app, backup, cancelled=cancelled)
+                    checksum = create_backup(self.app, backup, cancelled=cancelled,
+                                             content_cancelled=content_cancelled)
                     cancelled_check(cancelled)
                     identity = sha256(json.dumps([key, checksum, label, expected_head,
                         password is not None], ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
@@ -388,7 +391,8 @@ class SyncService:
                         if (transfer['backup_checksum'] != checksum or transfer['family_id'] != state['family_id']
                                 or transfer['label'] != label):
                             raise ValueError('The pending transfer belongs to different library contents or history.')
-                        restore_backup(cached / 'backup', transient / 'resume-verified', checksum, cancelled=cancelled)
+                        restore_backup(cached / 'backup', transient / 'resume-verified', checksum,
+                                       cancelled=cancelled, content_cancelled=content_cancelled)
                         cancelled_check(cancelled)
                     else:
                         transfer = {'kind': 'carr-portable-backup', 'version': 1,
@@ -443,7 +447,8 @@ class SyncService:
             return result
 
     @contextmanager
-    def _opened(self, folder, token, password, cancelled, on_status, *, pending_destination=None):
+    def _opened(self, folder, token, password, cancelled, on_status, *,
+                pending_destination=None, content_cancelled=None):
         from .vault import Vault, VaultMaterializedError
         self._bound()
         token = _token(token)
@@ -485,7 +490,8 @@ class SyncService:
             # pending jobs to the chosen final root before staging is removed.
             options = {} if pending_destination is None else {'_pending_destination': pending_destination}
             restore_backup(unpacked / 'backup', verified,
-                           expected_manifest_sha256=metadata['backup_checksum'], cancelled=cancelled, **options)
+                           expected_manifest_sha256=metadata['backup_checksum'], cancelled=cancelled,
+                           content_cancelled=content_cancelled, **options)
             cancelled_check(cancelled)
             manifest = read_json(unpacked / 'backup' / 'manifest.json', max_bytes=8 * 1024 * 1024)
             # Read only the validated staging database, never the live library.
@@ -512,12 +518,14 @@ class SyncService:
                 'restore_mode': 'new-folder-only', 'verified': True, 'label': metadata['label']}
             yield verified, metadata, summary
 
-    def inspect(self, folder, token, password=None, *, cancelled=lambda: False, on_status=None):
-        with self._operation(), self._opened(folder, token, password, cancelled, on_status) as (_, _, result):
+    def inspect(self, folder, token, password=None, *, cancelled=lambda: False,
+                content_cancelled=None, on_status=None):
+        with self._operation(), self._opened(folder, token, password, cancelled, on_status,
+                                            content_cancelled=content_cancelled) as (_, _, result):
             return result
 
     def restore(self, folder, token, new_destination, password=None, *,
-                cancelled=lambda: False, on_status=None):
+                cancelled=lambda: False, content_cancelled=None, on_status=None):
         published, durable = False, False
         try:
             with self._operation():
@@ -537,7 +545,8 @@ class SyncService:
                     with TemporaryDirectory(prefix='.carr-portable-restore-', dir=destination.parent) as staging:
                         prepared = Path(staging) / 'library'
                         with self._opened(folder, token, password, cancelled, on_status,
-                                          pending_destination=destination) as (verified, metadata, _):
+                                          pending_destination=destination,
+                                          content_cancelled=content_cancelled) as (verified, metadata, _):
                             cancelled_check(cancelled)
                             _message(on_status, 'Restoring the checked checkpoint to the new data folder.')
                             cancelled_check(cancelled)

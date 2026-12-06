@@ -1,0 +1,212 @@
+name: Resonance installer compilation binding
+
+# These are complete source suites. The installer uses a compiler double;
+# this workflow does not build, install or qualify a native Windows release.
+on:
+  push:
+    branches: ['resonance/installer-binding-probe-*']
+    paths:
+      - 'carr-library/packaging/windows_installer/build_setup.py'
+      - 'carr-library/tests/packaging/test_standard_installer_compile_binding.py'
+      - '.github/workflows/resonance-installer-binding.yml'
+  pull_request:
+    branches: ['resonance/cloud-handoff']
+    paths:
+      - 'carr-library/packaging/windows_installer/build_setup.py'
+      - 'carr-library/tests/packaging/test_standard_installer_compile_binding.py'
+      - '.github/workflows/resonance-installer-binding.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-installer-binding-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  installer-binding:
+    name: ${{ matrix.os }} / installer source binding
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      QUALIFICATION_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Preserve exact source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.QUALIFICATION_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind complete suite inventory and source hashes to the exact revision
+        id: identity
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import subprocess
+          import sys
+
+          result = Path('installer-binding-results')
+          result.mkdir(exist_ok=False)
+          commit = subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True).strip()
+          assert commit == os.environ['QUALIFICATION_SHA'], (commit, os.environ['QUALIFICATION_SHA'])
+          (result / 'tested-commit.txt').write_text(commit + '\n', encoding='utf-8')
+          suites = [
+              'tests/packaging/test_standard_installer.py',
+              'tests/packaging/test_standard_installer_compile_binding.py',
+              'tests/packaging/test_res14_update_metadata_admission.py',
+              'tests/packaging/test_res14_update_target_admission.py',
+              'tests/packaging/test_managed_update_native_policy.py',
+          ]
+          assert len(suites) == len(set(suites))
+          assert all(Path(suite).is_file() and '::' not in suite for suite in suites)
+          (result / 'required-suites.json').write_text(json.dumps(suites, indent=2) + '\n', encoding='utf-8')
+          paths = ['src', 'bootstrap', 'packaging', 'scripts', 'pyproject.toml',
+                   'tests/conftest.py', *suites, '../.github/workflows/resonance-installer-binding.yml']
+          subprocess.check_call(['git', '--no-replace-objects', 'diff', '--exit-code', 'HEAD', '--', *paths])
+          tracked = subprocess.check_output(['git', 'ls-files', '-z', '--', *paths]).decode('utf-8').split('\0')
+          files = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                   for path in sorted(tracked) if path}
+          assert files and all(suite in files for suite in suites)
+          (result / 'source-before.json').write_text(json.dumps(dict(
+              source_commit=commit, pathspecs=paths, sha256=files), indent=2) + '\n', encoding='utf-8')
+          identity = dict(schema='resonance-installer-binding/1', source_commit=commit,
+              source_tree=subprocess.check_output(['git', '--no-replace-objects', 'rev-parse',
+                  commit + ':carr-library/src'], text=True).strip(),
+              scope='installer', python=sys.version, platform=platform.platform(),
+              complete_modules=True, skips_allowed=False, expected_failures_allowed=False,
+              application_build='NOT_RUN', application_install='NOT_RUN',
+              native_installer='NOT_RUN', nvda='NOT_RUN', external_models='NOT_RUN')
+          (result / 'source-identity.json').write_text(json.dumps(identity, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(identity, indent=2), flush=True)
+          PY
+      - name: Install declared test dependencies without installing the application
+        id: dependencies
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY' 2>&1 | tee installer-binding-results/dependency-install.txt
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+
+          result = Path('installer-binding-results')
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          # The full policy suite exercises a real synthetic TUF repository.
+          groups = ['test', 'trusted-client']
+          requirements = list(project['dependencies'])
+          for group in groups:
+              requirements.extend(project['optional-dependencies'][group])
+          (result / 'requested-dependencies.json').write_text(json.dumps(dict(
+              optional_groups=groups, requirements=requirements), indent=2) + '\n', encoding='utf-8')
+          executable = sys.executable
+          subprocess.check_call([executable, '-I', '-B', '-X', 'utf8', '-m', 'pip', 'install', *requirements])
+          subprocess.check_call([executable, '-I', '-B', '-X', 'utf8', '-m', 'pip', 'check'])
+          (result / 'dependencies.json').write_bytes(subprocess.check_output(
+              [executable, '-I', '-B', '-X', 'utf8', '-m', 'pip', 'list', '--format=json']))
+          proof = '''
+          import importlib.metadata as metadata
+          from pathlib import Path
+          import sys
+          root = Path.cwd().resolve(strict=True)
+          assert not list(metadata.distributions(name='universal-research-library'))
+          sys.path[:0] = [str(root / 'src'), str(root)]
+          import bootstrap
+          import carr_library
+          assert Path(bootstrap.__file__).resolve() == root / 'bootstrap/__init__.py'
+          assert Path(carr_library.__file__).resolve() == root / 'src/carr_library/__init__.py'
+          print('PASS: both application package roots use this exact uninstalled source checkout.')
+          '''
+          import textwrap
+          subprocess.check_call([executable, '-I', '-B', '-X', 'utf8', '-c', textwrap.dedent(proof)])
+          PY
+      - name: Require every case in the complete offline source suites
+        id: contracts
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY' 2>&1 | tee installer-binding-results/strict-source.txt
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          suites = json.loads(Path('installer-binding-results/required-suites.json').read_text(encoding='utf-8'))
+          command = [sys.executable, '-I', '-B', '-X', 'utf8',
+                     'scripts/ci_check.py', '--jobs', '2', *suites]
+          print(json.dumps(dict(command=command)), flush=True)
+          code = subprocess.call(command)
+          Path('installer-binding-results/contracts.json').write_text(json.dumps(dict(
+              source_commit=os.environ['QUALIFICATION_SHA'], scope='installer',
+              complete_modules=suites, exit_code=code, status='PASS' if code == 0 else 'FAIL'),
+              indent=2) + '\n', encoding='utf-8')
+          raise SystemExit(code)
+          PY
+      - name: Require unchanged source bytes after the complete suite attempt
+        id: unchanged
+        if: ${{ always() && steps.identity.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY' 2>&1 | tee installer-binding-results/source-after.txt
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          result = Path('installer-binding-results')
+          before = json.loads((result / 'source-before.json').read_text(encoding='utf-8'))
+          commit = subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True).strip()
+          tracked = subprocess.check_output(['git', 'ls-files', '-z', '--', *before['pathspecs']]).decode('utf-8').split('\0')
+          files = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() if Path(path).is_file() else None
+                   for path in sorted(tracked) if path}
+          unchanged = commit == before['source_commit'] == os.environ['QUALIFICATION_SHA'] and files == before['sha256']
+          (result / 'source-after.json').write_text(json.dumps(dict(
+              source_commit=commit, unchanged=unchanged, sha256=files), indent=2) + '\n', encoding='utf-8')
+          assert unchanged, 'Source revision or scoped file bytes changed during the gate.'
+          subprocess.check_call(['git', '--no-replace-objects', 'diff', '--exit-code', 'HEAD', '--', *before['pathspecs']])
+          subprocess.check_call([sys.executable, '-I', '-B', '-X', 'utf8', '-c',
+              "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"])
+          print('PASS: exact source revision and all ' + str(len(files)) + ' scoped input files are unchanged.')
+          PY
+      - name: Preserve primary logs and source qualification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-installer-binding-${{ matrix.os }}-${{ env.QUALIFICATION_SHA }}-${{ github.run_attempt }}
+          path: carr-library/installer-binding-results/
+          if-no-files-found: error
+          retention-days: 7

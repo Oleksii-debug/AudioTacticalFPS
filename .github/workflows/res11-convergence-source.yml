@@ -98,6 +98,7 @@ jobs:
             tests/e2e/test_academic_workflow.py \
             tests/e2e/test_academic_workflows.py \
             tests/citations/test_bibliography_workbench.py \
+            tests/citations/test_custom_workbench.py \
             tests/citations/test_csl.py \
             tests/ui/test_res11_academic_edition.py \
             tests/ui/test_res13_academic_locale.py \
@@ -123,6 +124,9 @@ jobs:
             tests/citations/test_res11_word_transport_boundaries.py \
             tests/search/test_res11_excerpt_control_signals.py \
             tests/search/test_res11_literal_control_signals.py \
+            tests/search/test_res11_search_locator.py \
+            tests/search/test_res11_literal_admission.py \
+            tests/ui/test_search_paging.py \
             tests/search/test_res11_model_manifest_admission.py \
             tests/test_res11_metadata_aliases.py \
             tests/test_res11_metadata_cleanup.py \
@@ -177,6 +181,9 @@ jobs:
             tests/security/test_managed_maintenance_entry.py \
             tests/security/test_managed_installation.py \
             tests/ui/test_federated_labels.py \
+            tests/citations/test_res11_span_preflight.py \
+            tests/research/test_res11_csl_metadata_roundtrip.py \
+            tests/research/test_res11_ris_date_interchange.py \
             2>&1 | tee res11-source-results/strict-source.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

@@ -410,6 +410,115 @@ def test_valid_import_is_only_a_draft_until_save(manager, tmp_path):
     assert snapshot(manager) == before
 
 
+def _shipping_audio_map(path, bindings):
+    raw = (json.dumps({'version': 1, 'bindings': bindings}) + '\n').encode('utf-8')
+    path.write_bytes(raw)
+    return raw
+
+
+def _register_audio_setup(manager):
+    item = MenuItem(95, 'Set up local audio')
+    manager.frame.items.append(item)
+    manager.register_menu_command(
+        CommandSpec('engines.local_audio_setup', 'Set up local audio'), item)
+    return item
+
+
+def test_shipping_audio_command_loads_without_rewriting_saved_settings(manager):
+    _register_audio_setup(manager)
+    raw = _shipping_audio_map(manager.store.path, {
+        'engines.audio_setup': 'Ctrl+J', 'library.import': 'Ctrl+K'})
+    reopened = KeyboardManager(store=KeymapStore(manager.store.path), registry=manager.registry)
+    assert reopened.overrides == {
+        'engines.local_audio_setup': 'Ctrl+J', 'library.import': 'Ctrl+K'}
+    assert reopened.load_notice == ''
+    assert reopened._pending_saved is None
+    assert manager.store.path.read_bytes() == raw
+
+
+def test_shipping_audio_command_recovers_when_module_registers_late(tmp_path, registry):
+    path = tmp_path / 'keyboard-shortcuts.json'
+    raw = _shipping_audio_map(path, {
+        'engines.audio_setup': 'Ctrl+J', 'library.import': 'Ctrl+K'})
+    manager = KeyboardManager(Frame(), store=KeymapStore(path), registry=registry)
+    manager.activate_loaded()
+    assert manager.overrides == {} and manager.load_notice
+    item = _register_audio_setup(manager)
+    assert manager.overrides == {
+        'engines.local_audio_setup': 'Ctrl+J', 'library.import': 'Ctrl+K'}
+    assert manager.load_notice == '' and manager._pending_saved is None
+    assert item.GetItemLabel() == 'Set up local audio\tCtrl+J'
+    assert manager.frame.items[1].GetItemLabel() == 'Import books\tCtrl+K'
+    assert path.read_bytes() == raw
+
+
+def test_shipping_audio_import_waits_for_explicit_save_then_writes_current_id(manager, tmp_path):
+    _register_audio_setup(manager)
+    manager.apply_overrides({'library.import': 'Ctrl+K'})
+    before = snapshot(manager)
+    imported = tmp_path / 'shipping-map.json'
+    raw = _shipping_audio_map(imported, {'engines.audio_setup': 'Ctrl+J'})
+    dialog = dialog_double(manager)
+    dialog.wx = file_dialog_wx(imported)
+    dialog.import_map()
+    assert dialog.draft == {'engines.local_audio_setup': 'Ctrl+J'}
+    assert snapshot(manager) == before
+    manager.apply_overrides(dialog.draft)
+    assert json.loads(manager.store.path.read_text())['bindings'] == {
+        'engines.local_audio_setup': 'Ctrl+J'}
+    assert imported.read_bytes() == raw
+
+
+@pytest.mark.parametrize('shortcut', ['Ctrl+J', ''])
+def test_shipping_and_current_ids_accept_identical_assignments_without_data_loss(manager, shortcut):
+    _register_audio_setup(manager)
+    raw = _shipping_audio_map(manager.store.path, {
+        'engines.audio_setup': shortcut.lower(), 'engines.local_audio_setup': shortcut})
+    reopened = KeyboardManager(store=KeymapStore(manager.store.path), registry=manager.registry)
+    assert reopened.overrides == {'engines.local_audio_setup': shortcut}
+    assert reopened.load_notice == ''
+    assert manager.store.path.read_bytes() == raw
+
+
+@pytest.mark.parametrize('shortcut', ['Ctrl+K', ''])
+def test_shipping_and_current_ids_reject_different_assignments_without_rewriting(manager, shortcut):
+    _register_audio_setup(manager)
+    raw = _shipping_audio_map(manager.store.path, {
+        'engines.audio_setup': 'Ctrl+J', 'engines.local_audio_setup': shortcut})
+    reopened = KeyboardManager(store=KeymapStore(manager.store.path), registry=manager.registry)
+    assert reopened.overrides == {}
+    assert 'conflicting bindings' in reopened.load_notice
+    assert manager.store.path.read_bytes() == raw
+
+
+def test_shipping_audio_alias_still_checks_other_commands_and_preserves_import_draft(manager, tmp_path):
+    _register_audio_setup(manager)
+    manager.apply_overrides({'library.import': 'Ctrl+K'})
+    before = snapshot(manager)
+    path = tmp_path / 'conflicting-shipping-map.json'
+    raw = _shipping_audio_map(path, {'engines.audio_setup': 'Ctrl+I'})
+    dialog = dialog_double(manager)
+    dialog.wx = file_dialog_wx(path)
+    dialog.import_map()
+    assert dialog.draft == before[0]
+    assert snapshot(manager) == before
+    assert 'assigned to both' in dialog.messages[-1]
+    assert path.read_bytes() == raw
+
+
+def test_shipping_audio_alias_keeps_original_store_identity_for_concurrent_edits(manager):
+    from carr_library.keyboard_preferences import KeymapChangedError
+    _register_audio_setup(manager)
+    _shipping_audio_map(manager.store.path, {'engines.audio_setup': 'Ctrl+J'})
+    manager._load()
+    assert manager.overrides == {'engines.local_audio_setup': 'Ctrl+J'}
+    newer = _shipping_audio_map(manager.store.path, {'engines.audio_setup': 'Ctrl+K'})
+    with pytest.raises(KeymapChangedError):
+        manager.apply_overrides({'engines.local_audio_setup': 'Ctrl+Shift+J'})
+    assert manager.overrides == {'engines.local_audio_setup': 'Ctrl+J'}
+    assert manager.store.path.read_bytes() == newer
+
+
 def test_settings_open_before_root_change_cannot_save_into_new_library(manager, tmp_path):
     dialog = dialog_double(manager)
     dialog.draft['library.import'] = 'Ctrl+K'

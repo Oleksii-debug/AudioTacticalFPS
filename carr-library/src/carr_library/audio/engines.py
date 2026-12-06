@@ -37,6 +37,14 @@ from .capture_process import start_owned_process, stop_owned_process
 from .models import speech_language
 
 
+def synthesize_with_resources(engine, text, output, *, resource_lease, **settings):
+    """Forward one existing lease only to adapters that explicitly accept it."""
+    admitted = getattr(engine, 'synthesize_admitted', None)
+    if callable(admitted):
+        return admitted(text, output, resource_lease=resource_lease, **settings)
+    return engine.synthesize(text, output, **settings)
+
+
 ADAPTER_VERSION = 'local-speech-2'
 DORDIAI_ADAPTER_VERSION = 'dordiai-speech-3'
 MAX_TEXT = 8000  # per worker request; long books are scheduled as many requests
@@ -936,6 +944,7 @@ class DordiaiVoicesEngine:
                 stdout=subprocess.PIPE, stderr=errors,
                 cwd=getattr(self, 'runtime_root', self.manifest.root), env=offline_environment())
             reader = writer = None
+            primary = None
             try:
                 def read_replies():
                     try:
@@ -1072,18 +1081,44 @@ class DordiaiVoicesEngine:
                 checked_reply()
                 if not total:
                     raise ValueError('dordiai-voices produced no audio.')
+            except BaseException as exc:
+                primary = exc
+                raise
             finally:
                 finished.set()
+                cleanup_failures = []
                 try:
                     _stop(process)
-                finally:
-                    # Thread construction/start can fail after native admission.
-                    # Stop the actual family before touching either pipe.
-                    for thread, pipe in ((writer, process.stdin), (reader, process.stdout)):
+                except BaseException as exc:
+                    # The shared synchronous owner defers interrupts until its
+                    # actual family is quiescent. Stream cleanup still follows.
+                    cleanup_failures.append(('native family', exc))
+                # Thread construction/start can fail after native admission.
+                # Attempt each stopped stream even when another close fails;
+                # buffered stdin can report EPIPE after native termination.
+                for role, thread, name, pipe in (
+                        ('writer', writer, 'stdin', process.stdin),
+                        ('reader', reader, 'stdout', process.stdout)):
+                    try:
                         if thread is not None and thread.ident is not None:
                             thread.join(timeout=1)
-                        if pipe is not None and (thread is None or not thread.is_alive()):
+                    except BaseException as exc:
+                        cleanup_failures.append((role + ' thread', exc))
+                    try:
+                        if thread is not None and thread.is_alive():
+                            raise RuntimeError('The speech stream thread did not finish cleanup.')
+                        if pipe is not None:
                             pipe.close()
+                    except BaseException as exc:
+                        cleanup_failures.append((name, exc))
+                if cleanup_failures:
+                    failure = primary if primary is not None else cleanup_failures[0][1]
+                    secondary = cleanup_failures if primary is not None else cleanup_failures[1:]
+                    for resource, error in secondary:
+                        failure.add_note('Speech ' + resource + ' cleanup also failed: '
+                                         + type(error).__name__)
+                    if primary is None:
+                        raise failure
 
 
 class VoiceRegistry:
@@ -1189,6 +1224,14 @@ class VoiceRegistry:
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         return _invoke(self._engine(voice).cache_identity, voice, cancelled=cancelled)
+
+    def synthesize_admitted(self, text, output, *, resource_lease, voice, language='en',
+                            rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        return synthesize_with_resources(self._engine(voice), text, output,
+            resource_lease=resource_lease, voice=voice, language=language, rate=rate,
+            pitch=pitch, volume=volume, cancelled=cancelled)
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):

@@ -123,9 +123,31 @@ def _validate_anchor_offsets(anchor):
         raise ValueError('invalid source offsets')
 
 
+def _validate_anchor(anchor):
+    """Admit the complete inert envelope before any historical reader is called."""
+    _validate_anchor_offsets(anchor)
+    if (type(anchor) is not Anchor or type(anchor.identity) is not Identity
+            or type(anchor.locator) is not Locator or type(anchor.metadata) is not Metadata
+            or type(anchor.raw_sha256) is not str
+            or re.fullmatch('[0-9a-f]{64}', anchor.raw_sha256) is None
+            or type(anchor.quote) is not str or len(anchor.quote) != anchor.end - anchor.start):
+        raise ValueError('invalid source anchor')
+    values = (anchor.metadata.author, anchor.metadata.title,
+              anchor.metadata.volume, anchor.metadata.edition)
+    if any(value is not None and type(value) is not str for value in values):
+        raise ValueError('invalid source metadata')
+    try:
+        anchor.quote.encode('utf-8', errors='strict')
+        for value in values:
+            if value is not None:
+                value.encode('utf-8', errors='strict')
+    except UnicodeError as exc:
+        raise ValueError('invalid source anchor Unicode') from exc
+
+
 def resolve(anchor, identity, locator, raw):
     """Caller loads the authorized exact sealed revision, not the current page."""
-    _validate_anchor_offsets(anchor)
+    _validate_anchor(anchor)
     if anchor.identity != identity or anchor.locator != locator:
         raise ValueError('source identity or locator mismatch')
     rebuilt = make_anchor(identity, locator, raw, anchor.start, anchor.end,
@@ -141,7 +163,7 @@ def validate_span(anchors):
     if not anchors:
         raise ValueError('empty span')
     for anchor in anchors:
-        _validate_anchor_offsets(anchor)
+        _validate_anchor(anchor)
     for a, b in zip(anchors, anchors[1:]):
         if (a.identity != b.identity or a.metadata != b.metadata or
                 a.locator.kind != b.locator.kind or b.locator.index != a.locator.index + 1 or

@@ -94,6 +94,11 @@ on:
 permissions:
   contents: read
 
+# Keep running PR2227 proofs and one pending run; other runs stay independent.
+concurrency:
+  group: res03-source-audio-${{ github.event_name == 'pull_request' && github.event.pull_request.number == 2227 && 'pr-2227' || format('run-{0}', github.run_id) }}
+  cancel-in-progress: false
+
 jobs:
   source-audio:
     if: >-
@@ -332,7 +337,7 @@ jobs:
           python - <<'PY'
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/publication-verify-boundary.xml').getroot().iter('testsuite'))
-          assert sum(int(x.get('tests', '0')) for x in suites) == 20, suites
+          assert sum(int(x.get('tests', '0')) for x in suites) == 28, suites
           assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
           PY
       - name: Exact completed publication source receipt types

@@ -1,7 +1,7 @@
 """Crash-safe local checkpoints and content-addressed audio cache."""
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import ctypes
 import hashlib
 import json
@@ -73,7 +73,7 @@ def file_identity(info):
 
 
 @contextmanager
-def verified_reader(path, *, expected_identity=None):
+def verified_reader(path, *, expected_identity=None, expected_change_time=None):
     from ..native_file_metadata import stream_change_time
     before = file_identity(regular_file(path))
     if expected_identity is not None and before != expected_identity:
@@ -82,6 +82,8 @@ def verified_reader(path, *, expected_identity=None):
         if file_identity(os.fstat(stream.fileno())) != before:
             raise RuntimeError('An audio input changed while it was being opened.')
         native_before = stream_change_time(stream)
+        if expected_change_time is not None and native_before != expected_change_time:
+            raise RuntimeError('An audio input changed before its content was opened.')
         yield stream
         if (stream_change_time(stream) != native_before
                 or file_identity(os.fstat(stream.fileno())) != before
@@ -89,19 +91,35 @@ def verified_reader(path, *, expected_identity=None):
             raise RuntimeError('An audio input changed while it was being read. Restart the production.')
 
 
-def sha256_file(path, *, cancelled=lambda: False, expected_identity=None):
+def sha256_file(path, *, cancelled=lambda: False, expected_identity=None, expected_change_time=None):
     check_cancelled(cancelled)
+    with verified_reader(path, expected_identity=expected_identity,
+                         expected_change_time=expected_change_time) as stream:
+        # A later fstat must not enlarge an already admitted read allowance.
+        size = expected_identity[2] if expected_identity is not None else os.fstat(stream.fileno()).st_size
+        result = _sha256_stream(stream, size, cancelled=cancelled)
+    check_cancelled(cancelled)
+    return result
+
+
+def _sha256_stream(stream, size, *, cancelled=lambda: False):
+    """Hash exactly the admitted bytes, with a single trailing-byte sentinel."""
+    if type(size) is not int or size < 0:
+        raise ValueError('Invalid audio input byte allowance.')
     result = hashlib.sha256()
-    with verified_reader(path, expected_identity=expected_identity) as stream:
-        remaining = os.fstat(stream.fileno()).st_size
-        while remaining:
-            check_cancelled(cancelled)
-            block = stream.read(min(1024 * 1024, remaining))
-            if not block:
-                raise RuntimeError('An audio input was truncated during verification.')
-            result.update(block)
-            remaining -= len(block)
+    remaining = size
+    while remaining:
         check_cancelled(cancelled)
+        block = stream.read(min(1024 * 1024, remaining))
+        if not block:
+            raise RuntimeError('An audio input was truncated during verification.')
+        result.update(block)
+        remaining -= len(block)
+    # Preserve the primary Stop at the old post-payload boundary before any
+    # newly introduced EOF probe can fail or block.
+    check_cancelled(cancelled)
+    if stream.read(1):
+        raise RuntimeError('An audio input changed size during verification.')
     check_cancelled(cancelled)
     return result.hexdigest()
 
@@ -233,7 +251,11 @@ def read_json_bytes(path, *, limit=65536):
 
 def read_json(path, *, limit=65536):
     """Read at most the declared budget, rejecting ambiguous JSON objects."""
-    data = read_json_bytes(path, limit=limit)
+    return decode_json_bytes(read_json_bytes(path, limit=limit))
+
+
+def decode_json_bytes(data):
+    """Decode an already bounded snapshot with the shared strict JSON rules."""
 
     def unique(pairs):
         result = {}
@@ -836,6 +858,11 @@ def project_lock(root, *, lock_name='.render.lock'):
         yield root
 
 
+def _needs_final_cache_digest():
+    """Native Windows timestamps can coincide for distinct payload bytes."""
+    return os.name == 'nt'
+
+
 class ChunkCache:
     def __init__(self, root, *, cancelled=lambda: False, disk_budget_bytes=32 * 1024 ** 3, budget_root=None):
         if type(disk_budget_bytes) is not int or disk_budget_bytes < 0:
@@ -883,8 +910,18 @@ class ChunkCache:
                 entry = path.lstat()
             except FileNotFoundError:
                 return None
-            return (file_identity(entry), entry.st_mode, entry.st_nlink,
-                    getattr(entry, 'st_file_attributes', 0))
+            identity = file_identity(entry)
+            attributes = getattr(entry, 'st_file_attributes', 0)
+            native_time = None
+            # A Windows stat identity may retain its creation time and mtime
+            # after an in-place write. Bind every ordinary cache member to its
+            # native change time before any receipt or payload verification.
+            # Invalid links/reparse points remain inert quarantine candidates.
+            if os.name == 'nt' and stat.S_ISREG(entry.st_mode) and not attributes & 0x400:
+                from ..native_file_metadata import stream_change_time
+                with verified_reader(path, expected_identity=identity) as stream:
+                    native_time = stream_change_time(stream)
+            return (identity, entry.st_mode, entry.st_nlink, attributes, native_time)
 
         def require_empty_inventory():
             # A Stop callback can dispatch a publisher. Do not authorize a new
@@ -957,6 +994,29 @@ class ChunkCache:
             # companions, after every callback and before returning a hit.
             if any(entry_snapshot(path) != admitted[path] for path in paths):
                 raise RuntimeError('A cached audio component changed during verification; retry.')
+            if _needs_final_cache_digest():
+                # Keep at most four immutable read leases for this one cache
+                # key. Timestamps can coincide after a late NTFS write even
+                # when the first verified reader itself was protected.
+                # All caller callbacks are complete before this phase.
+                try:
+                    with ExitStack() as held:
+                        for path, identity in identities.items():
+                            held.enter_context(verified_reader(path, expected_identity=identity))
+                        if _json_bytes(read_json(meta, limit=65536)) != _json_bytes(info):
+                            raise RuntimeError('A cached audio component changed during verification; retry.')
+                        if sha256_file(audio, expected_identity=identities[audio]) != info['sha256']:
+                            raise RuntimeError('A cached audio component changed during verification; retry.')
+                        for companion in companions:
+                            path = self.root / companion['name']
+                            if sha256_file(path, expected_identity=identities[path]) != companion['sha256']:
+                                raise RuntimeError('A cached audio component changed during verification; retry.')
+                        if any(entry_snapshot(path) != admitted[path] for path in paths):
+                            raise RuntimeError('A cached audio component changed during verification; retry.')
+                except (FileNotFoundError, ValueError, KeyError, TypeError) as exc:
+                    # An initially admitted member changed or became
+                    # unreadable. Never quarantine a newly observed version.
+                    raise RuntimeError('A cached audio component changed during verification; retry.') from exc
             return audio, info
         except (ValueError, OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
             # Stop or an unreadable component is not proof of corruption.

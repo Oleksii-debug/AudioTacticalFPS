@@ -14,6 +14,7 @@ on:
       - 'carr-library/scripts/res09_local_runtime_probe.py'
       - 'carr-library/tests/assistant/test_res09_inventory_case_boundaries.py'
       - 'carr-library/tests/assistant/test_res09_literal_reconciliation.py'
+      - 'carr-library/tests/assistant/test_res09_plain_identifiers.py'
       - 'carr-library/tests/assistant/test_res09_autolink_literals.py'
       - 'carr-library/tests/assistant/test_res09_local_detection_receipts.py'
       - 'carr-library/tests/assistant/test_res09_export_payload_integrity.py'
@@ -21,11 +22,26 @@ on:
       - 'carr-library/tests/assistant/test_res09_structured_export_cancellation.py'
       - 'carr-library/tests/assistant/test_res09_chunk_separators.py'
       - 'carr-library/tests/assistant/test_res09_join_consumers.py'
+      - 'carr-library/tests/assistant/test_translation_multiline_paragraphs.py'
+      - 'carr-library/tests/assistant/test_translation_retained_page_fences.py'
+      - 'carr-library/tests/assistant/test_res09_probe_current_export.py'
       - 'carr-library/tests/loopback/test_translation_local_adapter.py'
       - 'carr-library/tests/loopback/test_translation_qwen_adapter.py'
       - 'carr-library/tests/assistant/test_res09_runtime_probe_wire.py'
+      - 'carr-library/src/carr_library/ui/translation_labels.py'
+      - 'carr-library/tests/assistant/test_translation.py'
+      - 'carr-library/tests/ui/test_translation_locale.py'
+      - 'carr-library/tests/ui/test_res15_translation_lifecycle.py'
+      - 'carr-library/tests/ui/test_res09_dialog_admission.py'
+      - 'carr-library/tests/ui/test_translation_dialog.py'
+      - 'carr-library/tests/ui/test_translation_advanced.py'
 permissions:
   contents: read
+# Keep running PR2227 proofs and one pending run; other runs stay independent.
+concurrency:
+  group: res09-wire-literals-receiver-${{ github.event_name == 'pull_request' && github.event.pull_request.number == 2227 && 'pr-2227' || format('run-{0}', github.run_id) }}
+  cancel-in-progress: false
+
 jobs:
   source:
     runs-on: ${{ matrix.os }}
@@ -100,6 +116,7 @@ jobs:
             tests/assistant/test_res09_structured_export_cancellation.py \
             tests/assistant/test_res09_inventory_case_boundaries.py \
             tests/assistant/test_res09_literal_reconciliation.py \
+            tests/assistant/test_res09_plain_identifiers.py \
             tests/assistant/test_res09_local_detection_receipts.py \
             tests/assistant/test_res09_inline_literals.py \
             tests/assistant/test_res09_autolink_literals.py \
@@ -109,11 +126,17 @@ jobs:
             tests/assistant/test_translation.py \
             tests/assistant/test_translation_advanced.py \
             tests/assistant/test_translation_structure.py \
+            tests/assistant/test_translation_multiline_paragraphs.py \
+            tests/assistant/test_translation_retained_page_fences.py \
+            tests/assistant/test_res09_probe_current_export.py \
             tests/assistant/test_res09_structure_job_compatibility.py \
             tests/assistant/test_res09_resume_admission.py \
             tests/storage/test_translation_structure_backup.py \
             tests/ui/test_translation_locale.py \
             tests/ui/test_res15_translation_lifecycle.py \
+            tests/ui/test_res09_dialog_admission.py \
+            tests/ui/test_translation_dialog.py \
+            tests/ui/test_translation_advanced.py \
             2>&1 | tee res09-receiver-results/strict-source.txt
       - name: Verify the canonical saved policies through actual synthetic loopback
         run: |
@@ -123,6 +146,11 @@ jobs:
             tests/loopback/test_translation_qwen_adapter.py \
             tests/assistant/test_res09_runtime_probe_wire.py \
             2>&1 | tee res09-receiver-results/strict-loopback.txt
+      - name: Verify reviewed catalog admission through synthetic numeric-loopback HTTP
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 1 --allow-loopback tests/loopback/test_translation_local_adapter.py \
+            2>&1 | tee res09-receiver-results/local-adapter-loopback.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

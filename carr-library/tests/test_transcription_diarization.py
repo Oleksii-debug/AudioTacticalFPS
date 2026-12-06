@@ -410,7 +410,7 @@ def test_cli_review_diarize_save_and_export_uses_current_service(environment, tm
     assert subtitles.load_project(source)[0] == env['project']
     assert cli.main([*prefix, 'subtitle-export', '--project', str(output),
                      '--output', str(tmp_path / 'cli-export')]) == 0
-    assert '[speaker_1 + speaker_2]' in (tmp_path / 'cli-export/transcript.srt').read_text()
+    assert '[speaker_1 + speaker_2]' in (tmp_path / 'cli-export/transcript.srt').read_text(encoding='utf-8')
     capsys.readouterr()
     assert_clean(env)
 
@@ -716,7 +716,7 @@ def test_full_attention_native_child_retains_mode_through_save_reopen_export(env
     reopened, _ = subtitles.load_project(saved)
     assert reopened == result
     subtitles.export_project(reopened, tmp_path / 'full-attention-export', private_root=env['root'])
-    assert json.loads((tmp_path / 'full-attention-export/subtitle-project.json').read_text()) == result
+    assert json.loads((tmp_path / 'full-attention-export/subtitle-project.json').read_text(encoding='utf-8')) == result
     for invalid in ('streaming', 'unknown', None, [], True):
         damaged = deepcopy(result)
         damaged['speaker_annotation']['runtime']['inference_mode'] = invalid
