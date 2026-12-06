@@ -1,0 +1,809 @@
+name: Final fixture native source qualification
+
+# Qualification only, not a release build or a model download.
+on:
+  push:
+    branches:
+      - 'resonance/res15-final-fixtures-qualification-*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: final-fixtures-source-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: ${{ matrix.os }} / exact final fixture source
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Attest the source and prepare existing test dependencies
+        id: prepare
+        run: |
+          set -euo pipefail
+          mkdir -p final-fixtures-source-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > final-fixtures-source-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > final-fixtures-source-results/tested-tree.txt
+          if [ "$RUNNER_OS" = Windows ]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          else
+            python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          fi
+          python -m pip check
+          python -m pip list --format=json > final-fixtures-source-results/dependencies.json
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import os
+          from pathlib import Path
+          import sys
+          root = Path.cwd()
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification must not use an installed application.')
+          sys.path.insert(0, str(root / 'src'))
+          import carr_library
+          if not Path(carr_library.__file__).resolve().is_relative_to(root / 'src'):
+              raise SystemExit('Wrong source import.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(root / 'src'), str(root))) + '\n')
+          PY
+      - name: Require all three whole fixture modules with isolated cp1252 parents
+        timeout-minutes: 8
+        run: |
+          python -B - <<'PY'
+          """Finite native qualification; rendered only from an admitted immutable source."""
+          import hashlib
+          import importlib
+          import importlib.metadata
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+          
+          BINDING = {'accepted_source': 'c12c71fd09681c7bbd650a7ba74a44b254a734e5',
+           'accepted_source_tree': '23b90756a4febc294f87587c64358855a7557aff',
+           'actual_collection_sha256': None,
+           'expected_nodes': {'tests/assistant/test_planning_runtime.py': ['tests/assistant/test_planning_runtime.py::test_assistant_discovers_the_current_registered_engine_path_lazily',
+                                                                           'tests/assistant/test_planning_runtime.py::test_assistant_resolves_sealed_bundle_runtime_lazily_for_voice_and_render',
+                                                                           'tests/assistant/test_planning_runtime.py::test_existing_custom_registry_without_cancel_keyword_is_compatible',
+                                                                           'tests/assistant/test_planning_runtime.py::test_only_default_renderer_uses_shared_resource_and_music_admission[legacy-injected-renderer]',
+                                                                           'tests/assistant/test_planning_runtime.py::test_only_default_renderer_uses_shared_resource_and_music_admission[shared-admission]',
+                                                                           'tests/assistant/test_planning_runtime.py::test_unadmitted_runtime_fails_before_renderer_or_output_publication[invalid-explicit]',
+                                                                           'tests/assistant/test_planning_runtime.py::test_unadmitted_runtime_fails_before_renderer_or_output_publication[missing]',
+                                                                           'tests/assistant/test_planning_runtime.py::test_voice_discovery_forwards_and_honors_cancellation'],
+                              'tests/audio/test_res03_receipt_provenance.py': ['tests/audio/test_res03_receipt_provenance.py::test_changed_source_with_same_geometry_is_not_same_plan[False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_changed_source_with_same_geometry_is_not_same_plan[True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence0-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence0-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence0-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence0-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence1-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence1-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence1-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence1-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence2-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence2-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence2-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence2-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence3-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence3-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence3-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence3-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence4-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence4-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence4-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence4-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence5-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence5-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence5-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence5-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence6-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence6-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence6-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence6-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence7-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence7-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence7-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_correct_or_legacy_identity[presence7-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False--input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False--input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False--plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False--plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False--source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False--source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-0000000000000000000000000000000000000000000000000000000000000000-input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-0000000000000000000000000000000000000000000000000000000000000000-input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-0000000000000000000000000000000000000000000000000000000000000000-plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-0000000000000000000000000000000000000000000000000000000000000000-plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-0000000000000000000000000000000000000000000000000000000000000000-source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-0000000000000000000000000000000000000000000000000000000000000000-source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-1-input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-1-input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-1-plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-1-plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-1-source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-1-source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-None-input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-None-input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-None-plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-None-plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-None-source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-None-source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-True-input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-True-input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-True-plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-True-plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-True-source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-True-source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-bad3-input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-bad3-input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-bad3-plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-bad3-plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-bad3-source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-bad3-source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-bad4-input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-bad4-input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-bad4-plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-bad4-plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-bad4-source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-bad4-source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-narration-input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-narration-input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-narration-plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-narration-plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-narration-source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[False-narration-source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True--input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True--input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True--plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True--plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True--source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True--source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-0000000000000000000000000000000000000000000000000000000000000000-input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-0000000000000000000000000000000000000000000000000000000000000000-input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-0000000000000000000000000000000000000000000000000000000000000000-plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-0000000000000000000000000000000000000000000000000000000000000000-plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-0000000000000000000000000000000000000000000000000000000000000000-source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-0000000000000000000000000000000000000000000000000000000000000000-source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-1-input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-1-input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-1-plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-1-plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-1-source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-1-source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-None-input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-None-input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-None-plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-None-plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-None-source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-None-source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-True-input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-True-input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-True-plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-True-plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-True-source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-True-source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-bad3-input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-bad3-input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-bad3-plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-bad3-plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-bad3-source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-bad3-source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-bad4-input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-bad4-input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-bad4-plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-bad4-plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-bad4-source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-bad4-source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-narration-input_kind-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-narration-input_kind-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-narration-plan_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-narration-plan_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-narration-source_sha256-False]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_present_identity_cannot_disagree[True-narration-source_sha256-True]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-first-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-first-False-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-first-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-first-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-first-True-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-first-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-last-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-last-False-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-last-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-last-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-last-True-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-last-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-middle-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-middle-False-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-middle-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-middle-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-middle-True-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-middle-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-never-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-never-False-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-never-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-never-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-never-True-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[False-never-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-first-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-first-False-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-first-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-first-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-first-True-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-first-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-last-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-last-False-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-last-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-last-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-last-True-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-last-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-middle-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-middle-False-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-middle-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-middle-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-middle-True-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-middle-True-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-never-False-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-never-False-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-never-False-3]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-never-True-1]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-never-True-24]',
+                                                                               'tests/audio/test_res03_receipt_provenance.py::test_receipt_snapshot_recheck_stops_at_file_boundary[True-never-True-3]'],
+                              'tests/packaging/test_ci_check.py': ['tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_error_cannot_turn_success_into_a_pass',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_errors_preserve_timeout_and_control_signals',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_control_signals_propagate_only_after_real_spooled_child_quiescence',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_directory_overlap_rejected_before_launch_in_both_orders',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_disjoint_directory_and_file_still_run',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_disjoint_functions_in_one_module_still_run_all_parameters',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_distinct_functions_share_module_without_duplicate_parameter_execution',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_duplicate_function_aliases_rejected_before_launch',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_duplicate_module_and_function_aliases_rejected_before_launch',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_duplicate_required_suite_is_rejected_before_launch',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_empty_deselection_notification_allows_pass',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_empty_not_green',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_function_runs_all_parameters_without_collecting_other_functions',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_nonstrict_xpass_not_green',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_failure_not_green',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_function_and_containing_module_or_directory_rejected_before_launch',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_function_selector_does_not_expand_numeric_loopback_allowlist',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_function_selector_retains_existing_path_boundary_and_requires_python_file',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_inactive_xfail_marker_allows_pass',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_inherited_loopback_environment_does_not_change_default_offline_policy',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_inherited_pytest_addopts_cannot_turn_failure_green',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_missing_explicit_function_does_not_fall_back_to_whole_module',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_missing_suite_not_hidden_by_passing_suite',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_mixed_pass_xpass_not_green',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_module_and_function_overlap_rejected_in_both_orders',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_non_function_selector_syntax_is_rejected_before_launch',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_numeric_loopback_requires_the_explicit_fixture_path',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_offline_gate_blocks_connections_and_name_resolution',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_outside_tree_rejected',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_overlapping_required_suites_rejected_before_launch',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_owned_runner_accepts_probe_directory_and_explicit_timeout',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_failures_remain_failed_required_suites',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_missing_suite_cannot_hide_passing_suite',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_skips_remain_failed_required_suites',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_workers_are_real_independent_processes',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_pass',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_persistent_report_cleanup_permission_error_is_named_and_never_passes',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_report_cleanup_permission_error_preserves_original_timeout',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_selected_adverse_outcomes_remain_failed_required_suites',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_selected_function_cannot_hide_one_of_its_parameter_variants',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_single_directory_and_disjoint_nested_modules_remain_accepted',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_skipped_not_green',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_source_subprocess_imports_both_reviewed_package_roots',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_transient_report_cleanup_permission_error_is_retried_before_pass',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_unexpected_deselection_not_green',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_worker_limit_is_explicit_and_bounded',
+                                                                   'tests/packaging/test_ci_check.py::CIEntrypointTests::test_xfail_not_green',
+                                                                   'tests/packaging/test_ci_check.py::InstalledIdentityTests::test_changed_shipped_python_is_rejected',
+                                                                   'tests/packaging/test_ci_check.py::InstalledIdentityTests::test_declared_wheel_python_excludes_unshipped_developer_probe',
+                                                                   'tests/packaging/test_ci_check.py::InstalledIdentityTests::test_installed_sync_caller_cannot_bypass_changed_installed_bytes',
+                                                                   'tests/packaging/test_ci_check.py::InstalledIdentityTests::test_installed_sync_caller_runs_real_origin_and_offline_child_contract',
+                                                                   'tests/packaging/test_ci_check.py::InstalledIdentityTests::test_missing_application_root_cannot_shrink_installed_verification',
+                                                                   'tests/packaging/test_ci_check.py::InstalledIdentityTests::test_missing_shipped_python_is_rejected',
+                                                                   'tests/packaging/test_ci_check.py::InstalledIdentityTests::test_source_shadowing_is_rejected',
+                                                                   'tests/packaging/test_ci_check.py::InstalledIdentityTests::test_unexpected_installed_python_is_rejected',
+                                                                   'tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_actual_child_records_exact_partition',
+                                                                   'tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_actual_missing_reviewed_module_fails_collection',
+                                                                   'tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_additional_filter_cannot_hide_common_cases',
+                                                                   'tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_duplicate_test_identity_is_rejected',
+                                                                   'tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_missing_dependency_collection_skip_is_fatal',
+                                                                   'tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_missing_or_added_parameter_variant_requires_inventory_review',
+                                                                   'tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_unlisted_runtime_skip_is_fatal',
+                                                                   'tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_windows_partition_retains_every_common_and_similarly_named_case']},
+           'historical_binding_provenance': {
+             "actual_collection_sha256": "63b1c4ac13608044242a4cb3a4d70a6601dbb212a9aefd80ed6543eaf1d691b7",
+             "qualification_control": "4c80a88372bd44f8d8a2844d80535a70dfe3e35a",
+             "qualification_run_id": 47570871913,
+             "qualification_source": "cefed34edfa39a675f24b37aabb3b3c0d7372902",
+             "retained_helper_pins_sha256": "5ec5941768efd548682703c8f2570d953854a78c433c396b0b64d28b8bc7f37c",
+             "reviewed_fixture_intakes": {
+               "ci-check-fixture-intake.json": "8c82f9c850ad59848183c5dcadbd624d62cf9f2c2dfb84f46b2af9f4690e9c7a",
+               "planning-fixture-intake.json": "c282e2f6f9806e9893fbecfa8eb5db3db1fe53896f0fa4b86b1bc008c18db71c",
+               "receipt-fixture-intake.json": "57f9bb4afc722ef5b9b43c174e643bc26f24c05013458794a9f10baccf5effde"
+             },
+             "source_review_sha256": "1257cac0d8610a7912db3dcaeea62bcbae0f76a1126a040d0429da01d6319587",
+             "transfer_to_current_R": "NOT_AN_EXECUTION_RESULT"
+           },
+           'current_collection_status': 'NOT_RUN_EXISTING_256_EXPECTED_IDS_RETAINED',
+           'current_qualification_result': 'NOT_RUN',
+           'historical_failure_reexecuted': False,
+           'historical_owner_failure': {'attempt': 1,
+                                        'installed_ci_check_cases': 70,
+                                        'installed_ci_check_junit_failed': 28,
+                                        'installed_ci_check_junit_passed': 42,
+                                        'installed_ci_check_junit_skipped': 0,
+                                        'job_id': 145789934154,
+                                        'run_id': 47557165886,
+                                        'source': '7acd8a97b8ca0a0e3fc51ca42e3be1c02c9eec6e',
+                                        'status': 'FAIL'},
+           'input_pins': {'carr-library/packaging/windows-cp311.lock': {'blob': '70203838a49053d37fb3f3edc79bcdf223a40f4b',
+                                                                        'bytes': 34447,
+                                                                        'sha256': '6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c'},
+                          'carr-library/packaging/windows-sync-test-cp311.lock': {'blob': 'e3f6eda5976e867abe7267c04e0b867b1fd16f7a',
+                                                                                  'bytes': 961,
+                                                                                  'sha256': 'ea8bab4a5fc3b7e579f75244439ddc1a38872070a46867f9f18719bec7af69fc'},
+                          'carr-library/pyproject.toml': {'blob': 'af9a5c2571cb9577740fdaacc2d67e560893ecf0',
+                                                          'bytes': 4005,
+                                                          'sha256': 'dd70d763391c6cb89e8d683d5d990a0409674a9c20029d99fc0f4a1ae5dc629c'},
+                          'carr-library/scripts/ci_check.py': {'blob': 'cb5aa0a7a3fd0a1e0c7be4436479db0c827d5cea',
+                                                               'bytes': 26085,
+                                                               'sha256': 'f47d263b088562e444994df697eb7a1e4ba1287df9672dea5b9864e235a01821'},
+                          'carr-library/scripts/final_core_selectors.py': {'blob': '1c2bd35eb538e0ff29de40592bdb44078d737ccf',
+                                                                           'bytes': 5416,
+                                                                           'sha256': '0dfcace6951b7a4e86fb02ca12405156978b1cb2fd520156b9da5a63f1e2e0dc'},
+                          'carr-library/scripts/final_core_windows_selectors.json': {'blob': '7284bbfec14a0bdb19b365a1f7dfd36e74aaf497',
+                                                                                     'bytes': 30621,
+                                                                                     'sha256': '1a9cead219088ca991ff6290ae99ebf4ffb110ad72a66c29dc856cb29633d159'},
+                          'carr-library/src/carr_library/application.py': {'blob': '931b16465854df8f1444d3f968d1f01572e4b281',
+                                                                           'bytes': 85971,
+                                                                           'sha256': '4ba17a3979f1c8a63f91ec6e1fb6a2bc591865aca07335c9a16bc1afef803c46'},
+                          'carr-library/src/carr_library/assistant/production.py': {'blob': '7d8fb9580367425b5e626cf3c0baea589233da8a',
+                                                                                    'bytes': 26912,
+                                                                                    'sha256': '823d2a32bda3c6c91d9bafc877765fcff2ce3b63db22980a49eb0526ef140cfb'},
+                          'carr-library/src/carr_library/audio/capture_process.py': {'blob': 'ab51ef39e38ef55577d4c631ef22f66b0cff67f8',
+                                                                                     'bytes': 19714,
+                                                                                     'sha256': '4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d'},
+                          'carr-library/src/carr_library/audio/capture_types.py': {'blob': 'a94b63e644f800b80b0cb507d52377c8416052bb',
+                                                                                   'bytes': 3069,
+                                                                                   'sha256': 'fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb'},
+                          'carr-library/src/carr_library/audio/cleanup.py': {'blob': 'f73a023a1078cce32138bfe0d8ba88076f40da4c',
+                                                                             'bytes': 4261,
+                                                                             'sha256': '35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e'},
+                          'carr-library/src/carr_library/audio/engines.py': {'blob': 'b8be804f1654580fd434c90bee715fd452596519',
+                                                                             'bytes': 69141,
+                                                                             'sha256': '327b79b99158e83f969086c0c05c327d8419fa779fb67d61c9638482f00b33a9'},
+                          'carr-library/src/carr_library/audio/jobs.py': {'blob': '86031bf7277c19cb24a3d4d5e68c5a3a5ec0c8e6',
+                                                                          'bytes': 61158,
+                                                                          'sha256': '1ce1d5b6268ea2b951667add6c6420206cb8bf0761da9d7fb6f6d48dfbd72a20'},
+                          'carr-library/src/carr_library/audio/kx47_voice_profile.py': {'blob': '57150c9249b293caac8ee1ce28dbf44a049dc167',
+                                                                                        'bytes': 22552,
+                                                                                        'sha256': 'c151a77b539b0fea7af5c8346033f61cb21e54b25b6fd55ada34b328cf1dccb1'},
+                          'carr-library/src/carr_library/audio/media_conversion.py': {'blob': 'af23b3ca1a16956b2ebeef5cd1ac61c989967908',
+                                                                                      'bytes': 34800,
+                                                                                      'sha256': '46f4f606bedb960975096776be2632c98f92b9d726455dd93583b37d35b86325'},
+                          'carr-library/src/carr_library/audio/model_manifest.py': {'blob': 'dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c',
+                                                                                    'bytes': 18805,
+                                                                                    'sha256': 'df9fbdaf07da5b7265555b894404318e4938e7a928a5b4f1f985b3932dd1d9d4'},
+                          'carr-library/src/carr_library/audio/models.py': {'blob': 'b9dd06f0503444a9ee351d440ee6b4c88b2b858c',
+                                                                            'bytes': 34116,
+                                                                            'sha256': '67a77681a9918dc3effc925e5e7e48a6fcbd8dec77cfd45087056dccb275c9d3'},
+                          'carr-library/src/carr_library/audio/openvoice_npz.py': {'blob': '00e867910fcb4e1dfbd815ac661220afe16f1a5b',
+                                                                                   'bytes': 5852,
+                                                                                   'sha256': '9d87521962dedd7c5190955ea700068ea0603e5d20dedf41ff5b24c2e4e4efa4'},
+                          'carr-library/src/carr_library/audio/paths.py': {'blob': '232c3ab4368962433fa17c4cc2487776cbf76c8f',
+                                                                           'bytes': 1191,
+                                                                           'sha256': 'b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308'},
+                          'carr-library/src/carr_library/audio/production.py': {'blob': '553558c98745b7077066da0e35ba20b3aa6e5009',
+                                                                                'bytes': 122873,
+                                                                                'sha256': 'c6353a5e0d7a0218979a9b5513a7a52cb4cff8faa543e4cdbcd14f31bfb1e2b7'},
+                          'carr-library/src/carr_library/audio/windows_job.py': {'blob': '64953a31f6949c9f85ff5a2c6426f6126715e473',
+                                                                                 'bytes': 22256,
+                                                                                 'sha256': '3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f'},
+                          'carr-library/src/carr_library/native_file_metadata.py': {'blob': 'a7280f8b0975c99d7ed6e8beccdda5451c187f65',
+                                                                                    'bytes': 3267,
+                                                                                    'sha256': '72fe4a63c0f45ae6917d1fd278f22b896fd5f2fcfc70934195802f18419d386b'},
+                          'carr-library/src/carr_library/operations/broker.py': {'blob': '7c09eaf6f12cfb4de28faf696f90d0c6007e7db8',
+                                                                                 'bytes': 35121,
+                                                                                 'sha256': 'd794c68b115d185e04ca40490c24c63cfdd7bda8cabf8aad5539835ccec615ab'},
+                          'carr-library/src/carr_library/progress.py': {'blob': 'f48403b4a62bce74a0d2b8419b3069b97de5a7d6',
+                                                                        'bytes': 23211,
+                                                                        'sha256': '0205d2ef06f0b26def5dd20410f5869d908af2cfcb4b0935b9941a977bca43b4'},
+                          'carr-library/src/carr_library/runtime_settings.py': {'blob': '2195a131a5f32cb61d267a66f92b7b8bf4473433',
+                                                                                'bytes': 25154,
+                                                                                'sha256': '37b1d2ff0099b3db7d9f41718c60fa52a12e79bb0286866ed7bf96a1736b3eab'},
+                          'carr-library/src/carr_library/ui/kx47_named_voice_dialog.py': {'blob': 'a5333c34a7d2c7fcbb1e20531d7205c55a1b458b',
+                                                                                          'bytes': 6589,
+                                                                                          'sha256': '6fd5e09fbb06a74d0697715ffeb1e6686983a9082313a08a19eeb64bd0961450'},
+                          'carr-library/src/carr_library/ui/research_actions.py': {'blob': '42030920d26b02485851317f0ca315a5de53f085',
+                                                                                   'bytes': 31728,
+                                                                                   'sha256': 'a3dc3bc6189d0789c2f8a1f52b9eb0822145e58a06efc60a3ddc467e2d4f4678'},
+                          'carr-library/tests/assistant/test_planning_runtime.py': {'blob': '03c504b11f7c4b410cbc5b21b2857db24c57143c',
+                                                                                    'bytes': 10332,
+                                                                                    'sha256': 'b7c335f9e887638d253888c2286c444619da4743858faf3b033375bdd49e02c9'},
+                          'carr-library/tests/audio/test_res03_receipt_provenance.py': {'blob': '1df484be6ecc3b74570355370dc36b63871883f8',
+                                                                                        'bytes': 6483,
+                                                                                        'sha256': '92ba4f8f92e2cd95968f1069f21e14ea24e03655efa3e1b019f87df466e039e3'},
+                          'carr-library/tests/conftest.py': {'blob': '2251b28b216497cf8a4b31a0bbef50d3c09ae58e',
+                                                             'bytes': 1231,
+                                                             'sha256': '6871b070c62b1139393caec029c81caea8e15b0f9565433ce3befd60d8b1f7cb'},
+                          'carr-library/tests/packaging/test_ci_check.py': {'blob': '20f883b524dbdf9b3bcdede34c84f897a4723780',
+                                                                            'bytes': 66463,
+                                                                            'sha256': 'cc30024e348869415eb486a488de0f2340e21624ad5d8f9ecaca59d4e43d6951'}},
+           'isolated_child_wrapper_sha256': '08462536248ecc3e904012061478c6044c27b59145ca1f76e7e14f77e90a5aef',
+           'modules': {'tests/assistant/test_planning_runtime.py': 8,
+                       'tests/audio/test_res03_receipt_provenance.py': 178,
+                       'tests/packaging/test_ci_check.py': 70},
+           'origin_modules': ['carr_library.application',
+                              'carr_library.assistant.production',
+                              'carr_library.audio.production',
+                              'carr_library.audio.media_conversion',
+                              'carr_library.audio.jobs',
+                              'carr_library.native_file_metadata',
+                              'carr_library.operations.broker',
+                              'carr_library.runtime_settings'],
+           'prior_native599_and_native111_not_reexecuted_or_relabelled': True,
+           'product_tree': 'cf890ae88d61c5349cf8ef173070f159f45ec9cf',
+           'retained_helper_pins_sha256': '593622a790586fb765f18fd3ea5f40e06c427bc5e6ed1a32e87a99232f50cfd9',
+           'reviewed_fixture_intakes': {},
+           'schema': 'audio-publication-native-binding/1',
+           'scope': 'EXACT_FINAL_FIXTURE_256_SOURCE_ONLY_ISOLATED_CP1252_PYTEST_CHILDREN',
+           'source': 'ad59e2c2c32915a94283e66bb62a931338705650',
+           'source_delta': {'carr-library/scripts/ci_check.py': {'after_sha256': 'f47d263b088562e444994df697eb7a1e4ba1287df9672dea5b9864e235a01821',
+                                                               'before_sha256': '1ab03ae4ebd60e1de454c80a174cb9ffc7b5e486f064daec269c21d559b8c7f8'}},
+           'source_parent': 'c12c71fd09681c7bbd650a7ba74a44b254a734e5',
+           'source_review_sha256': 'f6e15a3fe1bee5dbb44d9aafeac77d6e163dc4d1000a25a88d7f4e387500606b',
+           'source_tree': 'eaa1b6fb6ee8072cffe00fecc8a0ce976e82b75f',
+           'workflow': '.github/workflows/res15-final-fixtures-source.yml'}
+          project = Path.cwd().resolve()
+          repository = project.parent
+          evidence = project / 'final-fixtures-source-results'
+          evidence.mkdir(exist_ok=True)
+          
+          
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+          
+          
+          def save(name, value):
+              (evidence / name).write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          
+          
+          def git(*args):
+              return subprocess.check_output(['git', *args], cwd=repository, timeout=60)
+          
+          
+          def text_git(*args):
+              return git(*args).decode('utf-8').strip()
+          
+          
+          def verify_inputs():
+              subprocess.check_call(['git', 'diff', '--quiet', 'HEAD', '--'], cwd=repository, timeout=60)
+              verified = []
+              for path, expected in BINDING['input_pins'].items():
+                  raw = (repository / path).read_bytes()
+                  committed = git('show', BINDING['source'] + ':' + path)
+                  assert raw == committed and sha(raw) == expected['sha256'] and len(raw) == expected['bytes'], path
+                  assert text_git('rev-parse', BINDING['source'] + ':' + path) == expected['blob'], path
+                  verified.append(path)
+              return verified
+          
+          
+          assert BINDING['schema'] == 'audio-publication-native-binding/1'
+          assert sys.platform == 'win32' and sys.version_info[:2] == (3, 11)
+          assert importlib.metadata.version('pytest') == '9.0.2'
+          control = os.environ['GITHUB_SHA']
+          assert text_git('rev-parse', 'HEAD') == control
+          assert text_git('show', '-s', '--format=%P', control).split() == [BINDING['source']]
+          assert text_git('show', '-s', '--format=%P', BINDING['source']).split() == [BINDING['source_parent']]
+          assert text_git('rev-parse', BINDING['source'] + '^{tree}') == BINDING['source_tree']
+          assert text_git('rev-parse', BINDING['source'] + ':carr-library') == BINDING['product_tree']
+          assert text_git('diff', '--name-only', BINDING['source'], control).splitlines() == [BINDING['workflow']]
+          
+          # The accepted source is a sibling, so fetch exactly that immutable object.
+          fetch = ['git', 'fetch', '--no-tags', '--depth=1', 'origin', BINDING['accepted_source']]
+          subprocess.check_call(fetch, cwd=repository, timeout=60)
+          assert text_git('rev-parse', BINDING['accepted_source'] + '^{commit}') == BINDING['accepted_source']
+          assert text_git('rev-parse', BINDING['accepted_source'] + '^{tree}') == BINDING['accepted_source_tree']
+          save('accepted-source-fetch.json', {'command': fetch, 'timeout_seconds': 60, 'source': BINDING['accepted_source'], 'tree': BINDING['accepted_source_tree']})
+          assert sorted(text_git('diff', '--name-only', BINDING['accepted_source'], BINDING['source']).splitlines()) == sorted(BINDING['source_delta'])
+          for path, delta in BINDING['source_delta'].items():
+              after = git('show', BINDING['source'] + ':' + path)
+              assert sha(after) == delta['after_sha256']
+              if delta['before_sha256'] is None:
+                  assert not text_git('ls-tree', '--name-only', BINDING['accepted_source'], '--', path)
+              else:
+                  before = git('show', BINDING['accepted_source'] + ':' + path)
+                  assert sha(before) == delta['before_sha256']
+          
+          input_before = verify_inputs()
+          sys.path[:0] = [str(project / 'src'), str(project)]
+          origins = {}
+          for name in BINDING['origin_modules']:
+              module = importlib.import_module(name)
+              origin = Path(module.__file__).resolve()
+              assert origin.is_relative_to(project / 'src')
+              origins[name] = {'path': str(origin), 'sha256': sha(origin.read_bytes())}
+          save('source-origins.json', origins)
+          identity = {
+              'schema': 'audio-publication-native-identity/1', 'binding': BINDING,
+              'control': control, 'control_tree': text_git('rev-parse', control + '^{tree}'),
+              'run_id': os.environ['GITHUB_RUN_ID'], 'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+              'actual_native_result': 'NOT_RUN', 'historical_failure_reexecuted': False,
+          }
+          save('native-identity.json', identity)
+          
+          modules = BINDING['modules']
+          expected_nodes = BINDING['expected_nodes']
+          assert set(modules) == set(expected_nodes) and modules
+          assert all(len(expected_nodes[m]) == modules[m] for m in modules)
+          assert len({n for rows in expected_nodes.values() for n in rows}) == sum(modules.values())
+          driver_wrapper = r'''
+          """Run unchanged source pytest bodies in the owner's isolated locale boundary.
+          
+          This is a qualification adapter, not an installed-package qualification. The
+          original driver still owns each process, deadline, strict verdict and cleanup.
+          """
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          
+          config = json.loads(sys.argv[1])
+          driver = Path(config['driver'])
+          raw = driver.read_bytes()
+          assert hashlib.sha256(raw).hexdigest() == config['driver_sha256']
+          assert os.environ['PYTHONUTF8'] == '1'
+          namespace = {'__name__': '_isolated_fixture_required_driver', '__file__': str(driver)}
+          exec(compile(raw, str(driver), 'exec'), namespace)
+          original = namespace['_run_test_process']
+          calls = []
+          
+          CHILD_PRELUDE = r"""
+          import json as _carr_fixture_json, locale as _carr_fixture_locale, os as _carr_fixture_os, sys as _carr_fixture_sys
+          from pathlib import Path as _CarrFixturePath
+          assert _carr_fixture_sys.platform == 'win32'
+          assert _carr_fixture_sys.version_info[:2] == (3, 11)
+          assert _carr_fixture_sys.flags.isolated == 1
+          assert _carr_fixture_sys.flags.ignore_environment == 1
+          assert _carr_fixture_sys.flags.utf8_mode == 0
+          assert _carr_fixture_locale.getencoding().lower() == 'cp1252'
+          assert _carr_fixture_locale.getpreferredencoding(False).lower() == 'cp1252'
+          assert _carr_fixture_os.environ['PYTHONUTF8'] == '1'
+          _carr_fixture_record = dict(_carr_fixture_probe,
+              pid=_carr_fixture_os.getpid(), executable=_carr_fixture_sys.executable,
+              version=list(_carr_fixture_sys.version_info[:3]), platform=_carr_fixture_sys.platform,
+              isolated=_carr_fixture_sys.flags.isolated,
+              ignore_environment=_carr_fixture_sys.flags.ignore_environment,
+              utf8_mode=_carr_fixture_sys.flags.utf8_mode,
+              encoding=_carr_fixture_locale.getencoding(),
+              preferred_encoding=_carr_fixture_locale.getpreferredencoding(False),
+              pythonutf8=_carr_fixture_os.environ['PYTHONUTF8'],
+              pythonioencoding=_carr_fixture_os.environ.get('PYTHONIOENCODING'),
+              pytest_child_argv=_carr_fixture_sys.argv[:])
+          with _CarrFixturePath(_carr_fixture_probe['receipt']).open('x', encoding='utf-8') as _carr_fixture_file:
+              _carr_fixture_json.dump(_carr_fixture_record, _carr_fixture_file, ensure_ascii=False, indent=2, sort_keys=True)
+              _carr_fixture_file.write('\n')
+          print('ACTUAL_ISOLATED_PYTEST_CHILD: ' + _carr_fixture_json.dumps(_carr_fixture_record, ensure_ascii=True, sort_keys=True), flush=True)
+          """
+          
+          
+          def checked_process(command, *, env, cwd=None, timeout=None):
+              assert command[:2] == [sys.executable, '-c']
+              assert command[2] == 'REQUIRE_ALL_COLLECTED = True\n' + namespace['PYTEST_CHILD']
+              assert command[3:6] == ['offline', 'source', str(namespace['ROOT'])]
+              assert command[-2] == '--'
+              matches = [module for module in config['modules']
+                         if command[-1] == str(namespace['ROOT'] / module)]
+              assert len(matches) == 1
+              module = matches[0]
+              assert module not in [row['module'] for row in calls]
+              assert env['PYTHONUTF8'] == '1'
+              assert namespace['SUITE_TIMEOUT_SECONDS'] == 600
+              child = dict(config['identity'], schema='actual-isolated-pytest-child/1',
+                           module=module, receipt=config['children'][module])
+              prelude = '_carr_fixture_probe = ' + repr(child) + '\n' + CHILD_PRELUDE
+              # -I makes this actual pytest parent ignore PYTHONUTF8=1 while preserving
+              # the variable for its unmodified nested run_fixture interpreter.
+              changed = [command[0], '-I', '-B', *command[1:]]
+              changed[4] = prelude + command[2]
+              assert changed[:4] == [sys.executable, '-I', '-B', '-c']
+              assert changed[4][len(prelude):] == command[2]
+              assert changed[5:] == command[3:]
+              proof = dict(module=module,
+                  original_child_sha256=hashlib.sha256(command[2].encode()).hexdigest(),
+                  prefixed_child_sha256=hashlib.sha256(changed[4].encode()).hexdigest(),
+                  prelude_sha256=hashlib.sha256(prelude.encode()).hexdigest(),
+                  original_child_is_exact_suffix=True,
+                  original_driver_sha256=config['driver_sha256'],
+                  original_arguments=command[:2] + ['<unchanged original child>'] + command[3:],
+                  delegated_arguments=changed[:4] + ['<provenance prefix + unchanged original child>'] + changed[5:],
+                  added_interpreter_flags=['-I', '-B'], inherited_pythonutf8=env['PYTHONUTF8'],
+                  environment_changed=False, cwd=None if cwd is None else str(cwd),
+                  timeout=timeout, unchanged_driver_default_timeout_seconds=namespace['SUITE_TIMEOUT_SECONDS'])
+              with Path(config['delegations'][module]).open('x', encoding='utf-8') as stream:
+                  json.dump(proof, stream, indent=2, sort_keys=True)
+                  stream.write('\n')
+              calls.append(proof)
+              return original(changed, env=env, cwd=cwd, timeout=timeout)
+          
+          
+          namespace['_run_test_process'] = checked_process
+          sys.argv = [str(driver), '--jobs', '1', *config['modules']]
+          status = namespace['main']()
+          assert [row['module'] for row in calls] == config['modules']
+          assert driver.read_bytes() == raw
+          raise SystemExit(status)
+          '''
+          driver_path = 'carr-library/scripts/ci_check.py'
+          child_paths = {module: evidence / ('child-' + str(index) + '.json')
+                         for index, module in enumerate(modules, 1)}
+          delegation_paths = {module: evidence / ('delegation-' + str(index) + '.json')
+                              for index, module in enumerate(modules, 1)}
+          assert all(not path.exists() for path in [*child_paths.values(), *delegation_paths.values()])
+          config = {'driver': str(repository / driver_path),
+              'driver_sha256': BINDING['input_pins'][driver_path]['sha256'],
+              'modules': list(modules),
+              'children': {module: str(path) for module, path in child_paths.items()},
+              'delegations': {module: str(path) for module, path in delegation_paths.items()},
+              'identity': {'source': BINDING['source'], 'source_tree': BINDING['source_tree'],
+                  'control': control, 'run_id': identity['run_id'], 'run_attempt': identity['run_attempt'],
+                  'qualification_mode': 'source_only_isolated_cp1252_parent_inherited_utf8_child'}}
+          command = [sys.executable, '-B', '-c', driver_wrapper, json.dumps(config, ensure_ascii=True)]
+          log = evidence / 'native-original.log'
+          with log.open('wb') as stream:
+              result = subprocess.run(command, cwd=project, stdout=stream, stderr=subprocess.STDOUT, timeout=360)
+          raw = log.read_bytes()
+          assert 0 < len(raw) <= 1024 * 1024
+          output = raw.decode('utf-8')
+          records = {}
+          for module, count in modules.items():
+              rows = []
+              started_nodes, successful_subtests = [], []
+              for line in output.splitlines():
+                  if not line.startswith(module + '::'):
+                      continue
+                  # pytest 9 reports unittest subtests and sometimes a separate start
+                  # line. Neither is another collected ID. Keep them, and still demand
+                  # every exact final PASSED node plus the unchanged strict JUnit result.
+                  if line.rstrip() in expected_nodes[module]:
+                      started_nodes.append(line.rstrip())
+                      continue
+                  subtest = re.fullmatch(r'(.+?) SUBPASSED(.+)\s+\[.*\]', line)
+                  if subtest is not None:
+                      assert module == 'tests/packaging/test_ci_check.py'
+                      assert subtest.group(1) in expected_nodes[module]
+                      successful_subtests.append(line)
+                      continue
+                  match = re.fullmatch(r'(.+?) (PASSED|FAILED|SKIPPED)\s+\[.*\]', line)
+                  assert match is not None, 'Unexpected case outcome line.'
+                  rows.append(match.groups())
+              counts = {key: sum(status == key for _, status in rows) for key in ('PASSED', 'FAILED', 'SKIPPED')}
+              summaries = re.findall(r'(?:PASS|FAIL): ' + re.escape(module) + r': junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+), elapsed_seconds=([0-9.]+)', output)
+              records[module] = {
+                  'counts': counts, 'node_ids': [n for n, _ in rows],
+                  'outcomes': [{'node': n, 'status': status} for n, status in rows],
+                  'driver_junit_summaries': summaries,
+                  'started_node_lines': started_nodes,
+                  'successful_subtest_events': successful_subtests,
+              }
+              save('native-partial-receipt.json', records)
+              assert len(rows) == len({n for n, _ in rows}) == count
+              # Keep literal pytest IDs, including backslashes inside parameter values.
+              assert sorted(n for n, _ in rows) == sorted(expected_nodes[module])
+              assert counts == {'PASSED': count, 'FAILED': 0, 'SKIPPED': 0}
+              assert len(summaries) == 1 and tuple(map(int, summaries[0][:4])) == (count, 0, 0, 0)
+              if module == 'tests/packaging/test_ci_check.py':
+                  subtest_summaries = [(line, re.fullmatch(
+                      r'=+ ([0-9]+) passed, ([0-9]+) subtests passed in ([0-9.]+)s =+', line))
+                      for line in output.splitlines()]
+                  subtest_summaries = [(line, match) for line, match in subtest_summaries if match is not None]
+                  assert len(subtest_summaries) == 1
+                  summary_line, summary_match = subtest_summaries[0]
+                  assert tuple(map(int, summary_match.group(1, 2))) == (70, 95)
+                  records[module]['successful_subtest_summary'] = {
+                      'line': summary_line, 'passed': int(summary_match.group(1)),
+                      'subtests_passed': int(summary_match.group(2)),
+                      'elapsed_seconds': float(summary_match.group(3))}
+                  save('native-partial-receipt.json', records)
+          record = {
+              'command': command, 'timeout_seconds': 360, 'returncode': result.returncode,
+              'modules': records, 'unique_cases': sum(modules.values()),
+              'log': {'name': log.name, 'bytes': len(raw), 'sha256': sha(raw)},
+          }
+          child_records, delegation_records = {}, {}
+          for module in modules:
+              child = json.loads(child_paths[module].read_text(encoding='utf-8'))
+              delegation = json.loads(delegation_paths[module].read_text(encoding='utf-8'))
+              assert all(child[key] == value for key, value in config['identity'].items())
+              assert child['schema'] == 'actual-isolated-pytest-child/1' and child['module'] == module
+              assert child['receipt'] == str(child_paths[module]) and type(child['pid']) is int and child['pid'] > 0
+              assert child['platform'] == 'win32' and child['version'][:2] == [3, 11]
+              assert child['isolated'] == child['ignore_environment'] == 1 and child['utf8_mode'] == 0
+              assert child['encoding'].lower() == child['preferred_encoding'].lower() == 'cp1252'
+              assert child['pythonutf8'] == '1'
+              assert delegation['module'] == module and delegation['original_child_is_exact_suffix'] is True
+              assert delegation['original_driver_sha256'] == config['driver_sha256']
+              assert delegation['added_interpreter_flags'] == ['-I', '-B']
+              assert delegation['environment_changed'] is False and delegation['inherited_pythonutf8'] == '1'
+              assert delegation['unchanged_driver_default_timeout_seconds'] == 600
+              child_records[module] = child
+              delegation_records[module] = delegation
+          record['actual_pytest_children'] = child_records
+          record['unchanged_driver_delegation'] = delegation_records
+          save('native-receipt.json', record)
+          assert result.returncode == 0
+          assert ('Required suites complete: ' + str(len(modules)) + '; passed=' + str(len(modules)) + '; failed=0') in output
+          assert input_before == verify_inputs()
+          save('native-result.json', {
+              **identity, 'actual_native_result': 'PASS', 'receipt': record,
+              'all_admitted_input_bytes_unchanged': True,
+              'all_admitted_collection_case_ids_retained': True,
+              'installed_wheel_acceptance': 'NOT_RUN', 'full_studio_workflow': 'NOT_CLAIMED',
+              'owner_installation': 'NOT_RUN',
+          })
+          print('NATIVE_FINAL_FIXTURES_WHOLE_MODULES_PASS:', sum(modules.values()))
+          PY
+      - name: Retain native receipts including failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: final-fixtures-native-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/final-fixtures-source-results/
+            carr-library/ci-results/
+          if-no-files-found: error
+          retention-days: 7
