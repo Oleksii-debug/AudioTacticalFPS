@@ -1,7 +1,117 @@
 # План завершення «Резонансу» — поточне доповнення 6 грудня 2026 року
 
 <!-- ROOT638_CURRENT_D66783_START -->
-## Поточний стан: 6 грудня 2026 року — підготовку d667 завершено, канонічний owner 1f7431 виконується
+## Поточний продукт C12 — 21 виправлення отримано; підготовка завершена, приймання основної збірки триває
+
+**Поточне обране джерело — C12. Пакет виправлень закрито, власна підготовка C12 завершилася SUCCESS, точний неактивний owner O8d01 створено. Фінальне приймання підготовчих оригіналів, активація та SUCCESS основної Windows-збірки, original11 / installed NVDA і три оригінальні користувацькі файли залишаються PENDING.** Нижче наведено фактичні результати зі своїми джерелами. Старі результати d667 і 58ce не зараховуються новому C12.
+
+Цей актуальний розділ оновлює **обидва повні файли планів**. Попередній повний зріз і всі наступні історичні розділи, зокрема 18 напрямів та їхні старі позначки, збережено. Історичний «0/18» не змінено й не подано як новий сукупний результат. Неопублікований локальний draft active-prep замінено цим точним актуальним текстом через недоступність локального виконавця; основою залишаються повністю перечитані Git-оригінали 4adaf.
+
+### CLOSED — джерело C12 і всі 21 шляхи
+
+Обране джерело: [c12c71fd09681c7bbd650a7ba74a44b254a734e5](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c12c71fd09681c7bbd650a7ba74a44b254a734e5). Повне дерево `23b90756a4febc294f87587c64358855a7557aff`, продуктове дерево `9485d25241ac03db11f5078d2956da86d2004b50`, дерево .github `949d8d5e67cce9c91a03c34c6e8416daf690c38d`. Єдине погоджене оновлення source-ref із перевіркою expected-d667 та force:false підтверджене первинним читанням **08:50:40 UTC 6 грудня 2026 року**. [Обрання та повна кваліфікація](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454684909).
+
+Послідовність отримання: R20 `116a8dfb7a3f11e00cd8d610a9c11c065fd0b408` має єдиного батька d667; R21 `ceb4a49606a518d75bc0741fa253418d408caf56` має єдиного батька R20 і змінює тільки Studio fixture. C12 має впорядкованих батьків **[R21, історичний O1f7431]**, але повністю зберігає дерево R21: нуль додаткових змін. Згенеровані controls старого O1f не імпортовано; три source-controls зберігають власні d667-ідентичності.
+
+Первинне повне дерево містить **6 140 blob-файлів /291 661 627 байтів /6 612 entries, truncated:false**. Проти d667 це рівно **21 шлях: 19 змінених і два нових тестових файли**. Решта **6 119 попередніх файлів**, їхні режими й розміри незмінні. Нового модельного коду, сценарію чи вибіркового виключення тестів немає.
+
+| Закрита сфера | Шляхи | Фактично прийнята зміна та її доказ |
+|---|---:|---|
+| Cache під час перевірки wheel | 1 | У двох наявних build-children після -I додано -B; ті самі 32 випадки PASS, усі 1 418 файлів owned runtime збереглися. |
+| Спільний CARR deadline | 4 | Job 165→180 хвилин, наявний крок 60→75, абсолютний спільний бюджет 60→75, maximum remaining 3 600→4 500 секунд; один наявний тестовий скаляр. Ті самі 28 випадків PASS; 45 typed subreports окремо. |
+| RIFF extent / RES08 | 2 | Production і повний сервісний тест. Ті самі 70 ID: 57 PASS /13 FAIL →70 PASS; 50 старих і 20 нових випадків. Збережено фактичні MP3/M4A refusal cases. |
+| RES14: приватність CLI і захищені межі | 12 | Дев’ять повних модулів, ті самі 309 ID: 260 PASS /49 FAIL →309 PASS; 257 старих і 52 нових випадки. Два нові тестові модулі входять лише до цієї обмеженої зміни. |
+| Включення двох CLI-модулів у managed | 1 | У дві наявні повні команди додано ті самі два модулі: source15→17, installed10→12. Попередні порядок, байти, budgets та redirect збережено. |
+| Studio jobs fixture | 1 | Єдиний stub приймає наявний keyword-only cancelled: +27 байтів. Ті самі 22 ID: 14 PASS /8 FAIL →22 PASS; production та всі assertions незмінні. |
+| **Разом** | **21** | Повний Git-слід, кваліфіковані postimages і байтові inverse прийнято перед обранням C12. |
+
+Cache-кваліфікація виконана на Linux/Python3.12.16 і доводить виправлення на спостереженому stale-pyc witness; конкретного історичного Windows-writer вона не вигадує. Deadline-корекція зберігає один спільний monotonic clock, 60-секундний резерв, два workers, fail-fast, firewall та всі 243 входження селекторів. У bulk одночасно прийнято окремий qualified count-delta B153→173: актуальна конфігурація **A7 332 /B173 /разом7 505 /maximum4 500**. Повні count/deadline inverse зберігають решту helper. Ці значення — очікування складу; actual installed PASS визначить власний C12 run. [Deadline та точна чотирифайлова кваліфікація](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454504511), [отримання композиції](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454546606).
+
+49 несприятливих RES14 baseline-випадків означають **49 FAIL**, а не 49 підтверджених витоків. Збережено content fences, health deadline та прийняту maintenance-корекцію. Два нові CLI-модулі мають 18 і 17 випадків і включені до source та installed managed-команд; вони не підміняють requested375, focused69 або finite109. Власна кваліфікація й membership прийняті окремо. [RES14/RIFF receiving](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454236206), [managed membership](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454298870).
+
+Studio-корекція прийнята лише після читання оригінального d667 XML: усі вісім помилок — той самий TypeError від service.jobs=lambda:(), коли production викликає jobs(cancelled=cancelled). Exact postimage `f6103da2a06b4c840df35ce6b9693866309813f2`, **6 092 байти**, SHA256 `9f04e2fe24c52261aed7c2b1682d745996f21b517c411f66f580978f00ef4768`. Усі 22 ordered ID збігаються також з оригінальним Windows-модулем; усі 6 140 inputs стабільні в кожній фазі, між фазами змінений лише цей fixture. Другий виконавець не запускав дубльованої кваліфікації. [Фактичний fixture і receiving](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454587242), [закриття дублювання й оригіналів](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454640983).
+
+### CLOSED — історичні причини d667, без перенесення його результатів
+
+| Власний історичний маршрут | Фактичне завершення та прийнята причина |
+|---|---|
+| Core O1f7431, run47614699327 /a1 /job145972065749 | FAILURE07:54:51. Перші13 кроків SUCCESS; крок14 відхилив змінений runtime/Lib/__pycache__/__future__.cpython-311.pyc до focused pytest. Source306/11 014 PASS та installed337/12 018 PASS — різні, частково перекривні популяції; focused69 не запускався. |
+| CARR d667, run47613097202 /a1 /job145966998272 | FAILURE08:02:02 на кроці47 після46 SUCCESS. Старий спільний deadline60 хвилин витрачався також на build/install: до bulk1 304,227 секунди, залишок2 235,773; отримано TimeoutExpired. A7 332 зібрано, 6 544 parent PASS і27 typed subreports окремо, 788 не завершено; B153 PASS. |
+| Studio d667, run47613097378 /a1 /job145970937901 | FAILURE08:30:43, source suite має точні вісім fixture TypeError. Отриманий оригінал35 members /397 685 байтів; actual XML має29 751 testcase elements:29 532 PASS,211 SKIP,8 FAIL. Окремий suite attribute29 785 не додано до actual cases. |
+| CARR58ce, run47611663771 /a1 /job145962502760 | Власний SUCCESS07:20:05:52 виконані кроки успішні; conditional49–53 SKIP окремо. Source284/8 496 PASS; installed A7 319+B133=7 452 parent PASS,27 typed subreports окремо. NVDA не кваліфікувався. |
+
+Core-архів і оригінальний журнал не містили actual changed pyc та повного installed manifest, тому конкретний історичний writer не оголошено встановленим. Нова вузька cache-корекція має власний witness. У CARR причина — витрачений спільний budget, без вигаданого багатохвилинного stall. Для Studio додатковий повний joblog **UNAVAILABLE**: первинний запит і один обмежений повтор дали Transport closed /0 bytes; цей журнал не вигадано й не перетворено на нову перепону після отримання точного оригінального XML. [Core receiving](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454149538), [Studio available-original receiving](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454640983), [власне закриття58ce](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7453750487).
+
+### CLOSED — пакет підготовки та actual collection C12
+
+Єдиний нормальний локальний prepare/package_seed завершився успішно. Фактичні розміри: **66 source-chain rows /depth87 /6 140 source-файлів /2 676 pins /92 production deltas /566 production-файлів**. Збережені ordinary306/337, requested375, focused69/3 566 та finite109. Це перевірки підготовчого пакета і складу; вони не оголошують продуктові тести виконаними.
+
+Незмінний опублікований пакет [fc7bc63474732f10befe840394e66e9245c2b511](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/fc7bc63474732f10befe840394e66e9245c2b511) має **24 members /3 624 030 байтів**, SHA256 `ebbc2cf186be433446e26c101edecee0f81ce79dd9f693f4ce773afa3cc25810`; повні remote bytes звірені з локальними. Control `b2aa49bfedcccdbd0100a62262fe98df29993c35` має root `2ff1f3659e6e65f8526334d32e0b2a4249843589`, sole seed `45014812fbd3bc1040c69d2d3430f3a50850af72`, а seed має sole parent C12. Єдиний expected-seed /force:false push виконано09:01:39 UTC. Наявні generator682, proofe91, freezer518 та recovery8ec незмінні; workflow зберіг усі step bodies, contents:read,45 хвилин і no cancel. [Фактична активація](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454827269).
+
+[Run47630913059 /attempt1](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47630913059), workflow442827207, job146022993641, runner1000511187 завершився **SUCCESS09:11:49 UTC**. Усі **15 виконаних кроків SUCCESS**; proof/freezer-крок9 завершився09:11:42. Це первинна metadata завершеного запуску, що має окреме приймання оригіналів.
+
+Ранній оригінал **прийнято повністю**: artifact15979457586, ZIP7 467 773 байти, SHA256 `7dbd67862dfc226d1f81542429a40ec8a85912554e9053b8f41d6194c32c4fb1`; усі83 retained originals /44 321 366 розпакованих байтів перевірено. Фактична колекція — **375 повних модулів /15 137 унікальних продуктових ID +33 зовнішні**, focused69/3 566; усі6 140 source-файлів до й після MATCH_GIT_TREE. Це **COLLECT_ONLY**. Один download, один supported materialization, один existing validator invocation — exit0. [Приймання раннього оригіналу](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454921046).
+
+### CLOSED — точний неактивний owner O8d01; фінальні originals IN_PROGRESS
+
+Створено [O8d01ab3db8bfbec253ab4d293ee15433567a4798](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/8d01ab3db8bfbec253ab4d293ee15433567a4798), повне дерево **16ae9121c681a7391b156aaf168656ae964f57fa**, єдиний parent — фактичний C12. Первинне commit/compare підтверджує рівно три control-файли й жодних інших змін:
+
+| Control | Байти | Прийнятий Git blob |
+|---|---:|---|
+| canonical_product_source_binding.ps1 | 293 676 | d1544258faaf43e22e2955e97c2d54c842cf3d91 |
+| run_canonical_focused_cohort.py | 101 093 | 0c1759e89d8ae2ef10f4f74cc20ac2a9d51d97b0 |
+| resonance-owner-install.yml | 94 410 | d9445dcf6c439ce90bad5a0642c6c704fb2589b2 |
+
+Неактивний ref `resonance/b0db-cloud-owner-control-candidate-c12c71fd-47630913059` створено один раз09:10 UTC, усередині наявного900-секундного очікування cloud prove. Канонічний owner-ref **ще залишається на історично невдалому O1f7431**. Перехід на8d01 виконується звичайним expected1f /force:false після приймання власних actual proof і genuine first freeze. [Primary publication](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454921046).
+
+638/freeze_original_read уже одноразово отримав окремий фінальний artifact **15979629223 /9 956 013 байтів /SHA2569e2edff8b725381edeac3ccef28f2db50a0139f69df212fddf967682b6f91665** і повний оригінальний joblog. Actual log повідомляє proof PASS, GENUINE_FREEZE_AND_SIX_NEGATIVE_GUARDS_PASS, frozen SHA256 `c126d8b16660036c9c3eef560102932394fe46b49c1cb1bbd165647ff31bf7b2` та restored SOURCE_BOUND SHA256 `37cc9e4f01d8587f16b1f1fe736150b7de1b866ffc63e8995c9a1eca5ca5a9b0`. Це **твердження отриманого оригінального журналу**, а не ще не виконана незалежна перевірка вмісту фінального архіву.
+
+Локальний executor став OFFLINE з exec-server502; стан передачі фінального архіву: download1 /joblog1 /materialize0 /transfer0. Той самий captured original і повні API/log відповіді збережені приватно. Хмарні операції й збірки тривають; організовано повторне використання здорового наявного виконавця. Потрібне завершення **тієї самої** original-admission, без нового запуску, механізму, додаткового тестового gate або дозволу користувача. [Точний стан і передача на доступний executor](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7455008270).
+
+### Поточні C12 маршрути — власні виконання та власні оригінали
+
+| Маршрут C12 | Фактичний стан останнього первинного спостереження |
+|---|---|
+| CARR47629973220 /a1 | Native job146020024148 SUCCESS08:53:12; Linux146020024163 SUCCESS09:02:06. Їхні окремі current-original приймає5df. Integrated146020023974 продовжує виконання; на09:14 перші23 кроки SUCCESS, крок24 capture/clip/recovery активний. |
+| Studio47629973231 /a1 /job146020023988 | На09:16 перші12 кроків SUCCESS; активний numeric-loopback translation крок13. Recording та installed book/translation/schedule вже виконані успішно як кроки цього run. Case-count і фінальне installed-приймання не виводяться з metadata. |
+| Managed47629973217 /a1 /job146020023937 | На09:16 фактичний A→B/full-wrapper rollback/Repair/Uninstall крок10 SUCCESS, активний immutable installed A V5→explicit V6 host крок11. Перші9 кроків теж SUCCESS. Власні native15,elapsed≤660,cleanup та source/installed XML приймає638/producer_continuation_read після завершення. |
+
+Показані кроки не заміняють terminal SUCCESS чи оригінальні результати. Native/Linux captures5df та managed reader638 призначені окремо, дубльоване отримання не відкривається. Старі d667346 native PASS /8 169 Linux PASS і попередній managed15 PASS належать лише власному d667. [Поточний native/Linux receiver](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454902226), [поточний managed receiver](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7454963851).
+
+### Збережені компонентні результати та межі їхнього доказу
+
+Власні d667 Piper, Hy-MT3, MIDI і managed залишаються **CLOSED у своїй точній сфері**, з повними прийнятими оригіналами в історії нижче. Це завершена робота, яку не запускають повторно без конкретної підстави; водночас вона не оголошує новий C12 installed/NVDA-приймання завершеним.
+
+- **Piper d667:** run47614799409,88 модулів /5 527 PASS;305 native probes окремо;7 scene phases /5 synthesis calls. Це source/native-сфера, без підміни owner ZIP або людського слухового приймання.
+- **MIDI d667:** run47615615045,30 унікальних PASS за166,531 секунди; повтор тієї самої однієї перевірки за5,801 секунди не є31-м унікальним випадком.
+- **Hy-MT3 d667:** run47614854688,45 actual application POST:18 EN→UK та27 UK→EN;136 protocol events:45 apply,45 complete,45 tokenize,1 props;0 observer errors. Pause/reopen/resume не створив нових запитів. По6 exports у кожному напрямі, source-built installed-сфера. Independent model identity/inference attestation та людська linguistic quality — NOT_RUN; rights REVIEW_REQUIRED; server egress NOT_RUN.
+- **Managed d667:** run47613097203,усі15 native критеріїв PASS за441,359 секунди при межі660,cleanup PASS. Старі24 source/installed випадки не підміняють новий C12 module composition.
+
+Наявні приватні оператори5df **14ff MusicGen→CPU voice→Qwen Director** і **40ce OpenVoice/supplied ASR** залишаються відповідальними за свої погоджені продовження. Вони прив’язуються до власних успішних C12/O8d01 оригіналів за наявним механізмом. Model activation PENDING до справжнього core SUCCESS та належного original admission. Наявна приватна Windows startup diagnostic має UNKNOWN /zero runner /zero steps; старе питання щодо відсутніх даних не дублюється і не перетворюється на новий core-gate. Попередні ASR preflight28 PASS та DER/кількість speakers не є прийманням якості; thresholds, models і сценарій не змінюються. [Чинні два оператори та межі діагностики](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7453425832).
+
+### Дії до повного передання продукту
+
+| Етап | Відповідальний і точна умова завершення |
+|---|---|
+| Final preparation originals | 638/freeze_original_read: завершити приймання вже отриманого final artifact, actual proof, first freeze і SOURCE_BOUND дляC12/O8d01. Нового capture/run не потрібно. |
+| Канонічна Windows-збірка | root638: звичайна expected1f/force:false активація точного8d01, primary run/job/runner і фактичний SUCCESS; помилки, якщо виникнуть, отримуються з власних оригіналів. |
+| Original11 /wheel /NVDA | 647: єдине чинне продовження після core SUCCESS. Original API,11 inputs, exact tested wheel, existing renderer/freezer, installed EN/UK NVDA, PCM,cleanup та reseal. Consumer має sole parent actual successfulO; повторний P2 не створюється. |
+| Три користувацькі оригінали | root638: один actual archive/guide/verification receipt паралельно з прийнятою647 NVDA-роботою; exact ZIP/manifest/wheel/sidecars перевіряються на власному успішному O. Повторно зібраного архіву немає. |
+| Наявні приватні продовження | 5df:14ff/40ce використовують ті самі admitted647 original API/c91/original11/wheel. MusicGen додатково використовує ті самі3 root-received user originals; окремий повторний capture не відкривається. |
+| Компонентна координація | 9e5 Hy-MT3, d240 MIDI та кінцеве об’єднання, root638 Piper/managed. Кожний результат зберігає власний source/runtime proof scope. |
+| Фінальні повні плани й Git | root638 таd240: обидва повні Markdown-файли, остаточний очікуваний head, перевірений merge та первинні readback. Історія й18 напрямів зберігаються. |
+
+Очікувані три файли кінцевого комплекту: **Resonance-Windows-8d01ab3db8bf.zip**, **START_HERE_UK.txt**, **delivery-verification.json**, лише якщо exactO8d01 стане фактичним успішним owner. Ці імена ще не є отриманими файлами: actual metadata, bytes, SHA256 та доступність мають походити з його оригінальних user-delivery записів. Історичний невдалий ZIP не видається користувачеві.
+
+Кінцева інструкція має вести доступним для NVDA шляхом: повне розпакування → Universal-Research-Library → SetupOnThisPC.cmd → review destination/download → початкове підключення до інтернету й точне Latin YES, якщо його вимагає оригінальний installer → фактичний completion path → ResearchLibrary.exe /CheckInstallation.cmd. Вона звіряється з отриманим START_HERE_UK.txt; обхід системних попереджень, твердження про повну offline-роботу чи непроведене людське слухове/доступнісне приймання не додаються.
+
+**Продукт ще не передано.** Закриті21 correction paths, source election, collection, inactive control publication і terminal preparation — виконана робота. Фінальний core/consumer/NVDA, приватні погоджені продовження та actual3files залишаються відкритими до власних результатів. Обліковий запис нижче збережено для простежуваності, а не як заміну цього завершення.
+
+### Історичний повний зріз d667 — збережені оригінальні стани та власні результати
+
+Наведений нижче попередній блок належить d667/O1f та своїм UTC-міткам. Його старі слова «поточний», IN_PROGRESS і PENDING є історичними; фактичні завершення та актуальне джерелоC12 визначені вище.
+
+#### Історичний запис d667: підготовку завершено, тодішній owner1f7431 виконувався
 
 **Отримання погоджених виправлень і підготовку поточного owner завершено. Канонічний Windows-запуск працює; його фінальний SUCCESS, original11/NVDA та передання трьох оригінальних файлів користувачеві ще PENDING.** Джерело d667 обрано о 05:26:27 UTC, справжню першу фіксацію очікувань створено о 05:41:24.914266 UTC, owner 1f7431 активовано о 05:46:47 UTC (06:46:47 за Будапештом). Нижче окремо наведено результати кожного маршруту та час відповідних спостережень. Весь попередній опублікований текст після цього блоку збережено як історичний; його старі позначки «поточний» належать до власних дат. [Оригінали та єдина активація](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227#issuecomment-7452527450).
 
