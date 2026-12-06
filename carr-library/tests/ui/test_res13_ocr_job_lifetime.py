@@ -41,6 +41,7 @@ def view(monkeypatch):
     v.rescan_button = Control()
     v.profile = Control()
     v.automatic = Control()
+    v.rotation = Control()
     v.available = Control()
     v.pack_stop = Control()
     v.pack_controls = [Control(), Control()]
@@ -57,7 +58,7 @@ def view(monkeypatch):
 
 def assert_idle(v, *, usable):
     assert not v.busy
-    assert v.rescan_button.enabled and v.profile.enabled and v.automatic.enabled
+    assert v.rescan_button.enabled and v.profile.enabled and v.automatic.enabled and v.rotation.enabled
     assert all(c.enabled for c in v.pack_controls)
     assert not v.pack_stop.enabled
     assert v.ok.enabled is usable
@@ -130,7 +131,7 @@ def test_duplicate_old_completion_cannot_unlock_or_report_over_new_job(view, old
     success_before = success.call_count
     before = view.catalog
     callback()
-    assert view.busy and not view.ok.enabled and not view.rescan_button.enabled
+    assert view.busy and not view.ok.enabled and not view.rescan_button.enabled and not view.rotation.enabled
     assert not view.profile.enabled and view.pack_stop.enabled
     assert view.catalog is before and view.report.call_count == report_before
     assert success.call_count == success_before
