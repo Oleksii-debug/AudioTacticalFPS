@@ -603,7 +603,7 @@ class Recovery:
                    "source": self.pins["source"], "source_tree": self.pins["source_tree"],
                    "producer": producer, "producer_tree": expected_tree,
                    "sole_parent": self.pins["source"], "ref": self.candidate_ref,
-                   "controls": generated["controls"], "unchanged_source_leaves": 6129,
+                   "controls": handoff["controls"], "unchanged_source_leaves": 6129,
                    "canonical_owner": self.pins["previous_owner"], "owner_activation": "NOT_PERFORMED",
                    "publication_transport": "EXISTING_ROOT_GITHUB_CONNECTOR",
                    "actions_token_owner_writes": 0}
@@ -722,6 +722,8 @@ class Recovery:
         require(not (self.work / "prove-started.json").exists(), "Proof was already attempted")
         save(self.work / "prove-started.json", self.summary)
         self.summary["actual_collection"] = prepared["actual_collection"]
+        product = self.evidence / "product-collection"
+        external = self.evidence / "external-collection"
         require(sha(self.generator.read_bytes()) == self.pins["generator_after"]
                 and sha(self.assembler.read_bytes()) == self.pins["assembler_after"],
                 "Prepared reviewed programs changed")
