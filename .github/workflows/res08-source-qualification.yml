@@ -7,6 +7,7 @@ on:
       - 'resonance/res08-studio-resume-*'
       - 'resonance/res08-borrowed-settings-*'
       - 'resonance/res08-receive-long-*'
+      - 'resonance/res08-resume-disk-*'
 
 permissions:
   contents: read
@@ -264,7 +265,7 @@ jobs:
         timeout-minutes: 15
         run: |
           set -euo pipefail
-          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_player.py tests/audio/test_playback_processing.py tests/audio/test_res08_output_metadata.py tests/audio/test_res08_output_metadata_real.py tests/audio/test_res08_long_conversion.py 2>&1 | tee res08-linux-results/strict-received-long.txt
+          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_player.py tests/audio/test_playback_processing.py tests/audio/test_res08_output_metadata.py tests/audio/test_res08_output_metadata_real.py tests/audio/test_res08_long_conversion.py tests/audio/test_media_conversion.py 2>&1 | tee res08-linux-results/strict-received-long.txt
       - name: Require actual AIFF metadata and PCM reopening on Linux
         if: ${{ !cancelled() }}
         run: |
