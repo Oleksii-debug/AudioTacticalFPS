@@ -378,3 +378,76 @@ def test_corrupt_encoded_pcm_is_rejected_during_full_decode(environment, monkeyp
     root = service.root / job_id
     assert not list((root / 'results').iterdir())
     assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
+
+
+def _rf64_wave_fixture(signature, *, cut=0, size=65536, outer=None, raw_size=0xffffffff, junk=b'abc'):
+    fmt = b'fmt ' + struct.pack('<IHHIIHH', 16, 1, 1, 16000, 32000, 2, 16)
+    pad = b'JUNK' + struct.pack('<I', len(junk)) + junk + b'\0' * (len(junk) & 1)
+    payload = struct.pack('<h', 1234) * ((65536-cut)//2)
+    data = b'data' + struct.pack('<I', raw_size) + payload
+    ds = struct.pack('<QQQI', 0, size, size//2, 0)
+    result = signature + b'\xff'*4 + b'WAVEds64' + struct.pack('<I', len(ds)) + ds + fmt + pad + data
+    return result[:20] + struct.pack('<Q', len(result)-8 if outer is None else outer) + result[28:]
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+@pytest.mark.parametrize('cut', [4096, 8192, 16384, 32768, 61440])
+def test_rf64_truncated_data_extent(tmp_path, signature, cut):
+    source = tmp_path / 'Україна Ω.wav'
+    source.write_bytes(_rf64_wave_fixture(signature, cut=cut))
+    original = source.read_bytes()
+    with source.open('rb') as stream:
+        stream.seek(7)
+        with pytest.raises(worker.AudioError, match='declared WAVE chunk is truncated'):
+            worker.check_declared_extent(stream, 'wav')
+        assert stream.tell() == 7
+    assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+@pytest.mark.parametrize('size', [65536, 0, 0xffffffffffffffff])
+def test_rf64_valid_or_unknown_extent(tmp_path, signature, size):
+    source = tmp_path / 'valid.wav'
+    source.write_bytes(_rf64_wave_fixture(signature, size=size))
+    with source.open('rb') as stream:
+        stream.seek(5)
+        assert worker.check_declared_extent(stream, 'wav') is None
+        assert stream.tell() == 5
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+def test_rf64_extent_cancel_restores_position(tmp_path, signature):
+    source = tmp_path / 'cancel.wav'
+    source.write_bytes(_rf64_wave_fixture(signature))
+    with source.open('rb') as stream:
+        stream.seek(9)
+        with pytest.raises(InterruptedError):
+            worker.check_declared_extent(stream, 'wav', cancelled=lambda: True)
+        assert stream.tell() == 9
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+def test_rf64_finite_data_header(tmp_path, signature):
+    source = tmp_path / 'finite.wav'
+    source.write_bytes(_rf64_wave_fixture(signature, cut=4096, raw_size=65536))
+    with source.open('rb') as stream:
+        with pytest.raises(worker.AudioError, match='declared WAVE chunk is truncated'):
+            worker.check_declared_extent(stream, 'wav')
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+@pytest.mark.parametrize('format', ['mp3', 'm4a'])
+def test_rf64_truncated_source_cannot_publish(environment, tmp_path, signature, format):
+    _, service, _, broker = environment
+    source = tmp_path / 'Truncated Україна Ω.wav'
+    original = _rf64_wave_fixture(signature, cut=4096)
+    source.write_bytes(original)
+    job_id = prepared(environment, sources=[source], preset=ConversionPreset(format=format))
+    with pytest.raises(RuntimeError, match='declared WAVE chunk is truncated'):
+        service.run(job_id)
+    summary = service.verify(job_id)
+    assert summary['completed'] == 0 and summary['status'] == 'failed'
+    root = service.root / job_id
+    assert not list((root / 'results').iterdir())
+    assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
+    assert source.read_bytes() == original
