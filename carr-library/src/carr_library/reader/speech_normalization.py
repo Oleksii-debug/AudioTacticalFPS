@@ -8,6 +8,7 @@ from datetime import date
 from hashlib import sha256
 import math
 import re
+import unicodedata
 from time import perf_counter_ns
 
 from ..assistant.translation_literals import LINE_BREAK_CHARACTERS, backtick_run_links
@@ -506,6 +507,12 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
     def convert(match, following):
         kind, token = match.lastgroup, match.group()
         if kind in ('protected', 'identifier', 'grouped_literal'):
+            return token, kind
+        # A regex word boundary is not a Unicode combining boundary. Keep
+        # keycap emoji, marked numerals and adjacent decomposed identifiers
+        # literal rather than moving their marks onto expanded speech words.
+        if ((match.start() and unicodedata.category(match.string[match.start() - 1]).startswith('M'))
+                or (following and unicodedata.category(following[0]).startswith('M'))):
             return token, kind
         if kind == 'footnote':
             if options.footnotes == 'skip':
