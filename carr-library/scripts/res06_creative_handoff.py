@@ -92,6 +92,10 @@ def validate_scene(data, uk_voice, en_voice):
     return tuple(lines)
 
 
+def declared_language(voice, language):
+    return any(item.casefold().split('-', 1)[0] == language for item in voice.languages)
+
+
 def run_creative(app, registry, ffmpeg, uk_voice, en_voice, output, profile_id, checkpoint):
     """One actual model request, inert decline, explicit synthetic edit and reopen.
 
@@ -108,8 +112,8 @@ def run_creative(app, registry, ffmpeg, uk_voice, en_voice, output, profile_id, 
 
     instruction = goal(uk_voice, en_voice)
     inventory = {v.id: v for v in registry.voices(refresh=True)}
-    require(uk_voice in inventory and 'uk' in inventory[uk_voice].languages
-            and en_voice in inventory and 'en' in inventory[en_voice].languages,
+    require(uk_voice in inventory and declared_language(inventory[uk_voice], 'uk')
+            and en_voice in inventory and declared_language(inventory[en_voice], 'en'),
             'Select actual local voices with the declared target languages.')
     output.mkdir()
     agent = output / 'agent'
@@ -140,7 +144,8 @@ def run_creative(app, registry, ffmpeg, uk_voice, en_voice, output, profile_id, 
     require(service.store.identities() == before and not list(agent.iterdir()), 'Proposal submitted a job.')
     checkpoint('CREATIVE_MODEL_REVIEWED', {'model': profile.model, 'model_request_sha256': request_hash,
                'model_response_sha256': rows[0]['output_sha256'], 'goal_sha256': source_hash,
-               'model_call_count': 1, 'model_estimate_micros': 0})
+               'model_call_count': 1, 'model_estimate_micros': 0,
+               'model_draft': [{'tool': step.tool, 'arguments': step.arguments} for step in reviewed.steps]})
     require(reviewed.scope == scope and len(reviewed.steps) == 1 and reviewed.steps[0].tool == 'audio.plan',
             'Expected one inert editable operation.')
     args = reviewed.steps[0].arguments
