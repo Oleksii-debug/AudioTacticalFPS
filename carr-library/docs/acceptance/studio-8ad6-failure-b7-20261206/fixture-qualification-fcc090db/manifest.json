@@ -1,0 +1,332 @@
+{
+  "schema": "resonance.studio-duration-qualification-persistence/1",
+  "created_at_utc": "2026-12-06T03:21:37.771373+00:00",
+  "purpose": "Durable preservation of already completed qualification; no additional test execution or receiving gate.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "evidence_branch": "evidence/studio-8ad6-failure-b7-20261206",
+  "expected_evidence_parent": "0f4f475ef84f450f4af7dbdbf3960bf81d1cd64d",
+  "expected_parent_tree": "32f64d1ee494586db3765cb4ebd145606fe367b3",
+  "source": {
+    "commit": "f8bbfd126940ae02a6b8c641ee86dc44bf97b3c6",
+    "root_tree": "24ac9a71e6b63464d3775bea87e33b84ccae1185"
+  },
+  "qualified_source_only_receiver": {
+    "commit": "1a0cdac85bee2d0f9bafd8258059818efa454c92",
+    "sole_parent": "f8bbfd126940ae02a6b8c641ee86dc44bf97b3c6",
+    "root_tree": "52f5f943cd33495bdf18b199a562be01cf99c1fa",
+    "product_tree": "fc387e7fede52f2c1cdb88d1eb82e5ecace7137c",
+    "path": "carr-library/tests/audio/test_res08_duration_disclosure.py",
+    "before_blob": "9d20f354ce4aecc366700ad7c771d607de035dd3",
+    "after_blob": "fcc090dbe46e5f763d28398c2e158c00914654e8",
+    "after_sha256": "47a50cc055a710045132b65a361fd75e0e1586c437aec951fe73a15a2fc72569",
+    "additions": 2,
+    "deletions": 0
+  },
+  "original_windows_failure": {
+    "source": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
+    "artifact_id": 15966746260,
+    "archive_bytes": 390408,
+    "archive_sha256": "d05183e73c3bcd64ba219848a5df27843e4bf0b05597321c0731d91f08c29e9b",
+    "archive_git_blob": "3a5d0c7bc5047b3dfd28cf264fc66121c6a44fef",
+    "retained_at": "carr-library/docs/acceptance/studio-8ad6-failure-b7-20261206/original-artifact-15966746260.zip",
+    "module_cases": 18,
+    "passed": 12,
+    "failed": 6,
+    "errors": 0,
+    "skipped": 0
+  },
+  "qualified_execution": {
+    "platform": "Linux",
+    "python": "CPython 3.12.16",
+    "pytest": "9.0.2",
+    "baseline": {
+      "cases": 18,
+      "passed": 12,
+      "failed": 6,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 1
+    },
+    "candidate": {
+      "cases": 18,
+      "passed": 18,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    "same_18_ordered_windows_ids": true,
+    "unchanged_assertion_asts": 11,
+    "materialized_source_inputs_per_run": 569,
+    "each_run_before_after_input_maps_equal": true,
+    "sole_cross_run_input_delta": "carr-library/tests/audio/test_res08_duration_disclosure.py",
+    "corrected_native_windows": "NOT_RUN",
+    "native_gui_instantiation": "NOT_CLAIMED",
+    "new_execution_during_persistence": false
+  },
+  "preflight_logs": {
+    "import-preflight-original.log": "Missing py shim during environment setup, before case execution.",
+    "import-ready-original.log": "Missing filelock during environment setup, before case execution; original filename retained.",
+    "environment-check3-original.log": "Successful import/environment setup."
+  },
+  "scope_limits": [
+    "The archive preserves existing outputs; this persistence operation does not execute tests.",
+    "Materialized input maps cover exact source and bootstrap inputs used, not a complete Git checkout.",
+    "Native Windows baseline failure remains original evidence; the corrected native Windows run has not been performed.",
+    "The evidence branch preserves its original runtime/test bytes; the qualified fixture correction is in the separate source-only receiver."
+  ],
+  "preserved_previous_evidence": [
+    {
+      "path": "carr-library/docs/acceptance/studio-8ad6-failure-b7-20261206/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "96d970234b75a583817179fd69ea6fa97eab5ebb"
+    },
+    {
+      "path": "carr-library/docs/acceptance/studio-8ad6-failure-b7-20261206/capture-receipt.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9683085db6b9e326c6625ba2e963f98b12402696"
+    },
+    {
+      "path": "carr-library/docs/acceptance/studio-8ad6-failure-b7-20261206/failure-signature.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c182b9b07ea1c179df820bba8162e31b7b0fb208"
+    },
+    {
+      "path": "carr-library/docs/acceptance/studio-8ad6-failure-b7-20261206/original-artifact-15966746260.zip",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3a5d0c7bc5047b3dfd28cf264fc66121c6a44fef"
+    },
+    {
+      "path": "carr-library/docs/acceptance/studio-8ad6-failure-b7-20261206/source-comparison.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8159cbf40b30d42826dbb6f0098ca04fad199b88"
+    }
+  ],
+  "archive": {
+    "file": "qualification-originals.zip",
+    "bytes": 273482,
+    "sha256": "a90059c0a4fc462f9cb4bfb01dc2cf637ae4c74f454fdb34d48f526e4502b5eb",
+    "git_blob": "09adf0c661a08a15ae53b5e06fca83e6405fdc00",
+    "members": 30,
+    "crc_check": "PASS",
+    "all_member_bytes_match_originals": true,
+    "member_timestamp_note": "ZIP member timestamps fixed to 2026-12-06 00:00:00 for deterministic packaging; these are not execution timestamps."
+  },
+  "members": [
+    {
+      "path": "qualification/complete-source-inputs.json",
+      "original_path": "/home/resonance-b7-duration-fixture/complete-source-inputs.json",
+      "bytes": 190285,
+      "sha256": "e79a2ebec284f553788634d8c345973844157182e16ecb18e6d320c5b6f3148f",
+      "git_blob": "786b372401a5fcf6e96c2f0c5ece7247e1479c4b"
+    },
+    {
+      "path": "qualification/environment-check3-original.log",
+      "original_path": "/home/resonance-b7-duration-fixture/environment-check3-original.log",
+      "bytes": 440,
+      "sha256": "1029d17a930ea964a6f3067384fc267fd2e31b31f8bca45321fc23908f6189ec",
+      "git_blob": "cc09e2c6eff9395d207a00161993f6db6c7db4cb"
+    },
+    {
+      "path": "qualification/evidence/baseline-command.json",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/baseline-command.json",
+      "bytes": 993,
+      "sha256": "615d441a03c2cdea1f692ed16e3da4ba2bd70106da42dd712dbbe9f0ddd7e6b7",
+      "git_blob": "b855a5e133cb8ca7ef5ea0b4c0ceed6b1ca229ea"
+    },
+    {
+      "path": "qualification/evidence/baseline-inputs-after.json",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/baseline-inputs-after.json",
+      "bytes": 177066,
+      "sha256": "161671364370886bc3197b869ad1273b6cbc49800f069a84d0c80ff6da5ec502",
+      "git_blob": "6208bcea9098da145ab4a3c886769d58cec537a2"
+    },
+    {
+      "path": "qualification/evidence/baseline-inputs-before.json",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/baseline-inputs-before.json",
+      "bytes": 177066,
+      "sha256": "161671364370886bc3197b869ad1273b6cbc49800f069a84d0c80ff6da5ec502",
+      "git_blob": "6208bcea9098da145ab4a3c886769d58cec537a2"
+    },
+    {
+      "path": "qualification/evidence/baseline-junit-original.xml",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/baseline-junit-original.xml",
+      "bytes": 13979,
+      "sha256": "17b758dd0a53d46a357b267fc0fb7f26f9cf380c07e2158b86d82b39571d88b1",
+      "git_blob": "67d50361de66e299d2d3c9b2d94bb5866ac6c65d"
+    },
+    {
+      "path": "qualification/evidence/baseline-original.log",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/baseline-original.log",
+      "bytes": 14699,
+      "sha256": "747429b34661a4401d02039e08d003d6528aacbbcdde2df6c345a27376c44134",
+      "git_blob": "cbdab08873ee5d99fcf1954bc0a70d9e2dfa9603"
+    },
+    {
+      "path": "qualification/evidence/baseline-outcome.json",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/baseline-outcome.json",
+      "bytes": 2982,
+      "sha256": "3d6916b2c24680da6a9c3a550676c3f93c21540aea3104b749c2c2ef0392c5e2",
+      "git_blob": "6f936ec5a1c046a3ab6a20eaa04e7a251f69d9a3"
+    },
+    {
+      "path": "qualification/evidence/baseline-test_res08_duration_disclosure.py",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/baseline-test_res08_duration_disclosure.py",
+      "bytes": 3256,
+      "sha256": "7a0e4076518c18a8e720375c3b7e7d8b75acbe3f3daea4db98d97fc0f8f9998a",
+      "git_blob": "9d20f354ce4aecc366700ad7c771d607de035dd3"
+    },
+    {
+      "path": "qualification/evidence/candidate-command.json",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/candidate-command.json",
+      "bytes": 995,
+      "sha256": "04d65ab2b945bef8cef0a99ee91aea008f5aaea094f3cf0b9ccc8731abf9bf96",
+      "git_blob": "fe4e8ac7baaf7fb0780d7d2a3c5109dd3df9b894"
+    },
+    {
+      "path": "qualification/evidence/candidate-inputs-after.json",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/candidate-inputs-after.json",
+      "bytes": 177066,
+      "sha256": "9711f20c9abed2d59b7b6a3a52747bc304b0911d4f9001c9c36d15f95dab6414",
+      "git_blob": "2f921623f6629d5629e664be0ee6dd4669c23435"
+    },
+    {
+      "path": "qualification/evidence/candidate-inputs-before.json",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/candidate-inputs-before.json",
+      "bytes": 177066,
+      "sha256": "9711f20c9abed2d59b7b6a3a52747bc304b0911d4f9001c9c36d15f95dab6414",
+      "git_blob": "2f921623f6629d5629e664be0ee6dd4669c23435"
+    },
+    {
+      "path": "qualification/evidence/candidate-junit-original.xml",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/candidate-junit-original.xml",
+      "bytes": 2427,
+      "sha256": "182cfba02982f19da898ae514cbd2a5b7d4d95f01fac647f052b39a548e66c35",
+      "git_blob": "6897fe246d66edd7f752080aacb8d34c2cd3a259"
+    },
+    {
+      "path": "qualification/evidence/candidate-original.log",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/candidate-original.log",
+      "bytes": 2235,
+      "sha256": "0ca44de76b5e31bc065d42239679f2c116592f0610607c4f044e8ab12bbde187",
+      "git_blob": "7594e71f8d2b489fcce4087d874d258083183c20"
+    },
+    {
+      "path": "qualification/evidence/candidate-outcome.json",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/candidate-outcome.json",
+      "bytes": 2832,
+      "sha256": "3bff5c82b8e9192e6ec7bef5f7a12a487f0c213ecf6cd17088f8465883029a8b",
+      "git_blob": "b7af5f271bf2619bcfd8365a699e58405db06dc4"
+    },
+    {
+      "path": "qualification/evidence/candidate-test_res08_duration_disclosure.py",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/candidate-test_res08_duration_disclosure.py",
+      "bytes": 3393,
+      "sha256": "47a50cc055a710045132b65a361fd75e0e1586c437aec951fe73a15a2fc72569",
+      "git_blob": "fcc090dbe46e5f763d28398c2e158c00914654e8"
+    },
+    {
+      "path": "qualification/evidence/environment-original.json",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/environment-original.json",
+      "bytes": 693,
+      "sha256": "95f0f6422cef189301eef06a72ce8f3b7a2d509cf4d904566e091af39ba5904f",
+      "git_blob": "1b8ed60bb673a3de5d0acdec4f54896056b223dd"
+    },
+    {
+      "path": "qualification/evidence/qualification.json",
+      "original_path": "/home/resonance-b7-duration-fixture/evidence/qualification.json",
+      "bytes": 7542,
+      "sha256": "26bab719dd5c850b70c6cf09e0f3d0ca9baef694d926eae7f2e00043dca832f8",
+      "git_blob": "cb0460271d8f38ff93ead630e295ebaab0a42000"
+    },
+    {
+      "path": "qualification/f8bb-bootstrap-inputs.json",
+      "original_path": "/home/resonance-b7-duration-fixture/f8bb-bootstrap-inputs.json",
+      "bytes": 6953,
+      "sha256": "012da2661d7fa0eb66b1440aff0a82d2e989b697e3ebb6e3335add34969057cd",
+      "git_blob": "3b4cab8fdf46a8710648e62b1e5d6b6bcb1d3d1e"
+    },
+    {
+      "path": "qualification/f8bb-source-inputs.json",
+      "original_path": "/home/resonance-b7-duration-fixture/f8bb-source-inputs.json",
+      "bytes": 182983,
+      "sha256": "04133b2efb331720ef0af9fe45e9b2d3f07788f5134247a22899f466d872dbd4",
+      "git_blob": "481b8a0e176e16a7dbd95c1623dd238ab4351bdb"
+    },
+    {
+      "path": "qualification/import-preflight-original.log",
+      "original_path": "/home/resonance-b7-duration-fixture/import-preflight-original.log",
+      "bytes": 961,
+      "sha256": "7e662c900abfb0525cd9f3456f11eb0fb751d17e4537b24adf34b101da0f8597",
+      "git_blob": "6d87d7b1c5bd1981921c8991f02eb59e3b6fd44a"
+    },
+    {
+      "path": "qualification/import-ready-original.log",
+      "original_path": "/home/resonance-b7-duration-fixture/import-ready-original.log",
+      "bytes": 1032,
+      "sha256": "87a41081a7f749d62a71fc2ac7efd9ff65dd00a91c28557f78964934a77bd98c",
+      "git_blob": "2b1f019538026aaa71422631e31dd1ed69fad7ad"
+    },
+    {
+      "path": "qualification/missing-source-inputs.json",
+      "original_path": "/home/resonance-b7-duration-fixture/missing-source-inputs.json",
+      "bytes": 1274,
+      "sha256": "8a01206a6a28bf21f2619d9190a0530a6cc69e289515345859fd8eb6610886a7",
+      "git_blob": "152c900ba2910daffbb7dec6c20734650be73dfc"
+    },
+    {
+      "path": "qualification/original-windows-18.json",
+      "original_path": "/home/resonance-b7-duration-fixture/original-windows-18.json",
+      "bytes": 3062,
+      "sha256": "ca7d554c9d0092ea6fcc01fece209068dba8016d9d14f0349824158febce040c",
+      "git_blob": "39406fb0088546bbf7b5a07fd2e35aebf7b079ad"
+    },
+    {
+      "path": "qualification/qualify.py",
+      "original_path": "/home/resonance-b7-duration-fixture/qualify.py",
+      "bytes": 6669,
+      "sha256": "fbb2fccb07e063ff7446e08b752e14c3f959f91cc5d1d1baee71eee39749327e",
+      "git_blob": "4869d66f54105f456f7fb1dc41be86a97534e310"
+    },
+    {
+      "path": "qualification/source-only.patch",
+      "original_path": "/home/resonance-b7-duration-fixture/source-only.patch",
+      "bytes": 374,
+      "sha256": "301fe93e3a0d2d39a19731ec728e9cf4befbb752f9bbeef602bb2f4d4b3d0031",
+      "git_blob": "6c41dc67346bbbe9fe7acdc31571aebf96e43654"
+    },
+    {
+      "path": "reviews/existing-allocation-occurrences.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/review-duration-disclosure-studio/existing-allocation-occurrences.json",
+      "bytes": 3073,
+      "sha256": "7bfc4b7587ab1c75d2e7930592d664c38ec2c4bd241e72eefde2865cbacec99a",
+      "git_blob": "a895138f24abe9c7ec26d4093903a4f7737fb0e6"
+    },
+    {
+      "path": "reviews/independent-qualification-review.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/review-duration-disclosure-studio/independent-qualification-review.json",
+      "bytes": 6609,
+      "sha256": "3f5a51505c8d0f42e3b21e7a1dc56b33e0dc216ad49273ef433e0f95658a456a",
+      "git_blob": "17cb7eef7102134145f9d0849749d121fe3d9b65"
+    },
+    {
+      "path": "reviews/independent-static-review.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/review-duration-disclosure-studio/independent-static-review.json",
+      "bytes": 1454,
+      "sha256": "2fc17276ebc5f051f814263a7ab9e47b4f23872afb94c5b58f8ac8bfe3e1400e",
+      "git_blob": "1f629c7f0baad6175f66cbcac72d2b1eb246df72"
+    },
+    {
+      "path": "reviews/original-windows-module-review.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/review-duration-disclosure-studio/original-windows-module-review.json",
+      "bytes": 10388,
+      "sha256": "a0a404dc2f9dda1108163e11a219063d650a45039178a03c41d530bbc85e07e1",
+      "git_blob": "06819c0eb464c1b6a4d51f82e8cb19bf843a0d58"
+    }
+  ]
+}

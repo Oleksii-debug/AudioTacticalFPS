@@ -1,0 +1,198 @@
+{
+  "schema": "resonance.studio-duration-original-failure-review/1",
+  "reviewed_at_utc": "2026-12-06T03:12:27.312933+00:00",
+  "source": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
+  "run_id": 47587810359,
+  "attempt": 1,
+  "job_id": 145889690774,
+  "failed_step": 14,
+  "artifact_id": 15966746260,
+  "original_archive": {
+    "path": "/home/resonance-b7-studio-8ad6-original/15966746260/carr-audio-8ad6-original-15966746260.zip",
+    "bytes": 390408,
+    "sha256": "d05183e73c3bcd64ba219848a5df27843e4bf0b05597321c0731d91f08c29e9b"
+  },
+  "capture_receipt": {
+    "path": "/home/resonance-b7-studio-8ad6-original/15966746260/capture-receipt.json",
+    "bytes": 6253,
+    "sha256": "cf90d09f3c4e5c3903fffeefa200793c47e7b40efbdcf107d2739d421aca94aa"
+  },
+  "original_xml": {
+    "path": "/home/resonance-b7-studio-8ad6-original/15966746260/original-members/audio-source.xml",
+    "bytes": 4756350,
+    "sha256": "c7ae2ae5d34db53106f9bccc8af16c21d419710e5c7791a358e66bdf1d26c9b8"
+  },
+  "original_suite_attributes": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "6",
+      "skipped": "211",
+      "tests": "29519",
+      "time": "6824.288",
+      "timestamp": "2026-12-06T00:58:59.528091+00:00",
+      "hostname": "runnervmoglh7"
+    }
+  ],
+  "observed_xml_entries": {
+    "testcase_elements": 29485,
+    "unique_classname_name_pairs": 29485
+  },
+  "suite_tests_minus_testcase_entries": {
+    "difference": 34,
+    "interpretation": "UNINTERPRETED; no inferred additional cases or pass total"
+  },
+  "module": "tests/audio/test_res08_duration_disclosure.py",
+  "module_counts": {
+    "cases": 18,
+    "passed": 12,
+    "failed": 6,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ordered_module_cases": [
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_notes[formats0-False-False]",
+      "outcome": "PASS",
+      "time": "0.001",
+      "failure_message": null,
+      "failure_traceback": null
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_notes[formats1-False-False]",
+      "outcome": "PASS",
+      "time": "0.001",
+      "failure_message": null,
+      "failure_traceback": null
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_notes[formats2-True-False]",
+      "outcome": "PASS",
+      "time": "0.001",
+      "failure_message": null,
+      "failure_traceback": null
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_notes[formats3-True-False]",
+      "outcome": "PASS",
+      "time": "0.001",
+      "failure_message": null,
+      "failure_traceback": null
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_notes[formats4-False-True]",
+      "outcome": "PASS",
+      "time": "0.001",
+      "failure_message": null,
+      "failure_traceback": null
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_notes[formats5-False-True]",
+      "outcome": "PASS",
+      "time": "0.001",
+      "failure_message": null,
+      "failure_traceback": null
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_notes[formats6-False-True]",
+      "outcome": "PASS",
+      "time": "0.001",
+      "failure_message": null,
+      "failure_traceback": null
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_notes[formats7-True-True]",
+      "outcome": "PASS",
+      "time": "0.001",
+      "failure_message": null,
+      "failure_traceback": null
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_prepared_report[wma-WMA can omit]",
+      "outcome": "FAIL",
+      "time": "0.004",
+      "failure_message": "TypeError: sequence item 0: expected str instance, Mock found",
+      "failure_traceback": "tests\\audio\\test_res08_duration_disclosure.py:31: in test_prepared_report\n    m.MediaConversionDialog._selected(view,'job',definition)\nsrc\\carr_library\\ui\\media_conversion.py:715: in _selected\n    _duration_note((row['preset']['format'] for row in definition['inputs']), self._t))\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\carr_library\\ui\\media_conversion.py:272: in _duration_note\n    return (' ' + ' '.join(translate(note) for note in notes)) if notes else ''\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: sequence item 0: expected str instance, Mock found"
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_prepared_report[m4a-AAC-family]",
+      "outcome": "FAIL",
+      "time": "0.003",
+      "failure_message": "TypeError: sequence item 0: expected str instance, Mock found",
+      "failure_traceback": "tests\\audio\\test_res08_duration_disclosure.py:31: in test_prepared_report\n    m.MediaConversionDialog._selected(view,'job',definition)\nsrc\\carr_library\\ui\\media_conversion.py:715: in _selected\n    _duration_note((row['preset']['format'] for row in definition['inputs']), self._t))\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\carr_library\\ui\\media_conversion.py:272: in _duration_note\n    return (' ' + ' '.join(translate(note) for note in notes)) if notes else ''\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: sequence item 0: expected str instance, Mock found"
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_prepared_report[wav-None]",
+      "outcome": "FAIL",
+      "time": "0.003",
+      "failure_message": "TypeError: unsupported operand type(s) for +: 'Mock' and 'str'",
+      "failure_traceback": "tests\\audio\\test_res08_duration_disclosure.py:31: in test_prepared_report\n    m.MediaConversionDialog._selected(view,'job',definition)\nsrc\\carr_library\\ui\\media_conversion.py:714: in _selected\n    self.report(self._t('Prepared originals and settings are frozen. Start or resume checks the selected local processor.') +\nE   TypeError: unsupported operand type(s) for +: 'Mock' and 'str'"
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_verified_report[wmav2-WMA can omit]",
+      "outcome": "FAIL",
+      "time": "0.001",
+      "failure_message": "TypeError: sequence item 0: expected str instance, Mock found",
+      "failure_traceback": "tests\\audio\\test_res08_duration_disclosure.py:42: in test_verified_report\n    m.MediaConversionDialog._verified(view,summary)\nsrc\\carr_library\\ui\\media_conversion.py:785: in _verified\n    _duration_note((row.get('codec') for row in summary['outputs']), self._t))\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\carr_library\\ui\\media_conversion.py:272: in _duration_note\n    return (' ' + ' '.join(translate(note) for note in notes)) if notes else ''\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: sequence item 0: expected str instance, Mock found"
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_verified_report[aac-AAC-family]",
+      "outcome": "FAIL",
+      "time": "0.002",
+      "failure_message": "TypeError: sequence item 0: expected str instance, Mock found",
+      "failure_traceback": "tests\\audio\\test_res08_duration_disclosure.py:42: in test_verified_report\n    m.MediaConversionDialog._verified(view,summary)\nsrc\\carr_library\\ui\\media_conversion.py:785: in _verified\n    _duration_note((row.get('codec') for row in summary['outputs']), self._t))\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\carr_library\\ui\\media_conversion.py:272: in _duration_note\n    return (' ' + ' '.join(translate(note) for note in notes)) if notes else ''\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: sequence item 0: expected str instance, Mock found"
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_verified_report[flac-None]",
+      "outcome": "FAIL",
+      "time": "0.002",
+      "failure_message": "TypeError: unsupported operand type(s) for +: 'Mock' and 'str'",
+      "failure_traceback": "tests\\audio\\test_res08_duration_disclosure.py:42: in test_verified_report\n    m.MediaConversionDialog._verified(view,summary)\nsrc\\carr_library\\ui\\media_conversion.py:783: in _verified\n    self.report(self._t('Verified {completed}/{total} outputs against retained originals, settings and actual audio bytes.',\nE   TypeError: unsupported operand type(s) for +: 'Mock' and 'str'"
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_folder_late_cancel[before_io]",
+      "outcome": "PASS",
+      "time": "0.062",
+      "failure_message": null,
+      "failure_traceback": null
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_folder_late_cancel[last_file]",
+      "outcome": "PASS",
+      "time": "0.061",
+      "failure_message": null,
+      "failure_traceback": null
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_folder_late_cancel[directory_recheck]",
+      "outcome": "PASS",
+      "time": "0.060",
+      "failure_message": null,
+      "failure_traceback": null
+    },
+    {
+      "node_id": "tests/audio/test_res08_duration_disclosure.py::test_folder_still_sorted",
+      "outcome": "PASS",
+      "time": "0.061",
+      "failure_message": null,
+      "failure_traceback": null
+    }
+  ],
+  "exact_six_failures_are_entire_xml_failure_set": true,
+  "semantics": {
+    "four_cases": "Prepared wma/m4a and verified wmav2/aac: _duration_note joins translation results but the fixture supplies an unbound Mock translator.",
+    "two_cases": "Prepared wav and verified flac: the base translated report is Mock, so concatenation raises TypeError.",
+    "passed_cancel_cases": [
+      "tests/audio/test_res08_duration_disclosure.py::test_folder_late_cancel[before_io]",
+      "tests/audio/test_res08_duration_disclosure.py::test_folder_late_cancel[last_file]",
+      "tests/audio/test_res08_duration_disclosure.py::test_folder_late_cancel[directory_recheck]"
+    ],
+    "runtime_acceptance": "Original Studio remains FAILURE; no corrected or current-source Windows PASS inferred."
+  },
+  "review_actions": {
+    "new_download": false,
+    "test_execution": false,
+    "source_edit": false,
+    "public_comment": false
+  }
+}
