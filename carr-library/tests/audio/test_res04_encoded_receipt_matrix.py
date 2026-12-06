@@ -373,7 +373,7 @@ def test_encoded_measurement_final_stop_boundary(tmp_path, monkeypatch, ffmpeg, 
     assert record(master)['sha256'] == source_hash
 
 
-@pytest.mark.parametrize('format', ('flac', 'mp3'))
+@pytest.mark.parametrize('format', ('flac', 'mp3', 'opus', 'm4a', 'm4b', 'aiff', 'ogg', 'aac', 'wma'))
 @pytest.mark.parametrize('action', ('unchanged', 'stop', 'replace', 'rewrite'))
 def test_encoded_candidate_status_boundary(tmp_path, ffmpeg, format, action):
     """The status callback cannot substitute a different valid encoded programme."""
