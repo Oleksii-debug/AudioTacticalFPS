@@ -44,16 +44,23 @@ def _music_device_allowance(limits, devices):
     return gpu, capacity
 
 
-def generation_request(seconds, root, limits, *, music_device=None, sound_cue=None):
+def generation_request(seconds, root, limits, *, music_device=None, sound_cue=None, resume_pcm_bytes=0):
     import math
 
-    if type(seconds) not in (float, int) or not math.isfinite(seconds) or seconds <= 0 or seconds > 1e12:
+    if type(seconds) not in (float, int) or not 0 < seconds <= 1e12 or not math.isfinite(seconds):
         raise ValueError('Choose a positive finite generated audio duration.')
     if limits.memory_bytes <= 0:
         raise ResourceUnavailable('Configure a positive declared memory allowance before generating audio.')
     gpu, capacity = _music_device_allowance(limits, () if music_device is None else (music_device,))
+    # Credit at most one PCM copy, leaving the other three copies and the
+    # original scratch allowance. Only the locked procedural resume route
+    # supplies credit, and it refuses to regenerate a credited chunk.
+    if (type(resume_pcm_bytes) is not int or resume_pcm_bytes < 0
+            or resume_pcm_bytes % 2 or resume_pcm_bytes > round(seconds * 48000) * 2
+            or (resume_pcm_bytes and (sound_cue is not None or music_device is not None))):
+        raise ValueError('Invalid procedural music resume disk credit.')
     if sound_cue is None:
-        disk = math.ceil(seconds * 48000 * 2 * 4) + 32 * MIB
+        disk = math.ceil(seconds * 48000 * 2 * 4) + 32 * MIB - resume_pcm_bytes
     else:
         # The sound renderer stages one mono PCM16 WAV on the output volume
         # and moves it into place without copying. Use its own admission

@@ -6,6 +6,7 @@ menu bindings, choice dialogs, read-only text dialogs, jobs, scoped services,
 matrix renderer, checked file publisher and unsaved-note controls are exercised.
 No screenshot, model, network, screen reader or external document viewer is used.
 """
+import argparse
 import csv
 from hashlib import sha256
 import io
@@ -22,7 +23,21 @@ from carr_library.ui import catalog_insights_actions
 from carr_library.ui.desktop_app import DesktopFrame
 
 
-def main():
+def main(language='en'):
+    if language not in ('en', 'uk'):
+        raise ValueError('Choose en or uk')
+    uk = language == 'uk'
+    scope_title = 'Область звіту' if uk else 'Report scope'
+    overview_title = 'Огляд бібліотеки' if uk else 'Library overview'
+    checklist_title = 'Перелік перевірок метаданих та індексації джерел' if uk else 'Source metadata and indexing checklist'
+    format_title = 'Формат таблиці порівняння джерел' if uk else 'Source comparison matrix format'
+    menu_labels = {
+        'Library overview': 'Огляд бібліотеки... (O)',
+        'Source metadata and indexing checklist': 'Перевірити метадані й індексацію джерела... (X)',
+        'Export source comparison matrix': 'Експортувати таблицю порівняння джерел... (M)',
+    }
+    def expected_menu(label):
+        return menu_labels[label] if uk else label
     failures, checks = [], []
     report = {}
     frame = None
@@ -110,6 +125,12 @@ def main():
         actions.dialogs.destination = save_destination
         research = frame.menu_bar.GetMenu(frame.menu_bar.FindMenu('Research'))
 
+        def check_choice_buttons(dialog):
+            for identity, expected in ((wx.ID_OK, 'Гаразд' if uk else 'OK'),
+                                       (wx.ID_CANCEL, 'Скасувати' if uk else 'Cancel')):
+                button = dialog.FindWindow(identity)
+                check('native choice button: ' + expected, button is not None and button.GetName() == expected)
+
         def verify_ready():
             assert not frame.working and not frame.busy
             assert frame.choice.IsEnabled() and book.IsEnabled()
@@ -120,7 +141,7 @@ def main():
 
         def invoke(label):
             items = [item for item in research.GetMenuItems()
-                     if not item.IsSeparator() and caption(item.GetItemLabel()) == label]
+                     if not item.IsSeparator() and caption(item.GetItemLabel()) == expected_menu(label)]
             assert len(items) == 1, f'Expected exactly one Research entry: {label}'
             event = wx.CommandEvent(wx.EVT_MENU.typeId, items[0].GetId())
             event.SetEventObject(frame)
@@ -134,9 +155,10 @@ def main():
                 if dialog is None:
                     later(drive)
                     return
-                if dialog.GetTitle() == 'Report scope':
+                if dialog.GetTitle() == scope_title:
                     assert not state['scope'] and isinstance(dialog, wx.SingleChoiceDialog)
                     state['scope'] = True
+                    check_choice_buttons(dialog)
                     dialog.SetSelection(0)
                     check(expected_title + ': native scope choice', dialog.GetSelection() == 0)
                     dialog.EndModal(wx.ID_OK)
@@ -152,7 +174,9 @@ def main():
                       control.GetName() == expected_title and not control.IsEditable())
                 value = control.GetValue()
                 check(expected_title + ': actual scoped report content', expected_text in value)
-                assert 'not a fresh check' in value
+                assert ('не є новою перевіркою автентичності джерела' if uk else 'not a fresh check') in value
+                close = dialog.FindWindow(wx.ID_CANCEL)
+                check(expected_title + ': named native close button', close is not None and close.GetName() == ('Закрити' if uk else 'Close'))
                 assert raw not in value and 'PRIVATE SAVED NOTE' not in value and draft not in value
                 assert wx.Window.FindFocus() is control, 'Report text did not receive native focus.'
                 dialog.EndModal(wx.ID_CANCEL)
@@ -177,19 +201,25 @@ def main():
             evidence.note.SetFocus()
             labels = ('Library overview', 'Source metadata and indexing checklist',
                       'Export source comparison matrix')
-            counts_before = {label: sum(not item.IsSeparator() and caption(item.GetItemLabel()) == label
-                                       for item in research.GetMenuItems()) for label in labels}
-            check('all three Research entries installed exactly once', all(n == 1 for n in counts_before.values()))
+            before_ids = {label: [item.GetId() for item in research.GetMenuItems()
+                                  if not item.IsSeparator() and caption(item.GetItemLabel()) == label] for label in labels}
+            check('all three Research entries installed exactly once', all(len(ids) == 1 for ids in before_ids.values()))
+            frame.set_interface_language(language)
+            check('language switch retains the exact menu command IDs', all(
+                [item.GetId() for item in research.GetMenuItems()
+                 if not item.IsSeparator() and caption(item.GetItemLabel()) == expected_menu(label)] == before_ids[label]
+                for label in labels))
+            verify_ready()
             check('installation is idempotent',
                   catalog_insights_actions.install_catalog_insights_actions(frame) is actions)
             check('reinstallation preserves exactly three native entries',
-                  all(sum(not item.IsSeparator() and caption(item.GetItemLabel()) == label
+                  all(sum(not item.IsSeparator() and caption(item.GetItemLabel()) == expected_menu(label)
                           for item in research.GetMenuItems()) == 1 for label in labels))
-            report_action('Library overview', 'Library overview', 'Source editions: 2.', checklist)
+            report_action('Library overview', overview_title, 'Видань джерел: 2.' if uk else 'Source editions: 2.', checklist)
 
         def checklist():
             report_action('Source metadata and indexing checklist',
-                          'Source metadata and indexing checklist', hit.edition_id, matrix)
+                          checklist_title, hit.edition_id, matrix)
 
         def matrix():
             state = {'scope': False, 'format': False}
@@ -198,13 +228,14 @@ def main():
                 dialog = modal()
                 if dialog is not None:
                     assert isinstance(dialog, wx.SingleChoiceDialog), dialog.GetTitle()
-                    if dialog.GetTitle() == 'Report scope':
+                    check_choice_buttons(dialog)
+                    if dialog.GetTitle() == scope_title:
                         assert not state['scope']
                         state['scope'] = True
                         dialog.SetSelection(1)
                         check('matrix: native selected-collection scope', dialog.GetSelection() == 1)
                     else:
-                        assert dialog.GetTitle() == 'Source comparison matrix format', dialog.GetTitle()
+                        assert dialog.GetTitle() == format_title, dialog.GetTitle()
                         assert state['scope'] and not state['format']
                         state['format'] = True
                         dialog.SetSelection(0)
@@ -229,7 +260,7 @@ def main():
                       and 'Other native source' not in text
                       and raw not in text and 'PRIVATE SAVED NOTE' not in text and draft not in text
                       and 'asset_sha256' not in text and str(library.root) not in text)
-                check('matrix: completed native status', 'matrix saved' in frame.status.GetValue())
+                check('matrix: completed native status', ('Таблицю порівняння джерел збережено' if uk else 'matrix saved') in frame.status.GetValue())
                 cancel_scope()
 
             later(drive)
@@ -243,7 +274,8 @@ def main():
                 if dialog is None:
                     later(drive)
                     return
-                assert dialog.GetTitle() == 'Report scope'
+                assert dialog.GetTitle() == scope_title
+                check_choice_buttons(dialog)
                 dialog.EndModal(wx.ID_CANCEL)
                 later(finish, 80)
 
@@ -253,9 +285,9 @@ def main():
         def finish():
             verify_ready()
             check('cancelled scope restores native draft focus', wx.Window.FindFocus() is evidence.note)
-            check('cancelled scope gives readable status', 'Report cancelled' in frame.status.GetValue())
+            check('cancelled scope gives readable status', ('Звіт скасовано' if uk else 'Report cancelled') in frame.status.GetValue())
             check('saved evidence and note remain unchanged', library.evidence(workspace, topic) == before)
-            report.update(status='PASS', platform=platform.system(), wx_version=wx.version(),
+            report.update(status='PASS', language=language, platform=platform.system(), wx_version=wx.version(),
                 checks=checks, native_controls='menus, choices, read-only reports, unsaved note',
                 save_destination='controlled callback only; native save chooser not exercised',
                 source_authenticity='stored inventory only; source verification is not asserted',
@@ -289,4 +321,6 @@ def main():
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--language', choices=('en', 'uk'), default='en')
+    raise SystemExit(main(parser.parse_args().language))

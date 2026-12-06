@@ -216,3 +216,99 @@ def test_lexical_guard_keeps_numeric_localization_and_symbol_only_input(
         source, target, original, translated):
     assert admit(source, target, original, translated) == {
         'text': translated, 'detected_source': None}
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('42', '17'), ('-42', '42'), ('42', '−42'),
+    ('1.25', '1,26'), ('1,25', '1.26'), ('0.01', '0'),
+    ('+12', '13.0'), ('999999999999999999999999', '999999999999999999999998'),
+    ('0.0001', '0.0002'), ('−0.5', '0.5'),
+])
+def test_unambiguous_scalar_value_cannot_change(source, target, original, translated):
+    with pytest.raises(ValueError, match='changed an unambiguous numeric value'):
+        admit(source, target, original, translated)
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('42', '+42.0'), ('1.25', '1,2500'), ('−1,2', '-1.20'),
+    ('-0', '0.00'), ('0.5', '0,50'), (' 42 ', '42'),
+    ('1,000', '1000'), ('0012', '12'), ('42', 'forty-two'),
+    ('42', 'сорок два'), ('1 000', '1,000'),
+    ('999999999999999999999999', '999999999999999999999999.0'),
+])
+def test_scalar_guard_preserves_localization_and_ambiguous_forms(source, target, original, translated):
+    assert admit(source, target, original, translated) == {
+        'text': translated, 'detected_source': None}
+
+
+@pytest.mark.parametrize('source,target,src,dst', DIRECTIONS)
+@pytest.mark.parametrize('literal', ['QX-17', 'A_B-09', URL, URL + ' QX-17',
+                                     '<https://example.org/a.>', 'QX-17 QX-17'])
+def test_protected_literal_alone_cannot_mask_total_prose_loss(source, target, src, dst, literal):
+    with pytest.raises(ValueError, match='erased all prose outside protected literals'):
+        admit(source, target, src + literal, literal + ' 42!')
+
+
+@pytest.mark.parametrize('source,target,src,dst', DIRECTIONS)
+@pytest.mark.parametrize('literal', ['QX-17', 'A_B-09', URL, URL + ' QX-17',
+                                     '<https://example.org/a.>', 'QX-17 QX-17'])
+def test_protected_literal_only_input_and_translated_prose_remain_accepted(source, target, src, dst, literal):
+    for original, translated in [(literal, literal), (src + literal, dst + literal)]:
+        assert admit(source, target, original, translated) == {
+            'text': translated, 'detected_source': None}
+
+
+@pytest.mark.parametrize('source,target,original,translated', [
+    ('en', 'uk', 'Number 42', '№42'),
+    ('en', 'uk', 'No. 0042', '№ 0042'),
+    ('uk', 'en', 'Номер 42', '#42'),
+    ('uk', 'en', 'номер 0042', '# 0042'),
+    ('en', 'uk', 'QX-17 and A_B-09.', 'QX-17, A_B-09.'),
+    ('uk', 'en', 'QX-17 і A_B-09', 'QX-17, A_B-09'),
+    ('uk', 'en', 'QX-17 й A_B-09', 'QX-17,A_B-09'),
+    ('uk', 'en', 'QX-17 та A_B-09.', 'QX-17, A_B-09'),
+])
+def test_exact_symbolic_rewrites_are_not_total_prose_loss(source, target, original, translated):
+    assert admit(source, target, original, translated) == {
+        'text': translated, 'detected_source': None}
+
+
+@pytest.mark.parametrize('source,target,original,translated', [
+    ('en', 'uk', 'Number 42', '№17'),
+    ('uk', 'en', 'Номер 0042', '#42'),
+    ('en', 'uk', 'Not number 42', '№42'),
+    ('uk', 'en', 'Не номер 42', '#42'),
+    ('en', 'uk', 'Number 42', '42'),
+    ('uk', 'en', 'Номер 42', '42'),
+    ('en', 'uk', 'QX-17 or A_B-09', 'QX-17, A_B-09'),
+    ('uk', 'en', 'QX-17 або A_B-09', 'QX-17, A_B-09'),
+    ('en', 'uk', 'Not QX-17 and A_B-09', 'QX-17, A_B-09'),
+    ('uk', 'en', 'Не QX-17 та A_B-09', 'QX-17, A_B-09'),
+    ('en', 'uk', 'QX-17 and A_B-09', 'A_B-09, QX-17'),
+    ('uk', 'en', 'QX-17 і A_B-09', 'QX-17, A_B-09 42'),
+])
+def test_symbolic_exception_cannot_hide_other_prose_or_modified_label(source, target, original, translated):
+    with pytest.raises(ValueError, match='erased all (source lexical content|prose outside protected literals)'):
+        admit(source, target, original, translated)
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('42.', '17.'), ('42', '17!'), ('42?', '17'),
+    ('1.25.', '1,26.'), ('−42!', '42?'), ('0.01?', '0.02!'),
+])
+def test_sentence_terminator_does_not_hide_changed_scalar(source, target, original, translated):
+    with pytest.raises(ValueError, match='changed an unambiguous numeric value'):
+        admit(source, target, original, translated)
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('42.', '42!'), ('42?', '42'), ('1.25.', '1,2500!'),
+    ('−42!', '-42.0?'), ('1,000.', '1000!'),
+])
+def test_sentence_terminator_preserves_equal_and_ambiguous_scalar(source, target, original, translated):
+    assert admit(source, target, original, translated) == {
+        'text': translated, 'detected_source': None}

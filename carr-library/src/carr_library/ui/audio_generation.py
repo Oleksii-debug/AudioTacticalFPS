@@ -4,7 +4,8 @@ from uuid import uuid4
 
 from ..audio.model_manifest import LocalModelManifest
 from ..audio.models import MUSIC_GENRES, MUSIC_INSTRUMENTS, MUSIC_KEYS, MUSIC_METERS, MusicDirection
-from ..audio.music import MOODS, SOUND_CUES, render_music, render_sound_cue
+from ..audio.music import (MOODS, SOUND_CUES, procedural_resume_admission, render_music,
+                           render_sound_cue)
 from ..audio.runtime import resolve_ffmpeg
 from ..audio.paths import filename_component
 from ..operations.admission import generation_request
@@ -157,8 +158,14 @@ def show_generation(studio):
             broker = controller._resource_broker(cancelled=stopped)
             if stopped():
                 raise InterruptedError('Local audio generation cancelled.')
+            credit, chunks = 0, ()
+            if not sound and engine == 'procedural':
+                credit, chunks = procedural_resume_admission(
+                    target, cancelled=stopped, **{key: value for key, value in settings.items()
+                                                  if key not in ('engine', 'description')})
             request = generation_request(duration, target.parent, broker.limits, music_device=device,
-                                         sound_cue=(name, seed) if sound else None)
+                                         sound_cue=(name, seed) if sound else None,
+                                         **({'resume_pcm_bytes': credit} if credit else {}))
             if stopped():
                 raise InterruptedError('Local audio generation cancelled.')
             with broker.reserve(request, operation_id='studio-generation:' + uuid4().hex, cancelled=stopped) as lease:
@@ -167,7 +174,8 @@ def show_generation(studio):
                 if sound:
                     return render_sound_cue(target, ffmpeg=binary, cancelled=lease.cancelled, **settings)
                 return render_music(target, ffmpeg=binary, cancelled=lease.cancelled, manifest=manifest,
-                                    on_status=lambda phase: report_progress(phase=phase), **settings)
+                                    on_status=lambda phase: report_progress(phase=phase),
+                                    **({'resume_chunks': chunks} if chunks else {}), **settings)
 
         def finished(result):
             if not alive():

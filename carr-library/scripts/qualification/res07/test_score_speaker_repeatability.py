@@ -335,3 +335,49 @@ def test_cancel_before_accessing_missing_observation(case):
     b.unlink()
     with pytest.raises(InterruptedError):
         score_repeatability(media, a, b, cancelled=lambda: True, **pins)
+
+
+@pytest.mark.parametrize('when', ['during_scoring', 'after_media_digest'])
+@pytest.mark.parametrize('same_bytes', [True, False])
+def test_media_replaced_during_repeatability(case, monkeypatch, when, same_bytes):
+    media, _, second, _, run = case
+    def replace_media():
+        staged = media.with_suffix('.replacement')
+        raw = media.read_bytes()
+        staged.write_bytes(raw if same_bytes else raw[:-1] + b'\x01')
+        staged.replace(media)
+    if when == 'during_scoring':
+        original = module.compare_speakers
+        def mutate(*args, **kwargs):
+            result = original(*args, **kwargs)
+            replace_media()
+            return result
+        monkeypatch.setattr(module, 'compare_speakers', mutate)
+    else:
+        original = module.read_bound
+        def mutate(path, *args, **kwargs):
+            result = original(path, *args, **kwargs)
+            if path == second and not kwargs.get('retain', False):
+                replace_media()
+            return result
+        monkeypatch.setattr(module, 'read_bound', mutate)
+    with pytest.raises(ValueError, match='[Cc]hanged'):
+        run()
+
+
+def test_cancel_after_final_observation_identity_check(case, monkeypatch):
+    *_, run = case
+    cancelled = False
+    original = module._observation_pair
+    calls = 0
+    def pair(*args, **kwargs):
+        nonlocal cancelled, calls
+        result = original(*args, **kwargs)
+        calls += 1
+        if calls == 2:
+            cancelled = True
+        return result
+    monkeypatch.setattr(module, '_observation_pair', pair)
+    with pytest.raises(InterruptedError):
+        run(cancelled=lambda: cancelled)
+    assert calls == 2
