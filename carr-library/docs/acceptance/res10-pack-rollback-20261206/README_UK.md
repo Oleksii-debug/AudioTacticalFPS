@@ -1,0 +1,13 @@
+# RES-10 — приймання відновлення пакетів OCR, 2026-12-06
+
+DONE: компонентне приймання точного кандидата `ba0e87ff4801e81cf999c10d82344722541313df` (base `88ec49bd08304b788f91083c6ad473eb4652d59d`), PR #2660. Злиття `fbb4dfea80a24ecff5b8bd5ef7b419be09467067` підтверджено GitHub. Blob інтегрованого workflow `603535954f6efd140480012387f6eb5147c8b0e2` ідентичний перевіреному кандидату. Це приймання джерела, не фінальної поставки.
+
+- [Linux job 146029229700](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47632882205/job/146029229700): 53 strict modules / 1987 PASS, додаткові 5 / 67 PASS, разом 2054 PASS, 0 FAIL/SKIP, pytest exit 0 в кожному receipt. Команди `python -B scripts/ci_check.py --jobs 2` та `--jobs 1` з точними списками із workflow.
+- [Windows job 146029230111](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47632882205/job/146029230111): 12 + 43 + 14 = 69 PASS у трьох модулях; окремо 12 strict JUnit cases на справжній Windows FS для підготовки й встановлення пакетів, 0 FAIL/ERROR/SKIP. Команда `python -B -m pytest -q -o xfail_strict=true -o faulthandler_timeout=120 --junitxml=res10-reading-publication-results/pack-rollback.xml @cases` у PowerShell; точні selectors у workflow. Синтетичні байти моделей, не Windows OCR inference.
+- [Артефакт Linux 15980482138](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47632882205/artifacts/15980482138), SHA-256 за GitHub metadata c715d0f12fe39a2642624d066f47146cb01a3811905b301c68b063ad732bcb6c.
+- [Артефакт Windows 15980835494](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47632882205/artifacts/15980835494), SHA-256 за GitHub metadata 0afad45f111ffdb53200cbf0d46d81da2637e4752f72b9b956add2ac7c5dbdad.
+- [Первинний запис незалежної перевірки](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2660#issuecomment-7455802180).
+
+Перевірено також на observed current `0896e4a39fefe964fc6ef4f0ac6deb34d0d57bd5`: чинний page_replacement_status зберігає baseline при недостатній геометрії; load_presets використовує lstat і bounded read_json_bytes. Попередні PR #1523 та #1545 не слід переносити повторно. На кандидатові 42 PASS (coverage) і 7 PASS (preset snapshot) вже входять до 2054.
+
+NOT_RUN на об'єднаній ревізії: повторне source-приймання до результату нового job. У run 47632882205 кроки Pandoc та mixed publication були skipped; Windows OCR inference, фактичне озвучення NVDA та фінальний build/install не проводилися. Архіви звірено за metadata, не за незалежно завантаженими байтами. Немає нової мовної моделі чи твердження про остаточну якість. Раніше збережені діагностичні моделі #1975 не є production-qualified; див. їхні власні журнали.
