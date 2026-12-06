@@ -1,0 +1,39 @@
+"""Finite RF64/BW64 audio data must survive unknown outer-size validation."""
+import struct
+
+import pytest
+from carr_library.audio import media_worker as worker
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+@pytest.mark.parametrize('outer', [0, 0xffffffffffffffff])
+@pytest.mark.parametrize('mode', ['exact', 'short_ds64', 'short_raw', 'unknown_zero',
+                                  'unknown_max', 'cancel'])
+def test_finite_extent_with_unknown_outer(tmp_path, signature, outer, mode):
+    size = 65536
+    payload_size = size - 4096 if mode.startswith('short') else size
+    ds_size = {'unknown_zero': 0, 'unknown_max': 0xffffffffffffffff}.get(mode, size)
+    raw_size = size if mode == 'short_raw' else 0xffffffff
+    ds = struct.pack('<QQQI', outer, ds_size, ds_size // 2, 0)
+    fmt = b'fmt ' + struct.pack('<IHHIIHH', 16, 1, 1, 16000, 32000, 2, 16)
+    junk = b'JUNK' + struct.pack('<I', 3) + b'abc\0'
+    data = b'data' + struct.pack('<I', raw_size) + b'\x11\x00' * (payload_size // 2)
+    original = signature + b'\xff'*4 + b'WAVEds64' + struct.pack('<I', len(ds)) + ds + fmt + junk + data
+    source = tmp_path / 'Україна Ω.wav'
+    source.write_bytes(original)
+    with source.open('rb') as stream:
+        stream.seek(7)
+        if mode.startswith('short'):
+            with pytest.raises(worker.AudioError, match='declared WAVE chunk is truncated'):
+                worker.check_declared_extent(stream, 'wav')
+        elif mode == 'cancel':
+            with pytest.raises(InterruptedError):
+                worker.check_declared_extent(stream, 'wav', cancelled=lambda: True)
+        elif mode.startswith('unknown'):
+            def not_scanned():
+                pytest.fail('unknown outer and data sizes must preserve decoder admission')
+            assert worker.check_declared_extent(stream, 'wav', cancelled=not_scanned) is None
+        else:
+            assert worker.check_declared_extent(stream, 'wav') is None
+        assert stream.tell() == 7
+    assert source.read_bytes() == original
