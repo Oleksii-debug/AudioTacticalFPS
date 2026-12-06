@@ -327,6 +327,38 @@ def preflight_vorbis_choices(choices, selected=None, *, cancelled):
     check(cancelled)
 
 
+def _check_rf64_wave_data_extent(stream, end, ds64_size, data_size, *, cancelled):
+    """Check the first finite RF64/BW64 audio extent without reading payload.
+
+    An extended-size non-data chunk requires the optional ds64 table; leave
+    that layout to the decoder rather than guessing its extent.
+    """
+    stream.seek(20 + ds64_size + (ds64_size & 1))
+    for _ in range(1024):
+        check(cancelled)
+        if end - stream.tell() < 8:
+            return
+        header = stream.read(8)
+        if len(header) != 8:
+            return
+        name, size = header[:4], int.from_bytes(header[4:], 'little')
+        if name == b'data':
+            if size == 0xffffffff:
+                size = data_size
+            if size in (0, 0xffffffffffffffff):
+                return  # Preserve the unknown streaming-length policy.
+            if stream.tell() + size > end:
+                raise AudioError('Local audio worker failed: declared WAVE chunk is truncated.')
+            return
+        if size == 0xffffffff:
+            return  # Optional extended-size table is not interpreted here.
+        payload_end = stream.tell() + size
+        if payload_end > end:
+            raise AudioError('Local audio worker failed: declared WAVE chunk is truncated.')
+        stream.seek(payload_end + (size & 1))
+    raise AudioError('Local audio worker failed: too many WAVE chunks before audio data.')
+
+
 def check_declared_extent(stream, container, *, cancelled=lambda: False):
     """Reject truncated declared RIFF/RF64/AVI/AIFF/ASF; return native FLAC extent.
 
@@ -384,6 +416,11 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
                 declared = value
         if declared is not None and declared + 8 > total:
             raise AudioError('Local audio worker failed: declared media container is truncated.')
+        if (declared is not None and container == 'wav' and head[:4] in (b'RF64', b'BW64')
+                and head[8:12] == b'WAVE'):
+            _check_rf64_wave_data_extent(stream, declared + 8,
+                int.from_bytes(head[16:20], 'little'), int.from_bytes(head[28:36], 'little'),
+                cancelled=cancelled)
     finally:
         stream.seek(position)
 
