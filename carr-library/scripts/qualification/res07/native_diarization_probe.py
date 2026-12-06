@@ -564,6 +564,38 @@ SEGMENTATION_PROFILES = {
                           "--min-duration-on", "0.1"),
 }
 
+# One geometry-only comparison from the independently retained, pinned model
+# card.  The sixth field preserves the original preset's left context; the
+# model card does not specify it.  Never mix a named preset with these flags:
+# pinned DiarConfig::resolved_geometry() discards individual fields if preset
+# is nonempty, even when those fields appeared later on the CLI.
+GEOMETRY_PROFILES = {
+    "default": dict(spkcache=264, fifo=0, chunk=264, update_period=188,
+                    left_context=1, right_context=1),
+    "model-card-offline": dict(spkcache=264, fifo=40, chunk=340, update_period=300,
+                               left_context=1, right_context=40),
+}
+GEOMETRY_OPTIONS = (
+    ("--diar-spkcache", "spkcache"), ("--diar-fifo", "fifo"),
+    ("--diar-chunk", "chunk"), ("--diar-update-period", "update_period"),
+    ("--diar-lc", "left_context"), ("--diar-rc", "right_context"),
+)
+
+
+def geometry_args(mode, profile):
+    if type(profile) is not str or profile not in GEOMETRY_PROFILES:
+        raise ValueError("Unknown development geometry profile.")
+    if profile != "default":
+        if mode != "streaming":
+            raise ValueError("The model-card geometry requires streaming inference.")
+        values = GEOMETRY_PROFILES[profile]
+        return [part for flag, key in GEOMETRY_OPTIONS for part in (flag, str(values[key]))]
+    if mode == "streaming":
+        return ["--preset", "v3-offline"]
+    if mode == "full-attention":
+        return ["--offline"]
+    raise ValueError("Unknown native diarization inference mode.")
+
 
 def segmentation_args(mode, profile):
     required_mode = "streaming" if profile == "lower-short-turns" else "full-attention"
@@ -573,24 +605,24 @@ def segmentation_args(mode, profile):
     return list(SEGMENTATION_PROFILES[profile])
 
 
-def inference_args(executable, media, model, mode, *, segmentation_profile="default", fixture_name="baseline"):
+def inference_args(executable, media, model, mode, *, segmentation_profile="default", fixture_name="baseline",
+                   geometry_profile="default"):
     """Keep mode and experimental postprocessing independent; default stays identical."""
     fixture = fixture_for(fixture_name)
-    if mode == "streaming":
-        options = ["--preset", "v3-offline"]
-    elif mode == "full-attention":
-        if fixture["duration_ms"] > DURATION_MS:
-            raise ValueError("Full-attention is limited to the reviewed 30-second public fixture.")
-        options = ["--offline"]
-    else:
-        raise ValueError("Unknown native diarization inference mode.")
+    options = geometry_args(mode, geometry_profile)
+    if mode == "full-attention" and fixture["duration_ms"] > DURATION_MS:
+        raise ValueError("Full-attention is limited to the reviewed 30-second public fixture.")
+    if geometry_profile != "default" and (segmentation_profile != "default"
+            or fixture_name not in ("first-half", "baseline")):
+        raise ValueError("The fixed geometry comparison preserves segmentation and both 30-second crops.")
     return [str(executable), "diarize", str(media), "--model", str(model),
             "--backend", "cpu", *options, *segmentation_args(mode, segmentation_profile), "--no-batching",
             "--format", "rttm", "--recording-id", fixture_for(fixture_name)["recording_id"]]
 
 
 def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None,
-            *, inference_mode="streaming", segmentation_profile="default", fixture_name="baseline"):
+            *, inference_mode="streaming", segmentation_profile="default", fixture_name="baseline",
+            geometry_profile="default"):
     fixture = fixture_for(fixture_name)
     work, evidence = Path(work).absolute(), Path(evidence).absolute()
     _ordinary(evidence, directory=True)
@@ -601,12 +633,17 @@ def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None,
                          python=platform.python_version()),
         manifest_sha256=manifest_sha256, inference_mode=inference_mode,
         segmentation_profile=segmentation_profile, segmentation_defaults=SEGMENTATION_DEFAULTS,
-        development_only=segmentation_profile != "default", inference="NOT_RUN", quality="NOT_RUN",
+        geometry_profile=geometry_profile,
+        development_only=(segmentation_profile != "default" or geometry_profile != "default"),
+        inference="NOT_RUN", quality="NOT_RUN",
         os_network_isolation=False, child_exit_code=None, listening="NOT_RUN",
         ukrainian_quality="NOT_RUN", distribution="NOT_CERTIFIED", acceptance="NOT_CERTIFIED")
     started = time.monotonic()
     try:
         report["segmentation_options"] = segmentation_args(inference_mode, segmentation_profile)
+        report["geometry_options"] = geometry_args(inference_mode, geometry_profile)
+        report["source_derived_geometry"] = (dict(GEOMETRY_PROFILES[geometry_profile])
+            if inference_mode == "streaming" else None)
         meta = review_pack(work, manifest_sha256, source_commit, fixture_name=fixture_name)
         report["cpu_preflight"] = cpu_preflight()
         pack, executable = work / "pack", work / "pack" / EXE
@@ -622,7 +659,21 @@ def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None,
             HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", DO_NOT_TRACK="1",
             OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2")
         args = inference_args(executable, media, model, inference_mode,
-                              segmentation_profile=segmentation_profile, fixture_name=fixture_name)
+                              segmentation_profile=segmentation_profile, fixture_name=fixture_name,
+                              geometry_profile=geometry_profile)
+        # Record the exact child invocation before execution. These are the
+        # sanitized public-only values passed to the existing owned runner;
+        # geometry is resolved from the pinned source, not claimed as a
+        # native runtime trace (the original CLI does not emit one).
+        _json(evidence / "native-invocation.json", dict(
+            schema="res07-native-diarization-invocation/1", source_commit=source_commit,
+            upstream_commit=UPSTREAM, argv=args, environment=env, cwd=str(run_dir),
+            manifest_sha256=manifest_sha256, geometry_profile=geometry_profile,
+            geometry_origin="PINNED_SOURCE_RESOLUTION",
+            source_derived_geometry=report["source_derived_geometry"],
+            segmentation_defaults=SEGMENTATION_DEFAULTS,
+            segmentation_options=report["segmentation_options"],
+            acceptance="NOT_CERTIFIED"))
         report["phase"] = "native_inference"
         try:
             result = run_process(args, cwd=run_dir, env=env, owned_tree=True, allow_failure=True,

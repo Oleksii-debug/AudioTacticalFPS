@@ -1,0 +1,181 @@
+{
+  "status": "PINNED_SOURCE_DIAGNOSIS_DONE; FEO072 quality still FAIL, no proven implementation defect",
+  "diagnostic_source": "07d807fad20965958076eddedc4fa6321eb0ffc9",
+  "diagnostic_blob": "82a4d6a22be1b871112de66242be35c644522bb9",
+  "launcher_blob": "41eaaa2a04f9faf28048a09db4a4c08a9846c085",
+  "upstream_repository": "https://github.com/NVIDIA/NeMo-Speech.cpp",
+  "upstream_source": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+  "tag_object": "d497644ef83ee3d80ea1270dd1b03f9ff68d2944",
+  "baseline_geometry": {
+    "spkcache": 264,
+    "fifo": 0,
+    "chunk": 264,
+    "update": 188,
+    "lc": 1,
+    "rc": 1
+  },
+  "model_card_geometry": {
+    "spkcache": 264,
+    "fifo": 40,
+    "chunk": 340,
+    "update": 300,
+    "rc": 40,
+    "lc": "not specified"
+  },
+  "model_card_sha256": "5fe88ca4020d2ee134f806a0a02c52c19855b73047bc2e6f25b9171e1abeebfd",
+  "model_card_revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+  "candidate_args": [
+    "--diar-spkcache",
+    "264",
+    "--diar-fifo",
+    "40",
+    "--diar-chunk",
+    "340",
+    "--diar-rc",
+    "40",
+    "--diar-update-period",
+    "300",
+    "--diar-lc",
+    "1"
+  ],
+  "candidate_qualification": "geometry hypothesis with baseline left context explicitly preserved; no preset or --offline; no segmentation threshold/count/reference change; NOT EXECUTED",
+  "critical_precedence": "Any nonempty CLI preset replaces all individual geometry keys. Omit/clear preset; argument order alone does not help.",
+  "application_support": "Current inspected app allows streaming/full-attention only, hardcodes --preset v3-offline, manifest forbids geometry settings. Native CLI supports separate comparison without modifying app/source. Complete trusted protocol-compatible replacement pack can be inspected with new content hashes, no hardcoded binary release pin.",
+  "native_checks": [
+    "Eight dynamic output channels; no cap3",
+    "V3 bypasses ChannelBirthGate",
+    "finish drains final window",
+    "frame-major probabilities and correct high-resolution slice",
+    "feature stacking and subpixel output order match pinned NVIDIA-NeMo/Speech 55271f7",
+    "default hysteresis/pad/merge/minimum-length filter; no duration-only conclusion from reference turns",
+    "first 264-frame cache fills without compression; compression after final prediction cannot explain same pass output loss"
+  ],
+  "missing_original": "raw native 8-channel frame probabilities for the two FEO072 windows; original artifact contains RTTM only",
+  "original_abi_available": {
+    "dll": "nemo_speech_asr_c.dll",
+    "sha256": "35e6670c97f762ee53435f1d350cb8699f1ff3657301204fdfd445358e61f0b3",
+    "header_blob": "b9291e417cda28fb98cfe08816f4ed257800dc6e"
+  },
+  "actions_not_run": [
+    "model download",
+    "model inference",
+    "new workflow",
+    "source change",
+    "public owner change"
+  ],
+  "abi_create": "src/asr/c_api.cpp at abb0523 resolves named preset first, then explicit positive geometry fields and nonnegative left_context, validates against model; CLI precedence differs",
+  "no_new_code_reason": "No concrete defect in current adapter or pinned native pipeline established. Configuration comparison is supported by original native executable and C ABI, but remains unexecuted.",
+  "original_run": {
+    "id": 47443975540,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47443975540",
+    "artifact_sha256": "a7d1fe2d9c6516f3b5f7677099a2d2639781fb16c941405dbe1ffd6015c8a283"
+  },
+  "source_records": [
+    {
+      "label": "historical_diagnostic",
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "commit": "07d807fad20965958076eddedc4fa6321eb0ffc9",
+      "path": "carr-library/scripts/qualification/res07/fourth_speaker_diagnostic.py",
+      "git_blob": "82a4d6a22be1b871112de66242be35c644522bb9",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/07d807fad20965958076eddedc4fa6321eb0ffc9/carr-library/scripts/qualification/res07/fourth_speaker_diagnostic.py"
+    },
+    {
+      "label": "historical_launcher",
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "commit": "07d807fad20965958076eddedc4fa6321eb0ffc9",
+      "path": "carr-library/scripts/qualification/res07/native_diarization_probe.py",
+      "git_blob": "41eaaa2a04f9faf28048a09db4a4c08a9846c085",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/07d807fad20965958076eddedc4fa6321eb0ffc9/carr-library/scripts/qualification/res07/native_diarization_probe.py"
+    },
+    {
+      "label": "historical_workflow",
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "commit": "07d807fad20965958076eddedc4fa6321eb0ffc9",
+      "path": ".github/workflows/res07-native-diarization.yml",
+      "git_blob": "e07fd17cdb66f88b4c97cfac70d0ebaee5e10cc4",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/07d807fad20965958076eddedc4fa6321eb0ffc9/.github/workflows/res07-native-diarization.yml"
+    },
+    {
+      "label": "app/diarize.cpp",
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "commit": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "app/diarize.cpp",
+      "git_blob": "a50596a09fbd64e8cbae16fd51ef34a8c87665cb",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/app/diarize.cpp"
+    },
+    {
+      "label": "src/asr/diar/diar_pipeline.h",
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "commit": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "src/asr/diar/diar_pipeline.h",
+      "git_blob": "70b24bcd254af145a1290c521ffe0b6894e3cf60",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/src/asr/diar/diar_pipeline.h"
+    },
+    {
+      "label": "src/asr/diar/diar_pipeline.cpp",
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "commit": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "src/asr/diar/diar_pipeline.cpp",
+      "git_blob": "4b3b11065b72f7396f9775ba31a48b596703c75c",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/src/asr/diar/diar_pipeline.cpp"
+    },
+    {
+      "label": "src/asr/diar/diarizer.cpp",
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "commit": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "src/asr/diar/diarizer.cpp",
+      "git_blob": "610812c872a507b847f609906e65b0a5cab6ec33",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/src/asr/diar/diarizer.cpp"
+    },
+    {
+      "label": "src/asr/diar/sortformer_model.cpp",
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "commit": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "src/asr/diar/sortformer_model.cpp",
+      "git_blob": "cf5323ee89049cd987e5b7dceec23140a5ad30c3",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/src/asr/diar/sortformer_model.cpp"
+    },
+    {
+      "label": "conversion/diarization.py",
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "commit": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "conversion/diarization.py",
+      "git_blob": "2f4d97ee50c9936cb76dcf43597204d348ccd6a6",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/conversion/diarization.py"
+    },
+    {
+      "label": "geometry",
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "commit": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "src/asr/diar/aosc_state.h",
+      "git_blob": "f0532efa22cdc14f3f39e0289d1c1b58caca0422",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/src/asr/diar/aosc_state.h"
+    },
+    {
+      "label": "c_abi",
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "commit": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "include/nemo_speech/diar.h",
+      "git_blob": "b9291e417cda28fb98cfe08816f4ed257800dc6e",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/include/nemo_speech/diar.h"
+    },
+    {
+      "label": "c_abi_implementation",
+      "repository": "NVIDIA/NeMo-Speech.cpp",
+      "commit": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+      "path": "src/asr/c_api.cpp",
+      "git_blob": "184d0cc1174e8e2d7005b1838239c132f0521458",
+      "url": "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/src/asr/c_api.cpp"
+    },
+    {
+      "label": "primary_subpixel_comparison",
+      "repository": "NVIDIA-NeMo/Speech",
+      "commit": "55271f7f2aa85bf7f3fc6b38c98fa1f7eefb8a39",
+      "path": "nemo/collections/asr/modules/sortformer_modules.py",
+      "git_blob": "6baa08bd9c07323b4b56786f321e9a07bae36978",
+      "url": "https://github.com/NVIDIA-NeMo/Speech/blob/55271f7f2aa85bf7f3fc6b38c98fa1f7eefb8a39/nemo/collections/asr/modules/sortformer_modules.py"
+    }
+  ],
+  "model_card_url": "https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/f667ed73aee57d40cc39428eb768b4fd87a0a29e/README.md",
+  "preparation_status": "ONE CONTROLLED COMPARISON AUTHORIZED FOR PREPARATION; ACTIVATION NOT_RUN"
+}

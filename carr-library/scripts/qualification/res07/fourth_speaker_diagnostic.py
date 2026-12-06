@@ -21,9 +21,39 @@ CASES = (
 )
 MODE = "streaming"
 PLAN = "comparison-plan.json"
+GEOMETRY_COMPARISON = "model-card-geometry"
+GEOMETRY_CASES = (
+    ("first-default", "first-half", "default"),
+    ("first-model-card", "first-half", "model-card-offline"),
+    ("second-default", "baseline", "default"),
+    ("second-model-card", "baseline", "model-card-offline"),
+)
+MODEL_CARD_SHA256 = "5fe88ca4020d2ee134f806a0a02c52c19855b73047bc2e6f25b9171e1abeebfd"
 
 
-def prepare(work, evidence, source_commit):
+def _comparison(comparison):
+    if comparison == "segmentation":
+        return (SCHEMA, CASES, dict(onset=0.5, offset=0.5, min_duration_on=0.1),
+                "Combined streaming segmentation change on two halves of one meeting")
+    if comparison == GEOMETRY_COMPARISON:
+        return ("res07-fourth-speaker-model-card-geometry/1", GEOMETRY_CASES,
+                dict(geometry=probe.GEOMETRY_PROFILES["model-card-offline"],
+                     baseline_geometry=probe.GEOMETRY_PROFILES["default"],
+                     unit="80ms encoder frames", model_card_sha256=MODEL_CARD_SHA256,
+                     model_card_revision=probe.MODEL_REVISION,
+                     left_context_origin="PRESERVED_BASELINE_NOT_SPECIFIED_BY_MODEL_CARD"),
+                "Model-card streaming geometry on both unchanged halves of one meeting")
+    raise ValueError("Unknown fixed diagnostic comparison.")
+
+
+def _options(comparison, profile):
+    if comparison == GEOMETRY_COMPARISON:
+        return probe.geometry_args(MODE, profile)
+    return probe.segmentation_args(MODE, profile)
+
+
+def prepare(work, evidence, source_commit, *, comparison="segmentation"):
+    schema, cases, intervention, _ = _comparison(comparison)
     work, evidence = Path(work).absolute(), Path(evidence).absolute()
     probe._ordinary(work.parent, directory=True)
     probe._ordinary(evidence.parent, directory=True)
@@ -37,13 +67,15 @@ def prepare(work, evidence, source_commit):
                                  fixture_name="first-half")
         source = probe.review_pack(seed, prepared["manifest_sha256"], source_commit,
                                    fixture_name="first-half")
-        plan = dict(schema=SCHEMA, source_commit=source_commit,
+        if comparison == GEOMETRY_COMPARISON:
+            probe._verify_asset(seed / "pack/licenses/model-card.md", sha256=MODEL_CARD_SHA256)
+        plan = dict(schema=schema, source_commit=source_commit,
             seed_manifest_sha256=prepared["manifest_sha256"], mode=MODE,
             defaults=probe.SEGMENTATION_DEFAULTS,
-            intervention=dict(onset=0.5, offset=0.5, min_duration_on=0.1),
+            intervention=intervention,
             quality_gate="NOT_DEFINED", acceptance="NOT_CERTIFIED", cases=[])
         executables = []
-        for name, fixture_name, profile in CASES:
+        for name, fixture_name, profile in cases:
             target, retained = work / name, evidence / name
             target.mkdir(mode=0o700)
             retained.mkdir(mode=0o700)
@@ -70,7 +102,7 @@ def prepare(work, evidence, source_commit):
             probe._json(retained / "pack-manifest.json", manifest)
             plan["cases"].append(dict(name=name, fixture=fixture_name, profile=profile,
                 manifest_sha256=manifest_sha,
-                options=probe.segmentation_args(MODE, profile)))
+                options=_options(comparison, profile)))
             executables.append(str(pack / probe.EXE))
         if probe.review_pack(seed, prepared["manifest_sha256"], source_commit,
                              fixture_name="first-half") != source:
@@ -81,7 +113,7 @@ def prepare(work, evidence, source_commit):
                     executable=executables[0], executables=executables)
     except BaseException as error:
         try:
-            probe._json(evidence / "prepare-failure.json", dict(schema=SCHEMA,
+            probe._json(evidence / "prepare-failure.json", dict(schema=schema,
                 source_commit=source_commit, status="FAIL", inference="NOT_RUN",
                 error_type=type(error).__name__, acceptance="NOT_CERTIFIED"))
         except Exception:
@@ -89,36 +121,38 @@ def prepare(work, evidence, source_commit):
         raise
 
 
-def _plan(work, manifest_sha256, source_commit):
+def _plan(work, manifest_sha256, source_commit, *, comparison="segmentation"):
+    schema, cases, intervention, _ = _comparison(comparison)
     actual, raw = probe.read_bound(work / PLAN, 65536, lambda: False, retain=True)
     if actual != manifest_sha256:
         raise ValueError("The predeclared diagnostic plan changed.")
     plan = json.loads(raw, object_pairs_hook=probe._unique)
     if (type(plan) is not dict or set(plan) != {"schema", "source_commit", "seed_manifest_sha256",
             "mode", "defaults", "intervention", "quality_gate", "acceptance", "cases"}
-            or plan.get("schema") != SCHEMA or plan.get("source_commit") != source_commit
+            or plan.get("schema") != schema or plan.get("source_commit") != source_commit
             or plan.get("mode") != MODE or plan.get("defaults") != probe.SEGMENTATION_DEFAULTS
-            or plan.get("intervention") != dict(onset=0.5, offset=0.5, min_duration_on=0.1)
+            or plan.get("intervention") != intervention
             or plan.get("quality_gate") != "NOT_DEFINED" or plan.get("acceptance") != "NOT_CERTIFIED"
-            or type(plan.get("cases")) is not list or len(plan["cases"]) != len(CASES)):
+            or type(plan.get("cases")) is not list or len(plan["cases"]) != len(cases)):
         raise ValueError("Require the fixed four-case public diagnostic plan.")
-    for row, (name, fixture, profile) in zip(plan["cases"], CASES):
+    for row, (name, fixture, profile) in zip(plan["cases"], cases):
         if (type(row) is not dict or set(row) != {"name", "fixture", "profile", "options", "manifest_sha256"}
                 or (row.get("name"), row.get("fixture"), row.get("profile"), row.get("options")) != (
-                name, fixture, profile, probe.segmentation_args(MODE, profile))):
+                name, fixture, profile, _options(comparison, profile))):
             raise ValueError("A diagnostic case differs from its predeclared arguments.")
     return plan
 
 
-def qualify(work, evidence, manifest_sha256, source_commit, firewall_rules):
+def qualify(work, evidence, manifest_sha256, source_commit, firewall_rules, *, comparison="segmentation"):
+    schema, cases, _, scope = _comparison(comparison)
     work, evidence = Path(work).absolute(), Path(evidence).absolute()
-    plan = _plan(work, manifest_sha256, source_commit)
-    if (type(firewall_rules) not in (list, tuple) or len(firewall_rules) != len(CASES)
+    plan = _plan(work, manifest_sha256, source_commit, comparison=comparison)
+    if (type(firewall_rules) not in (list, tuple) or len(firewall_rules) != len(cases)
             or any(type(rule) is not str or probe.re.fullmatch(r"RES07-Native-[0-9a-f]{32}", rule) is None
-                   for rule in firewall_rules) or len(set(firewall_rules)) != len(CASES)):
+                   for rule in firewall_rules) or len(set(firewall_rules)) != len(cases)):
         raise ValueError("Require four distinct task-owned firewall rule names.")
-    report = dict(schema=SCHEMA, source_commit=source_commit, manifest_sha256=manifest_sha256,
-        status="FAIL", scope="Combined streaming segmentation change on two halves of one meeting",
+    report = dict(schema=schema, source_commit=source_commit, manifest_sha256=manifest_sha256,
+        status="FAIL", scope=scope,
         quality_gate="NOT_DEFINED", acceptance="NOT_CERTIFIED", cases=[
             dict(name=row["name"], fixture=row["fixture"], profile=row["profile"],
                  status="NOT_RUN", report=row["name"] + "/report.json") for row in plan["cases"]])
@@ -129,7 +163,9 @@ def qualify(work, evidence, manifest_sha256, source_commit, firewall_rules):
             try:
                 observed = probe.qualify(work / row["name"], evidence / row["name"],
                     row["manifest_sha256"], source_commit, firewall_rules[index],
-                    inference_mode=MODE, segmentation_profile=row["profile"],
+                    inference_mode=MODE,
+                    segmentation_profile="default" if comparison == GEOMETRY_COMPARISON else row["profile"],
+                    geometry_profile=row["profile"] if comparison == GEOMETRY_COMPARISON else "default",
                     fixture_name=row["fixture"])
                 observation = json.loads((evidence / row["name"] /
                     "hypothesis.observation.json").read_text(encoding="utf-8"))
@@ -177,14 +213,16 @@ def main():
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--manifest-sha256")
     parser.add_argument("--firewall-rules", nargs=4)
+    parser.add_argument("--comparison", choices=("segmentation", GEOMETRY_COMPARISON),
+                        default="segmentation")
     args = parser.parse_args()
     if args.mode == "prepare":
-        result = prepare(args.work_dir, args.evidence_dir, args.source_commit)
+        result = prepare(args.work_dir, args.evidence_dir, args.source_commit, comparison=args.comparison)
     else:
         if not args.manifest_sha256:
             parser.error("--manifest-sha256 is required for qualification")
         result = qualify(args.work_dir, args.evidence_dir, args.manifest_sha256,
-                         args.source_commit, args.firewall_rules)
+                         args.source_commit, args.firewall_rules, comparison=args.comparison)
     print(json.dumps(result, ensure_ascii=True, allow_nan=False, sort_keys=True))
     return 0 if args.mode == "prepare" or result["status"] == "PASS" else 1
 
