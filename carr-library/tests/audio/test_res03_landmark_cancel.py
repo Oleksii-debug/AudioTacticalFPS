@@ -65,7 +65,7 @@ def test_capture_interrupts_during_catalog_iteration(monkeypatch, kind):
             walked.append(row)
             yield landmarks.Bookmark(row['id'], row['label'], landmarks.ReadingLocation(**row['location']), STAMP, STAMP)
     if kind == 'headings':
-        monkeypatch.setattr(landmarks, 'open_ebook', lambda *a, **k: dict(revision='revision',asset_sha256=DIGEST,chapters=chapters()))
+        monkeypatch.setattr(landmarks, 'open_ebook', lambda *a, **k: dict(workspace='workspace', edition_id='edition', revision='revision',asset_sha256=DIGEST,chapters=chapters()))
         ids = None
     else:
         monkeypatch.setattr(landmarks, 'ReadingState', lambda *a: SimpleNamespace(bookmarks=lambda *b, **kw: bookmarks()))
@@ -150,3 +150,62 @@ def test_bookmark_inventory_preserves_scope_order_and_cancels_after_read(tmp_pat
     with pytest.raises(InterruptedError, match='cancelled'):
         state.bookmarks('workspace', 'edition', cancelled=lambda: stopped)
     assert state.path.read_bytes() == before
+
+
+def _heading_inventory(snapshot):
+    return dict(workspace='workspace', edition_id='edition', revision='revision',
+                asset_sha256=DIGEST, chapters=deepcopy(snapshot['records']))
+
+
+@pytest.mark.parametrize('field', ['workspace', 'edition_id', 'revision', 'asset_sha256'])
+def test_heading_capture_rejects_mismatched_identity(monkeypatch, field):
+    source, snapshot = fixture('headings')
+    contents = _heading_inventory(snapshot)
+    contents[field] = 'wrong'
+    monkeypatch.setattr(landmarks, 'open_ebook', lambda *a, **k: contents)
+    monkeypatch.setattr(landmarks, 'entries', lambda *a, **k: pytest.fail('Must reject before review'))
+    with pytest.raises(ValueError, match='changed'):
+        landmarks.capture(None, source, 'headings')
+
+
+@pytest.mark.parametrize('identical', [True, False])
+def test_heading_capture_rejects_duplicate_ordinal(monkeypatch, identical):
+    source, snapshot = fixture('headings')
+    contents = _heading_inventory(snapshot)
+    duplicate = deepcopy(contents['chapters'][0])
+    if not identical:
+        duplicate['title'] = 'Неправильний розділ'
+    contents['chapters'].append(duplicate)
+    monkeypatch.setattr(landmarks, 'open_ebook', lambda *a, **k: contents)
+    monkeypatch.setattr(landmarks, 'entries', lambda *a, **k: pytest.fail('Must reject before review'))
+    with pytest.raises(ValueError, match='duplicate'):
+        landmarks.capture(None, source, 'headings')
+
+
+@pytest.mark.parametrize('stop', ['cancel', 'guard'])
+def test_heading_capture_honors_stop_after_io(monkeypatch, stop):
+    source, snapshot = fixture('headings')
+    contents = _heading_inventory(snapshot)
+    opened = []
+    def open_ebook(*a, **k):
+        opened.append(True)
+        contents['revision'] = 'stale'
+        return contents
+    def guard():
+        if stop == 'guard' and opened:
+            raise InterruptedError('guard')
+    monkeypatch.setattr(landmarks, 'open_ebook', open_ebook)
+    monkeypatch.setattr(landmarks, 'entries', lambda *a, **k: pytest.fail('Must stop before review'))
+    with pytest.raises(InterruptedError):
+        landmarks.capture(None, source, 'headings',
+                          cancelled=lambda: stop == 'cancel' and bool(opened), guard=guard)
+
+
+def test_heading_capture_preserves_valid_metadata(monkeypatch):
+    source, snapshot = fixture('headings')
+    contents = _heading_inventory(snapshot)
+    before = deepcopy(contents)
+    monkeypatch.setattr(landmarks, 'open_ebook', lambda *a, **k: contents)
+    result = landmarks.capture(None, source, 'headings')
+    assert result == snapshot and contents == before
+    assert landmarks.entries(source, result)[-1]['start'] == 245
