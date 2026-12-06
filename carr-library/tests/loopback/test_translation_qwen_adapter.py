@@ -111,7 +111,7 @@ def test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source(lo
     document = capture_text(original, markdown=True)
     identity = submit(local, original, structure=document)
     initial = local.service.jobs.load(identity)
-    assert initial['schema'] == 'carr-translation-job/7'
+    assert initial['schema'] == 'carr-translation-job/8'
     parts, mask = job_parts(initial)
     assert ''.join(parts) == original and sum(mask) > 2
     assert initial['approval']['mode'] == 'LOCAL_ONLY' and initial['approval']['budget_micros'] == 0
@@ -385,7 +385,7 @@ def test_versioned_qwen_checkpoint_keeps_legacy_receipts_and_new_identifier_boun
 
     new_identity = create_job()
     new = local.service.jobs.load(new_identity)
-    assert new['schema'] == 'carr-translation-job/7'
+    assert new['schema'] == 'carr-translation-job/8'
     new_parts, new_mask = job_parts(new)
     assert new_parts == qwen.split_text(original)
     assert any('QX-17' in part for part in new_parts)
@@ -466,9 +466,9 @@ def test_long_exact_whitespace_receipt_survives_reopen_and_export(
     assert sum(c[0] == 'POST' for c in local.state.calls) == 2
 
 @pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
-@pytest.mark.parametrize('historical', [False, True], ids=['current-v7', 'historical-v6'])
+@pytest.mark.parametrize('policy', ['v8', 'v7-url', 'v7-id', 'v6'])
 def test_qwen_url_boundaries_keep_approved_receipts_on_resume(
-        local, tmp_path, monkeypatch, source, target, historical):
+        local, tmp_path, monkeypatch, source, target, policy):
     from carr_library.assistant import translation as service_module
     from carr_library.assistant import translation_state as state_module
 
@@ -484,22 +484,36 @@ def test_qwen_url_boundaries_keep_approved_receipts_on_resume(
         return local.service.submit(local.profile, original, source, target,
                                     approval=permit, structure=document)
 
-    if historical:
+    historical = policy in ('v6', 'v7-id')
+    selected_splitter = qwen.identifier_split_text if historical else qwen.split_text
+    expected_schema = {'v6': 'carr-translation-job/6', 'v7-id': 'carr-translation-job/7',
+                       'v7-url': 'carr-translation-job/7', 'v8': 'carr-translation-job/8'}[policy]
+    if policy != 'v8':
         with monkeypatch.context() as legacy:
-            legacy.setattr(service_module, 'QWEN_SCHEMA', state_module.QWEN_IDENTIFIER_SCHEMA)
+            legacy.setattr(service_module, 'QWEN_SCHEMA', expected_schema)
             legacy.setattr(service_module, 'profile_splitter',
-                           lambda provider, **kwargs: state_module.profile_splitter(
-                               provider, schema=state_module.QWEN_IDENTIFIER_SCHEMA))
+                           lambda provider, **kwargs: selected_splitter)
             identity = create_job()
     else:
         identity = create_job()
 
     initial = local.service.jobs.load(identity)
-    assert initial['schema'] == ('carr-translation-job/6' if historical else 'carr-translation-job/7')
+    assert initial['schema'] == expected_schema
     parts, mask = job_parts(initial)
-    assert parts == (qwen.identifier_split_text(original) if historical else qwen.split_text(original))
+    assert parts == selected_splitter(original)
     assert ''.join(parts) == original
     assert (sum(part.count(url) for part in parts) == 1) is not historical
+    if policy.startswith('v7'):
+        before = list(local.state.calls)
+        tampered = deepcopy(initial)
+        tampered['approval']['request_hashes'][0] = '0' * 64
+        with pytest.raises(ValueError):
+            validate_translation_job(tampered)
+        tampered = deepcopy(initial)
+        tampered['allocations'][0] = 1
+        with pytest.raises(ValueError):
+            validate_translation_job(tampered)
+        assert local.state.calls == before
     assert initial['approval']['max_calls'] == sum(mask)
     assert initial['approval']['budget_micros'] == 0
     stopped = Event()

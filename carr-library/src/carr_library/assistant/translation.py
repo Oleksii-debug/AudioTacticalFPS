@@ -17,7 +17,7 @@ from .models import canonical, local_path
 from .state import now, read_json, regular
 from .translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, LOCAL_SCHEMA, MAX_CACHE_BYTES,
-    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, profile_splitter,
+    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, profile_splitter, job_splitter,
     MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job,
     allocations, approval_from_dict, rendered_translation, split_text, text_hash, validate_language_cache,
     translation_chunk_boundaries)
@@ -518,7 +518,7 @@ class TranslationService:
                         'translated.txt': translated, 'original.txt': job['source_text'], 'bilingual.txt': bilingual}
             if job.get('structure') is not None:
                 payloads.update(export_structure(job['structure'], job['receipts'], cancelled=cancelled,
-                    splitter=profile_splitter(job['profile']['provider'], schema=job['schema']),
+                    splitter=job_splitter(job),
                     source_language=job['source_language'], target_language=job['target_language']))
             hashes, sizes = {}, {}
             for name, value in payloads.items():

@@ -38,8 +38,12 @@ STRUCTURED_SCHEMA = 'carr-translation-job/3'
 LOCAL_SCHEMA = 'carr-translation-job/4'
 QWEN_LEGACY_SCHEMA = 'carr-translation-job/5'
 QWEN_IDENTIFIER_SCHEMA = 'carr-translation-job/6'
-QWEN_SCHEMA = 'carr-translation-job/7'
-QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, QWEN_IDENTIFIER_SCHEMA, QWEN_SCHEMA)
+# The two published branches assigned /7 to different Qwen boundary policies.
+# New URL-aware jobs use the canonical /8 version. Historical /7 jobs must
+# resolve their policy against the immutable ordered approval inventory.
+QWEN_SHARED_SCHEMA = 'carr-translation-job/7'
+QWEN_SCHEMA = 'carr-translation-job/8'
+QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, QWEN_IDENTIFIER_SCHEMA, QWEN_SHARED_SCHEMA, QWEN_SCHEMA)
 LOCAL_CACHE_SCHEMA = 'carr-translation-languages/3'
 QWEN_CACHE_SCHEMA = 'carr-translation-languages/4'
 ADVANCED_CACHE_SCHEMA = 'carr-translation-languages/2'
@@ -102,10 +106,8 @@ def is_advanced_job(value):
 
 def job_parts(value):
     from .translation_structure import parts_and_mask
-    profile = value.get('profile')
     return parts_and_mask(value['source_text'], value.get('structure'),
-                          splitter=profile_splitter(profile.get('provider') if type(profile) is dict else None,
-                                                    schema=value.get('schema')))
+                          splitter=job_splitter(value))
 
 
 def translation_chunk_boundaries(value, *, cancelled=lambda: False):
@@ -116,7 +118,7 @@ def translation_chunk_boundaries(value, *, cancelled=lambda: False):
     boundaries = set()
     document = value.get('structure')
     if document is not None:
-        splitter = profile_splitter(value['profile']['provider'], schema=value['schema'])
+        splitter = job_splitter(value)
         cursor = 0
         for index, item in enumerate(document['documents']):
             if cancelled():
@@ -153,12 +155,59 @@ def profile_splitter(provider, *, schema=None):
             return legacy_split_text
         if schema == QWEN_IDENTIFIER_SCHEMA:
             return identifier_split_text
-        if schema not in (None, QWEN_SCHEMA):
+        if schema not in (None, QWEN_SHARED_SCHEMA, QWEN_SCHEMA):
             raise ValueError('The selected Qwen checkpoint version is not supported.')
         return qwen_split_text
     return None
 
 
+
+
+def job_splitter(value):
+    """Select a saved policy without changing a checkpoint or its approval."""
+    profile = value.get('profile')
+    provider = profile.get('provider') if type(profile) is dict else None
+    if provider == QWEN_TRANSLATION_PROVIDER and value.get('schema') == QWEN_SHARED_SCHEMA:
+        return _shared_qwen_splitter(value)
+    return profile_splitter(provider, schema=value.get('schema'))
+
+
+def _shared_qwen_splitter(value):
+    # The canonical /7 writer used identifier-only boundaries, while the
+    # handoff /7 writer used URL-aware boundaries. The version and provider
+    # alone cannot tell them apart. Only the exact saved approval can.
+    from .translation_qwen import identifier_split_text, split_text as qwen_split_text
+    from .translation_structure import parts_and_mask
+    profile = ProviderProfile.from_dict(value['profile'])
+    approval = approval_from_dict(value['approval'])
+    if (approval.job_id != value['id'] or approval.profile_fingerprint != profile.fingerprint
+            or approval.mode != 'LOCAL_ONLY' or approval.allow_loopback is not True
+            or approval.budget_micros != 0):
+        raise ValueError('Historical Qwen checkpoint approval identity changed.')
+    matches = []
+    for splitter in (identifier_split_text, qwen_split_text):
+        try:
+            parts, mask = parts_and_mask(value['source_text'], value.get('structure'),
+                                         splitter=splitter)
+            fingerprints = tuple(translation_request(
+                profile, part, value['source_language'], value['target_language'],
+                glossary='').fingerprint(profile) for part, remote in zip(parts, mask) if remote)
+            reservations = allocations(parts, 0, mask=mask)
+        except ValueError:
+            continue
+        if (fingerprints != approval.request_hashes or len(fingerprints) != approval.max_calls
+                or reservations != value['allocations']):
+            continue
+        receipts = value['receipts']
+        if (type(receipts) is not list or len(receipts) > len(parts)
+                or any(type(row) is not dict or row.get('source_sha256') != text_hash(part)
+                       for row, part in zip(receipts, parts))):
+            continue
+        matches.append((splitter, parts, mask))
+    if not matches or any(row[1:] != matches[0][1:] for row in matches):
+        raise ValueError('Historical Qwen checkpoint has no unique approved boundary inventory.')
+    # Equivalent policies are safe only when *all* parts and masks agree.
+    return matches[-1][0]
 
 
 def _hash(value):
