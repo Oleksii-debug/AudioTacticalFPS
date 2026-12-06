@@ -44,7 +44,8 @@ def _music_device_allowance(limits, devices):
     return gpu, capacity
 
 
-def generation_request(seconds, root, limits, *, music_device=None, sound_cue=None, resume_pcm_bytes=0):
+def generation_request(seconds, root, limits, *, music_device=None, sound_cue=None, resume_pcm_bytes=0,
+                       resume_engine=None):
     import math
 
     if type(seconds) not in (float, int) or not 0 < seconds <= 1e12 or not math.isfinite(seconds):
@@ -53,12 +54,15 @@ def generation_request(seconds, root, limits, *, music_device=None, sound_cue=No
         raise ResourceUnavailable('Configure a positive declared memory allowance before generating audio.')
     gpu, capacity = _music_device_allowance(limits, () if music_device is None else (music_device,))
     # Credit at most one PCM copy, leaving the other three copies and the
-    # original scratch allowance. Only locked independent music resume routes
-    # supply credit, and they refuse to regenerate a credited chunk.
+    # original scratch allowance. Neural routes identify their engine explicitly;
+    # CPU/GPU admission is unchanged. The renderer refuses to regenerate credit.
     if (type(resume_pcm_bytes) is not int or resume_pcm_bytes < 0
             or resume_pcm_bytes % 2 or resume_pcm_bytes > round(seconds * 48000) * 2
-            or (resume_pcm_bytes and (sound_cue is not None or music_device is not None))):
-        raise ValueError('Invalid independent music resume disk credit.')
+            or (resume_engine is not None and (resume_engine not in ('musicgen', 'ace-step')
+                or music_device not in ('cpu', 'cuda') or sound_cue is not None))
+            or (resume_pcm_bytes and (sound_cue is not None
+                or (music_device is not None and resume_engine is None)))):
+        raise ValueError('Invalid music resume disk credit.')
     if sound_cue is None:
         disk = math.ceil(seconds * 48000 * 2 * 4) + 32 * MIB - resume_pcm_bytes
     else:
