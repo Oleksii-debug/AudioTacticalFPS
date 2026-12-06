@@ -56,34 +56,58 @@ def pcm_receipt(excerpt, text, expected, language):
                 wav_sha256=before, frames=frames, sample_rate=rate, channels=channels)
 
 
+def source_fingerprints(product, commit, files):
+    """Bind imported source bytes to Git, independent of index visibility flags.
+
+    Permit a normal CRLF checkout of LF source, but record its actual bytes.
+    This is a local qualification check, not a sandbox for untrusted Python.
+    """
+    result = {}
+    for file, name in files:
+        require(Path(file).resolve(strict=True) == product / name, 'Wrong module: ' + name)
+        try:
+            committed = subprocess.check_output(
+                ['git', '--no-replace-objects', 'cat-file', 'blob', commit + ':./' + name],
+                cwd=product, timeout=10, stderr=subprocess.DEVNULL)
+        except subprocess.CalledProcessError as exc:
+            raise AssertionError('Untracked source: ' + name) from exc
+        path = product / name
+        require(path.stat().st_size <= 2 * len(committed), 'Source bytes differ: ' + name)
+        actual = path.read_bytes()
+        require(actual == committed or (b'\r\n' not in committed
+                    and actual.replace(b'\r\n', b'\n') == committed), 'Source bytes differ: ' + name)
+        result[name] = hashlib.sha256(actual).hexdigest()
+    return result
+
+
 def run(args):
     from carr_library import application, runtime_settings
-    from carr_library.audio import engines, sapi4
-    from carr_library.audio.model_manifest import LocalModelManifest
+    from carr_library.audio import engines, model_manifest, sapi4
     from carr_library.reader import live_speech, reading_desk, reading_state
-    from res02_piper_reader_probe import ReaderAuthority
+    import res02_piper_reader_probe as piper_probe
 
     product = args.product.resolve(strict=True)
-    source = (product / 'src/carr_library').resolve(strict=True)
     commit = subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'],
                                      cwd=product, text=True, timeout=10).strip()
     require(commit == args.source_commit, 'Wrong source commit.')
     subprocess.run(['git', '--no-replace-objects', 'diff', '--exit-code', 'HEAD', '--', 'src',
                     'scripts/res02_sapi4_reader_probe.py', 'scripts/res02_piper_reader_probe.py'],
                    cwd=product, check=True, timeout=30, stdout=subprocess.DEVNULL)
-    require(Path(__file__).resolve() == product / 'scripts/res02_sapi4_reader_probe.py', 'Wrong probe source.')
-    for module, name in ((application, 'application.py'), (runtime_settings, 'runtime_settings.py'),
-                         (engines, 'audio/engines.py'), (sapi4, 'audio/sapi4.py'),
-                         (live_speech, 'reader/live_speech.py'), (reading_desk, 'reader/reading_desk.py'),
-                         (reading_state, 'reader/reading_state.py')):
-        require(Path(module.__file__).resolve() == (source / name).resolve(strict=True), 'Wrong module: ' + name)
+    modules = ((application, 'application.py'), (runtime_settings, 'runtime_settings.py'),
+               (engines, 'audio/engines.py'), (model_manifest, 'audio/model_manifest.py'),
+               (sapi4, 'audio/sapi4.py'), (live_speech, 'reader/live_speech.py'),
+               (reading_desk, 'reader/reading_desk.py'), (reading_state, 'reader/reading_state.py'))
+    files = [(module.__file__, 'src/carr_library/' + name) for module, name in modules]
+    files.extend(((__file__, 'scripts/res02_sapi4_reader_probe.py'),
+                  (piper_probe.__file__, 'scripts/res02_piper_reader_probe.py')))
+    source_sha256 = source_fingerprints(product, commit, files)
     output = args.output.resolve()
     manifest_path = args.manifest.resolve(strict=True)
     require(not output.is_relative_to(product.parent) and not manifest_path.is_relative_to(product.parent),
             'Keep the machine-local manifest and receipt outside the checkout.')
     require(not args.output.exists() and not args.output.is_symlink() and output.parent.is_dir(),
             'Choose a new receipt path in an existing local directory.')
-    manifest = LocalModelManifest.load(manifest_path, engine='sapi4')
+    manifest = model_manifest.LocalModelManifest.load(manifest_path, engine='sapi4')
     first, second = SAMPLES[args.language.lower().split('-')[0]]
     text = first + '\r\n' + second
     raw = text.encode('utf-8')
@@ -119,7 +143,7 @@ def run(args):
         bookmark = state.add_bookmark(page.location, 'Synthetic bookmark')
 
         def session_for(selected, start=0):
-            authority = ReaderAuthority(lambda: (app, desk, page))
+            authority = piper_probe.ReaderAuthority(lambda: (app, desk, page))
             authority.validate_source()
             return live_speech.SpeechSession(app.root, text, selected,
                 live_speech.SpeechSelection(start, len(text)), location=page.location,
@@ -183,8 +207,9 @@ def run(args):
         finally:
             session.close()
         require(retained.read_bytes() == raw, 'Reader changed the retained original.')
+    require(source_fingerprints(product, commit, files) == source_sha256, 'Source changed during qualification.')
     result = dict(schema='res02-sapi4-reader/1', status='PASS', source_commit=commit,
-                  manifest_sha256=manifest.manifest_sha256, engine='sapi4',
+                  source_sha256=source_sha256, manifest_sha256=manifest.manifest_sha256, engine='sapi4',
                   voice_id=voice.id, voice_name=voice.name, language=args.language, records=cases,
                   original_sha256=hashlib.sha256(raw).hexdigest(), bookmark='PASS', resume='PASS',
                   actual_inference='SAPI 4 registered adapter', completion='explicit test acknowledgement',
