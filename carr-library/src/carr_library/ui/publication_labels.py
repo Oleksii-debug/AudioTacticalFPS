@@ -98,3 +98,34 @@ _STATE_UK = {
 
 def publication_state(language, value):
     return _STATE_UK.get(value, value) if language == 'uk' else value
+
+# These labels are presentation-only. Never translate source identifiers,
+# measured values, or future unknown provenance values.
+_MAPPING_FIELDS_UK = {
+    'kind': 'Тип інтервалу',
+    'source_ref': 'Посилання на джерело',
+    'source_start': 'Початок у джерелі',
+    'source_end': 'Кінець у джерелі',
+    'start': 'Початок аудіо',
+    'end': 'Кінець аудіо',
+    'sample_rate': 'Частота дискретизації',
+}
+
+
+def publication_mapping(language, row):
+    fields = ('kind', 'source_ref', 'source_start', 'source_end', 'start', 'end', 'sample_rate')
+    labels = _MAPPING_FIELDS_UK if language == 'uk' else {}
+    return '\n'.join(labels.get(key, key) + ': ' + str(row[key])[:2000]
+                     for key in fields if key in row)
+
+
+def publication_interval_caption(language, number, item):
+    unit = 'с' if language == 'uk' else 's'
+    return f"{number}. {item['kind']} — {item['start']:.3f} {unit}"
+
+
+def publication_number(language, value):
+    """Accept the decimal separator advertised by the Ukrainian controls."""
+    if language == 'uk' and value.count(',') == 1 and '.' not in value:
+        value = value.replace(',', '.')
+    return float(value)
