@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Restore and execute one explicitly elected source/owner preparation.
+"""INACTIVE historical-f8bb template: read-only source/owner preparation.
 
 This recovery job never changes a canonical source/owner ref, starts a producer,
 or grants Windows acceptance. Existing reviewed programs retain all checks.
@@ -133,10 +133,6 @@ class Recovery:
                 "A genuine recovery run ID is required for isolated names")
         require(self.run_attempt == "1", "This preparatory job has no automatic rerun")
         self.candidate_ref = "resonance/b0db-cloud-owner-control-candidate-f8bb-" + self.run_id
-        self.docs_ref = "docs/b0db-f8bb-cloud-proof-" + self.run_id
-        self.handoff_ref = "docs/b0db-f8bb-cloud-controls-" + self.run_id
-        self.created_docs_trees = set()
-        self.created_docs_commits = set()
         api_directory = self.evidence / "api"
         self.api_sequence = max((int(path.stem) for path in api_directory.glob("[0-9][0-9][0-9].json")), default=0)
         self.summary = {
@@ -148,7 +144,7 @@ class Recovery:
             "producer_workflow_id": None, "producer_job_id": None,
             "owner_activation": "NOT_PERFORMED", "source_ref_mutation": "NOT_PERFORMED",
             "windows_acceptance": "NOT_GRANTED", "phase": args.phase, "status": "RUNNING",
-            "candidate_ref": self.candidate_ref, "docs_ref": self.docs_ref,
+            "candidate_ref": self.candidate_ref, "git_api_mutations": 0,
         }
         self.generator = self.work / "composition/res08-probe-continuation/prepare_res08_probe_successor.py"
         self.assembler = self.generator.with_name("assemble_res08_probe_packet.py")
@@ -158,52 +154,27 @@ class Recovery:
         self.tools = self.work / "tools"
         self.template_root = self.work / "templates"
 
-    def api(self, method, endpoint, payload=None):
+    def api(self, endpoint):
         require(not endpoint.startswith("/") and ".." not in endpoint
                 and "://" not in endpoint, "Only this repository API is admitted")
-        if method != "GET":
-            require(method == "POST" and endpoint in
-                    ("git/blobs", "git/trees", "git/commits", "git/refs"),
-                    "No API mutation outside new Git objects and new refs")
-            if endpoint == "git/trees":
-                prefix = "docs/release/evidence/2026-12-06-f8bb-cloud-recovery/"
-                require(payload["base_tree"] == self.pins["source_tree"] and payload["tree"]
-                        and all(row["path"].startswith(prefix)
-                                and row["mode"] == "100644" and row["type"] == "blob"
-                                for row in payload["tree"]),
-                        "The Actions token may write only this run's docs handoff/evidence")
-            if endpoint == "git/commits":
-                require(payload["parents"] == [self.pins["source"]]
-                        and payload["tree"] in self.created_docs_trees,
-                        "The Actions token may commit only its own docs-only tree")
-            if endpoint == "git/refs":
-                require(payload["ref"] in ("refs/heads/" + self.handoff_ref,
-                                          "refs/heads/" + self.docs_ref)
-                        and payload["sha"] in self.created_docs_commits,
-                        "The Actions token cannot publish owner/control/canonical refs")
         token = os.environ.get("GITHUB_TOKEN")
-        require(token, "The standard contents-write GITHUB_TOKEN is required")
+        require(token, "The standard contents-read GITHUB_TOKEN is required")
         headers = {"Authorization": "Bearer " + token,
                    "Accept": "application/vnd.github+json",
-                   "Content-Type": "application/json",
                    "X-GitHub-Api-Version": "2022-11-28",
-                   "User-Agent": "resonance-isolated-f8bb-preparation"}
-        data = None if payload is None else json.dumps(payload).encode("utf-8")
-        request = urllib.request.Request(API_ROOT + endpoint, data=data, headers=headers, method=method)
+                   "User-Agent": "resonance-readonly-source-preparation"}
+        # There is no request body or mutation-method parameter in this job.
+        request = urllib.request.Request(API_ROOT + endpoint, headers=headers, method="GET")
         self.api_sequence += 1
-        record = {"method": method, "endpoint": endpoint, "started_at_utc": now()}
+        record = {"method": "GET", "endpoint": endpoint, "started_at_utc": now()}
         try:
             with urllib.request.urlopen(request, timeout=90) as response:
                 raw = response.read(64 * 1024 * 1024 + 1)
                 require(len(raw) <= 64 * 1024 * 1024, "Unexpected API response size")
                 result = json.loads(raw)
                 record.update(status=response.status, bytes=len(raw), sha256=sha(raw))
-                if method == "POST" or endpoint.startswith(("git/commits/", "git/ref/")):
+                if endpoint.startswith(("git/commits/", "git/ref/")):
                     record["response"] = result
-                if method == "POST" and endpoint == "git/trees":
-                    self.created_docs_trees.add(result["sha"])
-                if method == "POST" and endpoint == "git/commits":
-                    self.created_docs_commits.add(result["sha"])
                 return result
         except Exception as exc:
             record["error"] = type(exc).__name__ + ": " + str(exc)
@@ -212,7 +183,7 @@ class Recovery:
             save(self.evidence / "api" / ("%03d.json" % self.api_sequence), record)
 
     def get_blob(self, oid):
-        value = self.api("GET", "git/blobs/" + oid)
+        value = self.api("git/blobs/" + oid)
         require(value["sha"] == oid and value["encoding"] == "base64", "Git blob response identity differs")
         raw = base64.b64decode(value["content"], validate=False)
         require(len(raw) == value["size"] and blob(raw) == oid, "Git blob raw identity differs")
@@ -222,7 +193,7 @@ class Recovery:
         actual = {}
         for name, expected in ((self.pins["source_ref"], self.pins["source"]),
                                (self.pins["owner_ref"], self.pins["previous_owner"])):
-            result = self.api("GET", "git/ref/heads/" + urllib.parse.quote(name, safe="/"))
+            result = self.api("git/ref/heads/" + urllib.parse.quote(name, safe="/"))
             require(result["object"]["type"] == "commit" and result["object"]["sha"] == expected,
                     "The elected canonical source/owner moved; this recovery must stop")
             actual[name] = expected
@@ -543,10 +514,9 @@ class Recovery:
               "numpy": metadata.version("numpy"), "rapidfuzz": metadata.version("rapidfuzz"),
               "project_installed": False, "wx_installed": False, "test_execution": "NOT_RUN"})
 
-    def publish_candidate(self):
-        # The Actions token never writes a real workflow path. It publishes only
-        # exact raw controls in docs. Root's existing authorized connector creates
-        # O; this same job admits it by independent actual Git API readback.
+    def prepared_control_handoff(self):
+        # Describe actual generated bytes for the intermediate artifact.
+        # Root publishes O through its existing connector; this job only reads it.
         self.guards()
         entries = self.source_map()
         generated = read(self.controls / "preparation-receipt.json")
@@ -577,64 +547,31 @@ class Recovery:
             "source": self.pins["source"], "source_tree": self.pins["source_tree"],
             "product_tree": self.pins["product_tree"], "expected_producer_tree": expected_tree,
             "required_sole_parent": self.pins["source"], "producer_commit": None,
-            "candidate_ref": self.candidate_ref, "handoff_ref": self.handoff_ref,
+            "candidate_ref": self.candidate_ref,
+            "prepared_artifact_name": "b0db-f8bb-prepared-controls-" + self.run_id,
             "preparatory_run_id": self.run_id, "controls": generated["controls"],
             "source_files": 6132, "unchanged_source_leaves": 6129,
             "source_map_sha256": generator.canonical_digest([[p, entries[p]] for p in sorted(entries)]),
             "actual_collection": self.summary["actual_collection"],
             "actual_collection_join": read(self.packet / "collection-join.json"),
             "owner_activation": "NOT_PERFORMED",
-            "actions_token_scope": "DOCS_ONLY_NO_WORKFLOW_FILE_OR_OWNER_REF_WRITES",
+            "actions_token_scope": "READ_ONLY_NO_GIT_API_MUTATIONS",
         }
-        save(self.evidence / "producer-handoff.json", handoff)
-        self.archive()
-        prefix = "docs/release/evidence/2026-12-06-f8bb-cloud-recovery/run-" + self.run_id + "-handoff/"
-        raw_files = {
-            "producer-handoff.json": json_bytes(handoff),
-            "preparation-receipt.json": (self.controls / "preparation-receipt.json").read_bytes(),
-            "retained-originals.tar.gz": (self.publication / "retained-originals.tar.gz").read_bytes(),
-            "retained-originals-manifest.json": (self.publication / "retained-originals-manifest.json").read_bytes(),
-        }
-        raw_files.update({"controls/" + path: raw for path, raw in control_raw.items()})
-        changes, docs_entries = [], dict(entries)
-        for name, raw in raw_files.items():
-            value = self.api("POST", "git/blobs",
-                             {"content": base64.b64encode(raw).decode("ascii"), "encoding": "base64"})
-            require(value["sha"] == blob(raw), "Docs handoff raw Git identity differs")
-            require(self.get_blob(value["sha"]) == raw, "Docs handoff primary raw readback differs")
-            path = prefix + name
-            docs_entries[path] = value["sha"]
-            changes.append({"path": path, "mode": "100644", "type": "blob", "sha": value["sha"]})
-        docs_tree = self.api("POST", "git/trees",
-                            {"base_tree": self.pins["source_tree"], "tree": changes})["sha"]
-        actual_docs = self.api("GET", "git/trees/" + docs_tree + "?recursive=1")
-        require(not actual_docs.get("truncated")
-                and {row["path"]: row["sha"] for row in actual_docs["tree"] if row["type"] == "blob"} == docs_entries,
-                "Docs handoff changed source bytes")
-        docs_commit = self.api("POST", "git/commits", {
-            "message": "Hand off exact generated f8bb controls; connector publication required",
-            "tree": docs_tree, "parents": [self.pins["source"]],
-        })["sha"]
-        docs_metadata = self.api("GET", "git/commits/" + docs_commit)
-        require(docs_metadata["tree"]["sha"] == docs_tree
-                and [row["sha"] for row in docs_metadata["parents"]] == [self.pins["source"]],
-                "Docs handoff commit identity differs")
-        self.guards()
-        ref = self.api("POST", "git/refs",
-                       {"ref": "refs/heads/" + self.handoff_ref, "sha": docs_commit})
-        require(ref["object"]["sha"] == docs_commit, "Docs handoff ref differs")
-        handoff_receipt = {"commit": docs_commit, "tree": docs_tree, "ref": self.handoff_ref,
-                           "prefix": prefix, "candidate_ref": self.candidate_ref,
-                           "expected_producer_tree": expected_tree,
-                           "controls": {path: blob(raw) for path, raw in control_raw.items()},
-                           "published_at_utc": now()}
-        save(self.evidence / "producer-handoff-publication.json", handoff_receipt)
-        print(json.dumps({"ROOT_CONNECTOR_HANDOFF_READY": handoff_receipt}), flush=True)
+        return handoff, entries, expected, control_raw
+
+    def admit_candidate(self):
+        handoff, entries, expected, control_raw = self.prepared_control_handoff()
+        require(read(self.evidence / "producer-handoff.json") == handoff,
+                "The uploaded current-source control handoff changed")
+        expected_tree = handoff["expected_producer_tree"]
+        print(json.dumps({"WAITING_FOR_ROOT_CONNECTOR": {
+            "candidate_ref": self.candidate_ref, "source": self.pins["source"],
+            "expected_producer_tree": expected_tree, "timeout_seconds": 900}}), flush=True)
         deadline = time.monotonic() + 900
         producer = None
         while time.monotonic() < deadline:
             try:
-                actual_ref = self.api("GET", "git/ref/heads/" + urllib.parse.quote(self.candidate_ref, safe="/"))
+                actual_ref = self.api("git/ref/heads/" + urllib.parse.quote(self.candidate_ref, safe="/"))
             except urllib.error.HTTPError as exc:
                 if exc.code != 404:
                     raise
@@ -645,11 +582,11 @@ class Recovery:
             break
         require(producer is not None, "Root connector handoff timed out; originals retained, no proof executed")
         self.guards()
-        metadata = self.api("GET", "git/commits/" + producer)
+        metadata = self.api("git/commits/" + producer)
         require(metadata["tree"]["sha"] == expected_tree
                 and [row["sha"] for row in metadata["parents"]] == [self.pins["source"]],
                 "The actual inactive producer does not match the generated sole-child tree")
-        actual_tree = self.api("GET", "git/trees/" + expected_tree + "?recursive=1")
+        actual_tree = self.api("git/trees/" + expected_tree + "?recursive=1")
         require(not actual_tree.get("truncated"), "Actual producer tree was truncated")
         leaves = {row["path"]: row["sha"] for row in actual_tree["tree"] if row["type"] == "blob"}
         require(leaves == expected and len(leaves) == 6132
@@ -725,13 +662,13 @@ class Recovery:
                     safe_name(relative.as_posix())
                     write(self.evidence / "freezer-originals" / relative, path.read_bytes(), replace=True)
 
-    def execute(self):
+    def collect(self):
         prepared = read(self.work / "prepare-receipt.json")
         require(prepared["status"] == "PREPARED_NO_COLLECTION_OR_PROOF_EXECUTED"
                 and prepared["source"] == self.pins["source"]
                 and prepared["preparatory_run_id"] == self.run_id, "Prepared recovery identity differs")
-        require(not (self.work / "execute-started.json").exists(), "Execution was already attempted")
-        save(self.work / "execute-started.json", self.summary)
+        require(not (self.work / "collect-started.json").exists(), "Collection was already attempted")
+        save(self.work / "collect-started.json", self.summary)
         self.guards()
         self.source_map()
         require(sha(self.generator.read_bytes()) == self.pins["generator_after"]
@@ -766,7 +703,29 @@ class Recovery:
             "--review", self.packet / "reviewed-source-manifest.json",
             "--expected-source", self.pins["source"], "--output", self.controls,
         ], clean=True)
-        producer, tree = self.publish_candidate()
+        handoff, _, _, _ = self.prepared_control_handoff()
+        save(self.evidence / "producer-handoff.json", handoff)
+        self.summary.update(status="COLLECTION_JOINED_AND_CONTROLS_READY",
+                            prepared_artifact_name=handoff["prepared_artifact_name"],
+                            expected_producer_tree=handoff["expected_producer_tree"],
+                            completed_at_utc=now())
+        save(self.work / "collection-preparation-receipt.json", self.summary)
+        save(self.evidence / "collection-preparation-receipt.json", self.summary)
+        print(json.dumps({"PREPARED_CONTROLS_ARTIFACT_READY": handoff}), flush=True)
+
+    def prove(self):
+        prepared = read(self.work / "collection-preparation-receipt.json")
+        require(prepared["status"] == "COLLECTION_JOINED_AND_CONTROLS_READY"
+                and prepared["source"] == self.pins["source"]
+                and prepared["preparatory_run_id"] == self.run_id,
+                "The same job's actual collected control preparation is required")
+        require(not (self.work / "prove-started.json").exists(), "Proof was already attempted")
+        save(self.work / "prove-started.json", self.summary)
+        self.summary["actual_collection"] = prepared["actual_collection"]
+        require(sha(self.generator.read_bytes()) == self.pins["generator_after"]
+                and sha(self.assembler.read_bytes()) == self.pins["assembler_after"],
+                "Prepared reviewed programs changed")
+        producer, tree = self.admit_candidate()
         proof_driver = self.bind_proof(producer, tree)
         proof = self.work / "actual-proof"
         require(not proof.exists(), "Use a fresh genuine proof directory")
@@ -873,62 +832,10 @@ class Recovery:
                   "phase": self.summary["phase"], "status": self.summary["status"]}, replace=True)
         return manifest
 
-    def publish_originals(self):
-        # Called only after final raw outputs are sealed. It never advances an
-        # existing ref and cannot dispatch any workflow or mutate canonical refs.
-        files = ("retained-originals.tar.gz", "retained-originals-manifest.json", "recovery-summary.json")
-        prefix = "docs/release/evidence/2026-12-06-f8bb-cloud-recovery/run-" + self.run_id + "/"
-        changes = []
-        expected_blobs = {}
-        receipt = {"source": self.pins["source"], "ref": self.docs_ref,
-                   "archive_sha256": sha((self.publication / files[0]).read_bytes()),
-                   "status": "PUBLICATION_STARTED"}
-        try:
-            for name in files:
-                raw = (self.publication / name).read_bytes()
-                value = self.api("POST", "git/blobs",
-                                 {"content": base64.b64encode(raw).decode("ascii"), "encoding": "base64"})
-                require(value["sha"] == blob(raw), "Originals publication blob differs")
-                require(self.get_blob(value["sha"]) == raw, "Originals publication raw readback differs")
-                expected_blobs[prefix + name] = value["sha"]
-                changes.append({"path": prefix + name, "mode": "100644", "type": "blob", "sha": value["sha"]})
-            tree = self.api("POST", "git/trees",
-                            {"base_tree": self.pins["source_tree"], "tree": changes})["sha"]
-            complete = self.api("GET", "git/trees/" + tree + "?recursive=1")
-            require(not complete.get("truncated"), "Evidence tree readback was truncated")
-            entries = self.source_map()
-            expected = {**entries, **expected_blobs}
-            actual = {row["path"]: row["sha"] for row in complete["tree"] if row["type"] == "blob"}
-            require(actual == expected and all(row["mode"] == "100644"
-                    for row in complete["tree"] if row["type"] == "blob"),
-                    "Docs-only evidence publication changed source bytes")
-            commit = self.api("POST", "git/commits",
-                              {"message": "Retain actual f8bb recovery originals; no owner activation",
-                               "tree": tree, "parents": [self.pins["source"]]})["sha"]
-            metadata = self.api("GET", "git/commits/" + commit)
-            require(metadata["tree"]["sha"] == tree
-                    and [row["sha"] for row in metadata["parents"]] == [self.pins["source"]],
-                    "Docs-only checkpoint parent/tree differs")
-            result = self.api("POST", "git/refs",
-                              {"ref": "refs/heads/" + self.docs_ref, "sha": commit})
-            require(result["object"]["sha"] == commit, "Evidence ref differs")
-            actual_ref = self.api("GET", "git/ref/heads/" + urllib.parse.quote(self.docs_ref, safe="/"))
-            require(actual_ref["object"]["sha"] == commit, "Evidence ref readback differs")
-            receipt.update(status="ORIGINALS_DURABLY_PUBLISHED", commit=commit, tree=tree,
-                           files=expected_blobs, unchanged_source_leaves=len(entries))
-            print(json.dumps({"originals_commit": commit, "ref": self.docs_ref,
-                              "preparation_status": self.summary["status"]}), flush=True)
-        except Exception as exc:
-            receipt.update(status="PUBLICATION_FAILED_ORIGINALS_RETAINED_FOR_ACTIONS_UPLOAD",
-                           error=type(exc).__name__ + ": " + str(exc))
-            raise
-        finally:
-            save(self.publication / "docs-publication.json", receipt, replace=True)
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("prepare", "execute", "finalize"))
+    parser.add_argument("phase", choices=("prepare", "collect", "prove", "finalize"))
     parser.add_argument("--source-checkout", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--python", type=Path, required=True)
@@ -959,8 +866,10 @@ def main():
               Path(__file__).with_name("recovery-pins.json").read_bytes(), replace=True)
         if args.phase == "prepare":
             recovery.prepare()
+        elif args.phase == "collect":
+            recovery.collect()
         else:
-            recovery.execute()
+            recovery.prove()
     except Exception as exc:
         code = 1
         recovery.summary.update(status="FAIL_ORIGINALS_RETAINED", error=type(exc).__name__ + ": " + str(exc),
@@ -971,18 +880,12 @@ def main():
                           "error": recovery.summary["error"]}), file=sys.stderr, flush=True)
     finally:
         try:
-            recovery.archive(seal=args.phase == "execute")
+            recovery.archive(seal=args.phase in ("collect", "prove"))
         except Exception as exc:
             code = 1
             save(recovery.publication / "archive-failure.json",
                  {"status": "ARCHIVE_FAILED", "error": type(exc).__name__ + ": " + str(exc),
                   "source": recovery.pins["source"]}, replace=True)
-    if args.phase == "execute":
-        try:
-            recovery.publish_originals()
-        except Exception as exc:
-            code = 1
-            print("Originals remain in bounded publication files: " + type(exc).__name__, file=sys.stderr)
     return code
 
 

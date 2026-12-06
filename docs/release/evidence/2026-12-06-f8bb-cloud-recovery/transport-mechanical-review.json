@@ -1,0 +1,51 @@
+{
+  "schema": "resonance.readonly-transport-mechanical-review/1",
+  "status": "INACTIVE_TEMPLATE_REVIEWED_NOT_EXECUTED",
+  "helper_before_sha256": "f038ad74afd5a8004277c76b7e8b74217c5f23496405a86a2486a24cd66f7182",
+  "helper_after_sha256": "40eeed796c51cacf73ebdea91f2f2c568085918e8d754a3dcb664c6657ad5864",
+  "workflow_template_sha256": "b173d4962a61f8d30eff2c8a70b6e7296545135342f85a9a09b48a372c2ae484",
+  "unchanged_helper_methods": [
+    "clean_env",
+    "run",
+    "git",
+    "metadata",
+    "source_map",
+    "restore_archive",
+    "derive_programs",
+    "build_primary",
+    "prepare",
+    "verify_environment",
+    "bind_proof",
+    "collect_originals",
+    "archive"
+  ],
+  "unchanged_proof_freezer_tail": "BYTE_EXACT",
+  "unchanged_original_pins_resources": true,
+  "api_methods": [
+    "GET"
+  ],
+  "api_request_body": false,
+  "deleted_mutation_methods": [
+    "publish_candidate",
+    "publish_originals"
+  ],
+  "stages": [
+    "prepare",
+    "collect",
+    "prove",
+    "finalize"
+  ],
+  "job_permission": {
+    "contents": "read"
+  },
+  "job_steps": 10,
+  "job_minutes": 45,
+  "candidate_wait_seconds": 900,
+  "one_actual_collection_generation_per_job": true,
+  "prepared_and_final_artifacts_distinct": true,
+  "source_constants": "HISTORICAL_f8bb_INACTIVE_UNTIL_ROOT_BINDS_ACTUAL_NEXT_SOURCE",
+  "collector_invocations": 0,
+  "generator_invocations": 0,
+  "proof_invocations": 0,
+  "freezer_invocations": 0
+}
