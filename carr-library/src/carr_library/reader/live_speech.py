@@ -98,18 +98,19 @@ def _paragraph_ranges(text):
 
 
 def _sentence_ranges(text, pattern):
-    # Coalesce punctuation-based ranges across a period between decimal
-    # digits. Stream matches rather than backtracking over an entire number
-    # or changing the source (dates and version numbers retain their dots).
+    # Coalesce punctuation-based ranges across decimal points, including
+    # leading decimals after a separator or sign. Preserve repeated terminal
+    # punctuation and stream matches without changing any source offsets.
     start = None
     for match in re.finditer(pattern, text):
         if start is None:
             start = match.start()
         end = match.end()
-        if (end < len(text) and end - match.start() >= 2
-                and text[end - 1] == '.' and text[end - 2].isdecimal()
-                and text[end].isdecimal()):
-            continue
+        if end < len(text) and text[end - 1] == '.' and text[end].isdecimal():
+            before = text[end - 2] if end >= 2 else ''
+            if (not before or before.isdecimal() or before.isspace()
+                    or before in '+-−([{«“‘\"\''):
+                continue
         yield start, end
         start = None
 

@@ -560,3 +560,23 @@ def test_res02_compound_quantity_keeps_neighboring_reviewed_units(locale, source
     assert len(preview.edits) == 3
     assert all(source[edit.start:edit.end] == edit.before for edit in preview.edits)
     assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('address', [
+    'user42@example.org', 'https://example.org/a/12?x=5&y=4',
+    'HTTPS://EXAMPLE.ORG/a/12?x=5&y=4', 'WWW.example.org/a/12',
+    'Http://example.org/a/12', 'олексій12@приклад.укр', 'user+12@домен.укр',
+    'Іван.42@example.org', 'rene\u0301e+42@exemple.fr', 'user42@cafe\u0301.fr',
+    'користувач12@xn--e1afmkfd.xn--p1ai', 'test+42@domain.xn--p1ai',
+    'name@domain.de\u0301',
+])
+@pytest.mark.parametrize('locale,number', [('en-US', 'forty-two'), ('uk-UA', 'сорок два')])
+def test_res02_web_and_unicode_mailbox_spans_are_literal(address, locale, number):
+    source = 'Contact ' + address + ' 42'
+    preview = prepare_speech(source, spoken(locale, numbers=True, dates=True, units=True,
+        math=True, symbols=True, abbreviations=True))
+    assert preview.source == source
+    assert preview.text == source[:-2] + number
+    assert len(preview.edits) == 1
+    assert (preview.edits[0].start, preview.edits[0].end) == (len(source) - 2, len(source))
+    assert validate_preview(preview) == preview
