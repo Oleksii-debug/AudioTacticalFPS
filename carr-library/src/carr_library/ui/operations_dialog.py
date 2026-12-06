@@ -434,14 +434,19 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             except (ValueError, TypeError) as exc:
                 self.controller.report(exc, focus=True)
 
+        def live_modal(self):
+            # MSW can keep IsModal true after EndModal hides the window.
+            return not self.controller.closed and self.IsModal() and self.IsShown()
+
         def close(self, event=None):
-            if self.controller.closed:
+            if not self.live_modal():
                 return
             if not self.controller.close():
                 if event is not None and hasattr(event, 'CanVeto') and event.CanVeto():
                     event.Veto()
                 return
-            self.EndModal(wx.ID_CLOSE)
+            if self.live_modal():
+                self.EndModal(wx.ID_CLOSE)
 
         def destroyed(self, event):
             if event.GetId() == self._window_id:
@@ -464,9 +469,17 @@ def show_operations(frame, *, on_ready=None):
     dialog = create_operations_dialog(frame)
     try:
         dialog.CentreOnParent()
-        wx.CallAfter(dialog.controller.refresh)
+        def start_if_live():
+            if dialog.live_modal() and not dialog.controller.close_pending:
+                dialog.controller.refresh()
+
+        def ready_if_live():
+            if dialog.live_modal() and not dialog.controller.close_pending:
+                on_ready(dialog)
+
+        wx.CallAfter(start_if_live)
         if on_ready is not None:
-            wx.CallAfter(on_ready, dialog)
+            wx.CallAfter(ready_if_live)
         return dialog.ShowModal()
     finally:
         dialog.controller.dispose()
