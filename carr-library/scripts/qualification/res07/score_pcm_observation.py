@@ -4,11 +4,16 @@ import json
 from pathlib import Path
 
 from score_observation import (MAX_ANNOTATION, check, read_bound, score,
-                               decode_qualification_json)
+                               decode_qualification_json, _input_snapshot)
 from verify_pcm_observation import verify_pcm_observation
 
 
 def score_pcm(media, reference, hypothesis, *, cancelled=lambda: False, speaker_diagnostics=False):
+    paths = (media, reference, hypothesis)
+    snapshots = []
+    for path in paths:
+        check(cancelled)
+        snapshots.append(_input_snapshot(path))
     # The first parse supplies hints only. The existing scorer subsequently
     # validates the complete strict annotation schema and all metric inputs.
     reference_hash, raw = read_bound(reference, MAX_ANNOTATION, cancelled, retain=True)
@@ -40,6 +45,10 @@ def score_pcm(media, reference, hypothesis, *, cancelled=lambda: False, speaker_
             or report['media_sha256'] != verified['media_sha256']
             or report['duration_ms'] != verified['duration_ms']):
         raise ValueError('Observation changed between media verification and scoring.')
+    for path, snapshot in zip(paths, snapshots):
+        check(cancelled)
+        if _input_snapshot(path) != snapshot:
+            raise ValueError('Observation changed between media verification and scoring.')
     check(cancelled)
     return dict(report, pcm_verification=verified)
 
