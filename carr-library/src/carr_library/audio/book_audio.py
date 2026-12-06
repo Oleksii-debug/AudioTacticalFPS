@@ -264,6 +264,26 @@ class BookAudioService:
                     self._validate(plan, cancelled, guard)
                     if self.load(plan.id).fingerprint != plan.fingerprint or self._document(plan, index) is None:
                         raise ValueError('The retained book review changed during production.')
+                def export_current(result, retained):
+                    nonlocal acknowledged
+                    token = object()
+                    try:
+                        exported = export_part(plan, index, result, audio,
+                            Path(review.output_parent), review.parent_identity, broker=broker,
+                            cancelled=lambda: self._stopping(cancelled), source_guard=source_guard,
+                            receipt_token=token)
+                    except BaseException as error:
+                        # Only an accepted publication from this exact call can
+                        # survive a subsequent resource-cleanup control signal.
+                        if getattr(error, 'book_export_receipt_token', None) is token:
+                            rows.append({'index': index, 'job': plan.job_id(index),
+                                         'retained_completion': retained, **error.book_export_receipt})
+                            acknowledged = True
+                        raise
+                    rows.append({'index': index, 'job': plan.job_id(index),
+                                 'retained_completion': retained, **exported})
+                    acknowledged = True
+
                 source_guard()
                 _, _, audio = self.managed.paths(plan.job_id(index))
                 notify('Part %d/%d: checking the current managed production.' % (index, len(plan.parts)))
@@ -279,12 +299,7 @@ class BookAudioService:
                     if retained_completion:
                         notify('Retained completion reused; no new synthesis or engine qualification.')
                         checkpoint()
-                        exported = export_part(plan, index, result, audio,
-                            Path(review.output_parent), review.parent_identity, broker=broker,
-                            cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
-                        rows.append({'index': index, 'job': plan.job_id(index),
-                                     'retained_completion': True, **exported})
-                        acknowledged = True
+                        export_current(result, True)
                 if result is None:
                     checkpoint()
                     ffmpeg = resolve_ffmpeg(self.ffmpeg)
@@ -303,12 +318,7 @@ class BookAudioService:
                     # validation and copy after the live renderer has settled.
                     with project_lock(audio):
                         source_guard()
-                        exported = export_part(plan, index, result, audio,
-                            Path(review.output_parent), review.parent_identity, broker=broker,
-                            cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
-                        rows.append({'index': index, 'job': plan.job_id(index),
-                                     'retained_completion': False, **exported})
-                        acknowledged = True
+                        export_current(result, False)
                 # Record publication before lock cleanup. A later stop withdraws
                 # only the next part; cleanup failure still propagates below.
                 if self._stopping(cancelled) and index < len(plan.parts):

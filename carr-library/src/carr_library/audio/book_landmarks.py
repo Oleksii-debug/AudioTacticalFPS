@@ -113,11 +113,15 @@ def capture(library, source, kind, *, bookmark_ids=None, cancelled=lambda: False
             raise ValueError('Bookmark identities apply only to bookmark splitting.')
         contents = open_ebook(library, anchor['workspace'], anchor['edition'],
                               authorized_topic=source['source_topic'], cancelled=cancelled)
-        if (contents['revision'], contents['asset_sha256']) != (anchor['revision'], anchor['asset_sha256']):
+        check()
+        if (contents['workspace'], contents['edition_id'], contents['revision'], contents['asset_sha256']) != (
+                anchor['workspace'], anchor['edition'], anchor['revision'], anchor['asset_sha256']):
             raise ValueError('The retained EPUB heading inventory changed during review.')
         chapters = {}
         for row in contents['chapters']:
             _check(cancelled)
+            if row['ordinal'] in chapters:
+                raise ValueError('The retained EPUB heading inventory contains a duplicate position.')
             chapters[row['ordinal']] = row
         records = []
         for position in anchor['positions']:

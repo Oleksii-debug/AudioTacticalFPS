@@ -35,6 +35,7 @@ def context(tmp_path, monkeypatch):
     control = {'stage': None, 'mode': 'stop', 'exception': RenderCancelled}
     stopped = Event()
     visits = []
+    receipt_tokens = []
 
     def paths(identity):
         audio = root / identity / 'audio'
@@ -66,7 +67,10 @@ def context(tmp_path, monkeypatch):
             stream.writeframes(bytes([index, 0]) * 240)
         return {'run_key': str(index), 'sha256': sha256((audio / 'master.wav').read_bytes()).hexdigest()}
 
-    def export(plan, index, result, audio, destination, parent_identity, *, broker, cancelled, source_guard):
+    def export(plan, index, result, audio, destination, parent_identity, *, broker, cancelled, source_guard, receipt_token):
+        assert receipt_token is not None
+        assert all(receipt_token is not prior for prior in receipt_tokens)
+        receipt_tokens.append(receipt_token)
         inject('export', index, cancelled)
         target = destination / str(index)
         target.mkdir(exist_ok=True)

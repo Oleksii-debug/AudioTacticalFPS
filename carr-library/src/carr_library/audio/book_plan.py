@@ -324,7 +324,7 @@ def split_parts(source, options, *, chapter_labels=None, landmarks=None, cancell
         boundaries = range(options.characters, len(value), options.characters)
     elif options.mode in ('paragraphs', 'blank-lines', 'sentences'):
         pattern = {'paragraphs': r'\r\n|\r|\n',
-                   'blank-lines': r'(?:\r?\n)[ \t]*(?:\r?\n)(?:[ \t]*\r?\n)*',
+                   'blank-lines': r'(?>\r\n|\r|\n)[ \t]*(?>\r\n|\r|\n)(?:[ \t]*(?>\r\n|\r|\n))*',
                    'sentences': r'[.!?…。！？]+(?:["”’»)\]]*)[ \t\r\n]*'}[options.mode]
         boundaries = (match.end() for match in re.finditer(pattern, value))
     else:
@@ -334,15 +334,19 @@ def split_parts(source, options, *, chapter_labels=None, landmarks=None, cancell
         rule = PronunciationRule(options.pattern, '', regex=True, ignore_case=options.ignore_case)
         matches = _pattern_matches(value, [(0, rule)], timeout=1, cancelled=cancelled)
         boundaries = (row[1] for row in matches)
-    cursor, ranges = 0, []
+    cursor, scanned, ranges = 0, 0, []
     for boundary_count, end in enumerate(chain(boundaries, (len(value),)), 1):
         if boundary_count > MAX_BOUNDARIES:
             raise ValueError('The split exceeds its bounded boundary scan; choose larger parts or a smaller range.')
         if cancelled():
             raise InterruptedError('The book split was cancelled.')
-        if end <= cursor:
+        if end <= scanned:
             continue
-        if value[cursor:end].strip():
+        # Uncommitted prefixes contain only whitespace. Scan each new slice
+        # once, but keep the original cursor so no source bytes are lost.
+        has_text = bool(value[scanned:end].strip())
+        scanned = end
+        if has_text:
             ranges.append((cursor, end))
             cursor = end
             if len(ranges) > MAX_PARTS:
