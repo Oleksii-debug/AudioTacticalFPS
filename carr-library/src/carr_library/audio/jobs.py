@@ -881,16 +881,39 @@ class ChunkCache:
             raise ValueError('Invalid chunk identity.')
         return key
 
+    @staticmethod
+    def _directory_binding(path):
+        info = checked_directory(path).lstat()
+        return info.st_dev, info.st_ino
+
+    def _require_directory_binding(self, path, expected):
+        try:
+            current = self._directory_binding(path)
+        except (OSError, ValueError) as exc:
+            raise RuntimeError('Audio cache directory changed; retry.') from exc
+        if current != expected:
+            raise RuntimeError('Audio cache directory changed; retry.')
+
     def reserve(self, expected_bytes):
+        root_binding = self._directory_binding(self.root)
+        budget_binding = self._directory_binding(self.budget_root)
+
+        def require_scope():
+            self._require_directory_binding(self.root, root_binding)
+            self._require_directory_binding(self.budget_root, budget_binding)
+
         check_cancelled(self.cancelled)
+        require_scope()
         if type(expected_bytes) is not int or expected_bytes < 0:
             raise ValueError('Invalid audio disk estimate.')
         self.used = self._retained_bytes()
         check_cancelled(self.cancelled)
+        require_scope()
         if self.used + expected_bytes > self.disk_budget_bytes:
             raise RuntimeError('The project disk budget would be exceeded. Increase the budget or use smaller outputs.')
         free_bytes = shutil.disk_usage(self.root).free
         check_cancelled(self.cancelled)
+        require_scope()
         if free_bytes < expected_bytes + 16 * 1024 ** 2:
             raise OSError('There is not enough free space to finish this audio step.')
 
@@ -898,8 +921,10 @@ class ChunkCache:
         key = self._key(key)
         audio, meta = self.root / (key + '.wav'), self.root / (key + '.json')
         paths = (audio, meta, self.root / (key + '.mid'), self.root / (key + '.music.json'))
+        root_binding = self._directory_binding(self.root)
         check_cancelled(self.cancelled)
         def entry_snapshot(path):
+            self._require_directory_binding(self.root, root_binding)
             # lstat also binds dangling links and distinguishes a missing
             # component from an inaccessible one. Never follow a bad link.
             try:
