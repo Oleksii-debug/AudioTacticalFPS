@@ -297,3 +297,44 @@ def test_probe_json_real_video_snapshot(tmp_path, codec, ext):
     assert result['declared_pcm_frames'] == 16000
     assert result['decoded_sample_duration'] == 'MEASURED_PCM_FRAMES'
     assert result['decoded_gapless_accuracy'] == 'NOT_CERTIFIED'
+
+
+@pytest.mark.parametrize('which', range(3))
+@pytest.mark.parametrize('stage', ['probe_snapshot', 'score'])
+def test_same_bytes_replacement_during_video_settlement(decoded_clips, tmp_path, monkeypatch, which, stage):
+    ffmpeg, ffprobe, files = decoded_clips
+    media = tmp_path / 'fixture.mov'
+    shutil.copyfile(files['pcm16'], media)
+    paths = annotations(tmp_path, media, 1402)
+    original = getattr(video, stage)
+
+    def replaced(*args, **kwargs):
+        result = original(*args, **kwargs)
+        path = paths[which]
+        staged = path.with_suffix('.replacement')
+        staged.write_bytes(path.read_bytes())
+        staged.replace(path)
+        return result
+
+    monkeypatch.setattr(video, stage, replaced)
+    with pytest.raises(ValueError, match='changed during video qualification'):
+        video.score_video(*paths, ffprobe=ffprobe, ffmpeg=ffmpeg)
+
+
+@pytest.mark.parametrize('which', range(3))
+def test_late_changed_content_during_video_settlement(decoded_clips, tmp_path, monkeypatch, which):
+    ffmpeg, ffprobe, files = decoded_clips
+    media = tmp_path / 'fixture.mov'
+    shutil.copyfile(files['pcm16'], media)
+    paths = annotations(tmp_path, media, 1402)
+    original = video.score
+
+    def modified(*args, **kwargs):
+        result = original(*args, **kwargs)
+        path = paths[which]
+        path.write_bytes(path.read_bytes() + b'x')
+        return result
+
+    monkeypatch.setattr(video, 'score', modified)
+    with pytest.raises(ValueError, match='changed during video qualification'):
+        video.score_video(*paths, ffprobe=ffprobe, ffmpeg=ffmpeg)
