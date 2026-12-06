@@ -264,6 +264,7 @@ def create_appearance_dialog(binding, snapshot):
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
             self._native_id = self.GetId()
             self.alive, self._destroy_requested = True, False
+            self._picker_active = False
             self.candidate, self.expected_token = snapshot.preferences, snapshot.token
             try:
                 self._build()
@@ -351,7 +352,7 @@ def create_appearance_dialog(binding, snapshot):
             self.report(' '.join(value for value in (tr(message), notice) if value))
 
         def on_zoom(self, event=None):
-            if not self.alive:
+            if not self.alive or self._picker_active:
                 return
             try:
                 binding.check()
@@ -361,9 +362,10 @@ def create_appearance_dialog(binding, snapshot):
                 self.report(exc)
 
         def on_font(self, event=None):
-            if not self.alive:
+            if not self.alive or self._picker_active:
                 return
             picker, choice = None, None
+            self._picker_active = True
             try:
                 binding.check()
                 data = wx.FontData()
@@ -391,10 +393,13 @@ def create_appearance_dialog(binding, snapshot):
                     self.refresh_preview()
             except (OSError, ValueError, RuntimeError) as exc:
                 self.report(exc)
+            finally:
+                self._picker_active = False
 
         def on_colour(self, field):
-            if not self.alive:
+            if not self.alive or self._picker_active:
                 return
+            self._picker_active = True
             try:
                 binding.check()
                 if binding.contrast() is not False:
@@ -427,9 +432,11 @@ def create_appearance_dialog(binding, snapshot):
                     self.refresh_preview()
             except (OSError, ValueError, RuntimeError) as exc:
                 self.report(exc)
+            finally:
+                self._picker_active = False
 
         def on_system_font(self, event=None):
-            if not self.alive:
+            if not self.alive or self._picker_active:
                 return
             try:
                 binding.check()
@@ -439,7 +446,7 @@ def create_appearance_dialog(binding, snapshot):
                 self.report(exc)
 
         def on_system_colours(self, event=None):
-            if not self.alive:
+            if not self.alive or self._picker_active:
                 return
             try:
                 binding.check()
@@ -449,7 +456,7 @@ def create_appearance_dialog(binding, snapshot):
                 self.report(exc)
 
         def on_reset(self, event=None):
-            if not self.alive:
+            if not self.alive or self._picker_active:
                 return
             try:
                 binding.check()
@@ -460,7 +467,7 @@ def create_appearance_dialog(binding, snapshot):
                 self.report(exc)
 
         def on_save(self, event=None):
-            if not self.alive:
+            if not self.alive or self._picker_active:
                 return
             try:
                 binding.check()

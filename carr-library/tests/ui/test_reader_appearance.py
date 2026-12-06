@@ -412,3 +412,55 @@ def test_appearance_modal_focus_current_owner(tmp_path, monkeypatch, scenario,
             assert lifecycle == ['show', 'dispose', 'destroy']
     if scenario in ('stale-before', 'stale-modal', 'stale-dispose', 'root-replaced'):
         assert 'library changed' in reports[0]
+
+
+@pytest.mark.parametrize('kind', ['font', 'foreground', 'background'])
+@pytest.mark.parametrize('command', ['save', 'reset', 'nested-picker'])
+def test_res13_appearance_nested_picker_blocks_unreviewed_commands(view, kind, command):
+    view.dialog.zoom.SetValue(175)
+    view.dialog.on_zoom()
+    before = view.dialog.candidate
+    def during_picker(picker):
+        if kind == 'font':
+            select_font(picker)
+        else:
+            select_colour(picker)
+        if command == 'save':
+            view.dialog.on_save()
+        elif command == 'reset':
+            view.dialog.on_reset()
+        else:
+            # Do not recursively replay this callback on the old implementation.
+            view.state.modal = lambda nested: None
+            if kind == 'font':
+                view.dialog.on_colour('background')
+            else:
+                view.dialog.on_font()
+    view.state.modal = during_picker
+    if kind == 'font':
+        view.dialog.on_font()
+        assert view.dialog.candidate.font == ReaderFont('Local Test Face', 13.5, 700, 'italic')
+    else:
+        view.dialog.on_colour(kind)
+        assert getattr(view.dialog.candidate, kind) == '#123456'
+    assert view.dialog.candidate.zoom_percent == before.zoom_percent == 175
+    assert len(view.state.picks) == 1
+    assert not saved_path(view).exists()
+    # The next explicit command must be admitted, not permanently disabled.
+    view.dialog.on_save()
+    assert load_appearance(view.state.root).preferences == view.dialog.candidate
+
+
+@pytest.mark.parametrize('kind', ['font', 'foreground', 'background'])
+def test_res13_appearance_picker_exception_releases_command_guard(view, kind):
+    def failed(picker):
+        raise RuntimeError('Synthetic native picker failure')
+    view.state.modal = failed
+    if kind == 'font':
+        view.dialog.on_font()
+    else:
+        view.dialog.on_colour(kind)
+    assert 'Synthetic native picker failure' in view.dialog.status.value
+    assert not view.state.picks[0]
+    view.dialog.on_save()
+    assert saved_path(view).exists()

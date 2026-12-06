@@ -146,13 +146,15 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                 unavailable(exc)
 
         def request_cancel(event=None):
-            if pending is None:
+            if not alive or pending is None:
                 return
             cancel_event.set()
             cancel.Enable(False)
             say(t('Cancellation requested. Wait for chapter loading to stop.'))
 
         def close_requested(event):
+            if not alive:
+                return
             if pending is None:
                 event.Skip()
                 return
@@ -263,6 +265,8 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                 unavailable(exc)
 
         def keyboard(event):
+            if not alive:
+                return
             key = event.GetKeyCode()
             if key == wx.WXK_F3:
                 find(again=True)
@@ -303,6 +307,10 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
         dialog.ShowModal()
     finally:
         alive = False
-        if pending is not None:
-            cancel_event.set()
-        dialog.Destroy()
+        was_pending = pending is not None
+        pending = None
+        try:
+            if was_pending:
+                cancel_event.set()
+        finally:
+            dialog.Destroy()
