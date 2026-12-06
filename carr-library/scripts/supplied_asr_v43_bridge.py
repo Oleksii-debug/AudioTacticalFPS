@@ -342,6 +342,57 @@ def strict_worker_json(data, *, check_active=None):
     return value
 
 
+def verify_vtt_cue_durations(text, check_active):
+    """Check serialized cue times independently of the supplied formatter.
+
+    Positive float intervals can collapse during millisecond formatting. The
+    worker's own expected bytes cannot independently establish valid cue times.
+    Only inspect the timing line, not timing-shaped lines in the cue payload.
+    """
+    stamp = r'(?:[0-9]{2,}:)?[0-5][0-9]:[0-5][0-9]\.[0-9]{3}'
+    timing = re.compile(rf'({stamp})[ \t]+-->[ \t]+({stamp})(?:[ \t]+[^\n]*)?')
+
+    def milliseconds(value):
+        parts = value.split(':')
+        seconds, fraction = parts[-1].split('.')
+        hours = int(parts[0]) if len(parts) == 3 else 0
+        return ((hours * 60 + int(parts[-2])) * 60 + int(seconds)) * 1000 + int(fraction)
+
+    check_active()
+    cue_line = None
+    header = True
+    for index, match in enumerate(re.finditer(r'[^\n]*\n|[^\n]+$', text)):
+        if index % 64 == 0:
+            check_active()
+        line = match.group().rstrip('\n')
+        if index == 0:
+            if not re.fullmatch(r'WEBVTT(?:[ \t][^\n]*)?', line):
+                raise ValueError('Invalid supplied WebVTT header.')
+            continue
+        if not line:
+            if cue_line == 'identifier':
+                raise ValueError('Invalid supplied WebVTT cue timing.')
+            header = False
+            cue_line = None
+            continue
+        if header:
+            raise ValueError('Missing supplied WebVTT header separator.')
+        if cue_line == 'payload':
+            continue
+        times = timing.fullmatch(line)
+        if times is None:
+            if cue_line is None and '-->' not in line:
+                cue_line = 'identifier'
+                continue
+            raise ValueError('Invalid supplied WebVTT cue timing.')
+        if milliseconds(times[2]) <= milliseconds(times[1]):
+            raise ValueError('A supplied WebVTT cue has nonpositive serialized duration.')
+        cue_line = 'payload'
+    if cue_line == 'identifier' or not text:
+        raise ValueError('Invalid supplied WebVTT cue timing.')
+    check_active()
+
+
 def finite_number(value):
     if type(value) not in (int, float):
         return False
@@ -481,6 +532,8 @@ def selected_outputs(worker, supplied, items, settings, groups, job):
                     raise ValueError('A supplied JSON export differs from its checked transcript.')
                 if expected is not None and decode_text(data) != expected:
                     raise ValueError('A supplied transcript export differs from its checked segments.')
+                if format == 'vtt':
+                    verify_vtt_cue_durations(decode_text(data), lambda: ensure_active(job))
                 selected[target] = ([index], sha256(data).hexdigest())
     if settings['output_txt'] and settings['output_mode'] == 'one_per_folder':
         for name, indices in groups.items():

@@ -91,3 +91,84 @@ def test_bridge_rejects_invalid_segment_times(start, end):
             'segments': [{'start': start, 'end': end, 'text': 'Тест.'}]}
     with pytest.raises(ValueError, match='timing'):
         bridge.verified_segments(data, {'language': 'uk'})
+
+
+@pytest.mark.parametrize('text', [
+    'WEBVTT\n\n',
+    'WEBVTT\n\n00:00:00.000 --> 00:00:00.001\nПривіт world\n',
+    'WEBVTT\n\ncue-1\n00:00.000 --> 00:00.001 align:start\nHello\n',
+    'WEBVTT\n\n00:00:00.000 --> 00:00:01.000\n00:00:00.000 --> 00:00:00.000\n',
+    'WEBVTT\n\n00:59:59.999 --> 01:00:00.000\nHi\n',
+    'WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nOne\n\n00:00:00.500 --> 00:00:02.000\nTwo\n',
+])
+def test_supplied_vtt_accepts_positive_serialized_cues(text):
+    bridge.verify_vtt_cue_durations(text, lambda: None)
+
+
+@pytest.mark.parametrize('start,end', [
+    ('00:00:00.000', '00:00:00.000'),
+    ('00:00:01.000', '00:00:00.999'),
+    ('00:59.999', '00:00:59.999'),
+])
+@pytest.mark.parametrize('prefix', ['', '00:00.000 --> 00:00.001\nFirst\n\n'])
+def test_supplied_vtt_rejects_nonpositive_serialized_cues(start, end, prefix):
+    text = f'WEBVTT\n\n{prefix}{start} --> {end}\nПривіт\n'
+    with pytest.raises(ValueError, match='nonpositive serialized duration'):
+        bridge.verify_vtt_cue_durations(text, lambda: None)
+
+
+def test_supplied_vtt_checks_cancellation_while_reading_cues():
+    calls = 0
+
+    def check_active():
+        nonlocal calls
+        calls += 1
+        if calls == 3:
+            raise InterruptedError('cancelled')
+
+    text = 'WEBVTT\n\n' + '00:00.000 --> 00:01.000\nWord\n\n' * 100
+    with pytest.raises(InterruptedError, match='cancelled'):
+        bridge.verify_vtt_cue_durations(text, check_active)
+    assert calls == 3
+
+
+@pytest.mark.parametrize('start,end,vtt,valid', [
+    (0.0, 0.0, '00:00:00.000 --> 00:00:00.000', False),
+    (0.0001, 0.0002, '00:00:00.000 --> 00:00:00.000', False),
+    (0.0, 0.001, '00:00:00.000 --> 00:00:00.001', True),
+])
+def test_supplied_vtt_independent_gate_before_receipt(tmp_path, start, end, vtt, valid):
+    target = tmp_path / 'results' / 'input-0001'
+    target.mkdir(parents=True)
+    meta_path, base = tmp_path / 'cache.json', target / 'sample'
+    item = {'path': str(tmp_path / 'source.wav'), 'relative': 'source.wav', 'group': target.name}
+    settings = {'language': 'uk', 'output_mode': 'separate', 'include_headers': False,
+                'output_txt': False, 'output_json': True, 'output_srt': False, 'output_vtt': True}
+    meta = {'source': item['path'], 'relative': item['relative'], 'group': item['group'],
+            'settings': settings, 'selected_language': 'uk', 'detected_language': 'uk',
+            'v43_attempt': 'original', 'v43_attempt_no': 1, 'text': 'Тест.',
+            'segments': [{'start': start, 'end': end, 'text': 'Тест.'}], 'duration': 2}
+    worker = SimpleNamespace(meta_path=lambda _: meta_path, output_base=lambda _: base, results_dir=target.parent)
+    rendered = f'WEBVTT\n\n{vtt}\nТест.\n'
+    supplied = {'normalize_text': str.strip, 'segments_to_vtt': lambda _: rendered}
+    raw = json.dumps(meta).encode('utf-8')
+    meta_path.write_bytes(raw)
+    base.with_suffix('.json').write_bytes(raw)
+    vtt_path = base.with_suffix('.vtt')
+    vtt_path.write_bytes(rendered.encode('utf-8'))
+    if valid:
+        outputs = bridge.selected_outputs(worker, supplied, [item], settings, {target.name: [0]}, tmp_path)
+        assert outputs[vtt_path] == ([0], sha256(vtt_path.read_bytes()).hexdigest())
+    else:
+        with pytest.raises(ValueError, match='nonpositive serialized duration'):
+            bridge.selected_outputs(worker, supplied, [item], settings, {target.name: [0]}, tmp_path)
+    assert meta_path.read_bytes() == raw
+    assert vtt_path.read_bytes() == rendered.encode('utf-8')
+    # The same retained timing metadata remains admissible without VTT.
+    settings['output_vtt'] = False
+    raw = json.dumps(meta).encode('utf-8')
+    meta_path.write_bytes(raw)
+    base.with_suffix('.json').write_bytes(raw)
+    assert bridge.selected_outputs(worker, supplied, [item], settings, {target.name: [0]}, tmp_path) == {
+        base.with_suffix('.json'): ([0], sha256(raw).hexdigest()),
+    }

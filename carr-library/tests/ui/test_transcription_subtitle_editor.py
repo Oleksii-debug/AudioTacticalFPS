@@ -295,3 +295,18 @@ def test_queued_edit_commands_preserve_snapshot_until_worker_settles(
     assert (dialog.controller.undo_stack, dialog.controller.redo_stack) == history
     assert {key: field.GetValue() for key, field in dialog.fields.items()} == fields
     assert dialog.session.busy
+
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_all_format_export_reports_zero_duration_before_picker(project, tmp_path, language):
+    project['cues'][1]['end_ms'] = project['cues'][1]['start_ms']
+    dialog, _, _, _ = dialog_fixture(project, tmp_path)
+    dialog.wx.DirDialog = Mock(side_effect=AssertionError('Invalid WebVTT reached picker'))
+    dialog.t = lambda message, **values: (ui._UK.get(message, message) if language == 'uk'
+                                           else message).format(**values)
+    dialog.export()
+    dialog.wx.DirDialog.assert_not_called()
+    assert not dialog.session.busy and dialog.controller.project == project
+    assert 'cue-000002' in dialog.status.GetValue()
+    assert ('нульову тривалість' if language == 'uk' else 'zero duration') in dialog.status.GetValue()
