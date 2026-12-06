@@ -41,8 +41,47 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.11.18'
+          python-version: '3.11.9'
           architecture: x64
+      - name: Acquire the canonical standalone CPython without building or installing Resonance
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project = Join-Path $env:GITHUB_WORKSPACE 'canonical/carr-library'
+          $target = Join-Path $env:RUNNER_TEMP ('res09-source-python-' + $env:GITHUB_RUN_ID)
+          if (Test-Path -LiteralPath $target) { throw 'Python work must be fresh.' }
+          New-Item -ItemType Directory -Path $target | Out-Null
+          $lock = Get-Content -LiteralPath (Join-Path $project 'packaging/windows-python.json') -Raw | ConvertFrom-Json
+          $expected = 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f'
+          if ($lock.target -cne 'cpython-3.11.18-windows-x86_64-none' -or $lock.download.sha256 -cne $expected -or $lock.download.url -cne 'https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz') { throw 'Unexpected canonical Python lock.' }
+          $archive = Join-Path $target 'python.tar.gz'
+          & curl.exe --fail --location --retry 2 --max-time 300 --max-filesize 134217728 --output $archive $lock.download.url
+          if ($LASTEXITCODE -ne 0 -or (Get-Item -LiteralPath $archive).Length -gt 128MB -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) { throw 'Pinned CPython archive acquisition failed.' }
+          $extract = @'
+          import hashlib, pathlib, sys, tarfile
+          path, root = map(pathlib.Path,sys.argv[1:])
+          assert hashlib.sha256(path.read_bytes()).hexdigest()=='f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f'
+          with tarfile.open(path,'r:gz') as archive:
+              members=archive.getmembers()
+              assert 0<len(members)<=50000 and sum(m.size for m in members)<=512*1024**2
+              for m in members:
+                  parts=pathlib.PurePosixPath(m.name).parts
+                  assert parts and parts[0]=='python' and '..' not in parts and '\\' not in m.name and (m.isfile() or m.isdir())
+              archive.extractall(root,filter='data')
+          '@
+          $extract | python -I -B -X utf8 - $archive $target
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned Python extraction failed.' }
+          $base = Join-Path $target 'python/python.exe'
+          & $base -I -B -X utf8 -c "import struct,sys; assert sys.version_info[:3]==(3,11,18) and struct.calcsize('P')==8; print(sys.version)"
+          if ($LASTEXITCODE -ne 0) { throw 'Exact native CPython did not run.' }
+          $venv = Join-Path $target 'source-venv'
+          & $base -I -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { throw 'Source dependency environment failed.' }
+          $scripts = Join-Path $venv 'Scripts'
+          & (Join-Path $scripts 'python.exe') -I -B -X utf8 -c "import sys; assert sys.version_info[:3]==(3,11,18); assert sys.prefix!=sys.base_prefix"
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source environment validation failed.' }
+          $scripts | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
+          "RES09_BASE_PYTHON=$base" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Offline controller admission and source-only dependencies
         run: |
           $ErrorActionPreference = 'Stop'
@@ -117,7 +156,7 @@ jobs:
           $runtime = Join-Path $work 'runtime'
           $project = Join-Path $env:GITHUB_WORKSPACE 'canonical/carr-library'
           $control = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/docs/acceptance'
-          $programs = @((Get-Command python).Source) + @(Get-ChildItem (Join-Path $runtime 'native') -Recurse -File -Filter '*.exe' | Select-Object -ExpandProperty FullName)
+          $programs = @(@((Get-Command python).Source, $env:RES09_BASE_PYTHON) + @(Get-ChildItem (Join-Path $runtime 'native') -Recurse -File -Filter '*.exe' | Select-Object -ExpandProperty FullName) | Sort-Object -Unique)
           if ($programs.Count -lt 2 -or $programs.Count -gt 128 -or @($programs | Sort-Object -Unique).Count -ne $programs.Count) { throw 'Unexpected executable inventory.' }
           $prefix = 'RES09-paired-' + [guid]::NewGuid().ToString('N')
           $rules = @()
