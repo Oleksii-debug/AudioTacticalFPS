@@ -685,6 +685,13 @@ def _valid_transcript_comparison(value):
         if (not 0 < reference <= limit or not 0 <= candidate <= limit
                 or not abs(reference - candidate) <= value[edits] <= max(reference, candidate)):
             return False
+    # The worker counts nonempty tokens and joins exactly those tokens for CER.
+    # Independent bounds cannot establish that both counts describe one pair.
+    if (value['reference_characters'] < value['reference_words']
+            or value['candidate_characters'] < value['candidate_words']
+            or (value['candidate_words'] == 0) != (value['candidate_characters'] == 0)
+            or (value['word_edits'] == 0 and value['character_edits'] != 0)):
+        return False
     return True
 
 
