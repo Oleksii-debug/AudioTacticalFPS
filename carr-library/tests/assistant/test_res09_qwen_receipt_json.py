@@ -176,3 +176,43 @@ def test_exact_urls_accept_prose_punctuation_order_and_unicode(source, target, s
 def test_exact_url_internal_punctuation_and_percent_encoding(source, target, src, dst, before, after):
     with pytest.raises(ValueError, match='URL'):
         admit(source, target, src + before, dst + after)
+
+
+@pytest.mark.parametrize('source,target,original', [
+    ('en', 'uk', 'Olena read 42 books.'),
+    ('uk', 'en', 'Олена прочитала 42 книжки.'),
+])
+@pytest.mark.parametrize('translated', ['...', '—', '🙂', '\u200b', '\u2060', '42',
+                                       '42, 17', 'Ⅻ', '42\u200d'])
+def test_nonempty_qwen_result_cannot_erase_all_source_letters(
+        source, target, original, translated):
+    with pytest.raises(ValueError, match='erased all source lexical content'):
+        admit(source, target, original, translated)
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('translated', ['…', '🙂', '\u200b', '−'])
+def test_numeric_source_cannot_be_replaced_by_non_alphanumeric_symbols(
+        source, target, translated):
+    with pytest.raises(ValueError, match='erased all source lexical content'):
+        admit(source, target, '42', translated)
+
+
+@pytest.mark.parametrize('source,target,original,translated', [
+    ('en', 'uk', '42', 'сорок два'),
+    ('uk', 'en', '42', 'forty-two'),
+    ('en', 'uk', '1.25', '1,25'),
+    ('uk', 'en', '1,25', '1.25'),
+    ('en', 'uk', 'Olena', 'Олена'),
+    ('uk', 'en', 'Олена', 'Olena'),
+    ('en', 'uk', '🙂', '🙂'),
+    ('uk', 'en', '—', '—'),
+    ('en', 'uk', '...', '…'),
+    ('uk', 'en', '§', 'section'),
+    ('en', 'uk', '42 books', '42 книжки'),
+    ('uk', 'en', '42 книжки', '42 books'),
+])
+def test_lexical_guard_keeps_numeric_localization_and_symbol_only_input(
+        source, target, original, translated):
+    assert admit(source, target, original, translated) == {
+        'text': translated, 'detected_source': None}
