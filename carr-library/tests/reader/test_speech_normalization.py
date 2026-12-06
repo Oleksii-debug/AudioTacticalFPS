@@ -580,3 +580,32 @@ def test_res02_web_and_unicode_mailbox_spans_are_literal(address, locale, number
     assert len(preview.edits) == 1
     assert (preview.edits[0].start, preview.edits[0].end) == (len(source) - 2, len(source))
     assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('source', [
+    '1\ufe0f\u20e3', '2\u20e3', '#\ufe0f\u20e3', '2\u0301',
+    'e\u03012', 'а\u03012', 'ا\u06512', '3 kg\u0301',
+    '3 кг\u0301', '2+3\u0301', '2026-12-06\u0301',
+    'e.g.\u0301', 'і т. д.\u0301',
+])
+@pytest.mark.parametrize('locale', ['en-US', 'uk-UA'])
+def test_res02_combining_numeric_tokens_are_not_partially_rewritten(source, locale):
+    options = spoken(locale, numbers=True, dates=True, units=True,
+                     math=True, symbols=True, abbreviations=True)
+    preview = prepare_speech(source, options)
+    assert preview.source == preview.text == source
+    assert preview.source_sha256 == preview.output_sha256 == sha256(source.encode()).hexdigest()
+    assert not preview.edits
+    assert validate_preview(preview) is preview
+
+
+@pytest.mark.parametrize('locale,expected', [('en-US', 'forty-two'), ('uk-UA', 'сорок два')])
+def test_res02_combining_boundary_preserves_neighboring_number_and_exact_span(locale, expected):
+    source = '1\ufe0f\u20e3; e\u03012; #\ufe0f\u20e3; за́мок; 42'
+    preview = prepare_speech(source, spoken(locale, numbers=True, symbols=True))
+    assert preview.source == source
+    assert preview.text == source[:-2] + expected
+    assert len(preview.edits) == 1
+    edit = preview.edits[0]
+    assert (edit.start, edit.end, edit.before) == (len(source) - 2, len(source), '42')
+    assert validate_preview(preview) is preview
