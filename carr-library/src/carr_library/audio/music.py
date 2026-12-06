@@ -1269,12 +1269,24 @@ def _require_private_music_checkpoint(path):
 
 def procedural_resume_admission(output, *, duration, mood='calm', tempo=90, seed=0,
                                 gain=.18, direction=None, cancelled=lambda: False):
-    """Read-only credit for manual 48 kHz procedural music, never a new score.
+    """Read-only credit for manual 48 kHz procedural music, never a new score."""
+    return _independent_resume_admission(output, duration=duration, mood=mood, tempo=tempo,
+        seed=seed, gain=gain, direction=direction, engine='procedural', manifest=None,
+        cancelled=cancelled)
 
-    The locked renderer must still match the exact score/runtime identity and
-    every credited chunk. Invalid or changed chunks cannot spend a reduced
-    reservation on regeneration.
-    """
+
+def fluidsynth_resume_admission(output, *, manifest, duration, mood='calm', tempo=90,
+                                seed=0, gain=.18, direction=None, cancelled=lambda: False):
+    """Credit only independent PCM with the same declared SoundFont profile."""
+    return _independent_resume_admission(output, duration=duration, mood=mood, tempo=tempo,
+        seed=seed, gain=gain, direction=direction, engine='fluidsynth', manifest=manifest,
+        cancelled=cancelled)
+
+
+def _independent_resume_admission(output, *, duration, mood, tempo, seed, gain, direction,
+                                  engine, manifest, cancelled):
+    """The locked renderer rechecks runtime, assets, score and credited PCM."""
+
     if cancelled():
         raise InterruptedError('Local audio generation cancelled.')
     frames, tempo = _settings(duration, mood, tempo, seed, gain, 48000)
@@ -1295,11 +1307,17 @@ def procedural_resume_admission(output, *, duration, mood='calm', tempo=90, seed
     if (not isinstance(state, dict) or type(state.get('schema_version')) is not int
             or state['schema_version'] != 1 or not isinstance(state.get('chunks'), dict)
             or not isinstance(state.get('settings'), dict)
-            or state['settings'].get('engine') != 'procedural'
+            or state['settings'].get('engine') != engine
             or state['settings'].get('frames') != frames
             or state['settings'].get('sample_rate') != 48000):
         return 0, ()
     recorded = state['settings']
+    if engine == 'fluidsynth':
+        model = manifest if isinstance(manifest, LocalModelManifest) else LocalModelManifest.load(manifest, engine=engine)
+        if model.engine != engine or recorded.get('model') != model.cache_identity():
+            return 0, ()
+    elif recorded.get('model') is not None:
+        return 0, ()
     if (recorded.get('mood') != mood or recorded.get('tempo') != tempo
             or recorded.get('gain') != gain or recorded.get('seed') != seed
             or recorded.get('direction') != (asdict(direction) if direction else None)):
@@ -1368,8 +1386,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                         description, direction, direction_options, fade_in_frames, fade_out_frames,
                         max_output_bytes, resume_chunks=()):
     credited = dict(resume_chunks)
-    if credited and (engine != 'procedural' or sample_rate != 48000):
-        raise ValueError('Resume credit is only supported for manual procedural music at 48 kHz.')
+    if credited and (engine not in ('procedural', 'fluidsynth') or sample_rate != 48000):
+        raise ValueError('Resume credit is only supported for independent manual music at 48 kHz.')
     model = None
     if engine != 'procedural':
         if manifest is None:

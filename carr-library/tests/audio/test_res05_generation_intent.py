@@ -478,3 +478,28 @@ def test_res05_manual_resume_credit_reaches_broker_and_renderer(monkeypatch):
     work()
     assert seen == ['preflight', 'admission']
     assert h.renders[0][1]['resume_chunks'] == chunks
+
+
+
+def test_res05_manual_fluidsynth_resume_credit_reaches_broker_and_renderer(monkeypatch):
+    h = Harness(monkeypatch, engine=1)
+    chunks = ((0, 'a' * 64),)
+    seen = []
+    def inspect(target, **kwargs):
+        assert target == Path('output.wav')
+        assert kwargs['duration'] == 15
+        assert kwargs['manifest'].settings == {'device': 'cpu'}
+        seen.append('preflight')
+        return 96000, chunks
+    def request(seconds, root, limits, **kwargs):
+        assert kwargs['resume_pcm_bytes'] == 96000
+        assert kwargs['sound_cue'] is None and kwargs['music_device'] is None
+        seen.append('admission')
+        return object()
+    monkeypatch.setattr(generation, 'fluidsynth_resume_admission', inspect)
+    monkeypatch.setattr(generation, 'generation_request', request)
+    generation.show_generation(h.studio)
+    work, _ = h.jobs[0]
+    work()
+    assert seen == ['preflight', 'admission']
+    assert h.renders[0][1]['resume_chunks'] == chunks
