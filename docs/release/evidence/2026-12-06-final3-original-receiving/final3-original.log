@@ -1,0 +1,691 @@
+﻿2026-12-06T12:16:05.6794171Z Current runner version: '2.338.2'
+2026-12-06T12:16:05.6810789Z ##[group]Runner Image Provisioner
+2026-12-06T12:16:05.6811438Z Hosted Compute Agent
+2026-12-06T12:16:05.6811901Z Version: 20261111.635
+2026-12-06T12:16:05.6812385Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-06T12:16:05.6812952Z Build Date: 2026-11-11T01:49:01Z
+2026-12-06T12:16:05.6813463Z Worker ID: {8a8665dd-e4e9-4ecd-b090-7f8ddafc2018}
+2026-12-06T12:16:05.6813993Z Region: us-west-2
+2026-12-06T12:16:05.6814444Z Cloud: AWS
+2026-12-06T12:16:05.6814814Z ##[endgroup]
+2026-12-06T12:16:05.6815671Z ##[group]Operating System
+2026-12-06T12:16:05.6816124Z Ubuntu
+2026-12-06T12:16:05.6816484Z 24.04.5
+2026-12-06T12:16:05.6816838Z LTS
+2026-12-06T12:16:05.6817208Z ##[endgroup]
+2026-12-06T12:16:05.6817616Z ##[group]Runner Image
+2026-12-06T12:16:05.6818274Z Image: ubuntu-24.04
+2026-12-06T12:16:05.6818696Z Version: 20261129.29.1
+2026-12-06T12:16:05.6819671Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-06T12:16:05.6820882Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-06T12:16:05.6821638Z ##[endgroup]
+2026-12-06T12:16:05.6822516Z ##[group]GITHUB_TOKEN Permissions
+2026-12-06T12:16:05.6824161Z Actions: read
+2026-12-06T12:16:05.6824624Z Contents: read
+2026-12-06T12:16:05.6825022Z Metadata: read
+2026-12-06T12:16:05.6825418Z ##[endgroup]
+2026-12-06T12:16:05.6826846Z Secret source: Actions
+2026-12-06T12:16:05.6827514Z Cache mode: write
+2026-12-06T12:16:05.6828233Z Prepare workflow directory
+2026-12-06T12:16:05.7192774Z Prepare all required actions
+2026-12-06T12:16:05.7243372Z Getting action download info
+2026-12-06T12:16:06.0535011Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-06T12:16:07.4886477Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-06T12:16:07.6916432Z Download action repository 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333' (SHA:9000827ccba6bdab643e8b6fd33ac0654aef8333)
+2026-12-06T12:16:08.0139010Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-06T12:16:08.2698291Z Complete job name: Existing final3 transport and unchanged complete archive verification
+2026-12-06T12:16:08.3274699Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-06T12:16:08.3275563Z with:
+2026-12-06T12:16:08.3275960Z   ref: 397971d678db1f57e37a43f506208f78f608ddb9
+2026-12-06T12:16:08.3276458Z   path: final3-control
+2026-12-06T12:16:08.3276904Z   persist-credentials: false
+2026-12-06T12:16:08.3277330Z   sparse-checkout-cone-mode: false
+2026-12-06T12:16:08.3279033Z   sparse-checkout: .github/workflows/resonance-final3-original-transport.yml
+docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py
+docs/release/evidence/2026-12-06-final3-original-transport/bindings.json
+
+2026-12-06T12:16:08.3280500Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:16:08.3283803Z   token: ***
+2026-12-06T12:16:08.3284171Z   ssh-strict: true
+2026-12-06T12:16:08.3284536Z   ssh-user: git
+2026-12-06T12:16:08.3284952Z   clean: true
+2026-12-06T12:16:08.3285311Z   fetch-depth: 1
+2026-12-06T12:16:08.3285671Z   fetch-tags: false
+2026-12-06T12:16:08.3286127Z   show-progress: true
+2026-12-06T12:16:08.3286524Z   lfs: false
+2026-12-06T12:16:08.3286878Z   submodules: false
+2026-12-06T12:16:08.3287260Z   set-safe-directory: true
+2026-12-06T12:16:08.3287716Z   allow-unsafe-pr-checkout: false
+2026-12-06T12:16:08.3288462Z env:
+2026-12-06T12:16:08.3288884Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-06T12:16:08.3289364Z   PYTHONUNBUFFERED: 1
+2026-12-06T12:16:08.3289996Z   FINAL3_WORK: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving
+2026-12-06T12:16:08.3290928Z   FINAL3_ASSETS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:16:08.3292356Z   FINAL3_ADAPTER: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py
+2026-12-06T12:16:08.3293965Z   FINAL3_BINDINGS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/bindings.json
+2026-12-06T12:16:08.3295277Z   FINAL3_ADAPTER_SHA256: 48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20
+2026-12-06T12:16:08.3296167Z   FINAL3_BINDINGS_SHA256: cf191de24b666257edb70a00a49a37203005f1063df97811f81a8dff1050b871
+2026-12-06T12:16:08.3296885Z ##[endgroup]
+2026-12-06T12:16:11.6679744Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:16:11.6681162Z ##[group]Getting Git version info
+2026-12-06T12:16:11.6681719Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control'
+2026-12-06T12:16:11.6682339Z [command]/usr/bin/git version
+2026-12-06T12:16:11.8428929Z git version 2.56.1
+2026-12-06T12:16:11.8442072Z ##[endgroup]
+2026-12-06T12:16:11.8448405Z Temporarily overriding HOME='/home/runner/work/_temp/94a887b4-c8a5-42ec-a819-33e4e28689b2' before making global git config changes
+2026-12-06T12:16:11.8449185Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T12:16:11.8452154Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control
+2026-12-06T12:16:11.8814340Z ##[group]Determining repository object format
+2026-12-06T12:16:11.8815601Z ##[endgroup]
+2026-12-06T12:16:11.8816167Z ##[group]Initializing the repository
+2026-12-06T12:16:11.8818757Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control
+2026-12-06T12:16:11.9555692Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-06T12:16:11.9556356Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-06T12:16:11.9557010Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-06T12:16:11.9557504Z hint: call:
+2026-12-06T12:16:11.9557751Z hint:
+2026-12-06T12:16:11.9558234Z hint: 	git config --global init.defaultBranch <name>
+2026-12-06T12:16:11.9558565Z hint:
+2026-12-06T12:16:11.9558967Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-06T12:16:11.9559662Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-06T12:16:11.9560017Z hint:
+2026-12-06T12:16:11.9560298Z hint: 	git branch -m <name>
+2026-12-06T12:16:11.9560560Z hint:
+2026-12-06T12:16:11.9560940Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-06T12:16:11.9564970Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/.git/
+2026-12-06T12:16:11.9571735Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:16:11.9621243Z ##[endgroup]
+2026-12-06T12:16:11.9621936Z ##[group]Disabling automatic garbage collection
+2026-12-06T12:16:11.9624000Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-06T12:16:11.9646148Z ##[endgroup]
+2026-12-06T12:16:11.9646699Z ##[group]Setting up auth
+2026-12-06T12:16:11.9647234Z Removing SSH command configuration
+2026-12-06T12:16:11.9651066Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T12:16:11.9675916Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T12:16:12.2851562Z Removing HTTP extra header
+2026-12-06T12:16:12.2855465Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T12:16:12.2889720Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T12:16:12.3020901Z Removing includeIf entries pointing to credentials config files
+2026-12-06T12:16:12.3024524Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T12:16:12.3054147Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T12:16:12.3206134Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-b4958c06-cd83-4638-a2ec-c7ac3ba8dfa4.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-06T12:16:12.3232934Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/.git.path /home/runner/work/_temp/git-credentials-b4958c06-cd83-4638-a2ec-c7ac3ba8dfa4.config
+2026-12-06T12:16:12.3255524Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-b4958c06-cd83-4638-a2ec-c7ac3ba8dfa4.config
+2026-12-06T12:16:12.3280193Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/final3-control/.git.path /github/runner_temp/git-credentials-b4958c06-cd83-4638-a2ec-c7ac3ba8dfa4.config
+2026-12-06T12:16:12.3302332Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/final3-control/.git/worktrees/*.path /github/runner_temp/git-credentials-b4958c06-cd83-4638-a2ec-c7ac3ba8dfa4.config
+2026-12-06T12:16:12.3322806Z ##[endgroup]
+2026-12-06T12:16:12.3323344Z ##[group]Fetching the repository
+2026-12-06T12:16:12.3327706Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin 397971d678db1f57e37a43f506208f78f608ddb9
+2026-12-06T12:16:12.7534223Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:16:12.7534762Z  * branch            397971d678db1f57e37a43f506208f78f608ddb9 -> FETCH_HEAD
+2026-12-06T12:16:12.7540530Z [command]/usr/bin/git rev-parse --verify --quiet 397971d678db1f57e37a43f506208f78f608ddb9^{object}
+2026-12-06T12:16:12.7558819Z 397971d678db1f57e37a43f506208f78f608ddb9
+2026-12-06T12:16:12.7563411Z ##[endgroup]
+2026-12-06T12:16:12.7563934Z ##[group]Determining the checkout info
+2026-12-06T12:16:12.7564563Z ##[endgroup]
+2026-12-06T12:16:12.7565019Z ##[group]Setting up sparse checkout
+2026-12-06T12:16:12.7565762Z [command]/usr/bin/git config core.sparseCheckout true
+2026-12-06T12:16:12.7590411Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+2026-12-06T12:16:12.7609003Z .git/info/sparse-checkout
+2026-12-06T12:16:12.7613272Z ##[endgroup]
+2026-12-06T12:16:12.7613804Z ##[group]Checking out the ref
+2026-12-06T12:16:12.7616695Z [command]/usr/bin/git checkout --progress --force 397971d678db1f57e37a43f506208f78f608ddb9
+2026-12-06T12:16:13.0129915Z Note: switching to '397971d678db1f57e37a43f506208f78f608ddb9'.
+2026-12-06T12:16:13.0130216Z 
+2026-12-06T12:16:13.0130385Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-06T12:16:13.0130970Z changes and commit them, and you can discard any commits you make in this
+2026-12-06T12:16:13.0131462Z state without impacting any branches by switching back to a branch.
+2026-12-06T12:16:13.0131744Z 
+2026-12-06T12:16:13.0132041Z If you want to create a new branch to retain commits you create, you may
+2026-12-06T12:16:13.0132536Z do so (now or later) by using -c with the switch command. Example:
+2026-12-06T12:16:13.0132805Z 
+2026-12-06T12:16:13.0132999Z   git switch -c <new-branch-name>
+2026-12-06T12:16:13.0133204Z 
+2026-12-06T12:16:13.0133296Z Or undo this operation with:
+2026-12-06T12:16:13.0133458Z 
+2026-12-06T12:16:13.0133562Z   git switch -
+2026-12-06T12:16:13.0133690Z 
+2026-12-06T12:16:13.0133892Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-06T12:16:13.0134147Z 
+2026-12-06T12:16:13.0134406Z HEAD is now at 397971d Bind final3 original receiving to the successful existing O8d relay
+2026-12-06T12:16:13.0140969Z ##[endgroup]
+2026-12-06T12:16:13.0178417Z [command]/usr/bin/git log -1 --format=%H
+2026-12-06T12:16:13.0198432Z 397971d678db1f57e37a43f506208f78f608ddb9
+2026-12-06T12:16:13.0207315Z ##[group]Removing auth
+2026-12-06T12:16:13.0207586Z Removing SSH command configuration
+2026-12-06T12:16:13.0209345Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T12:16:13.0234559Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T12:16:13.0396071Z Removing HTTP extra header
+2026-12-06T12:16:13.0399244Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T12:16:13.0422046Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T12:16:13.0572995Z Removing includeIf entries pointing to credentials config files
+2026-12-06T12:16:13.0574984Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T12:16:13.0599671Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/.git.path
+2026-12-06T12:16:13.0600456Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/.git/worktrees/*.path
+2026-12-06T12:16:13.0601201Z includeif.gitdir:/github/workspace/final3-control/.git.path
+2026-12-06T12:16:13.0601752Z includeif.gitdir:/github/workspace/final3-control/.git/worktrees/*.path
+2026-12-06T12:16:13.0607443Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/.git.path
+2026-12-06T12:16:13.0631787Z /home/runner/work/_temp/git-credentials-b4958c06-cd83-4638-a2ec-c7ac3ba8dfa4.config
+2026-12-06T12:16:13.0640983Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-b4958c06\-cd83\-4638\-a2ec\-c7ac3ba8dfa4\.config
+2026-12-06T12:16:13.0669293Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/.git/worktrees/*.path
+2026-12-06T12:16:13.0692071Z /home/runner/work/_temp/git-credentials-b4958c06-cd83-4638-a2ec-c7ac3ba8dfa4.config
+2026-12-06T12:16:13.0693662Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-b4958c06\-cd83\-4638\-a2ec\-c7ac3ba8dfa4\.config
+2026-12-06T12:16:13.0725616Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/final3-control/.git.path
+2026-12-06T12:16:13.0741716Z /github/runner_temp/git-credentials-b4958c06-cd83-4638-a2ec-c7ac3ba8dfa4.config
+2026-12-06T12:16:13.0746672Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/final3-control/.git.path \/github\/runner_temp\/git\-credentials\-b4958c06\-cd83\-4638\-a2ec\-c7ac3ba8dfa4\.config
+2026-12-06T12:16:13.0771961Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/final3-control/.git/worktrees/*.path
+2026-12-06T12:16:13.0787981Z /github/runner_temp/git-credentials-b4958c06-cd83-4638-a2ec-c7ac3ba8dfa4.config
+2026-12-06T12:16:13.0792750Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/final3-control/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b4958c06\-cd83\-4638\-a2ec\-c7ac3ba8dfa4\.config
+2026-12-06T12:16:13.0823151Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T12:16:13.0968264Z Removing credentials config '/home/runner/work/_temp/git-credentials-b4958c06-cd83-4638-a2ec-c7ac3ba8dfa4.config'
+2026-12-06T12:16:13.0975591Z ##[endgroup]
+2026-12-06T12:16:13.1156267Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-06T12:16:13.1156612Z with:
+2026-12-06T12:16:13.1156839Z   ref: 8d01ab3db8bfbec253ab4d293ee15433567a4798
+2026-12-06T12:16:13.1157116Z   path: final3-trusted-owner
+2026-12-06T12:16:13.1157386Z   persist-credentials: false
+2026-12-06T12:16:13.1157637Z   sparse-checkout-cone-mode: false
+2026-12-06T12:16:13.1158232Z   sparse-checkout: carr-library/packaging/create_delivery.py
+carr-library/packaging/install_windows.py
+
+2026-12-06T12:16:13.1158676Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:16:13.1160687Z   token: ***
+2026-12-06T12:16:13.1160917Z   ssh-strict: true
+2026-12-06T12:16:13.1161133Z   ssh-user: git
+2026-12-06T12:16:13.1161336Z   clean: true
+2026-12-06T12:16:13.1161535Z   fetch-depth: 1
+2026-12-06T12:16:13.1161729Z   fetch-tags: false
+2026-12-06T12:16:13.1162090Z   show-progress: true
+2026-12-06T12:16:13.1162334Z   lfs: false
+2026-12-06T12:16:13.1162539Z   submodules: false
+2026-12-06T12:16:13.1162826Z   set-safe-directory: true
+2026-12-06T12:16:13.1163088Z   allow-unsafe-pr-checkout: false
+2026-12-06T12:16:13.1163336Z env:
+2026-12-06T12:16:13.1163537Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-06T12:16:13.1163788Z   PYTHONUNBUFFERED: 1
+2026-12-06T12:16:13.1164133Z   FINAL3_WORK: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving
+2026-12-06T12:16:13.1164623Z   FINAL3_ASSETS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:16:13.1165322Z   FINAL3_ADAPTER: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py
+2026-12-06T12:16:13.1166127Z   FINAL3_BINDINGS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/bindings.json
+2026-12-06T12:16:13.1166783Z   FINAL3_ADAPTER_SHA256: 48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20
+2026-12-06T12:16:13.1167257Z   FINAL3_BINDINGS_SHA256: cf191de24b666257edb70a00a49a37203005f1063df97811f81a8dff1050b871
+2026-12-06T12:16:13.1167623Z ##[endgroup]
+2026-12-06T12:16:13.1783455Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:16:13.1789327Z ##[group]Getting Git version info
+2026-12-06T12:16:13.1789983Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner'
+2026-12-06T12:16:13.1820233Z [command]/usr/bin/git version
+2026-12-06T12:16:13.1845937Z git version 2.56.1
+2026-12-06T12:16:13.1859567Z ##[endgroup]
+2026-12-06T12:16:13.1865597Z Temporarily overriding HOME='/home/runner/work/_temp/87cfabe3-6c41-4015-aa34-1c4ef075c76c' before making global git config changes
+2026-12-06T12:16:13.1866575Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T12:16:13.1868825Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:16:13.1890450Z ##[group]Determining repository object format
+2026-12-06T12:16:13.1891589Z ##[endgroup]
+2026-12-06T12:16:13.1891939Z ##[group]Initializing the repository
+2026-12-06T12:16:13.1895252Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:16:13.1921291Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-06T12:16:13.1922065Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-06T12:16:13.1924630Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-06T12:16:13.1925257Z hint: call:
+2026-12-06T12:16:13.1925682Z hint:
+2026-12-06T12:16:13.1926158Z hint: 	git config --global init.defaultBranch <name>
+2026-12-06T12:16:13.1926661Z hint:
+2026-12-06T12:16:13.1927147Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-06T12:16:13.1927774Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-06T12:16:13.1928900Z hint:
+2026-12-06T12:16:13.1929294Z hint: 	git branch -m <name>
+2026-12-06T12:16:13.1929703Z hint:
+2026-12-06T12:16:13.1930159Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-06T12:16:13.1930884Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner/.git/
+2026-12-06T12:16:13.1932011Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:16:13.1953299Z ##[endgroup]
+2026-12-06T12:16:13.1953668Z ##[group]Disabling automatic garbage collection
+2026-12-06T12:16:13.1957037Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-06T12:16:13.1978619Z ##[endgroup]
+2026-12-06T12:16:13.1979052Z ##[group]Setting up auth
+2026-12-06T12:16:13.1979406Z Removing SSH command configuration
+2026-12-06T12:16:13.1985062Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T12:16:13.2008714Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T12:16:13.2213546Z Removing HTTP extra header
+2026-12-06T12:16:13.2217663Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T12:16:13.2237316Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T12:16:13.2417108Z Removing includeIf entries pointing to credentials config files
+2026-12-06T12:16:13.2419519Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T12:16:13.2441418Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T12:16:13.2592127Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-148a6dae-13d3-4f0d-9f2c-900e8d27f686.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-06T12:16:13.2618650Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner/.git.path /home/runner/work/_temp/git-credentials-148a6dae-13d3-4f0d-9f2c-900e8d27f686.config
+2026-12-06T12:16:13.2640723Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-148a6dae-13d3-4f0d-9f2c-900e8d27f686.config
+2026-12-06T12:16:13.2663782Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/final3-trusted-owner/.git.path /github/runner_temp/git-credentials-148a6dae-13d3-4f0d-9f2c-900e8d27f686.config
+2026-12-06T12:16:13.2685865Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/final3-trusted-owner/.git/worktrees/*.path /github/runner_temp/git-credentials-148a6dae-13d3-4f0d-9f2c-900e8d27f686.config
+2026-12-06T12:16:13.2706304Z ##[endgroup]
+2026-12-06T12:16:13.2706723Z ##[group]Fetching the repository
+2026-12-06T12:16:13.2711430Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin 8d01ab3db8bfbec253ab4d293ee15433567a4798
+2026-12-06T12:16:13.5298890Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:16:13.5299531Z  * branch            8d01ab3db8bfbec253ab4d293ee15433567a4798 -> FETCH_HEAD
+2026-12-06T12:16:13.5305248Z [command]/usr/bin/git rev-parse --verify --quiet 8d01ab3db8bfbec253ab4d293ee15433567a4798^{object}
+2026-12-06T12:16:13.5325801Z 8d01ab3db8bfbec253ab4d293ee15433567a4798
+2026-12-06T12:16:13.5328266Z ##[endgroup]
+2026-12-06T12:16:13.5328801Z ##[group]Determining the checkout info
+2026-12-06T12:16:13.5329304Z ##[endgroup]
+2026-12-06T12:16:13.5329762Z ##[group]Setting up sparse checkout
+2026-12-06T12:16:13.5332800Z [command]/usr/bin/git config core.sparseCheckout true
+2026-12-06T12:16:13.5356318Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+2026-12-06T12:16:13.5374083Z .git/info/sparse-checkout
+2026-12-06T12:16:13.5378250Z ##[endgroup]
+2026-12-06T12:16:13.5378864Z ##[group]Checking out the ref
+2026-12-06T12:16:13.5381643Z [command]/usr/bin/git checkout --progress --force 8d01ab3db8bfbec253ab4d293ee15433567a4798
+2026-12-06T12:16:14.0295814Z Note: switching to '8d01ab3db8bfbec253ab4d293ee15433567a4798'.
+2026-12-06T12:16:14.0296133Z 
+2026-12-06T12:16:14.0296370Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-06T12:16:14.0297033Z changes and commit them, and you can discard any commits you make in this
+2026-12-06T12:16:14.0297547Z state without impacting any branches by switching back to a branch.
+2026-12-06T12:16:14.0297854Z 
+2026-12-06T12:16:14.0298207Z If you want to create a new branch to retain commits you create, you may
+2026-12-06T12:16:14.0298779Z do so (now or later) by using -c with the switch command. Example:
+2026-12-06T12:16:14.0299015Z 
+2026-12-06T12:16:14.0299135Z   git switch -c <new-branch-name>
+2026-12-06T12:16:14.0299300Z 
+2026-12-06T12:16:14.0299431Z Or undo this operation with:
+2026-12-06T12:16:14.0299561Z 
+2026-12-06T12:16:14.0299691Z   git switch -
+2026-12-06T12:16:14.0299838Z 
+2026-12-06T12:16:14.0300129Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-06T12:16:14.0300430Z 
+2026-12-06T12:16:14.0300632Z HEAD is now at 8d01ab3 Bind canonical Windows producer controls to verified C12 source originals
+2026-12-06T12:16:14.0301490Z ##[endgroup]
+2026-12-06T12:16:14.0331983Z [command]/usr/bin/git log -1 --format=%H
+2026-12-06T12:16:14.0352329Z 8d01ab3db8bfbec253ab4d293ee15433567a4798
+2026-12-06T12:16:14.0359525Z ##[group]Removing auth
+2026-12-06T12:16:14.0359861Z Removing SSH command configuration
+2026-12-06T12:16:14.0361697Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T12:16:14.0386681Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T12:16:14.0540905Z Removing HTTP extra header
+2026-12-06T12:16:14.0543716Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T12:16:14.0566600Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T12:16:14.0718747Z Removing includeIf entries pointing to credentials config files
+2026-12-06T12:16:14.0721294Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T12:16:14.0740471Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner/.git.path
+2026-12-06T12:16:14.0741362Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner/.git/worktrees/*.path
+2026-12-06T12:16:14.0742448Z includeif.gitdir:/github/workspace/final3-trusted-owner/.git.path
+2026-12-06T12:16:14.0742986Z includeif.gitdir:/github/workspace/final3-trusted-owner/.git/worktrees/*.path
+2026-12-06T12:16:14.0746632Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner/.git.path
+2026-12-06T12:16:14.0763982Z /home/runner/work/_temp/git-credentials-148a6dae-13d3-4f0d-9f2c-900e8d27f686.config
+2026-12-06T12:16:14.0775624Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-148a6dae\-13d3\-4f0d\-9f2c\-900e8d27f686\.config
+2026-12-06T12:16:14.0800323Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner/.git/worktrees/*.path
+2026-12-06T12:16:14.0816808Z /home/runner/work/_temp/git-credentials-148a6dae-13d3-4f0d-9f2c-900e8d27f686.config
+2026-12-06T12:16:14.0822654Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-148a6dae\-13d3\-4f0d\-9f2c\-900e8d27f686\.config
+2026-12-06T12:16:14.0845155Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/final3-trusted-owner/.git.path
+2026-12-06T12:16:14.0863640Z /github/runner_temp/git-credentials-148a6dae-13d3-4f0d-9f2c-900e8d27f686.config
+2026-12-06T12:16:14.0869296Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/final3-trusted-owner/.git.path \/github\/runner_temp\/git\-credentials\-148a6dae\-13d3\-4f0d\-9f2c\-900e8d27f686\.config
+2026-12-06T12:16:14.0893057Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/final3-trusted-owner/.git/worktrees/*.path
+2026-12-06T12:16:14.0910868Z /github/runner_temp/git-credentials-148a6dae-13d3-4f0d-9f2c-900e8d27f686.config
+2026-12-06T12:16:14.0915789Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/final3-trusted-owner/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-148a6dae\-13d3\-4f0d\-9f2c\-900e8d27f686\.config
+2026-12-06T12:16:14.0939830Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T12:16:14.1086814Z Removing credentials config '/home/runner/work/_temp/git-credentials-148a6dae-13d3-4f0d-9f2c-900e8d27f686.config'
+2026-12-06T12:16:14.1093766Z ##[endgroup]
+2026-12-06T12:16:14.1220578Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-06T12:16:14.1220903Z with:
+2026-12-06T12:16:14.1221127Z   python-version: 3.11.18
+2026-12-06T12:16:14.1221370Z   architecture: x64
+2026-12-06T12:16:14.1221647Z   check-latest: false
+2026-12-06T12:16:14.1223595Z   token: ***
+2026-12-06T12:16:14.1223903Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-06T12:16:14.1224250Z   update-environment: true
+2026-12-06T12:16:14.1224487Z   allow-prereleases: false
+2026-12-06T12:16:14.1224742Z   freethreaded: false
+2026-12-06T12:16:14.1224941Z env:
+2026-12-06T12:16:14.1225165Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-06T12:16:14.1225412Z   PYTHONUNBUFFERED: 1
+2026-12-06T12:16:14.1225753Z   FINAL3_WORK: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving
+2026-12-06T12:16:14.1226263Z   FINAL3_ASSETS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:16:14.1227002Z   FINAL3_ADAPTER: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py
+2026-12-06T12:16:14.1227879Z   FINAL3_BINDINGS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/bindings.json
+2026-12-06T12:16:14.1228749Z   FINAL3_ADAPTER_SHA256: 48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20
+2026-12-06T12:16:14.1229232Z   FINAL3_BINDINGS_SHA256: cf191de24b666257edb70a00a49a37203005f1063df97811f81a8dff1050b871
+2026-12-06T12:16:14.1229583Z ##[endgroup]
+2026-12-06T12:16:14.2064092Z ##[group]Installed versions
+2026-12-06T12:16:14.3036211Z Successfully set up CPython (3.11.18)
+2026-12-06T12:16:14.3037024Z ##[endgroup]
+2026-12-06T12:16:14.3136204Z ##[group]Run python -I -B "$FINAL3_ADAPTER" prepare \
+2026-12-06T12:16:14.3136724Z [36;1mpython -I -B "$FINAL3_ADAPTER" prepare \[0m
+2026-12-06T12:16:14.3137206Z [36;1m  --work "$FINAL3_WORK" --assets "$FINAL3_ASSETS" \[0m
+2026-12-06T12:16:14.3137723Z [36;1m  --bindings "$FINAL3_BINDINGS" --bindings-sha256 "$FINAL3_BINDINGS_SHA256" \[0m
+2026-12-06T12:16:14.3138533Z [36;1m  --adapter-sha256 "$FINAL3_ADAPTER_SHA256"[0m
+2026-12-06T12:16:15.0493280Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-06T12:16:15.0493705Z env:
+2026-12-06T12:16:15.0493961Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-06T12:16:15.0494245Z   PYTHONUNBUFFERED: 1
+2026-12-06T12:16:15.0494615Z   FINAL3_WORK: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving
+2026-12-06T12:16:15.0495124Z   FINAL3_ASSETS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:16:15.0495887Z   FINAL3_ADAPTER: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py
+2026-12-06T12:16:15.0496732Z   FINAL3_BINDINGS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/bindings.json
+2026-12-06T12:16:15.0497359Z   FINAL3_ADAPTER_SHA256: 48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20
+2026-12-06T12:16:15.0497827Z   FINAL3_BINDINGS_SHA256: cf191de24b666257edb70a00a49a37203005f1063df97811f81a8dff1050b871
+2026-12-06T12:16:15.0498465Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:15.0498828Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-06T12:16:15.0499216Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:15.0499573Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:15.0499907Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:15.0500294Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-06T12:16:15.0500592Z ##[endgroup]
+2026-12-06T12:16:16.9502485Z ##[group]Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+2026-12-06T12:16:16.9502874Z with:
+2026-12-06T12:16:16.9503075Z   artifact-ids: 15986453363
+2026-12-06T12:16:16.9505150Z   github-token: ***
+2026-12-06T12:16:16.9505408Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:16:16.9505661Z   run-id: 47647181267
+2026-12-06T12:16:16.9506060Z   path: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving/raw/relay
+2026-12-06T12:16:16.9506461Z   digest-mismatch: error
+2026-12-06T12:16:16.9506702Z   skip-decompress: true
+2026-12-06T12:16:16.9507176Z   merge-multiple: false
+2026-12-06T12:16:16.9507376Z env:
+2026-12-06T12:16:16.9507608Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-06T12:16:16.9507847Z   PYTHONUNBUFFERED: 1
+2026-12-06T12:16:16.9508405Z   FINAL3_WORK: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving
+2026-12-06T12:16:16.9509052Z   FINAL3_ASSETS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:16:16.9509700Z   FINAL3_ADAPTER: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py
+2026-12-06T12:16:16.9510549Z   FINAL3_BINDINGS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/bindings.json
+2026-12-06T12:16:16.9511188Z   FINAL3_ADAPTER_SHA256: 48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20
+2026-12-06T12:16:16.9511752Z   FINAL3_BINDINGS_SHA256: cf191de24b666257edb70a00a49a37203005f1063df97811f81a8dff1050b871
+2026-12-06T12:16:16.9512194Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:16.9512564Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-06T12:16:16.9512938Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:16.9513294Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:16.9513677Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:16.9514021Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-06T12:16:16.9514321Z ##[endgroup]
+2026-12-06T12:16:17.0515541Z Downloading artifacts by ID
+2026-12-06T12:16:17.0519065Z Fetching artifact list for workflow run 47647181267 in repository Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:16:17.4106567Z Found 1 artifact(s)
+2026-12-06T12:16:17.4107671Z Preparing to download the following artifacts:
+2026-12-06T12:16:17.4108794Z - resonance-owner-original-transport-47647181267-1 (ID: 15986453363, Size: 84525812, Expected Digest: sha256:634a9deda8e359e34320904c1a2708ae3a489851cf17f57e64cdfa1ef5e4e389)
+2026-12-06T12:16:17.4117498Z Downloading artifact '15986453363' from 'Oleksii-debug/AudioTacticalFPS'
+2026-12-06T12:16:17.7754655Z Redirecting to blob download url: https://productionresultssa18.blob.core.windows.net/actions-results/e42a6dde-19f5-8edd-a7fa-d3c9d4347e03/workflow-job-run-9477b2a1-a2a0-5cf7-b074-3de793c0693c/artifacts/a0c5f30375241da7c7a2e8e8efbdea55e61d21c24c2a550d00407319a99f967d.zip
+2026-12-06T12:16:17.7755771Z Starting download of artifact to: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving/raw/relay
+2026-12-06T12:16:18.2056587Z Downloading raw file (non-zip) to: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving/raw/relay/resonance-owner-original-transport-47647181267-1.zip
+2026-12-06T12:16:25.7835088Z SHA256 digest of downloaded artifact is 634a9deda8e359e34320904c1a2708ae3a489851cf17f57e64cdfa1ef5e4e389
+2026-12-06T12:16:25.7835896Z Artifact download completed successfully.
+2026-12-06T12:16:25.7836210Z Total of 1 artifact(s) downloaded
+2026-12-06T12:16:25.7840615Z Download artifact has finished successfully
+2026-12-06T12:16:25.7931656Z ##[group]Run python -I -B "$FINAL3_ADAPTER" receive-relay \
+2026-12-06T12:16:25.7932080Z [36;1mpython -I -B "$FINAL3_ADAPTER" receive-relay \[0m
+2026-12-06T12:16:25.7932384Z [36;1m  --work "$FINAL3_WORK" --assets "$FINAL3_ASSETS" \[0m
+2026-12-06T12:16:25.7933020Z [36;1m  --bindings "$FINAL3_BINDINGS" --bindings-sha256 "$FINAL3_BINDINGS_SHA256" \[0m
+2026-12-06T12:16:25.7933396Z [36;1m  --adapter-sha256 "$FINAL3_ADAPTER_SHA256"[0m
+2026-12-06T12:16:25.7962580Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-06T12:16:25.7962913Z env:
+2026-12-06T12:16:25.7963244Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-06T12:16:25.7963512Z   PYTHONUNBUFFERED: 1
+2026-12-06T12:16:25.7963887Z   FINAL3_WORK: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving
+2026-12-06T12:16:25.7964387Z   FINAL3_ASSETS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:16:25.7965173Z   FINAL3_ADAPTER: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py
+2026-12-06T12:16:25.7966009Z   FINAL3_BINDINGS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/bindings.json
+2026-12-06T12:16:25.7966641Z   FINAL3_ADAPTER_SHA256: 48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20
+2026-12-06T12:16:25.7967159Z   FINAL3_BINDINGS_SHA256: cf191de24b666257edb70a00a49a37203005f1063df97811f81a8dff1050b871
+2026-12-06T12:16:25.7967580Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:25.7967952Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-06T12:16:25.7968440Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:25.7968758Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:25.7969112Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:25.7969469Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-06T12:16:25.7969790Z ##[endgroup]
+2026-12-06T12:16:26.1808004Z ##[group]Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+2026-12-06T12:16:26.1808717Z with:
+2026-12-06T12:16:26.1808927Z   artifact-ids: 15986312054
+2026-12-06T12:16:26.1810955Z   github-token: ***
+2026-12-06T12:16:26.1811250Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:16:26.1811518Z   run-id: 47633167320
+2026-12-06T12:16:26.1811891Z   path: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving/raw/complete
+2026-12-06T12:16:26.1812281Z   digest-mismatch: error
+2026-12-06T12:16:26.1812600Z   skip-decompress: true
+2026-12-06T12:16:26.1812821Z   merge-multiple: false
+2026-12-06T12:16:26.1813035Z env:
+2026-12-06T12:16:26.1813219Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-06T12:16:26.1813460Z   PYTHONUNBUFFERED: 1
+2026-12-06T12:16:26.1813789Z   FINAL3_WORK: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving
+2026-12-06T12:16:26.1814355Z   FINAL3_ASSETS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:16:26.1815000Z   FINAL3_ADAPTER: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py
+2026-12-06T12:16:26.1815837Z   FINAL3_BINDINGS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/bindings.json
+2026-12-06T12:16:26.1816466Z   FINAL3_ADAPTER_SHA256: 48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20
+2026-12-06T12:16:26.1816905Z   FINAL3_BINDINGS_SHA256: cf191de24b666257edb70a00a49a37203005f1063df97811f81a8dff1050b871
+2026-12-06T12:16:26.1817330Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:26.1817668Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-06T12:16:26.1818186Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:26.1818551Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:26.1819025Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:16:26.1819397Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-06T12:16:26.1819679Z ##[endgroup]
+2026-12-06T12:16:26.2851274Z Downloading artifacts by ID
+2026-12-06T12:16:26.2854057Z Fetching artifact list for workflow run 47633167320 in repository Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:16:26.5325438Z Found 4 artifact(s)
+2026-12-06T12:16:26.5326520Z Preparing to download the following artifacts:
+2026-12-06T12:16:26.5327111Z - Resonance-Windows-8d01ab3db8bf.zip (ID: 15986312054, Size: 676882420, Expected Digest: sha256:6046cd0c45ac3a1e14077ec0ebf56b14e1dd37c9cbdb4c5273526c4e15de978f)
+2026-12-06T12:16:26.5338416Z Downloading artifact '15986312054' from 'Oleksii-debug/AudioTacticalFPS'
+2026-12-06T12:16:26.8568729Z Redirecting to blob download url: https://productionresultssa32.blob.core.windows.net/actions-results/0e40c307-e92e-88df-a025-3baa27fa2f53/workflow-job-run-67f19564-2a4c-5e60-b174-3a50490bb8ef/artifacts/0cb6741b46342cd03dbbc0026056f974197653a378ba80fb8be70d3aa4acae83.zip
+2026-12-06T12:16:26.8570357Z Starting download of artifact to: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving/raw/complete
+2026-12-06T12:16:27.2536471Z Downloading raw file (non-zip) to: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving/raw/complete/Resonance-Windows-8d01ab3db8bf.zip
+2026-12-06T12:17:35.6094784Z SHA256 digest of downloaded artifact is 6046cd0c45ac3a1e14077ec0ebf56b14e1dd37c9cbdb4c5273526c4e15de978f
+2026-12-06T12:17:35.6095354Z Artifact download completed successfully.
+2026-12-06T12:17:35.6095836Z Total of 1 artifact(s) downloaded
+2026-12-06T12:17:35.6100163Z Download artifact has finished successfully
+2026-12-06T12:17:35.6210385Z ##[group]Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+2026-12-06T12:17:35.6210779Z with:
+2026-12-06T12:17:35.6211020Z   artifact-ids: 15986267306
+2026-12-06T12:17:35.6213086Z   github-token: ***
+2026-12-06T12:17:35.6213360Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:17:35.6213629Z   run-id: 47633167320
+2026-12-06T12:17:35.6213972Z   path: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving/raw/guide
+2026-12-06T12:17:35.6214391Z   digest-mismatch: error
+2026-12-06T12:17:35.6214623Z   skip-decompress: true
+2026-12-06T12:17:35.6214905Z   merge-multiple: false
+2026-12-06T12:17:35.6215123Z env:
+2026-12-06T12:17:35.6215320Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-06T12:17:35.6215577Z   PYTHONUNBUFFERED: 1
+2026-12-06T12:17:35.6216017Z   FINAL3_WORK: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving
+2026-12-06T12:17:35.6216624Z   FINAL3_ASSETS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:17:35.6217278Z   FINAL3_ADAPTER: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py
+2026-12-06T12:17:35.6218258Z   FINAL3_BINDINGS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/bindings.json
+2026-12-06T12:17:35.6219295Z   FINAL3_ADAPTER_SHA256: 48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20
+2026-12-06T12:17:35.6219829Z   FINAL3_BINDINGS_SHA256: cf191de24b666257edb70a00a49a37203005f1063df97811f81a8dff1050b871
+2026-12-06T12:17:35.6220269Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:35.6220630Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-06T12:17:35.6220994Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:35.6221332Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:35.6221692Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:35.6222064Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-06T12:17:35.6222352Z ##[endgroup]
+2026-12-06T12:17:35.7252158Z Downloading artifacts by ID
+2026-12-06T12:17:35.7255220Z Fetching artifact list for workflow run 47633167320 in repository Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:17:36.0037840Z Found 4 artifact(s)
+2026-12-06T12:17:36.0038709Z Preparing to download the following artifacts:
+2026-12-06T12:17:36.0039511Z - START_HERE_UK.txt (ID: 15986267306, Size: 1535, Expected Digest: sha256:4f2ad4ef29350d40795f399518db4facafe2c8d5f68de50c0ce56108e42d3117)
+2026-12-06T12:17:36.0049733Z Downloading artifact '15986267306' from 'Oleksii-debug/AudioTacticalFPS'
+2026-12-06T12:17:36.3521219Z Redirecting to blob download url: https://productionresultssa32.blob.core.windows.net/actions-results/0e40c307-e92e-88df-a025-3baa27fa2f53/workflow-job-run-67f19564-2a4c-5e60-b174-3a50490bb8ef/artifacts/2c76d8ac88c0f3b5383b4653d6a2365519545690636e41cf40bdb2e4a8b9aab9.txt
+2026-12-06T12:17:36.3523096Z Starting download of artifact to: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving/raw/guide
+2026-12-06T12:17:36.7145544Z Downloading raw file (non-zip) to: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving/raw/guide/START_HERE_UK.txt
+2026-12-06T12:17:36.7162056Z SHA256 digest of downloaded artifact is 4f2ad4ef29350d40795f399518db4facafe2c8d5f68de50c0ce56108e42d3117
+2026-12-06T12:17:36.7162576Z Artifact download completed successfully.
+2026-12-06T12:17:36.7162916Z Total of 1 artifact(s) downloaded
+2026-12-06T12:17:36.7165405Z Download artifact has finished successfully
+2026-12-06T12:17:36.7267893Z ##[group]Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+2026-12-06T12:17:36.7268459Z with:
+2026-12-06T12:17:36.7268707Z   artifact-ids: 15987020039
+2026-12-06T12:17:36.7270868Z   github-token: ***
+2026-12-06T12:17:36.7271096Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:17:36.7271401Z   run-id: 47633167320
+2026-12-06T12:17:36.7271821Z   path: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving/raw/verification
+2026-12-06T12:17:36.7272340Z   digest-mismatch: error
+2026-12-06T12:17:36.7272570Z   skip-decompress: true
+2026-12-06T12:17:36.7272783Z   merge-multiple: false
+2026-12-06T12:17:36.7273029Z env:
+2026-12-06T12:17:36.7273355Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-06T12:17:36.7273614Z   PYTHONUNBUFFERED: 1
+2026-12-06T12:17:36.7273980Z   FINAL3_WORK: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving
+2026-12-06T12:17:36.7274587Z   FINAL3_ASSETS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:17:36.7275256Z   FINAL3_ADAPTER: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py
+2026-12-06T12:17:36.7276191Z   FINAL3_BINDINGS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/bindings.json
+2026-12-06T12:17:36.7276871Z   FINAL3_ADAPTER_SHA256: 48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20
+2026-12-06T12:17:36.7277361Z   FINAL3_BINDINGS_SHA256: cf191de24b666257edb70a00a49a37203005f1063df97811f81a8dff1050b871
+2026-12-06T12:17:36.7277787Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:36.7278490Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-06T12:17:36.7278849Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:36.7279226Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:36.7279559Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:36.7279907Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-06T12:17:36.7280199Z ##[endgroup]
+2026-12-06T12:17:36.8310738Z Downloading artifacts by ID
+2026-12-06T12:17:36.8313734Z Fetching artifact list for workflow run 47633167320 in repository Oleksii-debug/AudioTacticalFPS
+2026-12-06T12:17:37.0872711Z Found 4 artifact(s)
+2026-12-06T12:17:37.0873761Z Preparing to download the following artifacts:
+2026-12-06T12:17:37.0874490Z - delivery-verification.json (ID: 15987020039, Size: 1307, Expected Digest: sha256:fe9208664318d107bee6d45b5e136008482a6da63c1c7b84cfe11f2eb15650ac)
+2026-12-06T12:17:37.0886138Z Downloading artifact '15987020039' from 'Oleksii-debug/AudioTacticalFPS'
+2026-12-06T12:17:37.3242669Z Redirecting to blob download url: https://productionresultssa32.blob.core.windows.net/actions-results/0e40c307-e92e-88df-a025-3baa27fa2f53/workflow-job-run-67f19564-2a4c-5e60-b174-3a50490bb8ef/artifacts/31ef17bb46f33c3c8cd47dd0ce2fdf9f76de59283a19ff0faf913a1b1030c206.json
+2026-12-06T12:17:37.3243755Z Starting download of artifact to: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving/raw/verification
+2026-12-06T12:17:37.6702227Z Downloading raw file (non-zip) to: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving/raw/verification/delivery-verification.json
+2026-12-06T12:17:37.6718423Z SHA256 digest of downloaded artifact is fe9208664318d107bee6d45b5e136008482a6da63c1c7b84cfe11f2eb15650ac
+2026-12-06T12:17:37.6719014Z Artifact download completed successfully.
+2026-12-06T12:17:37.6719327Z Total of 1 artifact(s) downloaded
+2026-12-06T12:17:37.6721996Z Download artifact has finished successfully
+2026-12-06T12:17:37.6804400Z ##[group]Run python -I -B "$FINAL3_ADAPTER" verify \
+2026-12-06T12:17:37.6804767Z [36;1mpython -I -B "$FINAL3_ADAPTER" verify \[0m
+2026-12-06T12:17:37.6805087Z [36;1m  --work "$FINAL3_WORK" --assets "$FINAL3_ASSETS" \[0m
+2026-12-06T12:17:37.6805491Z [36;1m  --bindings "$FINAL3_BINDINGS" --bindings-sha256 "$FINAL3_BINDINGS_SHA256" \[0m
+2026-12-06T12:17:37.6805895Z [36;1m  --adapter-sha256 "$FINAL3_ADAPTER_SHA256"[0m
+2026-12-06T12:17:37.6834302Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-06T12:17:37.6834608Z env:
+2026-12-06T12:17:37.6834916Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-06T12:17:37.6835159Z   PYTHONUNBUFFERED: 1
+2026-12-06T12:17:37.6835539Z   FINAL3_WORK: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving
+2026-12-06T12:17:37.6836074Z   FINAL3_ASSETS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:17:37.6836875Z   FINAL3_ADAPTER: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py
+2026-12-06T12:17:37.6837686Z   FINAL3_BINDINGS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/bindings.json
+2026-12-06T12:17:37.6838584Z   FINAL3_ADAPTER_SHA256: 48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20
+2026-12-06T12:17:37.6839243Z   FINAL3_BINDINGS_SHA256: cf191de24b666257edb70a00a49a37203005f1063df97811f81a8dff1050b871
+2026-12-06T12:17:37.6839656Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:37.6840020Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-06T12:17:37.6840392Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:37.6840719Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:37.6841112Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:37.6841454Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-06T12:17:37.6841744Z ##[endgroup]
+2026-12-06T12:17:45.2247231Z ##[group]Run python -I -B "$FINAL3_ADAPTER" seal \
+2026-12-06T12:17:45.2247599Z [36;1mpython -I -B "$FINAL3_ADAPTER" seal \[0m
+2026-12-06T12:17:45.2247902Z [36;1m  --work "$FINAL3_WORK" --assets "$FINAL3_ASSETS" \[0m
+2026-12-06T12:17:45.2248479Z [36;1m  --bindings "$FINAL3_BINDINGS" --bindings-sha256 "$FINAL3_BINDINGS_SHA256" \[0m
+2026-12-06T12:17:45.2248873Z [36;1m  --adapter-sha256 "$FINAL3_ADAPTER_SHA256"[0m
+2026-12-06T12:17:45.2277438Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-06T12:17:45.2277775Z env:
+2026-12-06T12:17:45.2278206Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-06T12:17:45.2278458Z   PYTHONUNBUFFERED: 1
+2026-12-06T12:17:45.2278808Z   FINAL3_WORK: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving
+2026-12-06T12:17:45.2279326Z   FINAL3_ASSETS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:17:45.2280064Z   FINAL3_ADAPTER: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py
+2026-12-06T12:17:45.2280888Z   FINAL3_BINDINGS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/bindings.json
+2026-12-06T12:17:45.2281552Z   FINAL3_ADAPTER_SHA256: 48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20
+2026-12-06T12:17:45.2282030Z   FINAL3_BINDINGS_SHA256: cf191de24b666257edb70a00a49a37203005f1063df97811f81a8dff1050b871
+2026-12-06T12:17:45.2282441Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:45.2282783Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-06T12:17:45.2283151Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:45.2283467Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:45.2283792Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:45.2284169Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-06T12:17:45.2284436Z ##[endgroup]
+2026-12-06T12:17:45.2779633Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-06T12:17:45.2779971Z with:
+2026-12-06T12:17:45.2780240Z   name: resonance-final3-original-metadata-47648281004-1
+2026-12-06T12:17:45.2780712Z   path: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving/private/
+2026-12-06T12:17:45.2781104Z   if-no-files-found: error
+2026-12-06T12:17:45.2781384Z   include-hidden-files: true
+2026-12-06T12:17:45.2781636Z   retention-days: 30
+2026-12-06T12:17:45.2781842Z   compression-level: 0
+2026-12-06T12:17:45.2782080Z   overwrite: false
+2026-12-06T12:17:45.2782290Z   archive: true
+2026-12-06T12:17:45.2782491Z env:
+2026-12-06T12:17:45.2782706Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-06T12:17:45.2782959Z   PYTHONUNBUFFERED: 1
+2026-12-06T12:17:45.2893897Z   FINAL3_WORK: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving
+2026-12-06T12:17:45.2894720Z   FINAL3_ASSETS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:17:45.2895477Z   FINAL3_ADAPTER: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py
+2026-12-06T12:17:45.2896711Z   FINAL3_BINDINGS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/bindings.json
+2026-12-06T12:17:45.2897455Z   FINAL3_ADAPTER_SHA256: 48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20
+2026-12-06T12:17:45.2897965Z   FINAL3_BINDINGS_SHA256: cf191de24b666257edb70a00a49a37203005f1063df97811f81a8dff1050b871
+2026-12-06T12:17:45.2898657Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:45.2899082Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-06T12:17:45.2899479Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:45.2899832Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:45.2900216Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:45.2900593Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-06T12:17:45.2900926Z ##[endgroup]
+2026-12-06T12:17:45.3998550Z With the provided path, there will be 19 files uploaded
+2026-12-06T12:17:45.3999268Z Artifact name is valid!
+2026-12-06T12:17:45.3999586Z Root directory input is valid!
+2026-12-06T12:17:45.8675007Z Uploading artifact: resonance-final3-original-metadata-47648281004-1.zip
+2026-12-06T12:17:45.8699364Z Beginning upload of artifact content to blob storage
+2026-12-06T12:17:46.6977980Z Uploaded bytes 711063
+2026-12-06T12:17:46.7886392Z Finished uploading artifact content to blob storage!
+2026-12-06T12:17:46.7886940Z SHA256 digest of uploaded artifact is 92cbb39bbcc15e61df9096da704a06178d9a4a3529ace6fb492a3ddc50455958
+2026-12-06T12:17:46.7887348Z Finalizing artifact upload
+2026-12-06T12:17:47.2765028Z Artifact resonance-final3-original-metadata-47648281004-1 successfully finalized. Artifact ID 15987505718
+2026-12-06T12:17:47.2765712Z Artifact resonance-final3-original-metadata-47648281004-1 has been successfully uploaded! Final size is 711063 bytes. Artifact ID is 15987505718
+2026-12-06T12:17:47.2766796Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47648281004/artifacts/15987505718
+2026-12-06T12:17:47.2852927Z ##[group]Run python -I -B "$FINAL3_ADAPTER" emit \
+2026-12-06T12:17:47.2853201Z [36;1mpython -I -B "$FINAL3_ADAPTER" emit \[0m
+2026-12-06T12:17:47.2853461Z [36;1m  --work "$FINAL3_WORK" --assets "$FINAL3_ASSETS" \[0m
+2026-12-06T12:17:47.2853785Z [36;1m  --bindings "$FINAL3_BINDINGS" --bindings-sha256 "$FINAL3_BINDINGS_SHA256" \[0m
+2026-12-06T12:17:47.2854103Z [36;1m  --adapter-sha256 "$FINAL3_ADAPTER_SHA256"[0m
+2026-12-06T12:17:47.2879843Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-06T12:17:47.2880096Z env:
+2026-12-06T12:17:47.2880276Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-06T12:17:47.2880463Z   PYTHONUNBUFFERED: 1
+2026-12-06T12:17:47.2880817Z   FINAL3_WORK: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-original-receiving
+2026-12-06T12:17:47.2881268Z   FINAL3_ASSETS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:17:47.2881940Z   FINAL3_ADAPTER: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py
+2026-12-06T12:17:47.2882710Z   FINAL3_BINDINGS: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control/docs/release/evidence/2026-12-06-final3-original-transport/bindings.json
+2026-12-06T12:17:47.2883285Z   FINAL3_ADAPTER_SHA256: 48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20
+2026-12-06T12:17:47.2883700Z   FINAL3_BINDINGS_SHA256: cf191de24b666257edb70a00a49a37203005f1063df97811f81a8dff1050b871
+2026-12-06T12:17:47.2884047Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:47.2884350Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-06T12:17:47.2884657Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:47.2884930Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:47.2885303Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-06T12:17:47.2885586Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-06T12:17:47.2885835Z   RETAINED_ARTIFACT_ID: 15987505718
+2026-12-06T12:17:47.2886163Z   RETAINED_ARTIFACT_DIGEST: 92cbb39bbcc15e61df9096da704a06178d9a4a3529ace6fb492a3ddc50455958
+2026-12-06T12:17:47.2886477Z ##[endgroup]
+2026-12-06T12:17:47.3293350Z {"Library_save_claimed": false, "event": "RESONANCE_FINAL3_BEGIN_V1", "files": [{"archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15986312054/zip", "artifact_API_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15986312054", "artifact_digest": "sha256:6046cd0c45ac3a1e14077ec0ebf56b14e1dd37c9cbdb4c5273526c4e15de978f", "artifact_id": 15986312054, "artifact_name": "Resonance-Windows-8d01ab3db8bf.zip", "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47633167320/artifacts/15986312054", "bytes": 676882420, "name": "Resonance-Windows-8d01ab3db8bf.zip", "sha256": "6046cd0c45ac3a1e14077ec0ebf56b14e1dd37c9cbdb4c5273526c4e15de978f"}, {"archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15986267306/zip", "artifact_API_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15986267306", "artifact_digest": "sha256:4f2ad4ef29350d40795f399518db4facafe2c8d5f68de50c0ce56108e42d3117", "artifact_id": 15986267306, "artifact_name": "START_HERE_UK.txt", "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47633167320/artifacts/15986267306", "bytes": 1535, "name": "START_HERE_UK.txt", "sha256": "4f2ad4ef29350d40795f399518db4facafe2c8d5f68de50c0ce56108e42d3117"}, {"archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15987020039/zip", "artifact_API_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15987020039", "artifact_digest": "sha256:fe9208664318d107bee6d45b5e136008482a6da63c1c7b84cfe11f2eb15650ac", "artifact_id": 15987020039, "artifact_name": "delivery-verification.json", "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47633167320/artifacts/15987020039", "bytes": 1307, "name": "delivery-verification.json", "sha256": "fe9208664318d107bee6d45b5e136008482a6da63c1c7b84cfe11f2eb15650ac"}], "metadata_retention_artifact_digest": "92cbb39bbcc15e61df9096da704a06178d9a4a3529ace6fb492a3ddc50455958", "metadata_retention_artifact_id": 15987505718, "metadata_retention_manifest": {"bytes": 4242, "git_blob": "57cf23252c80c1c2d2551e550c7d266c92c219e0", "sha256": "9e5b910baa99e34db32a8ae393dbb0667cb5e6b1c5b9bdc516525239f68f77cd"}, "owner": "8d01ab3db8bfbec253ab4d293ee15433567a4798", "owner_run_attempt": 1, "owner_run_id": 47633167320, "owner_tree": "16ae9121c681a7391b156aaf168656ae964f57fa", "product_ZIP": "UNCHANGED_ORIGINAL_PROVIDER_ARTIFACT", "sidecars": [{"bytes": 1535, "chunks": 1, "name": "START_HERE_UK.txt", "sha256": "4f2ad4ef29350d40795f399518db4facafe2c8d5f68de50c0ce56108e42d3117"}, {"bytes": 1307, "chunks": 2, "name": "delivery-verification.json", "sha256": "fe9208664318d107bee6d45b5e136008482a6da63c1c7b84cfe11f2eb15650ac"}], "source": "c12c71fd09681c7bbd650a7ba74a44b254a734e5"}
+2026-12-06T12:17:47.3307965Z {"event": "RESONANCE_FINAL3_SIDECAR_CHUNK_V1", "index": 0, "name": "START_HERE_UK.txt", "text": "\u0420\u0435\u0437\u043e\u043d\u0430\u043d\u0441 \u2014 \u0432\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044f \u0443 Windows x64\n\n1. \u041f\u043e\u0442\u0440\u0456\u0431\u0435\u043d \u043e\u0434\u0438\u043d \u043f\u043e\u0432\u043d\u0438\u0439 \u0430\u0440\u0445\u0456\u0432:\nResonance-Windows-8d01ab3db8bf.zip\n\n2. \u0420\u043e\u0437\u043f\u0430\u043a\u0443\u0439\u0442\u0435 \u0446\u0435\u0439 \u0430\u0440\u0445\u0456\u0432 \u0446\u0456\u043b\u043a\u043e\u043c \u0443 \u043d\u043e\u0432\u0443 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0443 \u043f\u0430\u043f\u043a\u0443. \u0412\u0456\u043d \u043c\u0456\u0441\u0442\u0438\u0442\u044c \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u0443, \u0437\u0430\u043b\u0435\u0436\u043d\u043e\u0441\u0442\u0456, \u043b\u0456\u0446\u0435\u043d\u0437\u0456\u0457 \u0442\u0430 ocr-corresponding-source.tar. \u041f\u043e\u0454\u0434\u043d\u0443\u0432\u0430\u0442\u0438 \u043e\u043a\u0440\u0435\u043c\u0456 \u0430\u0440\u0445\u0456\u0432\u0438 \u043d\u0435 \u043f\u043e\u0442\u0440\u0456\u0431\u043d\u043e. \u041d\u0435 \u0437\u0430\u043f\u0443\u0441\u043a\u0430\u0439\u0442\u0435 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u0443 \u0437 \u0432\u0456\u043a\u043d\u0430 \u043f\u0435\u0440\u0435\u0433\u043b\u044f\u0434\u0443 ZIP.\n\n3. \u0417\u0430\u043f\u0443\u0441\u0442\u0456\u0442\u044c SetupOnThisPC.cmd \u0443 \u0440\u043e\u0437\u043f\u0430\u043a\u043e\u0432\u0430\u043d\u0456\u0439 \u043f\u0430\u043f\u0446\u0456 Universal-Research-Library. Python \u0443\u0436\u0435 \u0454 \u0432 \u043a\u043e\u043c\u043f\u043b\u0435\u043a\u0442\u0456. \u041c\u0430\u0439\u0441\u0442\u0435\u0440 \u043f\u043e\u043a\u0430\u0436\u0435 \u043d\u043e\u0432\u0443 \u043f\u0430\u043f\u043a\u0443 \u0432\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044f \u0442\u0430 \u043f\u043e\u0442\u0440\u0456\u0431\u043d\u0456 \u0437\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0435\u043d\u043d\u044f. \u0412\u0432\u0435\u0434\u0456\u0442\u044c YES, \u0449\u043e\u0431 \u043f\u0456\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0438 \u043f\u0456\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0443. \u0414\u043e\u0447\u0435\u043a\u0430\u0439\u0442\u0435\u0441\u044f \u043f\u043e\u0432\u0456\u0434\u043e\u043c\u043b\u0435\u043d\u043d\u044f \u043f\u0440\u043e \u0443\u0441\u043f\u0456\u0448\u043d\u0435 \u0432\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044f.\n\n4. \u0412\u0456\u0434\u043a\u0440\u0438\u0439\u0442\u0435 ResearchLibrary.exe \u0437 \u041f\u0410\u041f\u041a\u0418, \u042f\u041a\u0423 \u041f\u041e\u041a\u0410\u0416\u0415 \u041c\u0410\u0419\u0421\u0422\u0415\u0420 \u041f\u0406\u0421\u041b\u042f \u0412\u0421\u0422\u0410\u041d\u041e\u0412\u041b\u0415\u041d\u041d\u042f.\n\n\u041f\u0456\u0434\u0433\u043e\u0442\u043e\u0432\u043b\u0435\u043d\u0438\u0439 \u043c\u0430\u0439\u0441\u0442\u0440\u043e\u043c \u0430\u0443\u0434\u0456\u043e\u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442 \u043f\u0456\u0434\u043a\u043b\u044e\u0447\u0430\u0454\u0442\u044c\u0441\u044f \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0447\u043d\u043e.\n\nCheckInstallation.cmd \u043f\u0435\u0440\u0435\u0432\u0456\u0440\u044f\u0454 \u0432\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0439 \u043a\u043e\u043c\u043f\u043b\u0435\u043a\u0442. \u041e\u0441\u043e\u0431\u0438\u0441\u0442\u0456 \u0431\u0456\u0431\u043b\u0456\u043e\u0442\u0435\u043a\u0438 \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0439\u0442\u0435 \u043e\u043a\u0440\u0435\u043c\u043e \u0432\u0456\u0434 \u043f\u0430\u043f\u043a\u0438 \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u0438. delivery-verification.json \u043c\u0456\u0441\u0442\u0438\u0442\u044c \u0442\u043e\u0447\u043d\u0443 \u0432\u0435\u0440\u0441\u0456\u044e \u043a\u043e\u0434\u0443 \u0439 \u043a\u043e\u043d\u0442\u0440\u043e\u043b\u044c\u043d\u0443 \u0441\u0443\u043c\u0443 \u043f\u043e\u0432\u043d\u043e\u0433\u043e \u0430\u0440\u0445\u0456\u0432\u0443.\n"}
+2026-12-06T12:17:47.3318375Z {"event": "RESONANCE_FINAL3_SIDECAR_CHUNK_V1", "index": 0, "name": "delivery-verification.json", "text": "{\n  \"archive_prefix\": \"Universal-Research-Library/\",\n  \"archives\": {\n    \"complete\": {\n      \"bytes\": 676882420,\n      \"entries\": 4388,\n      \"path\": \"Resonance-Windows-8d01ab3db8bf.zip\",\n      \"payload_bytes\": 797679901,\n      \"reused\": false,\n      \"sha256\": \"6046cd0c45ac3a1e14077ec0ebf56b14e1dd37c9cbdb4c5273526c4e15de978f\"\n    }\n  },\n  \"boundaries\": {\n    \"both_archives_required\": false,\n    \"inventory\": \"Only sealed files plus the exact bundle manifest\",\n    \"manifest_unchanged\": true,\n    \"model_inference\": \"NOT_RUN\",\n    \"native_execution\": \"NOT_RUN\",\n    \"nvda\": \"NOT_RUN\",\n    \"source_claim\": \"Matches the expected commit; upstream canonical builder verifies wheel source\"\n  },\n  \"installation_route\": \"owner-local\",\n  \"instructions\": \"Extract the complete ZIP into a new destination. All required corresponding sources are included. Only then run SetupOnThisPC.cmd. This prepares and installs on this computer.\",\n  \"kind\": \"private-local-complete-delivery\",\n  \"manifest_bytes\": 549524,\n  \"manifest_payload_fil"}
+2026-12-06T12:17:47.3321867Z {"event": "RESONANCE_FINAL3_SIDECAR_CHUNK_V1", "index": 1, "name": "delivery-verification.json", "text": "es\": 4387,\n  \"manifest_sha256\": \"f1a0d7f1e4e81e6e03b9078f0fd7f305c62a37902d58321d62d5cb49138df4bd\",\n  \"schema\": 1,\n  \"setup_entrypoint\": \"SetupOnThisPC.cmd\",\n  \"source_commit\": \"8d01ab3db8bfbec253ab4d293ee15433567a4798\",\n  \"source_tree\": \"16ae9121c681a7391b156aaf168656ae964f57fa\"\n}\n"}
+2026-12-06T12:17:47.3328372Z {"event": "RESONANCE_FINAL3_END_V1", "files": [{"archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15986312054/zip", "artifact_API_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15986312054", "artifact_digest": "sha256:6046cd0c45ac3a1e14077ec0ebf56b14e1dd37c9cbdb4c5273526c4e15de978f", "artifact_id": 15986312054, "artifact_name": "Resonance-Windows-8d01ab3db8bf.zip", "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47633167320/artifacts/15986312054", "bytes": 676882420, "name": "Resonance-Windows-8d01ab3db8bf.zip", "sha256": "6046cd0c45ac3a1e14077ec0ebf56b14e1dd37c9cbdb4c5273526c4e15de978f"}, {"archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15986267306/zip", "artifact_API_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15986267306", "artifact_digest": "sha256:4f2ad4ef29350d40795f399518db4facafe2c8d5f68de50c0ce56108e42d3117", "artifact_id": 15986267306, "artifact_name": "START_HERE_UK.txt", "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47633167320/artifacts/15986267306", "bytes": 1535, "name": "START_HERE_UK.txt", "sha256": "4f2ad4ef29350d40795f399518db4facafe2c8d5f68de50c0ce56108e42d3117"}, {"archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15987020039/zip", "artifact_API_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15987020039", "artifact_digest": "sha256:fe9208664318d107bee6d45b5e136008482a6da63c1c7b84cfe11f2eb15650ac", "artifact_id": 15987020039, "artifact_name": "delivery-verification.json", "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47633167320/artifacts/15987020039", "bytes": 1307, "name": "delivery-verification.json", "sha256": "fe9208664318d107bee6d45b5e136008482a6da63c1c7b84cfe11f2eb15650ac"}], "owner": "8d01ab3db8bfbec253ab4d293ee15433567a4798", "product_ZIP_rebuilt_or_rearchived": false, "sidecars": [{"bytes": 1535, "chunks": 1, "name": "START_HERE_UK.txt", "sha256": "4f2ad4ef29350d40795f399518db4facafe2c8d5f68de50c0ce56108e42d3117"}, {"bytes": 1307, "chunks": 2, "name": "delivery-verification.json", "sha256": "fe9208664318d107bee6d45b5e136008482a6da63c1c7b84cfe11f2eb15650ac"}]}
+2026-12-06T12:17:47.3391769Z Post job cleanup.
+2026-12-06T12:17:47.4281256Z Post job cleanup.
+2026-12-06T12:17:47.4968777Z [command]/usr/bin/git version
+2026-12-06T12:17:47.4990190Z git version 2.56.1
+2026-12-06T12:17:47.5015426Z Temporarily overriding HOME='/home/runner/work/_temp/b272db4b-6ab0-4c5c-aa60-704deb802e3f' before making global git config changes
+2026-12-06T12:17:47.5016405Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T12:17:47.5022022Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-trusted-owner
+2026-12-06T12:17:47.5049337Z Removing SSH command configuration
+2026-12-06T12:17:47.5055322Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T12:17:47.5086649Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T12:17:47.5315425Z Removing HTTP extra header
+2026-12-06T12:17:47.5339652Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T12:17:47.5370240Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T12:17:47.5547683Z Removing includeIf entries pointing to credentials config files
+2026-12-06T12:17:47.5552667Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T12:17:47.5573722Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T12:17:47.5848589Z Post job cleanup.
+2026-12-06T12:17:47.6451397Z [command]/usr/bin/git version
+2026-12-06T12:17:47.6476458Z git version 2.56.1
+2026-12-06T12:17:47.6502234Z Temporarily overriding HOME='/home/runner/work/_temp/b2348cb4-dbaa-4f0b-9271-3bbd033248bd' before making global git config changes
+2026-12-06T12:17:47.6503259Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-06T12:17:47.6505920Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/final3-control
+2026-12-06T12:17:47.6525798Z Removing SSH command configuration
+2026-12-06T12:17:47.6530483Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-06T12:17:47.6555648Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-06T12:17:47.6720656Z Removing HTTP extra header
+2026-12-06T12:17:47.6725650Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-06T12:17:47.6755600Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-06T12:17:47.6933924Z Removing includeIf entries pointing to credentials config files
+2026-12-06T12:17:47.6938706Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-06T12:17:47.6961301Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-06T12:17:47.7226052Z Cleaning up orphan processes
