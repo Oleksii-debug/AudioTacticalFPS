@@ -266,9 +266,11 @@ def _native_selection_methods():
     from dataclasses import asdict
     from types import SimpleNamespace
     import json
-    from carr_library.ui.operations_labels import task_text, operation_row
+    from carr_library.ui.operations_labels import (task_text, operation_row,
+                                                   operation_details, resource_details)
     namespace = {'asdict': asdict, 'json': json, 'wx': SimpleNamespace(NOT_FOUND=-1),
-                 'task_text': task_text, 'operation_row': operation_row}
+                 'task_text': task_text, 'operation_row': operation_row,
+                 'operation_details': operation_details, 'resource_details': resource_details}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[result], type_ignores=[])),
                  str(source), 'exec'), namespace)
     return namespace['NativePolicy']
@@ -309,7 +311,8 @@ def test_refresh_preserves_exact_displayed_operation_or_clears_selection(change)
     native._language = 'en'
     native.listing = NativeList(1 if old else -1)
     native.controller = SimpleNamespace(jobs=new, policy=policy, closed=False, close_pending=False,
-                                       busy=False, snapshot=None, status='Updated', control=Mock())
+                                       busy=False, snapshot=None, status='Updated', control=Mock(),
+                                       current=lambda: True)
     for name in ('detail', 'cpu', 'memory', 'disk', 'free', 'gpu', 'maximum', 'reservations', 'status'):
         setattr(native, name, Mock())
     native.buttons = {key: Mock() for key in ('refresh', 'pause', 'cancel', 'save')}
