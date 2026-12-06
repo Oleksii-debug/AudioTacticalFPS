@@ -63,13 +63,17 @@ def test_valid_sample_preserves_bytes(tmp_path, with_transcript):
     ('observed_speed_ratio', -1), ('median_pitch_ratio', True),
     ('quality', None), ('quality', []), ('quality', 'invalid'),
     ('duration_s', 10**400), ('duration_s', True), ('duration_s', 2),
+    ('reference_pause_median_s', 1.02), ('candidate_pause_median_s', 1.02),
+    ('reference_pause_median_s', 120), ('candidate_pause_median_s', 120),
 ])
 def test_malformed_receipt_never_publishes(tmp_path, monkeypatch, field, value):
     _compare(tmp_path, monkeypatch, field, value, invalid=True)
 
 
 @pytest.mark.parametrize('field,value', [('schema_version', 1), ('observed_speed_ratio', 1.25),
-    ('median_pitch_ratio', None), ('reference_pause_median_s', 0), ('duration_s', 1.0)])
+    ('median_pitch_ratio', None), ('reference_pause_median_s', 0), ('duration_s', 1.0),
+    ('reference_pause_median_s', 1.0), ('candidate_pause_median_s', 1.0),
+    ('reference_pause_median_s', 1.005), ('candidate_pause_median_s', None)])
 def test_valid_receipt_publishes(tmp_path, monkeypatch, field, value):
     _compare(tmp_path, monkeypatch, field, value, invalid=False)
 
@@ -130,6 +134,14 @@ _IMPOSSIBLE_TRANSCRIPT_RECEIPTS = [
     (2, 0, 2, 4, 1, 3),  # empty candidate tokens cannot have characters
     (2, 2, 0, 4, 4, 1),  # identical tokens imply identical characters
     (2, 2, 0, 4, 5, 1),  # identical tokens imply equal character counts
+    (2, 2, 1, 4, 4, 0),  # one substitution cannot keep concatenated characters
+    (2, 3, 1, 4, 4, 0),  # inserting a nonempty token must increase length
+    (3, 2, 1, 4, 4, 0),  # deleting a nonempty token must decrease length
+    (2, 3, 1, 4, 3, 1),  # insertion cannot decrease character count
+    (3, 2, 1, 4, 5, 1),  # deletion cannot increase character count
+    (2, 3, 1, 4, 5, 2),  # pure insertion must have exactly the length delta
+    (3, 2, 1, 5, 4, 2),  # pure deletion must have exactly the length delta
+    (3, 3, 1, 4, 4, 3),  # two unchanged nonempty words leave at most two characters
 ]
 
 
@@ -144,6 +156,10 @@ def test_inconsistent_word_character_receipt(counts):
     (2, 2, 2, 3, 3, 0),  # ab c versus a bc: CER can be zero despite word edits
     (2, 3, 2, 4, 4, 0),
     (1, 2, 2, 1, 5, 5),
+    (2, 3, 1, 4, 5, 1),
+    (3, 2, 1, 5, 4, 1),
+    (2, 2, 1, 4, 4, 3),
+    (2, 2, 1, 4, 5, 4),
     (1024, 1024, 1024, 4096, 4096, 4096),
 ])
 def test_consistent_word_character_receipt(counts):
