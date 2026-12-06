@@ -1,0 +1,15 @@
+# Original CARR evidence at f921 — capture DONE; workflow FAILURE
+
+This evidence preserves the one existing automatic CARR Windows integrated desktop run [47583231101, attempt 1](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47583231101) at source `f9217cfcffeeb334183ad1d571b83bb01010f947` (source tree `2818afbbbae786ccfe74806a87159ea213df5cd1`). Each of the three original ZIP artifacts contains its own `tested-commit.txt` naming that exact source. The integrated ZIP name uses PR merge ref `5961d402d8de0413c15881671590f8d3e02b6712`; that name is not the tested checkout identity.
+
+| Original job | Actual result | Required module results |
+| --- | --- | --- |
+| Windows integrated desktop `145872253390` | FAILURE, completed 2026-12-06 00:13:28 UTC | 120 whole shared modules completed: 119 passed; `tests/assistant/test_planning_handlers.py` had 40 passed / 2 failed / 0 skipped. The earlier supplied-worker gate passed all 19 modules. |
+| Linux portable shared state `145872253658` | FAILURE, completed 2026-12-06 00:17:26 UTC | 234 whole modules completed: 233 passed; the same planning module had the same 40 passed / 2 failed / 0 skipped. |
+| Windows native commands and draft recovery `145872253704` | SUCCESS, completed 2026-12-06 00:14:29 UTC | All 10 required modules passed; the native job's 22 steps completed without an adverse result. |
+
+Both failed jobs have exactly the already identified planning status assertion family: `test_selection_changed_during_confirmation_cannot_use_old_approval` and `test_same_length_narration_edit_during_confirmation_invalidates_approval` expected `changed before`, while the retained settings owner intentionally reports that settings changed for the next proposal and the existing draft was not changed. The separately qualified receiving correction is PR #2544 at `74cce665374dd057f0366b5bd2f590bb5775c21e`; its later acceptance does not turn these original failures into passes. No additional CARR failure family was found in the complete original module summaries.
+
+The integrated job stopped before its later OCR source, installed OCR, native bundled OCR, full bundle, setup lifecycle and transferable delivery stages. Those scopes are **NOT_RUN** here. Native command success is limited to that original job's scope. This capture grants no final product acceptance and no source, collection, test, build, installer, consumer or producer rerun was performed by the capture owner.
+
+The three ZIP files are unchanged bytes obtained once per original artifact; the original API artifact IDs and SHA256 digests are retained in `github-artifacts.json` and `capture-receipt.json`. The three `.log` files preserve the full decoded GitHub job logs as exact UTF-8 bytes, including their original line endings. Artifact and log hashes, all observed terminal job steps, exact failed case IDs and extracted-file inventories are retained alongside them. No signed download URL is included. Other reviewers should reuse this packet instead of downloading these artifacts again.

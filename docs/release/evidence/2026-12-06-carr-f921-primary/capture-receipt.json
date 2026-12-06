@@ -1,0 +1,280 @@
+{
+  "schema": "resonance.current-carr-complete-primary-capture/1",
+  "source": "f9217cfcffeeb334183ad1d571b83bb01010f947",
+  "run_id": 47583231101,
+  "attempt": 1,
+  "integrated": {
+    "schema": "resonance.current-carr-primary-originals/1",
+    "source": "f9217cfcffeeb334183ad1d571b83bb01010f947",
+    "run_id": 47583231101,
+    "attempt": 1,
+    "job_id": 145872253390,
+    "job_conclusion": "failure",
+    "artifact_id": 15960598019,
+    "artifact_bytes": 111310,
+    "artifact_sha256": "e7db7c74f7e80e6c9910e80e593e6d8c4dbdb2c84355a22477d817355abf797d",
+    "artifact_name": "carr-windows-5961d402d8de0413c15881671590f8d3e02b6712-1",
+    "artifact_name_commit_is_pr_merge_ref": true,
+    "actual_tested_commit": "f9217cfcffeeb334183ad1d571b83bb01010f947",
+    "original_decoded_job_log_bytes": 1209118,
+    "original_decoded_job_log_sha256": "60c268c8b1eb4bc5eb406a9ba0f9024a4bd9f45215f403c8e7116648313b9ac7",
+    "required_shared_modules": 120,
+    "passed_shared_modules": 119,
+    "failed_shared_modules": [
+      {
+        "module": "tests/assistant/test_planning_handlers.py",
+        "passed": 40,
+        "failed": 2,
+        "skipped": 0,
+        "pytest_exit": 1
+      }
+    ],
+    "failed_case_ids": [
+      "tests/assistant/test_planning_handlers.py::test_selection_changed_during_confirmation_cannot_use_old_approval",
+      "tests/assistant/test_planning_handlers.py::test_same_length_narration_edit_during_confirmation_invalidates_approval"
+    ],
+    "known_qualified_receiver": "PR2544@74cce665374dd057f0366b5bd2f590bb5775c21e",
+    "new_fix_or_test_execution_by_capture_owner": false,
+    "later_ocr_source_installed_and_native_bundle_gates": "NOT_RUN",
+    "files": [
+      {
+        "path": "artifact-originals/installed-self-test.json",
+        "bytes": 272,
+        "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc"
+      },
+      {
+        "path": "artifact-originals/installed-packages.json",
+        "bytes": 1441,
+        "sha256": "7c06710c8b4f719ee583d746e1d61f81bbb43e87f025a9112f2bb779b0078b8b"
+      },
+      {
+        "path": "artifact-originals/audio-runtime.json",
+        "bytes": 7477,
+        "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+      },
+      {
+        "path": "artifact-originals/installed-spelling-component.json",
+        "bytes": 60,
+        "sha256": "4e5ecfb5a9932c5e2d681c50b3c26b079077c311ef89cec1c9c07d6da025047f"
+      },
+      {
+        "path": "artifact-originals/native-runtime.json",
+        "bytes": 201,
+        "sha256": "64281eeb3711297f6bd32a6778396ab3ad7ff4ea689a9a34c070916f16b0d182"
+      },
+      {
+        "path": "artifact-originals/native-setup-cmd-baseline_lf.log",
+        "bytes": 416,
+        "sha256": "6eaf8078a9a7c1acb47e65eb881149f4d43b41db662ff11dae84342018215891"
+      },
+      {
+        "path": "artifact-originals/native-setup-cmd-candidate_crlf.log",
+        "bytes": 830,
+        "sha256": "32acf6d16e96e504ba27e477557c971261848b13225b78337072c5525fe7582f"
+      },
+      {
+        "path": "artifact-originals/native-setup-cmd.json",
+        "bytes": 3614,
+        "sha256": "f46e9d3a3ad098bf7af630d842168cf258e0081e4fa3dd313c44da414d4d6e30"
+      },
+      {
+        "path": "artifact-originals/native-setup-cmd.txt",
+        "bytes": 3614,
+        "sha256": "f46e9d3a3ad098bf7af630d842168cf258e0081e4fa3dd313c44da414d4d6e30"
+      },
+      {
+        "path": "artifact-originals/spelling-component-repack.txt",
+        "bytes": 2802,
+        "sha256": "9417e62f0f631adcd3de598fd21cce0f1e7f6f4026c62b929ffd3c2d9e6c95ac"
+      },
+      {
+        "path": "artifact-originals/tested-commit.txt",
+        "bytes": 42,
+        "sha256": "addab8e44f360c309a28cb073dcbef5c396b48d1391afbe187af7e61540730c7"
+      },
+      {
+        "path": "artifact-originals/transcription-contracts.txt",
+        "bytes": 170743,
+        "sha256": "46a0c6ffa9a2cf22ecfb855518d24f8bfac7d5b7e200f4a7e5b846b16ac0f952"
+      },
+      {
+        "path": "artifact-originals/transcription-setup-contracts.txt",
+        "bytes": 5880,
+        "sha256": "0814349db585445b822c58316472d5c39f5945a1e08c80e8e6732103fa2997ec"
+      },
+      {
+        "path": "artifact-originals/v3-shared-contracts.txt",
+        "bytes": 748917,
+        "sha256": "b6a6be20088231dda1e24e92669166c3cd6a9b381fe8b1cf3d16e9e16b1e426c"
+      }
+    ]
+  },
+  "other_jobs": [
+    {
+      "kind": "linux",
+      "artifact_id": 15961215282,
+      "archive": "carr-f921-linux-original.zip",
+      "archive_bytes": 159641,
+      "archive_sha256": "0d1d64100be67ffa1e730676997289359fbbc362a9bec1cb1427a5988af35b68",
+      "original_log_bytes": 1903802,
+      "original_log_sha256": "ed62d94e0ff42ca90f2626bdfe11f80d0643f2a8abbfb5454122ba337f4ccb58",
+      "required_modules": 234,
+      "passed_modules": 233,
+      "failures": [
+        {
+          "module": "tests/assistant/test_planning_handlers.py",
+          "passed": 40,
+          "failed": 2,
+          "skipped": 0,
+          "pytest_exit": 1
+        }
+      ],
+      "failed_case_ids": [
+        "tests/assistant/test_planning_handlers.py::test_selection_changed_during_confirmation_cannot_use_old_approval",
+        "tests/assistant/test_planning_handlers.py::test_same_length_narration_edit_during_confirmation_invalidates_approval"
+      ],
+      "tested_commit_files": {
+        "tested-commit.txt": "f9217cfcffeeb334183ad1d571b83bb01010f947"
+      },
+      "files": [
+        {
+          "path": "linux-artifact-originals/installed-packages.json",
+          "bytes": 2570,
+          "sha256": "ac59b59b0f482c2657ceeaba9a3e96a63d0f77e5409b3fa6d57f50f6e86c1808"
+        },
+        {
+          "path": "linux-artifact-originals/strict-contracts.txt",
+          "bytes": 1437340,
+          "sha256": "07e8984825f5ad5b5f2a566445ecb997fe937f4a6180e4ca489ac955327788f0"
+        },
+        {
+          "path": "linux-artifact-originals/spelling-component-repack.txt",
+          "bytes": 2801,
+          "sha256": "b07c896ec82daca2a57b848308e4c5ec98cfa91dd76d07b767e839bec2bf8a9d"
+        },
+        {
+          "path": "linux-artifact-originals/tested-commit.txt",
+          "bytes": 41,
+          "sha256": "8035684feed971bf0f363320099e9c61eaa66d7ed40b71cf23880f5708de2e3d"
+        }
+      ]
+    },
+    {
+      "kind": "native",
+      "artifact_id": 15960927107,
+      "archive": "carr-f921-native-original.zip",
+      "archive_bytes": 28085,
+      "archive_sha256": "dc6311a0a2ad1260aa12c8eb639b6f115d993330cef8254f7929ee428f4866f7",
+      "original_log_bytes": 220947,
+      "original_log_sha256": "747a48ed483dd5a838733fd73c48c93f8d3a0ace369879ba2e897bf287d82816",
+      "required_modules": 10,
+      "passed_modules": 10,
+      "failures": [],
+      "failed_case_ids": [],
+      "tested_commit_files": {
+        "tested-commit.txt": "f9217cfcffeeb334183ad1d571b83bb01010f947"
+      },
+      "files": [
+        {
+          "path": "native-artifact-originals/native-academic-comparison.txt",
+          "bytes": 8136,
+          "sha256": "4755290a455606104a6e87d45d41e775941db57610d0f6b14d2cfad20092aaf9"
+        },
+        {
+          "path": "native-artifact-originals/native-document-formats.txt",
+          "bytes": 2283,
+          "sha256": "ab8095e3d698ab06491b7c8e8e744a1db34f3e2b2949e07203124af4f1e63672"
+        },
+        {
+          "path": "native-artifact-originals/native-evidence-drafts.txt",
+          "bytes": 1236,
+          "sha256": "56ff1d8c042ef5ab1986aac5833085a756028bfd55ca923e5841440acbe8b484"
+        },
+        {
+          "path": "native-artifact-originals/native-import-center.txt",
+          "bytes": 1918,
+          "sha256": "5cd7fd094c6bccfe616249262db3c9eaf36bdb95cb0b7efe8a7c41fc41ba1449"
+        },
+        {
+          "path": "native-artifact-originals/native-keyboard-settings.txt",
+          "bytes": 3051,
+          "sha256": "b6f62a7c78017bca3023978f959f1edd8c7e996cddeb38651ac3bcf7099c12d5"
+        },
+        {
+          "path": "native-artifact-originals/native-legacy-transcription.json",
+          "bytes": 2217,
+          "sha256": "766d11b5feb8a9ebd15429a856cb9b5755d84b055f857333e452e4b17d6db78f"
+        },
+        {
+          "path": "native-artifact-originals/native-legacy-transcription.txt",
+          "bytes": 3898,
+          "sha256": "e8d2581fe1aaa10475b3d5bf2d94b19524842368a38bc5c3a195acc4e75dc84b"
+        },
+        {
+          "path": "native-artifact-originals/native-operations.txt",
+          "bytes": 245,
+          "sha256": "4a2ce52100661310a5594a34415322510e92464d0397b4bd02bb9c12166f7da6"
+        },
+        {
+          "path": "native-artifact-originals/native-progress.txt",
+          "bytes": 3500,
+          "sha256": "7b85572f7581e570069723efc8a93af9587e9737a64d389408576b78c7a4dc85"
+        },
+        {
+          "path": "native-artifact-originals/native-reader-keymap.txt",
+          "bytes": 2179,
+          "sha256": "1809963dd52fe4c1fe8bf60f03a1d4ca5d331bffd45cd69553dcaedfaee2eeee"
+        },
+        {
+          "path": "native-artifact-originals/native-reading-history.txt",
+          "bytes": 1332,
+          "sha256": "9f3007045101e565942750c98b9c6687bcffdf6e3a5d570a181308e520b1030c"
+        },
+        {
+          "path": "native-artifact-originals/native-save-all.txt",
+          "bytes": 10959,
+          "sha256": "6e068802e062bdade6b3c2170138e21163136f05630d1ac786d7111137b6ddb6"
+        },
+        {
+          "path": "native-artifact-originals/native-transcription.json",
+          "bytes": 11890,
+          "sha256": "c574b7506d6ed2b681c09ada486c344f4d1f7d25528d165aa6af9dfaab1354db"
+        },
+        {
+          "path": "native-artifact-originals/native-transcription.txt",
+          "bytes": 22370,
+          "sha256": "0a1361150fcf20e6d5f6b5d4a8ece54c8125b5eb57369af71c60d95d9e041ef6"
+        },
+        {
+          "path": "native-artifact-originals/native-translation-v3.json",
+          "bytes": 1022,
+          "sha256": "d8a5c9a280c5ead3959cde12a6380d9076863faca26fb2aedd8424c245254627"
+        },
+        {
+          "path": "native-artifact-originals/native-v3-reading.txt",
+          "bytes": 7381,
+          "sha256": "a95616bbae304d8bded956d9a14c475c4a175c6756646246f9b2b88db47762cd"
+        },
+        {
+          "path": "native-artifact-originals/native-translation-v3.txt",
+          "bytes": 1167,
+          "sha256": "e39ca70974296714e891a24b200f6b9d505ebe428b6ec6f73f9078301aa41173"
+        },
+        {
+          "path": "native-artifact-originals/source-regressions.txt",
+          "bytes": 57131,
+          "sha256": "aa9a577fabedadb03c714f1c23512120e4355a88101dd499097dd4ac660425f9"
+        },
+        {
+          "path": "native-artifact-originals/tested-commit.txt",
+          "bytes": 42,
+          "sha256": "addab8e44f360c309a28cb073dcbef5c396b48d1391afbe187af7e61540730c7"
+        }
+      ]
+    }
+  ],
+  "result": "INTEGRATED_AND_LINUX_FAILED_ONLY_KNOWN_STATUS_ASSERTIONS_NATIVE_COMMAND_JOB_PASSED",
+  "later_ocr_and_bundle_acceptance": "NOT_RUN",
+  "capture_downloads": "ONE_ORIGINAL_DOWNLOAD_PER_ARTIFACT",
+  "new_execution_or_fix": "NONE"
+}
