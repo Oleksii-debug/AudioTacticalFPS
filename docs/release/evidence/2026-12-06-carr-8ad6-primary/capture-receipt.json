@@ -1,0 +1,1261 @@
+{
+  "schema": "resonance.carr-primary-capture/1",
+  "status": "PARTIAL_CAPTURE_NATIVE_AND_LINUX_SUCCESS_INTEGRATED_IN_PROGRESS",
+  "observed_at": "2026-12-06 01:08:06 UTC",
+  "source": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
+  "source_tree": "5d7cd9d809f287580183df1976f78f04622ef356",
+  "product_tree": "9f82a4109020aafb6b5d54dc7a8eee4726b2e5de",
+  "run_id": 47587810275,
+  "attempt": 1,
+  "workflow_id": 431790676,
+  "event": "pull_request",
+  "pr": 2227,
+  "primary_capture_owner": "b0db",
+  "scope": "Original completed job evidence only. No test, build, dispatch or repeated artifact download performed by the capture owner.",
+  "jobs": {
+    "native": {
+      "schema": "resonance.current-carr-native-primary-capture/1",
+      "status": "SUCCESS",
+      "source": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
+      "run_id": 47587810275,
+      "attempt": 1,
+      "job_id": 145886883980,
+      "completed_at": "2026-12-06T00:40:40Z",
+      "artifact_id": 15961896697,
+      "archive_bytes": 28093,
+      "archive_sha256": "734cb2226db982ebe4947e098b1397a983a947935b52c42feb826e9e8212a24e",
+      "original_decoded_log_bytes": 220592,
+      "original_decoded_log_sha256": "94a1d9beb7fddf296482df20b5a6039c7c1d0509cbd5ab78af735af9a4acfe04",
+      "required_whole_modules": 10,
+      "required_passed_cases": 333,
+      "adverse_cases": 0,
+      "source_modules": [
+        {
+          "path": "tests/ui/test_command_registry.py",
+          "passed": 110
+        },
+        {
+          "path": "tests/storage/test_keyboard_preferences.py",
+          "passed": 32
+        },
+        {
+          "path": "tests/ui/test_keyboard_manager.py",
+          "passed": 53
+        },
+        {
+          "path": "tests/ui/test_save_all.py",
+          "passed": 46
+        },
+        {
+          "path": "tests/ui/test_save_all_current_drafts.py",
+          "passed": 3
+        },
+        {
+          "path": "tests/ui/test_desktop_evidence_jobs.py",
+          "passed": 29
+        },
+        {
+          "path": "tests/ui/test_reader_command_dispatch.py",
+          "passed": 17
+        },
+        {
+          "path": "tests/ui/test_reader_keymap_context.py",
+          "passed": 11
+        },
+        {
+          "path": "tests/storage/test_evidence_drafts.py",
+          "passed": 19
+        },
+        {
+          "path": "tests/ui/test_evidence_draft_recovery.py",
+          "passed": 13
+        }
+      ],
+      "scope": "Native commands and draft recovery job only; full integrated OCR/bundle gates pending",
+      "files": [
+        {
+          "path": "native-artifact-originals/native-evidence-drafts.txt",
+          "bytes": 1236,
+          "sha256": "56ff1d8c042ef5ab1986aac5833085a756028bfd55ca923e5841440acbe8b484"
+        },
+        {
+          "path": "native-artifact-originals/native-document-formats.txt",
+          "bytes": 2283,
+          "sha256": "ab8095e3d698ab06491b7c8e8e744a1db34f3e2b2949e07203124af4f1e63672"
+        },
+        {
+          "path": "native-artifact-originals/native-academic-comparison.txt",
+          "bytes": 8136,
+          "sha256": "4755290a455606104a6e87d45d41e775941db57610d0f6b14d2cfad20092aaf9"
+        },
+        {
+          "path": "native-artifact-originals/native-import-center.txt",
+          "bytes": 1918,
+          "sha256": "5cd7fd094c6bccfe616249262db3c9eaf36bdb95cb0b7efe8a7c41fc41ba1449"
+        },
+        {
+          "path": "native-artifact-originals/native-keyboard-settings.txt",
+          "bytes": 3051,
+          "sha256": "b6f62a7c78017bca3023978f959f1edd8c7e996cddeb38651ac3bcf7099c12d5"
+        },
+        {
+          "path": "native-artifact-originals/native-legacy-transcription.txt",
+          "bytes": 3898,
+          "sha256": "e8d2581fe1aaa10475b3d5bf2d94b19524842368a38bc5c3a195acc4e75dc84b"
+        },
+        {
+          "path": "native-artifact-originals/native-legacy-transcription.json",
+          "bytes": 2217,
+          "sha256": "766d11b5feb8a9ebd15429a856cb9b5755d84b055f857333e452e4b17d6db78f"
+        },
+        {
+          "path": "native-artifact-originals/native-operations.txt",
+          "bytes": 245,
+          "sha256": "4a2ce52100661310a5594a34415322510e92464d0397b4bd02bb9c12166f7da6"
+        },
+        {
+          "path": "native-artifact-originals/native-progress.txt",
+          "bytes": 3500,
+          "sha256": "7b85572f7581e570069723efc8a93af9587e9737a64d389408576b78c7a4dc85"
+        },
+        {
+          "path": "native-artifact-originals/native-reader-keymap.txt",
+          "bytes": 2179,
+          "sha256": "1809963dd52fe4c1fe8bf60f03a1d4ca5d331bffd45cd69553dcaedfaee2eeee"
+        },
+        {
+          "path": "native-artifact-originals/native-reading-history.txt",
+          "bytes": 1332,
+          "sha256": "9f3007045101e565942750c98b9c6687bcffdf6e3a5d570a181308e520b1030c"
+        },
+        {
+          "path": "native-artifact-originals/native-save-all.txt",
+          "bytes": 10959,
+          "sha256": "6e068802e062bdade6b3c2170138e21163136f05630d1ac786d7111137b6ddb6"
+        },
+        {
+          "path": "native-artifact-originals/native-transcription.txt",
+          "bytes": 22370,
+          "sha256": "0a1361150fcf20e6d5f6b5d4a8ece54c8125b5eb57369af71c60d95d9e041ef6"
+        },
+        {
+          "path": "native-artifact-originals/native-translation-v3.json",
+          "bytes": 1022,
+          "sha256": "d8a5c9a280c5ead3959cde12a6380d9076863faca26fb2aedd8424c245254627"
+        },
+        {
+          "path": "native-artifact-originals/native-transcription.json",
+          "bytes": 11890,
+          "sha256": "c574b7506d6ed2b681c09ada486c344f4d1f7d25528d165aa6af9dfaab1354db"
+        },
+        {
+          "path": "native-artifact-originals/native-v3-reading.txt",
+          "bytes": 7381,
+          "sha256": "a95616bbae304d8bded956d9a14c475c4a175c6756646246f9b2b88db47762cd"
+        },
+        {
+          "path": "native-artifact-originals/native-translation-v3.txt",
+          "bytes": 1167,
+          "sha256": "e39ca70974296714e891a24b200f6b9d505ebe428b6ec6f73f9078301aa41173"
+        },
+        {
+          "path": "native-artifact-originals/source-regressions.txt",
+          "bytes": 57127,
+          "sha256": "59aec9fde22cbea89e9f0d687d3c7567c85cc690dbfbb306d58867b82cd2af40"
+        },
+        {
+          "path": "native-artifact-originals/tested-commit.txt",
+          "bytes": 42,
+          "sha256": "8f925b6f6759a0ba148420bb8348b7b5a7890ac6aeb74eff0d7d5b52853b4912"
+        }
+      ]
+    },
+    "linux": {
+      "schema": "resonance.current-carr-linux-primary-capture/1",
+      "status": "SUCCESS",
+      "source": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
+      "run_id": 47587810275,
+      "attempt": 1,
+      "job_id": 145886883709,
+      "completed_at": "2026-12-06T00:44:45Z",
+      "artifact_id": 15962086227,
+      "archive_bytes": 188532,
+      "archive_sha256": "6c2cb5b6598991c8c9611f27839812612ebfd78ab659d8814d3fe347a5a2553b",
+      "original_decoded_log_bytes": 2205365,
+      "original_decoded_log_sha256": "f6f7cdf0f33d87a2184f46303b28d2abb1e02a235316ddf01bebf4a387d37d0f",
+      "whole_module_stages": [
+        234,
+        5,
+        1
+      ],
+      "required_module_executions": 240,
+      "unique_modules": 240,
+      "required_passed_cases": 7353,
+      "adverse_cases": 0,
+      "source_modules": [
+        {
+          "path": "tests/test_transcription_receipt.py",
+          "passed": 138
+        },
+        {
+          "path": "tests/test_transcription_setup.py",
+          "passed": 39
+        },
+        {
+          "path": "tests/test_res07_timing_cancellation.py",
+          "passed": 6
+        },
+        {
+          "path": "tests/test_transcription_subtitles.py",
+          "passed": 40
+        },
+        {
+          "path": "tests/test_transcription_subtitle_safety.py",
+          "passed": 34
+        },
+        {
+          "path": "tests/test_res07_runtime_finalization.py",
+          "passed": 21
+        },
+        {
+          "path": "tests/ui/test_transcription_dialog_language.py",
+          "passed": 14
+        },
+        {
+          "path": "tests/test_transcription_service.py",
+          "passed": 81
+        },
+        {
+          "path": "tests/ui/test_transcription_subtitle_editor.py",
+          "passed": 26
+        },
+        {
+          "path": "tests/ui/test_transcription_diarization.py",
+          "passed": 53
+        },
+        {
+          "path": "tests/packaging/test_nemo_diarization_package.py",
+          "passed": 19
+        },
+        {
+          "path": "tests/test_transcription_terminal_diagnostics.py",
+          "passed": 27
+        },
+        {
+          "path": "scripts/qualification/res07/test_product_diarization_probe.py",
+          "passed": 36
+        },
+        {
+          "path": "tests/ui/test_transcription_dialog.py",
+          "passed": 33
+        },
+        {
+          "path": "tests/test_transcription_cli.py",
+          "passed": 19
+        },
+        {
+          "path": "tests/test_transcription_diarization.py",
+          "passed": 94
+        },
+        {
+          "path": "tests/audio/test_model_manifest.py",
+          "passed": 24
+        },
+        {
+          "path": "tests/test_transcription_exports.py",
+          "passed": 12
+        },
+        {
+          "path": "tests/ui/test_legacy_transcription_recovery.py",
+          "passed": 12
+        },
+        {
+          "path": "tests/operations/test_resources.py",
+          "passed": 55
+        },
+        {
+          "path": "tests/operations/test_portable_policy_location.py",
+          "passed": 10
+        },
+        {
+          "path": "tests/packaging/test_native_launcher_bundle.py",
+          "passed": 18
+        },
+        {
+          "path": "tests/storage/test_transcription_backup.py",
+          "passed": 72
+        },
+        {
+          "path": "tests/audio/test_capture_ownership.py",
+          "passed": 31
+        },
+        {
+          "path": "tests/storage/test_legacy_transcription_recovery.py",
+          "passed": 156
+        },
+        {
+          "path": "tests/packaging/test_standard_installer.py",
+          "passed": 98
+        },
+        {
+          "path": "tests/audio/test_owned_audio_processes.py",
+          "passed": 27
+        },
+        {
+          "path": "tests/ingest/test_worker_process_ownership.py",
+          "passed": 2
+        },
+        {
+          "path": "tests/ui/test_recording_dialog.py",
+          "passed": 23
+        },
+        {
+          "path": "tests/storage/test_recording_backup.py",
+          "passed": 13
+        },
+        {
+          "path": "tests/ui/test_operation_progress.py",
+          "passed": 26
+        },
+        {
+          "path": "tests/ui/test_res13_job_control_state.py",
+          "passed": 271
+        },
+        {
+          "path": "tests/ui/test_audio_publication.py",
+          "passed": 6
+        },
+        {
+          "path": "tests/audio/test_clips.py",
+          "passed": 79
+        },
+        {
+          "path": "tests/audio/test_effect_editing.py",
+          "passed": 34
+        },
+        {
+          "path": "tests/audio/test_recording.py",
+          "passed": 41
+        },
+        {
+          "path": "tests/audio/test_master_effects.py",
+          "passed": 43
+        },
+        {
+          "path": "tests/reader/test_media_overlay.py",
+          "passed": 25
+        },
+        {
+          "path": "tests/audio/test_playback_configuration.py",
+          "passed": 7
+        },
+        {
+          "path": "tests/ui/test_playback_controls.py",
+          "passed": 17
+        },
+        {
+          "path": "tests/reader/test_live_playback_controls.py",
+          "passed": 6
+        },
+        {
+          "path": "tests/audio/test_playback_processing.py",
+          "passed": 31
+        },
+        {
+          "path": "tests/reader/test_recorded_playback_controls.py",
+          "passed": 6
+        },
+        {
+          "path": "tests/audio/test_recording_monitor.py",
+          "passed": 20
+        },
+        {
+          "path": "tests/audio/test_playback_devices.py",
+          "passed": 46
+        },
+        {
+          "path": "tests/ui/test_reader_playback_controls.py",
+          "passed": 5
+        },
+        {
+          "path": "tests/audio/test_publication.py",
+          "passed": 25
+        },
+        {
+          "path": "tests/audio/test_media_verification_coherence.py",
+          "passed": 97
+        },
+        {
+          "path": "tests/test_res08_read_cancellation.py",
+          "passed": 15
+        },
+        {
+          "path": "tests/audio/test_recording_controls.py",
+          "passed": 36
+        },
+        {
+          "path": "tests/ui/test_media_conversion.py",
+          "passed": 135
+        },
+        {
+          "path": "tests/audio/test_clip_input_ownership.py",
+          "passed": 8
+        },
+        {
+          "path": "tests/audio/test_media_conversion.py",
+          "passed": 38
+        },
+        {
+          "path": "tests/audio/test_res04_consolidation_receipt_bounds.py",
+          "passed": 33
+        },
+        {
+          "path": "tests/ui/test_audio_effect_editing.py",
+          "passed": 19
+        },
+        {
+          "path": "tests/storage/test_media_conversion_backup.py",
+          "passed": 23
+        },
+        {
+          "path": "tests/ui/test_audio_clips.py",
+          "passed": 9
+        },
+        {
+          "path": "tests/audio/test_clip_consolidation.py",
+          "passed": 24
+        },
+        {
+          "path": "tests/reader/test_live_speech.py",
+          "passed": 63
+        },
+        {
+          "path": "tests/ui/test_live_reading.py",
+          "passed": 38
+        },
+        {
+          "path": "tests/ui/test_media_overlay.py",
+          "passed": 18
+        },
+        {
+          "path": "tests/reader/test_publication_state.py",
+          "passed": 19
+        },
+        {
+          "path": "tests/audio/test_clip_render.py",
+          "passed": 20
+        },
+        {
+          "path": "tests/reader/test_appearance.py",
+          "passed": 71
+        },
+        {
+          "path": "tests/ui/test_reader_appearance.py",
+          "passed": 44
+        },
+        {
+          "path": "tests/reader/test_res02_long_language_route.py",
+          "passed": 31
+        },
+        {
+          "path": "tests/reader/test_pacing.py",
+          "passed": 31
+        },
+        {
+          "path": "tests/ui/test_speech_preparation.py",
+          "passed": 37
+        },
+        {
+          "path": "tests/reader/test_speech_normalization.py",
+          "passed": 302
+        },
+        {
+          "path": "tests/ui/test_speech_preparation_hooks.py",
+          "passed": 13
+        },
+        {
+          "path": "tests/ui/test_paced_reading.py",
+          "passed": 46
+        },
+        {
+          "path": "tests/ui/test_paced_reader_hooks.py",
+          "passed": 6
+        },
+        {
+          "path": "tests/reader/test_book_source.py",
+          "passed": 21
+        },
+        {
+          "path": "tests/ui/test_incremental_backup_dialog.py",
+          "passed": 23
+        },
+        {
+          "path": "tests/sync/test_vault.py",
+          "passed": 49
+        },
+        {
+          "path": "tests/storage/test_incremental_backup_cli.py",
+          "passed": 8
+        },
+        {
+          "path": "tests/sync/test_service_commit_boundaries.py",
+          "passed": 15
+        },
+        {
+          "path": "tests/sync/test_res12_crypto_ownership.py",
+          "passed": 14
+        },
+        {
+          "path": "tests/sync/test_res12_portable_archive.py",
+          "passed": 28
+        },
+        {
+          "path": "tests/sync/test_res12_vault_native_recovery.py",
+          "passed": 8
+        },
+        {
+          "path": "tests/spelling/test_component.py",
+          "passed": 13
+        },
+        {
+          "path": "tests/storage/test_incremental_backup.py",
+          "passed": 39
+        },
+        {
+          "path": "tests/spelling/test_session.py",
+          "passed": 1
+        },
+        {
+          "path": "tests/sync/test_crypto.py",
+          "passed": 57
+        },
+        {
+          "path": "tests/spelling/test_reader_hook.py",
+          "passed": 9
+        },
+        {
+          "path": "tests/spelling/test_handlers.py",
+          "passed": 17
+        },
+        {
+          "path": "tests/storage/test_live_reading_backup.py",
+          "passed": 7
+        },
+        {
+          "path": "tests/spelling/test_spellcheck.py",
+          "passed": 38
+        },
+        {
+          "path": "tests/ui/test_audio_native_probe_policy.py",
+          "passed": 13
+        },
+        {
+          "path": "tests/audio/test_publication_fsync.py",
+          "passed": 11
+        },
+        {
+          "path": "tests/audio/test_res12_chunk_rollback_owner.py",
+          "passed": 5
+        },
+        {
+          "path": "tests/audio/test_res12_chunk_rollback_primary.py",
+          "passed": 4
+        },
+        {
+          "path": "tests/storage/test_optional_backup_roots.py",
+          "passed": 34
+        },
+        {
+          "path": "tests/ui/test_legacy_studio_import.py",
+          "passed": 12
+        },
+        {
+          "path": "tests/conversion/test_selected_adapters.py",
+          "passed": 42
+        },
+        {
+          "path": "tests/audio/test_canonical_project_import.py",
+          "passed": 38
+        },
+        {
+          "path": "tests/conversion/test_office_selection.py",
+          "passed": 22
+        },
+        {
+          "path": "tests/audio/test_model_inventory.py",
+          "passed": 7
+        },
+        {
+          "path": "tests/audio/test_model_snapshot.py",
+          "passed": 2
+        },
+        {
+          "path": "tests/storage/test_legacy_ui_preferences.py",
+          "passed": 36
+        },
+        {
+          "path": "tests/storage/test_legacy_state_portability.py",
+          "passed": 28
+        },
+        {
+          "path": "tests/operations/test_state.py",
+          "passed": 11
+        },
+        {
+          "path": "tests/operations/test_transcription_admission.py",
+          "passed": 12
+        },
+        {
+          "path": "tests/operations/test_heavy_admission.py",
+          "passed": 15
+        },
+        {
+          "path": "tests/operations/test_facade.py",
+          "passed": 13
+        },
+        {
+          "path": "tests/operations/test_policy.py",
+          "passed": 19
+        },
+        {
+          "path": "tests/ui/test_operations_dialog.py",
+          "passed": 20
+        },
+        {
+          "path": "tests/e2e/test_operations_cli.py",
+          "passed": 3
+        },
+        {
+          "path": "tests/conversion/test_selected_adapters_native.py",
+          "passed": 15
+        },
+        {
+          "path": "tests/storage/test_canonical_common_backup.py",
+          "passed": 40
+        },
+        {
+          "path": "tests/search/test_federated_pagination.py",
+          "passed": 9
+        },
+        {
+          "path": "tests/search/test_source_pagination.py",
+          "passed": 23
+        },
+        {
+          "path": "tests/ui/test_search_paging.py",
+          "passed": 6
+        },
+        {
+          "path": "tests/e2e/test_search_pages_cli.py",
+          "passed": 10
+        },
+        {
+          "path": "tests/storage/test_scan_pages_backup.py",
+          "passed": 6
+        },
+        {
+          "path": "tests/ui/test_import_scan_pages.py",
+          "passed": 8
+        },
+        {
+          "path": "tests/ingest/test_streamed_text.py",
+          "passed": 28
+        },
+        {
+          "path": "tests/ingest/test_streamed_ingest.py",
+          "passed": 10
+        },
+        {
+          "path": "tests/citations/test_streamed_text_attestation.py",
+          "passed": 4
+        },
+        {
+          "path": "tests/ingest/test_scan_pagination.py",
+          "passed": 33
+        },
+        {
+          "path": "tests/ui/test_source_launch.py",
+          "passed": 18
+        },
+        {
+          "path": "tests/ui/test_source_open_handler.py",
+          "passed": 39
+        },
+        {
+          "path": "tests/reader/test_export_reconciliation.py",
+          "passed": 20
+        },
+        {
+          "path": "tests/reader/test_export_publication_boundary.py",
+          "passed": 6
+        },
+        {
+          "path": "tests/ui/test_academic_actions.py",
+          "passed": 63
+        },
+        {
+          "path": "tests/research/test_academic_editions.py",
+          "passed": 14
+        },
+        {
+          "path": "tests/e2e/test_import_scan_pages.py",
+          "passed": 11
+        },
+        {
+          "path": "tests/citations/test_custom_workbench.py",
+          "passed": 23
+        },
+        {
+          "path": "tests/storage/test_academic_edition_backup.py",
+          "passed": 1
+        },
+        {
+          "path": "tests/storage/test_res11_bibliographic_edition_compat.py",
+          "passed": 21
+        },
+        {
+          "path": "tests/reader/test_streamed_source_view.py",
+          "passed": 8
+        },
+        {
+          "path": "tests/ui/test_res11_academic_edition.py",
+          "passed": 21
+        },
+        {
+          "path": "tests/ui/test_catalog_tools_dialog.py",
+          "passed": 43
+        },
+        {
+          "path": "tests/ui/test_academic_library_dialog.py",
+          "passed": 51
+        },
+        {
+          "path": "tests/ui/test_import_center.py",
+          "passed": 25
+        },
+        {
+          "path": "tests/ui/test_reading_desk_actions.py",
+          "passed": 33
+        },
+        {
+          "path": "tests/ui/test_academic_export_handler.py",
+          "passed": 42
+        },
+        {
+          "path": "tests/ui/probe_catalog_insights_actions.py",
+          "passed": 38
+        },
+        {
+          "path": "tests/e2e/test_streamed_source_import.py",
+          "passed": 5
+        },
+        {
+          "path": "tests/e2e/test_streamed_import_cli.py",
+          "passed": 10
+        },
+        {
+          "path": "tests/ui/test_streamed_import.py",
+          "passed": 7
+        },
+        {
+          "path": "tests/storage/test_publication_migration.py",
+          "passed": 25
+        },
+        {
+          "path": "tests/ingest/test_canonical_publication_binding.py",
+          "passed": 6
+        },
+        {
+          "path": "tests/storage/test_streamed_source_backup.py",
+          "passed": 9
+        },
+        {
+          "path": "tests/ingest/test_publication_config_compatibility.py",
+          "passed": 14
+        },
+        {
+          "path": "tests/ingest/test_worker_publication_boundary.py",
+          "passed": 40
+        },
+        {
+          "path": "tests/audio/test_engine_profiles.py",
+          "passed": 38
+        },
+        {
+          "path": "tests/audio/test_job_integrity.py",
+          "passed": 26
+        },
+        {
+          "path": "tests/storage/test_state_json_reader.py",
+          "passed": 34
+        },
+        {
+          "path": "tests/ui/test_engine_settings.py",
+          "passed": 28
+        },
+        {
+          "path": "tests/e2e/test_desktop_preferences.py",
+          "passed": 36
+        },
+        {
+          "path": "tests/ui/test_res13_interface_language_dialog.py",
+          "passed": 33
+        },
+        {
+          "path": "tests/reader/test_scoped_pronunciation.py",
+          "passed": 32
+        },
+        {
+          "path": "tests/ui/test_pronunciation_preview.py",
+          "passed": 18
+        },
+        {
+          "path": "tests/reader/test_legacy_reading_import.py",
+          "passed": 55
+        },
+        {
+          "path": "tests/storage/test_legacy_reading_backup.py",
+          "passed": 16
+        },
+        {
+          "path": "tests/ui/test_reading_import.py",
+          "passed": 14
+        },
+        {
+          "path": "tests/e2e/test_google_translation_v3.py",
+          "passed": 91
+        },
+        {
+          "path": "tests/assistant/test_translation_advanced.py",
+          "passed": 17
+        },
+        {
+          "path": "tests/assistant/test_translation_structure.py",
+          "passed": 28
+        },
+        {
+          "path": "tests/ui/test_translation_structure.py",
+          "passed": 9
+        },
+        {
+          "path": "tests/test_translation_cli.py",
+          "passed": 12
+        },
+        {
+          "path": "tests/storage/test_translation_structure_backup.py",
+          "passed": 3
+        },
+        {
+          "path": "tests/test_open_existing_library.py",
+          "passed": 4
+        },
+        {
+          "path": "tests/assistant/test_workflow_templates.py",
+          "passed": 43
+        },
+        {
+          "path": "tests/assistant/test_workflow_template_handlers.py",
+          "passed": 21
+        },
+        {
+          "path": "tests/assistant/test_transcription_tool.py",
+          "passed": 40
+        },
+        {
+          "path": "tests/audio/test_book_cli.py",
+          "passed": 13
+        },
+        {
+          "path": "tests/audio/test_managed_playback_queue.py",
+          "passed": 56
+        },
+        {
+          "path": "tests/ui/test_managed_playback_queue.py",
+          "passed": 20
+        },
+        {
+          "path": "tests/storage/test_legacy_playlist_backup.py",
+          "passed": 21
+        },
+        {
+          "path": "tests/audio/test_legacy_playlist.py",
+          "passed": 21
+        },
+        {
+          "path": "tests/ui/test_legacy_playlist_controls.py",
+          "passed": 8
+        },
+        {
+          "path": "tests/storage/test_legacy_playlist_acceptance.py",
+          "passed": 6
+        },
+        {
+          "path": "tests/ui/test_measured_book_dialog.py",
+          "passed": 7
+        },
+        {
+          "path": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29
+        },
+        {
+          "path": "tests/storage/test_large_source_backup.py",
+          "passed": 17
+        },
+        {
+          "path": "tests/e2e/test_large_import_cli.py",
+          "passed": 8
+        },
+        {
+          "path": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5
+        },
+        {
+          "path": "tests/ui/test_large_source_import.py",
+          "passed": 9
+        },
+        {
+          "path": "tests/ui/test_backup_capacity.py",
+          "passed": 6
+        },
+        {
+          "path": "tests/e2e/test_import_worker_publication.py",
+          "passed": 37
+        },
+        {
+          "path": "tests/citations/test_bibliography_workbench.py",
+          "passed": 39
+        },
+        {
+          "path": "tests/audio/test_book_duration_cli.py",
+          "passed": 1
+        },
+        {
+          "path": "tests/audio/test_book_plans.py",
+          "passed": 16
+        },
+        {
+          "path": "tests/audio/test_measured_book_audio.py",
+          "passed": 16
+        },
+        {
+          "path": "tests/audio/test_publication_cleanup.py",
+          "passed": 14
+        },
+        {
+          "path": "tests/ui/test_book_batch_dialog.py",
+          "passed": 10
+        },
+        {
+          "path": "tests/storage/test_book_audio_backup.py",
+          "passed": 8
+        },
+        {
+          "path": "tests/conversion/test_calibre_process_ownership.py",
+          "passed": 11
+        },
+        {
+          "path": "tests/conversion/test_calibre_selection.py",
+          "passed": 74
+        },
+        {
+          "path": "tests/assistant/test_typed_local_tools.py",
+          "passed": 35
+        },
+        {
+          "path": "tests/assistant/test_resume_control_ownership.py",
+          "passed": 10
+        },
+        {
+          "path": "tests/assistant/test_scheduling.py",
+          "passed": 28
+        },
+        {
+          "path": "tests/assistant/test_scheduling_cli.py",
+          "passed": 11
+        },
+        {
+          "path": "tests/storage/test_scoped_locator_capacity.py",
+          "passed": 4
+        },
+        {
+          "path": "tests/assistant/test_scheduling_handlers.py",
+          "passed": 16
+        },
+        {
+          "path": "tests/packaging/test_library_corpus_benchmark.py",
+          "passed": 5
+        },
+        {
+          "path": "tests/ui/test_translation_advanced.py",
+          "passed": 10
+        },
+        {
+          "path": "tests/assistant/test_local_llm.py",
+          "passed": 124
+        },
+        {
+          "path": "tests/assistant/test_planning_handlers.py",
+          "passed": 42
+        },
+        {
+          "path": "tests/assistant/test_planning_runtime.py",
+          "passed": 8
+        },
+        {
+          "path": "tests/assistant/test_canonical_backup.py",
+          "passed": 20
+        },
+        {
+          "path": "tests/assistant/test_dialog_lifecycle.py",
+          "passed": 1
+        },
+        {
+          "path": "tests/assistant/test_local_assistant.py",
+          "passed": 26
+        },
+        {
+          "path": "tests/assistant/test_execution_deadline.py",
+          "passed": 9
+        },
+        {
+          "path": "tests/assistant/test_production_bridge.py",
+          "passed": 4
+        },
+        {
+          "path": "tests/e2e/test_provider_gateway.py",
+          "passed": 18
+        },
+        {
+          "path": "tests/e2e/test_google_translation_gateway.py",
+          "passed": 45
+        },
+        {
+          "path": "tests/assistant/test_translation.py",
+          "passed": 46
+        },
+        {
+          "path": "tests/ui/test_translation_dialog.py",
+          "passed": 16
+        },
+        {
+          "path": "tests/ui/test_api_connections_locale.py",
+          "passed": 18
+        },
+        {
+          "path": "tests/packaging/test_ci_check.py",
+          "passed": 70
+        },
+        {
+          "path": "tests/packaging/test_local_audio_setup.py",
+          "passed": 28
+        },
+        {
+          "path": "tests/audio/test_res03_book_error_receipts.py",
+          "passed": 19
+        },
+        {
+          "path": "tests/packaging/test_local_piper_setup.py",
+          "passed": 6
+        },
+        {
+          "path": "tests/packaging/test_local_native_setup.py",
+          "passed": 36
+        },
+        {
+          "path": "tests/packaging/test_res14_wheel_admission.py",
+          "passed": 32
+        },
+        {
+          "path": "tests/packaging/test_supplied_asr_companion.py",
+          "passed": 33
+        },
+        {
+          "path": "tests/test_installed_setup.py",
+          "passed": 68
+        },
+        {
+          "path": "tests/audio/test_res12_manifest_close.py",
+          "passed": 2
+        },
+        {
+          "path": "tests/audio/test_res12_stage_close.py",
+          "passed": 14
+        },
+        {
+          "path": "tests/storage/test_res12_backup_writer_close.py",
+          "passed": 14
+        },
+        {
+          "path": "tests/audio/test_publication_alias.py",
+          "passed": 11
+        },
+        {
+          "path": "tests/audio/test_res03_stem_inventory.py",
+          "passed": 124
+        },
+        {
+          "path": "tests/audio/test_res03_receipt_provenance.py",
+          "passed": 178
+        },
+        {
+          "path": "tests/audio/test_book_batch.py",
+          "passed": 11
+        },
+        {
+          "path": "tests/audio/test_collection_import_modes.py",
+          "passed": 1
+        },
+        {
+          "path": "tests/audio/test_dordiai_output_identity.py",
+          "passed": 3
+        },
+        {
+          "path": "tests/audio/test_res08_aac_cache_upgrade.py",
+          "passed": 5
+        },
+        {
+          "path": "tests/audio/test_res05_neural_checkpoint_revision.py",
+          "passed": 9
+        },
+        {
+          "path": "tests/audio/test_dordiai_native_child.py",
+          "passed": 36
+        },
+        {
+          "path": "tests/ui/test_desktop_handlers.py",
+          "passed": 81
+        },
+        {
+          "path": "tests/audio/test_res08_aac_mov_timescale.py",
+          "passed": 200
+        },
+        {
+          "path": "tests/loopback/test_local_planning.py",
+          "passed": 17
+        },
+        {
+          "path": "tests/loopback/test_translation_local_adapter.py",
+          "passed": 93
+        },
+        {
+          "path": "tests/loopback/test_translation_qwen_adapter.py",
+          "passed": 52
+        },
+        {
+          "path": "tests/loopback/test_translation_schema_convergence.py",
+          "passed": 27
+        },
+        {
+          "path": "tests/packaging/test_local_model_setup.py",
+          "passed": 35
+        },
+        {
+          "path": "tests/packaging/test_ci_assistant_check.py",
+          "passed": 26
+        }
+      ],
+      "scope": "Linux portable/shared-state and separately reviewed real loopback/CLI stages only; integrated Windows OCR/full-bundle pending",
+      "files": [
+        {
+          "path": "linux-artifact-originals/assistant-platform/03e933b5af3b003b.json",
+          "bytes": 610,
+          "sha256": "93cc7467744e8f262790485e17044efd8bc4535f446ca998348cc7b7a7adfdc9"
+        },
+        {
+          "path": "linux-artifact-originals/assistant-platform/03e933b5af3b003b.xml",
+          "bytes": 10138,
+          "sha256": "4d0cb3483bfae74a75f6ce3642c321a92b72a6b483f5d45d9cfd82738bb17fdc"
+        },
+        {
+          "path": "linux-artifact-originals/assistant-platform/5223ac88383d8425.json",
+          "bytes": 1551,
+          "sha256": "51763069ffc938f0810bebcda052abc9a8cd48f196ccbf88e074b26c647e1ed6"
+        },
+        {
+          "path": "linux-artifact-originals/assistant-platform/5223ac88383d8425.xml",
+          "bytes": 3818,
+          "sha256": "1fef556b909fb3da40a9af18ac81e3cec215478bbc69f68fdd627a4fb143fa6c"
+        },
+        {
+          "path": "linux-artifact-originals/assistant-platform/c268f0cb9a832f82.json",
+          "bytes": 534,
+          "sha256": "bc76de08dfbac8dcf9e2911ccf9ffeb4e08dbee217881c90ccefe01e4aa1048c"
+        },
+        {
+          "path": "linux-artifact-originals/assistant-platform/c268f0cb9a832f82.xml",
+          "bytes": 25595,
+          "sha256": "ddca3ef1eb4ce21f77faf1316f0f3cb48ff37b32d8eb1be945f04e30f3327670"
+        },
+        {
+          "path": "linux-artifact-originals/assistant-platform/f7369a64069ef73c.json",
+          "bytes": 604,
+          "sha256": "2560ad327c0341287c964f9d7f72e80af5dac6d1dbb11693bde5885cb4fff65d"
+        },
+        {
+          "path": "linux-artifact-originals/assistant-platform/f7369a64069ef73c.xml",
+          "bytes": 2752,
+          "sha256": "6d80a2fc99dbdfd6e2897acdcb83b07b583f8c9e3786f80c8f1a97e62eafd7a4"
+        },
+        {
+          "path": "linux-artifact-originals/assistant-platform/fb742411b01b4e7a.json",
+          "bytes": 8050,
+          "sha256": "995fe71c81c0ef6fd351b2a640b64607bf46eec86d796f8d101d961393d797e0"
+        },
+        {
+          "path": "linux-artifact-originals/assistant-platform/fb742411b01b4e7a.xml",
+          "bytes": 74319,
+          "sha256": "73d470244cdff474699be5bd21635a55078600209165a0c4e857cd9eb1601a54"
+        },
+        {
+          "path": "linux-artifact-originals/assistant-platform/summary.json",
+          "bytes": 13618,
+          "sha256": "8a325c2dd3e0c07dcb2303a40aed3c0b6a1787532951c21e688cbbc53019a2f7"
+        },
+        {
+          "path": "linux-artifact-originals/assistant-platform.txt",
+          "bytes": 116761,
+          "sha256": "911983f99eab039856b07730f93522bb930967733a90965371923eb14ac17d5d"
+        },
+        {
+          "path": "linux-artifact-originals/assistant-policy-contracts.txt",
+          "bytes": 4695,
+          "sha256": "8d100a67cfb3a6aececf904d15bd4baf05ee24413bdad2ed111ec7d4b742037b"
+        },
+        {
+          "path": "linux-artifact-originals/installed-packages.json",
+          "bytes": 2570,
+          "sha256": "ac59b59b0f482c2657ceeaba9a3e96a63d0f77e5409b3fa6d57f50f6e86c1808"
+        },
+        {
+          "path": "linux-artifact-originals/local-planning-loopback.txt",
+          "bytes": 144230,
+          "sha256": "12f4d5bc772400915dd1a983b4e9cc9193f91dd7667c29ef70f840b85d43e433"
+        },
+        {
+          "path": "linux-artifact-originals/spelling-component-repack.txt",
+          "bytes": 2801,
+          "sha256": "b07c896ec82daca2a57b848308e4c5ec98cfa91dd76d07b767e839bec2bf8a9d"
+        },
+        {
+          "path": "linux-artifact-originals/strict-contracts.txt",
+          "bytes": 1437981,
+          "sha256": "02bc1df5a88a6f48e16c3d6bfb2b3e6f3a5b0c045b2eedb70207eac07b35d113"
+        },
+        {
+          "path": "linux-artifact-originals/tested-commit.txt",
+          "bytes": 41,
+          "sha256": "475cc1bde7bbebe2ea1edcee500a173712f9e2477c70aaf0fd47d9947296c64f"
+        }
+      ]
+    },
+    "integrated": {
+      "job_id": 145886884021,
+      "status": "IN_PROGRESS",
+      "terminal_log_captured": false,
+      "terminal_artifact_captured": false,
+      "required_ocr_source_installed_and_native_acceptance": "NOT_COMPLETED",
+      "product_acceptance": "NOT_CLAIMED"
+    }
+  },
+  "artifact_byte_preservation": "Both ZIPs are the unchanged once-downloaded original artifact bytes. Full job logs are the exact UTF-8 bytes returned by the GitHub decoded-log endpoint. Neither signed download URLs nor authentication material is included."
+}
