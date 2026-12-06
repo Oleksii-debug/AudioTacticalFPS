@@ -1213,7 +1213,8 @@ def _assemble_music_chunks(binary, work, chunk_count, assembled, frames, sample_
 
 def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
-                 on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None):
+                 on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None,
+                 resume_chunks=()):
     """Compose/render/resume a local cue. Refuse overwrite, silent fallback and egress.
 
     Checkpoints use stable bar/chunk identities. A changed score needs a new
@@ -1245,7 +1246,7 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
             tempo=tempo, seed=seed, engine=engine, gain=gain, sample_rate=sample_rate,
             manifest=manifest, cancelled=cancelled, on_status=on_status, description=description,
             direction=direction, direction_options=direction_options, fade_in_frames=fade_in_frames,
-            fade_out_frames=fade_out_frames, max_output_bytes=max_output_bytes)
+            fade_out_frames=fade_out_frames, max_output_bytes=max_output_bytes, resume_chunks=resume_chunks)
 
 
 def _reject_unclaimed_music_workspace(work, cancelled):
@@ -1266,6 +1267,87 @@ def _require_private_music_checkpoint(path):
         raise ValueError(f'Music checkpoint has a hard-link alias: {path.name}. Choose a new output file.')
 
 
+def procedural_resume_admission(output, *, duration, mood='calm', tempo=90, seed=0,
+                                gain=.18, direction=None, cancelled=lambda: False):
+    """Read-only credit for manual 48 kHz procedural music, never a new score.
+
+    The locked renderer must still match the exact score/runtime identity and
+    every credited chunk. Invalid or changed chunks cannot spend a reduced
+    reservation on regeneration.
+    """
+    if cancelled():
+        raise InterruptedError('Local audio generation cancelled.')
+    frames, tempo = _settings(duration, mood, tempo, seed, gain, 48000)
+    _direction_options(direction)
+    if frames * 2 + 44 > 16 * 1024**3:
+        raise ValueError('Music exceeds the selected output disk budget; raise it explicitly or split the project.')
+    target = _output(output)
+    try:
+        work = local_path(target.with_name(target.stem + '.music-work'), must_exist=False)
+        state_path = local_path(work / 'state.json')
+        _require_private_music_checkpoint(state_path)
+        state = read_json(state_path, max_bytes=16 * 1024 * 1024)
+        _require_private_music_checkpoint(state_path)
+    except InterruptedError:
+        raise
+    except (OSError, ValueError):
+        return 0, ()
+    if (not isinstance(state, dict) or type(state.get('schema_version')) is not int
+            or state['schema_version'] != 1 or not isinstance(state.get('chunks'), dict)
+            or not isinstance(state.get('settings'), dict)
+            or state['settings'].get('engine') != 'procedural'
+            or state['settings'].get('frames') != frames
+            or state['settings'].get('sample_rate') != 48000):
+        return 0, ()
+    recorded = state['settings']
+    if (recorded.get('mood') != mood or recorded.get('tempo') != tempo
+            or recorded.get('gain') != gain or recorded.get('seed') != seed
+            or recorded.get('direction') != (asdict(direction) if direction else None)):
+        return 0, ()
+    try:
+        recorded_hash = hashlib.sha256(json.dumps(recorded, sort_keys=True, separators=(',', ':'),
+                                                 allow_nan=False).encode('utf-8')).hexdigest()
+    except (ValueError, TypeError):
+        return 0, ()
+    if recorded_hash != state.get('settings_sha256'):
+        return 0, ()
+    span = 4 * _bar_frame_span(48000, tempo, direction)
+    credit, chunks = 0, []
+    for key, record in state['chunks'].items():
+        if cancelled():
+            raise InterruptedError('Local audio generation cancelled.')
+        if (not isinstance(key, str) or not re.fullmatch(r'0|[1-9][0-9]{0,8}', key)
+                or not isinstance(record, dict)):
+            continue
+        number = int(key)
+        start = round(number * span)
+        stop = min(frames, round((number + 1) * span))
+        count = stop - start
+        digest = record.get('sha256')
+        if (count <= 0 or type(record.get('frames')) is not int
+                or record['frames'] != count or record.get('parent_sha256') is not None
+                or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)):
+            continue
+        try:
+            part = local_path(work / f'part-{number:08d}.wav')
+            _require_private_music_checkpoint(part)
+            info = _wave_frames(part)
+            if info['frames'] != count or info['sample_rate'] != 48000:
+                continue
+            if digest_file(part, cancelled=cancelled) != digest:
+                continue
+            _require_private_music_checkpoint(part)
+        except InterruptedError:
+            raise
+        except (OSError, ValueError, wave.Error):
+            continue
+        credit += count * 2
+        chunks.append((number, digest))
+    if cancelled():
+        raise InterruptedError('Local audio generation cancelled.')
+    return credit, tuple(sorted(chunks))
+
+
 def _retained_music_identity(path, expected=None):
     """Admit only a private companion, retaining its original file identity."""
     from .jobs import file_identity
@@ -1284,7 +1366,10 @@ def _retained_music_identity(path, expected=None):
 def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_binary, frames,
                         mood, tempo, seed, engine, gain, sample_rate, manifest, cancelled, on_status,
                         description, direction, direction_options, fade_in_frames, fade_out_frames,
-                        max_output_bytes):
+                        max_output_bytes, resume_chunks=()):
+    credited = dict(resume_chunks)
+    if credited and (engine != 'procedural' or sample_rate != 48000):
+        raise ValueError('Resume credit is only supported for manual procedural music at 48 kHz.')
     model = None
     if engine != 'procedural':
         if manifest is None:
@@ -1362,6 +1447,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     assembly_bytes = frames * (4 if fades else 2) + 8 * 1024 * 1024
     work = local_path(target.with_name(target.stem + '.music-work'), must_exist=False)
     state_path = work / 'state.json'
+    if credited and not state_path.exists():
+        raise ValueError('Credited music checkpoints changed; retry admission.')
     if not state_path.exists() and shutil.disk_usage(target.parent).free < assembly_bytes + frames * 2:
         raise OSError('Insufficient free disk for music chunks and the final output.')
     work.mkdir(exist_ok=True)
@@ -1393,6 +1480,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     # last boundary can already cover the entire requested output.
     if chunk_count > 1 and round((chunk_count - 1) * chunk_size) >= frames:
         chunk_count -= 1
+    if any(type(number) is not int or not 0 <= number < chunk_count for number in credited):
+        raise ValueError('Credited music checkpoints changed; retry admission.')
     def verify_accepted_chunk(number):
         # Status callbacks and other local activity can change a checkpoint
         # after its initial validation. Never consume a different PCM input.
@@ -1435,6 +1524,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 raise
             except (OSError, ValueError, wave.Error):
                 valid = False
+        if number in credited and (not valid or record.get('sha256') != credited[number]):
+            raise ValueError('Credited music checkpoints changed; retry admission.')
         if valid:
             reused += 1
         else:
@@ -1734,7 +1825,8 @@ def _reject_other_cue_family(target, *, sound):
 
 def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
-                 on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None):
+                 on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None,
+                 resume_chunks=()):
     """Serialize writes to one cue while allowing independent cues to render."""
     if cancelled():
         raise InterruptedError('Music generation cancelled.')
@@ -1746,7 +1838,7 @@ def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pro
         return _render_music(target, duration=duration, mood=mood, tempo=tempo, seed=seed,
                              engine=engine, ffmpeg=ffmpeg, gain=gain, sample_rate=sample_rate,
                              manifest=manifest, cancelled=cancelled, on_status=on_status,
-                             max_output_bytes=max_output_bytes, description=description,
+                             max_output_bytes=max_output_bytes, description=description, resume_chunks=resume_chunks,
                              **_direction_options(direction))
 
 

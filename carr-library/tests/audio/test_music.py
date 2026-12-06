@@ -487,3 +487,81 @@ def test_res05_sound_cue_outside_duration_range_never_claims_stem(tmp_path, monk
         render_sound_cue(tmp_path / 'invalid.wav', cue=cue, duration=duration,
                          seed=0, ffmpeg=None)
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize('fades', [False, True])
+def test_res05_manual_resume_credit_real_broker_and_ffmpeg(tmp_path, ffmpeg, fades):
+    from carr_library.audio.music import procedural_resume_admission
+    from carr_library.audio.models import MusicDirection
+    from carr_library.operations import ResourceBroker, ResourceLimits, ResourceUnavailable
+    from carr_library.operations.admission import generation_request
+
+    target = tmp_path / 'resumed.wav'
+    options = dict(duration=9, tempo=240, seed=13)
+    if fades:
+        options['direction'] = MusicDirection(fade_in=.1, fade_out=.2)
+    assert procedural_resume_admission(target, **options) == (0, ())
+    def stop(message):
+        raise InterruptedError('stop after first chunk')
+    with pytest.raises(InterruptedError, match='stop after first chunk'):
+        render_music(target, ffmpeg=ffmpeg, on_status=stop, **options)
+    work = target.with_name('resumed.music-work')
+    part = work / 'part-00000000.wav'
+    original = part.read_bytes()
+    credit, chunks = procedural_resume_admission(target, **options)
+    assert credit == 4 * 48000 * 2 and chunks == ((0, digest(part)),)
+    old = generation_request(9, tmp_path, ResourceLimits())
+    limits = ResourceLimits(disk_bytes=old.disk_bytes-credit, min_free_disk_bytes=0)
+    broker = ResourceBroker.for_app(tmp_path, limits=limits)
+    with pytest.raises(ResourceUnavailable, match='disk_bytes'):
+        with broker.reserve(old, operation_id='res05-old-resume'):
+            pytest.fail('Full estimate exceeded declared policy')
+    request = generation_request(9, tmp_path, limits, resume_pcm_bytes=credit)
+    with broker.reserve(request, operation_id='res05-credited-resume') as lease:
+        result = render_music(target, ffmpeg=ffmpeg, cancelled=lease.cancelled,
+                              resume_chunks=chunks, **options)
+    reference = render_music(tmp_path / 'reference.wav', ffmpeg=ffmpeg, **options)
+    assert result['provenance']['reused_chunks'] == 1
+    assert target.read_bytes() == reference['path'].read_bytes()
+    assert result['midi'].read_bytes() == reference['midi'].read_bytes()
+    assert part.read_bytes() == original
+    assert broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('change', ['missing', 'corrupt', 'state-missing', 'foreign-score'])
+def test_res05_credited_chunk_cannot_be_regenerated_under_reduced_reservation(tmp_path, ffmpeg, monkeypatch, change):
+    from carr_library.audio import music
+    target = tmp_path / 'resumed.wav'
+    options = dict(duration=9, tempo=240, seed=13)
+    def stop(message):
+        raise InterruptedError('stop after first chunk')
+    with pytest.raises(InterruptedError, match='stop after first chunk'):
+        render_music(target, ffmpeg=ffmpeg, on_status=stop, **options)
+    credit, chunks = music.procedural_resume_admission(target, **options)
+    assert credit > 0
+    work = target.with_name('resumed.music-work')
+    part, state = work / 'part-00000000.wav', work / 'state.json'
+    if change == 'missing':
+        part.unlink()
+    elif change == 'corrupt':
+        part.write_bytes(b'changed')
+    elif change == 'state-missing':
+        state.unlink()
+    else:
+        options['seed'] += 1
+    assert music.procedural_resume_admission(target, **options) == (0, ())
+    before = {p.name: p.read_bytes() for p in work.iterdir() if p.is_file()}
+    with monkeypatch.context() as m:
+        m.setattr(music, '_render_procedural_chunk',
+                  lambda *a, **k: pytest.fail('Credited chunk must not be regenerated'))
+        with pytest.raises(ValueError, match='Credited music checkpoints changed|another score'):
+            render_music(target, ffmpeg=ffmpeg, resume_chunks=chunks, **options)
+    assert not target.exists()
+    assert {p.name: p.read_bytes() for p in work.iterdir() if p.is_file()} == before
+
+
+def test_res05_resume_credit_is_cancelled_before_inspection(tmp_path):
+    from carr_library.audio.music import procedural_resume_admission
+    with pytest.raises(InterruptedError, match='Local audio generation cancelled'):
+        procedural_resume_admission(tmp_path/'new.wav', duration=1, cancelled=lambda: True)
+    assert not list(tmp_path.iterdir())
