@@ -117,7 +117,7 @@ def test_encoded_completion_reuse_and_rejection(tmp_path, monkeypatch, ffmpeg, f
 
 
 
-@pytest.mark.parametrize('format', ('flac', 'mp3'))
+@pytest.mark.parametrize('format', FORMATS)
 @pytest.mark.parametrize('boundary', ('before_admission', 'after_flush'))
 @pytest.mark.parametrize('action', ('replace', 'rewrite', 'cancel', 'clean'))
 def test_measured_copy_final_publication_boundary(tmp_path, monkeypatch, ffmpeg,
