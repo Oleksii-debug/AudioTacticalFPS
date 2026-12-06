@@ -65,8 +65,7 @@ def test_native_query_modal_keyboard_language_and_literal_result(language, finis
     def close_owned_modal():
         for window in reversed(wx.GetTopLevelWindows()):
             if (isinstance(window, wx.Dialog) and window.IsModal()
-                    and (window is form.dialog or wx.GetTopLevelParent(window.GetParent()) is form.dialog
-                         or window.GetParent() is form.dialog)):
+                    and (window is form.dialog or window.GetParent() is form.dialog)):
                 window.EndModal(wx.ID_CANCEL)
                 if window is not form.dialog:
                     wx.CallAfter(close_owned_modal)
