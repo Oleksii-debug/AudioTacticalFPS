@@ -78,3 +78,36 @@ def test_true_peak_is_not_pcm_sample_peak(tmp_path, binary, rate):
     assert measured['true_peak_dbfs'] - sample_peak > 2.5
     assert measured['integrated_lufs'] is not None
     print(rate, sample_peak, measured)
+
+
+@pytest.mark.parametrize('rate', [8000, 48000, 96000])
+@pytest.mark.parametrize('ratio', [2, 4])
+@pytest.mark.parametrize('channels', [1, 2])
+def test_calibrated_nonzero_loudness_range(tmp_path, binary, rate, ratio, channels):
+    # Two equal-length stationary plateaus leave enough 3-second windows at
+    # both levels for the 10th/95th percentiles used by EBU loudness range.
+    # Both plateaus are far above the absolute and relative gates.
+    seconds = 9
+    loud = array('h', (round(8192 * math.sin(2 * math.pi * 1000 * i / rate))
+                      for i in range(rate)))
+    quiet = array('h', (round(v / ratio) for v in loud))
+    values = array('h')
+    for plateau in (quiet, loud):
+        if channels == 1:
+            values.extend(plateau * seconds)
+        else:
+            stereo = array('h', (sample for v in plateau for sample in (v, v)))
+            values.extend(stereo * seconds)
+    measured, sample_peak = _measure(tmp_path / 'dynamic.wav', binary, rate,
+        rate * seconds * 2, channels, values)
+    expected_lra = 20 * math.log10(ratio)
+    assert measured['loudness_range_lu'] == pytest.approx(expected_lra, abs=.30)
+    expected_peak = 20 * math.log10(8192 / 32768)
+    assert measured['true_peak_dbfs'] == pytest.approx(expected_peak, abs=.35)
+    assert measured['true_peak_dbfs'] >= sample_peak - .10
+    # Integrated loudness uses gated overlapping blocks, not the raw
+    # arithmetic mean of the two plateau energies. Test the independent
+    # physical bounds here; stationary LUFS calibration is tested above.
+    loud_lufs = expected_peak + 10 * math.log10(channels / 2)
+    assert loud_lufs - expected_lra + .5 < measured['integrated_lufs'] < loud_lufs - .5
+    print(rate, ratio, channels, measured)
