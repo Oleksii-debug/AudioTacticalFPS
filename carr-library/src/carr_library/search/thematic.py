@@ -53,6 +53,11 @@ def _groups(query):
             category(c) in ('Cc', 'Cs') and c not in '\t\n\r' for c in query)):
         raise ValueError("invalid thematic query")
     normalized = normalize("NFC", query)
+    # The reused parser removes quoted phrases rather than replacing them
+    # with a separator. Preserve the boundaries of adjacent unquoted
+    # concepts before both the upstream parser and the colon-token adapter.
+    # Otherwise railway"industrial history"archive becomes railwayarchive.
+    normalized = re.sub(r'"([^"]+)"', r' "\1" ', normalized)
     terms = extract_query_terms(normalized)
     # The reused parser recognizes content:/filename: fields and drops every
     # other colon token. In this plain-language adapter a time (10:30), ratio
