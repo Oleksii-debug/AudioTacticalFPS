@@ -1,7 +1,7 @@
 name: Installed Hy-MT3 ordinary service on public Windows
 on:
   push:
-    branches: [review/res09-hymt3-installed-20261203]
+    branches: [ops/hymt3-final-source-20261206-68]
     paths:
       - .github/workflows/res09-hymt3-installed.yml
       - carr-library/scripts/qualify_installed_hymt3_public.py
@@ -48,7 +48,7 @@ jobs:
       - name: Check out the explicit final product source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 7244551aecb0d0bb32792c63ffa5f1738a0d3a4c
+          ref: d6678390a033f63452f77255c66375340cb70ba7
           path: product
           fetch-depth: 1
           persist-credentials: false
@@ -96,7 +96,7 @@ jobs:
               raw = path.read_bytes()
               compile(raw, str(path), 'exec')
               if path.name == 'res09_installed_hymt3_service.py':
-                  assert hashlib.sha256(raw).hexdigest() == 'ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287'
+                  assert hashlib.sha256(raw).hexdigest() == '77755639230a1e6b93876e3c261ff5bfbf63ce42d68627065eaf5a0fa5ef31d4'
           print('PASS: all four controls parse without importing the application.')
           '@
           $parse | python -I -B -X utf8 - $controller $wrapper $observer $contracts
@@ -143,7 +143,7 @@ jobs:
           $planPath = Join-Path $work 'plan.json'
           if ((Get-FileHash -LiteralPath $planPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $env:HYMT_INSTALLED_PLAN_SHA) { throw 'Prepared plan changed.' }
           $plan = Get-Content -LiteralPath $planPath -Raw | ConvertFrom-Json
-          if ($plan.application_commit -ne '7244551aecb0d0bb32792c63ffa5f1738a0d3a4c' -or $plan.application_tree -ne '0c6388b7b069b8ae7b3dc1cf812ad5dcd5a988d0' -or $plan.work -ne $work) { throw 'Wrong source or work identity.' }
+          if ($plan.application_commit -ne 'd6678390a033f63452f77255c66375340cb70ba7' -or $plan.application_tree -ne '6721bd5dfd03836f3e7daaa25a55c6c2cf5b44c8' -or $plan.work -ne $work) { throw 'Wrong source or work identity.' }
           $programs = @($plan.firewall_programs | ForEach-Object { [IO.Path]::GetFullPath([string]$_) })
           if ($programs.Count -lt 8 -or $programs.Count -gt 1024 -or @($programs | Sort-Object -Unique).Count -ne $programs.Count) { throw 'Invalid executable inventory.' }
           $rulePrefix = 'HYMT-installed-' + [guid]::NewGuid().ToString('N')
@@ -178,7 +178,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw 'Actual installed qualification failed; preserve original evidence.' }
             Assert-Offline 'firewall-after-installed.json'
             $result = Get-Content -LiteralPath (Join-Path $evidence 'acceptance.json') -Raw | ConvertFrom-Json
-            if ($result.status -ne 'PASS' -or $result.installed_python_files -ne 471 -or $result.source_after_equal -ne $true -or $result.bundle_after_equal -ne $true -or $result.original_inputs_after_equal -ne $true -or $result.private_zip_receiving -ne 'NOT_RUN' -or $result.new_linguistic_quality_review -ne 'NOT_RUN') { throw 'A current installed predicate is missing.' }
+            if ($result.status -ne 'PASS' -or $result.installed_python_files -ne 489 -or $result.source_after_equal -ne $true -or $result.bundle_after_equal -ne $true -or $result.original_inputs_after_equal -ne $true -or $result.private_zip_receiving -ne 'NOT_RUN' -or $result.new_linguistic_quality_review -ne 'NOT_RUN') { throw 'A current installed predicate is missing.' }
           } catch {
             $primary = $_
           } finally {

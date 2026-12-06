@@ -28,15 +28,15 @@ import urllib.request
 import zipfile
 
 CONFIG = {
-  "source_commit": "7244551aecb0d0bb32792c63ffa5f1738a0d3a4c",
-  "source_tree": "0c6388b7b069b8ae7b3dc1cf812ad5dcd5a988d0",
+  "source_commit": "d6678390a033f63452f77255c66375340cb70ba7",
+  "source_tree": "6721bd5dfd03836f3e7daaa25a55c6c2cf5b44c8",
   "required": {
     "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
-    "carr-library/packaging/build_windows_bundle.py": "eada9b0ab42a23536e718f43d3b6e5a1cad14cdb",
+    "carr-library/packaging/build_windows_bundle.py": "464a5f7ed32915a58fff7f1f1cb14b3a37aa8358",
     "carr-library/packaging/install_windows.py": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8",
     "carr-library/packaging/windows-python.json": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
     "carr-library/packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
-    "carr-library/packaging/windows-semantic-sbom.cdx.json": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+    "carr-library/packaging/windows-semantic-sbom.cdx.json": "5ff64eb6788fc059cad5b2b23559f2582414423b",
     "carr-library/packaging/setup_local_native.py": "23e320e961667c60231eb340ca7185dce556eedf",
     "carr-library/packaging/setup_local_translation.py": "279adfef1273ae235ee08fec734e109b2f327541",
     "carr-library/packaging/hymt3-setup/source-lock.json": "66ab06fcd18ba7bf1c7f7a0e28a9b86744b55a04",
@@ -45,8 +45,8 @@ CONFIG = {
     "carr-library/packaging/hymt3-setup/NOTICES.txt": "ff56100d2ad7a8ae1b41ef77d8944be98e792811",
     "carr-library/packaging/SetupLocalTranslator.cmd": "8f058527087fc73a0662f7a4d9f8489378ff59be",
     "carr-library/packaging/StartLocalTranslator.cmd": "9fd67a9a70353f7e6bbc47697fc52bc54d85a4d3",
-    "carr-library/scripts/ci_check.py": "8d34103e95bd52863b54789f56646abaeefdfc5f",
-    "carr-library/scripts/res09_local_runtime_probe.py": "c6c5faec1c7f6764eb4936ea4bdb346f8aedf9a1",
+    "carr-library/scripts/ci_check.py": "31dc0af937c946d2cca84ba129e4897b1713968d",
+    "carr-library/scripts/res09_local_runtime_probe.py": "fb329f7ae9b66e07af67144bf2b330430c489002",
     "carr-library/src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
     "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
     "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473"
@@ -58,15 +58,15 @@ GIT = shutil.which("git")
 GIB = 1024**3
 MAX_LOG = 16 * 1024**2
 MAX_SOURCE_FILE = 32 * 1024**2
-MAX_SOURCE_TOTAL = 256 * 1024**2
+MAX_SOURCE_TOTAL = 291639611
 WRAPPER_NAME = "res09_installed_hymt3_service.py"
-WRAPPER_SHA256 = "ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287"
+WRAPPER_SHA256 = "77755639230a1e6b93876e3c261ff5bfbf63ce42d68627065eaf5a0fa5ef31d4"
 OBSERVER_NAME = "res09_installed_hymt3_observer.py"
 OBSERVER_SHA256 = "ec510f7e8e7d41367a53f1a865c6963f1c484e43d13e7e65d3d1db870998435c"
 OBSERVER_CHECKS = "check_installed_hymt3_observer.py"
 LOCK_SHA256 = "18a5563388cb5f07fe5c211493d2969b023997ef8de6ef5bb034d80278409e51"
-SOURCE_FILE_COUNT = 3767
-INSTALLED_PYTHON_FILES = 471
+SOURCE_FILE_COUNT = 6138
+INSTALLED_PYTHON_FILES = 489
 
 def require(condition, message):
     if not condition:
