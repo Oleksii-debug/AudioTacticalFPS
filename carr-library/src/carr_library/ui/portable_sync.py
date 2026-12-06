@@ -164,7 +164,7 @@ class PortableSyncController:
 
     def _status(self, epoch, message):
         if self._same_scope() and self.running and self.epoch == epoch and not self.cancel_event.is_set():
-            self.view.report(message)
+            self.view.report(_progress_text(message, self.tr))
 
     def _start(self, kind, operation, complete, password=None):
         self._ready()
@@ -316,7 +316,7 @@ class PortableSyncController:
                 self.expected_head = snapshot
                 self.view.show_preview(self.tr("Snapshot published. Keep this transfer code separately from the snapshot folder.\nTransfer code: {token}\nSnapshot: {snapshot}\nEncrypted: {encrypted}\nScope: {scope}\n{message}",
                     token=token, snapshot=snapshot, encrypted=self.tr('Yes' if receipt['encrypted'] else 'No'),
-                    scope=_text(receipt.get('scope', self.tr(SCOPE))), message=_text(receipt.get('message', ''))), verified=False)
+                    scope=_scope_text(receipt, self.tr), message=_text(receipt.get('message', ''))), verified=False)
                 self.view.report(self.tr('Snapshot published. Its transfer code is displayed for manual copying; nothing was placed on the clipboard.'), focus=True)
 
             self._start('publish', lambda secret, status: self.service.publish(folder, label, head,
@@ -422,7 +422,7 @@ def inspection_text(receipt, tr=_identity_text):
     libraries = '\n'.join('• ' + _text(name) for name in receipt.get('libraries', ())) or tr('(none listed)')
     warnings = '\n'.join('• ' + _text(item) for item in receipt.get('warnings', ())) or tr('None reported by this backup format.')
     return tr("Verified snapshot: {snapshot}\nScope: {scope}\nEncrypted: {encrypted}\nSchema version: {schema}\nFiles: {files}; bytes: {bytes}\nBackup checksum: {checksum}\n\nLibraries:\n{libraries}\n\nBackup warnings and exclusions:\n{warnings}\n\nRestore mode: new folder only. Existing data is never approved for replacement.",
-              snapshot=receipt['id'], scope=_text(receipt.get('scope', tr(SCOPE))),
+              snapshot=receipt['id'], scope=_scope_text(receipt, tr),
               encrypted=tr('Yes' if receipt['encrypted'] else 'No'),
               schema=receipt.get('schema_version', tr('Unknown')), files=receipt.get('files', tr('Unknown')),
               bytes=receipt.get('bytes', tr('Unknown')), checksum=receipt.get('backup_checksum', tr('Unknown')),
@@ -447,6 +447,17 @@ _SYNC_DIALOG_UK = {
     'Choose the parent; type a new folder name afterwards': 'Виберіть батьківську папку, потім введіть назву нової папки',
     'Yes': 'Так',
     'No': 'Ні',
+    "All libraries in this data folder": "Усі бібліотеки в цій папці даних",
+    "All libraries in the published data folder": "Усі бібліотеки в опублікованій папці даних",
+    "Encrypting the checkpoint in private local staging.": "Шифрування контрольної точки у приватній локальній тимчасовій папці.",
+    "Creating a checked backup of all libraries in this data folder.": "Створення перевіреної резервної копії всіх бібліотек у цій папці даних.",
+    "Authenticating the existing encrypted transfer before resuming.": "Автентифікація наявного зашифрованого перенесення перед продовженням.",
+    "Authenticating and decrypting the selected checkpoint locally.": "Локальна автентифікація та розшифрування вибраної контрольної точки.",
+    "Verifying database, originals, citations and backup identities.": "Перевірка бази даних, оригіналів, цитат та ідентичності резервної копії.",
+    "Restoring the checked checkpoint to the new data folder.": "Відновлення перевіреної контрольної точки в нову папку даних.",
+    "Preparing portable snapshot: {done} of {total} entries.": "Підготовка переносного знімка: {done} із {total} записів.",
+    "Checking portable snapshot: {done} of {total} files.": "Перевірка переносного знімка: {done} із {total} файлів.",
+    "Publishing checkpoint: {done} of {total} bytes; {reused} verified chunks reused.": "Публікація контрольної точки: {done} із {total} байтів; повторно використано перевірених блоків: {reused}.",
     "Portable library snapshots": "Переносні знімки бібліотеки",
     "Data folder: {root}\n{scope}": "Папка даних: {root}\n{scope}",
     "All libraries in this data folder, including archived libraries. Save open changes before publishing. Only data supported by the current backup format is included; inspect its warnings before restoring.": "Усі бібліотеки в цій папці даних, зокрема архівовані. Збережіть відкриті зміни перед публікацією. Включено лише дані, підтримувані поточним форматом резервної копії; перевірте його попередження перед відновленням.",
@@ -532,6 +543,30 @@ _SYNC_DIALOG_UK = {
     "Snapshot files were published, but local portable history was not saved.\nTransfer code: {token}\n\nKeep this code separately. Verify this snapshot and restore it into a new folder before publishing further changes.": "Файли знімка опубліковано, але локальну історію перенесення не збережено.\nКод перенесення: {token}\n\nЗберігайте цей код окремо. Перевірте знімок і відновіть його в нову папку перед публікацією подальших змін.",
     "A restored library exists, but its final completion check failed.\nDestination: {destination}\nTransfer code: {token}\n\nThe open data folder has not changed. Keep the code and inspect the restored folder before attempting another transfer.": "Відновлена бібліотека існує, але її кінцева перевірка не пройшла.\nПризначення: {destination}\nКод перенесення: {token}\n\nВідкрита папка даних не змінилася. Зберігайте код і перевірте відновлену папку перед наступною спробою перенесення.",
 }
+
+
+def _progress_text(message, tr):
+    # Only the existing fixed progress protocol is formatted. Unexpected provider
+    # diagnostics have already been redacted; never interpret their braces.
+    for pattern, template in (
+        (r'Preparing portable snapshot: (?P<done>[0-9]+) of (?P<total>[0-9]+) entries\.',
+         'Preparing portable snapshot: {done} of {total} entries.'),
+        (r'Checking portable snapshot: (?P<done>[0-9]+) of (?P<total>[0-9]+) files\.',
+         'Checking portable snapshot: {done} of {total} files.'),
+        (r'Publishing checkpoint: (?P<done>[0-9]+) of (?P<total>[0-9]+) bytes; (?P<reused>[0-9]+) verified chunks reused\.',
+         'Publishing checkpoint: {done} of {total} bytes; {reused} verified chunks reused.'),
+    ):
+        match = re.fullmatch(pattern, message)
+        if match:
+            return tr(template, **match.groupdict())
+    return tr(message)
+
+
+def _scope_text(receipt, tr):
+    scope = _text(receipt.get('scope', SCOPE))
+    if scope in (SCOPE, 'All libraries in this data folder', 'All libraries in the published data folder'):
+        return tr(scope)
+    return scope
 
 
 def _sync_translator(parent):
@@ -629,6 +664,8 @@ class NativePortableSync:
         self.return_focus = wx.Window.FindFocus()
         self.window = wx.Dialog(frame, title=tr('Portable library snapshots'), size=(880, 800),
                                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        # Keep this modeless operation and its modal confirmations in one locale.
+        # A newly opened window captures the frame's new interface language.
         self.window.ui_language = getattr(frame, 'ui_language', 'en')
         self._window_alive, self._notified = True, False
         self.window.SetMinSize((660, 650))
@@ -639,6 +676,7 @@ class NativePortableSync:
         layout.Add(scope, 0, wx.EXPAND | wx.ALL, 8)
         self.folder = self._field(layout, tr('Snapshot folder (local portable history)'))
         self.browse = wx.Button(self.window, label=tr('Choose snapshot folder…'))
+        self.browse.SetName(tr('Choose snapshot folder…'))
         self.browse.Bind(wx.EVT_BUTTON, self._browse)
         layout.Add(self.browse, 0, wx.LEFT | wx.BOTTOM, 8)
         layout.Add(wx.StaticText(self.window, label=tr('Unverified snapshot history; the entered transfer code chooses the snapshot.')),
@@ -648,10 +686,12 @@ class NativePortableSync:
         layout.Add(self.history, 1, wx.EXPAND | wx.ALL, 8)
         self.label = self._field(layout, tr('Label for a new snapshot'))
         self.encrypt = wx.CheckBox(self.window, label=tr('Encrypt a new snapshot with an operation-only password'))
+        self.encrypt.SetName(tr('Encrypt a new snapshot with an operation-only password'))
         layout.Add(self.encrypt, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         self.token = self._field(layout, tr('Transfer code obtained separately (64 hexadecimal characters)'))
         self.destination = self._field(layout, tr('New restore folder (must not exist)'))
         self.parent_button = wx.Button(self.window, label=tr('Choose restore parent folder…'))
+        self.parent_button.SetName(tr('Choose restore parent folder…'))
         self.parent_button.Bind(wx.EVT_BUTTON, self._destination_parent)
         layout.Add(self.parent_button, 0, wx.LEFT | wx.BOTTOM, 8)
         buttons = wx.GridSizer(cols=3, vgap=6, hgap=6)
@@ -696,6 +736,7 @@ class NativePortableSync:
     def _button(self, layout, label, handler, identifier=-1):
         import wx
         button = wx.Button(self.window, id=identifier, label=label)
+        button.SetName(label)
         button.Bind(wx.EVT_BUTTON, handler)
         layout.Add(button, 0, wx.EXPAND)
         return button
