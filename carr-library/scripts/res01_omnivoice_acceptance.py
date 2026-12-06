@@ -56,6 +56,36 @@ def clean_source(repo):
     return git('rev-parse', 'HEAD')
 
 
+# CI-only diverse Ukrainian fixture. No change to production rendering.
+_DIVERSE_UK = (
+    "Біля відчиненого вікна стоїть дерев'яний стіл.",
+    "На подвір'ї діти збирають жовте листя.",
+    "Після дощу над містом з'явилася веселка.",
+    "У бібліотеці відвідувачі обирають нові книжки.",
+    "Ми почули тихий шурхіт за дверима.",
+    "Обережно постав чашку на полицю.",
+    "Вузька стежка веде крізь густий ліс.",
+    "Сестра розповіла цікаву історію про подорож.",
+    "Завтра вранці вирушимо до залізничної станції.",
+    "На кухні пахне свіжим хлібом і м'ятою.",
+    "Хлопчик уважно слухав розмову дорослих.",
+    "Під старим мостом повільно тече річка.",
+    "Вечірнє світло торкнулося верхівок дерев.",
+    "Будь ласка, перевір, чи зачинені двері.",
+    "Далеко за пагорбом видніється невелике село.",
+    "Надвечір повернемося додому й продовжимо читання.",
+)
+
+
+def extended_fixture(language):
+    if language != 'uk':
+        raise ValueError('This diagnostic is restricted to Ukrainian.')
+    text = ' '.join(_DIVERSE_UK)
+    require(len(text) > 400 and len(set(_DIVERSE_UK)) == 16 and not any(c.isdecimal() for c in text),
+            'Invalid diverse Ukrainian fixture.')
+    return text
+
+
 def script_for(voice, languages, *, edited=False, extended=False):
     a, b = languages
     text = CASES[b][int(edited)]
@@ -66,9 +96,8 @@ def script_for(voice, languages, *, edited=False, extended=False):
               '# Second chapter\n'
               f'[language {b}]\nNarrator: {text}\n')
     if extended:
-        # A genuinely long text line, not a looped audio file. Each sentence is
-        # distinguishable by its numeral; the product must segment the line.
-        text = ' '.join(f'{i}. {CASES[b][0]}' for i in range(1, 41))
+        # Distinct unnumbered sentences avoid the repeated-phrase confound.
+        text = extended_fixture(b)
         require(len(text) > 400, 'Extended fixture is too short.')
         result += f'[language {b}]\nNarrator: {text}\n'
     return result
@@ -787,7 +816,7 @@ def run(args):
     registry = open_registry()
     expected = [CASES[languages[0]][0], CASES[languages[1]][0]]
     if args.extended:
-        expected.append(' '.join(f'{i}. {CASES[languages[1]][0]}' for i in range(1, 41)))
+        expected.append(extended_fixture(languages[1]))
     first = render()
     old = verify_scene_render(first, expected, studio.plan(), ffmpeg, project)
     pieces = [expected[1]]
