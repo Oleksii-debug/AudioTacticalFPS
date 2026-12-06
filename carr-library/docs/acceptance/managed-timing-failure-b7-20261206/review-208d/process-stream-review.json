@@ -1,0 +1,58 @@
+{
+  "schema": "resonance.managed-process-stream-review/1",
+  "status": "ACCEPT_STATIC_REVIEW_NO_NEW_EXECUTION",
+  "source": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
+  "receiver": "208d7421bdd6f17c91cf869b9dc4bd4908608c48",
+  "receiver_tree": "aa27c80e8df3654bbfe4af2867756f54a288c74b",
+  "primary_commit_read": {
+    "sole_parent": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
+    "modified_paths": 2,
+    "additions": 341,
+    "deletions": 10
+  },
+  "reviewed_final_postimages": [
+    {
+      "path": "carr-library/scripts/windows_managed_academic_migration_smoke.py",
+      "bytes": 47639,
+      "git_blob": "375208ce0b2d7e148f5bcb79af652d195511cadd",
+      "sha256": "5006e8878b223ee26b7e8d1ef6a504df9138bb9247272427f4b7a3fba2b19f63"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_academic_migration_native_policy.py",
+      "bytes": 11739,
+      "git_blob": "3591184c7b1fc0d357686824b12bd284e219e111",
+      "sha256": "925cafef62a13d33be8fbc6bd7b8cb62643b14d3c1bff15ec6b46457a535379f"
+    }
+  ],
+  "existing_process_helpers_read": [
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "bytes": 19714,
+      "git_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "bytes": 22256,
+      "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+    }
+  ],
+  "findings": [
+    "The owned request file is fully written and closed before reopening rb; the explicit stdin stream satisfies the existing read-only regular binary stream contract.",
+    "Owned stdout and stderr use temporary regular files, avoiding blocking pipe accumulation; their byte sizes are checked while the child is live and again after family cleanup.",
+    "The child starts through existing start_owned_process with an absolute Git executable and an argument vector; no shell, thread executor, ambient protocol or lazy network fetch is introduced.",
+    "Every poll-loop success, nonzero exit, byte-bound failure, timeout or exception reaches stop_owned_process in finally before output reading or closing/removing request and output resources.",
+    "Existing native start failure handling also settles any pending process family before raising through the caller-owned stream contexts. Existing Windows private-job ownership and exact-family closure are reused unchanged.",
+    "Successful return passes the post-cleanup remaining-budget check before bounded output reading; final output size is checked again after the whole family is quiescent.",
+    "Both source verifier seams restore in finally on successful verification and every exception. Selected-object data is scoped to one verification call, with no cross-run cache or concurrent mutation.",
+    "The original complete source/wheel verifier remains invoked. Its selected immutable objects are freshly read and rehashed; the separately accepted framing/hash review was not rerun.",
+    "The final aggregate elapsed sample remains after mandatory host/source inventory and protected-vault cleanup, and an overrun is refused before PASS result emission."
+  ],
+  "limits": [
+    "This is a finite independent static lifetime review, not native Windows execution or proof of positive completion within660seconds.",
+    "The existing cleanup helper retains ownership and synchronously waits through exceptional OS cleanup failures; this review does not claim a hard OS-level cleanup latency. Such delay cannot be converted into a late successful aggregate receipt.",
+    "The separately assigned peer reviews cover all15 criteria and the actual baseline-v3/fixed-v3 whole24-case originals. No additional test, log capture, source edit, budget change or unrelated audit was performed."
+  ],
+  "blocking_findings": []
+}

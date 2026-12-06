@@ -1,0 +1,144 @@
+{
+  "schema": "resonance.managed-deadline-independent-review/1",
+  "status": "ACCEPT_DEADLINE_FINALIZATION_SCOPE",
+  "reviewer": "/root/windows_encoding",
+  "reviewed_at_utc": "2026-12-06T02:01:50.034Z",
+  "source": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
+  "receiver": "208d7421bdd6f17c91cf869b9dc4bd4908608c48",
+  "receiver_tree": "aa27c80e8df3654bbfe4af2867756f54a288c74b",
+  "primary_readback": {
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/commits/208d7421bdd6f17c91cf869b9dc4bd4908608c48",
+    "sole_parent": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
+    "changed_paths": [
+      {
+        "path": "carr-library/scripts/windows_managed_academic_migration_smoke.py",
+        "blob": "375208ce0b2d7e148f5bcb79af652d195511cadd",
+        "status": "modified"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_academic_migration_native_policy.py",
+        "blob": "3591184c7b1fc0d357686824b12bd284e219e111",
+        "status": "modified"
+      }
+    ],
+    "exact_two_files": true
+  },
+  "local_root": "/home/agent/resonance-b0db/managed-deadline-8ad6/repo",
+  "scope": "FINAL exact two files only. Deadline/finalization preservation and static success/failure control flow. Git frame parser and process/stream lifetime remain the already assigned separate review scopes.",
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_managed_academic_migration_smoke.py",
+      "before_blob": "e5ef9b40c91f9203fa12dd5fa96c3cb07e32f006",
+      "blob": "375208ce0b2d7e148f5bcb79af652d195511cadd",
+      "bytes": 47639,
+      "sha256": "5006e8878b223ee26b7e8d1ef6a504df9138bb9247272427f4b7a3fba2b19f63"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_academic_migration_native_policy.py",
+      "before_blob": "3c8b394aa79aeb80e662d078ca71837615df48d6",
+      "blob": "3591184c7b1fc0d357686824b12bd284e219e111",
+      "bytes": 11739,
+      "sha256": "925cafef62a13d33be8fbc6bd7b8cb62643b14d3c1bff15ec6b46457a535379f"
+    }
+  ],
+  "static_identity_checks": {
+    "both_local_files_match_requested_git_blob_size_sha256": true,
+    "public_receiver_matches_both_final_blobs": true,
+    "public_receiver_sole_parent_is_exact8ad6": true,
+    "no_earlier9705_or_e525_candidate_used": true,
+    "workflow_unchanged_by_exact_two_file_receiver": true,
+    "workflow_existing_blob": "3a1feb0479165eba132402d5f0b36e2e062716e4"
+  },
+  "preservation": {
+    "owned_seconds": 660,
+    "finalization_reserve_seconds": 10,
+    "deadline_start_location_unchanged": true,
+    "constants_and_embedded_payload_unchanged": [
+      "SOURCE_A",
+      "OWNED_SECONDS",
+      "CRITERIA",
+      "NEW_EDITION",
+      "INSTALLED_DATA"
+    ],
+    "criteria_count": 15,
+    "all15_pass_markers_unchanged": true,
+    "complete_original_finally_AST_identical": true,
+    "complete_original_exception_handlers_AST_identical": true,
+    "probe_complete_AST_inverse_matches_original_after_only_declared_remaining_body_two_payload_deadline_args_and_elapsed_gate_changes": true,
+    "all3_existing_policy_function_ASTs_identical": true,
+    "workflow_strict_elapsed_guard_retained": true
+  },
+  "deadline_findings": [
+    {
+      "location": "_work_remaining, lines225–229",
+      "finding": "Subtracts the10-second finalization reserve from the unchanged absolute aggregate deadline before admitting child work; <=1second usable work time refuses; otherwise retains min(requested maximum,remaining work time)."
+    },
+    {
+      "location": "probe remaining() and both installed payload calls",
+      "finding": "All former owned child work now uses the reserved work budget. Both A and B source verification receive the same aggregate deadline; its original starting point is unchanged."
+    },
+    {
+      "location": "probe finally, lines774–808",
+      "finding": "Exact prior host/source/helper re-inventory, loaded-origin checks, A payload/bootstrap checks, host proof, protected-vault deletion, retained recovery record and error precedence remain unchanged."
+    },
+    {
+      "location": "probe line809 / _finished_elapsed lines232–236",
+      "finding": "The aggregate elapsed check runs only after required finalization has completed and before constructing or writing the complete migration PASS. It measures from the original660-second start and rejects elapsed>660; exact660 remains admissible, matching the unchanged caller."
+    },
+    {
+      "location": "result/write, lines810–832",
+      "finding": "Successful output stores the admitted elapsed measurement. Overbudget finalization raises before managed-academic-migration.json can be created; an honest host-identity subrecord may already exist."
+    }
+  ],
+  "control_flow_review": [
+    {
+      "case": "All15 criteria and finalization succeed within660seconds",
+      "outcome": "Final elapsed admission succeeds; complete result is constructed/written with all original15 checks and fields."
+    },
+    {
+      "case": "All15 criteria and cleanup finish after660seconds",
+      "outcome": "Required cleanup is not skipped; post-cleanup TimeoutError prevents the complete PASS result."
+    },
+    {
+      "case": "Native/work body raises",
+      "outcome": "Unchanged except records and re-raises original error; unchanged finally still verifies identity and retains provisioned recovery state when required. Final elapsed gate/result is not reached."
+    },
+    {
+      "case": "Native/work failure plus identity or cleanup failure",
+      "outcome": "Unchanged finally adds a note to original error instead of replacing it; no complete PASS."
+    },
+    {
+      "case": "Successful body but host/source identity verification fails",
+      "outcome": "Unchanged identity_error path retains protected recovery state if provisioned and raises; no complete PASS."
+    },
+    {
+      "case": "Successful body but owned vault deletion fails",
+      "outcome": "Unchanged retained-native-recovery path and identity_error refusal remain; no complete PASS."
+    }
+  ],
+  "regression_source_read": {
+    "execution_performed": false,
+    "timing_cases": "New source-policy cases invoke the actual remaining boundary and actual finally/result AST with controlled clock values; both host-verification and vault-cleanup time are included, late full-result absence is asserted.",
+    "prior_policy_functions_preserved": [
+      "test_unavailable_or_unreviewed_native_host_refuses_before_loading",
+      "test_read_only_native_schema_observation_cannot_create_missing_data",
+      "test_installed_child_is_complete_python_before_any_native_launch"
+    ],
+    "original24case_execution_owner": "project_context; no result count or execution outcome independently claimed in this receipt."
+  },
+  "limits": [
+    "The10-second reserve is a scheduling margin, not a guaranteed native completion time or interruption of mandatory finalization.",
+    "Finalization that exceeds the unchanged aggregate limit must finish its required cleanup and then refuse success.",
+    "This static acceptance does not transfer the original661.938-second Windows result into PASS or establish a future native runtime.",
+    "Process/stream settlement and the existing Git frame seam have separate assigned reviewers; no broad parser audit was repeated."
+  ],
+  "finding": "No concrete deadline/finalization preservation defect found in the final exact375208ce/3591184c candidate. ACCEPT for this assigned finite scope.",
+  "actions": {
+    "tests_executed": false,
+    "collection": false,
+    "source_edits": false,
+    "log_or_artifact_download": false,
+    "public_comment": false,
+    "new_gate": false
+  }
+}
