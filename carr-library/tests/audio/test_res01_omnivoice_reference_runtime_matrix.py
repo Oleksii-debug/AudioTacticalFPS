@@ -367,3 +367,138 @@ def test_reference_admission_roundtrip_does_not_claim_voice_quality(
     assert (path.parent / "sample.wav").read_bytes() == raw
     assert old_engine.cache_identity(old_engine.voice_id) == old_cache
     assert not list(tmp_path.glob(".omnivoice-profile-*"))
+
+
+@pytest.mark.parametrize("filename,fault", [
+    ("manifest.json", "same-size-change"),
+    ("manifest.json", "missing"),
+    ("sample.wav", "same-size-change"),
+    ("sample.wav", "missing"),
+    ("sample.txt", "same-size-change"),
+    ("sample.txt", "missing"),
+    ("unexpected.txt", "extra"),
+])
+def test_private_profile_fault_withdraws_voice_and_blocks_reenable(
+        local_registration, tmp_path, monkeypatch, filename, fault):
+    """Registry admission is authoritative even after a voice was enumerated."""
+    from carr_library.audio.engines import VoiceRegistry
+
+    _, engine, source, manifest = local_registration
+    store = EngineProfileStore(tmp_path / "library")
+    identity = engine.profile_id
+    registry = VoiceRegistry((engine,))
+    listed = registry.voices(refresh=True)
+    before = registry.cache_identity(engine.voice_id)
+    private = tuple(manifest.parent / name for name in
+                    ("manifest.json", "sample.wav", "sample.txt"))
+    original = {p: p.read_bytes() for p in private}
+    source_bytes = source.read_bytes()
+    asset = manifest.parent / filename
+
+    def unexpected_worker(*args, **kwargs):
+        pytest.fail("A changed private voice must not launch the worker")
+
+    monkeypatch.setattr(omni, "_run", unexpected_worker)
+    if fault == "extra":
+        asset.write_bytes(b"unexpected private inventory entry")
+    elif fault == "missing":
+        asset.unlink()
+    elif filename == "manifest.json":
+        changed = original[asset].replace(b"Synthetic fixture", b"synthetic fixture", 1)
+        assert changed != original[asset] and len(changed) == len(original[asset])
+        asset.write_bytes(changed)
+    else:
+        raw = original[asset]
+        asset.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+
+    # A cached enumeration is not permission to synthesize or reuse a take.
+    assert registry.voices() == listed
+    target = tmp_path / "rejected-take.wav"
+    with pytest.raises((ValueError, OSError)):
+        registry.cache_identity(engine.voice_id)
+    with pytest.raises((ValueError, OSError)):
+        registry.synthesize("今日は。", target, voice=engine.voice_id, language="ja")
+    assert not target.exists()
+    assert registry.voices(refresh=True) == ()
+    assert any(row["engine"] == engine.id and not row["available"]
+               for row in registry.notices)
+
+    # Disabling must remain possible without the missing or damaged assets.
+    store.set_enabled(identity, False)
+    assert not store.snapshot().profile(identity).enabled
+    with pytest.raises((ValueError, OSError)):
+        store.set_enabled(identity, True)
+    assert not EngineProfileStore(tmp_path / "library").snapshot().profile(identity).enabled
+
+    if fault == "extra":
+        asset.unlink()
+    else:
+        asset.write_bytes(original[asset])
+    store.set_enabled(identity, True)
+    reopened = EngineProfileStore(tmp_path / "library")
+    recovered = omni.OmniVoiceEngine(reopened, reopened.snapshot().profile(identity))
+    assert registry.voices(refresh=True) == listed
+    assert not registry.notices
+    assert recovered.voices() == listed
+    assert recovered.cache_identity(recovered.voice_id) == before
+    assert {p: p.read_bytes() for p in private} == original
+    assert source.read_bytes() == source_bytes
+    assert not list(tmp_path.glob(".omnivoice-render-*"))
+
+
+def test_configured_registry_disable_remove_and_restore_exact_voice(
+        local_registration, tmp_path, monkeypatch):
+    """Exercise the ordinary registry factory, not only direct adapter construction."""
+    from carr_library.audio import engines
+    from carr_library.runtime_settings import configured_voice_registry
+
+    _, engine, source, manifest = local_registration
+    library = tmp_path / "library"
+    store = EngineProfileStore(library)
+    monkeypatch.setattr(engines, "default_registry",
+                        lambda **kwargs: engines.VoiceRegistry())
+    old = configured_voice_registry(library)
+    voice = engine.voice_id
+    expected = next(row for row in old.voices(refresh=True) if row.id == voice)
+    identity = old.cache_identity(voice)
+    owned = {p: p.read_bytes() for p in manifest.parent.iterdir()}
+    source_bytes = source.read_bytes()
+    calls = []
+
+    def synthetic_worker(command, *, data, cwd, output, **kwargs):
+        assert (cwd / "sample.wav").read_bytes() == owned[manifest.parent / "sample.wav"]
+        assert (cwd / "sample.txt").read_bytes() == owned[manifest.parent / "sample.txt"]
+        calls.append((command[-3], data.decode("utf-8")))
+        write_pcm(output, RATE)
+
+    monkeypatch.setattr(omni, "_run", synthetic_worker)
+    store.set_enabled(engine.profile_id, False)
+    disabled = configured_voice_registry(library)
+    assert not any(row.id == voice for row in disabled.voices(refresh=True))
+    for registry in (old, disabled):
+        with pytest.raises((ModelManifestError, engines.EngineUnavailable)):
+            registry.cache_identity(voice)
+        with pytest.raises((ModelManifestError, engines.EngineUnavailable)):
+            registry.synthesize("今日は。", tmp_path / "disabled.wav",
+                                voice=voice, language="ja")
+    assert not calls and not (tmp_path / "disabled.wav").exists()
+
+    store.set_enabled(engine.profile_id, True)
+    assert old.cache_identity(voice) == identity
+    store.remove(engine.profile_id)
+    assert not any(row.id == voice for row in configured_voice_registry(library).voices(refresh=True))
+    assert {p: p.read_bytes() for p in manifest.parent.iterdir()} == owned
+
+    restored = store.register(manifest, expected_sha256=sha256(owned[manifest]).hexdigest())
+    assert restored.id == engine.profile_id
+    fresh = configured_voice_registry(library)
+    assert next(row for row in fresh.voices(refresh=True) if row.id == voice) == expected
+    assert fresh.cache_identity(voice) == identity
+    for language, text in (("ja", "今日は。"), ("pl", "Dzień dobry.")):
+        target = tmp_path / (language + "-restored.wav")
+        fresh.synthesize(text, target, voice=voice, language=language)
+        assert measure_peak(target)["frames"] == RATE
+    assert calls == [("ja", "今日は。"), ("pl", "Dzień dobry.")]
+    assert {p: p.read_bytes() for p in manifest.parent.iterdir()} == owned
+    assert source.read_bytes() == source_bytes
+    assert not list(tmp_path.glob(".omnivoice-render-*"))
