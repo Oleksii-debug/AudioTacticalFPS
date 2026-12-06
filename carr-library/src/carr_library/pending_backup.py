@@ -600,15 +600,31 @@ def _checkpoint(checkpoint, job, ordinal, kind):
 
 
 def pending_roots(root, *, cancelled=lambda: False):
+    root = Path(root)
+    names = ('imports.sqlite', 'import-requests', 'import-batches')
     roots = []
-    for name in ('imports.sqlite', 'import-requests', 'import-batches'):
+    for name in names:
         _check(cancelled)
-        if optional_present(Path(root) / name):
+        if optional_present(root / name):
             roots.append(name)
+    # Stop can dispatch an import operation after an earlier root was checked.
+    _check(cancelled)
+    if tuple(name for name in names if optional_present(root / name)) != tuple(roots):
+        raise ValueError('Pending import roots changed during discovery; retry.')
     return tuple(roots)
 
 
 def _inventory(root, *, cancelled=lambda: False):
+    """Settle the bounded inventory after all caller Stop callbacks."""
+    found = _scan_inventory(root, cancelled=cancelled)
+    # The last probe can dispatch a writer after discovery. Reuse the same
+    # bounded scanner without dispatching callbacks in the settlement pass.
+    if _scan_inventory(root, cancelled=lambda: False) != found:
+        raise ValueError('Pending import inventory changed during discovery; retry.')
+    return found
+
+
+def _scan_inventory(root, *, cancelled):
     """Bound and cancel discovery, including names skipped as transient."""
     found = {}
     scanned = 0
