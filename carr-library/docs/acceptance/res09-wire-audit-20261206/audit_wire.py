@@ -146,6 +146,32 @@ class Tests(unittest.TestCase):
             (folder/'translation-provenance.json').write_text(json.dumps(m),encoding='utf-8')
             self.assertEqual(audit_direction(folder,'en-uk',r,w)['remote'],2)
 
+    def test_pair_and_extra(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            summary = {'status':'PAIRED_APPLICATION_PATH_PASS', 'schemas':{}}
+            for arm, schema in (('baseline','carr-translation-job/6'), ('candidate','carr-translation-job/9')):
+                summary['schemas'][arm] = [schema,schema]
+                rows, wire = [], []
+                for direction in DIRECTIONS:
+                    folder = root/arm/direction
+                    folder.mkdir(parents=True)
+                    m,r,w = self.fixture(folder)
+                    src,dst = direction.split('-')
+                    m.update(source_language=src,target_language=dst)
+                    r['direction'] = direction
+                    for entry in w: entry['request'].update(source=src,target=dst)
+                    (folder/'translation-provenance.json').write_text(json.dumps(m),encoding='utf-8')
+                    rows.append(r); wire.extend(w)
+                (root/arm/'runtime-evidence.json').write_text(json.dumps({'status':'APPLICATION_PATH_PASS','directions':rows}),encoding='utf-8')
+                (root/(arm+'-wire.jsonl')).write_text(''.join(json.dumps(w)+'\n' for w in wire),encoding='utf-8')
+            (root/'paired-summary.json').write_text(json.dumps(summary),encoding='utf-8')
+            result = audit(root)
+            self.assertEqual(sum(r['remote'] for arm in result['arms'].values() for r in arm),8)
+            with (root/'candidate-wire.jsonl').open('a',encoding='utf-8') as stream:
+                stream.write(json.dumps(wire[0])+'\n')
+            with self.assertRaisesRegex(ValueError,'extra wire'): audit(root)
+
     def test_mutations(self):
         for mutation in ('source','pair','order','duplicate','literal','raw','translated','extra','missing','file','pause','duplicate_json','nonfinite','extra_field'):
             with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as tmp:
