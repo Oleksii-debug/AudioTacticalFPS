@@ -1080,7 +1080,20 @@ class ChunkCache:
             return None
 
     def seal(self, key, source, *, provenance=None, companions=()):
-        check_cancelled(self.cancelled)
+        root_binding = self._directory_binding(self.root)
+        budget_binding = self._directory_binding(self.budget_root)
+
+        def require_scope():
+            self._require_directory_binding(self.root, root_binding)
+            self._require_directory_binding(self.budget_root, budget_binding)
+
+        def scoped_cancelled():
+            stopped = self.cancelled()
+            if not stopped:
+                require_scope()
+            return stopped
+
+        check_cancelled(scoped_cancelled)
         key = self._key(key)
         receipt = self.root / (key + '.json')
         # Do not publish payloads against a checkpoint we did not create.
@@ -1093,13 +1106,13 @@ class ChunkCache:
         source = Path(source)
         from .ffmpeg import wav_info
         source_identity = file_identity(regular_file(source))
-        check_cancelled(self.cancelled)
+        check_cancelled(scoped_cancelled)
         info = wav_info(source)
-        check_cancelled(self.cancelled)
+        check_cancelled(scoped_cancelled)
         size = source_identity[2]
         prepared, seen, payload_size = [], set(), size
         for suffix in companions:
-            check_cancelled(self.cancelled)
+            check_cancelled(scoped_cancelled)
             if suffix not in ('.mid', '.music.json') or suffix in seen:
                 raise ValueError('Unsupported or duplicate music companion.')
             seen.add(suffix)
@@ -1108,22 +1121,24 @@ class ChunkCache:
             prepared.append((path, key + suffix, identity))
             payload_size += identity[2]
         self.reserve(payload_size)
-        checksum = sha256_file(source, cancelled=self.cancelled, expected_identity=source_identity)
+        require_scope()
+        checksum = sha256_file(source, cancelled=scoped_cancelled, expected_identity=source_identity)
         target = self.root / (key + '.wav')
         metadata = {'schema_version': 1, 'key': key, 'sha256': checksum, 'size': size,
                     'sample_rate': info.rate, 'channels': info.channels, 'frames': info.frames,
                     'provenance': provenance or {}, 'companions': []}
         for path, name, identity in prepared:
             metadata['companions'].append({'name': name, 'size': identity[2],
-                'sha256': sha256_file(path, cancelled=self.cancelled, expected_identity=identity)})
-        check_cancelled(self.cancelled)
+                'sha256': sha256_file(path, cancelled=scoped_cancelled, expected_identity=identity)})
+        check_cancelled(scoped_cancelled)
         metadata_size = len(_json_bytes(metadata))
-        check_cancelled(self.cancelled)
+        check_cancelled(scoped_cancelled)
         if metadata_size > 65536:
             raise ValueError('Oversized chunk checkpoint.')
         # Reserve every copied companion and exactly the checkpoint bytes before
         # exposing any new payload; quarantine never releases storage allowance.
         self.reserve(payload_size + metadata_size)
+        require_scope()
         published = []
         inventory = {}
         inventory_conflict = False
@@ -1149,6 +1164,7 @@ class ChunkCache:
         def require_inventory():
             nonlocal inventory_conflict
             try:
+                require_scope()
                 for path, ownership in published:
                     if snapshot(path, ownership) != inventory[path]:
                         raise RuntimeError('Published audio inventory changed; retry.')
@@ -1164,19 +1180,19 @@ class ChunkCache:
                 raise
 
         def guard():
-            check_cancelled(self.cancelled)
+            check_cancelled(scoped_cancelled)
             require_inventory()
 
         try:
             for path, name, identity in prepared:
-                check_cancelled(self.cancelled)
+                check_cancelled(scoped_cancelled)
                 destination = self.root / name
-                ownership = publish_new(path, destination, cancelled=self.cancelled, expected_identity=identity)
+                ownership = publish_new(path, destination, cancelled=scoped_cancelled, expected_identity=identity)
                 published.append((destination, ownership))
-            check_cancelled(self.cancelled)
-            ownership = publish_new(source, target, cancelled=self.cancelled, expected_identity=source_identity)
+            check_cancelled(scoped_cancelled)
+            ownership = publish_new(source, target, cancelled=scoped_cancelled, expected_identity=source_identity)
             published.append((target, ownership))
-            check_cancelled(self.cancelled)
+            check_cancelled(scoped_cancelled)
             # Verify the actual destinations, not only the original/staging
             # bytes. A callback or another publisher may have changed a path
             # after publish_new returned. Retain the whole conflicting set
@@ -1186,7 +1202,7 @@ class ChunkCache:
                     admitted = snapshot(path, ownership)
                     wanted_size, wanted_hash = expected[path]
                     if (admitted[0][2] != wanted_size
-                            or sha256_file(path, cancelled=self.cancelled,
+                            or sha256_file(path, cancelled=scoped_cancelled,
                                            expected_identity=admitted[0][:5]) != wanted_hash
                             or snapshot(path, ownership) != admitted):
                         raise RuntimeError('Published audio inventory checksum changed; retry.')
@@ -1257,4 +1273,5 @@ class ChunkCache:
                 primary.add_note('Audio chunk storage accounting also failed: ' + type(accounting).__name__)
             raise
         self.used = storage_bytes(self.budget_root)
+        require_scope()
         return target, metadata

@@ -9,6 +9,7 @@ on:
       - 'carr-library/src/carr_library/native_file_metadata.py'
       - 'carr-library/tests/audio/test_res12_immutable_receipt_readback.py'
       - 'carr-library/tests/audio/test_res12_cache_directory_scope.py'
+      - 'carr-library/tests/audio/test_res12_seal_directory_binding.py'
       - 'carr-library/tests/storage/test_res12_pending_inventory_final_stop.py'
       - 'carr-library/tests/storage/test_res12_pending_final_callback.py'
       - 'carr-library/tests/audio/test_res12_cache_native_death.py'
@@ -75,11 +76,12 @@ jobs:
           else:
               raise SystemExit('Installed application cannot qualify source.')
           PY
-      - name: Require all four recovered admission suites without skips
+      - name: Require five recovered admission suites without skips
         run: |
           python -B scripts/ci_check.py --jobs 2 \
             tests/audio/test_res12_immutable_receipt_readback.py \
             tests/audio/test_res12_cache_directory_scope.py \
+            tests/audio/test_res12_seal_directory_binding.py \
             tests/storage/test_res12_pending_inventory_final_stop.py \
             tests/storage/test_res12_pending_final_callback.py
       - name: Require actual child death, uncertain receipt, disk failure and immutable replay
