@@ -44,7 +44,7 @@ def _music_device_allowance(limits, devices):
     return gpu, capacity
 
 
-def generation_request(seconds, root, limits, *, music_device=None):
+def generation_request(seconds, root, limits, *, music_device=None, sound_cue=None):
     import math
 
     if type(seconds) not in (float, int) or not math.isfinite(seconds) or seconds <= 0 or seconds > 1e12:
@@ -52,7 +52,18 @@ def generation_request(seconds, root, limits, *, music_device=None):
     if limits.memory_bytes <= 0:
         raise ResourceUnavailable('Configure a positive declared memory allowance before generating audio.')
     gpu, capacity = _music_device_allowance(limits, () if music_device is None else (music_device,))
-    disk = math.ceil(seconds * 48000 * 2 * 4) + 32 * MIB
+    if sound_cue is None:
+        disk = math.ceil(seconds * 48000 * 2 * 4) + 32 * MIB
+    else:
+        # The sound renderer stages one mono PCM16 WAV on the output volume
+        # and moves it into place without copying. Use its own admission
+        # contract; do not reserve four music-sized PCM copies for a cue.
+        from ..audio.music import _sound_cue_frames
+        if music_device is not None or type(sound_cue) is not tuple or len(sound_cue) != 2:
+            raise ValueError('Choose a procedural sound cue and its seed without a music device.')
+        cue, seed = sound_cue
+        frames = _sound_cue_frames(cue, seconds, seed)
+        disk = frames * 2 + 32 * MIB
     return ResourceRequest(cpu_slots=1, memory_bytes=limits.memory_bytes, gpu_device=gpu,
                            gpu_memory_bytes=capacity, disk_bytes=disk, disk_path=root)
 
