@@ -392,3 +392,51 @@ def test_error_messages_never_include_private_source_values():
     with pytest.raises(ValueError) as caught:
         extract(b'<meta charset="PRIVATE-SECRET"><p>private</p>')
     assert 'PRIVATE' not in str(caught.value)
+
+
+
+@pytest.mark.parametrize('suffix', ['.html', '.htm', '.xhtml'])
+@pytest.mark.parametrize('placement', ['bom', 'late', 'early'])
+@pytest.mark.parametrize('meta', [
+    '<meta charset="utf-8" http-equiv="content-type" content="text/html; charset=cp1251" />',
+    '<meta http-equiv="content-type" content="text/html; charset=utf-8; charset=cp1251" />',
+])
+def test_conflicting_meta_encodings_rejected(suffix, placement, meta):
+    # Void meta accepts this syntax in both HTML and XHTML. Late metadata is
+    # deliberately beyond the bounded preamble and must still be validated.
+    prefix = '<!--' + 'x' * 65000 + '-->' + '<!--' + 'y' * 1024 + '-->' if placement == 'late' else ''
+    data = (prefix + meta + '<p>Ґрунт та Žilina</p>').encode()
+    if placement == 'bom':
+        data = codecs.BOM_UTF8 + data
+    with pytest.raises(ValueError, match='encoding declarations conflict'):
+        extract(data, suffix)
+
+
+@pytest.mark.parametrize('meta', [
+    '<meta charset="utf-8" http-equiv="content-type" content="text/html; charset=cp1251">',
+    '<meta http-equiv="content-type" content="text/html; charset=utf-8; charset=cp1251">',
+])
+def test_mime_html_checks_every_meta_charset(meta):
+    source = b'Content-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n'
+    with pytest.raises(ValueError, match='encoding declarations conflict'):
+        extract(source + (meta + '<p>Ґрунт та Žilina</p>').encode(), '.eml')
+
+
+@pytest.mark.parametrize('placement', ['early', 'bom', 'late', 'mime'])
+def test_matching_meta_charsets_preserve_source(placement):
+    source = ('<meta charset="utf8" http-equiv="Content-Type" '
+              'content="text/html; charset=UTF-8; charset=utf8"><p>Ґрунт та Žilina</p>').encode()
+    suffix = '.html'
+    if placement == 'bom':
+        source = codecs.BOM_UTF8 + source
+    elif placement == 'late':
+        source = b'<!--' + b'x' * 65000 + b'--><!--' + b'y' * 1024 + b'-->' + source
+    elif placement == 'mime':
+        suffix = '.eml'
+        source = b'Content-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n' + source
+    result = extract(source, suffix)
+    assert texts(result) == ['Ґрунт та Žilina']
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+    assert result['records'][0]['text_sha256'] == sha256('Ґрунт та Žilina'.encode()).hexdigest()
+    assert result['status'] == 'review_required'
+    assert result['records'][0]['printed_label_verified'] is False
