@@ -97,45 +97,47 @@ def test_database_restore_writer_close(tmp_path, monkeypatch, mode):
         assert db.execute('SELECT text FROM sample WHERE id=1').fetchone() == ('Синтетичний запис',)
 
 
-@pytest.mark.skipif(os.name == 'nt', reason='POSIX directory fsync contract')
-@pytest.mark.parametrize('mode', ['normal', 'sync', 'close', 'sync_close', 'stop_close'])
-def test_shared_directory_sync_close(tmp_path, monkeypatch, mode):
-    original_close, original_sync = os.close, os.fsync
-    primary = (InterruptedError(errno.EINTR, 'injected directory stop') if mode == 'stop_close'
-               else OSError(errno.ENOSPC, 'injected directory sync'))
-    cleanup = OSError(errno.EIO, 'injected directory close')
-    calls = []
+# Collect only the native contract of this OS. The strict gate rejects skips;
+# both branches are required by the Windows/Linux acceptance matrix.
+if os.name == 'posix':
+    @pytest.mark.parametrize('mode', ['normal', 'sync', 'close', 'sync_close', 'stop_close'])
+    def test_shared_directory_sync_close(tmp_path, monkeypatch, mode):
+        original_close, original_sync = os.close, os.fsync
+        primary = (InterruptedError(errno.EINTR, 'injected directory stop') if mode == 'stop_close'
+                   else OSError(errno.ENOSPC, 'injected directory sync'))
+        cleanup = OSError(errno.EIO, 'injected directory close')
+        calls = []
 
-    def syncing(fd):
-        if mode in ('sync', 'sync_close', 'stop_close'):
-            raise primary
-        original_sync(fd)
+        def syncing(fd):
+            if mode in ('sync', 'sync_close', 'stop_close'):
+                raise primary
+            original_sync(fd)
 
-    def closing_fd(fd):
-        calls.append(fd)
-        original_close(fd)
-        if mode in ('close', 'sync_close', 'stop_close'):
-            raise cleanup
+        def closing_fd(fd):
+            calls.append(fd)
+            original_close(fd)
+            if mode in ('close', 'sync_close', 'stop_close'):
+                raise cleanup
 
-    with monkeypatch.context() as patch:
-        patch.setattr(os, 'fsync', syncing)
-        patch.setattr(os, 'close', closing_fd)
-        if mode == 'normal':
-            backup_files.sync_directory(tmp_path)
-        else:
-            with pytest.raises(OSError) as caught:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, 'fsync', syncing)
+            patch.setattr(os, 'close', closing_fd)
+            if mode == 'normal':
                 backup_files.sync_directory(tmp_path)
-            assert caught.value is (cleanup if mode == 'close' else primary)
-            if mode.endswith('_close'):
-                assert any('close also failed' in note for note in caught.value.__notes__)
-    assert len(calls) == 1
-    backup_files.sync_directory(tmp_path)
-
-
-@pytest.mark.skipif(os.name != 'nt', reason='Windows has no Python directory fsync handle')
-def test_windows_directory_sync_is_noop(tmp_path, monkeypatch):
-    def forbidden(*args, **kwargs):
-        pytest.fail('Windows directory fsync must not open a POSIX descriptor')
-    with monkeypatch.context() as patch:
-        patch.setattr(os, 'open', forbidden)
+            else:
+                with pytest.raises(OSError) as caught:
+                    backup_files.sync_directory(tmp_path)
+                assert caught.value is (cleanup if mode == 'close' else primary)
+                if mode.endswith('_close'):
+                    assert any('close also failed' in note for note in caught.value.__notes__)
+        assert len(calls) == 1
         backup_files.sync_directory(tmp_path)
+elif os.name == 'nt':
+    def test_windows_directory_sync_is_noop(tmp_path, monkeypatch):
+        def forbidden(*args, **kwargs):
+            pytest.fail('Windows directory fsync must not open a POSIX descriptor')
+        with monkeypatch.context() as patch:
+            patch.setattr(os, 'open', forbidden)
+            backup_files.sync_directory(tmp_path)
+else:
+    raise RuntimeError(f'Unsupported restore directory-sync test platform: {os.name}')
