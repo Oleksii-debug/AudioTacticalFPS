@@ -91,6 +91,30 @@ def _quote(value):
     return '"' + value.replace('"', '""') + '"'
 
 
+def _diverse_ranked(ranked, identity, check=lambda: None):
+    """Keep rank/score inside each tier: work, new edition, repeated edition."""
+    first, deferred, second, rest = [], [], [], []
+    works, editions = set(), set()
+    for pair in ranked:
+        check()
+        work, edition = identity(pair)
+        if work in works:
+            deferred.append(pair)
+        else:
+            works.add(work)
+            editions.add(edition)
+            first.append(pair)
+    for pair in deferred:
+        check()
+        _, edition = identity(pair)
+        if edition in editions:
+            rest.append(pair)
+        else:
+            editions.add(edition)
+            second.append(pair)
+    return first + second + rest
+
+
 def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambda: False):
     """Rank active, authorized source spans supplied by the caller.
 
@@ -188,17 +212,13 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
         ranked = db.execute("SELECT rowid,bm25(scoped) FROM scoped WHERE scoped MATCH ? ORDER BY 2,rowid", (match,)).fetchall()
         check()
         ranked.sort(key=lambda r: (r[1], refs[r[0]-1].edition_id, refs[r[0]-1].revision_id, refs[r[0]-1].passage_id))
-        hits, deferred, works = [], [], set()
-        for rowid, rank in ranked:
-            check()
-            p = refs[rowid-1]
-            if p.work_id in works:
-                deferred.append((rowid, rank))
-            else:
-                works.add(p.work_id)
-                hits.append((rowid, rank))
+        def identity(pair):
+            p = refs[pair[0]-1]
+            return p.work_id, p.edition_id
+
+        ranked = _diverse_ranked(ranked, identity, check)
         result = []
-        for rowid, rank in (hits + deferred)[:limit]:
+        for rowid, rank in ranked[:limit]:
             check()
             p = refs[rowid-1]
             matched = tuple(v for g in groups for v in g if db.execute(
@@ -528,25 +548,7 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     ranked.sort(key=lambda pair: (-pair[1], pair[0]))
     if work_ids is None:
         return ranked[:limit]
-    first, deferred, second, rest = [], [], [], []
-    works, editions = set(), set()
-    for pair in ranked:
-        key = pair[0]
-        work = work_ids[key]
-        if work in works:
-            deferred.append(pair)
-        else:
-            works.add(work)
-            editions.add(key[1])
-            first.append(pair)
-    for pair in deferred:
-        edition = pair[0][1]
-        if edition in editions:
-            rest.append(pair)
-        else:
-            editions.add(edition)
-            second.append(pair)
-    return (first + second + rest)[:limit]
+    return _diverse_ranked(ranked, lambda pair: (work_ids[pair[0]], pair[0][1]))[:limit]
 
 
 def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,

@@ -67,3 +67,52 @@ def test_native_fts_rank_handoff():
         assert ranked[0][0] == B
         assert {key for key, _ in ranked} == set(keys)
         assert db.execute('SELECT raw FROM hits ORDER BY rowid').fetchall() == [(v,) for v in raw]
+
+
+@pytest.mark.parametrize('word', ['railway', 'залізниця', 'železnica'])
+@pytest.mark.parametrize('other_work', [False, True])
+@pytest.mark.parametrize('reverse', [False, True])
+@pytest.mark.parametrize('mode', ['thematic', 'empty-semantic'])
+def test_lexical_edition_diversity_before_cap(word, other_work, reverse, mode):
+    from hashlib import sha256
+    from carr_library.search.thematic import Passage, search, search_hybrid
+
+    # Identical matches deliberately leave the stable edition tie-break in charge.
+    # A second page of the first edition must not displace another edition.
+    rows = [('A', 'a', 1), ('A', 'a', 2), ('A', 'b', 1)]
+    if other_work:
+        rows.append(('B', 'c', 1))
+    if reverse:
+        rows.reverse()
+    raw = '«' + word + '»'
+    passages = [Passage('w', work, ed, 'r-' + ed, str(page), page, 1, len(raw)-1,
+                        raw, sha256(raw.encode()).hexdigest())
+                for work, ed, page in rows]
+    def run(limit):
+        if mode == 'thematic':
+            return search('w', passages, word, limit=limit)
+        return search_hybrid('w', passages, word, limit=limit,
+                             semantic_ranker=lambda *_: [])
+
+    expected = ['a', 'c', 'b', 'a'] if other_work else ['a', 'b', 'a']
+    full = run(len(rows))
+    assert [h['edition_id'] for h in full] == expected
+    for limit in range(1, len(rows) + 1):
+        assert run(limit) == full[:limit]
+    for hit in full:
+        source = next(p for p in passages if (p.edition_id, p.passage_id) ==
+                      (hit['edition_id'], hit['passage_id']))
+        assert hit['raw_quote'] == source.raw_page[hit['start']:hit['end']] == word
+        assert hit['revision_id'] == source.revision_id
+        assert hit['page_sha256'] == source.page_sha256
+        assert hit['physical_index'] == source.physical_index
+        assert hit['matched_terms'] == (word,)
+
+
+def test_fusion_retains_scores_and_work_then_edition_priority():
+    keys = [A, B, C]
+    raw = fuse_scoped_rankings('w', keys, keys, [])
+    diverse = fuse_scoped_rankings('w', keys, keys, [],
+                                   work_ids={key: 'same' for key in keys})
+    assert [key for key, _ in diverse] == [A, C, B]
+    assert dict(diverse) == dict(raw)
