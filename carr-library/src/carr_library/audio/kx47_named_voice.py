@@ -244,10 +244,17 @@ class NamedOpenVoiceEngine:
             raise EngineUnavailable('The carrier voice changed. Prepare and review a new voice profile revision.')
         return voice
 
+    def _verify_runtime(self, manifest, toolkit, cancelled):
+        actual = openvoice_transfer_identity(toolkit, cancelled=cancelled)
+        _stopped(cancelled)
+        if actual != manifest.settings['runtime']:
+            raise EngineUnavailable('The OpenVoice model changed. Prepare and review a new voice profile revision.')
+
     def voices(self, *, cancelled=lambda: False):
-        manifest, _, carriers, _ = self._selected(self.voice_id, cancelled)
+        manifest, toolkit, carriers, _ = self._selected(self.voice_id, cancelled)
         controls = set.intersection(*(set(self._verified_carrier(row, locale, cancelled).controls)
                                       for locale, row in carriers.items()))
+        self._verify_runtime(manifest, toolkit, cancelled)
         profile = self.store.snapshot().profile(self.profile_id)
         return (Voice(self.voice_id, profile.name, tuple(carriers), self.id, controls=tuple(sorted(controls)),
                       license=manifest.license, revision=manifest.revision),)
@@ -256,8 +263,7 @@ class NamedOpenVoiceEngine:
         manifest, toolkit, carriers, _ = self._selected(voice, cancelled)
         for locale, row in carriers.items():
             self._verified_carrier(row, locale, cancelled)
-        if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
-            raise EngineUnavailable('The OpenVoice model changed. Prepare and review a new voice profile revision.')
+        self._verify_runtime(manifest, toolkit, cancelled)
         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
                 'adapter': 'kx47-registered-voice-5'}
 
@@ -277,6 +283,7 @@ class NamedOpenVoiceEngine:
             selected_language = same_family[0]
         carrier = self._verified_carrier(carriers[selected_language], selected_language, cancelled)
         volume = _number(settings.pop('volume', 1), 0, 1, 'Speech volume')
+        self._verify_runtime(manifest, toolkit, cancelled)
         _cancelled(cancelled)
         output = _output(output)
         parent = checked_directory(output.parent).stat()
