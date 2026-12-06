@@ -1,6 +1,7 @@
 """A dialogue derivative must bind its PCM range to the verified master bytes."""
 from hashlib import sha256
 from pathlib import Path
+import random
 import struct
 import wave
 
@@ -14,8 +15,9 @@ def _chunk(name, data):
 
 def _master(path, *, channels, rate, frames, before=0, after=0):
     width = channels * 2
-    seed = bytes(range(256))
-    pcm = (seed * ((frames * width + 255) // 256))[:frames * width]
+    # A periodic byte ramp silently accepts an offset error of 256 bytes.
+    # Use reproducible nonperiodic PCM to distinguish exact source positions.
+    pcm = random.Random(20261206).randbytes(frames * width)
     fmt = struct.pack('<HHIIHH', 1, channels, rate, rate * width, width, 16)
     body = b'WAVE' + _chunk(b'fmt ', fmt)
     if before:
@@ -145,3 +147,36 @@ def test_physical_same_size_master_mutation_never_exports(tmp_path, monkeypatch,
         service.export_dialogue_line('run', 'line', out)
     assert not out.exists()
     assert master.read_bytes() == changed
+
+
+@pytest.mark.parametrize('channels,rate', [(1, 8000), (2, 24000), (2, 48000)])
+@pytest.mark.parametrize('block', [1, 2])
+@pytest.mark.parametrize('padding', [(17, 33), (32, 64)])
+def test_exact_pcm_at_each_stream_block_boundary(tmp_path, monkeypatch, channels, rate, block, padding):
+    width = channels * 2
+    frames = 1100000
+    before, after = padding
+    # RIFF header + fmt chunk + leading JUNK header and padded payload + data header.
+    offset = 44 + 8 + before + before % 2
+    boundary = block * 1024**2
+    center = (boundary - offset) // width
+    start, end = center - 3, center + 5
+    service, master, receipt, pcm, out = _setup(
+        tmp_path, monkeypatch, channels=channels, rate=rate, frames=frames,
+        before=before, after=after, start=start, end=end)
+    assert publishing.audio.wav_info(master).data_offset == offset
+    assert offset + start * width < boundary < offset + end * width
+    lo, hi = start * width, end * width
+    expected = pcm[lo:hi]
+    # Demonstrate the oracle rejects one-frame shifts and the old ramp period.
+    assert expected != pcm[lo - width:hi - width]
+    assert expected != pcm[lo + width:hi + width]
+    assert expected != pcm[lo + 256:hi + 256]
+    result = service.export_dialogue_line('run', 'line', out)
+    assert result['frames'] == end - start
+    assert result['source_sha256'] == receipt['sha256']
+    with wave.open(str(out), 'rb') as stream:
+        assert (stream.getnchannels(), stream.getframerate(), stream.getsampwidth(), stream.getnframes()) == (
+            channels, rate, 2, end - start)
+        assert stream.readframes(end - start) == expected
+    assert sha256(master.read_bytes()).hexdigest() == receipt['sha256']
