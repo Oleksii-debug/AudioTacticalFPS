@@ -1,0 +1,48 @@
+name: RES-13 nested OCR actions (diagnostic only)
+on:
+  push:
+    branches: [res13/ci-ocr-nested-3f314e7]
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-ocr-nested-3f314e7.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: 'utf-8'
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 4
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install source test dependencies (not application)
+        run: |
+          python -m pip install pytest==9.0.2 pypdf==7.1.1 pypdfium2==5.13.0 python-docx==1.2.0 platformdirs==4.10.0 filelock==3.29.0 Pillow==13.0.0 defusedxml==0.7.1 bibtexparser==2.1.0 pylatexenc==2.11 quickjs-ng==0.18.0.2 wxPython==4.2.4 comtypes==1.5.0
+      - name: Native source probe
+        run: |
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/ui/ocr_language_dialog.py)" = "a082b076286a0ff221929766e47aeb4902ebada0"
+          git show 5075a44e3d4d4025e639a948684ecd09781e0ed6:carr-library/src/carr_library/ui/ocr_language_dialog.py > src/carr_library/ui/ocr_language_dialog.py
+          test "$(git hash-object src/carr_library/ui/ocr_language_dialog.py)" = "44ad60b3415935273916e7d232ebe7250efaf9ca"
+          set +e
+          python -B -m pytest -q -rs tests/ui/test_res13_ocr_nested_modal.py
+          baseline_status=$?
+          set -e
+          git restore --source=HEAD -- src/carr_library/ui/ocr_language_dialog.py
+          test "$baseline_status" = "1"
+          test "$(git hash-object src/carr_library/ui/ocr_language_dialog.py)" = "a082b076286a0ff221929766e47aeb4902ebada0"
+          python -B -m pytest -q -rs tests/ui/test_res13_ocr_nested_modal.py
+          python -B -m pytest -q -rs tests/ui/test_res13_ocr_construction.py tests/ui/test_res13_ocr_job_lifetime.py tests/ui/test_ocr_language_dialog.py tests/ui/test_res13_ocr_selector_locale.py tests/ui/test_ocr_profile_options.py
+          python -B -m pytest -vv -s -rs tests/ui/probe_native_ocr_lifetime.py
