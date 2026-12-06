@@ -1,0 +1,57 @@
+name: RES-13 EPUB reverse search and native button diagnostics
+on:
+  push:
+    branches: [res13/ci-epub-find-previous-0e91119]
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: 'utf-8'
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Source dependencies only
+        run: |
+          python -m pip install pytest==9.0.2 pypdf==7.1.1 pypdfium2==5.13.0 python-docx==1.2.0 platformdirs==4.10.0 filelock==3.29.0 Pillow==13.0.0 defusedxml==0.7.1 bibtexparser==2.1.0 pylatexenc==2.11 quickjs-ng==0.18.0.2
+      - name: Baseline and candidate regression
+        run: |
+          for path in src/carr_library/ui/ebook_model.py src/carr_library/ui/ebook_dialog.py src/carr_library/ui/ebook_locale.py tests/ui/test_ebook_dialog.py tests/ui/probe_ebook_native.py; do
+            test "$(git rev-parse HEAD:carr-library/"$path")" = "$(git rev-parse 2917d55c240cfdd6b0890af0ff8d176e6eec1940:carr-library/"$path")"
+          done
+          for path in src/carr_library/ui/ebook_model.py src/carr_library/ui/ebook_dialog.py src/carr_library/ui/ebook_locale.py; do
+            git show 0e911194fe8e762963d896ae415ed1de140aebc4:carr-library/"$path" > "$path"
+          done
+          set +e
+          python -B -m pytest -q -rs tests/ui/test_ebook_dialog.py -k 'previous_find' > baseline.log 2>&1
+          code=$?
+          set -e
+          cat baseline.log
+          git restore --source=HEAD -- src/carr_library/ui/ebook_model.py src/carr_library/ui/ebook_dialog.py src/carr_library/ui/ebook_locale.py
+          test "$code" -eq 1
+          grep -E '4 failed,' baseline.log
+          python -B -m pytest -q -rs tests/ui/test_ebook_dialog.py tests/ui/test_ebook_reader.py tests/ui/test_res13_epub_navigation.py tests/ui/test_reader_appearance.py tests/ui/test_res13_appearance_export_locale.py
+      - name: Native Windows controls (source)
+        if: runner.os == 'Windows'
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m pip install wxPython==4.2.4
+          python -B tests/ui/probe_ebook_native.py
