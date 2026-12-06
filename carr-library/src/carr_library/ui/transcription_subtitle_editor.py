@@ -45,6 +45,7 @@ _UK = {
     'Open subtitle project': 'Відкрити проєкт субтитрів',
     'Open media-bound speaker observation': 'Відкрити інтервали мовців, прив’язані до запису',
     'Export edited subtitles': 'Експортувати виправлені субтитри',
+    'WebVTT cue {cue_id} has zero duration. Correct its timing before export.': 'Сегмент WebVTT {cue_id} має нульову тривалість. Виправте його час перед експортом.',
     'Choose a parent folder for a new edited export': 'Виберіть батьківську папку для нового експорту',
     'Name of the new export folder': 'Назва нової папки експорту',
     'Unsaved subtitle edits': 'Незбережені зміни субтитрів',
@@ -556,6 +557,8 @@ class SubtitleDialog:
             return
         try:
             self._apply()
+            # The native command always exports all four formats.
+            subtitles.require_webvtt_timing(self.controller.project)
             wx = self.wx
             picker = wx.DirDialog(self.dialog, self.t('Choose a parent folder for a new edited export'),
                                   style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
@@ -584,6 +587,9 @@ class SubtitleDialog:
                         if result.get('directory_sync_pending') else 'Exported {files} files to {path}.')
                 self.report(self.t(text, **result))
             self.session.submit(self.t('Exporting edited subtitles'), run, exported, kind='export')
+        except subtitles.WebVttTimingError as exc:
+            self.report(self.t('WebVTT cue {cue_id} has zero duration. Correct its timing before export.',
+                               cue_id=exc.cue_id))
         except Exception as exc:
             self.report(_error_text(exc))
 
