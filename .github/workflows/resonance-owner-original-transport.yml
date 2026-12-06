@@ -32,7 +32,7 @@ jobs:
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
       TRANSPORT_BINDINGS_SHA256: 'cb90d31d0c83b9dc89e3120cbc918fd795f9d5b977e92a2bebf4b1820324d521'
       TRANSPORT_ADAPTER_SHA256: 'cd75449e043cd6dbb5236386f5cb3b5db188e42827f7933ea8b13829ffe9a12a'
-      TRANSPORT_WORK: ${{ runner.temp }}/owner-original-transport
+      TRANSPORT_WORK: ${{ github.workspace }}/owner-original-transport
       TRANSPORT_ASSETS: ${{ github.workspace }}/transport-assets
       TRANSPORT_ADAPTER: ${{ github.workspace }}/transport-control/docs/release/evidence/2026-12-06-owner-original-transport/receive_and_render.py
       TRANSPORT_BINDINGS: ${{ github.workspace }}/transport-control/docs/release/evidence/2026-12-06-owner-original-transport/bindings.json
@@ -115,7 +115,7 @@ jobs:
           github-token: ${{ github.token }}
           repository: Oleksii-debug/AudioTacticalFPS
           run-id: '47630913059'
-          path: ${{ runner.temp }}/owner-original-transport/private/preparation-download
+          path: ${{ github.workspace }}/owner-original-transport/private/preparation-download
           digest-mismatch: error
           skip-decompress: true
       - name: Read the original proof and freeze and invoke unchanged metadata admission
@@ -132,7 +132,7 @@ jobs:
           github-token: ${{ github.token }}
           repository: Oleksii-debug/AudioTacticalFPS
           run-id: '47633167320'
-          path: ${{ runner.temp }}/owner-original-transport/private/owner-download
+          path: ${{ github.workspace }}/owner-original-transport/private/owner-download
           digest-mismatch: error
           skip-decompress: true
       - name: Invoke unchanged original11 wheel admission and binding-only renderer
@@ -156,7 +156,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: resonance-owner-original-transport-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/owner-original-transport/private/
+          path: ${{ github.workspace }}/owner-original-transport/private/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30
