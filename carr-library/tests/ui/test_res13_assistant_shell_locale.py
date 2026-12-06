@@ -181,9 +181,9 @@ def test_reopen_new_language_without_rewriting_goal(tmp_path):
 
 @pytest.mark.parametrize('language,title,body', [
     ('en', 'Request a local proposal',
-     'Send this goal to {endpoint} using {model}?\n\nOnly the goal and fixed planning instructions are sent. No library or source document is attached. Returned steps remain unapproved until you preview and run them.'),
+     'Send this goal to {endpoint} using {model}?\n\nThe goal and fixed planning instructions are sent. If you selected an exact Studio script, only its SHA-256 identifier is added; the script stays local. No library or source document is attached. Returned steps remain unapproved until you preview and run them.'),
     ('uk', 'Запитати локальну пропозицію',
-     'Передати цю мету до {endpoint}, використовуючи модель {model}?\n\nПередаються лише мета й фіксовані інструкції планування. Бібліотека або вихідний документ не додаються. Повернуті кроки залишаються незатвердженими, доки ви не переглянете й не запустите їх.'),
+     'Передати цю мету до {endpoint}, використовуючи модель {model}?\n\nПередаються мета й фіксовані інструкції планування. Якщо вибрано точний сценарій студії, додається лише його ідентифікатор SHA-256; сам сценарій залишається локально. Бібліотека або вихідний документ не додаються. Повернуті кроки залишаються незатвердженими, доки ви не переглянете й не запустите їх.'),
 ])
 def test_local_model_consent_preserves_literal_values(language, title, body):
     path = UI / 'assistant_dialog.py'
@@ -203,3 +203,14 @@ def test_local_model_consent_preserves_literal_values(language, title, body):
                 dict(wx=wx, dialog=object(), profile=profile, _=translate))
     assert args[1] == body.format(endpoint=profile.endpoint, model=profile.model)
     assert args[2:] == (title, 7)
+
+
+@pytest.mark.parametrize('language, label', [
+    ('en', 'Propose exact Studio script...'),
+    ('uk', 'Запропонувати точний сценарій студії...'),
+])
+def test_selected_script_button_accessible_name(tmp_path, language, label):
+    c, _ = construct(tmp_path, language)
+    button = c['buttons']['model_script']
+    assert button.name == button.label == label and button.enabled
+    assert not c['buttons']['run'].enabled
