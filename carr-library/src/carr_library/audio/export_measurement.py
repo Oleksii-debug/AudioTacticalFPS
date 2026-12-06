@@ -40,7 +40,8 @@ def measure_encoded_output(path, *, format, ffmpeg, cancelled=lambda: False):
         level, peak, loudness_range = (measured[key] for key in
             ('integrated_lufs', 'true_peak_dbfs', 'loudness_range_lu'))
         checksum = sha256_file(path, cancelled=cancelled, expected_identity=identity)
-    check_cancelled(cancelled)
+        # Settle the final Stop probe before the verified reader checks identity.
+        check_cancelled(cancelled)
     return {'artifact': path.name, 'format': format, 'sha256': checksum, 'integrated_lufs': level,
             'true_peak_dbfs': peak, 'loudness_range_lu': loudness_range,
             'status': 'measured' if level is not None and peak is not None else 'unmeasurable',
