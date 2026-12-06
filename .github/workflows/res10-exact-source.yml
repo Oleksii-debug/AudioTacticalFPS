@@ -275,7 +275,10 @@ jobs:
           $suites = @(
             'tests/conversion/test_publication_text_identity.py',
             'tests/conversion/test_conversion.py',
-            'tests/conversion/test_reading_handoff.py'
+            'tests/conversion/test_reading_handoff.py',
+            'tests/extract/test_document_formats_text.py',
+            'tests/extract/test_res10_html_admission.py',
+            'tests/extract/test_res10_mime_admission.py'
           )
           python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res10-reading-publication-results/strict-source.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
