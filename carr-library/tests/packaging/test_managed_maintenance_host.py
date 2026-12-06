@@ -313,3 +313,70 @@ def test_external_venv_cannot_borrow_a_runtime_from_the_changed_program(
         str(path.relative_to(owner)): path.read_bytes()
         for owner in owners for path in owner.rglob('*') if path.is_file()
     } == before_owners
+
+
+@pytest.mark.parametrize('change', ['valid', 'root', 'unlisted', 'wrong-name',
+                                    'spec-origin', 'spec-name', 'mutated', 'no-spec'])
+def test_regular_module_origin_is_bound_to_exact_reviewed_bytes(host, tmp_path, monkeypatch, change):
+    from types import ModuleType
+
+    package = tmp_path / 'carr_library'
+    package.mkdir()
+    wanted = package / 'module.py'
+    other = package / 'other.py'
+    root = package / '__init__.py'
+    for path in (wanted, other, root):
+        path.write_bytes(b'pass\n')
+    inventory = {p.name: sha256(p.read_bytes()).hexdigest() for p in (wanted, other, root)}
+    name = 'carr_library' if change == 'root' else 'carr_library.module'
+    origin = root if change == 'root' else wanted
+    if change == 'unlisted':
+        origin = package / 'unlisted.pyc'
+        origin.write_bytes(b'inert fixture, never imported')
+    if change == 'wrong-name':
+        origin = other
+    module = ModuleType(name)
+    module.__file__ = str(origin)
+    module.__spec__ = importlib.util.spec_from_file_location(name, origin)
+    if change == 'spec-origin':
+        module.__spec__.origin = str(other)
+    if change == 'spec-name':
+        module.__spec__.name = 'carr_library.other'
+    if change == 'no-spec':
+        module.__spec__ = None
+    if change == 'mutated':
+        wanted.write_bytes(b'# changed\n')
+    monkeypatch.setattr(host, 'sys', SimpleNamespace(modules={name: module}))
+    if change in ('valid', 'root'):
+        assert host._loaded_origins(package, inventory) is None
+    else:
+        with pytest.raises(RuntimeError, match='exact installed file'):
+            host._loaded_origins(package, inventory)
+
+
+def test_wrong_preloaded_module_is_refused_before_helper_admission(host, tmp_path, monkeypatch):
+    from types import ModuleType
+
+    package = tmp_path / 'carr_library'
+    package.mkdir()
+    root = package / '__init__.py'
+    root.write_bytes(b'pass\n')
+    wrong = package / 'other.py'
+    wrong.write_bytes(b'pass\n')
+    inventory = {p.name: sha256(p.read_bytes()).hexdigest() for p in (root, wrong)}
+    name = 'carr_library.module'
+    module = ModuleType(name)
+    module.__file__ = str(wrong)
+    module.__spec__ = importlib.util.spec_from_file_location(name, wrong)
+    monkeypatch.setattr(host, 'sys', SimpleNamespace(
+        flags=SimpleNamespace(isolated=True), modules={name: module}))
+    monkeypatch.setattr(host, 'os', SimpleNamespace(**{**vars(os), 'name': 'nt'}))
+    monkeypatch.setattr(host, '_owner', lambda value, **kw: Path(value))
+    monkeypatch.setattr(host, '_host', lambda owners: (package, {}, {'package': inventory}))
+    def forbidden(*args, **kwargs):
+        pytest.fail('A wrong preloaded origin must not reach helper loading.')
+    monkeypatch.setattr(host.importlib.util, 'spec_from_file_location', forbidden)
+    with pytest.raises(RuntimeError, match='exact installed file'):
+        host.main(['apply', '--program', 'program', '--data', 'data',
+                   '--recovery', 'recovery', '--cache', 'cache'])
+    assert host._inventory(package) == inventory
