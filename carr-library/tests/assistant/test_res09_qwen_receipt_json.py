@@ -312,3 +312,29 @@ def test_sentence_terminator_does_not_hide_changed_scalar(source, target, origin
 def test_sentence_terminator_preserves_equal_and_ambiguous_scalar(source, target, original, translated):
     assert admit(source, target, original, translated) == {
         'text': translated, 'detected_source': None}
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('42', '1,000'), ('1.000', '42'), ('1,000', '2,000'),
+    ('−1,250', '1.250'), ('1.234?', '1.235!'), ('0.001', '2'),
+    ('0.000', '1'), ('1.2', '1,300'), ('999999999999999999999999', '1,000'),
+    ('42.', '-42,000!'), ('12,345', '12.346'), ('1,010', '1.011'),
+])
+def test_disjoint_numeric_interpretations_rejected(source, target, original, translated):
+    with pytest.raises(ValueError, match='changed an unambiguous numeric value'):
+        admit(source, target, original, translated)
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('1,000', '1000'), ('1000', '1.000'), ('1,000', '1'), ('1.000', '1,0'),
+    ('−1,250', '-1.25'), ('-1,250', '−1250'), ('1.234?', '1,234!'),
+    ('0.000', '-0'), ('0.001', '1'), ('1,000', '1000.000'),
+    ('1234.567', '1234567'), ('0012', '12'), ('1 000', '1,000'),
+    ('1,000', 'one thousand'), ('1,000', 'тисяча'), ('1.250', '1,25'),
+    ('42', '+42.0'), ('-0', '0.00'), ('0.5', '0,50'), ('42.', '42!'),
+])
+def test_possible_equivalents_and_unparsed_forms_accepted(source, target, original, translated):
+    assert admit(source, target, original, translated) == {
+        'text': translated, 'detected_source': None}
