@@ -131,3 +131,49 @@ def test_every_runtime_pin_blocks_cache_and_worker_until_restored(
     assert (manifest.parent / "sample.wav").read_bytes() == source_bytes
     asset.write_bytes(original)
     assert engine.cache_identity(engine.voice_id) == before
+
+
+@pytest.mark.parametrize("component", tuple(omni._ASSETS), ids=lambda name: Path(name).name)
+@pytest.mark.parametrize("fault", ["same-size-change", "missing"])
+def test_runtime_fault_refresh_withdraws_voice_and_restores_same_identity(
+        local_registration, monkeypatch, component, fault):
+    from carr_library.audio.engines import VoiceRegistry
+
+    root, engine, ref, manifest = local_registration
+    registry = VoiceRegistry((engine,))
+    before = registry.voices(refresh=True)
+    assert len(before) == 1
+    assert before[0].id == engine.voice_id
+    assert before[0].available and before[0].languages == ("ja", "pl")
+    cache_identity = registry.cache_identity(engine.voice_id)
+    private_bytes = (ref.read_bytes(), manifest.read_bytes(),
+                     (manifest.parent / "sample.wav").read_bytes(),
+                     (manifest.parent / "sample.txt").read_bytes())
+    asset = root / component
+    original = asset.read_bytes()
+
+    def unexpected_worker(*args, **kwargs):
+        pytest.fail("Voice enumeration must not launch the inference worker")
+
+    monkeypatch.setattr(omni, "_run", unexpected_worker)
+    if fault == "missing":
+        asset.unlink()
+    else:
+        asset.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+    with pytest.raises((ModelManifestError, FileNotFoundError)):
+        engine.voices()
+    assert registry.voices(refresh=True) == ()
+    assert registry.voices() == ()
+    assert len(registry.notices) == 1
+    assert registry.notices[0]["engine"] == engine.id
+    assert registry.notices[0]["available"] is False
+    assert not any(row["available"] for row in registry.capabilities()
+                   if row["engine"] == engine.id)
+
+    asset.write_bytes(original)
+    assert registry.voices(refresh=True) == before
+    assert registry.notices == []
+    assert registry.cache_identity(engine.voice_id) == cache_identity
+    assert (ref.read_bytes(), manifest.read_bytes(),
+            (manifest.parent / "sample.wav").read_bytes(),
+            (manifest.parent / "sample.txt").read_bytes()) == private_bytes
