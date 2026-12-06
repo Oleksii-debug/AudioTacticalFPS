@@ -114,3 +114,32 @@ def test_reject_receipt(tmp_path, change):
         result['source_sha256'] = 'wrong'
     with pytest.raises(ValueError):
         verify_render(result, 'source', 'plan')
+
+
+@pytest.mark.parametrize('change', ['duplicate_stem', 'master_as_stem', 'unrelated_label_keys',
+                                    'nonwave_stem', 'nonwave_stem_with_matching_label',
+                                    'missing_label', 'extra_label', 'wrong_label_container'])
+def test_reject_inconsistent_stem_identity(tmp_path, change):
+    result = receipt(tmp_path)
+    names = result['stem_names']
+    labels = result['stem_labels']
+    if change == 'duplicate_stem':
+        names[-1] = names[0]
+    elif change == 'master_as_stem':
+        labels['master.wav'] = labels.pop(names[-1])
+        names[-1] = 'master.wav'
+    elif change == 'unrelated_label_keys':
+        result['stem_labels'] = {f'unrelated-{i}.wav': value
+                                 for i, value in enumerate(labels.values())}
+    elif change in ('nonwave_stem', 'nonwave_stem_with_matching_label'):
+        if change == 'nonwave_stem_with_matching_label':
+            labels['timeline.json'] = labels.pop(names[-1])
+        names[-1] = 'timeline.json'
+    elif change == 'missing_label':
+        labels.pop(names[-1])
+    elif change == 'extra_label':
+        labels['extra.wav'] = 'Guest'
+    else:
+        result['stem_labels'] = list(labels.values())
+    with pytest.raises(ValueError):
+        verify_render(result, 'source', 'plan')

@@ -47,13 +47,21 @@ def verify_render(result, expected_source, expected_plan):
             'The completed render does not match the reviewed Studio plan.')
     master = Path(result['output'])
     require(master.name == 'master.wav' and result['frames'] > 6000, 'Missing or too short master.')
-    labels = tuple(result['stem_labels'].values())
-    require(len(labels) == 4 and len(result['stem_names']) == 4, 'Expected exactly four stem tracks.')
+    stem_names = result['stem_names']
+    stem_labels = result['stem_labels']
+    require(isinstance(stem_names, list) and len(stem_names) == 4
+            and all(isinstance(name, str) and name.endswith('.wav')
+                    and name != master.name for name in stem_names)
+            and len(set(stem_names)) == 4,
+            'Expected exactly four distinct WAV stem tracks, separate from the master.')
+    require(isinstance(stem_labels, dict) and set(stem_labels) == set(stem_names),
+            'Stem labels must identify exactly the exported stem files.')
+    labels = tuple(stem_labels.values())
     require(all(any(label == name or label == name + ' (pre-master)' for label in labels)
                 for name in ('Guide', 'Guest', 'Music (dry)', 'Clip track: ambience')), 'Unexpected stem identities.')
     records = {record['name']: record for record in result['files']}
     require(len(records) == len(result['files']), 'Duplicate output record.')
-    for name in (master.name, *result['stem_names'], 'timeline.json', 'subtitles.srt'):
+    for name in (master.name, *stem_names, 'timeline.json', 'subtitles.srt'):
         require(name in records and Path(name).name == name and '/' not in name and '\\' not in name,
                 'Missing or invalid required output record.')
         path = master.parent / name
@@ -65,7 +73,7 @@ def verify_render(result, expected_source, expected_plan):
                 require(stream.getframerate() == 24000 and stream.getnframes() == result['frames'],
                         'Master/stem geometry changed.')
     require(not result['measurements']['clipped'], 'Rendered master clipped.')
-    return {name: records[name]['sha256'] for name in (master.name, *result['stem_names'])}
+    return {name: records[name]['sha256'] for name in (master.name, *stem_names)}
 
 
 def run_staged_render(app, registry, ffmpeg, uk_voice, en_voice, creative_root, output, checkpoint):
