@@ -401,10 +401,17 @@ def test_finished_conversion_keeps_completion_but_still_guards_postcheck_session
     view.service = Harness(job)
     view.current_job, view.definition = job.name, definition
     native_recheck, native_hash = conversion._recheck_results, conversion._content_hash
-    passes, active, reached = [], Event(), []
+    native_verify = view.service.verify
+    postcheck, active, reached = Event(), Event(), []
+
+    def postcheck_verify(*args, **options):
+        postcheck.set()
+        try:
+            return native_verify(*args, **options)
+        finally:
+            postcheck.clear()
 
     def recheck(*args, **options):
-        passes.append(True)
         active.set()
         try:
             return native_recheck(*args, **options)
@@ -412,7 +419,7 @@ def test_finished_conversion_keeps_completion_but_still_guards_postcheck_session
             active.clear()
 
     def content_hash(*args, **options):
-        if active.is_set() and len(passes) == 2 and not reached:
+        if active.is_set() and postcheck.is_set() and not reached:
             reached.append(signal)
             if signal == 'late-stop':
                 view.session.stop()
@@ -420,6 +427,7 @@ def test_finished_conversion_keeps_completion_but_still_guards_postcheck_session
                 view.frame.library = SimpleNamespace(root=tmp_path / 'different')
         return native_hash(*args, **options)
 
+    monkeypatch.setattr(view.service, 'verify', postcheck_verify)
     monkeypatch.setattr(conversion, '_recheck_results', recheck)
     monkeypatch.setattr(conversion, '_content_hash', content_hash)
     view.start()
