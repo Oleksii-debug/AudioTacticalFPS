@@ -483,6 +483,14 @@ class AcquisitionDialog(wx.Dialog):
             self.metadata_preview.SetFocus()
             if self._closed or not self._same_host() or generation != self._generation:
                 raise ValueError('The identifier request changed during display. Look it up again.')
+            # Native setters and focus callbacks can change the projection after
+            # the initial readback. Confirm the final source/consent association.
+            if (list(self.sources.GetStrings()) != source_labels
+                    or self.sources.GetSelection() != (0 if source is not None else -1)
+                    or self.metadata_preview.GetValue().replace('\r\n', '\n') != rendered.replace('\r\n', '\n')
+                    or self.source_preview.GetValue().replace('\r\n', '\n') != source_rendered.replace('\r\n', '\n')
+                    or self.rights.GetValue()):
+                raise ValueError('The complete preview could not be displayed; no action was enabled.')
             # Complete native presentation is required before any action receives
             # the immutable capability; reentrant actions remain blocked meanwhile.
             self.preview = preview
