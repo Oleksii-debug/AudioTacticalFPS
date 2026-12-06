@@ -50,6 +50,47 @@ def probe(monkeypatch):
     return importlib.import_module('res06_omnivoice_handoff')
 
 
+@pytest.mark.parametrize('original', ['Рядок\nLine\n', 'Рядок\r\nLine', 'text\\n',
+                                      'emoji 😀\n', 'without newline', 'a\n\n', '\ufefftext\n'])
+def test_exact_fixture_source_identity(probe, original, tmp_path):
+    import hashlib
+
+    source = tmp_path / 'source.txt'
+    expected = hashlib.sha256(original.encode('utf-8')).hexdigest()
+    assert probe.write_fixture_source(source, original) == expected
+    assert source.read_bytes() == original.encode('utf-8')
+
+
+@pytest.mark.parametrize('kind', ['file', 'directory'])
+def test_fixture_source_refuses_existing_path(probe, kind, tmp_path):
+    source = tmp_path / 'source.txt'
+    if kind == 'file':
+        source.write_bytes(b'original')
+    else:
+        source.mkdir()
+    with pytest.raises(OSError):
+        probe.write_fixture_source(source, 'replacement\n')
+    assert source.read_bytes() == b'original' if kind == 'file' else source.is_dir()
+
+
+def test_fixture_source_checks_selected_bytes_not_written_hash(probe, tmp_path, monkeypatch):
+    source = tmp_path / 'source.txt'
+    monkeypatch.setattr(probe, 'sha', lambda path: '0' * 64)
+    with pytest.raises(ValueError, match='Fixture source bytes differ'):
+        probe.write_fixture_source(source, 'selected\n')
+
+
+def test_previous_platform_text_write_can_change_selected_bytes(tmp_path):
+    import hashlib
+
+    # Explicit newline translation reproduces Windows text-mode semantics on POSIX.
+    source = tmp_path / 'source.txt'
+    original = 'Рядок\nLine\n'
+    source.write_text(original, encoding='utf-8', newline='\r\n')
+    assert source.read_bytes() != original.encode('utf-8')
+    assert hashlib.sha256(source.read_bytes()).hexdigest() != hashlib.sha256(original.encode('utf-8')).hexdigest()
+
+
 @pytest.mark.parametrize('languages', [('uk', 'en'), ('en', 'uk')])
 def test_one_profile_both_languages_real_ffmpeg(tmp_path, probe, languages):
     binary = shutil.which('ffmpeg')
@@ -61,6 +102,7 @@ def test_one_profile_both_languages_real_ffmpeg(tmp_path, probe, languages):
     registry = VoiceRegistry([engine])
     handoff = probe.prepare_handoff(app, registry, Path(binary), VOICE, languages, output)
     assert engine.calls == []
+    assert handoff[5].read_bytes() == probe.script_for(VOICE, languages).encode('utf-8')
     receipt = probe.render_checked(handoff, VOICE, languages)
     assert all(receipt[key] == 'PASS' for key in ('handoff', 'cancelled_render',
         'manual_render', 'direct_render', 'profile_identity_parity', 'source_identity_parity',
@@ -87,7 +129,9 @@ def test_invalid_profile_or_language_rejected_before_output(tmp_path, probe, voi
 
 @pytest.mark.parametrize('variant', ['exact', 'changed-text', 'wrong-voice',
     'wrong-language', 'extra-step', 'render', 'malformed', 'clarification'])
-def test_local_profile_proposal_one_call_and_no_unexpected_submit(tmp_path, probe, monkeypatch, variant):
+@pytest.mark.parametrize('bind_selected_script', [False, True])
+def test_local_profile_proposal_one_call_and_no_unexpected_submit(tmp_path, probe, monkeypatch, variant,
+                                                              bind_selected_script):
     """Use the real gateway/ledger/validator with a synthetic HTTP response."""
     import json
     from carr_library.assistant import AssistantService
@@ -103,7 +147,8 @@ def test_local_profile_proposal_one_call_and_no_unexpected_submit(tmp_path, prob
     ProfileStore(app.root / 'api-connections.json').save(profile)
     languages = ('uk', 'en')
     original = probe.script_for(VOICE, languages)
-    args = {'text': original, 'input_kind': 'script', 'title': 'Local profile handoff'}
+    args = ({'selected_source': 'script'} if bind_selected_script else
+            {'text': original, 'input_kind': 'script', 'title': 'Local profile handoff'})
     steps = [{'tool': 'audio.plan', 'arguments': args}]
     if variant == 'changed-text':
         args['text'] = original.replace(probe.CASES['en'][0], 'Altered.')
@@ -130,6 +175,11 @@ def test_local_profile_proposal_one_call_and_no_unexpected_submit(tmp_path, prob
         body = json.loads(raw)
         assert body['model'] == profile.model and body['response_format'] == {'type': 'json_object'}
         assert body['stream'] is False
+        if bind_selected_script:
+            from hashlib import sha256
+            serialized = json.dumps(body, ensure_ascii=False)
+            assert VOICE not in serialized
+            assert sha256(original.encode('utf-8')).hexdigest() in serialized
         calls.append(body)
         return response
 
@@ -137,9 +187,14 @@ def test_local_profile_proposal_one_call_and_no_unexpected_submit(tmp_path, prob
     receipt = {}
     if variant == 'exact':
         handoff = probe.prepare_handoff(app, registry, None, VOICE, languages, output,
-                                       local_model_profile=profile.id, proposal_receipt=receipt)
+                                       local_model_profile=profile.id, proposal_receipt=receipt,
+                                       bind_selected_script=bind_selected_script)
         assert handoff[0].script == probe.script_for(VOICE, languages, edited=True)
         assert receipt['model_planning'] == 'ENDPOINT_PASS'
+        assert receipt['model_proposal_kind'] == ('SELECTED_SOURCE_BINDING' if bind_selected_script else 'EXACT_MODEL_COPY')
+        assert receipt['model_script_copy'] == ('NOT_RUN' if bind_selected_script else 'PASS')
+        assert receipt['creative_planning'] == 'NOT_RUN'
+        assert handoff[5].read_bytes() == original.encode('utf-8')
         assert receipt['model_runtime_identity'] == receipt['model_generation_parameters'] == 'NOT_VERIFIED'
         assert receipt['model_call_count'] == 1 and receipt['model_estimate_micros'] == 0
         assert receipt['selected_model'] == profile.model
@@ -147,7 +202,8 @@ def test_local_profile_proposal_one_call_and_no_unexpected_submit(tmp_path, prob
     else:
         with pytest.raises((ValueError, PermissionError)):
             probe.prepare_handoff(app, registry, None, VOICE, languages, output,
-                                  local_model_profile=profile.id, proposal_receipt=receipt)
+                                  local_model_profile=profile.id, proposal_receipt=receipt,
+                                  bind_selected_script=bind_selected_script)
         assert AssistantService(app).store.identities() == ()
         assert not receipt
     assert len(calls) == 1 and engine.calls == []

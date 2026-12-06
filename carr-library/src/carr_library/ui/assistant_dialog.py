@@ -26,6 +26,9 @@ _UK = {
     "LOCAL ONLY. Nothing executes until you review the plan and choose Run.": "ЛИШЕ ЛОКАЛЬНО. Нічого не виконується, доки ви не переглянете план і не виберете «Запустити».",
     "&Preview plan": "Переглянути план (&P)",
     "Propose with local &model": "Запропонувати план локальною моделлю (&M)",
+    "Propose exact Studio script...": "Запропонувати точний сценарій студії...",
+    "Selected Studio script": "Вибраний сценарій студії",
+    "Paste the complete Studio script here. The exact text captured from this box stays local; only the goal and the script's SHA-256 binding are sent for proposal. You can edit and review the resulting draft before any execution.": "Вставте сюди повний сценарій студії. Точний текст із цього поля залишається локально; для пропозиції передаються лише мета й прив’язка SHA-256 сценарію. Перед будь-яким виконанням ви можете відредагувати й переглянути отриману чернетку.",
     "&Run / resume": "Запустити / продовжити (&R)",
     "P&ause": "Призупинити (&A)",
     "Saved &jobs": "Збережені завдання (&J)",
@@ -43,7 +46,7 @@ _UK = {
     "Choose the local service that may receive this goal. Only a proposal is requested.": "Виберіть локальний сервіс, якому дозволено передати цю мету. Запитується лише пропозиція плану.",
     "Local model proposal": "Пропозиція локальної моделі",
     "Request a local proposal": "Запитати локальну пропозицію",
-    "Send this goal to {endpoint} using {model}?\n\nOnly the goal and fixed planning instructions are sent. No library or source document is attached. Returned steps remain unapproved until you preview and run them.": "Передати цю мету до {endpoint}, використовуючи модель {model}?\n\nПередаються лише мета й фіксовані інструкції планування. Бібліотека або вихідний документ не додаються. Повернуті кроки залишаються незатвердженими, доки ви не переглянете й не запустите їх.",
+    "Send this goal to {endpoint} using {model}?\n\nThe goal and fixed planning instructions are sent. If you selected an exact Studio script, only its SHA-256 identifier is added; the script stays local. No library or source document is attached. Returned steps remain unapproved until you preview and run them.": "Передати цю мету до {endpoint}, використовуючи модель {model}?\n\nПередаються мета й фіксовані інструкції планування. Якщо вибрано точний сценарій студії, додається лише його ідентифікатор SHA-256; сам сценарій залишається локально. Бібліотека або вихідний документ не додаються. Повернуті кроки залишаються незатвердженими, доки ви не переглянете й не запустите їх.",
     "Choose a saved local plan.": "Виберіть збережений локальний план.",
     "Assistant jobs": "Завдання асистента",
     "Local assistant commands": "Команди локального асистента",
@@ -140,6 +143,10 @@ def show_assistant(frame, *, production=None, on_ready=None):
         buttons[identity] = button
         row.Add(button, 0, wx.ALL, 4)
     layout.Add(row)
+    script_label = _('Propose exact Studio script...')
+    buttons['model_script'] = wx.Button(dialog, label=script_label)
+    buttons['model_script'].SetName(accessible_caption(script_label))
+    layout.Add(buttons['model_script'], 0, wx.ALL, 4)
     schedule_row = wx.BoxSizer(wx.HORIZONTAL)
     for identity, label in (('schedule', 'Schedule reviewed plan...'),
                             ('schedules', 'Local schedules...'),
@@ -203,7 +210,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
     def change_busy(kind):
         nonlocal busy, busy_kind
         busy_kind, busy = kind, kind is not None
-        for key in ('preview', 'model', 'jobs', 'schedules', 'templates'):
+        for key in ('preview', 'model', 'model_script', 'jobs', 'schedules', 'templates'):
             buttons[key].Enable(not busy)
         buttons['run'].Enable(not busy and (plan is not None or job_id is not None))
         buttons['schedule'].Enable(not busy and (plan is not None or job_id is not None))
@@ -453,7 +460,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             post(apply)
         future.add_done_callback(finish)
 
-    def propose(event=None):
+    def propose(event=None, *, select_script=False):
         nonlocal model_goal
         if not alive or busy:
             return
@@ -480,7 +487,19 @@ def show_assistant(frame, *, production=None, on_ready=None):
             scope = selected_scope()
             goal = instruction.GetValue()
             selected_inputs = input_identity()
-            request = local_plan_request(goal)
+            source_arguments = {}
+            if select_script:
+                source_picker = wx.TextEntryDialog(dialog,
+                    _("Paste the complete Studio script here. The exact text captured from this box stays local; only the goal and the script's SHA-256 binding are sent for proposal. You can edit and review the resulting draft before any execution."),
+                    _('Selected Studio script'), style=wx.OK | wx.CANCEL | wx.TE_MULTILINE)
+                try:
+                    if source_picker.ShowModal() != wx.ID_OK:
+                        return
+                    source_arguments = {'selected_script': source_picker.GetValue()}
+                finally:
+                    source_picker.Destroy()
+                require_current()
+            request = local_plan_request(goal, **source_arguments)
             store = ProfileStore(bound_root / 'api-connections.json')
             profiles = tuple(profile for profile in store.profiles()
                              if profile.local and profile.provider == 'openai-compatible'
@@ -503,7 +522,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 raise ValueError('Choose an available local model profile.')
             profile = profiles[index]
             confirmation = wx.MessageDialog(dialog,
-                _("Send this goal to {endpoint} using {model}?\n\nOnly the goal and fixed planning instructions are sent. No library or source document is attached. Returned steps remain unapproved until you preview and run them.",
+                _("Send this goal to {endpoint} using {model}?\n\nThe goal and fixed planning instructions are sent. If you selected an exact Studio script, only its SHA-256 identifier is added; the script stays local. No library or source document is attached. Returned steps remain unapproved until you preview and run them.",
                   endpoint=profile.endpoint, model=profile.model),
                 _('Request a local proposal'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
             try:
@@ -527,7 +546,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     raise InterruptedError('Local proposal cancelled before contacting the selected service.')
                 gateway = ProviderGateway(BudgetLedger(bound_root / 'api-operations.sqlite'))
                 return propose_local_plan(service, gateway, profile, goal, scope,
-                    approval=approval, operation_id=operation_id, cancelled=stopped, profile_store=store)
+                    approval=approval, operation_id=operation_id, cancelled=stopped,
+                    profile_store=store, **source_arguments)
             future = submit_checked(work)
         except Exception as exc:
             if started:
@@ -960,7 +980,9 @@ def show_assistant(frame, *, production=None, on_ready=None):
         from .desktop_app import show_text
         show_text(dialog, _('Local assistant commands'), HELP)
 
-    for identity, callback in {'preview': preview, 'model': propose, 'run': run, 'pause': pause,
+    for identity, callback in {'preview': preview, 'model': propose,
+                               'model_script': lambda event: propose(event, select_script=True),
+                               'run': run, 'pause': pause,
                                'jobs': jobs, 'help': help_text, 'close': close,
                                'schedule': schedule_current, 'schedules': schedules, 'disarm': disarm,
                                'templates': templates, 'studio': open_studio_result}.items():
@@ -974,7 +996,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
         if on_ready is not None:
             wx.CallAfter(on_ready, dialog, {'instruction': instruction, 'review': review,
                 'budget': budget, 'deadline': deadline, 'preview': buttons['preview'],
-                'run': buttons['run'], 'model': buttons['model'], 'close': buttons['close'], 'output': output_folder,
+                'run': buttons['run'], 'model': buttons['model'], 'model_script': buttons['model_script'],
+                'close': buttons['close'], 'output': output_folder,
                 'scope': scope_choice, 'input': input_folder, 'full_backup': full_backup,
                 'file_budget': file_budget, 'pause': buttons['pause'], 'jobs': buttons['jobs'],
                 'folder_buttons': tuple(folder_buttons),

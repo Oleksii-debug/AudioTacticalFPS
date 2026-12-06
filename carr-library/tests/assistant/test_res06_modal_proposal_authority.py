@@ -33,7 +33,8 @@ def harness():
                plan=object(), job_id='previous', studio_results=(object(),),
                model_goal='previous goal', inputs=('scope', 'goal'), library=True,
                messages=[], changes=[], invalidations=[], approvals=[], submissions=[],
-               clears=[], opened=[], destroyed=[], hooks={})
+               clears=[], opened=[], destroyed=[], hooks={}, source='synthetic script',
+               wire_calls=[], model_calls=[])
     profile = SimpleNamespace(local=True, provider='openai-compatible', capabilities=('llm',),
                               name='test', endpoint='http://127.0.0.1:1234', model='synthetic',
                               fingerprint='profile')
@@ -49,6 +50,9 @@ def harness():
 
         def GetSelection(self):
             return 0
+
+        def GetValue(self):
+            return env['source']
 
         def Destroy(self):
             env['destroyed'].append(self.kind)
@@ -71,15 +75,26 @@ def harness():
             raise RuntimeError('synthetic worker admission failure')
         return SimpleNamespace(add_done_callback=lambda cb: env.update(callback=cb))
 
+    def request(goal, **kwargs):
+        env['wire_calls'].append((goal, kwargs))
+        return SimpleNamespace(fingerprint=lambda _: ('request', kwargs.get('selected_script')))
+
+    def model(*args, **kwargs):
+        env['model_calls'].append((args, kwargs))
+        return 'proposal'
+
     env.update(wx=SimpleNamespace(ID_OK=1, ID_YES=1, YES_NO=2, NO_DEFAULT=4,
+                                  OK=16, CANCEL=32, TE_MULTILINE=64,
                                   ICON_QUESTION=8,
+                                  TextEntryDialog=lambda *args, **kwargs: Modal('source'),
                                   SingleChoiceDialog=lambda *args: Modal('picker'),
                                   MessageDialog=lambda *args: Modal('confirmation')),
                dialog=object(), bound_root=Path('/synthetic'),
                selected_scope=lambda: 'scope',
                instruction=SimpleNamespace(GetValue=lambda: 'goal'),
                input_identity=lambda: env['inputs'], library_current=lambda: env['library'],
-               local_plan_request=lambda _: SimpleNamespace(fingerprint=lambda _: 'request'),
+               local_plan_request=request, propose_local_plan=model, service=object(),
+               BudgetLedger=lambda path: path, ProviderGateway=lambda ledger: object(),
                ProfileStore=lambda _: SimpleNamespace(profiles=lambda: (profile,)),
                JobApproval=approval, submit_checked=submit, invalidate=invalidate,
                change_busy=change_busy, report=env['messages'].append,
@@ -176,3 +191,50 @@ def test_stale_completion_does_not_release_foreign_busy_state():
     env['callback'](SimpleNamespace(result=lambda: pytest.fail('stale result consumed')))
     assert env['busy_kind'] == 'scheduled' and env['changes'] == ['model']
     assert env['invalidations'] == [True]
+
+
+@pytest.mark.parametrize('script', ['Наратор: Привіт.\n', 'Actor: Hello.\r\n',
+                                   'Наратор: і\u0301 🜁\\n\n', 'Actor: No final LF.'])
+def test_exact_selected_source_reaches_both_request_and_worker(script):
+    env = harness()
+    env['source'] = script
+    env['propose'](select_script=True)
+    assert env['opened'] == env['destroyed'] == ['source', 'picker', 'confirmation']
+    assert env['wire_calls'] == [('goal', {'selected_script': script})]
+    assert len(env['approvals']) == len(env['submissions']) == 1
+    assert env['approvals'][0][0][2] == (('request', script),)
+    assert not env['model_calls']
+    env['source'] = 'later modal text is not the selected snapshot'
+    assert env['submissions'][0]() == 'proposal'
+    assert env['model_calls'][0][1]['selected_script'] == script
+    assert len(env['model_calls']) == 1
+
+
+@pytest.mark.parametrize('phase', ['source', 'picker', 'confirmation'])
+def test_selected_source_declined_modal_is_inert(phase):
+    env = harness()
+    env['hooks'][phase] = lambda e: 0
+    env['propose'](select_script=True)
+    assert not env['approvals'] and not env['submissions'] and not env['model_calls']
+    assert not env['invalidations'] and not env['changes']
+    assert env['destroyed'] == env['opened']
+
+
+@pytest.mark.parametrize('kind', ['busy', 'closed', 'revision', 'new_plan', 'new_job',
+                                  'new_results', 'foreign_failure'])
+def test_selected_source_modal_cannot_steal_another_operations_state(kind):
+    env = harness()
+    env['hooks']['source'] = lambda e: foreign_event(kind, e)
+    env['propose'](select_script=True)
+    assert env['opened'] == env['destroyed'] == ['source']
+    assert not env['wire_calls'] and not env['approvals'] and not env['submissions']
+    assert not env['invalidations'] and not env['changes'] and not env['clears']
+
+
+def test_original_free_text_path_does_not_bind_a_script():
+    env = harness()
+    env['propose']()
+    assert env['opened'] == ['picker', 'confirmation']
+    assert env['wire_calls'] == [('goal', {})]
+    assert env['submissions'][0]() == 'proposal'
+    assert 'selected_script' not in env['model_calls'][0][1]
