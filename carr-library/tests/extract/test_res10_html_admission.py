@@ -56,3 +56,9 @@ def test_plain_markdown_is_not_subject_to_html_admission():
     result = extract_text_document(source, ".md")
     assert result["records"][0]["raw_text"] == source.decode()
     assert "html_admission_revision" not in result["provenance"]
+
+
+@pytest.mark.parametrize("foreign", ["<svg/>", "<svg><path/></svg>", "<math><mspace/></math>"])
+def test_foreign_content_remains_omitted(foreign):
+    result = extract_text_document(("<p>before</p>" + foreign + "<p>after</p>").encode(), ".html")
+    assert [r["raw_text"] for r in result["records"]] == ["before", "after"]
