@@ -820,3 +820,43 @@ def test_res11_ris_repeated_notes_remain_distinct_and_ordered():
             'N1  - Second\n      two\nRN  - Third\n      three\nER  -\n')
     parsed, _ = academic._parse_import(data.encode(), 'ris')
     assert parsed[0][0]['notes'] == 'First\none\n\nSecond\ntwo\n\nThird\nthree'
+
+
+@pytest.mark.parametrize(('tag', 'field'), [
+    ('AB', 'abstract'), ('N2', 'abstract'), ('N1', 'notes'), ('RN', 'notes'),
+])
+@pytest.mark.parametrize('wrapped', [False, True])
+def test_res11_ris_full_field_limit_accounts_for_framing(tag, field, wrapped):
+    # The six-character syntax is not part of the stored metadata limit.
+    body = '\n' + 'ї' * 99999 if wrapped else 'ї' * 100000
+    framed = body.replace('\n', '\n      ')
+    data = ('TY  - BOOK\nTI  - Study\n' + tag + '  - ' + framed + '\nER  -\n').encode()
+    parsed, _ = academic._parse_import(data, 'ris')
+    assert parsed[0][0][field] == body
+
+
+@pytest.mark.parametrize('tag', ['AB', 'N2', 'N1', 'RN'])
+@pytest.mark.parametrize('wrapped', [False, True])
+def test_res11_ris_still_refuses_oversized_field(tag, wrapped):
+    body = '\n' + 'ї' * 100000 if wrapped else 'ї' * 100001
+    data = ('TY  - BOOK\nTI  - Study\n' + tag + '  - '
+            + body.replace('\n', '\n      ') + '\nER  -\n').encode()
+    with pytest.raises(ValueError, match='RIS (line or line-count limit exceeded|multiline field exceeds)'):
+        academic._parse_import(data, 'ris')
+
+
+@pytest.mark.parametrize('body', [' ' * 100001, '1' * 100000 + '.'])
+def test_res11_ris_unframed_line_limit_unchanged(body):
+    data = (body + '\nTY  - BOOK\nTI  - Study\nER  -\n').encode()
+    with pytest.raises(ValueError, match='RIS line or line-count limit exceeded'):
+        academic._parse_import(data, 'ris')
+
+
+@pytest.mark.parametrize('body', ['ї' * 100000, '\n' + 'ї' * 99999])
+def test_res11_ris_export_roundtrip_at_field_limit(library, body):
+    original = library.create(title='Boundary', abstract=body, notes=body)
+    exported = library.export((original.id,), format='ris', include_notes=True)
+    preview = library.import_preview(exported.encode(), format='ris')
+    assert len(preview.entries) == 1
+    assert preview.entries[0].fields['abstract'] == original.abstract
+    assert preview.entries[0].fields['notes'] == original.notes
