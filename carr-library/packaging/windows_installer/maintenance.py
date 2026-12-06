@@ -769,9 +769,30 @@ def main(argv=None):
     return 0
 
 
-if __name__ == '__main__':
+def _cli():
+    """Publish only fixed diagnostics; underlying exceptions stay local to the operation."""
     try:
-        raise SystemExit(main())
-    except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as error:
-        print('Resonance setup: ' + str(error), file=sys.stderr)
-        raise SystemExit(1)
+        return main()
+    except Exception as error:
+        if isinstance(error, (TimeoutError, subprocess.TimeoutExpired)):
+            message = 'Operation timed out.'
+        elif isinstance(error, PermissionError):
+            message = 'Access denied.'
+        elif isinstance(error, FileExistsError):
+            message = 'Destination already exists.'
+        elif isinstance(error, FileNotFoundError):
+            message = 'Required file not found.'
+        elif isinstance(error, subprocess.SubprocessError):
+            message = 'Setup subprocess failed.'
+        elif isinstance(error, OSError):
+            message = 'File or system operation failed.'
+        elif isinstance(error, ValueError):
+            message = 'Setup input or integrity check failed.'
+        else:
+            message = 'Setup operation failed.'
+        print('Resonance setup: ' + message, file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(_cli())
