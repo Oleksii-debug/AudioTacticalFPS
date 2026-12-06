@@ -242,6 +242,8 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         try:
             role = current_role()
             if action == 'apply_preset':
+                if loaded is None:
+                    raise ValueError('Load and check a preset before applying it.')
                 editor.apply_preset(role, loaded)
                 refresh()
                 report(f'Preset "{loaded.name}" replaces the pending chain for {target_name(role)}. Apply changes to keep it.')
@@ -265,12 +267,16 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
                 save_preset(path, preset, private_root=private_root, approval=approval)
                 report(f'Preset "{preset.name}" saved separately. The project draft is not yet changed.')
             else:
+                # A selected replacement revokes the old preview even if loading fails.
+                loaded = None
+                buttons['apply_preset'].Enable(False)
+                preview.ChangeValue('No preset loaded.')
                 candidate = load_preset(path)
-                loaded = candidate
                 preset_name.ChangeValue(candidate.name)
                 preview.ChangeValue(candidate.name + '\n' + (
                     '\n'.join(f'{index}. {effect_summary(effect)}' for index, effect in enumerate(candidate.effects, 1))
                     or 'Empty chain: applying it removes every effect from the selected target.'))
+                loaded = candidate
                 buttons['apply_preset'].Enable(True)
                 report('Preset checked. Review its steps, choose a role or master, then Apply loaded preset. Master restrictions apply.')
         except (ValueError, TypeError, OSError, RuntimeError) as exc:

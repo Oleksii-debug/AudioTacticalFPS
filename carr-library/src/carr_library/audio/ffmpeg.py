@@ -31,6 +31,14 @@ from .capture_process import native_audio_environment, start_owned_process, stop
 MIX_REVISION = 2
 
 
+def limiter_cache_identity(effects):
+    """Version only chains which may use the sub-frame lookahead correction."""
+    return {'limiter_revision': 1} if any(
+        effect.enabled and effect.kind == 'limiter'
+        and dict(effect.parameters).get('attack_ms', 5) < 0.125
+        for effect in effects) else {}
+
+
 # Cache only the DSP steps affected by the loudnorm finite-sample correction.
 LOUDNESS_REVISION = 1
 
@@ -246,8 +254,12 @@ def _extended_effect(effect, sample_rate):
         return [f'{name}=f={v["frequency"]:.8f}:t=q:w={v["q"]:.8f}:g={v["gain_db"]:.8f}']
     if kind == 'limiter':
         ceiling = 10 ** (v['ceiling_db'] / 20)
+        # FFmpeg rejects a lookahead shorter than one input frame. Round the
+        # minimum upward to the precision used in the filter string.
+        minimum_attack = math.ceil(1000 * 10**8 / sample_rate) / 10**8
+        attack = max(v['attack_ms'], minimum_attack)
         return [f'alimiter=limit={ceiling:.10f}:level=0:latency=1'
-                f':attack={v["attack_ms"]:.8f}:release={v["release_ms"]:.8f}']
+                f':attack={attack:.8f}:release={v["release_ms"]:.8f}']
     if kind in ('declick', 'declip'):
         return ['adeclick' if kind == 'declick' else 'adeclip']
     if kind == 'deesser':
