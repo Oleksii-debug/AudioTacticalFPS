@@ -22,6 +22,7 @@ def _review_pinpoint_rows(wx, parent, review):
     tr = dialog_translator(parent, WORD_UK)
     dialog = wx.Dialog(parent, title=tr('Recheck changed Word pinpoints'), size=(900, 760),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+    finished = False
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(wx.StaticText(dialog, label=tr('Current source scope and references for every changed pinpoint')), 0, wx.ALL, 4)
@@ -41,14 +42,24 @@ def _review_pinpoint_rows(wx, parent, review):
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         dialog.confirm = wx.Button(dialog, wx.ID_OK, tr('Con&tinue with checked pinpoints'))
         cancel = wx.Button(dialog, wx.ID_CANCEL, tr('&Cancel'))
+        def finish(result):
+            nonlocal finished
+            if finished or not dialog.IsModal():
+                return
+            finished = True
+            dialog.EndModal(result)
+
         def accept(event=None):
+            if finished or not dialog.IsModal():
+                return
             if tuple(dialog.pinpoints.GetCheckedItems()) != tuple(range(len(review.labels))):
                 dialog.notice.SetLabel(tr('Every listed pinpoint needs an individual source check.'))
                 dialog.pinpoints.SetFocus()
                 return
-            dialog.EndModal(wx.ID_OK)
+            finish(wx.ID_OK)
         dialog.confirm.Bind(wx.EVT_BUTTON, accept)
-        cancel.Bind(wx.EVT_BUTTON, lambda event: dialog.EndModal(wx.ID_CANCEL))
+        cancel.Bind(wx.EVT_BUTTON, lambda event: finish(wx.ID_CANCEL))
+        dialog.Bind(wx.EVT_CLOSE, lambda event: finish(wx.ID_CANCEL))
         buttons.Add(dialog.confirm, 0, wx.ALL, 4)
         buttons.Add(cancel, 0, wx.ALL, 4)
         layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
@@ -59,6 +70,7 @@ def _review_pinpoint_rows(wx, parent, review):
             return False
         return tuple(dialog.pinpoints.GetCheckedItems()) == tuple(range(len(review.labels)))
     finally:
+        finished = True
         dialog.Destroy()
 
 
@@ -81,6 +93,21 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
         def __init__(self):
             super().__init__(parent, title=tr('Already-open Word document'), size=(900, 830),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            try:
+                self._build()
+            except BaseException:
+                # The worker is borrowed; only this partially built window is ours.
+                self.alive = False
+                cancelled = getattr(self, 'cancelled', None)
+                if cancelled is not None:
+                    cancelled.set()
+                try:
+                    self.Destroy()
+                except Exception:
+                    pass
+                raise
+
+        def _build(self):
             self._owner_window_id = self.GetId()
             self.alive = True
             self.pending = None
