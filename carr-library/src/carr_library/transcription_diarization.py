@@ -199,7 +199,7 @@ def _pcm(source, stage, *, cancelled, budget, progress, ffmpeg=None):
         if len(streams) != 1:
             raise AmbiguousDiarizationAudio(AUDIO_STREAM_ERROR)
         with verified_reader(source) as incoming:
-            media_worker.check_declared_extent(incoming, container)
+            media_worker.check_declared_extent(incoming, container, cancelled=cancelled)
             if container == 'ogg':
                 media_worker.check_ogg_extent(incoming, cancelled=cancelled)
             elif container == 'mp3':
