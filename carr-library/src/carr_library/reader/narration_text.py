@@ -15,7 +15,7 @@ import stat
 import os
 import sys
 
-from ..native_file_metadata import identity_timestamp_ns, stream_change_time
+from ..native_file_metadata import identity_timestamp_ns, path_change_time, stream_change_time
 
 from ..research.export_file import write_export
 
@@ -68,6 +68,7 @@ def read_document(path, *, byte_budget=64 * 1024 * 1024):
         return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
                 identity_timestamp_ns(info))
 
+    native_selected = path_change_time(selected)
     info = selected.lstat()
     expected = identity(info)
     if info.st_size > byte_budget or info.st_size >= sys.maxsize:
@@ -90,6 +91,8 @@ def read_document(path, *, byte_budget=64 * 1024 * 1024):
         if identity(os.fstat(stream.fileno())) != expected:
             raise ValueError('The selected document changed while opening.')
         native_before = stream_change_time(stream)
+        if native_before != native_selected:
+            raise ValueError('The selected document changed while opening.')
         payload = stream.read(info.st_size + 1)
         if (len(payload) != info.st_size or stream_change_time(stream) != native_before
                 or identity(os.fstat(stream.fileno())) != expected
