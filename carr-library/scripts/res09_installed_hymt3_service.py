@@ -31,7 +31,7 @@ from carr_library.installation_lease import installed_entrypoint, plain
 from carr_library.native_checks import _manifest
 
 FAMILY = 'hy-mt3-7b-q8_0-llama-cpu-1'
-PROBE_BLOB = 'c6c5faec1c7f6764eb4936ea4bdb346f8aedf9a1'
+PROBE_BLOB = 'fb329f7ae9b66e07af67144bf2b330430c489002'
 HELPER = 'tools/hymt3-setup/setup_local_translation.py'
 MAX_SOURCE = 256 * 1024**2
 GIT = shutil.which('git')
