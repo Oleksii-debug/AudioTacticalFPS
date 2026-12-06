@@ -432,3 +432,49 @@ def test_res05_maximum_cue_real_broker_and_ffmpeg(tmp_path):
             assert (audio.getnframes(), audio.getframerate(), audio.getnchannels(),
                     audio.getsampwidth()) == (14_400_000, 24000, 1, 2)
     assert broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('credit', [-2, 1, True, 96002, '2'])
+def test_res05_invalid_procedural_resume_credit_refused(tmp_path, credit):
+    from carr_library.operations.admission import generation_request
+    from carr_library.operations.models import ResourceLimits
+    with pytest.raises(ValueError, match='resume disk credit'):
+        generation_request(1, tmp_path, ResourceLimits(), resume_pcm_bytes=credit)
+
+
+@pytest.mark.parametrize('options', [{'sound_cue': ('door', 0)}, {'music_device': 'cpu'}])
+def test_res05_other_engines_cannot_receive_procedural_credit(tmp_path, options):
+    from carr_library.operations.admission import generation_request
+    from carr_library.operations.models import ResourceLimits
+    with pytest.raises(ValueError, match='resume disk credit'):
+        generation_request(1, tmp_path, ResourceLimits(), resume_pcm_bytes=2, **options)
+
+
+def test_res05_huge_integer_duration_rejected_as_value_error(tmp_path):
+    from carr_library.operations.admission import generation_request
+    from carr_library.operations.models import ResourceLimits
+    with pytest.raises(ValueError, match='positive finite'):
+        generation_request(10**400, tmp_path, ResourceLimits())
+
+
+def test_res05_manual_resume_credit_reaches_broker_and_renderer(monkeypatch):
+    h = Harness(monkeypatch, engine=0)
+    chunks = ((0, 'a' * 64),)
+    seen = []
+    def inspect(target, **kwargs):
+        assert target == Path('output.wav')
+        assert kwargs['duration'] == 15
+        seen.append('preflight')
+        return 96000, chunks
+    def request(seconds, root, limits, **kwargs):
+        assert kwargs['resume_pcm_bytes'] == 96000
+        assert kwargs['sound_cue'] is None and kwargs['music_device'] is None
+        seen.append('admission')
+        return object()
+    monkeypatch.setattr(generation, 'procedural_resume_admission', inspect)
+    monkeypatch.setattr(generation, 'generation_request', request)
+    generation.show_generation(h.studio)
+    work, _ = h.jobs[0]
+    work()
+    assert seen == ['preflight', 'admission']
+    assert h.renders[0][1]['resume_chunks'] == chunks
