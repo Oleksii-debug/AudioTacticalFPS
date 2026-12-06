@@ -229,10 +229,11 @@ def test_missing_native_button_does_not_lookup_globally(probe):
 @pytest.mark.parametrize('language,expected', [('en', '&Close'), ('uk', 'Закрити (&C)')])
 def test_read_only_results_dialog_closes_and_preserves_text(probe, language, expected):
     f = frame(language)
-    probe.research.NativeDialogs().show(f, 'title {raw}', 'exact\n{note}')
+    probe.research.NativeDialogs().show(f, 'title {raw} & Ж', 'exact\n{note}')
     d = probe.wx.dialogs[-1]
-    reader, close = d.controls
-    assert d.title == 'title {raw}' and reader.value == 'exact\n{note}'
+    label, reader, close = d.controls
+    assert label.label == 'title {raw} && Ж'
+    assert d.title == reader.name == 'title {raw} & Ж' and reader.value == 'exact\n{note}'
     assert reader.focused and reader.insertion == 0
     assert close.identity == probe.wx.ID_CANCEL and close.label == expected
     assert d.escape_id == probe.wx.ID_CANCEL and d.destroyed
@@ -494,9 +495,11 @@ def test_common_desktop_dialogs_localize_without_touching_data(probe):
     assert probe.desktop.text_dialog(f, 'title', 'label', value) == value
     entry = probe.wx.dialogs[-1]
     assert entry.buttons[probe.wx.ID_OK].name == 'Гаразд' and entry.destroyed
-    probe.desktop.show_text(f, 'Title {raw}', value)
+    probe.desktop.show_text(f, value, value)
     result = probe.wx.dialogs[-1]
-    reader, close = result.controls
+    label, reader, close = result.controls
+    assert label.label == 'Title {raw} && Ж'
+    assert result.title == reader.name == value
     assert reader.value == value and reader.focused and reader.insertion == 0
     assert close.name == 'Закрити' and close.identity == probe.wx.ID_CANCEL
     assert result.escape_id == probe.wx.ID_CANCEL and result.destroyed
