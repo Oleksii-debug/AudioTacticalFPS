@@ -2,11 +2,12 @@
 from copy import deepcopy
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
-from res06_creative_handoff import ASSET, goal, validate_scene
+from res06_creative_handoff import ASSET, declared_language, goal, validate_scene
 
 UK, EN = 'local-uk:voice', 'local-en:voice'
 
@@ -86,3 +87,11 @@ def test_ordinary_parser_contract():
               f'[clip "{ASSET}" start=0 duration=0.2 gain_db=-18 track=ambience]')
     assert validate_scene(parse_script(script).to_dict(), UK, EN) == (
         'Що сховано в оранжереї?', 'A rare orchid survived.')
+
+
+@pytest.mark.parametrize('languages,requested,expected', [
+    (('en-US',), 'en', True), (('uk-UA',), 'uk', True),
+    (('en', 'uk'), 'uk', True), (('en-US',), 'uk', False), ((), 'en', False),
+])
+def test_declared_voice_language(languages, requested, expected):
+    assert declared_language(SimpleNamespace(languages=languages), requested) is expected
