@@ -320,12 +320,15 @@ def test_failed_metadata_constructor_destroys_owned_window(ui, monkeypatch, poin
 def test_failed_metadata_cleanup_preserves_primary_diagnostic(ui, monkeypatch):
     module, wx, _ = ui
     primary = RuntimeError('initialization')
+    attempts = []
     def fail(*args, **kwargs):
         raise primary
     def cleanup(self):
+        attempts.append(self)
         raise RuntimeError('cleanup')
     monkeypatch.setattr(wx, 'BoxSizer', fail)
     monkeypatch.setattr(Control, 'Destroy', cleanup, raising=False)
     with pytest.raises(RuntimeError) as caught:
         dialog(ui)
     assert caught.value is primary
+    assert len(attempts) == 1
