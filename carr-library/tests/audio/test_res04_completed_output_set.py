@@ -240,7 +240,9 @@ def test_legacy_receipt_rejects_rehashed_short_master_and_stems(tmp_path, rate):
         path = tmp_path / name
         with wave.open(str(path), 'wb') as stream:
             stream.setparams((2, 2, rate, 17, 'NONE', 'not compressed'))
-            stream.writeframes(b'\\x11\\x00\\x22\\x00' * 17)
+            stream.writeframes(b'\x11\x00\x22\x00' * 17)
+        with wave.open(str(path), 'rb') as stream:
+            assert stream.getnframes() == 17
         data = path.read_bytes()
         record = next(record for record in receipt['files'] if record['name'] == name)
         record.update(size=len(data), sha256=sha256(data).hexdigest())
