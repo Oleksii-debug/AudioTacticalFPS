@@ -216,3 +216,45 @@ def test_lexical_guard_keeps_numeric_localization_and_symbol_only_input(
         source, target, original, translated):
     assert admit(source, target, original, translated) == {
         'text': translated, 'detected_source': None}
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('42', '17'), ('-42', '42'), ('42', '−42'),
+    ('1.25', '1,26'), ('1,25', '1.26'), ('0.01', '0'),
+    ('+12', '13.0'), ('999999999999999999999999', '999999999999999999999998'),
+    ('0.0001', '0.0002'), ('−0.5', '0.5'),
+])
+def test_unambiguous_scalar_value_cannot_change(source, target, original, translated):
+    with pytest.raises(ValueError, match='changed an unambiguous numeric value'):
+        admit(source, target, original, translated)
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('42', '+42.0'), ('1.25', '1,2500'), ('−1,2', '-1.20'),
+    ('-0', '0.00'), ('0.5', '0,50'), (' 42 ', '42'),
+    ('1,000', '1000'), ('0012', '12'), ('42', 'forty-two'),
+    ('42', 'сорок два'), ('1 000', '1,000'),
+    ('999999999999999999999999', '999999999999999999999999.0'),
+])
+def test_scalar_guard_preserves_localization_and_ambiguous_forms(source, target, original, translated):
+    assert admit(source, target, original, translated) == {
+        'text': translated, 'detected_source': None}
+
+
+@pytest.mark.parametrize('source,target,src,dst', DIRECTIONS)
+@pytest.mark.parametrize('literal', ['QX-17', 'A_B-09', URL, URL + ' QX-17',
+                                     '<https://example.org/a.>', 'QX-17 QX-17'])
+def test_protected_literal_alone_cannot_mask_total_prose_loss(source, target, src, dst, literal):
+    with pytest.raises(ValueError, match='erased all prose outside protected literals'):
+        admit(source, target, src + literal, literal + ' 42!')
+
+
+@pytest.mark.parametrize('source,target,src,dst', DIRECTIONS)
+@pytest.mark.parametrize('literal', ['QX-17', 'A_B-09', URL, URL + ' QX-17',
+                                     '<https://example.org/a.>', 'QX-17 QX-17'])
+def test_protected_literal_only_input_and_translated_prose_remain_accepted(source, target, src, dst, literal):
+    for original, translated in [(literal, literal), (src + literal, dst + literal)]:
+        assert admit(source, target, original, translated) == {
+            'text': translated, 'detected_source': None}
