@@ -1,0 +1,364 @@
+{
+  "schema": "resonance.exact-owner-wheel-native-consumer-readback/1",
+  "status": "DONE_ACTUAL_CONTRACTS_AND_INSTALLED_NVDA_EN_UK_BOUND_PCM",
+  "evidence_basis": "One complete decoded full log per consumer job; runtime JSON outcomes and immutable executed workflow guards. No consumer artifact/WAV download in this review.",
+  "source": {
+    "application_source_commit": "8d01ab3db8bfbec253ab4d293ee15433567a4798",
+    "application_source_tree": "16ae9121c681a7391b156aaf168656ae964f57fa",
+    "source_parent": "c12c71fd09681c7bbd650a7ba74a44b254a734e5",
+    "consumer_commit": "93ad256cfb172a314fbd2da6514cf1fee3d42536",
+    "consumer_tree": "324212987a62b08439e8b3960cb8b1305d418bf8",
+    "consumer_sole_parent": "8d01ab3db8bfbec253ab4d293ee15433567a4798",
+    "consumer_added_paths": [
+      ".github/scripts/admit_owner_nvda_wheel.py",
+      ".github/workflows/resonance-owner-wheel-nvda.yml"
+    ],
+    "source_expectations_canonical_sha256": "1115bdd2fdd226c6377ed55b8cc7087df0997d580faacb63b0e850c13baec975"
+  },
+  "consumer": {
+    "run_id": 47647881266,
+    "run_attempt": 1,
+    "workflow_id": 442960568,
+    "status": "SUCCESS",
+    "terminal_status_metadata": "Parent primary run/jobs read; runtime outcomes independently read below",
+    "contract_job_id": 146076913679,
+    "native_job_id": 146077043843,
+    "native_runner_id": 1000511446,
+    "native_completed_at": "2026-12-06T12:17:04Z",
+    "native_executed_steps": 25
+  },
+  "producer": {
+    "profile": {
+      "branch": "resonance/owner-canonical-convergence-20261204",
+      "job_id": 146030145205,
+      "job_key": "owner-install",
+      "job_name": "Windows x64 / real owner setup and transferred base",
+      "repository": "Oleksii-debug/AudioTacticalFPS",
+      "run_attempt": 1,
+      "run_id": 47633167320,
+      "source_commit": "8d01ab3db8bfbec253ab4d293ee15433567a4798",
+      "source_tree": "16ae9121c681a7391b156aaf168656ae964f57fa",
+      "workflow_id": 438995974,
+      "workflow_path": ".github/workflows/resonance-owner-install.yml"
+    },
+    "actual_owner_evidence": {
+      "digest": "sha256:291712fd63c779fde05791575f6e597f9c22d3e45a367238360275a14f179458",
+      "id": 15985798959,
+      "name": "Resonance-owner-install-evidence-8d01ab3db8bfbec253ab4d293ee15433567a4798",
+      "size_in_bytes": 5092053
+    },
+    "retained_original_inputs": 11
+  },
+  "transport": {
+    "run_id": 47647181267,
+    "run_attempt": 1,
+    "job_id": 146074690817,
+    "head": "ef59bfc0f66b7793d41d1c18690a8d26aeaecfa5",
+    "retained_packet": {
+      "id": 15986453363,
+      "bytes": 84525812,
+      "sha256": "634a9deda8e359e34320904c1a2708ae3a489851cf17f57e64cdfa1ef5e4e389"
+    },
+    "retention_manifest": {
+      "bytes": 57996,
+      "git_blob": "534ca4a62d49c233cea235bbc304d4752fdb1344",
+      "sha256": "a7f2a34892b7a3076dd3878c7a954649e02f01997c28be2bf067ec400858c24c"
+    },
+    "first_freeze_sha256": "c126d8b16660036c9c3eef560102932394fe46b49c1cb1bbd165647ff31bf7b2",
+    "control_chunk_records": 235,
+    "full_log_identity": {
+      "bytes": 390463,
+      "sha256": "ba1517581efb3937bc2ff229dcd983c025d63bc646ccade95d72fc6a8649c228",
+      "git_blob": "e489c21c945c119042c086141137f5985f960588",
+      "requests": 1,
+      "complete_terminal_line": "Cleaning up orphan processes",
+      "retention": "Complete decoded tool original and exact text retained in V8 only; existing transport artifact holds private receiving inputs/receipts, not claimed to contain this terminal full log"
+    },
+    "public_controls": [
+      {
+        "path": ".github/scripts/admit_owner_nvda_wheel.py",
+        "bytes": 180885,
+        "sha256": "636b6dcece3e961684278b686932c6ff4f28f28c2cf513599bc59494c488f55b",
+        "git_blob": "533457ccceba3bae402bb2a2b70f2dd0a872c7ba",
+        "remote_readback": "BYTE_EXACT"
+      },
+      {
+        "path": ".github/workflows/resonance-owner-wheel-nvda.yml",
+        "bytes": 57291,
+        "sha256": "734d37dfe6e4d1288e5c02f6f549574c20f42313c27a35298dbfe454d6ae0546",
+        "git_blob": "75c68bb3df14f862617d161a1e0424fdf2965a6f",
+        "remote_readback": "BYTE_EXACT"
+      }
+    ],
+    "helper_binding_replacements": 2,
+    "workflow_binding_replacements": 7,
+    "both_full_inverses": "PASS"
+  },
+  "contract": {
+    "log_identity": {
+      "bytes": 129282,
+      "sha256": "f7ea371514b94e952463beb13894894139db04d93ba400b9f95835cc0eba7729",
+      "git_blob": "c6abf7def7ff2fb6c16fa8662bd710e46904a364",
+      "representation": "Tool-decoded complete log text encoded as UTF-8"
+    },
+    "fulljoblog_requests": 1,
+    "pytest": {
+      "line": 263,
+      "passed": 142,
+      "subtests_passed": 97,
+      "seconds": 1.42,
+      "selection": [
+        "tests/ui/test_nvda_probe_contracts.py",
+        "tests/ui/test_nvda_process_ownership.py",
+        "tests/ui/test_nvda_portable_setup.py",
+        "tests/ui/test_nvda_distribution_admission.py",
+        "tests/ui/test_federated_labels.py::test_native_form_labels_precede_each_control_without_changing_focus"
+      ],
+      "individual_case_ids": "NOT_PRINTED_BY_QUIET_PYTEST"
+    },
+    "complete_diagnostic_contracts": {
+      "line": 775,
+      "tests": 433,
+      "unique_logged_ids": 433,
+      "all_ok": true,
+      "nodeids_sha256_lf": "278b5b41139ae98c6153ae0a3a797126b1b228b8f8b5f7c7adac9e09045f17a1",
+      "modules": [
+        {
+          "module": "test_nvda_acceptance_evidence",
+          "cases": 50,
+          "nodeids_sha256_lf": "65e576bc6c18d46c985d6fa5f18be2c38139ad0fb68e5b8a62a2ec233697ed23"
+        },
+        {
+          "module": "test_nvda_source_origin",
+          "cases": 10,
+          "nodeids_sha256_lf": "a1c3d2858d5fbc2f17d6bb89bd33fd90f56306384538818a6f062256d8b3c6fc"
+        },
+        {
+          "module": "test_nvda_owned_research",
+          "cases": 53,
+          "nodeids_sha256_lf": "6b78989fffa725f2189063b3fe3d4ab67b7e17f9bf7de3d6ed05b4359064d229"
+        },
+        {
+          "module": "test_nvda_wasapi_binding",
+          "cases": 30,
+          "nodeids_sha256_lf": "46e8ac15158754e6cb01e2d8c145ccf655ffa54bb7c082ee2864273d50a24b9f"
+        },
+        {
+          "module": "test_windows_wasapi_capture",
+          "cases": 23,
+          "nodeids_sha256_lf": "44381999cd6cb0ed3a908bfdb5bef81ece66898e5b80ddbec04e1cf0d868334e"
+        },
+        {
+          "module": "test_windows_render_endpoints",
+          "cases": 24,
+          "nodeids_sha256_lf": "237d943b64c9ebb057195f95f1bf8b4c18dde228878c032932da540193d5e925"
+        },
+        {
+          "module": "test_nvda_process_ownership",
+          "cases": 9,
+          "nodeids_sha256_lf": "f1cd23f2ef1243df7e2ca28c6073f5e5969fb88df37c07b0c7ad9a7bf0135bfc"
+        },
+        {
+          "module": "test_nvda_portable_setup",
+          "cases": 49,
+          "nodeids_sha256_lf": "7be7060fc0e821aec8f95056fcccfe850802c8f4e1285e77ab0e656ad1b111f3"
+        },
+        {
+          "module": "test_nvda_distribution_admission",
+          "cases": 12,
+          "nodeids_sha256_lf": "d1d372f10cf45b1757fd388057c9aec50d3c640393b6de36561f96a7d0f85463"
+        },
+        {
+          "module": "test_windows_audio_session_observer",
+          "cases": 31,
+          "nodeids_sha256_lf": "7ef107bf57edfa452036846cb8d5df285a9f94cf9e844948fafae407e952c34c"
+        },
+        {
+          "module": "test_nvda_installed_research",
+          "cases": 20,
+          "nodeids_sha256_lf": "1da78e0be577095b1846161cc5f7a6bcd6baf151a2a7c8041ca380831493d5ed"
+        },
+        {
+          "module": "test_nvda_audio_sidecar",
+          "cases": 40,
+          "nodeids_sha256_lf": "16bdbc12643d875f98837564f4f15a635e5484ade7a1a14c45fc977a3f1311be"
+        },
+        {
+          "module": "test_nvda_pcm_observer",
+          "cases": 32,
+          "nodeids_sha256_lf": "29f6102674210ddfdf7b5c6b97a088499913dbabc27f761b62802eaa6400f130"
+        },
+        {
+          "module": "test_nvda_feed_integration",
+          "cases": 17,
+          "nodeids_sha256_lf": "3f820dd4b6d48ec2b5234d85f0ef8c725c6fdbca5d3b5874509a93703398a349"
+        },
+        {
+          "module": "nvda_session_sampler_cli_contract",
+          "cases": 33,
+          "nodeids_sha256_lf": "3d4d26d22acf90055b0810f566b25f00702230535fefb7272e97b29fa3f32109"
+        }
+      ],
+      "external_modules": [
+        ".github/scripts/test_windows_nvda_audio_sessions.py"
+      ],
+      "adverse": {
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "native_nvda_acceptance": "NOT_RUN"
+    },
+    "cross_cohort_unique_total": "NOT_SUMMED_OVERLAPPING_MODULES"
+  },
+  "native": {
+    "log_identity": {
+      "bytes": 474945,
+      "sha256": "930b81f0a60c264ee96f507e4bef9d926e1ad9db5f0b1710b998c36e1a7bc61b",
+      "git_blob": "1ba463bc9aa6510bfff11208c99f9b4c35a24d0f",
+      "representation": "Tool-decoded complete log text encoded as UTF-8"
+    },
+    "fulljoblog_requests": 1,
+    "execution_profile": "fresh_venv_exact_tested_owner_wheel",
+    "application_wheel": {
+      "payload_files": 561,
+      "project_name": "universal-research-library",
+      "project_version": "0.2.0.dev3",
+      "required_runtime_files": 489,
+      "source_commit": "8d01ab3db8bfbec253ab4d293ee15433567a4798",
+      "source_tree": "16ae9121c681a7391b156aaf168656ae964f57fa",
+      "wheel_sha256": "840df70c36f7c8d21117589f6163b0c10536b2924739ed469bdbbf7af97a30af"
+    },
+    "official_nvda": {
+      "version": "2026.3.2",
+      "executable_sha256": "23cadc236ad260d237c3ae3e6f2f3a58fc669f8bde6d9529a680a5a921037871"
+    },
+    "onecore": {
+      "line": 1134,
+      "status": "PASS",
+      "languages": [
+        "en",
+        "uk"
+      ],
+      "speech_checks_each": 5,
+      "counts_basis": "Exact unchanged executed workflow assertions before PASS seal; underlying language objects retained in artifact, not independently downloaded",
+      "queued_speech": "PASS",
+      "native_keyboard": "PASS",
+      "ordinary_app_and_nvda_shutdown": "PASS",
+      "result_sha256": "e8823b40ef2e9a1911f52d1941bc07b5bab56117fbc29e10091e5daadb5048f3"
+    },
+    "reader": {
+      "line": 1207,
+      "status": "PASS",
+      "checks": 15,
+      "synthesizer": "espeak",
+      "voice": "uk",
+      "voice_language": "uk",
+      "keyboard_events": 16,
+      "observed_speech_records": 7,
+      "transcript_records": 21,
+      "pcm": {
+        "actual_native": "WASAPI_CAPTURED",
+        "packet_count": 594,
+        "frames": 285120,
+        "audio_bytes": 2280960,
+        "nonzero_samples": 121442,
+        "signal_packets": 142,
+        "discontinuities": 1,
+        "timestamp_errors": 0,
+        "capture_seconds": 5.953999999999951,
+        "ended_by": "owner_stop",
+        "binding_status": "PASS",
+        "cleanup": "OWNED_RESOURCES_CLOSED",
+        "wav_bytes": 2281040,
+        "wav_sha256": "44779875534b57d7f8871d06add388e84809e271067feac4538749394c6adcca"
+      },
+      "ordinary_shutdown": true,
+      "forced_termination": false
+    },
+    "research": [
+      {
+        "language": "en",
+        "line": 1250,
+        "status": "PASS",
+        "checks": 43,
+        "failures": []
+      },
+      {
+        "language": "uk",
+        "line": 1293,
+        "status": "PASS",
+        "checks": 43,
+        "failures": []
+      }
+    ],
+    "final_seal": {
+      "line": 1628,
+      "status": "PASS",
+      "scope": "EXACT_OWNER_WHEEL_INSTALLED_NVDA_EN_UK_AND_BOUND_NON_SILENT_PCM",
+      "reports": {
+        "reader": {
+          "actual_native": "WASAPI_CAPTURED",
+          "mode": "installed",
+          "report_sha256": "4da55aa9d49af7dcb4bd2b45e8b12001197d995bf4b2a3e2532cc9bbca478f41",
+          "source_commit": "8d01ab3db8bfbec253ab4d293ee15433567a4798",
+          "transcript_sha256": "9d6137450c3685cdb640362c2e594b00eaca7fee71b68a4721609f9007b1409d",
+          "wav_bytes": 2281040,
+          "wav_sha256": "44779875534b57d7f8871d06add388e84809e271067feac4538749394c6adcca"
+        },
+        "research-en": {
+          "actual_native": "WASAPI_CAPTURED",
+          "mode": "installed",
+          "report_sha256": "a6c0a33b0bc333363f0b25a4c880ea3154e1956c2024ed5dd5b8764de7d49899",
+          "source_commit": "8d01ab3db8bfbec253ab4d293ee15433567a4798",
+          "transcript_sha256": "0535c93edd445e38760945dd0eba150572461d88b353892335f4749465bab8e6",
+          "wav_bytes": 9484880,
+          "wav_sha256": "c2a64e74e0529626ed2abb41f388d9717bc9cfbe44672422362081c38f9db1c1"
+        },
+        "research-uk": {
+          "actual_native": "WASAPI_CAPTURED",
+          "mode": "installed",
+          "report_sha256": "1f0bfe75b23852babd90360b0e9aaa0e7795518571b1ae1dbf26d2bf6b939504",
+          "source_commit": "8d01ab3db8bfbec253ab4d293ee15433567a4798",
+          "transcript_sha256": "8082cad7ef66c33537a1c6cfeb13b25e3d8e771ffed00ba7c30c9b6d2d8fb42e",
+          "wav_bytes": 11474000,
+          "wav_sha256": "e564e299405f1c27f4622884db1b2b9efd33453a4bf3d8c2bd17f6f9ed24edfa"
+        }
+      },
+      "owned_audio_cleanup": "PASS",
+      "owned_audio_cleanup_sha256": "c585206f932fbce061aea96160620d58bc1f5e2bbde2b11b9cc4dca0b7a69647",
+      "owned_runtime_sha256": "5d9d3fb7fc4d3a181aa53d4a115ef2d08f634ec87df7006075159c2a2ee2952a",
+      "unchanged_installed_python_files": 489,
+      "unchanged_locked_dependencies": 55
+    },
+    "boundaries": {
+      "application_rebuild": "NOT_RUN",
+      "complete_core_installation": "NOT_RUN",
+      "owner_installed_I_execution": "NOT_RUN",
+      "final_download_receiver": "SEPARATE_REQUIRED_GATE",
+      "manual_nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "physical_hearing": "NOT_RUN",
+      "language_quality": "NOT_RUN",
+      "speaker_or_process_identity": "NOT_ESTABLISHED"
+    }
+  },
+  "review_operations": {
+    "consumer_fulljoblog_requests": 2,
+    "operational_transport_fulljoblog_requests": 1,
+    "artifact_downloads_here": 0,
+    "raw_log_or_private_original_git_publication": 0,
+    "model_or_product_test_execution_here": 0,
+    "new_source_or_owner_mutation_here": 0
+  },
+  "limits": [
+    "The 142 pytest parent cases,97 subtests and433 separate unittest cases are distinct reported cohorts with overlaps; no deduplicated aggregate is claimed.",
+    "The two language five-speech-check counts are established by the unchanged executed OneCore seal assertions before its actual PASS record; underlying language objects were not separately downloaded.",
+    "Research raw report objects and WAVs were checked and sealed on the actual runner; this receipt uses their logged final identities, without claiming local byte admission.",
+    "Reader capture reports one discontinuity and zero timestamp errors; no pristine-audio or human listening-quality claim.",
+    "Fresh virtual environment uses the exact previously tested owner wheel. It is not an execution of the producer's complete installed-I directory; final delivery receiving remains a separate scope.",
+    "Complete original logs remain retained privately in V8; this public receipt contains only derived scope,counts,identities and provenance."
+  ]
+}
