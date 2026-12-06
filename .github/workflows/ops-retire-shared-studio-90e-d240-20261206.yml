@@ -1,0 +1,257 @@
+name: Retire one superseded shared-group Studio run
+
+on:
+  push:
+    branches: ['ops/retire-shared-studio-90e-d240-20261206']
+
+permissions: {}
+
+concurrency:
+  group: ops-retire-shared-studio-90e-d240-${{ github.run_id }}-${{ github.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  retire_exact_run:
+    if: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/retire-shared-studio-90e-d240-20261206' && github.event.before == 'd6678390a033f63452f77255c66375340cb70ba7' && github.run_attempt == 1 && github.run_number == 1 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Validate current replacement and cancel only the reviewed old run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B - <<'PY'
+          import datetime as dt
+          import json
+          import os
+          import re
+          import time
+          import urllib.error
+          import urllib.request
+
+          REPO = 'Oleksii-debug/AudioTacticalFPS'
+          OP_REF = 'refs/heads/ops/retire-shared-studio-90e-d240-20261206'
+          SOURCE_BRANCH = 'resonance/unified-product-final-20261205'
+          OWNER_BRANCH = 'resonance/owner-canonical-convergence-20261204'
+          TARGET = 47606356593
+          TARGET_HEAD = '90e20fd05691378d2badc6a046842095918cf933'
+          TARGET_JOB = 145947918482
+          WORKFLOW_ID = 432135074
+          WORKFLOW_PATH = '.github/workflows/carr-audio.yml'
+          WORKFLOW_BLOB = '3b53117a57114568c04b547c0c4bdea3ba4ad405'
+          # Root binds these three reviewed literals immediately before publication.
+          REVIEWED_SOURCE = 'd6678390a033f63452f77255c66375340cb70ba7'
+          PROTECTED_STUDIO_RUN = 47613097378
+          REVIEWED_OWNERS = ('f8693bcafe4a33a9ed66b7eb474cc316ff89b78e',)
+          EXPIRES = dt.datetime.fromisoformat('2026-12-06T06:00:00+00:00')
+          DEADLINE = time.monotonic() + 120
+          ORIGIN = 'https://api.github.com'
+          API_ROOT = ORIGIN + '/repos/' + REPO + '/'
+          CANCEL_PATH = 'actions/runs/47606356593/cancel'
+          receipt = {'target': TARGET, 'target_head': TARGET_HEAD,
+                     'protected_run': PROTECTED_STUDIO_RUN,
+                     'reviewed_source': REVIEWED_SOURCE, 'reviewed_owners': REVIEWED_OWNERS,
+                     'claim_comment': 7452414689, 'post_attempted': False}
+
+          class GuardStop(Exception):
+              pass
+
+          class AlreadyTerminal(Exception):
+              pass
+
+          class PostUnknown(Exception):
+              pass
+
+          def require(condition, reason):
+              if not condition:
+                  raise GuardStop(reason)
+
+          def budget():
+              left = min(DEADLINE - time.monotonic(),
+                         (EXPIRES - dt.datetime.now(dt.timezone.utc)).total_seconds())
+              require(left > 10, 'expiry_or_time_budget')
+              return min(8, left - 2)
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          # No proxy or redirect can forward this token to another host.
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+
+          def api(path, method='GET'):
+              require(method in ('GET', 'POST') and not path.startswith('/')
+                      and '://' not in path and '..' not in path.split('/'), 'api_path_or_method')
+              timeout = budget()
+              if method == 'POST':
+                  require(path == CANCEL_PATH and not receipt['post_attempted'], 'one_exact_post_only')
+                  receipt['post_attempted'] = True
+              request = urllib.request.Request(
+                  API_ROOT + path, data=b'' if method == 'POST' else None, method=method,
+                  headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                           'Accept': 'application/vnd.github+json',
+                           'X-GitHub-Api-Version': '2022-11-28',
+                           'User-Agent': 'resonance-one-studio-retirement-68'})
+              try:
+                  with opener.open(request, timeout=timeout) as response:
+                      require(response.geturl() == API_ROOT + path, 'redirect_forbidden')
+                      remaining = response.headers.get('X-RateLimit-Remaining', '')
+                      receipt['last_rate_limit_remaining'] = remaining
+                      if method == 'POST':
+                          if response.status != 202:
+                              raise PostUnknown('post_http_' + str(response.status))
+                          receipt['post_http_status'] = 202
+                          return None
+                      require(response.status == 200, 'unexpected_get_status')
+                      require(remaining.isdecimal() and int(remaining) > 50, 'rate_limit_reserve')
+                      raw = response.read(2 * 1024 * 1024 + 1)
+                      require(len(raw) <= 2 * 1024 * 1024, 'response_too_large')
+                      result = json.loads(raw)
+                      require(type(result) is dict, 'unexpected_api_shape')
+                      return result
+              except urllib.error.HTTPError as error:
+                  # All errors stop this one-shot operation, including 401/403/429.
+                  kind = PostUnknown if method == 'POST' else GuardStop
+                  raise kind('http_' + str(error.code)) from None
+              except (OSError, ValueError, urllib.error.URLError) as error:
+                  kind = PostUnknown if method == 'POST' else GuardStop
+                  raise kind('request_' + type(error).__name__) from None
+
+          def identity(run, run_id, head):
+              require(run.get('id') == run_id and run.get('head_sha') == head
+                      and run.get('run_attempt') == 1, 'run_head_or_attempt_changed')
+              require(run.get('repository', {}).get('full_name') == REPO
+                      and run.get('head_repository', {}).get('full_name') == REPO,
+                      'run_repository_changed')
+              require(run.get('workflow_id') == WORKFLOW_ID and run.get('path') == WORKFLOW_PATH
+                      and run.get('event') == 'pull_request'
+                      and run.get('head_branch') == SOURCE_BRANCH, 'workflow_or_event_changed')
+              prs = run.get('pull_requests')
+              require(type(prs) is list and len(prs) == 1 and prs[0].get('number') == 2227,
+                      'pull_request_identity_changed')
+
+          def target_run():
+              run = api('actions/runs/' + str(TARGET))
+              identity(run, TARGET, TARGET_HEAD)
+              receipt['last_target_state'] = {'status': run.get('status'),
+                                              'conclusion': run.get('conclusion')}
+              if run.get('status') == 'completed':
+                  raise AlreadyTerminal()
+              require(run.get('status') == 'in_progress' and run.get('conclusion') is None,
+                      'target_not_active')
+              return run
+
+          def current_refs():
+              for branch, expected in ((SOURCE_BRANCH, (REVIEWED_SOURCE,)), (OWNER_BRANCH, REVIEWED_OWNERS)):
+                  ref = api('git/ref/heads/' + branch)
+                  require(ref.get('ref') == 'refs/heads/' + branch
+                          and ref.get('object', {}).get('type') == 'commit'
+                          and ref['object'].get('sha') in expected, 'reviewed_ref_changed')
+                  if branch == OWNER_BRANCH:
+                      receipt.setdefault('observed_owner_reads', []).append(ref['object']['sha'])
+
+          def replacement_run():
+              run = api('actions/runs/' + str(PROTECTED_STUDIO_RUN))
+              identity(run, PROTECTED_STUDIO_RUN, REVIEWED_SOURCE)
+              require((run.get('status') in ('pending', 'queued', 'waiting', 'in_progress')
+                       and run.get('conclusion') is None)
+                      or (run.get('status') == 'completed' and run.get('conclusion') == 'success'),
+                      'current_replacement_not_viable')
+              return run
+
+          def active_windows_job():
+              report = api('actions/runs/' + str(TARGET) + '/attempts/1/jobs?per_page=100&page=1')
+              jobs = report.get('jobs')
+              require(type(jobs) is list and report.get('total_count') == len(jobs) == 2
+                      and len({j.get('id') for j in jobs}) == 2, 'incomplete_target_jobs')
+              require(all(j.get('run_id') == TARGET and j.get('run_attempt') == 1
+                          and j.get('head_sha') == TARGET_HEAD for j in jobs), 'job_identity_changed')
+              matches = [j for j in jobs if j.get('id') == TARGET_JOB]
+              require(len(matches) == 1, 'reviewed_windows_job_missing')
+              job = matches[0]
+              require(job.get('name') == 'Windows / actual SAPI / FFmpeg / native Studio'
+                      and job.get('status') == 'in_progress' and job.get('conclusion') is None
+                      and type(job.get('runner_id')) is int and job['runner_id'] > 0
+                      and job.get('completed_at') is None, 'reviewed_windows_job_not_active')
+              steps = job.get('steps')
+              require(type(steps) is list and steps
+                      and len({s.get('number') for s in steps}) == len(steps), 'job_steps_incomplete')
+              receipt['last_active_job'] = {'id': TARGET_JOB, 'runner_id': job['runner_id'],
+                  'steps': [{'number': s.get('number'), 'name': s.get('name'),
+                             'status': s.get('status'), 'conclusion': s.get('conclusion')}
+                            for s in steps]}
+              running = [s for s in steps if s.get('status') == 'in_progress']
+              require(len(running) == 1 and running[0].get('number') == 14
+                      and running[0].get('name') == 'Run provider safety, source integrity and audio recovery regressions'
+                      and running[0].get('conclusion') is None, 'reviewed_regression_step_not_active')
+              by_number = {s['number']: s for s in steps}
+              require(all(by_number.get(n, {}).get('status') == 'completed'
+                          and by_number[n].get('conclusion') in ('success', 'skipped')
+                          for n in range(1, 14)), 'prior_step_not_success_or_skipped')
+              require(all(by_number.get(n, {}).get('status') == 'pending'
+                          and by_number[n].get('conclusion') is None for n in (15, 16)),
+                      'cleanup_or_evidence_already_started')
+
+          try:
+              require(os.environ.get('GITHUB_REPOSITORY') == REPO
+                      and os.environ.get('GITHUB_REF') == OP_REF
+                      and os.environ.get('GITHUB_EVENT_NAME') == 'push'
+                      and os.environ.get('GITHUB_RUN_ATTEMPT') == '1'
+                      and os.environ.get('GITHUB_RUN_NUMBER') == '1', 'execution_context')
+              require(os.environ.get('GITHUB_API_URL') == ORIGIN and os.environ.get('GH_TOKEN'),
+                      'api_origin_or_token_unavailable')
+              with open(os.environ['GITHUB_EVENT_PATH'], encoding='utf-8') as stream:
+                  event = json.load(stream)
+              require(event.get('before') == REVIEWED_SOURCE and event.get('ref') == OP_REF
+                      and event.get('after') == os.environ.get('GITHUB_SHA')
+                      and event.get('repository', {}).get('full_name') == REPO, 'initial_push_context')
+              require(all(re.fullmatch('[0-9a-f]{40}', value)
+                          for value in (REVIEWED_SOURCE, TARGET_HEAD, *REVIEWED_OWNERS))
+                      and REVIEWED_SOURCE != TARGET_HEAD and TARGET_HEAD not in REVIEWED_OWNERS
+                      and len(REVIEWED_OWNERS) == len(set(REVIEWED_OWNERS)) == 1
+                      and type(PROTECTED_STUDIO_RUN) is int and PROTECTED_STUDIO_RUN > 0
+                      and TARGET != PROTECTED_STUDIO_RUN
+                      and str(TARGET) != os.environ.get('GITHUB_RUN_ID'), 'reviewed_bindings_invalid')
+              budget()
+              old = target_run()
+              current_refs()
+              current = replacement_run()
+              require(current.get('created_at', '') > old.get('created_at', '') != '', 'replacement_not_newer')
+              comparison = api('compare/' + TARGET_HEAD + '...' + REVIEWED_SOURCE + '?per_page=1&page=1')
+              require(comparison.get('status') == 'ahead' and comparison.get('behind_by') == 0
+                      and type(comparison.get('ahead_by')) is int and comparison['ahead_by'] > 0
+                      and comparison.get('base_commit', {}).get('sha') == TARGET_HEAD
+                      and comparison.get('merge_base_commit', {}).get('sha') == TARGET_HEAD,
+                      'target_not_strict_ancestor')
+              for head in (TARGET_HEAD, REVIEWED_SOURCE):
+                  definition = api('contents/' + WORKFLOW_PATH + '?ref=' + head)
+                  require(definition.get('type') == 'file' and definition.get('sha') == WORKFLOW_BLOB,
+                          'reviewed_studio_workflow_changed')
+              active_windows_job()
+              # No cached eligibility; final reads immediately precede the sole POST.
+              fresh = time.monotonic()
+              current_refs()
+              replacement_run()
+              active_windows_job()
+              target_run()
+              require(time.monotonic() - fresh <= 20, 'final_observations_too_old')
+              api(CANCEL_PATH, 'POST')
+              receipt['outcome'] = 'CANCEL_REQUEST_ACCEPTED_NOT_TERMINAL'
+          except AlreadyTerminal:
+              receipt['outcome'] = 'NO_ACTION_TARGET_ALREADY_TERMINAL'
+          except PostUnknown as error:
+              receipt['outcome'] = 'POST_OUTCOME_UNCERTAIN_NO_RETRY'
+              receipt['reason'] = str(error)
+          except GuardStop as error:
+              receipt['outcome'] = 'NO_ACTION_GUARD_STOP' if not receipt['post_attempted'] else 'POST_OUTCOME_UNCERTAIN_NO_RETRY'
+              receipt['reason'] = str(error)
+          except Exception as error:
+              receipt['outcome'] = 'NO_ACTION_UNEXPECTED_ERROR' if not receipt['post_attempted'] else 'POST_OUTCOME_UNCERTAIN_NO_RETRY'
+              receipt['reason'] = type(error).__name__
+          print(json.dumps(receipt, sort_keys=True), flush=True)
+          raise SystemExit(0 if receipt['outcome'] in ('CANCEL_REQUEST_ACCEPTED_NOT_TERMINAL', 'NO_ACTION_TARGET_ALREADY_TERMINAL') else 1)
+          PY
