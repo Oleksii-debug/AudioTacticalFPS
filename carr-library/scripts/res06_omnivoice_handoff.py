@@ -22,6 +22,18 @@ from res01_omnivoice_acceptance import (
 BUDGET = 512 * 1024**2
 
 
+def write_fixture_source(source, original):
+    """Publish the exact selected UTF-8 bytes once, not a platform text translation."""
+    from hashlib import sha256
+
+    payload = original.encode('utf-8')
+    expected = sha256(payload).hexdigest()
+    with source.open('xb') as stream:
+        require(stream.write(payload) == len(payload), 'Incomplete fixture source write.')
+    require(sha(source) == expected, 'Fixture source bytes differ from the selected script.')
+    return expected
+
+
 def validate_exact_fixture(reviewed, scope, original, voice, languages):
     """Test oracle only: reject any unexpected model operation before submission."""
     from carr_library.assistant import Plan
@@ -125,8 +137,7 @@ def prepare_handoff(app, registry, ffmpeg, voice, languages, output, *,
     original = script_for(voice, languages)
     edited = script_for(voice, languages, edited=True)
     source = output / 'synthetic-source.txt'
-    source.write_text(original, encoding='utf-8')
-    source_sha = sha(source)
+    source_sha = write_fixture_source(source, original)
     producer = LocalProduction(app.root, registry=registry, ffmpeg=ffmpeg)
     service = AssistantService(app, production=producer)
     scope = Scope(output_root=agent, max_bytes=BUDGET)

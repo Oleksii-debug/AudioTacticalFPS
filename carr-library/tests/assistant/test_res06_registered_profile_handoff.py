@@ -50,6 +50,47 @@ def probe(monkeypatch):
     return importlib.import_module('res06_omnivoice_handoff')
 
 
+@pytest.mark.parametrize('original', ['Рядок\nLine\n', 'Рядок\r\nLine', 'text\\n',
+                                      'emoji 😀\n', 'without newline', 'a\n\n', '\ufefftext\n'])
+def test_exact_fixture_source_identity(probe, original, tmp_path):
+    import hashlib
+
+    source = tmp_path / 'source.txt'
+    expected = hashlib.sha256(original.encode('utf-8')).hexdigest()
+    assert probe.write_fixture_source(source, original) == expected
+    assert source.read_bytes() == original.encode('utf-8')
+
+
+@pytest.mark.parametrize('kind', ['file', 'directory'])
+def test_fixture_source_refuses_existing_path(probe, kind, tmp_path):
+    source = tmp_path / 'source.txt'
+    if kind == 'file':
+        source.write_bytes(b'original')
+    else:
+        source.mkdir()
+    with pytest.raises(OSError):
+        probe.write_fixture_source(source, 'replacement\n')
+    assert source.read_bytes() == b'original' if kind == 'file' else source.is_dir()
+
+
+def test_fixture_source_checks_selected_bytes_not_written_hash(probe, tmp_path, monkeypatch):
+    source = tmp_path / 'source.txt'
+    monkeypatch.setattr(probe, 'sha', lambda path: '0' * 64)
+    with pytest.raises(ValueError, match='Fixture source bytes differ'):
+        probe.write_fixture_source(source, 'selected\n')
+
+
+def test_previous_platform_text_write_can_change_selected_bytes(tmp_path):
+    import hashlib
+
+    # Explicit newline translation reproduces Windows text-mode semantics on POSIX.
+    source = tmp_path / 'source.txt'
+    original = 'Рядок\nLine\n'
+    source.write_text(original, encoding='utf-8', newline='\r\n')
+    assert source.read_bytes() != original.encode('utf-8')
+    assert hashlib.sha256(source.read_bytes()).hexdigest() != hashlib.sha256(original.encode('utf-8')).hexdigest()
+
+
 @pytest.mark.parametrize('languages', [('uk', 'en'), ('en', 'uk')])
 def test_one_profile_both_languages_real_ffmpeg(tmp_path, probe, languages):
     binary = shutil.which('ffmpeg')
@@ -61,6 +102,7 @@ def test_one_profile_both_languages_real_ffmpeg(tmp_path, probe, languages):
     registry = VoiceRegistry([engine])
     handoff = probe.prepare_handoff(app, registry, Path(binary), VOICE, languages, output)
     assert engine.calls == []
+    assert handoff[5].read_bytes() == probe.script_for(VOICE, languages).encode('utf-8')
     receipt = probe.render_checked(handoff, VOICE, languages)
     assert all(receipt[key] == 'PASS' for key in ('handoff', 'cancelled_render',
         'manual_render', 'direct_render', 'profile_identity_parity', 'source_identity_parity',
