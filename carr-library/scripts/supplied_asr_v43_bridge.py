@@ -393,6 +393,45 @@ def verify_vtt_cue_durations(text, check_active):
     check_active()
 
 
+def verify_srt_cue_durations(text, check_active):
+    """Independently check the supplied plain SRT serialization, not its payload."""
+    stamp = r'[0-9]{2,}:[0-5][0-9]:[0-5][0-9],[0-9]{3}'
+    timing = re.compile(rf'({stamp})[ \t]+-->[ \t]+({stamp})')
+
+    def milliseconds(value):
+        hours, minutes, seconds = value.split(':')
+        seconds, fraction = seconds.split(',')
+        return ((int(hours) * 60 + int(minutes)) * 60 + int(seconds)) * 1000 + int(fraction)
+
+    check_active()
+    cue_line = 'identifier'
+    for index, match in enumerate(re.finditer(r'[^\n]*\n|[^\n]+$', text)):
+        if index % 64 == 0:
+            check_active()
+        line = match.group().rstrip('\n')
+        if not line:
+            if cue_line == 'timing':
+                raise ValueError('Missing supplied SubRip cue timing.')
+            cue_line = 'identifier'
+            continue
+        if cue_line == 'payload':
+            continue
+        if cue_line == 'identifier':
+            if not re.fullmatch(r'[0-9]+', line):
+                raise ValueError('Invalid supplied SubRip cue identifier.')
+            cue_line = 'timing'
+            continue
+        times = timing.fullmatch(line)
+        if times is None:
+            raise ValueError('Invalid supplied SubRip cue timing.')
+        if milliseconds(times[2]) <= milliseconds(times[1]):
+            raise ValueError('A supplied SubRip cue has nonpositive serialized duration.')
+        cue_line = 'payload'
+    if cue_line == 'timing':
+        raise ValueError('Missing supplied SubRip cue timing.')
+    check_active()
+
+
 def finite_number(value):
     if type(value) not in (int, float):
         return False
@@ -532,6 +571,8 @@ def selected_outputs(worker, supplied, items, settings, groups, job):
                     raise ValueError('A supplied JSON export differs from its checked transcript.')
                 if expected is not None and decode_text(data) != expected:
                     raise ValueError('A supplied transcript export differs from its checked segments.')
+                if format == 'srt':
+                    verify_srt_cue_durations(decode_text(data), lambda: ensure_active(job))
                 if format == 'vtt':
                     verify_vtt_cue_durations(decode_text(data), lambda: ensure_active(job))
                 selected[target] = ([index], sha256(data).hexdigest())
