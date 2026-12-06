@@ -37,6 +37,7 @@ FLUIDSYNTH_API_SOURCE = '5500b60788287ceb7297f628f75c488d2720f61a'
 
 DIRECTION_REVISION = 1
 ACESTEP_FLOAT_PEAK_REVISION = 1
+MUSICGEN_FLOAT_PEAK_REVISION = 1
 # General MIDI program numbers, zero-based. Procedural audio remains explicitly
 # labelled a tone preview; the selected instruments are carried in its SMF.
 INSTRUMENT_PROGRAMS = {'piano': (0, 0), 'strings': (48, 48), 'organ': (19, 16),
@@ -557,9 +558,15 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
                 raise ValueError('MusicGen returned a truncated chunk.')
             if file_identity(regular_file(raw)) != identity:
                 raise RuntimeError('Neural music PCM changed before conversion.')
+            floating = info.data_size == info.frames * info.channels * 4
+            volume = f'volume={gain:.8f}' + (':precision=double' if floating else '')
+            filters = (f'{volume},aresample={sample_rate},'
+                       f'apad=whole_len={frame_count},atrim=end_sample={frame_count}')
+            if floating:
+                filters = _guard_float_music_filters(raw, filters, frame_count=frame_count,
+                    sample_rate=sample_rate, ffmpeg=ffmpeg, cancelled=cancelled)
             diagnostics = _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-xerror', '-nostdin', '-protocol_whitelist', 'file',
-                  '-f', 'wav', '-i', raw, '-af', f'volume={gain:.8f},aresample={sample_rate},'
-                  f'apad=whole_len={frame_count},atrim=end_sample={frame_count}', '-ar', str(sample_rate),
+                  '-f', 'wav', '-i', raw, '-af', filters, '-ar', str(sample_rate),
                   '-ac', '1', '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', path],
                  cancelled=cancelled, timeout=120, env=offline_environment(), return_stderr=True)
             if diagnostics:
@@ -942,6 +949,36 @@ print(json.dumps({'engine': 'fluidsynth', 'runtime_version': version}))
 '''
 
 
+def _guard_float_music_filters(raw, filters, *, frame_count, sample_rate, ffmpeg, cancelled):
+    """Meter the selected float window and apply attenuation before PCM quantization."""
+    from .jobs import file_identity
+    from .loudness_measurement import parse_loudnorm_input
+    identity = file_identity(regular_file(raw))
+    # Measure the exact selected mono window after resampling and source
+    # gain, but before integer quantization. No intermediate PCM file or
+    # additional disk reservation is needed. A one-second measurement
+    # floor avoids a false -inf report for a very short nonzero cue.
+    filters = ('aformat=sample_fmts=dbl,' + filters
+               + ',aformat=sample_fmts=dbl:channel_layouts=mono')
+    measurement = (filters + f',apad=whole_len={max(frame_count, sample_rate)},'
+                   'loudnorm=I=-18:TP=-1:LRA=11:print_format=json')
+    log = _run([ffmpeg, '-hide_banner', '-loglevel', 'info', '-nostats', '-xerror',
+                '-nostdin', '-protocol_whitelist', 'file', '-f', 'wav', '-i', raw,
+                '-af', measurement, '-f', 'null', '-'],
+               cancelled=cancelled, timeout=120, env=offline_environment(), return_stderr=True)
+    peak = parse_loudnorm_input(log.decode('utf-8', errors='replace'))['true_peak_dbfs']
+    if cancelled():
+        raise InterruptedError('Music generation cancelled before peak-safe conversion.')
+    if file_identity(regular_file(raw)) != identity:
+        raise RuntimeError('Neural music PCM changed during peak measurement.')
+    # Reduce only an overloaded window. The 0.2 dB engineering margin
+    # covers meter/PCM rounding; no loudness normalization or upgain.
+    if peak is not None and peak > -1.2:
+        reduction = 10 ** ((-1.2 - peak) / 20)
+        filters += f',volume={reduction:.17g}:precision=double'
+    return filters
+
+
 def _convert_music_chunk(raw, output, *, frame_count, sample_rate, gain, ffmpeg, cancelled,
                          skip_frames=0, allow_float32=False):
     from .ffmpeg import wav_info
@@ -955,31 +992,8 @@ def _convert_music_chunk(raw, output, *, frame_count, sample_rate, gain, ffmpeg,
     filters = (f'aresample={sample_rate},atrim=start_sample={skip_frames},asetpts=PTS-STARTPTS,'
                f'{volume},apad=whole_len={frame_count},atrim=end_sample={frame_count}')
     if floating:
-        from .jobs import file_identity
-        from .loudness_measurement import parse_loudnorm_input
-        identity = file_identity(regular_file(raw))
-        # Measure the exact selected mono window after resampling and source
-        # gain, but before integer quantization. No intermediate PCM file or
-        # additional disk reservation is needed. A one-second measurement
-        # floor avoids a false -inf report for a very short nonzero cue.
-        filters = ('aformat=sample_fmts=dbl,' + filters
-                   + ',aformat=sample_fmts=dbl:channel_layouts=mono')
-        measurement = (filters + f',apad=whole_len={max(frame_count, sample_rate)},'
-                       'loudnorm=I=-18:TP=-1:LRA=11:print_format=json')
-        log = _run([ffmpeg, '-hide_banner', '-loglevel', 'info', '-nostats', '-xerror',
-                    '-nostdin', '-protocol_whitelist', 'file', '-f', 'wav', '-i', raw,
-                    '-af', measurement, '-f', 'null', '-'],
-                   cancelled=cancelled, timeout=120, env=offline_environment(), return_stderr=True)
-        peak = parse_loudnorm_input(log.decode('utf-8', errors='replace'))['true_peak_dbfs']
-        if cancelled():
-            raise InterruptedError('Music generation cancelled before peak-safe conversion.')
-        if file_identity(regular_file(raw)) != identity:
-            raise RuntimeError('Neural music PCM changed during peak measurement.')
-        # Reduce only an overloaded window. The 0.2 dB engineering margin
-        # covers meter/PCM rounding; no loudness normalization or upgain.
-        if peak is not None and peak > -1.2:
-            reduction = 10 ** ((-1.2 - peak) / 20)
-            filters += f',volume={reduction:.17g}:precision=double'
+        filters = _guard_float_music_filters(raw, filters, frame_count=frame_count,
+            sample_rate=sample_rate, ffmpeg=ffmpeg, cancelled=cancelled)
     diagnostics = _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
           '-f', 'wav', '-i', raw, '-af', filters, '-ar', str(sample_rate), '-ac', '1',
           '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', output],
@@ -1540,6 +1554,7 @@ def _independent_resume_admission(output, *, duration, mood, tempo, seed, gain, 
             return 0, ()
         if engine == 'musicgen':
             if (recorded.get('musicgen_receipt_revision') != 3 or
+                    recorded.get('musicgen_float_peak_revision') != MUSICGEN_FLOAT_PEAK_REVISION or
                     (frames > 48000 * 25 and recorded.get('musicgen_context_revision') != 1)):
                 return 0, ()
             span = 48000 * 25
@@ -1672,6 +1687,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         # Old intermediates clipped decoder peaks before source attenuation.
         # Preserve their files, but do not reuse them under the float contract.
         settings['musicgen_receipt_revision'] = 3
+        # Pre-guard float chunks may have clipped at final PCM16 conversion.
+        settings['musicgen_float_peak_revision'] = MUSICGEN_FLOAT_PEAK_REVISION
         # Preserve short single-chunk identities; old multi-chunk contexts
         # were not bound to the exact accepted parent bytes.
         if frames > sample_rate * 25:
