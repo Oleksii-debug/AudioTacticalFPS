@@ -27,8 +27,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CLEANUP_RESERVE_SECONDS = 60
 # Exact original Windows collection; source/installed execution remains required.
 EXPECTED_PYTHON_FILES = 489
-EXPECTED_CASES = {'A': 7112, 'B': 121}
-EXPECTED_TOTAL = 7233
+EXPECTED_CASES = {'A': 7112, 'B': 126}
+EXPECTED_TOTAL = 7238
 MAX_TEXT_BYTES = 16 * 1024 * 1024
 WORKER_B = (
     'tests/audio/test_media_conversion.py',
