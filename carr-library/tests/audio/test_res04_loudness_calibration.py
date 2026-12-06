@@ -111,3 +111,60 @@ def test_calibrated_nonzero_loudness_range(tmp_path, binary, rate, ratio, channe
     loud_lufs = expected_peak + 10 * math.log10(channels / 2)
     assert loud_lufs - expected_lra + .5 < measured['integrated_lufs'] < loud_lufs - .5
     print(rate, ratio, channels, measured)
+
+
+@pytest.mark.parametrize('rate', [8000, 48000, 96000])
+@pytest.mark.parametrize('channels', [1, 2])
+def test_absolute_loudness_gate_retains_finite_peak(tmp_path, binary, rate, channels):
+    # The low-level tone is below the -70 LUFS absolute gate even in stereo.
+    # Its physical peak remains finite; silence and inaudibility are distinct.
+    for amplitude in (4, 32):
+        period = array('h', (round(amplitude * math.sin(2 * math.pi * 1000 * i / rate))
+                             for i in range(rate)))
+        values = array('h', (sample for v in period for sample in (v,) * channels)) * 4
+        measured, sample_peak = _measure(tmp_path / f'gate-{amplitude}.wav', binary, rate,
+                                         rate * 4, channels, values)
+        assert measured['true_peak_dbfs'] == pytest.approx(sample_peak, abs=1.5)
+        assert measured['loudness_range_lu'] == pytest.approx(0, abs=.10)
+        if amplitude == 4:
+            assert measured['integrated_lufs'] is None
+        else:
+            expected = 20 * math.log10(amplitude / 32768) + 10 * math.log10(channels / 2)
+            assert measured['integrated_lufs'] == pytest.approx(expected, abs=.60)
+        print(rate, channels, amplitude, measured)
+
+
+@pytest.mark.parametrize('rate', [8000, 48000, 96000])
+@pytest.mark.parametrize('channels', [1, 2])
+def test_relative_loudness_gate_excludes_quiet_sections(tmp_path, binary, rate, channels):
+    # A quiet plateau is above the absolute gate but 30 dB below the main tone.
+    # Compare against a separately measured stationary reference, not a raw
+    # average over all samples. Transition windows may contribute to the gate.
+    main = array('h', (round(8192 * math.sin(2 * math.pi * 1000 * i / rate))
+                       for i in range(rate)))
+    quiet = array('h', (round(v / 32) for v in main))
+    def seconds(period, count):
+        # Ramp programme edges so low-rate interpolation transients do not
+        # dominate the comparison of stationary peaks.
+        ramp = rate // 20
+        values = period * count
+        for i in range(ramp):
+            gain = i / ramp
+            values[i] = round(values[i] * gain)
+            values[-1-i] = round(values[-1-i] * gain)
+        return array('h', (sample for v in values for sample in (v,) * channels))
+    reference, _ = _measure(tmp_path / 'reference.wav', binary, rate, rate * 9,
+                            channels, seconds(main, 9))
+    low, _ = _measure(tmp_path / 'quiet.wav', binary, rate, rate * 9,
+                      channels, seconds(quiet, 9))
+    assert low['integrated_lufs'] is not None
+    assert reference['integrated_lufs'] - low['integrated_lufs'] == pytest.approx(20 * math.log10(32), abs=.15)
+    for name, prefix in [('quiet', seconds(quiet, 9)), ('silence', array('h', [0]) * (9 * rate * channels))]:
+        measured, _ = _measure(tmp_path / f'mixed-{name}.wav', binary, rate, rate * 18,
+                               channels, prefix + seconds(main, 9))
+        assert measured['integrated_lufs'] == pytest.approx(reference['integrated_lufs'], abs=.35)
+        assert measured['true_peak_dbfs'] == pytest.approx(reference['true_peak_dbfs'], abs=.10)
+        # Three-second LRA windows span the transition; allow that edge,
+        # but not a spurious 30 dB range from the excluded plateau.
+        assert measured['loudness_range_lu'] < 3.0
+        print(rate, channels, name, measured)
