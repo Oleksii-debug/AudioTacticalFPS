@@ -321,3 +321,66 @@ def test_segment_canonical_frame_mapping_survives_borrowed_player(tmp_path, nati
     with pytest.raises(ValueError):
         player.restore_configuration(replace(saved, segments=((.00013, 'First'),)))
     assert player.segments == saved.segments
+
+
+@pytest.mark.parametrize('frames', [3200, 8000, 16000])
+def test_reenqueued_replacement_does_not_inherit_navigation(tmp_path, native_player, frames):
+    player, state = native_player
+    path = recording(tmp_path / 'запис.wav')
+    player.play(path)
+    player.set_ab_loop(.2, .7)
+    player.set_segments([(0, 'First'), (.6, 'Last')])
+    player.stop()
+    replacement = tmp_path / 'replacement.wav'
+    with wave.open(str(replacement), 'wb') as stream:
+        stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(b'\x7b\x00' * frames)
+    replacement.replace(path)
+    player.enqueue([path])
+    assert player.play_index(1, device_id=3)
+    assert state['plays'][-1] == {
+        'path': path, 'start': 0, 'end': None, 'device_id': 3}
+    assert player.ab_loop is None and player.segments == ()
+    assert player.playlist_index == 1 and not player._repeat_armed
+    player.stop()
+
+
+@pytest.mark.parametrize('explicit_start', [None, .1])
+def test_reenqueued_same_identity_preserves_navigation_only_for_default_start(
+        tmp_path, native_player, explicit_start):
+    player, state = native_player
+    path = recording(tmp_path / 'запис.wav')
+    player.play(path)
+    player.set_ab_loop(.2, .7)
+    player.set_segments([(0, 'First'), (.6, 'Last')])
+    player.stop()
+    player.enqueue([path])
+    assert player.play_index(1, start_seconds=explicit_start)
+    if explicit_start is None:
+        assert player.ab_loop == (.2, .7)
+        assert player.segments == ((0, 'First'), (.6, 'Last'))
+        assert player._repeat_armed
+        assert state['plays'][-1]['start'] == .2
+        assert state['plays'][-1]['end'] == .7
+    else:
+        assert player.ab_loop is None and player.segments == ()
+        assert not player._repeat_armed
+        assert state['plays'][-1]['start'] == explicit_start
+        assert state['plays'][-1]['end'] is None
+    player.stop()
+
+
+def test_reenqueued_replacement_does_not_admit_old_queue_identity(tmp_path, native_player):
+    player, state = native_player
+    path = recording(tmp_path / 'запис.wav')
+    player.play(path)
+    player.set_ab_loop(.2, .7)
+    player.stop()
+    recording(tmp_path / 'replacement.wav').replace(path)
+    player.enqueue([path])
+    before = len(state['plays'])
+    with pytest.raises(ValueError, match='queued recording changed'):
+        player.play_index(0)
+    assert len(state['plays']) == before
+    assert player.playlist_index == 0 and player.ab_loop == (.2, .7)
+    player.stop()
