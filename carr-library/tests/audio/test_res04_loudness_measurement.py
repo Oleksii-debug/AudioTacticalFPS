@@ -155,3 +155,46 @@ def test_real_ffmpeg_metadata_does_not_change_measurements(tmp_path, codec, ext,
     assert reports[0] == reports[1]
     assert reports[1]['integrated_lufs'] != -18.01
     assert hashlib.sha256(tagged.read_bytes()).digest() == original
+
+
+@pytest.mark.parametrize('codec,ext', [
+    ('libmp3lame', 'mp3'), ('aac', 'm4a'),
+    ('libopus', 'opus'), ('libvorbis', 'ogg'),
+])
+@pytest.mark.parametrize('tag', [GOOD, 'First line\n' + REPORT,
+    'First line\r\n' + REPORT.replace('\n', '\r\n')])
+def test_encoded_metadata_does_not_replace_native_report(tmp_path, codec, ext, tag):
+    binary = shutil.which('ffmpeg')
+    if not binary:
+        pytest.skip('Requires actual FFmpeg')
+    # Encode the same deterministic PCM source twice, varying metadata only.
+    # Do not remux: an MP3 remux can change gapless presentation metadata.
+    reports = []
+    decoded = []
+    for name, metadata in [('clean', 'clean'), ('tagged', tag)]:
+        path = tmp_path / (name + '.' + ext)
+        subprocess.run([binary, '-v', 'error', '-f', 'lavfi', '-i',
+            'sine=frequency=997:sample_rate=48000:duration=2', '-c:a', codec,
+            '-metadata', 'title=' + metadata, str(path)], check=True)
+        original = hashlib.sha256(path.read_bytes()).digest()
+        pcm = subprocess.run([binary, '-v', 'error', '-i', str(path),
+            '-map', '0:a:0', '-f', 's16le', '-c:a', 'pcm_s16le', '-'],
+            capture_output=True, check=True).stdout
+        assert len(pcm) % 2 == 0
+        frames = len(pcm) // 2
+        if codec == 'aac':
+            # Native AAC decoder may expose the final padded packet.
+            assert 96000 <= frames <= 96000 + 1023
+        else:
+            assert frames == 96000
+        decoded.append((frames, hashlib.sha256(pcm).digest()))
+        run = subprocess.run([binary, '-hide_banner', '-nostdin', '-loglevel', 'info',
+            '-i', str(path), '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json',
+            '-f', 'null', '-'], capture_output=True, text=True, check=True)
+        if name == 'tagged':
+            assert GOOD in run.stderr, 'Metadata must reach FFmpeg diagnostics'
+        reports.append(parse_loudnorm_input(run.stderr))
+        assert hashlib.sha256(path.read_bytes()).digest() == original
+    assert decoded[0] == decoded[1]
+    assert reports[0] == reports[1]
+    assert reports[1]['integrated_lufs'] != -18.01
