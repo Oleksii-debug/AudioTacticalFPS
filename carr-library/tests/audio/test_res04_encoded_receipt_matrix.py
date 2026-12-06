@@ -307,3 +307,67 @@ def test_encoded_below_loudness_gate(tmp_path, ffmpeg, format, amplitude):
     assert not list(tmp_path.glob('.peak-guard-*'))
     assert not list(tmp_path.glob('.encode-*'))
     print(format, amplitude, report['integrated_lufs'], peak, decision['status'])
+
+
+@pytest.mark.parametrize('format', ('flac', 'mp3'))
+@pytest.mark.parametrize('action', ('unchanged', 'stop', 'replace', 'rewrite'))
+def test_encoded_measurement_final_stop_boundary(tmp_path, monkeypatch, ffmpeg, format, action):
+    """The last Stop callback must settle inside the verified measurement lease."""
+    from carr_library.audio import export_measurement, jobs
+
+    master = tmp_path / 'master.wav'
+    make_master(master, 48000, 48000)
+    source_hash = record(master)['sha256']
+    output = tmp_path / ('master.' + format)
+    encode_peak_guard(master, output, ffmpeg=ffmpeg, format=format)
+    original = output.read_bytes()
+    replacement = tmp_path / ('replacement.' + format)
+    replacement.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+    real_hash = export_measurement.sha256_file
+    state = {'hashed': False, 'callback': False, 'changed': False, 'blocked': False}
+
+    def hash_then_arm(*args, **kwargs):
+        digest = real_hash(*args, **kwargs)
+        state['hashed'] = True
+        return digest
+
+    def cancelled():
+        if not state['hashed'] or state['callback']:
+            return False
+        state['callback'] = True
+        if action == 'stop':
+            return True
+        if action in ('replace', 'rewrite'):
+            try:
+                if action == 'replace':
+                    os.replace(replacement, output)
+                else:
+                    mutate(output)
+                state['changed'] = True
+            except PermissionError:
+                # Native Windows leases can deny the mutation before it happens.
+                state['blocked'] = True
+        return False
+
+    monkeypatch.setattr(export_measurement, 'sha256_file', hash_then_arm)
+    if action == 'stop':
+        with pytest.raises(jobs.RenderCancelled):
+            export_measurement.measure_encoded_output(output, format=format, ffmpeg=ffmpeg,
+                                                      cancelled=cancelled)
+        assert output.read_bytes() == original
+    else:
+        report = None
+        try:
+            report = export_measurement.measure_encoded_output(output, format=format, ffmpeg=ffmpeg,
+                                                               cancelled=cancelled)
+        except RuntimeError as exc:
+            assert state['changed'] and 'changed' in str(exc).lower()
+        if state['changed']:
+            assert report is None, 'stale measurement returned after final callback changed audio'
+            assert output.read_bytes() != original
+        else:
+            assert action == 'unchanged' or state['blocked']
+            assert output.read_bytes() == original
+            assert report is not None and report['sha256'] == sha256(original).hexdigest()
+    assert state['hashed'] and state['callback']
+    assert record(master)['sha256'] == source_hash
