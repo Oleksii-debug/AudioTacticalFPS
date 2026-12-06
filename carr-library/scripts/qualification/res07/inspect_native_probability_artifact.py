@@ -226,6 +226,17 @@ def inspect_case(archive, replay, arithmetic, row):
     published = decode(score_raw)["metrics"]["der"]["result"]
     metrics = arithmetic["crosscheck"](arithmetic["rttm_intervals"](reference),
         arithmetic["rttm_intervals"](hypothesis), published)
+    # Retain the complete observed matrix for later fixed-protocol analysis
+    # without another artifact transfer or any further model execution.
+    chunk_size = 12288
+    total_chunks = (len(raw) + chunk_size - 1) // chunk_size
+    for index, offset in enumerate(range(0, len(raw), chunk_size)):
+        chunk = raw[offset:offset + chunk_size]
+        record("original_raw_matrix_chunk", case=name, chunk_index=index,
+               offset_bytes=offset, total_chunks=total_chunks, total_bytes=len(raw),
+               raw_sha256=digest(raw), raw_git_blob=git_blob(raw),
+               chunk_bytes=len(chunk), chunk_sha256=digest(chunk), chunk_git_blob=git_blob(chunk),
+               raw_f32le_base64=base64.b64encode(chunk).decode("ascii"))
     record("case_identity", case=name, original_report=report,
            original_frame_metadata=metadata,
            original_invocation=decode(read("native-invocation.json")),
