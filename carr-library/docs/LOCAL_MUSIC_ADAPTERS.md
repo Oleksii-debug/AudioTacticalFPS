@@ -390,3 +390,18 @@ overloaded windows may receive different reductions, and concatenation,
 mixing, fades, final encoding, and cross-window musical continuity require
 their own acceptance. The MusicGen conversion and integer routes are not
 changed by this narrow correction.
+
+
+## MusicGen float peak protection
+
+The MusicGen float worker path uses the same pre-PCM true-peak measurement and
+scalar attenuation as ACE-Step, while keeping MusicGen's existing gain-before-
+resample filter order and integer PCM route. Direct MusicGen checkpoint admission
+binds its own peak-safety revision; older checkpoints remain on disk but cannot
+be credited for a new guarded run. Continuation consumes the accepted parent PCM.
+An independent FFmpeg 7.1.5 probe on ten synthetic materials reproduced clipping
+in the former MusicGen conversion and verified the candidate DSP chain (zero
+PCM rails, at most -1 dBTP on non-silent output, quiet inputs unchanged within
+2 PCM units). This is not a real MusicGen model run. Native source CI, actual
+model replay, musical continuity, final mix headroom, listening and NVDA are
+separate gates. The MusicGen noncommercial rights restriction is unchanged.
