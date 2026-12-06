@@ -1,0 +1,28 @@
+name: RES-09 paired Hy-MT3 controller source contracts
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - 'carr-library/docs/acceptance/res09-hymt3-paired-20261206/**'
+      - '.github/workflows/res09-hymt3-paired-source.yml'
+permissions:
+  contents: read
+jobs:
+  contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Run offline controller contracts
+        working-directory: carr-library/docs/acceptance/res09-hymt3-paired-20261206
+        run: python -B -m unittest -v test_paired_hymt3
