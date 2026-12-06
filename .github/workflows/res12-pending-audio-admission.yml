@@ -5,6 +5,10 @@ on:
     branches: ['resonance/cloud-handoff', 'resonance/res15-*']
     paths:
       - 'carr-library/src/carr_library/audio/jobs.py'
+      - 'carr-library/src/carr_library/operations/facade.py'
+      - 'carr-library/tests/operations/test_res12_dashboard_scope_settlement.py'
+      - 'carr-library/tests/audio/test_res12_project_lock_admission.py'
+      - 'carr-library/tests/audio/test_res12_project_lock_native_portable.py'
       - 'carr-library/src/carr_library/pending_backup.py'
       - 'carr-library/src/carr_library/native_file_metadata.py'
       - 'carr-library/tests/audio/test_res12_immutable_receipt_readback.py'
@@ -91,3 +95,12 @@ jobs:
             tests/audio/test_res12_chunk_recovery.py \
             tests/audio/test_res12_uncertain_receipt.py \
             tests/audio/test_res12_cache_receipt_create_only.py
+      - name: Require offline dashboard settlement and native lock contention
+        run: |
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/operations/test_res12_dashboard_scope_settlement.py \
+            tests/audio/test_res12_project_lock_native_portable.py
+      - name: Require POSIX descriptor replacement fault injection
+        if: runner.os == 'Linux'
+        run: |
+          python -B scripts/ci_check.py tests/audio/test_res12_project_lock_admission.py
