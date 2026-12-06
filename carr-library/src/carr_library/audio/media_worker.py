@@ -340,10 +340,10 @@ def _check_riff_wave_data_extent(stream, end, byteorder, *, cancelled):
         if stream.tell() == end:
             return  # No data chunk: leave format admission to the decoder.
         if end - stream.tell() < 8:
-            raise AudioError('Local audio worker failed: truncated WAVE chunk header.')
+            return  # No complete data header; keep existing decoder admission.
         header = stream.read(8)
         if len(header) != 8:
-            raise AudioError('Local audio worker failed: truncated WAVE chunk header.')
+            return
         name, size = header[:4], int.from_bytes(header[4:], byteorder)
         if name == b'data' and size in (0, 0xffffffff):
             return
