@@ -845,14 +845,14 @@ def test_res11_ris_still_refuses_oversized_field(tag, wrapped):
         academic._parse_import(data, 'ris')
 
 
-@pytest.mark.parametrize('body', [' ' * 100001, '1' * 100000 + '.'])
+@pytest.mark.parametrize('body', [' ' * 100001, '1' * 100000 + '.'], ids=['blank', 'numbered'])
 def test_res11_ris_unframed_line_limit_unchanged(body):
     data = (body + '\nTY  - BOOK\nTI  - Study\nER  -\n').encode()
     with pytest.raises(ValueError, match='RIS line or line-count limit exceeded'):
         academic._parse_import(data, 'ris')
 
 
-@pytest.mark.parametrize('body', ['ї' * 100000, '\n' + 'ї' * 99999])
+@pytest.mark.parametrize('body', ['ї' * 100000, '\n' + 'ї' * 99999], ids=['single', 'wrapped'])
 def test_res11_ris_export_roundtrip_at_field_limit(library, body):
     original = library.create(title='Boundary', abstract=body, notes=body)
     exported = library.export((original.id,), format='ris', include_notes=True)
