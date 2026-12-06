@@ -1,0 +1,38 @@
+{
+  "actual_child_argv_isolated": true,
+  "actual_child_environment_architecture_keys": [],
+  "actual_children": "2 child processes started and returned exit1 before ctypes.CDLL or model creation",
+  "actual_parent_cpu_preflight": "PASSED_BEFORE_CHILD_LAUNCH",
+  "call_chain": "platform.machine() -> uname().machine -> Windows _get_machine_win32()",
+  "fix": "Forward these two existing parent environment values if present; never synthesize an architecture; retain CPU, AVX, pointer width and model guards",
+  "functions": [
+    {
+      "first_line": 722,
+      "last_line": 732,
+      "name": "_get_machine_win32",
+      "sha256": "ba34f59f5ab90f68b9794ea7968a8d9aee92366b679d92d73b468e14670b0571"
+    },
+    {
+      "first_line": 825,
+      "last_line": 910,
+      "name": "uname",
+      "sha256": "72a0d3e92163ac7db44195ca0885bdc6b5ae0848911c4eab8061c970a90b1158"
+    },
+    {
+      "first_line": 951,
+      "last_line": 958,
+      "name": "machine",
+      "sha256": "fa1245b9985210bf0ce3988b7e9d84466cfd3108c00a268857e72a4d7bb38b80"
+    }
+  ],
+  "lookup_order": [
+    "PROCESSOR_ARCHITEW6432",
+    "PROCESSOR_ARCHITECTURE"
+  ],
+  "missing_result": "",
+  "schema": "res07-primary-platform-finding/1",
+  "source_bytes": 42273,
+  "source_git_blob": "9b9d88bf584433a232a9d81e47e4c799c805ebb8",
+  "source_sha256": "4a3cc68ba7354f8d5cc28c55315a7d77b77dcdbbaa3a092572a636b5fb5b6938",
+  "url": "https://github.com/python/cpython/blob/v3.11.9/Lib/platform.py"
+}

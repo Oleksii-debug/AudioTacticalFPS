@@ -329,7 +329,9 @@ class ProbabilityRunnerContracts(unittest.TestCase):
 
     def test_actual_child_host_firewall_owned_budget_and_sanitized_invocation(self):
         with mock.patch.dict(subject.os.environ, {"NEMO_SPEECH_DIAR_PRESET": "wrong",
-                                                 "UNRELATED_PRIVATE_VALUE": "unrelated"}):
+                                                 "UNRELATED_PRIVATE_VALUE": "unrelated",
+                                                 "PROCESSOR_ARCHITECTURE": "AMD64",
+                                                 "PROCESSOR_ARCHITEW6432": "AMD64"}):
             report = self.run_case()
         args, kwargs = self.call
         self.assertEqual(args[1:3], ["-I", "-B"])
@@ -340,6 +342,8 @@ class ProbabilityRunnerContracts(unittest.TestCase):
         self.assertEqual(kwargs["watch"], (kwargs["cwd"],))
         self.assertNotIn("NEMO_SPEECH_DIAR_PRESET", kwargs["env"])
         self.assertNotIn("UNRELATED_PRIVATE_VALUE", kwargs["env"])
+        self.assertEqual(kwargs["env"].get("PROCESSOR_ARCHITECTURE"), "AMD64")
+        self.assertEqual(kwargs["env"].get("PROCESSOR_ARCHITEW6432"), "AMD64")
         self.assertEqual(kwargs["env"]["OMP_NUM_THREADS"], "2")
         self.assertEqual(self.observe_firewall.call_count, 2)
         for call in self.observe_firewall.call_args_list:

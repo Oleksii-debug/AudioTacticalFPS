@@ -453,7 +453,8 @@ def qualify(work, evidence, manifest_sha256, source_commit, profile, firewall_ru
         run_dir.mkdir()
         (run_dir / "cache").mkdir()
         env = {k: v for k, v in os.environ.items()
-               if k.upper() in ("SYSTEMROOT", "WINDIR", "COMSPEC", "TEMP", "TMP", "NUMBER_OF_PROCESSORS")}
+               if k.upper() in ("SYSTEMROOT", "WINDIR", "COMSPEC", "TEMP", "TMP", "NUMBER_OF_PROCESSORS",
+                                "PROCESSOR_ARCHITECTURE", "PROCESSOR_ARCHITEW6432")}
         env.update(PATH=str((work / "pack" / DLL_RELATIVE).parent),
             NEMO_SPEECH_MODEL_DIR=str(run_dir / "cache"), HF_HUB_OFFLINE="1",
             HF_HUB_DISABLE_TELEMETRY="1", DO_NOT_TRACK="1", OMP_NUM_THREADS="2",
