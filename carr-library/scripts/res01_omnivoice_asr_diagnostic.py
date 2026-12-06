@@ -1,0 +1,193 @@
+"""Diagnostic-only synthetic OmniVoice/ASR comparison. No human audio or app release."""
+import argparse
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import wave
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    result = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(result)
+    return result
+
+BASE = load("res01_existing_public_asr", ROOT / "scripts/public_windows_asr_probe.py")
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def target(args):
+    report = {"status": "RUNNING", "observations": []}
+    try:
+        require(sys.platform == "win32" and sys.version_info[:3] == (3, 11, 18),
+                "Use the existing pinned Windows ASR interpreter.")
+        def audit(event, _args):
+            if event in {"socket.connect", "socket.connect_ex", "socket.getaddrinfo",
+                         "socket.bind", "socket.sendto", "urllib.Request", "http.client.connect"}:
+                raise PermissionError("Independent ASR diagnostic requires local files.")
+        sys.addaudithook(audit)
+        import faster_whisper
+        BASE.require_bundled_native_modules(report, Path(sys.executable).parent, phase="after_import")
+        cases = json.loads(args.cases.read_text(encoding="utf-8"))
+        require([c["id"] for c in cases] == ["reference-en", "clone-en", "clone-uk"], "Unexpected case matrix.")
+        model = faster_whisper.WhisperModel(str(args.model), device="cpu", compute_type="int8",
+                                          cpu_threads=2, num_workers=1, local_files_only=True)
+        for case in cases:
+            audio = Path(case["audio"])
+            require(audio.parent == args.cases.parent and BASE.sha(audio) == case["audio_sha256"],
+                    "Synthetic input changed.")
+            started = time.monotonic()
+            generated, info = model.transcribe(str(audio), language=case["language"], task="transcribe",
+                beam_size=5, vad_filter=False, condition_on_previous_text=False)
+            segments = [{"start": s.start, "end": s.end, "text": s.text} for s in generated]
+            transcript = " ".join(s["text"].strip() for s in segments).strip()
+            require(BASE.sha(audio) == case["audio_sha256"], "ASR changed input bytes.")
+            report["observations"].append({"id": case["id"], "language": case["language"],
+                "detected_language": info.language, "duration": info.duration,
+                "reference": case["reference"], "transcript": transcript, "segments": segments,
+                "audio_sha256": case["audio_sha256"], "elapsed_seconds": time.monotonic() - started})
+            BASE.write_json(args.report, report)
+        BASE.require_bundled_native_modules(report, Path(sys.executable).parent, phase="after_inference")
+        report["status"] = "PASS"
+    except BaseException as error:
+        report.update(status="FAIL", error_type=type(error).__name__, error=str(error))
+        BASE.write_json(args.report, report)
+        raise
+    BASE.write_json(args.report, report)
+
+def host():
+    import shutil
+    sys.path.insert(0, str(ROOT / "src"))
+    from carr_library.audio.model_manifest import offline_environment
+    from carr_library.transcription_quality import review_recognized_words, review_recognized_characters
+    probe = load("res01_existing_omni_acceptance", ROOT / "scripts/res01_omnivoice_acceptance.py")
+    root = Path(os.environ["RUNNER_TEMP"]) / "res01-public-gguf"
+    output = root / "synthetic-scene"
+    evidence = root / "evidence"
+    report_path = evidence / "independent-asr.json"
+    report = {"status": "RUNNING", "scope": "public synthetic SAPI reference and two local OmniVoice lines",
+              "listening_quality": "NOT_RUN", "speaker_similarity": "NOT_RUN", "NVDA": "NOT_RUN",
+              "long_scene_asr": "NOT_RUN", "native_network_isolation": "NOT_RUN",
+              "supplied_private_asr_worker": "NOT_RUN", "commercial_clearance": "NOT_RUN"}
+    try:
+        source = probe.clean_source(ROOT.parent)
+        receipt_path = output / "acceptance.json"
+        receipt = probe.read_json(receipt_path)
+        receipt_sha = BASE.sha(receipt_path)
+        require(receipt["source_sha"] == source and receipt["status"] == "PASS"
+                and receipt["rendered_languages"] == ["en", "uk"] and not receipt["extended"],
+                "Wrong or incomplete synthesis receipt.")
+        metrics = receipt["signal_diagnostics"]
+        hashes = {"timeline.json": metrics["timeline_sha256"],
+                  "stem-001.wav": metrics["dry_stem"]["sha256"],
+                  "master.wav": metrics["master"]["sha256"]}
+        matching = [p.parent for p in (output / "scene/renders").glob("*/complete.json")
+                    if all((p.parent / name).is_file() and BASE.sha(p.parent / name) == pin
+                           for name, pin in hashes.items())]
+        require(len(matching) == 1, "Could not uniquely identify the final edited render.")
+        render = matching[0]
+        timeline = probe.read_json(render / "timeline.json")
+        expected = [probe.CASES["en"][0], probe.CASES["uk"][1]]
+        lines = timeline["lines"]
+        require(timeline["sample_rate"] == 24000 and [r["text"] for r in lines] == expected
+                and len(lines) == 2, "Unexpected edited dialogue text.")
+        cases_dir = root / "asr-cases"
+        cases_dir.mkdir()
+        original = root / "synthetic.wav"
+        transcript = root / "synthetic.txt"
+        require(BASE.sha(original) == receipt["reference_sha256"]
+                and BASE.sha(transcript) == receipt["reference_transcript_sha256"],
+                "Original synthetic fixture changed.")
+        control = cases_dir / "reference-en.wav"
+        shutil.copyfile(original, control)
+        cases = [{"id": "reference-en", "language": "en", "audio": str(control),
+                  "audio_sha256": BASE.sha(control), "reference": transcript.read_text(encoding="utf-8")}]
+        with wave.open(str(render / "stem-001.wav"), "rb") as wav:
+            require((wav.getframerate(), wav.getnchannels(), wav.getsampwidth(), wav.getnframes())
+                    == (24000, 2, 2, receipt["frames"]), "Wrong dry stem geometry.")
+            cursor = 0
+            for line, language, metric in zip(lines, ["en", "uk"], metrics["dry_stem"]["lines"]):
+                start, end = line["start_frame"], line["end_frame"]
+                require(start == cursor < end <= receipt["frames"]
+                        and (start, end) == (metric["start_frame"], metric["end_frame"]),
+                        "Invalid dialogue boundaries.")
+                wav.setpos(start)
+                raw = wav.readframes(end - start)
+                require(len(raw) == (end - start) * 4, "Truncated PCM interval.")
+                sample = cases_dir / ("clone-" + language + ".wav")
+                with wave.open(str(sample), "wb") as out:
+                    out.setparams((2, 2, 24000, 0, "NONE", "not compressed"))
+                    out.writeframes(raw)
+                cases.append({"id": "clone-" + language, "language": language,
+                              "audio": str(sample), "audio_sha256": BASE.sha(sample),
+                              "reference": line["text"]})
+                cursor = end
+            require(cursor == receipt["frames"], "Unassigned PCM.")
+        case_file = cases_dir / "cases.json"
+        BASE.write_json(case_file, cases)
+        work, private_evidence = root / "asr-work", root / "asr-private-evidence"
+        BASE.host_probe(argparse.Namespace(work_dir=work, evidence_dir=private_evidence,
+                                         source_commit=source, imports_only=True))
+        preparation = json.loads((private_evidence / "summary.json").read_text(encoding="utf-8"))
+        require(preparation["status"] == "PASS" and preparation["source_commit"] == source,
+                "Existing pinned ASR runtime preparation did not pass.")
+        runtime = work / "extracted/python"
+        before = BASE.inventory(runtime)
+        model = work / "faster-whisper-small"
+        model.mkdir()
+        for name, (size, checksum) in BASE.MODEL_FILES.items():
+            BASE.download(f"https://huggingface.co/{BASE.MODEL_REPOSITORY}/resolve/{BASE.MODEL_REVISION}/{name}",
+                          model / name, checksum, size)
+        child_report = cases_dir / "observations.json"
+        environment = offline_environment()
+        for key in list(environment):
+            if key.upper().startswith(("PYTHON", "PIP_", "UV_", "CONDA", "VIRTUAL_ENV")):
+                environment.pop(key, None)
+        environment.update(OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", PYTHONUTF8="1")
+        subprocess.run([str(runtime / "python.exe"), "-B", "-I", str(Path(__file__).resolve()),
+                        "--target", "--cases", str(case_file), "--model", str(model),
+                        "--report", str(child_report)], cwd=cases_dir, env=environment, timeout=600, check=True)
+        observed = json.loads(child_report.read_text(encoding="utf-8"))
+        require(observed["status"] == "PASS" and observed["loaded_vc_or_openmp_all_bundled"] is True
+                and len(observed["observations"]) == 3, "Incomplete ASR observations.")
+        scored = []
+        for case, row in zip(cases, observed["observations"]):
+            require(all(row[k] == case[k] for k in ("id", "language", "reference", "audio_sha256"))
+                    and BASE.sha(Path(case["audio"])) == case["audio_sha256"], "Case identity changed.")
+            scored.append({**row, "word_review": review_recognized_words(row["reference"], row["transcript"]),
+                           "character_review": review_recognized_characters(row["reference"], row["transcript"])})
+        require(BASE.inventory(runtime) == before
+                and all(BASE.sha(model / name) == checksum for name, (_, checksum) in BASE.MODEL_FILES.items())
+                and all(BASE.sha(render / name) == pin for name, pin in hashes.items())
+                and BASE.sha(receipt_path) == receipt_sha
+                and BASE.sha(original) == receipt["reference_sha256"]
+                and BASE.sha(transcript) == receipt["reference_transcript_sha256"]
+                and probe.clean_source(ROOT.parent) == source, "Qualification inputs or runtime changed.")
+        report.update(status="PASS", source_sha=source, synthesis_receipt_sha256=receipt_sha,
+                      render_hashes=hashes, model_repository=BASE.MODEL_REPOSITORY,
+                      model_revision=BASE.MODEL_REVISION, model_hashes={k:v[1] for k,v in BASE.MODEL_FILES.items()},
+                      model_license="MIT", dependency_lock_sha256=preparation["dependency_lock_sha256"],
+                      quality_scorer_sha256=BASE.sha(ROOT / "src/carr_library/transcription_quality.py"),
+                      runtime_unchanged="PASS", observations=scored, quality_threshold="NOT_SET",
+                      interpretation="Independent ASR proxy for intelligibility; not human listening or speaker identity.")
+    except BaseException as error:
+        report.update(status="FAIL", error_type=type(error).__name__, error=str(error))
+        BASE.write_json(report_path, report)
+        raise
+    BASE.write_json(report_path, report)
+    print("INDEPENDENT_ASR_OBSERVATIONS_PASS", len(scored))
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--target", action="store_true")
+    for flag in ("cases", "model", "report"):
+        parser.add_argument("--" + flag, type=Path)
+    args = parser.parse_args()
+    target(args) if args.target else host()
