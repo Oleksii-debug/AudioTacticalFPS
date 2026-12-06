@@ -1,0 +1,173 @@
+name: Receive existing owner originals and render consumer controls
+
+on:
+  push:
+    branches:
+      - ops/resonance-owner-original-transport-8d01-20261206
+    paths:
+      - .github/workflows/resonance-owner-original-transport.yml
+      - docs/release/evidence/2026-12-06-owner-original-transport/receive_and_render.py
+      - docs/release/evidence/2026-12-06-owner-original-transport/bindings.json
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: resonance-owner-original-transport-8d01-20261206
+  cancel-in-progress: false
+
+jobs:
+  receive-existing-originals:
+    name: Existing original11 admission and unchanged consumer renderer
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/resonance-owner-original-transport-8d01-20261206' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      TRANSPORT_BINDINGS_SHA256: 'cb90d31d0c83b9dc89e3120cbc918fd795f9d5b977e92a2bebf4b1820324d521'
+      TRANSPORT_ADAPTER_SHA256: 'cd75449e043cd6dbb5236386f5cb3b5db188e42827f7933ea8b13829ffe9a12a'
+      TRANSPORT_WORK: ${{ runner.temp }}/owner-original-transport
+      TRANSPORT_ASSETS: ${{ github.workspace }}/transport-assets
+      TRANSPORT_ADAPTER: ${{ github.workspace }}/transport-control/docs/release/evidence/2026-12-06-owner-original-transport/receive_and_render.py
+      TRANSPORT_BINDINGS: ${{ github.workspace }}/transport-control/docs/release/evidence/2026-12-06-owner-original-transport/bindings.json
+    steps:
+      - name: Check out only this reviewed transport control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: transport-control
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .github/workflows/resonance-owner-original-transport.yml
+            docs/release/evidence/2026-12-06-owner-original-transport/receive_and_render.py
+            docs/release/evidence/2026-12-06-owner-original-transport/bindings.json
+      - name: Read unchanged original receiver 2031
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ed5e6e6893699884d7586b4b7081d2e408d7fb28
+          path: transport-assets/receiver
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: carr-library/docs/acceptance/current-owner-original-receiver-preparation-20261205/held-8580/admit_originals.py
+      - name: Read unchanged renderer 518
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e456accee1dce2677362585468f1e0cbee9eda66
+          path: transport-assets/renderer
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: docs/release/evidence/2026-12-05-owner-successor-freezer/prepare_consumer_binding.py
+      - name: Read exact unchanged c91 and 443 templates
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: cc0d1a5f9b6eabd77e519c870164fdc23b641a28
+          path: transport-assets/templates
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .github/scripts/admit_owner_nvda_wheel.py
+            .github/workflows/resonance-owner-wheel-nvda.yml
+      - name: Read full exact owner and source parent for unchanged wheel comparison
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8d01ab3db8bfbec253ab4d293ee15433567a4798
+          path: transport-assets/owner
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Use exact transport interpreter
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+          architecture: x64
+      - name: Stage pinned unchanged programs and literal existing helper location
+        id: prepare
+        run: |
+          sudo install -d -m 0700 -o "$(id -u)" -g "$(id -g)" /workspace/scratch/40ce2d5a1198/nvda-loopback-consumer-preparation/control/.github/scripts
+          python -I -B "$TRANSPORT_ADAPTER" prepare \
+            --work "$TRANSPORT_WORK" --assets "$TRANSPORT_ASSETS" \
+            --bindings "$TRANSPORT_BINDINGS" --bindings-sha256 "$TRANSPORT_BINDINGS_SHA256" \
+            --adapter-sha256 "$TRANSPORT_ADAPTER_SHA256"
+      - name: Install only the wheel reader dependency from the exact existing lock
+        run: |
+          python -I -B -m pip install --require-hashes --no-deps --only-binary=:all: \
+            -r "$TRANSPORT_WORK/private/packaging.lock" \
+            > "$TRANSPORT_WORK/private/packaging-install-stdout.log" \
+            2> "$TRANSPORT_WORK/private/packaging-install-stderr.log"
+      - name: Receive original API bytes only after exact core success
+        env:
+          ACTIONS_READ_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B "$TRANSPORT_ADAPTER" api \
+            --work "$TRANSPORT_WORK" --assets "$TRANSPORT_ASSETS" \
+            --bindings "$TRANSPORT_BINDINGS" --bindings-sha256 "$TRANSPORT_BINDINGS_SHA256" \
+            --adapter-sha256 "$TRANSPORT_ADAPTER_SHA256"
+      - name: Transport the exact already-created first-freeze archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: '15979629223'
+          github-token: ${{ github.token }}
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: '47630913059'
+          path: ${{ runner.temp }}/owner-original-transport/private/preparation-download
+          digest-mismatch: error
+          skip-decompress: true
+      - name: Read the original proof and freeze and invoke unchanged metadata admission
+        id: admit
+        run: |
+          python -I -B "$TRANSPORT_ADAPTER" admit-preparation \
+            --work "$TRANSPORT_WORK" --assets "$TRANSPORT_ASSETS" \
+            --bindings "$TRANSPORT_BINDINGS" --bindings-sha256 "$TRANSPORT_BINDINGS_SHA256" \
+            --adapter-sha256 "$TRANSPORT_ADAPTER_SHA256"
+      - name: Transport only the admitted original owner evidence archive
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ steps.admit.outputs.owner_artifact_id }}
+          github-token: ${{ github.token }}
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: '47633167320'
+          path: ${{ runner.temp }}/owner-original-transport/private/owner-download
+          digest-mismatch: error
+          skip-decompress: true
+      - name: Invoke unchanged original11 wheel admission and binding-only renderer
+        id: finish
+        run: |
+          python -I -B "$TRANSPORT_ADAPTER" finish \
+            --work "$TRANSPORT_WORK" --assets "$TRANSPORT_ASSETS" \
+            --bindings "$TRANSPORT_BINDINGS" --bindings-sha256 "$TRANSPORT_BINDINGS_SHA256" \
+            --adapter-sha256 "$TRANSPORT_ADAPTER_SHA256"
+      - name: Manifest the retained originals and any actual receiving failure
+        id: seal
+        if: always() && steps.prepare.outcome == 'success'
+        run: |
+          python -I -B "$TRANSPORT_ADAPTER" seal \
+            --work "$TRANSPORT_WORK" --assets "$TRANSPORT_ASSETS" \
+            --bindings "$TRANSPORT_BINDINGS" --bindings-sha256 "$TRANSPORT_BINDINGS_SHA256" \
+            --adapter-sha256 "$TRANSPORT_ADAPTER_SHA256"
+      - name: Retain original archives metadata and receipts without printing their contents
+        id: retain
+        if: always() && steps.seal.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-owner-original-transport-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/owner-original-transport/private/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 30
+          compression-level: 0
+      - name: Emit only two admitted public consumer control postimages
+        if: success() && steps.finish.outcome == 'success' && steps.retain.outcome == 'success'
+        env:
+          RETAINED_ARTIFACT_ID: ${{ steps.retain.outputs.artifact-id }}
+          RETAINED_ARTIFACT_DIGEST: ${{ steps.retain.outputs.artifact-digest }}
+        run: |
+          python -I -B "$TRANSPORT_ADAPTER" emit \
+            --work "$TRANSPORT_WORK" --assets "$TRANSPORT_ASSETS" \
+            --bindings "$TRANSPORT_BINDINGS" --bindings-sha256 "$TRANSPORT_BINDINGS_SHA256" \
+            --adapter-sha256 "$TRANSPORT_ADAPTER_SHA256"
