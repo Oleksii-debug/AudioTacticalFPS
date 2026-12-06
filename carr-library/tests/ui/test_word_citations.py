@@ -683,19 +683,18 @@ def test_res13_word_failed_construction_releases_only_owned_window(
         if destroy_failure:
             raise OSError('synthetic cleanup failure')
         window.destroyed = True
-    monkeypatch.setattr(Control, point, fail)
-    monkeypatch.setattr(Control, 'Destroy', destroy)
-    with pytest.raises(RuntimeError) as caught:
-        ui.create_word_citation_dialog(None, form.workbench, form.preview,
-            executor=form.executor, guard=form.guard)
+    with monkeypatch.context() as patch:
+        patch.setattr(Control, point, fail)
+        patch.setattr(Control, 'Destroy', destroy)
+        with pytest.raises(RuntimeError) as caught:
+            ui.create_word_citation_dialog(None, form.workbench, form.preview,
+                executor=form.executor, guard=form.guard)
     assert caught.value is original_error
     assert len(destroyed) == 1
     assert destroyed[0] is not form.dialog
     assert not destroyed[0].alive
     assert not form.executor.shutdown.called
     assert form.calls == [] and form.approved == []
-    # Restore GetId before the fixture sends its owner-destroy event.
-    monkeypatch.undo()
 
 
 @pytest.mark.parametrize('first', ['accept', 'close'])
