@@ -724,6 +724,8 @@ def create_ocr_dialog(parent, initial=None, *, preset_root=None):
             self.pages.AddPage(self.create_pack_page(self.pages), self._t('Offline packs'))
             outer.Add(self.pages, 1, wx.EXPAND | wx.ALL, 8)
             layout = outer
+            layout.Add(wx.StaticText(self, label=self._t('OCR model status and validation')),
+                       0, wx.LEFT | wx.RIGHT, 8)
             self.status = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 90))
             self.status.SetName(self._t('OCR model status and validation'))
             layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
