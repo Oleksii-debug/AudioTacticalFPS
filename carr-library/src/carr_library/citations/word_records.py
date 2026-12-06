@@ -10,7 +10,7 @@ import json
 import re
 from xml.etree import ElementTree as ET
 
-from .anchors import Locator
+from .anchors import Locator, _is_noncharacter
 from .csl import _LABELS
 
 NAMESPACE = 'urn:resonance:word-citations:1'
@@ -67,6 +67,11 @@ def verified_page_locator(value):
     # The placeholder physical index never leaves this validation call.
     try:
         Locator('physical_page', 1, value, True)
+        # Passive Word page fields require a display-safe label. Historical
+        # dossier locators may contain a real base plus reserved values and
+        # are transported losslessly by the existing JSON-string encoding.
+        if any(_is_noncharacter(ch) for ch in value):
+            raise ValueError('noncharacter in Word page locator')
     except ValueError as error:
         raise ValueError('Invalid verified page locator.') from error
 
