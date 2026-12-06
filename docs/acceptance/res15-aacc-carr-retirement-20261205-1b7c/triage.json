@@ -1,0 +1,140 @@
+{
+  "schema": "resonance.aacc-carr-planning-handler-triage/1",
+  "scope": "Read-only triage of one already completed original Linux job; no reproduction or new product acceptance.",
+  "source_commit": "aaccdd5f63ea6331143737bdf7e7168035bfd9b9",
+  "run_id": 47578124931,
+  "job_id": 145856118853,
+  "job_name": "Linux / portable shared state and process boundaries",
+  "job_conclusion": "failure",
+  "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47578124931/job/145856118853",
+  "original_log": {
+    "path": "old-linux-job-145856118853.log",
+    "bytes": 1902767,
+    "sha256": "28cd421912b50501a2a7248a968b9f7ffb5c95c418aab1b591f762f758002b03",
+    "encoding": "UTF-8",
+    "initial_bom_retained": true,
+    "line_endings": "LF",
+    "lines": 12852,
+    "preservation": "Exact previously retained GitHub connector job-log text, UTF-8 encoded without newline normalization; no API reread and no Actions artifact download."
+  },
+  "failure": {
+    "step_number": 7,
+    "step_name": "Require portable publication, recovery and resource contracts",
+    "driver": "python scripts/ci_check.py --jobs 3",
+    "whole_modules_completed": 234,
+    "whole_modules_accepted": 233,
+    "whole_modules_rejected": 1,
+    "module": "tests/assistant/test_planning_handlers.py",
+    "module_passed": 40,
+    "module_failed": 2,
+    "module_skipped": 0,
+    "pytest_exit": 1,
+    "classification": "Two actual review-message assertions failed; original evidence does not show dependency, provisioning, timeout or cancellation failure.",
+    "expected_review_substring": "changed before",
+    "actual_review_text": "Settings changed for the next model proposal. The existing draft was not changed. Request a new proposal to apply these choices; Preview uses the current editable plan.",
+    "cases": [
+      {
+        "id": "tests/assistant/test_planning_handlers.py::test_selection_changed_during_confirmation_cannot_use_old_approval",
+        "assertion_line": 615,
+        "original_log_failure_line": 10859,
+        "assertion": "assert 'changed before' in e.controls['review'].GetValue()",
+        "preceding_assertion_passed": "not e.calls and not e.executor.pending and not e.controls['run'].enabled",
+        "following_assertions_not_reached": [
+          "draft_settings_summary contains uk",
+          "AssistantService(e.app).jobs() == ()"
+        ]
+      },
+      {
+        "id": "tests/assistant/test_planning_handlers.py::test_same_length_narration_edit_during_confirmation_invalidates_approval",
+        "assertion_line": 865,
+        "original_log_failure_line": 10868,
+        "assertion": "assert 'changed before' in e.controls['review'].GetValue()",
+        "preceding_assertion_passed": "e.controls['draft_settings_summary'].GetValue() == old_summary",
+        "following_assertions_not_reached": [
+          "not e.calls and not e.executor.pending and not e.controls['run'].enabled",
+          "AssistantService(e.app).jobs() == ()"
+        ]
+      }
+    ],
+    "later_job_steps": {
+      "8": "skipped",
+      "9": "skipped",
+      "10": "success"
+    }
+  },
+  "current_source_applicability": {
+    "compared_source": "f9217cfcffeeb334183ad1d571b83bb01010f947",
+    "comparison_base": "aaccdd5f63ea6331143737bdf7e7168035bfd9b9",
+    "only_changed_paths": [
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "blob": "31dc0af937c946d2cca84ba129e4897b1713968d"
+      },
+      {
+        "path": "carr-library/scripts/res15_check_junit.py",
+        "blob": "9149f1ea4542011f6c88b9afdc6773b20f81279b"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_res15_strict_lifecycle.py",
+        "blob": "5dee552dac1e266b32a8e8f3550823ef9ff046eb"
+      }
+    ],
+    "planning_test": {
+      "path": "carr-library/tests/assistant/test_planning_handlers.py",
+      "blob": "3178c8149f24cc820848ac0f3f77220a18de8056",
+      "unchanged": true
+    },
+    "runtime": {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "blob": "ca73769b5992c9a229a0fbd28539e0df3173c250",
+      "unchanged": true
+    },
+    "conclusion": "Strict-policy receiving did not change these test/runtime inputs; no result for the later f921 CARR is inferred."
+  },
+  "owner_ordinary_selection": {
+    "owner_commit": "8580ef4f88265cb3aacd7cfb6c2384ef59adc15b",
+    "workflow_path": ".github/workflows/resonance-owner-install.yml",
+    "workflow_blob": "50c3ebcc3ca39759a23c6c207dba353cb84800de",
+    "workflow_bytes": 93906,
+    "workflow_sha256": "f169f40640304b6756d6b1d55056a26b68016c7578bf35f4b397a7c6b743a26a",
+    "inspected_local_checkout": "/tmp/res15-owner-controls-f921-14ff/actual-proof/depth63",
+    "source": {
+      "line": 103,
+      "selected_count": 300,
+      "target_occurrences": 0
+    },
+    "installed": {
+      "line": 324,
+      "selected_count": 331,
+      "target_occurrences": 0
+    },
+    "count_note": "Both totals include three scripts/qualification/res07/*.py selectors.",
+    "target_literal_occurrences_entire_workflow": 0,
+    "limit": "Explicit ordinary lists were inspected; this is not an audit of every transitive helper or release route."
+  },
+  "runtime_ux_ownership": {
+    "draft_settings_lines": "364-369",
+    "draft_settings_behavior": "Accept changed selection, invalidate revision, update summary, then report the newer settings message.",
+    "invalidate_lines": "338-347",
+    "invalidate_behavior": "Increment revision; clear plan/job/approved inputs; disable Run/Schedule/Studio.",
+    "proposal_current_check_lines": "639-649, 692",
+    "exception_guard_lines": "711-721",
+    "explanation": "After the synthetic confirmation changes settings, require_current raises but started remains false and original_state is false. The exception guard therefore preserves the newer settings review instead of reporting the stale proposal-preflight error.",
+    "exact_ux_comment": "A preflight failure may clear its own stale review, never a different operation's state or a newer completed result.",
+    "provenance": {
+      "pr": 2492,
+      "received_runtime_blob": "ca73769b5992c9a229a0fbd28539e0df3173c250",
+      "current_blob_matches": true,
+      "pr2497_did_not_change_either_planning_file": true
+    }
+  },
+  "limitations": {
+    "tests_executed_by_this_triage": false,
+    "patches_or_source_changes": false,
+    "release_hold_or_new_gate": false,
+    "current_f921_carr_logs_or_artifacts_read": false,
+    "actions_artifact_downloaded": false,
+    "further_original_log_api_read": false,
+    "correction_decision": "Existing UI/assistant author and release coordinators retain the UX-versus-fixture decision; no ordinary O8580 failure is inferred from this absent module."
+  }
+}
