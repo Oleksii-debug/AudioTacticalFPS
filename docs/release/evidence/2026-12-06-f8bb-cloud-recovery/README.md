@@ -19,10 +19,15 @@ collector once for the exact sorted 371 whole product modules and once for the
 existing external module with 33 cases. Only the resulting current-source
 originals can be joined. There is no runtime product PASS from collection.
 
-Exactly three generated controls may be published as a new inactive sole child
-of the elected source. Source and canonical owner refs are read-only and
-guarded. New Git ref writes are restricted to two run-specific candidate/docs
-names. There is no workflow dispatch, ref update, force operation or activation.
+After collection and generation, the Actions token publishes only a docs handoff
+with the three raw controls, generated configuration, exact collection originals
+and bound packet. It cannot write real workflow paths or publish an owner ref.
+The existing authorized root connector creates the inactive producer as the sole
+child of the elected source. This same job waits at most 900 seconds for the
+run-specific candidate ref, then independently verifies its parent, complete
+6132-file tree and all three control bytes before running the genuine proof.
+Source and canonical owner refs remain read-only and guarded. There is no
+workflow dispatch, existing-ref update, force operation or owner activation.
 
 The exact original e91 proof program is included beside this file. Only its
 source/producer/root/depth/pin literals are rebound after actual publication.
@@ -62,6 +67,12 @@ They contain actual commands, logs, collections, packets, controls and freezer
 originals. Source/Git checkouts, environments and token values are excluded.
 Keep dependency setup output at WORK/evidence/dependency-install.log so finalize
 also preserves an environment setup failure.
+
+The docs handoff ref is docs/b0db-f8bb-cloud-controls-RUN_ID and its manifest is
+producer-handoff.json under run-RUN_ID-handoff/. The helper prints the exact
+handoff commit/ref and expected producer tree immediately. The root connector
+publishes resonance/b0db-cloud-owner-control-candidate-f8bb-RUN_ID. The actual
+proof remains in the same job; there is no second collection or proof executor.
 
 The inactive producer and docs ref names include the genuine preparatory run ID.
 That ID identifies the recovery job only and is never represented as a product
