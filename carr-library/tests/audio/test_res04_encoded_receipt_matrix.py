@@ -309,7 +309,7 @@ def test_encoded_below_loudness_gate(tmp_path, ffmpeg, format, amplitude):
     print(format, amplitude, report['integrated_lufs'], peak, decision['status'])
 
 
-@pytest.mark.parametrize('format', ('flac', 'mp3'))
+@pytest.mark.parametrize('format', FORMATS)
 @pytest.mark.parametrize('action', ('unchanged', 'stop', 'replace', 'rewrite'))
 def test_encoded_measurement_final_stop_boundary(tmp_path, monkeypatch, ffmpeg, format, action):
     """The last Stop callback must settle inside the verified measurement lease."""
