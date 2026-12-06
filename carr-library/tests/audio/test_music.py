@@ -288,3 +288,47 @@ def test_cancelled_on_cue_lock_acquisition_never_dispatches(tmp_path, monkeypatc
     with pytest.raises(InterruptedError, match='generation cancelled'):
         invoke(kind, choice, target, stopped)
     assert list(tmp_path.iterdir()) == []
+
+
+
+@pytest.mark.parametrize('cue', ['door', 'click', 'chime', 'noise'])
+def test_res05_actual_sound_cue_maximum_duration(tmp_path, ffmpeg, cue):
+    """The full ten-minute SFX boundary uses a real renderer, not a duration stub."""
+    target = tmp_path / 'Звук 600.wav'
+    result = render_sound_cue(target, cue=cue, duration=600, seed=0, ffmpeg=ffmpeg)
+    receipt = json.loads(result['manifest'].read_text(encoding='utf-8'))
+    assert receipt == result['provenance']
+    assert (receipt['cue'], receipt['frames'], receipt['sample_rate'], receipt['seed']) == (
+        cue, 14400000, 24000, 0)
+    with target.open('rb') as stream:
+        assert receipt['sha256'] == hashlib.file_digest(stream, 'sha256').hexdigest()
+    with wave.open(str(target), 'rb') as audio:
+        assert (audio.getnframes(), audio.getframerate(), audio.getnchannels(),
+                audio.getsampwidth()) == (14400000, 24000, 1, 2)
+        # Read all PCM in bounded pieces rather than retaining the entire cue.
+        count = peak = 0
+        while payload := audio.readframes(65536):
+            samples = array('h', payload)
+            if sys.byteorder != 'little':
+                samples.byteswap()
+            count += len(samples)
+            peak = max(peak, abs(min(samples)), abs(max(samples)))
+        assert count == 14400000
+        assert 0 < peak < 32768
+    assert not list(tmp_path.glob('.carr-sound-cue-*'))
+
+
+@pytest.mark.parametrize('cue', ['door', 'click', 'chime', 'noise'])
+@pytest.mark.parametrize('duration', [.009999, 600.000001], ids=['below-minimum', 'above-maximum'])
+def test_res05_sound_cue_outside_duration_range_never_claims_stem(tmp_path, monkeypatch, cue, duration):
+    from carr_library.audio import music
+
+    def unexpected(*args, **kwargs):
+        pytest.fail('Out-of-range duration reached disk admission or renderer')
+
+    monkeypatch.setattr(music, '_check_sound_cue_capacity', unexpected)
+    monkeypatch.setattr(music, '_render_sound_cue_bound', unexpected)
+    with pytest.raises(ValueError, match='Sound cue duration'):
+        render_sound_cue(tmp_path / 'invalid.wav', cue=cue, duration=duration,
+                         seed=0, ffmpeg=None)
+    assert not list(tmp_path.iterdir())

@@ -262,10 +262,37 @@ def verify_fixture_subtitles(srt, timeline, plan, expected_text, info):
                 'The timeline has an invalid measured cue interval.')
     first, second = lines
     require(first['start_frame'] == 0
+            and second['end_frame'] == info.frames
             and second['start_frame'] - first['end_frame'] == round(info.rate * 0.1),
-            'The measured timeline lost the explicit 100 ms pause.')
+            'The measured timeline lost its exact scene boundaries or explicit 100 ms pause.')
     require(srt == _srt_document(lines, info.rate),
             'Subtitles differ from the ordered measured timeline.')
+
+    return lines
+
+
+def verify_fixture_pcm(path, lines, *, silent_pause=False):
+    """Check actual samples, not merely a plausible dry-scene timeline."""
+    first, second = lines
+    intervals = [(line['start_frame'], line['end_frame'], True) for line in lines]
+    if silent_pause:
+        # The role stem is assembled before mastering, using exact PCM silence.
+        intervals.insert(1, (first['end_frame'], second['start_frame'], False))
+    with wave.open(str(path), 'rb') as stream:
+        frame_bytes = stream.getnchannels() * stream.getsampwidth()
+        for start, end, spoken in intervals:
+            stream.setpos(start)
+            remaining = end - start
+            nonzero = False
+            while remaining:
+                count = min(remaining, 4096)
+                block = stream.readframes(count)
+                require(len(block) == count * frame_bytes,
+                        'The measured PCM interval is truncated.')
+                nonzero = nonzero or any(block)
+                remaining -= count
+            require(nonzero == spoken,
+                    'A measured speech interval is silent or the dry role pause contains audio.')
 
 
 def verify_render(result, plan, expected_text, audio_root):
@@ -276,7 +303,7 @@ def verify_render(result, plan, expected_text, audio_root):
     raw_master = Path(result['output'])
     require(not raw_master.is_symlink(), 'The master output is a symbolic link.')
     master = raw_master.resolve(strict=True)
-    require(master.is_relative_to(audio_root.resolve()) and master.suffix == '.wav',
+    require(master.is_relative_to(audio_root.resolve()) and master.name == 'master.wav',
             'The result escaped its audio destination or changed format.')
     records = result['files']
     require(isinstance(records, list) and bool(records), 'Missing production receipt inventory.')
@@ -296,7 +323,10 @@ def verify_render(result, plan, expected_text, audio_root):
     require({master.name, 'subtitles.srt', 'timeline.json'} <= names,
             'Production receipt inventory omits a required output.')
     info = wav_info(master)
-    require(info.frames == result['frames'] and info.frames > 0
+    require(type(result.get('frames')) is int and info.frames == result['frames'] and info.frames > 0
+            and type(result.get('sample_rate')) is int and result['sample_rate'] == info.rate
+            and type(result.get('duration_seconds')) in (int, float)
+            and result['duration_seconds'] == info.frames / info.rate
             and info.rate == 24000 and info.channels == 2, 'Unexpected real speech geometry.')
     peak = 0
     with wave.open(str(master), 'rb') as stream:
@@ -320,11 +350,13 @@ def verify_render(result, plan, expected_text, audio_root):
         require((item.frames, item.rate, item.channels) == (info.frames, info.rate, info.channels),
                 'A stem differs from the master geometry.')
     expected_label = 'Narrator (pre-master)' if plan.render_schema_version >= 3 else 'Narrator'
-    require(tuple(result['stem_labels'].values()) == (expected_label,),
+    require(result['stem_labels'] == {path.name: expected_label},
             'The stem lost its typed role identity.')
     srt = (master.parent / 'subtitles.srt').read_text(encoding='utf-8')
     timeline = json.loads((master.parent / 'timeline.json').read_text(encoding='utf-8'))
-    verify_fixture_subtitles(srt, timeline, plan, expected_text, info)
+    lines = verify_fixture_subtitles(srt, timeline, plan, expected_text, info)
+    verify_fixture_pcm(master, lines)
+    verify_fixture_pcm(path, lines, silent_pause=True)
     return {'run_key': result['run_key'], 'source_sha256': result['source_sha256'],
             'frames': info.frames, 'rate': info.rate, 'channels': info.channels,
             'pcm_sha256': sha(master), 'peak_pcm16': peak, 'files': result['files'],
