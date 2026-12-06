@@ -278,6 +278,28 @@ jobs:
           )
           python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res10-reading-publication-results/strict-source.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual Windows filesystem rollback for prepared and installed OCR packs
+        run: |
+          $cases = @(
+            'tests/extract/test_ocr_model_catalog.py::test_prepare_post_rename_sync_failure_rolls_back_and_retries',
+            'tests/extract/test_ocr_model_catalog.py::test_prepare_cancel_after_ready_marker_rolls_back',
+            'tests/extract/test_ocr_model_catalog.py::test_prepare_rollback_preserves_replacement_not_owned_by_operation',
+            'tests/extract/test_ocr_packs.py::test_res10_install_marker_failure_allows_retry',
+            'tests/extract/test_ocr_packs.py::test_res10_install_rollback_preserves_replaced_payload',
+            'tests/extract/test_ocr_packs.py::test_res10_install_rechecks_stop_and_marker_before_ready'
+          )
+          python -B -m pytest -q -o xfail_strict=true -o faulthandler_timeout=120 --junitxml=res10-reading-publication-results/pack-rollback.xml @cases 2>&1 | Tee-Object res10-reading-publication-results/pack-rollback.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          from pathlib import Path
+          from xml.etree import ElementTree
+          root = Path('res10-reading-publication-results')
+          cases = ElementTree.parse(root / 'pack-rollback.xml').findall('.//testcase')
+          assert len(cases) == 12, len(cases)
+          assert not any(case.find(tag) is not None for case in cases for tag in ('failure', 'error', 'skipped'))
+          print('12 native Windows filesystem rollback cases PASS (synthetic model bytes, no inference)')
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve Windows source and publication receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
