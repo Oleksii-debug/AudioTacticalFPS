@@ -39,11 +39,13 @@ LOCAL_SCHEMA = 'carr-translation-job/4'
 QWEN_LEGACY_SCHEMA = 'carr-translation-job/5'
 HYMT_SCHEMA = 'carr-translation-job/6'
 # Published writers assigned both /6 and /7 to different providers. Preserve
-# their exact checkpoint formats through the bound provider/model. Current
-# writers retain Qwen /7 and Hy /6; saved jobs are never renumbered.
+# their exact checkpoint formats through the bound provider/model. Both saved
+# Qwen versions keep identifier-only boundaries; new URL-aware jobs use /8.
 QWEN_SHARED_SCHEMA = 'carr-translation-job/6'
-QWEN_SCHEMA = 'carr-translation-job/7'
-QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, QWEN_SHARED_SCHEMA, QWEN_SCHEMA)
+QWEN_IDENTIFIER_SCHEMA = QWEN_SHARED_SCHEMA
+QWEN_IDENTIFIER_SCHEMAS = (QWEN_IDENTIFIER_SCHEMA, 'carr-translation-job/7')
+QWEN_SCHEMA = 'carr-translation-job/8'
+QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, *QWEN_IDENTIFIER_SCHEMAS, QWEN_SCHEMA)
 HYMT_SCHEMAS = (HYMT_SCHEMA, 'carr-translation-job/7')
 # Keep the published compatibility name; both Hy versions remain readable.
 HYMT_LEGACY_SCHEMA = 'carr-translation-job/6'
@@ -188,11 +190,15 @@ def profile_splitter(provider, model=None, *, schema=None):
         if schema not in (None, *HYMT_SCHEMAS):
             raise ValueError('The selected Hy-MT3 checkpoint version is not supported.')
         return _hymt_split_text
+    if schema == QWEN_SCHEMA and provider != QWEN_TRANSLATION_PROVIDER:
+        raise ValueError('The selected Qwen checkpoint version requires the Qwen provider.')
     if provider == QWEN_TRANSLATION_PROVIDER:
-        from .translation_qwen import split_text as qwen_split_text, legacy_split_text
+        from .translation_qwen import split_text as qwen_split_text, legacy_split_text, identifier_split_text
         if schema == QWEN_LEGACY_SCHEMA:
             return legacy_split_text
-        if schema not in (None, QWEN_SHARED_SCHEMA, QWEN_SCHEMA):
+        if schema in QWEN_IDENTIFIER_SCHEMAS:
+            return identifier_split_text
+        if schema not in (None, QWEN_SCHEMA):
             raise ValueError('The selected Qwen checkpoint version is not supported.')
         return qwen_split_text
     return None
@@ -289,8 +295,8 @@ def validate_translation_job(value, *, identity=None):
         profile = ProviderProfile.from_dict(value['profile'])
     except (TypeError, ValueError):
         raise ValueError('Invalid translation profile binding.') from None
-    qwen = (value['schema'] == QWEN_LEGACY_SCHEMA
-            or value['schema'] in (QWEN_SHARED_SCHEMA, QWEN_SCHEMA)
+    qwen = (value['schema'] in (QWEN_LEGACY_SCHEMA, QWEN_SCHEMA)
+            or value['schema'] in QWEN_IDENTIFIER_SCHEMAS
             and profile.provider == QWEN_TRANSLATION_PROVIDER)
     expected_provider = (QWEN_TRANSLATION_PROVIDER if qwen else
                          LOCAL_TRANSLATION_PROVIDER if local else
@@ -388,6 +394,13 @@ def validate_translation_job(value, *, identity=None):
         raise ValueError('A complete translation needs every accepted chunk.')
     if value['status'] == 'queued' and (receipts or pending is not None):
         raise ValueError('A queued translation cannot contain previous requests.')
+    # A checkpoint must fit the same derivative budget as resume and export.
+    # Restored artificial seam whitespace is not part of the verbatim receipts.
+    # Each inserted separator comes from disjoint source-edge whitespace, so
+    # the complete source length is a conservative upper bound. Only replay
+    # the shared renderer when that bound cannot prove the prefix fits.
+    if output_size + len(value['source_text']) > MAX_OUTPUT_CHARACTERS:
+        rendered_translation(value)
     return value
 
 

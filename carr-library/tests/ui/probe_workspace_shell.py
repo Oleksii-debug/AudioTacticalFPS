@@ -252,6 +252,9 @@ class Tests(unittest.TestCase):
         self.open(0)
         book, note = self.f.book, self.f.evidence.note
         pages = [page for page, _ in book.pages]
+        locale_calls = []
+        pages[1].apply_catalog_language = lambda: locale_calls.append(('catalog', self.f.ui_language))
+        pages[2].apply_topic_language = lambda: locale_calls.append(('topics', self.f.ui_language))
         labels = self.f.choice.items[:]
         note.SetValue('Незбережений draft')
         book.ChangeSelection(3)
@@ -273,7 +276,10 @@ class Tests(unittest.TestCase):
             self.assertEqual(note.GetValue(), 'Незбережений draft')
             self.assertEqual([page for page, _ in book.pages], pages)
             self.assertFalse(book.destroyed)
+            self.assertEqual(locale_calls, [('catalog', 'uk'), ('topics', 'uk')])
             self.switch('en')
+            self.assertEqual(locale_calls, [('catalog', 'uk'), ('topics', 'uk'),
+                                            ('catalog', 'en'), ('topics', 'en')])
             self.assertEqual([label for _, label in book.pages], ['Search', 'Books and Collections', 'Topics and Sections', 'Evidence and Notes'])
             self.assertEqual(self.f.status.value, 'Research library opened.')
             self.assertEqual(self.f.choice.items, labels)
