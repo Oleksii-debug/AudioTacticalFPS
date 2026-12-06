@@ -165,8 +165,20 @@ def _loaded_origins(package, inventory):
             continue
         origin = getattr(module, '__file__', None)
         if origin is not None:
-            if not Path(origin).resolve(strict=True).is_relative_to(package):
+            path = Path(origin).absolute()
+            resolved = path.resolve(strict=True)
+            if not resolved.is_relative_to(package):
                 raise RuntimeError('A loaded maintenance module belongs to another package root: ' + name)
+            relative = resolved.relative_to(package).as_posix()
+            spec = getattr(module, '__spec__', None)
+            parts = name.split('.')
+            stem = '/'.join(parts[1:])
+            expected = (('__init__.py',) if not stem else
+                        (stem + '.py', stem + '/__init__.py'))
+            if (path != resolved or relative not in inventory or relative not in expected
+                    or spec is None or spec.name != name
+                    or spec.origin != origin or _file(path)[1] != inventory[relative]):
+                raise RuntimeError('A loaded maintenance module differs from its exact installed file: ' + name)
             continue
         # Several canonical subpackages intentionally have no __init__.py.
         # Only their one exact, inventoried installed namespace is admitted.
@@ -223,6 +235,9 @@ def main(argv=None):
         # host tree before loading helpers or constructing the local client.
         owners += (_owner(selected.cache, allow_absent=True),)
     package, paths, before = _host(owners)
+    # Reject unexpected already-loaded module origins before loading the
+    # external helper or opening any mutable research/installation owner.
+    _loaded_origins(package, before['package'])
     host_digest = sha256(json.dumps(before, sort_keys=True,
                                    separators=(',', ':')).encode('utf-8')).hexdigest()
     if review.describe_host:
