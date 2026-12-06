@@ -286,6 +286,63 @@ def _decode(raw):
     return value
 
 
+def _unambiguous_scalar(value):
+    """Compare only standalone, ungrouped decimal numerals, without rounding.
+
+    Three fractional digits can instead be a thousands group. Leading zeros
+    may denote a code. Leave those, spelled-out numbers and units to review.
+    """
+    # A single sentence terminator is not part of the numeric value.
+    token = value.strip()
+    if token[-1:] in ('.', '!', '?'):
+        token = token[:-1]
+    match = re.fullmatch(r'([+\-−]?)(0|[1-9][0-9]*)(?:[.,]([0-9]+))?', token)
+    if not match:
+        return None
+    sign, whole, fraction = match.groups()
+    if fraction is not None and len(fraction) == 3:
+        return None
+    fraction = (fraction or '').rstrip('0')
+    negative = sign in ('-', '−') and (whole != '0' or bool(fraction))
+    return negative, whole, fraction
+
+
+def _has_unprotected_letters(value):
+    """A retained URL or code alone is not evidence that prose survived."""
+    start = 0
+    for left, right, _ in _protected_spans(
+            value, preserve_identifiers=True, preserve_urls=True):
+        if any(char.isalpha() for char in value[start:left]):
+            return True
+        start = right
+    return any(char.isalpha() for char in value[start:])
+
+
+def _symbolic_equivalent(text, output, source):
+    """Recognize only complete, exact label and two-identifier list rewrites.
+
+    These exceptions are not a general permission to remove words or to
+    normalize protected literals. The ordinary ID and URL checks still run.
+    """
+    label = r'(?:number|no\.)' if source == 'en' else r'номер'
+    original = re.fullmatch(label + r'\s+([0-9]+)', text.strip(), re.IGNORECASE)
+    symbolic = re.fullmatch(r'(?:№|#)\s*([0-9]+)', output.strip())
+    if original and symbolic and original.group(1) == symbolic.group(1):
+        return True
+
+    conjunction = r'and' if source == 'en' else r'(?:і|й|та)'
+    listing = re.fullmatch(r'(\S+?)\s+' + conjunction + r'\s+(\S+?)\.?',
+                           text.strip(), re.IGNORECASE)
+    if not listing:
+        return False
+    first, second = listing.groups()
+    for token in (first, second):
+        if not any(match.group() == token for match in _exact_identifier_matches(token)):
+            return False
+    return re.fullmatch(re.escape(first) + r'\s*,\s*' + re.escape(second) + r'\.?',
+                        output.strip()) is not None
+
+
 def response(raw, *, operation, text='', source='auto', target='en'):
     value = _decode(raw)
     if operation == 'languages':
@@ -360,7 +417,16 @@ def response(raw, *, operation, text='', source='auto', target='en'):
     # the unequivocal class: letter-bearing input cannot become letterless, and
     # numeric input cannot become exclusively non-alphanumeric symbols. This is
     # not a language, accuracy, numeral-format or semantic-quality certificate.
-    if (any(char.isalpha() for char in text) and not any(char.isalpha() for char in output)
-            or any(char.isalnum() for char in text) and not any(char.isalnum() for char in output)):
+    symbolic_equivalent = _symbolic_equivalent(text, output, source)
+    if (not symbolic_equivalent
+            and (any(char.isalpha() for char in text) and not any(char.isalpha() for char in output)
+                 or any(char.isalnum() for char in text) and not any(char.isalnum() for char in output))):
         raise ValueError('The Qwen result erased all source lexical content; no result was accepted.')
+    source_scalar = _unambiguous_scalar(text)
+    output_scalar = _unambiguous_scalar(output)
+    if source_scalar is not None and output_scalar is not None and source_scalar != output_scalar:
+        raise ValueError('The Qwen result changed an unambiguous numeric value; no result was accepted.')
+    if (not symbolic_equivalent and _has_unprotected_letters(text)
+            and not _has_unprotected_letters(output)):
+        raise ValueError('The Qwen result erased all prose outside protected literals; no result was accepted.')
     return {'text': output, 'detected_source': None}
