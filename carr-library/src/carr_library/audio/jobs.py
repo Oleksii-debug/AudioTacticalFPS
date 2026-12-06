@@ -520,9 +520,18 @@ def atomic_json(path, value, *, guard=None, limit=None, create_only=False):
             publish_noreplace(stage, path, cancelled=admit_guard,
                               expected_stage_identity=admitted,
                               expected_parent_identity=parent_identity)
+            # Rename can legitimately change ctime, but not the encoded
+            # receipt, its ownership or the admitted parent directory.
+            # Directory sync may return after an external same-size edit.
             published = regular_file(path)
             if (file_identity(published)[:4] != admitted[:4]
                     or published.st_nlink != 1):
+                raise ValueError('JSON publication identity changed during creation.')
+            confirmed = _admit_json_stage(path, owner, encoded)
+            final_parent = checked_directory(path.parent).lstat()
+            if (confirmed != _replacement_identity(published)
+                    or _replacement_identity(regular_file(path)) != confirmed
+                    or (final_parent.st_dev, final_parent.st_ino) != parent_identity):
                 raise ValueError('JSON publication identity changed during creation.')
         else:
             replace_json_file(name, path, **checks)
@@ -881,16 +890,39 @@ class ChunkCache:
             raise ValueError('Invalid chunk identity.')
         return key
 
+    @staticmethod
+    def _directory_binding(path):
+        info = checked_directory(path).lstat()
+        return info.st_dev, info.st_ino
+
+    def _require_directory_binding(self, path, expected):
+        try:
+            current = self._directory_binding(path)
+        except (OSError, ValueError) as exc:
+            raise RuntimeError('Audio cache directory changed; retry.') from exc
+        if current != expected:
+            raise RuntimeError('Audio cache directory changed; retry.')
+
     def reserve(self, expected_bytes):
+        root_binding = self._directory_binding(self.root)
+        budget_binding = self._directory_binding(self.budget_root)
+
+        def require_scope():
+            self._require_directory_binding(self.root, root_binding)
+            self._require_directory_binding(self.budget_root, budget_binding)
+
         check_cancelled(self.cancelled)
+        require_scope()
         if type(expected_bytes) is not int or expected_bytes < 0:
             raise ValueError('Invalid audio disk estimate.')
         self.used = self._retained_bytes()
         check_cancelled(self.cancelled)
+        require_scope()
         if self.used + expected_bytes > self.disk_budget_bytes:
             raise RuntimeError('The project disk budget would be exceeded. Increase the budget or use smaller outputs.')
         free_bytes = shutil.disk_usage(self.root).free
         check_cancelled(self.cancelled)
+        require_scope()
         if free_bytes < expected_bytes + 16 * 1024 ** 2:
             raise OSError('There is not enough free space to finish this audio step.')
 
@@ -898,8 +930,10 @@ class ChunkCache:
         key = self._key(key)
         audio, meta = self.root / (key + '.wav'), self.root / (key + '.json')
         paths = (audio, meta, self.root / (key + '.mid'), self.root / (key + '.music.json'))
+        root_binding = self._directory_binding(self.root)
         check_cancelled(self.cancelled)
         def entry_snapshot(path):
+            self._require_directory_binding(self.root, root_binding)
             # lstat also binds dangling links and distinguishes a missing
             # component from an inaccessible one. Never follow a bad link.
             try:

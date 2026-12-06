@@ -163,15 +163,18 @@ def _read_admitted_json(path, *, budget=MANIFEST_BUDGET, expected_identity=None,
     with verified_reader(path, expected_identity=identity) as stream:
         raw = _read_exact_metadata(stream, info.st_size, cancelled=cancelled,
                                    message='Project metadata changed during snapshot reading.')
-    check_cancelled(cancelled)
+        # Keep the verified input lease through parsing and the final Stop probe.
+        check_cancelled(cancelled)
+        if file_identity(_safe(path)) != identity:
+            raise ValueError('Project metadata changed during snapshot reading.')
+        digest = hashlib.sha256(raw).hexdigest()
+        if expected_sha256 is not None and digest != expected_sha256:
+            raise ValueError('Snapshot metadata differs from its manifest checksum.')
+        check_cancelled(cancelled)
+        value = decode_json(raw.decode('utf-8'))
+        check_cancelled(cancelled)
     if file_identity(_safe(path)) != identity:
         raise ValueError('Project metadata changed during snapshot reading.')
-    digest = hashlib.sha256(raw).hexdigest()
-    if expected_sha256 is not None and digest != expected_sha256:
-        raise ValueError('Snapshot metadata differs from its manifest checksum.')
-    check_cancelled(cancelled)
-    value = decode_json(raw.decode('utf-8'))
-    check_cancelled(cancelled)
     return value, digest
 
 

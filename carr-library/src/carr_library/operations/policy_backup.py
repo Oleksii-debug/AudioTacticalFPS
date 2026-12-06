@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 from ..backup_files import optional_present
+from ..native_file_metadata import path_change_time
 import re
 import time
 
@@ -68,13 +69,13 @@ def state_limit(value):
     return MAX_BYTES
 
 
-def state_paths(root, *, cancelled=lambda: False):
+def _state_inventory(root, *, cancelled=lambda: False):
+    from ..audio.jobs import file_identity
     _check(cancelled)
     root = local_path(root, exists=True)
     directory = root / 'state' / 'operations'
     _check(cancelled)
     if not optional_present(directory):
-        _check(cancelled)
         return ()
     local_path(directory, root=root, exists=True)
     regular(directory, directory=True)
@@ -89,23 +90,69 @@ def state_paths(root, *, cancelled=lambda: False):
             if entry.name == 'resources.json':
                 if not 0 < info.st_size <= MAX_BYTES:
                     raise ValueError('Resource policy exceeds its byte budget.')
-                paths.append(path)
+                identity = file_identity(info)
+                changed = path_change_time(path)
+                if file_identity(regular(path)) != identity:
+                    raise ResourceStateError('Resource allowances changed during inspection.')
+                paths.append((path, identity, changed))
             elif not _TRANSIENT.fullmatch(entry.name):
                 raise ValueError('Unregistered durable state in the resource policy directory.')
-    _check(cancelled)
     return tuple(paths)
+
+
+def _require_inventory(root, expected):
+    # No caller callbacks after the final Stop probe. Transient files may
+    # come and go, but an absent or replaced durable policy is not the
+    # inventory that was just approved.
+    if _state_inventory(root) != expected:
+        raise ResourceStateError('Resource allowances changed during inspection; retry.')
+
+
+def state_paths(root, *, cancelled=lambda: False):
+    inventory = _state_inventory(root, cancelled=cancelled)
+    _check(cancelled)
+    _require_inventory(root, inventory)
+    return tuple(path for path, _, _ in inventory)
+
+
+def _admit_state(root, *, cancelled):
+    paths = state_paths(root, cancelled=cancelled)
+    inventory = _state_inventory(root)
+    _check(cancelled)
+    if tuple(path for path, _, _ in inventory) != paths:
+        raise ResourceStateError('Resource allowances changed during inspection; retry.')
+    _require_inventory(root, inventory)
+    return inventory
+
+
+def _read_admitted_policy(path, identity, changed):
+    from ..audio.jobs import verified_reader
+    with verified_reader(path, expected_identity=identity,
+                         expected_change_time=changed) as stream:
+        raw = stream.read(identity[2] + 1)
+    if len(raw) != identity[2]:
+        raise ResourceStateError('Resource allowances changed during inspection; retry.')
+    return raw
 
 
 def validate_state_tree(db, root, *, cancelled=lambda: False):
     """Pure data validation: no coordinator, model, provider or native lock."""
-    from ..audio.jobs import verified_reader
-    for path in state_paths(root, cancelled=cancelled):
+    inventory = _admit_state(root, cancelled=cancelled)
+    accepted = []
+    for path, identity, changed in inventory:
         _check(cancelled)
-        with verified_reader(path) as stream:
-            raw = stream.read(MAX_BYTES + 1)
+        raw = _read_admitted_policy(path, identity, changed)
         _check(cancelled)
         decode_policy(raw)
+        accepted.append(raw)
     _check(cancelled)
+    # The policy is at most 32 KiB. Re-read its actual bytes, not just its
+    # timestamps, after every caller callback and before reporting success.
+    _require_inventory(root, inventory)
+    for (path, identity, changed), raw in zip(inventory, accepted):
+        if _read_admitted_policy(path, identity, changed) != raw:
+            raise ResourceStateError('Resource allowances changed during inspection; retry.')
+    _require_inventory(root, inventory)
 
 
 @contextmanager
@@ -113,9 +160,8 @@ def snapshot_guard(root, *, cancelled=lambda: False):
     """The caller holds the library writer; reuse the broker's short gate."""
     _check(cancelled)
     root = local_path(root, exists=True)
-    paths = state_paths(root, cancelled=cancelled)
-    _check(cancelled)
-    if not paths:
+    inventory = _admit_state(root, cancelled=cancelled)
+    if not inventory:
         yield
         return
     # Snapshot preparation may establish transient coordinator files. Verification
@@ -123,7 +169,6 @@ def snapshot_guard(root, *, cancelled=lambda: False):
     from .broker import ResourceBroker
     broker = ResourceBroker.for_app(root, cancelled=cancelled)
     with broker._gate(time.monotonic(), cancelled):
-        if state_paths(root, cancelled=cancelled) != paths:
-            raise ResourceStateError('Resource allowances changed before snapshot.')
         _check(cancelled)
+        _require_inventory(root, inventory)
         yield
