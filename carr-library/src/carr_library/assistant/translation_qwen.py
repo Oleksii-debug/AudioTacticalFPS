@@ -286,13 +286,13 @@ def _decode(raw):
     return value
 
 
-def _unambiguous_scalar(value):
-    """Compare only standalone, ungrouped decimal numerals, without rounding.
+def _scalar_candidates(value):
+    """Exact possible values for a standalone ASCII numeral, without rounding.
 
-    Three fractional digits can instead be a thousands group. Leading zeros
-    may denote a code. Leave those, spelled-out numbers and units to review.
+    Keep both decimal and single-group interpretations of three trailing
+    digits; reject only disjoint candidate sets. Other formats remain outside
+    this guard (leading-zero codes, multiple groups, units and spelled numbers).
     """
-    # A single sentence terminator is not part of the numeric value.
     token = value.strip()
     if token[-1:] in ('.', '!', '?'):
         token = token[:-1]
@@ -300,11 +300,17 @@ def _unambiguous_scalar(value):
     if not match:
         return None
     sign, whole, fraction = match.groups()
+    def canonical(integer, decimals):
+        integer = integer.lstrip('0') or '0'
+        decimals = decimals.rstrip('0')
+        negative = sign in ('-', '−') and (integer != '0' or bool(decimals))
+        return negative, integer, decimals
+    candidates = {canonical(whole, fraction or '')}
     if fraction is not None and len(fraction) == 3:
-        return None
-    fraction = (fraction or '').rstrip('0')
-    negative = sign in ('-', '−') and (whole != '0' or bool(fraction))
-    return negative, whole, fraction
+        # Conservatively keep the grouping interpretation even for nonstandard
+        # leading group lengths; do not make a new locale assumption here.
+        candidates.add(canonical(whole + fraction, ''))
+    return candidates
 
 
 def _has_unprotected_letters(value):
@@ -422,9 +428,10 @@ def response(raw, *, operation, text='', source='auto', target='en'):
             and (any(char.isalpha() for char in text) and not any(char.isalpha() for char in output)
                  or any(char.isalnum() for char in text) and not any(char.isalnum() for char in output))):
         raise ValueError('The Qwen result erased all source lexical content; no result was accepted.')
-    source_scalar = _unambiguous_scalar(text)
-    output_scalar = _unambiguous_scalar(output)
-    if source_scalar is not None and output_scalar is not None and source_scalar != output_scalar:
+    source_scalar = _scalar_candidates(text)
+    output_scalar = _scalar_candidates(output)
+    if (source_scalar is not None and output_scalar is not None
+            and source_scalar.isdisjoint(output_scalar)):
         raise ValueError('The Qwen result changed an unambiguous numeric value; no result was accepted.')
     if (not symbolic_equivalent and _has_unprotected_letters(text)
             and not _has_unprotected_letters(output)):
