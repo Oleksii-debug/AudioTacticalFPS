@@ -34,7 +34,10 @@ def profile(root, monkeypatch, *, component=None, bad=None, name=NAMES[0],
         payloads[f'checkpoints/{selected_model}/silence_latent.pt'] = latent
     for selected in (*COMPONENTS[:2], selected_model):
         prefix = 'checkpoints/' + selected + '/'
-        payloads[prefix + 'config.json'] = b'{}'
+        payloads[prefix + 'config.json'] = b'{"synthetic": true}'
+        if selected == 'Qwen3-Embedding-0.6B':
+            payloads[prefix + 'tokenizer_config.json'] = b'{"tokenizer_class":"Qwen2Tokenizer"}'
+            payloads[prefix + 'tokenizer.json'] = b'{"model":{"type":"BPE"}}'
         if selected != component or bad != 'missing':
             if name.endswith('.index.json'):
                 suffix = '.safetensors' if name.endswith('.safetensors.index.json') else '.bin'
@@ -274,3 +277,81 @@ def test_selected_silence_latent_before_score_ownership(tmp_path, monkeypatch, v
             until_binary(target, repaired, monkeypatch)
     assert not target.exists()
     assert not (tmp_path / 'score.music-work').exists()
+
+
+def _revise_inventory(manifest, changes):
+    for relative, content in changes.items():
+        path = manifest.root / relative
+        if content is None:
+            path.unlink()
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+    document = json.loads(manifest.path.read_text(encoding='utf-8'))
+    document['files'] = {p.relative_to(manifest.root).as_posix():
+                         hashlib.sha256(p.read_bytes()).hexdigest()
+                         for p in manifest.root.rglob('*') if p.is_file() and p != manifest.path}
+    manifest.path.write_text(json.dumps(document), encoding='utf-8')
+    return music.LocalModelManifest.load(manifest.path, engine='ace-step')
+
+
+@pytest.mark.parametrize('component', COMPONENTS)
+@pytest.mark.parametrize('raw', [None, b'', b'[]', b'{}', b'{"a":1,"a":2}', b'{"a":NaN}'])
+def test_bad_configuration_refused_before_score_ownership(tmp_path, monkeypatch, component, raw):
+    manifest = profile(tmp_path / 'model', monkeypatch)
+    manifest = _revise_inventory(manifest, {f'checkpoints/{component}/config.json': raw})
+    target = tmp_path / 'score.wav'
+    with pytest.raises(music.ModelManifestError, match='configuration artifact'):
+        until_binary(target, manifest, monkeypatch)
+    assert not target.exists()
+    assert not (tmp_path / 'score.music-work').exists()
+
+
+@pytest.mark.parametrize('changes', [
+    {'tokenizer_config.json': None},
+    {'tokenizer_config.json': b'{}'},
+    {'tokenizer.json': None},
+    {'tokenizer.json': b'{"model":{}}'},
+    {'tokenizer.json': b'not-json'},
+    {'tokenizer.json': None, 'vocab.json': b'{"x":0}'},
+    {'tokenizer.json': None, 'vocab.json': b'{"x":0}', 'merges.txt': b''},
+])
+def test_bad_tokenizer_refused_before_score_ownership(tmp_path, monkeypatch, changes):
+    manifest = profile(tmp_path / 'model', monkeypatch)
+    prefix = 'checkpoints/Qwen3-Embedding-0.6B/'
+    manifest = _revise_inventory(manifest, {prefix + k: v for k, v in changes.items()})
+    target = tmp_path / 'score.wav'
+    with pytest.raises(music.ModelManifestError, match='ACE-Step configuration|ACE-Step tokenizer'):
+        until_binary(target, manifest, monkeypatch)
+    assert not target.exists()
+    assert not (tmp_path / 'score.music-work').exists()
+
+
+def test_bpe_fallback_without_fast_tokenizer(tmp_path, monkeypatch):
+    manifest = profile(tmp_path / 'model', monkeypatch)
+    prefix = 'checkpoints/Qwen3-Embedding-0.6B/'
+    manifest = _revise_inventory(manifest, {
+        prefix + 'tokenizer.json': None, prefix + 'vocab.json': b'{"x":0}',
+        prefix + 'merges.txt': b'#version: 0.2\nx y\n',
+    })
+    with pytest.raises(_ReachedBinary):
+        until_binary(tmp_path / 'score.wav', manifest, monkeypatch)
+
+
+def test_configuration_changed_after_verification(tmp_path, monkeypatch):
+    manifest = profile(tmp_path / 'model', monkeypatch)
+    manifest.verify(require_complete=True)
+    (manifest.root / 'checkpoints/vae/config.json').write_bytes(b'{"changed":true}')
+    with pytest.raises(music.ModelManifestError, match='changed after verification'):
+        music._acestep_configuration(manifest, COMPONENTS[2], lambda: False)
+
+
+def test_configuration_cancelled_after_snapshot(tmp_path, monkeypatch):
+    manifest = profile(tmp_path / 'model', monkeypatch)
+    calls = 0
+    def cancelled():
+        nonlocal calls
+        calls += 1
+        return calls >= 2
+    with pytest.raises(InterruptedError, match='checkpoint preflight'):
+        music._acestep_configuration(manifest, COMPONENTS[2], cancelled)
