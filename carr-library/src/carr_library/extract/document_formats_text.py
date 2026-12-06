@@ -494,6 +494,16 @@ def _html(text, budget, prefix=(), *, encoding=None, allow_nonvoid_self_closing=
     return title
 
 
+def _mail_header_operation(operation, *args):
+    # CPython's RFC 2231 parameter parser can raise IndexError on malformed
+    # empty extended values before it can expose a structured header defect.
+    # Normalize only the stdlib parser/header calls, not body extraction.
+    try:
+        return operation(*args)
+    except IndexError:
+        raise ValueError('Email structural headers are malformed.') from None
+
+
 def _mail(data, budget):
     count = 0
 
@@ -522,8 +532,8 @@ def _mail(data, budget):
                                  policy=policy.default.clone(raise_on_defect=True))
         for start in range(0, len(data), _CHUNK):
             budget.check()
-            parser.feed(data[start:start + _CHUNK])
-        root = parser.close()
+            _mail_header_operation(parser.feed, data[start:start + _CHUNK])
+        root = _mail_header_operation(parser.close)
         budget.check()
         pending = [(root, 1)]
         while pending:
@@ -535,7 +545,7 @@ def _mail(data, budget):
                 raise ValueError('Email structure is malformed.')
             for name in ('Content-Type', 'Content-Transfer-Encoding',
                          'Content-Disposition', 'MIME-Version', 'Content-ID'):
-                headers = item.get_all(name, [])
+                headers = _mail_header_operation(item.get_all, name, [])
                 if len(headers) > 1 or any(getattr(v, 'defects', ()) for v in headers):
                     raise ValueError('Email structural headers are ambiguous or malformed.')
             if item.is_multipart():
@@ -651,10 +661,14 @@ def _mail_parts(part, budget, path):
         if not raw.isascii():
             raise ValueError('Email 7-bit payload contains non-ASCII bytes.')
     budget.check()
-    charset = part.get_content_charset()
-    if not charset:
+    declared_charset = part.get_param('charset')
+    if declared_charset is None:
         charset = 'ascii' if transfer == '7bit' else 'utf-8'
         budget.warnings.add('email_charset_default_used')
+    else:
+        charset = part.get_content_charset()
+        if not charset:
+            raise ValueError('Email declared character encoding is unsupported.')
     text, effective_encoding = _decode(raw, budget, charset, return_encoding=True)
     if content_type == 'text/html':
         # The MIME charset may name a generic UTF family. Compare embedded
@@ -717,6 +731,7 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
         provenance['html_named_reference_revision'] = 1
         provenance['html_charset_admission_revision'] = 3
     if suffix == '.eml':
+        provenance['mime_charset_admission_revision'] = 1
         # MIME HTML now validates declarations against each part's actual BOM.
         provenance['html_preview_revision'] = 3
         # Bind the MIME admission contract separately from embedded HTML.

@@ -6,6 +6,52 @@ import pytest
 from carr_library.extract.document_formats_text import extract_text_document
 
 
+@pytest.mark.parametrize('content_type', [b'text/plain', b'text/html'])
+@pytest.mark.parametrize('charset', [b'charset=""', b"charset*=utf-8''%D2%91"])
+@pytest.mark.parametrize('transfer', [b'7bit', b'8bit'])
+def test_invalid_explicit_charset_never_defaults(content_type, charset, transfer):
+    data = (b'Content-Type: ' + content_type + b'; ' + charset + b'\r\n'
+            b'Content-Transfer-Encoding: ' + transfer + b'\r\n\r\nBody')
+    with pytest.raises(ValueError, match='character encoding|structural headers'):
+        extract_text_document(data, '.eml')
+
+
+@pytest.mark.parametrize('header', [
+    b'Content-Type: text/plain; charset*="utf-8\'\'"',
+    b'Content-Type: text/plain; charset*="utf-8\'en\'"',
+    b'Content-Type: text/plain; x*="utf-8\'\'"',
+    b'Content-Disposition: inline; filename*="utf-8\'\'"',
+])
+def test_malformed_extended_parameter_is_controlled_input_error(header):
+    with pytest.raises(ValueError):
+        extract_text_document(header + b'\r\n\r\nBody', '.eml')
+
+
+@pytest.mark.parametrize('header,body,expected,defaulted', [
+    (b'', b'Body', 'ascii', True),
+    (b'Content-Type: text/plain\r\nContent-Transfer-Encoding: 8bit\r\n',
+     'Ґрунт'.encode(), 'utf-8', True),
+    (b'Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n',
+     'Ґрунт'.encode(), 'utf-8', False),
+    (b"Content-Type: text/plain; charset*=utf-8''UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n",
+     'Ґрунт'.encode(), 'utf-8', False),
+    (b'Content-Type: text/plain; charset=windows-1251\r\nContent-Transfer-Encoding: 8bit\r\n',
+     'Ґрунт'.encode('cp1251'), 'cp1251', False),
+])
+def test_valid_charset_retains_source_and_locator(header, body, expected, defaulted):
+    data = header + b'\r\n' + body
+    result = extract_text_document(data, '.eml')
+    assert result['provenance']['encoding'] == expected
+    assert result['provenance']['asset_sha256'] == sha256(data).hexdigest()
+    assert ('email_charset_default_used' in result['warnings']) is defaulted
+    record, = result['records']
+    assert record['logical_locator'] == [1, 1]
+    assert record['raw_text'] == body.decode(expected)
+    assert record['text_sha256'] == sha256(record['raw_text'].encode()).hexdigest()
+    assert record['printed_label_verified'] is False
+    assert result['provenance']['mime_charset_admission_revision'] == 1
+
+
 HEADER = (b'Content-Type: text/plain; charset=utf-8\r\n'
           b'Content-Transfer-Encoding: quoted-printable\r\n\r\n')
 
