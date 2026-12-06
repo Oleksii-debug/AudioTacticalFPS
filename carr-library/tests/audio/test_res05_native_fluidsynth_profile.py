@@ -439,3 +439,79 @@ def test_real_music_direction_seed_and_instrument_scope(tmp_path, native_assets)
         assert values['base'][0] != values['seed'][0]
         assert values['base'][1] != values['seed'][1]
         assert (values['base'][1] == values['instrument'][1]) == (engine == 'procedural')
+
+
+
+@pytest.mark.parametrize('backend', ['cli', 'library'])
+def test_res05_real_fluidsynth_manual_resume_credit(tmp_path, native_assets, backend):
+    from carr_library.operations import ResourceBroker, ResourceLimits, ResourceUnavailable
+    from carr_library.operations.admission import generation_request
+
+    manifest = profile(tmp_path / 'model', native_assets, backend)
+    target = tmp_path / 'credit.wav'
+    options = dict(duration=9, tempo=240, seed=19)
+    render_options = dict(**options, engine='fluidsynth', manifest=manifest, ffmpeg=native_assets[-1])
+    assert music.fluidsynth_resume_admission(target, manifest=manifest, **options) == (0, ())
+    def stop(message):
+        raise InterruptedError('Stop after accepted FluidSynth chunk.')
+    with pytest.raises(InterruptedError, match='accepted FluidSynth'):
+        music.render_music(target, on_status=stop, **render_options)
+    chunk = target.with_name('credit.music-work') / 'part-00000000.wav'
+    retained = chunk.read_bytes()
+    credit, chunks = music.fluidsynth_resume_admission(target, manifest=manifest, **options)
+    assert credit == 4 * 48000 * 2
+    assert chunks == ((0, hashlib.sha256(retained).hexdigest()),)
+    assert music.procedural_resume_admission(target, **options) == (0, ())
+    assert music.fluidsynth_resume_admission(target, manifest=manifest, **{**options, 'seed': 20}) == (0, ())
+    # A different valid manifest identity cannot borrow this profile's credit.
+    payload = json.loads(manifest.read_text())
+    payload['model_id'] = 'another-profile'
+    other = manifest.with_name('other.json')
+    other.write_text(json.dumps(payload), encoding='utf-8')
+    assert music.fluidsynth_resume_admission(target, manifest=other, **options) == (0, ())
+    old = generation_request(9, tmp_path, ResourceLimits())
+    limits = ResourceLimits(disk_bytes=old.disk_bytes-credit, min_free_disk_bytes=0)
+    broker = ResourceBroker.for_app(tmp_path, limits=limits)
+    with pytest.raises(ResourceUnavailable, match='disk_bytes'):
+        with broker.reserve(old, operation_id='res05-fluid-full'):
+            pytest.fail('Old full budget should be refused.')
+    request = generation_request(9, tmp_path, limits, resume_pcm_bytes=credit)
+    with broker.reserve(request, operation_id='res05-fluid-credit') as lease:
+        result = music.render_music(target, resume_chunks=chunks, cancelled=lease.cancelled, **render_options)
+    reference = music.render_music(tmp_path / 'reference.wav', **render_options)
+    assert result['provenance']['reused_chunks'] == 1
+    assert target.read_bytes() == reference['path'].read_bytes()
+    assert result['midi'].read_bytes() == reference['midi'].read_bytes()
+    assert chunk.read_bytes() == retained and broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('backend', ['cli', 'library'])
+def test_res05_real_fluidsynth_credited_chunk_and_asset_refusal(tmp_path, native_assets, backend):
+    manifest = profile(tmp_path / 'model', native_assets, backend)
+    target = tmp_path / 'credit.wav'
+    options = dict(duration=9, tempo=240, seed=19)
+    render_options = dict(**options, engine='fluidsynth', manifest=manifest, ffmpeg=native_assets[-1])
+    def stop(message):
+        raise InterruptedError('Stop after accepted FluidSynth chunk.')
+    with pytest.raises(InterruptedError, match='accepted FluidSynth'):
+        music.render_music(target, on_status=stop, **render_options)
+    work = target.with_name('credit.music-work')
+    chunk = work / 'part-00000000.wav'
+    original = chunk.read_bytes()
+    credit, chunks = music.fluidsynth_resume_admission(target, manifest=manifest, **options)
+    assert credit > 0
+    font = manifest.parent / 'instrument.sf2'
+    with font.open('r+b') as stream:
+        first = stream.read(1)
+        stream.seek(0)
+        stream.write(bytes([first[0] ^ 255]))
+    with pytest.raises(ModelManifestError, match='Checksum'):
+        music.render_music(target, resume_chunks=chunks, **render_options)
+    assert not target.exists() and chunk.read_bytes() == original
+    with font.open('r+b') as stream:
+        stream.write(first)
+    chunk.write_bytes(b'changed')
+    assert music.fluidsynth_resume_admission(target, manifest=manifest, **options) == (0, ())
+    with pytest.raises(ValueError, match='Credited music checkpoints changed'):
+        music.render_music(target, resume_chunks=chunks, **render_options)
+    assert not target.exists() and chunk.read_bytes() == b'changed'
