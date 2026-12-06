@@ -20,7 +20,8 @@ class _ReachedBinary(Exception):
     pass
 
 
-def profile(root, monkeypatch, *, component=None, bad=None, name=NAMES[0]):
+def profile(root, monkeypatch, *, component=None, bad=None, name=NAMES[0],
+            variant='turbo', latent=b'synthetic latent, never deserialized'):
     payloads = {'python': b'never executed'}
     entrypoints = {}
     for entry in music._ACESTEP_ENTRYPOINTS:
@@ -28,7 +29,10 @@ def profile(root, monkeypatch, *, component=None, bad=None, name=NAMES[0]):
         payloads['packages/acestep/' + entry] = data
         entrypoints[entry] = hashlib.sha256(data).hexdigest()
     monkeypatch.setattr(music, '_ACESTEP_ENTRYPOINTS', entrypoints)
-    for selected in COMPONENTS:
+    selected_model = 'acestep-v15-' + variant
+    if latent is not None:
+        payloads[f'checkpoints/{selected_model}/silence_latent.pt'] = latent
+    for selected in (*COMPONENTS[:2], selected_model):
         prefix = 'checkpoints/' + selected + '/'
         payloads[prefix + 'config.json'] = b'{}'
         if selected != component or bad != 'missing':
@@ -49,7 +53,7 @@ def profile(root, monkeypatch, *, component=None, bad=None, name=NAMES[0]):
         'revision': 'a' * 40, 'license': 'synthetic test only',
         'license_accepted': True, 'trusted_weights': True,
         'settings': {'source_revision': music.ACESTEP_SOURCE, 'python': 'python',
-                     'package_dir': 'packages', 'model_name': COMPONENTS[2],
+                     'package_dir': 'packages', 'model_name': selected_model,
                      'output_rights_notice': 'synthetic only'},
         'files': {relative: hashlib.sha256(data).hexdigest()
                   for relative, data in payloads.items()},
@@ -232,3 +236,41 @@ def test_ace_step_late_hardlink_refused_after_clean_admission(tmp_path, monkeypa
     assert alias.read_bytes() == original.read_bytes() == b'synthetic shard'
     alias.unlink()
     music._verify_music_manifest(manifest, lambda: False)
+
+
+@pytest.mark.parametrize('variant', ['turbo', 'base', 'sft'])
+@pytest.mark.parametrize('case', ['missing', 'empty', 'wrong-variant', 'unlisted', 'changed', 'valid'])
+def test_selected_silence_latent_before_score_ownership(tmp_path, monkeypatch, variant, case):
+    root = tmp_path / 'model'
+    latent = None if case in ('missing', 'wrong-variant', 'unlisted') else (
+        b'' if case == 'empty' else b'fixture')
+    manifest = profile(root, monkeypatch, variant=variant, latent=latent)
+    selected = root / 'checkpoints' / ('acestep-v15-' + variant) / 'silence_latent.pt'
+    if case == 'wrong-variant':
+        other = 'base' if variant != 'base' else 'turbo'
+        other_path = root / 'checkpoints' / ('acestep-v15-' + other) / 'silence_latent.pt'
+        other_path.parent.mkdir(parents=True)
+        other_path.write_bytes(b'other checkpoint fixture')
+        document = json.loads(manifest.path.read_text(encoding='utf-8'))
+        document['files'][other_path.relative_to(root).as_posix()] = hashlib.sha256(
+            other_path.read_bytes()).hexdigest()
+        manifest.path.write_text(json.dumps(document), encoding='utf-8')
+        manifest = music.LocalModelManifest.load(manifest.path, engine='ace-step')
+    elif case == 'unlisted':
+        selected.write_bytes(b'unreviewed')
+    elif case == 'changed':
+        selected.write_bytes(b'mutated')
+    target = tmp_path / 'score.wav'
+    if case == 'valid':
+        with pytest.raises(_ReachedBinary):
+            until_binary(target, manifest, monkeypatch)
+    else:
+        match = 'silence_latent[.]pt' if case in ('missing', 'empty', 'wrong-variant') else None
+        with pytest.raises(music.ModelManifestError, match=match):
+            until_binary(target, manifest, monkeypatch)
+        # A newly verified complete inventory must be admissible after repair.
+        repaired = profile(tmp_path / 'repaired', monkeypatch, variant=variant)
+        with pytest.raises(_ReachedBinary):
+            until_binary(target, repaired, monkeypatch)
+    assert not target.exists()
+    assert not (tmp_path / 'score.music-work').exists()
