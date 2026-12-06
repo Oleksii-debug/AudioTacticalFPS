@@ -44,6 +44,8 @@ on:
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
+      - 'carr-library/tests/audio/test_res04_completed_output_set.py'
+      - 'carr-library/tests/audio/test_res04_book_provenance_inventory.py'
       - 'carr-library/tests/audio/test_res03_receipt_provenance.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
       - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'
@@ -95,6 +97,8 @@ on:
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
+      - 'carr-library/tests/audio/test_res04_completed_output_set.py'
+      - 'carr-library/tests/audio/test_res04_book_provenance_inventory.py'
       - 'carr-library/tests/audio/test_res03_receipt_provenance.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
       - 'carr-library/tests/audio/test_res03_dialogue_range_cancel.py'
@@ -124,7 +128,7 @@ permissions:
 
 jobs:
   source-audio:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res03-legacy-chapter-pcm-b9f0fbb') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3' || github.head_ref == 'resonance/res03-source-receipt-types-04b234a' || github.head_ref == 'resonance/res03-daisy-linear-b744348' || github.head_ref == 'res03/final-asset-binding-098aabc' || github.head_ref == 'res03/publication-sync-rehash-098aabc' || github.head_ref == 'res03/book-landmark-stop-bcf24e3' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res03/recovery-draft-ownership-098aabc')
+    if: (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res03/legacy-chapter-fixture-geometry-fa8a951') || github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res03-legacy-chapter-pcm-b9f0fbb') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3' || github.head_ref == 'resonance/res03-source-receipt-types-04b234a' || github.head_ref == 'resonance/res03-daisy-linear-b744348' || github.head_ref == 'res03/final-asset-binding-098aabc' || github.head_ref == 'res03/publication-sync-rehash-098aabc' || github.head_ref == 'res03/book-landmark-stop-bcf24e3' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res03/recovery-draft-ownership-098aabc')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -333,6 +337,17 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -q tests/audio/test_res03_marker_receipt.py tests/audio/test_res03_marker_receipt_integration.py --junitxml=res03-source-results/marker-receipts.xml 2>&1 | tee res03-source-results/marker-receipts.txt
+      - name: Retained legacy multi-chapter and book provenance fixtures
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res04_completed_output_set.py tests/audio/test_res04_book_provenance_inventory.py --junitxml=res03-source-results/legacy-receipt-fixtures.xml 2>&1 | tee res03-source-results/legacy-receipt-fixtures.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/legacy-receipt-fixtures.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) >= 163, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
       - name: Completed receipt provenance
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
