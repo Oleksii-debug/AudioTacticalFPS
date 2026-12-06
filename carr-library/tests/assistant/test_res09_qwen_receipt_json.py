@@ -391,3 +391,48 @@ def test_complete_numbered_label_preserves_exact_and_nonnumeric_prose(source, ta
 def test_numbered_label_exception_does_not_remove_negation_or_question(source, target, original, translated):
     with pytest.raises(ValueError, match='erased all source lexical content'):
         admit(source, target, original, translated)
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('1 000', '2 000'), ('1\u00a0000', '2000'), ('1000', '2\u202f000'),
+    ('1,234.56', '1,234.57'), ('1.234,56', '1.234,57'),
+    ('−1 234,56', '1,234.56'), ('1 234 567', '1 234 568'),
+    ('1,234,567', '1.234.568'), ('1.234.567', '1234568'),
+    ('1\u202f234\u202f567,001', '1234567.002'),
+    ('999,999,999,999,999,999', '999999999999999998'),
+    ('1,234.000', '1234000'), ('1 234,567', '1234567'),
+    ('1,234,567?', '1.234.568!'), ('42', '1,000,000'),
+    ('1\u00a0234.00', '1235'),
+])
+def test_grouped_numeric_values_cannot_change(source, target, original, translated):
+    with pytest.raises(ValueError, match='changed an unambiguous numeric value'):
+        admit(source, target, original, translated)
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('1 000', '1000'), ('1\u00a0000', '1,000'), ('1000', '1\u202f000'),
+    ('1,234.56', '1.234,56'), ('1.234,56', '1234.5600'),
+    ('−1 234,56', '-1,234.56'), ('1 234 567', '1,234,567'),
+    ('1,234,567', '1.234.567'), ('1.234.567', '1234567'),
+    ('1\u202f234\u202f567,001', '1234567.0010'),
+    ('999,999,999,999,999,999', '999999999999999999'),
+    ('1,234.000', '1234'), ('1 234,567', '1234.567'),
+    ('1,234,567?', '1.234.567!'), ('1,000,000', '1000000'),
+    ('1\u00a0234.00', '1234'), ('1,000', '1'), ('1.000', '1000'),
+    ('1 000', 'one thousand'), ('1 000', 'тисяча'),
+])
+def test_grouped_numeric_values_keep_exact_localization(source, target, original, translated):
+    assert admit(source, target, original, translated) == {
+        'text': translated, 'detected_source': None}
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original', [
+    '1 00', '1,23,456', '1,234 567', '1.234.56', '01 000',
+    '1\u00a0234 567', '1234 567', '1\t000', '1\n000',
+])
+def test_grouped_numeric_guard_does_not_infer_malformed_formats(source, target, original):
+    assert admit(source, target, original, '42') == {
+        'text': '42', 'detected_source': None}
