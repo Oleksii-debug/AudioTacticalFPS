@@ -378,3 +378,82 @@ def test_corrupt_encoded_pcm_is_rejected_during_full_decode(environment, monkeyp
     root = service.root / job_id
     assert not list((root / 'results').iterdir())
     assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
+
+
+def _riff_chunk(name, data, order, *, size=None, padding=True):
+    return name + (len(data) if size is None else size).to_bytes(4, order) + data + (
+        b'\0' if padding and len(data) % 2 else b'')
+
+
+def _riff_wave(order, chunks, *, outer=None):
+    body = b'WAVE' + b''.join(chunks)
+    return (b'RIFF' if order == 'little' else b'RIFX') + (
+        len(body) if outer is None else outer).to_bytes(4, order) + body
+
+
+def _riff_format(order):
+    return _riff_chunk(b'fmt ', struct.pack(('<' if order == 'little' else '>') + 'HHIIHH',
+        1, 1, 16000, 32000, 2, 16), order)
+
+
+@pytest.mark.parametrize('order', ['little', 'big'])
+@pytest.mark.parametrize('removed', [4096, 8192, 16384, 32768, 61440])
+def test_finite_data_extent_rejects_complete_packet_prefix(tmp_path, order, removed):
+    source = tmp_path / 'Україна.wav'
+    source.write_bytes(_riff_wave(order, [_riff_format(order), _riff_chunk(b'JUNK', b'abc', order),
+        _riff_chunk(b'data', b'\x11\x00' * ((65536 - removed) // 2), order, size=65536)]))
+    with source.open('rb') as stream:
+        stream.seek(5)
+        with pytest.raises(worker.AudioError, match='WAVE chunk is truncated'):
+            worker.check_declared_extent(stream, 'wav')
+        assert stream.tell() == 5
+
+
+@pytest.mark.parametrize('order', ['little', 'big'])
+@pytest.mark.parametrize('unknown', [None, 0, 0xffffffff])
+def test_finite_and_streaming_data_controls(tmp_path, order, unknown):
+    source = tmp_path / 'valid.wav'
+    source.write_bytes(_riff_wave(order, [_riff_format(order), _riff_chunk(b'JUNK', b'abc', order),
+        _riff_chunk(b'data', b'\x11\x00' * 8192, order, size=unknown)]))
+    with source.open('rb') as stream:
+        stream.seek(7)
+        assert worker.check_declared_extent(stream, 'wav') is None
+        assert stream.tell() == 7
+
+
+def test_odd_terminal_unpadded_data_is_admitted(tmp_path):
+    source = tmp_path / 'odd.wav'
+    source.write_bytes(_riff_wave('little', [_riff_format('little'),
+        _riff_chunk(b'data', b'abc', 'little', padding=False)]))
+    with source.open('rb') as stream:
+        worker.check_declared_extent(stream, 'wav')
+
+
+def test_cancellation_during_chunk_navigation_restores_cursor(tmp_path):
+    source = tmp_path / 'stop.wav'
+    source.write_bytes(_riff_wave('little', [_riff_format('little'), _riff_chunk(b'JUNK', b'abc', 'little'),
+        _riff_chunk(b'data', b'\0' * 128, 'little')]))
+    checks = iter((False, True))
+    with source.open('rb') as stream:
+        stream.seek(9)
+        with pytest.raises(InterruptedError):
+            worker.check_declared_extent(stream, 'wav', cancelled=lambda: next(checks))
+        assert stream.tell() == 9
+
+
+@pytest.mark.parametrize('format', ['mp3', 'm4a'])
+def test_finite_wave_data_extent_prevents_lossy_publication(environment, tmp_path, format):
+    _, service, _, broker = environment
+    damaged = tmp_path / 'Пошкоджено.wav'
+    damaged.write_bytes(_riff_wave('little', [_riff_format('little'),
+        _riff_chunk(b'data', b'\x11\x00' * 16384, 'little', size=65536)]))
+    original = damaged.read_bytes()
+    job_id = prepared(environment, sources=[damaged], preset=ConversionPreset(format=format))
+    with pytest.raises(RuntimeError, match='WAVE chunk is truncated'):
+        service.run(job_id)
+    summary = service.verify(job_id)
+    assert summary['completed'] == 0 and summary['status'] == 'failed'
+    root = service.root / job_id
+    assert not list((root / 'results').iterdir())
+    assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
+    assert damaged.read_bytes() == original
