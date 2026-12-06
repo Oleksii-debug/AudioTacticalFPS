@@ -140,14 +140,15 @@ def test_new_qwen_jobs_use_unshared_schema_and_intact_identifier(qwen_local, sou
     approval = translation_approval(local.profile, QWEN_SOURCE, source, target, 0)
     identity = local.service.submit(local.profile, QWEN_SOURCE, source, target, approval=approval)
     job = local.service.jobs.load(identity)
-    assert job['schema'] == 'carr-translation-job/7'
+    assert job['schema'] == 'carr-translation-job/8'
     assert job_parts(job) == (QWEN_NEW_PARTS, (True, True))
     assert local.service.resume(identity)['status'] == 'complete'
     assert qwen_posts(local) == list(QWEN_NEW_PARTS)
     assert sum('QX-17' in part for part in qwen_posts(local)) == 1
 
 
-@pytest.mark.parametrize('schema', ['carr-translation-job/6', 'carr-translation-job/7'])
+@pytest.mark.parametrize('schema', [
+    'carr-translation-job/6', 'carr-translation-job/7', 'carr-translation-job/8'])
 @pytest.mark.parametrize('damage', ['local-provider', 'hymt-profile', 'model', 'old-partition'])
 def test_shared_schema_does_not_rebind_historical_qwen_approval(qwen_local, schema, damage):
     local = qwen_local
@@ -163,6 +164,11 @@ def test_shared_schema_does_not_rebind_historical_qwen_approval(qwen_local, sche
         job['profile']['model'] = 'another-qwen-model'
     else:
         job['schema'] = 'carr-translation-job/5'
+    if schema == 'carr-translation-job/8' and damage in ('local-provider', 'hymt-profile'):
+        # Partition consumers must reject /8 provider rebinding even before
+        # checkpoint/profile validation; /8 never shares the Hy fallback.
+        with pytest.raises(ValueError, match='checkpoint version'):
+            job_parts(job)
     with pytest.raises(ValueError):
         validate_translation_job(job)
     assert local.service.jobs.path(identity).read_bytes() == original

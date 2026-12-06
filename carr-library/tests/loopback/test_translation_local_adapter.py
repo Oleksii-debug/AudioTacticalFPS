@@ -683,6 +683,44 @@ def test_local_controller_reviews_exact_catalog_before_commit(local, source, tar
 
 @pytest.mark.parametrize('local', [True], indirect=True)
 @pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('pause', [False, True])
+def test_local_checkpoint_budget_covers_restored_seams_without_retransmission(local, monkeypatch, source, target, pause):
+    from carr_library.assistant import translation_state as state
+
+    service, selected = local.service, local.profile
+    paragraph = 'Hello ' * 1000 + 'world' if source == 'en' else 'Слово ' * 1000 + 'кінець'
+    original = paragraph * 2 if pause else paragraph
+    approval = translation_approval(selected, original, source, target, 0)
+    identity = service.submit(selected, original, source, target, approval=approval)
+    local.state.raw = json.dumps({'translatedText': 'X'}).encode()
+    stop = Event()
+    result = service.resume(identity, cancelled=stop.is_set,
+        progress=lambda done, *args: stop.set() if pause and done == 2 else None)
+    assert result['status'] == ('paused' if pause else 'complete')
+    saved = service.jobs.load(identity)
+    assert len(saved['receipts']) == 2
+    assert [row['text'] for row in saved['receipts']] == ['X', 'X']
+    assert state.rendered_translation(saved) == 'X X'
+    assert saved['source_text'] == original
+    path = service.jobs.path(identity)
+    before = path.read_bytes()
+    calls = len(local.state.calls)
+    ledger = service.gateway.ledger.report(identity)
+    assert len(ledger) == 2 and all(row['estimate_micros'] == 0 for row in ledger)
+    assert calls == 3  # Explicit discovery, then exactly two translations.
+    monkeypatch.setattr(state, 'MAX_OUTPUT_CHARACTERS', 2)
+    with pytest.raises(ValueError, match='storage budget'):
+        service.jobs.load(identity)
+    monkeypatch.setattr(state, 'MAX_OUTPUT_CHARACTERS', 3)
+    assert service.jobs.load(identity) == saved
+    assert state.rendered_translation(saved) == 'X X'
+    assert len(local.state.calls) == calls
+    assert service.gateway.ledger.report(identity) == ledger
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize('local', [True], indirect=True)
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
 @pytest.mark.parametrize('change', ['document', 'translated', 'original', 'literal', 'title'])
 def test_runtime_observer_rejects_relabelled_structured_language(local, tmp_path, source, target, change):
     import importlib.util
