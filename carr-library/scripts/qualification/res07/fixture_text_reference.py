@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from score_observation import (MAX_ANNOTATION, MAX_MEDIA, SCHEMA, check,
-                               read_bound, require_bound_digests)
+                               read_bound, require_bound_digests, decode_qualification_json)
 from verify_pcm_observation import verify_pcm_observation
 
 
@@ -17,21 +17,31 @@ def _unique(pairs):
     return row
 
 
+def _reject_constant(value):
+    raise ValueError('Non-finite fixture manifest number.')
+
+
 def fixture_reference(manifest, media, *, cancelled=lambda: False):
     manifest_digest, raw = read_bound(manifest, MAX_ANNOTATION, cancelled, retain=True)
-    document = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique)
-    json.dumps(document, ensure_ascii=False, allow_nan=False).encode('utf-8')
+    document = decode_qualification_json(raw, object_pairs_hook=_unique,
+        parse_constant=_reject_constant, cancelled=cancelled)
     if (type(document) is not dict or document.get('schema') != 'res07-synthetic-corpus-v1'
             or type(document.get('fixtures')) is not list):
         raise ValueError('Expected a synthetic fixture manifest.')
     media = Path(media)
-    rows = document['fixtures']
-    if any(type(row) is not dict for row in rows):
-        raise ValueError('Invalid fixture row.')
-    matches = [row for row in rows if row.get('file') == media.name]
-    if len(matches) != 1:
+    match = None
+    for row in document['fixtures']:
+        check(cancelled)
+        if type(row) is not dict:
+            raise ValueError('Invalid fixture row.')
+        if row.get('file') == media.name:
+            if match is not None:
+                raise ValueError('Expected exactly one matching fixture.')
+            match = row
+    check(cancelled)
+    if match is None:
         raise ValueError('Expected exactly one matching fixture.')
-    row = matches[0]
+    row = match
     if media.suffix.lower() != '.wav' or 'derived_from' in row:
         raise ValueError('Only original PCM WAV fixtures are supported.')
     frames, rate = row.get('source_sample_count'), row.get('sample_rate')
