@@ -64,6 +64,17 @@ def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revi
     else:
         assert 'neural_cache_environment_revision' not in state['settings']
     if engine=='musicgen':
+        assert state['settings']['musicgen_float_peak_revision'] == music.MUSICGEN_FLOAT_PEAK_REVISION
+        legacy = json.loads(original)
+        del legacy['settings']['musicgen_float_peak_revision']
+        legacy['settings_sha256'] = settings_hash(legacy['settings'])
+        state_path.write_text(json.dumps(legacy), encoding='utf-8')
+        old_bytes = state_path.read_bytes()
+        with pytest.raises(ValueError, match='another score'):
+            music._render_music(target, **options)
+        assert not target.exists() and len(calls) == 1
+        assert digest(part) == original_digest and state_path.read_bytes() == old_bytes
+        state_path.write_bytes(original)
         assert state['settings']['musicgen_context_revision']==1
         legacy=json.loads(original)
         del legacy['settings']['musicgen_context_revision']
@@ -184,7 +195,7 @@ def test_res05_neural_resume_credit_verified_prefix(tmp_path, monkeypatch, engin
         # The ACE-Step peak-safety revision is required at manual admission,
         # not just after the locked renderer starts.
         key = ('acestep_float_peak_revision' if engine == 'ace-step'
-               else 'neural_cache_environment_revision')
+               else 'musicgen_float_peak_revision')
         del state['settings'][key]
         state['settings_sha256'] = settings_hash(state['settings'])
     state_path.write_text(json.dumps(state), encoding='utf-8')
