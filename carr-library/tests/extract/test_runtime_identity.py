@@ -47,8 +47,10 @@ def test_real_default_model_change_and_pinned_rejection(tmp_path, monkeypatch):
     if not exe:
         pytest.skip('Tesseract unavailable')
     selected_runtime = ri.ocr_runtime.discover_ocr_runtime('eng')
-    report = subprocess.check_output([exe, '--list-langs'], text=True)
-    origin = Path(re.search(r'^List of available languages in "([^"\r\n]+)"', report, re.M)[1])
+    origin = selected_runtime.tessdata
+    if origin is None:
+        report = subprocess.check_output([exe, '--list-langs'], text=True)
+        origin = Path(re.search(r'^List of available languages in "([^"\r\n]+)"', report, re.M)[1])
     original_model = ri._hash(origin / 'eng.traineddata')
     dest = tmp_path / 'models'
     dest.mkdir()
