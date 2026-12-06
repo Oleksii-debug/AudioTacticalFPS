@@ -83,8 +83,8 @@ def exercise(root, monkeypatch, *, stop_at=None, phase=None, music=True):
             return hashlib.sha256(f.read()).hexdigest()
     def model_identity():
         hit('model-identity'); return {'version': 1}
-    def selected(*args):
-        hit('model-load'); return SimpleNamespace(cache_identity=model_identity)
+    def selected(reference, engine):
+        hit('model-load'); return SimpleNamespace(engine=engine, cache_identity=model_identity)
     monkeypatch.setattr(p, 'regular_file', regular)
     monkeypatch.setattr(p, 'checked_directory', lambda path: path)
     monkeypatch.setattr(p, 'file_identity', lambda path: path.stat().st_ino)
