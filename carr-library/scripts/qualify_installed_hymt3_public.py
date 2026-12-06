@@ -28,8 +28,8 @@ import urllib.request
 import zipfile
 
 CONFIG = {
-  "source_commit": "d6678390a033f63452f77255c66375340cb70ba7",
-  "source_tree": "6721bd5dfd03836f3e7daaa25a55c6c2cf5b44c8",
+  "source_commit": "c12c71fd09681c7bbd650a7ba74a44b254a734e5",
+  "source_tree": "23b90756a4febc294f87587c64358855a7557aff",
   "required": {
     "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
     "carr-library/packaging/build_windows_bundle.py": "464a5f7ed32915a58fff7f1f1cb14b3a37aa8358",
@@ -58,14 +58,14 @@ GIT = shutil.which("git")
 GIB = 1024**3
 MAX_LOG = 16 * 1024**2
 MAX_SOURCE_FILE = 32 * 1024**2
-MAX_SOURCE_TOTAL = 291639611
+MAX_SOURCE_TOTAL = 291661627
 WRAPPER_NAME = "res09_installed_hymt3_service.py"
 WRAPPER_SHA256 = "77755639230a1e6b93876e3c261ff5bfbf63ce42d68627065eaf5a0fa5ef31d4"
 OBSERVER_NAME = "res09_installed_hymt3_observer.py"
 OBSERVER_SHA256 = "ec510f7e8e7d41367a53f1a865c6963f1c484e43d13e7e65d3d1db870998435c"
 OBSERVER_CHECKS = "check_installed_hymt3_observer.py"
 LOCK_SHA256 = "18a5563388cb5f07fe5c211493d2969b023997ef8de6ef5bb034d80278409e51"
-SOURCE_FILE_COUNT = 6138
+SOURCE_FILE_COUNT = 6140
 INSTALLED_PYTHON_FILES = 489
 
 def require(condition, message):
