@@ -142,6 +142,7 @@ class OperationsController:
             return
         self.operation_finished = True
         if self.close_pending or not self.current():
+            self._token = None
             self.busy = False
             self.close_pending = True
             self.changed(False)
@@ -163,6 +164,8 @@ class OperationsController:
         def arrived(result=None, error=None):
             if self.closed or self._token is not token:
                 return
+            # Consume terminal delivery before rendering or calling the result handler.
+            self._token = None
             self.busy, self.operation_finished = False, True
             if self.close_pending or not self.current():
                 self.close_pending = True
@@ -181,7 +184,7 @@ class OperationsController:
         def work():
             try:
                 self.guard()
-                if self.cancelled():
+                if self._token is not token or self.cancelled():
                     raise InterruptedError('The task-view request was cancelled.')
                 return operation()
             except (InterruptedError, ResourceCancelled) as exc:
@@ -207,6 +210,7 @@ class OperationsController:
             return False
         if started is False or (self.busy and not getattr(self.frame, 'working', False)
                                 and not self.operation_finished):
+            self._token = None
             self.busy = False
             self._stop.set()
             self.report('The task-view request did not start.', focus=True)
