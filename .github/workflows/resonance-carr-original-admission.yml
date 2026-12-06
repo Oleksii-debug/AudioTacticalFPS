@@ -1,4 +1,4 @@
-name: Inspect retained CARR original admission failure
+name: Admit existing CARR originals from their preserved receiving packet
 
 on:
   push:
@@ -17,11 +17,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  inspect-retained-admission-failure:
-    name: Inspect the same retained admission packet and original failure record
+  admit-existing-carr-originals:
+    name: Byte and CRC admission of existing C12 native and Linux originals
     if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/resonance-carr-original-admission-c12-5df-20261206' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash
@@ -29,50 +29,94 @@ jobs:
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONUTF8: '1'
-      DIAGNOSTIC_HELPER_SHA256: '4f64b27668a11b5106dc337e9dec250d9169f5e4c8c8b2bcb4dbbb602e15086a'
-      DIAGNOSTIC_DIRECTORY: ${{ github.workspace }}/carr-original-diagnostic-control/docs/release/evidence/2026-12-06-carr-original-admission-5df
-      DIAGNOSTIC_RELAY: ${{ github.workspace }}/carr-original-diagnostic-relay
-      DIAGNOSTIC_WORK: ${{ github.workspace }}/carr-original-diagnostic-work
+      ADMISSION_PROGRAM_SHA256: 'cafab27cd1822879c74f0e528c97d3bbbd79d61f66c4b432b2d3763760fd899b'
+      ADMISSION_BINDINGS_SHA256: '9bc6069c53aba28b5a54d66af08c9a94341e794cdc7c3a62ca982a72144a3b63'
+      ADMISSION_WORK: ${{ github.workspace }}/carr-original-admission-work
+      RETAINED_RELAY: ${{ github.workspace }}/carr-original-replay-relay
+      RETAINED_STAGER_SHA256: '1eeb6fd8878b48378be8d066928ff45443e84f4139e261f737e6d0e40e37bde1'
+      ADMISSION_DIRECTORY: ${{ github.workspace }}/carr-original-admission-control/docs/release/evidence/2026-12-06-carr-original-admission-5df
+      ADMISSION_JUNIT_READER: ${{ github.workspace }}/carr-original-admission-assets/carr-library/scripts/res15_check_junit.py
     steps:
-      - name: Read the exact reviewed receiving diagnostic
+      - name: Read only this bounded artifact-admission control
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
-          path: carr-original-diagnostic-control
+          path: carr-original-admission-control
           persist-credentials: false
           sparse-checkout-cone-mode: false
-          sparse-checkout: docs/release/evidence/2026-12-06-carr-original-admission-5df
+          sparse-checkout: |
+            .github/workflows/resonance-carr-original-admission.yml
+            docs/release/evidence/2026-12-06-carr-original-admission-5df
+      - name: Read the unchanged existing C12 JUnit reader
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: c12c71fd09681c7bbd650a7ba74a44b254a734e5
+          path: carr-original-admission-assets
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: carr-library/scripts/res15_check_junit.py
       - name: Use the exact transport interpreter
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11.18'
           architecture: x64
-      - name: Receive the already retained failure packet with both unchanged original ZIPs
-        id: receive
+      - name: Prepare fresh bounded receiving state and verify every input pin
+        id: prepare
+        run: |
+          python -I -B -X utf8 "$ADMISSION_DIRECTORY/admit_archives.py" prepare \
+            --work "$ADMISSION_WORK" --bindings "$ADMISSION_DIRECTORY/bindings.json" \
+            --bindings-sha256 "$ADMISSION_BINDINGS_SHA256" --program-sha256 "$ADMISSION_PROGRAM_SHA256" \
+            --expectations-dir "$ADMISSION_DIRECTORY" --junit-reader "$ADMISSION_JUNIT_READER"
+      - name: Receive only the preserved packet containing the same two original ZIPs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           artifact-ids: '15986615782'
           github-token: ${{ github.token }}
           repository: Oleksii-debug/AudioTacticalFPS
           run-id: '47646256447'
-          path: ${{ github.workspace }}/carr-original-diagnostic-relay
+          path: ${{ github.workspace }}/carr-original-replay-relay
           digest-mismatch: error
           skip-decompress: true
-      - name: Verify the same packet and inspect its retained failure without product execution
-        id: diagnose
+      - name: Stage the original retained API and ZIP bytes without requesting them again
         run: |
-          printf '%s  %s\n' "$DIAGNOSTIC_HELPER_SHA256" "$DIAGNOSTIC_DIRECTORY/diagnose_retained.py" | sha256sum --check --status
-          python -I -B -X utf8 "$DIAGNOSTIC_DIRECTORY/diagnose_retained.py" \
-            --relay-dir "$DIAGNOSTIC_RELAY" --program "$DIAGNOSTIC_DIRECTORY/admit_archives.py" \
-            --work "$DIAGNOSTIC_WORK"
-      - name: Retain the same received packet and actual diagnostic receipts
+          printf '%s  %s\n' "$RETAINED_STAGER_SHA256" "$ADMISSION_DIRECTORY/stage_retained.py" | sha256sum --check --status
+          python -I -B -X utf8 "$ADMISSION_DIRECTORY/stage_retained.py" \
+            --relay-dir "$RETAINED_RELAY" --program "$ADMISSION_DIRECTORY/admit_archives.py" \
+            --work "$ADMISSION_WORK" --bindings "$ADMISSION_DIRECTORY/bindings.json"
+      - name: Verify raw ZIP bytes every member CRC and only the retained original outcomes
+        id: admit
+        run: |
+          python -I -B -X utf8 "$ADMISSION_DIRECTORY/admit_archives.py" admit \
+            --work "$ADMISSION_WORK" --bindings "$ADMISSION_DIRECTORY/bindings.json" \
+            --bindings-sha256 "$ADMISSION_BINDINGS_SHA256" --program-sha256 "$ADMISSION_PROGRAM_SHA256" \
+            --expectations-dir "$ADMISSION_DIRECTORY" --junit-reader "$ADMISSION_JUNIT_READER"
+      - name: Manifest the same raw archives and actual receiving evidence
+        id: seal
+        if: always() && steps.prepare.outcome == 'success'
+        run: |
+          python -I -B -X utf8 "$ADMISSION_DIRECTORY/admit_archives.py" seal \
+            --work "$ADMISSION_WORK" --bindings "$ADMISSION_DIRECTORY/bindings.json" \
+            --bindings-sha256 "$ADMISSION_BINDINGS_SHA256" --program-sha256 "$ADMISSION_PROGRAM_SHA256" \
+            --expectations-dir "$ADMISSION_DIRECTORY" --junit-reader "$ADMISSION_JUNIT_READER"
+      - name: Retain unchanged original archives metadata and admission receipts
         id: retain
-        if: always() && steps.receive.outcome == 'success'
+        if: always() && steps.seal.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: resonance-carr-original-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ github.workspace }}/carr-original-diagnostic-work/private/
+          name: resonance-carr-original-admission-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ github.workspace }}/carr-original-admission-work/private/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30
           compression-level: 0
+      - name: Emit only the public admission summary after original retention
+        if: success() && steps.admit.outcome == 'success' && steps.retain.outcome == 'success'
+        env:
+          RETAINED_ARTIFACT_ID: ${{ steps.retain.outputs.artifact-id }}
+          RETAINED_ARTIFACT_DIGEST: ${{ steps.retain.outputs.artifact-digest }}
+        run: |
+          python -I -B -X utf8 "$ADMISSION_DIRECTORY/admit_archives.py" emit \
+            --work "$ADMISSION_WORK" --bindings "$ADMISSION_DIRECTORY/bindings.json" \
+            --bindings-sha256 "$ADMISSION_BINDINGS_SHA256" --program-sha256 "$ADMISSION_PROGRAM_SHA256" \
+            --expectations-dir "$ADMISSION_DIRECTORY" --junit-reader "$ADMISSION_JUNIT_READER"

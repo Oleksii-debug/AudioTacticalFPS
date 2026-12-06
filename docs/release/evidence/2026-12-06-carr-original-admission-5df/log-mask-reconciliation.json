@@ -1,0 +1,365 @@
+{
+  "schema": "carr.same-original-admission-representation-diagnosis/1",
+  "status": "EXACT_LOG_MASKING_CAUSE_IDENTIFIED_NO_CRITERIA_CHANGE",
+  "source_commit": "c12c71fd09681c7bbd650a7ba74a44b254a734e5",
+  "original_linux_fulljob_log": {
+    "run_id": 47629973220,
+    "attempt": 1,
+    "job_id": 146020024163,
+    "bytes": 2218679,
+    "sha256": "8f5dad3cb27d31ba53b9c3020a46b5eb7d5e448fac8ec3e814029efb9fd13a0d",
+    "git_blob": "e45438a6db0ea20c148edb38538199049a74bab9"
+  },
+  "first_admission": {
+    "run_id": 47646256447,
+    "attempt": 1,
+    "job_id": 146071782080,
+    "head": "ed78ef5bb737a6e5d590460e684750977de5f57f",
+    "outcome": "FAILURE_PRESERVED",
+    "log": {
+      "bytes": 56686,
+      "sha256": "e86b8179c8325e51e43b965b53a4ded4227bd1615f8efa2d18ef0cacef85db23",
+      "git_blob": "183b068ccc8acfd500746941f62dc68ed9480059"
+    }
+  },
+  "diagnostic": {
+    "run_id": 47647558484,
+    "attempt": 1,
+    "job_id": 146075887797,
+    "head": "c4b867197143b16de517da65991caab6ed74d2a1",
+    "outcome": "SUCCESS_ORIGINAL_DATA_DIAGNOSIS_ONLY",
+    "log": {
+      "bytes": 68655,
+      "sha256": "c5b39c2e70993ef00e3a1ec7ea4f6ff7936f03d1729a5131b5d470ade51af7c2",
+      "git_blob": "79474a61afd1c8172b607dc61a9ded672f74788d"
+    },
+    "original_log_captures": 1,
+    "records": 38
+  },
+  "diagnostic_retention": {
+    "artifact_id": 15987350007,
+    "bytes": 749570,
+    "sha256": "0d3ad5436a426eda6d7d32f988adf04110cc95c768504cff85c0516554f2fb60"
+  },
+  "original_failure": {
+    "error_type": "ValueError",
+    "event": "CARR_RETAINED_DIAGNOSTIC_V1",
+    "kind": "original_failure",
+    "message_sha256": "98af3782d6cf1d8e35de86e6728e090ebb0651cce9ae2106734604a225892f22",
+    "phase": "admit",
+    "reviewed_program_frames": [
+      {
+        "file": "admit_archives.py",
+        "function": "main",
+        "line": 595,
+        "pinned_source_line": "{\"prepare\": prepare, \"api\": api, \"admit\": admit, \"seal\": seal, \"emit\": emit}[args.phase](args, cfg)"
+      },
+      {
+        "file": "admit_archives.py",
+        "function": "admit",
+        "line": 467,
+        "pinned_source_line": "report, nodes = read_outcomes(data[group[\"file\"]], spec[\"modules\"][start:end],"
+      },
+      {
+        "file": "admit_archives.py",
+        "function": "read_outcomes",
+        "line": 348,
+        "pinned_source_line": "require(len(nodes[module]) == count and node_digest(nodes[module], mode) == digest,"
+      },
+      {
+        "file": "admit_archives.py",
+        "function": "require",
+        "line": 35,
+        "pinned_source_line": "raise ValueError(message)"
+      }
+    ],
+    "static_error": "whole-module case identity differs",
+    "traceback_sha256": "ebc643c966488d0caad3628e5ba4e02c361d35999c8d36a654ab85d5c40164b1"
+  },
+  "relay_container": {
+    "archive": {
+      "bytes": 330345,
+      "git_blob": "e11e433f72afc33270f9aa70a46d28f9df5c50ac",
+      "sha256": "52cd419171f73fd84b6277fd487246e1d639ce586aa5893f62f2922b212f2ea0"
+    },
+    "artifact_id": 15986615782,
+    "byte_crc_admission": "VERIFIED",
+    "event": "CARR_RETAINED_DIAGNOSTIC_V1",
+    "kind": "relay_container",
+    "member_count": 19,
+    "member_inventory": [
+      {
+        "bytes": 109,
+        "git_blob": "3ddd14ffe90fd810c6b0e43ca9f4e97511d261c2",
+        "name": "api/linux-request.json",
+        "sha256": "032d004bffc4199b56ab615d7d82afb7a6ae202f5c027bb55da021e8c22ea393"
+      },
+      {
+        "bytes": 534,
+        "git_blob": "4d6b5b4b726e2e78f1d53b6498fb2c5b479a95b5",
+        "name": "api/linux-verified.json",
+        "sha256": "d55b310e9cb678cf4257e3e5a8c773b7c7d5d91ce5d723e664d274db6038e805"
+      },
+      {
+        "bytes": 780,
+        "git_blob": "2499e2ff4f3976404f9ed9525c341ddb9c0cb7e6",
+        "name": "api/linux.json",
+        "sha256": "c54a03a0f311465c04a833916b315ceca632b3bd4da6ace804e10e24d9d1ec09"
+      },
+      {
+        "bytes": 109,
+        "git_blob": "417eab7cb20bdf44df9e127fc2835c11615da571",
+        "name": "api/native-request.json",
+        "sha256": "08075ddcb9aa1cb1d7814348ed3646ee91fc5265ebda584f34686b4c1fa78221"
+      },
+      {
+        "bytes": 533,
+        "git_blob": "97df0d8d045351dd7ab4aea62131a0739443a9d5",
+        "name": "api/native-verified.json",
+        "sha256": "031ac04ad3cd585222977771546db7b61be8b21224a06d2bb39ccfd7650d7213"
+      },
+      {
+        "bytes": 779,
+        "git_blob": "32335b2c69a5612fca4267fcb9a4fee689e3da8d",
+        "name": "api/native.json",
+        "sha256": "8c5eb9b2b35a065b0be4efb96dbe613b8b9b02c4cf22c12239e59dd2666a28f0"
+      },
+      {
+        "bytes": 496,
+        "git_blob": "a2087d6e369319d706c52627a360669032fc6c73",
+        "name": "archive-admission.json",
+        "sha256": "f6c77525b4032629de3fa463a856f6c76b451635b99f1fc4a73af6fde5b2dbaf"
+      },
+      {
+        "bytes": 5830,
+        "git_blob": "5bf08c7a21b7def35df88d507a63fa59d7110380",
+        "name": "archive-manifests/linux.json",
+        "sha256": "1c6acb29203fcc5eaf34353fe2ee8a17ad4c923191f3fe13d0314c357e21d964"
+      },
+      {
+        "bytes": 5955,
+        "git_blob": "9d95a09aad553935088adaa370633e2dd9f22d33",
+        "name": "archive-manifests/native.json",
+        "sha256": "f754d96330f5063dd4aea207581d3826d9b20bb47f679718b8b260ad2ccb0b0a"
+      },
+      {
+        "bytes": 35095,
+        "git_blob": "e8a59726df54973ad6be292f0b03843b123a5285",
+        "name": "control/admit_archives.py",
+        "sha256": "cafab27cd1822879c74f0e528c97d3bbbd79d61f66c4b432b2d3763760fd899b"
+      },
+      {
+        "bytes": 1839,
+        "git_blob": "1d1981676f1f12bfe4d081637ec797750f7ec512",
+        "name": "control/bindings.json",
+        "sha256": "a7a196369a1d02d2d111b5055a4d8a737c3ab7305d582157b516d39b152f9095"
+      },
+      {
+        "bytes": 39483,
+        "git_blob": "78de3bfa52238cefa2716362cd66066d07e4fab0",
+        "name": "control/linux-expected.json",
+        "sha256": "07f04f87261a60e0c1ad094a4bc5e8ce7fb0e0304064a61724c85a300a933c3e"
+      },
+      {
+        "bytes": 6761,
+        "git_blob": "8a83d9baf5cc30e2b613f949a9aab1e7652c58e7",
+        "name": "control/native-expected.json",
+        "sha256": "2828f1d9fad78afb52690361ec946821246e9380ec9667503c051513dd35824a"
+      },
+      {
+        "bytes": 5394,
+        "git_blob": "9149f1ea4542011f6c88b9afdc6773b20f81279b",
+        "name": "control/res15_check_junit.py",
+        "sha256": "58aebea9824039994d69a2892942e233976c28ada143a629faf9c295d4248e9b"
+      },
+      {
+        "bytes": 1470,
+        "git_blob": "166363c7e54f9e7fb86c3d38343b27a8bd46599b",
+        "name": "failure-admit.json",
+        "sha256": "58ee16b00fa31b3360a12555e6cee70eca347ea3c9e01828a6f867debd0a8f49"
+      },
+      {
+        "bytes": 189809,
+        "git_blob": "88b2cc197a8105dc828ab98788c27e0498f2cc7d",
+        "name": "incoming/linux/portable-shared-c12c71fd09681c7bbd650a7ba74a44b254a734e5.zip",
+        "sha256": "acd272d931fc57fab79a22dbc4495b235adc1b35d060d539fb9fc4b9fb949f42"
+      },
+      {
+        "bytes": 28260,
+        "git_blob": "2e4c44e80ee87ff4851b2f58b8fedd65760c9367",
+        "name": "incoming/native/carr-keyboard-c12c71fd09681c7bbd650a7ba74a44b254a734e5-1.zip",
+        "sha256": "188327c19f94d8c864766965b709bc96dab39025f4c49a8850bf53815dfbd81a"
+      },
+      {
+        "bytes": 119,
+        "git_blob": "aafde1ee38d4e2ebae4eb31a65bd4767025e3585",
+        "name": "prepare.json",
+        "sha256": "f8ad151573d348d24ed96fa2aea7a480652bd89a011d5af15fc4252b0773a118"
+      },
+      {
+        "bytes": 4154,
+        "git_blob": "1932b2bc64f9050b02c633efa637873f42850acc",
+        "name": "retention-manifest.json",
+        "sha256": "8d6d32df14342700aa46846a105fbff47fb59becefc3776a37e46aade57d9365"
+      }
+    ],
+    "original_attempt": 1,
+    "original_run_id": 47646256447,
+    "retention_manifest": {
+      "bytes": 4154,
+      "git_blob": "1932b2bc64f9050b02c633efa637873f42850acc",
+      "sha256": "8d6d32df14342700aa46846a105fbff47fb59becefc3776a37e46aade57d9365"
+    },
+    "semantic_admission": "NOT_INFERRED"
+  },
+  "mismatches": [
+    {
+      "component": "linux",
+      "event": "CARR_RETAINED_DIAGNOSTIC_V1",
+      "expected_count": 28,
+      "expected_nodeids_sha256": "96d2eac5c5f61ed8327a356280d026ca7dc8d636c480bb61d35e86581282d4b3",
+      "kind": "module_mismatch",
+      "module": "tests/packaging/test_local_audio_setup.py",
+      "observed_count": 28,
+      "observed_nodeids_sha256": "642c88f2a49c996eb3ab25f8e424ecaa0c3765324360a4f2a02776a971913ee5",
+      "outcomes": {
+        "PASSED": 28
+      },
+      "receipts": [
+        {
+          "failed": 0,
+          "passed": 28,
+          "pytest_exit": 0,
+          "skipped": 0,
+          "status": "PASS"
+        }
+      ],
+      "report": "strict-contracts.txt",
+      "strict_receipt_matches": true,
+      "unique_count": 28
+    },
+    {
+      "component": "linux",
+      "event": "CARR_RETAINED_DIAGNOSTIC_V1",
+      "expected_count": 36,
+      "expected_nodeids_sha256": "a236ec640cefff65373ecc52f2b131c3137b2d3e69020cecd7995b4548410fe0",
+      "kind": "module_mismatch",
+      "module": "tests/packaging/test_local_native_setup.py",
+      "observed_count": 36,
+      "observed_nodeids_sha256": "0bd86a2fffe3de8d25201af9dff25d7bbcb162bd5e61ed7c71bcb3721a958166",
+      "outcomes": {
+        "PASSED": 36
+      },
+      "receipts": [
+        {
+          "failed": 0,
+          "passed": 36,
+          "pytest_exit": 0,
+          "skipped": 0,
+          "status": "PASS"
+        }
+      ],
+      "report": "strict-contracts.txt",
+      "strict_receipt_matches": true,
+      "unique_count": 36
+    }
+  ],
+  "reconciliation": [
+    {
+      "module": "tests/packaging/test_local_audio_setup.py",
+      "function": "test_redirects_cannot_expand_the_fixed_public_https_scope",
+      "case_index_zero_based": 23,
+      "original_count": 28,
+      "replaced_nodes": 1,
+      "expected_masked_log_node_sha256": "28e8f2e8e275923ebea036b8e8120d4da1b302d4d61aeb911843ec52a19c0586",
+      "source_derived_node_sha256": "946b6fbd1aaba3b4d906f86609c5c638e989a6a41582097f0d36bffb17e0e8e9",
+      "original_log_array": {
+        "bytes": 3303,
+        "sha256": "96d2eac5c5f61ed8327a356280d026ca7dc8d636c480bb61d35e86581282d4b3",
+        "git_blob": "64d90f203bd29e18dbb019f60226a75906dee240"
+      },
+      "source_derived_raw_array": {
+        "bytes": 3322,
+        "sha256": "642c88f2a49c996eb3ab25f8e424ecaa0c3765324360a4f2a02776a971913ee5",
+        "git_blob": "855e5f3bec416aec39ff42f551fc00ed5f85f11f"
+      },
+      "actual_retained_array_sha256": "642c88f2a49c996eb3ab25f8e424ecaa0c3765324360a4f2a02776a971913ee5",
+      "exact_match": true,
+      "source_identity": {
+        "bytes": 11482,
+        "sha256": "7d245eb478ec26d83e3b80d5110cc246a6e06ebe7c9f409556c7f25eedfeb083",
+        "git_blob": "c0a32b7eea724a665e4218743fe1e3f0ced1b8da"
+      },
+      "source_commit": "c12c71fd09681c7bbd650a7ba74a44b254a734e5",
+      "fixture_kind": "public synthetic userinfo rejection URL; GitHub log masks URL credentials, retained TXT preserves source-defined node ID"
+    },
+    {
+      "module": "tests/packaging/test_local_native_setup.py",
+      "function": "test_unreviewed_download_locations_are_rejected",
+      "case_index_zero_based": 13,
+      "original_count": 36,
+      "replaced_nodes": 1,
+      "expected_masked_log_node_sha256": "843d22cb3908627b1a3be5778de3354f9bc6142a0546f0b5992b57b88e2028c4",
+      "source_derived_node_sha256": "2a91334459224ff7dbc4523b0843b0f9ac363282bdd5e129976ab840f89d6719",
+      "original_log_array": {
+        "bytes": 4476,
+        "sha256": "a236ec640cefff65373ecc52f2b131c3137b2d3e69020cecd7995b4548410fe0",
+        "git_blob": "a5310aeb3d96dabf881440f15fc844407efb7ec6"
+      },
+      "source_derived_raw_array": {
+        "bytes": 4493,
+        "sha256": "0bd86a2fffe3de8d25201af9dff25d7bbcb162bd5e61ed7c71bcb3721a958166",
+        "git_blob": "4750de6d8f8a7b022a37df29f15524394c1bf2ce"
+      },
+      "actual_retained_array_sha256": "0bd86a2fffe3de8d25201af9dff25d7bbcb162bd5e61ed7c71bcb3721a958166",
+      "exact_match": true,
+      "source_identity": {
+        "bytes": 13087,
+        "sha256": "fd7d5530a2b69012e971be2c336f4f611332f2a41b30ff90a09e89b5f0991a16",
+        "git_blob": "a01fc88eee36e2e55da64dbadd0d933828c83418"
+      },
+      "source_commit": "c12c71fd09681c7bbd650a7ba74a44b254a734e5",
+      "fixture_kind": "public synthetic userinfo rejection URL; GitHub log masks URL credentials, retained TXT preserves source-defined node ID"
+    }
+  ],
+  "corrected_expectation": {
+    "bytes": 39483,
+    "sha256": "a47a6e8c41c40c9bd30df46950ff8ad2547ba12549fbb51406596b5e861371e2",
+    "git_blob": "d1b7cea11d0b11eff48427f78fd7aa5c74eb6928"
+  },
+  "original_expectation": {
+    "bytes": 39483,
+    "sha256": "07f04f87261a60e0c1ad094a4bc5e8ce7fb0e0304064a61724c85a300a933c3e",
+    "git_blob": "78de3bfa52238cefa2716362cd66066d07e4fab0"
+  },
+  "delta": "Only two module SHA256 string values; original module ordering/counts, all243 other module hashes and full masked-log digest unchanged.",
+  "interpretation": "The immutable source defines one synthetic URL-userinfo test parameter in each of two modules. GitHub masks each such node in the original job log. Replacing only those two masked positions with source-defined node IDs independently reproduces both actual retained TXT module digests. Source, tests, outcomes and strict reader criteria did not change.",
+  "all_other_observations": {
+    "native_modules": 10,
+    "native_parent_cases": 346,
+    "native_status_objects": 14,
+    "native_mismatches": 0,
+    "linux_modules": 245,
+    "linux_parent_cases": 8189,
+    "linux_duplicate_cases": 0,
+    "linux_failure_or_skip_cases": 0,
+    "linux_typed_passed_subtests": 176,
+    "linux_mismatched_hash_modules": 2,
+    "remaining_linux_module_hashes_unchanged": 243,
+    "assistant_whole_modules": 5,
+    "assistant_case_total": 751,
+    "assistant_existing_require_pass": "MATCH",
+    "both_tested_source": "C12_MATCH"
+  },
+  "boundaries": {
+    "product_executions": 0,
+    "models": 0,
+    "source_original_provider_downloads": 0,
+    "actual_original_diagnostic_logs_captured": 1,
+    "refs": 0,
+    "runs": 0,
+    "source_changes": 0,
+    "semantic_admission": "NOT_YET_REEMITTED",
+    "whole_carr_run_outcome": "NOT_INFERRED"
+  }
+}
