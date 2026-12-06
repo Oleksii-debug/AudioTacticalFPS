@@ -1,0 +1,201 @@
+name: RES-12 exact derivative recovery and seal baseline
+on:
+  pull_request:
+    branches: ['resonance/cloud-handoff']
+    paths: ['.github/workflows/res12-derivative-recovery-1670153.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res12-derivative-recovery-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  recovery:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    name: ${{ matrix.os }} / derivative restoration and replay
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES12_TESTED_SHA: 1670153f86b3c3d004e3e81a737bb97d1665e396
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1670153f86b3c3d004e3e81a737bb97d1665e396
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit the exact source and install dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p res12-source-results
+          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
+          git rev-parse HEAD > res12-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-source-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > res12-source-results/test-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9
+          else
+            python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PY
+          fi
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import json
+          import os
+          import platform
+          import sqlite3
+          import sys
+          from pathlib import Path
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate requires uninstalled application source.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          Path('res12-source-results/runtime.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(), 'sqlite': sqlite3.sqlite_version,
+              'scope': 'source, native Windows controls and synthetic persistent recovery',
+              'application_installation': 'NOT_RUN', 'nvda_speech': 'NOT_RUN',
+              'model_inference': 'NOT_RUN', 'physical_power_cut': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-source-results/dependencies.json
+      - name: Require translation receipts, preflight and independent backup
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_res12_translation_preflight.py \
+            tests/assistant/test_res09_resume_catalog.py \
+            tests/assistant/test_res09_resume_admission.py \
+            tests/assistant/test_res09_live_catalog_receipt.py \
+            tests/storage/test_translation_structure_backup.py \
+            2>&1 | tee res12-source-results/translation.txt
+      - name: Require synthetic transcription and restored graph
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/storage/test_res12_transcription_admission.py \
+            tests/storage/test_transcription_backup.py \
+            tests/storage/test_res12_real_complete_graph.py \
+            2>&1 | tee res12-source-results/transcription.txt
+      - name: Require real POSIX process death at transcript publication
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/storage/test_res12_transcription_crash_links.py \
+            2>&1 | tee res12-source-results/transcription-process-death.txt
+      - name: Admit local real OCR dependencies (Linux only)
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Linux'
+        id: ocr
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-osd tesseract-ocr-eng tesseract-ocr-ukr fonts-dejavu-core
+          tesseract --version | tee res12-source-results/tesseract.txt
+          tesseract --list-langs | tee res12-source-results/languages.txt
+          sha256sum /usr/share/tesseract-ocr/*/tessdata/{eng,ukr,osd}.traineddata | tee res12-source-results/tessdata-sha256.txt
+      - name: Require actual bilingual OCR publication and two restorations (Linux only)
+        if: steps.ocr.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/extract/test_res12_ocr_output_recovery.py \
+            tests/storage/test_res12_real_ocr_replay.py \
+            tests/storage/test_pending_backup_ocr.py \
+            2>&1 | tee res12-source-results/ocr.txt
+      - name: Verify the tested source remains unchanged
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
+          git diff --exit-code -- src tests scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-derivatives-${{ matrix.os }}-1670153f86b3c3d004e3e81a737bb97d1665e396
+          path: carr-library/res12-source-results/
+          if-no-files-found: error
+          retention-days: 30
+  seal-baseline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4d69b9a567872a987f6df0123b4bdee93eb9c1c9
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Require test-only original source to exhibit the specific defect
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "4d69b9a567872a987f6df0123b4bdee93eb9c1c9"
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0
+          mkdir -p res12-baseline-results
+          set +e
+          python -B scripts/ci_check.py --jobs 1 tests/audio/test_res12_seal_directory_binding.py 2>&1 | tee res12-baseline-results/before.txt
+          status=${PIPESTATUS[0]}
+          set -e
+          test "$status" = 1
+          grep -F 'junit_passed=3, failed=8, skipped=0, pytest_exit=1' res12-baseline-results/before.txt
+          test "$(grep -c 'DID NOT RAISE' res12-baseline-results/before.txt)" -ge 8
+          git diff --exit-code -- src tests scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-seal-before-${{ matrix.os }}-4d69b9a567872a987f6df0123b4bdee93eb9c1c9
+          path: carr-library/res12-baseline-results/
+          if-no-files-found: warn
+          retention-days: 30
