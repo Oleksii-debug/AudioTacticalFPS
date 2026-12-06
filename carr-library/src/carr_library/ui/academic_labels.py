@@ -205,6 +205,7 @@ UK = {
     "Citation styles could not be opened: {error}": "Не вдалося відкрити стилі цитування: {error}",
     "Bibliography not exported: {error}": "Бібліографію не експортовано: {error}",
     "RIS cannot preserve this publication date exactly; choose CSL JSON instead.": "RIS не може точно зберегти цю дату публікації; виберіть натомість CSL JSON.",
+    "RIS cannot preserve these line endings exactly; choose CSL JSON instead.": "RIS не може точно зберегти ці закінчення рядків; виберіть натомість CSL JSON.",
     "Choose a value for {field}.": "Виберіть значення: {field}.",
     "edition id": "ідентифікатор видання",
     "rating": "оцінка",
