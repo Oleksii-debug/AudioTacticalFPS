@@ -114,3 +114,74 @@ def test_encoded_completion_reuse_and_rejection(tmp_path, monkeypatch, ffmpeg, f
     assert changed and result is None
     assert record(master)['sha256'] == source_hash
     print(format, rate, milliseconds, report['integrated_lufs'], report['true_peak_dbfs'], decision['status'])
+
+
+
+@pytest.mark.parametrize('format', ('flac', 'mp3'))
+@pytest.mark.parametrize('boundary', ('before_admission', 'after_flush'))
+@pytest.mark.parametrize('action', ('replace', 'rewrite', 'cancel', 'clean'))
+def test_measured_copy_final_publication_boundary(tmp_path, monkeypatch, ffmpeg,
+                                                  format, boundary, action):
+    """Use the real encoder, decoder and publisher at both Stop boundaries."""
+    from carr_library.audio import jobs, peak_guard
+
+    master = tmp_path / 'master.wav'
+    make_master(master, 48000, 48000)
+    original_hash = record(master)['sha256']
+    output = tmp_path / ('master.' + format)
+    original_publish = peak_guard.publish_noreplace
+    fired = False
+    stopped = False
+
+    def inject(stage):
+        nonlocal fired, stopped
+        assert not fired
+        fired = True
+        if action == 'rewrite':
+            mutate(stage)
+        elif action == 'replace':
+            info = stage.stat()
+            raw = stage.read_bytes()
+            replacement = stage.with_name('replacement')
+            replacement.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+            os.utime(replacement, ns=(info.st_atime_ns, info.st_mtime_ns))
+            os.replace(replacement, stage)
+        elif action == 'cancel':
+            stopped = True
+
+    def publication(stage, destination, **kwargs):
+        if boundary == 'before_admission':
+            inject(stage)
+        else:
+            original_cancelled = kwargs['cancelled']
+            calls = 0
+
+            def cancelled():
+                nonlocal calls
+                calls += 1
+                if calls == 2:
+                    # The current publisher calls Stop again after closing
+                    # the writable fsync handle, before its native rename.
+                    inject(stage)
+                return original_cancelled()
+
+            kwargs['cancelled'] = cancelled
+        return original_publish(stage, destination, **kwargs)
+
+    monkeypatch.setattr(peak_guard, 'publish_noreplace', publication)
+    kwargs = dict(ffmpeg=ffmpeg, format=format, cancelled=lambda: stopped)
+    if action == 'clean':
+        report, decision = encode_peak_guard(master, output, **kwargs)
+        assert report['sha256'] == record(output)['sha256']
+        assert decision['gain_db'] == 0
+    elif action == 'cancel':
+        with pytest.raises(jobs.RenderCancelled):
+            encode_peak_guard(master, output, **kwargs)
+        assert not output.exists()
+    else:
+        with pytest.raises((RuntimeError, ValueError), match='changed'):
+            encode_peak_guard(master, output, **kwargs)
+        assert not output.exists()
+    assert fired
+    assert record(master)['sha256'] == original_hash
+    assert not list(tmp_path.glob('.peak-guard-*'))
