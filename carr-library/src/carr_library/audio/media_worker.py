@@ -423,6 +423,7 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
         if len(head) < 12:
             return  # The decoder rejects an unrecognizable header.
         declared = None
+        rf64_data_size = None
         if container == 'wav' and head[8:12] == b'WAVE':
             if head[:4] in (b'RIFF', b'RIFX'):
                 value = int.from_bytes(head[4:8], 'little' if head[:4] == b'RIFF' else 'big')
@@ -430,6 +431,7 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
                     declared = value
             elif (head[:4] in (b'RF64', b'BW64') and len(head) >= 48 and head[12:16] == b'ds64'
                     and int.from_bytes(head[16:20], 'little') >= 28):
+                rf64_data_size = int.from_bytes(head[28:36], 'little')
                 value = int.from_bytes(head[20:28], 'little')
                 if value not in (0, 0xffffffffffffffff):
                     declared = value
@@ -449,10 +451,11 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
                 and head[8:12] == b'WAVE'):
             _check_riff_wave_data_extent(stream, declared + 8,
                 'little' if head[:4] == b'RIFF' else 'big', cancelled=cancelled)
-        if (declared is not None and container == 'wav' and head[:4] in (b'RF64', b'BW64')
-                and head[8:12] == b'WAVE'):
-            _check_rf64_wave_data_extent(stream, declared + 8,
-                int.from_bytes(head[16:20], 'little'), int.from_bytes(head[28:36], 'little'),
+        if (rf64_data_size is not None and (declared is not None
+                or rf64_data_size not in (0, 0xffffffffffffffff))):
+            # A streaming outer extent does not erase a finite ds64 data extent.
+            _check_rf64_wave_data_extent(stream, total if declared is None else declared + 8,
+                int.from_bytes(head[16:20], 'little'), rf64_data_size,
                 cancelled=cancelled)
     finally:
         stream.seek(position)
