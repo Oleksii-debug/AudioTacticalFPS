@@ -156,3 +156,41 @@ def test_empty_recording_list_stop(tmp_path, stop):
             service.list(cancelled=lambda: True)
     else:
         assert service.list() == ()
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('version', VERSIONS)
+@pytest.mark.parametrize('channels', CHANNELS)
+def test_list_rejects_replaced_recording_root(tmp_path, monkeypatch, rate, version, channels):
+    service, marker, output, _ = fixture(tmp_path, version, rate, channels)
+    before = (marker.read_bytes(), output.read_bytes())
+    original = service._receipt
+    displaced = service.root.with_name('recordings-displaced')
+    def read_then_replace(identity):
+        result = original(identity)
+        service.root.rename(displaced)
+        service.root.mkdir()
+        return result
+    monkeypatch.setattr(service, '_receipt', read_then_replace)
+    with pytest.raises(ValueError, match='recording library changed'):
+        service.list()
+    assert not list(service.root.iterdir())
+    assert ((displaced / marker.name).read_bytes(),
+            (displaced / output.name).read_bytes()) == before
+
+
+def test_empty_list_rejects_replaced_recording_root(tmp_path):
+    service = recording.RecordingService(tmp_path)
+    displaced = service.root.with_name('recordings-displaced')
+    polls = 0
+    def replace_before_return():
+        nonlocal polls
+        polls += 1
+        if polls == 2:
+            service.root.rename(displaced)
+            service.root.mkdir()
+        return False
+    with pytest.raises(ValueError, match='recording library changed'):
+        service.list(cancelled=replace_before_return)
+    assert displaced.is_dir() and not list(displaced.iterdir())
+    assert service.root.is_dir() and not list(service.root.iterdir())
