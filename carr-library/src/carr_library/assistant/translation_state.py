@@ -303,6 +303,13 @@ def validate_translation_job(value, *, identity=None):
         raise ValueError('A complete translation needs every accepted chunk.')
     if value['status'] == 'queued' and (receipts or pending is not None):
         raise ValueError('A queued translation cannot contain previous requests.')
+    # A checkpoint must fit the same derivative budget as resume and export.
+    # Restored artificial seam whitespace is not part of the verbatim receipts.
+    # Each inserted separator comes from disjoint source-edge whitespace, so
+    # the complete source length is a conservative upper bound. Only replay
+    # the shared renderer when that bound cannot prove the prefix fits.
+    if output_size + len(value['source_text']) > MAX_OUTPUT_CHARACTERS:
+        rendered_translation(value)
     return value
 
 
