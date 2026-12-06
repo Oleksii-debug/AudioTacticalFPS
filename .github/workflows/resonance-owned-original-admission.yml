@@ -1,0 +1,196 @@
+name: Read the same eight root-owned public CI originals
+
+on:
+  push:
+    branches:
+      - ops/resonance-owned-original-admission-638-20261206
+    paths:
+      - .github/workflows/resonance-owned-original-admission.yml
+      - docs/release/evidence/2026-12-06-owned-original-admission-638/read_owned_originals.py
+      - docs/release/evidence/2026-12-06-owned-original-admission-638/bindings.json
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: resonance-owned-original-admission-638-20261206
+  cancel-in-progress: false
+
+jobs:
+  read-same-owned-originals:
+    name: Unchanged common byte and CRC reader with descriptive original outcomes
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/ops/resonance-owned-original-admission-638-20261206' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      OWNED_WORK: ${{ github.workspace }}/owned-original-receiving
+      OWNED_ASSETS: ${{ github.workspace }}/owned-original-common
+      OWNED_WRAPPER: ${{ github.workspace }}/owned-original-control/docs/release/evidence/2026-12-06-owned-original-admission-638/read_owned_originals.py
+      OWNED_BINDINGS: ${{ github.workspace }}/owned-original-control/docs/release/evidence/2026-12-06-owned-original-admission-638/bindings.json
+      OWNED_WRAPPER_SHA256: 'e4857aee48c2ea6e5b5417dbc2a2d2221fdb67ccb01a86eb4b0196ee137c218f'
+      OWNED_BINDINGS_SHA256: 'a0d33a26d603a507cf356b7d8a4e6ea92ea66140de3c13b7ef4375928be45b8d'
+    steps:
+      - name: Check out only the reviewed owned-original wrapper and bindings
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: owned-original-control
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .github/workflows/resonance-owned-original-admission.yml
+            docs/release/evidence/2026-12-06-owned-original-admission-638/read_owned_originals.py
+            docs/release/evidence/2026-12-06-owned-original-admission-638/bindings.json
+      - name: Read the exact unchanged common archive and C12 XML readers
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 45000d5f3d7e8e658467a2527b368e51948d902f
+          path: owned-original-common
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/release/evidence/2026-12-06-carr-original-admission-5df/admit_archives.py
+            carr-library/scripts/res15_check_junit.py
+      - name: Use the existing public receiving interpreter
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+          architecture: x64
+      - name: Require reviewed pins and explicit root resolution of the common-reader HOLD
+        id: prepare
+        run: |
+          python -I -B "$OWNED_WRAPPER" prepare \
+            --work "$OWNED_WORK" --assets "$OWNED_ASSETS" \
+            --bindings "$OWNED_BINDINGS" --bindings-sha256 "$OWNED_BINDINGS_SHA256" \
+            --wrapper-sha256 "$OWNED_WRAPPER_SHA256"
+      - name: One additional raw transport of the same managed original
+        if: always() && steps.prepare.outcome == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: '15980771214'
+          github-token: ${{ github.token }}
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: '47629973217'
+          path: ${{ github.workspace }}/owned-original-receiving/private/incoming/managed
+          digest-mismatch: error
+          skip-decompress: true
+      - name: One additional raw transport of the same piper original
+        if: always() && steps.prepare.outcome == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: '15980949228'
+          github-token: ${{ github.token }}
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: '47633464148'
+          path: ${{ github.workspace }}/owned-original-receiving/private/incoming/piper
+          digest-mismatch: error
+          skip-decompress: true
+      - name: One additional raw transport of the same midi original
+        if: always() && steps.prepare.outcome == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: '15980814464'
+          github-token: ${{ github.token }}
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: '47634638842'
+          path: ${{ github.workspace }}/owned-original-receiving/private/incoming/midi
+          digest-mismatch: error
+          skip-decompress: true
+      - name: One additional raw transport of the same carr_a1 original
+        if: always() && steps.prepare.outcome == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: '15982268144'
+          github-token: ${{ github.token }}
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: '47629973220'
+          path: ${{ github.workspace }}/owned-original-receiving/private/incoming/carr_a1
+          digest-mismatch: error
+          skip-decompress: true
+      - name: One additional raw transport of the same native256 original
+        if: always() && steps.prepare.outcome == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: '15983468262'
+          github-token: ${{ github.token }}
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: '47639963836'
+          path: ${{ github.workspace }}/owned-original-receiving/private/incoming/native256
+          digest-mismatch: error
+          skip-decompress: true
+      - name: One additional raw transport of the same hymt original
+        if: always() && steps.prepare.outcome == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: '15984982736'
+          github-token: ${{ github.token }}
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: '47634295941'
+          path: ${{ github.workspace }}/owned-original-receiving/private/incoming/hymt
+          digest-mismatch: error
+          skip-decompress: true
+      - name: One additional raw transport of the same studio original
+        if: always() && steps.prepare.outcome == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: '15985084245'
+          github-token: ${{ github.token }}
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: '47629973231'
+          path: ${{ github.workspace }}/owned-original-receiving/private/incoming/studio
+          digest-mismatch: error
+          skip-decompress: true
+      - name: One additional raw transport of the same carr_a2 original
+        if: always() && steps.prepare.outcome == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: '15986692775'
+          github-token: ${{ github.token }}
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: '47629973220'
+          path: ${{ github.workspace }}/owned-original-receiving/private/incoming/carr_a2
+          digest-mismatch: error
+          skip-decompress: true
+      - name: Admit original ZIP bytes and describe actual retained outcomes without a new PASS threshold
+        id: admit
+        if: always() && steps.prepare.outcome == 'success'
+        run: |
+          python -I -B "$OWNED_WRAPPER" admit \
+            --work "$OWNED_WORK" --assets "$OWNED_ASSETS" \
+            --bindings "$OWNED_BINDINGS" --bindings-sha256 "$OWNED_BINDINGS_SHA256" \
+            --wrapper-sha256 "$OWNED_WRAPPER_SHA256"
+      - name: Manifest the same originals and all actual receiving results or failures
+        id: seal
+        if: always() && steps.prepare.outcome == 'success'
+        run: |
+          python -I -B "$OWNED_WRAPPER" seal \
+            --work "$OWNED_WORK" --assets "$OWNED_ASSETS" \
+            --bindings "$OWNED_BINDINGS" --bindings-sha256 "$OWNED_BINDINGS_SHA256" \
+            --wrapper-sha256 "$OWNED_WRAPPER_SHA256"
+      - name: Retain originals inventories and descriptive receipts before public output
+        id: retain
+        if: always() && steps.seal.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-owned-original-admission-638-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ github.workspace }}/owned-original-receiving/private/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 30
+          compression-level: 0
+      - name: Emit complete admitted inventories actual outcome summaries and selected public original text
+        if: always() && steps.retain.outcome == 'success'
+        env:
+          RETAINED_ARTIFACT_ID: ${{ steps.retain.outputs.artifact-id }}
+          RETAINED_ARTIFACT_DIGEST: ${{ steps.retain.outputs.artifact-digest }}
+        run: |
+          python -I -B "$OWNED_WRAPPER" emit \
+            --work "$OWNED_WORK" --assets "$OWNED_ASSETS" \
+            --bindings "$OWNED_BINDINGS" --bindings-sha256 "$OWNED_BINDINGS_SHA256" \
+            --wrapper-sha256 "$OWNED_WRAPPER_SHA256"
