@@ -239,7 +239,7 @@ class BookBatchService:
                     state = stored.get('state', 'unknown') if type(stored) is dict and present else 'unknown'
                 else:
                     state = 'prepared' if present else 'not-prepared'
-                if type(state) is not str or state not in ('prepared', 'not-prepared', 'complete', 'running', 'cancelled', 'failed', 'unknown'):
+                if type(state) is not str or state not in ('prepared', 'not-prepared', 'complete', 'running', 'paused', 'cancelled', 'failed', 'unknown'):
                     state = 'unknown'
                 parts.append({'index': index, 'project': plan.job_id(index), 'recorded_state': state})
             rows.append({'plan': plan.id, 'title': plan.source['title'], 'parts': parts})
@@ -304,8 +304,8 @@ class BookBatchService:
             complete = len(rows) == len(plans) and all(
                 len(row['items']) == len(plan.parts) and all(item['status'] == 'complete' for item in row['items'])
                 for row, plan in zip(rows, plans))
-            action = cancel_action()
-            if action not in ('pause', 'cancel'):
+            action = None if complete else cancel_action()
+            if not complete and action not in ('pause', 'cancel'):
                 raise ValueError('Choose the current invocation pause or cancel action.')
             # Status is a separate passive read, not a publication receipt. Do not
             # start or finish a full queue scan after a user stop. Keep the actual

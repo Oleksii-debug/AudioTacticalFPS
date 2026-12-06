@@ -154,17 +154,32 @@ class BookStore:
                 guard()
                 _check(cancelled)
                 files = state_paths(self.library_root, cancelled=cancelled)
+                _check(cancelled)
                 if optional_present(path):
-                    if self.load(value.id, kind).fingerprint != value.fingerprint:
+                    retained = self.load(value.id, kind)
+                    _check(cancelled)
+                    if retained.fingerprint != value.fingerprint:
                         raise ValueError('This saved identity already belongs to another immutable review.')
                     # Retry the durability acknowledgement after a previous
                     # publish succeeded but parent-directory flush failed.
                     _sync_directory(path.parent)
+                    guard()
+                    _check(cancelled)
                     return value
-                if len(files) >= MAX_FILES or sum(p.stat().st_size for p in files) + len(payload) > MAX_SNAPSHOT_BYTES:
+                if len(files) >= MAX_FILES:
                     raise ValueError('The saved book review budget is full.')
+                total = len(payload)
+                for retained_path in files:
+                    _check(cancelled)
+                    total += retained_path.stat().st_size
+                    if total > MAX_SNAPSHOT_BYTES:
+                        raise ValueError('The saved book review budget is full.')
+                if total > MAX_SNAPSHOT_BYTES:
+                    raise ValueError('The saved book review budget is full.')
+                _check(cancelled)
                 checked_directory(path.parent, create=True)
                 _sync_directory(self.root)
+                _check(cancelled)
                 temporary = None
                 try:
                     with NamedTemporaryFile(prefix='.book-write-', dir=path.parent, delete=False) as stream:
