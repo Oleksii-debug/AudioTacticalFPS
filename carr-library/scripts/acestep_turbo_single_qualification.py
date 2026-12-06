@@ -27,6 +27,7 @@ WINDOW = 61
 
 def run(a):
     from carr_library.audio import music
+    from carr_library.audio.loudness_measurement import parse_loudnorm_input
     from carr_library.audio.model_manifest import LocalModelManifest
 
     if not a.parent_netns or os.readlink("/proc/self/ns/net") == a.parent_netns:
@@ -48,11 +49,22 @@ def run(a):
     dump(a.results / "single-profile.json", dict(
         original_manifest_sha256=original.manifest_sha256,
         tested_manifest_sha256=manifest.manifest_sha256, seconds=SECONDS,
-        window_seconds=WINDOW, gain=.18, seed=77, tempo=123))
+        window_seconds=WINDOW, gain=a.gain, seed=77, tempo=123,
+        require_guard=a.require_guard))
     target = a.work / "single.wav"
     binary = str(Path(shutil.which("ffmpeg")).resolve())
     calls = []
     actual = music._render_acestep_chunk
+    original_run = music._run
+    measurements = []
+
+    def observe_run(command, **kwargs):
+        result = original_run(command, **kwargs)
+        args = [str(x) for x in command]
+        if '-af' in args and 'loudnorm=' in args[args.index('-af') + 1]:
+            peak = parse_loudnorm_input(result.decode('utf-8', errors='replace'))['true_peak_dbfs']
+            measurements.append(peak)
+        return result
 
     def observe(*args, **kwargs):
         calls.append(dict(frames=kwargs["frame_count"], rate=kwargs["sample_rate"],
@@ -61,15 +73,17 @@ def run(a):
 
     # Count the actual production boundary invocations; do not mock inference.
     music._render_acestep_chunk = observe
+    music._run = observe_run
     start = time.monotonic()
     try:
         result = music.render_music(target, duration=SECONDS, mood="dark", tempo=123,
-            seed=77, engine="ace-step", ffmpeg=binary, gain=.18, sample_rate=RATE,
+            seed=77, engine="ace-step", ffmpeg=binary, gain=a.gain, sample_rate=RATE,
             manifest=manifest, max_output_bytes=8*1024**2,
             description="Original instrumental brass, low strings and soft percussion, no vocals.",
             on_status=lambda s: print(s, flush=True))
     finally:
         music._render_acestep_chunk = actual
+        music._run = original_run
     elapsed = time.monotonic() - start
     if calls != [dict(frames=SECONDS*RATE, rate=RATE, seed=77)]:
         raise ValueError("Expected exactly one full-duration production adapter call")
@@ -97,10 +111,16 @@ def run(a):
     if not math.isfinite(lufs) or not math.isfinite(peak):
         raise ValueError("Unmeasurable actual output")
     headroom = "PASS" if peak <= -1.0 and rails == 0 else "FAIL"
+    guard_measured = len(measurements) == 1 and measurements[0] is not None
+    guard_exercised = guard_measured and measurements[0] > -1.2
+    accepted = headroom == "PASS" and (not a.require_guard or
+        (guard_exercised and state["settings"].get("acestep_float_peak_revision") == music.ACESTEP_FLOAT_PEAK_REVISION))
     dump(a.results / "single-acceptance.json", dict(
-        status="PASS", tested_sha=a.tested_sha, actual_inference="PASS",
+        status="PASS" if accepted else "FAIL", tested_sha=a.tested_sha, actual_inference="PASS",
         full_duration_single_adapter_call="PASS", calls=calls,
-        duration_seconds=SECONDS, source_gain=.18, pcm=pcm,
+        duration_seconds=SECONDS, source_gain=a.gain, pcm=pcm,
+        guard_required=a.require_guard, guard_input_peaks_dbtp=measurements,
+        guard_exercised=guard_exercised, guard_revision=state["settings"].get("acestep_float_peak_revision"),
         pcm_rail_samples=rails, integrated_lufs=lufs, true_peak_dbtp=peak,
         candidate_headroom_criterion_dbtp=-1.0, headroom=headroom,
         output_sha256=sha(target), elapsed_seconds=elapsed, realtime_factor=elapsed/SECONDS,
@@ -110,6 +130,8 @@ def run(a):
         listening="NOT_RUN", prompt_adherence="NOT_RUN", musical_continuity="NOT_RUN",
         windows_native="NOT_RUN", nvda="NOT_RUN", redistribution="NOT_RUN"))
     print("Actual single full-duration ACE-Step adapter call PASS; headroom " + headroom, flush=True)
+    if not accepted:
+        raise RuntimeError("Peak qualification failed or required attenuation not exercised; see preserved evidence")
 
 
 def main():
@@ -118,7 +140,11 @@ def main():
         parser.add_argument("--"+name, type=Path, required=True)
     parser.add_argument("--parent-netns", required=True)
     parser.add_argument("--tested-sha", required=True)
+    parser.add_argument("--gain", type=float, default=.18)
+    parser.add_argument("--require-guard", action="store_true")
     a = parser.parse_args()
+    if not math.isfinite(a.gain) or not 0 <= a.gain <= 1:
+        parser.error("--gain must be finite and between 0 and 1")
     for name in ("source_root", "root", "results", "work"):
         setattr(a, name, getattr(a, name).absolute())
     a.results.mkdir(parents=True, exist_ok=True)
