@@ -1,0 +1,185 @@
+name: RES-12 current native, protected exchange and derivative recovery
+on:
+  pull_request:
+    branches: ['resonance/cloud-handoff']
+    paths: ['.github/workflows/res12-current-native-protected-19c0e7c.yml']
+permissions:
+  contents: read
+jobs:
+  exact-source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES12_TESTED_SHA: 19c0e7cd6c9cbf45a66efcb674e2eddaff8c8cd6
+      PYTHONUTF8: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 19c0e7cd6c9cbf45a66efcb674e2eddaff8c8cd6
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify exact integrated commit and install source test dependencies
+        id: setup
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
+          git rev-parse HEAD
+          git rev-parse HEAD:carr-library/src
+          git rev-parse HEAD:carr-library/tests
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9 zstandard==0.25.0 pytesseract==0.3.13
+          else
+            python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9', 'pytesseract==0.3.13'])
+          PY
+          fi
+          python -m pip check
+          python -m pip list --format=json
+          python -B - <<'PY'
+          from importlib.metadata import PackageNotFoundError, distribution
+          try:
+              distribution('universal-research-library')
+          except PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Installed application cannot qualify source.')
+          PY
+          mkdir -p res12-native-results
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          PY
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        name: Current Save All plus unmerged donor regression (no production overlay)
+        run: |
+          set -euo pipefail
+          donor=tests/ui/test_res12_save_final_probe.py
+          test ! -e "$donor"
+          trap 'rm -f "$donor"' EXIT
+          git show fa06db89e144b97627d54fa8e95546a2c796066d:carr-library/tests/ui/test_res12_save_final_probe.py > "$donor"
+          test "$(git hash-object "$donor")" = bb62aae998445eee6f8b9a3f2ea959f16a228b89
+          python -B scripts/ci_check.py --jobs 2 "$donor" tests/ui/test_res12_final_stop_dirty_recheck.py tests/ui/test_res12_cross_draft_reentry.py tests/ui/test_res12_save_revision.py tests/ui/test_save_all.py
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        name: Protected exchange and no inherited authorization (12 modules)
+        run: |
+          set -euo pipefail
+          python -c "import cryptography; print('cryptography', cryptography.__version__)"
+          python -m pytest -ra -q tests/sync/test_res12_crypto_ownership.py tests/sync/test_res12_pending_transfer.py tests/sync/test_res12_portable_archive.py tests/sync/test_res12_portable_component_graph.py tests/sync/test_res12_portable_pending_binding.py tests/sync/test_res12_portable_restore_copy.py tests/sync/test_res12_portable_tree_admission.py tests/sync/test_res12_portable_zip_boundary.py tests/sync/test_res12_protected_archive.py tests/sync/test_res12_vault_manifest.py tests/sync/test_res12_vault_native_recovery.py tests/storage/test_backup_assistant_state.py --junitxml=res12-native-results/protected-transfer.xml
+          python - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          cases = ET.parse('res12-native-results/protected-transfer.xml').findall('.//testcase')
+          assert cases
+          skips = [c for c in cases if c.find('skipped') is not None]
+          expected = {
+              'test_replaced_source_rejects_and_closes_before_stream': 3,
+              'test_observed_foreign_stage_is_preserved': 4,
+              'test_path_replacement_during_read_rejected': 2,
+              'test_replaced_output_is_not_accepted_or_removed': 1,
+              'test_replaced_output_not_removed_on_cancellation': 1,
+              'test_archive_replacement_during_unpack_rejected': 1,
+              'test_fifo_replacement_between_admission_and_open_does_not_hang': 1,
+              'test_source_replaced_by_fifo_does_not_block_worker': 1,
+          } if os.name == 'nt' else {}
+          from collections import Counter
+          assert Counter(c.attrib['name'].split('[')[0] for c in skips) == expected
+          assert all('POSIX' in c.find('skipped').get('message', '') for c in skips)
+          assert not any(c.find('failure') is not None or c.find('error') is not None for c in cases)
+          print('Protected transfer:', len(cases)-len(skips), 'PASS,', len(skips), 'explicit platform-only skips')
+          PY
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        name: Translation and transcription restore contracts
+        run: python -B scripts/ci_check.py --jobs 2 tests/storage/test_translation_structure_backup.py tests/storage/test_transcription_backup.py tests/storage/test_res12_real_complete_graph.py
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' && runner.os == 'Linux' }}
+        name: Actual POSIX transcription publication crash
+        run: python -B scripts/ci_check.py tests/storage/test_res12_transcription_crash_links.py
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' && runner.os == 'Windows' }}
+        name: Native Ctrl+S and Save All (English)
+        run: python -B tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit "$RES12_TESTED_SHA" --language en --output res12-native-results/save-en.json
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' && runner.os == 'Windows' }}
+        name: Native Ctrl+S and Save All (Ukrainian)
+        run: python -B tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit "$RES12_TESTED_SHA" --language uk --output res12-native-results/save-uk.json
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' && runner.os == 'Windows' }}
+        name: Native incremental backup and separate-root restoration
+        run: python -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit "$RES12_TESTED_SHA" --output res12-native-results/incremental.json
+      - if: ${{ !cancelled() && steps.setup.outcome == 'success' && runner.os == 'Linux' }}
+        name: Prepare local Linux OCR
+        id: ocrlinux
+        run: |
+          set -euo pipefail
+          if ! command -v tesseract >/dev/null || ! tesseract --list-langs | grep -Fx eng || ! tesseract --list-langs | grep -Fx ukr; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr
+          fi
+          tesseract --version
+          tesseract --list-langs
+          tesseract --list-langs | grep -Fx eng
+          tesseract --list-langs | grep -Fx ukr
+      - name: Prepare the existing pinned Windows OCR runtime (no app install)
+        if: steps.setup.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        id: ocrwindows
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'res12-ocr'
+          $cache = Join-Path $root 'cache'
+          $ocr = Join-Path $root 'runtime'
+          New-Item -ItemType Directory -Force $cache | Out-Null
+          python packaging/prepare_windows_ocr.py --cache $cache --output $ocr --source-archive (Join-Path $root 'ocr-corresponding-source.tar') --download
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $ocr 'ocr-manifest.json') -Destination res12-native-results/ocr-manifest.json
+          "TESSDATA_PREFIX=$(Join-Path $ocr 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $ocr | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & (Join-Path $ocr 'tesseract.exe') --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $languages = & (Join-Path $ocr 'tesseract.exe') --list-langs --tessdata-dir (Join-Path $ocr 'tessdata')
+          if ($LASTEXITCODE -ne 0 -or 'eng' -notin $languages -or 'ukr' -notin $languages) { throw 'Required pinned OCR languages unavailable.' }
+          $languages
+      - if: ${{ !cancelled() && (steps.ocrlinux.outcome == 'success' || steps.ocrwindows.outcome == 'success') }}
+        name: Actual OCR checkpoint restore with verified executable
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, shutil
+          from pathlib import Path
+          exe = Path(shutil.which('tesseract') or '').resolve()
+          assert exe.is_file(), exe
+          with exe.open('rb') as stream:
+              print('OCR', exe, hashlib.file_digest(stream, 'sha256').hexdigest())
+          PY
+          python -B scripts/ci_check.py tests/storage/test_pending_backup_ocr.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-native-protected-${{ matrix.os }}-${{ github.run_attempt }}
+          path: carr-library/res12-native-results/
+          if-no-files-found: warn
+          retention-days: 7
