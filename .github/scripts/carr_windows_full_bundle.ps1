@@ -130,7 +130,7 @@ $installedPython = Join-Path $bundle '.venv/Scripts/python.exe'
 # Finish test-only acquisition before the offline execution boundary.
 $testWheels = Join-Path $env:RUNNER_TEMP 'carr-test-wheels'
 New-Item -ItemType Directory -Force $testWheels | Out-Null
-& $env:CARR_PYTHON -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9
+& $env:CARR_PYTHON -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $programs = @($bundledPython, (Join-Path $bundle 'runtime/pythonw.exe'), $installedPython, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $bundle 'ocr/tesseract.exe'), (Join-Path $bundle 'audio-runtime/ffmpeg.exe'), (Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'), (Join-Path $env:SystemRoot 'SysWOW64/WindowsPowerShell/v1.0/powershell.exe')) | ForEach-Object { [System.IO.Path]::GetFullPath($_) }
 $rulePrefix = 'CARR-offline-' + [guid]::NewGuid().ToString('N')
@@ -251,7 +251,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $python = Join-Path $bundle '.venv/Scripts/python.exe'
 # Test dependencies are installed only after production installation passes.
-& $python -I -B -m pip install --no-index --find-links $testWheels pytest==9.0.2 reportlab==4.4.9
+& $python -I -B -m pip install --no-index --find-links $testWheels pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & (Join-Path $bundle 'runtime/python.exe') -I -B -c "import importlib.util,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); print('PASS: sealed bundle unchanged after test dependency installation')" $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-after-test-dependencies-seal.txt'
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
