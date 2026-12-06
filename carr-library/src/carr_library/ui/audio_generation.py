@@ -4,8 +4,8 @@ from uuid import uuid4
 
 from ..audio.model_manifest import LocalModelManifest
 from ..audio.models import MUSIC_GENRES, MUSIC_INSTRUMENTS, MUSIC_KEYS, MUSIC_METERS, MusicDirection
-from ..audio.music import (MOODS, SOUND_CUES, procedural_resume_admission, render_music,
-                           render_sound_cue)
+from ..audio.music import (MOODS, SOUND_CUES, fluidsynth_resume_admission,
+                           procedural_resume_admission, render_music, render_sound_cue)
 from ..audio.runtime import resolve_ffmpeg
 from ..audio.paths import filename_component
 from ..operations.admission import generation_request
@@ -163,6 +163,11 @@ def show_generation(studio):
                 credit, chunks = procedural_resume_admission(
                     target, cancelled=stopped, **{key: value for key, value in settings.items()
                                                   if key not in ('engine', 'description')})
+            elif not sound and engine == 'fluidsynth':
+                credit, chunks = fluidsynth_resume_admission(
+                    target, manifest=manifest, cancelled=stopped,
+                    **{key: value for key, value in settings.items()
+                       if key not in ('engine', 'description')})
             request = generation_request(duration, target.parent, broker.limits, music_device=device,
                                          sound_cue=(name, seed) if sound else None,
                                          **({'resume_pcm_bytes': credit} if credit else {}))
