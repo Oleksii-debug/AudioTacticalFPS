@@ -498,3 +498,19 @@ def test_late_queued_speaker_progress_preserves_worker_failure(project, tmp_path
     pump()
     assert 'Synthetic speaker failure' in view.status.GetValue()
     assert view.result is None and not view.session.busy
+
+
+@pytest.mark.parametrize('language,notice', [
+    ('en', 'The recording has multiple audio tracks. Extract the intended track and transcribe it before speaker detection.'),
+    ('uk', 'Запис містить кілька звукових доріжок. Виділіть потрібну доріжку й транскрибуйте її перед розрізненням мовців.')])
+def test_ambiguous_audio_track_error_is_localized_and_keeps_project(project, tmp_path, monkeypatch, language, notice):
+    view, frame, pump = dialog_fixture(project, tmp_path, language=language)
+    admit(view, tmp_path)
+    monkeypatch.setattr(ui.diarization, 'diarize_project', Mock(side_effect=
+        ui.diarization.AmbiguousDiarizationAudio(ui.diarization.AUDIO_STREAM_ERROR)))
+    view.start()
+    frame.finish()
+    pump()
+    assert view.status.GetValue() == notice
+    assert view.result is None and view.project == project and not view.session.busy
+    view.dialog.EndModal.assert_not_called()

@@ -10,6 +10,7 @@ from .transcription_dialog import TranscriptionSession, _error_text
 
 
 _UK = {
+    diarization.AUDIO_STREAM_ERROR: 'Запис містить кілька звукових доріжок. Виділіть потрібну доріжку й транскрибуйте її перед розрізненням мовців.',
     'Detect speakers': 'Розрізнення мовців',
     'Stopped. The subtitle project was not changed.': 'Операцію зупинено. Проєкт субтитрів не змінено.',
     'Choose the original recording and the installed local speaker model. For MP3 or video, choose FFmpeg if it is not already available. Review the model, then start. The resulting labels can be corrected in the subtitle editor.': 'Виберіть початковий запис і встановлену локальну модель мовців. Для MP3 або відео виберіть FFmpeg, якщо він ще недоступний. Перевірте модель, потім запустіть обробку. Отримані позначення можна виправити в редакторі субтитрів.',
@@ -305,16 +306,21 @@ class DiarizationDialog:
                 self.session.closed = True
                 self.dialog.EndModal(self.wx.ID_OK)
 
+            ambiguous_audio_notice = self.t(diarization.AUDIO_STREAM_ERROR)
+
             def run():
                 generation = self.session.generation
 
                 def advanced(phase):
                     self.session.dispatch(self._progress, generation, phase)
 
-                return diarization.diarize_project(project, Path(media), reviewed.manifest.path,
-                    expected_manifest_sha256=reviewed.manifest.manifest_sha256,
-                    private_root=self.private_root, cancelled=self.session.stopped,
-                    ffmpeg=ffmpeg, inference_mode=inference_mode, progress=advanced)
+                try:
+                    return diarization.diarize_project(project, Path(media), reviewed.manifest.path,
+                        expected_manifest_sha256=reviewed.manifest.manifest_sha256,
+                        private_root=self.private_root, cancelled=self.session.stopped,
+                        ffmpeg=ffmpeg, inference_mode=inference_mode, progress=advanced)
+                except diarization.AmbiguousDiarizationAudio as error:
+                    raise ValueError(ambiguous_audio_notice) from error
 
             self.session.submit(self.t('Detecting speakers in the original recording'),
                 run, completed, kind='diarization')
