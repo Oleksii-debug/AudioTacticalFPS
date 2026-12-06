@@ -431,3 +431,110 @@ def test_selected_track_requires_both_decoders(selected_stream_fixture):
     path, ffprobe, ffmpeg, digest = selected_stream_fixture
     with pytest.raises(ValueError, match='requires FFprobe and FFmpeg'):
         video.verify_selected_audio(path, digest, 1, ffprobe=ffprobe, ffmpeg=None)
+
+
+def _selected_annotations(tmp_path, fixture, index):
+    path, ffprobe, ffmpeg, digest = fixture
+    receipt = video.verify_selected_audio(path, digest, index, ffprobe=ffprobe, ffmpeg=ffmpeg)
+    keys = ('audio_stream_index', 'decoded_pcm_s16le_sha256', 'decoded_sample_rate_hz',
+            'decoded_channels', 'decoded_pcm_frames')
+    row = dict(schema='res07-selected-video-observation-v1', origin='synthetic_control',
+               media_sha256=digest, duration_ms=receipt['duration_ms'], text='добрий день',
+               cues=None, speakers=None, selected_audio={key: receipt[key] for key in keys})
+    paths = [tmp_path / (role + '.json') for role in ('reference', 'hypothesis')]
+    for target, role in zip(paths, ('reference', 'hypothesis')):
+        target.write_text(json.dumps(dict(row, role=role)), encoding='utf-8')
+    return paths
+
+
+def _score_selected(fixture, paths, index, **kwargs):
+    media, ffprobe, ffmpeg, digest = fixture
+    return video.score_selected_video(media, *paths, expected_media_sha256=digest,
+                                      audio_stream_index=index, ffprobe=ffprobe, ffmpeg=ffmpeg,
+                                      **kwargs)
+
+
+@pytest.mark.parametrize('index', [1, 2, 3])
+def test_score_selected_track_bound_annotations(selected_stream_fixture, tmp_path, index):
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, index)
+    report = _score_selected(selected_stream_fixture, paths, index, include_cer=True)
+    assert report['selected_audio']['audio_stream_index'] == index
+    assert report['video_verification']['annotation_binding'] == 'MATCHED_DECLARED_IDENTITY'
+    assert report['metrics']['wer']['status'] == report['metrics']['cer']['status'] == 'MEASURED'
+    assert report['inference'] == report['listening'] == 'NOT_RUN'
+    assert report['acceptance'] == 'NOT_CERTIFIED'
+
+
+@pytest.mark.parametrize('which', [0, 1])
+@pytest.mark.parametrize('key,value', [('audio_stream_index', True), ('audio_stream_index', 3),
+                                       ('decoded_pcm_s16le_sha256', '0' * 64),
+                                       ('decoded_sample_rate_hz', 48000), ('decoded_channels', 2),
+                                       ('decoded_pcm_frames', 16001), ('unexpected', 1)])
+def test_score_selected_rejects_wrong_binding(selected_stream_fixture, tmp_path, which, key, value):
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
+    row = json.loads(paths[which].read_text(encoding='utf-8'))
+    row['selected_audio'][key] = value
+    paths[which].write_text(json.dumps(row), encoding='utf-8')
+    with pytest.raises(ValueError, match='different selected audio'):
+        _score_selected(selected_stream_fixture, paths, 1)
+
+
+def test_score_selected_rejects_equal_duration_other_track(selected_stream_fixture, tmp_path):
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
+    with pytest.raises(ValueError, match='different selected audio'):
+        _score_selected(selected_stream_fixture, paths, 3)
+
+
+def test_score_selected_rejects_legacy_annotation(selected_stream_fixture, tmp_path):
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
+    row = json.loads(paths[0].read_text(encoding='utf-8'))
+    row['schema'] = 'res07-observation-v1'
+    del row['selected_audio']
+    paths[0].write_text(json.dumps(row), encoding='utf-8')
+    with pytest.raises(ValueError, match='annotation schema'):
+        _score_selected(selected_stream_fixture, paths, 1)
+
+
+def test_score_selected_rejects_wrong_duration(selected_stream_fixture, tmp_path):
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
+    for path in paths:
+        row = json.loads(path.read_text(encoding='utf-8'))
+        row['duration_ms'] = 999
+        path.write_text(json.dumps(row), encoding='utf-8')
+    with pytest.raises(ValueError, match='duration differs'):
+        _score_selected(selected_stream_fixture, paths, 1)
+
+
+def test_score_selected_rejects_late_replacement(selected_stream_fixture, tmp_path, monkeypatch):
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
+    original = video.score
+    def replaced(*args, **kwargs):
+        report = original(*args, **kwargs)
+        staged = tmp_path / 'replacement.json'
+        staged.write_bytes(paths[1].read_bytes())
+        staged.replace(paths[1])
+        return report
+    monkeypatch.setattr(video, 'score', replaced)
+    with pytest.raises(ValueError, match='changed during selected video'):
+        _score_selected(selected_stream_fixture, paths, 1)
+
+
+def test_score_selected_cancelled_after_scoring(selected_stream_fixture, tmp_path, monkeypatch):
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
+    original = video.score
+    stopped = False
+    def stopped_score(*args, **kwargs):
+        nonlocal stopped
+        report = original(*args, **kwargs)
+        stopped = True
+        return report
+    monkeypatch.setattr(video, 'score', stopped_score)
+    with pytest.raises(InterruptedError):
+        _score_selected(selected_stream_fixture, paths, 1, cancelled=lambda: stopped)
+
+
+def test_generic_score_refuses_selected_schema(selected_stream_fixture, tmp_path):
+    from score_observation import score
+    paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
+    with pytest.raises(ValueError, match='annotation schema'):
+        score(selected_stream_fixture[0], *paths)
