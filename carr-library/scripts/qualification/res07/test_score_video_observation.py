@@ -338,3 +338,96 @@ def test_late_changed_content_during_video_settlement(decoded_clips, tmp_path, m
     monkeypatch.setattr(video, 'score', modified)
     with pytest.raises(ValueError, match='changed during video qualification'):
         video.score_video(*paths, ffprobe=ffprobe, ffmpeg=ffmpeg)
+
+
+@pytest.fixture(scope='module')
+def selected_stream_fixture(tmp_path_factory):
+    root = tmp_path_factory.mktemp('selected_audio')
+    ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
+    assert ffmpeg and ffprobe
+    path = root / 'selected.mov'
+    subprocess.run([ffmpeg, '-nostdin', '-v', 'error', '-y',
+                    '-f', 'lavfi', '-i', 'color=black:s=32x32:r=25:d=2',
+                    '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=16000:duration=1',
+                    '-f', 'lavfi', '-i', 'sine=frequency=880:sample_rate=48000:duration=1.5',
+                    '-f', 'lavfi', '-i', 'sine=frequency=660:sample_rate=16000:duration=1',
+                    '-map', '0:v', '-map', '1:a', '-map', '2:a', '-map', '3:a',
+                    '-c:v', 'mpeg4', '-c:a', 'pcm_s16le', str(path)], check=True, timeout=30)
+    return path, ffprobe, ffmpeg, hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize('index,rate,frames,ms', [(1, 16000, 16000, 1000),
+                                                    (2, 48000, 72000, 1500),
+                                                    (3, 16000, 16000, 1000)])
+def test_selected_track_exact_pcm(selected_stream_fixture, index, rate, frames, ms):
+    path, ffprobe, ffmpeg, digest = selected_stream_fixture
+    report = video.verify_selected_audio(path, digest, index, ffprobe=ffprobe, ffmpeg=ffmpeg)
+    raw = subprocess.check_output([ffmpeg, '-nostdin', '-v', 'error', '-i', str(path),
+                                  '-map', '0:' + str(index), '-c:a', 'pcm_s16le',
+                                  '-f', 's16le', '-'], timeout=30)
+    assert report['media_sha256'] == digest
+    assert report['audio_stream_index'] == index
+    assert report['decoded_sample_rate_hz'] == rate
+    assert report['decoded_pcm_frames'] == frames
+    assert report['duration_ms'] == ms
+    assert report['decoded_pcm_s16le_sha256'] == hashlib.sha256(raw).hexdigest()
+    assert report['annotation_binding'] == report['inference'] == 'NOT_RUN'
+    assert report['acceptance'] == 'NOT_CERTIFIED'
+
+
+def test_equal_duration_tracks_have_distinct_pcm_identity(selected_stream_fixture):
+    path, ffprobe, ffmpeg, digest = selected_stream_fixture
+    first, third = [video.verify_selected_audio(path, digest, i, ffprobe=ffprobe, ffmpeg=ffmpeg)
+                    for i in (1, 3)]
+    assert first['duration_ms'] == third['duration_ms']
+    assert first['decoded_pcm_s16le_sha256'] != third['decoded_pcm_s16le_sha256']
+
+
+@pytest.mark.parametrize('index', [0, 4, True, '1', -1, 65536, None])
+def test_invalid_selected_track_rejected(selected_stream_fixture, index):
+    path, ffprobe, ffmpeg, digest = selected_stream_fixture
+    with pytest.raises(ValueError):
+        video.verify_selected_audio(path, digest, index, ffprobe=ffprobe, ffmpeg=ffmpeg)
+
+
+def test_unselected_multi_track_still_rejected(selected_stream_fixture):
+    path, ffprobe, ffmpeg, _ = selected_stream_fixture
+    with pytest.raises(ValueError, match='exactly one'):
+        video.probe_snapshot(path.read_bytes(), ffprobe, lambda: False, ffmpeg)
+
+
+def test_duplicate_absolute_stream_indices_rejected():
+    a = dict(index=1, codec_type='audio', codec_name='pcm_s16le', start_pts=0,
+             duration_ts=16000, time_base='1/16000')
+    v = dict(index=0, codec_type='video', start_pts=0)
+    with pytest.raises(ValueError, match='ambiguous stream indices'):
+        video.timeline({'streams': [v, a, dict(a, codec_type='subtitle')]}, audio_stream_index=1)
+
+
+def test_selected_track_wrong_digest_rejected(selected_stream_fixture, monkeypatch):
+    path, ffprobe, ffmpeg, _ = selected_stream_fixture
+    monkeypatch.setattr(video, 'probe_snapshot', lambda *args, **kwargs: pytest.fail('decoder reached'))
+    with pytest.raises(ValueError, match='digest mismatch'):
+        video.verify_selected_audio(path, '0' * 64, 1, ffprobe=ffprobe, ffmpeg=ffmpeg)
+
+
+def test_selected_track_cancellation(selected_stream_fixture, monkeypatch):
+    path, ffprobe, ffmpeg, digest = selected_stream_fixture
+    original = video._run
+    stopped = False
+    def run(command, cancelled, label):
+        nonlocal stopped
+        result = original(command, cancelled, label)
+        if label == 'FFprobe':
+            stopped = True
+        return result
+    monkeypatch.setattr(video, '_run', run)
+    with pytest.raises(InterruptedError):
+        video.verify_selected_audio(path, digest, 1, ffprobe=ffprobe, ffmpeg=ffmpeg,
+                                    cancelled=lambda: stopped)
+
+
+def test_selected_track_requires_both_decoders(selected_stream_fixture):
+    path, ffprobe, ffmpeg, digest = selected_stream_fixture
+    with pytest.raises(ValueError, match='requires FFprobe and FFmpeg'):
+        video.verify_selected_audio(path, digest, 1, ffprobe=ffprobe, ffmpeg=None)

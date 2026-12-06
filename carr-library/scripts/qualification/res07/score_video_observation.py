@@ -1,5 +1,6 @@
 """Qualification of small local MOV/MP4 fixtures, not a production decoder."""
 import argparse
+import hashlib
 from fractions import Fraction
 import json
 from pathlib import Path
@@ -24,7 +25,7 @@ MOV_OPTIONS = ('-protocol_whitelist', 'file', '-f', 'mov',
                '-enable_drefs', '0', '-use_absolute_path', '0')
 
 
-def timeline(probe):
+def timeline(probe, *, audio_stream_index=None):
     if type(probe) is not dict or type(probe.get('streams')) is not list:
         raise ValueError('Expected a probe object with a stream list.')
     streams = probe['streams']
@@ -32,9 +33,21 @@ def timeline(probe):
         raise ValueError('Invalid probe stream record.')
     audio = [s for s in streams if s.get('codec_type') == 'audio']
     video = [s for s in streams if s.get('codec_type') == 'video']
-    if len(audio) != 1 or len(video) != 1:
-        raise ValueError('Expected exactly one audio and one video stream.')
-    a = audio[0]
+    if audio_stream_index is None:
+        if len(audio) != 1 or len(video) != 1:
+            raise ValueError('Expected exactly one audio and one video stream.')
+        a = audio[0]
+    else:
+        if type(audio_stream_index) is not int or not 0 <= audio_stream_index <= 65535:
+            raise ValueError('Invalid selected audio stream index.')
+        indices = [stream.get('index') for stream in streams]
+        if (any(type(index) is not int or not 0 <= index <= 65535 for index in indices)
+                or len(set(indices)) != len(indices)):
+            raise ValueError('Invalid or ambiguous stream indices.')
+        selected = [stream for stream in audio if stream['index'] == audio_stream_index]
+        if len(video) != 1 or len(selected) != 1:
+            raise ValueError('Selected audio stream is absent or not audio, or video is ambiguous.')
+        a = selected[0]
     for stream in (a, video[0]):
         if type(stream.get('start_pts')) is not int or stream['start_pts'] != 0:
             raise ValueError('Nonzero or unknown stream start needs explicit timeline mapping.')
@@ -131,7 +144,11 @@ def _run(command, cancelled, label):
     return output['stdout']
 
 def _decode_geometry(probe, verified):
-    audio = next(s for s in probe['streams'] if s.get('codec_type') == 'audio')
+    selected = [s for s in probe['streams'] if s.get('codec_type') == 'audio'
+                and type(s.get('index')) is int and s['index'] == verified['audio_stream_index']]
+    if len(selected) != 1:
+        raise ValueError('Unsupported decoded audio geometry.')
+    audio = selected[0]
     rate_text, channels, index = audio.get('sample_rate'), audio.get('channels'), audio.get('index')
     if (type(rate_text) is not str or not rate_text.isascii() or not rate_text.isdecimal()
             or len(rate_text) > 6 or not 1 <= int(rate_text) <= 768000
@@ -173,6 +190,7 @@ def _decode_snapshot(source, ffmpeg, probe, verified, cancelled):
                 decoded.getcomptype()) != (rate, channels, 2, 'NONE'):
             raise ValueError('Decoded PCM geometry differs from the declared timeline.')
         frames = 0
+        pcm_digest = hashlib.sha256()
         while True:
             check(cancelled)
             chunk = decoded.readframes(65536)
@@ -180,6 +198,7 @@ def _decode_snapshot(source, ffmpeg, probe, verified, cancelled):
                 break
             if len(chunk) % (channels * 2):
                 raise ValueError('Decoded PCM is not frame-aligned.')
+            pcm_digest.update(chunk)
             frames += len(chunk) // (channels * 2)
         if frames != decoded.getnframes() or not frames:
             raise ValueError('Decoded PCM header differs from readable frames.')
@@ -190,6 +209,7 @@ def _decode_snapshot(source, ffmpeg, probe, verified, cancelled):
     return dict(decoded_sample_duration='MEASURED_PCM_FRAMES',
                 decoded_sample_rate_hz=rate, decoded_channels=channels,
                 decoded_pcm_frames=frames, declared_pcm_frames=expected,
+                decoded_pcm_s16le_sha256=pcm_digest.hexdigest(),
                 decoded_duration_ms_exact=str(Fraction(frames * 1000, rate)),
                 decoded_extra_frames=delta,
                 decoded_timeline_relation=('EXACT_FRAME_COUNT' if delta == 0
@@ -215,7 +235,7 @@ def _probe_json(raw, *, cancelled=lambda: False):
                                      parse_constant=reject_constant, cancelled=cancelled)
 
 
-def probe_snapshot(raw, ffprobe, cancelled, ffmpeg=None):
+def probe_snapshot(raw, ffprobe, cancelled, ffmpeg=None, *, audio_stream_index=None):
     with tempfile.TemporaryDirectory(prefix='res07-video-') as folder:
         source = Path(folder) / 'fixture.mp4'
         source.write_bytes(raw)
@@ -224,7 +244,7 @@ def probe_snapshot(raw, ffprobe, cancelled, ffmpeg=None):
                    '-show_entries', 'stream=index,codec_type,codec_name,start_pts,duration_ts,time_base,sample_rate,channels',
                    '-of', 'json', '-i', str(source)]
         probe = _probe_json(_run(command, cancelled, 'FFprobe'), cancelled=cancelled)
-        verified = timeline(probe)
+        verified = timeline(probe, audio_stream_index=audio_stream_index)
         if ffmpeg is not None:
             verified.update(_decode_snapshot(source, ffmpeg, probe, verified, cancelled))
         check(cancelled)
@@ -236,6 +256,32 @@ def _video_input_snapshot(path):
     if not ordinary(info):
         raise ValueError('Expected an ordinary video qualification input.')
     return identity(info), info.st_ctime_ns
+
+
+def verify_selected_audio(media, expected_sha256, audio_stream_index, *, ffprobe, ffmpeg,
+                          cancelled=lambda: False):
+    """Bind an explicit container stream to decoded PCM; do not score unbound annotations."""
+    check(cancelled)
+    if Path(media).suffix.lower() not in ('.mp4', '.mov'):
+        raise ValueError('Only local MOV/MP4 qualification fixtures are supported.')
+    if type(expected_sha256) is not str or re.fullmatch('[0-9a-f]{64}', expected_sha256) is None:
+        raise ValueError('Expected an independent media SHA-256.')
+    if type(audio_stream_index) is not int or not 0 <= audio_stream_index <= 65535:
+        raise ValueError('Invalid selected audio stream index.')
+    if ffprobe is None or ffmpeg is None:
+        raise ValueError('Selected audio qualification requires FFprobe and FFmpeg.')
+    before = _video_input_snapshot(media)
+    media_hash, raw = read_bound(media, MAX_FIXTURE, cancelled, retain=True)
+    if media_hash != expected_sha256:
+        raise ValueError('Video media digest mismatch.')
+    verified = probe_snapshot(raw, ffprobe, cancelled, ffmpeg,
+                              audio_stream_index=audio_stream_index)
+    check(cancelled)
+    if _video_input_snapshot(media) != before:
+        raise ValueError('Input changed during video qualification.')
+    check(cancelled)
+    return dict(schema='res07-selected-video-audio-v1', media_sha256=media_hash,
+                **verified, inference='NOT_RUN', annotation_binding='NOT_RUN')
 
 
 def score_video(media, reference, hypothesis, *, ffprobe, ffmpeg=None, cancelled=lambda: False):
