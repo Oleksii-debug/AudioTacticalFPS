@@ -90,7 +90,7 @@ def _decode_snapshot(payload, checksum):
                 raise ValueError('invalid anchor snapshot')
             item = dict(item)
             item['identity'] = Identity(**item['identity'])
-            item['locator'] = Locator(**item['locator'])
+            item['locator'] = Locator.from_persisted(**item['locator'])
             item['metadata'] = Metadata(**item['metadata'])
             anchors.append(Anchor(**item))
         canonical = (json.dumps(asdict(anchors[0]), ensure_ascii=False, sort_keys=True,

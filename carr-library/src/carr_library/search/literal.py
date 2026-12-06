@@ -299,7 +299,7 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
             ordinal, physical, printed, verified = row[5:9]
             if type(verified) is not int or verified not in (0, 1):
                 raise ValueError('invalid active source label state')
-            Locator('logical_segment' if physical is None else 'physical_page',
+            locator = Locator.from_persisted('logical_segment' if physical is None else 'physical_page',
                     ordinal if physical is None else physical, printed, bool(verified))
             raw = row[9]
             size += len(raw)
@@ -308,7 +308,9 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
             # Validate every scoped source before candidate pruning or pagination.
             if sha256(raw.encode('utf-8')).hexdigest() != row[10]:
                 raise ValueError('raw page digest mismatch')
-            rows.append(tuple(row))
+            # Project effective authority only into this disposable search snapshot.
+            # The persisted locator and its historical identity remain unchanged.
+            rows.append((*row[:7], locator.printed, int(locator.has_verified_printed_label), *row[9:]))
             # FTS5 trigram stops tokenizing at NUL. Replace it only in the
             # disposable candidate index; exact matching still uses raw text.
             # This can add candidates but cannot invent an accepted quotation.
