@@ -361,3 +361,32 @@ This is selected-code structural admission, not a complete audit of
 every imported dependency, configuration auto-map, or native inference.
 The worker's existing mismatch check is retained. Source qualification,
 real inference, listening and Windows/NVDA remain separate gates.
+
+
+## ACE-Step pre-quantization peak guard
+
+The reviewed 61-second, seven-window Turbo trial (#2779) exposed +0.9 dBTP
+and a PCM16 rail at source gain 0.8. The independent single 61-second window
+(#2801, run 47696876715) passed at the default gain 0.18: -28.29 LUFS,
+-12.23 dBTP and zero PCM rails. These are distinct profiles, not an A/B
+comparison of the guard.
+
+The float32 ACE-Step conversion now meters the exact selected, resampled
+mono window in the floating domain, after source gain and before PCM16.
+It applies a scalar reduction only when the measured input true peak exceeds
+-1.2 dBTP. The extra 0.2 dB is an engineering margin, not a broadcast or
+programme-wide guarantee. Very short windows are zero-padded for the
+measurement only; the published frame count is unchanged. No intermediate
+PCM file is stored. The existing diagnostic parser, cancellation and raw
+input lease are reused; integer FluidSynth conversion is unchanged.
+
+ACE-Step direct resume settings now bind the float-peak revision. Older
+checkpoints are preserved but cannot be credited or mixed with newly guarded
+windows. A user must choose a fresh target for an old direct job. Production
+scene caching already binds the music module's exact SHA-256.
+
+This is source-window peak protection, not programme normalization: different
+overloaded windows may receive different reductions, and concatenation,
+mixing, fades, final encoding, and cross-window musical continuity require
+their own acceptance. The MusicGen conversion and integer routes are not
+changed by this narrow correction.
