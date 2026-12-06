@@ -276,6 +276,7 @@ class _HTMLPreview(HTMLParser):
         self.block_has_text = False
         self.title = []
         self.title_chars = 0
+        self.document_title_seen = False
         self.has_markup = False
         budget.warnings.update(('html_text_preview', 'html_styles_not_applied',
                                 'html_images_and_media_not_transcribed'))
@@ -310,9 +311,36 @@ class _HTMLPreview(HTMLParser):
             self.current.append(piece)
             self.current_chars += len(piece)
 
+    def _document_title(self):
+        return tuple(name for name, _ in self.stack) in (
+            ('title',), ('head', 'title'), ('html', 'title'),
+            ('html', 'head', 'title'))
+
+    def _text_context(self):
+        if self._document_title():
+            return 'title'
+        if (not self.allow_nonvoid_self_closing and self.stack
+                and self.stack[-1][0] in ('textarea', 'iframe')
+                and not any(name in ('svg', 'math') for name, _ in self.stack)):
+            return self.stack[-1][0]
+        return None
+
     def handle_starttag(self, tag, attrs):
         self.budget.node()
         self.has_markup = True
+        if self._text_context():
+            raise ValueError('HTML text context requires separate review.')
+        if (not self.allow_nonvoid_self_closing
+                and tag in ('xmp', 'plaintext', 'noembed', 'noframes')):
+            raise ValueError('HTML text context requires separate review.')
+        if tag == 'title':
+            parents = tuple(name for name, _ in self.stack)
+            if parents in ((), ('head',), ('html',), ('html', 'head')):
+                if self.document_title_seen:
+                    raise ValueError('HTML document title is ambiguous.')
+                self.document_title_seen = True
+            elif not self.stack[-1][1]:
+                raise ValueError('HTML document title is misplaced.')
         raw = self.get_starttag_text()
         if len(raw) > _MAX_TOKEN or len(attrs) > 256 or len(tag) > 128:
             raise ValueError('HTML token budget exceeded.')
@@ -383,6 +411,9 @@ class _HTMLPreview(HTMLParser):
 
     def handle_endtag(self, tag):
         self.budget.node()
+        context = self._text_context()
+        if context and tag != context:
+            raise ValueError('HTML text context requires separate review.')
         if tag in _VOID:
             return
         positions = [i for i, item in enumerate(self.stack) if item[0] == tag]
@@ -396,8 +427,16 @@ class _HTMLPreview(HTMLParser):
             self._flush()
 
     def handle_data(self, data):
+        # Patched Python HTMLParser versions deliver RCDATA/RAWTEXT markup
+        # as data rather than start/end/comment callbacks. Reject literal
+        # opening delimiters consistently, but not decoded character references.
+        if self._text_context() and "<" in data:
+            raise ValueError('HTML text context requires separate review.')
+        self._accept_data(data)
+
+    def _accept_data(self, data):
         self.budget.check()
-        if any(tag == 'title' for tag, _ in self.stack):
+        if self._document_title():
             self.title_chars += len(data)
             if self.title_chars > 4096:
                 raise ValueError('HTML metadata budget exceeded.')
@@ -430,7 +469,7 @@ class _HTMLPreview(HTMLParser):
             raise ValueError('HTML reference source position is invalid.')
         if self.source[end:end + 1] == ';':
             end += 1
-        self.handle_data(unescape(self.source[start:end]))
+        self._accept_data(unescape(self.source[start:end]))
 
     def handle_charref(self, name):
         self.budget.node()
@@ -453,9 +492,15 @@ class _HTMLPreview(HTMLParser):
             raise ValueError('HTML character reference is invalid.')
         if rendered != chr(value):
             self.budget.warnings.add('html_legacy_character_reference_mapped')
-        self.handle_data(rendered)
+        self._accept_data(rendered)
+
+    def handle_comment(self, data):
+        if self._text_context():
+            raise ValueError('HTML text context requires separate review.')
 
     def handle_decl(self, decl):
+        if self._text_context():
+            raise ValueError('HTML text context requires separate review.')
         if decl.strip().lower() != 'doctype html':
             raise ValueError('HTML external or complex document type is unsupported.')
 
@@ -463,6 +508,8 @@ class _HTMLPreview(HTMLParser):
         raise ValueError('HTML declaration is unsupported.')
 
     def handle_pi(self, data):
+        if self._text_context():
+            raise ValueError('HTML text context requires separate review.')
         # Do not interpret PHP, template instructions, XML stylesheet PIs, etc.
         if not data.lower().startswith(('xml ', 'xml\t', 'xml\r', 'xml\n')):
             raise ValueError('HTML processing instruction is unsupported.')
@@ -716,6 +763,7 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
         provenance['html_admission_revision'] = 1
         provenance['html_named_reference_revision'] = 1
         provenance['html_charset_admission_revision'] = 3
+        provenance['html_text_context_revision'] = 1
     if suffix == '.eml':
         # MIME HTML now validates declarations against each part's actual BOM.
         provenance['html_preview_revision'] = 3
