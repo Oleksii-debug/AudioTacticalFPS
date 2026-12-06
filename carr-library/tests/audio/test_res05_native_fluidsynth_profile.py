@@ -469,6 +469,7 @@ def test_res05_real_fluidsynth_manual_resume_credit(tmp_path, native_assets, bac
     other = manifest.with_name('other.json')
     other.write_text(json.dumps(payload), encoding='utf-8')
     assert music.fluidsynth_resume_admission(target, manifest=other, **options) == (0, ())
+    other.unlink()  # Complete manifest inventory must remain unchanged for the renderer.
     old = generation_request(9, tmp_path, ResourceLimits())
     limits = ResourceLimits(disk_bytes=old.disk_bytes-credit, min_free_disk_bytes=0)
     broker = ResourceBroker.for_app(tmp_path, limits=limits)
