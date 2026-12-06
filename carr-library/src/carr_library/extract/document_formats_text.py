@@ -175,6 +175,18 @@ def _literal_blocks(text, budget, prefix=()):
         budget.add(text[start:start + _SEGMENT], (*prefix, number), keep_whitespace=True)
 
 
+def _meta_charsets(values):
+    """Collect every recognized declaration, including legacy parameters."""
+    declared = set()
+    if values.get('charset'):
+        declared.add(_codec(values['charset']))
+    if (values.get('content')
+            and (values.get('http-equiv') or '').lower() == 'content-type'):
+        for match in _CHARSET.finditer(values['content']):
+            declared.add(_codec(match.group(1)))
+    return declared
+
+
 class _EncodingHint(HTMLParser):
     """Only inspect a bounded ASCII-compatible preamble for declared charset."""
     def __init__(self):
@@ -184,15 +196,7 @@ class _EncodingHint(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag != 'meta':
             return
-        values = dict(attrs)
-        for key, value in attrs:
-            if key == 'charset' and value:
-                self.values.add(_codec(value))
-            elif (key == 'content' and value
-                  and (values.get('http-equiv') or '').lower() == 'content-type'):
-                match = _CHARSET.search(value)
-                if match:
-                    self.values.add(_codec(match.group(1)))
+        self.values.update(_meta_charsets(dict(attrs)))
 
     handle_startendtag = handle_starttag
 
@@ -290,17 +294,12 @@ class _HTMLPreview(HTMLParser):
                 self._flush()
                 del self.stack[position:]
         if tag == 'meta':
-            declared = values.get('charset')
-            if (not declared and values.get('content')
-                    and (values.get('http-equiv') or '').lower() == 'content-type'):
-                match = _CHARSET.search(values['content'])
-                declared = match.group(1) if match else None
-            if declared and self.encoding:
-                actual = self.encoding.replace('-sig', '')
-                expected = _codec(declared)
-                if (actual != expected and not actual.startswith(expected + '-')
-                        and not expected.startswith(actual + '-')):
-                    raise ValueError('Document character encoding declarations conflict.')
+            for expected in _meta_charsets(values):
+                if self.encoding:
+                    actual = self.encoding.replace('-sig', '')
+                    if (actual != expected and not actual.startswith(expected + '-')
+                            and not expected.startswith(actual + '-')):
+                        raise ValueError('Document character encoding declarations conflict.')
         if tag in _BLOCKS or tag in _OMITTED:
             self._flush()
         hidden = ('hidden' in values or (values.get('aria-hidden') or '').lower() == 'true'
@@ -675,6 +674,7 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
     if suffix in ('.html', '.htm', '.xhtml', '.eml'):
         provenance['html_admission_revision'] = 1
         provenance['html_named_reference_revision'] = 1
+        provenance['html_charset_admission_revision'] = 1
     if suffix == '.eml':
         # MIME HTML now validates declarations against each part's actual BOM.
         provenance['html_preview_revision'] = 3
