@@ -1,0 +1,78 @@
+{
+  "schema": "resonance-managed-migration-source-receiver/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_base": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
+  "base_tree": "5d7cd9d809f287580183df1976f78f04622ef356",
+  "receiver_commit": "208d7421bdd6f17c91cf869b9dc4bd4908608c48",
+  "receiver_tree": "aa27c80e8df3654bbfe4af2867756f54a288c74b",
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_managed_academic_migration_smoke.py",
+      "bytes": 47639,
+      "sha256": "5006e8878b223ee26b7e8d1ef6a504df9138bb9247272427f4b7a3fba2b19f63",
+      "git_blob": "375208ce0b2d7e148f5bcb79af652d195511cadd"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_academic_migration_native_policy.py",
+      "bytes": 11739,
+      "sha256": "925cafef62a13d33be8fbc6bd7b8cb62643b14d3c1bff15ec6b46457a535379f",
+      "git_blob": "3591184c7b1fc0d357686824b12bd284e219e111"
+    }
+  ],
+  "remote_primary_readback": true,
+  "qualification": {
+    "whole_module": "tests/packaging/test_academic_migration_native_policy.py",
+    "baseline_final": {
+      "tests": 24,
+      "passed": 8,
+      "failed": 16,
+      "exit_code": 1,
+      "behavior_regressions": 5,
+      "new_api_absent_cases": 11
+    },
+    "fixed_final": {
+      "tests": 24,
+      "passed": 24,
+      "failed": 0,
+      "errors": 0,
+      "skips": 0,
+      "exit_code": 0
+    },
+    "initial_attempts_preserved": [
+      "baseline-v1",
+      "fixed-v1",
+      "baseline-v2",
+      "fixed-v2"
+    ],
+    "final_original_prefixes": [
+      "baseline-v3",
+      "fixed-v3"
+    ],
+    "native_windows_full_15_within_660": "NOT_RUN"
+  },
+  "preserved": {
+    "owned_seconds": 660,
+    "criteria": 15,
+    "final_identity_checks": true,
+    "protected_fixture_cleanup": true,
+    "full_source_wheel_verifier": true,
+    "fresh_installed_file_hashes": true,
+    "no_cross_invocation_source_cache": true
+  },
+  "mutation_scope": {
+    "commit_created": true,
+    "ref_created": false,
+    "final_source_ref_changed": false,
+    "owner_ref_changed": false,
+    "workflow_dispatched": false,
+    "pr_created": false
+  },
+  "native_failure_original": {
+    "run_id": 47587810263,
+    "attempt": 1,
+    "job_id": 145891533624,
+    "elapsed_seconds": 661.938,
+    "log_path": "/workspace/scratch/b7e972e06ed6/current-source-routes-8ad6/auxiliary-20261206T012424/managed-job-145891533624-original.log",
+    "log_sha256": "e840fc9b853676b1880e28898fd717b2611923a2c0857e228c705f671561f463"
+  }
+}
