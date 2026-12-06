@@ -251,7 +251,11 @@ def read_json_bytes(path, *, limit=65536):
 
 def read_json(path, *, limit=65536):
     """Read at most the declared budget, rejecting ambiguous JSON objects."""
-    data = read_json_bytes(path, limit=limit)
+    return decode_json_bytes(read_json_bytes(path, limit=limit))
+
+
+def decode_json_bytes(data):
+    """Decode an already bounded snapshot with the shared strict JSON rules."""
 
     def unique(pairs):
         result = {}
