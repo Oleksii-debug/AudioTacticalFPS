@@ -1,0 +1,48 @@
+name: RES-13 bilingual catalog source qualification
+on:
+  push:
+    branches: ['resonance/res13-catalog-ci-357d5ec']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONPATH: 'src'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '357d5ec0b8623f3fa9b40f219944835c35a88150'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify exact candidate and prepare dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "357d5ec0b8623f3fa9b40f219944835c35a88150"
+          python - <<'PY'
+          import tomllib, subprocess, sys
+          from pathlib import Path
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *p['dependencies'], *p['optional-dependencies']['test'], *p['optional-dependencies']['sync']])
+          PY
+          python -m pip check
+      - name: Require existing data safety and bilingual tests
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 tests/catalog/test_insights_budget.py tests/e2e/test_catalog_insights_workflow.py tests/reader/test_literature_matrix.py tests/ui/probe_catalog_insights_actions.py tests/ui/test_catalog_insights_language.py
