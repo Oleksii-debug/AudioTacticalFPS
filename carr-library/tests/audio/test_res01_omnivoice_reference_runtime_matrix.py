@@ -269,3 +269,101 @@ def test_profile_transcript_bytes_and_owned_wav_survive_reopen(
     assert (destination / "sample.wav").read_bytes() == original
     assert sha256(path.read_bytes()).hexdigest() == receipt
     assert not list(tmp_path.glob(".omnivoice-render-*"))
+
+
+@pytest.mark.parametrize("fault", [
+    "short", "long", "wrong-rate", "stereo", "silent", "non-wav",
+    "truncated", "trailing-bytes", "duplicate-data", "oversize",
+])
+def test_bad_reference_never_publishes_private_profile(
+        local_registration, tmp_path, monkeypatch, fault):
+    """Exercise the actual enrollment transaction, not just its PCM validator."""
+    from struct import pack
+
+    root, engine, existing_ref, existing_manifest = local_registration
+    old_cache = engine.cache_identity(engine.voice_id)
+    private = (existing_ref, existing_manifest, existing_manifest.parent / "sample.wav",
+               existing_manifest.parent / "sample.txt")
+    old_bytes = tuple(p.read_bytes() for p in private)
+    source = tmp_path / "rejected.wav"
+    destination = tmp_path / "rejected-profile"
+    if fault == "short":
+        write_pcm(source, 3 * RATE - 1)
+    elif fault == "long":
+        write_pcm(source, 30 * RATE + 1)
+    elif fault == "wrong-rate":
+        write_pcm(source, 3 * 16000, rate=16000)
+    elif fault == "stereo":
+        write_pcm(source, 3 * RATE, channels=2)
+    elif fault == "silent":
+        write_pcm(source, 3 * RATE, signal="silent")
+    elif fault == "non-wav":
+        source.write_bytes(b"not a WAV")
+    elif fault == "oversize":
+        source.write_bytes(b"X" * (omni._REF_BYTES + 1))
+    else:
+        write_pcm(source, 3 * RATE)
+        raw = source.read_bytes()
+        if fault == "truncated":
+            raw = raw[:-2]
+        elif fault == "trailing-bytes":
+            raw += b"extra"
+        else:
+            raw += b"data" + pack("<I", 2) + b"\x00\x00"
+            raw = raw[:4] + pack("<I", len(raw) - 8) + raw[8:]
+        source.write_bytes(raw)
+    source_bytes = source.read_bytes()
+
+    def unexpected_worker(*args, **kwargs):
+        pytest.fail("Rejected reference must not start synthesis")
+
+    monkeypatch.setattr(omni, "_run", unexpected_worker)
+    with pytest.raises(ValueError):
+        omni.prepare_profile(source, "Synthetic reference.", root, destination,
+                             name="Rejected WAV", languages=("ja", "pl"),
+                             device="CPU", authorized=True)
+    assert not destination.exists()
+    assert not list(tmp_path.glob(".omnivoice-profile-*"))
+    assert source.read_bytes() == source_bytes
+    assert tuple(p.read_bytes() for p in private) == old_bytes
+    assert engine.cache_identity(engine.voice_id) == old_cache
+
+
+@pytest.mark.parametrize("frames,signal,warning", [
+    (3 * RATE, "tone", ()),
+    (30 * RATE, "tone", ()),
+    (3 * RATE, "noise", ()),
+    (3 * RATE, "clipped", ("clipped_reference",)),
+], ids=["minimum", "maximum", "noise", "clipped"])
+def test_reference_admission_roundtrip_does_not_claim_voice_quality(
+        local_registration, tmp_path, monkeypatch, frames, signal, warning):
+    """Structural admission and an audible reference do not prove speech quality."""
+    root, old_engine, _, _ = local_registration
+    old_cache = old_engine.cache_identity(old_engine.voice_id)
+    source = write_pcm(tmp_path / "candidate.wav", frames, signal=signal)
+    raw = source.read_bytes()
+    assert quality_warnings(measure_peak(source)) == warning
+
+    def unexpected_worker(*args, **kwargs):
+        pytest.fail("Reference admission must not start synthesis")
+
+    monkeypatch.setattr(omni, "_run", unexpected_worker)
+    path, receipt = omni.prepare_profile(
+        source, "Synthetic reference.", root, tmp_path / "candidate-profile",
+        name="Candidate WAV", languages=("ja", "pl"), device="CPU",
+        authorized=True, return_manifest_sha=True)
+    assert sha256(path.read_bytes()).hexdigest() == receipt
+    assert (path.parent / "sample.wav").read_bytes() == raw
+    assert source.read_bytes() == raw
+    store = EngineProfileStore(tmp_path / "library")
+    registered = store.register(path, expected_sha256=receipt)
+    candidate = omni.OmniVoiceEngine(store, registered)
+    identity = candidate.cache_identity(candidate.voice_id)
+    source.unlink()
+    reopened = EngineProfileStore(tmp_path / "library")
+    engine = omni.OmniVoiceEngine(reopened, reopened.snapshot().profile(registered.id))
+    assert engine.voices()[0].languages == ("ja", "pl")
+    assert engine.cache_identity(engine.voice_id) == identity
+    assert (path.parent / "sample.wav").read_bytes() == raw
+    assert old_engine.cache_identity(old_engine.voice_id) == old_cache
+    assert not list(tmp_path.glob(".omnivoice-profile-*"))
