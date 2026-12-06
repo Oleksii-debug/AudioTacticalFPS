@@ -115,6 +115,8 @@ jobs:
                        'carr_library.audio.sapi_native_worker', 'carr_library.audio.piper_module_worker',
                        'carr_library.reader.language_routing', 'carr_library.ui.reader_appearance',
                        'carr_library.reader.narration', 'carr_library.reader.pronunciation_worker',
+                       'carr_library.reader.narration_text', 'carr_library.native_file_metadata',
+                       'carr_library.reader.legacy_reading',
                        'carr_library.reader.spellcheck', 'carr_library.reader.spell_worker',
                        'carr_library.reader.ukrainian_stress', 'carr_library.reader.braille_export',
                        'carr_library.ui.media_overlay_dialog', 'carr_library.ui.publication_labels'):
@@ -269,6 +271,9 @@ jobs:
             'tests/e2e/test_epub_reading_desk.py',
             'tests/ui/test_res02_bookmark_modal.py',
             'tests/reader/test_historical_reader_integration.py',
+            'tests/reader/test_res02_history_guards.py',
+            'tests/test_reader_document_admission.py',
+            'tests/reader/test_res02_document_native_freshness.py',
             'tests/reader/test_res02_ordered_selection_snapshot.py',
             'tests/reader/test_book_source.py',
             'tests/reader/test_res02_capture_original.py',
