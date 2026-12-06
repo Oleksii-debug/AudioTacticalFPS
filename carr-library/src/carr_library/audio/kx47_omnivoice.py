@@ -368,12 +368,15 @@ def _runtime(root, cancelled, *, interpreter_sha=None, device=None, runtime_sha=
     _cancelled(cancelled)
     native, assets = _runtime_spec(device, runtime_sha=runtime_sha)
     root = checked_directory(local_path(root))
-    if os.name == 'nt' or native in (_CPU_NATIVE, _AVX2_NATIVE):
+    def verify_dll_inventory():
+        if os.name != 'nt' and native not in (_CPU_NATIVE, _AVX2_NATIVE):
+            return
         expected_dlls = {Path(name).name for name in assets if name.startswith(native + '/')
                          and Path(name).suffix.casefold() == '.dll'}
         if {path.name for path in checked_directory(root / native).iterdir()
                 if path.suffix.casefold() == '.dll'} != expected_dlls:
             raise ModelManifestError('The KX-47 OmniVoice DLL set differs from the reviewed package.')
+    verify_dll_inventory()
     python = local_path(_interpreter(root))
     with ExitStack() as stack:
         stack.enter_context(verified_reader(python))
@@ -387,7 +390,12 @@ def _runtime(root, cancelled, *, interpreter_sha=None, device=None, runtime_sha=
             streams[component] = stack.enter_context(verified_reader(path, expected_identity=file_identity(info)))
             if digest_file(path, cancelled=cancelled, max_bytes=1024**3) != expected:
                 raise ModelManifestError('The reviewed OmniVoice file changed: ' + Path(component).name)
-        yield root, python, python_sha, _catalog(streams[_CATALOG])
+        codes = _catalog(streams[_CATALOG])
+        _cancelled(cancelled)
+        verify_dll_inventory()
+        yield root, python, python_sha, codes
+        _cancelled(cancelled)
+        verify_dll_inventory()
 
 
 def profile_parameters(manifest, *, cancelled=lambda: False):
