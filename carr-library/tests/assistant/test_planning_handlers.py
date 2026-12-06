@@ -612,7 +612,9 @@ def test_selection_changed_during_confirmation_cannot_use_old_approval(native_ha
         e.on_confirmation = lambda: e.press('draft_settings')
         e.press('model')
         assert not e.calls and not e.executor.pending and not e.controls['run'].enabled
-        assert 'changed before' in e.controls['review'].GetValue()
+        assert e.controls['review'].GetValue() == (
+            'Settings changed for the next model proposal. The existing draft was not changed. '
+            'Request a new proposal to apply these choices; Preview uses the current editable plan.')
         assert '"uk"' in e.controls['draft_settings_summary'].GetValue()
         assert AssistantService(e.app).jobs() == ()
     e.show(scenario)
@@ -862,7 +864,9 @@ def test_same_length_narration_edit_during_confirmation_invalidates_approval(nat
         e.on_confirmation = lambda: e.press('draft_settings')
         e.press('model')
         assert e.controls['draft_settings_summary'].GetValue() == old_summary
-        assert 'changed before' in e.controls['review'].GetValue()
+        assert e.controls['review'].GetValue() == (
+            'Settings changed for the next model proposal. The existing draft was not changed. '
+            'Request a new proposal to apply these choices; Preview uses the current editable plan.')
         assert not e.calls and not e.executor.pending and not e.controls['run'].enabled
         assert AssistantService(e.app).jobs() == ()
     e.show(scenario)
