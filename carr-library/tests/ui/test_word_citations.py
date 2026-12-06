@@ -727,3 +727,53 @@ def test_res13_pinpoint_modal_settles_only_once_and_ignores_late_events(
     dialog.confirm.bindings[form.wx.EVT_BUTTON]()
     assert ends == [form.wx.ID_OK if first == 'accept' else form.wx.ID_CANCEL]
     assert form.calls == [] and form.approved == []
+
+
+@pytest.mark.parametrize('command', ['on_inspect', 'on_preview', 'on_review_locators'])
+def test_res13_modal_reentry_cannot_start_another_word_command(form, monkeypatch, command):
+    review = prepare_stale_pinpoints(form)
+    pinpoint_modal(form, monkeypatch, [0, 1])
+    form.answer.value = form.wx.ID_YES
+    def during():
+        form.answer.during = lambda: None
+        getattr(form.dialog, command)()
+    form.answer.during = during
+    form.dialog.on_review_locators()
+    assert len(form.questions) == 1
+    assert form.dialog.pending is None
+    assert form.calls == [] and form.approved == []
+    assert form.dialog.locator_review_token == review.token
+
+
+@pytest.mark.parametrize('revocation', ['stop', 'edit'])
+def test_res13_modal_reentry_review_cannot_restore_revoked_authority(form, monkeypatch, revocation):
+    prepare_stale_pinpoints(form)
+    pinpoint_modal(form, monkeypatch, [0, 1])
+    form.answer.value = form.wx.ID_YES
+    if revocation == 'stop':
+        form.answer.during = form.dialog.on_stop
+    else:
+        # Even if the visible text ends up identical, the old review was revoked.
+        form.answer.during = lambda: form.dialog.invalidate_locator_review(N(Skip=Mock()))
+    form.dialog.on_review_locators()
+    assert form.dialog.locator_review_token is None
+    assert form.calls == [] and form.approved == [] and form.dialog.pending is None
+
+
+def test_res13_modal_reentry_apply_never_opens_duplicate_confirmation(form):
+    form.held.clear()
+    start_preview(form)
+    form.answer.value = form.wx.ID_YES
+    def during():
+        form.answer.during = lambda: None
+        form.dialog.on_apply()
+    form.answer.during = during
+    form.dialog.on_apply()
+    form.until(lambda: bool(form.approved))
+    form.dialog.on_apply()  # A late queued button event while the worker is still held.
+    assert len(form.questions) == 1
+    assert len(form.approved) == 1
+    assert not form.dialog.apply_button.enabled
+    form.held.set()
+    form.until(lambda: form.dialog.pending is None)
+    assert 'Verified synthetic completion' in form.dialog.status.value
