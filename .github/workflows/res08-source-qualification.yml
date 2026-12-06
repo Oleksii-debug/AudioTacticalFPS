@@ -97,7 +97,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 10
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_res08_mp3_extent.py tests/audio/test_res08_ogg_extent.py tests/audio/test_res08_flac_crc.py tests/test_res08_ogg_continuation.py 2>&1 | Tee-Object res08-source-results/strict-container-extent.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_rf64_unknown_outer.py tests/audio/test_res08_rf64_virtual_extent.py tests/audio/test_res08_riff_unknown_outer.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_res08_mp3_extent.py tests/audio/test_res08_ogg_extent.py tests/audio/test_res08_flac_crc.py tests/test_res08_ogg_continuation.py 2>&1 | Tee-Object res08-source-results/strict-container-extent.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require structural MOV ADTS and ASF input and output boundaries
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -232,7 +232,7 @@ jobs:
       - name: Require actual Matroska WebM AVI and ADTS truncation boundaries
         run: |
           set -euo pipefail
-          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_res08_adts_extent.py tests/audio/test_res08_adts_partial_id3.py 2>&1 | tee res08-linux-results/strict-container-extent.txt
+          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_rf64_unknown_outer.py tests/audio/test_res08_rf64_virtual_extent.py tests/audio/test_res08_riff_unknown_outer.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_res08_adts_extent.py tests/audio/test_res08_adts_partial_id3.py 2>&1 | tee res08-linux-results/strict-container-extent.txt
       - name: Require all real ENOSPC cases in a private 16 MiB mount namespace
         run: |
           set -euo pipefail
