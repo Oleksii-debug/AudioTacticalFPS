@@ -805,3 +805,29 @@ def test_res13_parent_ukrainian_error_and_native_dispatch_contract(monkeypatch, 
     ready(load())
     read.assert_called_once()
     panel.books.SetFocus.assert_called_once()
+
+
+@pytest.mark.parametrize('command', ['cancel', 'close-button', 'window-close', 'keyboard'])
+def test_res13_closed_epub_cannot_cancel_next_job_or_handle_late_events(monkeypatch, command):
+    queue = Res13Dispatcher()
+    loads, wx = run_dialog(monkeypatch, lambda _: None, run_job=queue.dispatch, cancel_event=queue.cancel)
+    assert queue.cancel.is_set()  # the old job was cancelled on dismissal
+    queue.cancel.clear()  # the host now owns a fresh job using the shared Event
+    cancel = wx.button('C&ancel loading')
+    cancel.Enable = Mock(side_effect=AssertionError('closed native control touched'))
+    event = SimpleNamespace(Skip=Mock(), CanVeto=lambda: True, Veto=Mock(),
+                            GetKeyCode=Mock(return_value=wx.WXK_F3), ControlDown=lambda: False)
+    if command == 'cancel':
+        cancel.handlers[wx.EVT_BUTTON](event)
+    elif command == 'close-button':
+        wx.button('C&lose').handlers[wx.EVT_BUTTON](event)
+    elif command == 'window-close':
+        wx.controls[0].handlers[wx.EVT_CLOSE](event)
+    else:
+        wx.controls[0].handlers[wx.EVT_CHAR_HOOK](event)
+    assert not queue.cancel.is_set()
+    cancel.Enable.assert_not_called()
+    event.Skip.assert_not_called()
+    event.Veto.assert_not_called()
+    event.GetKeyCode.assert_not_called()
+    assert loads == []
