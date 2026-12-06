@@ -57,8 +57,9 @@ def prepare_source(root, patch_path):
 
 @contextmanager
 def selected_schema(writer, state, candidate):
-    original = state.profile_splitter
-    require(writer.HYMT_SCHEMA == OLD and state.HYMT_SENTENCE_SCHEMA == NEW
+    original = getattr(state, 'profile_splitter', None)
+    require(callable(original) and writer.HYMT_SCHEMA == OLD
+            and getattr(state, 'HYMT_SENTENCE_SCHEMA', None) == NEW
             and writer.profile_splitter is original, 'Unexpected writer authority.')
     def split(provider, model=None, *, schema=None):
         if provider == state.LOCAL_TRANSLATION_PROVIDER and model == FAMILY and schema is None:
@@ -100,6 +101,24 @@ def verify_pair(root, reports, schemas):
     return result
 
 
+def verify_wire(path, report):
+    expected = [(direction['direction'], h) for direction in report['directions']
+                for h in direction['observed_response_sha256']]
+    observed = []
+    with path.open(encoding='utf-8') as stream:
+        for line in stream:
+            row = json.loads(line)
+            raw = bytes.fromhex(row['response_hex'])
+            request = row['request']
+            require(set(request) == {'q', 'source', 'target', 'format'}
+                    and request['format'] == 'text' and 0 < len(request['q'].encode('utf-8')) <= 512,
+                    'Unexpected synthetic wire request.')
+            require(digest(raw) == row['response_sha256'], 'Raw response hash mismatch.')
+            observed.append((request['source'] + '-' + request['target'], digest(raw)))
+    require(observed == expected, 'Wire response order or inventory differs.')
+    return len(observed)
+
+
 def arm_run(root, arm, probe, writer, state, endpoint, quality_review):
     schemas = []
     real_submit = writer.TranslationService.submit
@@ -121,6 +140,7 @@ def arm_run(root, arm, probe, writer, state, endpoint, quality_review):
                 patch.object(writer.TranslationService, 'submit', submit), \
                 patch.object(probe, 'CountedTransport', RecordingTransport):
             report = probe.run(endpoint, FAMILY, root / arm, quality_review=quality_review)
+    verify_wire(root / (arm + '-wire.jsonl'), report)
     return report, schemas
 
 
@@ -210,7 +230,7 @@ def main():
     output.mkdir()
     write_json(output / 'source.json', dict(canonical=CANON, patch_blob=PATCH_BLOB, changed_sha256=before))
     project = source / 'carr-library'
-    sys.path[:0] = [str(project / 'src'), str(project / 'scripts')]
+    sys.path[:0] = [str(project / 'src'), str(project / 'scripts'), str(project)]
     from carr_library.assistant import translation as writer, translation_state as state
     import res09_local_runtime_probe as probe
     for module in (writer, state, probe):

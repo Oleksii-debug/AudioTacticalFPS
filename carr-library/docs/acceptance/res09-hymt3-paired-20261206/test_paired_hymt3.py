@@ -79,6 +79,24 @@ class Contracts(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     p.verify_pair(root, reports, schemas)
 
+    def test_wire_rejects_reorder_tamper_and_extra(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / 'wire.jsonl'
+            def row(q, source, target, response):
+                return dict(request=dict(q=q, source=source, target=target, format='text'),
+                            response_hex=response.hex(), response_sha256=p.digest(response))
+            rows = [row('Hi', 'en', 'uk', b'first'), row('Hi', 'uk', 'en', b'second')]
+            report = dict(directions=[dict(direction='en-uk', observed_response_sha256=[p.digest(b'first')]),
+                                      dict(direction='uk-en', observed_response_sha256=[p.digest(b'second')])])
+            def write(values):
+                path.write_text(''.join(json.dumps(value) + '\n' for value in values), encoding='utf-8')
+            write(rows)
+            self.assertEqual(p.verify_wire(path, report), 2)
+            for changed in (rows[::-1], rows + rows, [dict(rows[0], response_hex='00'), rows[1]]):
+                write(changed)
+                with self.assertRaises(ValueError):
+                    p.verify_wire(path, report)
+
     def test_evidence_no_overwrite(self):
         with TemporaryDirectory() as temp:
             path = Path(temp) / 'record.json'
