@@ -1,0 +1,52 @@
+name: RES-06 isolated manual-agent PCM parity
+on:
+  push:
+    branches: ['resonance/res06-ci-parity-368b0d9']
+permissions:
+  contents: read
+jobs:
+  source-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONPATH: src:.:scripts
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Verify identical candidate tree and prepare source dependencies
+        run: |
+          set -euo pipefail
+          git diff --exit-code 368b0d9753425f5730970401c7825d5d555462e2 HEAD -- .
+          git rev-parse HEAD
+          git rev-parse HEAD:carr-library
+          python -B - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          python -B -m pip check
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+      - name: Real FFmpeg, deterministic speech, independent manual and agent routes
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res06_manual_agent_pcm_parity.py tests/assistant/test_res06_local_director_piper.py tests/assistant/test_res06_creative_handoff.py tests/assistant/test_res06_staged_render.py tests/assistant/test_res06_registered_profile_handoff.py tests/assistant/test_res06_selected_script_binding.py tests/assistant/test_res06_local_step_schema.py
