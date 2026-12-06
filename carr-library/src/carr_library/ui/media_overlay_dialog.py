@@ -9,7 +9,8 @@ from ..audio.playback_processing import PlaybackControls
 from ..audio.playback import output_devices
 from ..reader.media_overlay import OverlaySession, ReadingBudget, prepare_overlay
 from ..reader.publication_state import PublicationPositions
-from .publication_labels import publication_text, publication_accessible_name, publication_state
+from .publication_labels import (publication_text, publication_accessible_name, publication_state,
+                                 publication_mapping, publication_interval_caption, publication_number)
 
 
 def choice_window(rows, index, size=200):
@@ -81,6 +82,9 @@ class MediaOverlayDialog:
 
     def _state(self, value):
         return publication_state(getattr(self.frame, 'ui_language', 'en'), value)
+
+    def _number(self, value):
+        return publication_number(getattr(self.frame, 'ui_language', 'en'), value)
 
     def _build(self):
         wx = self.wx
@@ -272,7 +276,7 @@ class MediaOverlayDialog:
             self.guard()
             selected = self.path.GetValue()
             budget = ReadingBudget(max_bytes=int(self.max_mib.GetValue()) * 1024**2,
-                                   timeout=float(self.minutes.GetValue()) * 60)
+                                   timeout=self._number(self.minutes.GetValue()) * 60)
             self._cancel_media()
             previous = self.session
             if previous is not None:
@@ -324,13 +328,13 @@ class MediaOverlayDialog:
         row = document.intervals[index]
         self.text.ChangeValue(row['text'])
         self.text.SetSelection(0, self.text.GetLastPosition())
-        fields = ('kind', 'source_ref', 'source_start', 'source_end', 'start', 'end', 'sample_rate')
-        self.mapping.ChangeValue('\n'.join(key + ': ' + str(row[key])[:2000] for key in fields if key in row)
+        language = getattr(self.frame, 'ui_language', 'en')
+        self.mapping.ChangeValue(publication_mapping(language, row)
             + '\n' + self._tr('This packaged source mapping does not approve a research quotation.'))
         self.seek_seconds.ChangeValue(format(self.session.cursor, '.6f'))
         self.interval_start, rows, selected = choice_window(document.intervals, index)
-        self.interval.SetItems([str(self.interval_start + i + 1) + '. ' +
-            str(item['kind']) + ' — ' + format(item['start'], '.3f') + ' s' for i, item in enumerate(rows)])
+        self.interval.SetItems([publication_interval_caption(language, self.interval_start + i + 1, item)
+                                for i, item in enumerate(rows)])
         self.interval.SetSelection(selected)
         self.chapter_start, chapters, selected = choice_window(document.chapters, self._chapter_index())
         self.chapter.SetItems([str(self.chapter_start + i + 1) + '. ' + item['title'][:500]
@@ -389,7 +393,7 @@ class MediaOverlayDialog:
         try:
             self.guard()
             self._cancel_media()
-            self.session.seek(float(self.seek_seconds.GetValue()))
+            self.session.seek(self._number(self.seek_seconds.GetValue()))
             self._display()
             self.where()
             self._enable()
@@ -397,11 +401,11 @@ class MediaOverlayDialog:
             self._error(exc)
 
     def _playback_settings(self):
-        return (PlaybackControls(float(self.playback_speed.GetValue()),
-            float(self.playback_pitch.GetValue()), float(self.playback_volume.GetValue()),
-            float(self.playback_pan.GetValue())),
+        return (PlaybackControls(self._number(self.playback_speed.GetValue()),
+            self._number(self.playback_pitch.GetValue()), self._number(self.playback_volume.GetValue()),
+            self._number(self.playback_pan.GetValue())),
             ReadingBudget(max_bytes=int(self.max_mib.GetValue()) * 1024**2,
-                timeout=float(self.minutes.GetValue()) * 60))
+                timeout=self._number(self.minutes.GetValue()) * 60))
 
     def play(self, event=None):
         if (self.closed or self.future is not None or self.session is None
