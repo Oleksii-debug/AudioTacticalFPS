@@ -1065,4 +1065,5 @@ class RecordingService:
             records.append({**value, 'path': str(self.root / value['filename'])})
         if cancelled():
             raise AudioCancelled('Recording list cancelled.')
+        self._validate_root()
         return tuple(records)
