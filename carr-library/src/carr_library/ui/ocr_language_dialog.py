@@ -1,5 +1,6 @@
 """Native installed OCR model selection; no model downloads or source changes."""
 from dataclasses import replace
+from functools import wraps
 from pathlib import Path
 
 from ..extract.ocr_languages import (MAX_SELECTED_MODELS, OcrLanguageError,
@@ -14,6 +15,20 @@ MODEL_PROFILES = ('installed', 'fast', 'best')
 ROTATION_DEGREES = (0, 90, 180, 270)
 
 
+def _exclusive_nested_action(method):
+    """Reject duplicate commands while a child dialog owns the interaction."""
+    @wraps(method)
+    def run(self, *args, **kwargs):
+        if not self._nested_target_live() or getattr(self, '_nested_action_active', False):
+            return
+        self._nested_action_active = True
+        try:
+            return method(self, *args, **kwargs)
+        finally:
+            self._nested_action_active = False
+    return run
+
+
 class OcrOptionsActions:
     """Model selection handlers separately tested without a native UI verdict."""
     def _t(self, message, **values):
@@ -21,6 +36,9 @@ class OcrOptionsActions:
         if translator is not None:
             return translator(message, **values)
         return message.format(**values) if values else message
+
+    def _nested_target_live(self):
+        return not self.closed and not self.busy and getattr(self, 'result', None) is None
 
     def report(self, text, *, focus=True):
         if self.closed:
@@ -104,12 +122,14 @@ class OcrOptionsActions:
         self.catalog = None
         self.rescan()
 
+    @_exclusive_nested_action
     def manage_models(self, event=None):
         if self.busy or self.closed:
             return
         from .ocr_model_manager import show_ocr_model_manager
         show_ocr_model_manager(self)
-        self.rescan()
+        if self._nested_target_live():
+            self.rescan()
 
     def current_config(self):
         if self.busy or self.catalog is None:
@@ -138,7 +158,8 @@ class OcrOptionsActions:
         return config
 
     def accept(self, event=None):
-        if self.closed or getattr(self, 'result', None) is not None:
+        if (self.closed or getattr(self, 'result', None) is not None
+                or getattr(self, '_nested_action_active', False)):
             return
         try:
             config = self.current_config()
@@ -213,6 +234,7 @@ class OcrOptionsActions:
         except ValueError as exc:
             self.report(str(exc))
 
+    @_exclusive_nested_action
     def save_preset(self, event=None):
         import wx
         try:
@@ -226,7 +248,7 @@ class OcrOptionsActions:
                 name = dialog.GetValue().strip() if dialog.ShowModal() == wx.ID_OK else None
             finally:
                 dialog.Destroy()
-            if name is None:
+            if name is None or not self._nested_target_live():
                 return
             try:
                 store_preset(self.preset_root, name, config)
@@ -234,12 +256,15 @@ class OcrOptionsActions:
                 if wx.MessageBox(self._t('Replace the saved preset with this name?'), self._t('Replace OCR preset'),
                                  wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
                     return
+                if not self._nested_target_live():
+                    return
                 store_preset(self.preset_root, name, config, replace=True)
             self._presets()
             self.report('OCR preset saved. It can be reused in this library after restarting.')
         except Exception as exc:
             self.report(str(exc))
 
+    @_exclusive_nested_action
     def remove_preset(self, event=None):
         import wx
         try:
@@ -249,6 +274,8 @@ class OcrOptionsActions:
             name = self.preset_items[index][2]
             if wx.MessageBox(self._t('Delete this saved OCR preset? Existing import plans keep their settings.'),
                              self._t('Delete OCR preset'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
+                return
+            if not self._nested_target_live():
                 return
             delete_preset(self.preset_root, name)
             self._presets()
@@ -523,6 +550,7 @@ class OcrOptionsActions:
         self.cancel_event.set()
         self.report('Stopping the current OCR model operation…', focus=False)
 
+    @_exclusive_nested_action
     def choose_pack_directory(self, attribute, *, new=False):
         import wx
         if self.busy:
@@ -533,7 +561,7 @@ class OcrOptionsActions:
             parent = picker.GetPath() if picker.ShowModal() == wx.ID_OK else None
         finally:
             picker.Destroy()
-        if parent is None:
+        if parent is None or not self._nested_target_live():
             return
         path = Path(parent)
         if new:
@@ -543,7 +571,7 @@ class OcrOptionsActions:
                 name = prompt.GetValue().strip() if prompt.ShowModal() == wx.ID_OK else None
             finally:
                 prompt.Destroy()
-            if name is None:
+            if name is None or not self._nested_target_live():
                 return
             if not name or name in ('.', '..') or any(char in name for char in '\\/:') or Path(name).name != name:
                 self.report('Enter a single new folder name.')
