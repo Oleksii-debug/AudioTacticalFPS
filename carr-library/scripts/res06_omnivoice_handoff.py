@@ -15,11 +15,38 @@ import re
 from pathlib import Path
 
 from res01_omnivoice_acceptance import (
-    CASES, clean_source, require, script_for, sha, verify_render,
+    CASES, clean_source, require, script_for as voice_script_for, sha, verify_render,
     verify_requested_timeline,
 )
 
 BUDGET = 512 * 1024**2
+
+
+def script_for(voice, languages, *, edited=False, extended=False):
+    """Use the shared fixture with the quoted role ID required by the LLM prompt."""
+    source = voice_script_for(voice, languages, edited=edited, extended=extended)
+    return source.replace(f'voice={voice} language=', f'voice="{voice}" language=', 1)
+
+
+def fixture_instruction(original):
+    """Request exact transfer, not rewriting or inventing a new scene."""
+    # A model can copy every visible character but omit the terminal LF.
+    # Give the JSON suffix and decoded length explicitly; never repair its response.
+    ending = (' The closing quote of arguments.text must immediately follow the '
+              'JSON escape \\n (U+000A), not the final spoken character.'
+              if original.endswith('\n') else '')
+    return ('Create one editable Audio Studio draft using audio.plan. '
+            'Set arguments.input_kind to "script" and arguments.text to the decoded '
+            'JSON string below. The supplied Studio script already contains its exact '
+            'output, role, quoted voice ID, chapter and language directives. '
+            'Copy it character for character, including any final newline. '
+            'Do not reconstruct, reformat, translate or add directives. '
+            'Do not add voice_ids or language: the named role declares both. '
+            'Do not render or add steps. The only required arguments are text and '
+            'input_kind; title is optional. '
+            f'The decoded arguments.text must contain exactly {len(original)} Unicode code points.'
+            + ending + ' Exact script JSON: '
+            + json.dumps(original, ensure_ascii=False))
 
 
 def validate_exact_fixture(reviewed, scope, original, voice, languages):
@@ -30,9 +57,19 @@ def validate_exact_fixture(reviewed, scope, original, voice, languages):
             and len(reviewed.steps) == 1 and reviewed.steps[0].tool == 'audio.plan',
             'Expected one editable audio.plan in the selected scope.')
     args = reviewed.steps[0].arguments
-    require(set(args) <= {'text', 'input_kind', 'title', 'voice_ids', 'language'}
-            and args.get('input_kind') == 'script' and args.get('text') == original,
-            'Model changed the exact fixture or supplied unsupported arguments.')
+    require(set(args) <= {'text', 'input_kind', 'title', 'voice_ids', 'language'},
+            'Model supplied unsupported fixture arguments.')
+    require(args.get('input_kind') == 'script', 'Model changed the fixture input kind.')
+    actual = args.get('text')
+    require(isinstance(actual, str), 'Model did not return fixture text.')
+    if actual != original:
+        # Keep the mismatch diagnosable without logging model text, voice IDs
+        # or other content. The exact equality gate remains unchanged.
+        first = next((i for i, (a, b) in enumerate(zip(original, actual)) if a != b),
+                     min(len(original), len(actual)))
+        raise ValueError(f'Model changed the exact fixture: first differing character '
+                         f'{first}; expected length {len(original)}, got {len(actual)}; '
+                         f'final newline present: {actual.endswith(chr(10))}.')
     require(args.get('voice_ids', [voice]) == [voice]
             and args.get('language', languages[0]) == languages[0],
             'Model substituted the selected voice or default language.')
@@ -80,11 +117,7 @@ def review_local_fixture(service, scope, original, voice, languages, profile_id)
     require(profile is not None and profile.local and profile.provider == 'openai-compatible'
             and profile.capabilities == ('llm',) and profile.credential_ref is None,
             'Select an existing credential-free local LLM profile in the isolated library.')
-    instruction = ('Create only an editable Audio Studio draft using audio.plan. '
-                   'Use input_kind=script. Copy the following JSON-encoded script exactly, '
-                   'including its final newline, role, voice ID and language directive. '
-                   'Do not render, add steps, change output settings or alter the text. Script: '
-                   + json.dumps(original, ensure_ascii=False))
+    instruction = fixture_instruction(original)
     request_hash = local_plan_request(instruction).fingerprint(profile)
     identity = uuid4().hex
     ledger = BudgetLedger(service.app.root / 'api-operations.sqlite')
