@@ -93,7 +93,7 @@ jobs:
           python - <<'PY'
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-master-playback-source-results/preflight.xml').getroot().iter('testsuite'))
-          assert sum(int(x.get('tests', '0')) for x in suites) >= 742, suites
+          assert sum(int(x.get('tests', '0')) for x in suites) >= 798, suites
           assert all(int(x.get(k, '0')) == 0 for x in suites for k in ('skipped', 'failures', 'errors')), suites
           PY
       - name: Upload source-only evidence
