@@ -179,6 +179,17 @@ def _loaded_origins(package, inventory):
                     or spec is None or spec.name != name
                     or spec.origin != origin or _file(path)[1] != inventory[relative]):
                 raise RuntimeError('A loaded maintenance module differs from its exact installed file: ' + name)
+            # A regular package can redirect future child imports even when
+            # its own __init__.py and origin are exact. Bind both search paths.
+            locations = spec.submodule_search_locations
+            module_locations = getattr(module, '__path__', None)
+            if path.name == '__init__.py':
+                if (locations is None or module_locations is None
+                        or tuple(Path(value) for value in locations) != (path.parent,)
+                        or tuple(Path(value) for value in module_locations) != (path.parent,)):
+                    raise RuntimeError('A loaded maintenance package has unexpected import paths: ' + name)
+            elif locations is not None or module_locations is not None:
+                raise RuntimeError('A loaded maintenance module has unexpected import paths: ' + name)
             continue
         # Several canonical subpackages intentionally have no __init__.py.
         # Only their one exact, inventoried installed namespace is admitted.
