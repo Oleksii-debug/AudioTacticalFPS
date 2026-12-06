@@ -290,23 +290,33 @@ def _scalar_candidates(value):
     """Exact possible values for a standalone ASCII numeral, without rounding.
 
     Keep both decimal and single-group interpretations of three trailing
-    digits; reject only disjoint candidate sets. Other formats remain outside
-    this guard (leading-zero codes, multiple groups, units and spelled numbers).
+    digits; reject only disjoint candidate sets. Also recognize uniform three-digit
+    grouping, with a different optional decimal separator. Leading-zero codes,
+    malformed groups, units and spelled numbers remain outside this guard.
     """
     token = value.strip()
     if token[-1:] in ('.', '!', '?'):
         token = token[:-1]
     match = re.fullmatch(r'([+\-−]?)(0|[1-9][0-9]*)(?:[.,]([0-9]+))?', token)
     if not match:
-        return None
-    sign, whole, fraction = match.groups()
+        grouped = re.fullmatch(
+            r'([+\-−]?)([1-9][0-9]{0,2})([., \u00a0\u202f])([0-9]{3}(?:\3[0-9]{3})*)(?:([.,])([0-9]+))?',
+            token)
+        if not grouped:
+            return None
+        sign, first, separator, groups, decimal_separator, fraction = grouped.groups()
+        if decimal_separator == separator:
+            return None
+        whole = first + groups.replace(separator, '')
+    else:
+        sign, whole, fraction = match.groups()
     def canonical(integer, decimals):
         integer = integer.lstrip('0') or '0'
         decimals = decimals.rstrip('0')
         negative = sign in ('-', '−') and (integer != '0' or bool(decimals))
         return negative, integer, decimals
     candidates = {canonical(whole, fraction or '')}
-    if fraction is not None and len(fraction) == 3:
+    if match is not None and fraction is not None and len(fraction) == 3:
         # Conservatively keep the grouping interpretation even for nonstandard
         # leading group lengths; do not make a new locale assumption here.
         candidates.add(canonical(whole + fraction, ''))
