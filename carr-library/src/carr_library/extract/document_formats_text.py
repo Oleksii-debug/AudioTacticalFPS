@@ -66,6 +66,12 @@ _HIDDEN_STYLE = re.compile(r'(?:^|;)\s*(?:display\s*:\s*none|'
 _CONTENT_PARAMETER = re.compile(
     r""";\s*+([^=;\s]++)\s*+=\s*+(?:"((?:\\.|[^"\\])*+)"|'([^']*+)'|([^;'"\s]*+))\s*+(?=;|$)""")
 _CHARSET_VALUE = re.compile(r'[A-Za-z0-9_.:+-]{1,64}')
+# XML declarations are admitted as metadata, never executed. Their declared
+# codec must still govern the retained bytes and agree with any BOM/meta hint.
+_XML_DECLARATION = re.compile(
+    r"""xml[ \t\r\n]+version[ \t\r\n]*=[ \t\r\n]*(['"])(1\.[01])\1"""
+    r"""(?:[ \t\r\n]+encoding[ \t\r\n]*=[ \t\r\n]*(['"])([A-Za-z][A-Za-z0-9._-]{0,63})\3)?"""
+    r"""(?:[ \t\r\n]+standalone[ \t\r\n]*=[ \t\r\n]*(['"])(yes|no)\5)?[ \t\r\n]*\?""")
 _CODECS = frozenset((
     'ascii', 'utf-8', 'utf-8-sig', 'utf-16', 'utf-16-le', 'utf-16-be',
     'utf-32', 'utf-32-le', 'utf-32-be', 'cp1250', 'cp1251', 'cp1252',
@@ -203,6 +209,21 @@ def _meta_charsets(values):
     return declared
 
 
+def _xml_declaration_encoding(data, position):
+    match = _XML_DECLARATION.fullmatch(data)
+    if position != (1, 0) or match is None:
+        raise ValueError('Document XML declaration is malformed or misplaced.')
+    return _codec(match.group(4)) if match.group(4) else None
+
+
+def _check_declared_encoding(actual, expected):
+    if actual and expected:
+        actual = actual.replace('-sig', '')
+        if (actual != expected and not actual.startswith(expected + '-')
+                and not expected.startswith(actual + '-')):
+            raise ValueError('Document character encoding declarations conflict.')
+
+
 class _EncodingHint(HTMLParser):
     """Only inspect a bounded ASCII-compatible preamble for declared charset."""
     def __init__(self):
@@ -215,6 +236,12 @@ class _EncodingHint(HTMLParser):
         self.values.update(_meta_charsets(dict(attrs)))
 
     handle_startendtag = handle_starttag
+
+    def handle_pi(self, data):
+        if data.lower().startswith(('xml ', 'xml\t', 'xml\r', 'xml\n')):
+            declared = _xml_declaration_encoding(data, self.getpos())
+            if declared:
+                self.values.add(declared)
 
 
 def _html_encoding(data):
@@ -311,11 +338,7 @@ class _HTMLPreview(HTMLParser):
                 del self.stack[position:]
         if tag == 'meta':
             for expected in _meta_charsets(values):
-                if self.encoding:
-                    actual = self.encoding.replace('-sig', '')
-                    if (actual != expected and not actual.startswith(expected + '-')
-                            and not expected.startswith(actual + '-')):
-                        raise ValueError('Document character encoding declarations conflict.')
+                _check_declared_encoding(self.encoding, expected)
         if tag in _BLOCKS or tag in _OMITTED:
             self._flush()
         hidden = ('hidden' in values or (values.get('aria-hidden') or '').lower() == 'true'
@@ -441,8 +464,10 @@ class _HTMLPreview(HTMLParser):
 
     def handle_pi(self, data):
         # Do not interpret PHP, template instructions, XML stylesheet PIs, etc.
-        if not data.lower().startswith('xml '):
+        if not data.lower().startswith(('xml ', 'xml\t', 'xml\r', 'xml\n')):
             raise ValueError('HTML processing instruction is unsupported.')
+        declared = _xml_declaration_encoding(data, self.getpos())
+        _check_declared_encoding(self.encoding, declared)
         self.budget.warnings.add('html_xml_declaration_not_rendered')
 
     def finish(self):
@@ -690,7 +715,7 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
     if suffix in ('.html', '.htm', '.xhtml', '.eml'):
         provenance['html_admission_revision'] = 1
         provenance['html_named_reference_revision'] = 1
-        provenance['html_charset_admission_revision'] = 2
+        provenance['html_charset_admission_revision'] = 3
     if suffix == '.eml':
         # MIME HTML now validates declarations against each part's actual BOM.
         provenance['html_preview_revision'] = 3
