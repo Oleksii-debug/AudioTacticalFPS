@@ -36,6 +36,13 @@ LOG_BYTES = 64 * 1024
 _TIME = re.compile(r'[0-9]{1,6}(?:\.[0-9]{1,3})?\Z')
 
 
+AUDIO_STREAM_ERROR = 'The recording has multiple audio tracks. Extract the intended track and transcribe it before speaker detection.'
+
+
+class AmbiguousDiarizationAudio(ValueError):
+    """A subtitle source without an unambiguous audio stream."""
+
+
 @dataclass(frozen=True)
 class ReviewedDiarizationRuntime:
     manifest: LocalModelManifest
@@ -187,6 +194,10 @@ def _pcm(source, stage, *, cancelled, budget, progress, ffmpeg=None):
     target = stage / 'decoded.wav'
     with media_worker.processors(selected=ffmpeg, cancelled=cancelled) as (binary, probe, _):
         container, _, streams = media_worker.probe_media(probe, source, cancelled=cancelled, budget=budget)
+        # The subtitle source binds the container hash, not an audio stream.
+        # Equal-duration tracks can contain different speakers; never guess one.
+        if len(streams) != 1:
+            raise AmbiguousDiarizationAudio(AUDIO_STREAM_ERROR)
         with verified_reader(source) as incoming:
             media_worker.check_declared_extent(incoming, container)
             if container == 'ogg':

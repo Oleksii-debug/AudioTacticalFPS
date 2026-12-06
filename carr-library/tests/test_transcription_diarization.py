@@ -781,3 +781,25 @@ def test_long_full_attention_refusal_cannot_fallback_or_launch(environment):
     assert env['project'] == before
     assert env['calls'] == []
     assert_clean(env)
+
+
+@pytest.mark.parametrize('indexes', [(1, 2), (1, 2, 3)])
+def test_ambiguous_audio_tracks_never_decode_or_apply_labels(environment, tmp_path, monkeypatch, indexes):
+    from types import SimpleNamespace
+    env = environment
+    env['media'].write_bytes(b'encoded synthetic multitrack MOV fixture')
+    env['project']['source']['input_sha256'] = sha256(env['media'].read_bytes()).hexdigest()
+    original = deepcopy(env['project'])
+    @contextmanager
+    def processors(**kwargs):
+        yield tmp_path / 'ffmpeg', tmp_path / 'ffprobe', ('1' * 64, '2' * 64)
+    monkeypatch.setattr(native.media_worker, 'processors', processors)
+    monkeypatch.setattr(native.media_worker, 'probe_media', lambda *args, **kwargs:
+        ('mov', True, tuple(SimpleNamespace(index=i) for i in indexes)))
+    def forbidden(*args, **kwargs):
+        pytest.fail('ambiguous track reached decoder or native engine')
+    monkeypatch.setattr(native, '_run', forbidden)
+    with pytest.raises(native.AmbiguousDiarizationAudio, match='multiple audio tracks'):
+        env['run']()
+    assert env['project'] == original and env['calls'] == []
+    assert_clean(env)
