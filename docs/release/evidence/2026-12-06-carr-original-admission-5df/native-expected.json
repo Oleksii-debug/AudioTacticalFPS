@@ -1,0 +1,269 @@
+{
+  "schema": "carr.same-original-expectations/1",
+  "component": "native",
+  "source_commit": "c12c71fd09681c7bbd650a7ba74a44b254a734e5",
+  "nodeid_digest": "lf-final-newline",
+  "modules": [
+    [
+      "tests/ui/test_command_registry.py",
+      110,
+      "782ebc4dbbfa9d9b7a8af9a41d414b0df6df649682ff89e9356e5a3df87a63ec"
+    ],
+    [
+      "tests/storage/test_keyboard_preferences.py",
+      32,
+      "4feca71c9c78aa3ad069e412b573dcea0f99497c9e7b59961b40dfae11bf23dc"
+    ],
+    [
+      "tests/ui/test_keyboard_manager.py",
+      53,
+      "d1759831402176707d4c0b837131a912d7dcf2b04ff2eec3f31e9afbb89ca097"
+    ],
+    [
+      "tests/ui/test_save_all.py",
+      59,
+      "2d2ca2ca04df1fbbc58d41fec3cf055f0575ceab3deb97b774ac0281865cbb03"
+    ],
+    [
+      "tests/ui/test_save_all_current_drafts.py",
+      3,
+      "b8b8497de879e8c93e9b1ef87211b0257445a8f2423a876c1ee1719367e3b462"
+    ],
+    [
+      "tests/ui/test_desktop_evidence_jobs.py",
+      29,
+      "bcb3bf5379fa550dffbb5d4813d19b12517eec923e81418e9dec8127b936a909"
+    ],
+    [
+      "tests/ui/test_reader_command_dispatch.py",
+      17,
+      "6a4848197c16f645fd0b8befd754518bc36c388488dc94d67149abcffcb0ef1c"
+    ],
+    [
+      "tests/ui/test_reader_keymap_context.py",
+      11,
+      "ddd679c260eb9dd2dcc513265fa944b140b7543e4cd41f0c86d4dc980f4bae25"
+    ],
+    [
+      "tests/storage/test_evidence_drafts.py",
+      19,
+      "ba3f5bcbdc0d720043f760d3113bd5dd712da1e9e7469825ed4ded92ddbe39be"
+    ],
+    [
+      "tests/ui/test_evidence_draft_recovery.py",
+      13,
+      "8dcaa9123b969066b6b71f7067a4087280fae724c9ea91da362b9799d8c95ab4"
+    ]
+  ],
+  "groups": [
+    {
+      "file": "source-regressions.txt",
+      "kind": "strict",
+      "module_range": [
+        0,
+        10
+      ]
+    }
+  ],
+  "typed_subtest_summaries": [],
+  "tested_commit_file": "tested-commit.txt",
+  "overall": {
+    "modules": 10,
+    "cases": 346,
+    "observed_log_nodeids_sha256": "62182042a0d30c52aa3cc1d4bfd4fab7f7296ee0a016348f223d567d491e6837"
+  },
+  "probes": [
+    {
+      "txt": "native-import-center.txt",
+      "json": null,
+      "equals": {
+        "status": "PASS",
+        "native_controls": "PASS",
+        "planned_import_search_reopen": "PASS",
+        "native_tab_scroll_after_resize": "PASS",
+        "saved_batch_focus_visible_on_reopen": "PASS",
+        "fixed_status_cancel_close": "PASS",
+        "nvda": "NOT_RUN"
+      },
+      "lengths": {}
+    },
+    {
+      "txt": "native-v3-reading.txt",
+      "json": null,
+      "equals": {
+        "status": "PASS",
+        "count": 26,
+        "package_mode": "source",
+        "nvda": "NOT_RUN"
+      },
+      "lengths": {
+        "checks": 26
+      }
+    },
+    {
+      "txt": "native-document-formats.txt",
+      "json": null,
+      "equals": {
+        "checks": 27,
+        "native_file_picker_operation": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "status": "PASS"
+      },
+      "lengths": {}
+    },
+    {
+      "txt": "native-academic-comparison.txt",
+      "json": null,
+      "equals": {
+        "check_count": 63,
+        "isolated_imports": true,
+        "nvda": "NOT_RUN",
+        "os_file_picker": "NOT_EXERCISED",
+        "status": "PASS",
+        "user_corpus": "NOT_USED",
+        "windows_native": "PASS"
+      },
+      "lengths": {
+        "checks": 63,
+        "errors": 0
+      }
+    },
+    {
+      "txt": "native-keyboard-settings.txt",
+      "json": null,
+      "equals": {
+        "checks": 35,
+        "nvda": "NOT_RUN",
+        "settings_controls": "native; command filter and shortcut text supplied by probe",
+        "status": "PASS"
+      },
+      "lengths": {}
+    },
+    {
+      "txt": "native-reader-keymap.txt",
+      "json": null,
+      "equals": {
+        "checks": 23,
+        "nvda": "NOT_RUN",
+        "status": "PASS"
+      },
+      "lengths": {}
+    },
+    {
+      "txt": "native-evidence-drafts.txt",
+      "json": null,
+      "equals": {
+        "checks": 14,
+        "nvda": "NOT_RUN",
+        "status": "PASS"
+      },
+      "lengths": {}
+    },
+    {
+      "txt": "native-save-all.txt",
+      "json": null,
+      "equals": {
+        "checks": 98,
+        "ctrl_s": "PASS",
+        "deferred_close": "PASS",
+        "durable_stores": "PASS",
+        "language": "en",
+        "mode": "installed",
+        "native_events": "PASS",
+        "nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "status": "PASS"
+      },
+      "lengths": {
+        "check_names": 98
+      }
+    },
+    {
+      "txt": "native-progress.txt",
+      "json": null,
+      "equals": {
+        "status": "PASS",
+        "actual_native_keys": true,
+        "nvda": "NOT_RUN",
+        "audio_listening": "NOT_RUN",
+        "voice_synthesis": "NOT_RUN"
+      },
+      "lengths": {
+        "checks": 35
+      }
+    },
+    {
+      "txt": "native-reading-history.txt",
+      "json": null,
+      "equals": {
+        "checks": 28,
+        "historical_revision": "PASS",
+        "native_controls": "PASS",
+        "nvda": "NOT_RUN",
+        "status": "PASS",
+        "unicode": "PASS"
+      },
+      "lengths": {}
+    },
+    {
+      "txt": "native-operations.txt",
+      "json": null,
+      "equals": {
+        "status": "PASS",
+        "host_executor_initialization": "PASS",
+        "native_close_during_initialization": "PASS",
+        "named_controls_and_policy_save": "PASS",
+        "native_destruction": "PASS",
+        "manual_nvda": "NOT_RUN",
+        "measured_hardware_capacity": "NOT_RUN"
+      },
+      "lengths": {}
+    },
+    {
+      "txt": "native-transcription.txt",
+      "json": "native-transcription.json",
+      "equals": {
+        "status": "PASS",
+        "inference": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "mode": "installed"
+      },
+      "lengths": {
+        "checks": 185
+      }
+    },
+    {
+      "txt": "native-legacy-transcription.txt",
+      "json": "native-legacy-transcription.json",
+      "equals": {
+        "status": "PASS",
+        "inference": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      },
+      "lengths": {
+        "checks": 53
+      }
+    },
+    {
+      "txt": "native-translation-v3.txt",
+      "json": "native-translation-v3.json",
+      "equals": {
+        "schema": "carr-native-translation-v3-smoke/1",
+        "status": "PASS",
+        "native_controls": true,
+        "synthetic_provider_requests": 2,
+        "exact_reviewed_pair": "en->uk",
+        "source_immutable": true,
+        "quotation_authority": false,
+        "approval_and_folder_picker": "injected explicit synthetic decisions",
+        "actual_google_api": "NOT_RUN",
+        "actual_credential_vault": "PASS",
+        "explicit_advanced_model": true,
+        "glossary_verified": true,
+        "directional_languages": true,
+        "nvda": "NOT_RUN"
+      },
+      "lengths": {}
+    }
+  ]
+}
