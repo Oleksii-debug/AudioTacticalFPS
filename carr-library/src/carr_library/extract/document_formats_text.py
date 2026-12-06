@@ -543,8 +543,11 @@ def _mail(data, budget):
         budget.warnings.update(('email_body_only', 'email_headers_not_authenticated'))
         _mail_parts(root, budget, ())
         metadata = {}
-        subject = root.get('Subject')
-        if subject is not None:
+        subjects = root.get_all('Subject', [])
+        if len(subjects) > 1:
+            budget.warnings.add('email_subject_ambiguous_omitted')
+        elif subjects:
+            subject = subjects[0]
             value = str(subject).strip()
             if (not getattr(subject, 'defects', ()) and len(value) <= 512
                     and not _UNSAFE_CONTROL.search(value)):
@@ -590,7 +593,9 @@ def _mail_parts(part, budget, path):
             return
         if subtype == 'related':
             start = part.get_param('start')
-            if start:
+            if start is not None:
+                if not start.strip():
+                    raise ValueError('Email related root identifier is empty.')
                 matches = [(i, child) for i, child in enumerate(children, 1)
                            if str(child.get('Content-ID', '')) == start]
                 if len(matches) != 1:
@@ -600,6 +605,10 @@ def _mail_parts(part, budget, path):
                 i, child = 1, children[0]
             else:
                 raise ValueError('Email related body is empty.')
+            declared_type = part.get_param('type')
+            if (declared_type is not None
+                    and declared_type.lower() != child.get_content_type()):
+                raise ValueError('Email related root type conflicts with its declaration.')
             budget.warnings.add('email_related_resources_omitted')
             _mail_parts(child, budget, (*path, i))
             return
@@ -721,6 +730,7 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
         provenance['html_preview_revision'] = 3
         # Bind the MIME admission contract separately from embedded HTML.
         provenance['mime_preview_revision'] = 1
+        provenance['mime_root_authority_revision'] = 1
     elif suffix in ('.html', '.htm', '.xhtml'):
         provenance['html_preview_revision'] = 2
     return dict(status='review_required', records=budget.records,

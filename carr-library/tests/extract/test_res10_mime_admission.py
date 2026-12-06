@@ -53,3 +53,63 @@ def test_single_related_content_id_retained():
     assert [row['raw_text'] for row in result['records']] == ['Body']
     assert 'email_related_resources_omitted' in result['warnings']
     assert result['provenance']['asset_sha256'] == sha256(data).hexdigest()
+
+
+def authority_preview(data):
+    result = extract_text_document(data, '.eml')
+    assert result['status'] == 'review_required'
+    assert result['provenance']['asset_sha256'] == sha256(data).hexdigest()
+    for record in result['records']:
+        assert record['text_sha256'] == sha256(record['raw_text'].encode()).hexdigest()
+        assert record['printed_label_verified'] is False
+    return result
+
+
+@pytest.mark.parametrize('headers', [
+    b'Subject: First\r\nSubject: Second\r\n',
+    b'Subject: Same\r\nsUbJeCt: Same\r\n',
+    b'Subject:\r\nSubject: Other\r\n',
+])
+def test_duplicate_subject_omits_ambiguous_metadata(headers):
+    result = authority_preview(headers + b'\r\nBody')
+    assert result['metadata'] == {}
+    assert 'email_subject_ambiguous_omitted' in result['warnings']
+    assert [r['raw_text'] for r in result['records']] == ['Body']
+
+
+def test_single_subject_kept():
+    result = authority_preview(b'Subject: Research\r\n\r\nBody')
+    assert result['metadata'] == {'title': 'Research'}
+    assert 'email_subject_ambiguous_omitted' not in result['warnings']
+    assert result['provenance']['mime_root_authority_revision'] == 1
+
+
+def authority_related(params):
+    return (b'Content-Type: multipart/related; boundary=b' + params + b'\r\n\r\n'
+            b'--b\r\nContent-Type: text/plain; charset=utf-8\r\n'
+            b'Content-ID: <plain>\r\n\r\nPlain\r\n'
+            b'--b\r\nContent-Type: text/html; charset=utf-8\r\n'
+            b'Content-ID: <html>\r\n\r\n<p>HTML</p>\r\n--b--\r\n')
+
+
+@pytest.mark.parametrize('params', [
+    b'; start=""', b'; type=""', b'; type="text/html"',
+    b'; start="<plain>"; type="text/html"',
+    b'; start="<html>"; type="text/plain"',
+])
+def test_explicit_related_root_conflict_requires_review(params):
+    with pytest.raises(ValueError, match='related root'):
+        authority_preview(authority_related(params))
+
+
+@pytest.mark.parametrize('params,expected,locator', [
+    (b'', 'Plain', [1, 1]),
+    (b'; type="TEXT/PLAIN"', 'Plain', [1, 1]),
+    (b'; start="<html>"', 'HTML', [2, 1]),
+    (b'; start="<html>"; type="text/html"', 'HTML', [2, 1]),
+])
+def test_related_root_selection_retains_identity(params, expected, locator):
+    result = authority_preview(authority_related(params))
+    assert [r['raw_text'] for r in result['records']] == [expected]
+    assert result['records'][0]['logical_locator'] == locator
+    assert 'email_related_resources_omitted' in result['warnings']
