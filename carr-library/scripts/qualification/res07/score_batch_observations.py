@@ -9,7 +9,8 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 
-from score_observation import MAX_ANNOTATION, MAX_MEDIA, check, read_bound, decode_qualification_json
+from observation_file import ordinary
+from score_observation import MAX_ANNOTATION, MAX_MEDIA, check, identity, read_bound, decode_qualification_json
 from score_pcm_observation import score_pcm
 from score_video_observation import MAX_FIXTURE, score_video
 
@@ -58,6 +59,22 @@ def _path(root, value):
     return path
 
 
+def _file_snapshot(path):
+    info = path.lstat()
+    if not ordinary(info) or path.resolve(strict=True) != path:
+        raise ValueError('Expected an ordinary batch file.')
+    return identity(info), info.st_ctime_ns
+
+
+def _require_snapshot(path, expected):
+    try:
+        current = _file_snapshot(path)
+    except (OSError, ValueError, RuntimeError) as error:
+        raise ValueError('Batch file changed or became unavailable during scoring.') from error
+    if current != expected:
+        raise ValueError('Batch file changed during scoring.')
+
+
 def _load(manifest, expected_sha, cancelled):
     expected_sha = _digest(expected_sha)
     manifest = Path(manifest).absolute()
@@ -100,7 +117,8 @@ def _prepare(manifest, rows, cancelled):
                 limit = MAX_MEDIA if suffix == '.wav' else MAX_FIXTURE
             else:
                 limit = MAX_ANNOTATION
-            size = path.lstat().st_size
+            snapshot = _file_snapshot(path)
+            size = snapshot[0][2]
             case_bytes += size
             if case_bytes > MAX_TOTAL_CASE_BYTES:
                 raise ValueError('Batch exceeds the total processing byte budget.')
@@ -110,8 +128,8 @@ def _prepare(manifest, rows, cancelled):
                 total += size
                 if total > MAX_TOTAL_BYTES:
                     raise ValueError('Batch exceeds the total unique input byte budget.')
-                records[path] = (digest, size)
-            elif records[path] != (digest, size):
+                records[path] = (digest, size, snapshot)
+            elif records[path] != (digest, size, snapshot):
                 raise ValueError('The same batch path has inconsistent digest or size.')
         if any(paths[a].samefile(paths[b]) for a, b in
                (('media', 'reference'), ('media', 'hypothesis'), ('reference', 'hypothesis'))):
@@ -185,10 +203,13 @@ def _pool(cases):
 def score_batch(manifest, *, expected_manifest_sha256, ffprobe=None, ffmpeg=None,
                 cancelled=lambda: False):
     check(cancelled)
+    manifest = Path(manifest).absolute()
+    manifest_snapshot = _file_snapshot(manifest)
     manifest, rows = _load(manifest, expected_manifest_sha256, cancelled)
     cases, records = _prepare(manifest, rows, cancelled)
-    for path, (digest, size) in records.items():
+    for path, (digest, size, snapshot) in records.items():
         actual, _ = read_bound(path, size, cancelled)
+        _require_snapshot(path, snapshot)
         if actual != digest:
             raise ValueError('Batch input digest mismatch before scoring.')
     results = []
@@ -225,7 +246,7 @@ def score_batch(manifest, *, expected_manifest_sha256, ffprobe=None, ffmpeg=None
     input_reuse = dict(cases=len(results), unique_media_digests=len({t[0] for t in triples}),
                        unique_observation_triples=len(triples), repeated_observation_cases=len(results) - len(triples))
     # Detect ordinary edits to earlier cases and the manifest before returning.
-    for path, (digest, size) in records.items():
+    for path, (digest, size, snapshot) in records.items():
         try:
             actual, _ = read_bound(path, size, cancelled)
         except InterruptedError:
@@ -237,6 +258,13 @@ def score_batch(manifest, *, expected_manifest_sha256, ffprobe=None, ffmpeg=None
     actual, _ = read_bound(manifest, MAX_MANIFEST, cancelled)
     if actual != expected_manifest_sha256:
         raise ValueError('Batch manifest changed during scoring.')
+    # Recheck file identities after the last content read: an earlier input
+    # can change while a later input or the manifest is being hashed. This is
+    # an ordinary-edit guard, not a simultaneous filesystem transaction.
+    for path, (_, _, snapshot) in records.items():
+        check(cancelled)
+        _require_snapshot(path, snapshot)
+    _require_snapshot(manifest, manifest_snapshot)
     check(cancelled)
     return dict(schema='res07-observation-batch-score-v1', manifest_sha256=actual,
                 cases=results, overall=overall, input_reuse=input_reuse, **groups,
