@@ -286,6 +286,34 @@ def _decode(raw):
     return value
 
 
+def _unambiguous_scalar(value):
+    """Compare only standalone, ungrouped decimal numerals, without rounding.
+
+    Three fractional digits can instead be a thousands group. Leading zeros
+    may denote a code. Leave those, spelled-out numbers and units to review.
+    """
+    match = re.fullmatch(r'([+\-−]?)(0|[1-9][0-9]*)(?:[.,]([0-9]+))?', value.strip())
+    if not match:
+        return None
+    sign, whole, fraction = match.groups()
+    if fraction is not None and len(fraction) == 3:
+        return None
+    fraction = (fraction or '').rstrip('0')
+    negative = sign in ('-', '−') and (whole != '0' or bool(fraction))
+    return negative, whole, fraction
+
+
+def _has_unprotected_letters(value):
+    """A retained URL or code alone is not evidence that prose survived."""
+    start = 0
+    for left, right, _ in _protected_spans(
+            value, preserve_identifiers=True, preserve_urls=True):
+        if any(char.isalpha() for char in value[start:left]):
+            return True
+        start = right
+    return any(char.isalpha() for char in value[start:])
+
+
 def response(raw, *, operation, text='', source='auto', target='en'):
     value = _decode(raw)
     if operation == 'languages':
@@ -363,4 +391,10 @@ def response(raw, *, operation, text='', source='auto', target='en'):
     if (any(char.isalpha() for char in text) and not any(char.isalpha() for char in output)
             or any(char.isalnum() for char in text) and not any(char.isalnum() for char in output)):
         raise ValueError('The Qwen result erased all source lexical content; no result was accepted.')
+    source_scalar = _unambiguous_scalar(text)
+    output_scalar = _unambiguous_scalar(output)
+    if source_scalar is not None and output_scalar is not None and source_scalar != output_scalar:
+        raise ValueError('The Qwen result changed an unambiguous numeric value; no result was accepted.')
+    if _has_unprotected_letters(text) and not _has_unprotected_letters(output):
+        raise ValueError('The Qwen result erased all prose outside protected literals; no result was accepted.')
     return {'text': output, 'detected_source': None}
