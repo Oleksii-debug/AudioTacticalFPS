@@ -1,0 +1,101 @@
+{
+  "source": "8ad6aaa133e2c3659032ac4ddb28f17471a8119f",
+  "run_id": 47587810359,
+  "job_id": 145889690774,
+  "artifact_id": 15966746260,
+  "root_tag": "testsuites",
+  "suites": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "6",
+      "skipped": "211",
+      "tests": "29519",
+      "time": "6824.288",
+      "timestamp": "2026-12-06T00:58:59.528091+00:00",
+      "hostname": "runnervmoglh7"
+    }
+  ],
+  "testcase_entries": 29485,
+  "unique_classname_name_pairs": 29485,
+  "derived_outcomes": {
+    "pass": 29268,
+    "skipped": 211,
+    "failure": 6
+  },
+  "adverse": [
+    {
+      "classname": "tests.audio.test_res08_duration_disclosure",
+      "name": "test_prepared_report[wma-WMA can omit]",
+      "time": "0.004",
+      "results": [
+        {
+          "kind": "failure",
+          "message": "TypeError: sequence item 0: expected str instance, Mock found",
+          "text": "tests\\audio\\test_res08_duration_disclosure.py:31: in test_prepared_report\n    m.MediaConversionDialog._selected(view,'job',definition)\nsrc\\carr_library\\ui\\media_conversion.py:715: in _selected\n    _duration_note((row['preset']['format'] for row in definition['inputs']), self._t))\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\carr_library\\ui\\media_conversion.py:272: in _duration_note\n    return (' ' + ' '.join(translate(note) for note in notes)) if notes else ''\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: sequence item 0: expected str instance, Mock found"
+        }
+      ]
+    },
+    {
+      "classname": "tests.audio.test_res08_duration_disclosure",
+      "name": "test_prepared_report[m4a-AAC-family]",
+      "time": "0.003",
+      "results": [
+        {
+          "kind": "failure",
+          "message": "TypeError: sequence item 0: expected str instance, Mock found",
+          "text": "tests\\audio\\test_res08_duration_disclosure.py:31: in test_prepared_report\n    m.MediaConversionDialog._selected(view,'job',definition)\nsrc\\carr_library\\ui\\media_conversion.py:715: in _selected\n    _duration_note((row['preset']['format'] for row in definition['inputs']), self._t))\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\carr_library\\ui\\media_conversion.py:272: in _duration_note\n    return (' ' + ' '.join(translate(note) for note in notes)) if notes else ''\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: sequence item 0: expected str instance, Mock found"
+        }
+      ]
+    },
+    {
+      "classname": "tests.audio.test_res08_duration_disclosure",
+      "name": "test_prepared_report[wav-None]",
+      "time": "0.003",
+      "results": [
+        {
+          "kind": "failure",
+          "message": "TypeError: unsupported operand type(s) for +: 'Mock' and 'str'",
+          "text": "tests\\audio\\test_res08_duration_disclosure.py:31: in test_prepared_report\n    m.MediaConversionDialog._selected(view,'job',definition)\nsrc\\carr_library\\ui\\media_conversion.py:714: in _selected\n    self.report(self._t('Prepared originals and settings are frozen. Start or resume checks the selected local processor.') +\nE   TypeError: unsupported operand type(s) for +: 'Mock' and 'str'"
+        }
+      ]
+    },
+    {
+      "classname": "tests.audio.test_res08_duration_disclosure",
+      "name": "test_verified_report[wmav2-WMA can omit]",
+      "time": "0.001",
+      "results": [
+        {
+          "kind": "failure",
+          "message": "TypeError: sequence item 0: expected str instance, Mock found",
+          "text": "tests\\audio\\test_res08_duration_disclosure.py:42: in test_verified_report\n    m.MediaConversionDialog._verified(view,summary)\nsrc\\carr_library\\ui\\media_conversion.py:785: in _verified\n    _duration_note((row.get('codec') for row in summary['outputs']), self._t))\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\carr_library\\ui\\media_conversion.py:272: in _duration_note\n    return (' ' + ' '.join(translate(note) for note in notes)) if notes else ''\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: sequence item 0: expected str instance, Mock found"
+        }
+      ]
+    },
+    {
+      "classname": "tests.audio.test_res08_duration_disclosure",
+      "name": "test_verified_report[aac-AAC-family]",
+      "time": "0.002",
+      "results": [
+        {
+          "kind": "failure",
+          "message": "TypeError: sequence item 0: expected str instance, Mock found",
+          "text": "tests\\audio\\test_res08_duration_disclosure.py:42: in test_verified_report\n    m.MediaConversionDialog._verified(view,summary)\nsrc\\carr_library\\ui\\media_conversion.py:785: in _verified\n    _duration_note((row.get('codec') for row in summary['outputs']), self._t))\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\carr_library\\ui\\media_conversion.py:272: in _duration_note\n    return (' ' + ' '.join(translate(note) for note in notes)) if notes else ''\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: sequence item 0: expected str instance, Mock found"
+        }
+      ]
+    },
+    {
+      "classname": "tests.audio.test_res08_duration_disclosure",
+      "name": "test_verified_report[flac-None]",
+      "time": "0.002",
+      "results": [
+        {
+          "kind": "failure",
+          "message": "TypeError: unsupported operand type(s) for +: 'Mock' and 'str'",
+          "text": "tests\\audio\\test_res08_duration_disclosure.py:42: in test_verified_report\n    m.MediaConversionDialog._verified(view,summary)\nsrc\\carr_library\\ui\\media_conversion.py:783: in _verified\n    self.report(self._t('Verified {completed}/{total} outputs against retained originals, settings and actual audio bytes.',\nE   TypeError: unsupported operand type(s) for +: 'Mock' and 'str'"
+        }
+      ]
+    }
+  ],
+  "scope": "Original old-source 8ad6 Windows Studio. Declared suite.tests29519 and29485 unique testcase entries are preserved; the34difference is not classified. No current f8bb execution outcome is inferred."
+}
