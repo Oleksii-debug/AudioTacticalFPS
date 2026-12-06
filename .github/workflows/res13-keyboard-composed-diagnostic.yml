@@ -1,0 +1,56 @@
+name: RES-13 composed keyboard source acceptance
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res13-keyboard-composed-diagnostic.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res13/keyboard-composed-ci-1d0bc02'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare source dependencies and bind composed source
+        run: |
+          set -euo pipefail
+          git diff --exit-code 1d0bc02e77f0d4610ff797dd1303f6cad2b78086 HEAD -- .
+          python -c "import tomllib, subprocess, sys; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*(p['optional-dependencies']['desktop'] if sys.platform == 'win32' else [])])"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then python -c "import wx; print(wx.version())"; fi
+      - name: Composed keyboard and menu contracts
+        run: |
+          set -euo pipefail
+          mkdir -p res13-composed-keyboard-results
+          modules=(tests/ui/test_res13_keyboard_dialog_cleanup.py tests/ui/test_res13_keyboard_notice_locale.py tests/ui/test_keyboard_labels.py tests/ui/test_command_registry.py tests/ui/test_keyboard_manager.py tests/ui/test_res13_keyboard_live_selection.py tests/ui/test_res13_keyboard_refresh_guide.py tests/ui/test_res13_keymap_draft.py tests/ui/test_res13_reader_key_locale_lifetime.py tests/ui/test_res13_nested_command_access.py tests/ui/test_main_menu_language.py tests/ui/test_res13_live_menu_locale.py)
+          filters=()
+          if [[ "$RUNNER_OS" != "Windows" ]]; then filters=(-k 'not native_ukrainian and not native_dialog_snapshot and not ukrainian_main_menu_switch'); fi
+          python -B -m pytest -q -rs --junitxml=res13-composed-keyboard-results/candidate.xml "${modules[@]}" "${filters[@]}" 2>&1 | tee res13-composed-keyboard-results/candidate.log
+          python -c "import xml.etree.ElementTree as E; cases=E.parse('res13-composed-keyboard-results/candidate.xml').findall('.//testcase'); assert len(cases)>100 and not any(c.find('failure') is not None or c.find('error') is not None or c.find('skipped') is not None for c in cases); print('Executed cases:',len(cases))"
+          git diff --exit-code 1d0bc02e77f0d4610ff797dd1303f6cad2b78086 HEAD -- .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res13-composed-keyboard-${{ matrix.os }}
+          path: carr-library/res13-composed-keyboard-results/
