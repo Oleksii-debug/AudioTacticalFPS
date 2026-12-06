@@ -29,12 +29,38 @@ def _unwind_failed_probe(wx, gui):
             return
 
 
+class NativeInputUnavailable(RuntimeError):
+    """The probe cannot safely own the foreground window."""
+
+
+def _owns_native_foreground(wx, dialog):
+    if sys.platform == 'win32':
+        import ctypes
+        foreground = ctypes.windll.user32.GetForegroundWindow
+        foreground.restype = ctypes.c_void_p
+        return foreground() == dialog.GetHandle()
+    return wx.GetActiveWindow() is dialog
+
+
+def _press_owned(wx, dialog, expected, simulator, key, modifiers=0, *, owns_foreground=None):
+    """Do not send native keys to an unrelated window or stale modal."""
+    if owns_foreground is None:
+        owns_foreground = lambda: _owns_native_foreground(wx, dialog)
+    if not owns_foreground():
+        raise NativeInputUnavailable('The advanced query dialog does not own native foreground focus.')
+    focused = wx.Window.FindFocus()
+    assert focused is expected and wx.GetTopLevelParent(focused) is dialog, (
+        'Unexpected focused control before keyboard injection', expected.GetName())
+    assert simulator.Char(key, modifiers), 'Native keyboard simulator rejected the key.'
+
+
 def run_probe(wx, native_active):
     from carr_library.application import LibraryApp
     from carr_library.search import advanced
     from carr_library.ui import advanced_search, desktop_app
 
     failures, report, timers = [], {}, []
+    unavailable = []
     frame = None
 
     def fail(message):
@@ -92,6 +118,9 @@ def run_probe(wx, native_active):
                 return
             try:
                 callback()
+            except NativeInputUnavailable as exc:
+                unavailable.append(str(exc))
+                fail(str(exc))
             except BaseException:
                 fail(traceback.format_exc())
 
@@ -184,18 +213,12 @@ def run_probe(wx, native_active):
                 assert isinstance(button, wx.Button) and button.GetName()
             assert not form.use_button.IsEnabled()
             focus(form.fields['all_terms'])
-            assert simulator.KeyDown(wx.WXK_TAB)
-            assert simulator.KeyUp(wx.WXK_TAB)
+            _press_owned(wx, form.dialog, form.fields['all_terms'], simulator, wx.WXK_TAB)
             later(lambda: tab_forward(form), 80)
 
         def tab_forward(form):
             focus(form.fields['any_terms'])
-            assert simulator.KeyDown(wx.WXK_SHIFT)
-            try:
-                assert simulator.KeyDown(wx.WXK_TAB)
-                assert simulator.KeyUp(wx.WXK_TAB)
-            finally:
-                simulator.KeyUp(wx.WXK_SHIFT)
+            _press_owned(wx, form.dialog, form.fields['any_terms'], simulator, wx.WXK_TAB, wx.MOD_SHIFT)
             later(lambda: tab_back(form), 80)
 
         def tab_back(form):
@@ -249,19 +272,13 @@ def run_probe(wx, native_active):
             assert form.preview.GetValue() == '"Temporary local phrase"'
             assert form.use_button.IsEnabled()
             focus(form.preview)
-            assert simulator.KeyDown(wx.WXK_TAB)
-            assert simulator.KeyUp(wx.WXK_TAB)
+            _press_owned(wx, form.dialog, form.preview, simulator, wx.WXK_TAB)
             later(lambda: readonly_status_reached(form), 80)
 
         def readonly_status_reached(form):
             focus(form.status)
             assert 'Query built.' in form.status.GetValue()
-            assert simulator.KeyDown(wx.WXK_SHIFT)
-            try:
-                assert simulator.KeyDown(wx.WXK_TAB)
-                assert simulator.KeyUp(wx.WXK_TAB)
-            finally:
-                simulator.KeyUp(wx.WXK_SHIFT)
+            _press_owned(wx, form.dialog, form.status, simulator, wx.WXK_TAB, wx.MOD_SHIFT)
             later(lambda: readonly_preview_reached(form), 80)
 
         def readonly_preview_reached(form):
@@ -392,6 +409,10 @@ def run_probe(wx, native_active):
                 frame.Destroy()
                 gui.ProcessPendingEvents()
 
+    if unavailable and failures == unavailable:
+        print(json.dumps({'status': 'NOT_RUN', 'reason': unavailable[0],
+                          'windows_nvda': 'NOT_RUN'}, ensure_ascii=False))
+        return 2
     if failures or report.get('status') != 'PASS':
         print(json.dumps({'status': 'FAIL', 'errors': failures or ['Probe did not finish.'],
                           'windows_nvda': 'NOT_RUN'}, ensure_ascii=False))

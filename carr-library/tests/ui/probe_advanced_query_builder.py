@@ -303,3 +303,76 @@ def test_dialog_is_destroyed_if_modal_host_fails():
     with pytest.raises(RuntimeError, match='Synthetic modal failure'):
         form.show()
     assert form.dialog.destroyed
+
+
+@pytest.mark.parametrize('foreground,focus_ok,parent_ok,accepts,key,modifiers,outcome', [
+    (True, True, True, True, 9, 0, 'sent'),
+    (True, True, True, True, 9, 4, 'sent'),
+    (False, True, True, True, 9, 0, 'unavailable'),
+    (False, False, False, True, 9, 4, 'unavailable'),
+    (True, False, True, True, 9, 0, 'fail'),
+    (True, True, False, True, 9, 4, 'fail'),
+    (True, True, True, False, 9, 4, 'rejected'),
+])
+def test_native_advanced_keyboard_requires_exact_foreground_and_modal(
+        foreground, focus_ok, parent_ok, accepts, key, modifiers, outcome):
+    from pathlib import Path
+    import runpy
+    from unittest.mock import Mock
+
+    probe = runpy.run_path(str(Path(__file__).with_name('probe_advanced_search_native.py')))
+    dialog = object()
+    expected = Mock()
+    wx = SimpleNamespace(Window=SimpleNamespace(FindFocus=lambda: expected if focus_ok else None),
+                         GetTopLevelParent=lambda _: dialog if parent_ok else object())
+    simulator = Mock()
+    simulator.Char.return_value = accepts
+
+    def send():
+        probe['_press_owned'](wx, dialog, expected, simulator, key, modifiers,
+                              owns_foreground=lambda: foreground)
+
+    if outcome == 'unavailable':
+        with pytest.raises(probe['NativeInputUnavailable']):
+            send()
+    elif outcome in ('fail', 'rejected'):
+        with pytest.raises(AssertionError):
+            send()
+    else:
+        send()
+    if outcome in ('sent', 'rejected'):
+        simulator.Char.assert_called_once_with(key, modifiers)
+    else:
+        simulator.Char.assert_not_called()
+
+
+@pytest.mark.parametrize('handle,expected', [(77, True), (0, False), (78, False)])
+def test_advanced_native_windows_foreground_uses_exact_hwnd(monkeypatch, handle, expected):
+    from pathlib import Path
+    import ctypes
+    import runpy
+    from unittest.mock import Mock
+
+    probe = runpy.run_path(str(Path(__file__).with_name('probe_advanced_search_native.py')))
+    foreground = Mock(return_value=handle)
+    dialog = SimpleNamespace(GetHandle=lambda: 77)
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, 'platform', 'win32')
+        patch.setattr(ctypes, 'windll', SimpleNamespace(user32=SimpleNamespace(
+            GetForegroundWindow=foreground)), raising=False)
+        assert probe['_owns_native_foreground'](None, dialog) is expected
+    assert foreground.restype is ctypes.c_void_p
+    foreground.assert_called_once_with()
+
+
+@pytest.mark.parametrize('active', [True, False])
+def test_advanced_native_nonwindows_requires_exact_active_dialog(monkeypatch, active):
+    from pathlib import Path
+    import runpy
+
+    probe = runpy.run_path(str(Path(__file__).with_name('probe_advanced_search_native.py')))
+    dialog = object()
+    wx = SimpleNamespace(GetActiveWindow=lambda: dialog if active else None)
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, 'platform', 'linux')
+        assert probe['_owns_native_foreground'](wx, dialog) is active
