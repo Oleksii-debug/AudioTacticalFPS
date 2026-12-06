@@ -266,3 +266,44 @@ def test_native_intersample_peak_cancel_before_retry(tmp_path, monkeypatch, ffmp
     assert not list(tmp_path.glob('.peak-guard-*'))
     assert not list(tmp_path.glob('.encode-*'))
     assert sha256(master.read_bytes()).hexdigest() == original
+
+
+@pytest.mark.parametrize('format', FORMATS)
+@pytest.mark.parametrize('amplitude', (0, 2), ids=('silence', 'below_gate'))
+def test_encoded_below_loudness_gate(tmp_path, ffmpeg, format, amplitude):
+    """Unknown integrated loudness is not a measured zero or a peak correction."""
+    from carr_library.audio import peak_guard
+    from carr_library.audio.export_measurement import (encoded_measurement_matches,
+                                                        measure_encoded_output)
+
+    rate = 48000
+    master = tmp_path / 'master.wav'
+    samples = array('h', (sample for i in range(rate * 2) for sample in (
+        round(amplitude * math.sin(2 * math.pi * 220 * i / rate)),
+        round(amplitude * math.sin(2 * math.pi * 330 * i / rate)))))
+    if sys.byteorder != 'little':
+        samples.byteswap()
+    with wave.open(str(master), 'wb') as stream:
+        stream.setparams((2, 2, rate, 0, 'NONE', 'not compressed'))
+        stream.writeframes(samples.tobytes())
+    original = record(master)['sha256']
+    output = tmp_path / ('master.' + format)
+    report, decision = encode_peak_guard(master, output, ffmpeg=ffmpeg, format=format)
+    assert report == measure_encoded_output(output, format=format, ffmpeg=ffmpeg)
+    assert encoded_measurement_matches(report, output.name, [record(output)])
+    assert peak_guard.peak_guard_matches(decision, report)
+    assert report['integrated_lufs'] is None
+    assert report['status'] == 'unmeasurable'
+    peak = report['true_peak_dbfs']
+    # Lossy decoders can introduce numerical residue even for zero PCM.
+    # A quiet finite peak must remain distinct from an unknown peak.
+    assert peak is None or peak < -70
+    assert report['true_peak_over_full_scale'] is (None if peak is None else False)
+    assert decision == dict(attempts=1, gain_db=0.0, initial_true_peak_dbfs=peak,
+                            status='unknown' if peak is None else 'within_full_scale')
+    if format in peak_guard.LOSSLESS:
+        assert (peak is None) == (amplitude == 0)
+    assert record(master)['sha256'] == original
+    assert not list(tmp_path.glob('.peak-guard-*'))
+    assert not list(tmp_path.glob('.encode-*'))
+    print(format, amplitude, report['integrated_lufs'], peak, decision['status'])
