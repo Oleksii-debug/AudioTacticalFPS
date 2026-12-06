@@ -58,3 +58,27 @@ def test_device_prefix_and_byte_budget_coexist(tmp_path, title):
     assert len(name.encode('utf-8')) <= 255
     assert filename_component(name) == name
     (tmp_path / name).mkdir()
+
+
+@pytest.mark.parametrize('title', ['\ud800', '\udfff', 'розділ\ud800текст'])
+def test_invalid_unicode_title_fails_at_name_admission(title):
+    with pytest.raises(ValueError, match='valid Unicode'):
+        output_name(_plan(title), 1)
+
+
+@pytest.mark.parametrize('control', ['\x1f', '\x7f', '\x85', '\x9f', '\n', '\t'])
+def test_controls_are_replaced_without_losing_neighbouring_text(tmp_path, control):
+    name = output_name(_plan('до' + control + 'після'), 1)
+    assert name == 'до_після-0123456789ab'
+    (tmp_path / name).mkdir()
+
+
+@pytest.mark.parametrize('device', ['CONIN$', 'CONOUT$', 'PRN', 'NUL', 'COM²', 'LPT³'])
+def test_additional_reserved_aliases_keep_full_job_identity(tmp_path, device):
+    from carr_library.audio.paths import filename_component
+    name = output_name(_plan(device + '.' + '𐍈'*110), 1)
+    assert name.startswith('_' + device + '.')
+    assert name.endswith('-0123456789ab')
+    assert len(name.encode('utf-8')) <= 255
+    assert filename_component(name) == name
+    (tmp_path / name).mkdir()
