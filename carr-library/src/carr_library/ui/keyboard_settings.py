@@ -17,7 +17,7 @@ from .export_destination import approve_export_destination
 from .builtin_keyboard_commands import (MAIN_COMMANDS, LEGACY_MAIN_COMMAND_PATHS,
                                         builtin_commands, plain_caption)
 from .command_registry import CommandRegistry, normalize_shortcut
-from .keyboard_labels import command_label, dialog_text, interface_language, matches_command
+from .keyboard_labels import command_label, dialog_text, interface_language, matches_command, localize_load_notice
 
 
 CONTEXT_NAMES = {'main': 'Main window', 'reader': 'Reading Desk'}
@@ -62,6 +62,14 @@ class KeyboardManager:
         self._unmanaged = {}
         self._pending_saved = None
         self._load()
+
+    @property
+    def load_notice(self):
+        return localize_load_notice(interface_language(self), self._load_notice)
+
+    @load_notice.setter
+    def load_notice(self, notice):
+        self._load_notice = notice
 
     def _load(self):
         self.overrides = {}
