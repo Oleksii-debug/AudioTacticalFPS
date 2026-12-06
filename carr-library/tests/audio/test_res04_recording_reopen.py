@@ -120,3 +120,39 @@ def test_late_cancel_reopen(tmp_path, monkeypatch, rate, version, channels):
     with pytest.raises(AudioCancelled):
         service.get(IDENTITY, cancelled=lambda: stopped)
     assert stopped and (marker.read_bytes(), output.read_bytes()) == before
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('version', VERSIONS)
+@pytest.mark.parametrize('channels', CHANNELS)
+@pytest.mark.parametrize('stop', [False, True])
+def test_list_last_receipt(tmp_path, monkeypatch, rate, version, channels, stop):
+    service, marker, output, receipt = fixture(tmp_path, version, rate, channels)
+    before = (marker.read_bytes(), output.read_bytes())
+    original = service._receipt
+    completed = []
+    def read_then_stop(identity):
+        result = original(identity)
+        completed.append(identity)
+        return result
+    monkeypatch.setattr(service, '_receipt', read_then_stop)
+    def no_pcm(*args, **kwargs):
+        pytest.fail('Listing must not read or activate saved PCM')
+    monkeypatch.setattr(service, '_audio', no_pcm)
+    if stop:
+        with pytest.raises(AudioCancelled, match='Recording list cancelled'):
+            service.list(cancelled=lambda: bool(completed))
+    else:
+        assert service.list() == ({**receipt, 'path': str(output)},)
+    assert completed == [IDENTITY]
+    assert (marker.read_bytes(), output.read_bytes()) == before
+
+
+@pytest.mark.parametrize('stop', [False, True])
+def test_empty_recording_list_stop(tmp_path, stop):
+    service = recording.RecordingService(tmp_path)
+    if stop:
+        with pytest.raises(AudioCancelled, match='Recording list cancelled'):
+            service.list(cancelled=lambda: True)
+    else:
+        assert service.list() == ()

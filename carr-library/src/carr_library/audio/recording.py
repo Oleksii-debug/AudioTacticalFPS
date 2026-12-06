@@ -1041,6 +1041,8 @@ class RecordingService:
 
     def list(self, *, cancelled=lambda: False):
         self._validate_root()
+        if cancelled():
+            raise AudioCancelled('Recording list cancelled.')
         paths = []
         with os.scandir(self.root) as entries:
             for count, entry in enumerate(entries):
@@ -1061,4 +1063,6 @@ class RecordingService:
             value = self._receipt(path.stem)
             # Listing never reads or activates the saved PCM or a runtime.
             records.append({**value, 'path': str(self.root / value['filename'])})
+        if cancelled():
+            raise AudioCancelled('Recording list cancelled.')
         return tuple(records)
