@@ -371,7 +371,8 @@ def test_dialog_changed_scope_on_find_clears_source_without_new_load(monkeypatch
 def test_dialog_keyboard_find_and_empty_query_keep_text_readable(monkeypatch):
     def interaction(wx):
         query = wx.named('Find in this chapter (literal text, ignores case)')
-        key = SimpleNamespace(GetKeyCode=lambda: ord('F'), ControlDown=lambda: True, Skip=Mock())
+        key = SimpleNamespace(GetKeyCode=lambda: ord('F'), ControlDown=lambda: True,
+                              ShiftDown=lambda: False, Skip=Mock())
         wx.controls[0].handlers[wx.EVT_CHAR_HOOK](key)
         assert query.focused
         query.handlers[wx.EVT_TEXT_ENTER](None)
@@ -831,3 +832,71 @@ def test_res13_closed_epub_cannot_cancel_next_job_or_handle_late_events(monkeypa
     event.Veto.assert_not_called()
     event.GetKeyCode.assert_not_called()
     assert loads == []
+
+
+# The published EPUB_READING.md promises Shift+F3. It must move backwards,
+# preserve literal original offsets and report wrap direction truthfully.
+def test_res13_previous_find_exact_unicode_and_direction():
+    data, texts = book_data()
+    raw = '😀 Alpha\nALPHA .* alpha\n.*'
+    data['chapters'][0]['characters'] = len(raw)
+    contents, chapter, _ = callbacks(data, (raw, texts[1]))
+    session = EbookSession(contents, chapter).open()
+    session.visit(1)
+    last = session.find('alpha', previous_match=True)
+    assert raw[last.start:last.end] == 'alpha' and not last.wrapped
+    middle = session.find('alpha', previous_match=True)
+    assert raw[middle.start:middle.end] == 'ALPHA' and not middle.wrapped
+    first = session.find('alpha', previous_match=True)
+    assert raw[first.start:first.end] == 'Alpha' and not first.wrapped
+    wrapped = session.find('alpha', previous_match=True)
+    assert wrapped.start == last.start and wrapped.wrapped
+    forward = session.find('alpha', next_match=True)
+    assert forward.start == first.start and forward.wrapped
+    literal = session.find('.*', previous_match=True)
+    assert raw[literal.start:literal.end] == '.*' and literal.start == raw.rindex('.*')
+    assert not literal.wrapped
+    assert session.find('absent', previous_match=True) is None
+    with pytest.raises(ValueError, match='one search direction'):
+        session.find('alpha', next_match=True, previous_match=True)
+    session.visit(2)
+    assert session.find('notes', previous_match=True).start == texts[1].index('Notes')
+
+
+def test_res13_previous_find_single_match_wrap_and_no_offset_shift():
+    contents, chapter, _ = callbacks()
+    session = EbookSession(contents, chapter).open()
+    session.visit(1)
+    first = session.find('😀', previous_match=True)
+    assert session.raw_text[first.start:first.end] == '😀' and not first.wrapped
+    again = session.find('😀', previous_match=True)
+    assert (again.start, again.end) == (first.start, first.end) and again.wrapped
+    assert session.find('😀', next_match=True).wrapped
+
+
+@pytest.mark.parametrize('lang,query_name,reader_name,status_name,button,wrapped', [
+    ('en', 'Find in this chapter (literal text, ignores case)', NOTICE,
+     'Chapter and navigation status', 'Find pre&vious (Shift+F3)', 'wrapped to the end'),
+    ('uk', 'Пошук у цьому розділі (буквальний, без урахування регістру)',
+     'Витягнутий текст EPUB — не перевірений для цитування', 'Стан розділу й навігації',
+     'Шукати назад (Shift+F3) (&V)', 'від кінця цього розділу'),
+])
+def test_res13_previous_find_button_and_shift_f3_use_same_source(lang, query_name, reader_name,
+                                                               status_name, button, wrapped, monkeypatch):
+    def interaction(wx):
+        reader, status = wx.named(reader_name), wx.named(status_name)
+        wx.named(query_name).ChangeValue('alpha')
+        wx.click(button)
+        assert reader.GetRange(*reader.selection) == 'alpha' and reader.focused
+        key = SimpleNamespace(GetKeyCode=lambda: wx.WXK_F3, ShiftDown=lambda: True,
+                              ControlDown=lambda: False, Skip=Mock())
+        wx.controls[0].handlers[wx.EVT_CHAR_HOOK](key)
+        assert reader.GetRange(*reader.selection) == 'Alpha' and reader.focused
+        wx.controls[0].handlers[wx.EVT_CHAR_HOOK](key)
+        assert reader.GetRange(*reader.selection) == 'alpha'
+        assert wrapped in status.GetValue()
+        key.ShiftDown = lambda: False
+        wx.controls[0].handlers[wx.EVT_CHAR_HOOK](key)
+        assert reader.GetRange(*reader.selection) == 'Alpha'
+        key.Skip.assert_not_called()
+    run_dialog(monkeypatch, interaction, parent=SimpleNamespace(ui_language=lang))
