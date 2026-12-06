@@ -503,3 +503,48 @@ def test_res05_manual_fluidsynth_resume_credit_reaches_broker_and_renderer(monke
     work()
     assert seen == ['preflight', 'admission']
     assert h.renders[0][1]['resume_chunks'] == chunks
+
+
+@pytest.mark.parametrize('engine', ['musicgen', 'ace-step'])
+@pytest.mark.parametrize('device', ['cpu', 'cuda'])
+def test_res05_neural_resume_credit_preserves_resource_device(tmp_path, monkeypatch, engine, device):
+    from carr_library.operations.admission import generation_request, GPU_REMAPPING
+    from carr_library.operations.models import ResourceLimits
+    for name in GPU_REMAPPING:
+        monkeypatch.delenv(name, raising=False)
+    limits = ResourceLimits(gpu_devices=(('cuda:0', 1024),))
+    full = generation_request(30, tmp_path, limits, music_device=device)
+    reduced = generation_request(30, tmp_path, limits, music_device=device,
+                                 resume_pcm_bytes=96000, resume_engine=engine)
+    assert reduced.disk_bytes == full.disk_bytes - 96000
+    assert (reduced.gpu_device, reduced.gpu_memory_bytes, reduced.memory_bytes, reduced.cpu_slots) == (
+        full.gpu_device, full.gpu_memory_bytes, full.memory_bytes, full.cpu_slots)
+
+
+@pytest.mark.parametrize('engine', [2, 3])
+def test_res05_neural_manual_resume_credit_reaches_broker_and_renderer(monkeypatch, engine):
+    h = Harness(monkeypatch, engine=engine)
+    chunks = ((0, 'a' * 64),)
+    seen = []
+    def inspect(target, **kwargs):
+        assert target == Path('output.wav')
+        assert kwargs['duration'] == 15
+        assert kwargs['engine'] == generation.ENGINES[engine]
+        assert kwargs['description'] == ''
+        assert kwargs['manifest'].settings == {'device': 'cpu'}
+        seen.append('preflight')
+        return 96000, chunks
+    def request(seconds, root, limits, **kwargs):
+        assert kwargs['resume_pcm_bytes'] == 96000
+        assert kwargs['resume_engine'] == generation.ENGINES[engine]
+        assert kwargs['music_device'] == 'cpu'
+        assert kwargs['sound_cue'] is None
+        seen.append('admission')
+        return object()
+    monkeypatch.setattr(generation, 'neural_resume_admission', inspect)
+    monkeypatch.setattr(generation, 'generation_request', request)
+    generation.show_generation(h.studio)
+    work, _ = h.jobs[0]
+    work()
+    assert seen == ['preflight', 'admission']
+    assert h.renders[0][1]['resume_chunks'] == chunks
