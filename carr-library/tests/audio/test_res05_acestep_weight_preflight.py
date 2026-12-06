@@ -355,3 +355,75 @@ def test_configuration_cancelled_after_snapshot(tmp_path, monkeypatch):
         return calls >= 2
     with pytest.raises(InterruptedError, match='checkpoint preflight'):
         music._acestep_configuration(manifest, COMPONENTS[2], cancelled)
+
+
+@pytest.mark.parametrize('vocab,merges', [
+    (b'{"x":"1"}', b'x y\n'),
+    (b'{"x":true}', b'x y\n'),
+    (b'{"x":-1}', b'x y\n'),
+    (b'{"":0}', b'x y\n'),
+    (b'{"x":0.0}', b'x y\n'),
+    (b'{"x":0}', b'\xff\xfe'),
+    (b'{"x":0}', b'#version: 0.2\n'),
+    (b'{"x":0}', b'   \n'),
+    (b'{"x":0}', b'x\n'),
+    (b'{"x":0}', b'x y z\n'),
+    (b'{"x":0}', b'x \x00y\n'),
+    (b'{"x":0}', b'x y\nz\n'),
+], ids=['string-id', 'boolean-id', 'negative-id', 'empty-token', 'float-id',
+        'non-utf8', 'header-only', 'whitespace-only', 'one-token',
+        'three-tokens', 'nul', 'invalid-later-line'])
+def test_invalid_bpe_fallback_refused_before_score_ownership(tmp_path, monkeypatch, vocab, merges):
+    manifest = profile(tmp_path / 'model', monkeypatch)
+    prefix = 'checkpoints/Qwen3-Embedding-0.6B/'
+    manifest = _revise_inventory(manifest, {
+        prefix + 'tokenizer.json': None, prefix + 'vocab.json': vocab,
+        prefix + 'merges.txt': merges,
+    })
+    target = tmp_path / 'score.wav'
+    with pytest.raises(music.ModelManifestError, match='ACE-Step tokenizer'):
+        until_binary(target, manifest, monkeypatch)
+    assert not target.exists()
+    assert not (tmp_path / 'score.music-work').exists()
+
+
+@pytest.mark.parametrize('merges', [b'x y\n', b'#version: 0.2\r\nx y\r\n',
+                                    'Ġ x\n'.encode('utf-8')])
+def test_valid_bpe_merge_text_reaches_binary(tmp_path, monkeypatch, merges):
+    manifest = profile(tmp_path / 'model', monkeypatch)
+    prefix = 'checkpoints/Qwen3-Embedding-0.6B/'
+    manifest = _revise_inventory(manifest, {
+        prefix + 'tokenizer.json': None, prefix + 'vocab.json': b'{"x":0,"y":1}',
+        prefix + 'merges.txt': merges,
+    })
+    with pytest.raises(_ReachedBinary):
+        until_binary(tmp_path / 'score.wav', manifest, monkeypatch)
+
+
+def test_bpe_merges_changed_after_verified_manifest(tmp_path, monkeypatch):
+    manifest = profile(tmp_path / 'model', monkeypatch)
+    prefix = 'checkpoints/Qwen3-Embedding-0.6B/'
+    manifest = _revise_inventory(manifest, {
+        prefix + 'tokenizer.json': None, prefix + 'vocab.json': b'{"x":0}',
+        prefix + 'merges.txt': b'x y\n',
+    })
+    manifest.verify(require_complete=True)
+    (manifest.root / (prefix + 'merges.txt')).write_bytes(b'x z\n')
+    with pytest.raises(music.ModelManifestError, match='changed after verification'):
+        music._acestep_configuration(manifest, COMPONENTS[2], lambda: False)
+
+
+def test_bpe_cancel_after_vocabulary_validation(tmp_path, monkeypatch):
+    manifest = profile(tmp_path / 'model', monkeypatch)
+    prefix = 'checkpoints/Qwen3-Embedding-0.6B/'
+    manifest = _revise_inventory(manifest, {
+        prefix + 'tokenizer.json': None, prefix + 'vocab.json': b'{"x":0}',
+        prefix + 'merges.txt': b'x y\n',
+    })
+    calls = 0
+    def cancelled():
+        nonlocal calls
+        calls += 1
+        return calls >= 5
+    with pytest.raises(InterruptedError, match='checkpoint preflight'):
+        music._acestep_bpe_fallback(manifest, prefix, dict(manifest.files), cancelled)
