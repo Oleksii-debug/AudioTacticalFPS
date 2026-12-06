@@ -21,7 +21,13 @@ def not_run(reason):
     return 77
 
 
-def run_native(source=None):
+def run_native(source=None, language=None):
+    locale = language or 'en'
+    expected = {
+        'en': ('Research note (editable)', 'Recover research note draft...', 'Recover research note', 'Recover unsaved draft'),
+        'uk': ('Дослідницька нотатка (редагування)', 'Відновити чернетку дослідницької нотатки...',
+               'Відновити дослідницьку нотатку', 'Відновити незбережену чернетку'),
+    }
     if sys.platform not in ('win32', 'darwin') and not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
         return not_run('No native display is available.')
     try:
@@ -71,6 +77,7 @@ def run_native(source=None):
         def __init__(self, library, workspace, topic):
             super().__init__(None, title='Native research draft acceptance', size=(800, 700))
             self.library = library
+            self.ui_language = locale
             self.active = workspace, topic
             self.evidence = None
             self.working = self._closing = False
@@ -118,14 +125,14 @@ def run_native(source=None):
         def watchdog():
             for window in wx.GetTopLevelWindows():
                 if (isinstance(window, wx.Dialog) and window.IsModal()
-                        and window.GetTitle() == 'Recover research note'):
+                        and window.GetTitle() == expected[locale][2]):
                     errors.append('Native keyboard confirmation did not close the recovery dialog.')
                     window.EndModal(wx.ID_CANCEL)
         wx.CallLater(7000, watchdog)
         def attempt():
             dialogs = [window for window in wx.GetTopLevelWindows()
                        if isinstance(window, wx.Dialog) and window.IsModal()
-                       and window.GetTitle() == 'Recover research note']
+                       and window.GetTitle() == expected[locale][2]]
             if dialogs:
                 dialog = dialogs[0]
                 try:
@@ -136,7 +143,7 @@ def run_native(source=None):
                     def press():
                         try:
                             simulator = wx.UIActionSimulator()
-                            if not simulator.Select('Recover unsaved draft'):
+                            if not simulator.Select(expected[locale][3]):
                                 raise RuntimeError('Native keyboard selection could not choose Recover.')
                             if not simulator.Char(wx.WXK_RETURN):
                                 raise RuntimeError('Native Enter key could not be delivered.')
@@ -172,14 +179,27 @@ def run_native(source=None):
                   pump(lambda: panel.displayed is not None and not frame.working))
             check('note is a named native editable text control',
                   isinstance(panel.note, wx.TextCtrl) and panel.note.IsEditable()
-                  and panel.note.GetName() == 'Research note (editable)')
+                  and panel.note.GetName() == expected[locale][0])
             check('recovery is available as a named native button', any(
-                isinstance(child, wx.Button) and child.GetLabel() == 'Recover research note draft...'
+                isinstance(child, wx.Button) and child.GetLabel() == expected[locale][1]
                 for child in panel.GetChildren()))
             panel.note.SetValue('First native edit — Україна 🚂')
             check('native text event publishes its first recovery checkpoint',
                   pump(lambda: store.get(workspace, topic, evidence) is not None))
             panel.note.SetValue('Final pending edit — Slovenská poznámka 🚂')
+            if language is not None:
+                panel.note.SetFocus()
+                check('editor receives focus before language switch', pump(lambda: wx.Window.FindFocus() == panel.note))
+                original = panel.displayed
+                for target in ('uk' if locale == 'en' else 'en', locale):
+                    frame.ui_language = target
+                    panel.apply_catalog_language()
+                    check('live evidence relabel to ' + target, panel.note.GetName() == expected[target][0]
+                          and any(isinstance(child, wx.Button) and child.GetLabel() == expected[target][1]
+                                  for child in panel.GetChildren()))
+                    check('language relabel retains scope, text and focus in ' + target,
+                          panel.displayed is original and panel.note.GetValue() == 'Final pending edit — Slovenská poznámka 🚂'
+                          and wx.Window.FindFocus() == panel.note and not frame.working)
             frame.layout.Detach(panel)
             frame.evidence = None
             panel.Destroy()
@@ -206,6 +226,7 @@ def run_native(source=None):
             check('no native background or keyboard error occurred', not errors)
             print(json.dumps(dict(status='PASS', checks=len(checks), wx=wx.version(),
                                   platform=platform.system(), origins=origins, nvda='NOT_RUN',
+                                  language=locale,
                                   source_override=str(source) if source is not None else None), sort_keys=True), flush=True)
         finally:
             frame._closing = True
@@ -223,8 +244,9 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--native', action='store_true')
     parser.add_argument('--source', type=Path, help='Explicit checkout override for local debugging only.')
+    parser.add_argument('--language', choices=('en', 'uk'), help='Also exercise live interface relabeling.')
     args = parser.parse_args()
-    return run_native(args.source.resolve() if args.source else None)
+    return run_native(args.source.resolve() if args.source else None, args.language)
 
 
 if __name__ == '__main__':

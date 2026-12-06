@@ -48,6 +48,8 @@ _TEXT_UK = {
     'Command availability': 'Доступність команди', '&Run command': 'Виконати команду (&R)',
     'Ready to run.': 'Готово до виконання.', 'This command is unavailable in the current view.': 'Ця команда недоступна в поточному вікні.',
     'unavailable': 'недоступно',
+    'No matching commands.': 'Не знайдено відповідних команд.',
+    'Keyboard shortcuts changed while this dialog was open. Close and reopen keyboard settings.': 'Клавіатурні скорочення змінилися, поки це вікно було відкрите. Закрийте й повторно відкрийте налаштування клавіатури.',
     'Keyboard settings error: ': 'Помилка налаштувань клавіатури: ',
 }
 _READER_UK = {
@@ -79,5 +81,7 @@ def command_label(language, command):
 
 def matches_command(language, command, shortcut, query):
     needle = query.strip().casefold()
+    # The query is bilingual even when the displayed interface is English.
     return any(needle in value.casefold() for value in
-               (command.label, command_label(language, command), shortcut))
+               (command.label, command_label(language, command),
+                command_label('uk', command), shortcut))
