@@ -356,4 +356,11 @@ def response(raw, *, operation, text='', source='auto', target='en'):
         raise ValueError('The Qwen result changed a standalone source identifier; no result was accepted.')
     if _url_counts(text) != _url_counts(output):
         raise ValueError('The Qwen result changed an exact HTTP(S) URL; no result was accepted.')
+    # A nonempty JSON string can still erase all lexical content. Reject only
+    # the unequivocal class: letter-bearing input cannot become letterless, and
+    # numeric input cannot become exclusively non-alphanumeric symbols. This is
+    # not a language, accuracy, numeral-format or semantic-quality certificate.
+    if (any(char.isalpha() for char in text) and not any(char.isalpha() for char in output)
+            or any(char.isalnum() for char in text) and not any(char.isalnum() for char in output)):
+        raise ValueError('The Qwen result erased all source lexical content; no result was accepted.')
     return {'text': output, 'detected_source': None}
