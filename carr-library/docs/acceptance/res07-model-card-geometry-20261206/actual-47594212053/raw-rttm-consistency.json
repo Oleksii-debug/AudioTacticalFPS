@@ -1,0 +1,520 @@
+{
+  "additional_analysis_inference": "NOT_RUN",
+  "artifact_bytes": 2492382,
+  "artifact_id": 15963672665,
+  "artifact_sha256": "7cf9a699d1be68fd19acd447a39c1efca93ac0b802a889bc5d2cfeca02092f2e",
+  "attempt": 1,
+  "cases": [
+    {
+      "case": "first-default",
+      "computed_from_raw_rttm": {
+        "confusion_speaker_ms": 459,
+        "correct_speaker_ms": 15994,
+        "der": 0.2803521779425394,
+        "duration_ms": 30000,
+        "error_speaker_ms": 6050,
+        "false_alarm_speaker_ms": 464,
+        "hypothesis_speaker_ms": 16917,
+        "hypothesis_speakers": 3,
+        "hypothesis_to_reference": {
+          "speaker_1": "MEE071",
+          "speaker_2": "FEO070",
+          "speaker_3": "MEE073"
+        },
+        "maximum_cardinality_optimal_mapping_count": 1,
+        "missed_speaker_ms": 5127,
+        "per_reference_speaker": {
+          "FEO070": {
+            "correct_ms": 390,
+            "hypothesis_label": "speaker_2",
+            "recall": 0.1652542372881356,
+            "reference_ms": 2360
+          },
+          "FEO072": {
+            "correct_ms": 0,
+            "hypothesis_label": null,
+            "recall": 0.0,
+            "reference_ms": 730
+          },
+          "MEE071": {
+            "correct_ms": 15344,
+            "hypothesis_label": "speaker_1",
+            "recall": 0.8510260676650028,
+            "reference_ms": 18030
+          },
+          "MEE073": {
+            "correct_ms": 260,
+            "hypothesis_label": "speaker_3",
+            "recall": 0.5652173913043478,
+            "reference_ms": 460
+          }
+        },
+        "reference_overlap_ms": 1190,
+        "reference_speaker_ms": 21580,
+        "reference_speakers": 4
+      },
+      "files": {
+        "hypothesis.observation.json": {
+          "bytes": 876,
+          "sha256": "df8e58d448f9b2fbbee14d6c85b67182611c8e275c9bbbb4839a672e7fa6a945"
+        },
+        "hypothesis.rttm": {
+          "bytes": 507,
+          "sha256": "73362bf0cc09a1d47dc8d63b9ac41d45119e7319791a43a8daeed7c88190cc26"
+        },
+        "model-card.md": {
+          "bytes": 43239,
+          "sha256": "5fe88ca4020d2ee134f806a0a02c52c19855b73047bc2e6f25b9171e1abeebfd"
+        },
+        "native-invocation.json": {
+          "bytes": 2067,
+          "sha256": "bc7608df08df47e18481b3a16a6b76f2a3b02a059674399a1cf30ba19193d4a6"
+        },
+        "native-stderr.txt": {
+          "bytes": 79,
+          "sha256": "187facf679f77fa35f6c6d5721069d4b742b403e2c3a90588ddc3d180139e42a"
+        },
+        "pack-manifest.json": {
+          "bytes": 24167,
+          "sha256": "b82c0c36dd88063143239cf16ea2032472a3e3e4c536646c16c116f902c6a0ca"
+        },
+        "public-input.wav": {
+          "bytes": 960044,
+          "sha256": "40c586ddff506137b6c6d1e905e1c65c9b2ca45d0c0ca20bfa7949113c231c6d"
+        },
+        "reference.observation.json": {
+          "bytes": 946,
+          "sha256": "4c22510d0c17c32f0bb7950e5b6bdce2fe1e31ff35a136e0a88f87f46a42ef8e"
+        },
+        "reference.rttm": {
+          "bytes": 550,
+          "sha256": "b85bb0ea3b80327216e47d6dde7a45bede2de0cf35e7fcb4b73e138f299c8ea0"
+        },
+        "report.json": {
+          "bytes": 7760,
+          "sha256": "f56b394a9a1abe260e2c64567e791905a1708e6cd01a597325672aaabafd9938"
+        },
+        "score.json": {
+          "bytes": 3917,
+          "sha256": "35745be2252f93730f55e103d2f832583f90837ebcf3a550210d832412e7e20e"
+        }
+      },
+      "geometry": {
+        "chunk": 264,
+        "fifo": 0,
+        "left_context": 1,
+        "right_context": 1,
+        "spkcache": 264,
+        "update_period": 188
+      },
+      "historical_baseline_rttm_equal": true,
+      "historical_inputs_equal": true,
+      "model": {
+        "bytes": 107012128,
+        "file": "model/Nemotron-3-Diarization.q8_0.gguf",
+        "license": "OpenMDW-1.1",
+        "max_speakers": 8,
+        "repository": "nvidia/Nemotron-3-Diarization",
+        "revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+        "sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1"
+      },
+      "os_network_isolation": true,
+      "quality_gate": "NOT_DEFINED",
+      "report_acceptance": "NOT_CERTIFIED",
+      "runtime": {
+        "archive": "nemo-speech-0.3.1-windows-x86_64-cpu.zip",
+        "archive_bytes": 8704456,
+        "archive_sha256": "18b422adc6866fcc0778c6505a5ea0bd5d4e10e4916cde6b8687b63ac25ae3c8",
+        "executable": "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo-speech.exe",
+        "license": "Apache-2.0 plus bundled third-party notices",
+        "release": "v0.3.1",
+        "repository": "NVIDIA/NeMo-Speech.cpp",
+        "requirement": "Windows x64; upstream x86-64-v3 / AVX2 prebuilt",
+        "revision": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8"
+      },
+      "segmentation_options": []
+    },
+    {
+      "case": "first-model-card",
+      "computed_from_raw_rttm": {
+        "confusion_speaker_ms": 777,
+        "correct_speaker_ms": 16953,
+        "der": 0.242354031510658,
+        "duration_ms": 30000,
+        "error_speaker_ms": 5230,
+        "false_alarm_speaker_ms": 603,
+        "hypothesis_speaker_ms": 18333,
+        "hypothesis_speakers": 3,
+        "hypothesis_to_reference": {
+          "speaker_1": "MEE071",
+          "speaker_2": "FEO070",
+          "speaker_3": "MEE073"
+        },
+        "maximum_cardinality_optimal_mapping_count": 1,
+        "missed_speaker_ms": 3850,
+        "per_reference_speaker": {
+          "FEO070": {
+            "correct_ms": 1149,
+            "hypothesis_label": "speaker_2",
+            "recall": 0.48686440677966103,
+            "reference_ms": 2360
+          },
+          "FEO072": {
+            "correct_ms": 0,
+            "hypothesis_label": null,
+            "recall": 0.0,
+            "reference_ms": 730
+          },
+          "MEE071": {
+            "correct_ms": 15344,
+            "hypothesis_label": "speaker_1",
+            "recall": 0.8510260676650028,
+            "reference_ms": 18030
+          },
+          "MEE073": {
+            "correct_ms": 460,
+            "hypothesis_label": "speaker_3",
+            "recall": 1.0,
+            "reference_ms": 460
+          }
+        },
+        "reference_overlap_ms": 1190,
+        "reference_speaker_ms": 21580,
+        "reference_speakers": 4
+      },
+      "files": {
+        "hypothesis.observation.json": {
+          "bytes": 1056,
+          "sha256": "dc32a021d43c1877c13f67df563f338f8b04780770e3f9b5e41c0e838a4e46e7"
+        },
+        "hypothesis.rttm": {
+          "bytes": 653,
+          "sha256": "7af6d29f5d32b626cc7fcd6e8141bd953ac5962d55778d9c1919c6d8ffb90795"
+        },
+        "model-card.md": {
+          "bytes": 43239,
+          "sha256": "5fe88ca4020d2ee134f806a0a02c52c19855b73047bc2e6f25b9171e1abeebfd"
+        },
+        "native-invocation.json": {
+          "bytes": 2250,
+          "sha256": "017b3e2138d1a2877aa0eb9136d5e87954bbf5aa6b68204d0800a2ea761977a8"
+        },
+        "native-stderr.txt": {
+          "bytes": 79,
+          "sha256": "187facf679f77fa35f6c6d5721069d4b742b403e2c3a90588ddc3d180139e42a"
+        },
+        "pack-manifest.json": {
+          "bytes": 24167,
+          "sha256": "b82c0c36dd88063143239cf16ea2032472a3e3e4c536646c16c116f902c6a0ca"
+        },
+        "public-input.wav": {
+          "bytes": 960044,
+          "sha256": "40c586ddff506137b6c6d1e905e1c65c9b2ca45d0c0ca20bfa7949113c231c6d"
+        },
+        "reference.observation.json": {
+          "bytes": 946,
+          "sha256": "4c22510d0c17c32f0bb7950e5b6bdce2fe1e31ff35a136e0a88f87f46a42ef8e"
+        },
+        "reference.rttm": {
+          "bytes": 550,
+          "sha256": "b85bb0ea3b80327216e47d6dde7a45bede2de0cf35e7fcb4b73e138f299c8ea0"
+        },
+        "report.json": {
+          "bytes": 7915,
+          "sha256": "97404c4b51d6cb5a8f9c714c42a856b67fc79ece39fa0f62e50aac6eb3657e94"
+        },
+        "score.json": {
+          "bytes": 3902,
+          "sha256": "6531d6f69d948d772c993083b5163e9542586eb161e198f015e1976eeb162fc0"
+        }
+      },
+      "geometry": {
+        "chunk": 340,
+        "fifo": 40,
+        "left_context": 1,
+        "right_context": 40,
+        "spkcache": 264,
+        "update_period": 300
+      },
+      "historical_baseline_rttm_equal": null,
+      "historical_inputs_equal": true,
+      "model": {
+        "bytes": 107012128,
+        "file": "model/Nemotron-3-Diarization.q8_0.gguf",
+        "license": "OpenMDW-1.1",
+        "max_speakers": 8,
+        "repository": "nvidia/Nemotron-3-Diarization",
+        "revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+        "sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1"
+      },
+      "os_network_isolation": true,
+      "quality_gate": "NOT_DEFINED",
+      "report_acceptance": "NOT_CERTIFIED",
+      "runtime": {
+        "archive": "nemo-speech-0.3.1-windows-x86_64-cpu.zip",
+        "archive_bytes": 8704456,
+        "archive_sha256": "18b422adc6866fcc0778c6505a5ea0bd5d4e10e4916cde6b8687b63ac25ae3c8",
+        "executable": "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo-speech.exe",
+        "license": "Apache-2.0 plus bundled third-party notices",
+        "release": "v0.3.1",
+        "repository": "NVIDIA/NeMo-Speech.cpp",
+        "requirement": "Windows x64; upstream x86-64-v3 / AVX2 prebuilt",
+        "revision": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8"
+      },
+      "segmentation_options": []
+    },
+    {
+      "case": "second-default",
+      "computed_from_raw_rttm": {
+        "confusion_speaker_ms": 2880,
+        "correct_speaker_ms": 20002,
+        "der": 0.33704445334401284,
+        "duration_ms": 30000,
+        "error_speaker_ms": 8416,
+        "false_alarm_speaker_ms": 3448,
+        "hypothesis_speaker_ms": 26330,
+        "hypothesis_speakers": 3,
+        "hypothesis_to_reference": {
+          "speaker_1": "FEO070",
+          "speaker_2": "MEE073",
+          "speaker_3": "MEE071"
+        },
+        "maximum_cardinality_optimal_mapping_count": 1,
+        "missed_speaker_ms": 2088,
+        "per_reference_speaker": {
+          "FEO070": {
+            "correct_ms": 13277,
+            "hypothesis_label": "speaker_1",
+            "recall": 0.9503937007874016,
+            "reference_ms": 13970
+          },
+          "MEE071": {
+            "correct_ms": 320,
+            "hypothesis_label": "speaker_3",
+            "recall": 0.10921501706484642,
+            "reference_ms": 2930
+          },
+          "MEE073": {
+            "correct_ms": 6405,
+            "hypothesis_label": "speaker_2",
+            "recall": 0.7936802973977695,
+            "reference_ms": 8070
+          }
+        },
+        "reference_overlap_ms": 1210,
+        "reference_speaker_ms": 24970,
+        "reference_speakers": 3
+      },
+      "files": {
+        "hypothesis.observation.json": {
+          "bytes": 1596,
+          "sha256": "65a2e9e368bfd93c47ac2446a830b314afebcccd3c21bf7089a4f80439aa1e05"
+        },
+        "hypothesis.rttm": {
+          "bytes": 1091,
+          "sha256": "de5cacf945eb6b5e7c4bc5fca021829e3eb80509fdb45d7bcaf678d3ac734f17"
+        },
+        "model-card.md": {
+          "bytes": 43239,
+          "sha256": "5fe88ca4020d2ee134f806a0a02c52c19855b73047bc2e6f25b9171e1abeebfd"
+        },
+        "native-invocation.json": {
+          "bytes": 2073,
+          "sha256": "84367246fa748c66cdfd0f51385e678852f3313eec666b8040eabe70c9b4d259"
+        },
+        "native-stderr.txt": {
+          "bytes": 79,
+          "sha256": "187facf679f77fa35f6c6d5721069d4b742b403e2c3a90588ddc3d180139e42a"
+        },
+        "pack-manifest.json": {
+          "bytes": 24476,
+          "sha256": "7fe9bbb22eddc90b9dfa411b2b2ca3d53c6c5a02785abe7b8520d67d160a0c65"
+        },
+        "public-input.wav": {
+          "bytes": 960044,
+          "sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e"
+        },
+        "reference.observation.json": {
+          "bytes": 1552,
+          "sha256": "9de1764d77b06cb396271ff481ecb517a384ef5543e68d5daa1c2dec5f752f74"
+        },
+        "reference.rttm": {
+          "bytes": 1031,
+          "sha256": "9a8c677656591afb428916200ba110dac58ca7c767b9cc0392cdfe29e03c57c5"
+        },
+        "report.json": {
+          "bytes": 7600,
+          "sha256": "ae3405ad3ecdec08361f1d5959daaa599988e72cc339c247a2dbd81d41bce63b"
+        },
+        "score.json": {
+          "bytes": 3751,
+          "sha256": "5ae5fc8ca69dfd82bb2225755d938ebff469f6a699d001bdf212c3c02648b54b"
+        }
+      },
+      "geometry": {
+        "chunk": 264,
+        "fifo": 0,
+        "left_context": 1,
+        "right_context": 1,
+        "spkcache": 264,
+        "update_period": 188
+      },
+      "historical_baseline_rttm_equal": true,
+      "historical_inputs_equal": true,
+      "model": {
+        "bytes": 107012128,
+        "file": "model/Nemotron-3-Diarization.q8_0.gguf",
+        "license": "OpenMDW-1.1",
+        "max_speakers": 8,
+        "repository": "nvidia/Nemotron-3-Diarization",
+        "revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+        "sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1"
+      },
+      "os_network_isolation": true,
+      "quality_gate": "NOT_DEFINED",
+      "report_acceptance": "NOT_CERTIFIED",
+      "runtime": {
+        "archive": "nemo-speech-0.3.1-windows-x86_64-cpu.zip",
+        "archive_bytes": 8704456,
+        "archive_sha256": "18b422adc6866fcc0778c6505a5ea0bd5d4e10e4916cde6b8687b63ac25ae3c8",
+        "executable": "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo-speech.exe",
+        "license": "Apache-2.0 plus bundled third-party notices",
+        "release": "v0.3.1",
+        "repository": "NVIDIA/NeMo-Speech.cpp",
+        "requirement": "Windows x64; upstream x86-64-v3 / AVX2 prebuilt",
+        "revision": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8"
+      },
+      "segmentation_options": []
+    },
+    {
+      "case": "second-model-card",
+      "computed_from_raw_rttm": {
+        "confusion_speaker_ms": 437,
+        "correct_speaker_ms": 22411,
+        "der": 0.23984781738085703,
+        "duration_ms": 30000,
+        "error_speaker_ms": 5989,
+        "false_alarm_speaker_ms": 3430,
+        "hypothesis_speaker_ms": 26278,
+        "hypothesis_speakers": 3,
+        "hypothesis_to_reference": {
+          "speaker_1": "FEO070",
+          "speaker_2": "MEE073",
+          "speaker_3": "MEE071"
+        },
+        "maximum_cardinality_optimal_mapping_count": 1,
+        "missed_speaker_ms": 2122,
+        "per_reference_speaker": {
+          "FEO070": {
+            "correct_ms": 13277,
+            "hypothesis_label": "speaker_1",
+            "recall": 0.9503937007874016,
+            "reference_ms": 13970
+          },
+          "MEE071": {
+            "correct_ms": 2739,
+            "hypothesis_label": "speaker_3",
+            "recall": 0.9348122866894198,
+            "reference_ms": 2930
+          },
+          "MEE073": {
+            "correct_ms": 6395,
+            "hypothesis_label": "speaker_2",
+            "recall": 0.7924411400247832,
+            "reference_ms": 8070
+          }
+        },
+        "reference_overlap_ms": 1210,
+        "reference_speaker_ms": 24970,
+        "reference_speakers": 3
+      },
+      "files": {
+        "hypothesis.observation.json": {
+          "bytes": 1686,
+          "sha256": "f7c52c1a48b57e8b20b67e4d42458d47e01b2c8338e25eb27482b7bfc18bfd72"
+        },
+        "hypothesis.rttm": {
+          "bytes": 1164,
+          "sha256": "cfd2960cf402aa4f352328b23c510748ec7477863557ef04fd616c68d4cc404c"
+        },
+        "model-card.md": {
+          "bytes": 43239,
+          "sha256": "5fe88ca4020d2ee134f806a0a02c52c19855b73047bc2e6f25b9171e1abeebfd"
+        },
+        "native-invocation.json": {
+          "bytes": 2256,
+          "sha256": "80a31111373086edf9087e11f553b6e56c823ef66ef5043a701fdf077e487492"
+        },
+        "native-stderr.txt": {
+          "bytes": 79,
+          "sha256": "187facf679f77fa35f6c6d5721069d4b742b403e2c3a90588ddc3d180139e42a"
+        },
+        "pack-manifest.json": {
+          "bytes": 24476,
+          "sha256": "7fe9bbb22eddc90b9dfa411b2b2ca3d53c6c5a02785abe7b8520d67d160a0c65"
+        },
+        "public-input.wav": {
+          "bytes": 960044,
+          "sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e"
+        },
+        "reference.observation.json": {
+          "bytes": 1552,
+          "sha256": "9de1764d77b06cb396271ff481ecb517a384ef5543e68d5daa1c2dec5f752f74"
+        },
+        "reference.rttm": {
+          "bytes": 1031,
+          "sha256": "9a8c677656591afb428916200ba110dac58ca7c767b9cc0392cdfe29e03c57c5"
+        },
+        "report.json": {
+          "bytes": 7768,
+          "sha256": "22bd74e970802fe263d450cc94a761a8ffe37a6523ba62106e9c93281878940e"
+        },
+        "score.json": {
+          "bytes": 3748,
+          "sha256": "8667897ff4af35bf5786f5607018c227f110b30fcee61640179272966c2ef43c"
+        }
+      },
+      "geometry": {
+        "chunk": 340,
+        "fifo": 40,
+        "left_context": 1,
+        "right_context": 40,
+        "spkcache": 264,
+        "update_period": 300
+      },
+      "historical_baseline_rttm_equal": null,
+      "historical_inputs_equal": true,
+      "model": {
+        "bytes": 107012128,
+        "file": "model/Nemotron-3-Diarization.q8_0.gguf",
+        "license": "OpenMDW-1.1",
+        "max_speakers": 8,
+        "repository": "nvidia/Nemotron-3-Diarization",
+        "revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+        "sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1"
+      },
+      "os_network_isolation": true,
+      "quality_gate": "NOT_DEFINED",
+      "report_acceptance": "NOT_CERTIFIED",
+      "runtime": {
+        "archive": "nemo-speech-0.3.1-windows-x86_64-cpu.zip",
+        "archive_bytes": 8704456,
+        "archive_sha256": "18b422adc6866fcc0778c6505a5ea0bd5d4e10e4916cde6b8687b63ac25ae3c8",
+        "executable": "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo-speech.exe",
+        "license": "Apache-2.0 plus bundled third-party notices",
+        "release": "v0.3.1",
+        "repository": "NVIDIA/NeMo-Speech.cpp",
+        "requirement": "Windows x64; upstream x86-64-v3 / AVX2 prebuilt",
+        "revision": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8"
+      },
+      "segmentation_options": []
+    }
+  ],
+  "job_id": 145907316276,
+  "quality_replacement": "NOT_ESTABLISHED",
+  "reference_or_threshold_changes": [],
+  "run_id": 47594212053,
+  "schema": "resonance.original-rttm-consistency/1",
+  "source_commit": "610673729cb474cb51ad3206361a56168dce5e5a",
+  "status": "ORIGINAL_RAW_RTTM_AND_SCORE_CONSISTENT"
+}

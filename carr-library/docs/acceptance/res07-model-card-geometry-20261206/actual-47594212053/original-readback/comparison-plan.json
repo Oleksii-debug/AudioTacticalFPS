@@ -1,0 +1,100 @@
+{
+  "acceptance": "NOT_CERTIFIED",
+  "cases": [
+    {
+      "fixture": "first-half",
+      "manifest_sha256": "b82c0c36dd88063143239cf16ea2032472a3e3e4c536646c16c116f902c6a0ca",
+      "name": "first-default",
+      "options": [
+        "--preset",
+        "v3-offline"
+      ],
+      "profile": "default"
+    },
+    {
+      "fixture": "first-half",
+      "manifest_sha256": "b82c0c36dd88063143239cf16ea2032472a3e3e4c536646c16c116f902c6a0ca",
+      "name": "first-model-card",
+      "options": [
+        "--diar-spkcache",
+        "264",
+        "--diar-fifo",
+        "40",
+        "--diar-chunk",
+        "340",
+        "--diar-update-period",
+        "300",
+        "--diar-lc",
+        "1",
+        "--diar-rc",
+        "40"
+      ],
+      "profile": "model-card-offline"
+    },
+    {
+      "fixture": "baseline",
+      "manifest_sha256": "7fe9bbb22eddc90b9dfa411b2b2ca3d53c6c5a02785abe7b8520d67d160a0c65",
+      "name": "second-default",
+      "options": [
+        "--preset",
+        "v3-offline"
+      ],
+      "profile": "default"
+    },
+    {
+      "fixture": "baseline",
+      "manifest_sha256": "7fe9bbb22eddc90b9dfa411b2b2ca3d53c6c5a02785abe7b8520d67d160a0c65",
+      "name": "second-model-card",
+      "options": [
+        "--diar-spkcache",
+        "264",
+        "--diar-fifo",
+        "40",
+        "--diar-chunk",
+        "340",
+        "--diar-update-period",
+        "300",
+        "--diar-lc",
+        "1",
+        "--diar-rc",
+        "40"
+      ],
+      "profile": "model-card-offline"
+    }
+  ],
+  "defaults": {
+    "min_duration_off": 0.296,
+    "min_duration_on": 0.511,
+    "offset": 0.561,
+    "onset": 0.641,
+    "pad_offset": 0.079,
+    "pad_onset": 0.229
+  },
+  "intervention": {
+    "baseline_geometry": {
+      "chunk": 264,
+      "fifo": 0,
+      "left_context": 1,
+      "right_context": 1,
+      "spkcache": 264,
+      "update_period": 188
+    },
+    "geometry": {
+      "chunk": 340,
+      "fifo": 40,
+      "left_context": 1,
+      "right_context": 40,
+      "spkcache": 264,
+      "update_period": 300
+    },
+    "left_context_origin": "PRESERVED_BASELINE_NOT_SPECIFIED_BY_MODEL_CARD",
+    "model_card_revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+    "model_card_sha256": "5fe88ca4020d2ee134f806a0a02c52c19855b73047bc2e6f25b9171e1abeebfd",
+    "unit": "80ms encoder frames"
+  },
+  "mode": "streaming",
+  "quality_gate": "NOT_DEFINED",
+  "schema": "res07-fourth-speaker-model-card-geometry/1",
+  "seed_manifest_sha256": "b82c0c36dd88063143239cf16ea2032472a3e3e4c536646c16c116f902c6a0ca",
+  "source_commit": "610673729cb474cb51ad3206361a56168dce5e5a"
+}

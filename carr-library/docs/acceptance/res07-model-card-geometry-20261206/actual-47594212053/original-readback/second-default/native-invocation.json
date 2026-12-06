@@ -1,0 +1,59 @@
+{
+  "acceptance": "NOT_CERTIFIED",
+  "argv": [
+    "D:\\a\\_temp\\res07-native-diar-work\\second-default\\pack\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe",
+    "diarize",
+    "D:\\a\\_temp\\res07-native-diar-work\\second-default\\pack\\fixture\\ami_en2002d_2162_5.wav",
+    "--model",
+    "D:\\a\\_temp\\res07-native-diar-work\\second-default\\pack\\model\\Nemotron-3-Diarization.q8_0.gguf",
+    "--backend",
+    "cpu",
+    "--preset",
+    "v3-offline",
+    "--no-batching",
+    "--format",
+    "rttm",
+    "--recording-id",
+    "ami_en2002d_2162_5"
+  ],
+  "cwd": "D:\\a\\_temp\\res07-native-diar-work\\second-default\\execution",
+  "environment": {
+    "COMSPEC": "C:\\Windows\\system32\\cmd.exe",
+    "DO_NOT_TRACK": "1",
+    "HF_HUB_DISABLE_TELEMETRY": "1",
+    "HF_HUB_OFFLINE": "1",
+    "MKL_NUM_THREADS": "2",
+    "NEMO_SPEECH_MODEL_DIR": "D:\\a\\_temp\\res07-native-diar-work\\second-default\\execution\\cache",
+    "NUMBER_OF_PROCESSORS": "4",
+    "OMP_NUM_THREADS": "2",
+    "OPENBLAS_NUM_THREADS": "2",
+    "PATH": "D:\\a\\_temp\\res07-native-diar-work\\second-default\\pack\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin",
+    "SYSTEMROOT": "C:\\Windows",
+    "TEMP": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp",
+    "TMP": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp",
+    "WINDIR": "C:\\Windows"
+  },
+  "geometry_origin": "PINNED_SOURCE_RESOLUTION",
+  "geometry_profile": "default",
+  "manifest_sha256": "7fe9bbb22eddc90b9dfa411b2b2ca3d53c6c5a02785abe7b8520d67d160a0c65",
+  "schema": "res07-native-diarization-invocation/1",
+  "segmentation_defaults": {
+    "min_duration_off": 0.296,
+    "min_duration_on": 0.511,
+    "offset": 0.561,
+    "onset": 0.641,
+    "pad_offset": 0.079,
+    "pad_onset": 0.229
+  },
+  "segmentation_options": [],
+  "source_commit": "610673729cb474cb51ad3206361a56168dce5e5a",
+  "source_derived_geometry": {
+    "chunk": 264,
+    "fifo": 0,
+    "left_context": 1,
+    "right_context": 1,
+    "spkcache": 264,
+    "update_period": 188
+  },
+  "upstream_commit": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8"
+}

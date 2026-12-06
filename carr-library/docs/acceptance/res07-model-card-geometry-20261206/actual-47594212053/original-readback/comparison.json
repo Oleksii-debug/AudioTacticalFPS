@@ -1,0 +1,482 @@
+{
+  "acceptance": "NOT_CERTIFIED",
+  "cases": [
+    {
+      "duration_ms_sorted": [
+        558,
+        638,
+        688,
+        2039,
+        2258,
+        2718,
+        8018
+      ],
+      "fixture": "first-half",
+      "hypothesis_sha256": "df8e58d448f9b2fbbee14d6c85b67182611c8e275c9bbbb4839a672e7fa6a945",
+      "interval_count": 7,
+      "media_sha256": "40c586ddff506137b6c6d1e905e1c65c9b2ca45d0c0ca20bfa7949113c231c6d",
+      "metrics": {
+        "cue_timing": {
+          "reason": "Annotations not supplied.",
+          "status": "NOT_RUN"
+        },
+        "der": {
+          "result": {
+            "collar_ms": 0,
+            "confusion_speaker_ms": 459,
+            "correct_speaker_ms": 15994,
+            "der": 0.2803521779425394,
+            "diagnostics": {
+              "per_reference_speaker": {
+                "FEO070": {
+                  "correct_ms": 390,
+                  "hypothesis_label": "speaker_2",
+                  "recall": 0.1652542372881356,
+                  "reference_ms": 2360
+                },
+                "FEO072": {
+                  "correct_ms": 0,
+                  "hypothesis_label": null,
+                  "recall": 0.0,
+                  "reference_ms": 730
+                },
+                "MEE071": {
+                  "correct_ms": 15344,
+                  "hypothesis_label": "speaker_1",
+                  "recall": 0.8510260676650028,
+                  "reference_ms": 18030
+                },
+                "MEE073": {
+                  "correct_ms": 260,
+                  "hypothesis_label": "speaker_3",
+                  "recall": 0.5652173913043478,
+                  "reference_ms": 460
+                }
+              },
+              "reference_strata": {
+                "overlap": {
+                  "confusion_speaker_ms": 210,
+                  "correct_speaker_ms": 879,
+                  "der": 0.6551867219917012,
+                  "error_speaker_ms": 1579,
+                  "false_alarm_speaker_ms": 48,
+                  "hypothesis_speaker_ms": 1137,
+                  "missed_speaker_ms": 1321,
+                  "reference_speaker_ms": 2410,
+                  "wall_ms": 1190
+                },
+                "silence": {
+                  "confusion_speaker_ms": 0,
+                  "correct_speaker_ms": 0,
+                  "der": null,
+                  "error_speaker_ms": 327,
+                  "false_alarm_speaker_ms": 327,
+                  "hypothesis_speaker_ms": 327,
+                  "missed_speaker_ms": 0,
+                  "reference_speaker_ms": 0,
+                  "wall_ms": 9640
+                },
+                "single": {
+                  "confusion_speaker_ms": 249,
+                  "correct_speaker_ms": 15115,
+                  "der": 0.21617110067814294,
+                  "error_speaker_ms": 4144,
+                  "false_alarm_speaker_ms": 89,
+                  "hypothesis_speaker_ms": 15453,
+                  "missed_speaker_ms": 3806,
+                  "reference_speaker_ms": 19170,
+                  "wall_ms": 19170
+                }
+              }
+            },
+            "duration_ms": 30000,
+            "error_speaker_ms": 6050,
+            "false_alarm_speaker_ms": 464,
+            "hypothesis_speaker_ms": 16917,
+            "hypothesis_speakers": 3,
+            "hypothesis_to_reference": {
+              "speaker_1": "MEE071",
+              "speaker_2": "FEO070",
+              "speaker_3": "MEE073"
+            },
+            "missed_speaker_ms": 5127,
+            "overlap_scored": true,
+            "reference_overlap_ms": 1190,
+            "reference_speaker_ms": 21580,
+            "reference_speakers": 4
+          },
+          "status": "MEASURED"
+        },
+        "wer": {
+          "reason": "Annotations not supplied.",
+          "status": "NOT_RUN"
+        }
+      },
+      "name": "first-default",
+      "profile": "default",
+      "report": "first-default/report.json",
+      "status": "PASS"
+    },
+    {
+      "duration_ms_sorted": [
+        518,
+        558,
+        638,
+        688,
+        898,
+        2039,
+        2258,
+        2718,
+        8018
+      ],
+      "fixture": "first-half",
+      "hypothesis_sha256": "dc32a021d43c1877c13f67df563f338f8b04780770e3f9b5e41c0e838a4e46e7",
+      "interval_count": 9,
+      "media_sha256": "40c586ddff506137b6c6d1e905e1c65c9b2ca45d0c0ca20bfa7949113c231c6d",
+      "metrics": {
+        "cue_timing": {
+          "reason": "Annotations not supplied.",
+          "status": "NOT_RUN"
+        },
+        "der": {
+          "result": {
+            "collar_ms": 0,
+            "confusion_speaker_ms": 777,
+            "correct_speaker_ms": 16953,
+            "der": 0.242354031510658,
+            "diagnostics": {
+              "per_reference_speaker": {
+                "FEO070": {
+                  "correct_ms": 1149,
+                  "hypothesis_label": "speaker_2",
+                  "recall": 0.48686440677966103,
+                  "reference_ms": 2360
+                },
+                "FEO072": {
+                  "correct_ms": 0,
+                  "hypothesis_label": null,
+                  "recall": 0.0,
+                  "reference_ms": 730
+                },
+                "MEE071": {
+                  "correct_ms": 15344,
+                  "hypothesis_label": "speaker_1",
+                  "recall": 0.8510260676650028,
+                  "reference_ms": 18030
+                },
+                "MEE073": {
+                  "correct_ms": 460,
+                  "hypothesis_label": "speaker_3",
+                  "recall": 1.0,
+                  "reference_ms": 460
+                }
+              },
+              "reference_strata": {
+                "overlap": {
+                  "confusion_speaker_ms": 210,
+                  "correct_speaker_ms": 1449,
+                  "der": 0.4186721991701245,
+                  "error_speaker_ms": 1009,
+                  "false_alarm_speaker_ms": 48,
+                  "hypothesis_speaker_ms": 1707,
+                  "missed_speaker_ms": 751,
+                  "reference_speaker_ms": 2410,
+                  "wall_ms": 1190
+                },
+                "silence": {
+                  "confusion_speaker_ms": 0,
+                  "correct_speaker_ms": 0,
+                  "der": null,
+                  "error_speaker_ms": 466,
+                  "false_alarm_speaker_ms": 466,
+                  "hypothesis_speaker_ms": 466,
+                  "missed_speaker_ms": 0,
+                  "reference_speaker_ms": 0,
+                  "wall_ms": 9640
+                },
+                "single": {
+                  "confusion_speaker_ms": 567,
+                  "correct_speaker_ms": 15504,
+                  "der": 0.1958789775691184,
+                  "error_speaker_ms": 3755,
+                  "false_alarm_speaker_ms": 89,
+                  "hypothesis_speaker_ms": 16160,
+                  "missed_speaker_ms": 3099,
+                  "reference_speaker_ms": 19170,
+                  "wall_ms": 19170
+                }
+              }
+            },
+            "duration_ms": 30000,
+            "error_speaker_ms": 5230,
+            "false_alarm_speaker_ms": 603,
+            "hypothesis_speaker_ms": 18333,
+            "hypothesis_speakers": 3,
+            "hypothesis_to_reference": {
+              "speaker_1": "MEE071",
+              "speaker_2": "FEO070",
+              "speaker_3": "MEE073"
+            },
+            "missed_speaker_ms": 3850,
+            "overlap_scored": true,
+            "reference_overlap_ms": 1190,
+            "reference_speaker_ms": 21580,
+            "reference_speakers": 4
+          },
+          "status": "MEASURED"
+        },
+        "wer": {
+          "reason": "Annotations not supplied.",
+          "status": "NOT_RUN"
+        }
+      },
+      "name": "first-model-card",
+      "profile": "model-card-offline",
+      "report": "first-model-card/report.json",
+      "status": "PASS"
+    },
+    {
+      "duration_ms_sorted": [
+        538,
+        538,
+        558,
+        618,
+        638,
+        908,
+        918,
+        928,
+        1198,
+        2398,
+        2518,
+        2588,
+        2588,
+        4348,
+        5048
+      ],
+      "fixture": "baseline",
+      "hypothesis_sha256": "65a2e9e368bfd93c47ac2446a830b314afebcccd3c21bf7089a4f80439aa1e05",
+      "interval_count": 15,
+      "media_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e",
+      "metrics": {
+        "cue_timing": {
+          "reason": "Annotations not supplied.",
+          "status": "NOT_RUN"
+        },
+        "der": {
+          "result": {
+            "collar_ms": 0,
+            "confusion_speaker_ms": 2880,
+            "correct_speaker_ms": 20002,
+            "der": 0.33704445334401284,
+            "diagnostics": {
+              "per_reference_speaker": {
+                "FEO070": {
+                  "correct_ms": 13277,
+                  "hypothesis_label": "speaker_1",
+                  "recall": 0.9503937007874016,
+                  "reference_ms": 13970
+                },
+                "MEE071": {
+                  "correct_ms": 320,
+                  "hypothesis_label": "speaker_3",
+                  "recall": 0.10921501706484642,
+                  "reference_ms": 2930
+                },
+                "MEE073": {
+                  "correct_ms": 6405,
+                  "hypothesis_label": "speaker_2",
+                  "recall": 0.7936802973977695,
+                  "reference_ms": 8070
+                }
+              },
+              "reference_strata": {
+                "overlap": {
+                  "confusion_speaker_ms": 0,
+                  "correct_speaker_ms": 1749,
+                  "der": 0.2772727272727273,
+                  "error_speaker_ms": 671,
+                  "false_alarm_speaker_ms": 0,
+                  "hypothesis_speaker_ms": 1749,
+                  "missed_speaker_ms": 671,
+                  "reference_speaker_ms": 2420,
+                  "wall_ms": 1210
+                },
+                "silence": {
+                  "confusion_speaker_ms": 0,
+                  "correct_speaker_ms": 0,
+                  "der": null,
+                  "error_speaker_ms": 2484,
+                  "false_alarm_speaker_ms": 2484,
+                  "hypothesis_speaker_ms": 2484,
+                  "missed_speaker_ms": 0,
+                  "reference_speaker_ms": 0,
+                  "wall_ms": 6240
+                },
+                "single": {
+                  "confusion_speaker_ms": 2880,
+                  "correct_speaker_ms": 18253,
+                  "der": 0.23330376940133038,
+                  "error_speaker_ms": 5261,
+                  "false_alarm_speaker_ms": 964,
+                  "hypothesis_speaker_ms": 22097,
+                  "missed_speaker_ms": 1417,
+                  "reference_speaker_ms": 22550,
+                  "wall_ms": 22550
+                }
+              }
+            },
+            "duration_ms": 30000,
+            "error_speaker_ms": 8416,
+            "false_alarm_speaker_ms": 3448,
+            "hypothesis_speaker_ms": 26330,
+            "hypothesis_speakers": 3,
+            "hypothesis_to_reference": {
+              "speaker_1": "FEO070",
+              "speaker_2": "MEE073",
+              "speaker_3": "MEE071"
+            },
+            "missed_speaker_ms": 2088,
+            "overlap_scored": true,
+            "reference_overlap_ms": 1210,
+            "reference_speaker_ms": 24970,
+            "reference_speakers": 3
+          },
+          "status": "MEASURED"
+        },
+        "wer": {
+          "reason": "Annotations not supplied.",
+          "status": "NOT_RUN"
+        }
+      },
+      "name": "second-default",
+      "profile": "default",
+      "report": "second-default/report.json",
+      "status": "PASS"
+    },
+    {
+      "duration_ms_sorted": [
+        538,
+        548,
+        548,
+        608,
+        648,
+        908,
+        918,
+        928,
+        1198,
+        2368,
+        2398,
+        2518,
+        2568,
+        2588,
+        2648,
+        4348
+      ],
+      "fixture": "baseline",
+      "hypothesis_sha256": "f7c52c1a48b57e8b20b67e4d42458d47e01b2c8338e25eb27482b7bfc18bfd72",
+      "interval_count": 16,
+      "media_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e",
+      "metrics": {
+        "cue_timing": {
+          "reason": "Annotations not supplied.",
+          "status": "NOT_RUN"
+        },
+        "der": {
+          "result": {
+            "collar_ms": 0,
+            "confusion_speaker_ms": 437,
+            "correct_speaker_ms": 22411,
+            "der": 0.23984781738085703,
+            "diagnostics": {
+              "per_reference_speaker": {
+                "FEO070": {
+                  "correct_ms": 13277,
+                  "hypothesis_label": "speaker_1",
+                  "recall": 0.9503937007874016,
+                  "reference_ms": 13970
+                },
+                "MEE071": {
+                  "correct_ms": 2739,
+                  "hypothesis_label": "speaker_3",
+                  "recall": 0.9348122866894198,
+                  "reference_ms": 2930
+                },
+                "MEE073": {
+                  "correct_ms": 6395,
+                  "hypothesis_label": "speaker_2",
+                  "recall": 0.7924411400247832,
+                  "reference_ms": 8070
+                }
+              },
+              "reference_strata": {
+                "overlap": {
+                  "confusion_speaker_ms": 0,
+                  "correct_speaker_ms": 1749,
+                  "der": 0.2772727272727273,
+                  "error_speaker_ms": 671,
+                  "false_alarm_speaker_ms": 0,
+                  "hypothesis_speaker_ms": 1749,
+                  "missed_speaker_ms": 671,
+                  "reference_speaker_ms": 2420,
+                  "wall_ms": 1210
+                },
+                "silence": {
+                  "confusion_speaker_ms": 0,
+                  "correct_speaker_ms": 0,
+                  "der": null,
+                  "error_speaker_ms": 2464,
+                  "false_alarm_speaker_ms": 2464,
+                  "hypothesis_speaker_ms": 2464,
+                  "missed_speaker_ms": 0,
+                  "reference_speaker_ms": 0,
+                  "wall_ms": 6240
+                },
+                "single": {
+                  "confusion_speaker_ms": 437,
+                  "correct_speaker_ms": 20662,
+                  "der": 0.1265631929046563,
+                  "error_speaker_ms": 2854,
+                  "false_alarm_speaker_ms": 966,
+                  "hypothesis_speaker_ms": 22065,
+                  "missed_speaker_ms": 1451,
+                  "reference_speaker_ms": 22550,
+                  "wall_ms": 22550
+                }
+              }
+            },
+            "duration_ms": 30000,
+            "error_speaker_ms": 5989,
+            "false_alarm_speaker_ms": 3430,
+            "hypothesis_speaker_ms": 26278,
+            "hypothesis_speakers": 3,
+            "hypothesis_to_reference": {
+              "speaker_1": "FEO070",
+              "speaker_2": "MEE073",
+              "speaker_3": "MEE071"
+            },
+            "missed_speaker_ms": 2122,
+            "overlap_scored": true,
+            "reference_overlap_ms": 1210,
+            "reference_speaker_ms": 24970,
+            "reference_speakers": 3
+          },
+          "status": "MEASURED"
+        },
+        "wer": {
+          "reason": "Annotations not supplied.",
+          "status": "NOT_RUN"
+        }
+      },
+      "name": "second-model-card",
+      "profile": "model-card-offline",
+      "report": "second-model-card/report.json",
+      "status": "PASS"
+    }
+  ],
+  "manifest_sha256": "f64b83d24383f78e574419e7e1410085920e64117410c2e36e455f141c51b788",
+  "quality_gate": "NOT_DEFINED",
+  "schema": "res07-fourth-speaker-model-card-geometry/1",
+  "scope": "Model-card streaming geometry on both unchanged halves of one meeting",
+  "source_commit": "610673729cb474cb51ad3206361a56168dce5e5a",
+  "status": "PASS"
+}
