@@ -436,13 +436,34 @@ class MediaConversionService:
                 return False
             try:
                 remaining = allowance.disk_bytes - sum(row['bytes'] for row in definition['inputs']) - metadata_reserve(definition)
+                # Retained outputs already occupy the selected disk. Verify the
+                # prefix under a read-only resource lease before discounting it.
+                # A crash can publish a receipt before updating the job counter.
+                reviewed = None
+                with os.scandir(job / 'results') as entries:
+                    has_results = next(entries, None) is not None
+                if has_results or state['completed']:
+                    with self._admission('media:' + job_id, cancelled=stopped,
+                                         cpu=allowance.threads) as review_lease:
+                        def review_check():
+                            review_lease.checkpoint()
+                            return stopped()
+                        reviewed = verified_results(job, definition, cancelled=review_check,
+                            content_cancelled=lambda: stopped(observe=False))
+                        if len(reviewed) < state['completed']:
+                            raise ValueError('A previously acknowledged media output is missing.')
+                    remaining -= sum(row['output']['bytes'] for row in reviewed)
+                    if len(reviewed) == len(definition['inputs']):
+                        remaining = 0  # No new audio allocation is needed.
                 with self._admission('media:' + job_id, cancelled=stopped, cpu=allowance.threads,
-                                     disk=remaining, disk_path=job) as lease:
+                                     disk=remaining, disk_path=job if remaining else None) as lease:
                     def check():
                         lease.checkpoint()
                         return stopped()
                     completed = verified_results(job, definition, cancelled=check,
                         content_cancelled=lambda: stopped(observe=False))
+                    if reviewed is not None and completed != reviewed:
+                        raise ValueError('The verified media result inventory changed.')
                     if len(completed) < state['completed']:
                         raise ValueError('A previously acknowledged media output is missing.')
                     count = len(completed)
