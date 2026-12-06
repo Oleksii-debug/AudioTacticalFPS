@@ -1,0 +1,236 @@
+{
+  "schema": "resonance.studio-retirement-evidence-persistence/1",
+  "created_at_utc": "2026-12-06T03:54:35.035815+00:00",
+  "purpose": "Preserve one completed exact-run retirement and its existing originals; no new run, cancellation, qualification or receiving gate.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "evidence_branch": "evidence/studio-f8bb-retirement-07db-b7-20261206",
+  "sole_parent": "07db5b74809d49f5472746faa9b90a6363e77019",
+  "source_root": "73ba05213d54a139ed3649f50357f18e7199c8a9",
+  "source_leaf_count_to_preserve": 6138,
+  "publication_scope": [
+    "retirement-originals.zip",
+    "manifest.json",
+    "README.md"
+  ],
+  "operation": {
+    "commit": "4fff843e4dd30c8b45b21acfcb1092b40acb2a2b",
+    "run": 47604988300,
+    "attempt": 1,
+    "workflow_id": 442627790,
+    "job": 145941456901,
+    "status": "completed",
+    "conclusion": "success",
+    "job_completed_at": "2026-12-06T03:47:21Z",
+    "claim_comment": 7450809080,
+    "workflow_blob": "f6a497fdbc666c4b6fc3782a2cc64f9cc862d42e",
+    "workflow_sha256": "cca46e144f4da93a1384e754280a2b61a438e2cd5e5f076869a7838a26f75f53"
+  },
+  "request_receipt": {
+    "post_attempted": true,
+    "post_http_status": 202,
+    "original_outcome": "CANCEL_REQUEST_ACCEPTED_NOT_TERMINAL",
+    "original_log_receipt_timestamp": "2026-12-06T03:47:18.9193918Z",
+    "one_exact_run_post_no_retry": "Retained exact control and original execution receipt; no group cancellation."
+  },
+  "old_target_terminal_original": {
+    "run": 47598046632,
+    "attempt": 1,
+    "head": "f8bbfd126940ae02a6b8c641ee86dc44bf97b3c6",
+    "job": 145927204273,
+    "status": "completed",
+    "conclusion": "cancelled",
+    "api_updated_at": "2026-12-06T03:47:24Z"
+  },
+  "protected_replacement_original": {
+    "run": 47604465533,
+    "attempt": 1,
+    "head": "07db5b74809d49f5472746faa9b90a6363e77019",
+    "status": "in_progress",
+    "conclusion": null,
+    "job": 145941514071,
+    "runner_id": 1000510628,
+    "job_status": "in_progress",
+    "job_started_at": "2026-12-06T03:47:26Z",
+    "observation_scope": "Retained original snapshot only, not a later live observation or final Studio success claim."
+  },
+  "byte_preservation": {
+    "original_actual_files": 10,
+    "nine_payloads_match_root_exact_byte_manifest": true,
+    "all_nine_payloads_match_retained_original_tool_strings": true,
+    "five_api_payload_trailing_newlines_restored_before_publication": true,
+    "no_original_reencoding": true,
+    "original_log_bytes": 26196,
+    "original_log_sha256": "2b8872389063638fa8e5eebd0ad29b8006559855aad1957fdd2375dbe7b1f718"
+  },
+  "inert_branch_check": {
+    "status": "ALL_93_EXCLUDE_EVIDENCE_BRANCH",
+    "counts": {
+      "total": 93,
+      "push": 70,
+      "no_push": 23,
+      "create": 0,
+      "workflow_run": 0
+    },
+    "all_93_git_blobs_match_exact_primary_source_tree": true,
+    "method": "Read existing local objects with lazy fetch disabled; compare Git identities and parse original YAML. All70 positive push branch patterns have a literal first segment distinct from evidence;23 have no push; create/workflow_run absent.",
+    "receipt_archive_member": "publication-checks/evidence-branch-event-scope.json"
+  },
+  "archive": {
+    "file": "retirement-originals.zip",
+    "bytes": 82632,
+    "sha256": "2abb3cc49033901008d60c665587ca9c07496cce057872ee44b44ce30844b751",
+    "git_blob": "a4733a1194f1d88cafb9678a319fa964a63c3fbb",
+    "members": 20,
+    "crc_check": "PASS",
+    "all_member_bytes_match_originals": true,
+    "member_timestamps": "Fixed packaging timestamp, not execution times."
+  },
+  "members": [
+    {
+      "path": "actual/activation-tool-receipts.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/actual-47604988300/activation-tool-receipts.json",
+      "bytes": 70579,
+      "sha256": "122d7947c829fe8745b5443b387b540c29b1eee3fafdb474e0c29ff16df6d4e2",
+      "git_blob": "b21b31a63b18f681e5e5ba38ebd0a2142e0f4b56"
+    },
+    {
+      "path": "actual/api-current-studio-jobs-attempt1-original.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/actual-47604988300/api-current-studio-jobs-attempt1-original.json",
+      "bytes": 4753,
+      "sha256": "12698b248c2e6ac98cf28deffc2b494bf71e453d4fcf2fdf20056af4e50aad73",
+      "git_blob": "381f541937df81684c3802c1da6cc3c53bb6cde4"
+    },
+    {
+      "path": "actual/api-current-studio-run-original.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/actual-47604988300/api-current-studio-run-original.json",
+      "bytes": 14082,
+      "sha256": "df216aa7e40a5e7b7ac2dd93aeaf7c6a11421bd6ffdeaa0a94a6c14707679bfa",
+      "git_blob": "285b230251b1cd68ad837274505616d226836c63"
+    },
+    {
+      "path": "actual/api-old-target-terminal-original.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/actual-47604988300/api-old-target-terminal-original.json",
+      "bytes": 14096,
+      "sha256": "97f59d4050a21b90ce669ed05a5c031de964d1ff9c93ca99fbb695d82e3d3bc9",
+      "git_blob": "64690c284191201cbc2b2bbe6b4e76d4ef272a4c"
+    },
+    {
+      "path": "actual/api-operation-jobs-attempt1-original.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/actual-47604988300/api-operation-jobs-attempt1-original.json",
+      "bytes": 1544,
+      "sha256": "c3af4ea32827d572d7a33280862233777012401dcd9cd8270e297bdf1064401d",
+      "git_blob": "5226e0e546ce915b19bd5b5a6a2abb4b091b739b"
+    },
+    {
+      "path": "actual/api-operation-run-original.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/actual-47604988300/api-operation-run-original.json",
+      "bytes": 13597,
+      "sha256": "c9889355dcd5f315ee616afa43a0a738dc6d16a935407510703feb5c0537e638",
+      "git_blob": "9f70e9a1b21b8a6b73b1efd064dc4b59c75aa73c"
+    },
+    {
+      "path": "actual/exact-byte-manifest.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/actual-47604988300/exact-byte-manifest.json",
+      "bytes": 1959,
+      "sha256": "67382456cb40217e61c3a453972df74a99dfaab8239312ebc2b969570ff05322",
+      "git_blob": "be6f88538f928663294112d9e4babc3744e1176c"
+    },
+    {
+      "path": "actual/execution-receipt.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/actual-47604988300/execution-receipt.json",
+      "bytes": 3984,
+      "sha256": "e9ef319907f5b90774aff078d498f6558cf5a1262abb1701300ac489b5c98e26",
+      "git_blob": "14d55d3c0234c6f65e39c1c6eb79e88852692d99"
+    },
+    {
+      "path": "actual/job-145941456901-original.log",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/actual-47604988300/job-145941456901-original.log",
+      "bytes": 26196,
+      "sha256": "2b8872389063638fa8e5eebd0ad29b8006559855aad1957fdd2375dbe7b1f718",
+      "git_blob": "38cc08edc03e36251c197cd41de3f75c01d7078c"
+    },
+    {
+      "path": "actual/prepublication-primary-originals.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/actual-47604988300/prepublication-primary-originals.json",
+      "bytes": 79792,
+      "sha256": "2d5acf8876f377038be3fe3fb197caf26950a3b980812961ccd7ec4a9f498aa2",
+      "git_blob": "218a772dfc6ac15ee982953f4166e8cd658a12d6"
+    },
+    {
+      "path": "preparation/README.md",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/README.md",
+      "bytes": 1716,
+      "sha256": "975297dfa4d7c9bcaded48e6adaae17098750cd522c838212744caacc81435d2",
+      "git_blob": "ecfbc5f8456adfbc7df9e9d8d9855b59a1e89602"
+    },
+    {
+      "path": "preparation/concrete-07db/binding-review.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/concrete-07db/binding-review.json",
+      "bytes": 2474,
+      "sha256": "e7137c37180db7760a1fe75b0b71008e72dce29d53a41d7a32179e444d866acd",
+      "git_blob": "a9f72d179945b728765d0b513b29391a6d09d38b"
+    },
+    {
+      "path": "preparation/concrete-07db/ops-retire-shared-studio-f8bb-b7-20261206.yml",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/concrete-07db/ops-retire-shared-studio-f8bb-b7-20261206.yml",
+      "bytes": 14804,
+      "sha256": "cca46e144f4da93a1384e754280a2b61a438e2cd5e5f076869a7838a26f75f53",
+      "git_blob": "f6a497fdbc666c4b6fc3782a2cc64f9cc862d42e"
+    },
+    {
+      "path": "preparation/event-scope-07db.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/event-scope-07db.json",
+      "bytes": 36074,
+      "sha256": "98b2912f3474cdf8890441d1c1ecd87c09a9fa1d63da739750925e6e72578ca7",
+      "git_blob": "6e1056b3bb0c4182eb1fc9897c1956d12df11ff6"
+    },
+    {
+      "path": "preparation/expired-inert-29a.yml",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/expired-inert-29a.yml",
+      "bytes": 14804,
+      "sha256": "38cdea43ecb2aff775b05b939f117e91ea106f477d7ace623204a6d41547fdb8",
+      "git_blob": "1d98e72ea5b1897f61fb40ac53c59634ee2f3ab1"
+    },
+    {
+      "path": "preparation/future-binding-map.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/future-binding-map.json",
+      "bytes": 7625,
+      "sha256": "5ccb5d09187783b8abfb651eb7e911f78255f9a09f98274ed2cf410e3820bb1e",
+      "git_blob": "aefad90398e6ecc2e88825e96e559ed4fc67dcb5"
+    },
+    {
+      "path": "preparation/original-qualified-4adf.yml",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/original-qualified-4adf.yml",
+      "bytes": 14861,
+      "sha256": "6a92b3ef35d63e9c8b12a38bbce175e2d2c668b8e910ac76a63bc8f856459a36",
+      "git_blob": "13b13ed1686380ebdbb28a39653c0fe378e2b3a6"
+    },
+    {
+      "path": "preparation/original-text-payloads.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/original-text-payloads.json",
+      "bytes": 252777,
+      "sha256": "4676eab3482f45aab25a7b2b5a054e6f783f565cbe4efcca3c961fb37ea6784f",
+      "git_blob": "3fc99acfb9ac123c4ede8ca4f974bfe6631999a0"
+    },
+    {
+      "path": "publication-checks/evidence-branch-event-scope.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/evidence-persistence/evidence-branch-event-scope.json",
+      "bytes": 49489,
+      "sha256": "a152926050ac81dd9d1b08b448499ae18e00c85049a6caab1a2b260065615b97",
+      "git_blob": "6bacffac73e9c325998c4bc00b142cfd84ae4da0"
+    },
+    {
+      "path": "publication-checks/source-workflows-primary.json",
+      "original_path": "/workspace/scratch/b7e972e06ed6/studio-f8bb-retirement-preparation/evidence-persistence/source-workflows-primary.json",
+      "bytes": 18857,
+      "sha256": "fb5a9bd9cb7ec84778633fa1ad3ed0351794819672cd3f093554af0bb47d7bff",
+      "git_blob": "149573b7981f919f69ecd59c73d2284d5494dfb4"
+    }
+  ],
+  "limits": [
+    "HTTP202 is retained as request acceptance, separately from the subsequent completed/cancelled target API original.",
+    "Replacement running state belongs only to the retained original snapshot; no product/native PASS is inferred.",
+    "The original preparation README and future map retain their historical unbound wording; the concrete control and actual originals document the later completed operation.",
+    "This persistence makes no source, owner or operational-ref change, starts no tests or workflows, and downloads no new logs or artifacts."
+  ]
+}
