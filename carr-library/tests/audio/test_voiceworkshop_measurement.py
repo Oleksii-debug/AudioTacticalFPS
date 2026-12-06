@@ -74,7 +74,7 @@ def test_valid_receipt_publishes(tmp_path, monkeypatch, field, value):
     _compare(tmp_path, monkeypatch, field, value, invalid=False)
 
 
-def _compare(tmp_path, monkeypatch, field, value, *, invalid):
+def _compare(tmp_path, monkeypatch, field, value, *, invalid, transcripts=False):
     a, b = [make_wav(tmp_path / (name + '.wav'), i) for i, name in enumerate(('uk', 'en'), 1)]
     dest = tmp_path / 'report'
     monkeypatch.setattr(m, '_workshop_assets', lambda *args: ('source', 'binary', 'decoder'))
@@ -100,11 +100,66 @@ def _compare(tmp_path, monkeypatch, field, value, *, invalid):
 
     monkeypatch.setattr(m, '_run_workshop', worker)
     original = [a.read_bytes(), b.read_bytes()]
+    options = {}
+    text_files = []
+    if transcripts:
+        for name, text in (('reference', 'ab c'), ('candidate', 'a bc')):
+            path = tmp_path / (name + '.json')
+            path.write_text(json.dumps({'text': text}), encoding='utf-8')
+            text_files.append((path, path.read_bytes()))
+            options[name + '_transcript'] = path
     if invalid:
         with pytest.raises(ValueError):
-            m.compare_voiceworkshop_delivery(a, b, tmp_path, dest, ffmpeg='fixture')
+            m.compare_voiceworkshop_delivery(a, b, tmp_path, dest, ffmpeg='fixture', **options)
         assert not dest.exists()
     else:
-        result = m.compare_voiceworkshop_delivery(a, b, tmp_path, dest, ffmpeg='fixture')
+        result = m.compare_voiceworkshop_delivery(a, b, tmp_path, dest, ffmpeg='fixture', **options)
         assert result == json.loads((dest / 'comparison.json').read_bytes())
     assert [a.read_bytes(), b.read_bytes()] == original
+    assert all(path.read_bytes() == original_bytes for path, original_bytes in text_files)
+
+
+def _transcript_receipt(rw, cw, we, rc, cc, ce):
+    return dict(reference_words=rw, candidate_words=cw, word_edits=we,
+                reference_characters=rc, candidate_characters=cc, character_edits=ce)
+
+
+_IMPOSSIBLE_TRANSCRIPT_RECEIPTS = [
+    (3, 2, 1, 2, 2, 1),  # reference has more words than characters
+    (2, 3, 1, 2, 2, 1),  # candidate has more words than characters
+    (2, 0, 2, 4, 1, 3),  # empty candidate tokens cannot have characters
+    (2, 2, 0, 4, 4, 1),  # identical tokens imply identical characters
+    (2, 2, 0, 4, 5, 1),  # identical tokens imply equal character counts
+]
+
+
+@pytest.mark.parametrize('counts', _IMPOSSIBLE_TRANSCRIPT_RECEIPTS)
+def test_inconsistent_word_character_receipt(counts):
+    assert not m._valid_transcript_comparison(_transcript_receipt(*counts))
+
+
+@pytest.mark.parametrize('counts', [
+    (2, 2, 0, 4, 4, 0),
+    (2, 0, 2, 4, 0, 4),
+    (2, 2, 2, 3, 3, 0),  # ab c versus a bc: CER can be zero despite word edits
+    (2, 3, 2, 4, 4, 0),
+    (1, 2, 2, 1, 5, 5),
+    (1024, 1024, 1024, 4096, 4096, 4096),
+])
+def test_consistent_word_character_receipt(counts):
+    assert m._valid_transcript_comparison(_transcript_receipt(*counts))
+
+
+def test_unavailable_transcript_comparison_stays_valid():
+    assert m._valid_transcript_comparison(None)
+
+
+@pytest.mark.parametrize('counts', _IMPOSSIBLE_TRANSCRIPT_RECEIPTS)
+def test_inconsistent_transcript_receipt_never_publishes(tmp_path, monkeypatch, counts):
+    _compare(tmp_path, monkeypatch, 'transcript_comparison', _transcript_receipt(*counts),
+             invalid=True, transcripts=True)
+
+
+def test_valid_transcript_receipt_publishes(tmp_path, monkeypatch):
+    _compare(tmp_path, monkeypatch, 'transcript_comparison', _transcript_receipt(2, 2, 2, 3, 3, 0),
+             invalid=False, transcripts=True)
