@@ -151,19 +151,18 @@ two exact reviewed hooks are restricted to checking local files and rejecting
 model-code mismatches. This prevents its normal automatic download/code-sync
 paths and does not install an unused language model.
 
-Each result must be one successful local WAV inside staging. PCM16 is accepted
-directly. The exact upstream AudioSaver passes float32 tensors to TorchAudio
-2.7.1's soundfile backend without specifying encoding; this can produce IEEE
-float32 WAV, rather than integer PCM. The worker uses its declared SoundFile
-dependency to obtain geometry if stdlib wave cannot read that format. The
-existing parent RIFF/RF64 validator admits finite float32 only at this ACE-Step
-boundary, rejects malformed containers and non-finite samples, and retains the
-PCM16 default elsewhere. Raw floats remain intact until the existing FFmpeg
-source gain and final PCM16 conversion; they are not clipped to integer PCM
-first. Receipts still bind actual sample count/rate/channels. Generated files,
-file count, diagnostics and process lifetime are bounded. This is a source and
-synthetic-audio compatibility correction, not proof of actual model inference.
-The native runtime and dependencies still require independent review.
+Each result must be one successful local IEEE float32 WAV inside staging.
+The pinned upstream GenerationConfig explicitly requests wav32, which writes
+SoundFile WAV with subtype FLOAT. The upstream AudioSaver can fall back to
+standard wav if that fails; the worker rejects integer fallback and the
+parent independently rejects any non-float payload before gain or quantization.
+The existing RIFF/RF64 validator admits only finite float32 with validated
+geometry at this boundary. PCM16 remains the default published format and
+the default at unrelated input boundaries. Raw floats remain intact until
+the existing FFmpeg source gain, peak guard and final PCM16 conversion.
+Receipts still bind actual sample count/rate/channels. Generated files,
+file count, diagnostics and process lifetime are bounded. Source changes
+and synthetic transport regression are not proof of actual model inference.
 
 The scene duration has no ten-minute ceiling. ACE-Step operates in bounded
 independent chunks with one prompt and successive seeds; seamless neural
@@ -405,3 +404,25 @@ PCM rails, at most -1 dBTP on non-silent output, quiet inputs unchanged within
 2 PCM units). This is not a real MusicGen model run. Native source CI, actual
 model replay, musical continuity, final mix headroom, listening and NVDA are
 separate gates. The MusicGen noncommercial rights restriction is unchanged.
+
+
+## ACE-Step explicit float32 transport — follow-up to failed high-gain replay
+
+[Run 47708848838](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47708848838/job/146269549157)
+at exact source 3f8cffa2ddc24861f6a00ae5f1e63b1a502d5e16 completed actual
+single-call 61-second offline inference but failed the guard acceptance:
+2,928,000 frames at 48 kHz, gain 0.8, -15.36 LUFS, +0.09 dBTP, 1,754
+PCM rail samples, zero observed input peak measurements, revision 1. The
+original artifact 16012248708 (SHA-256
+15bc1c6fc35cbe40f92526e8fe5b41032275d2433310af654f20aac9a7281f67)
+retains the failure. Raw sample format was not captured in that run.
+The former worker used ordinary wav, and the parent bypassed peak metering
+for integer PCM. In exact upstream
+[AudioSaver](https://github.com/ACE-Music/ACE-Step-1.5/blob/ca1e85fe9430179831e6bc6be790c332190a3866/acestep/audio_utils.py#L284-L309),
+wav32 explicitly selects FLOAT while a failed float save may fall back to
+ordinary wav. The new strict transport closes that bypass and bumps the
+ACE-Step peak revision to 2; revision 1 cannot resume or receive credit.
+The replay records raw bytes per sample and requires both observed metering
+and actual attenuation at gain 0.8. Corrected real inference remains NOT_RUN
+until the exact candidate CI result arrives. No listening, final mix,
+Windows NVDA or redistribution acceptance is implied.
