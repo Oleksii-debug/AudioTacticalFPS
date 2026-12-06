@@ -159,8 +159,22 @@ def annotation(path, role, media_hash, cancelled):
     return digest, row
 
 
+def _input_snapshot(path):
+    info = Path(path).lstat()
+    if not ordinary(info):
+        raise ValueError('Expected a bounded ordinary input file.')
+    return identity(info), info.st_ctime_ns
+
+
 def score(media, reference, hypothesis, *, cancelled=lambda: False, speaker_diagnostics=False,
           include_cer=False):
+    # Hashes bind the evaluated bytes; metadata also rejects replacement by an
+    # identical copy or edits restored before the final digest check.
+    paths = (media, reference, hypothesis)
+    snapshots = []
+    for path in paths:
+        check(cancelled)
+        snapshots.append(_input_snapshot(path))
     media_hash, _ = read_bound(media, MAX_MEDIA, cancelled)
     ref_hash, ref = annotation(reference, 'reference', media_hash, cancelled)
     hyp_hash, hyp = annotation(hypothesis, 'hypothesis', media_hash, cancelled)
@@ -192,6 +206,11 @@ def score(media, reference, hypothesis, *, cancelled=lambda: False, speaker_diag
     require_bound_digests(((media, media_hash, MAX_MEDIA),
                            (reference, ref_hash, MAX_ANNOTATION),
                            (hypothesis, hyp_hash, MAX_ANNOTATION)), cancelled)
+    for path, snapshot in zip(paths, snapshots):
+        check(cancelled)
+        if _input_snapshot(path) != snapshot:
+            raise ValueError('Input changed during qualification.')
+    check(cancelled)
     return dict(schema='res07-score-v1', media_sha256=media_hash, duration_ms=duration,
                 reference_sha256=ref_hash, hypothesis_sha256=hyp_hash,
                 reference_origin=ref['origin'], hypothesis_origin=hyp['origin'],
