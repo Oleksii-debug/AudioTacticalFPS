@@ -374,7 +374,14 @@ _SYMBOLS = {
 }
 # Whole nonselected/invalid dates are never partially reinterpreted as math.
 _TOKEN = re.compile(
-    r'(?P<protected>(?:https?://|www\.)[^\s<>]+|(?<![\w.+-])[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+    # Protect common Unicode mailbox/domain spellings and case-insensitive
+    # web prefixes. This is a conservative reading-copy guard, not an
+    # email validity or deliverability check.
+    r'(?P<protected>(?i:https?://|www\.)[^\s<>]+'
+    r'|(?<![\w.+\-\u0300-\u036f])[\w.+\-\u0300-\u036f]+'
+    r'@(?:[^\W_]|[.\-\u0300-\u036f])+\.'
+    r'(?:(?i:xn--)[A-Za-z0-9-]+|(?:[^\W\d_][\u0300-\u036f]*){2,})'
+    r'(?![\w\-\u0300-\u036f])'
     r'|' + _SCIENTIFIC_EXPRESSION
     + r'|(?<![\w])' + _SCIENTIFIC_NUM + r'(?!\w)'
     r')|(?P<inline_ticks>`+)'
