@@ -110,3 +110,66 @@ def test_source_changes_after_pcm_validation(fixture, monkeypatch, which, mutati
     monkeypatch.setattr(subject, 'verify_pcm_observation', verify)
     with pytest.raises((ValueError, FileNotFoundError)):
         fixture_reference(manifest, media)
+
+
+@pytest.mark.parametrize('depth', [32, 10000])
+def test_reject_excessive_manifest_nesting(fixture, depth):
+    manifest, media, *_ = fixture
+    manifest.write_text(manifest.read_text()[:-1] + ',"metadata":' + '['*depth + '0' + ']'*depth + '}', encoding='utf-8')
+    with pytest.raises(ValueError, match='nested too deeply'):
+        fixture_reference(manifest, media)
+
+
+def test_accept_boundary_and_quoted_brackets(fixture):
+    manifest, media, row, doc, save = fixture
+    row['utterances'][0]['text'] = '[{' * 40 + '"\\' + '}]' * 40
+    save()
+    manifest.write_text(manifest.read_text()[:-1] + ',"metadata":' + '['*31 + '0' + ']'*31 + '}', encoding='utf-8')
+    assert fixture_reference(manifest, media)['text'] == 'Привіт ' + row['utterances'][0]['text']
+
+
+def test_cancelled_before_pcm_after_json_decode(fixture, monkeypatch):
+    import fixture_text_reference as subject
+    manifest, media, *_ = fixture
+    stopped = False
+    loads = subject.json.loads
+
+    def load(*a, **kw):
+        nonlocal stopped
+        result = loads(*a, **kw)
+        stopped = True
+        return result
+
+    def no_pcm(*a, **kw):
+        pytest.fail('PCM validation was entered after cancellation')
+
+    monkeypatch.setattr(subject.json, 'loads', load)
+    monkeypatch.setattr(subject, 'verify_pcm_observation', no_pcm)
+    with pytest.raises(InterruptedError):
+        fixture_reference(manifest, media, cancelled=lambda: stopped)
+
+
+def test_cancelled_during_row_selection(fixture, monkeypatch):
+    import fixture_text_reference as subject
+    manifest, media, row, doc, save = fixture
+    doc['fixtures'][:0] = [dict(file=f'other-{i}.wav') for i in range(10)]
+    save()
+    stopped = False
+    polls = 0
+    original = subject.check
+
+    def check(cancelled):
+        nonlocal stopped, polls
+        polls += 1
+        if polls == 3:
+            stopped = True
+        original(cancelled)
+
+    def no_pcm(*a, **kw):
+        pytest.fail('PCM validation was entered before row-selection cancellation')
+
+    monkeypatch.setattr(subject, 'check', check)
+    monkeypatch.setattr(subject, 'verify_pcm_observation', no_pcm)
+    with pytest.raises(InterruptedError):
+        fixture_reference(manifest, media, cancelled=lambda: stopped)
+    assert polls == 3
