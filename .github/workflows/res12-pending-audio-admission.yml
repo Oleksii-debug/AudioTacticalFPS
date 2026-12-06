@@ -11,6 +11,10 @@ on:
       - 'carr-library/tests/audio/test_res12_cache_directory_scope.py'
       - 'carr-library/tests/storage/test_res12_pending_inventory_final_stop.py'
       - 'carr-library/tests/storage/test_res12_pending_final_callback.py'
+      - 'carr-library/tests/audio/test_res12_cache_native_death.py'
+      - 'carr-library/tests/audio/test_res12_chunk_recovery.py'
+      - 'carr-library/tests/audio/test_res12_uncertain_receipt.py'
+      - 'carr-library/tests/audio/test_res12_cache_receipt_create_only.py'
       - 'carr-library/scripts/ci_check.py'
       - '.github/workflows/res12-pending-audio-admission.yml'
   workflow_dispatch:
@@ -78,3 +82,10 @@ jobs:
             tests/audio/test_res12_cache_directory_scope.py \
             tests/storage/test_res12_pending_inventory_final_stop.py \
             tests/storage/test_res12_pending_final_callback.py
+      - name: Require actual child death, uncertain receipt, disk failure and immutable replay
+        run: |
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/audio/test_res12_cache_native_death.py \
+            tests/audio/test_res12_chunk_recovery.py \
+            tests/audio/test_res12_uncertain_receipt.py \
+            tests/audio/test_res12_cache_receipt_create_only.py
