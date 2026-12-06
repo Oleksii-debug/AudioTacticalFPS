@@ -120,9 +120,11 @@ def test_changed_document_rejected(tmp_path, monkeypatch, operation, boundary):
     except (ValueError, OSError):
         actual = None
     assert attempted == [operation], 'The intended mutation boundary was not reached.'
+    if os.name == 'nt' and boundary == 'during_read':
+        assert denied, 'Windows snapshot handle permitted a concurrent write or replacement.'
     if denied:
         assert path.read_bytes() == b'original'
-        assert actual in (None, b'original')
+        assert actual == b'original'
     else:
         assert actual is None, 'A changed source was admitted.'
         assert path.read_bytes() != b'original', 'The fixture did not change the source.'
@@ -149,3 +151,15 @@ def test_snapshot_descriptor_releases_after_read(tmp_path):
     assert read_document(path) == b'changed!'
     path.unlink()
     assert not path.exists()
+
+
+def test_two_readers_do_not_require_exclusive_read_access(tmp_path):
+    path = tmp_path / 'book.txt'
+    path.write_bytes(b'original')
+    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0)
+    descriptor = reader.open_snapshot_descriptor(path, flags)
+    try:
+        assert read_document(path) == b'original'
+        assert os.read(descriptor, 8) == b'original'
+    finally:
+        os.close(descriptor)
