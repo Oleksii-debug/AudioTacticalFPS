@@ -48,9 +48,12 @@ def encode_peak_guard(source, output, *, ffmpeg, format, metadata=None,
                 attempts += 1
                 audio.transcode(source, candidate, ffmpeg=ffmpeg, format=format,
                                 metadata=metadata, gain_db=gain_db, cancelled=cancelled)
-                on_status('Measuring the decoded listening copy.')
-                check_cancelled(cancelled)
-                report = measure_encoded_output(candidate, format=format, ffmpeg=ffmpeg, cancelled=cancelled)
+                # Bind the encoder result before dispatching the status callback.
+                # The measurement lease alone would admit a replacement made by it.
+                with verified_reader(candidate, expected_identity=file_identity(regular_file(candidate))):
+                    on_status('Measuring the decoded listening copy.')
+                    check_cancelled(cancelled)
+                    report = measure_encoded_output(candidate, format=format, ffmpeg=ffmpeg, cancelled=cancelled)
                 peak = report['true_peak_dbfs']
                 if attempts == 1:
                     initial_peak = peak

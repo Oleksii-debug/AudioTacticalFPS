@@ -371,3 +371,63 @@ def test_encoded_measurement_final_stop_boundary(tmp_path, monkeypatch, ffmpeg, 
             assert report is not None and report['sha256'] == sha256(original).hexdigest()
     assert state['hashed'] and state['callback']
     assert record(master)['sha256'] == source_hash
+
+
+@pytest.mark.parametrize('format', ('flac', 'mp3'))
+@pytest.mark.parametrize('action', ('unchanged', 'stop', 'replace', 'rewrite'))
+def test_encoded_candidate_status_boundary(tmp_path, ffmpeg, format, action):
+    """The status callback cannot substitute a different valid encoded programme."""
+    from carr_library.audio import ffmpeg as audio, jobs
+
+    master = tmp_path / 'master.wav'
+    make_master(master, 48000, 48000)
+    source_hash = record(master)['sha256']
+    other = tmp_path / 'other.wav'
+    make_master(other, 48000, 24000)
+    replacement = tmp_path / ('replacement.' + format)
+    audio.transcode(other, replacement, ffmpeg=ffmpeg, format=format)
+    different = replacement.read_bytes()
+    output = tmp_path / ('master.' + format)
+    state = {'called': False, 'changed': False, 'blocked': False, 'original': None}
+
+    def status(text):
+        if state['called'] or text != 'Measuring the decoded listening copy.':
+            return
+        state['called'] = True
+        candidate = next(tmp_path.glob('.peak-guard-*/' + output.name))
+        state['original'] = candidate.read_bytes()
+        assert state['original'] != different
+        try:
+            if action == 'replace':
+                os.replace(replacement, candidate)
+            elif action == 'rewrite':
+                candidate.write_bytes(different)
+            else:
+                return
+            state['changed'] = True
+        except PermissionError:
+            state['blocked'] = True
+
+    kwargs = dict(ffmpeg=ffmpeg, format=format, on_status=status,
+                  cancelled=lambda: action == 'stop' and state['called'])
+    if action == 'stop':
+        with pytest.raises(jobs.RenderCancelled):
+            encode_peak_guard(master, output, **kwargs)
+        assert not output.exists()
+    else:
+        report = None
+        try:
+            report, _ = encode_peak_guard(master, output, **kwargs)
+        except RuntimeError as exc:
+            assert state['changed'] and 'changed' in str(exc).lower()
+        if state['changed']:
+            assert report is None, 'different valid audio accepted after status callback'
+            assert not output.exists()
+        else:
+            assert action == 'unchanged' or state['blocked']
+            assert report is not None
+            assert output.read_bytes() == state['original']
+            assert report['sha256'] == record(output)['sha256']
+    assert state['called']
+    assert record(master)['sha256'] == source_hash
+    assert not list(tmp_path.glob('.peak-guard-*'))
