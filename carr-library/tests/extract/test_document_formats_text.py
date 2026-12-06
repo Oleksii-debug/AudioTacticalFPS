@@ -472,3 +472,61 @@ def test_malformed_legacy_charset_is_not_ignored(content):
               + '"><p>Ґрунт та Žilina</p>').encode()
     with pytest.raises(ValueError):
         extract(source)
+
+
+@pytest.mark.parametrize('suffix', ['.html', '.htm', '.xhtml'])
+@pytest.mark.parametrize('codec', ['cp1251', 'cp1250', 'utf-8'])
+def test_xml_declared_encoding_governs_document_bytes(suffix, codec):
+    value = 'Žilina' if codec == 'cp1250' else 'Київ Ґрунт'
+    data = (f'<?xml version="1.0" encoding="{codec}"?><html><body>'
+            f'<p>{value}</p></body></html>').encode(codec)
+    result = extract(data, suffix)
+    assert texts(result) == [value]
+    assert result['provenance']['encoding'] == codec
+    assert result['provenance']['asset_sha256'] == sha256(data).hexdigest()
+    assert result['records'][0]['text_sha256'] == sha256(value.encode()).hexdigest()
+
+
+@pytest.mark.parametrize('declared,actual', [('cp1251', 'utf-8-sig'),
+    ('utf-16-be', 'utf-16-le'), ('utf-32-be', 'utf-32-le')])
+def test_xml_declared_encoding_conflicts_with_bom(declared, actual):
+    data = (f'<?xml version="1.0" encoding="{declared}"?><p>Київ</p>').encode(actual)
+    if actual == 'utf-16-le':
+        data = codecs.BOM_UTF16_LE + data
+    elif actual == 'utf-32-le':
+        data = codecs.BOM_UTF32_LE + data
+    with pytest.raises(ValueError, match='encoding declarations conflict'):
+        extract(data, '.xhtml')
+
+
+def test_xml_and_html_meta_encoding_conflict():
+    source = ('<?xml version="1.0" encoding="cp1251"?>'
+              '<meta charset="utf-8" /><p>Київ</p>')
+    with pytest.raises(ValueError, match='encoding declarations conflict'):
+        extract(source, '.xhtml')
+
+
+def test_xml_and_mime_encoding_conflict():
+    data = (b'Content-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n'
+            + '<?xml version="1.0" encoding="cp1251"?><p>Київ</p>'.encode())
+    with pytest.raises(ValueError, match='encoding declarations conflict'):
+        extract(data, '.eml')
+
+
+@pytest.mark.parametrize('declaration', ['<?xml version="1.0" encoding=""?>',
+    '<?xml version="1.0" encoding="utf-8" encoding="cp1251"?>',
+    '<?xml version="1.0" encoding="utf-8">',
+    '<?xml version="1.0" encoding="rot13"?>',
+    ' <?xml version="1.0" encoding="utf-8"?>',
+    '<?xml version="1.0"?><?xml version="1.0"?>'])
+def test_malformed_or_misplaced_xml_declaration_is_rejected(declaration):
+    with pytest.raises(ValueError):
+        extract(declaration + '<p>Київ</p>', '.xhtml')
+
+
+@pytest.mark.parametrize('declaration', ['<?xml version="1.0"?>',
+    "<?xml\tversion='1.0' encoding='utf-8' standalone='yes'?>"])
+def test_valid_xml_declaration_preserves_text(declaration):
+    result = extract(declaration + '<p>Київ Ґрунт</p>', '.xhtml')
+    assert texts(result) == ['Київ Ґрунт']
+    assert 'html_xml_declaration_not_rendered' in result['warnings']
