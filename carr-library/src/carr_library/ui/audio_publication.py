@@ -25,65 +25,69 @@ def show_publication_options(parent, book_format, *, language='und', on_ready=No
     tr = dialog_translator(parent, _UK)
     dialog = wx.Dialog(parent, title=tr('Synchronized audiobook metadata'),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER, size=(700, 460))
-    dialog.SetName(tr('Synchronized audiobook metadata'))
-    layout, fields, result = wx.BoxSizer(wx.VERTICAL), {}, []
-    for name, label, value in (
-            ('language', 'Publication language code', language or 'und'),
-            ('creator', 'Creator name (optional)', ''),
-            ('publisher', 'Publisher (required for DAISY)', '')):
-        if name == 'publisher' and book_format != 'daisy-2.02':
-            continue
-        label = tr(label)
-        layout.Add(wx.StaticText(dialog, label=label), 0, wx.ALL, 5)
-        control = wx.TextCtrl(dialog, value=value)
-        control.SetName(label)
-        fields[name] = control
-        layout.Add(control, 0, wx.EXPAND | wx.ALL, 5)
-    layout.Add(wx.StaticText(dialog, label=tr('Audiobook export scope and validation status')), 0, wx.ALL, 5)
-    status = wx.TextCtrl(dialog, value=tr(
-        'Speech is synchronized at measured line boundaries, without word alignment. '
-        'Audio between lines remains explicitly untranscribed. The exact source and provenance '
-        'are retained. Choose a new output filename; existing books are never overwritten.'),
-        style=wx.TE_MULTILINE | wx.TE_READONLY)
-    status.SetName(tr('Audiobook export scope and validation status'))
-    layout.Add(status, 1, wx.EXPAND | wx.ALL, 6)
-    buttons = dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
-    for identifier, caption in ((wx.ID_OK, '&OK'), (wx.ID_CANCEL, '&Cancel')):
-        button = dialog.FindWindow(identifier)
-        if button is not None:
-            label = tr(caption)
-            button.SetLabel(label)
-            button.SetName(accessible_caption(label))
-    dialog.SetEscapeId(wx.ID_CANCEL)
-    layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 7)
-    dialog.SetSizer(layout)
-
     settled = False
-
-    def confirm(event):
-        nonlocal settled
-        if settled or not dialog.IsModal():
-            return
-        try:
-            value = {'language': language_tag(fields['language'].GetValue().strip()),
-                     'creator': _text(fields['creator'].GetValue(), 'Creator', maximum=512, empty=True)}
-            if book_format == 'daisy-2.02':
-                from ..audio.daisy import language_tag as daisy_language
-                daisy_language(value['language'])
-                publisher = fields['publisher'].GetValue()
-                if not publisher.strip():
-                    raise ValueError('Enter a publisher for DAISY 2.02.')
-                value['publisher'] = _text(publisher, 'Publisher', maximum=512)
-        except ValueError as exc:
-            status.ChangeValue(tr(str(exc)))
-            status.SetFocus()
-            return
-        settled = True
-        result.append(value)
-        dialog.EndModal(wx.ID_OK)
-
-    dialog.Bind(wx.EVT_BUTTON, confirm, id=wx.ID_OK)
     try:
+        dialog.SetName(tr('Synchronized audiobook metadata'))
+        layout, fields, result = wx.BoxSizer(wx.VERTICAL), {}, []
+        for name, label, value in (
+                ('language', 'Publication language code', language or 'und'),
+                ('creator', 'Creator name (optional)', ''),
+                ('publisher', 'Publisher (required for DAISY)', '')):
+            if name == 'publisher' and book_format != 'daisy-2.02':
+                continue
+            label = tr(label)
+            layout.Add(wx.StaticText(dialog, label=label), 0, wx.ALL, 5)
+            control = wx.TextCtrl(dialog, value=value)
+            control.SetName(label)
+            fields[name] = control
+            layout.Add(control, 0, wx.EXPAND | wx.ALL, 5)
+        layout.Add(wx.StaticText(dialog, label=tr('Audiobook export scope and validation status')), 0, wx.ALL, 5)
+        status = wx.TextCtrl(dialog, value=tr(
+            'Speech is synchronized at measured line boundaries, without word alignment. '
+            'Audio between lines remains explicitly untranscribed. The exact source and provenance '
+            'are retained. Choose a new output filename; existing books are never overwritten.'),
+            style=wx.TE_MULTILINE | wx.TE_READONLY)
+        status.SetName(tr('Audiobook export scope and validation status'))
+        layout.Add(status, 1, wx.EXPAND | wx.ALL, 6)
+        buttons = dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
+        for identifier, caption in ((wx.ID_OK, '&OK'), (wx.ID_CANCEL, '&Cancel')):
+            button = dialog.FindWindow(identifier)
+            if button is not None:
+                label = tr(caption)
+                button.SetLabel(label)
+                button.SetName(accessible_caption(label))
+        dialog.SetEscapeId(wx.ID_CANCEL)
+        layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 7)
+        dialog.SetSizer(layout)
+
+        def confirm(event):
+            nonlocal settled
+            if settled or not dialog.IsModal():
+                return
+            try:
+                value = {'language': language_tag(fields['language'].GetValue().strip()),
+                         'creator': _text(fields['creator'].GetValue(), 'Creator', maximum=512, empty=True)}
+                if book_format == 'daisy-2.02':
+                    from ..audio.daisy import language_tag as daisy_language
+                    daisy_language(value['language'])
+                    publisher = fields['publisher'].GetValue()
+                    if not publisher.strip():
+                        raise ValueError('Enter a publisher for DAISY 2.02.')
+                    value['publisher'] = _text(publisher, 'Publisher', maximum=512)
+            except ValueError as exc:
+                if settled or not dialog.IsModal():
+                    return
+                status.ChangeValue(tr(str(exc)))
+                if not settled and dialog.IsModal():
+                    status.SetFocus()
+                return
+            if settled or not dialog.IsModal():
+                return
+            settled = True
+            result.append(value)
+            dialog.EndModal(wx.ID_OK)
+
+        dialog.Bind(wx.EVT_BUTTON, confirm, id=wx.ID_OK)
         fields['language'].SetFocus()
         if on_ready is not None:
             def notify_ready():
