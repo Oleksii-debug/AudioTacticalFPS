@@ -24,6 +24,21 @@ FIELDS = (
     ('text', 'Full source page or text segment'),
     ('status', 'Reading operation status'),
 )
+FIELDS_UK = (
+    ('location', 'Поточна позиція джерела та стан перевірки'),
+    ('text', 'Повна сторінка джерела або текстовий сегмент'),
+    ('status', 'Стан операції читання'),
+)
+STATUS_UK = {
+    'loaded': 'Позицію джерела завантажено. Позицію продовження збережено. Натисніть F1, щоб відкрити посібник зі скорочень читача.',
+    'where': 'Поточну позицію джерела перевірено.',
+    'boundary': 'Введіть позицію читання від 1 до 2.',
+}
+STATUS_EN = {
+    'loaded': 'Source location loaded. Page-level resume saved. Use F1 for reader shortcuts.',
+    'where': 'Current source location checked.',
+    'boundary': 'Enter a reading position from 1 to 2.',
+}
 VALUE_METHODS = (
     'IUIAutomationTextPattern.DocumentRange.GetText',
     'IUIAutomationValuePattern.CurrentValue',
@@ -32,6 +47,9 @@ VALUE_METHODS = (
 
 
 def run(report, source_commit, timeout):
+    language = report.get('language', 'en')
+    fields = FIELDS_UK if language == 'uk' else FIELDS
+    status_text = STATUS_UK if language == 'uk' else STATUS_EN
     if sys.flags.isolated != 1 or not sys.dont_write_bytecode:
         raise AssertionError('Run this source probe with the exact -I -B interpreter flags.')
     try:
@@ -65,6 +83,7 @@ def run(report, source_commit, timeout):
     from carr_library.reader.reading_desk import ReadingDesk
     from carr_library.reader.reading_state import ReadingState
     from carr_library.ui.reading_desk import ReadingDialog, location_text
+    from carr_library.ui.keyboard_settings import KeyboardManager
 
     helper = Path(__file__).with_name('probe_literature_matrix_providers.py')
     spec = importlib.util.spec_from_file_location('reader_native_observer', helper)
@@ -124,6 +143,8 @@ def run(report, source_commit, timeout):
                      for path in library.assets_dir.iterdir() if path.is_file()}
         state = ReadingState(library.root)
         parent = wx.Frame(None, title='Synthetic Reader provider workflow', size=(980, 800))
+        parent.ui_language = language
+        parent.keyboard_commands = KeyboardManager(parent)
         note_value = 'Unsaved host note & {private} — keep exactly.'
         note = wx.TextCtrl(parent, value=note_value)
         parent.Show()
@@ -142,7 +163,7 @@ def run(report, source_commit, timeout):
                   and reader.keyboard.shortcut('reader.previous') == 'Ctrl+PageUp'
                   and reader.keyboard.shortcut('reader.where') == 'Ctrl+Shift+L')
             children = reader.dialog.GetChildren()
-            for key, name in FIELDS:
+            for key, name in fields:
                 edit, label = getattr(reader, key), getattr(reader, key + '_label')
                 index = children.index(edit)
                 check(key + ' has its visible native label immediately before it',
@@ -155,14 +176,14 @@ def run(report, source_commit, timeout):
                       and bool(edit.GetWindowStyleFlag() & wx.TE_MULTILINE))
 
             def observe(phase, focus, expected_status):
-                expected = dict(location=location_text(reader.controller.current),
+                expected = dict(location=location_text(reader.controller.current, parent),
                                 text=pages[reader.controller.current.ordinal - 1],
                                 status=expected_status)
                 targets = [dict(
                     control=key, hwnd=int(getattr(reader, key).GetHandle()),
                     expected_name=name, expected_value=expected[key],
                     expected_focus=(key == focus), value_pattern='multiline')
-                    for key, name in FIELDS]
+                    for key, name in fields]
                 record = dict(phase=phase, status='FAIL', targets=targets, rows=[])
                 report['provider_stages'].append(record)
                 remaining = min(15.0, deadline - monotonic())
@@ -207,8 +228,7 @@ def run(report, source_commit, timeout):
                               and value['value'].replace('\r\n', '\n') == target['expected_value'])
                 record['status'] = 'PASS'
 
-            observe('initial-source', 'text',
-                    'Source location loaded. Page-level resume saved. Use F1 for reader shortcuts.')
+            observe('initial-source', 'text', status_text['loaded'])
             reader.location.SetFocus()
             pump(lambda: wx.Window.FindFocus() == reader.location)
             press(wx.WXK_TAB)
@@ -226,7 +246,7 @@ def run(report, source_commit, timeout):
                   state.resume(workspace, book['edition']).index == 2)
             press(ord('L'), wx.MOD_CONTROL | wx.MOD_SHIFT)
             pump(lambda: not reader.busy and wx.Window.FindFocus() == reader.location)
-            observe('where-second-source', 'location', 'Current source location checked.')
+            observe('where-second-source', 'location', status_text['where'])
             check('source metadata retains ampersands and literal braces',
                   'Reader {literal} & AT&T — Джерело' in reader.location.GetValue()
                   and 'Author & literal' in reader.location.GetValue())
@@ -236,14 +256,21 @@ def run(report, source_commit, timeout):
             press(wx.WXK_PAGEUP, wx.MOD_CONTROL)
             pump(lambda: not reader.busy and wx.Window.FindFocus() == reader.status)
             check('boundary navigation reports the existing literal error',
-                  reader.status.GetValue() == 'Enter a reading position from 1 to 2.'
+                  reader.status.GetValue() == status_text['boundary']
                   and reader.controller.current.ordinal == 1)
-            observe('navigation-boundary-status', 'status', 'Enter a reading position from 1 to 2.')
+            observe('navigation-boundary-status', 'status', status_text['boundary'])
             close = next(child for child in reader.dialog.GetChildren()
                          if isinstance(child, wx.Button) and child.GetId() == wx.ID_CANCEL)
             press(wx.WXK_TAB)
             pump(lambda: wx.Window.FindFocus() == close)
             check('actual status Tab skips the label and disabled cancel control', True)
+            check('close control retains localized accessible name',
+                  close.GetName() == ('Закрити читач' if language == 'uk' else 'Close reader'))
+            check('cancel control retains localized accessible name',
+                  reader.cancel.GetName() == ('Скасувати операцію читання' if language == 'uk' else 'Cancel reader operation'))
+            check('Reader location identifies the logical segment in the selected locale',
+                  ('Сегмент 1 (без поділу на сторінки)' if language == 'uk'
+                   else 'Segment 1 (unpaginated)') in reader.location.GetValue())
             check('host unsaved note is unchanged', note.GetValue() == note_value)
             check('original source bytes are unchanged', originals == {
                 path.name: sha256(path.read_bytes()).hexdigest()
@@ -261,7 +288,7 @@ def run(report, source_commit, timeout):
                     report['last_reader_state'] = dict(
                         closed=reader.closed, busy=reader.busy,
                         ordinal=reader.controller.current.ordinal if reader.controller.current else None,
-                        values={key: getattr(reader, key).GetValue() for key, _ in FIELDS})
+                        values={key: getattr(reader, key).GetValue() for key, _ in fields})
                 reader.close()
                 reader.executor.shutdown(wait=True, cancel_futures=True)
                 reader.dialog.Destroy()
@@ -276,10 +303,11 @@ def main():
     parser.add_argument('--source-commit', required=True)
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--timeout', type=float, default=90)
+    parser.add_argument('--language', choices=('en', 'uk'), default='en')
     args = parser.parse_args()
     if not re.fullmatch(r'[0-9a-f]{40}', args.source_commit) or not 1 <= args.timeout <= 300:
         parser.error('Use an exact source commit and a timeout between 1 and 300 seconds.')
-    report = dict(status='FAIL', source_commit=args.source_commit, checks=[], provider_stages=[],
+    report = dict(status='FAIL', source_commit=args.source_commit, language=args.language, checks=[], provider_stages=[],
                   native_keyboard='wx.UIActionSimulator', physical_keyboard='NOT_RUN',
                   nvda='NOT_RUN', speech='NOT_RUN', installed_package='NOT_RUN',
                   value_normalization='CRLF to LF only; no trimming',
