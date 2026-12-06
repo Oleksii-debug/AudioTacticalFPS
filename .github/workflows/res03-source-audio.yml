@@ -42,6 +42,8 @@ on:
       - 'carr-library/src/carr_library/reader/reading_state.py'
       - 'carr-library/tests/audio/test_res03_publication_source_types.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
+      - 'carr-library/tests/audio/test_res03_subtitle_timing.py'
+      - 'carr-library/tests/audio/test_res03_srt_payload.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
       - 'carr-library/tests/audio/test_res04_completed_output_set.py'
@@ -95,6 +97,8 @@ on:
       - 'carr-library/src/carr_library/reader/reading_state.py'
       - 'carr-library/tests/audio/test_res03_publication_source_types.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
+      - 'carr-library/tests/audio/test_res03_subtitle_timing.py'
+      - 'carr-library/tests/audio/test_res03_srt_payload.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
       - 'carr-library/tests/audio/test_res04_completed_output_set.py'
@@ -331,6 +335,19 @@ jobs:
           counts = [suite.attrib for suite in suites.iter('testsuite')]
           assert sum(int(x.get('tests', '0')) for x in counts) >= 508, counts
           assert all(int(x.get('skipped', '0')) == 0 for x in counts), counts
+          PY
+      - name: Measured subtitle intervals and native literal payload boundaries
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_subtitle_timing.py --junitxml=res03-source-results/subtitle-timing.xml 2>&1 | tee res03-source-results/subtitle-timing.txt
+          python -m pytest -q tests/audio/test_res03_srt_payload.py --junitxml=res03-source-results/subtitle-payload.xml 2>&1 | tee res03-source-results/subtitle-payload.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          for name, minimum in [('subtitle-timing', 1013), ('subtitle-payload', 22)]:
+              suites = list(ET.parse(f'res03-source-results/{name}.xml').getroot().iter('testsuite'))
+              assert sum(int(x.get('tests', '0')) for x in suites) >= minimum, (name, suites)
+              assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), (name, suites)
           PY
       - name: Measured marker projection and retained completion
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
