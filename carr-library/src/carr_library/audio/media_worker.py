@@ -327,6 +327,35 @@ def preflight_vorbis_choices(choices, selected=None, *, cancelled):
     check(cancelled)
 
 
+def _check_riff_wave_data_extent(stream, end, byteorder, *, cancelled):
+    """Check the first finite WAVE data extent without decoding its payload.
+
+    The generic converter also admits non-PCM WAV, so the strict Studio PCM
+    parser cannot be required here. Unknown streaming data sizes retain the
+    existing decoder policy. A final odd-byte payload need not have padding.
+    """
+    stream.seek(12)
+    for _ in range(1024):
+        check(cancelled)
+        if stream.tell() == end:
+            return  # No data chunk: leave format admission to the decoder.
+        if end - stream.tell() < 8:
+            raise AudioError('Local audio worker failed: truncated WAVE chunk header.')
+        header = stream.read(8)
+        if len(header) != 8:
+            raise AudioError('Local audio worker failed: truncated WAVE chunk header.')
+        name, size = header[:4], int.from_bytes(header[4:], byteorder)
+        if name == b'data' and size in (0, 0xffffffff):
+            return
+        payload_end = stream.tell() + size
+        if payload_end > end:
+            raise AudioError('Local audio worker failed: declared WAVE chunk is truncated.')
+        if name == b'data':
+            return
+        stream.seek(payload_end + (size & 1))
+    raise AudioError('Local audio worker failed: too many WAVE chunks before audio data.')
+
+
 def check_declared_extent(stream, container, *, cancelled=lambda: False):
     """Reject truncated declared RIFF/RF64/AVI/AIFF/ASF; return native FLAC extent.
 
@@ -384,6 +413,10 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
                 declared = value
         if declared is not None and declared + 8 > total:
             raise AudioError('Local audio worker failed: declared media container is truncated.')
+        if (declared is not None and container == 'wav' and head[:4] in (b'RIFF', b'RIFX')
+                and head[8:12] == b'WAVE'):
+            _check_riff_wave_data_extent(stream, declared + 8,
+                'little' if head[:4] == b'RIFF' else 'big', cancelled=cancelled)
     finally:
         stream.seek(position)
 
