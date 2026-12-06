@@ -1,0 +1,240 @@
+diff --git a/carr-library/src/carr_library/assistant/translation_state.py b/carr-library/src/carr_library/assistant/translation_state.py
+--- a/carr-library/src/carr_library/assistant/translation_state.py
++++ b/carr-library/src/carr_library/assistant/translation_state.py
+@@ -46,7 +46,8 @@
+ QWEN_IDENTIFIER_SCHEMAS = (QWEN_IDENTIFIER_SCHEMA, 'carr-translation-job/7')
+ QWEN_SCHEMA = 'carr-translation-job/8'
+ QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, *QWEN_IDENTIFIER_SCHEMAS, QWEN_SCHEMA)
+-HYMT_SCHEMAS = (HYMT_SCHEMA, 'carr-translation-job/7')
++HYMT_SENTENCE_SCHEMA = 'carr-translation-job/9'
++HYMT_SCHEMAS = (HYMT_SCHEMA, 'carr-translation-job/7', HYMT_SENTENCE_SCHEMA)
+ # Keep the published compatibility name; both Hy versions remain readable.
+ HYMT_LEGACY_SCHEMA = 'carr-translation-job/6'
+ HYMT_MODEL = 'hy-mt3-7b-q8_0-llama-cpu-1'
+@@ -155,7 +156,7 @@
+                                    boundaries=boundaries, cancelled=cancelled)
+ 
+ 
+-def _hymt_split_text(value):
++def _hymt_split_text(value, *, sentence_boundary=None):
+     """Keep the published Hy UTF-8 boundaries and boundary whitespace literal."""
+     text(value, 'selected translation text', maximum=MAX_SOURCE_CHARACTERS, empty=True)
+     if not value:
+@@ -174,8 +175,10 @@
+             end += 1
+         if not whitespace:
+             if end < len(value):
+-                boundary = max((index for index in range(start + (end - start) // 2, end)
+-                                if value[index].isspace()), default=-1)
++                boundary = sentence_boundary(value, start, end) if sentence_boundary else None
++                if boundary is None:
++                    boundary = max((index for index in range(start + (end - start) // 2, end)
++                                    if value[index].isspace()), default=-1)
+                 if boundary > start:
+                     end = boundary
+             while end > start and value[end - 1].isspace():
+@@ -185,7 +188,43 @@
+     return tuple(parts)
+ 
+ 
++_HYMT_SENTENCE_END = re.compile(r'[.!?…][»”’"\')\]]*(?=\s)')
++_HYMT_SENTENCE_ABBR = re.compile(r'(?:\b(?:Mr|Mrs|Ms|Dr|Prof|St|No|vs|etc|e\.g|i\.e|Fig|Eq|Vol|pp|Rev|Inc|Ltd|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|т\.д|т\.п|ім|вул|проф|р|м|рис|табл|ст|напр|див|обл|тис|млн|грн|ред|акад|доц|ін)|\b[^\W\d_])\.$', re.IGNORECASE)
++_HYMT_SENTENCE_OPENERS = '«“‘"\'(['
++
++
++def _hymt_sentence_end(value, start, end):
++    sample = value[start:min(len(value), end+1)]
++    candidates = []
++    for match in _HYMT_SENTENCE_END.finditer(sample):
++        boundary = start + match.end()
++        if boundary > end or boundary < start+(end-start)//2:
++            continue
++        prefix = sample[:match.end()].rstrip('»”’"\')]')
++        if prefix.endswith('.') and _HYMT_SENTENCE_ABBR.search(prefix):
++            continue
++        # A punctuation mark followed by a lowercase reporting clause or
++        # a dialogue dash/comma is not positive evidence of a sentence seam.
++        # Look past whitespace even when it crosses the 512-byte window.
++        # Bound the lookahead; no full-tail slicing or quadratic scans.
++        following = value[boundary:boundary+64].lstrip()
++        following = following.lstrip(_HYMT_SENTENCE_OPENERS).lstrip()
++        if not following or not following[0].isupper():
++            continue
++        candidates.append(boundary)
++    return candidates[-1] if candidates else None
++
++
++
++def _hymt_sentence_split_text(value):
++    return _hymt_split_text(value, sentence_boundary=_hymt_sentence_end)
++
++
+ def profile_splitter(provider, model=None, *, schema=None):
++    if schema == HYMT_SENTENCE_SCHEMA:
++        if provider != LOCAL_TRANSLATION_PROVIDER or model != HYMT_MODEL:
++            raise ValueError('The selected Hy sentence checkpoint must bind its exact local model.')
++        return _hymt_sentence_split_text
+     if provider == LOCAL_TRANSLATION_PROVIDER and model == HYMT_MODEL:
+         if schema not in (None, *HYMT_SCHEMAS):
+             raise ValueError('The selected Hy-MT3 checkpoint version is not supported.')
+@@ -220,7 +259,7 @@
+     if value.get('schema') in HYMT_SCHEMAS and provider != QWEN_TRANSLATION_PROVIDER:
+         if provider != LOCAL_TRANSLATION_PROVIDER or profile.get('model') != HYMT_MODEL:
+             raise ValueError('The selected Hy checkpoint must bind its exact local model.')
+-        return _hymt_split_text
++        return profile_splitter(provider, profile.get('model'), schema=value.get('schema'))
+     # Do not pass a historical local model to profile_splitter: a /4 Hy job
+     # retains the original generic partition alongside the later Hy policies.
+     return profile_splitter(provider, schema=value.get('schema'))
+@@ -258,8 +297,8 @@
+     if type(value) is not dict:
+         raise ValueError('Invalid typed translation checkpoint.')
+     advanced = is_advanced_job(value)
+-    local = value.get('schema') in (LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA)
+-    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA)
++    local = value.get('schema') in (LOCAL_SCHEMA, *QWEN_SCHEMAS, *HYMT_SCHEMAS)
++    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, *HYMT_SCHEMAS)
+     keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
+             'profile', 'title', 'source_text', 'source_sha256', 'source_language',
+             'target_language', 'language_catalog_sha256', 'approval', 'allocations',
+@@ -268,7 +307,7 @@
+         keys.add('glossary')
+     if structured:
+         keys.add('structure')
+-    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA)
++    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, *HYMT_SCHEMAS)
+             or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
+             or (identity is not None and value['id'] != identity)):
+         raise ValueError('Invalid typed translation checkpoint.')
+@@ -562,7 +601,7 @@
+         value = validate_state_document(path.name, raw)
+         if cancelled():
+             raise InterruptedError('Translation snapshot cancelled.')
+-        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, HYMT_SCHEMA):
++        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS, *HYMT_SCHEMAS):
+             validate_historical_sources(db, value['structure'], cancelled=cancelled)
+     if cancelled():
+         raise InterruptedError('Translation snapshot cancelled.')
+diff --git a/carr-library/tests/loopback/test_translation_local_adapter.py b/carr-library/tests/loopback/test_translation_local_adapter.py
+--- a/carr-library/tests/loopback/test_translation_local_adapter.py
++++ b/carr-library/tests/loopback/test_translation_local_adapter.py
+@@ -757,3 +757,119 @@
+     html.write_text(raw.replace(old, new, 1), encoding='utf-8')
+     with pytest.raises(RuntimeError, match='Current structured HTML'):
+         probe.verify_export_details(folder, job, parts, split_section)
++
++# The experimental writer is confined to this test. Production stays on /6.
++@pytest.mark.parametrize('local', [True], indirect=True)
++@pytest.mark.parametrize('source,target,paragraph', [
++    ('en', 'uk', 'The archive keeps all of the original pages, citations and named sources. '),
++    ('uk', 'en', 'Архів зберігає всі оригінальні сторінки, цитати та імена авторів. '),
++])
++def test_experimental_hymt_sentence_schema_preserves_old_jobs_and_reopens(
++        local, tmp_path, monkeypatch, source, target, paragraph):
++    from carr_library.assistant import translation as writer
++    from carr_library.assistant import translation_state as state
++    from carr_library.library_backup import create_backup, restore_backup, verify_backup
++    selected = select_hymt(local)
++    service = local.service
++    original = (paragraph * 12).strip() + '\r\n\r\n```text\r\nKEEP_LITERAL_42\r\n```\r\n'
++    document = capture_text(original, markdown=True)
++    old_approval = translation_approval(selected, original, source, target, 0, structure=document)
++    old_id = service.submit(selected, original, source, target, approval=old_approval, structure=document)
++    old_bytes = service.jobs.path(old_id).read_bytes()
++    old = service.jobs.load(old_id)
++    assert old['schema'] == 'carr-translation-job/6'
++    old_parts, old_mask = state.job_parts(old)
++    assert state.profile_splitter(selected.provider, selected.model) is state._hymt_split_text
++
++    def experimental_splitter(provider, model=None, *, schema=None):
++        if provider == selected.provider and model == selected.model and schema is None:
++            schema = state.HYMT_SENTENCE_SCHEMA
++        return state.profile_splitter(provider, model, schema=schema)
++
++    with monkeypatch.context() as experiment:
++        experiment.setattr(writer, 'profile_splitter', experimental_splitter)
++        experiment.setattr(writer, 'HYMT_SCHEMA', state.HYMT_SENTENCE_SCHEMA)
++        preview = service.preview(selected, original, source, target, structure=document)
++        permit = translation_approval(selected, original, source, target, 0, structure=document)
++        identity = service.submit(selected, original, source, target, approval=permit, structure=document)
++        queued_permit = translation_approval(selected, original, source, target, 0, structure=document)
++        queued = service.submit(selected, original, source, target, approval=queued_permit, structure=document)
++    job = service.jobs.load(identity)
++    parts, mask = state.job_parts(job)
++    requests = [part for part, send in zip(parts, mask) if send]
++    assert job['schema'] == 'carr-translation-job/9'
++    assert (parts, mask) != (old_parts, old_mask)
++    assert old_approval.request_hashes != permit.request_hashes
++    assert ''.join(parts) == original
++    assert preview['calls'] == permit.max_calls == len(requests) >= 2
++    assert all(0 < len(part.encode('utf-8')) <= 512 and part == part.strip() for part in requests)
++    assert 'KEEP_LITERAL_42' not in ''.join(requests)
++    assert job['allocations'] == [0 if send else None for send in mask]
++    before = service.jobs.path(identity).read_bytes()
++    for damage in ('historical-label', 'approval', 'model', 'reservation'):
++        broken = deepcopy(job)
++        if damage == 'historical-label':
++            broken['schema'] = 'carr-translation-job/6'
++        elif damage == 'approval':
++            broken['approval']['request_hashes'][0] = '0' * 64
++        elif damage == 'model':
++            broken['profile']['model'] = 'declared-synthetic-models'
++        else:
++            broken['allocations'][mask.index(True)] = 1
++        with pytest.raises(ValueError):
++            validate_translation_job(broken)
++    mislabeled_old = deepcopy(old)
++    mislabeled_old['schema'] = state.HYMT_SENTENCE_SCHEMA
++    with pytest.raises(ValueError):
++        validate_translation_job(mislabeled_old)
++    assert service.jobs.path(identity).read_bytes() == before
++    assert not any(call[0] == 'POST' for call in local.state.calls)
++    stop = Event()
++    def progress(*args):
++        if any(call[0] == 'POST' for call in local.state.calls):
++            stop.set()
++    assert service.resume(identity, cancelled=stop.is_set, progress=progress)['status'] == 'paused'
++    accepted = deepcopy(service.jobs.load(identity)['receipts'])
++    assert sum(row['operation_id'] is not None for row in accepted) == 1
++    reopened = TranslationService(service.root, gateway=service.gateway, profiles=service.profiles)
++    assert reopened.resume(identity)['status'] == 'complete'
++    complete = reopened.jobs.load(identity)
++    assert complete['receipts'][:len(accepted)] == accepted
++    assert [row[2]['q'] for row in local.state.calls if row[0] == 'POST'] == requests
++    assert all(row['estimate_micros'] == 0 for row in service.gateway.ledger.report(identity))
++    assert reopened.resume(identity)['status'] == 'complete'
++    assert [row[2]['q'] for row in local.state.calls if row[0] == 'POST'] == requests
++    assert service.jobs.path(old_id).read_bytes() == old_bytes
++    output = tmp_path / 'candidate-export'
++    exported = reopened.export(identity, output)
++    assert (output / 'original.txt').read_bytes() == original.encode('utf-8')
++    for name, digest in exported['files'].items():
++        assert sha256((output / name).read_bytes()).hexdigest() == digest
++    backup = tmp_path / 'candidate-backup'
++    checksum = create_backup(local.app, backup)
++    verify_backup(backup, checksum)
++    restored_root = tmp_path / 'restored'
++    restore_backup(backup, restored_root, checksum)
++    assert not (restored_root / 'api-connections.json').exists()
++    assert not (restored_root / 'api-operations.sqlite').exists()
++    restored = TranslationService(restored_root)
++    assert restored.jobs.load(identity) == complete
++    assert restored.jobs.load(old_id) == old
++    restored_output = tmp_path / 'restored-export'
++    restored.export(identity, restored_output)
++    assert {p.name: p.read_bytes() for p in restored_output.iterdir()} == {
++        p.name: p.read_bytes() for p in output.iterdir()}
++    with pytest.raises(PermissionError, match='moved/restored'):
++        restored.resume(queued)
++    assert [row[2]['q'] for row in local.state.calls if row[0] == 'POST'] == requests
++
++
++@pytest.mark.parametrize('provider,model', [
++    ('libretranslate-local', 'wrong-model'),
++    ('qwen-local', 'hy-mt3-7b-q8_0-llama-cpu-1'),
++    ('google-translation-v2', 'hy-mt3-7b-q8_0-llama-cpu-1'),
++])
++def test_experimental_hymt_sentence_schema_is_not_generic(provider, model):
++    from carr_library.assistant import translation_state as state
++    with pytest.raises(ValueError, match='exact local model'):
++        state.profile_splitter(provider, model, schema=state.HYMT_SENTENCE_SCHEMA)
