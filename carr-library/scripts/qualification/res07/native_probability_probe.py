@@ -38,6 +38,8 @@ FEO072_WINDOWS_MS = ((26750, 27110), (28370, 28740))
 MAX_FRAMES = 4096
 MAX_SEGMENTS = 4096
 SAMPLE_COUNT = 480000
+# The pinned V3 getter widens float window_stride (0.01f) * integer factor 1.
+NATIVE_FRAME_SECONDS = C.c_float(.01).value
 RAW_NAME = "frame-probabilities.f32le"
 CAPTURE_FILES = (RAW_NAME, "frame-probabilities.json", "native-segments.json",
                  "hypothesis.rttm", "segmentation-stages.json")
@@ -140,8 +142,10 @@ def capture(api, model_path, samples, profile, retain_raw):
             raise RuntimeError("Native create returned no model handle.")
         speakers = api.nemo_speech_diar_num_speakers(model)
         cadence = api.nemo_speech_diar_seconds_per_frame(model)
-        if speakers != 8 or not math.isclose(cadence, .01, rel_tol=0, abs_tol=1e-12):
-            raise ValueError("Observed model capacity/cadence differs from admitted V3 metadata.")
+        if speakers != 8 or cadence != NATIVE_FRAME_SECONDS:
+            raise ValueError("Observed model capacity/cadence differs from admitted V3 metadata: "
+                f"speakers={speakers!r}, seconds_per_frame={cadence!r}; "
+                f"required 8 and {NATIVE_FRAME_SECONDS!r}.")
         _call(api, "diar_stream_open", model, C.byref(stream))
         if not stream.value:
             raise RuntimeError("Native stream_open returned no stream handle.")
@@ -217,7 +221,7 @@ def segmentation_stages(metadata, raw, native_segments):
     count, channels, dt = (metadata["frame_count"], metadata["observed_num_speakers"],
                            metadata["observed_seconds_per_frame"])
     if (metadata["frame_probs_start"] != 0 or channels != 8 or not 0 < count <= MAX_FRAMES
-            or not math.isclose(dt, .01, rel_tol=0, abs_tol=1e-12)
+            or dt != NATIVE_FRAME_SECONDS
             or len(raw) != count * channels * 4
             or hashlib.sha256(raw).hexdigest() != metadata["raw_sha256"]):
         raise ValueError("Raw probability identity or geometry differs.")
@@ -249,10 +253,9 @@ def segmentation_stages(metadata, raw, native_segments):
         dropped = [(start, end) for start, end in merged if end - start < .511]
         reproduced.extend(dict(start=start, end=end, speaker=channel + 1) for start, end in kept)
         windows = []
-        tick_ns = round(dt * 1_000_000_000)
         for start_ms, end_ms in FEO072_WINDOWS_MS:
-            frames = [f for f in range(count) if f * tick_ns < end_ms * 1_000_000
-                      and (f + 1) * tick_ns > start_ms * 1_000_000]
+            frames = [f for f in range(count) if f * dt < end_ms / 1000
+                      and (f + 1) * dt > start_ms / 1000]
             observed = [probs[f] for f in frames]
             windows.append(dict(reference_window_ms=[start_ms, end_ms], frame_indices=frames,
                 maximum=max(observed) if observed else None,

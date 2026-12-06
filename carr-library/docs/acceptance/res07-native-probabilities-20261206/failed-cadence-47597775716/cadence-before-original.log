@@ -1,0 +1,17 @@
+test_full_single_push_finish_raw_publication_precedes_segments_and_cleanup (test_native_probability_probe.NativeProbabilityContracts.test_full_single_push_finish_raw_publication_precedes_segments_and_cleanup) ... ERROR
+
+======================================================================
+ERROR: test_full_single_push_finish_raw_publication_precedes_segments_and_cleanup (test_native_probability_probe.NativeProbabilityContracts.test_full_single_push_finish_raw_publication_precedes_segments_and_cleanup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/agent/res07-probability-5df-preparation/carr-library/scripts/qualification/res07/test_native_probability_probe.py", line 165, in test_full_single_push_finish_raw_publication_precedes_segments_and_cleanup
+    metadata, raw, segments = subject.capture(native, "fixed.gguf", self.samples, "default", retain)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agent/res07-probability-5df-preparation/carr-library/scripts/qualification/res07/native_probability_probe.py", line 144, in capture
+    raise ValueError("Observed model capacity/cadence differs from admitted V3 metadata.")
+ValueError: Observed model capacity/cadence differs from admitted V3 metadata.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.006s
+
+FAILED (errors=1)

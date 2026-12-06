@@ -30,8 +30,8 @@ class FakeNative:
     """Writes real ctypes output buffers; faults are before/after ownership."""
     def __init__(self, failure=None):
         self.events, self.failure, self.config = [], failure, None
-        self.speakers, self.cadence, self.start, self.frames = 8, .01, 0, 3000
-        self.segments = [dict(start=.771, end=2.079, speaker=1)]
+        self.speakers, self.cadence, self.start, self.frames = 8, C.c_float(.01).value, 0, 3000
+        self.segments = [dict(start=.7709999776482582, end=2.0789999552965166, speaker=1)]
         self.values = [0.] * (3000 * 8)
         for frame in range(100, 200):
             self.values[frame * 8] = .9
@@ -122,7 +122,7 @@ def trace(changes):
         for frame in range(start, end):
             values[frame * 8 + channel] = value
     raw = struct.pack("<24000f", *values)
-    return dict(frame_count=3000, observed_num_speakers=8, observed_seconds_per_frame=.01,
+    return dict(frame_count=3000, observed_num_speakers=8, observed_seconds_per_frame=C.c_float(.01).value,
                 frame_probs_start=0, raw_sha256=hashlib.sha256(raw).hexdigest()), raw
 
 
@@ -167,11 +167,14 @@ class NativeProbabilityContracts(unittest.TestCase):
         self.assertEqual(native.events, ["create", "open", "push", "finish", "probabilities",
                                        "publish_raw", "segments_count", "segments_fill", "close", "destroy"])
         self.assertEqual(metadata["frames_before_finish"], 2112)
+        self.assertEqual(metadata["observed_seconds_per_frame"], C.c_float(.01).value)
+        self.assertNotEqual(metadata["observed_seconds_per_frame"], .01)
         self.assertEqual((metadata["frame_probs_start"], metadata["frame_count"]), (0, 3000))
         self.assertEqual(len(raw), 96000)
         self.assertEqual(struct.unpack_from("<8f", raw, 100 * 8 * 4), (C.c_float(.9).value, 0., 0., 0., 0., 0., 0., 0.))
         self.assertEqual(retained[0][1], raw)
         self.assertEqual(segments, native.segments)
+        self.assertTrue(subject.segmentation_stages(metadata, raw, segments)["native_defaults_reproduced"])
 
     def test_each_native_status_failure_preserves_cause_and_owned_cleanup_order(self):
         for failure in ("create", "open", "push", "finish", "probabilities", "segments_count", "segments_fill"):
@@ -207,7 +210,8 @@ class NativeProbabilityContracts(unittest.TestCase):
         self.assertIn("Native cleanup also failed: OSError", stop.__notes__)
 
     def test_wrong_grid_capacity_probability_and_null_handles_fail_closed(self):
-        for field, value in (("speakers", 7), ("cadence", float("nan")), ("start", 1),
+        for field, value in (("speakers", 7), ("cadence", float("nan")), ("cadence", .01),
+                             ("cadence", .08), ("start", 1),
                              ("frames", 0), ("frames", 1 << 34), ("null_model", True),
                              ("null_stream", True), ("changed_count", True)):
             with self.subTest(field=field, value=value):
@@ -235,12 +239,13 @@ class NativeProbabilityContracts(unittest.TestCase):
 
     def test_reference_short_turn_is_not_automatically_dropped_before_padding(self):
         metadata, raw = trace([(7, 2675, 2711, .9)])
-        result = subject.segmentation_stages(metadata, raw, [dict(start=26.521, end=27.189, speaker=8)])
+        result = subject.segmentation_stages(metadata, raw,
+            [dict(start=26.520999402090908, end=27.18899939404428, speaker=8)])
         row = result["channels"][7]
         self.assertEqual(row["hysteresis_frame_intervals"], [[2675, 2711]])
         self.assertEqual(row["dropped_seconds"], [])
-        self.assertEqual(row["windows"][0]["frame_indices"], list(range(2675, 2711)))
-        self.assertEqual(row["windows"][1]["frame_indices"], list(range(2837, 2874)))
+        self.assertEqual(row["windows"][0]["frame_indices"], list(range(2675, 2712)))
+        self.assertEqual(row["windows"][1]["frame_indices"], list(range(2837, 2875)))
         self.assertEqual(row["windows"][0]["frames_above_default_onset"], 36)
         self.assertEqual(len(result["channels"]), 8)
         self.assertEqual(result["speaker_identity_inference"], "NOT_PERFORMED")
@@ -259,7 +264,8 @@ class NativeProbabilityContracts(unittest.TestCase):
 
     def test_padding_and_merge_precede_minimum_duration_filter(self):
         metadata, raw = trace([(3, 100, 110, .9), (3, 150, 160, .9)])
-        result = subject.segmentation_stages(metadata, raw, [dict(start=.771, end=1.679, speaker=4)])
+        result = subject.segmentation_stages(metadata, raw,
+            [dict(start=.7709999776482582, end=1.678999964237213, speaker=4)])
         row = result["channels"][3]
         self.assertEqual(len(row["padded_seconds"]), 2)
         self.assertTrue(all(end - start < .511 for start, end in row["padded_seconds"]))
@@ -269,9 +275,10 @@ class NativeProbabilityContracts(unittest.TestCase):
     def test_frame_zero_clamp_and_active_tail_keep_actual_end(self):
         metadata, raw = trace([(1, 0, 100, .9), (5, 2950, 3000, .9)])
         result = subject.segmentation_stages(metadata, raw,
-            [dict(start=0., end=1.079, speaker=2), dict(start=29.271, end=30., speaker=6)])
+            [dict(start=0., end=1.0789999776482582, speaker=2),
+             dict(start=29.270999340623618, end=29.999999329447746, speaker=6)])
         self.assertEqual(result["channels"][1]["padded_seconds"][0][0], 0.)
-        self.assertEqual(result["channels"][5]["padded_seconds"][0][1], 30.)
+        self.assertEqual(result["channels"][5]["padded_seconds"][0][1], 29.999999329447746)
 
     def test_replay_refuses_changed_native_segments_or_raw_identity(self):
         metadata, raw = trace([(0, 100, 200, .9)])
@@ -279,6 +286,8 @@ class NativeProbabilityContracts(unittest.TestCase):
             subject.segmentation_stages(metadata, raw, [dict(start=.771, end=2.079, speaker=2)])
         with self.assertRaisesRegex(ValueError, "identity or geometry"):
             subject.segmentation_stages(metadata, raw[:-4], [])
+        with self.assertRaisesRegex(ValueError, "identity or geometry"):
+            subject.segmentation_stages(dict(metadata, observed_seconds_per_frame=.01), raw, [])
 
     def test_retained_cli_controls_are_original_two_first_crop_bytes(self):
         self.assertEqual(set(subject.CLI_CONTROLS), {"default", "model-card-offline"})
