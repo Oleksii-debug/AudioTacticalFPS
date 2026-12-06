@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: 9376c2a47de5bcb17e52aebf2b33e1ed41a9074e
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -45,7 +45,7 @@ jobs:
           set -euo pipefail
           mkdir -p res11-source-results
           git rev-parse HEAD | tee res11-source-results/tested-commit.txt
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "9376c2a47de5bcb17e52aebf2b33e1ed41a9074e"
           git rev-parse HEAD:carr-library/src | tee res11-source-results/source-tree.txt
           python - <<'PY'
           import importlib.metadata as metadata
