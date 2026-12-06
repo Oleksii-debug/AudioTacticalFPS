@@ -4,7 +4,19 @@ import re
 
 import pytest
 from carr_library.ui import advanced_search as ui
-from probe_advanced_query_builder import fake_wx
+import importlib.util
+from pathlib import Path
+import sys
+
+_probe_spec = importlib.util.spec_from_file_location(
+    f"{__name__}._query_builder_probe",
+    Path(__file__).with_name("probe_advanced_query_builder.py"),
+)
+assert _probe_spec is not None and _probe_spec.loader is not None
+_probe_module = importlib.util.module_from_spec(_probe_spec)
+sys.modules[_probe_spec.name] = _probe_module
+_probe_spec.loader.exec_module(_probe_module)
+fake_wx = _probe_module.fake_wx
 
 
 def form(language):
