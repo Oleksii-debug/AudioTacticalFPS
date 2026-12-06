@@ -12,6 +12,9 @@ from carr_library.transcription_quality import review_recognized_words, review_r
 from carr_library.transcription_timing import review_cue_timing, review_speaker_timing
 
 SCHEMA = 'res07-observation-v1'
+SELECTED_SCHEMA = 'res07-selected-video-observation-v1'
+SELECTED_AUDIO_FIELDS = ('audio_stream_index', 'decoded_pcm_s16le_sha256',
+                         'decoded_sample_rate_hz', 'decoded_channels', 'decoded_pcm_frames')
 FIELDS = {'schema', 'role', 'origin', 'media_sha256', 'duration_ms', 'text', 'cues', 'speakers'}
 MAX_ANNOTATION = 16 * 1024**2
 MAX_MEDIA = 32 * 1024**3
@@ -125,7 +128,7 @@ def decode_qualification_json(raw, *, object_pairs_hook, parse_constant, cancell
     return row
 
 
-def annotation(path, role, media_hash, cancelled):
+def annotation(path, role, media_hash, cancelled, *, selected_audio=None):
     digest, data = read_bound(path, MAX_ANNOTATION, cancelled, retain=True)
 
     def unique(pairs):
@@ -143,11 +146,19 @@ def annotation(path, role, media_hash, cancelled):
                                     parse_constant=reject_constant, cancelled=cancelled)
     origins = {'reference': ('independent_review', 'synthetic_control'),
                'hypothesis': ('observed_output', 'synthetic_control')}
-    if (type(row) is not dict or set(row) != FIELDS or row['schema'] != SCHEMA
+    fields = FIELDS if selected_audio is None else FIELDS | {'selected_audio'}
+    schema = SCHEMA if selected_audio is None else SELECTED_SCHEMA
+    if (type(row) is not dict or set(row) != fields or row['schema'] != schema
             or row['role'] != role or row['origin'] not in origins[role]):
         raise ValueError('Invalid annotation schema, role or origin.')
     if row['media_sha256'] != media_hash:
         raise ValueError('Annotation refers to different media bytes.')
+    if selected_audio is not None:
+        actual = row['selected_audio']
+        if (type(actual) is not dict or set(actual) != set(SELECTED_AUDIO_FIELDS)
+                or any(type(actual[key]) is not type(selected_audio[key])
+                       or actual[key] != selected_audio[key] for key in SELECTED_AUDIO_FIELDS)):
+            raise ValueError('Annotation refers to different selected audio.')
     duration = row['duration_ms']
     if type(duration) is not int or not 1 <= duration <= 7 * 86400 * 1000:
         raise ValueError('Invalid annotation duration in milliseconds.')
@@ -167,7 +178,7 @@ def _input_snapshot(path):
 
 
 def score(media, reference, hypothesis, *, cancelled=lambda: False, speaker_diagnostics=False,
-          include_cer=False):
+          include_cer=False, _selected_audio=None):
     # Hashes bind the evaluated bytes; metadata also rejects replacement by an
     # identical copy or edits restored before the final digest check.
     paths = (media, reference, hypothesis)
@@ -176,8 +187,10 @@ def score(media, reference, hypothesis, *, cancelled=lambda: False, speaker_diag
         check(cancelled)
         snapshots.append(_input_snapshot(path))
     media_hash, _ = read_bound(media, MAX_MEDIA, cancelled)
-    ref_hash, ref = annotation(reference, 'reference', media_hash, cancelled)
-    hyp_hash, hyp = annotation(hypothesis, 'hypothesis', media_hash, cancelled)
+    ref_hash, ref = annotation(reference, 'reference', media_hash, cancelled,
+                               **({} if _selected_audio is None else {'selected_audio': _selected_audio}))
+    hyp_hash, hyp = annotation(hypothesis, 'hypothesis', media_hash, cancelled,
+                               **({} if _selected_audio is None else {'selected_audio': _selected_audio}))
     duration = ref['duration_ms']
     if duration != hyp['duration_ms']:
         raise ValueError('Annotation durations differ.')
