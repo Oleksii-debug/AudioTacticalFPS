@@ -34,3 +34,25 @@ jobs:
           git rev-parse HEAD
           test "$(git rev-parse HEAD:carr-library/src/carr_library/ui/citation_styles_dialog.py)" = "eeacb068c47016c774c94dfdda64888d5a4794ae"
           python -B -m pytest -vv -s -rs tests/ui/probe_native_citation_lifetime.py
+  encoding-regression:
+    strategy:
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: be30fb3cf66f740a7ff1f08dd4851d08a42b5a7d
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest==9.0.2
+      - run: |
+          git rev-parse HEAD
+          python -B -m pytest -vv -s -rs tests/ui/test_res13_provider_encoding.py --noconftest
