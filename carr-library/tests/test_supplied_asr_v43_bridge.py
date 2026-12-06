@@ -172,3 +172,85 @@ def test_supplied_vtt_independent_gate_before_receipt(tmp_path, start, end, vtt,
     assert bridge.selected_outputs(worker, supplied, [item], settings, {target.name: [0]}, tmp_path) == {
         base.with_suffix('.json'): ([0], sha256(raw).hexdigest()),
     }
+
+
+@pytest.mark.parametrize('text', [
+    '', '\n',
+    '1\n00:00:00,000 --> 00:00:00,001\nПривіт world\n',
+    '1\n00:00:00,000 --> 00:00:01,000\n00:00:00,000 --> 00:00:00,000\n',
+    '1\n99:59:59,999 --> 100:00:00,000\nHi\n',
+    '1\n00:00:00,000 --> 00:00:01,000\nOne\n\n2\n00:00:00,500 --> 00:00:02,000\nTwo\n',
+])
+def test_supplied_srt_accepts_positive_serialized_cues(text):
+    bridge.verify_srt_cue_durations(text, lambda: None)
+
+
+@pytest.mark.parametrize('text', [
+    '1\n00:00:00,000 --> 00:00:00,000\nПривіт\n',
+    '1\n00:00:01,000 --> 00:00:00,999\nHi\n',
+    '1\n00:00:00,000 --> 00:00:00,001\nOne\n\n2\n00:00:02,000 --> 00:00:02,000\nTwo\n',
+    '1\n', '1\n\n', '1\nnot a time\n',
+    '1\n00:00:60,000 --> 00:01:01,000\nInvalid\n',
+    '00:00:00,000 --> 00:00:00,001\nMissing index\n',
+])
+def test_supplied_srt_rejects_bad_serialized_cues(text):
+    with pytest.raises(ValueError, match='SubRip'):
+        bridge.verify_srt_cue_durations(text, lambda: None)
+
+
+def test_supplied_srt_checks_cancellation_while_reading_cues():
+    calls = 0
+
+    def check_active():
+        nonlocal calls
+        calls += 1
+        if calls == 3:
+            raise InterruptedError('cancelled')
+
+    text = '1\n00:00:00,000 --> 00:00:01,000\nWord\n\n' * 100
+    with pytest.raises(InterruptedError, match='cancelled'):
+        bridge.verify_srt_cue_durations(text, check_active)
+    assert calls == 3
+
+
+@pytest.mark.parametrize('start,end,srt,valid', [
+    (0.0, 0.0, '00:00:00,000 --> 00:00:00,000', False),
+    (0.0001, 0.0002, '00:00:00,000 --> 00:00:00,000', False),
+    (0.0, 0.001, '00:00:00,000 --> 00:00:00,001', True),
+])
+@pytest.mark.parametrize('newline', ['\n', '\r\n'])
+def test_supplied_srt_independent_gate_before_receipt(tmp_path, start, end, srt, valid, newline):
+    target = tmp_path / 'results' / 'input-0001'
+    target.mkdir(parents=True)
+    meta_path, base = tmp_path / 'cache.json', target / 'sample'
+    item = {'path': str(tmp_path / 'source.wav'), 'relative': 'source.wav', 'group': target.name}
+    settings = {'language': 'uk', 'output_mode': 'separate', 'include_headers': False,
+                'output_txt': False, 'output_json': True, 'output_srt': True, 'output_vtt': False}
+    meta = {'source': item['path'], 'relative': item['relative'], 'group': item['group'],
+            'settings': settings, 'selected_language': 'uk', 'detected_language': 'uk',
+            'v43_attempt': 'original', 'v43_attempt_no': 1, 'text': 'Тест.',
+            'segments': [{'start': start, 'end': end, 'text': 'Тест.'}], 'duration': 2}
+    worker = SimpleNamespace(meta_path=lambda _: meta_path, output_base=lambda _: base, results_dir=target.parent)
+    rendered = f'1\n{srt}\nТест.\n'
+    supplied = {'normalize_text': str.strip, 'segments_to_srt': lambda _: rendered}
+    raw = json.dumps(meta).encode('utf-8')
+    meta_path.write_bytes(raw)
+    base.with_suffix('.json').write_bytes(raw)
+    srt_path = base.with_suffix('.srt')
+    srt_path.write_bytes(rendered.replace('\n', newline).encode('utf-8'))
+    if valid:
+        outputs = bridge.selected_outputs(worker, supplied, [item], settings, {target.name: [0]}, tmp_path)
+        assert outputs[srt_path] == ([0], sha256(srt_path.read_bytes()).hexdigest())
+    else:
+        with pytest.raises(ValueError, match='nonpositive serialized duration'):
+            bridge.selected_outputs(worker, supplied, [item], settings, {target.name: [0]}, tmp_path)
+    assert meta_path.read_bytes() == raw
+    assert srt_path.read_bytes() == rendered.replace('\n', newline).encode('utf-8')
+    # The same retained timing metadata remains admissible without SRT.
+    settings['output_srt'] = False
+    raw = json.dumps(meta).encode('utf-8')
+    meta_path.write_bytes(raw)
+    base.with_suffix('.json').write_bytes(raw)
+    assert bridge.selected_outputs(worker, supplied, [item], settings, {target.name: [0]}, tmp_path) == {
+        base.with_suffix('.json'): ([0], sha256(raw).hexdigest()),
+    }
