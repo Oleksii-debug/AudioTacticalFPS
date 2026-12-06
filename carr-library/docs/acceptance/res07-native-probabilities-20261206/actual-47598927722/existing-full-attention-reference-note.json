@@ -1,0 +1,102 @@
+{
+  "schema": "res07-existing-full-attention-reference-note/1",
+  "status": "DERIVED_FROM_EXISTING_PUBLISHED_EVIDENCE",
+  "audit": {
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/7f4d4b3e2b6008e68c6b81621ddbc3af052e2c55/carr-library/docs/acceptance/res07-holdout-20261204/first-half-log-audit.json",
+    "git_blob": "b4cf85fd8f9e1159d9456d6f46baab88ee413789",
+    "basis": "Retained primary-job JSON report; its audit explicitly does not claim independent RTTM rescoring.",
+    "run_id": 47354549254,
+    "job_id": 145115490486,
+    "executed_source": "7ff1a5dc4d4399b7de5ce2769b5f9538a8ea0f3f",
+    "mode": "full-attention",
+    "segmentation_profile": "default",
+    "crop_ms": [
+      0,
+      30000
+    ],
+    "media_sha256": "40c586ddff506137b6c6d1e905e1c65c9b2ca45d0c0ca20bfa7949113c231c6d"
+  },
+  "observed_report": {
+    "hypothesis_speakers": 3,
+    "reference_speakers": 4,
+    "hypothesis_to_reference": {
+      "speaker_1": "MEE071",
+      "speaker_2": "FEO070",
+      "speaker_3": "MEE073"
+    },
+    "FEO072": {
+      "correct_ms": 0,
+      "reference_ms": 730,
+      "recall": 0,
+      "hypothesis_label": null
+    },
+    "error_speaker_ms": 4918,
+    "reference_speaker_ms": 21580,
+    "der": 0.2278962001853568,
+    "collar_ms": 0,
+    "overlap_scored": true,
+    "hypothesis_observation_json_sha256": "6cc269d4709913e161f7f1b38bfd38751f7634c98045fde6494e3484f5ee8dc7",
+    "acceptance": "NOT_CERTIFIED"
+  },
+  "reference_identity": {
+    "raw_rttm": {
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/4bfe6fe2881b7e01788c9fafd96b31705adaa6f2/carr-library/docs/acceptance/res07-model-card-geometry-20261206/actual-47594212053/original-readback/first-default/reference.rttm",
+      "git_blob": "4cde0c2844ba852b3cd20f5fd89af631f3b3473c",
+      "bytes": 550,
+      "sha256": "b85bb0ea3b80327216e47d6dde7a45bede2de0cf35e7fcb4b73e138f299c8ea0"
+    },
+    "scored_observation_json": {
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/4bfe6fe2881b7e01788c9fafd96b31705adaa6f2/carr-library/docs/acceptance/res07-model-card-geometry-20261206/actual-47594212053/original-readback/first-default/reference.observation.json",
+      "git_blob": "8b3a22c4074a5766059a8a753bdc05fa37092e78",
+      "bytes": 946,
+      "sha256": "4c22510d0c17c32f0bb7950e5b6bdce2fe1e31ff35a136e0a88f87f46a42ef8e"
+    },
+    "verification": "Both SHA256 values recomputed from returned Git text bytes; all eight intervals compared and identical.",
+    "hash_roles": "The audit reference_sha256 is the scored observation JSON, not the raw RTTM. Its hypothesis_sha256 likewise identifies hypothesis.observation.json, not hypothesis.rttm.",
+    "old_probe_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/7ff1a5dc4d4399b7de5ce2769b5f9538a8ea0f3f/carr-library/scripts/qualification/res07/native_diarization_probe.py",
+    "old_probe_git_blob": "224e40431f86c2e3d9a1b8eacc198dde9a82cc73"
+  },
+  "derived_window_result": {
+    "windows_ms": [
+      [
+        26750,
+        27110
+      ],
+      [
+        28370,
+        28740
+      ]
+    ],
+    "correctly_assigned_FEO072_ms": [
+      0,
+      0
+    ],
+    "reference_ms": [
+      360,
+      370
+    ],
+    "basis": "Logical consequence of the recorded global assignment and zero FEO072 total; not a new raw-RTTM rescore.",
+    "other_raw_hypothesis_channel_coverage": "NOT_OBSERVED_IN_THIS_REVIEW"
+  },
+  "existing_short_turn_diagnostic": {
+    "job_id": 145115490158,
+    "same_hypothesis_observation_sha256": true,
+    "FEO072_correct_ms": 0
+  },
+  "unread_original_hypothesis": {
+    "file": "hypothesis.rttm",
+    "artifact_id": 15852362345,
+    "artifact_name": "res07-native-diarization-7ff1a5dc4d4399b7de5ce2769b5f9538a8ea0f3f-full-attention-first-half",
+    "archive_bytes": 479010,
+    "archive_sha256": "021ec5529e1e08cf9668c048497d19776e061deb59aebdb13521263944640106",
+    "artifact_downloaded_for_this_review": false
+  },
+  "boundaries": {
+    "new_model_execution": false,
+    "new_artifact_capture": false,
+    "product_change": false,
+    "first_crop_der_percent": 22.78962001853568,
+    "historical_23_7314715_percent_attributed_to_this_crop": false,
+    "general_quality_acceptance": "NOT_CERTIFIED"
+  }
+}

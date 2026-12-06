@@ -1,92 +1,51 @@
-name: RES-07 fixed first-crop probability observation
+name: RES-07 inspect one original probability artifact
 
 on:
   push:
     branches: ['res07/fourth-speaker-probabilities-20261206-5df']
     paths:
       - '.github/workflows/res07-native-diarization.yml'
-      - 'carr-library/scripts/qualification/res07/native_probability_probe.py'
-      - 'carr-library/scripts/qualification/res07/test_native_probability_probe.py'
+      - 'carr-library/scripts/qualification/res07/inspect_native_probability_artifact.py'
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: res07-native-probabilities-${{ github.sha }}
+  group: res07-probability-artifact-inspection-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
-  public-native-probabilities:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/res07/fourth-speaker-probabilities-20261206-5df'
-    runs-on: windows-2022
-    timeout-minutes: 20
-    defaults:
-      run:
-        shell: pwsh
-        working-directory: carr-library
-    env:
-      RES07_SOURCE_SHA: ${{ github.sha }}
-      PYTHONUTF8: '1'
-      DO_NOT_TRACK: '1'
-      HF_HUB_DISABLE_TELEMETRY: '1'
+  inspect-original-probabilities:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/res07/fourth-speaker-probabilities-20261206-5df' && github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.11'
-      - name: Verify the exact source and synthetic ABI, ownership and replay contracts
-        run: |
-          $actual = git rev-parse HEAD
-          if ($actual -ne $env:RES07_SOURCE_SHA) { throw 'Checkout identity mismatch' }
-          python -B -m unittest discover -s scripts/qualification/res07 -p test_native_probability_probe.py -v
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Prepare the same pinned runtime and model with exactly two first-crop copies
-        id: prepare
-        run: |
-          $work = Join-Path $env:RUNNER_TEMP 'res07-probability-work'
-          $evidence = Join-Path $env:RUNNER_TEMP 'res07-probability-evidence'
-          $output = python -B scripts/qualification/res07/native_probability_probe.py prepare `
-            --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $prepared = ($output -join [Environment]::NewLine) | ConvertFrom-Json
-          if ($prepared.manifest_sha256 -notmatch '^[0-9a-f]{64}$') { throw 'Missing prepared identity' }
-          if ($prepared.native_case_count -ne 2) { throw 'Require exactly two first-crop cases' }
-          $actualPython = (python -I -c "import sys; print(sys.executable)").Trim()
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if ($prepared.python_executable -ne $actualPython) { throw 'Python child image changed' }
-          "manifest_sha256=$($prepared.manifest_sha256)" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8
-          "python_executable=$actualPython" | Add-Content -Path $env:GITHUB_OUTPUT -Encoding utf8
-      - name: Observe two serial C ABI traces with the actual Python image blocked outbound
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /carr-library/scripts/qualification/res07/native_probability_probe.py
+            /carr-library/scripts/qualification/res07/inspect_native_probability_artifact.py
+            /carr-library/docs/acceptance/res07-model-card-geometry-20261206/actual-47594212053/verify_geometry_rttm.py
+            /carr-library/docs/acceptance/res07-model-card-geometry-20261206/actual-47594212053/original-readback/first-default/
+            /carr-library/docs/acceptance/res07-model-card-geometry-20261206/actual-47594212053/original-readback/first-model-card/
+      - name: Materialize and inspect only the exact successful original
+        shell: bash
         env:
-          RES07_MANIFEST_SHA: ${{ steps.prepare.outputs.manifest_sha256 }}
-          RES07_PYTHON_EXE: ${{ steps.prepare.outputs.python_executable }}
+          RES07_INSPECTION_TOKEN: ${{ github.token }}
+          PYTHONUTF8: '1'
         run: |
-          $work = Join-Path $env:RUNNER_TEMP 'res07-probability-work'
-          $evidence = Join-Path $env:RUNNER_TEMP 'res07-probability-evidence'
-          $rule = 'RES07-Native-' + [Guid]::NewGuid().ToString('N')
-          $created = $false
-          $exitCode = 1
-          try {
-            New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound `
-              -Action Block -Program $env:RES07_PYTHON_EXE -Profile Any -Enabled True `
-              -ErrorAction Stop | Out-Null
-            $created = $true
-            & $env:RES07_PYTHON_EXE -B scripts/qualification/res07/native_probability_probe.py qualify-comparison `
-              --work-dir $work --evidence-dir $evidence --source-commit $env:RES07_SOURCE_SHA `
-              --manifest-sha256 $env:RES07_MANIFEST_SHA --firewall-rule $rule
-            $exitCode = $LASTEXITCODE
-          } finally {
-            if ($created) { Remove-NetFirewallRule -Name $rule -ErrorAction Stop }
-          }
-          exit $exitCode
-      - name: Retain original probabilities, defaults, provenance, CLI controls and failures
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -I -B carr-library/scripts/qualification/res07/inspect_native_probability_artifact.py
+      - name: Retain derived inspection receipts, including any partial result
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res07-native-probabilities-${{ github.sha }}
-          path: ${{ runner.temp }}/res07-probability-evidence/
+          name: res07-probability-materialization-${{ github.sha }}
+          path: ${{ runner.temp }}/res07-probability-materialization/derived/
           if-no-files-found: warn
           retention-days: 14
