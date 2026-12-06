@@ -30,6 +30,18 @@ def profile(root, monkeypatch, *, component=None, bad=None, name=NAMES[0],
         entrypoints[entry] = hashlib.sha256(data).hexdigest()
     monkeypatch.setattr(music, '_ACESTEP_ENTRYPOINTS', entrypoints)
     selected_model = 'acestep-v15-' + variant
+    # Synthetic model code uses the same relative paths as the exact upstream
+    # copies. Patch only the fixed expected digest map, never the validator.
+    synthetic = b'synthetic selected checkpoint code'
+    code_digest = hashlib.sha256(synthetic).hexdigest()
+    variants = {v: {name: code_digest for name in names}
+                for v, names in music._ACESTEP_VARIANT_CODE.items()}
+    monkeypatch.setattr(music, '_ACESTEP_VARIANT_CODE', variants)
+    monkeypatch.setattr(music, '_ACESTEP_COMMON_CONFIG', code_digest)
+    payloads['packages/acestep/models/common/configuration_acestep_v15.py'] = synthetic
+    for code_name in variants[variant]:
+        payloads[f'packages/acestep/models/{variant}/{code_name}'] = synthetic
+        payloads[f'checkpoints/{selected_model}/{code_name}'] = synthetic
     if latent is not None:
         payloads[f'checkpoints/{selected_model}/silence_latent.pt'] = latent
     for selected in (*COMPONENTS[:2], selected_model):
@@ -427,3 +439,43 @@ def test_bpe_cancel_after_vocabulary_validation(tmp_path, monkeypatch):
         return calls >= 5
     with pytest.raises(InterruptedError, match='checkpoint preflight'):
         music._acestep_bpe_fallback(manifest, prefix, dict(manifest.files), cancelled)
+
+@pytest.mark.parametrize('variant', ['turbo', 'base', 'sft'])
+@pytest.mark.parametrize('case', ['missing-source', 'missing-copy', 'both-rehashed', 'missing-common', 'valid'])
+def test_exact_selected_checkpoint_code_before_score_ownership(tmp_path, monkeypatch, variant, case):
+    manifest = profile(tmp_path / 'model', monkeypatch, variant=variant)
+    selected = 'acestep-v15-' + variant
+    name = next(n for n in music._ACESTEP_VARIANT_CODE[variant] if n.startswith('modeling_'))
+    source = f'packages/acestep/models/{variant}/{name}'
+    copy = f'checkpoints/{selected}/{name}'
+    common = 'packages/acestep/models/common/configuration_acestep_v15.py'
+    changes = {
+        'missing-source': {source: None},
+        'missing-copy': {copy: None},
+        'both-rehashed': {source: b'changed code', copy: b'changed code'},
+        'missing-common': {common: None},
+        'valid': {},
+    }[case]
+    if changes:
+        manifest = _revise_inventory(manifest, changes)
+        with pytest.raises(music.ModelManifestError, match='reviewed model code'):
+            until_binary(tmp_path / 'score.wav', manifest, monkeypatch)
+    else:
+        with pytest.raises(_ReachedBinary):
+            until_binary(tmp_path / 'score.wav', manifest, monkeypatch)
+    assert not (tmp_path / 'score.music-work').exists()
+
+
+def test_checkpoint_code_mutation_after_inventory(tmp_path, monkeypatch):
+    manifest = profile(tmp_path / 'model', monkeypatch)
+    manifest.verify(require_complete=True)
+    name = 'checkpoints/acestep-v15-turbo/modeling_acestep_v15_turbo.py'
+    manifest.asset(name).write_bytes(b'changed after inventory')
+    with pytest.raises(music.ModelManifestError, match='changed after verification'):
+        music._acestep_checkpoint_code(manifest, COMPONENTS[2], lambda: False)
+
+
+def test_checkpoint_code_cancellation_before_access(tmp_path, monkeypatch):
+    manifest = profile(tmp_path / 'model', monkeypatch)
+    with pytest.raises(InterruptedError, match='checkpoint preflight cancelled'):
+        music._acestep_checkpoint_code(manifest, COMPONENTS[2], lambda: True)
