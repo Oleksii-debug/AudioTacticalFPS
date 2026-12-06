@@ -882,3 +882,52 @@ def test_res11_ris_note_aliases_preserve_physical_order(tags, newline):
     assert parsed[0][0]['notes'] == '\n\n'.join(notes)
     assert parsed[1][0]['notes'] == 'Separate'
     assert parsed[0][0]['abstract'] == ''
+
+
+@pytest.mark.parametrize('tags', [
+    ('UK', 'ZZ'), ('ZZ', 'UK', 'Z0'), ('UK', 'UK', 'Z9'), ('ZZ', 'UK', 'ZZ'),
+])
+@pytest.mark.parametrize('newline', ['\n', '\r\n', '\r'], ids=['lf', 'crlf', 'cr'])
+def test_res11_ris_reserved_unknown_tag_does_not_corrupt_parser(library, tags, newline):
+    lines = ['TY  - BOOK', 'TI  - Дослідження — Štúdia — Study', 'AU  - Šimko, Ján',
+             'A1  - Іваненко, Олена', 'ET  - Друге', 'SP  - iv', 'EP  - x',
+             'N1  - First', '      line', 'RN  - Друге',
+             *(f'{tag}  - PRIVATE-{i}' for i, tag in enumerate(tags)),
+             'L1  - PRIVATE-PATH', 'AB  - Before', '      UK  - literal',
+             '      ZZ  - literal', 'ER  -', 'TY  - JOUR', 'TI  - Second', 'ER  -', '']
+    data = newline.join(lines).encode()
+    existing = library.create(title='Existing local reference', notes='Unchanged')
+    preview = library.import_preview(data, format='ris')
+    first, second = preview.entries
+    fields = first.fields
+    assert fields['title'] == 'Дослідження — Štúdia — Study'
+    assert fields['authors'] == ('Šimko, Ján', 'Іваненко, Олена')
+    assert fields['edition'] == 'Друге'
+    assert fields['pages'] == 'iv-x'
+    assert fields['notes'] == 'First\nline\n\nДруге'
+    assert fields['abstract'] == 'Before\nUK  - literal\nZZ  - literal'
+    assert first.warnings == ('RIS fields not imported: ' + ', '.join(sorted(set(tags) | {'L1'})) + '.',
+                              'Attachment paths are ignored; no referenced file is opened.')
+    assert 'PRIVATE-' not in repr(first)
+    assert second.title == 'Second' and not second.warnings
+    assert library.list() == (existing,)
+    assert library.get(existing.id) == existing
+
+
+@pytest.mark.parametrize('tags', [('UK',), ('ZZ', 'Z0'), ('C1', 'L4')])
+def test_res11_ris_unsupported_tag_warning_stays_explicit(tags):
+    wire = '\n'.join(['TY  - BOOK', 'TI  - Control',
+                      *(tag + '  - hidden' for tag in tags), 'ER  -'])
+    [(fields, warnings)], _ = academic._parse_import(wire.encode(), 'ris')
+    assert fields['title'] == 'Control'
+    assert warnings[0] == 'RIS fields not imported: ' + ', '.join(sorted(tags)) + '.'
+    assert 'hidden' not in repr((fields, warnings))
+
+
+@pytest.mark.parametrize('wire', [
+    'UK  - outside\nTY  - BOOK\nTI  - Valid\nER  -',
+    'TY  - BOOK\nTI  - Valid\nUK  - unsupported\n      ambiguous\nER  -',
+])
+def test_res11_ris_unsupported_tag_does_not_bypass_framing(wire):
+    with pytest.raises(ValueError, match='outside a record|Malformed RIS'):
+        academic._parse_import(wire.encode(), 'ris')
