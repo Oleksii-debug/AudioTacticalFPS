@@ -678,6 +678,11 @@ def _parse_ris(text):
     if len(lines) > 100000 or any(len(line) > 100000 for line in lines):
         raise ValueError('RIS line or line-count limit exceeded.')
     active, prior, tags, tag_sets = False, None, set(), []
+    # Fold continuations once per field before invoking the pinned parser.
+    # Appending to the accumulated string for every physical line copies the
+    # whole prefix repeatedly (particularly costly for list-valued notes).
+    folded_lines, continuations = [], []
+    field_length = 0
     for number, line in enumerate(lines, 1):
         if not line.strip() and not active:
             continue
@@ -686,6 +691,11 @@ def _parse_ris(text):
         match = _RIS_TAG.fullmatch(line)
         if match is None:
             if active and prior in ('AB', 'N2', 'N1', 'RN'):
+                content = line[6:] if line.startswith('      ') else line
+                field_length += 1 + len(content)
+                if field_length > 100000:
+                    raise ValueError(f'RIS multiline field exceeds 100,000 characters on line {number}.')
+                continuations.append(content)
                 continue
             raise ValueError(f'Malformed RIS line {number}.')
         tag, value = match.groups()
@@ -705,31 +715,26 @@ def _parse_ris(text):
             raise ValueError(f'RIS field outside a record on line {number}.')
         else:
             tags.add(tag)
+        if continuations:
+            folded_lines[-1] += '\n' + '\n'.join(continuations)
+            continuations.clear()
+        folded_lines.append(line)
+        field_length = len(value)
         prior = tag
     if active or not tag_sets:
         raise ValueError('The RIS file contains an incomplete or empty reference batch.')
     class AcademicRisParser(RisParser):
         def parse_line(self, line):
-            match = _RIS_TAG.fullmatch(line)
-            if match:
-                tag, content = match.groups()
-                return tag, content or ''
-            return None, line[6:] if line.startswith('      ') else line
-
-        def _add_tag(self, record, tag, content, extend_multiline=False):
-            if extend_multiline:
-                name = self.mapping[tag]
-                previous = record[name]
-                if isinstance(previous, list):
-                    previous[-1] += '\n' + content
-                else:
-                    record[name] = previous + '\n' + content
-                return
-            super()._add_tag(record, tag, content)
+            header, separator, continuation = line.partition('\n')
+            match = _RIS_TAG.fullmatch(header)
+            if match is None:
+                raise ValueError('Invalid preflighted RIS field.')
+            tag, content = match.groups()
+            return tag, (content or '') + separator + continuation
 
     mapping = {**RisParser.DEFAULT_MAPPING, 'A1': 'authors'}
     records = AcademicRisParser(mapping=mapping, enforce_list_tags=False,
-        delimiter_tags_mapping={}, skip_unknown_tags=False).parse_lines(iter(lines))
+        delimiter_tags_mapping={}, skip_unknown_tags=False).parse_lines(iter(folded_lines))
     if len(records) != len(tag_sets):
         raise ValueError('RIS parser record count mismatch.')
     result = []
