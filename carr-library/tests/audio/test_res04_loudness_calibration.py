@@ -1,0 +1,80 @@
+"""Calibrated FFmpeg input measurements: channel energy and intersample peaks."""
+from array import array
+import hashlib
+import math
+import shutil
+import subprocess
+import sys
+import wave
+
+import pytest
+from carr_library.audio.loudness_measurement import parse_loudnorm_input
+
+
+def _measure(path, binary, rate, frames, channels, values):
+    sample_peak = max(abs(value) for value in values) / 32768
+    if sys.byteorder != 'little':
+        values.byteswap()
+    with wave.open(str(path), 'wb') as stream:
+        stream.setparams((channels, 2, rate, frames, 'NONE', 'PCM'))
+        stream.writeframes(values.tobytes())
+    with wave.open(str(path), 'rb') as stream:
+        assert (stream.getnframes(), stream.getframerate(), stream.getnchannels()) == (frames, rate, channels)
+    before = hashlib.sha256(path.read_bytes()).digest()
+    result = subprocess.run([binary, '-hide_banner', '-nostats', '-i', str(path),
+        '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
+        capture_output=True, text=True, check=True, timeout=30)
+    measured = parse_loudnorm_input(result.stderr)
+    assert hashlib.sha256(path.read_bytes()).digest() == before
+    return measured, 20 * math.log10(sample_peak)
+
+
+@pytest.fixture
+def binary():
+    value = shutil.which('ffmpeg')
+    if not value:
+        pytest.skip('Requires actual local FFmpeg.')
+    return value
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 24000, 44100, 48000, 96000])
+@pytest.mark.parametrize('layout', ['mono', 'dual', 'left', 'opposite'])
+def test_calibrated_channel_energy_and_gain(tmp_path, binary, rate, layout):
+    channels = 1 if layout == 'mono' else 2
+    active_channels = 2 if layout in ('dual', 'opposite') else 1
+    frames = rate * 3
+    readings = []
+    for amplitude in (4096, 8192):
+        values = array('h')
+        for i in range(frames):
+            value = round(amplitude * math.sin(2 * math.pi * 1000 * i / rate))
+            values.extend((value,) if channels == 1 else
+                          (value, value if layout == 'dual' else -value if layout == 'opposite' else 0))
+        measured, sample_peak = _measure(tmp_path / f'{amplitude}.wav', binary, rate, frames, channels, values)
+        peak = 20 * math.log10(amplitude / 32768)
+        # At 1 kHz, K weighting and the BS.1770 offset approximately cancel.
+        expected_lufs = peak + 10 * math.log10(active_channels / 2)
+        assert measured['integrated_lufs'] == pytest.approx(expected_lufs, abs=.30)
+        # Allow modest boundary overshoot in low-rate resampling.
+        assert measured['true_peak_dbfs'] == pytest.approx(peak, abs=.35)
+        assert measured['true_peak_dbfs'] >= sample_peak - .10
+        assert measured['loudness_range_lu'] == pytest.approx(0, abs=.10)
+        readings.append(measured)
+        print(rate, layout, amplitude, measured)
+    for field in ('integrated_lufs', 'true_peak_dbfs'):
+        assert readings[1][field] - readings[0][field] == pytest.approx(20 * math.log10(2), abs=.10)
+
+
+@pytest.mark.parametrize('rate', [16000, 24000, 44100, 48000, 96000])
+def test_true_peak_is_not_pcm_sample_peak(tmp_path, binary, rate):
+    # Fs/4 with a pi/4 phase has no sample at the continuous sine crest.
+    # A short linear edge ramp removes the abrupt-start overshoot ambiguity.
+    frames, amplitude = rate * 2, 8192
+    values = array('h', (round(amplitude * math.sin(math.pi * i / 2 + math.pi / 4)
+        * min(1, i / (rate * .05), (frames - 1 - i) / (rate * .05))) for i in range(frames)))
+    measured, sample_peak = _measure(tmp_path / 'intersample.wav', binary, rate, frames, 1, values)
+    assert sample_peak == pytest.approx(20 * math.log10(amplitude / 32768 / math.sqrt(2)), abs=.02)
+    assert measured['true_peak_dbfs'] == pytest.approx(20 * math.log10(amplitude / 32768), abs=.35)
+    assert measured['true_peak_dbfs'] - sample_peak > 2.5
+    assert measured['integrated_lufs'] is not None
+    print(rate, sample_peak, measured)
