@@ -335,7 +335,14 @@ class RejectExpectedFailures:
         self.selected = Counter()
         self.completed = Counter()
 
+    def pytest_configure(self, config):
+        if config.getoption('runxfail'):
+            self.seen = True
+            print('FAIL: --runxfail disables required XFAIL/XPASS detection', flush=True)
+
+    @pytest.hookimpl(trylast=True)
     def pytest_collection_finish(self, session):
+        self.pytest_configure(session.config)
         self.selected = Counter(item.nodeid for item in session.items)
         if any(count != 1 for count in self.selected.values()):
             self.seen = True
@@ -351,6 +358,14 @@ class RejectExpectedFailures:
     def pytest_collectreport(self, report):
         if report.failed or report.skipped:
             self.seen = True
+
+    def pytest_keyboard_interrupt(self, excinfo):
+        self.seen = True
+        print('FAIL: interrupted pytest session', flush=True)
+
+    def pytest_internalerror(self, excrepr, excinfo):
+        self.seen = True
+        print('FAIL: internal pytest error', flush=True)
 
     def pytest_deselected(self, items):
         if items and globals().get('REQUIRE_ALL_COLLECTED', False):
