@@ -705,6 +705,18 @@ def _music_profile(manifest, engine, cancelled=lambda: False):
         name = options.get('model_name')
         if not isinstance(name, str) or not re.fullmatch(r'acestep-v15-(turbo|base|sft)', name):
             raise ModelManifestError('Choose a reviewed ACE-Step 1.5 turbo, base or SFT checkpoint.')
+        # The pinned loader unconditionally loads this tensor from the selected
+        # DiT checkpoint. A verified inventory alone can omit a required file.
+        if cancelled():
+            raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+        latent_relative = f'checkpoints/{name}/silence_latent.pt'
+        if latent_relative not in dict(manifest.files):
+            raise ModelManifestError('ACE-Step checkpoint requires a listed silence_latent.pt artifact.')
+        latent = manifest.asset(latent_relative)
+        if not latent.is_file() or latent.stat().st_size == 0:
+            raise ModelManifestError('ACE-Step checkpoint requires a nonempty silence_latent.pt artifact.')
+        if cancelled():
+            raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
         for component in ('vae', 'Qwen3-Embedding-0.6B', name):
             _acestep_component_weights(manifest, component, cancelled)
         _number(options.get('chunk_seconds', 30), 10, 120, 'ACE-Step chunk seconds')
