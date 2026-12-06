@@ -57,6 +57,7 @@ def native(monkeypatch):
         ALL=0, EXPAND=0, TE_MULTILINE=0, TE_READONLY=0, LB_SINGLE=0,
         MessageBox=lambda message, title, *args: env.errors.append((message, title)))
     monkeypatch.setitem(sys.modules, 'wx', wx)
+    env.wx = wx
     env.parent = lambda lang: SimpleNamespace(GetParent=lambda: SimpleNamespace(ui_language=lang))
     return env
 
@@ -192,3 +193,54 @@ def test_time_confirmation_is_exact_and_single_settlement(native, lang, labels):
         assert len(dialog.ends) == 1
     native.script = script
     assert schedule.choose_time(native.parent(lang), {'text': 'unchanged'}, 'a'*64) == (datetime(2026, 12, 3, 7, tzinfo=timezone.utc), 86400)
+
+
+@pytest.mark.parametrize('lang', ['en', 'uk'])
+@pytest.mark.parametrize('kind', ['time', 'schedule'])
+def test_schedule_native_mnemonics_are_unique_and_spoken_names_clean(native, lang, kind):
+    import re
+    def script(dialog):
+        buttons = [control for control in dialog.controls if 'button' in control.bindings]
+        keys = [re.search(r'&([A-Za-z])', button.label).group(1).lower()
+                for button in buttons]
+        assert keys == (['s', 'c'] if kind == 'time' else ['a', 'd', 'c'])
+        assert all('&' not in button.name for button in buttons)
+        buttons[-1].emit()
+    native.script = script
+    if kind == 'time':
+        assert schedule.choose_time(native.parent(lang), {'text': 'original'}, 'a'*64) is None
+    else:
+        assert schedule.choose_schedule(native.parent(lang), [row('a')]) is None
+
+
+@pytest.mark.parametrize('lang,labels', [
+    ('en', ('Saved concrete schedules', 'Exact scheduled plan and permission scope')),
+    ('uk', ('Збережені конкретні розклади', 'Точний запланований план і область дозволів')),
+])
+def test_review_controls_have_preceding_native_labels(native, lang, labels):
+    def script(dialog):
+        for label in labels:
+            control = dialog.find(label)
+            index = dialog.controls.index(control)
+            assert index > 0
+            assert dialog.controls[index - 1].label == label
+        dialog.controls[-1].emit()
+    native.script = script
+    assert schedule.choose_schedule(native.parent(lang), [row('a')]) is None
+
+
+@pytest.mark.parametrize('kind', ['time', 'schedule'])
+@pytest.mark.parametrize('failure', ['StaticText', 'SetFocus'])
+def test_construction_failure_destroys_owned_dialog(native, monkeypatch, kind, failure):
+    def fail(*args, **kwargs):
+        raise RuntimeError('synthetic native setup failure')
+    if failure == 'StaticText':
+        monkeypatch.setattr(native.wx, 'StaticText', fail)
+    else:
+        monkeypatch.setattr(native.wx.TextCtrl, 'SetFocus', fail)
+    with pytest.raises(RuntimeError, match='synthetic native setup failure'):
+        if kind == 'time':
+            schedule.choose_time(native.parent('en'), {'text': 'original'}, 'a'*64)
+        else:
+            schedule.choose_schedule(native.parent('en'), [row('a')])
+    assert native.dialog.destroyed
