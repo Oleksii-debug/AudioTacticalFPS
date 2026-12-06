@@ -524,6 +524,19 @@ def _drawing_text(paragraph, budget):
     return ''.join(parts)
 
 
+def _visibility_flag(element, attribute, default):
+    """Read an XML Schema boolean without promoting hidden text to visible."""
+    value = element.get(attribute)
+    if value is None:
+        return default
+    value = value.strip(' \t\r\n')
+    if value in ('1', 'true'):
+        return True
+    if value in ('0', 'false'):
+        return False
+    raise ValueError('Document visibility flag is invalid.')
+
+
 def _pptx(archive, budget):
     primary = 'ppt/presentation.xml'
     _opc(archive, primary, budget)
@@ -546,14 +559,14 @@ def _pptx(archive, budget):
         slide = _member(archive, name, budget)
         if slide.tag != P + 'sld':
             raise ValueError('Presentation slide namespace is unsupported.')
-        if slide.get('show', '1') in ('0', 'false'):
+        if not _visibility_flag(slide, 'show', True):
             budget.warnings.add('hidden_slides_not_read')
             continue
         for element in slide.iter():
             budget.check()
             if element.tag == MC + 'AlternateContent' or element.tag == A + 'fld':
                 raise ValueError('Conditional or field presentation text requires review.')
-            if element.get('hidden') in ('1', 'true'):
+            if _visibility_flag(element, 'hidden', False):
                 raise ValueError('Hidden presentation shapes require review.')
         body = _one(_one(slide, P + 'cSld'), P + 'spTree')
         for pi, paragraph in enumerate(body.iter(A + 'p'), 1):
@@ -661,11 +674,11 @@ def _xlsx(archive, budget):
         if ws.find(X + 'conditionalFormatting') is not None:
             raise ValueError('Conditional spreadsheet formatting requires review.')
         defaults = ws.find(X + 'sheetFormatPr')
-        if defaults is not None and defaults.get('zeroHeight') in ('1', 'true'):
+        if defaults is not None and _visibility_flag(defaults, 'zeroHeight', False):
             raise ValueError('Default hidden spreadsheet rows require review.')
         hidden_cols = []
         for col in ws.findall(X + 'cols/' + X + 'col'):
-            if col.get('hidden') in ('1', 'true'):
+            if _visibility_flag(col, 'hidden', False):
                 lo, hi = _positive(col.get('min', ''), 16384), _positive(col.get('max', ''), 16384)
                 if lo > hi:
                     raise ValueError('Spreadsheet column range is invalid.')
@@ -679,7 +692,7 @@ def _xlsx(archive, budget):
             if ri <= previous_row:
                 raise ValueError('Spreadsheet row order is invalid.')
             previous_row = ri
-            if row.get('hidden') in ('1', 'true'):
+            if _visibility_flag(row, 'hidden', False):
                 budget.warnings.add('hidden_rows_not_read')
                 continue
             previous_col = 0
