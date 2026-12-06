@@ -1,0 +1,57 @@
+name: RES12 resource metadata descriptor qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-resource-metadata-890e5fa.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 890e5fa824e6ea3bd9ab4d22cd1d4384518607b3
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 890e5fa824e6ea3bd9ab4d22cd1d4384518607b3
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/_state.py)" = eb550c3b067f250043c12bfa45b2e5e475cfa741
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_resource_metadata_close.py)" = 946e96277b3af89a740b9ad8e051b6c5228741fd
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Metadata fallback and adjacent resource regressions
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/test_res12_resource_metadata_close.py
+          python -m pytest -ra -q tests/test_res12_resource_boundaries.py tests/test_res12_broker_io_cleanup.py tests/test_res12_native_validation_cleanup.py
+      - name: Original implementation negative control
+        run: |
+          set -euo pipefail
+          git show 957fd15dc21b732c0a56a41980ea15c6f03d85ed:carr-library/src/carr_library/operations/_state.py > src/carr_library/operations/_state.py
+          status=0
+          python -m pytest -ra -q tests/test_res12_resource_metadata_close.py --junitxml=negative.xml || status=$?
+          test "$status" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('negative.xml').getroot().findall('.//testcase')
+          assert len(cases) == 6, len(cases)
+          failed = {c.attrib['name'] for c in cases if c.find('failure') is not None}
+          expected = {'test_resource_metadata_descriptor_closes_once[' + s + ']' for s in ('stat', 'cancel', 'type', 'reparse')}
+          assert failed == expected, failed
+          assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          print('Baseline: four expected failures, two unchanged controls.')
+          PY
