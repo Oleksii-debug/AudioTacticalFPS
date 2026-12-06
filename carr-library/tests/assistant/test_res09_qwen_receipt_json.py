@@ -338,3 +338,56 @@ def test_disjoint_numeric_interpretations_rejected(source, target, original, tra
 def test_possible_equivalents_and_unparsed_forms_accepted(source, target, original, translated):
     assert admit(source, target, original, translated) == {
         'text': translated, 'detected_source': None}
+
+
+@pytest.mark.parametrize('source,target,original,translated', [
+    ('en', 'uk', 'Number 42', 'Номер 43'),
+    ('uk', 'en', 'Номер 42', 'Number 43'),
+    ('en', 'uk', 'No. 0042', 'Номер 42'),
+    ('uk', 'en', 'Номер 0042', 'No. 42'),
+    ('en', 'uk', '#42', '№43'),
+    ('uk', 'en', '№42', '#43'),
+    ('en', 'uk', '#0042', 'Номер 42'),
+    ('uk', 'en', '№0042', 'No. 42'),
+    ('en', 'uk', 'Number 42?', 'Номер 43?'),
+    ('uk', 'en', 'Номер 42!', 'Number 43!'),
+    ('en', 'uk', '#42.', '№43.'),
+    ('uk', 'en', '№42.', '#43.'),
+])
+def test_complete_numbered_label_cannot_change_exact_digits(source, target, original, translated):
+    with pytest.raises(ValueError, match='changed an exact numbered label'):
+        admit(source, target, original, translated)
+
+
+@pytest.mark.parametrize('source,target,original,translated', [
+    ('en', 'uk', 'Number 42', 'Номер 42'),
+    ('uk', 'en', 'Номер 42', 'No. 42'),
+    ('en', 'uk', 'No. 0042.', '№0042.'),
+    ('uk', 'en', 'Номер 0042.', '#0042.'),
+    ('en', 'uk', 'Number 42?', '№42?'),
+    ('uk', 'en', 'Номер 42!', '#42!'),
+    ('en', 'uk', '#42', '№42'),
+    ('uk', 'en', '№42', '#42'),
+    ('en', 'uk', '#0042', 'Номер 0042'),
+    ('uk', 'en', '№0042', 'Number 0042'),
+    ('en', 'uk', ' Number 42 ', 'номер 42'),
+    ('uk', 'en', 'номер 42', 'NUMBER 42'),
+    ('en', 'uk', 'Number forty-two', 'Номер сорок два'),
+    ('uk', 'en', 'Номер сорок два', 'Number forty-two'),
+    ('en', 'uk', 'Not number 42', 'Не номер 42'),
+    ('uk', 'en', 'Не номер 42', 'Not number 42'),
+])
+def test_complete_numbered_label_preserves_exact_and_nonnumeric_prose(source, target, original, translated):
+    assert admit(source, target, original, translated) == {
+        'text': translated, 'detected_source': None}
+
+
+@pytest.mark.parametrize('source,target,original,translated', [
+    ('en', 'uk', 'Not number 42.', '№42.'),
+    ('uk', 'en', 'Не номер 42.', '#42.'),
+    ('en', 'uk', 'Number 42?', '№42'),
+    ('uk', 'en', 'Номер 42?', '#42'),
+])
+def test_numbered_label_exception_does_not_remove_negation_or_question(source, target, original, translated):
+    with pytest.raises(ValueError, match='erased all source lexical content'):
+        admit(source, target, original, translated)
