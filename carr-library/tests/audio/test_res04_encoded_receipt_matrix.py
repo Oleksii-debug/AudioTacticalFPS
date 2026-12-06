@@ -185,3 +185,84 @@ def test_measured_copy_final_publication_boundary(tmp_path, monkeypatch, ffmpeg,
     assert fired
     assert record(master)['sha256'] == original_hash
     assert not list(tmp_path.glob('.peak-guard-*'))
+
+
+def make_intersample_peak_master(path):
+    """Quarter-rate signal: every PCM sample is legal, reconstructed peaks are not."""
+    samples = array('h', (sample for i in range(48000) for sample in (
+        (31000, 31000, -31000, -31000)[i % 4],
+        (30000, 30000, -30000, -30000)[i % 4])))
+    if sys.byteorder != 'little':
+        samples.byteswap()
+    pcm = samples.tobytes()
+    with wave.open(str(path), 'wb') as stream:
+        stream.setparams((2, 2, 48000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(pcm)
+    return pcm
+
+
+@pytest.mark.parametrize('format', FORMATS)
+def test_native_intersample_peak_correction(tmp_path, ffmpeg, format):
+    """Measure the actual uncorrected and corrected exports, not a mock peak."""
+    import subprocess
+    from carr_library.audio import ffmpeg as audio, peak_guard
+    from carr_library.audio.export_measurement import measure_encoded_output
+
+    master = tmp_path / 'master.wav'
+    pcm = make_intersample_peak_master(master)
+    original = sha256(master.read_bytes()).hexdigest()
+    reference = tmp_path / ('uncorrected.' + format)
+    audio.transcode(master, reference, ffmpeg=ffmpeg, format=format)
+    initial = measure_encoded_output(reference, format=format, ffmpeg=ffmpeg)
+    assert initial['true_peak_dbfs'] > 0
+    target = tmp_path / ('guarded.' + format)
+    report, decision = encode_peak_guard(master, target, ffmpeg=ffmpeg, format=format)
+    assert report == measure_encoded_output(target, format=format, ffmpeg=ffmpeg)
+    assert peak_guard.peak_guard_matches(decision, report)
+    assert decision['initial_true_peak_dbfs'] == initial['true_peak_dbfs']
+    assert report['sha256'] == sha256(target.read_bytes()).hexdigest()
+    if format in peak_guard.LOSSLESS:
+        assert decision['status'] == 'over_full_scale'
+        assert decision['attempts'] == 1 and decision['gain_db'] == 0
+        assert report['true_peak_dbfs'] == initial['true_peak_dbfs']
+        decoded = subprocess.run([str(ffmpeg), '-hide_banner', '-nostdin', '-v', 'error',
+            '-i', str(target), '-map', '0:a:0', '-c:a', 'pcm_s16le', '-f', 's16le', '-'],
+            check=True, capture_output=True, timeout=30).stdout
+        assert decoded == pcm
+    else:
+        assert decision['status'] == 'corrected'
+        assert 2 <= decision['attempts'] <= peak_guard.MAX_ATTEMPTS
+        assert -peak_guard.MAX_ATTENUATION_DB <= decision['gain_db'] < 0
+        assert report['true_peak_dbfs'] <= 0
+    assert sha256(master.read_bytes()).hexdigest() == original
+    assert not list(tmp_path.glob('.peak-guard-*'))
+    assert not list(tmp_path.glob('.encode-*'))
+    print(format, initial['true_peak_dbfs'], report['true_peak_dbfs'], decision['gain_db'], decision['attempts'])
+
+
+@pytest.mark.parametrize('format', tuple(value for value in FORMATS if value not in ('flac', 'aiff')))
+def test_native_intersample_peak_cancel_before_retry(tmp_path, monkeypatch, ffmpeg, format):
+    """Stop after a real overshoot measurement, before a correction is admitted."""
+    from carr_library.audio import jobs, peak_guard
+
+    master = tmp_path / 'master.wav'
+    make_intersample_peak_master(master)
+    original = sha256(master.read_bytes()).hexdigest()
+    target = tmp_path / ('guarded.' + format)
+    measure = peak_guard.measure_encoded_output
+    peaks = []
+
+    def measure_then_stop(*args, **kwargs):
+        report = measure(*args, **kwargs)
+        peaks.append(report['true_peak_dbfs'])
+        return report
+
+    monkeypatch.setattr(peak_guard, 'measure_encoded_output', measure_then_stop)
+    with pytest.raises(jobs.RenderCancelled):
+        encode_peak_guard(master, target, ffmpeg=ffmpeg, format=format,
+                          cancelled=lambda: bool(peaks))
+    assert len(peaks) == 1 and peaks[0] > 0
+    assert not target.exists()
+    assert not list(tmp_path.glob('.peak-guard-*'))
+    assert not list(tmp_path.glob('.encode-*'))
+    assert sha256(master.read_bytes()).hexdigest() == original
