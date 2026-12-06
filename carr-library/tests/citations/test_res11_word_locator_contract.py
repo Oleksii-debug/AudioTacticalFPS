@@ -177,3 +177,76 @@ def test_all_noncharacter_only_locators_cannot_establish_page_authority():
     for ch in _noncharacters():
         with pytest.raises(ValueError, match='no base character'):
             Locator('physical_page', 1, ch, True)
+
+
+@pytest.mark.parametrize('codec', ['legacy', 'version1'])
+def test_all_noncharacter_only_historical_snapshots_reopen_without_authority(codec):
+    import json
+    import sqlite3
+    from dataclasses import asdict
+    from carr_library.citations.anchors import Identity, Locator, Metadata, digest
+    from carr_library.citations.historical import historical_loader
+    from carr_library.research.span_snapshot import restore_span
+
+    identity = Identity('library', 'edition', 'a' * 64, 'revision')
+    metadata = Metadata('Author', 'Synthetic source', edition='1')
+    raw = 'Джерело: exact evidence. Dôkaz.'
+    for ch in _noncharacters():
+        # This is the exact canonical old wire shape; the former constructor
+        # admitted each of the 66 values. Do not silently rewrite the flag.
+        original_locator = dict(kind='physical_page', index=1, printed=ch, verified=True)
+        item = dict(identity=asdict(identity), locator=original_locator,
+                    raw_sha256=digest(raw), raw_length=len(raw),
+                    start=0, end=len(raw), quote=raw, metadata=asdict(metadata))
+        wire = item if codec == 'legacy' else dict(version=1, anchors=[item])
+        payload = json.dumps(wire, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+        checksum = digest(payload)
+        db = sqlite3.connect(':memory:')
+        try:
+            db.executescript('''
+                CREATE TABLE revision(workspace TEXT, edition TEXT, asset TEXT, id TEXT);
+                CREATE TABLE sealed(revision TEXT);
+                CREATE TABLE page(revision TEXT, ordinal INTEGER, physical INTEGER,
+                                  printed TEXT, verified INTEGER, raw TEXT, digest TEXT);
+            ''')
+            db.execute('INSERT INTO revision VALUES(?,?,?,?)',
+                       ('library', 'edition', 'a' * 64, 'revision'))
+            db.execute('INSERT INTO sealed VALUES(?)', ('revision',))
+            db.execute('INSERT INTO page VALUES(?,?,?,?,?,?,?)',
+                       ('revision', 1, 1, ch, 1, raw, digest(raw)))
+            db.commit()
+            db.execute('BEGIN')
+            before = tuple(db.iterdump())
+            reader = historical_loader(db, 'library',
+                lambda i, loc, sha: i == identity and asdict(loc) == original_locator
+                                     and sha == digest(raw))
+            context = restore_span('library', payload, checksum, reader,
+                lambda i, m: i == identity and m == metadata)
+            anchor = context.page(0).anchor
+            assert asdict(anchor) == item
+            assert anchor.locator.verified is True
+            assert not anchor.locator.has_verified_printed_label
+            assert anchor.locator.display() == 'PDF page 1 (printed page unverified)'
+            assert context.clipboard('library', 0, 'quote', reader) == raw
+            assert tuple(db.iterdump()) == before and digest(payload) == checksum
+            with pytest.raises(ValueError, match='no base character'):
+                Locator('physical_page', 1, ch, True)
+        finally:
+            db.close()
+
+
+@pytest.mark.parametrize('label', [' ', '\u0301', '\u200d', '\u2800', '\x00', '\u202e', '\ud800'])
+def test_historical_rehydration_does_not_weaken_preexisting_label_guards(label):
+    from carr_library.citations.anchors import Locator
+    with pytest.raises(ValueError):
+        Locator.from_persisted('physical_page', 1, label, True)
+
+
+def test_persisted_mixed_labels_keep_authority_and_original_wire():
+    from dataclasses import asdict
+    from carr_library.citations.anchors import Locator
+    for ch in _noncharacters():
+        loc = Locator.from_persisted('physical_page', 1, '12' + ch, True)
+        assert loc.has_verified_printed_label
+        assert loc == Locator('physical_page', 1, '12' + ch, True)
+        assert asdict(loc) == dict(kind='physical_page', index=1, printed='12' + ch, verified=True)
