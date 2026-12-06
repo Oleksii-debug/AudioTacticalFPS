@@ -60,10 +60,16 @@ jobs:
           $env:PYTHONPATH = (Join-Path $PWD 'src') + [IO.Path]::PathSeparator + $PWD.Path + [IO.Path]::PathSeparator + (Join-Path $PWD 'bootstrap')
           python -B ../.github/scripts/probe_res13_publication_lifetime_providers.py --output res13-publication-lifetime-results/providers.json 2>&1 | Tee-Object res13-publication-lifetime-results/providers.txt
           if ($LASTEXITCODE -ne 0) { throw 'Provider qualification failed' }
+      - name: Native owned window teardown and reopened dialog after injected setup faults
+        if: always() && steps.setup.outcome == 'success'
+        run: |
+          $env:PYTHONPATH = (Join-Path $PWD 'src') + [IO.Path]::PathSeparator + $PWD.Path + [IO.Path]::PathSeparator + (Join-Path $PWD 'bootstrap')
+          python -B ../.github/scripts/probe_res13_publication_lifetime_native.py --output res13-publication-lifetime-results/native-lifetime.json 2>&1 | Tee-Object res13-publication-lifetime-results/native-lifetime.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Native modal lifetime qualification failed' }
       - name: Retain evidence including failure
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-publication-lifetime-f2195dc
+          name: res13-publication-lifetime-f2195dc-native
           path: carr-library/res13-publication-lifetime-results/
           if-no-files-found: warn
