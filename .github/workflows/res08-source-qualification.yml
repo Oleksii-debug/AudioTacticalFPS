@@ -90,7 +90,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 15
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_stereo_stream_identity.py tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py tests/audio/test_res08_aiff_metadata.py tests/audio/test_media_conversion.py tests/audio/test_media_verification_coherence.py 2>&1 | Tee-Object res08-source-results/strict-converter.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_stereo_stream_identity.py tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py tests/audio/test_res08_aiff_metadata.py tests/audio/test_media_conversion.py tests/audio/test_media_verification_coherence.py tests/audio/test_res08_output_metadata.py tests/audio/test_res08_output_metadata_real.py tests/audio/test_res08_long_conversion.py 2>&1 | Tee-Object res08-source-results/strict-converter.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require structural media extent and truncated-source contracts
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -258,6 +258,12 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py tests/audio/test_res08_starting_observer.py tests/test_res08_worker_frames.py tests/audio/test_bounded_seek.py tests/audio/test_res08_repeat_arming.py tests/audio/test_res08_frame_navigation.py tests/audio/test_res08_player_state_commit.py tests/audio/test_res08_configuration_validation.py tests/ui/test_res08_selected_command.py 2>&1 | tee res08-linux-results/strict-frame-matrix.txt
+      - name: Require received player, prepared PCM, metadata and long media publication
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_player.py tests/audio/test_playback_processing.py tests/audio/test_res08_output_metadata.py tests/audio/test_res08_output_metadata_real.py tests/audio/test_res08_long_conversion.py 2>&1 | tee res08-linux-results/strict-received-long.txt
       - name: Require actual AIFF metadata and PCM reopening on Linux
         if: ${{ !cancelled() }}
         run: |
