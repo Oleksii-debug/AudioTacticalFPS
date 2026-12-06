@@ -1299,6 +1299,18 @@ def procedural_resume_admission(output, *, duration, mood='calm', tempo=90, seed
             or state['settings'].get('frames') != frames
             or state['settings'].get('sample_rate') != 48000):
         return 0, ()
+    recorded = state['settings']
+    if (recorded.get('mood') != mood or recorded.get('tempo') != tempo
+            or recorded.get('gain') != gain or recorded.get('seed') != seed
+            or recorded.get('direction') != (asdict(direction) if direction else None)):
+        return 0, ()
+    try:
+        recorded_hash = hashlib.sha256(json.dumps(recorded, sort_keys=True, separators=(',', ':'),
+                                                 allow_nan=False).encode('utf-8')).hexdigest()
+    except (ValueError, TypeError):
+        return 0, ()
+    if recorded_hash != state.get('settings_sha256'):
+        return 0, ()
     span = 4 * _bar_frame_span(48000, tempo, direction)
     credit, chunks = 0, []
     for key, record in state['chunks'].items():
