@@ -737,8 +737,11 @@ def _parse_ris(text):
             tag, content = match.groups()
             return tag, (content or '') + separator + continuation
 
-    mapping = {**RisParser.DEFAULT_MAPPING, 'A1': 'authors'}
+    # N1 and RN are both imported into one notes field. Map them before
+    # parsing so interleaved notes retain the source order, not tag order.
+    mapping = {**RisParser.DEFAULT_MAPPING, 'A1': 'authors', 'RN': 'notes'}
     records = AcademicRisParser(mapping=mapping, enforce_list_tags=False,
+        list_tags=[*RisParser.DEFAULT_LIST_TAGS, 'RN'],
         delimiter_tags_mapping={}, skip_unknown_tags=False).parse_lines(iter(folded_lines))
     if len(records) != len(tag_sets):
         raise ValueError('RIS parser record count mismatch.')
@@ -787,7 +790,7 @@ def _parse_ris(text):
                 volume=_one(record, 'volume'),
                 issue=_one(record, 'number'), pages=pages, doi=_one(record, 'doi'), isbn=isbn,
                 url=urls[0] if urls else '', abstract=_one(record, 'abstract', 'notes_abstract'),
-                notes='\n\n'.join(_values(record, 'notes', 'research_notes')),
+                notes='\n\n'.join(_values(record, 'notes')),
                 tags=tuple(dict.fromkeys(_values(record, 'keywords')))), warnings))
         except (ValueError, UnicodeError) as exc:
             raise ValueError(f'RIS reference {number}: {exc}') from exc
