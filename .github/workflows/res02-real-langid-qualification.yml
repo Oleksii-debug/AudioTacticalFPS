@@ -1,0 +1,32 @@
+name: RES-02 real pinned LangID qualification
+on:
+  push:
+    branches:
+      - qualification/res02-langid-runtime-20261206
+permissions:
+  contents: read
+jobs:
+  real-langid:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Attest product source and install pinned optional test dependencies
+        shell: pwsh
+        run: |
+          git rev-parse HEAD
+          $actual = git rev-parse HEAD:carr-library/src/carr_library/reader/language_routing.py
+          if ($actual -ne '69f77a827b3c65b0c6b75e2122cf16a2cf52fe5e') { throw 'Unexpected production source' }
+          python -m pip install --no-deps langid==1.1.6 numpy==2.3.5
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run real model from product source without network calls
+        shell: pwsh
+        env:
+          PYTHONUTF8: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python -B carr-library/scripts/res02_langid_real_probe.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
