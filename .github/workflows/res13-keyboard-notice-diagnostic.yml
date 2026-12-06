@@ -1,0 +1,67 @@
+name: RES-13 keyboard notice locale diagnostic
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res13-keyboard-notice-diagnostic.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res13/keyboard-notice-locale-ci-38ec1a9'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install source-only dependencies and verify product identity
+        run: |
+          set -euo pipefail
+          git diff --exit-code 6026ffbcad94a115249ad297be87cd5e788bd03a HEAD -- .
+          python -c "import tomllib, subprocess, sys; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*(p['optional-dependencies']['desktop'] if sys.platform == 'win32' else [])])"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then python -c "import wx; print(wx.version())"; fi
+      - name: Reproduce untranslated notices and validate corrected source
+        run: |
+          set -euo pipefail
+          mkdir -p res13-keyboard-notice-results
+          target=src/carr_library/ui/keyboard_settings.py
+          git show 38ec1a9ecf82a8ad742c62d0ea19277f5232cc2b:carr-library/$target > "$target"
+          set +e
+          python -B -m pytest -q -rs --junitxml=res13-keyboard-notice-results/baseline.xml tests/ui/test_res13_keyboard_notice_locale.py -k 'not unknown_notices' > res13-keyboard-notice-results/baseline.log 2>&1
+          rc=$?
+          set -e
+          cat res13-keyboard-notice-results/baseline.log
+          git restore -- "$target"
+          test "$rc" = 1
+          python -c "import xml.etree.ElementTree as E; cases=E.parse('res13-keyboard-notice-results/baseline.xml').findall('.//testcase'); assert len(cases)==5 and all(c.find('failure') is not None and 'AssertionError' in c.find('failure').text for c in cases)"
+          git diff --exit-code 6026ffbcad94a115249ad297be87cd5e788bd03a HEAD -- .
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            python -B -m pytest -q -rs --junitxml=res13-keyboard-notice-results/candidate.xml tests/ui/test_res13_keyboard_notice_locale.py tests/ui/test_keyboard_labels.py 2>&1 | tee res13-keyboard-notice-results/candidate.log
+          else
+            python -B -m pytest -q -rs --junitxml=res13-keyboard-notice-results/candidate.xml tests/ui/test_res13_keyboard_notice_locale.py tests/ui/test_keyboard_labels.py -k 'not native_ukrainian' 2>&1 | tee res13-keyboard-notice-results/candidate.log
+          fi
+          python -c "import os, xml.etree.ElementTree as E; cases=E.parse('res13-keyboard-notice-results/candidate.xml').findall('.//testcase'); assert len(cases)==(29 if os.environ['RUNNER_OS']=='Windows' else 28) and not any(c.find('failure') is not None or c.find('error') is not None or c.find('skipped') is not None for c in cases)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res13-keyboard-notice-${{ matrix.os }}
+          path: carr-library/res13-keyboard-notice-results/
