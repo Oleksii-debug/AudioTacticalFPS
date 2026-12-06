@@ -1,4 +1,4 @@
-$installedStepDeadlineMs = [DateTimeOffset]::UtcNow.AddMinutes(60).ToUnixTimeMilliseconds()
+$installedStepDeadlineMs = [DateTimeOffset]::UtcNow.AddMinutes(75).ToUnixTimeMilliseconds()
 $bundleWork = Join-Path $env:RUNNER_TEMP 'carr-bundle-ci'
 $wheelhouse = Join-Path $bundleWork 'wheelhouse'
 $applicationWheels = Join-Path $bundleWork 'application'

@@ -537,3 +537,28 @@ def test_parent_admits_only_request_bound_https_receipt(status, start, size, off
     else:
         with pytest.raises(TrustError):
             _validate_transfer_receipt(reply, **kwargs)
+
+
+@pytest.mark.parametrize('endpoint', [
+    'https://bücher.example/updates/',
+    'https://приклад.example/',
+    'https://ｅxample.invalid/',
+    'https://example。invalid/',
+])
+def test_non_ascii_endpoint_rejected_before_cache_creation(tmp_path, endpoint):
+    repository = Repository(tmp_path / 'repo')
+    cache = tmp_path / 'cache'
+    with pytest.raises(TrustError, match='Invalid configured HTTPS repository'):
+        HttpsRepositoryClient(cache, repository.policy(), endpoint=endpoint)
+    assert not cache.exists()
+
+
+@pytest.mark.parametrize('endpoint, expected', [
+    ('https://xn--bcher-kva.example/updates/', ('xn--bcher-kva.example', 443, '/updates/')),
+    ('https://127.0.0.1:8443/updates/', ('127.0.0.1', 8443, '/updates/')),
+    ('https://EXAMPLE.invalid/', ('example.invalid', 443, '/')),
+])
+def test_explicit_ascii_endpoint_remains_supported(endpoint, expected):
+    from carr_library.security.update_http_worker import _endpoint
+
+    assert _endpoint(endpoint) == expected

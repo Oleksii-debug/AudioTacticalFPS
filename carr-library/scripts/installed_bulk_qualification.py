@@ -27,8 +27,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CLEANUP_RESERVE_SECONDS = 60
 # Exact original Windows collection; source/installed execution remains required.
 EXPECTED_PYTHON_FILES = 489
-EXPECTED_CASES = {'A': 7332, 'B': 153}
-EXPECTED_TOTAL = 7485
+EXPECTED_CASES = {'A': 7332, 'B': 173}
+EXPECTED_TOTAL = 7505
 MAX_TEXT_BYTES = 16 * 1024 * 1024
 WORKER_B = (
     'tests/audio/test_media_conversion.py',
@@ -320,7 +320,7 @@ def remaining_deadline(deadline_ms, *, wall_now=None, monotonic_now=None):
     monotonic_now = time.monotonic() if monotonic_now is None else monotonic_now
     require(type(deadline_ms) is int, 'The step deadline must be integer UTC milliseconds.')
     remaining = deadline_ms / 1000 - wall_now
-    require(math.isfinite(remaining) and CLEANUP_RESERVE_SECONDS < remaining <= 3600,
+    require(math.isfinite(remaining) and CLEANUP_RESERVE_SECONDS < remaining <= 4500,
             'The original step deadline has no execution and cleanup time remaining.')
     return monotonic_now + remaining - CLEANUP_RESERVE_SECONDS, remaining
 

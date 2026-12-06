@@ -123,7 +123,7 @@ class SelectionAndResults(unittest.TestCase):
         deadline, remaining = M.remaining_deadline(4_000_000, wall_now=1_000, monotonic_now=50)
         self.assertEqual(remaining, 3000)
         self.assertEqual(deadline, 2990)
-        for stamp in (1_060_000, 1_059_999, 4_600_001):
+        for stamp in (1_060_000, 1_059_999, 5_500_001):
             with self.subTest(stamp=stamp), self.assertRaises(RuntimeError):
                 M.remaining_deadline(stamp, wall_now=1_000, monotonic_now=50)
 

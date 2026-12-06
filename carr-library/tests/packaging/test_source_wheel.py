@@ -306,7 +306,7 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
         environment = dict(os.environ, PIP_NO_INDEX='1', PYTHONNOUSERSITE='1')
         with (project / 'build.log').open('wb+') as log:
             result = subprocess.run(
-                [sys.executable, '-I', '-c',
+                [sys.executable, '-I', '-B', '-c',
                  'from setuptools.build_meta import build_sdist; build_sdist("dist")'],
                 cwd=project, env=environment, stdout=log, stderr=subprocess.STDOUT,
                 timeout=90, check=False,
@@ -342,7 +342,7 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
         # packages/data, even after egg-info has recorded the wider sdist tree.
         with (project / 'wheel-build.log').open('wb+') as log:
             result = subprocess.run(
-                [sys.executable, '-I', '-c',
+                [sys.executable, '-I', '-B', '-c',
                  'from setuptools.build_meta import build_wheel; build_wheel("wheels")'],
                 cwd=project, env=environment, stdout=log, stderr=subprocess.STDOUT,
                 timeout=90, check=False,

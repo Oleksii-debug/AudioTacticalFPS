@@ -24,8 +24,10 @@ from carr_library.security._files import TrustError, directory, file_info, json_
 
 
 def _endpoint(value):
+    # The worker transmits only ASCII URL spellings. International hostnames
+    # must be configured using their explicit DNS A-label (Punycode).
     if (type(value) is not str or not 1 <= len(value) <= 2048
-            or any(ord(c) < 33 or ord(c) == 127 or c in '\\%?#' for c in value)):
+            or any(ord(c) < 33 or ord(c) > 126 or c in '\\%?#' for c in value)):
         raise TrustError('Invalid configured HTTPS repository.')
     try:
         parsed = urlsplit(value)

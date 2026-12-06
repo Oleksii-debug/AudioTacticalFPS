@@ -27,7 +27,7 @@ jobs:
     name: Windows x64 / CPython 3.11 / integrated desktop
     runs-on: windows-2022
     # Preserve all source, optional-component and installed/native acceptance gates.
-    timeout-minutes: 165
+    timeout-minutes: 180
     defaults:
       run:
         shell: pwsh
@@ -894,7 +894,7 @@ jobs:
           Get-Content (Join-Path $launcherOutput 'windows-probe.json')
 
       - name: Build, install and exercise the complete bundle with runtime egress blocked
-        timeout-minutes: 60
+        timeout-minutes: 75
         run: |
           . (Join-Path $env:GITHUB_WORKSPACE '.github/scripts/carr_windows_full_bundle.ps1')
 
