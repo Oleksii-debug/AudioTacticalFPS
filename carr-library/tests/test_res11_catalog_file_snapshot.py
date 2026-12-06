@@ -59,11 +59,14 @@ def library(tmp_path):
     return path
 
 
-@pytest.mark.parametrize("mode,query", [
-    ("phrase", "до́каз archive"), ("word", "archive"),
-    ("terms", "archive common"), ("advanced", "archive"),
+@pytest.mark.parametrize("mode,query,expected", [
+    ("phrase", "до́каз archive", ("До́каз archive",)),
+    ("word", "archive", ("archive",)),
+    ("terms", "archive common", ("common", "archive")),
+    ("advanced", "archive AND common NOT distractor", ("common", "archive")),
+    ("advanced", "До́каз NEAR/0 archive", ("До́каз", "archive")),
 ])
-def test_large_catalog_file_search(library, mode, query):
+def test_large_catalog_file_search(library, mode, query, expected):
     before = library.read_bytes()
     hits = search_catalog_file(library, "local", query, mode=mode)
     assert len(hits) == 1
@@ -73,7 +76,8 @@ def test_large_catalog_file_search(library, mode, query):
     raw = "common; До́каз archive."
     assert hit["raw_text_sha256"] == digest(raw)
     assert hit["asset_sha256"] == digest("asset e0520")
-    assert hit["raw_quote"] == raw[hit["start"]:hit["end"]]
+    assert hit["raw_quote"] == raw[hit["start"]:hit["end"]] == expected[0]
+    assert tuple(raw[a:b] for a, b in hit["match_spans"]) == expected
     assert hit["locator_kind"] == "logical_segment"
     assert library.read_bytes() == before
 
@@ -94,12 +98,16 @@ def test_catalog_file_offset_preserves_global_order(library):
     assert [h["edition_id"] for h in hits] == [f"e{i:04d}" for i in range(516, 521)]
 
 
-def test_catalog_file_checks_asset_even_on_nonmatch(library):
+@pytest.mark.parametrize("collection", [None, "chosen"])
+def test_catalog_file_checks_asset_even_on_nonmatch(library, collection):
     with sqlite3.connect(library) as db:
         db.execute("UPDATE active_page SET asset=? WHERE id=1", (digest("wrong asset"),))
+        # The small collection proves the integrity check independently of the
+        # old 500-ID admission failure on the whole catalog.
+        db.execute("INSERT INTO catalog_membership VALUES('local','chosen','e0001')")
     before = library.read_bytes()
     with pytest.raises(ValueError, match="asset differs"):
-        search_catalog_file(library, "local", "archive")
+        search_catalog_file(library, "local", "archive", collection=collection)
     assert library.read_bytes() == before
 
 
