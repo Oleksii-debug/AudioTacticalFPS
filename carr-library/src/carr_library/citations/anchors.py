@@ -9,6 +9,18 @@ def digest(text):
     return sha256(text.encode('utf-8')).hexdigest()
 
 
+def has_visible_label_base(value):
+    """Distinguish a missing display label from a label with a real base.
+
+    Do not normalize or replace stored metadata. A format control, combining
+    mark, whitespace or known blank placeholder alone is not an edition.
+    The existing printed-page authority check also uses this predicate.
+    """
+    return isinstance(value, str) and any(
+        not ch.isspace() and unicodedata.category(ch) not in ('Cc', 'Cf', 'Cs', 'Mn', 'Me')
+        and ch not in '\u115f\u1160\u3164\uffa0\u2800' for ch in value)
+
+
 @dataclass(frozen=True)
 class Locator:
     kind: str
@@ -41,10 +53,7 @@ class Locator:
         # blank placeholders (Hangul fillers and blank Braille) alone cannot
         # establish a printed page label. Preserve original candidate text and
         # legitimate labels containing these characters alongside a base.
-        if self.verified and not any(
-                not ch.isspace() and unicodedata.category(ch) not in ('Cf', 'Mn', 'Me')
-                and ch not in '\u115f\u1160\u3164\uffa0\u2800'
-                for ch in self.printed):
+        if self.verified and not has_visible_label_base(self.printed):
             raise ValueError('invalid printed label: no base character')
 
     def display(self):
@@ -177,7 +186,7 @@ def format_citation(anchor):
     fields = [m.author or 'Unknown author', m.title or 'Unknown title']
     if m.volume:
         fields.append(f'vol. {m.volume}')
-    edition = m.edition if m.edition and m.edition.strip() else 'unknown'
+    edition = m.edition if has_visible_label_base(m.edition) else 'unknown'
     fields.append(f'edition {edition}')
     return ', '.join([*fields, anchor.locator.display()])
 

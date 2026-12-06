@@ -10,7 +10,7 @@ import io
 import json
 import re
 import unicodedata
-from ..citations.anchors import Locator
+from ..citations.anchors import Locator, has_visible_label_base
 
 
 @dataclass(frozen=True)
@@ -144,7 +144,7 @@ def _records(workspace_id, topic_id, rows):
 
 
 def _citation(row):
-    edition = row.edition if row.edition.strip() else 'unknown'
+    edition = row.edition if has_visible_label_base(row.edition) else 'unknown'
     return (f"{row.author or 'Unknown author'}, {row.title or 'Unknown title'}, "
             f"edition {edition}, volume {row.volume or 'unknown'}, "
             f"{_locator(row)}")
@@ -224,7 +224,7 @@ def _bibtex_text(value):
 def _bibliography_locator(slices):
     """State uncertainty in a note, never as a fabricated edition field."""
     locator = 'Source locator: ' + '; '.join(_locator(row) for row in slices)
-    if not slices[0].edition.strip():
+    if not has_visible_label_base(slices[0].edition):
         locator += '; edition unknown'
     return locator
 
@@ -248,7 +248,7 @@ def _bibtex(workspace, topic, items):
         fields = [('title', first.title)]
         for name in ('author', 'edition', 'volume'):
             value = getattr(first, name)
-            if name == 'edition' and not value.strip():
+            if name == 'edition' and not has_visible_label_base(value):
                 # Preserve the existing rejection of unsafe control characters.
                 _bibtex_text(value)
                 continue
@@ -310,7 +310,7 @@ def export_topic(workspace_id, topic_id, rows, *, format="text", title="Research
             ref = dict(type_of_reference="GEN", id=single(row.evidence_id),
                        title=single(row.title), authors=[single(row.author)] if row.author else [],
                        edition=single(row.edition), volume=single(row.volume))
-            if not row.edition.strip():
+            if not has_visible_label_base(row.edition):
                 del ref['edition']
             # Pinpoint locators are not the publication's start/end pages.
             # Only this generated locator note is exported, never row.note.

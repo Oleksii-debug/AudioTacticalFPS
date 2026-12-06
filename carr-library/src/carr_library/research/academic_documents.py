@@ -12,6 +12,7 @@ from io import BytesIO
 import unicodedata
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from ..citations.anchors import has_visible_label_base
 from .evidence_export import Evidence, _encoded, _locator, _records
 
 
@@ -75,7 +76,7 @@ def _source_text(value, label, kind):
 def _bibliography_text(row):
     author = _metadata(row.author) if row.author.strip() else 'Author unknown'
     title = _metadata(row.title) if row.title.strip() else 'Title unknown'
-    edition = _metadata(row.edition) if row.edition.strip() else 'unknown'
+    edition = _metadata(row.edition) if has_visible_label_base(row.edition) else 'unknown'
     volume = _metadata(row.volume) if row.volume.strip() else 'unknown'
     return f'{author}. {title}. Edition {edition}; volume {volume}.'
 
