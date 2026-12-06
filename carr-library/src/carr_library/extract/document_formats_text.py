@@ -61,7 +61,11 @@ _UNSAFE_CONTROL = re.compile('[\x00-\x08\x0b\x0e-\x1f\x7f]')
 _HIDDEN_STYLE = re.compile(r'(?:^|;)\s*(?:display\s*:\s*none|'
                            r'visibility\s*:\s*(?:hidden|collapse))'
                            r'\s*(?:!important\s*)?(?:;|$)', re.I)
-_CHARSET = re.compile(r'charset\s*=\s*[\"\']?([A-Za-z0-9_.:+-]{1,64})', re.I)
+# Consume whole semicolon-delimited parameters, including quoted values, so
+# extension names and text inside another parameter cannot select a codec.
+_CONTENT_PARAMETER = re.compile(
+    r""";\s*+([^=;\s]++)\s*+=\s*+(?:"((?:\\.|[^"\\])*+)"|'([^']*+)'|([^;'"\s]*+))\s*+(?=;|$)""")
+_CHARSET_VALUE = re.compile(r'[A-Za-z0-9_.:+-]{1,64}')
 _CODECS = frozenset((
     'ascii', 'utf-8', 'utf-8-sig', 'utf-16', 'utf-16-le', 'utf-16-be',
     'utf-32', 'utf-32-le', 'utf-32-be', 'cp1250', 'cp1251', 'cp1252',
@@ -182,8 +186,20 @@ def _meta_charsets(values):
         declared.add(_codec(values['charset']))
     if (values.get('content')
             and (values.get('http-equiv') or '').lower() == 'content-type'):
-        for match in _CHARSET.finditer(values['content']):
-            declared.add(_codec(match.group(1)))
+        content = values['content']
+        position = content.find(';')
+        while position != -1 and position < len(content):
+            match = _CONTENT_PARAMETER.match(content, position)
+            if match is None:
+                if not content[position + 1:].strip():
+                    break
+                raise ValueError('Document content-type parameters are malformed.')
+            if match.group(1).lower() == 'charset':
+                value = next(group for group in match.groups()[1:] if group is not None)
+                if not _CHARSET_VALUE.fullmatch(value):
+                    raise ValueError('Document character encoding is unsupported.')
+                declared.add(_codec(value))
+            position = match.end()
     return declared
 
 
@@ -674,7 +690,7 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
     if suffix in ('.html', '.htm', '.xhtml', '.eml'):
         provenance['html_admission_revision'] = 1
         provenance['html_named_reference_revision'] = 1
-        provenance['html_charset_admission_revision'] = 1
+        provenance['html_charset_admission_revision'] = 2
     if suffix == '.eml':
         # MIME HTML now validates declarations against each part's actual BOM.
         provenance['html_preview_revision'] = 3
