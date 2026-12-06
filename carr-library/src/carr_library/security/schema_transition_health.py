@@ -364,9 +364,17 @@ def main(argv=None):
         result = run_staged_health(args.program_root, args.pairing, args.pairing_sha256,
                                   owner=(args.lease_pid, args.lease_handle), timeout=args.timeout)
     except Exception as error:
-        print('Staged schema health failed: ' + str(error), file=sys.stderr)
-        for note in getattr(error, '__notes__', ()):
-            print(note, file=sys.stderr)
+        # stderr crosses the child-process boundary. Exception messages and
+        # notes can contain private paths, source content or provider secrets.
+        if isinstance(error, TrustError):
+            category = 'trust validation'
+        elif isinstance(error, TimeoutError):
+            category = 'deadline exceeded'
+        elif isinstance(error, OSError):
+            category = 'filesystem or operating system'
+        else:
+            category = 'internal error'
+        print('Staged schema health failed: ' + category, file=sys.stderr)
         return 1
     print(json_bytes(result).decode('utf-8'), end='')
     return 0

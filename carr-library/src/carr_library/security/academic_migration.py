@@ -213,6 +213,10 @@ def catalog(path, *, required, cancelled=None):
                         _field(digest, field)
                     rows += 1
             digest.update(b'E')
+        # Observe Stop even when it arrived during the final table or field.
+        # No caller callback follows the final schema and file identity checks.
+        if cancelled is not None:
+            _cancel(cancelled)
         if (db.execute('PRAGMA user_version').fetchone()[0] != required
                 or schema_fingerprint(db) != expected_schema_fingerprint(required)):
             raise TrustError('The catalog schema changed while proving its rows.')
@@ -236,7 +240,7 @@ def prepare(app, archive, expected_sha256, captured, *, cancelled=lambda: False)
     frozen = verified_archive(archive, expected_sha256, cancelled=cancelled)
     _cancel(cancelled)
     binding(app, captured)
-    if catalog(app.database, required=5) != frozen:
+    if catalog(app.database, required=5, cancelled=cancelled) != frozen:
         raise TrustError('The live V5 catalog differs from its verified pre-update snapshot.')
     binding(app, captured)
     return validate(dict(name=NAME, from_schema=5, to_schema=6,

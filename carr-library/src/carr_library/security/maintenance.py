@@ -128,8 +128,13 @@ def run_maintenance(action, *, program, data, recovery, repository, bootstrap,
                 reviewed_package_sha256=reviewed_package)
 
 
+class _PrivateArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, 'Invalid maintenance arguments. Use --help for the supported options.\n')
+
+
 def argument_parser():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = _PrivateArgumentParser(prog='managed_update', description=__doc__)
     parser.add_argument('action', choices=('apply', 'recover'))
     parser.add_argument('--program', required=True)
     parser.add_argument('--data', required=True)

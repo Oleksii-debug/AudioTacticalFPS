@@ -1,0 +1,106 @@
+name: RES-14 CLI privacy source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res14-cli-privacy-source.yml'
+      - 'carr-library/src/carr_library/security/__main__.py'
+      - 'carr-library/src/carr_library/security/schema_transition_health.py'
+      - 'carr-library/src/carr_library/security/maintenance.py'
+      - 'carr-library/packaging/windows_installer/managed_update.py'
+      - 'carr-library/tests/security/test_res14_cli_privacy.py'
+      - 'carr-library/tests/security/test_res14_managed_cli_privacy.py'
+      - 'carr-library/tests/security/test_schema_transition_health.py'
+      - 'carr-library/tests/security/test_managed_maintenance_entry.py'
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact source and acquire test dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res14-cli-results
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git rev-parse HEAD | tee res14-cli-results/tested-commit.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *project['dependencies'], *project['optional-dependencies']['test']])
+          for spec in project['optional-dependencies']['trusted-client']:
+              name, version = spec.split('==')
+              assert m.version(name) == version
+          try:
+              m.distribution(project['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source-only gate must not install the application.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res14-cli-results/dependencies.json
+      - name: Run every new privacy regression
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/security/test_res14_cli_privacy.py tests/security/test_res14_managed_cli_privacy.py tests/security/test_schema_transition_health.py::test_cli_failure_does_not_disclose_private_error_or_notes tests/security/test_schema_transition_health.py::test_cli_success_preserves_machine_readable_receipt --junitxml=res14-cli-results/privacy.xml 2>&1 | tee res14-cli-results/privacy.txt
+          python - <<'PY'
+          from collections import Counter
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-cli-results/privacy.xml').getroot().iter('testcase'))
+          counts = Counter(case.get('classname', '').split('.')[-1] for case in cases)
+          required = {'test_res14_cli_privacy': 18, 'test_res14_managed_cli_privacy': 17,
+                      'test_schema_transition_health': 7}
+          assert set(counts) == set(required) and all(counts[k] >= n for k, n in required.items()), counts
+          assert len({(c.get('classname'), c.get('name')) for c in cases}) == len(cases)
+          assert not any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped'))
+          print(f'Privacy: {len(cases)} passed, 0 failed, 0 skipped.')
+          PY
+      - name: Existing public managed maintenance contracts
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/security/test_managed_maintenance_entry.py --junitxml=res14-cli-results/maintenance.xml 2>&1 | tee res14-cli-results/maintenance.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-cli-results/maintenance.xml').getroot().iter('testcase'))
+          assert cases and not any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped'))
+          print(f'Managed maintenance: {len(cases)} passed, 0 failed, 0 skipped.')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-cli-privacy-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
+          path: carr-library/res14-cli-results/
+          if-no-files-found: error
+          retention-days: 7
