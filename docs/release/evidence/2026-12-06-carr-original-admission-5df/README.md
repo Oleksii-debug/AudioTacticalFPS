@@ -1,4 +1,27 @@
-# Existing C12 native and Linux archive admission
+# DONE — same original native and Linux archive admission
+
+Actual final run [47649029065/a1](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47649029065), job146080572045, completed SUCCESS with15 successful executed steps. Source C12 and the original attempt1 component identities are unchanged.
+
+- Native:19 original ZIP members,10 whole modules,346 parent cases and14 native status objects.
+- Linux:18 original ZIP members,245 whole modules,8189 parent cases,176 separately counted successful subtests and the five actually retained JUnit modules.
+- Both complete raw archives and every member passed the unchanged e8 byte/CRC admission. All original native mode and NOT_RUN boundaries are preserved.
+- The final continuation reused the first retained packet15986615782: zero component API requests, zero original-component provider downloads, one retained-packet download action. It staged the same six API JSONs and two ZIPs byte-for-byte before unchanged admission.
+
+[final-admission.json](final-admission.json) is the complete compact actual receipt:10039 bytes, SHA256fae57648caa5d48602cf36da1690ee0afcae582f54af547f39548d2b294060fc. The final retained artifact is15987726161/909975B/SHA256725c558fc4b3d7c97a2a62be632131483184135a9f2e7b48b493bb62ae9b3c4c.
+
+## Exact receiving correction
+
+The first receiving run47646256447 remains FAILURE. Diagnostic47647558484 proved that only two synthetic URL-userinfo test identifiers were masked in the GitHub full log while original retained TXT kept their immutable source-defined form. Author, root and independent reviewer each reproduced the two original masked array hashes, changed only one node in each from the exact C12 public fixture, and obtained the actual retained TXT module hashes.
+
+Only two digest fields in linux-expected.json and their binding identity changed. All245 module counts/order,243 other hashes, historical global digest and every e8 reader criterion remain unchanged. The actual raw global digest c5b9fe71e35e7fd4d7fa27470faf3d2e12f8aefcdcf9278dfba2693e4198d903 also matches the independently predicted two-node correction. The historical masked-global comparison remains false, explicitly explained rather than erased.
+
+[log-mask-reconciliation.json](log-mask-reconciliation.json) retains the source/hash proof and all19 prior-packet identities; [held-log-node-inputs.json](held-log-node-inputs.json) preserves the two original masked arrays. stage_retained.py preserves the original failed packet, failure and retention manifest before reusing its inputs.
+
+This is admission of the two identified successful component jobs. Whole-CARR outcome is NOT_INFERRED by this receipt; the separate integrated attempt2 has its own actual SUCCESS and receiver. No product tests, models, builds, source activation or refreeze occurred during this receiving correction.
+
+## Historical initial publication and activation record
+
+### Initial bounded receiving handoff
 
 The executable control and its two complete original-log expectations are frozen in commit 45000d5f3d7e8e658467a2527b368e51948d902f, sole parent c12c71fd09681c7bbd650a7ba74a44b254a734e5. This documentation records the receiving handoff; it changes no executable control, original identity or product byte.
 
