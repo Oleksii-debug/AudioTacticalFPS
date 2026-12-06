@@ -675,7 +675,9 @@ def _parse_ris(text):
     from ..catalog._rispy_parser import RisParser
 
     lines = text.replace('\r\n', '\n').replace('\r', '\n').split('\n')
-    if len(lines) > 100000 or any(len(line) > 100000 for line in lines):
+    # A full 100,000-code-point value also needs its six-character RIS
+    # tag or continuation prefix. Keep the payload and line-count bounds.
+    if len(lines) > 100000 or any(len(line) > 100006 for line in lines):
         raise ValueError('RIS line or line-count limit exceeded.')
     active, prior, tags, tag_sets = False, None, set(), []
     # Fold continuations once per field before invoking the pinned parser.
@@ -684,6 +686,9 @@ def _parse_ris(text):
     folded_lines, continuations = [], []
     field_length = 0
     for number, line in enumerate(lines, 1):
+        if len(line) > 100000 and not (_RIS_TAG.fullmatch(line) or (
+                active and prior in ('AB', 'N2', 'N1', 'RN') and line.startswith('      '))):
+            raise ValueError('RIS line or line-count limit exceeded.')
         if not line.strip() and not active:
             continue
         if not active and re.fullmatch(r'[0-9]+\.', line.strip()):
