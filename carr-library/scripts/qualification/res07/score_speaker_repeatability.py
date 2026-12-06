@@ -90,17 +90,19 @@ def _digest(value):
     return value
 
 
+def _file_snapshot(path):
+    info = Path(path).lstat()
+    if not ordinary(info):
+        raise ValueError('Expected an ordinary repeatability input file.')
+    return identity(info), info.st_ctime_ns
+
+
 def _observation_pair(first, second):
     """Retain distinct ordinary-file identities across the complete comparison."""
-    snapshots = []
-    for path in (first, second):
-        info = Path(path).lstat()
-        if not ordinary(info):
-            raise ValueError('Expected separate ordinary observation files.')
-        snapshots.append((identity(info), info.st_ctime_ns))
+    snapshots = tuple(_file_snapshot(path) for path in (first, second))
     if snapshots[0][0][:2] == snapshots[1][0][:2]:
         raise ValueError('Supply two separate observation files, not aliases.')
-    return tuple(snapshots)
+    return snapshots
 
 
 def score_repeatability(media, first, second, *, expected_media_sha256,
@@ -114,6 +116,7 @@ def score_repeatability(media, first, second, *, expected_media_sha256,
     video = suffix in ('.mov', '.mp4')
     if video and (ffprobe is None or ffmpeg is None):
         raise ValueError('Video repeatability requires both FFprobe and FFmpeg.')
+    media_snapshot = _file_snapshot(media)
     pair = _observation_pair(first, second)
     a_hash, a = annotation(first, 'hypothesis', media_hash, cancelled)
     b_hash, b = annotation(second, 'hypothesis', media_hash, cancelled)
@@ -148,6 +151,9 @@ def score_repeatability(media, first, second, *, expected_media_sha256,
     check(cancelled)
     if _observation_pair(first, second) != pair:
         raise ValueError('Observation files changed during repeatability scoring.')
+    if _file_snapshot(media) != media_snapshot:
+        raise ValueError('Media changed during repeatability scoring.')
+    check(cancelled)
     return dict(schema='res07-speaker-repeatability-v1', media_sha256=media_hash,
                 first_sha256=first_hash, second_sha256=second_hash,
                 first_origin=a['origin'], second_origin=b['origin'],
