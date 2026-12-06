@@ -1,0 +1,249 @@
+{
+  "acquisition": {
+    "derived_public_raw_files": 3,
+    "note": "Pinned download actions may issue metadata HTTP reads; counts describe explicit binary stages.",
+    "owner_API_original_captures": 0,
+    "owner_EVIDENCE_recaptures": 0,
+    "same_relay_raw": 1
+  },
+  "bounds": {
+    "archive_verifier_deadline_seconds": 1800,
+    "complete_raw_bytes": 2147483647,
+    "each_sidecar_bytes": 1048576,
+    "job_minutes": 60,
+    "manifest_bytes": 8388608,
+    "owner_entries": 50000,
+    "owner_evidence_bytes": 536870912,
+    "owner_unpacked_bytes": 2147483648,
+    "public_chunk_characters": 1024,
+    "relay_entries": 10000,
+    "relay_inventory_rows": 5000,
+    "relay_raw_bytes": 2214592512,
+    "relay_unpacked_bytes": 2155872256,
+    "retained_metadata_bytes": 134217728,
+    "retained_metadata_rows": 100
+  },
+  "check_scope": "All 38 checks are static review of exact code, schemas and configured guards. No target relay/user artifact, archive member or runtime outcome has been received or admitted by this review; actual relay fields remain NULL.",
+  "checks": {
+    "actual_owner_workflow_full_hash_exact": true,
+    "all13_future_relay_fields_null": true,
+    "all_four_action_types_immutable_pinned": true,
+    "c91_API_admission_schema_exact": true,
+    "c91_original11_full_admission_schema_exact": true,
+    "complete_adapter_workflow_bindings_read_and_hashes_exact": true,
+    "complete_archive_member_framing_CRC_hash_guards_delegated_unchanged": true,
+    "complete_original_owner_zip_hash_and_selected5_metadata_guards_present": true,
+    "contents_and_actions_read_only": true,
+    "credential_persistence_disabled_both_checkouts": true,
+    "direct_and_user_schema_matches_exact_O8d_workflow": true,
+    "exact_branch_push_attempt1": true,
+    "exact_complete_zip_and_sidecar_byte_comparison_guards_present": true,
+    "exactly_one_unchanged_verify_complete_archive_call": true,
+    "four_explicit_binary_acquisition_stages": true,
+    "historical_eec_verifier_identity_not_claimed": true,
+    "metadata_only_retention_excludes_raw_product_and_owner_and_relay_ZIPs": true,
+    "no_builder_call": true,
+    "no_direct_network_client_in_adapter": true,
+    "no_owner_API_or_EVIDENCE_recapture": true,
+    "no_runner_context_in_job_env": true,
+    "no_runtime_execution_or_new_capture_in_this_review": true,
+    "null_relay_refuses_in_prepare_before_first_download": true,
+    "official_3_11_18_linux_24_04_x64_available": true,
+    "only3_derived_positive_distinct_public_artifact_IDs": true,
+    "original_API_timestamp_bounds_use_original_run_and_job_not_receiving_clock": true,
+    "private_exceptions_retained_not_printed": true,
+    "public_artifact_digest_formats_match_original_API_and_receipts": true,
+    "public_emission_only_names_ids_provider_urls_hashes_and_exact2_sidecars": true,
+    "public_emission_requires_complete_admission_and_successful_metadata_retention": true,
+    "report_has_no_required_status": true,
+    "same_C12_source": true,
+    "same_exact_owner_profile_as_accepted_relay": true,
+    "same_retention_program_pins_and_all_member_hash_guards_present": true,
+    "six_exact_original_delivery_step_names_match": true,
+    "trusted_create_delivery_complete_source_hash_exact": true,
+    "trusted_installer_complete_source_hash_exact": true,
+    "unchanged_actual_first_freeze": true
+  },
+  "failures": [],
+  "fixed_relay": {
+    "first_freeze_sha256": "c126d8b16660036c9c3eef560102932394fe46b49c1cb1bbd165647ff31bf7b2",
+    "owner": "5df/backup_acceptance",
+    "programs": {
+      "adapter": {
+        "bytes": 49835,
+        "git_blob": "402a8606aa1f1b65193f121a211aaa26f878a0cf",
+        "sha256": "cd75449e043cd6dbb5236386f5cb3b5db188e42827f7933ea8b13829ffe9a12a"
+      },
+      "bindings": {
+        "bytes": 5553,
+        "git_blob": "e63a6b949d6a1012b80857eae1fac2c485d7d45d",
+        "sha256": "cb90d31d0c83b9dc89e3120cbc918fd795f9d5b977e92a2bebf4b1820324d521"
+      }
+    },
+    "reviewed_head": "ef59bfc0f66b7793d41d1c18690a8d26aeaecfa5"
+  },
+  "future_use": "Only after actual exact core SUCCESS, successful sole 5df relay, actual complete original handoff/retention manifest and root freshness reconciliation. Bind only actual relay null fields, recompute binding SHA and its one workflow scalar; no guessed identity or replay.",
+  "held_originals": "Managed/MIDI complete originals and ledgers retained; Studio captures0 pending root terminal go-ahead",
+  "inputs": [
+    {
+      "actualBytes": 42506,
+      "actualSha256": "48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20",
+      "blob": "0cd61c33d7130d80b88eb31842248f533683c45b",
+      "bytes": 42506,
+      "key": "adapter",
+      "lines": 730,
+      "matches": true,
+      "sha256": "48cf3883d1ce53651c8aa4fb3cceb653842ac59852b3d04d668dbe611b180c20"
+    },
+    {
+      "actualBytes": 7717,
+      "actualSha256": "36e44bfb3626ea12bf3a8a37174d23799d4e10e7b04bc1c31dd32ace8dc1865d",
+      "blob": "d3d231a668b216f1e203ce6358da371249a2ca86",
+      "bytes": 7717,
+      "key": "workflow",
+      "lines": 155,
+      "matches": true,
+      "sha256": "36e44bfb3626ea12bf3a8a37174d23799d4e10e7b04bc1c31dd32ace8dc1865d"
+    },
+    {
+      "actualBytes": 6035,
+      "actualSha256": "a505b35e16e5105a367a7f99e93a2d54c95f8c40a7013a19ee53beeeeed37848",
+      "blob": "2b7dfc36d55713bb44f20726bdc9c182a3beeb63",
+      "bytes": 6035,
+      "key": "bindings",
+      "lines": 116,
+      "matches": true,
+      "sha256": "a505b35e16e5105a367a7f99e93a2d54c95f8c40a7013a19ee53beeeeed37848"
+    }
+  ],
+  "next_plan_base": "3031e4710363b1709ff2c28e84bec27122c0de21",
+  "original_schemas": {
+    "c91_full": {
+      "base_manifest_sha256": "exact original transfer-base-manifest.json",
+      "binding": "exact PROFILE",
+      "owner_job_evidence": "ORIGINAL_B_TO_ACTUAL_I_RECEIPTS",
+      "retained_identity_shape": "{bytes,sha256}",
+      "retained_inputs": 11,
+      "schema": 1,
+      "status": "EXACT_OWNER_TESTED_WHEEL_ADMITTED"
+    },
+    "c91_metadata": {
+      "artifact_keys": [
+        "id",
+        "name",
+        "size_in_bytes",
+        "digest"
+      ],
+      "binding": "exact PROFILE",
+      "original_api_metadata": "exact three names -> {bytes,sha256}",
+      "schema": 1,
+      "status": "EXACT_SUCCESSFUL_OWNER_PRODUCER"
+    },
+    "complete_report": "schema1/private-local-complete-delivery; no status field required; exact O/tree/manifest/prefix/owner-local/SetupOnThisPC.cmd/complete archive",
+    "direct_user": "schema1/statusPASS/exact O tree and run/attempt, distinct positive artifact IDs, provider URLs, bare digest in receipts, payload_rebuilt=false/payload_rearchived=false/extractions1",
+    "owner_workflow": {
+      "blob": "d9445dcf6c439ce90bad5a0642c6c704fb2589b2",
+      "bytes": 94410,
+      "delivery_report_kind": "private-local-complete-delivery",
+      "delivery_report_schema": 1,
+      "delivery_report_status_field": "ABSENT_NOT_REQUIRED",
+      "direct_and_user_status": "PASS",
+      "original_owner_ZIP_paths": [
+        "direct-delivery.json",
+        "user-delivery-files.json",
+        "transfer-base-manifest.json",
+        "START_HERE_UK.txt",
+        "delivery-verification.json"
+      ],
+      "sha256": "cbd870f49e9ab2d5834f327dc0349114589080eb84a02c981c9ac5b4d2626e85",
+      "workflow_path": ".github/workflows/resonance-owner-install.yml"
+    },
+    "preserved_API_field_shape": "Held original primary API metadata confirms job.run_attempt, artifact.workflow_run head/repository and timestamp fields; no new target original capture.",
+    "timestamp_scope": "original run.created_at <= artifact.created_at <= original job.completed_at; artifact.created_at <= artifact.updated_at <= original run.updated_at. No comparison to receiving wall clock; current target originals remain unbound."
+  },
+  "owner": {
+    "branch": "resonance/owner-canonical-convergence-20261204",
+    "job_id": 146030145205,
+    "job_key": "owner-install",
+    "job_name": "Windows x64 / real owner setup and transferred base",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run_attempt": 1,
+    "run_id": 47633167320,
+    "source_commit": "8d01ab3db8bfbec253ab4d293ee15433567a4798",
+    "source_tree": "16ae9121c681a7391b156aaf168656ae964f57fa",
+    "workflow_id": 438995974,
+    "workflow_path": ".github/workflows/resonance-owner-install.yml"
+  },
+  "payload_behavior": {
+    "Library_save_claimed": false,
+    "complete_zip_extracted": false,
+    "complete_zip_rearchived": false,
+    "complete_zip_rebuilt": false,
+    "complete_zip_reuploaded": false,
+    "payload_executed": false,
+    "product_zip_location": "Original provider artifact",
+    "sidecars": "Original raw UTF-8 bytes retained and re-emitted after exact roundtrip/identity checks; not regenerated"
+  },
+  "relay_actual_binding": {
+    "artifact": {
+      "bytes": null,
+      "id": null,
+      "name": null,
+      "sha256": null
+    },
+    "control_commit": null,
+    "job_id": null,
+    "observed_conclusion": null,
+    "retention_manifest": {
+      "bytes": null,
+      "git_blob": null,
+      "sha256": null
+    },
+    "run_attempt": null,
+    "run_id": null,
+    "workflow_id": null
+  },
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "review_operations": {
+    "executions": 0,
+    "mutations": 0,
+    "new_original_captures": 0,
+    "refs": 0,
+    "runtime_tests": 0
+  },
+  "reviewer": "root638/producer_continuation_read",
+  "schema": "resonance.final3-independent-static-review/1",
+  "source": "c12c71fd09681c7bbd650a7ba74a44b254a734e5",
+  "status": "ACCEPTED_STATIC_REVIEW_NO_CONCRETE_BLOCKER_NOT_EXECUTED",
+  "trusted_assets": {
+    "create_delivery": {
+      "blob": "cfd02c96534771900a1b4c4f66ce060cd4fab738",
+      "bytes": 40612,
+      "path": "carr-library/packaging/create_delivery.py",
+      "sha256": "09435582c2f1da47e2b4ba6e2b7967e8a41aeba9df8ee4a9a1de3e6ade621ead"
+    },
+    "install_windows": {
+      "blob": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8",
+      "bytes": 25222,
+      "path": "carr-library/packaging/install_windows.py",
+      "sha256": "aa5448febb6df3a2ec23a6e634acc2f3ff7761b8f5b1fd0c31ade31ecb56b1f8"
+    },
+    "ref": "8d01ab3db8bfbec253ab4d293ee15433567a4798",
+    "required_relationship": "Adjacent unchanged files; import only trusted create_delivery, call verify_complete_archive once.",
+    "source_tree": "16ae9121c681a7391b156aaf168656ae964f57fa"
+  },
+  "workflow": {
+    "actions": {
+      "checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "download_artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+      "setup_python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "upload_artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+    },
+    "attempt": 1,
+    "branch": "ops/resonance-final3-original-transport-8d01-20261206",
+    "concurrency_cancel": false,
+    "contents": "read",
+    "environment_context": "github.workspace",
+    "python": "3.11.18; independent official versions-manifest primary read found stable linux24.04/x64"
+  }
+}

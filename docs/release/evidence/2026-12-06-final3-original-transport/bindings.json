@@ -1,0 +1,115 @@
+{
+  "schema": "resonance.final3-original-transport-binding/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "profile": {
+    "branch": "resonance/owner-canonical-convergence-20261204",
+    "job_id": 146030145205,
+    "job_key": "owner-install",
+    "job_name": "Windows x64 / real owner setup and transferred base",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run_attempt": 1,
+    "run_id": 47633167320,
+    "source_commit": "8d01ab3db8bfbec253ab4d293ee15433567a4798",
+    "source_tree": "16ae9121c681a7391b156aaf168656ae964f57fa",
+    "workflow_id": 438995974,
+    "workflow_path": ".github/workflows/resonance-owner-install.yml"
+  },
+  "source_commit": "c12c71fd09681c7bbd650a7ba74a44b254a734e5",
+  "branch": "ops/resonance-final3-original-transport-8d01-20261206",
+  "adapter_path": "docs/release/evidence/2026-12-06-final3-original-transport/receive_final3.py",
+  "bindings_path": "docs/release/evidence/2026-12-06-final3-original-transport/bindings.json",
+  "workflow_path": ".github/workflows/resonance-final3-original-transport.yml",
+  "implementation_status": "NEW_TRANSPORT_STATIC_REVIEW_PENDING_NOT_EXECUTED",
+  "historical_eec_verifier_reconstructed": false,
+  "relay": {
+    "run_id": null,
+    "run_attempt": null,
+    "workflow_id": null,
+    "job_id": null,
+    "control_commit": null,
+    "observed_conclusion": null,
+    "artifact": {
+      "id": null,
+      "name": null,
+      "bytes": null,
+      "sha256": null
+    },
+    "retention_manifest": {
+      "bytes": null,
+      "sha256": null,
+      "git_blob": null
+    }
+  },
+  "fixed_relay_implementation": {
+    "adapter": {
+      "git_blob": "402a8606aa1f1b65193f121a211aaa26f878a0cf",
+      "bytes": 49835,
+      "sha256": "cd75449e043cd6dbb5236386f5cb3b5db188e42827f7933ea8b13829ffe9a12a"
+    },
+    "bindings": {
+      "git_blob": "e63a6b949d6a1012b80857eae1fac2c485d7d45d",
+      "bytes": 5553,
+      "sha256": "cb90d31d0c83b9dc89e3120cbc918fd795f9d5b977e92a2bebf4b1820324d521"
+    },
+    "operational_owner": "5df/backup_acceptance",
+    "workflow_correction": "Existing 5df correction uses github.workspace in job env; runner context is forbidden there.",
+    "immutable_review_head": "ef59bfc0f66b7793d41d1c18690a8d26aeaecfa5",
+    "unchanged_first_freeze_sha256": "c126d8b16660036c9c3eef560102932394fe46b49c1cb1bbd165647ff31bf7b2"
+  },
+  "trusted_archive_assets": {
+    "ref": "8d01ab3db8bfbec253ab4d293ee15433567a4798",
+    "source_tree": "16ae9121c681a7391b156aaf168656ae964f57fa",
+    "create_delivery": {
+      "path": "carr-library/packaging/create_delivery.py",
+      "blob": "cfd02c96534771900a1b4c4f66ce060cd4fab738",
+      "bytes": 40612,
+      "sha256": "09435582c2f1da47e2b4ba6e2b7967e8a41aeba9df8ee4a9a1de3e6ade621ead"
+    },
+    "install_windows": {
+      "path": "carr-library/packaging/install_windows.py",
+      "blob": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8",
+      "bytes": 25222,
+      "sha256": "aa5448febb6df3a2ec23a6e634acc2f3ff7761b8f5b1fd0c31ade31ecb56b1f8"
+    },
+    "required_relationship": "Adjacent unchanged files; import only trusted create_delivery, call verify_complete_archive once."
+  },
+  "existing_producer_receipt_contract": {
+    "workflow_path": ".github/workflows/resonance-owner-install.yml",
+    "blob": "d9445dcf6c439ce90bad5a0642c6c704fb2589b2",
+    "bytes": 94410,
+    "sha256": "cbd870f49e9ab2d5834f327dc0349114589080eb84a02c981c9ac5b4d2626e85",
+    "original_owner_ZIP_paths": [
+      "direct-delivery.json",
+      "user-delivery-files.json",
+      "transfer-base-manifest.json",
+      "START_HERE_UK.txt",
+      "delivery-verification.json"
+    ],
+    "delivery_report_schema": 1,
+    "delivery_report_kind": "private-local-complete-delivery",
+    "delivery_report_status_field": "ABSENT_NOT_REQUIRED",
+    "direct_and_user_status": "PASS"
+  },
+  "future_binding_contract": {
+    "when": "Only after the exact current core succeeds and the sole 5df original11 relay succeeds. Root selects this route only if the existing local receiver is unavailable.",
+    "fill_only": "Replace every null inside relay using actual immutable original run/job/artifact API and the complete successful RESONANCE_CONTROL_BEGIN_V1 handoff; never guess IDs, digests or results.",
+    "relay_run": "Exact successful one-attempt execution of the reviewed 402a/e63 route; root verifies run/head/workflow/job and artifact API identity before binding.",
+    "relay_artifact": "Original provider retention artifact named resonance-owner-original-transport-<actual run>-1, raw bytes/SHA256 from actual artifact API.",
+    "retention_manifest": "Exact bytes/SHA256/Git blob from the successful original RESONANCE_CONTROL_BEGIN_V1 handoff, crosschecked against that relay artifact.",
+    "selected_three": "Do not bind user artifact IDs in this file: derive them from the same original owner ZIP receipts and original API3 inside the verified relay.",
+    "after_binding": "Recompute bindings.json bytes/SHA256 and replace only FINAL3_BINDINGS_SHA256 in the inert workflow. Adapter bytes and trusted asset pins stay unchanged.",
+    "no_fallback": "Any mismatch retains available metadata and fails. No replay, alternate artifact, rebuild, local source mutation, new proof/freezer or product execution."
+  },
+  "acquisition_contract": {
+    "relay_raw_download_actions": 1,
+    "original_owner_EVIDENCE_download_actions": 0,
+    "original_owner_API_fetches": 0,
+    "public_original_raw_download_actions": 3,
+    "additional_API_HTTP_note": "Pinned download-artifact internally reads artifact metadata; counts above are explicit binary acquisition stages, not total HTTP requests.",
+    "extracted_metadata_only": true,
+    "product_ZIP_extract_or_rebuild": false,
+    "retained_metadata": "Existing pinned upload-artifact; excludes product ZIP, relay raw ZIP and owner EVIDENCE ZIP.",
+    "publication": "Only public original filenames, artifact IDs/names/provider URLs/hashes and exact two UTF-8 sidecar byte postimages, after full verification and metadata retention.",
+    "Library_save_claimed": false
+  }
+}
