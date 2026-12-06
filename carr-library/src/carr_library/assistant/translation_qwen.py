@@ -324,16 +324,23 @@ def _has_unprotected_letters(value):
     return any(char.isalpha() for char in value[start:])
 
 
+def _number_label(value, language):
+    """Recognize only a complete numbered label, not a number inside prose."""
+    label = r'(?:number|no\.)' if language == 'en' else r'номер'
+    match = re.fullmatch(r'(?:' + label + r'\s+|[№#]\s*)([0-9]+)([.!?]?)',
+                         value.strip(), re.IGNORECASE)
+    return match.groups() if match else None
+
+
 def _symbolic_equivalent(text, output, source):
     """Recognize only complete, exact label and two-identifier list rewrites.
 
     These exceptions are not a general permission to remove words or to
     normalize protected literals. The ordinary ID and URL checks still run.
     """
-    label = r'(?:number|no\.)' if source == 'en' else r'номер'
-    original = re.fullmatch(label + r'\s+([0-9]+)', text.strip(), re.IGNORECASE)
-    symbolic = re.fullmatch(r'(?:№|#)\s*([0-9]+)', output.strip())
-    if original and symbolic and original.group(1) == symbolic.group(1):
+    original = _number_label(text, source)
+    translated = _number_label(output, 'uk' if source == 'en' else 'en')
+    if original is not None and original == translated:
         return True
 
     conjunction = r'and' if source == 'en' else r'(?:і|й|та)'
@@ -428,6 +435,11 @@ def response(raw, *, operation, text='', source='auto', target='en'):
             and (any(char.isalpha() for char in text) and not any(char.isalpha() for char in output)
                  or any(char.isalnum() for char in text) and not any(char.isalnum() for char in output))):
         raise ValueError('The Qwen result erased all source lexical content; no result was accepted.')
+    source_label = _number_label(text, source)
+    output_label = _number_label(output, target)
+    if (source_label is not None and output_label is not None
+            and source_label[0] != output_label[0]):
+        raise ValueError('The Qwen result changed an exact numbered label; no result was accepted.')
     source_scalar = _scalar_candidates(text)
     output_scalar = _scalar_candidates(output)
     if (source_scalar is not None and output_scalar is not None
