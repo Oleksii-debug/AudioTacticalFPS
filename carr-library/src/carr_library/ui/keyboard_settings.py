@@ -340,7 +340,8 @@ class KeyboardSettingsDialog:
         self.language = interface_language(manager)
         self.tr = lambda message: dialog_text(self.language, message)
         self.original_store = manager.store
-        self.draft = dict(manager.overrides)
+        self.original_overrides = dict(manager.overrides)
+        self.draft = dict(self.original_overrides)
         self.dialog = wx.Dialog(parent, title=self.tr('Keyboard shortcuts'), size=(760, 670))
         layout = wx.BoxSizer(wx.VERTICAL)
         explanation = wx.StaticText(self.dialog, label=self.tr(
@@ -513,6 +514,11 @@ class KeyboardSettingsDialog:
         if self.original_store is not self.manager.store:
             self._message('The active library folder changed. Close and reopen keyboard settings.')
             return
+        # A second editor sharing this manager can advance the store's observed
+        # identity. Its successful save must not authorize our older draft.
+        if self.manager.overrides != self.original_overrides:
+            self._message('Keyboard shortcuts changed while this dialog was open. Close and reopen keyboard settings.')
+            return
         try:
             if _selection_index(self.context, len(self.contexts)) is None:
                 raise ValueError(self.tr('Choose a command context.'))
@@ -547,6 +553,17 @@ def show_keyboard_settings(parent, manager, *, context='main'):
                 pass
 
 
+def _launcher_selection_state(results, rows, enabled):
+    if not rows:
+        return False, 'No matching commands.'
+    index = _selection_index(results, len(rows))
+    if index is None:
+        return False, 'Choose a command first.'
+    can_run = bool(enabled.get(rows[index].command_id, False))
+    return can_run, ('Ready to run.' if can_run else
+                     'This command is unavailable in the current view.')
+
+
 def show_command_launcher(parent, manager, *, context='main', invoke=None, available=None):
     import wx
     invoke = invoke or manager.invoke
@@ -564,8 +581,9 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
     results = wx.ListBox(dialog)
     results.SetName(tr('Matching commands and shortcuts'))
     layout.Add(results, 1, wx.ALL | wx.EXPAND, 8)
-    status = wx.TextCtrl(dialog, style=wx.TE_READONLY)
+    status = wx.TextCtrl(dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
     status.SetName(tr('Command availability'))
+    status.SetMinSize((-1, 55))
     layout.Add(status, 0, wx.ALL | wx.EXPAND, 8)
     footer = wx.BoxSizer(wx.HORIZONTAL)
     run = wx.Button(dialog, wx.ID_OK, tr('&Run command'))
@@ -581,10 +599,9 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
     choice = []
 
     def selected(event=None):
-        index = _selection_index(results, len(rows))
-        can_run = index is not None and enabled.get(rows[index].command_id, False)
+        can_run, message = _launcher_selection_state(results, rows, enabled)
         run.Enable(can_run)
-        status.ChangeValue(tr('Ready to run.' if can_run else 'This command is unavailable in the current view.'))
+        status.ChangeValue(tr(message))
 
     def rebuild(event=None):
         index = _selection_index(results, len(rows))
