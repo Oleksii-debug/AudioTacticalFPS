@@ -17,7 +17,7 @@ from .export_destination import approve_export_destination
 from .builtin_keyboard_commands import (MAIN_COMMANDS, LEGACY_MAIN_COMMAND_PATHS,
                                         builtin_commands, plain_caption)
 from .command_registry import CommandRegistry, normalize_shortcut
-from .keyboard_labels import command_label, dialog_text, interface_language, matches_command
+from .keyboard_labels import command_label, dialog_text, interface_language, matches_command, localize_load_notice
 
 
 CONTEXT_NAMES = {'main': 'Main window', 'reader': 'Reading Desk'}
@@ -62,6 +62,14 @@ class KeyboardManager:
         self._unmanaged = {}
         self._pending_saved = None
         self._load()
+
+    @property
+    def load_notice(self):
+        return localize_load_notice(interface_language(self), self._load_notice)
+
+    @load_notice.setter
+    def load_notice(self, notice):
+        self._load_notice = notice
 
     def _load(self):
         self.overrides = {}
@@ -343,58 +351,66 @@ class KeyboardSettingsDialog:
         self.original_overrides = dict(manager.overrides)
         self.draft = dict(self.original_overrides)
         self.dialog = wx.Dialog(parent, title=self.tr('Keyboard shortcuts'), size=(760, 670))
-        layout = wx.BoxSizer(wx.VERTICAL)
-        explanation = wx.StaticText(self.dialog, label=self.tr(
-            'Choose a context and command. Type a combination such as Ctrl+Shift+J; leave it empty to remove it. '
-            'Changes take effect only when you choose Save.'))
-        explanation.Wrap(710)
-        layout.Add(explanation, 0, wx.ALL | wx.EXPAND, 8)
-        self.contexts = list(dict.fromkeys(command.context for command in manager.registry.commands()))
-        layout.Add(wx.StaticText(self.dialog, label=self.tr('Command context')), 0, wx.LEFT | wx.TOP, 8)
-        self.context = wx.Choice(self.dialog, choices=[self.tr(CONTEXT_NAMES.get(value, value)) for value in self.contexts])
-        self.context.SetName(self.tr('Command context'))
-        self.context.SetSelection(self.contexts.index(context) if context in self.contexts else 0)
-        layout.Add(self.context, 0, wx.ALL | wx.EXPAND, 8)
-        layout.Add(wx.StaticText(self.dialog, label=self.tr('Filter commands')), 0, wx.LEFT, 8)
-        self.search = wx.TextCtrl(self.dialog)
-        self.search.SetName(self.tr('Filter keyboard commands'))
-        layout.Add(self.search, 0, wx.ALL | wx.EXPAND, 8)
-        self.commands = wx.ListBox(self.dialog)
-        self.commands.SetName(self.tr('Commands and their current shortcuts'))
-        layout.Add(self.commands, 1, wx.ALL | wx.EXPAND, 8)
-        layout.Add(wx.StaticText(self.dialog, label=self.tr('Shortcut for selected command')), 0, wx.LEFT, 8)
-        self.shortcut = wx.TextCtrl(self.dialog)
-        self.shortcut.SetName(self.tr('Shortcut for selected command; leave empty to unassign'))
-        layout.Add(self.shortcut, 0, wx.ALL | wx.EXPAND, 8)
-        actions = wx.WrapSizer(wx.HORIZONTAL)
-        for label, handler in (
-                ('&Assign shortcut', self.assign), ('Reset &selected', self.reset_selected),
-                ('Reset &all defaults', self.reset_all), ('&Import keymap...', self.import_map),
-                ('&Export keymap...', self.export_map)):
-            button = wx.Button(self.dialog, label=self.tr(label))
-            button.Bind(wx.EVT_BUTTON, handler)
-            actions.Add(button, 0, wx.ALL, 4)
-        layout.Add(actions, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
-        self.status = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.status.SetName(self.tr('Keyboard settings status'))
-        self.status.SetMinSize((-1, 75))
-        layout.Add(self.status, 0, wx.ALL | wx.EXPAND, 8)
-        footer = wx.BoxSizer(wx.HORIZONTAL)
-        save = wx.Button(self.dialog, wx.ID_OK, self.tr('&Save'))
-        save.Bind(wx.EVT_BUTTON, self.save)
-        footer.Add(save, 0, wx.ALL, 4)
-        footer.Add(wx.Button(self.dialog, wx.ID_CANCEL, self.tr('Cancel')), 0, wx.ALL, 4)
-        layout.Add(footer, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
-        self.dialog.SetSizer(layout)
-        self.dialog.SetEscapeId(wx.ID_CANCEL)
-        self.context.Bind(wx.EVT_CHOICE, self.rebuild)
-        self.search.Bind(wx.EVT_TEXT, self.rebuild)
-        self.commands.Bind(wx.EVT_LISTBOX, self.selected)
-        self.rows = []
-        self.rebuild()
-        if manager.load_notice:
-            self.status.ChangeValue(manager.load_notice)
-        self.search.SetFocus()
+        try:
+            layout = wx.BoxSizer(wx.VERTICAL)
+            explanation = wx.StaticText(self.dialog, label=self.tr(
+                'Choose a context and command. Type a combination such as Ctrl+Shift+J; leave it empty to remove it. '
+                'Changes take effect only when you choose Save.'))
+            explanation.Wrap(710)
+            layout.Add(explanation, 0, wx.ALL | wx.EXPAND, 8)
+            self.contexts = list(dict.fromkeys(command.context for command in manager.registry.commands()))
+            layout.Add(wx.StaticText(self.dialog, label=self.tr('Command context')), 0, wx.LEFT | wx.TOP, 8)
+            self.context = wx.Choice(self.dialog, choices=[self.tr(CONTEXT_NAMES.get(value, value)) for value in self.contexts])
+            self.context.SetName(self.tr('Command context'))
+            self.context.SetSelection(self.contexts.index(context) if context in self.contexts else 0)
+            layout.Add(self.context, 0, wx.ALL | wx.EXPAND, 8)
+            layout.Add(wx.StaticText(self.dialog, label=self.tr('Filter commands')), 0, wx.LEFT, 8)
+            self.search = wx.TextCtrl(self.dialog)
+            self.search.SetName(self.tr('Filter keyboard commands'))
+            layout.Add(self.search, 0, wx.ALL | wx.EXPAND, 8)
+            self.commands = wx.ListBox(self.dialog)
+            self.commands.SetName(self.tr('Commands and their current shortcuts'))
+            layout.Add(self.commands, 1, wx.ALL | wx.EXPAND, 8)
+            layout.Add(wx.StaticText(self.dialog, label=self.tr('Shortcut for selected command')), 0, wx.LEFT, 8)
+            self.shortcut = wx.TextCtrl(self.dialog)
+            self.shortcut.SetName(self.tr('Shortcut for selected command; leave empty to unassign'))
+            layout.Add(self.shortcut, 0, wx.ALL | wx.EXPAND, 8)
+            actions = wx.WrapSizer(wx.HORIZONTAL)
+            for label, handler in (
+                    ('&Assign shortcut', self.assign), ('Reset &selected', self.reset_selected),
+                    ('Reset &all defaults', self.reset_all), ('&Import keymap...', self.import_map),
+                    ('&Export keymap...', self.export_map)):
+                button = wx.Button(self.dialog, label=self.tr(label))
+                button.Bind(wx.EVT_BUTTON, handler)
+                actions.Add(button, 0, wx.ALL, 4)
+            layout.Add(actions, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
+            self.status = wx.TextCtrl(self.dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
+            self.status.SetName(self.tr('Keyboard settings status'))
+            self.status.SetMinSize((-1, 75))
+            layout.Add(self.status, 0, wx.ALL | wx.EXPAND, 8)
+            footer = wx.BoxSizer(wx.HORIZONTAL)
+            save = wx.Button(self.dialog, wx.ID_OK, self.tr('&Save'))
+            save.Bind(wx.EVT_BUTTON, self.save)
+            footer.Add(save, 0, wx.ALL, 4)
+            footer.Add(wx.Button(self.dialog, wx.ID_CANCEL, self.tr('Cancel')), 0, wx.ALL, 4)
+            layout.Add(footer, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
+            self.dialog.SetSizer(layout)
+            self.dialog.SetEscapeId(wx.ID_CANCEL)
+            self.context.Bind(wx.EVT_CHOICE, self.rebuild)
+            self.search.Bind(wx.EVT_TEXT, self.rebuild)
+            self.commands.Bind(wx.EVT_LISTBOX, self.selected)
+            self.rows = []
+            self.rebuild()
+            if manager.load_notice:
+                self.status.ChangeValue(manager.load_notice)
+            self.search.SetFocus()
+        except BaseException:
+            try:
+                self.dialog.Destroy()
+            except RuntimeError:
+                pass  # The native window may already have been destroyed.
+            raise
+
 
     def _message(self, message):
         self.status.ChangeValue(self.tr(message))
@@ -571,72 +587,76 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
     focus = wx.Window.FindFocus()
     language = interface_language(manager)
     tr = lambda message: dialog_text(language, message)
-    dialog = wx.Dialog(parent, title=tr('Find a command'), size=(720, 560))
-    layout = wx.BoxSizer(wx.VERTICAL)
-    layout.Add(wx.StaticText(dialog, label=tr('Search commands. Use Tab to choose a result, then Run command.')),
-               0, wx.ALL | wx.EXPAND, 8)
-    search = wx.TextCtrl(dialog)
-    search.SetName(tr('Search commands by name'))
-    layout.Add(search, 0, wx.ALL | wx.EXPAND, 8)
-    results = wx.ListBox(dialog)
-    results.SetName(tr('Matching commands and shortcuts'))
-    layout.Add(results, 1, wx.ALL | wx.EXPAND, 8)
-    status = wx.TextCtrl(dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-    status.SetName(tr('Command availability'))
-    status.SetMinSize((-1, 55))
-    layout.Add(status, 0, wx.ALL | wx.EXPAND, 8)
-    footer = wx.BoxSizer(wx.HORIZONTAL)
-    run = wx.Button(dialog, wx.ID_OK, tr('&Run command'))
-    footer.Add(run, 0, wx.ALL, 4)
-    footer.Add(wx.Button(dialog, wx.ID_CANCEL, tr('Cancel')), 0, wx.ALL, 4)
-    layout.Add(footer, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
-    dialog.SetSizer(layout)
-    dialog.SetEscapeId(wx.ID_CANCEL)
-    # Capture enablement before ShowModal disables the parent window.
-    enabled = {command.command_id: available(command.command_id)
-               for command in manager.registry.commands(context)}
-    rows = []
-    choice = []
-
-    def selected(event=None):
-        can_run, message = _launcher_selection_state(results, rows, enabled)
-        run.Enable(can_run)
-        status.ChangeValue(tr(message))
-
-    def rebuild(event=None):
-        index = _selection_index(results, len(rows))
-        previous = rows[index].command_id if index is not None else None
-        needle = search.GetValue().strip().casefold()
-        rows[:] = [command for command in manager.registry.commands(context)
-                   if matches_command(language, command, manager.shortcut(command.command_id), needle)]
-        results.Set([f'{command_label(language, command)} — {manager.shortcut(command.command_id) or tr("Not assigned")}'
-                     + ('' if enabled.get(command.command_id) else ' — ' + tr('unavailable')) for command in rows])
-        if rows:
-            results.SetSelection(next((i for i, row in enumerate(rows)
-                                       if row.command_id == previous), 0))
-        selected()
-
-    def accept(event=None):
-        index = _selection_index(results, len(rows))
-        if index is not None and enabled.get(rows[index].command_id, False):
-            choice[:] = [rows[index].command_id]
-            dialog.EndModal(wx.ID_OK)
-
-    search.Bind(wx.EVT_TEXT, rebuild)
-    results.Bind(wx.EVT_LISTBOX, selected)
-    results.Bind(wx.EVT_LISTBOX_DCLICK, accept)
-    run.Bind(wx.EVT_BUTTON, accept)
-    rebuild()
-    search.SetFocus()
+    dialog = None
     try:
+        dialog = wx.Dialog(parent, title=tr('Find a command'), size=(720, 560))
+        layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(wx.StaticText(dialog, label=tr('Search commands. Use Tab to choose a result, then Run command.')),
+                   0, wx.ALL | wx.EXPAND, 8)
+        search = wx.TextCtrl(dialog)
+        search.SetName(tr('Search commands by name'))
+        layout.Add(search, 0, wx.ALL | wx.EXPAND, 8)
+        results = wx.ListBox(dialog)
+        results.SetName(tr('Matching commands and shortcuts'))
+        layout.Add(results, 1, wx.ALL | wx.EXPAND, 8)
+        status = wx.TextCtrl(dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
+        status.SetName(tr('Command availability'))
+        status.SetMinSize((-1, 55))
+        layout.Add(status, 0, wx.ALL | wx.EXPAND, 8)
+        footer = wx.BoxSizer(wx.HORIZONTAL)
+        run = wx.Button(dialog, wx.ID_OK, tr('&Run command'))
+        footer.Add(run, 0, wx.ALL, 4)
+        footer.Add(wx.Button(dialog, wx.ID_CANCEL, tr('Cancel')), 0, wx.ALL, 4)
+        layout.Add(footer, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
+        dialog.SetSizer(layout)
+        dialog.SetEscapeId(wx.ID_CANCEL)
+        # Capture enablement before ShowModal disables the parent window.
+        enabled = {command.command_id: available(command.command_id)
+                   for command in manager.registry.commands(context)}
+        rows = []
+        choice = []
+
+        def selected(event=None):
+            can_run, message = _launcher_selection_state(results, rows, enabled)
+            run.Enable(can_run)
+            status.ChangeValue(tr(message))
+
+        def rebuild(event=None):
+            index = _selection_index(results, len(rows))
+            previous = rows[index].command_id if index is not None else None
+            needle = search.GetValue().strip().casefold()
+            rows[:] = [command for command in manager.registry.commands(context)
+                       if matches_command(language, command, manager.shortcut(command.command_id), needle)]
+            results.Set([f'{command_label(language, command)} — {manager.shortcut(command.command_id) or tr("Not assigned")}'
+                         + ('' if enabled.get(command.command_id) else ' — ' + tr('unavailable')) for command in rows])
+            if rows:
+                results.SetSelection(next((i for i, row in enumerate(rows)
+                                           if row.command_id == previous), 0))
+            selected()
+
+        def accept(event=None):
+            index = _selection_index(results, len(rows))
+            if index is not None and enabled.get(rows[index].command_id, False):
+                choice[:] = [rows[index].command_id]
+                dialog.EndModal(wx.ID_OK)
+
+        search.Bind(wx.EVT_TEXT, rebuild)
+        results.Bind(wx.EVT_LISTBOX, selected)
+        results.Bind(wx.EVT_LISTBOX_DCLICK, accept)
+        run.Bind(wx.EVT_BUTTON, accept)
+        rebuild()
+        search.SetFocus()
         accepted = dialog.ShowModal() == wx.ID_OK
     finally:
-        dialog.Destroy()
-        if focus:
-            try:
-                focus.SetFocus()
-            except RuntimeError:
-                pass
+        try:
+            if dialog is not None:
+                dialog.Destroy()
+        finally:
+            if focus:
+                try:
+                    focus.SetFocus()
+                except RuntimeError:
+                    pass
     if accepted and choice and available(choice[0]):
         return invoke(choice[0])  # The dispatcher still validates live state.
     return False

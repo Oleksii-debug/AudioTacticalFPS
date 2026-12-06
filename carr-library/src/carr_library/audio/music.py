@@ -758,6 +758,50 @@ def _verify_music_manifest(model, cancelled):
         model.verify(cancelled=cancelled, require_complete=True)
 
 
+
+# The upstream mismatch helper returns [] even if the authoritative variant
+# directory is absent. Pin the selected model-code copies independently of
+# the user-authored inventory; a matching but altered pair is not sufficient.
+_ACESTEP_VARIANT_CODE = {
+    'turbo': {
+        'configuration_acestep_v15.py': '5f15aa79fe793bba3c00b6992dd193a269954950603d5031ecd7703b0fa69da1',
+        'modeling_acestep_v15_turbo.py': '71b22e01b490bd9e149e4c0c5da2e1f512126f3ab3316e0ae97779af84d19512',
+    },
+    'base': {
+        'configuration_acestep_v15.py': '5f15aa79fe793bba3c00b6992dd193a269954950603d5031ecd7703b0fa69da1',
+        'modeling_acestep_v15_base.py': 'f3edaa0f86ce174c0c6703a8d80442673783ba96515a0fa84126a9b605b0919d',
+        'apg_guidance.py': '33985a589f3af4f3daff071b71cae68da1bf971070da7c27223acbea9f5f2ae7',
+    },
+    'sft': {
+        'configuration_acestep_v15.py': '5f15aa79fe793bba3c00b6992dd193a269954950603d5031ecd7703b0fa69da1',
+        'modeling_acestep_v15_base.py': '421f520cd8d2b1d01dbbc8d236e522aff58b0e2bbf6144c4f5f3510e8a0539d4',
+        'apg_guidance.py': '33985a589f3af4f3daff071b71cae68da1bf971070da7c27223acbea9f5f2ae7',
+    },
+}
+_ACESTEP_COMMON_CONFIG = '0d66f38eba6a3d1665c9449a1a52724d68354477bc88dcf02389640e3602a0c7'
+
+
+def _acestep_checkpoint_code(manifest, selected, cancelled):
+    """Admit the selected pinned model code before initialization or execution."""
+    variant = selected.removeprefix('acestep-v15-')
+    package = manifest.settings['package_dir'] + '/acestep/models/'
+    checkpoint = 'checkpoints/' + selected + '/'
+    inventory = dict(manifest.files)
+    required = [(package + 'common/configuration_acestep_v15.py', _ACESTEP_COMMON_CONFIG)]
+    for name, expected in _ACESTEP_VARIANT_CODE[variant].items():
+        required.extend(((package + variant + '/' + name, expected),
+                         (checkpoint + name, expected)))
+    for relative, expected in required:
+        if cancelled():
+            raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+        if inventory.get(relative) != expected:
+            raise ModelManifestError(f'ACE-Step reviewed model code is missing or differs: {relative}.')
+        if digest_file(manifest.asset(relative), cancelled=cancelled, max_bytes=1024**2) != expected:
+            raise ModelManifestError(f'ACE-Step reviewed model code changed after verification: {relative}.')
+    if cancelled():
+        raise InterruptedError('ACE-Step checkpoint preflight cancelled.')
+
+
 def _music_profile(manifest, engine, cancelled=lambda: False):
     options = manifest.settings
     _number(options.get('timeout_seconds', 3600), 1, 86400, 'Music worker time budget')
@@ -812,6 +856,7 @@ def _music_profile(manifest, engine, cancelled=lambda: False):
         for component in ('vae', 'Qwen3-Embedding-0.6B', name):
             _acestep_component_weights(manifest, component, cancelled)
         _acestep_configuration(manifest, name, cancelled)
+        _acestep_checkpoint_code(manifest, name, cancelled)
         _number(options.get('chunk_seconds', 30), 10, 120, 'ACE-Step chunk seconds')
         threads = options.get('threads', 2)
         steps = options.get('inference_steps', 8 if name.endswith('turbo') else 32)

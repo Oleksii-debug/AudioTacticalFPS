@@ -346,3 +346,18 @@ This prevents the unbrokered path from silently reusing the wrong engine's
 model identity. Fifteen synthetic regression cases cover all ordered pairs,
 matching-engine reuse, procedural interleaving and distinct references.
 Exact integrated source qualification remains pending.
+
+## Selected ACE-Step model-code admission candidate
+
+At upstream `ca1e85fe9430179831e6bc6be790c332190a3866`,
+`acestep/model_downloader.py:_check_code_mismatch` returns an empty list
+when the authoritative source variant directory is absent. The new
+candidate requires the selected Turbo/Base/SFT variant's fixed SHA-256
+source and checkpoint copies, plus the shared configuration module,
+before the renderer starts the worker. A rehashed matching pair with
+different bytes is refused. Hashes were calculated from the exact
+upstream GitHub base64 file contents (SHA-256 test vector checked).
+This is selected-code structural admission, not a complete audit of
+every imported dependency, configuration auto-map, or native inference.
+The worker's existing mismatch check is retained. Source qualification,
+real inference, listening and Windows/NVDA remain separate gates.
