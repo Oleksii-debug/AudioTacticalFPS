@@ -1,0 +1,129 @@
+name: Resonance root-frozen preparation 0ee
+
+on:
+  push:
+    branches:
+      - ops/638-source-control-preparation-0ee-20261206
+    paths:
+      - .github/workflows/resonance-source-control-preparation-0ee.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 638-source-control-preparation-0ee
+  cancel-in-progress: false
+
+jobs:
+  prepare-owner:
+    # Root binds one exact push branch/before lease only after review.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/ops/638-source-control-preparation-0ee-20261206' && github.run_attempt == 1 && github.event.before == 'ebedc3ab8420e1e14a3dfe8172bc80e854c3caf5'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GIT_CONFIG_COUNT: '6'
+      GIT_CONFIG_KEY_0: core.deltaBaseCacheLimit
+      GIT_CONFIG_VALUE_0: '0'
+      GIT_CONFIG_KEY_1: core.packedGitLimit
+      GIT_CONFIG_VALUE_1: 32m
+      GIT_CONFIG_KEY_2: core.packedGitWindowSize
+      GIT_CONFIG_VALUE_2: 16m
+      GIT_CONFIG_KEY_3: pack.threads
+      GIT_CONFIG_VALUE_3: '1'
+      GIT_CONFIG_KEY_4: checkout.workers
+      GIT_CONFIG_VALUE_4: '1'
+      GIT_CONFIG_KEY_5: core.preloadindex
+      GIT_CONFIG_VALUE_5: 'false'
+      GIT_TERMINAL_PROMPT: '0'
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      B0DB_ROOT_PINS: ${{ github.workspace }}/control/docs/release/evidence/2026-12-06-root-frozen-owner-preparation/root-pins.json
+      B0DB_ROOT_PINS_SHA256: b8a169229174063837c8aac3319038619cedd0d07f5e4a77b3e34b0810434987
+      B0DB_HELPER: ${{ github.workspace }}/control/docs/release/evidence/2026-12-06-root-frozen-owner-preparation/recover_owner_preparation.py
+    steps:
+      - name: Checkout the exact recovery control
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: docs/release/evidence/2026-12-06-root-frozen-owner-preparation
+      - name: Checkout the exact root-frozen source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0ee988faac53fe7899fe9fa1b6d3481211432ede
+          path: source
+          fetch-depth: 81
+          persist-credentials: false
+      - name: Install exact Python 3.11.18
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Restore exact immutable preparation inputs
+        id: prepare
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          B0DB_WORK="$RUNNER_TEMP/b0db-owner-preparation"
+          printf '%s  %s\n' "8ec32897ee77b8d5920b4907c448c3bce5a48b44985ac2dca22a4abcd2edface" "$B0DB_HELPER" | sha256sum --check --strict
+          git -C "$GITHUB_WORKSPACE/source" remote set-url origin https://github.com/Oleksii-debug/AudioTacticalFPS.git
+          python -I -B "$B0DB_HELPER" prepare --source-checkout "$GITHUB_WORKSPACE/source" --work "$B0DB_WORK" --python "$(command -v python)" --root-pins "$B0DB_ROOT_PINS" --root-pins-sha256 "$B0DB_ROOT_PINS_SHA256"
+      - name: Install and retain the collection environment
+        id: dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          B0DB_WORK="$RUNNER_TEMP/b0db-owner-preparation"
+          mkdir -p "$B0DB_WORK/evidence"
+          {
+            python -m pip install -r "$B0DB_WORK/collection-requirements.txt"
+            python -m pip install --only-binary=:all: -r "$GITHUB_WORKSPACE/source/carr-library/packaging/supplied-asr-build-requirements.txt"
+            python -m pip install --only-binary=:all: --no-deps --require-hashes -r "$GITHUB_WORKSPACE/source/carr-library/packaging/trusted-client.lock"
+          } 2>&1 | tee "$B0DB_WORK/evidence/dependency-install.log"
+      - name: Collect current source and generate inactive controls
+        id: collect
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          B0DB_WORK="$RUNNER_TEMP/b0db-owner-preparation"
+          python -I -B "$B0DB_HELPER" collect --source-checkout "$GITHUB_WORKSPACE/source" --work "$B0DB_WORK" --python "$(command -v python)" --root-pins "$B0DB_ROOT_PINS" --root-pins-sha256 "$B0DB_ROOT_PINS_SHA256"
+      - name: Upload exact prepared controls and collection originals
+        id: prepared_artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: b0db-prepared-controls-${{ github.run_id }}
+          path: ${{ runner.temp }}/b0db-owner-preparation/publication/*
+          if-no-files-found: error
+          retention-days: 30
+      - name: Prove connector-published inactive owner and freeze
+        id: prove
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          B0DB_WORK="$RUNNER_TEMP/b0db-owner-preparation"
+          python -I -B "$B0DB_HELPER" prove --source-checkout "$GITHUB_WORKSPACE/source" --work "$B0DB_WORK" --python "$(command -v python)" --root-pins "$B0DB_ROOT_PINS" --root-pins-sha256 "$B0DB_ROOT_PINS_SHA256"
+      - name: Retain original evidence on success or failure
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          B0DB_WORK="$RUNNER_TEMP/b0db-owner-preparation"
+          if [[ -f "$B0DB_HELPER" ]]; then
+            python -I -B "$B0DB_HELPER" finalize --source-checkout "$GITHUB_WORKSPACE/source" --work "$B0DB_WORK" --python "$(command -v python)" --root-pins "$B0DB_ROOT_PINS" --root-pins-sha256 "$B0DB_ROOT_PINS_SHA256"
+          fi
+      - name: Upload bounded preparation originals
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: b0db-final-preparation-originals-${{ github.run_id }}
+          path: ${{ runner.temp }}/b0db-owner-preparation/publication/*
+          if-no-files-found: warn
+          retention-days: 30
