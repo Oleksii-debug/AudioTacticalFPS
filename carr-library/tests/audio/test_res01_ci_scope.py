@@ -194,3 +194,9 @@ def test_voice_registration_dialog_matrix_is_selected():
     _, paths, tests = workflow_paths("openvoice-pcm")
     required = PRODUCT + "tests/ui/test_res13_kx47_registration_locale.py"
     assert required in paths & tests
+
+
+def test_openvoice_runtime_admission_matrix_is_selected():
+    _, paths, tests = workflow_paths("openvoice-pcm")
+    required = PRODUCT + "tests/audio/test_res01_openvoice_runtime_admission.py"
+    assert required in paths & tests
