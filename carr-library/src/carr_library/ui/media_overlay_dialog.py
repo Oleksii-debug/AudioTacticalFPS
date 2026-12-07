@@ -37,6 +37,7 @@ class MediaOverlayDialog:
         import wx
         self.wx = wx
         self.closed = self.destroyed = self.showing = False
+        self._choosing = False
         self.close_pending = self.stop_pending = self.settling = False
         self.future = self.session = self.media_request = None
         self.executor = self.player = self.timer = None
@@ -62,15 +63,21 @@ class MediaOverlayDialog:
             self.dialog.Bind(wx.EVT_TIMER, self.tick, self.timer)
             self.timer.Start(100)
             self._enable()
-        except BaseException:
-            if self.timer is not None:
-                self.timer.Stop()
-            if self.player is not None:
-                self.player.close()
-            self.unregister_player()
-            if self.executor is not None:
-                self.executor.shutdown(wait=False, cancel_futures=True)
-            self.dialog.Destroy()
+        except BaseException as error:
+            # A cleanup failure must not mask initialization failure or skip
+            # the remaining owners. No playback has been started here.
+            for cleanup in (
+                lambda: self.timer.Stop() if self.timer is not None else None,
+                lambda: self.player.close() if self.player is not None else None,
+                self.unregister_player,
+                lambda: self.executor.shutdown(wait=False, cancel_futures=True)
+                    if self.executor is not None else None,
+                self.dialog.Destroy,
+            ):
+                try:
+                    cleanup()
+                except BaseException as exc:
+                    error.add_note(f'Publication reader initialization cleanup failed: {exc!r}')
             raise
 
     def guard(self):
@@ -252,17 +259,39 @@ class MediaOverlayDialog:
             self.media_request = None
 
     def choose(self, event=None):
-        if self.future is not None or self.close_pending:
+        if (self.closed or self.future is not None or self.close_pending or self.stop_pending
+                or getattr(self, '_choosing', False)):
             return
         wx = self.wx
-        dialog = wx.FileDialog(self.dialog, self._tr('Choose a synchronized publication'),
-            wildcard=self._tr('Synchronized publications (*.epub;*.zip)|*.epub;*.zip'),
-            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        serial = self.serial
+        self._choosing = True
+        dialog = None
+
+        def current():
+            return (not self.closed and self.future is None and not self.close_pending
+                    and not self.stop_pending and self.serial == serial)
+
         try:
-            if dialog.ShowModal() == wx.ID_OK:
-                self.path.ChangeValue(dialog.GetPath())
+            self.guard()
+            if not current():
+                return
+            dialog = wx.FileDialog(self.dialog, self._tr('Choose a synchronized publication'),
+                wildcard=self._tr('Synchronized publications (*.epub;*.zip)|*.epub;*.zip'),
+                style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+            if dialog.ShowModal() == wx.ID_OK and current():
+                selected = dialog.GetPath()
+                self.guard()
+                if current():
+                    self.path.ChangeValue(selected)
+        except Exception as exc:
+            if current():
+                self._error(exc)
         finally:
-            dialog.Destroy()
+            try:
+                if dialog is not None:
+                    dialog.Destroy()
+            finally:
+                self._choosing = False
 
     def _dispose_loaded(self, result):
         document = result[0]
@@ -270,7 +299,7 @@ class MediaOverlayDialog:
             document.close()
 
     def load(self, event=None):
-        if self.future is not None or self.close_pending or self.stop_pending:
+        if self.closed or self.future is not None or self.close_pending or self.stop_pending or getattr(self, '_choosing', False):
             return
         try:
             self.guard()
@@ -342,7 +371,7 @@ class MediaOverlayDialog:
         self.chapter.SetSelection(selected)
 
     def _navigate(self, index):
-        if self.future is not None or self.session is None or self.close_pending or self.stop_pending:
+        if self.closed or self.future is not None or self.session is None or self.close_pending or self.stop_pending:
             return
         try:
             self.guard()
@@ -355,11 +384,15 @@ class MediaOverlayDialog:
             self._error(exc)
 
     def select_interval(self, event=None):
+        if self.closed or self.future is not None or self.close_pending or self.stop_pending:
+            return
         selected = self.interval.GetSelection()
         if selected >= 0:
             self._navigate(self.interval_start + selected)
 
     def select_chapter(self, event=None):
+        if self.closed or self.future is not None or self.close_pending or self.stop_pending:
+            return
         if self.session is None:
             return
         selected = self.chapter_start + self.chapter.GetSelection()
@@ -388,7 +421,7 @@ class MediaOverlayDialog:
                 self._say('Already at the first chapter.' if index < 0 else 'Already at the last chapter.')
 
     def seek(self, event=None):
-        if self.future is not None or self.session is None or self.close_pending or self.stop_pending:
+        if self.closed or self.future is not None or self.session is None or self.close_pending or self.stop_pending:
             return
         try:
             self.guard()
@@ -489,6 +522,8 @@ class MediaOverlayDialog:
                 self._error(exc)
 
     def where(self, event=None):
+        if self.closed or self.close_pending:
+            return
         if self.session is None:
             self._say('No synchronized publication is loaded.')
             return
