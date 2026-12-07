@@ -147,8 +147,9 @@ def snapshot(manager):
 
 
 @pytest.mark.parametrize('existing', [False, True], ids=['new', 'confirmed-existing'])
-def test_keymap_export_keeps_file_changed_during_validation(manager, monkeypatch, tmp_path, existing):
+def test_keymap_export_keeps_file_changed_after_approval(manager, monkeypatch, tmp_path, existing):
     from unittest.mock import Mock
+    from carr_library.ui import keyboard_settings as ks
     private = tmp_path / 'private'
     private.mkdir()
     manager.store = KeymapStore(private / 'keyboard-shortcuts.json')
@@ -164,18 +165,24 @@ def test_keymap_export_keeps_file_changed_during_validation(manager, monkeypatch
     view.wx = SimpleNamespace(ID_OK=1, FD_SAVE=2, FD_OVERWRITE_PROMPT=4,
                               FileDialog=Mock(return_value=chooser))
     view.dialog, view.manager, view.draft = object(), manager, {'library.import': 'Ctrl+K'}
+    view.original_store = manager.store
+    view.original_overrides = dict(manager.overrides)
     messages = []
     view._message = messages.append
     before = snapshot(manager)
     monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
-    original = manager.validate
+    # The current dialog validates and freezes the payload before asking for
+    # overwrite consent (#2928). Inject a competing write after the actual
+    # immutable approval, not before consent exists.
+    original = ks.approve_export_destination
 
-    def changed_during_validation(values):
-        result = original(values)
+    def changed_after_approval(*args, **kwargs):
+        approval = original(*args, **kwargs)
+        assert approval is not None
         target.write_bytes(b'Newer keymap from another application')
-        return result
+        return approval
 
-    monkeypatch.setattr(manager, 'validate', changed_during_validation)
+    monkeypatch.setattr(ks, 'approve_export_destination', changed_after_approval)
     view.export_map()
     assert target.read_bytes() == b'Newer keymap from another application'
     assert 'destination changed' in messages[-1]
@@ -353,6 +360,7 @@ def dialog_double(manager):
     dialog.language = interface_language(manager)
     dialog.tr = lambda message: dialog_text(dialog.language, message)
     dialog.original_store = manager.store
+    dialog.original_overrides = dict(manager.overrides)
     dialog.draft = dict(manager.overrides)
     dialog.dialog = SimpleNamespace(EndModal=lambda result: None)
     dialog.messages = []

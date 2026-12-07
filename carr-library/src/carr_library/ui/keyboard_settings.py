@@ -474,7 +474,7 @@ class KeyboardSettingsDialog:
             self.rebuild(selected=command.command_id)
             self._message('Shortcut assigned in this draft. Choose Save to apply the changes.')
         except (ValueError, OSError) as exc:
-            self._message(self.tr('Keyboard settings error: ') + str(exc))
+            self._message(self.tr('Keyboard settings error: ') + self.tr(str(exc)))
 
     def reset_selected(self, event=None):
         if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
@@ -488,7 +488,7 @@ class KeyboardSettingsDialog:
             self.rebuild(selected=command.command_id)
             self._message('Default restored for this command in the draft. Choose Save to apply.')
         except (ValueError, OSError) as exc:
-            self._message(self.tr('Keyboard settings error: ') + str(exc))
+            self._message(self.tr('Keyboard settings error: ') + self.tr(str(exc)))
 
     def reset_all(self, event=None):
         if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
@@ -499,7 +499,7 @@ class KeyboardSettingsDialog:
             self.rebuild()
             self._message('All default shortcuts are selected in this draft. Choose Save to apply.')
         except ValueError as exc:
-            self._message(self.tr('Keyboard settings error: ') + str(exc))
+            self._message(self.tr('Keyboard settings error: ') + self.tr(str(exc)))
 
     def _nested_current(self, draft):
         """Refuse a stale nested-dialog result before reading or publishing."""
@@ -552,7 +552,7 @@ class KeyboardSettingsDialog:
                 self._message('Keymap imported into the draft. Review it and choose Save to apply.')
         except (ValueError, OSError, RuntimeError) as exc:
             if not getattr(self, '_settled', False):
-                self._message(self.tr('Keymap not imported; the current draft was kept. ') + str(exc))
+                self._message(self.tr('Keymap not imported; the current draft was kept. ') + self.tr(str(exc)))
         finally:
             self._nested = False
 
@@ -587,7 +587,7 @@ class KeyboardSettingsDialog:
                 self._message('The draft keymap was exported. Application shortcuts change only after Save.')
         except (ValueError, OSError, RuntimeError, AttributeError) as exc:
             if not getattr(self, '_settled', False):
-                self._message(self.tr('Keymap not exported. ') + str(exc))
+                self._message(self.tr('Keymap not exported. ') + self.tr(str(exc)))
         finally:
             self._nested = False
 
@@ -616,7 +616,7 @@ class KeyboardSettingsDialog:
                     self.draft = self.manager.validate(proposed)
                 self.manager.apply_overrides(self.draft)
             except (ValueError, OSError) as exc:
-                self._message(self.tr('Shortcuts were not saved. ') + str(exc))
+                self._message(self.tr('Shortcuts were not saved. ') + self.tr(str(exc)))
                 return
             self._settled = True
             self.dialog.EndModal(self.wx.ID_OK)
