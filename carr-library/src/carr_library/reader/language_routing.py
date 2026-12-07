@@ -3,6 +3,7 @@ from functools import lru_cache
 from math import isfinite
 from numbers import Real
 import re
+import unicodedata
 
 
 # Same upper bound as the live reader source. LangID is not a document importer.
@@ -113,15 +114,60 @@ def _validated_language(ranked):
 
 
 def resolve_language(text, default_locale, routes):
-    """Return an explicit additional route, or None for the default voice.
+    """Return an explicit additional route, or None for the default voice."""
+    return resolve_detected_language(detect_language(text), default_locale, routes)
 
-    A confidently identified, unassigned language is not an ambiguous sample.
-    Stop before synthesis instead of silently reading it with another language.
-    """
-    language = detect_language(text)
+
+def resolve_detected_language(language, default_locale, routes):
+    """Resolve a validated detection; a confident unassigned language must stop."""
     if language is None or language == language_base(default_locale):
         return None
     if language not in routes:
         raise ValueError(f'No automatic reading voice is selected for language {language}. '
                          'Choose a voice for it or turn off automatic language switching.')
     return language
+
+def mixed_language_prefix(text):
+    """Return (exclusive source offset, language) for a clear EN/UK clause prefix.
+
+    Only explicit clause separators (colon, semicolon, spaced en/em dash) are
+    considered. Script alone cannot establish language. All script groups must
+    independently pass the existing offline classifier's confidence threshold.
+    Ambiguous clauses retain the ordinary whole-utterance routing policy.
+    The live-reader 1200-character and eight-group bounds limit model work.
+    """
+    if not isinstance(text, str) or not 1 <= len(text) <= 1200:
+        return None
+    cuts = [match.end() for match in re.finditer(r'(?:[;:]|(?<=\s)[–—])(?=\s)', text)]
+    if not cuts:
+        return None
+    groups = []
+    start = 0
+    for end in (*cuts, len(text)):
+        letters = [char for char in text[start:end] if char.isalpha()]
+        scripts = set()
+        for char in letters:
+            name = unicodedata.name(char, '')
+            if name.startswith('LATIN '):
+                scripts.add('en')
+            elif name.startswith('CYRILLIC '):
+                scripts.add('uk')
+            else:
+                return None
+        if len(scripts) != 1:
+            return None
+        code = scripts.pop()
+        if groups and groups[-1][2] == code:
+            groups[-1] = (groups[-1][0], end, code, groups[-1][3] + len(letters))
+        else:
+            groups.append((start, end, code, len(letters)))
+        if len(groups) > 8:
+            return None
+        start = end
+    if len(groups) < 2 or any(count < 20 for _, _, _, count in groups):
+        return None
+    for start, end, code, _ in groups:
+        if detect_language(text[start:end].strip()) != code:
+            return None
+    return groups[0][1], groups[0][2]
+
