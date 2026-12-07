@@ -30,13 +30,13 @@ def test_real_ffmpeg_boundary(tmp_path, monkeypatch, rate, channels, raw_frames,
     def run(command,**kwargs):
         if 'data' in kwargs:
             request=json.loads(kwargs['data']); raw=Path(request['output'])
-            with wave.open(str(raw),'wb') as f:
-                f.setnchannels(channels);f.setsampwidth(2);f.setframerate(rate)
-                f.writeframes(b'\x00\x01'*raw_frames*channels)
+            raw.write_bytes(_float_wav([.125] * raw_frames * channels,
+                                       channels=channels, rate=rate))
             if defect=='truncated': raw.write_bytes(raw.read_bytes()[:-2])
             return json.dumps({'engine':'ace-step','frames':raw_frames+(defect=='wrong_receipt'),'sample_rate':rate,'channels':channels}).encode()
         calls.append(command)
-        return subprocess.run([str(x) for x in command],capture_output=True,check=True,timeout=kwargs['timeout'],env=kwargs.get('env')).stdout
+        result = subprocess.run([str(x) for x in command],capture_output=True,check=True,timeout=kwargs['timeout'],env=kwargs.get('env'))
+        return result.stderr if kwargs.get('return_stderr') else result.stdout
     monkeypatch.setattr(music,'_run',run);monkeypatch.setattr(music,'_binary',lambda p:p)
     target=tmp_path/'музика.wav'
     opts=dict(frame_count=cue_frames,sample_rate=cue_rate,mood='calm',tempo=90,seed=1,gain=.2,ffmpeg=ffmpeg,manifest=Manifest(),cancelled=lambda:False)
@@ -45,7 +45,7 @@ def test_real_ffmpeg_boundary(tmp_path, monkeypatch, rate, channels, raw_frames,
         assert not calls and not target.exists()
     else:
         music._render_acestep_chunk(target,**opts)
-        assert len(calls)==1
+        assert len(calls)==2
         info=wav_info(target)
         assert (info.frames,info.rate,info.channels)==(cue_frames,cue_rate,1)
     assert not list(tmp_path.glob('.ace-step-*'))

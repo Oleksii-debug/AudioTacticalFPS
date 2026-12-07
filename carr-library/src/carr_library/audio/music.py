@@ -36,7 +36,7 @@ FLUIDSYNTH_API_SOURCE = '5500b60788287ceb7297f628f75c488d2720f61a'
 
 
 DIRECTION_REVISION = 1
-ACESTEP_FLOAT_PEAK_REVISION = 1
+ACESTEP_FLOAT_PEAK_REVISION = 2
 MUSICGEN_FLOAT_PEAK_REVISION = 1
 # General MIDI program numbers, zero-based. Procedural audio remains explicitly
 # labelled a tone preview; the selected instruments are carried in its SMF.
@@ -1281,7 +1281,9 @@ with contextlib.redirect_stdout(sys.stderr):
         duration=job['duration'], seed=job['seed'], inference_steps=job['inference_steps'],
         thinking=False, use_cot_metas=False, use_cot_caption=False, use_cot_language=False,
         enable_normalization=False)
-    config = GenerationConfig(batch_size=1, use_random_seed=False, seeds=[job['seed']], audio_format='wav')
+    # The reviewed upstream exposes wav32 explicitly; ordinary wav may use
+    # an integer PCM backend and irreversibly quantize before source gain.
+    config = GenerationConfig(batch_size=1, use_random_seed=False, seeds=[job['seed']], audio_format='wav32')
     result = generate_music(handler, None, params, config, save_dir=str(stage))
     if result.success is not True or len(result.audios) != 1:
         raise RuntimeError('ACE-Step did not return one successful audio result')
@@ -1296,25 +1298,17 @@ with contextlib.redirect_stdout(sys.stderr):
             raise RuntimeError('ACE-Step output uses a redirected path')
     if candidate.stat().st_size > 128 * 1024**2:
         raise RuntimeError('ACE-Step output exceeds the selected chunk budget')
-    try:
-        with wave.open(str(candidate), 'rb') as source:
-            if source.getsampwidth() != 2 or source.getnchannels() not in (1, 2):
-                raise RuntimeError('ACE-Step WAV output must be PCM16 mono or stereo')
-            receipt = {'engine': 'ace-step', 'frames': source.getnframes(),
-                       'sample_rate': source.getframerate(), 'channels': source.getnchannels()}
-    except wave.Error:
-        # The pinned upstream passes float tensors to TorchAudio 2.7.1's
-        # soundfile backend without specifying WAV encoding. That backend
-        # legitimately emits IEEE float32, which stdlib wave cannot decode.
-        # SoundFile is already a declared ACE-Step runtime dependency.
-        import soundfile
-        info = soundfile.info(str(candidate))
-        if (info.format not in ('WAV', 'WAVEX') or info.subtype != 'FLOAT'
-                or info.channels not in (1, 2) or not 8000 <= info.samplerate <= 192000
-                or info.frames <= 0):
-            raise RuntimeError('ACE-Step WAV output must be PCM16 or IEEE float32 mono or stereo')
-        receipt = {'engine': 'ace-step', 'frames': info.frames,
-                   'sample_rate': info.samplerate, 'channels': info.channels}
+    # Upstream AudioSaver can fall back from wav32 to ordinary wav if its
+    # float save fails. Reject that fallback; scaling integer PCM cannot
+    # recover the samples already lost at the upstream quantizer.
+    import soundfile
+    info = soundfile.info(str(candidate))
+    if (info.format not in ('WAV', 'WAVEX') or info.subtype != 'FLOAT'
+            or info.channels not in (1, 2) or not 8000 <= info.samplerate <= 192000
+            or info.frames <= 0):
+        raise RuntimeError('ACE-Step wav32 output must be IEEE float32 mono or stereo; integer fallback is disabled')
+    receipt = {'engine': 'ace-step', 'frames': info.frames,
+               'sample_rate': info.samplerate, 'channels': info.channels}
     # Preserve the raw float samples until the parent applies source gain.
     # The parent validates the entire container and rejects non-finite floats.
     shutil.copyfile(candidate, job['output'])
@@ -1374,6 +1368,10 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
         # Windows rejects competing writers; POSIX detects changed identity.
         with verified_reader(raw, expected_identity=identity):
             info = wav_info(raw, expected_identity=identity, allow_float32=True)
+            # Independently reject an integer worker payload even if its JSON
+            # receipt has valid geometry. Only float transport is peak-safe.
+            if info.data_size != info.frames * info.channels * 4:
+                raise ValueError('ACE-Step worker must return IEEE float32 WAV; integer fallback is disabled.')
             expected = {'engine': 'ace-step', 'frames': info.frames,
                         'sample_rate': info.rate, 'channels': info.channels}
             if (not isinstance(receipt, dict) or receipt != expected or

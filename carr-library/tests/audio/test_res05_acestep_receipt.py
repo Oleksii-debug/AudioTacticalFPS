@@ -1,5 +1,6 @@
 """Synthetic ACE-Step worker receipts and real PCM, not model inference."""
 import json
+import struct
 import wave
 from pathlib import Path
 
@@ -7,9 +8,15 @@ import pytest
 from carr_library.audio import music
 
 
+def _float_fixture(path, frames, rate, channels):
+    pcm = struct.pack('<f', .125) * frames * channels
+    Path(path).write_bytes(struct.pack('<4sI4s4sIHHIIHH4sI', b'RIFF', 36 + len(pcm),
+        b'WAVE', b'fmt ', 16, 3, channels, rate, rate * channels * 4,
+        channels * 4, 32, b'data', len(pcm)) + pcm)
+
 @pytest.mark.parametrize('case,accepted', [
     ('valid_mono', True), ('valid_stereo', True), ('valid_order', True),
-    ('float_frames', False), ('float_rate', False), ('float_channels', False),
+    ('integer_fallback', False), ('float_frames', False), ('float_rate', False), ('float_channels', False),
     ('bool_channels', False), ('duplicate_engine', False),
     ('duplicate_frames', False), ('duplicate_rate', False), ('duplicate_channels', False),
     ('extra', False), ('missing', False), ('wrong_engine', False),
@@ -38,11 +45,14 @@ def test_ace_step_pcm_receipt(tmp_path, monkeypatch, case, accepted):
 
     def worker(*args, **kwargs):
         request = json.loads(kwargs['data'])
-        with wave.open(request['output'], 'wb') as out:
-            out.setnchannels(channels)
-            out.setsampwidth(2)
-            out.setframerate(rate)
-            out.writeframes(b'\x00\x01' * frames * channels)
+        if case == 'integer_fallback':
+            with wave.open(request['output'], 'wb') as out:
+                out.setnchannels(channels)
+                out.setsampwidth(2)
+                out.setframerate(rate)
+                out.writeframes(b'\x00\x01' * frames * channels)
+        else:
+            _float_fixture(request['output'], frames, rate, channels)
         receipt = {'engine': 'ace-step', 'frames': frames,
                    'sample_rate': rate, 'channels': channels}
         if case.startswith('float_'):
@@ -147,9 +157,12 @@ def test_neural_raw_pcm_lease(tmp_path, monkeypatch, engine, mutation):
         if 'data' in kwargs:
             request = json.loads(kwargs['data'])
             raw = Path(request['output'])
-            with wave.open(str(raw), 'wb') as out:
-                out.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
-                out.writeframes(b'\x00\x10' * 80000)
+            if engine == 'ace-step':
+                _float_fixture(raw, 80000, 8000, 1)
+            else:
+                with wave.open(str(raw), 'wb') as out:
+                    out.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+                    out.writeframes(b'\x00\x10' * 80000)
             return json.dumps({'engine': engine, 'frames': 80000,
                                'sample_rate': 8000, 'channels': 1}).encode()
         conversions.append(command)
@@ -173,7 +186,7 @@ def test_neural_raw_pcm_lease(tmp_path, monkeypatch, engine, mutation):
     if mutation == 'none':
         render(target, **options)
         assert real_info(target).frames == 8000
-        assert len(conversions) == 1
+        assert len(conversions) == (2 if engine == 'ace-step' else 1)
     else:
         # Windows can refuse the competing writer immediately. POSIX may
         # allow it, but the retained reader must reject the changed input
