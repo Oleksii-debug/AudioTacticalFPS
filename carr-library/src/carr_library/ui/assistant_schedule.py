@@ -41,12 +41,60 @@ _UK = {
     'This plan exceeds the native review allowance. Review it with the existing assistant CLI.':
         'План перевищує допустимий обсяг перегляду у вікні. Перегляньте його в наявному CLI асистента.',
     'Job': 'Завдання', 'State': 'Стан', 'journal': 'журнал',
+    'pending': 'очікує запуску',
+    'dispatching': 'спробу допущено до запуску',
+    'queued': 'у черзі',
+    'running': 'виконується',
+    'complete': 'завершено',
+    'attention': 'потребує уваги',
+    'disabled': 'вимкнено',
+    'paused': 'призупинено',
+    'cancelled': 'скасовано',
+    'failed': 'помилка',
     'Due UTC': 'Початок UTC', 'Expires UTC': 'Кінець UTC',
     'Plan SHA256': 'SHA256 плану', 'Schedule SHA256': 'SHA256 розкладу',
     '&Arm selected for this window': 'Дозволити запуск вибраного в цьому вікні (&A)',
     '&Disable saved time': 'Вимкнути збережений розклад (&D)',
     '&Close review': 'Закрити перегляд (&C)',
 }
+
+
+# Exact service-authored messages only; arbitrary diagnostics remain literal.
+_SCHEDULE_MESSAGE_UK = {
+    'This schedule was restored or moved. Review and submit a new plan in the current library.':
+        'Цей розклад відновлено або перенесено. Перегляньте й подайте новий план у поточній бібліотеці.',
+    'A scheduled attempt has no settled completion. Review the saved job and use ordinary Resume; '
+    'it will not be dispatched again automatically.':
+        'Завершення запланованої спроби не підтверджено. Перегляньте збережене завдання й скористайтеся звичайною командою «Продовжити»; '
+        'автоматичного повторного запуску не буде.',
+    'Disabled by an explicit local action.':
+        'Вимкнено явною локальною дією.',
+    'The approved start window expired. Nothing was run; review a new time explicitly.':
+        'Затверджене вікно запуску минуло. Нічого не запускалося; явно перегляньте новий час.',
+    'A single scheduled attempt was admitted; completion is not yet confirmed.':
+        'Дозволено одну заплановану спробу; завершення ще не підтверджено.',
+    'Ordinary explicit Run/Resume took ownership; this slot will not run automatically.':
+        'Керування передано явній звичайній команді «Запустити/Продовжити»; цей розклад автоматично не запуститься.',
+    'The UTC clock moved backwards after admission. The job result is retained; review before any new schedule.':
+        'Після дозволу запуску годинник UTC переведено назад. Результат завдання збережено; перегляньте його перед новим плануванням.',
+    'The existing assistant verified all scheduled operations.':
+        'Наявний асистент перевірив усі заплановані операції.',
+    'The single scheduled attempt stopped or failed. Review the saved job and use ordinary Resume.':
+        'Єдина запланована спроба зупинилася або завершилася помилкою. Перегляньте збережене завдання й скористайтеся звичайною командою «Продовжити».',
+}
+
+
+def schedule_row_text(view, armed, tr):
+    return (f'{view.id}; {tr(view.state)}; {tr("due")} {view.due}; '
+            + (tr('armed in this window') if view.id in armed else tr('not armed')))
+
+
+def schedule_detail_text(view, shown, tr, translate_message):
+    return (
+        f'{tr("Job")}: {view.id}\n{tr("State")}: {tr(view.state)}; {tr("journal")}: {tr(view.job_status)}\n'
+        f'{tr("Due UTC")}: {view.due}\n{tr("Expires UTC")}: {view.expires}\n'
+        f'{tr("Plan SHA256")}: {view.plan_sha256}\n{tr("Schedule SHA256")}: {view.schedule_sha256}\n'
+        f'{translate_message(view.message)}\n\n{shown}')
 
 
 def plan_text(plan):
@@ -128,6 +176,7 @@ def choose_schedule(parent, rows, armed=()):
     """Return an exact id/hash action; all state access stays in the caller worker."""
     import wx
     _ = dialog_translator(parent, _UK)
+    translate_message = dialog_translator(parent, _SCHEDULE_MESSAGE_UK)
     rows = tuple(rows)
     if not rows:
         raise ValueError(_('No local schedules have been saved. Preview a plan, then choose Schedule reviewed plan.'))
@@ -138,9 +187,7 @@ def choose_schedule(parent, rows, armed=()):
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(wx.StaticText(dialog, label=_('Saved concrete schedules')), 0, wx.ALL, 4)
         choices = wx.ListBox(dialog, choices=[
-            f'{view.id}; {view.state}; {_("due")} {view.due}; '
-            + (_('armed in this window') if view.id in armed else _('not armed'))
-            for view, plan in rows], style=wx.LB_SINGLE)
+            schedule_row_text(view, armed, _) for view, plan in rows], style=wx.LB_SINGLE)
         choices.SetName(_('Saved concrete schedules'))
         layout.Add(choices, 1, wx.EXPAND | wx.ALL, 5)
         layout.Add(wx.StaticText(dialog, label=_('Exact scheduled plan and permission scope')), 0, wx.ALL, 4)
@@ -168,11 +215,7 @@ def choose_schedule(parent, rows, armed=()):
                     raise ValueError('Choose a saved concrete schedule.')
                 view, plan = rows[index]
                 shown = plan_text(plan)
-                detail.ChangeValue(
-                    f'{_("Job")}: {view.id}\n{_("State")}: {view.state}; {_("journal")}: {view.job_status}\n'
-                    f'{_("Due UTC")}: {view.due}\n{_("Expires UTC")}: {view.expires}\n'
-                    f'{_("Plan SHA256")}: {view.plan_sha256}\n{_("Schedule SHA256")}: {view.schedule_sha256}\n'
-                    f'{view.message}\n\n{shown}')
+                detail.ChangeValue(schedule_detail_text(view, shown, _, translate_message))
                 reviewed[0] = index, view
                 buttons['arm'].Enable(view.state == 'pending' and view.local_binding_valid)
                 buttons['disable'].Enable(True)
