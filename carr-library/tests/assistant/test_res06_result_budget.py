@@ -1,0 +1,97 @@
+"""A draft that exceeds its exact persisted result budget must not be approved."""
+from types import SimpleNamespace
+import copy
+
+import pytest
+from carr_library.assistant import local_tools as tools
+from carr_library.assistant.models import Scope, Step, canonical
+
+
+def fixture(monkeypatch, tool, source, defaults):
+    plan_data = {'original_script': source, 'scenes': [{'lines': [source]}]}
+    plan = SimpleNamespace(to_dict=lambda: copy.deepcopy(plan_data))
+    if tool == 'audio.plan':
+        monkeypatch.setattr(tools, 'plan_production',
+                            lambda *a, **k: (plan, defaults))
+        service = SimpleNamespace(production=SimpleNamespace(editable_plan=lambda: None))
+        step = Step(tool, {'text': source, 'input_kind': 'script'})
+    else:
+        monkeypatch.setattr(tools, '_editable_effects',
+                            lambda *a, **k: (source, plan, defaults))
+        service = SimpleNamespace(production=None)
+        step = Step(tool, {'script': source, 'target': None, 'effects': []})
+    return service, step
+
+
+@pytest.mark.parametrize('tool', ['audio.plan', 'audio.effects'])
+@pytest.mark.parametrize('source', ['Narrator: Hello.', 'Narrator: Привіт. 漢字 🎵'])
+@pytest.mark.parametrize('delta', [-1, 0, 1])
+def test_preview_and_execution_share_exact_utf8_result_boundary(monkeypatch, tool, source, delta):
+    service, step = fixture(monkeypatch, tool, source, {'voice': 'fixture:voice', 'language': 'uk'})
+    original = copy.deepcopy(step.arguments)
+    execute = lambda scope: tools.execute(service, step, scope, workspace=None, cancelled=lambda: False)
+    expected = execute(Scope())
+    size = len(canonical(expected).encode('utf-8'))
+    scope = Scope(max_bytes=size + delta)
+    if delta < 0:
+        with pytest.raises(ValueError, match='reviewed byte budget'):
+            execute(scope)
+        with pytest.raises(ValueError, match='reviewed byte budget'):
+            tools.validate_admission(service, step, scope)
+    else:
+        tools.validate_admission(service, step, scope)
+        assert execute(scope) == expected
+    assert step.arguments == original
+    assert expected['rendered'] is False
+
+
+@pytest.mark.parametrize('tool', ['audio.plan', 'audio.effects'])
+def test_review_honors_global_result_cap(monkeypatch, tool):
+    service, step = fixture(monkeypatch, tool, 'Narrator: Привіт.', None)
+    expected = tools.execute(service, step, Scope(), workspace=None, cancelled=lambda: False)
+    monkeypatch.setattr(tools, 'MAX_RESULT_BYTES', len(canonical(expected).encode('utf-8')) - 1)
+    with pytest.raises(ValueError, match='reviewed byte budget'):
+        tools.validate_admission(service, step, Scope())
+
+
+@pytest.mark.parametrize('tool', ['audio.plan', 'audio.effects'])
+def test_cancelled_preflight_does_not_finish_admission(monkeypatch, tool):
+    service, step = fixture(monkeypatch, tool, 'Narrator: Hello.', None)
+    with pytest.raises(InterruptedError):
+        tools.validate_admission(service, step, Scope(), cancelled=lambda: True)
+
+
+@pytest.mark.parametrize('tool', ['audio.plan', 'audio.effects'])
+def test_real_studio_result_over_budget_cannot_enter_durable_queue(tmp_path, monkeypatch, tool):
+    from carr_library.assistant.models import Plan
+    from carr_library.assistant.production import LocalProduction
+    from carr_library.assistant.service import AssistantService
+
+    private = tmp_path / 'private'
+    private.mkdir()
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('A draft must not enumerate voices or render.')
+
+    adapter = LocalProduction(private, renderer=forbidden,
+                              registry=SimpleNamespace(voices=forbidden))
+    service = AssistantService(SimpleNamespace(root=private), production=adapter)
+    source = 'Narrator: Привіт.'
+    args = ({'text': source, 'input_kind': 'script', 'language': 'uk'}
+            if tool == 'audio.plan' else
+            {'script': source, 'target': None, 'effects': [], 'language': 'uk'})
+    draft = Plan(Scope(max_bytes=2 * 1024**2), (Step(tool, args),))
+    approved = service.review(draft)
+    before = approved.digest
+    result = tools.execute(service, approved.steps[0], approved.scope,
+                           workspace=None, cancelled=lambda: False)
+    assert result['rendered'] is False
+    size = len(canonical(result).encode('utf-8'))
+    monkeypatch.setattr(tools, 'MAX_RESULT_BYTES', size - 1)
+    with pytest.raises(ValueError, match='reviewed byte budget'):
+        service.review(draft)
+    with pytest.raises(ValueError, match='reviewed byte budget'):
+        service.submit(approved)
+    assert service.store.identities() == ()
+    assert approved.digest == before
+    assert draft.steps[0].arguments == args
