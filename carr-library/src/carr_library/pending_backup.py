@@ -634,15 +634,14 @@ def _scan_inventory(root, *, cancelled):
     found = {}
     scanned = 0
 
-    def entries(directory):
+    def entries(directory, children):
         nonlocal scanned
-        with os.scandir(directory) as children:
-            for child in children:
-                _check(cancelled)
-                scanned += 1
-                if scanned > MAX_SCAN_ENTRIES:
-                    raise ValueError('Too many pending import directory entries.')
-                yield directory / child.name
+        for child in children:
+            _check(cancelled)
+            scanned += 1
+            if scanned > MAX_SCAN_ENTRIES:
+                raise ValueError('Too many pending import directory entries.')
+            yield directory / child.name
 
     for name in ('import-requests', 'import-batches'):
         _check(cancelled)
@@ -651,27 +650,29 @@ def _scan_inventory(root, *, cancelled):
             continue
         local_path(directory, exists=True)
         regular(directory, directory=True)
-        for path in entries(directory):
-            if path.name == 'reviews' and name == 'import-requests':
-                regular(path, directory=True)
-                for review in entries(path):
-                    info = regular(review)
-                    if re.fullmatch('[0-9a-f]{32}\\.tmp', review.name):
-                        continue
-                    if not re.fullmatch('[0-9a-f]{32}\\.json', review.name):
-                        raise ValueError('Unrecognized pending review journal file.')
-                    found[review.relative_to(root).as_posix()] = _stamp(info)
-                    if len(found) > MAX_FILES:
-                        raise ValueError('Too many pending import sidecars.')
-                continue
-            info = regular(path)
-            if re.fullmatch('[0-9a-f]{32}(?:-[0-9a-f]{32})?\\.tmp|[0-9a-f]{32}\\.lock', path.name):
-                continue
-            if not re.fullmatch('[0-9a-f]{32}\\.json', path.name):
-                raise ValueError('Unrecognized pending import journal file.')
-            found[path.relative_to(root).as_posix()] = _stamp(info)
-            if len(found) > MAX_FILES:
-                raise ValueError('Too many pending import sidecars.')
+        with _close_stage_resource(os.scandir(directory), label='Pending live inventory') as children:
+            for path in entries(directory, children):
+                if path.name == 'reviews' and name == 'import-requests':
+                    regular(path, directory=True)
+                    with _close_stage_resource(os.scandir(path), label='Pending live inventory') as reviews:
+                        for review in entries(path, reviews):
+                            info = regular(review)
+                            if re.fullmatch('[0-9a-f]{32}\\.tmp', review.name):
+                                continue
+                            if not re.fullmatch('[0-9a-f]{32}\\.json', review.name):
+                                raise ValueError('Unrecognized pending review journal file.')
+                            found[review.relative_to(root).as_posix()] = _stamp(info)
+                            if len(found) > MAX_FILES:
+                                raise ValueError('Too many pending import sidecars.')
+                    continue
+                info = regular(path)
+                if re.fullmatch('[0-9a-f]{32}(?:-[0-9a-f]{32})?\\.tmp|[0-9a-f]{32}\\.lock', path.name):
+                    continue
+                if not re.fullmatch('[0-9a-f]{32}\\.json', path.name):
+                    raise ValueError('Unrecognized pending import journal file.')
+                found[path.relative_to(root).as_posix()] = _stamp(info)
+                if len(found) > MAX_FILES:
+                    raise ValueError('Too many pending import sidecars.')
     _check(cancelled)
     return found
 
