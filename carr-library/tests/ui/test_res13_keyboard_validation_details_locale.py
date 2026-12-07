@@ -44,3 +44,41 @@ def test_keymap_error_localization(raw, english, ukrainian):
 def test_unknown_diagnostics_remain_exact(detail):
     assert dialog_text("uk", detail) == detail
     assert dialog_text("en", detail) == detail
+
+
+@pytest.mark.parametrize("language", ["en", "uk"])
+@pytest.mark.parametrize("operation", ["assign", "save"])
+def test_dialog_rejects_reserved_key_without_settling_draft(language, operation):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from carr_library.ui.command_registry import CommandRegistry, CommandSpec
+    from carr_library.ui.keyboard_settings import KeyboardSettingsDialog
+
+    command = CommandSpec("library.new", "New library", "main", "Ctrl+N")
+    registry = CommandRegistry((command,))
+    store = object()
+    original = {"library.new": "Ctrl+Alt+9"}
+    manager = SimpleNamespace(store=store, overrides=dict(original),
+                              validate=registry.validate, apply_overrides=Mock())
+    settings = SimpleNamespace(
+        original_store=store, original_overrides=dict(original), manager=manager,
+        draft=dict(original), contexts=["main"], rows=[command],
+        context=SimpleNamespace(GetSelection=lambda: 0),
+        shortcut=SimpleNamespace(GetValue=lambda: "Ctrl+C"),
+        _selected=lambda: command, rebuild=Mock(), dialog=Mock(),
+        wx=SimpleNamespace(ID_OK=1), tr=lambda message: dialog_text(language, message),
+        _message=Mock())
+    getattr(KeyboardSettingsDialog, operation)(settings)
+    prefix = ("Keyboard settings error: " if operation == "assign"
+              else "Shortcuts were not saved. ")
+    detail = ("This key combination is reserved for native editing, navigation, "
+              "screen-reader or operating-system controls.")
+    settings._message.assert_called_once_with(
+        dialog_text(language, prefix) + dialog_text(language, detail))
+    assert settings.draft == original
+    assert manager.overrides == original
+    manager.apply_overrides.assert_not_called()
+    settings.rebuild.assert_not_called()
+    settings.dialog.EndModal.assert_not_called()
+    assert not getattr(settings, "_settled", False)
+    assert not getattr(settings, "_saving", False)
