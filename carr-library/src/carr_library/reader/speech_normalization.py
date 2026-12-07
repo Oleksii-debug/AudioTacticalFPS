@@ -361,9 +361,16 @@ _ABBREVIATION_TOKEN = r'(?<!\w)(?i:' + _ABBREVIATIONS + r')(?!\w)'
 MAX_ABBREVIATION_CHARACTERS = max(map(len, (*_EN_ABBREVIATIONS, *_UK_ABBREVIATIONS)))
 
 
+def _combining_boundary(match):
+    value = match.string
+    return ((match.start() > 0 and unicodedata.category(value[match.start() - 1]).startswith('M'))
+            or (match.end() < len(value) and unicodedata.category(value[match.end()]).startswith('M')))
+
+
 def abbreviation_ranges(text):
     """Exact spans of the finite pronunciation-profile abbreviations."""
-    return (match.span() for match in re.finditer(_ABBREVIATION_TOKEN, text))
+    return (match.span() for match in re.finditer(_ABBREVIATION_TOKEN, text)
+            if not _combining_boundary(match))
 _OPERATORS = {
     '+': ('plus', 'плюс'), '-': ('minus', 'мінус'), '−': ('minus', 'мінус'),
     '*': ('times', 'помножити на'), '×': ('times', 'помножити на'),
@@ -511,8 +518,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
         # A regex word boundary is not a Unicode combining boundary. Keep
         # keycap emoji, marked numerals and adjacent decomposed identifiers
         # literal rather than moving their marks onto expanded speech words.
-        if ((match.start() and unicodedata.category(match.string[match.start() - 1]).startswith('M'))
-                or (following and unicodedata.category(following[0]).startswith('M'))):
+        if _combining_boundary(match):
             return token, kind
         if kind == 'footnote':
             if options.footnotes == 'skip':
