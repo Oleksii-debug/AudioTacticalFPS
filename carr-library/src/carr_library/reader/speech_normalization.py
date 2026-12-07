@@ -339,7 +339,10 @@ _UNIT_SPACE = r'[ \t\u00a0\u202f]*'
 # familiar prefix into a different spoken physical quantity. Atomic matching
 # avoids repartitioning long continuations during scanner backtracking.
 # Degree-prefixed temperature units are also possible compound operands.
-_UNIT_CONTINUATION = r'(?>(?:[/·⋅*]°?[^\W\d_]\w*|\^[+−-]?[0-9]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)*)'
+# Compact parenthesized operands are protected as unsupported compound
+# quantities too; do not expand just the familiar numerator.
+_UNIT_CONTINUATION = (r'(?>(?:[/·⋅*]\(°?[^\W\d_][\w°/·⋅*^+−⁺⁻-]*\)'
+                      r'|[/·⋅*]°?[^\W\d_]\w*|\^[+−-]?[0-9]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)*)')
 # Preserve numeric-looking identifiers or malformed punctuation across a
 # nonbreaking group boundary instead of converting just their first digits.
 _GROUPED_LEXEME = (r'(?:[^\W\d_][\w.-]*-[\w.-]*[0-9]|[+−-]?(?:\w+[.,])*\w*[0-9])'
