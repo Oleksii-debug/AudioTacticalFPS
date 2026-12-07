@@ -100,7 +100,7 @@ jobs:
           dpkg-deb -f "$pkg" Package Version | tee res13-reader-fixtures/thorium-package.txt
           package="$(dpkg-deb -f "$pkg" Package)"
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends "$pkg" xvfb xauth dbus-x11
+          sudo apt-get install -y --no-install-recommends "$pkg" xvfb xauth dbus-x11 pulseaudio pulseaudio-utils xdotool openbox
           test "$(dpkg-query -W -f='${Version}' "$package")" = "$(dpkg-deb -f "$pkg" Version)"
           dpkg -L "$package" > res13-reader-fixtures/thorium-package-files.txt
           reader="$(command -v thorium || command -v Thorium || true)"
@@ -111,6 +111,10 @@ jobs:
         run: |
           set -euo pipefail
           dbus-run-session -- xvfb-run -a python -B scripts/res13_thorium_import_probe.py "$RES13_THORIUM" res13-reader-fixtures
+      - name: Require actual independent-reader opening and authored audio through isolated sink
+        run: |
+          set -euo pipefail
+          dbus-run-session -- xvfb-run -a python -B scripts/res13_thorium_playback_probe.py "$RES13_THORIUM" res13-reader-fixtures
       - name: Preserve validated publications and actual reader outcome
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
