@@ -118,3 +118,71 @@ def test_evaluation_rejects_empty_production_concepts_before_inference(monkeypat
     monkeypatch.setattr(semantic, 'OfflineSemanticRanker', forbidden)
     with pytest.raises(ValueError, match='production search concept'):
         evaluation.evaluate(json.dumps(data).encode(), 'unused', 5)
+
+
+def grouped_fixture():
+    return {'schema': 'carr-retrieval-gold/2',
+            'documents': [
+                {'id': 'a', 'text': 'Archive history alpha.', 'work': 'history', 'edition': '1901'},
+                {'id': 'b', 'text': 'Archive history beta.', 'work': 'history', 'edition': '1921'},
+                {'id': 'c', 'text': 'Archive catalog gamma.', 'work': 'catalog', 'edition': '1901'},
+            ],
+            'queries': [{'language': 'en', 'text': 'archive', 'relevant': ['a', 'b', 'c']},
+                        {'language': 'uk', 'text': 'астрономія', 'relevant': []}]}
+
+
+def test_grouped_gold_keeps_distinct_edition_ids_and_shared_work():
+    data = grouped_fixture()
+    raw = json.dumps(data).encode()
+    docs, queries, works = evaluation.load_gold(raw, with_works=True)
+    assert list(docs) == ['a', 'b', 'c']
+    assert works == {'a': ('history', '1901'), 'b': ('history', '1921'),
+                     'c': ('catalog', '1901')}
+    assert evaluation.load_gold(raw) == (docs, queries)
+
+
+@pytest.mark.parametrize('field,value', [
+    ('work', ''), ('work', '../history'), ('work', 'x' * 65), ('work', True),
+    ('work', ['history']), ('edition', ''), ('edition', ' 1901'),
+    ('edition', '1901\n1921'), ('edition', 1901), ('edition', 'x' * 129),
+])
+def test_grouped_gold_rejects_malformed_metadata(field, value):
+    data = grouped_fixture()
+    data['documents'][0][field] = value
+    with pytest.raises(ValueError, match='work identity or edition label'):
+        load(data)
+
+
+@pytest.mark.parametrize('field', ['work', 'edition'])
+def test_grouped_gold_requires_explicit_metadata(field):
+    data = grouped_fixture()
+    del data['documents'][0][field]
+    with pytest.raises(ValueError):
+        load(data)
+
+
+def test_grouped_gold_does_not_infer_work_from_title_or_edition_label():
+    data = grouped_fixture()
+    data['documents'][1]['edition'] = '1901'
+    _, _, works = evaluation.load_gold(json.dumps(data).encode(), with_works=True)
+    assert works['a'] == works['b']  # equal label is not an edition identity
+    assert works['a'][0] != works['c'][0]
+
+
+def test_legacy_gold_has_no_inferred_groups():
+    docs, queries, works = evaluation.load_gold(json.dumps(fixture()).encode(), with_works=True)
+    assert works == {}
+    assert (docs, queries) == load(fixture())
+
+
+def test_grouped_gold_actual_thematic_import_and_citation_roundtrip():
+    raw = json.dumps(grouped_fixture()).encode()
+    report = evaluation.evaluate(raw, None, 3, thematic_only=True)
+    assert report['fixture_schema'] == 'carr-retrieval-gold/2'
+    assert report['fixture_work_count'] == 2 and report['documents'] == 3
+    assert report['semantic_status'] == 'NOT_RUN'
+    positive, negative = report['modes']['thematic']['cases']
+    assert set(positive['returned_document_ordinals']) == {1, 2, 3}
+    assert positive['source_verified_hits'] == 3 and positive['recall'] == 1
+    assert negative['returned_document_ordinals'] == []
+    assert negative['false_positive'] is False
