@@ -336,3 +336,67 @@ def test_visible_cue_binding(tmp_path, fmt, case):
     meta_path.write_bytes(raw)
     base.with_suffix('.json').write_bytes(raw)
     assert select() == {base.with_suffix('.json'): ([0], sha256(raw).hexdigest())}
+
+
+@pytest.mark.parametrize('fmt', ['srt', 'vtt'])
+@pytest.mark.parametrize('case', ['substitute', 'swap', 'truncate', 'append', 'case', 'punctuation', 'multiline-tail', 'whitespace', 'eof-truncate', 'eof-ok'])
+def test_visible_cue_text_binding(tmp_path, fmt, case):
+    root = tmp_path / 'results'
+    root.mkdir()
+    base, meta_path = root / 'sample', tmp_path / 'cache.json'
+    item = {'path': str(tmp_path / 'source.wav'), 'relative': 'source.wav', 'group': 'input-0001'}
+    settings = {'language': 'auto', 'output_mode': 'separate', 'include_headers': False,
+                'output_txt': False, 'output_json': True, 'output_srt': fmt == 'srt', 'output_vtt': fmt == 'vtt'}
+    segments = [{'start': .1, 'end': .8, 'text': 'Привіт'}, {'start': .5, 'end': 1.2, 'text': 'world'}]
+    rows = [(100, 800, 'Привіт'), (500, 1200, 'world')]
+    error = None
+    if case == 'substitute':
+        rows[0] = (100, 800, 'Бувай')
+    elif case == 'swap':
+        rows = [(100, 800, 'world'), (500, 1200, 'Привіт')]
+    elif case == 'truncate':
+        segments[0]['text'] = 'Привіт друже'
+    elif case == 'append':
+        rows[1] = (500, 1200, 'world again')
+    elif case == 'case':
+        rows[1] = (500, 1200, 'World')
+    elif case == 'punctuation':
+        rows[1] = (500, 1200, 'world!')
+    elif case == 'multiline-tail':
+        rows[0] = (100, 800, 'Привіт\nwrong')
+    elif case == 'whitespace':
+        segments[0]['text'] = 'Привіт друже'
+        rows[0] = (100, 800, '  Привіт\nдруже  ')
+    elif case == 'eof-truncate':
+        segments[1]['text'] = 'world again'
+    if case not in ('whitespace', 'eof-ok'):
+        error = 'checked segment text'
+    meta = {'source': item['path'], 'relative': item['relative'], 'group': item['group'],
+            'settings': settings, 'selected_language': 'auto', 'detected_language': 'uk',
+            'v43_attempt': 'original', 'v43_attempt_no': 1, 'duration': 2,
+            'segments': segments, 'text': ' '.join(s['text'] for s in segments)}
+    raw = json.dumps(meta, ensure_ascii=False).encode('utf-8')
+    meta_path.write_bytes(raw)
+    base.with_suffix('.json').write_bytes(raw)
+    path = base.with_suffix('.' + fmt)
+    rendered = render(fmt, rows)
+    if case.startswith('eof-'):
+        rendered = rendered.rstrip('\n')
+    data = rendered.replace('\n', '\r\n').encode('utf-8')
+    path.write_bytes(data)
+    worker = SimpleNamespace(meta_path=lambda _: meta_path, output_base=lambda _: base, results_dir=root)
+    supplied = {'normalize_text': str.strip, 'segments_to_' + fmt: lambda _: rendered}
+    def select():
+        return bridge.selected_outputs(worker, supplied, [item], settings, {item['group']: [0]}, tmp_path)
+    if error:
+        with pytest.raises(ValueError, match=error):
+            select()
+    else:
+        assert select()[path] == ([0], sha256(data).hexdigest())
+    assert meta_path.read_bytes() == raw
+    assert path.read_bytes() == data
+    settings['output_' + fmt] = False
+    raw = json.dumps(meta, ensure_ascii=False).encode('utf-8')
+    meta_path.write_bytes(raw)
+    base.with_suffix('.json').write_bytes(raw)
+    assert select() == {base.with_suffix('.json'): ([0], sha256(raw).hexdigest())}
