@@ -25,7 +25,25 @@ def profile(port=55123, **kwargs):
     return ProviderProfile(**values)
 
 
+SENTENCE_CASE = "On 24 November 2026, Olena and Mykola inspected a mechanical spring that had fractured during the spring inspection. The team recorded 17 observations at the workshop, but only three samples passed the verification. The measured length was 1.25 metres, not 12.5 metres. Two cranes stood beside the building site, and the engineer asked whether their load limit had been exceeded. Although the instruments were functioning, the report does not prove that resonance caused the failure. The original records must remain immutable even if a later technical interpretation is corrected."
+
+
 class ContextGatewayTest(unittest.TestCase):
+    def test_versioned_sentence_inventory(self):
+        from carr_library.assistant.translation_state import (
+            HYMT_CONTEXT_SCHEMA, HYMT_NEW_CONTEXT_SCHEMA, profile_splitter)
+        p = profile()
+        old = profile_splitter(p.provider, schema=HYMT_CONTEXT_SCHEMA)(SENTENCE_CASE)
+        new = profile_splitter(p.provider, schema=HYMT_NEW_CONTEXT_SCHEMA)(SENTENCE_CASE)
+        self.assertEqual(tuple(len(part.encode('utf-8')) for part in old), (509, 1, 71))
+        self.assertEqual(tuple(len(part.encode('utf-8')) for part in new), (483, 1, 97))
+        self.assertEqual(''.join(old), SENTENCE_CASE)
+        self.assertEqual(''.join(new), SENTENCE_CASE)
+        self.assertTrue(new[0].endswith('failure.'))
+        self.assertTrue(new[2].startswith('The original records must remain'))
+        with self.assertRaises(ValueError):
+            profile_splitter('google-translation-v2', schema=HYMT_NEW_CONTEXT_SCHEMA)
+
     def test_legacy_identity(self):
         p = profile()
         old = translation_request(p, 'Spring.', 'en', 'uk')
@@ -75,7 +93,7 @@ class ContextGatewayTest(unittest.TestCase):
         from unittest.mock import Mock
         from carr_library.assistant.translation import TranslationService, translation_approval
         from carr_library.assistant.translation_structure import parts_and_mask, capture_text
-        from carr_library.assistant.translation_state import profile_splitter, HYMT_CONTEXT_SCHEMA
+        from carr_library.assistant.translation_state import profile_splitter, HYMT_NEW_CONTEXT_SCHEMA
 
         p = profile()
         rows = [{'language': 'en', 'source': True, 'target': True},
@@ -86,7 +104,7 @@ class ContextGatewayTest(unittest.TestCase):
                 with self.subTest(source=source, marker=marker):
                     value = prefix + '\n\n' + prefix + ' ' + marker + ' ' + prefix
                     parts, mask = parts_and_mask(value, capture_text(value),
-                        splitter=profile_splitter(p.provider, schema=HYMT_CONTEXT_SCHEMA))
+                        splitter=profile_splitter(p.provider, schema=HYMT_NEW_CONTEXT_SCHEMA))
                     requested = [part for part, remote in zip(parts, mask) if remote]
                     self.assertGreaterEqual(len(requested), 2)
                     self.assertNotIn(marker, requested[0])
@@ -165,13 +183,19 @@ class ContextGatewayTest(unittest.TestCase):
     def test_context_job_backup_retains_history_not_authority(self):
         self._exercise_context_job(backup=True)
 
-    def _exercise_context_job(self, *, backup):
+    def test_historical_context_job_backup_retains_history_not_authority(self):
+        from carr_library.assistant.translation_state import HYMT_CONTEXT_SCHEMA
+        self._exercise_context_job(backup=True, schema=HYMT_CONTEXT_SCHEMA)
+
+    def _exercise_context_job(self, *, backup, schema=None):
         from copy import deepcopy
         from hashlib import sha256
         from carr_library.library_backup import create_backup, restore_backup, verify_backup
         from carr_library.application import LibraryApp
         from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
-        from carr_library.assistant.translation_state import HYMT_CONTEXT_SCHEMA, validate_translation_job, text_hash
+        from carr_library.assistant.translation_state import (
+            HYMT_CONTEXT_SCHEMA, HYMT_NEW_CONTEXT_SCHEMA, job_parts, validate_translation_job, text_hash)
+        schema = schema or HYMT_NEW_CONTEXT_SCHEMA
         from carr_library.providers import ProfileStore
         calls = []
         class Handler(BaseHTTPRequestHandler):
@@ -212,17 +236,25 @@ class ContextGatewayTest(unittest.TestCase):
                 service=TranslationService(app.root,profiles=profiles,gateway=gateway)
                 service.refresh_languages(p,approval=language_approval(p))
                 for source,target in [('en','uk'),('uk','en')]:
-                    text=('Spring 17.\n\n'+'Mechanical spring. '*80 if source=='en' else
+                    text=(SENTENCE_CASE+'\n\n'+'Mechanical spring. '*80 if source=='en' else
                           'Пружина 17.\n\n'+'Механічна пружина. '*80)
                     background='Exact background 42'
-                    preview=service.preview(p,text,source,target,background=background)
-                    self.assertEqual(preview['background'],background)
-                    permit=translation_approval(p,text,source,target,0,background=background)
-                    with self.assertRaises(ValueError):
-                        service.submit(p,text,source,target,approval=permit,background='Changed')
-                    jobid=service.submit(p,text,source,target,approval=permit,background=background)
+                    # Create a historical checkpoint with its original policy, then
+                    # reopen it under the current unpatched production defaults.
+                    with patch('carr_library.assistant.translation.HYMT_NEW_CONTEXT_SCHEMA', schema):
+                        preview=service.preview(p,text,source,target,background=background)
+                        self.assertEqual(preview['background'],background)
+                        permit=translation_approval(p,text,source,target,0,background=background)
+                        with self.assertRaises(ValueError):
+                            service.submit(p,text,source,target,approval=permit,background='Changed')
+                        jobid=service.submit(p,text,source,target,approval=permit,background=background)
                     initial=service.jobs.load(jobid)
-                    self.assertEqual(initial['schema'],HYMT_CONTEXT_SCHEMA)
+                    self.assertEqual(initial['schema'],schema)
+                    alternate=deepcopy(initial)
+                    alternate['schema']=(HYMT_CONTEXT_SCHEMA if schema==HYMT_NEW_CONTEXT_SCHEMA else HYMT_NEW_CONTEXT_SCHEMA)
+                    if job_parts(alternate)!=job_parts(initial):
+                        with self.assertRaises(ValueError):
+                            validate_translation_job(alternate)
                     self.assertEqual(initial['source_text'],text)
                     for key,value in [('background',None),('background','Changed'),('schema','carr-translation-job/4')]:
                         bad=deepcopy(initial);bad[key]=value
