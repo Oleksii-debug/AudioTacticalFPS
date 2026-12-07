@@ -41,6 +41,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -51,6 +52,8 @@ jobs:
           set -euo pipefail
           mkdir res06-piper-results
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          test "$(git rev-parse HEAD^)" = ad86047c0eff62d528adb00d0a547eba0b5fa2c2
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
           test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = e7a5da286fb1e5ba07b8cf6472544b4ddf193db3
           test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 0eb8870fec4163b0a4e50228afb8fe3e1822d427
           git rev-parse HEAD > res06-piper-results/source-commit.txt
@@ -85,6 +88,7 @@ jobs:
           python -B scripts/ci_check.py --jobs 2 \
             tests/assistant/test_res06_local_director_piper.py \
             tests/assistant/test_res06_registered_profile_handoff.py \
+            tests/assistant/test_res06_manual_agent_pcm_parity.py \
             tests/assistant/test_res06_json_object_planning.py \
             tests/assistant/test_res06_local_step_schema.py \
             tests/assistant/test_res06_strict_plan_clarification_receiver.py \
@@ -94,6 +98,13 @@ jobs:
             tests/assistant/test_res06_bound_parser_language.py \
             tests/assistant/test_res06_editable_source_authority.py \
             tests/assistant/test_res06_review_voice_binding.py \
+            tests/ui/test_res13_schedule_status_locale.py \
+            tests/ui/test_res13_workflow_templates_locale.py \
+            tests/ui/test_res13_launcher_selection.py \
+            tests/audio/test_clip_consolidation.py \
+            tests/audio/test_res04_clip_admission.py \
+            tests/storage/test_voice_backup_catalog_admission.py \
+            tests/reader/test_ukrainian_stress_integrity.py \
             tests/audio/test_project_backup.py 2>&1 | tee res06-piper-results/source-tests.txt
       - name: Provision exact previously reviewed public Qwen and Piper inputs
         timeout-minutes: 15
