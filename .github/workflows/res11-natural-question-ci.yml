@@ -29,11 +29,11 @@ jobs:
       ORT_DISABLE_TELEMETRY: '1'
       OMP_NUM_THREADS: '1'
       OPENBLAS_NUM_THREADS: '1'
-      EXPECTED_SOURCE: 1184bc9fc31d560c460deda6a631b47f4cebb1d5
+      EXPECTED_SOURCE: d4460b9e128e4b7adf6889185e1688e48e9d16b1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 1184bc9fc31d560c460deda6a631b47f4cebb1d5
+          ref: d4460b9e128e4b7adf6889185e1688e48e9d16b1
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -68,7 +68,8 @@ jobs:
       - name: Evaluate production thematic retrieval on existing frozen corpora
         run: |
           set -euo pipefail
-          export PYTHONPATH="$PWD/src"
+          export PYTHONPATH="$(python -c 'import os; from pathlib import Path; print(os.pathsep.join(map(str,(Path.cwd()/"src",Path.cwd()))))')"
+          python -B -c "import carr_library, bootstrap"
           for fixture in tests/search/fixtures/retrieval_edition_unseen_topic_uk_en_sk.json tests/search/fixtures/retrieval_edition_unseen_answer_uk_en_sk.json tests/search/fixtures/retrieval_grouped_topic_uk_en_sk.json tests/search/fixtures/retrieval_grouped_answer_uk_en_sk.json tests/search/fixtures/res11_retrieval_gold_v1.json tests/search/fixtures/retrieval_smoke_uk_en_sk.json; do
             name="$(basename "$fixture" .json)"
             python -B scripts/evaluate_retrieval.py --fixture "$fixture" --thematic-only --k 5 | tee "res11-source-results/$name.json"
@@ -76,7 +77,9 @@ jobs:
           done
           git hash-object src/carr_library/search/question_terms.py | tee res11-source-results/question-blob.txt
       - name: Strict offline source qualification
+        if: always()
         run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
             tests/storage/test_legacy_state_portability.py \
