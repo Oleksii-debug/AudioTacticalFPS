@@ -18,7 +18,7 @@ jobs:
   source:
     name: ${{ matrix.os }} / exact director source
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -218,27 +218,35 @@ jobs:
             2>&1 | tee res06-source-results/loopback.txt
       - name: Qualify real mixed publication and bounded continuation
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && startsWith(github.ref_name, 'resonance/res06-source-qualification-library-pages-') }}
-        timeout-minutes: 15
+        timeout-minutes: 35
         env:
           RES11_MIXED_SEARCH_REPORT: res06-source-results/mixed-search
         run: |
           set -euo pipefail
-          # Real 508-file setup takes over 120 seconds. Keep the 600-second
-          # hard deadline and schedule diagnostics within that same budget.
+          # Windows exhausted 600s inside the real isolated import fixture
+          # (run 47865408850); Linux completed all five scenarios in 253s.
+          # Extend only this opt-in suite on Windows, not the normal runner.
           python -B - --jobs 1 scripts/qualification/res11/test_large_mixed_search_pages.py <<'PY' 2>&1 | tee res06-source-results/mixed-search.txt
+          import os
           import sys
           from scripts import ci_check
           assert sys.argv[1:] == ['--jobs', '1', 'scripts/qualification/res11/test_large_mixed_search_pages.py']
           assert ci_check.SUITE_TIMEOUT_SECONDS == 600
+          platform = os.environ['RUNNER_OS']
+          assert platform in ('Windows', 'Linux')
+          budget, diagnostic = (1800, 1500) if platform == 'Windows' else (600, 540)
+          assert 0 < diagnostic < budget
+          ci_check.SUITE_TIMEOUT_SECONDS = budget
           ci_check.PYTEST_CHILD = (
               "import sys\n"
               "_res11_old = 'faulthandler_timeout=120'\n"
               "assert sys.argv.count(_res11_old) == 1, 'Expected one canonical diagnostic timeout'\n"
               "_res11_index = sys.argv.index(_res11_old)\n"
               "assert sys.argv[_res11_index - 1] == '-o' and _res11_index < sys.argv.index('--')\n"
-              "sys.argv[_res11_index] = 'faulthandler_timeout=540'\n"
+              f"sys.argv[_res11_index] = 'faulthandler_timeout={diagnostic}'\n"
+              "sys.argv.insert(sys.argv.index('--'), '-s')\n"
           ) + ci_check.PYTEST_CHILD
-          print('Mixed qualifier: diagnostic timeout=540s; owned-process deadline=600s; strict runner unchanged.', flush=True)
+          print(f'Mixed qualifier: {platform}; diagnostic timeout={diagnostic}s; owned-process deadline={budget}s; strict collection and result checks retained.', flush=True)
           raise SystemExit(ci_check.main())
           PY
           python - <<'PY'
