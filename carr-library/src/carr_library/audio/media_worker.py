@@ -356,6 +356,38 @@ def _check_riff_wave_data_extent(stream, end, byteorder, *, cancelled):
     raise AudioError('Local audio worker failed: too many WAVE chunks before audio data.')
 
 
+def _check_rf64_wave_data_extent(stream, end, ds64_size, data_size, *, cancelled):
+    """Check the first finite RF64/BW64 audio extent without reading payload.
+
+    An extended-size non-data chunk requires the optional ds64 table; leave
+    that layout to the decoder rather than guessing its extent.
+    """
+    stream.seek(20 + ds64_size + (ds64_size & 1))
+    for _ in range(1024):
+        check(cancelled)
+        if end - stream.tell() < 8:
+            return
+        header = stream.read(8)
+        if len(header) != 8:
+            return
+        name, size = header[:4], int.from_bytes(header[4:], 'little')
+        if name == b'data':
+            # FFmpeg uses ds64 even when the 32-bit data header is finite.
+            # Neither finite declaration may exceed the retained file extent.
+            raw_extent = 0 if size == 0xffffffff else size
+            ds_extent = 0 if data_size == 0xffffffffffffffff else data_size
+            if stream.tell() + max(raw_extent, ds_extent) > end:
+                raise AudioError('Local audio worker failed: declared WAVE chunk is truncated.')
+            return
+        if size == 0xffffffff:
+            return  # Optional extended-size table is not interpreted here.
+        payload_end = stream.tell() + size
+        if payload_end > end:
+            raise AudioError('Local audio worker failed: declared WAVE chunk is truncated.')
+        stream.seek(payload_end + (size & 1))
+    raise AudioError('Local audio worker failed: too many WAVE chunks before audio data.')
+
+
 def check_declared_extent(stream, container, *, cancelled=lambda: False):
     """Reject truncated declared RIFF/RF64/AVI/AIFF/ASF; return native FLAC extent.
 
@@ -391,6 +423,7 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
         if len(head) < 12:
             return  # The decoder rejects an unrecognizable header.
         declared = None
+        rf64_data_size = None
         if container == 'wav' and head[8:12] == b'WAVE':
             if head[:4] in (b'RIFF', b'RIFX'):
                 value = int.from_bytes(head[4:8], 'little' if head[:4] == b'RIFF' else 'big')
@@ -398,6 +431,7 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
                     declared = value
             elif (head[:4] in (b'RF64', b'BW64') and len(head) >= 48 and head[12:16] == b'ds64'
                     and int.from_bytes(head[16:20], 'little') >= 28):
+                rf64_data_size = int.from_bytes(head[28:36], 'little')
                 value = int.from_bytes(head[20:28], 'little')
                 if value not in (0, 0xffffffffffffffff):
                     declared = value
@@ -413,10 +447,17 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
                 declared = value
         if declared is not None and declared + 8 > total:
             raise AudioError('Local audio worker failed: declared media container is truncated.')
-        if (declared is not None and container == 'wav' and head[:4] in (b'RIFF', b'RIFX')
+        if (container == 'wav' and head[:4] in (b'RIFF', b'RIFX')
                 and head[8:12] == b'WAVE'):
-            _check_riff_wave_data_extent(stream, declared + 8,
+            # Unknown outer size does not erase a finite data chunk extent.
+            _check_riff_wave_data_extent(stream, total if declared is None else declared + 8,
                 'little' if head[:4] == b'RIFF' else 'big', cancelled=cancelled)
+        if rf64_data_size is not None:
+            # Unknown outer and ds64 sizes do not erase a finite 32-bit data
+            # declaration. The bounded walk also preserves unknown data sizes.
+            _check_rf64_wave_data_extent(stream, total if declared is None else declared + 8,
+                int.from_bytes(head[16:20], 'little'), rf64_data_size,
+                cancelled=cancelled)
     finally:
         stream.seek(position)
 
@@ -585,21 +626,26 @@ def _mp3_id3v1_boundary(stream, start, end, *, cancelled):
 
 
 def _mp3_check_frame_count(stream, start, end, count, *, cancelled):
-    """Prove short conventional Xing audio at EOF or an ID3v1 boundary.
+    """Check conventional frame extents, with an optional Xing/Info count.
 
-    Xing/Info counts audio frames after its own metadata frame. Seek over
-    payloads; do not infer a frame count for free-format or unknown trailers.
-    A complete declared prefix is sufficient for this lower-bound check.
+    An unindexed stream has no independent total count, but its recognized
+    frame headers still declare a finite payload size. Unknown/free-format
+    framing and unknown trailers remain decoder-validated. Seek over payloads.
     """
     offset = start
-    error = 'Local audio worker failed: declared MP3 frame count is truncated.'
-    while count:
+    error = ('Local audio worker failed: declared MP3 frame extent is truncated.'
+             if count is None else 'Local audio worker failed: declared MP3 frame count is truncated.')
+    while count is None or count:
         check(cancelled)
         if offset == end:
+            if count is None:
+                return
             raise AudioError(error)
         stream.seek(offset)
         head = stream.read(4)
         if end - offset == 128 and head[:3] == b'TAG':
+            if count is None:
+                return
             raise AudioError(error)
         if len(head) != 4:
             return  # Unrecognized tail; no exact frame-count conclusion.
@@ -609,12 +655,13 @@ def _mp3_check_frame_count(stream, start, end, count, *, cancelled):
         if size > end - offset:
             raise AudioError(error)
         offset += size
-        count -= 1
+        if count is not None:
+            count -= 1
     check(cancelled)
 
 
 def check_mp3_extent(stream, *, cancelled):
-    """Reject a physically truncated MPEG Layer III Xing/Info extent.
+    """Reject a physically truncated conventional MPEG Layer III extent.
 
     Inspect the first frame after a conventional ID3v2 tag; when a possible
     ID3v1 trailer overlaps the declared extent, confirm its frame boundary.
@@ -645,16 +692,17 @@ def check_mp3_extent(stream, *, cancelled):
         value = int.from_bytes(head, 'big')
         version, mode = (value >> 19) & 3, (value >> 6) & 3
         frame_size = _mp3_frame_size(value)
-        if frame_size is None or not value & 0x10000:
+        if frame_size is None:
             return
         # Conventional unprotected MPEG-1/2/2.5 Layer III side information.
         side = (17 if mode == 3 else 32) if version == 3 else (9 if mode == 3 else 17)
         offset = 4 + side
-        if offset + 8 > frame_size:
-            return
-        stream.seek(start + offset)
-        marker = stream.read(8)
+        marker = b''
+        if value & 0x10000 and offset + 8 <= frame_size:
+            stream.seek(start + offset)
+            marker = stream.read(8)
         if len(marker) != 8 or marker[:4] not in (b'Xing', b'Info'):
+            _mp3_check_frame_count(stream, start, total, None, cancelled=cancelled)
             return
         flags = int.from_bytes(marker[4:8], 'big')
         if flags & ~15 or not flags & 3:
