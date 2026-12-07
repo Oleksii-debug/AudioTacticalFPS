@@ -814,6 +814,10 @@ import importlib.util
 from pathlib import Path
 import sys
 wrapper, package = map(lambda value: Path(value).resolve(), sys.argv[1:])
+# The source-only gate deliberately does not install the application. The
+# separately packaged bootstrap vendor tree must therefore be selected
+# explicitly, just as pytest's declared source pythonpath selects it.
+sys.path.insert(0, str(package.parent.parent))
 spec = importlib.util.spec_from_file_location('actual_external_host', wrapper)
 host = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(host)
