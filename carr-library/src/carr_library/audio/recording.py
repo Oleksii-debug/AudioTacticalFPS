@@ -993,12 +993,15 @@ class RecordingService:
     @staticmethod
     def _audio(path, options, cancelled):
         from .ffmpeg import wav_info
+        from ..native_file_metadata import stream_change_time
         if cancelled():
             raise AudioCancelled('Recording PCM verification cancelled.')
         info = regular(path)
         if info.st_size > options.max_bytes:
             raise ValueError('The recording exceeds its byte allowance.')
-        with verified_reader(path, expected_identity=file_identity(info)):
+        identity = file_identity(info)
+        with verified_reader(path, expected_identity=identity) as stream:
+            change_time = stream_change_time(stream)
             pcm = wav_info(path)
             rate, channels, frames, width = pcm.rate, pcm.channels, pcm.frames, 2
             if (rate != options.sample_rate or channels != options.channels or width != 2
@@ -1007,6 +1010,12 @@ class RecordingService:
             digest = _digest(path, cancelled)
         if cancelled():
             raise AudioCancelled('Recording PCM verification cancelled.')
+        # Native timestamps can alias an immediate same-size overwrite on
+        # Windows. Recheck the bounded content after the final Stop callback,
+        # without calling that callback a second time.
+        if sha256_file(path, expected_identity=identity,
+                       expected_change_time=change_time) != digest:
+            raise RuntimeError('The recording PCM changed after verification.')
         return {'sha256': digest, 'size_bytes': info.st_size,
                 'sample_rate': rate, 'channels': channels, 'frames': frames,
                 'sample_width': width, 'duration_seconds': frames / rate}
