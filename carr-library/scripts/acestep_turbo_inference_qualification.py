@@ -12,11 +12,11 @@ import json
 import math
 import os
 from pathlib import Path
-import resource
 import shutil
 import stat
 import subprocess
 import sys
+import sysconfig
 import time
 import wave
 
@@ -133,7 +133,19 @@ def prepare(a):
     cache = checkpoints / ".cache"
     if cache.exists():
         shutil.rmtree(cache)
-    package = a.root / "lib/python3.11/site-packages"
+    # Use the actual venv layout, not a Linux path on Windows. The
+    # manifest still binds the exact interpreter and independent runtime files.
+    if Path(sys.prefix).resolve() != a.root.resolve():
+        raise ValueError("Preparation must run in the selected isolated venv.")
+    package = Path(sysconfig.get_path("purelib")).absolute()
+    python_relative = Path(sys.executable).absolute().relative_to(a.root).as_posix()
+    package_relative = package.relative_to(a.root).as_posix()
+    if sys.platform == "win32":
+        expected_layout = ("Scripts/python.exe", "Lib/site-packages")
+    else:
+        expected_layout = ("bin/python", "lib/python3.11/site-packages")
+    if (python_relative, package_relative) != expected_layout:
+        raise ValueError("Unexpected qualification runtime layout.")
     # Upstream _sync_model_code_files explicitly overwrites publisher Python.
     # Perform the same reconciliation before manifest creation, from the exact
     # source pin only; the worker's runtime read-only admission is unchanged.
@@ -157,7 +169,7 @@ def prepare(a):
     dump(manifest_path, dict(schema_version=1, engine="ace-step", model_id=REPO,
         revision=REVISION, license="MIT", license_accepted=True, trusted_weights=True,
         personal_noncommercial=True, files=inventory, settings=dict(
-            source_revision=PIN, python="bin/python", package_dir="lib/python3.11/site-packages",
+            source_revision=PIN, python=python_relative, package_dir=package_relative,
             model_name=COMPONENTS[0], device="cpu", threads=4, inference_steps=8,
             chunk_seconds=10, timeout_seconds=1800,
             output_rights_notice="Disposable synthetic evaluation only; no redistribution approval.")))
@@ -170,6 +182,7 @@ def prepare(a):
     print("Exact independent runtime preflight PASS", flush=True)
 
 def render(a):
+    import resource  # Linux network-namespace qualification only.
     from carr_library.audio import music
     from carr_library.audio.model_manifest import LocalModelManifest
     if not a.parent_netns or os.readlink("/proc/self/ns/net") == a.parent_netns:
