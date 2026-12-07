@@ -184,3 +184,20 @@ def test_declared_extent_precancel_does_not_read_or_stat(container):
             pytest.fail('Cancelled extent must not seek.')
     with pytest.raises(InterruptedError):
         worker.check_declared_extent(Unreadable(), container, cancelled=lambda: True)
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+@pytest.mark.parametrize('declared_size', [20, 39])
+def test_ds64_must_fit_finite_outer_even_with_physical_trailing_bytes(
+        tmp_path, signature, declared_size):
+    # A complete physical ds64 prefix does not expand the finite container.
+    data = signature + b'\xff'*4 + b'WAVEds64' + struct.pack(
+        '<IQQQI', 28, declared_size, 0, 0, 0)
+    path = tmp_path / 'outer.wav'
+    path.write_bytes(data)
+    with path.open('rb') as stream:
+        stream.seek(7)
+        with pytest.raises(AudioError, match='declared ds64 chunk or table is truncated'):
+            worker.check_declared_extent(stream, 'wav')
+        assert stream.tell() == 7
+    assert path.read_bytes() == data
