@@ -28,9 +28,25 @@ def parse_budget(text):
         amount = Decimal(text)
     except InvalidOperation:
         raise ValueError('Enter a nonnegative decimal amount in USD.') from None
-    if not amount.is_finite() or amount < 0 or amount > 10000 or amount * 1000000 != (amount * 1000000).to_integral_value():
-        raise ValueError('Enter a USD amount from 0 to 10000 with at most six decimal places.')
-    return int(amount * 1000000)
+    message = 'Enter a USD amount from 0 to 10000 with at most six decimal places.'
+    if not amount.is_finite() or amount < 0 or amount > 10000:
+        raise ValueError(message)
+    if amount.is_zero():
+        return 0
+    # Decimal multiplication uses the ambient context: rounding or underflow
+    # can silently admit fractional micros or change a reviewed budget.
+    # Check the exact coefficient first, before any arithmetic or large power.
+    _, digits, exponent = amount.as_tuple()
+    scale = exponent + 6
+    if scale < 0:
+        excess = -scale
+        if excess >= len(digits) or any(digits[-excess:]):
+            raise ValueError(message)
+        digits, scale = digits[:-excess], 0
+    micros = 0
+    for digit in digits:
+        micros = micros * 10 + digit
+    return micros * 10 ** scale
 
 
 class ConnectionsController:
@@ -80,12 +96,18 @@ class ConnectionsController:
                 if not Path(temporary).exists() and output.exists() and os.path.samestat(output.stat(), published):
                     temporary = str(output)
                 raise
-        except Exception:
+        except Exception as failure:
             if completed:
                 state = f'Recover the complete result from {temporary}' if durable else f'A partial result may remain at {temporary}'
                 raise ProviderError(f'The provider completed but its output could not be saved. '
                     f'{state}. Operation {operation}; do not repeat the paid request.') from None
-            os.unlink(temporary)
+            try:
+                os.unlink(temporary)
+            except OSError as cleanup_error:
+                # A failed cleanup must not conceal the gateway's uncertain
+                # charge or cancellation verdict. No result was written.
+                failure.add_note('Temporary provider result cleanup failed: ' +
+                                 type(cleanup_error).__name__)
             raise
         return {'output': str(output), 'operation': operation,
                 'estimated_micros': estimate_micros, 'billed_cost': 'unknown'}
