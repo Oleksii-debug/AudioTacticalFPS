@@ -155,7 +155,9 @@ def verify_receipt(root, path, *, cancelled=lambda: False):
 
 def retained_receipts(root, *, cancelled=lambda: False):
     """One bounded inventory used by source snapshots and restored projects."""
+    check_cancelled(cancelled)
     root = checked_directory(root)
+    check_cancelled(cancelled)
     result = {}
     with os.scandir(root) as entries:
         for count, entry in enumerate(entries, 1):
@@ -170,6 +172,7 @@ def retained_receipts(root, *, cancelled=lambda: False):
                 raise ValueError('Too many retained consolidation receipts.')
             path = root / entry.name
             result[path.name] = (path, verify_receipt(root, path, cancelled=cancelled))
+    check_cancelled(cancelled)
     return result
 
 
