@@ -216,3 +216,36 @@ def test_float_pcm_sample_count_bounds(tmp_path, signature, channels, bits,
             assert worker.check_declared_extent(stream, 'wav') is None
         assert stream.tell() == 7
     assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('bits', [32, 64])
+@pytest.mark.parametrize('channels', [1, 2, 6])
+def test_real_rf64_float_declared_sample_prefix(tmp_path, bits, channels):
+    import os
+    import shutil
+    import subprocess
+    binary = os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
+    if not binary:
+        pytest.skip('local FFmpeg unavailable')
+    source = tmp_path / 'Україна Ω.wav'
+    subprocess.run([binary, '-hide_banner', '-nostdin', '-v', 'error',
+        '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000:duration=0.1',
+        '-ac', str(channels), '-c:a', f'pcm_f{bits}le', '-rf64', 'always',
+        str(source)], check=True, capture_output=True, timeout=30)
+    raw = bytearray(source.read_bytes())
+    assert raw[:4] == b'RF64' and raw[12:16] == b'ds64'
+    assert struct.unpack_from('<Q', raw, 36)[0] == 4800
+    for corrupt in (False, True):
+        sample = raw[:]
+        if corrupt:
+            struct.pack_into('<Q', sample, 28, channels * (bits // 8))
+        source.write_bytes(sample)
+        with source.open('rb') as stream:
+            stream.seek(7)
+            if corrupt:
+                with pytest.raises(worker.AudioError, match='RF64 PCM payload is shorter'):
+                    worker.check_declared_extent(stream, 'wav')
+            else:
+                assert worker.check_declared_extent(stream, 'wav') is None
+            assert stream.tell() == 7
+        assert source.read_bytes() == sample
