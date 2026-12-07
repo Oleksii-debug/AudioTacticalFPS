@@ -73,3 +73,46 @@ def test_cutoff_validation_and_cancel():
             raise TimeoutError('stop')
     with pytest.raises(TimeoutError):
         prefer_numeric_evidence('1907', ranks, cutoff=2, check=stop)
+
+
+BAD = ['１.1907', '1907.１', '١,1907', '1907,١', '١٫1907', '1907٫١',
+       '１，1907', '1907．１', 'e\u03011907', '1907\u0301', '1907\ufe0f\u20e3']
+
+
+def hits(text):
+    return [dict(edition_id='a', work_id='w', raw_quote='other'),
+            dict(edition_id='b', work_id='w', raw_quote=text)]
+
+
+@pytest.mark.parametrize('text', BAD)
+def test_reject_nonstandalone_number_in_source(text):
+    ranks = hits(text)
+    assert prefer_numeric_evidence('1907?', ranks, cutoff=2) is ranks
+
+
+@pytest.mark.parametrize('query', BAD)
+def test_reject_nonstandalone_number_in_query(query):
+    ranks = hits('1907')
+    assert prefer_numeric_evidence(query, ranks, cutoff=2) is ranks
+
+
+@pytest.mark.parametrize('text', ['1907', '(1907)', 'У 1907 році.', 'V roku 1907.', '1907, archive', '1907.'])
+def test_preserve_standalone_number(text):
+    ranks = hits(text)
+    result = prefer_numeric_evidence('1907?', ranks, cutoff=2)
+    assert result == [ranks[1], ranks[0]]
+    assert result[0] is ranks[1]
+
+
+@pytest.mark.parametrize('text', ['a\u200d1907', '1907\u200da', 'a\u200c1907', '1907\u200ca', 'a\u20601907', '1907\u2060a'])
+@pytest.mark.parametrize('side', ['query', 'source'])
+def test_reject_number_attached_by_joiner(text, side):
+    ranks = hits(text if side == 'source' else '1907')
+    query = text if side == 'query' else '1907?'
+    assert prefer_numeric_evidence(query, ranks, cutoff=2) is ranks
+
+
+@pytest.mark.parametrize('text', ['1907  рік', '1907\u00a0рік', '1907\u202fрік', '1907\nрік'])
+def test_preserve_number_with_whitespace(text):
+    ranks = hits(text)
+    assert prefer_numeric_evidence('1907?', ranks, cutoff=2) == ranks[::-1]
