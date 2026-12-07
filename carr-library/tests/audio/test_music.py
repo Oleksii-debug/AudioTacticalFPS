@@ -565,3 +565,33 @@ def test_res05_resume_credit_is_cancelled_before_inspection(tmp_path):
     with pytest.raises(InterruptedError, match='Local audio generation cancelled'):
         procedural_resume_admission(tmp_path/'new.wav', duration=1, cancelled=lambda: True)
     assert not list(tmp_path.iterdir())
+
+
+def test_res05_two_hour_stream_copy_assembly(tmp_path, ffmpeg):
+    """Actual FFmpeg PCM concatenation, not two hours of model inference."""
+    import math
+    from carr_library.audio.music import _assemble_music_chunks
+
+    rate, seconds_per_chunk, chunks = 8000, 30, 240
+    frames = rate * seconds_per_chunk * chunks
+    expected = hashlib.sha256()
+    for number in range(chunks):
+        # Distinct bounded signals expose incorrect order or dropped chunks.
+        period = struct.pack('<20h', *(round((1000 + number) *
+                             math.sin(2 * math.pi * i / 20)) for i in range(20)))
+        payload = period * (rate * seconds_per_chunk // 20)
+        expected.update(payload)
+        with wave.open(str(tmp_path / f'part-{number:08d}.wav'), 'wb') as audio:
+            audio.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
+            audio.writeframes(payload)
+
+    target = tmp_path / 'assembled.wav'
+    _assemble_music_chunks(ffmpeg, tmp_path, chunks, target, frames, rate, lambda: False)
+    assert _wave_frames(target) == {'frames': frames, 'sample_rate': rate,
+                                    'channels': 1, 'sample_width': 2}
+    actual = hashlib.sha256()
+    with wave.open(str(target), 'rb') as audio:
+        while block := audio.readframes(32768):
+            actual.update(block)
+    assert actual.digest() == expected.digest()
+    assert not list(tmp_path.glob('.music-*.concat'))
