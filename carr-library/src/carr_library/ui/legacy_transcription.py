@@ -7,6 +7,14 @@ from .export_destination import approve_export_destination
 from .studio_dialog_language import dialog_translator
 
 
+_LINK_WARNING = ('The new job was prepared. Reopen it by its ID to review the definition; '
+                 'the historical recovery link could not be confirmed. The original archive is retained.')
+_LINK_WARNING_UK = ('Нове завдання підготовлено. Повторно відкрийте його за ідентифікатором для перегляду визначення; '
+                    'зв’язок з історичним відновленням не вдалося підтвердити. Оригінальний архів збережено.')
+_CLEANUP_WARNING = 'The prepared job is retained; private temporary input cleanup needs attention.'
+_CLEANUP_WARNING_UK = 'Підготовлене завдання збережено; очищення приватних тимчасових джерел потребує уваги.'
+
+
 _LABELS = {
     "Choose one or more historical sources.": "Виберіть одне або кілька історичних джерел.",
     "Choose one of the listed historical entries.": "Виберіть один із наведених історичних записів.",
@@ -39,6 +47,9 @@ _LABELS = {
     "The selected format must exist in the accepted saved receipt.": "Вибраний формат має бути в прийнятому збереженому підтвердженні.",
     "Export accepted historical output": "Експорт прийнятого історичного результату",
     "Historical output saved: {path}": "Історичний результат збережено: {path}",
+    _LINK_WARNING: _LINK_WARNING_UK,
+    _CLEANUP_WARNING: _CLEANUP_WARNING_UK,
+    _LINK_WARNING + ' ' + _CLEANUP_WARNING: _LINK_WARNING_UK + ' ' + _CLEANUP_WARNING_UK,
 }
 
 
@@ -147,7 +158,7 @@ def _prepare(view, selected, reference):
     if not view.manifest_path:
         raise ValueError(t('Choose a current reviewed runtime manifest and current settings before preparing historical sources.'))
     from .transcription_dialog import settings_from_controls
-    settings = settings_from_controls(view.fields)
+    settings = settings_from_controls(view.fields, translate=view._t)
     manifest, profile = view.manifest_path, view.runtime_profile
     title = view.title.GetValue()
     if not title.strip() or len(title) > 200 or any(ord(c) < 32 for c in title):
@@ -176,11 +187,11 @@ def _prepare(view, selected, reference):
             view.outputs.SetItems([])
             view.controls()
             view.report(t('Prepared job {id}. {warning} Refresh saved jobs and review this ID before Start.',
-                          id=result['id'], warning=result['warning'] or ''))
+                          id=result['id'], warning=t(result['warning'] or '')))
             return
         view._selected_definition(result['id'], result['definition'])
         if result['warning']:
-            view.report(t('Prepared job {id}. {warning}', id=result['id'], warning=result['warning']))
+            view.report(t('Prepared job {id}. {warning}', id=result['id'], warning=t(result['warning'])))
     view.session.submit('Preparing selected historical originals as a new job', work, prepared,
                         kind='historical-prepare', total=len(identities))
 

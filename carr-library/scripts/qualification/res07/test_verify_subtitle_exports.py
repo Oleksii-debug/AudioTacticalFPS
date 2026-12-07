@@ -371,3 +371,27 @@ def test_unchanged_separate_empty_silence_exports_remain_valid(exports):
     assert report['formats']['txt']['status'] == 'MATCH'
     assert report['formats']['srt']['cues'] == report['formats']['vtt']['cues'] == 0
     assert report['acceptance'] == 'NOT_CERTIFIED'
+
+
+@pytest.mark.parametrize('stop_at', ['media', 'txt', 'srt', 'vtt', 'json'])
+def test_cancel_after_final_export_snapshot(exports, monkeypatch, stop_at):
+    import verify_subtitle_exports as module
+    media, files = exports
+    keys = ['media', 'txt', 'srt', 'vtt', 'json']
+    labels = {path: key for key, path in [('media', media), *files.items()]}
+    original = module._export_snapshot
+    seen = []
+    stopped = False
+
+    def observed(path):
+        nonlocal stopped
+        result = original(path)
+        seen.append(labels[path])
+        if len(seen) > len(keys) and labels[path] == stop_at:
+            stopped = True
+        return result
+
+    monkeypatch.setattr(module, '_export_snapshot', observed)
+    with pytest.raises(InterruptedError, match='cancelled'):
+        verify(exports, cancelled=lambda: stopped)
+    assert seen == keys + keys[:keys.index(stop_at) + 1]

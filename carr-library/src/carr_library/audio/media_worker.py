@@ -446,6 +446,7 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
     A native FLAC STREAMINFO with a nonzero sample count supplies an exact
     rate/frame contract; an unknown count must not be invented.
     """
+    check(cancelled)
     if container == 'asf':
         check_asf_extent(stream, cancelled=cancelled)
         return
@@ -456,6 +457,7 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
         stream.seek(0)
         head = stream.read(48)
         total = os.fstat(stream.fileno()).st_size
+        check(cancelled)
         if container == 'flac':
             if head[:4] != b'fLaC':
                 return None  # Non-native prefixes remain decoder-validated.
@@ -501,10 +503,16 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
             _check_riff_wave_data_extent(stream, total if declared is None else declared + 8,
                 'little' if head[:4] == b'RIFF' else 'big', cancelled=cancelled)
         if rf64_data_size is not None:
+            ds64_size = int.from_bytes(head[16:20], 'little')
+            table_entries = int.from_bytes(head[44:48], 'little')
+            end = total if declared is None else declared + 8
+            # The fixed prefix and optional 12-byte entries must fit the
+            # declared ds64 payload, even when the outer size is unknown.
+            if 20 + ds64_size > end or 28 + 12 * table_entries > ds64_size:
+                raise AudioError('Local audio worker failed: declared ds64 chunk or table is truncated.')
             # Unknown outer and ds64 sizes do not erase a finite 32-bit data
             # declaration. The bounded walk also preserves unknown data sizes.
-            _check_rf64_wave_data_extent(stream, total if declared is None else declared + 8,
-                int.from_bytes(head[16:20], 'little'), rf64_data_size,
+            _check_rf64_wave_data_extent(stream, end, ds64_size, rf64_data_size,
                 cancelled=cancelled)
         if (container == 'aiff' and head[:4] == b'FORM'
                 and head[8:12] in (b'AIFF', b'AIFC')):

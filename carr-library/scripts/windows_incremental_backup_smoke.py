@@ -142,6 +142,18 @@ def _installed_origins(source_root):
     return origins
 
 
+def _post_guard_button(wx, dialog, button_id):
+    """Queue one real button command; never synchronously nest modal handlers."""
+    assert dialog and dialog.IsModal() and not dialog.IsBeingDeleted(), (
+        'Native guard lost its modal dialog before button dispatch')
+    button = dialog.FindWindowById(button_id)
+    assert button is not None and button.IsEnabled(), 'Native guard button unavailable'
+    event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+    event.SetEventObject(button)
+    assert dialog.IsModal(), 'Native guard lost modal state while preparing button'
+    wx.PostEvent(button, event)
+
+
 def _exercise_language(app, native_loop, language, result, *, extended):
     result['active_language'] = language
     result['active_phase'] = 'create library and native frame'
@@ -355,6 +367,7 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                 def guard_case(stage, change):
                     result['active_phase'] = f'admission {stage}/{change}'
                     errors, timers, stages = [], [], []
+                    action_dialog = []
                     original = (frame.library, library.root, frame.working, frame._closing)
                     deadline = monotonic() + 5
                     def invalidate():
@@ -377,9 +390,15 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                                 timers.append(wx.CallLater(25, visit))
                                 return
                             dialog = active[-1]
+                            # The queued OK may not have been delivered yet. Wait for
+                            # the next actual dialog, without posting another click.
+                            if action_dialog and dialog is action_dialog[0]:
+                                timers.append(wx.CallLater(25, visit))
+                                return
                             if isinstance(dialog, wx.SingleChoiceDialog):
                                 assert not stages
                                 stages.append('action')
+                                action_dialog.append(dialog)
                                 control = inspect_action(dialog)
                                 if change == 'negative':
                                     # SingleChoiceDialog.SetSelection(-1) is invalid.
@@ -392,18 +411,19 @@ def _exercise_language(app, native_loop, language, result, *, extended):
                                 if change == 'reentrant':
                                     dispatch()
                                     assert len(dialogs()) == 1
-                                    click(dialog.FindWindowById(wx.ID_CANCEL))
+                                    _post_guard_button(wx, dialog, wx.ID_CANCEL)
                                     return
                                 if stage == 'action' and change != 'negative':
                                     invalidate()
-                                click(dialog.FindWindowById(wx.ID_OK))
+                                _post_guard_button(wx, dialog, wx.ID_OK)
                             elif isinstance(dialog, wx.TextEntryDialog):
                                 assert stages == ['action'] and stage == 'checksum'
                                 stages.append('checksum')
                                 inspect_text(dialog)
                                 dialog.SetValue(second)
+                                assert dialog.GetValue() == second
                                 invalidate()
-                                click(dialog.FindWindowById(wx.ID_OK))
+                                _post_guard_button(wx, dialog, wx.ID_OK)
                             else:
                                 raise AssertionError('Unexpected native guard prompt')
                             if stage == 'checksum' and stages == ['action']:
