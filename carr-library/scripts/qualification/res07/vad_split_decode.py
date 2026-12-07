@@ -45,20 +45,43 @@ def extend_span_tails(spans, frames):
 def decode_spans(audio, spans, transcribe, *, beam_size):
     """Use the same model with an independent automatic-language call per span."""
     validate_spans(spans, len(audio))
+    if type(beam_size) is not int or beam_size <= 0:
+        raise ValueError('Invalid independent decoding beam size.')
     observations = []
     for span in spans:
         start, end = span['start'], span['end']
         generated, info = transcribe(audio[start:end], language=None, task='transcribe',
             beam_size=beam_size, vad_filter=False, multilingual=False, condition_on_previous_text=False)
-        segments = [{'start': s.start, 'end': s.end, 'text': s.text} for s in generated]
+        duration = (end - start) / RATE
         if (info.transcription_options.multilingual is not False
                 or info.transcription_options.condition_on_previous_text is not False
+                or type(info.transcription_options.beam_size) is not int
                 or info.transcription_options.beam_size != beam_size or info.vad_options is not None
-                or info.duration_after_vad != info.duration):
+                or not _finite(info.duration) or info.duration <= 0
+                or abs(info.duration - duration) > TOLERANCE
+                or not _finite(info.duration_after_vad) or info.duration_after_vad != info.duration
+                or type(info.language) is not str or not info.language
+                or not _finite(info.language_probability) or not 0 <= info.language_probability <= 1):
             raise ValueError('The runtime did not apply independent speech-span decoding options.')
-        observations.append({**span, 'duration': info.duration, 'language': info.language,
-            'language_probability': info.language_probability, 'segments': segments})
+        segments = []
+        previous = 0.
+        for item in generated:
+            segment = {name: getattr(item, name, None) for name in ('start', 'end', 'text')}
+            previous = _validate_segment(segment, previous)
+            segments.append(segment)
+        observation = {**span, 'duration': info.duration, 'language': info.language,
+                       'language_probability': info.language_probability, 'segments': segments}
+        # Fail before another model call for malformed data, but retain real overrun evidence.
+        summarize_spans([observation], len(audio))
+        observations.append(observation)
     return observations
+
+
+def _validate_segment(segment, previous):
+    if (type(segment) is not dict or not _finite(segment.get('start')) or not _finite(segment.get('end'))
+            or not previous <= segment['start'] <= segment['end'] or type(segment.get('text')) is not str):
+        raise ValueError('Invalid speech-span segment metadata.')
+    return segment['start']
 
 
 def summarize_spans(spans, frames):
@@ -79,10 +102,7 @@ def summarize_spans(spans, frames):
         probabilities.append(probability)
         previous = 0.
         for segment in span['segments']:
-            if (type(segment) is not dict or not _finite(segment.get('start')) or not _finite(segment.get('end'))
-                    or not previous <= segment['start'] <= segment['end'] or type(segment.get('text')) is not str):
-                raise ValueError('Invalid speech-span segment metadata.')
-            previous = segment['start']
+            previous = _validate_segment(segment, previous)
             overrun = max(overrun, segment['end'] - duration)
             offset = span['start'] / RATE
             result.append({'start': offset + segment['start'], 'end': offset + segment['end'], 'text': segment['text']})

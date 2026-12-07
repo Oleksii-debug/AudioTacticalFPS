@@ -160,3 +160,95 @@ def test_insufficient_final_context_retains_explicit_failure():
     out = S.summarize_spans([fake_span(start=10000, end=17500, segment_end=.7)], 17500)
     assert out['chunk_boundary_check'] == 'FAIL'
     assert out['max_chunk_overrun_seconds'] == pytest.approx(.7 - 7500/S.RATE)
+
+
+
+@pytest.mark.parametrize('bad_beam', [True, 5.0, 0, -1, None])
+def test_invalid_requested_beam_rejected_before_decoder(bad_beam):
+    with pytest.raises(ValueError, match='beam size'):
+        S.decode_spans([0]*16000, [{'start':0,'end':16000}],
+                       lambda *a, **k: pytest.fail('Unexpected decoder call'), beam_size=bad_beam)
+
+
+@pytest.mark.parametrize('changes', [dict(beam_size=5.0), dict(duration=True, duration_after_vad=True),
+    dict(duration=float('inf'), duration_after_vad=float('inf')), dict(duration=2., duration_after_vad=2.),
+    dict(duration_after_vad=True), dict(language=''), dict(language_probability=float('nan')),
+    dict(language_probability=True), dict(multilingual=True)])
+def test_split_invalid_runtime_metadata_rejected_before_lazy_decode(changes):
+    def transcribe(audio, **kwargs):
+        options = SimpleNamespace(multilingual=False, condition_on_previous_text=False, beam_size=5)
+        info = SimpleNamespace(duration=1., duration_after_vad=1., vad_options=None,
+            transcription_options=options, language='uk', language_probability=.9)
+        for field, value in changes.items():
+            setattr(options if hasattr(options, field) else info, field, value)
+        def segments():
+            pytest.fail('Invalid metadata must not consume the lazy decoder')
+            yield
+        return segments(), info
+    with pytest.raises(ValueError, match='runtime did not apply'):
+        S.decode_spans([0]*16000, [{'start':0,'end':16000}], transcribe, beam_size=5)
+
+
+@pytest.mark.parametrize('bad_segment', [dict(start=-.1,end=.1,text='bad'),
+    dict(start=.1,end=float('inf'),text='bad'), dict(start=.1,end=.2,text=None)])
+def test_invalid_decoded_span_stops_before_next_decoder(bad_segment):
+    calls = []
+    def transcribe(audio, **kwargs):
+        calls.append(len(audio))
+        options = SimpleNamespace(multilingual=False, condition_on_previous_text=False, beam_size=5)
+        info = SimpleNamespace(duration=1., duration_after_vad=1., vad_options=None,
+            transcription_options=options, language='uk', language_probability=.9)
+        return iter([SimpleNamespace(**bad_segment)]), info
+    with pytest.raises(ValueError, match='segment metadata'):
+        S.decode_spans([0]*32000, [{'start':0,'end':16000}, {'start':16000,'end':32000}], transcribe, beam_size=5)
+    assert calls == [16000]
+
+
+def test_valid_split_overrun_remains_evidence_not_exception():
+    def transcribe(audio, **kwargs):
+        options = SimpleNamespace(multilingual=False, condition_on_previous_text=False, beam_size=5)
+        info = SimpleNamespace(duration=1., duration_after_vad=1., vad_options=None,
+            transcription_options=options, language='uk', language_probability=.9)
+        return iter([SimpleNamespace(start=.1,end=1.1,text='текст')]), info
+    spans = S.decode_spans([0]*16000, [{'start':0,'end':16000}], transcribe, beam_size=5)
+    result = S.summarize_spans(spans, 16000)
+    assert result['chunk_boundary_check'] == 'FAIL'
+    assert result['segments'][0]['end'] == 1.1
+
+
+@pytest.mark.parametrize('bad_segment', [
+    dict(start=-.1, end=.2, text='bad'),
+    dict(start=.1, end=float('inf'), text='bad'),
+    dict(start=.1, end=.2, text=None),
+    dict(end=.2, text='missing start'),
+    dict(start=.1, text='missing end'),
+    dict(start=.1, end=.2),
+    dict(start=.1, end=.2, text='out of order'),
+])
+def test_invalid_lazy_segment_stops_before_reading_next(bad_segment):
+    def transcribe(audio, **kwargs):
+        options = SimpleNamespace(multilingual=False, condition_on_previous_text=False, beam_size=5)
+        info = SimpleNamespace(duration=1., duration_after_vad=1., vad_options=None,
+            transcription_options=options, language='uk', language_probability=.9)
+        def segments():
+            if bad_segment.get('text') == 'out of order':
+                yield SimpleNamespace(start=.3, end=.4, text='first')
+            yield SimpleNamespace(**bad_segment)
+            pytest.fail('Malformed receipt must not request the next segment')
+        return segments(), info
+    with pytest.raises(ValueError, match='segment metadata'):
+        S.decode_spans([0]*16000, [{'start':0,'end':16000}], transcribe, beam_size=5)
+
+
+def test_valid_lazy_overlap_and_overrun_remain_visible():
+    def transcribe(audio, **kwargs):
+        options = SimpleNamespace(multilingual=False, condition_on_previous_text=False, beam_size=5)
+        info = SimpleNamespace(duration=1., duration_after_vad=1., vad_options=None,
+            transcription_options=options, language='uk', language_probability=.9)
+        return iter([SimpleNamespace(start=.1,end=.8,text='first'),
+                     SimpleNamespace(start=.5,end=1.1,text='second')]), info
+    spans = S.decode_spans([0]*32000, [{'start':16000,'end':32000}], transcribe, beam_size=5)
+    result = S.summarize_spans(spans, 32000)
+    assert result['chunk_boundary_check'] == 'FAIL'
+    assert result['segments'] == [dict(start=1.1,end=1.8,text='first'),
+                                  dict(start=1.5,end=2.1,text='second')]
