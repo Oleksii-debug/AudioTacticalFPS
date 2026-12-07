@@ -199,7 +199,7 @@ def read_definition(job, *, cancelled=lambda: False):
         raise ValueError('The transcription definition changed during verification.')
     validate_definition(value, identity=job.name, cancelled=cancelled)
     observed = []
-    for row in value['inputs']:
+    for row, origin in zip(value['inputs'], value['source_provenance']):
         check_cancelled(cancelled)
         path = job.joinpath(*relative_path(row['path']).parts)
         info = regular(path)
@@ -211,6 +211,12 @@ def read_definition(job, *, cancelled=lambda: False):
         check_cancelled(cancelled)
         if file_identity(regular(path)) != identity:
             raise ValueError('A retained transcription input changed during verification.')
+        # The receipt is inert, but its declared PCM geometry must still
+        # describe the hash-verified owned bytes, even after converter removal.
+        if 'media_conversion' in origin:
+            from .transcription_media import verify_retained_pcm
+            verify_retained_pcm(path, origin['media_conversion'], expected_identity=identity)
+            check_cancelled(cancelled)
         observed.append((path, identity))
     check_cancelled(cancelled)
     if digest_file(definition_path, cancelled=cancelled, max_bytes=MAX_JSON_BYTES) != checksum:
