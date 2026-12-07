@@ -1,4 +1,4 @@
-name: RES-11 exact RIS BibTeX metadata source qualification
+name: RES-11 exact numeric Unicode source qualification
 on:
   pull_request:
     branches: [resonance/cloud-handoff]
@@ -10,7 +10,7 @@ jobs:
   source:
     if: github.event.pull_request.head.ref == 'resonance/res11-qualify-interchange-3036'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d0d3c60823ab0c4f66de97fd65e3bdea9f9bb3de
+          ref: 79b132ad64124aa423731915499d9595e1f08958
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res11-interchange-results
-          test "$(git rev-parse HEAD)" = "d0d3c60823ab0c4f66de97fd65e3bdea9f9bb3de"
+          test "$(git rev-parse HEAD)" = "79b132ad64124aa423731915499d9595e1f08958"
           git rev-parse HEAD | tee res11-interchange-results/commit.txt
           git rev-parse HEAD^{tree} | tee res11-interchange-results/tree.txt
           python - <<'PY'
@@ -61,19 +61,21 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res11-interchange-results/dependencies.json
-      - name: Complete actual source export roundtrip and new regressions
+      - name: Complete actual numeric diagnostic and Unicode regressions
         run: |
           set -euo pipefail
-          python -m pytest -ra -q tests/research/test_res11_export_roundtrip.py --junitxml=res11-interchange-results/roundtrip.xml 2>&1 | tee res11-interchange-results/roundtrip.txt
+          test "$(git hash-object src/carr_library/search/semantic_numeric.py)" = "22ba1076faf16e3dcdbad8f81784ada0e04f5eca"
+          test "$(git hash-object tests/search/test_semantic_numeric.py)" = "8db1923d682bcfbd38849e8b508c672489b2f119"
+          python -m pytest -ra -q tests/search/test_semantic_numeric.py --junitxml=res11-interchange-results/numeric.xml 2>&1 | tee res11-interchange-results/numeric.txt
           python - <<'PY'
           import xml.etree.ElementTree as ET
-          cases = list(ET.parse('res11-interchange-results/roundtrip.xml').getroot().iter('testcase'))
+          cases = list(ET.parse('res11-interchange-results/numeric.xml').getroot().iter('testcase'))
           names = [c.get('name', '') for c in cases]
-          assert len(names) == len(set(names)) and cases
-          assert sum(n.startswith('test_interchange_omits_nonidentifying_bibliographic_fields[') for n in names) == 20
-          assert sum(n.startswith('test_interchange_omission_never_bypasses_control_validation[') for n in names) == 8
+          assert len(names) == len(set(names)) == 65
+          assert sum(n.startswith('test_reject_number_attached_by_joiner[') for n in names) == 12
+          assert sum(n.startswith('test_preserve_number_with_whitespace[') for n in names) == 4
           assert not any(c.find(t) is not None for c in cases for t in ('failure', 'error', 'skipped'))
-          print(f'{len(cases)} source cases PASS, including exactly 28 new cases; 0 failures/skips.')
+          print('65 actual numeric source cases PASS, including exactly 16 new cases; 0 failures/skips.')
           PY
       - name: Strict source qualification
         run: |
@@ -82,7 +84,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res11-interchange-${{ matrix.os }}-d0d3c60823ab0c4f66de97fd65e3bdea9f9bb3de
+          name: res11-interchange-${{ matrix.os }}-79b132ad64124aa423731915499d9595e1f08958
           path: carr-library/res11-interchange-results/
           if-no-files-found: error
           retention-days: 7
