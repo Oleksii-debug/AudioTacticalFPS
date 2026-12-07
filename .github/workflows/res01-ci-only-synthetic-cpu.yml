@@ -21,6 +21,7 @@ jobs:
       HF_HUB_OFFLINE: '1'
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
+      RES01_PRODUCTION_CANDIDATE_SHA: 'd11ac03ccda67813289832c4b4cf85a6b9e58bc8'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -30,11 +31,11 @@ jobs:
       - name: Verify the exact production source tree and diagnostic-only changes
         run: |
           set -euo pipefail
-          git merge-base --is-ancestor d11ac03ccda67813289832c4b4cf85a6b9e58bc8 HEAD
-          test "$(git rev-parse HEAD:carr-library/src)" = "$(git rev-parse d11ac03ccda67813289832c4b4cf85a6b9e58bc8:carr-library/src)"
-          test "$(git diff --name-only d11ac03ccda67813289832c4b4cf85a6b9e58bc8 HEAD)" = "$(printf '%s\n' '.github/workflows/res01-ci-only-synthetic-cpu.yml' 'carr-library/docs/reference/kx47/omnivoice_languages.tsv' 'carr-library/scripts/res01_omnivoice_acceptance.py' 'carr-library/scripts/res01_omnivoice_asr_diagnostic.py')"
+          git merge-base --is-ancestor "$RES01_PRODUCTION_CANDIDATE_SHA" HEAD
+          test "$(git rev-parse HEAD:carr-library/src)" = "$(git rev-parse "$RES01_PRODUCTION_CANDIDATE_SHA:carr-library/src")"
+          test "$(git diff --name-only "$RES01_PRODUCTION_CANDIDATE_SHA" HEAD)" = "$(printf '%s\n' '.github/workflows/res01-ci-only-synthetic-cpu.yml' 'carr-library/docs/reference/kx47/omnivoice_languages.tsv' 'carr-library/scripts/res01_omnivoice_acceptance.py' 'carr-library/scripts/res01_omnivoice_asr_diagnostic.py')"
           git rev-parse HEAD
-          git rev-parse d11ac03ccda67813289832c4b4cf85a6b9e58bc8
+          git rev-parse "$RES01_PRODUCTION_CANDIDATE_SHA"
           git rev-parse HEAD:carr-library/src
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -94,6 +95,35 @@ jobs:
           cls = p['CountingRegistry']
           assert cls(Fake()).cache_identity('voice') == {'adapter': 'original'}
           print('PRODUCTION_REGISTRY_IDENTITY_PASS')
+          # Exercise the actual identity guard before downloading or running models.
+          identity_nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef)
+                            and node.name in {'candidate_identity', 'validate_variant'}]
+          import os, subprocess
+          from pathlib import Path
+          scope = {'require': require, 'os': os, 'subprocess': subprocess, 'ROOT': Path.cwd()}
+          exec(compile(ast.Module(body=identity_nodes, type_ignores=[]), '<identity_contract>', 'exec'), scope)
+          source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          candidate, product_tree = scope['candidate_identity'](source)
+          assert candidate == os.environ['RES01_PRODUCTION_CANDIDATE_SHA']
+          receipt = {'source_sha': source, 'synthesis_steps': 16, 'segment_limit': 200}
+          variant = {'source_sha': source, 'candidate_sha': candidate, 'steps': 16, 'segment_limit': 200,
+                     'mode': 'PRODUCTION_ADAPTER_UNMODIFIED', 'product_src_tree': product_tree,
+                     'candidate_src_tree': product_tree, 'production_worker_modified_in_memory': False,
+                     'source_files_modified': False}
+          validate = scope['validate_variant']
+          validate(variant, receipt, source, candidate, product_tree)
+          count = 1
+          for key, wrong in [('source_sha', '0'*40), ('candidate_sha', '0'*40), ('steps', 8),
+                             ('segment_limit', 400), ('mode', 'DIAGNOSTIC'),
+                             ('product_src_tree', '0'*40), ('candidate_src_tree', '0'*40),
+                             ('production_worker_modified_in_memory', True), ('source_files_modified', True)]:
+              try:
+                  validate(dict(variant, **{key: wrong}), receipt, source, candidate, product_tree)
+              except ValueError:
+                  count += 1
+              else:
+                  raise AssertionError('Invalid production identity accepted: ' + key)
+          print('PRODUCTION_CANDIDATE_IDENTITY_CONTRACT_PASS', count)
           PY
       - name: Install existing pinned ASR host QA build tools before costly synthesis
         working-directory: carr-library
@@ -344,10 +374,10 @@ jobs:
           compile(omni._WORKER, '<production-worker>', 'exec')
           source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
           product_tree = subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/src'], text=True).strip()
-          candidate_tree = subprocess.check_output(['git', 'rev-parse', 'd11ac03ccda67813289832c4b4cf85a6b9e58bc8:carr-library/src'], text=True).strip()
+          candidate_tree = subprocess.check_output(['git', 'rev-parse', os.environ['RES01_PRODUCTION_CANDIDATE_SHA'] + ':carr-library/src'], text=True).strip()
           assert product_tree == candidate_tree
           (evidence / 'worker-variant.json').write_text(json.dumps({
-              'source_sha': source, 'candidate_sha': 'd11ac03ccda67813289832c4b4cf85a6b9e58bc8',
+              'source_sha': source, 'candidate_sha': os.environ['RES01_PRODUCTION_CANDIDATE_SHA'],
               'mode': 'PRODUCTION_ADAPTER_UNMODIFIED', 'steps': steps, 'segment_limit': limit,
               'product_src_tree': product_tree, 'candidate_src_tree': candidate_tree,
               'worker_sha256': hashlib.sha256(omni._WORKER.encode('utf-8')).hexdigest(),
@@ -394,7 +424,7 @@ jobs:
                   'reference_language': 'en', 'target_languages': languages,
                   'noncommercial_diagnostic_only': True, 'listening_quality': 'NOT_RUN',
                   'NVDA': 'NOT_RUN', 'LoRA': 'NOT_RUN', 'commercial_clearance': 'NOT_RUN',
-                  'source_sha': source, 'candidate_sha': 'd11ac03ccda67813289832c4b4cf85a6b9e58bc8',
+                  'source_sha': source, 'candidate_sha': os.environ['RES01_PRODUCTION_CANDIDATE_SHA'],
                   'workflow_event_sha': os.environ['GITHUB_SHA'],
                   'private_audio_uploaded': False
               }, indent=2), encoding='utf-8')

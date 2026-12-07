@@ -24,6 +24,35 @@ def require(ok, message):
     if not ok:
         raise ValueError(message)
 
+def candidate_identity(source):
+    """Use one explicit workflow pin and verify it against the actual Git tree."""
+    candidate = os.environ.get("RES01_PRODUCTION_CANDIDATE_SHA", "")
+    require(len(candidate) == 40 and all(c in "0123456789abcdef" for c in candidate),
+            "Missing or invalid production candidate SHA.")
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+    require(git("rev-parse", "HEAD") == source and git("rev-parse", candidate) == candidate,
+            "Production candidate or source revision changed.")
+    subprocess.run(["git", "merge-base", "--is-ancestor", candidate, source],
+                   cwd=ROOT, check=True)
+    tree = git("rev-parse", source + ":carr-library/src")
+    require(tree == git("rev-parse", candidate + ":carr-library/src"),
+            "Production candidate source tree differs.")
+    return candidate, tree
+
+
+def validate_variant(variant, receipt, source, candidate, tree):
+    require(variant["source_sha"] == receipt["source_sha"] == source
+            and variant["candidate_sha"] == candidate
+            and variant["steps"] == receipt["synthesis_steps"] == 16
+            and variant["segment_limit"] == receipt["segment_limit"] == 200
+            and variant["mode"] == "PRODUCTION_ADAPTER_UNMODIFIED"
+            and variant["product_src_tree"] == variant["candidate_src_tree"] == tree
+            and variant["production_worker_modified_in_memory"] is False
+            and variant["source_files_modified"] is False,
+            "Missing exact production adapter identity.")
+
+
 def window_ranges(frames, rate):
     if type(frames) is not int or type(rate) is not int or frames <= 0 or rate <= 0:
         raise ValueError('Positive integer frame count and rate required.')
@@ -146,6 +175,7 @@ def prepare():
     report = {"status": "RUNNING", "source_commit": source, "model_inference": "NOT_RUN"}
     BASE.write_json(report_path, report)
     try:
+        candidate_identity(source)
         BASE.host_probe(argparse.Namespace(work_dir=work, evidence_dir=private_evidence,
                                          source_commit=source, imports_only=True))
         preparation = json.loads((private_evidence / "summary.json").read_text(encoding="utf-8"))
@@ -190,6 +220,11 @@ def host():
                 and receipt["rendered_languages"] == ["en", "uk"] and receipt["extended"] is True
                 and receipt.get("diverse_uk_fixture") is True,
                 "Wrong or incomplete synthesis receipt.")
+        candidate, tree = candidate_identity(source)
+        variant_path = evidence / "worker-variant.json"
+        variant = json.loads(variant_path.read_text(encoding="utf-8"))
+        variant_sha = BASE.sha(variant_path)
+        validate_variant(variant, receipt, source, candidate, tree)
         metrics = receipt["signal_diagnostics"]
         hashes = {"timeline.json": metrics["timeline_sha256"],
                   "stem-001.wav": metrics["dry_stem"]["sha256"],
@@ -299,15 +334,9 @@ def host():
                 and BASE.sha(original) == receipt["reference_sha256"]
                 and BASE.sha(transcript) == receipt["reference_transcript_sha256"]
                 and probe.clean_source(ROOT.parent) == source, "Qualification inputs or runtime changed.")
-        variant_path = evidence / 'worker-variant.json'
-        variant = json.loads(variant_path.read_text(encoding='utf-8'))
-        require(variant['source_sha'] == source and variant['steps'] == receipt['synthesis_steps'] == 16
-                and variant['candidate_sha'] == '80b9481a7d5a47e2e0b3a44a430d2e1c7e49c869'
-                and variant['mode'] == 'PRODUCTION_ADAPTER_UNMODIFIED'
-                and variant['segment_limit'] == receipt['segment_limit'] == 200
-                and variant['product_src_tree'] == variant['candidate_src_tree']
-                and variant['production_worker_modified_in_memory'] is False,
-                'Missing exact production adapter identity.')
+        require(candidate_identity(source) == (candidate, tree)
+                and BASE.sha(variant_path) == variant_sha, "Production identity changed during ASR.")
+        validate_variant(variant, receipt, source, candidate, tree)
         report.update(status="PASS", source_sha=source, synthesis_receipt_sha256=receipt_sha,
                       worker_variant_sha256=BASE.sha(variant_path), synthesis_steps=variant['steps'],
                       segment_limit=variant['segment_limit'], candidate_sha=variant['candidate_sha'],
