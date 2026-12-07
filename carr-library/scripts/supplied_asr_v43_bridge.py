@@ -119,6 +119,8 @@ def publish_json(path, value):
 
 def _publish_json(path, value):
     encoded = canonical(value)
+    if len(encoded) > MAX_RESULT_BYTES:
+        raise ValueError('A transcription checkpoint exceeds its byte allowance.')
     parent = _checkpoint_parent(path.parent)
     previous = _checkpoint_target(path)
     stage = None
