@@ -192,3 +192,32 @@ def test_dynamic_master_reaches_explicit_target(tmp_path, binary, target):
     assert source.read_bytes() == original
     assert not list(tmp_path.glob('.master-*'))
     print(target, measured)
+
+
+@pytest.mark.parametrize('rate', [24000, 48000, 96000])
+@pytest.mark.parametrize('frames,material', [(1, 'phase'), (2, 'phase'), (8, 'phase'), (8, 'silence')])
+def test_subsecond_pcm_peak_drain_preserves_original_loudness(tmp_path, binary, rate, frames, material):
+    source = tmp_path / 'short.wav'
+    values = array('h')
+    for i in range(frames):
+        value = (round(30000 * math.sin(math.pi*i/2 + math.pi/4) / math.sqrt(.5))
+                 if material == 'phase' else 0)
+        values.extend((value, value))
+    if sys.byteorder != 'little':
+        values.byteswap()
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((2, 2, rate, 0, 'NONE', ''))
+        stream.writeframes(values.tobytes())
+    original = source.read_bytes()
+    report = audio.measure_loudness(source, ffmpeg=binary)
+    assert report['integrated_lufs'] is None
+    assert report['loudness_range_lu'] == 0
+    assert source.read_bytes() == original
+    assert audio.wav_info(source).frames == frames
+    assert not audio.measure_peak(source)['clipped']
+    if material == 'silence':
+        assert report['true_peak_dbfs'] is None
+    else:
+        assert report['true_peak_dbfs'] is not None
+        if frames == 8:
+            assert report['true_peak_dbfs'] > 0
