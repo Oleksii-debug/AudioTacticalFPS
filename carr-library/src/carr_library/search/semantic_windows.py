@@ -69,7 +69,8 @@ def source_windows(tokenizer, raw, *, max_windows=MAX_WINDOWS, check=lambda: Non
         # Use existing tokenizer offsets, not a new word/token segmenter.
         cuts = [i for i in set(starts) if 0 < i < b-a
                 and not category(raw[a+i]).startswith('M')
-                and raw[a+i] != '\u200d' and raw[a+i-1] != '\u200d'
+                and raw[a+i] not in '\u200c\u200d\u2060'
+                and raw[a+i-1] not in '\u200c\u200d\u2060'
                 and raw[a+i-1:a+i+1] != '\r\n']
         if not cuts or len(result) + len(pending) + 2 > max_windows:
             raise SemanticCapacityExceeded('source cannot fit semantic window budget')
