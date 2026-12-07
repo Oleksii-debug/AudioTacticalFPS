@@ -30,6 +30,8 @@ def context():
 @pytest.fixture
 def controls(monkeypatch):
     status,reader,previous,following,back,dialog = [Mock() for _ in range(6)]
+    dialog.IsModal.return_value = dialog.IsShown.return_value = True
+    previous.IsEnabled.return_value = following.IsEnabled.return_value = True
     wx = SimpleNamespace(Dialog=Mock(return_value=dialog),BoxSizer=Mock(),StaticText=Mock(),
         TextCtrl=Mock(side_effect=[status,reader]),Button=Mock(side_effect=[previous,following,back]),
         VERTICAL=1,HORIZONTAL=2,ALL=4,EXPAND=8,TE_READONLY=16,TE_MULTILINE=32,ID_CANCEL=64,EVT_BUTTON=object())
