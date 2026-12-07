@@ -1,0 +1,140 @@
+name: RES-11 narrow question receiver source and paired thematic quality
+on:
+  push:
+    branches: ['resonance/res11-question-ci-44e8045']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: candidate/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 44e80457bbcd2d1e300b2e36ab019e789b3b02fe
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1f69fe7b8cb176344a5eec5e28d92c9e5af77ca6
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record source identity and install only test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res11-question-results
+          test "$(git rev-parse HEAD)" = "44e80457bbcd2d1e300b2e36ab019e789b3b02fe"
+          test "$(git -C ../../baseline rev-parse HEAD)" = "1f69fe7b8cb176344a5eec5e28d92c9e5af77ca6"
+          git rev-parse HEAD | tee res11-question-results/candidate-commit.txt
+          git -C ../../baseline rev-parse HEAD | tee res11-question-results/baseline-commit.txt
+          cmp pyproject.toml ../../baseline/carr-library/pyproject.toml
+          cmp packaging/trusted-client.lock ../../baseline/carr-library/packaging/trusted-client.lock
+          python - <<'PY'
+          import importlib.metadata as metadata
+          from pathlib import Path
+          import subprocess, sys, tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *project['dependencies'], *project['optional-dependencies']['test']])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--only-binary=:all:',
+                                 '--no-deps', '--require-hashes', '-r', 'packaging/trusted-client.lock'])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application must remain uninstalled.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res11-question-results/dependencies.json
+      - name: Strict source qualification of the affected routes
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/search/test_thematic_hybrid_fusion.py \
+            tests/search/test_res11_excerpt_control_signals.py \
+            tests/e2e/test_advanced_research_search.py \
+            tests/ui/test_federated_labels.py \
+            tests/search/test_thematic_budget.py \
+            tests/search/test_res11_thematic_control_signals.py \
+            tests/search/test_res11_thematic_source_cleanup.py \
+            tests/search/test_res11_thematic_source_admission.py \
+            tests/search/test_thematic_active_locator.py \
+            tests/search/test_thematic_catalog_handoff.py \
+            tests/search/test_res11_active_thematic_preflight.py \
+            tests/search/test_source_pagination.py \
+            tests/search/test_res11_paged_source_admission.py \
+            tests/search/test_thematic_hybrid_handoff.py \
+            tests/search/test_federated_pagination.py \
+            tests/ui/test_search_panel_accessibility.py \
+            tests/test_thematic_quote_boundaries.py \
+            2>&1 | tee res11-question-results/source-tests.txt
+      - name: Evaluate unchanged gold and two fixed holdout label axes on both revisions
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          out="$(pwd)/res11-question-results"
+          basepath="$(cd ../../baseline/carr-library && pwd)"
+          for f in scripts/evaluate_retrieval.py scripts/project_retrieval_intents.py scripts/verify_retrieval_receipt.py tests/search/fixtures/res11_retrieval_gold_v1.json tests/search/fixtures/res11_uk_morphology_revision_holdout_20261205.json; do
+            cmp "$f" "$basepath/$f"
+          done
+          fixture=tests/search/fixtures/res11_uk_morphology_revision_holdout_20261205.json
+          for axis in topic answer; do
+            PYTHONPATH=src python -B scripts/project_retrieval_intents.py --fixture "$fixture" --axis "$axis" --output "$out/holdout-$axis.json" > "$out/projection-$axis.json"
+          done
+          for revision in baseline candidate; do
+            if [ "$revision" = baseline ]; then root="$basepath"; else root="$(pwd)"; fi
+            (
+              cd "$root"
+              for name in gold holdout-topic holdout-answer; do
+                if [ "$name" = gold ]; then input=tests/search/fixtures/res11_retrieval_gold_v1.json; else input="$out/$name.json"; fi
+                PYTHONPATH=src python -B scripts/evaluate_retrieval.py --fixture "$input" --thematic-only --k 5 > "$out/$revision-$name.json"
+                PYTHONPATH=src python -B scripts/verify_retrieval_receipt.py --fixture "$input" --report "$out/$revision-$name.json" > "$out/$revision-$name-audit.json"
+              done
+            )
+          done
+          python - <<'PY' | tee "$out/paired-quality.json"
+          import json, pathlib
+          root = pathlib.Path('res11-question-results')
+          summary = {}
+          for name in ('gold', 'holdout-topic', 'holdout-answer'):
+              left, right = [json.loads((root / (side+'-'+name+'.json')).read_text(encoding='utf-8-sig')) for side in ('baseline','candidate')]
+              for field in ('fixture_sha256', 'harness_sha256', 'ranking_scope'):
+                  assert left[field] == right[field], (name, field)
+              assert left['executed_modes'] == right['executed_modes'] == ['thematic']
+              assert left['semantic_status'] == right['semantic_status'] == 'NOT_RUN'
+              summary[name] = {side: {'overall': report['modes']['thematic']['overall'],
+                                      'source_evidence': report['source_evidence']['thematic']}
+                               for side,report in [('baseline',left),('candidate',right)]}
+          print(json.dumps({'comparison':summary, 'quality_qualification':'NOT_DECIDED'}, indent=2, sort_keys=True))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-question-${{ matrix.os }}-${{ github.sha }}
+          path: candidate/carr-library/res11-question-results/
+          if-no-files-found: error
+          retention-days: 7
