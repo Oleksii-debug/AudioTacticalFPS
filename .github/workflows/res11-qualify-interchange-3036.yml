@@ -1,0 +1,88 @@
+name: RES-11 exact RIS BibTeX metadata source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res11-qualify-interchange-3036.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event.pull_request.head.ref == 'resonance/res11-qualify-interchange-3036'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PYTHONPATH: 'src'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d0d3c60823ab0c4f66de97fd65e3bdea9f9bb3de
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact source and install only test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res11-interchange-results
+          test "$(git rev-parse HEAD)" = "d0d3c60823ab0c4f66de97fd65e3bdea9f9bb3de"
+          git rev-parse HEAD | tee res11-interchange-results/commit.txt
+          git rev-parse HEAD^{tree} | tee res11-interchange-results/tree.txt
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *project['dependencies'], *project['optional-dependencies']['test']])
+          try:
+              m.distribution(project['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application must remain uninstalled.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res11-interchange-results/dependencies.json
+      - name: Complete actual source export roundtrip and new regressions
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/research/test_res11_export_roundtrip.py --junitxml=res11-interchange-results/roundtrip.xml 2>&1 | tee res11-interchange-results/roundtrip.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res11-interchange-results/roundtrip.xml').getroot().iter('testcase'))
+          names = [c.get('name', '') for c in cases]
+          assert len(names) == len(set(names)) and cases
+          assert sum(n.startswith('test_interchange_omits_nonidentifying_bibliographic_fields[') for n in names) == 20
+          assert sum(n.startswith('test_interchange_omission_never_bypasses_control_validation[') for n in names) == 8
+          assert not any(c.find(t) is not None for c in cases for t in ('failure', 'error', 'skipped'))
+          print(f'{len(cases)} source cases PASS, including exactly 28 new cases; 0 failures/skips.')
+          PY
+      - name: Strict source qualification
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 2>&1 | tee res11-interchange-results/source.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res11-interchange-${{ matrix.os }}-d0d3c60823ab0c4f66de97fd65e3bdea9f9bb3de
+          path: carr-library/res11-interchange-results/
+          if-no-files-found: error
+          retention-days: 7
