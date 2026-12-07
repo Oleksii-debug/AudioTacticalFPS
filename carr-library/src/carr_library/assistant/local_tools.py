@@ -149,13 +149,18 @@ def _conversion(scope):
     return ConversionService(local_path(scope.output_root), input_roots=scope.input_roots, budget=budget)
 
 
+def _studio_planner(production):
+    planner = getattr(production, 'editable_plan', None)
+    if not callable(planner):
+        planner = getattr(production, 'plan_for_studio', None)
+    return planner if callable(planner) else None
+
+
 def plan_production(service, arguments, scope, *, cancelled, studio=False):
     """Use the same bounded planner for preview and execution, including older adapters."""
     from functools import partial
     from ..audio.engines import _invoke
-    planner = getattr(service.production, 'editable_plan', None) if studio else None
-    if studio and not callable(planner):
-        planner = getattr(service.production, 'plan_for_studio', None)
+    planner = _studio_planner(service.production) if studio else None
     if callable(planner):
         return _invoke(partial(planner, max_bytes=scope.max_bytes), arguments, cancelled=cancelled)
     plan = _invoke(partial(service.production.plan, max_bytes=scope.max_bytes),
@@ -199,15 +204,22 @@ def validate_admission(service, step, scope, *, cancelled=lambda: False):
         bounded_result(result, scope)
         _check(cancelled)
     if tool == 'audio.plan':
-        # Real local production shares the Studio's exact reconstruction gate.
-        # Older adapters retain their original validation contract.
-        editable = callable(getattr(service.production, 'editable_plan', None))
-        planned = plan_production(service, args, scope, cancelled=cancelled, studio=editable)
-        if editable:
+        # Use the same Studio adapter selection as execution, including the
+        # older plan_for_studio contract and serializable plan-only adapters.
+        studio = _studio_planner(service.production) is not None
+        planned = plan_production(service, args, scope, cancelled=cancelled, studio=studio)
+        if studio:
             plan, defaults = planned
-            _check(cancelled)
-            bounded_result(_audio_plan_result(plan, defaults), scope)
-            _check(cancelled)
+        elif callable(getattr(planned, 'to_dict', None)):
+            # Plan-only adapters that return an executable plan also expose
+            # exactly the envelope execution will serialize. Validation-only
+            # custom adapters (no plan result) retain their legacy contract.
+            plan, defaults = planned, None
+        else:
+            return
+        _check(cancelled)
+        bounded_result(_audio_plan_result(plan, defaults), scope)
+        _check(cancelled)
 
 
 def execute(service, step, scope, *, workspace, cancelled):
