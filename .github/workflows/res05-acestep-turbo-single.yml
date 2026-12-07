@@ -1,4 +1,4 @@
-name: RES-05 actual single 61-second ACE-Step Turbo CPU
+name: RES-05 actual single-window ACE-Step Turbo CPU
 on:
   pull_request:
     branches: ['resonance/cloud-handoff']
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   actual-single-turbo-cpu:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'res05/ace-turbo-single-61s-20261206' || github.head_ref == 'res05/ace-explicit-float32-20261207'))
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'res05/ace-turbo-single-61s-20261206' || github.head_ref == 'res05/ace-explicit-float32-20261207' || github.head_ref == 'res05/ace-single-120s-36eb9dc'))
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     env:
@@ -68,14 +68,16 @@ jobs:
           set -euo pipefail
           PY="$RUNNER_TEMP/ace-runtime/bin/python"
           "$PY" -B carr-library/scripts/acestep_turbo_inference_qualification.py prepare --source-root "$PWD/carr-library" --root "$RUNNER_TEMP/ace-runtime" --results "$PWD/res05-ace-single-results" --work "$RUNNER_TEMP/ace-single-work" --tested-sha "$RES05_TESTED_SHA" 2>&1 | tee res05-ace-single-results/preparation.log
-      - name: Generate one full 61-second ACE-Step window offline
+      - name: Generate one full ACE-Step window offline
         env:
           RES05_GUARD_REPLAY: ${{ github.head_ref == 'res05/ace-explicit-float32-20261207' }}
+          RES05_MAX_WINDOW: ${{ github.head_ref == 'res05/ace-single-120s-36eb9dc' }}
         run: |
           set -euo pipefail
           parent_ns="$(readlink /proc/self/ns/net)"
           profile=()
           if [[ "$RES05_GUARD_REPLAY" == true ]]; then profile=(--gain .8 --require-guard); fi
+          if [[ "$RES05_MAX_WINDOW" == true ]]; then profile=(--seconds 120 --gain .8); fi
           PY="$RUNNER_TEMP/ace-runtime/bin/python"
           sudo unshare --net -- runuser -u "$(id -un)" -- env PATH="$PATH" HOME="$HOME" PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TORCH_FORCE_WEIGHTS_ONLY_LOAD=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 "$PY" -B carr-library/scripts/acestep_turbo_single_qualification.py --source-root "$PWD/carr-library" --root "$RUNNER_TEMP/ace-runtime" --results "$PWD/res05-ace-single-results" --work "$RUNNER_TEMP/ace-single-work" --parent-netns "$parent_ns" --tested-sha "$RES05_TESTED_SHA" "${profile[@]}" 2>&1 | tee res05-ace-single-results/render.log
       - name: Preserve only text evidence (no model, audio or production manifest)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Qualify one full 61-second ACE-Step request using the existing adapter.
+"""Qualify one full ACE-Step request up to the reviewed 120-second window.
 
 A single model call is not a listening verdict. No audio or assets are exported.
 Only the disposable evaluation manifest is changed, before rendering.
@@ -21,11 +21,11 @@ from acestep_turbo_inference_qualification import dump, sha, PIN, REVISION
 from acestep_turbo_long_qualification import pcm_summary
 
 RATE = 48000
-SECONDS = 61
-WINDOW = 61
+DEFAULT_SECONDS = 61
 
 
 def run(a):
+    seconds = a.seconds
     from carr_library.audio import music
     from carr_library.audio.ffmpeg import wav_info
     from carr_library.audio.loudness_measurement import parse_loudnorm_input
@@ -41,7 +41,7 @@ def run(a):
     if original.settings.get("chunk_seconds") != 10:
         raise ValueError("Unexpected starting qualification profile")
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    data["settings"]["chunk_seconds"] = WINDOW
+    data["settings"]["chunk_seconds"] = seconds
     data["settings"]["timeout_seconds"] = 3600
     dump(manifest_path, data)
     manifest = LocalModelManifest.load(manifest_path, engine="ace-step")
@@ -49,8 +49,8 @@ def run(a):
     music._music_profile(manifest, "ace-step")
     dump(a.results / "single-profile.json", dict(
         original_manifest_sha256=original.manifest_sha256,
-        tested_manifest_sha256=manifest.manifest_sha256, seconds=SECONDS,
-        window_seconds=WINDOW, gain=a.gain, seed=77, tempo=123,
+        tested_manifest_sha256=manifest.manifest_sha256, seconds=seconds,
+        window_seconds=seconds, gain=a.gain, seed=77, tempo=123,
         require_guard=a.require_guard))
     target = a.work / "single.wav"
     binary = str(Path(shutil.which("ffmpeg")).resolve())
@@ -86,9 +86,9 @@ def run(a):
     music._convert_music_chunk = observe_convert
     start = time.monotonic()
     try:
-        result = music.render_music(target, duration=SECONDS, mood="dark", tempo=123,
+        result = music.render_music(target, duration=seconds, mood="dark", tempo=123,
             seed=77, engine="ace-step", ffmpeg=binary, gain=a.gain, sample_rate=RATE,
-            manifest=manifest, max_output_bytes=8*1024**2,
+            manifest=manifest, max_output_bytes=16*1024**2,
             description="Original instrumental brass, low strings and soft percussion, no vocals.",
             on_status=lambda s: print(s, flush=True))
     finally:
@@ -96,21 +96,21 @@ def run(a):
         music._run = original_run
         music._convert_music_chunk = original_convert
     elapsed = time.monotonic() - start
-    if calls != [dict(frames=SECONDS*RATE, rate=RATE, seed=77)]:
+    if calls != [dict(frames=seconds*RATE, rate=RATE, seed=77)]:
         raise ValueError("Expected exactly one full-duration production adapter call")
     provenance = result["provenance"]
     state = json.loads((a.work / "single.music-work" / "state.json").read_text(encoding="utf-8"))
     part = a.work / "single.music-work" / "part-00000000.wav"
     if (set(state["chunks"]) != {"0"} or provenance["chunks"] != 1
-            or provenance["reused_chunks"] != 0 or provenance["frames"] != SECONDS*RATE
+            or provenance["reused_chunks"] != 0 or provenance["frames"] != seconds*RATE
             or provenance["engine"] != "ace-step" or provenance["sha256"] != sha(target)
             or state["chunks"]["0"]["sha256"] != sha(part)
-            or state["chunks"]["0"]["frames"] != SECONDS*RATE
+            or state["chunks"]["0"]["frames"] != seconds*RATE
             or state["chunks"]["0"]["parent_sha256"] is not None):
         raise ValueError("Single-window checkpoint or output identity differs")
-    pcm = pcm_summary(target, SECONDS*RATE)
+    pcm = pcm_summary(target, seconds*RATE)
     with wave.open(str(target), "rb") as stream:
-        samples = array("h", stream.readframes(SECONDS*RATE))
+        samples = array("h", stream.readframes(seconds*RATE))
     if sys.byteorder != "little":
         samples.byteswap()
     rails = sum(x in (-32768, 32767) for x in samples)
@@ -131,13 +131,13 @@ def run(a):
     dump(a.results / "single-acceptance.json", dict(
         status="PASS" if accepted else "FAIL", tested_sha=a.tested_sha, actual_inference="PASS",
         full_duration_single_adapter_call="PASS", calls=calls,
-        duration_seconds=SECONDS, source_gain=a.gain, pcm=pcm,
+        duration_seconds=seconds, source_gain=a.gain, pcm=pcm,
         guard_required=a.require_guard, guard_input_peaks_dbtp=measurements,
         raw_transport=transports, float_transport="PASS" if float_transport else "FAIL",
         guard_exercised=guard_exercised, guard_revision=state["settings"].get("acestep_float_peak_revision"),
         pcm_rail_samples=rails, integrated_lufs=lufs, true_peak_dbtp=peak,
         candidate_headroom_criterion_dbtp=-1.0, headroom=headroom,
-        output_sha256=sha(target), elapsed_seconds=elapsed, realtime_factor=elapsed/SECONDS,
+        output_sha256=sha(target), elapsed_seconds=elapsed, realtime_factor=elapsed/seconds,
         child_peak_rss_kib=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
         manifest_sha256=manifest.manifest_sha256, model_revision=REVISION,
         source_revision=PIN, network_isolated=True, cancellation="NOT_RUN",
@@ -154,6 +154,7 @@ def main():
         parser.add_argument("--"+name, type=Path, required=True)
     parser.add_argument("--parent-netns", required=True)
     parser.add_argument("--tested-sha", required=True)
+    parser.add_argument("--seconds", type=int, choices=(61, 120), default=DEFAULT_SECONDS)
     parser.add_argument("--gain", type=float, default=.18)
     parser.add_argument("--require-guard", action="store_true")
     a = parser.parse_args()
