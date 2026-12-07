@@ -497,10 +497,39 @@ def render(args):
         raise ValueError("The runner has no actual FFmpeg executable.")
     ffmpeg = Path(ffmpeg).resolve()
     manifest = model_manifest.LocalModelManifest.load(args.root / "local-model.json", engine="musicgen")
+    from carr_library.audio.ffmpeg import wav_info
+    gain = getattr(args, "gain", 0.18)
+    require_float = getattr(args, "require_float_transport", False)
+    transport, measured_peaks = [], []
+    original_guard = music._guard_float_music_filters
+    original_meter = music._measure_music_true_peak
+
+    def observed_meter(*values, **options):
+        measured = original_meter(*values, **options)
+        measured_peaks.append(measured)
+        return measured
+
+    def observed_guard(raw, filters, **options):
+        raw_info = wav_info(raw, allow_float32=True)
+        if raw_info.data_size != raw_info.frames * raw_info.channels * 4:
+            raise ValueError("The actual neural guard did not receive float32 PCM.")
+        original_sha = digest(raw)
+        guarded = original_guard(raw, filters, **options)
+        if digest(raw) != original_sha:
+            raise ValueError("The raw decoder PCM changed during the measured guard.")
+        transport.append({"format": "float32", "frames": raw_info.frames,
+                          "sample_rate": raw_info.rate, "channels": raw_info.channels,
+                          "raw_sha256": original_sha,
+                          "attenuation_applied": guarded.count("volume=") > filters.count("volume=")})
+        return guarded
+
     started = time.monotonic()
+    if require_float:
+        music._guard_float_music_filters = observed_guard
+        music._measure_music_true_peak = observed_meter
     try:
         result = music.render_music(args.output, engine="musicgen", duration=2.0,
-                                   mood="bright", tempo=100, seed=107, sample_rate=48000,
+                                   mood="bright", tempo=100, seed=107, sample_rate=48000, gain=gain,
                                    ffmpeg=ffmpeg, manifest=manifest, max_output_bytes=1024 * 1024,
                                    on_status=lambda message: emit({"progress": message}))
     except music.EngineUnavailable:
@@ -518,6 +547,9 @@ def render(args):
         finally:
             diagnostic.unlink(missing_ok=True)
         raise
+    finally:
+        music._guard_float_music_filters = original_guard
+        music._measure_music_true_peak = original_meter
     with wave.open(str(result["path"]), "rb") as audio:
         actual = (audio.getnframes(), audio.getframerate(), audio.getnchannels(), audio.getsampwidth())
         if actual != (96000, 48000, 1, 2):
@@ -537,9 +569,20 @@ def render(args):
                                         expected_sha=result["provenance"]["sha256"])
     if measurement["peak_pcm16"] != peak:
         raise ValueError("The two independent sample-peak measurements disagree.")
+    if require_float:
+        if (len(transport) != 1 or len(measured_peaks) != 1
+                or measured_peaks[0] is None or not math.isfinite(measured_peaks[0])
+                or measurement["true_peak_dbfs"] > -1.0
+                or any(sample in (-32768, 32767) for sample in samples)):
+            raise ValueError("The actual float transport or final peak-safety qualification failed.")
+        transport[0]["selected_window_dbtp_before_guard"] = measured_peaks[0]
+        if measured_peaks[0] > -1.2 and not transport[0]["attenuation_applied"]:
+            raise ValueError("An overloaded actual float window was not attenuated.")
     source_paths = ("audio/music.py", "audio/model_manifest.py", "audio/engines.py", "audio/ffmpeg.py")
     emit({"status": "PASS", "actual_musicgen_inference": "PASS", "duration_seconds": 2,
           "frames": 96000, "sample_rate": 48000, **measurement,
+          "source_gain": gain, "float_transport": transport,
+          "float_transport_status": "PASS" if require_float else "NOT_RUN",
           "audio_sha256": digest(result["path"]), "elapsed_seconds": round(render_elapsed, 3),
           "measurement_elapsed_seconds": round(time.monotonic() - measurement_started, 3),
           **child_memory,
@@ -560,6 +603,8 @@ def main():
     parser.add_argument("--root", type=Path, required=True, help="Dedicated disposable model/runtime directory.")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--accept-personal-noncommercial", action="store_true")
+    parser.add_argument("--gain", type=float, default=0.18)
+    parser.add_argument("--require-float-transport", action="store_true")
     args = parser.parse_args()
     args.source_root, args.root = args.source_root.absolute(), args.root.absolute()
     if args.output is not None:
