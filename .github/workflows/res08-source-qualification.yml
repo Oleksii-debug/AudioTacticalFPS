@@ -233,6 +233,14 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_rf64_unknown_outer.py tests/audio/test_res08_rf64_virtual_extent.py tests/audio/test_res08_riff_unknown_outer.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_res08_adts_extent.py tests/audio/test_res08_adts_partial_id3.py 2>&1 | tee res08-linux-results/strict-container-extent.txt
+      - name: Require actual MP3 extent and converter publication gates on Linux
+        run: |
+          set -euo pipefail
+          ffmpeg_bin="$(command -v ffmpeg)"
+          probe="$(dirname "$ffmpeg_bin")/ffprobe"
+          test -x "$probe"
+          "$probe" -version > res08-linux-results/ffprobe-version.txt
+          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$ffmpeg_bin" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_mp3_extent.py tests/audio/test_media_conversion.py 2>&1 | tee res08-linux-results/strict-mp3-converter.txt
       - name: Require all real ENOSPC cases in a private 16 MiB mount namespace
         run: |
           set -euo pipefail

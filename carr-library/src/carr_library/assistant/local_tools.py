@@ -218,7 +218,9 @@ def validate_admission(service, step, scope, *, cancelled=lambda: False):
         else:
             return
         _check(cancelled)
-        bounded_result(_audio_plan_result(plan, defaults), scope)
+        result = _audio_plan_result(plan, defaults)
+        _check(cancelled)
+        bounded_result(result, scope)
         _check(cancelled)
 
 
@@ -345,4 +347,9 @@ def execute(service, step, scope, *, workspace, cancelled):
         current = regular_file(path)
         if current.st_nlink != 1 or file_identity(current) != identity:
             raise RuntimeError('The selected PCM source changed before acceptance.')
-    return bounded_result(result, scope)
+    checked = bounded_result(result, scope)
+    if tool in ('audio.plan', 'audio.effects'):
+        # Pure draft results have no external artifacts to preserve. Stop
+        # during result serialization must not publish a completed draft.
+        _check(cancelled)
+    return checked

@@ -55,6 +55,21 @@ def fresh_copy_status(before, current, language, library):
     return type(before) is str and type(current) is str and before not in accepted and current in accepted
 
 
+def focus_initial_library(wx, libraries, mark, press, wait, speech):
+    """Wait for native focus speech before sending any redundant navigation."""
+    mark("libraries")
+    press(wx.WXK_TAB, wx.MOD_SHIFT)
+    yield from wait(lambda: wx.Window.FindFocus() == libraries, "Shift+Tab to libraries")
+    # A native report list already focuses its initial row on entry. Home in
+    # that state is redundant and may interrupt the pending eSpeak utterance
+    # without causing another focus announcement. Retain Home when needed for
+    # a different row or the legacy control.
+    focused_item = getattr(libraries, "GetFocusedItem", None)
+    if focused_item is None or focused_item() != 0:
+        press(wx.WXK_HOME)
+    yield from speech("libraries", ["NVDA synthetic library"], "selected source library")
+
+
 def read_events(path):
     if not path.is_file():
         return []
@@ -503,11 +518,7 @@ def main():
                 check("native accelerator opens the production Search Center", center.IsModal())
                 yield from wait(lambda: wx.Window.FindFocus() == query, "initial query focus")
                 yield from speech("open", [captions["center"], captions["query"]], "dialog and search input")
-                mark("libraries")
-                press(wx.WXK_TAB, wx.MOD_SHIFT)
-                yield from wait(lambda: wx.Window.FindFocus() == libraries, "Shift+Tab to libraries")
-                press(wx.WXK_HOME)
-                yield from speech("libraries", ["NVDA synthetic library"], "selected source library")
+                yield from focus_initial_library(wx, libraries, mark, press, wait, speech)
                 check("the current library alone starts checked", list(libraries.GetCheckedItems()) == [0])
                 mark("unchecked")
                 press(wx.WXK_SPACE)

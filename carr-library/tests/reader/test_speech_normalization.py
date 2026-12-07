@@ -687,3 +687,34 @@ def test_res02_standalone_temperature_and_existing_compound_semantics(locale, so
     assert preview.text == expected
     assert all(source[edit.start:edit.end] == edit.before for edit in preview.edits)
     assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('source', [
+    '2 kg/(m·s²)', '3 кг/(м⋅с²)', '4 kg/(m^2)', '5 kg/(m^-2)',
+    '6 kg/(°C/s)', '7 kg*(m/s)', '8 kg/(m*s^2)/s', '9 m/s/(s²)',
+])
+@pytest.mark.parametrize('locale,expected', [('en-US', 'forty-two'), ('uk-UA', 'сорок два')])
+def test_res02_unsupported_parenthesized_compound_preserves_exact_source(source, locale, expected):
+    original = source + '; 42'
+    preview = prepare_speech(original, spoken(locale, numbers=True, units=True,
+        math=True, symbols=True))
+    assert preview.source == original
+    assert preview.text == source + '; ' + expected
+    assert len(preview.edits) == 1
+    edit = preview.edits[0]
+    assert (edit.start, edit.end, edit.before) == (len(original) - 2, len(original), '42')
+    assert preview.source_sha256 == sha256(original.encode()).hexdigest()
+    assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('locale,source,expected', [
+    ('en-US', '2 kg (sample); 3 m/s', 'two kilograms (sample); three meters per second'),
+    ('uk-UA', '2 кг (зразок); 3 м/с', 'два кілограми (зразок); три метри за секунду'),
+    ('en-US', '2 kg/s; 3 °C', '2 kg/s; three degrees Celsius'),
+    ('uk-UA', '2 кг/с; 3 °C', '2 кг/с; три градуси Цельсія'),
+])
+def test_res02_parenthesized_compound_does_not_change_finite_units(locale, source, expected):
+    preview = prepare_speech(source, spoken(locale, numbers=True, units=True, math=True))
+    assert preview.source == source
+    assert preview.text == expected
+    assert validate_preview(preview) == preview

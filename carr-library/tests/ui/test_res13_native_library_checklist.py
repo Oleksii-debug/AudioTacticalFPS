@@ -159,3 +159,39 @@ def test_other_platform_retains_original_control():
     parent = object()
     assert _make_library_checklist(wx, parent, ["A"]) is wx.CheckListBox.return_value
     wx.CheckListBox.assert_called_once_with(parent, choices=["A"], size=(-1, 95))
+
+
+@pytest.mark.parametrize("focused_index,expected_home", [(0, False), (1, True), (-1, True), (None, True)])
+def test_nvda_initial_library_focus_does_not_interrupt_pending_speech(focused_index, expected_home):
+    # Exercise the actual native acceptance helper without an OS or NVDA.
+    from importlib.util import module_from_spec, spec_from_file_location
+    from pathlib import Path
+    spec = spec_from_file_location("res13_native_research_probe",
+                                   Path(__file__).with_name("native_nvda_research_smoke.py"))
+    probe = module_from_spec(spec)
+    spec.loader.exec_module(probe)
+    libraries = SimpleNamespace()
+    if focused_index is not None:
+        libraries.GetFocusedItem = lambda: focused_index
+    wx = SimpleNamespace(WXK_TAB=9, MOD_SHIFT=4, WXK_HOME=36,
+                         Window=SimpleNamespace(FindFocus=lambda: libraries))
+    events = []
+    def mark(name):
+        events.append(("mark", name))
+    def press(key, modifiers=0):
+        events.append(("key", key, modifiers))
+    def wait(predicate, label):
+        assert predicate()
+        events.append(("wait", label))
+        yield "native focus"
+    def speech(mark_name, required, label):
+        events.append(("speech", mark_name, required, label))
+        yield "actual selected-library speech"
+    flow = probe.focus_initial_library(wx, libraries, mark, press, wait, speech)
+    assert next(flow) == "native focus"
+    assert events == [("mark", "libraries"), ("key", 9, 4), ("wait", "Shift+Tab to libraries")]
+    assert next(flow) == "actual selected-library speech"
+    assert events[3:] == ([("key", 36, 0)] if expected_home else []) + [
+        ("speech", "libraries", ["NVDA synthetic library"], "selected source library")]
+    with pytest.raises(StopIteration):
+        next(flow)
