@@ -1,0 +1,72 @@
+"""Conservative lexical discovery for explicit natural-language questions.
+
+No translation, stemming, inferred editions, or answer verification. The
+caller uses this only when ordinary thematic matching returned nothing.
+"""
+import re
+from unicodedata import normalize
+
+QUESTION_FALLBACK_REASON = "lexical BM25 question keyword fallback (partial terms); not semantic verification"
+
+_WORD = r"[^\W_]+(?:['’\-][^\W_]+)*"
+_QUESTION = re.compile(rf"{_WORD}(?:\s+{_WORD})*\s*\?")
+_OPENERS = frozenset('''what which who when where why how
+    що хто коли де чому як який яка яке які якого якої якому якою скільки
+    čo kto kedy kde prečo ako aký aká aké akého koľko ktorý ktorá ktoré'''.split())
+# Function words only. Content terms and literal numbers are never translated.
+_STOP = _OPENERS | frozenset('''a an the is are was were be been being do does did
+    has have had at in on of for from by to with as many much
+    у в на до з із зі за від про по при та і й це був була було були є року році
+    v vo z zo s so na do od o u pri pre sa je sú bol bola bolo boli roku roka'''.split())
+# Do not broaden Boolean expressions, explicit exclusions, quoted/prefixed
+# queries or multi-question syntax. Ordinary keyword mode remains strict.
+_EXCLUDE = frozenset('''and or nor not near without except excluding
+    не без ні або чи ані крім окрім
+    nie bez alebo či ani okrem'''.split())
+
+
+def question_match(query, groups_for, quote):
+    """Return (groups, FTS expression), or None for strict-only input.
+
+    At least two distinct concepts must match in one source span; if a literal
+    decimal number occurs, require it AND a textual concept. Multiple distinct
+    numbers are ambiguous and keep strict behavior. Bound expression size.
+    """
+    value = normalize('NFC', query).strip()
+    if not _QUESTION.fullmatch(value):
+        return None
+    words = re.findall(_WORD, value)
+    folded = [word.casefold() for word in words]
+    if not folded or folded[0] not in _OPENERS or _EXCLUDE.intersection(folded):
+        return None
+    concepts = []
+    seen = set()
+    for word, key in zip(words, folded):
+        if key in _STOP or key in seen:
+            continue
+        seen.add(key)
+        # A compound made of digits/punctuation is not a disposable term.
+        if any(c.isdecimal() for c in word) and not word.isdecimal() and not any(c.isalpha() for c in word):
+            return None
+        # Do not let a single letter become the second evidence concept.
+        if not word.isdecimal() and (len(word) < 2 or not any(c.isalpha() for c in word)):
+            continue
+        concepts.append(word)
+    if not 2 <= len(concepts) <= 12:
+        return None
+    groups = groups_for(' '.join(concepts))
+    if len(groups) < 2:
+        return None
+    numbers = [g for g in groups if all(v.isdecimal() for v in g)]
+    words = [g for g in groups if g not in numbers]
+    if len(numbers) > 1 or not words:
+        return None
+    expr = lambda g: '(' + ' OR '.join(map(quote, g)) + ')'
+    terms = [expr(g) for g in words]
+    if numbers:
+        match = expr(numbers[0]) + ' AND (' + ' OR '.join(terms) + ')'
+    else:
+        if len(terms) < 2:
+            return None
+        match = ' OR '.join('(' + a + ' AND ' + b + ')' for i, a in enumerate(terms) for b in terms[i+1:])
+    return groups, match
