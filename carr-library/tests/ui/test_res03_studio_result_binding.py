@@ -270,8 +270,9 @@ def test_history_capture_and_master_admission(controller, action, changed,
 @pytest.mark.parametrize('action', [
     'cancel', 'unchanged', 'format', 'stems', 'reset', 'hidden_only', 'empty',
 ])
-def test_output_dialog_preserves_unrelated_overrides(controller, action):
-    """Run the actual dialog handler without claiming native wx acceptance."""
+@pytest.mark.parametrize('input_kind', [None, 'narration', 'script'])
+def test_output_dialog_preserves_unrelated_overrides(controller, action, input_kind, tmp_path):
+    """Run the handler; real project roundtrips are distinct from native wx."""
     from carr_library.audio.models import FORMATS
 
     c = controller
@@ -281,7 +282,18 @@ def test_output_dialog_preserves_unrelated_overrides(controller, action):
         previous = dict(hidden)
     if action == 'empty':
         previous = {}
-    c.output_settings = dict(previous)
+    if input_kind is None:
+        c.output_settings = dict(previous)
+    else:
+        source = '[output format=flac sample_rate=24000 stems=true]\nNarrator: Exact words.'
+        c = studio.StudioController(private_root=controller.private_root)
+        c.new(source, title='Book', input_kind=input_kind)
+        c.configure(voice='test:one', language='uk', output_dir=controller.output_dir,
+                    output_options=previous)
+        saved = c.save(tmp_path / 'project.json')
+        initial = c.plan()
+        c.result = controller.result
+        assert not c.dirty
     old_options = c.output_settings
     receipt = c.result
     material = c.output_dir / 'master.wav'
@@ -343,3 +355,20 @@ def test_output_dialog_preserves_unrelated_overrides(controller, action):
     else:
         assert c.result is None and changed == ['', 'dirty'] and len(notices) == 1
     assert material.read_bytes() == b'previous material'
+    if input_kind is not None:
+        assert c.dirty == (expected != previous)
+        changed_plan = c.plan()
+        assert changed_plan.original_script == initial.original_script == source
+        assert changed_plan.roles == initial.roles and changed_plan.scenes == initial.scenes
+        assert changed_plan.sample_rate == initial.sample_rate
+        assert changed_plan.disk_budget_bytes == initial.disk_budget_bytes
+        for key, value in expected.items():
+            assert getattr(changed_plan, key) == value
+        c.save()
+        reopened = studio.StudioController(private_root=controller.private_root)
+        reopened.open(saved)
+        assert reopened.output_settings == expected
+        assert reopened.draft.source_text == source
+        assert reopened.plan() == changed_plan and not reopened.dirty
+        assert reopened.result is None
+        assert material.read_bytes() == b'previous material'
