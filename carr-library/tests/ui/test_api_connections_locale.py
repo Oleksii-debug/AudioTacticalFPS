@@ -149,6 +149,7 @@ def settings(tmp_path, monkeypatch):
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('provider,index,endpoint,model,extra_choices,extra_answers', [
     ('qwen-local-translation', 5, 'http://127.0.0.1:18089', 'qwen2.5-7b-instruct-q4_k_m', [], []),
+    ('libretranslate-local', 6, 'http://127.0.0.1:18090', 'hy-mt3-7b-q8_0-llama-cpu-1', [], []),
     ('libretranslate-local', 4, 'http://127.0.0.1:5000', MODEL, [], [MODEL]),
     ('openai-compatible', 0, 'http://127.0.0.1:8080/v1', MODEL, [0], [MODEL, '']),
 ])
@@ -165,6 +166,16 @@ def test_real_profile_form_localizes_controls_and_keeps_literal_values(
         expected_capability = 'llm' if provider == 'openai-compatible' else 'translation'
         assert saved.capabilities == (expected_capability,)
         assert not view.transport.calls and not view.questions and not view.frame.jobs
+        if index == 6:
+            text_forms = [row for row in view.forms if row[0] == 'text']
+            assert len(text_forms) == 2
+            assert text_forms[0][3] == (
+                'Local English/Ukrainian translator (Hy-MT3)' if language == 'en'
+                else 'Локальний перекладач англійської та української (Hy-MT3)')
+            assert text_forms[1][3] == 'http://127.0.0.1:18090'
+            assert text_forms[1][2] == (
+                'Address shown by your local translator' if language == 'en'
+                else 'Адреса у вікні локального перекладача')
         assert NAME in view.find('Saved provider accounts' if language == 'en'
                                  else 'Збережені підключення до постачальників').items[0]
         status = view.find('Connection status' if language == 'en' else 'Стан підключення').value
@@ -185,6 +196,7 @@ def test_real_profile_form_localizes_controls_and_keeps_literal_values(
 
 @pytest.mark.parametrize('stop,choices,answers', [
     ('adapter', [None], []), ('name', [5], [None]), ('endpoint', [5], [NAME, None]),
+    ('hymt-name', [6], [None]), ('hymt-endpoint', [6], [NAME, None]),
 ])
 def test_cancelled_local_form_preserves_existing_profile_bytes(settings, stop, choices, answers):
     original = ProviderProfile('retained', NAME, 'openai-compatible', 'http://127.0.0.1:8080/v1',
@@ -258,3 +270,41 @@ def test_caption_templates_preserve_all_dynamic_fields():
     fields = lambda text: {field for _, field, _, _ in Formatter().parse(text) if field is not None}
     for original, translated in UK.items():
         assert fields(original) == fields(translated), original
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('was_hymt,select_hymt', [
+    (False, False), (False, True), (True, False), (True, True),
+])
+def test_local_runtime_edit_defaults_match_selected_runtime(
+        settings, language, was_hymt, select_hymt):
+    from carr_library.providers import HYMT_CONTEXT_MODEL
+
+    previous = ProviderProfile(
+        'retained', NAME, 'libretranslate-local', 'http://127.0.0.1:19091',
+        HYMT_CONTEXT_MODEL if was_hymt else MODEL, ('translation',), local=True)
+    same_runtime = was_hymt == select_hymt
+    endpoint_default = (previous.endpoint if same_runtime else
+                        'http://127.0.0.1:18090' if select_hymt else
+                        'http://127.0.0.1:5000')
+    model_default = previous.model if same_runtime else ''
+    final_model = HYMT_CONTEXT_MODEL if select_hymt else MODEL
+
+    def inspect(view):
+        view.click('Edit profile' if language == 'en' else 'Змінити профіль')
+        forms = [row for row in view.forms if row[0] == 'text']
+        assert len(forms) == (2 if select_hymt else 3)
+        assert forms[0][3] == NAME
+        assert forms[1][3] == endpoint_default
+        if not select_hymt:
+            assert forms[2][3] == model_default
+        saved, = view.controller.store.profiles()
+        assert (saved.id, saved.name, saved.endpoint, saved.model) == (
+            previous.id, NAME, endpoint_default, final_model)
+        assert saved.local and saved.credential_ref is None
+        assert saved.capabilities == ('translation',)
+        assert not view.transport.calls and not view.questions and not view.frame.jobs
+
+    settings(language, inspect, profile=previous,
+             choices=[6 if select_hymt else 4],
+             answers=[NAME, endpoint_default] + ([] if select_hymt else [MODEL]))
+
