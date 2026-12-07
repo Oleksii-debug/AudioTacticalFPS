@@ -64,6 +64,8 @@ jobs:
           $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
           python -B -m unittest discover -s scripts -p test_res03_clone_inputs.py -v 2>&1 | Tee-Object episode-results/clone-admission.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m unittest discover -s scripts -p test_res03_mp3_receipt.py -v 2>&1 | Tee-Object episode-results/mp3-receipt-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B -m pytest -q tests/ui/test_audio_studio.py --junitxml=episode-results/studio-controller.xml 2>&1 | Tee-Object episode-results/studio-controller.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -c "from collections import Counter; import xml.etree.ElementTree as E; r=E.parse('episode-results/studio-controller.xml'); c=list(r.iter('testcase')); assert len(c)>=66; assert not any(x.find(k) is not None for x in c for k in ('failure','error','skipped')); assert Counter(x.get('name').split('[')[0] for x in c if x.get('name').startswith('test_res03_file_import_'))=={'test_res03_file_import_preserves_exact_unicode':6,'test_res03_file_import_rejects_embedded_nul':6,'test_res03_file_import_rejects_malformed_unicode':7}"
@@ -193,6 +195,7 @@ jobs:
           assert not list(importlib.metadata.distributions(name='universal-research-library'))
           PY
           python -B -m unittest discover -s scripts -p test_res03_clone_inputs.py -v 2>&1 | tee episode-results/clone-admission.txt
+          python -B -m unittest discover -s scripts -p test_res03_mp3_receipt.py -v 2>&1 | tee episode-results/mp3-receipt-tests.txt
           # Source controller tests do not require a physical device or native FFmpeg.
           # Preserve these receipts even when the subsequent package mirror fails.
           python -B -m pytest -q tests/ui/test_audio_studio.py --junitxml=episode-results/studio-controller.xml 2>&1 | tee episode-results/studio-controller.txt
