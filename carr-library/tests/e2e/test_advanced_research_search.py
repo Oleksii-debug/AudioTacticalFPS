@@ -145,6 +145,10 @@ def test_natural_question_keeps_source_scope_and_exact_evidence(library, query, 
     page = app.search_page(workspace, query, mode='thematic', collection=collection)
     paged, = page.results
     assert paged.quote == source and paged.revision == hit.revision
+    assert 'partial terms' in hit.reason and 'partial terms' in paged.reason
+    fallback, = app.search(workspace, query, mode='semantic', collection=collection)
+    assert fallback.quote == source and fallback.revision == hit.revision
+    assert 'Semantic model unavailable' in fallback.reason and 'partial terms' in fallback.reason
     topic = app.create_topic(workspace, 'Research question')
     app.save_hit(workspace, topic, hit.ref, hit.revision, note='Independent note')
     reopened = LibraryApp(app.root)

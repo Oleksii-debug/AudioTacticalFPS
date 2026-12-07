@@ -305,7 +305,8 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
         hits = search_active(db, workspace, allowed, query, limit=limit,
                              timeout=remaining(), cancelled=stopped)
         for hit in hits:
-            hit['reason'] = 'Semantic window limit reached; using lexical thematic search. ' + reason
+            notice = 'Semantic window limit reached; using lexical thematic search. ' + reason
+            hit['reason'] = notice + ' ' + hit['reason'] if hit.get('question_fallback') is True else notice
         check()
         return hits
 

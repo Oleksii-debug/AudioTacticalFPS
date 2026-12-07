@@ -221,15 +221,17 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
         ranked = db.execute(rank_sql, (match,)).fetchall()
         check()
         reason = "lexical BM25 with controlled variants; not semantic verification"
+        partial_match = False
         if not ranked and question_fallback:
-            from .question_terms import question_match
+            from .question_terms import QUESTION_FALLBACK_REASON, question_match
             alternative = question_match(query, _groups, _quote)
             if alternative is not None:
                 groups, match = alternative
                 check()
                 ranked = db.execute(rank_sql, (match,)).fetchall()
                 check()
-                reason = "lexical BM25 question keyword fallback (partial terms); not semantic verification"
+                reason = QUESTION_FALLBACK_REASON
+                partial_match = True
         ranked.sort(key=lambda r: (r[1], refs[r[0]-1].edition_id, refs[r[0]-1].revision_id, refs[r[0]-1].passage_id))
         def identity(pair):
             p = refs[pair[0]-1]
@@ -248,6 +250,8 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
                 "page_sha256": p.page_sha256, "raw_quote": p.raw_page[p.start:p.end],
                 "score": -rank, "matched_terms": matched,
                 "reason": reason})
+            if partial_match:
+                result[-1]["question_fallback"] = True
             if p.physical_index is None:
                 result[-1].update(locator_kind="logical_segment", segment_index=p.segment_index)
         check()

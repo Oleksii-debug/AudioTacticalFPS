@@ -211,7 +211,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         title = works.get(identity, (identity, None))[0]
         work_ordinals.setdefault(title, len(work_ordinals) + 1)
         document_work_ordinals.append(work_ordinals[title])
-    from carr_library.search import thematic
+    from carr_library.search import thematic, question_terms
     # Reuse the production concept parser; a punctuation-only or otherwise
     # empty query is not an inference case and must not enter gold metrics.
     for _, query, _ in queries:
@@ -219,7 +219,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
             raise ValueError('Gold query must contain a production search concept.')
     from carr_library import application
     cases = {'thematic': []}
-    modules = [application, thematic]
+    modules = [application, thematic, question_terms]
     if not thematic_only:
         from carr_library import semantic, semantic_cache
         from carr_library.search import semantic_windows

@@ -6,6 +6,8 @@ caller uses this only when ordinary thematic matching returned nothing.
 import re
 from unicodedata import normalize
 
+QUESTION_FALLBACK_REASON = "lexical BM25 question keyword fallback (partial terms); not semantic verification"
+
 _WORD = r"[^\W_]+(?:['’\-][^\W_]+)*"
 _QUESTION = re.compile(rf"{_WORD}(?:\s+{_WORD})*\s*\?")
 _OPENERS = frozenset('''what which who when where why how
