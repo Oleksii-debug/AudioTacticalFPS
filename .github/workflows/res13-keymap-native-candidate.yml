@@ -1,0 +1,50 @@
+name: RES13 exact candidate native keyboard diagnostic
+on:
+  push:
+    branches: ['res13/keymap-native-ci-69adb3f']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '69adb3fb65f8ee30359e04d4a981d9d4fdde4893'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare source-only native dependencies
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '69adb3fb65f8ee30359e04d4a981d9d4fdde4893'
+          python -c "import tomllib, subprocess, sys; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['desktop'],*p['optional-dependencies']['test']])"
+          python -c "import importlib.metadata as m; assert not any(d.metadata.get('Name','').lower()=='universal-research-library' for d in m.distributions())"
+      - name: Inject native OS keys in isolated Main and Reader windows
+        run: |
+          set -euo pipefail
+          mkdir -p res13-native-key-results
+          set +e
+          python -I tests/ui/native_keyboard_settings_smoke.py --native --source . --timeout 120 > res13-native-key-results/main.log 2>&1
+          main=$?
+          python -I tests/ui/native_reader_keymap_smoke.py --native --source . > res13-native-key-results/reader.log 2>&1
+          reader=$?
+          set -e
+          cat res13-native-key-results/main.log
+          cat res13-native-key-results/reader.log
+          printf 'Main exit=%s; Reader exit=%s\n' "$main" "$reader" | tee res13-native-key-results/exits.txt
+          test "$main" = 0 && test "$reader" = 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res13-native-keyboard-exact-candidate
+          path: carr-library/res13-native-key-results/
