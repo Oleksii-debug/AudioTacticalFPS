@@ -739,10 +739,15 @@ def _parse_ris(text):
 
     # N1 and RN are both imported into one notes field. Map them before
     # parsing so interleaved notes retain the source order, not tag order.
-    mapping = {**RisParser.DEFAULT_MAPPING, 'A1': 'authors', 'RN': 'notes'}
+    # Preflight already records unsupported tag names for the review warning.
+    # Do not feed their values into the vendor's unknown_tag accumulator: a
+    # literal UK tag collides with that internal dictionary and can crash.
+    mapping = {tag: name for tag, name in RisParser.DEFAULT_MAPPING.items()
+               if tag in _RIS_HANDLED}
+    mapping.update(A1='authors', RN='notes')
     records = AcademicRisParser(mapping=mapping, enforce_list_tags=False,
         list_tags=[*RisParser.DEFAULT_LIST_TAGS, 'RN'],
-        delimiter_tags_mapping={}, skip_unknown_tags=False).parse_lines(iter(folded_lines))
+        delimiter_tags_mapping={}, skip_unknown_tags=True).parse_lines(iter(folded_lines))
     if len(records) != len(tag_sets):
         raise ValueError('RIS parser record count mismatch.')
     result = []
