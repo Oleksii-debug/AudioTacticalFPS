@@ -1,8 +1,20 @@
 """Opt-in numeric diagnostic restricted to the already displayed edition prefix."""
 import re
+from unicodedata import category
 
 # Reuse the standalone four-digit token contract from diagnostic PR #2938.
-_NUMBER = re.compile(r'(?<!\w)(?<![0-9][.,])[0-9]{4}(?!\w|[.,][0-9])')
+# The year itself stays ASCII; decimal neighbors may be any Unicode Nd.
+_NUMBER = re.compile(r'(?<!\w)(?<!\d[.,\u066b\u066c\uff0e\uff0c])[0-9]{4}(?!\w|[.,\u066b\u066c\uff0e\uff0c]\d)')
+
+
+def _standalone_numbers(text):
+    for match in _NUMBER.finditer(text):
+        start, end = match.span()
+        # Python's \w excludes combining marks, including variation selectors.
+        if ((start and category(text[start - 1]).startswith('M'))
+                or (end < len(text) and category(text[end]).startswith('M'))):
+            continue
+        yield match.group()
 
 
 def prefer_numeric_evidence(query, hits, *, cutoff, check=lambda: None):
@@ -16,7 +28,7 @@ def prefer_numeric_evidence(query, hits, *, cutoff, check=lambda: None):
     if type(cutoff) is not int or not 1 <= cutoff <= 20:
         raise ValueError('Numeric diagnostic cutoff must be an integer from 1 to 20.')
     check()
-    numbers = set(_NUMBER.findall(query))
+    numbers = set(_standalone_numbers(query))
     if len(numbers) != 1 or len(hits) < 2 or cutoff == 1:
         return hits
     number = numbers.pop()
@@ -26,7 +38,7 @@ def prefer_numeric_evidence(query, hits, *, cutoff, check=lambda: None):
         check()
         edition = hit['edition_id']
         editions.add(edition)
-        if number in _NUMBER.findall(hit['raw_quote']):
+        if number in _standalone_numbers(hit['raw_quote']):
             matching.setdefault(edition, index)
         if len(editions) == cutoff:
             break
