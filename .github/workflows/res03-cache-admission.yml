@@ -109,11 +109,38 @@ jobs:
           python -m pytest -q tests/audio/test_res03_admission_stop.py --junitxml=res03-cache-admission-results/group-3.xml 2>&1 | tee res03-cache-admission-results/group-3.txt || status=1
           python -m pytest -q tests/audio/test_res03_batch_status.py --junitxml=res03-cache-admission-results/group-4.xml 2>&1 | tee res03-cache-admission-results/group-4.txt || status=1
           python -m pytest -q tests/audio/test_res03_batch_run.py --junitxml=res03-cache-admission-results/group-5.xml 2>&1 | tee res03-cache-admission-results/group-5.txt || status=1
-          python -m pytest -q tests/audio/test_res03_export_receipt_identity.py::test_export_receipt_stop_between_validation_steps --junitxml=res03-cache-admission-results/group-6.xml 2>&1 | tee res03-cache-admission-results/group-6.txt || status=1
+          # Qualify the actual runner codec, not the packaged product runtime.
+          # Missing codecs or skipped MP3 cases must fail this gate.
+          python - <<'PY' || status=1
+          import hashlib
+          import json
+          import shutil
+          import subprocess
+          from pathlib import Path
+          ffmpeg = shutil.which('ffmpeg')
+          assert ffmpeg, 'A runner FFmpeg executable is required for native receipt tests.'
+          binary = Path(ffmpeg).resolve(strict=True)
+          probe = binary.with_name('ffprobe' + binary.suffix)
+          assert probe.is_file(), 'FFprobe must accompany the actual FFmpeg runtime.'
+          runtime = {}
+          for name, tool in [('ffmpeg', binary), ('ffprobe', probe)]:
+              with tool.open('rb') as stream:
+                  checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
+              version = subprocess.check_output([str(tool), '-version'], encoding='utf-8', errors='replace').splitlines()[0]
+              runtime[name] = {'path': str(tool), 'sha256': checksum, 'version': version}
+          evidence = Path('res03-cache-admission-results')
+          (evidence / 'codec.json').write_text(json.dumps(runtime, indent=2), encoding='utf-8')
+          (evidence / 'codec-path.txt').write_text(str(binary), encoding='utf-8')
+          print(json.dumps(runtime))
+          PY
+          if test -f res03-cache-admission-results/codec-path.txt; then
+            export CARR_FFMPEG="$(cat res03-cache-admission-results/codec-path.txt)"
+          fi
+          python -m pytest -q tests/audio/test_res03_export_receipt_identity.py --junitxml=res03-cache-admission-results/group-6.xml 2>&1 | tee res03-cache-admission-results/group-6.txt || status=1
           test "$status" = 0
           python - <<'PY'
           import xml.etree.ElementTree as ET
-          for i, minimum in enumerate((18, 28, 23, 23, 42, 59, 10)):
+          for i, minimum in enumerate((18, 28, 23, 23, 42, 59, 43)):
               suites = list(ET.parse(f'res03-cache-admission-results/group-{i}.xml').getroot().iter('testsuite'))
               assert sum(int(x.get('tests', '0')) for x in suites) >= minimum, suites
               assert all(int(x.get(k, '0')) == 0 for x in suites for k in ('skipped', 'failures', 'errors')), suites
