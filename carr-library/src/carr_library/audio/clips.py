@@ -86,34 +86,40 @@ def _retain_pcm_asset(source, root, *, cancelled, expected_sha256=None, disk_bud
     if not 0 < info.st_size <= MAX_SOURCE_BYTES:
         raise ValueError('Choose a local PCM WAV/RF64 file of at most eight GiB.')
     stamp = file_identity(info)
-    # Validate selection and bytes within one admitted source identity. The
-    # native Windows reader also prevents writes/deletion across these checks.
-    with verified_reader(path, expected_identity=stamp):
+    # Keep both the selected source and the independent retained copy stable
+    # until the directory entry is durable and cancellation has been checked.
+    with ExitStack() as readers:
+        readers.enter_context(verified_reader(path, expected_identity=stamp))
         pcm = audio.wav_info(path)
         if validate_pcm is not None:
             validate_pcm(pcm)
         check_cancelled(cancelled)
         content = sha256_file(path, cancelled=cancelled, expected_identity=stamp)
-    if expected_sha256 is not None and content != expected_sha256:
-        raise ValueError('The selected saved recording no longer has its verified content.')
-    assets = checked_directory(root / 'assets', create=True)
-    target = assets / (content + '.wav')
-    if target.exists() or target.is_symlink():
+        if expected_sha256 is not None and content != expected_sha256:
+            raise ValueError('The selected saved recording no longer has its verified content.')
+        check_cancelled(cancelled)
+        assets = checked_directory(root / 'assets', create=True)
+        target = assets / (content + '.wav')
+        if not (target.exists() or target.is_symlink()):
+            cache = ChunkCache(root / 'cache', cancelled=cancelled,
+                               budget_root=root, disk_budget_bytes=disk_budget_bytes)
+            cache.reserve(info.st_size + 64 * 1024 ** 2)
+            if shutil.disk_usage(assets).free < info.st_size + 64 * 1024 ** 2:
+                raise OSError('There is not enough free space to retain this clip independently.')
+            publish_new(path, target, cancelled=cancelled, expected_identity=stamp)
         actual = regular_file(target)
-        if actual.st_nlink != 1 or actual.st_size != info.st_size or sha256_file(target, cancelled=cancelled) != content:
+        target_stamp = file_identity(actual)
+        readers.enter_context(verified_reader(target, expected_identity=target_stamp))
+        if (actual.st_nlink != 1 or actual.st_size != info.st_size
+                or sha256_file(target, cancelled=cancelled, expected_identity=target_stamp) != content):
             raise ValueError('A retained clip filename already has different or aliased content.')
-    else:
-        cache = ChunkCache(root / 'cache', cancelled=cancelled,
-                           budget_root=root, disk_budget_bytes=disk_budget_bytes)
-        cache.reserve(info.st_size + 64 * 1024 ** 2)
-        if shutil.disk_usage(assets).free < info.st_size + 64 * 1024 ** 2:
-            raise OSError('There is not enough free space to retain this clip independently.')
-        publish_new(path, target, cancelled=cancelled, expected_identity=stamp)
-    if file_identity(regular_file(path)) != stamp or sha256_file(target, cancelled=cancelled) != content:
-        raise ValueError('A clip input changed while retaining the independent project copy.')
-    # A prior publish may have moved the bytes before its directory flush
-    # failed. Matching content alone must not acknowledge that uncertain entry.
-    _sync_directory(assets)
+        if file_identity(regular_file(path)) != stamp:
+            raise ValueError('A clip input changed while retaining the independent project copy.')
+        # A prior publish may have moved the bytes before its directory flush
+        # failed. Matching content alone must not acknowledge that uncertain entry.
+        check_cancelled(cancelled)
+        _sync_directory(assets)
+        check_cancelled(cancelled)
     return target.name, pcm
 
 
