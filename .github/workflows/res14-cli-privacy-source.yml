@@ -11,6 +11,7 @@ on:
       - 'carr-library/packaging/windows_installer/maintenance.py'
       - 'carr-library/tests/security/test_res14_cli_privacy.py'
       - 'carr-library/tests/security/test_res14_managed_cli_privacy.py'
+      - 'carr-library/tests/packaging/test_res14_standalone_cli_privacy.py'
       - 'carr-library/tests/security/test_schema_transition_health.py'
       - 'carr-library/tests/security/test_managed_maintenance_entry.py'
       - 'carr-library/tests/packaging/test_managed_maintenance_host.py'
@@ -75,14 +76,14 @@ jobs:
       - name: Run every new privacy regression
         run: |
           set -euo pipefail
-          python -m pytest -ra -q tests/security/test_res14_cli_privacy.py tests/security/test_res14_managed_cli_privacy.py tests/security/test_schema_transition_health.py::test_cli_failure_does_not_disclose_private_error_or_notes tests/security/test_schema_transition_health.py::test_cli_success_preserves_machine_readable_receipt --junitxml=res14-cli-results/privacy.xml 2>&1 | tee res14-cli-results/privacy.txt
+          python -m pytest -ra -q tests/packaging/test_res14_standalone_cli_privacy.py tests/security/test_res14_cli_privacy.py tests/security/test_res14_managed_cli_privacy.py tests/security/test_schema_transition_health.py::test_cli_failure_does_not_disclose_private_error_or_notes tests/security/test_schema_transition_health.py::test_cli_success_preserves_machine_readable_receipt --junitxml=res14-cli-results/privacy.xml 2>&1 | tee res14-cli-results/privacy.txt
           python - <<'PY'
           from collections import Counter
           import xml.etree.ElementTree as ET
           cases = list(ET.parse('res14-cli-results/privacy.xml').getroot().iter('testcase'))
           counts = Counter(case.get('classname', '').split('.')[-1] for case in cases)
           required = {'test_res14_cli_privacy': 18, 'test_res14_managed_cli_privacy': 17,
-                      'test_schema_transition_health': 7}
+                      'test_schema_transition_health': 7, 'test_res14_standalone_cli_privacy': 23}
           assert set(counts) == set(required) and all(counts[k] >= n for k, n in required.items()), counts
           assert len({(c.get('classname'), c.get('name')) for c in cases}) == len(cases)
           assert not any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped'))
