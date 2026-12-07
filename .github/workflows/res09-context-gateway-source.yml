@@ -1,0 +1,31 @@
+name: RES-09 explicit context gateway source
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/res09-context-gateway-source.yml'
+      - 'carr-library/src/carr_library/providers.py'
+      - 'carr-library/tests/loopback/test_res09_context_gateway.py'
+permissions:
+  contents: read
+jobs:
+  context-gateway:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Source-only gateway and actual numeric loopback
+        shell: bash
+        env:
+          PYTHONUTF8: '1'
+          PYTHONPATH: carr-library/src
+        run: python -B -m unittest discover -s carr-library/tests/loopback -p test_res09_context_gateway.py -v
