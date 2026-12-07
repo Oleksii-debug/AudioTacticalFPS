@@ -191,3 +191,28 @@ def test_grouped_gold_actual_thematic_import_and_citation_roundtrip(label):
     assert 3 in positive['returned_document_ordinals'][:2]
     assert negative['returned_document_ordinals'] == []
     assert negative['false_positive'] is False
+
+
+def test_grouped_holdout_labels_share_originals_but_distinguish_answer_support():
+    fixtures = Path(__file__).parent / 'fixtures'
+    answer_raw = (fixtures / 'retrieval_grouped_answer_uk_en_sk.json').read_bytes()
+    topic_raw = (fixtures / 'retrieval_grouped_topic_uk_en_sk.json').read_bytes()
+    answer_docs, answer, works = evaluation.load_gold(answer_raw, with_works=True)
+    topic_docs, topic, topic_works = evaluation.load_gold(topic_raw, with_works=True)
+    assert answer_docs == topic_docs and works == topic_works
+    assert len(works) == 12 and len({group for group, _ in works.values()}) == 4
+    assert sum(label is None for _, label in works.values()) == 1
+    assert len(answer) == len(topic) == 18
+    assert [row[:2] for row in answer] == [row[:2] for row in topic]
+    assert sum(bool(row[2]) for row in answer) == 12
+    assert sum(bool(row[2]) for row in topic) == 15
+    for language in ('uk', 'en', 'sk'):
+        pairs = [(a[2], t[2]) for a, t in zip(answer, topic) if a[0] == language]
+        assert len(pairs) == 6
+        assert sum(len(a) == 1 and len(t) == 3 and a < t for a, t in pairs) == 4
+        assert sum(not a and len(t) == 3 for a, t in pairs) == 1
+        assert sum(not a and not t for a, t in pairs) == 1
+        for a, t in pairs:
+            assert a <= t
+            if t:
+                assert len({works[identity][0] for identity in t}) == 1
