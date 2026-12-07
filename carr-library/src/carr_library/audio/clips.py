@@ -516,10 +516,13 @@ class ClipEditor:
     def consolidate(self, identity, other_id, *, ffmpeg, cancelled=lambda: False,
                     broker=None, operation_id=None):
         """Bake a reviewed adjacent pair, then return one ordinary draft edit."""
+        check_cancelled(cancelled)
         from .clip_consolidation import consolidate_clips
 
         index, _, first = self._clip(identity)
+        check_cancelled(cancelled)
         other_index, _, second = self._clip(other_id)
+        check_cancelled(cancelled)
         if index != other_index:
             raise ValueError('Choose both clips from the same chapter.')
         value = consolidate_clips(self.root, first, second, ffmpeg=ffmpeg,
