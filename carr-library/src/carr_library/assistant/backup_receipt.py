@@ -13,9 +13,11 @@ import os
 from pathlib import Path
 import re
 import stat
+import sys
 
-from ..audio.jobs import _close_stage_resource
-from ..native_file_metadata import identity_timestamp_ns, stream_change_time
+from ..audio.jobs import _close_stage_resource, _windows_drive_type
+from ..native_file_metadata import (identity_timestamp_ns, open_snapshot_descriptor,
+                                    stream_change_time)
 
 
 _SHA = re.compile(r'[0-9a-f]{64}')
@@ -46,6 +48,10 @@ def _root(value):
     path = Path(value).expanduser().absolute()
     if str(value).startswith(('\\\\', '//')) or '://' in str(value):
         raise ValueError('Choose a local backup directory.')
+    if str(path).startswith(('\\\\', '//')):
+        raise ValueError('Choose a local backup directory.')
+    if sys.platform == 'win32' and _windows_drive_type(path.anchor) == 4:
+        raise ValueError('Choose a local backup directory, without mapped network drives.')
     for part in (path, *path.parents):
         _plain(part, directory=True)
     return path
@@ -61,7 +67,10 @@ def _open_pinned(path, stamp):
     """Admit the actual file descriptor before wrapping it, and always close it."""
     flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
              | getattr(os, 'O_NONBLOCK', 0))
-    fd = os.open(path, flags)
+    # Use the same handle for both protected admission and byte reads. On
+    # Windows this denies concurrent write/delete sharing; POSIX retains
+    # nonblocking/no-follow admission and the existing identity checks.
+    fd = open_snapshot_descriptor(path, flags)
     with _close_stage_resource(fd, label='Backup receipt descriptor', close=os.close):
         if _stamp(os.fstat(fd)) != stamp:
             raise ValueError('The backup tree changed during verification.')
@@ -179,6 +188,8 @@ def capture_backup_receipt(directory, manifest_sha256, *, max_bytes, max_files,
     _positive(max_files, 'Backup file budget')
     if not callable(cancelled):
         raise ValueError('A cancellation handler is required.')
+    if cancelled():
+        raise InterruptedError('Backup verification was cancelled.')
     root = _root(directory)
     aggregate = sha256()
     total = files = directories = visited = 0
