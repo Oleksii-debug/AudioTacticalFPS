@@ -58,6 +58,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip list --format=json | Set-Content episode-results/dependencies.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise the exact Studio controller and Unicode import regressions before inference
+        timeout-minutes: 10
+        run: |
+          $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
+          python -B -m pytest -q tests/ui/test_audio_studio.py --junitxml=episode-results/studio-controller.xml 2>&1 | Tee-Object episode-results/studio-controller.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "from collections import Counter; import xml.etree.ElementTree as E; r=E.parse('episode-results/studio-controller.xml'); c=list(r.iter('testcase')); assert len(c)>=66; assert not any(x.find(k) is not None for x in c for k in ('failure','error','skipped')); assert Counter(x.get('name').split('[')[0] for x in c if x.get('name').startswith('test_res03_file_import_'))=={'test_res03_file_import_preserves_exact_unicode':6,'test_res03_file_import_rejects_embedded_nul':6,'test_res03_file_import_rejects_malformed_unicode':7}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify the separate pinned audio runtime without installing the application
         id: runtime
         run: |
@@ -182,6 +190,10 @@ jobs:
           assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve())
           assert not list(importlib.metadata.distributions(name='universal-research-library'))
           PY
+          # Source controller tests do not require a physical device or native FFmpeg.
+          # Preserve these receipts even when the subsequent package mirror fails.
+          python -B -m pytest -q tests/ui/test_audio_studio.py --junitxml=episode-results/studio-controller.xml 2>&1 | tee episode-results/studio-controller.txt
+          python -c "from collections import Counter; import xml.etree.ElementTree as E; r=E.parse('episode-results/studio-controller.xml'); c=list(r.iter('testcase')); assert len(c)>=66; assert not any(x.find(k) is not None for x in c for k in ('failure','error','skipped')); assert Counter(x.get('name').split('[')[0] for x in c if x.get('name').startswith('test_res03_file_import_'))=={'test_res03_file_import_preserves_exact_unicode':6,'test_res03_file_import_rejects_embedded_nul':6,'test_res03_file_import_rejects_malformed_unicode':7}"
           # Exact Ubuntu package versions observed in the qualified Qwen run
           # 46985149347. Refuse unavailable versions instead of selecting newer code.
           sudo apt-get -o Acquire::Retries=3 update -qq
