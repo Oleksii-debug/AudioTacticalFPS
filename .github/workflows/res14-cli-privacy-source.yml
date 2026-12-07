@@ -129,7 +129,8 @@ jobs:
               assert sum(n.startswith(prefix) for n in origin_cases) == count, origin_cases
           for name in ('test_reviewed_package_rejects_redirected_parent',
                        'test_reviewed_package_rejects_ambiguous_inventory',
-                       'test_reviewed_package_rejects_reload'):
+                       'test_reviewed_package_rejects_reload',
+                       'test_reviewed_package_imports_actual_maintenance_closure_in_fresh_process'):
               assert origin_cases.count(name) == 1, origin_cases
           print(f'Managed maintenance: {len(cases)} passed, 0 failed, 0 skipped.')
           PY
