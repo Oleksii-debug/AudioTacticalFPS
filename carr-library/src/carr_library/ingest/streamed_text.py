@@ -8,7 +8,6 @@ offsets. Those fragments are unpaginated logical segments, never printed pages.
 from dataclasses import dataclass
 import codecs
 from hashlib import sha256
-import json
 import os
 from pathlib import Path
 import re
@@ -76,9 +75,9 @@ def profile_from_value(value):
 
 def profile_from_config(value):
     """Dispatch without interpreting unknown or historical adapters as this one."""
-    if isinstance(value, str):
-        value = json.loads(value)
-    from .source_profiles import TEXT_ADAPTER, profile_from_config as large_config
+    from .source_profiles import (TEXT_ADAPTER, _decode_extraction_identity,
+                                  profile_from_config as large_config)
+    value = _decode_extraction_identity(value)
     if isinstance(value, dict) and value.get('adapter') == TEXT_ADAPTER:
         return large_config(value)
     if not isinstance(value, dict) or value.get('adapter') != ADAPTER:
