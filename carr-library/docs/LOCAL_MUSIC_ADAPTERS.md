@@ -504,3 +504,14 @@ acceptance. The actual production regression was subsequently executed on both p
 near-timeout existing recovery step.
 
 DONE — exact donor `4e78fd08b3d8ef3180e96ce02bc5884a66bd36da`, [PR #2930](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2930), [run 47748780338](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47748780338): Linux 2298 PASS / 9 SKIP, Windows 2278 PASS / 29 SKIP, offline FluidSynth 41 PASS, physical ENOSPC 3 PASS; 0 FAIL. The four maximum-duration production cases passed on each platform (Linux 25.47 s; Windows 54.72 s), with identical reported LUFS/true peaks and sample extrema across platforms; WAV container hashes differed. Production `music.py`, `ffmpeg.py`, `jobs.py`, `loudness_measurement.py` and `runtime.py` blob identities match receiver base `06d3649161b36395a937c751499fdffece5e78d7`. Receiver CI is NOT_RUN until executed. No listening, native UI/NVDA, or new inference claim.
+
+## MusicGen float-only worker boundary
+
+The pinned MusicGen worker writes IEEE float32 WAV. The parent now rejects a
+PCM16 worker payload even with a matching receipt and complete geometry: source
+samples may have been clipped irreversibly before requested attenuation. Only
+float32 goes through the double-precision true-peak measurement and conversion.
+The final cue and accepted continuation context remain mono PCM16. Checkpoint
+`musicgen_float_peak_revision=2` refuses old revision-1 workspaces without
+removing their saved files; choose a new output stem for a newly qualified run.
+This change is a source contract, not a new inference or listening result.
