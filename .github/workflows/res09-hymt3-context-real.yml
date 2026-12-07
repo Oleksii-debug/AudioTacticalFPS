@@ -4,7 +4,7 @@ on:
     branches: [resonance/cloud-handoff]
     paths:
       - '.github/workflows/res09-hymt3-context-real.yml'
-      - 'carr-library/docs/acceptance/res09-hymt3-context-20261207/context_probe.py'
+      - 'carr-library/docs/acceptance/res09-hymt3-context-20261207/*.py'
 permissions:
   contents: read
 concurrency:
@@ -88,7 +88,7 @@ jobs:
           $control = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/docs/acceptance/res09-hymt3-context-20261207'
           Push-Location $control
           try {
-            python -B -m unittest -v context_probe
+            python -B -m unittest -v context_probe test_context_loopback
             if ($LASTEXITCODE -ne 0) { throw 'Controller contracts failed.' }
           } finally { Pop-Location }
           $project = Join-Path $env:GITHUB_WORKSPACE 'canonical/carr-library'
