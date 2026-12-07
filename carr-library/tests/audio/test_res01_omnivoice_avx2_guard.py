@@ -222,3 +222,70 @@ def test_actual_worker_refuses_optimized_pack_before_loader_without_observer(tmp
                             cwd=tmp_path, env=omni._worker_environment(tmp_path))
     assert result.returncode != 0
     assert not sentinel.exists() and not (tmp_path / 'output.wav').exists()
+
+
+@pytest.mark.parametrize('native,optimized,expected_limit,expected_steps', [
+    (omni._NATIVE, False, 400, 8),
+    (omni._CPU_NATIVE, False, 400, 8),
+    (omni._AVX2_NATIVE, True, 200, 16),
+], ids=['vulkan', 'cpu', 'avx2'])
+def test_pack_policy_matches_exact_embedded_worker(native, optimized, expected_limit, expected_steps):
+    tree = ast.parse(omni._WORKER)
+    limit = next(node for node in tree.body if isinstance(node, ast.Assign)
+                 and isinstance(node.targets[0], ast.Name)
+                 and node.targets[0].id == 'segment_limit')
+    synth = next(node for node in ast.walk(tree) if isinstance(node, ast.Call)
+                 and isinstance(node.func, ast.Attribute) and node.func.attr == 'synthesize')
+    steps = next(kw.value for kw in synth.keywords if kw.arg == 'steps')
+    scope = {'optimized': optimized}
+    exec(compile(ast.Module(body=[limit], type_ignores=[]), '<worker policy>', 'exec'), scope)
+    actual_steps = eval(compile(ast.Expression(steps), '<worker steps>', 'eval'), scope)
+    assert omni._synthesis_policy(native) == (expected_limit, expected_steps)
+    assert (scope['segment_limit'], actual_steps) == (expected_limit, expected_steps)
+
+
+def test_registered_avx2_policy_preserves_deadline_and_separates_old_cache(inventory, tmp_path, monkeypatch):
+    import wave
+    from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
+
+    root, _, _ = inventory
+    private = tmp_path / 'library'
+    private.mkdir()
+    wav = tmp_path / 'source.wav'
+
+    def write_wave(path):
+        with wave.open(str(path), 'wb') as stream:
+            stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            stream.writeframes(b'\x11\x12' * 72000)
+
+    write_wave(wav)
+    manifest = omni.prepare_profile(wav, 'Synthetic authorized reference.', root,
+        tmp_path / 'profile', name='Synthetic AVX2', languages=('en', 'uk'),
+        device='CPU', authorized=True)
+    profile = EngineProfileStore(private).register(manifest)
+    registry = configured_voice_registry(private)
+    voice = 'local-' + profile.id + ':voice'
+    identity = registry.cache_identity(voice)
+    assert identity['adapter'] == 'kx47-omnivoice-5-avx2-quality'
+    assert (identity['synthesis_steps'], identity['segment_limit']) == (16, 200)
+    legacy = {key: value for key, value in identity.items()
+              if key not in ('synthesis_steps', 'segment_limit')}
+    legacy['adapter'] = 'kx47-omnivoice-4'
+    assert omni.digest(identity) != omni.digest(legacy)
+    assert registry.segment_limit(voice) == 200
+    assert configured_voice_registry(private).cache_identity(voice) == identity
+    calls = []
+
+    def worker(command, *, data, output, timeout, **kwargs):
+        calls.append((data.decode('utf-8'), timeout))
+        assert command[4] == omni._WORKER
+        write_wave(output)
+
+    monkeypatch.setattr(omni, '_run', worker)
+    output = tmp_path / 'accepted.wav'
+    registry.synthesize('𐀀' * 200, output, voice=voice, language='uk')
+    assert output.exists() and calls == [('𐀀' * 200, 600)]
+    rejected = tmp_path / 'rejected.wav'
+    with pytest.raises(ValueError, match='200'):
+        registry.synthesize('𐀀' * 201, rejected, voice=voice, language='uk')
+    assert not rejected.exists() and len(calls) == 1

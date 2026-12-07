@@ -120,6 +120,22 @@ jobs:
           root = ET.parse('res01-source-results/source.xml')
           cases = [case for case in root.iter('testcase')
                    if case.get('classname', '').endswith('test_res01_dry_stem')]
+          policies = [case for case in root.iter('testcase')
+                      if case.get('classname', '').endswith('test_res01_omnivoice_avx2_guard')
+                      and (case.get('name', '').startswith('test_pack_policy_matches_exact_embedded_worker[')
+                           or case.get('name') == 'test_registered_avx2_policy_preserves_deadline_and_separates_old_cache')]
+          expected_policies = {
+              'test_pack_policy_matches_exact_embedded_worker[vulkan]',
+              'test_pack_policy_matches_exact_embedded_worker[cpu]',
+              'test_pack_policy_matches_exact_embedded_worker[avx2]',
+              'test_registered_avx2_policy_preserves_deadline_and_separates_old_cache',
+          }
+          if (len(policies) != len(expected_policies)
+                  or {case.get('name') for case in policies} != expected_policies
+                  or any(case.find(tag) is not None for case in policies
+                         for tag in ('skipped', 'failure', 'error'))):
+              raise SystemExit('Required four AVX2 policy cases were not all executed successfully')
+          print('Required AVX2 policy cases: 4 PASS')
           for function, expected in (('test_actual_stem_reconstruction', 64),
                                      ('test_actual_listening_copy', 15),
                                      ('test_actual_embedded_chapters', 14),
