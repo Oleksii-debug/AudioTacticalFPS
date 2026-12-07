@@ -4,11 +4,14 @@ These are parser/identity unit tests. They do not execute or impersonate NVDA,
 and their results never qualify native speech, focus, keyboard or audio.
 """
 from copy import deepcopy
+import ast
 import importlib.util
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/windows_nvda_reader_smoke.py'
@@ -255,6 +258,74 @@ class FreshSpeechTests(unittest.TestCase):
 
 
 
+class LocalizedSourceSpeechTests(unittest.TestCase):
+    def setUp(self):
+        self.source = 'First exact source abcdefghijklmnopabcdefghijklmnop. Україна.'
+        self.name = 'Повна сторінка або фрагмент тексту джерела'
+        self.row = dict(sequence=8, kind='speech', target_pid=17,
+                        focus=dict(process_id=17, name=self.name, role='EDITABLETEXT',
+                                   states=['READONLY', 'FOCUSED'], value=self.source,
+                                   text_info=self.source), text=[self.source])
+
+    def find(self, row):
+        return probe.spoken([row], 7, 17, text=self.source.split('.')[0],
+                            name=self.name, native_text=self.source)
+
+    def test_actual_uk_name_and_exact_native_source_qualify_together(self):
+        self.assertIs(self.find(self.row), self.row)
+        self.assertIsNone(probe.spoken([self.row], 7, 17, text=self.source,
+            name='Full source page or text segment', native_text=self.source))
+
+    def test_spoken_phrase_never_replaces_exact_native_value_and_textinfo(self):
+        for key in ('value', 'text_info'):
+            for value in (self.source + ' ', self.source.replace('First', 'Other'), ''):
+                row = deepcopy(self.row)
+                row['focus'][key] = value
+                with self.subTest(field=key, value=value):
+                    self.assertIsNone(self.find(row))
+        row = deepcopy(self.row)
+        row['focus']['text_info'] = None
+        self.assertIsNone(self.find(row))
+
+    def test_editbase_none_value_still_requires_exact_real_textinfo(self):
+        row = deepcopy(self.row)
+        row['focus']['value'] = None
+        self.assertIs(self.find(row), row)
+        row['focus']['text_info'] = 'another source'
+        self.assertIsNone(self.find(row))
+
+    def test_mutable_non_edit_foreign_or_generated_records_cannot_qualify(self):
+        changes = ({'states': ['FOCUSED']}, {'role': 'DIALOG'}, {'process_id': 18},
+                   {'name': 'Different source control'})
+        for change in changes:
+            row = deepcopy(self.row)
+            row['focus'].update(change)
+            self.assertIsNone(self.find(row))
+        self.assertIsNone(self.find({**self.row, 'kind': 'generated_speech'}))
+        self.assertIsNone(self.find({**self.row, 'sequence': 7}))
+        self.assertIsNone(self.find({**self.row, 'text': [self.source.replace('First', 'Other')]}))
+
+    def test_original_split_hex_speech_is_not_normalized_into_a_match(self):
+        expected = 'First exact source 109a8efb1b8847feaa0a20b943a8e891'
+        row = deepcopy(self.row)
+        row['text'] = ['First exact source 109a 8efb 1b 8847feaa 0a 20b 943a 8e 891']
+        self.assertIsNone(probe.spoken([row], 7, 17, text=expected, name=self.name))
+
+    def test_explicit_voice_and_language_must_both_match_actual_observation(self):
+        for language, voice, voice_language in (('en', 'en', 'en-gb'), ('uk', 'uk', 'uk')):
+            row = dict(voice=voice, voice_language=voice_language)
+            probe.validate_voice(row, language)
+            for key, value in (('voice', None), ('voice', 'default'),
+                               ('voice_language', None), ('voice_language', 'wrong')):
+                with self.subTest(language=language, field=key), self.assertRaises(AssertionError):
+                    probe.validate_voice({**row, key: value}, language)
+        with self.assertRaises(AssertionError):
+            probe.validate_voice(dict(voice='en-gb', voice_language='en-gb'), 'en')
+        for language in ('ua', 'uk\n', None):
+            with self.assertRaises(AssertionError):
+                probe.espeak_voice(language)
+
+
 class RealPcmFormatTests(unittest.TestCase):
     def packet(self):
         return bytes((129, 16, 2, 3, 0)) + b'\x01\x00\xff\xff' * 288
@@ -275,6 +346,524 @@ class RealPcmFormatTests(unittest.TestCase):
                        (129, 16, 0, 3, 0), (129, 16, 7, 3, 0)):
             with self.subTest(header=header), self.assertRaises(AssertionError):
                 probe.parse_scream_packet(bytes(header) + self.packet()[5:])
+
+
+
+class VbCablePinTests(unittest.TestCase):
+    """Synthetic receipt/file fixtures; no driver, signature or audio is qualified."""
+
+    @staticmethod
+    def native_log(payload=b'Synthetic parser fixture output.\r\n'):
+        import base64
+        from hashlib import sha256
+        return dict(bytes=len(payload), sha256=sha256(payload).hexdigest(),
+                    base64=base64.b64encode(payload).decode('ascii'),
+                    utf8_preview=payload.decode('utf-8'))
+
+    def receipt(self):
+        receipt = RuntimePinTests().receipt()
+        work = probe.PureWindowsPath(r'C:\runner\temp\owned')
+        tool = r'C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\signtool.exe'
+        previous = receipt['audio_endpoint']
+        audio = dict(schema=2, status='PASS',
+            preparation='ordinary_signed_vbcable_pack46_win10_x64',
+            official_source='https://vb-audio.com/Cable/',
+            download=dict(url=probe.VBCABLE_URL, bytes=probe.VBCABLE_BYTES,
+                          sha256=probe.VBCABLE_SHA256),
+            work_directory=str(work), initial_state='ABSENT', capture='wasapi-loopback',
+            signing_policy='UNCHANGED', trust_store_changes='NOT_RUN',
+            vendor_installers_executed='NOT_RUN', kernel_policy=probe.VBCABLE_KERNEL_POLICY,
+            operating_system='Synthetic parser fixture host', physical_hearing='NOT_RUN',
+            run_id='123', run_attempt='1', devcon=previous['devcon'],
+            installation_started=True, held_inputs_unchanged='PASS',
+            files=[dict(path=name, bytes=size, sha256=digest)
+                   for name, (size, digest) in probe.VBCABLE_PINS.items()],
+            signatures=[
+                dict(path=probe.VBCABLE_CATALOG, status='Valid', signature_type='Authenticode',
+                     subject='CN=Microsoft Windows Hardware Compatibility Publisher, O=Microsoft Corporation',
+                     thumbprint='6022340C9F4CB00307DF8DB036D392ADAC766212'),
+                dict(path=probe.VBCABLE_SYS, status='Valid', signature_type='Authenticode',
+                     subject='Synthetic parser fixture vendor',
+                     thumbprint='762B6D6B2958E709F24C8DEA080150E2D4FB5889')],
+            signtool=dict(path=tool, bytes=probe.VBCABLE_SIGNTOOL_BYTES,
+                          sha256=probe.VBCABLE_SIGNTOOL_SHA256,
+                          signature=dict(status='Valid', signature_type='Authenticode',
+                              subject='CN=Microsoft Corporation, O=Microsoft Corporation, C=US',
+                              thumbprint='A' * 40)),
+            kernel_verifications=[],
+            device_ids=previous['device_ids'],
+            device_status=[dict(PNPDeviceID=previous['device_ids'][0], ConfigManagerErrorCode=0,
+                                Service='VBAudioVACMME', HardwareID=['VBAudioVACWDM'])],
+            installed_driver=dict(service='VBAudioVACMME', state='Running',
+                hardware_id='VBAudioVACWDM', version='3.5.2.0', inf_name='oem17.inf',
+                system_root=r'C:\Windows',
+                path=r'C:\Windows\System32\DriverStore\FileRepository\synthetic\vbaudio_cable64_win10.sys',
+                bytes=probe.VBCABLE_PINS[probe.VBCABLE_SYS][0],
+                sha256=probe.VBCABLE_PINS[probe.VBCABLE_SYS][1]))
+        for member in (probe.VBCABLE_INF, probe.VBCABLE_SYS):
+            audio['kernel_verifications'].append(dict(member=member, catalog=probe.VBCABLE_CATALOG,
+                result=dict(executable=tool, argv=['verify', '/kp', '/v', '/c',
+                    str(work / 'audio' / 'package' / probe.VBCABLE_CATALOG),
+                    str(work / 'audio' / 'package' / member)],
+                    exit_code=0, stdout=self.native_log(), stderr=self.native_log(b''))))
+        receipt['audio_endpoint'] = audio
+        receipt['render_capture'] = dict(schema=1, backend='wasapi-loopback', endpoint=dict(
+            endpoint_id='{0.0.0.00000000}.{12345678-1234-1234-1234-123456789abc}',
+            adapter_device_id=r'\\?\ROOT#MEDIA#0000#{synthetic-adapter}',
+            adapter_instance_id=audio['device_ids'][0], state=1,
+            data_flow='eRender', connector_count=1))
+        return receipt
+
+    def test_complete_new_variant_requires_both_real_result_shapes(self):
+        probe.validate_runtime_receipt(self.receipt())
+
+    def test_new_variant_never_falls_back_to_legacy_udp_capture(self):
+        receipt = self.receipt()
+        receipt.pop('render_capture')
+        with self.assertRaises(AssertionError):
+            probe.validate_runtime_receipt(receipt)
+        with self.assertRaises(AssertionError):
+            probe.create_render_capture(receipt, Path('unused.wav'))
+        for value in (None, {}, dict(schema=1, backend='udp', endpoint={})):
+            with self.subTest(selection=value), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt({**receipt, 'render_capture': value})
+
+    def test_package_pin_and_exact_full_inventory_cannot_be_relabelled(self):
+        for field, value in (('url', 'https://example.test/package.zip'),
+                             ('bytes', True), ('bytes', probe.VBCABLE_BYTES + 1),
+                             ('sha256', '0' * 64)):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['download'][field] = value
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        for change in ('extra', 'same_count_extra', 'missing', 'byte_change', 'duplicate', 'bool_size'):
+            receipt = self.receipt()
+            files = receipt['audio_endpoint']['files']
+            if change == 'extra':
+                files.append(dict(path='unexpected.exe', bytes=0, sha256='0' * 64))
+            elif change == 'same_count_extra':
+                files[0]['path'] = 'unexpected.exe'
+            elif change == 'missing':
+                files.pop()
+            elif change == 'byte_change':
+                files[0]['sha256'] = '0' * 64
+            elif change == 'duplicate':
+                files[0] = deepcopy(files[1])
+            else:
+                files[0]['bytes'] = True
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+
+    def test_ordinary_catalog_and_sys_trust_cannot_be_substituted(self):
+        for index in (0, 1):
+            for field, value in (('status', 'NotTrusted'), ('thumbprint', 'F' * 40),
+                                 ('signature_type', 'None'), ('subject', '')):
+                receipt = self.receipt()
+                receipt['audio_endpoint']['signatures'][index][field] = value
+                with self.subTest(index=index, field=field), self.assertRaises(AssertionError):
+                    probe.validate_runtime_receipt(receipt)
+
+    def test_two_distinct_member_checks_and_integer_zero_exits_are_required(self):
+        for changes in ('missing', 'duplicate', 'wrong_member'):
+            receipt = self.receipt()
+            checks = receipt['audio_endpoint']['kernel_verifications']
+            if changes == 'missing':
+                checks.pop()
+            elif changes == 'duplicate':
+                checks[1] = deepcopy(checks[0])
+            else:
+                checks[1]['member'] = 'another.sys'
+            with self.subTest(change=changes), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        for index in (0, 1):
+            for value in (None, False, 0.0, '0', 1):
+                receipt = self.receipt()
+                receipt['audio_endpoint']['kernel_verifications'][index]['result']['exit_code'] = value
+                with self.subTest(index=index, exit_code=value), self.assertRaises(AssertionError):
+                    probe.validate_runtime_receipt(receipt)
+
+    def test_catalog_command_cannot_use_authenticode_or_alternate_os_policy(self):
+        for change in ('pa', 'alternate_os', 'catalog', 'member', 'executable', 'extra'):
+            receipt = self.receipt()
+            check = receipt['audio_endpoint']['kernel_verifications'][0]
+            result = check['result']
+            if change == 'pa':
+                result['argv'][1] = '/pa'
+            elif change == 'alternate_os':
+                result['argv'][2:2] = ['/o', '2:10.0.17763']
+            elif change == 'catalog':
+                result['argv'][-2] = r'C:\unowned\another.cat'
+            elif change == 'member':
+                result['argv'][-1] = r'C:\unowned\another.inf'
+            elif change == 'executable':
+                result['executable'] = r'C:\unowned\signtool.exe'
+            else:
+                result['argv'].append('/a')
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+
+    def test_original_verifier_output_bytes_must_match_their_bounded_digests(self):
+        for field, value in (('bytes', True), ('bytes', 65537), ('bytes', 1),
+                             ('sha256', '0' * 64), ('base64', '%%%invalid%%%'),
+                             ('base64', 'A' * 87385)):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['kernel_verifications'][0]['result']['stdout'][field] = value
+            with self.subTest(field=field, value=str(value)[:40]), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        receipt = self.receipt()
+        receipt['audio_endpoint']['kernel_verifications'][1]['result'].pop('stderr')
+        with self.assertRaises(AssertionError):
+            probe.validate_runtime_receipt(receipt)
+
+    def test_installed_verifier_requires_exact_bytes_path_and_microsoft_trust(self):
+        for field, value in (('path', r'C:\unowned\signtool.exe'), ('bytes', True),
+                             ('bytes', 1), ('sha256', '0' * 64)):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['signtool'][field] = value
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        for field, value in (('status', 'NotSigned'), ('signature_type', 'None'),
+                             ('subject', 'CN=Other Corporation, O=Other Corporation'),
+                             ('thumbprint', 'not-a-thumbprint')):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['signtool']['signature'][field] = value
+            with self.subTest(signature=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+
+    def test_running_device_and_original_driver_bytes_are_bound_to_driverstore(self):
+        for field, value in (('service', 'Scream'), ('state', 'Stopped'),
+                             ('hardware_id', 'Other'), ('version', '1.0'),
+                             ('inf_name', 'another.inf'), ('bytes', True), ('sha256', '0' * 64),
+                             ('system_root', r'C:\OtherWindows'),
+                             ('path', r'C:\Windows\System32\drivers\vbaudio_cable64_win10.sys')):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['installed_driver'][field] = value
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        for field, value in (('ConfigManagerErrorCode', True), ('ConfigManagerErrorCode', 10),
+                             ('Service', 'Scream'), ('HardwareID', ['Other'])):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['device_status'][0][field] = value
+            with self.subTest(device=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+
+    def test_attempt_initial_state_and_all_devcon_phases_remain_required(self):
+        for field, value in (('schema', 2.0), ('run_id', 'different'), ('run_attempt', '2'),
+                             ('work_directory', r'C:\runner\temp\another'),
+                             ('initial_state', 'PRESENT'), ('installation_started', False),
+                             ('held_inputs_unchanged', 'FAIL'), ('trust_store_changes', 'IMPORTED'),
+                             ('vendor_installers_executed', 'PASS'),
+                             ('signing_policy', 'TESTSIGNING'), ('kernel_policy', '/pa')):
+            receipt = self.receipt()
+            receipt['audio_endpoint'][field] = value
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+        for phase in ('source', 'copied', 'used'):
+            receipt = self.receipt()
+            receipt['audio_endpoint']['devcon'].pop(phase)
+            with self.subTest(phase=phase), self.assertRaises(AssertionError):
+                probe.validate_runtime_receipt(receipt)
+
+    def test_readback_detects_same_length_changes_to_each_native_prerequisite(self):
+        # Small synthetic files exercise only filesystem readback. They cannot
+        # satisfy validate_runtime_receipt's immutable official source pins.
+        from hashlib import sha256
+        from unittest.mock import patch
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            work, pf, system = root / 'owned', root / 'program-files', root / 'windows'
+            package = work / 'audio/package'
+            tool = pf / 'Windows Kits/10/bin/10.0.26100.0/x64/signtool.exe'
+            driver = system / 'System32/DriverStore/FileRepository/fixture' / probe.VBCABLE_SYS
+            archive = work / 'audio/VBCABLE_Driver_Pack46.zip'
+            data = b'parser-only readback payload'
+            digest = sha256(data).hexdigest()
+            paths = [archive, package / 'readme.txt', package / probe.VBCABLE_SYS, tool, driver]
+            for path in paths:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+            audio = dict(work_directory=str(work), signtool=dict(path=str(tool)),
+                         installed_driver=dict(path=str(driver), system_root=str(system)))
+            with patch.multiple(probe, VBCABLE_BYTES=len(data), VBCABLE_SHA256=digest,
+                                VBCABLE_SIGNTOOL_BYTES=len(data), VBCABLE_SIGNTOOL_SHA256=digest,
+                                VBCABLE_PINS={'readme.txt': (len(data), digest),
+                                              probe.VBCABLE_SYS: (len(data), digest)}):
+                probe.validate_vbcable_files(audio, root, pf, system)
+                for path in paths:
+                    path.write_bytes(b'X' * len(data))
+                    try:
+                        with self.subTest(path=path.name), self.assertRaises(AssertionError):
+                            probe.validate_vbcable_files(audio, root, pf, system)
+                    finally:
+                        path.write_bytes(data)
+                probe.validate_vbcable_files(audio, root, pf, system)
+
+
+class NativeReaderCheckpointTests(unittest.TestCase):
+    def fixture(self, *, queued=True, exact=True, pump_seconds=10):
+        source, name = 'Second exact source abcdefghijklmnop.', 'Повна сторінка або фрагмент тексту джерела'
+        row = dict(sequence=8, kind='speech', target_pid=17,
+                   focus=dict(process_id=17, name=name, role='EDITABLETEXT', states=['READONLY'],
+                              value=source, text_info=source if exact else source + 'changed'), text=[source])
+        clock, edge_times, observations, report = [0.0], [], [], dict(checks=[])
+        class Action:
+            reported = False
+            def __call__(self):
+                if not self.reported:
+                    edge_times.append(clock[0])
+                    self.reported = len(edge_times) == 8
+                return self.reported
+        action = Action()
+        action.close = Mock()
+        pump_calls = []
+        def pump(predicate, seconds=10):
+            pump_calls.append(seconds)
+            while clock[0] < min(seconds, pump_seconds):
+                if predicate():
+                    return True
+                clock[0] += .02
+            return False
+        namespace = dict(monotonic=lambda: clock[0], read_events=lambda path: [row] if queued else [],
+                         events=None, spoken=probe.spoken, own_pid=17, pump=pump,
+                         require=probe.require, observations=observations, report=report)
+        tree = ast.parse(SCRIPT.read_text(encoding='utf-8'))
+        node, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == 'checkpoint']
+        exec(compile(ast.Module(body=[node], type_ignores=[]), str(SCRIPT), 'exec'), namespace)
+        def run():
+            return namespace['checkpoint']('next page', 7, source, name, source, action)
+        return SimpleNamespace(run=run, action=action, times=edge_times, observations=observations,
+                               report=report, pump_calls=pump_calls)
+
+    def test_same_focus_page_requires_real_read_edges_then_exact_fresh_speech(self):
+        f = self.fixture()
+        f.run()
+        self.assertEqual(len(f.times), 8)
+        self.assertTrue(all(b - a >= .12 for a, b in zip(f.times, f.times[1:])))
+        self.assertEqual(f.pump_calls, [10])
+        self.assertEqual(f.report['checks'], ['next page'])
+        self.assertEqual(f.observations[0]['sequence'], 8)
+        f.action.close.assert_called_once_with(suppress_errors=False)
+
+    def test_keyboard_completion_without_genuine_speech_is_not_acceptance(self):
+        f = self.fixture(queued=False)
+        with self.assertRaisesRegex(AssertionError, 'did not queue'):
+            f.run()
+        self.assertEqual(f.pump_calls, [10])
+        self.assertEqual(f.report['checks'], [])
+        self.assertEqual(f.observations, [])
+        f.action.close.assert_called_once_with(suppress_errors=True)
+
+    def test_wrong_native_source_stays_failed_after_successful_keyboard_reading(self):
+        f = self.fixture(exact=False)
+        with self.assertRaisesRegex(AssertionError, 'did not queue'):
+            f.run()
+        self.assertEqual(f.report['checks'], [])
+        f.action.close.assert_called_once_with(suppress_errors=True)
+
+    def test_gesture_and_speech_share_one_checkpoint_budget(self):
+        f = self.fixture(pump_seconds=.5)
+        with self.assertRaisesRegex(AssertionError, 'did not queue'):
+            f.run()
+        self.assertLess(len(f.times), 8)
+        self.assertEqual(f.pump_calls, [10])
+        f.action.close.assert_called_once_with(suppress_errors=True)
+
+    def test_successful_speech_does_not_hide_failed_owned_key_cleanup(self):
+        f = self.fixture()
+        primary = RuntimeError('owned release failure')
+        f.action.close.side_effect = primary
+        with self.assertRaises(RuntimeError) as caught:
+            f.run()
+        self.assertIs(caught.exception, primary)
+        f.action.close.assert_called_once_with(suppress_errors=False)
+
+
+def initial_previous_button_name():
+    """Execute the receiving branch's actual registered-button creation."""
+    path = SCRIPT.parents[1] / 'src/carr_library/ui/reading_desk.py'
+    tree = ast.parse(path.read_text(encoding='utf-8'))
+    cls, = [node for node in tree.body if isinstance(node, ast.ClassDef)
+            and node.name == 'ReadingDialog']
+    create, = [node for node in cls.body if isinstance(node, ast.FunctionDef)
+               and node.name == '_button']
+    call, = [node for node in ast.walk(cls) if isinstance(node, ast.Call)
+             and isinstance(node.func, ast.Attribute) and node.func.attr == '_button'
+             and any(kw.arg == 'command_id' and isinstance(kw.value, ast.Constant)
+                     and kw.value.value == 'reader.previous' for kw in node.keywords)]
+    label = ast.literal_eval(call.args[1])
+    state = SimpleNamespace(name=None)
+    button = SimpleNamespace(SetName=lambda name: setattr(state, 'name', name),
+                             Bind=Mock())
+    factory = Mock(return_value=button)
+    owner = SimpleNamespace(wx=SimpleNamespace(Button=factory, EVT_BUTTON=1, ALL=2),
+                            dialog=object(), buttons=[], command_buttons={},
+                            _tr=Mock(side_effect=AssertionError('Registered buttons use canonical labels.')))
+    namespace = {}
+    exec(compile(ast.Module(body=[create], type_ignores=[]), str(path), 'exec'), namespace)
+    handler = Mock()
+    assert namespace['_button'](owner, SimpleNamespace(Add=Mock()), label, handler,
+                                command_id='reader.previous') is button
+    assert owner.command_buttons['reader.previous'] == (button, handler)
+    factory.assert_called_once_with(owner.dialog, label=label)
+    return state.name
+
+
+class RefreshedReaderNavigationNameTests(unittest.TestCase):
+    def test_native_previous_oracle_matches_actual_keyboard_adapter_refresh(self):
+        from carr_library.ui.builtin_keyboard_commands import builtin_commands
+        from carr_library.ui.command_registry import CommandRegistry
+        from carr_library.ui.keyboard_labels import command_label, interface_language
+
+        frame = SimpleNamespace(ui_language='uk')
+        original = initial_previous_button_name()
+        button_state = SimpleNamespace(name=original, label=original)
+        button = SimpleNamespace(GetName=lambda: button_state.name,
+            SetName=lambda name: setattr(button_state, 'name', name),
+            SetLabel=lambda label: setattr(button_state, 'label', label))
+        reader = SimpleNamespace(closed=False, command_buttons={'reader.previous': (button, Mock())},
+                                 dialog=SimpleNamespace(SetAcceleratorTable=Mock()))
+        adapter = SimpleNamespace(reader=reader, _disposed=False, _button_captions={}, _ids={})
+        adapter.manager = SimpleNamespace(frame=frame, registry=CommandRegistry(builtin_commands()),
+                                          shortcut=lambda identity: '')
+        # Execute the exact production refresh body and real label functions;
+        # the unrelated persisted-keymap/FileLock dependency is not needed to
+        # exercise this native caption transformation.
+        shortcut_source = SCRIPT.parents[1] / 'src/carr_library/ui/reading_shortcuts.py'
+        shortcut_tree = ast.parse(shortcut_source.read_text(encoding='utf-8'))
+        cls, = [node for node in shortcut_tree.body if isinstance(node, ast.ClassDef)
+                and node.name == 'ReaderKeyboardAdapter']
+        refresh, = [node for node in cls.body if isinstance(node, ast.FunctionDef) and node.name == 'refresh']
+        namespace = dict(command_label=command_label, interface_language=interface_language,
+                         accelerator_tuple=Mock(side_effect=AssertionError('No shortcut is assigned.')))
+        exec(compile(ast.Module(body=[refresh], type_ignores=[]), str(shortcut_source), 'exec'), namespace)
+        with patch.dict('sys.modules', wx=SimpleNamespace(AcceleratorTable=tuple)):
+            namespace['refresh'](adapter)
+        tree = ast.parse(SCRIPT.read_text(encoding='utf-8'))
+        assignment, = [node for node in ast.walk(tree) if isinstance(node, ast.Assign)
+                       and any(isinstance(target, ast.Name) and target.id == 'previous_name'
+                               for target in node.targets)]
+        self.assertNotEqual(button_state.name, original)
+        self.assertEqual(button_state.name, 'Попередня позиція джерела')
+        self.assertEqual(ast.literal_eval(assignment.value), button_state.name)
+        self.assertEqual(button_state.label, button_state.name)
+        reader.dialog.SetAcceleratorTable.assert_called_once_with(())
+
+
+class NativeNavigationCaptionTests(unittest.TestCase):
+    def oracle(self):
+        tree = ast.parse(SCRIPT.read_text(encoding='utf-8'))
+        exercise = next(node for node in tree.body
+                        if isinstance(node, ast.FunctionDef) and node.name == 'exercise_reader')
+        assignments = [node for node in exercise.body if isinstance(node, ast.Assign)
+                       and any(isinstance(target, ast.Name)
+                               and target.id in ('previous_name', 'previous_native_name')
+                               for target in node.targets)]
+        namespace = {}
+        exec(compile(ast.Module(body=assignments, type_ignores=[]), str(SCRIPT), 'exec'), namespace)
+        call, = [node for node in ast.walk(exercise) if isinstance(node, ast.Call)
+                 and isinstance(node.func, ast.Name) and node.func.id == 'checkpoint'
+                 and node.args and isinstance(node.args[0], ast.Constant)
+                 and node.args[0].value == 'Tab reaches an announced native navigation button']
+        value = lambda index: eval(compile(ast.Expression(call.args[index]), str(SCRIPT), 'eval'), namespace)
+        scenario = next(node for node in ast.walk(exercise)
+                        if isinstance(node, ast.FunctionDef) and node.name == 'scenario')
+        return SimpleNamespace(text=value(2), name=value(3), namespace=namespace, scenario=scenario)
+
+    @staticmethod
+    def native_row():
+        # Authored parser fixture matching the observed native BUTTON shape;
+        # it is not evidence that a screen reader or audio ran in this test.
+        return dict(sequence=8, kind='speech', target_pid=17,
+            focus=dict(process_id=17, hwnd=101, role='BUTTON', states=['FOCUSABLE', 'FOCUSED'],
+                       name='Попередня позиція джерела (Ctrl+PageUp)'),
+            text=['Попередня позиція джерела (Ctrl плюс Page Up)  ', 'button  '])
+
+    def test_native_caption_matches_actual_refresh_with_real_default_shortcut(self):
+        from carr_library.ui.builtin_keyboard_commands import builtin_commands
+        from carr_library.ui.command_registry import CommandRegistry
+        from carr_library.ui.keyboard_labels import command_label, interface_language
+
+        frame = SimpleNamespace(ui_language='uk')
+        command = next(item for item in builtin_commands() if item.command_id == 'reader.previous')
+        registry = CommandRegistry((command,))
+        state = SimpleNamespace(name=initial_previous_button_name(), label=None)
+        button = SimpleNamespace(GetName=lambda: state.name,
+            SetName=lambda name: setattr(state, 'name', name),
+            SetLabel=lambda label: setattr(state, 'label', label))
+        dialog = SimpleNamespace(SetAcceleratorTable=Mock())
+        adapter = SimpleNamespace(_disposed=False, _button_captions={}, _ids={'reader.previous': 901},
+            reader=SimpleNamespace(closed=False, command_buttons={'reader.previous': (button, Mock())},
+                                   dialog=dialog),
+            manager=SimpleNamespace(frame=frame, registry=registry,
+                                    shortcut=lambda identity: registry.shortcut(identity, {})))
+        path = SCRIPT.parents[1] / 'src/carr_library/ui/reading_shortcuts.py'
+        tree = ast.parse(path.read_text(encoding='utf-8'))
+        cls = next(node for node in tree.body
+                   if isinstance(node, ast.ClassDef) and node.name == 'ReaderKeyboardAdapter')
+        refresh = next(node for node in cls.body
+                       if isinstance(node, ast.FunctionDef) and node.name == 'refresh')
+        accelerator = Mock(return_value=(1, 2, 901))
+        namespace = dict(command_label=command_label, interface_language=interface_language,
+                         accelerator_tuple=accelerator)
+        exec(compile(ast.Module(body=[refresh], type_ignores=[]), str(path), 'exec'), namespace)
+        with patch.dict('sys.modules', wx=SimpleNamespace(AcceleratorTable=tuple)):
+            namespace['refresh'](adapter)
+        self.assertEqual(registry.shortcut('reader.previous', {}), 'Ctrl+PageUp')
+        self.assertEqual(state.name, 'Попередня позиція джерела')
+        self.assertEqual(state.label, 'Попередня позиція джерела (Ctrl+PageUp)')
+        self.assertNotEqual(state.name, state.label)
+        expectation = self.oracle()
+        self.assertEqual(expectation.text, state.name)
+        self.assertEqual(expectation.name, state.label)
+        accelerator.assert_called_once_with('Ctrl+PageUp', 901)
+        dialog.SetAcceleratorTable.assert_called_once_with(((1, 2, 901),))
+
+    def test_native_caption_match_keeps_exact_name_owner_freshness_and_real_speech(self):
+        expectation = self.oracle()
+        row = self.native_row()
+        find = lambda candidate: probe.spoken([candidate], 7, 17,
+                                               text=expectation.text, name=expectation.name)
+        self.assertIs(find(row), row)
+        wrong = []
+        for name in ('Попередня позиція джерела',
+                     'Попередня позиція джерела (Ctrl+PageDown)',
+                     'Наступна позиція джерела (Ctrl+PageDown)'):
+            candidate = deepcopy(row)
+            candidate['focus']['name'] = name
+            wrong.append(candidate)
+        wrong.extend(({**row, 'kind': 'focus'}, {**row, 'sequence': 7},
+                      {**row, 'target_pid': 18}, {**row, 'text': ['Наступна позиція джерела']}))
+        foreign = deepcopy(row)
+        foreign['focus']['process_id'] = 18
+        wrong.append(foreign)
+        for candidate in wrong:
+            with self.subTest(candidate=candidate):
+                self.assertIsNone(find(candidate))
+
+    def test_actual_tab_section_still_requires_the_previous_native_control(self):
+        expectation = self.oracle()
+        statements = expectation.scenario.body[0].body
+        start, = [index for index, node in enumerate(statements)
+                  if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
+                  and isinstance(node.value.func, ast.Name) and node.value.func.id == 'press'
+                  and len(node.value.args) == 1 and isinstance(node.value.args[0], ast.Attribute)
+                  and node.value.args[0].attr == 'WXK_TAB']
+        block = ast.Module(body=statements[start:start + 3], type_ignores=[])
+        button, foreign = object(), object()
+        focused = [button]
+        press = Mock()
+        row = self.native_row()
+        def checkpoint(label, after, text, name):
+            probe.require(probe.spoken([row], after, 17, text=text, name=name) is row,
+                          'The exact queued native speech is absent.')
+        namespace = dict(expectation.namespace, before=7, press=press, checkpoint=checkpoint,
+            require=probe.require, reader=SimpleNamespace(command_buttons={'reader.previous': (button, None)}),
+            wx=SimpleNamespace(WXK_TAB=9, Window=SimpleNamespace(FindFocus=lambda: focused[0])))
+        exec(compile(block, str(SCRIPT), 'exec'), namespace)
+        press.assert_called_once_with(9)
+        focused[0] = foreign
+        with self.assertRaisesRegex(AssertionError, 'expected production navigation button'):
+            exec(compile(block, str(SCRIPT), 'exec'), namespace)
 
 
 if __name__ == '__main__':
