@@ -223,7 +223,7 @@ class ContextGatewayTest(unittest.TestCase):
                         self.assertEqual(restored.jobs.path(jobid).read_bytes(), raw)
                         self.assertEqual(restored.jobs.load(jobid), paused)
                         self.assertEqual(restored.gateway.ledger.report(jobid), [])
-                        with self.assertRaises(PermissionError, match='moved/restored'):
+                        with self.assertRaisesRegex(PermissionError, 'moved/restored'):
                             restored.resume(jobid)
                         self.assertEqual(restored.jobs.path(jobid).read_bytes(), raw)
                         self.assertEqual(len(calls), before+1)
