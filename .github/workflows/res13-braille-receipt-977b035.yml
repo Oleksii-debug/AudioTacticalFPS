@@ -1,0 +1,54 @@
+name: RES-13 Braille receipt source (do not merge)
+on:
+  push:
+    branches: [res13/ci-braille-receipt-977b035]
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-braille-receipt-977b035.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: 'utf-8'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Source dependencies only
+        run: |
+          python -m pip install pytest==9.0.2 pypdf==7.1.1 pypdfium2==5.13.0 python-docx==1.2.0 platformdirs==4.10.0 filelock==3.29.0 Pillow==13.0.0 defusedxml==0.7.1 bibtexparser==2.1.0 pylatexenc==2.11 quickjs-ng==0.18.0.2
+      - name: Reproduce baseline and verify exact candidate
+        run: |
+          git rev-parse HEAD
+          for path in src/carr_library/ui/document_conversion.py tests/ui/test_res13_braille_dialog.py; do
+            test "$(git rev-parse HEAD:carr-library/"$path")" = "$(git rev-parse 067b4ff13c4f6611e9ebefaa5e33ef5cf07cee43:carr-library/"$path")"
+          done
+          git show 977b03516ba5768e53f21ab60e86b7954ea67360:carr-library/src/carr_library/ui/document_conversion.py > src/carr_library/ui/document_conversion.py
+          set +e
+          python -B -m pytest -q -rs tests/ui/test_res13_braille_dialog.py > baseline.log 2>&1
+          code=$?
+          set -e
+          cat baseline.log
+          git restore --source=HEAD -- src/carr_library/ui/document_conversion.py
+          test "$code" -eq 1
+          grep -E '4 failed, 68 passed' baseline.log
+          python -B -m pytest -q -rs tests/ui/test_res13_braille_dialog.py
+          python -B -m pytest -q -rs tests/reader/test_braille_export.py tests/reader/test_res02_braille_admission.py tests/reader/test_res02_braille_logical_lines.py tests/reader/test_res13_braille_abi.py
