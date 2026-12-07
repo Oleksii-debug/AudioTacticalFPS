@@ -693,7 +693,7 @@ def _verify_restore_tree(root, expected, *, cancelled):
         check_cancelled(cancelled)
         directory = pending.pop()
         observed[directory] = (True, _replacement_identity(_safe(directory, directory=True)))
-        with os.scandir(directory) as entries:
+        with _close_stage_resource(os.scandir(directory), label='Audio restore inventory') as entries:
             for entry in entries:
                 check_cancelled(cancelled)
                 path = Path(entry.path)
@@ -735,7 +735,7 @@ def _verify_restore_tree(root, expected, *, cancelled):
                 # Directory timestamps can be restored by a late writer.
                 # Compare exact immediate names, bounded by the admitted set.
                 unseen = children[path].copy()
-                with os.scandir(path) as entries:
+                with _close_stage_resource(os.scandir(path), label='Audio restore settlement') as entries:
                     for entry in entries:
                         if entry.name not in unseen:
                             raise ValueError('Restored snapshot tree changed during verification.')
