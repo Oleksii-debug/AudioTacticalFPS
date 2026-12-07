@@ -14,6 +14,7 @@ from pathlib import Path
 import re
 import stat
 
+from ..audio.jobs import _close_stage_resource
 from ..native_file_metadata import identity_timestamp_ns, stream_change_time
 
 
@@ -61,15 +62,14 @@ def _open_pinned(path, stamp):
     flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
              | getattr(os, 'O_NONBLOCK', 0))
     fd = os.open(path, flags)
-    try:
+    with _close_stage_resource(fd, label='Backup receipt descriptor', close=os.close):
         if _stamp(os.fstat(fd)) != stamp:
             raise ValueError('The backup tree changed during verification.')
-        # fdopen can reject a directory before taking ownership. The explicit
-        # finally owns the descriptor even if stream construction fails.
-        with os.fdopen(fd, 'rb', closefd=False) as stream:
+        # The descriptor remains ours even if wrapping or stream close fails.
+        # Neither cleanup error may replace a cancellation or rejected input.
+        stream = os.fdopen(fd, 'rb', closefd=False)
+        with _close_stage_resource(stream, label='Backup receipt stream'):
             yield stream
-    finally:
-        os.close(fd)
 
 
 def _native_pin(path):
