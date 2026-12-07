@@ -115,6 +115,9 @@ jobs:
             tests/test_res06_studio_result_reopen.py \
             tests/assistant/test_res06_local_step_schema.py \
             tests/assistant/test_res06_proposal_review_source.py \
+            tests/assistant/test_res06_selected_script_binding.py \
+            tests/assistant/test_res06_goal_display_controls.py \
+            tests/assistant/test_res06_creative_handoff.py \
             tests/assistant/test_res06_review_display_controls.py \
             tests/assistant/test_res06_registered_engine_selection.py \
             tests/assistant/test_res06_guided_editable.py \
@@ -132,6 +135,16 @@ jobs:
             tests/audio/test_res12_cache_final_inventory.py \
             tests/audio/test_res12_cache_native_stamps.py \
             2>&1 | tee res06-source-results/offline.txt
+      - name: Require actual FFmpeg for the staged synthetic director handoff
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -c "import shutil; assert shutil.which('ffmpeg'), 'Required FFmpeg runtime is unavailable'"
+          ffmpeg -version > res06-source-results/ffmpeg-version.txt
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_res06_registered_profile_handoff.py \
+            tests/assistant/test_res06_staged_render.py \
+            2>&1 | tee res06-source-results/staged-synthetic.txt
       - name: Preserve the complete platform-specific cache and file-read contracts
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
