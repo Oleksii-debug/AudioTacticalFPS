@@ -548,3 +548,62 @@ def test_res05_neural_manual_resume_credit_reaches_broker_and_renderer(monkeypat
     work()
     assert seen == ['preflight', 'admission']
     assert h.renders[0][1]['resume_chunks'] == chunks
+
+
+@pytest.mark.parametrize('sound,engine,boundary', [
+    (True, 0, 'target'), (False, 0, 'target'),
+    (False, 1, 'manifest'), (False, 1, 'target'),
+    (False, 2, 'manifest'), (False, 2, 'target'),
+    (False, 3, 'manifest'), (False, 3, 'target'),
+])
+@pytest.mark.parametrize('phase', ['construct', 'read'])
+@pytest.mark.parametrize('change', ['job', 'parent', 'busy', 'closed', 'ffmpeg'])
+def test_picker_revoked_during_construction_or_path_read(monkeypatch, sound, engine, boundary, phase, change):
+    h = Harness(monkeypatch, sound=sound, engine=engine)
+    original = h.studio.wx.FileDialog
+    observed = []
+
+    def revoke():
+        if change == 'job':
+            h.studio._job_token = object()
+        elif change == 'parent':
+            h.studio.dialog = object()
+        elif change == 'busy':
+            h.studio.busy = True
+        elif change == 'closed':
+            h.studio.closed = True
+        else:
+            h.controller.ffmpeg = 'different'
+
+    def picker(parent, title, **kwargs):
+        dialog = original(parent, title, **kwargs)
+        key = 'target' if title.startswith('Save') else 'manifest'
+        if key != boundary:
+            return dialog
+        show, read = dialog.ShowModal, dialog.GetPath
+        def observed_show():
+            observed.append('show')
+            return show()
+        def observed_read():
+            observed.append('read')
+            if phase == 'read':
+                revoke()
+            return read()
+        dialog.ShowModal = observed_show
+        dialog.GetPath = observed_read
+        dialog.Destroy = lambda: observed.append('destroy')
+        if phase == 'construct':
+            revoke()
+        return dialog
+
+    validate = generation.filename_component
+    def validate_path(value):
+        if (phase == 'read' and value == ('output.wav' if boundary == 'target' else 'manifest.json')):
+            observed.append('validate-stale')
+        return validate(value)
+    monkeypatch.setattr(generation, 'filename_component', validate_path)
+    h.studio.wx.FileDialog = picker
+    generation.show_generation(h.studio)
+    assert observed == (['destroy'] if phase == 'construct' else ['show', 'read', 'destroy'])
+    assert not h.jobs and not h.errors and not h.renders and not h.broker_calls
+    assert getattr(h.studio, '_generation_intent', None) is None
