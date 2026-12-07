@@ -133,20 +133,24 @@ def _regular(path, profile):
     return info
 
 
-def _decoded(stream, profile, hashed, cancelled):
+def _decoded(stream, admitted_size, hashed, cancelled):
     decoder = codecs.getincrementaldecoder('utf-8-sig')(errors='strict')
     total, first = 0, True
     while True:
         check_cancelled(cancelled)
-        block = stream.read(BLOCK_BYTES)
+        # Read only the admitted original plus one trailing-byte sentinel.
+        # A concurrent grow must not expand the selected work allowance.
+        block = stream.read(min(BLOCK_BYTES, admitted_size - total + 1))
         if not block:
+            if total != admitted_size:
+                raise ValueError('The streamed original changed while it was read.')
             tail = decoder.decode(b'', final=True)
             if tail:
                 yield tail
             return total
         total += len(block)
-        if total > profile.maximum_bytes:
-            raise ValueError('Streamed text grew beyond its selected byte limit.')
+        if total > admitted_size:
+            raise ValueError('The streamed original changed while it was read.')
         if first:
             from ..catalog._filetype.archive import Exe, Pdf, Rtf, Zip
             head = block[:262]
@@ -206,17 +210,19 @@ def fragments(path, profile, *, expected_digest=None, expected_size=None,
     The shared native reader detects same-size/timestamp-preserving writes too.
     """
     profile = profile_from_value(profile)
+    check_cancelled(cancelled)
     info = _regular(path, profile)
     identity = file_identity(info)
     if expected_identity is not None and tuple(expected_identity) != identity:
         raise ValueError('The selected streamed source changed before opening.')
     if expected_size is not None and info.st_size != expected_size:
         raise ValueError('Streamed source size differs from its original manifest.')
+    check_cancelled(cancelled)
     hashed = sha256()
     with verified_reader(path, expected_identity=identity) as stream:
         from ..native_file_metadata import stream_change_time
         change_time = stream_change_time(stream)
-        yield from _fragments(_decoded(stream, profile, hashed, cancelled), cancelled,
+        yield from _fragments(_decoded(stream, info.st_size, hashed, cancelled), cancelled,
                              maximum_fragments=profile.maximum_fragments)
         if stream.tell() != info.st_size or os.fstat(stream.fileno()).st_nlink != 1:
             raise ValueError('The streamed original changed while it was read.')
@@ -224,6 +230,9 @@ def fragments(path, profile, *, expected_digest=None, expected_size=None,
         if expected_digest is not None and actual != expected_digest:
             raise ValueError('Streamed source checksum differs from its original bytes.')
         check_cancelled(cancelled)
+    # Native final identity verification and descriptor cleanup can take time.
+    # Do not publish a summary after a Stop during that interval.
+    check_cancelled(cancelled)
     if _summary is not None:
         _summary.update(digest=actual, size=info.st_size, identity=identity, change_time=change_time)
 
