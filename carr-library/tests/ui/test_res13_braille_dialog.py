@@ -228,3 +228,35 @@ def test_publication_receipt_uses_path_and_preserves_cleanup_warning(route, lang
     message = (f'Шрифт Брайля Unicode експортовано до {receipt.path}.' if language == 'uk'
                else f'Unicode Braille exported to {receipt.path}.')
     assert route.calls[-1] == ('report', message + (' ' + warning if warning else ''))
+
+
+@pytest.mark.parametrize('kind', ['source', 'target'])
+@pytest.mark.parametrize('boundary', ['create', 'modal'])
+@pytest.mark.parametrize('change', ['library', 'root', 'busy', 'closing'])
+def test_revoked_picker_is_not_shown_or_read(route, kind, boundary, change):
+    """The native wrapper can dispatch events during construction or ShowModal."""
+    visited = []
+    revoked_at = kind + '-create' if boundary == 'create' else kind
+
+    def mutate(stage):
+        visited.append(stage)
+        if stage != revoked_at:
+            return
+        if change == 'library':
+            route.frame.library = SimpleNamespace(root=route.original.root)
+        elif change == 'root':
+            route.original.root = route.original.root / 'other'
+        elif change == 'busy':
+            route.frame.busy = True
+        else:
+            route.frame._closing = True
+
+    route.state.mutate = mutate
+    document_conversion.export_braille(route.frame)
+    assert revoked_at in visited
+    if boundary == 'create':
+        assert kind not in visited
+    assert kind + '-path' not in visited
+    assert visited.count(kind + '-destroy') == 1
+    assert not any(c[0] in ('approve', 'job', 'export') for c in route.calls)
+    assert not route.frame._braille_export_modal_active

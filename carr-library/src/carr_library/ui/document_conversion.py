@@ -417,7 +417,11 @@ def _export_braille(frame):
         source_dialog = wx.FileDialog(frame, tr('Choose UTF-8 reading text for Braille export'),
             wildcard=tr('UTF-8 text (*.txt)|*.txt'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
-            if source_dialog.ShowModal() != wx.ID_OK:
+            # Construction and the nested modal loop may dispatch a close or
+            # library switch. Do not show or read a revoked native picker.
+            if not current():
+                return
+            if source_dialog.ShowModal() != wx.ID_OK or not current():
                 return
             source = Path(source_dialog.GetPath())
         finally:
@@ -436,7 +440,11 @@ def _export_braille(frame):
         target_dialog = wx.FileDialog(frame, tr('Export Unicode Braille as UTF-8 text'),
             defaultFile=source.stem + '.braille.txt', wildcard=tr('Braille text (*.txt)|*.txt'), style=wx.FD_SAVE)
         try:
-            if target_dialog.ShowModal() != wx.ID_OK:
+            # Construction and the nested modal loop may dispatch a close or
+            # library switch. Do not show or read a revoked native picker.
+            if not current():
+                return
+            if target_dialog.ShowModal() != wx.ID_OK or not current():
                 return
             target = Path(target_dialog.GetPath())
         finally:
