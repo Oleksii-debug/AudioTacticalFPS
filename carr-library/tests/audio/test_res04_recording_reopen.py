@@ -289,3 +289,118 @@ def test_pcm_final_poll_rejects_aliased_metadata(tmp_path, monkeypatch, rate, ch
         assert output.read_bytes() == before[1]
     assert attempted == [action]
     assert marker.read_bytes() == before[0]
+
+
+# CI-only large-file diagnostics. Do not merge this resource-heavy matrix
+# into the ordinary unit suite. All files are generated and deleted locally.
+def _dense_pcm_probe(path, seconds):
+    import math
+    rate = 48000
+    pulse = b''.join(struct.pack('<hh',
+        int(5000 * math.sin(2 * math.pi * 440 * i / rate)),
+        int(3000 * math.sin(2 * math.pi * 660 * i / rate))) for i in range(rate))
+    with path.open('wb') as stream:
+        with wave.open(stream, 'wb') as writer:
+            writer.setparams((2, 2, rate, 0, 'NONE', 'not compressed'))
+            for _ in range(seconds):
+                writer.writeframesraw(pulse)
+        stream.flush()
+        os.fsync(stream.fileno())
+    assert path.stat().st_size == seconds * rate * 4 + 44
+    return recording.RecordingOptions(max_seconds=seconds, sample_rate=rate,
+                                      channels=2, max_bytes=2 * 1024**3)
+
+
+@pytest.mark.parametrize('seconds', [10, 300, 1800, 11184])
+def test_res04_dense_pcm_native_budget(tmp_path, monkeypatch, capsys, seconds):
+    import hashlib
+    import platform
+    import shutil
+    import time
+    path = tmp_path / 'dense.wav'
+    size = seconds * 48000 * 4 + 44
+    assert shutil.disk_usage(tmp_path).free > size + 64 * 1024**2
+    try:
+        options = _dense_pcm_probe(path, seconds)
+        actual_hash = recording.sha256_file
+        measured = []
+        def timed_hash(*args, **kwargs):
+            start = time.perf_counter()
+            digest = actual_hash(*args, **kwargs)
+            measured.append((time.perf_counter() - start, digest))
+            return digest
+        monkeypatch.setattr(recording, 'sha256_file', timed_hash)
+        start = time.perf_counter()
+        result = recording.RecordingService._audio(path, options, lambda: False)
+        elapsed = time.perf_counter() - start
+        with path.open('rb') as stream:
+            independent = hashlib.file_digest(stream, 'sha256').hexdigest()
+        assert len(measured) == 2
+        assert measured[0][1] == measured[1][1] == independent == result['sha256']
+        assert result == dict(sha256=independent, size_bytes=size,
+                              sample_rate=48000, channels=2, frames=seconds * 48000,
+                              sample_width=2, duration_seconds=float(seconds))
+        with capsys.disabled():
+            print('RES04_PCM_NATIVE_BUDGET ' + json.dumps(dict(
+                platform=platform.platform(), seconds=seconds, bytes=size,
+                frames=result['frames'], first_hash_s=measured[0][0],
+                final_hash_s=measured[1][0], total_s=elapsed,
+                sha256=independent, cache='not explicitly flushed', status='PASS')),
+                flush=True)
+    finally:
+        path.unlink(missing_ok=True)
+    assert not path.exists()
+
+
+@pytest.mark.parametrize('boundary', ['first_hash', 'final_hash'])
+def test_res04_pcm_cancel_boundary_observation(tmp_path, monkeypatch, capsys, boundary):
+    import time
+    import threading
+    path = tmp_path / 'cancel.wav'
+    try:
+        options = _dense_pcm_probe(path, 300)
+        original = recording.sha256_file
+        calls, polls, event = [], [], threading.Event()
+        requested = None
+        def cancelled():
+            nonlocal requested
+            if calls and calls[-1] == 1 and boundary == 'first_hash':
+                polls.append(1)
+                # First internal check, then before the first block, then
+                # before the next block: actual bounded read is underway.
+                if len(polls) == 3:
+                    requested = time.perf_counter()
+                    event.set()
+            return event.is_set()
+        def observed_hash(*args, **kwargs):
+            nonlocal requested
+            calls.append(len(calls) + 1)
+            if calls[-1] == 2 and boundary == 'final_hash':
+                # Signal a newly pending cancellation just as the real
+                # settlement read starts; no physical key press is simulated.
+                requested = time.perf_counter()
+                event.set()
+            return original(*args, **kwargs)
+        monkeypatch.setattr(recording, 'sha256_file', observed_hash)
+        try:
+            result = recording.RecordingService._audio(path, options, cancelled)
+        except AudioCancelled:
+            outcome = 'CANCELLED'
+        else:
+            assert result['frames'] == 300 * 48000
+            outcome = 'RETURNED_VERIFIED_PCM'
+        assert requested is not None and event.is_set()
+        elapsed = time.perf_counter() - requested
+        if boundary == 'first_hash':
+            assert outcome == 'CANCELLED' and calls == [1]
+        else:
+            assert calls == [1, 2]
+        with capsys.disabled():
+            print('RES04_PCM_CANCEL_OBSERVATION ' + json.dumps(dict(
+                boundary=boundary, outcome=outcome, seconds_after_signal=elapsed,
+                cancellation_acceptance=('PASS' if outcome == 'CANCELLED'
+                                         else 'NOT_ACCEPTED_AT_THIS_BOUNDARY'),
+                physical_keyboard='NOT_RUN')), flush=True)
+    finally:
+        path.unlink(missing_ok=True)
+    assert not path.exists()
