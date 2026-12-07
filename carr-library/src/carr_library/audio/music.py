@@ -156,8 +156,6 @@ def _write_midi_event(stream, delta, message, cancelled):
         # Empty text meta-event: no channel, tempo, or audible state change.
         stream.write(_vlq(0x0fffffff) + b'\xff\x01\x00')
         delta -= 0x0fffffff
-    if cancelled():
-        raise InterruptedError('Music generation cancelled.')
     stream.write(_vlq(delta) + message)
 
 
