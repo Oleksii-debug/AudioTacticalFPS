@@ -390,8 +390,8 @@ def _check_rf64_wave_data_extent(stream, end, ds64_size, data_size, sample_count
         payload_end = stream.tell() + size
         if payload_end > end:
             raise AudioError('Local audio worker failed: declared WAVE chunk is truncated.')
-        # Classic integer PCM and an exact extensible PCM subtype with
-        # self-consistent geometry are independent frame authorities.
+        # Fixed-width integer or IEEE float PCM, including exact extensible
+        # subtypes, provide independent frame counts with valid geometry.
         # Unknown or compressed declarations retain decoder validation.
         if name == b'fmt ' and not fmt_seen:
             fmt_seen = True
@@ -402,17 +402,23 @@ def _check_rf64_wave_data_extent(stream, end, ds64_size, data_size, sample_count
                 if len(fmt) == 16:
                     tag = int.from_bytes(fmt[:2], 'little')
                     bits = int.from_bytes(fmt[14:16], 'little')
-                    pcm = tag == 1
+                    integer_pcm = tag == 1
+                    float_pcm = tag == 3
                     if tag == 0xfffe and size >= 40:
                         extra = stream.read(24)
                         check(cancelled)
-                        pcm = (len(extra) == 24
-                               and 22 <= int.from_bytes(extra[:2], 'little') <= size - 18
-                               and 1 <= int.from_bytes(extra[2:4], 'little') <= bits
-                               and extra[8:24] == bytes.fromhex('0100000000001000800000aa00389b71'))
+                        if (len(extra) == 24
+                                and 22 <= int.from_bytes(extra[:2], 'little') <= size - 18):
+                            valid_bits = int.from_bytes(extra[2:4], 'little')
+                            integer_pcm = (1 <= valid_bits <= bits
+                                and extra[8:24] == bytes.fromhex('0100000000001000800000aa00389b71'))
+                            float_pcm = (valid_bits == bits
+                                and extra[8:24] == bytes.fromhex('0300000000001000800000aa00389b71'))
                     channels = int.from_bytes(fmt[2:4], 'little')
                     align = int.from_bytes(fmt[12:14], 'little')
-                    if pcm and channels and bits in (8, 16, 24, 32) and align == channels * (bits // 8):
+                    fixed_width = ((integer_pcm and bits in (8, 16, 24, 32))
+                                   or (float_pcm and bits in (32, 64)))
+                    if fixed_width and channels and align == channels * (bits // 8):
                         pcm_align = align
         stream.seek(payload_end + (size & 1))
     raise AudioError('Local audio worker failed: too many WAVE chunks before audio data.')
