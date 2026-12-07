@@ -1,0 +1,49 @@
+name: RES-02 exact production FULL fallback probe
+on:
+  push:
+    branches:
+      - resonance/res02-full-fallback-ci-5fba1bf
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source-only runtime
+        run: |
+          git rev-parse HEAD
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-deps --only-binary=:all: --require-hashes -r scripts/res02_py3langid_probe.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Synthetic reader and existing OCR contracts
+        run: |
+          python -B -m pytest -q tests/reader/test_res02_langid_startup.py tests/reader/test_res02_language_ranking.py tests/extract/test_ocr_language_detection.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual production fallback with reviewed model and no legacy component
+        if: ${{ !cancelled() }}
+        run: |
+          python -B scripts/res02_full_classifier_probe.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
