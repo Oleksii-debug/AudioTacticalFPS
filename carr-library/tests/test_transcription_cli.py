@@ -194,6 +194,38 @@ def test_reprepare_uses_retained_inputs_and_keeps_old_job_immutable(
     assert service.definition(new['id'])['inputs'][0]['sha256'] == service.definition(old)['inputs'][0]['sha256']
 
 
+@pytest.mark.parametrize('mode', ['separate', 'one_per_folder', 'one_whole_job'])
+def test_reprepare_preserves_frozen_folder_groups_and_original_provenance(
+        prepared_environment, capsys, tmp_path, mode):
+    service, manifest, source, settings = prepared_environment()
+    selected = tmp_path / 'original-set'
+    nested = selected / 'chapter'
+    nested.mkdir(parents=True)
+    (selected / 'sample.wav').write_bytes(source.read_bytes())
+    (nested / 'sample.wav').write_bytes(source.read_bytes() + b'other')
+    settings = dict(settings, output_mode=mode)
+    old = service.prepare([selected, source], manifest, settings, title='Frozen batch')
+    before = service.definition(old)
+    old_file = service._job(old) / 'job.json'
+    old_bytes = old_file.read_bytes()
+    shutil.rmtree(selected)
+    source.unlink()
+    # An unlisted file in retained storage is not part of the selection.
+    (service._job(old) / before['inputs'][0]['root'] / 'extra.wav').write_bytes(b'extra')
+    manifest.write_bytes(manifest.read_bytes() + b' ')
+    code, new, _ = invoke(service, capsys, 'reprepare', old, *selection(manifest))
+    assert code == 0 and new['id'] != old and not new['executed']
+    after = service.definition(new['id'])
+    assert after['inputs'] == before['inputs']
+    assert after['source_provenance'] == before['source_provenance']
+    assert after['settings'] == before['settings']
+    assert after['title'] == before['title']
+    assert after['runtime_manifest_sha256'] == pin(manifest)
+    assert old_file.read_bytes() == old_bytes
+    assert len(after['inputs']) == 3
+    assert not list(service._job(new['id']).rglob('extra.wav'))
+
+
 def test_separate_reading_edit_and_export_preserve_accepted_transcript(
         prepared_environment, real_protocol_child, capsys, tmp_path):
     service, manifest, source, settings = prepared_environment()
