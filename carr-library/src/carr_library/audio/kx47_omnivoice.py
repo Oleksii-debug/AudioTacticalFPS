@@ -42,6 +42,17 @@ _ASSETS = {
 _LOCALE = re.compile(r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*\Z')
 _DEVICE = re.compile(r'CPU|Vulkan[0-9]{1,2}')
 _MAX_TEXT = 400
+_AVX2_MAX_TEXT = 200
+_AVX2_STEPS = 16
+_LEGACY_STEPS = 8
+
+
+def _synthesis_policy(native):
+    # Only the independently exercised AVX2 pack receives the new policy.
+    if native == _AVX2_NATIVE:
+        return _AVX2_MAX_TEXT, _AVX2_STEPS
+    return _MAX_TEXT, _LEGACY_STEPS
+
 _PROFILE_FIELDS = {'toolkit_root', 'owner_authorized', 'device', 'languages', 'interpreter_sha256', 'runtime'}
 
 
@@ -211,11 +222,12 @@ if optimized:
     avx2_state = _avx2_guard(native, kernel, process, mask)
     # From here onwards even the optimized worker forbids Python subprocesses.
     sys.addaudithook(offline)
-raw = sys.stdin.buffer.read(1601)
-if len(raw) > 1600:
+segment_limit = @AVX2_MAX_TEXT@ if optimized else @MAX_TEXT@
+raw = sys.stdin.buffer.read(4 * segment_limit + 1)
+if len(raw) > 4 * segment_limit:
     raise ValueError('Choose a short OmniVoice speech segment.')
 text = raw.decode('utf-8')
-if not 1 <= len(text) <= 400:
+if not 1 <= len(text) <= segment_limit:
     raise ValueError('Choose a short OmniVoice speech segment.')
 import numpy as np
 namespace = {'__name__': '_kx47_omnivoice', '__file__': script}
@@ -225,7 +237,7 @@ if optimized:
             'The optimized worker CPU mask changed before the pinned loader opens the DLL.')
 model = namespace['UnifiedVoiceModel'](Path(models), Path.cwd(), Path(native), device=device)
 try:
-    samples, rate = model.synthesize('sample', language, text, steps=8)
+    samples, rate = model.synthesize('sample', language, text, steps=(@AVX2_STEPS@ if optimized else @LEGACY_STEPS@))
     if (not isinstance(samples, np.ndarray) or samples.dtype.kind != 'f'
             or rate != 24000 or samples.ndim != 1 or not 1 <= samples.size <= 120 * rate
             or not np.isfinite(samples).all()):
@@ -242,7 +254,9 @@ try:
 finally:
     model.close()
 '''.replace('@AVX2_OBSERVER_SHA256@', _AVX2_OBSERVER_SHA256).replace(
-    '@AVX2_DIR@', Path(_AVX2_NATIVE).name)
+    '@AVX2_DIR@', Path(_AVX2_NATIVE).name).replace(
+    '@AVX2_MAX_TEXT@', str(_AVX2_MAX_TEXT)).replace('@MAX_TEXT@', str(_MAX_TEXT)).replace(
+    '@AVX2_STEPS@', str(_AVX2_STEPS)).replace('@LEGACY_STEPS@', str(_LEGACY_STEPS))
 
 
 def _worker_cpu_slots(device, native):
@@ -521,14 +535,26 @@ class OmniVoiceEngine:
         return (Voice(self.voice_id, self.name, languages, self.id, controls=('volume',),
                       license=manifest.license, revision=manifest.revision),)
 
+    def segment_limit(self, voice, *, cancelled=lambda: False):
+        manifest, _ = self._selected(voice, cancelled)
+        cfg = manifest.settings
+        native, _ = _runtime_spec(cfg['device'], runtime_sha=cfg['runtime'])
+        return _synthesis_policy(native)[0]
+
     def cache_identity(self, voice, *, cancelled=lambda: False):
         manifest, languages = self._selected(voice, cancelled)
         cfg = manifest.settings
         with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
                       device=cfg['device'], runtime_sha=cfg['runtime']) as (_, _, _, codes):
             _languages(languages, codes)
-        return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
-                'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-4'}
+        identity = {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
+                    'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-4'}
+        native, _ = _runtime_spec(cfg['device'], runtime_sha=cfg['runtime'])
+        if native == _AVX2_NATIVE:
+            limit, steps = _synthesis_policy(native)
+            identity.update(adapter='kx47-omnivoice-5-avx2-quality',
+                            synthesis_steps=steps, segment_limit=limit)
+        return identity
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
         _cancelled(cancelled)
@@ -540,9 +566,11 @@ class OmniVoiceEngine:
         locale = _language(language)
         if locale not in languages:
             raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
-        if len(text) > _MAX_TEXT:
-            raise ValueError('OmniVoice renders at most 400 characters per segment.')
         cfg = manifest.settings
+        native, runtime_assets = _runtime_spec(cfg['device'], runtime_sha=cfg['runtime'])
+        limit, _ = _synthesis_policy(native)
+        if len(text) > limit:
+            raise ValueError(f'OmniVoice renders at most {limit} characters per segment.')
         output = _output(output)
         parent = checked_directory(output.parent).stat()
         with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
@@ -555,7 +583,6 @@ class OmniVoiceEngine:
             ready = stage / 'speech.wav'
             env = _worker_environment(stage)
             device = cfg['device']
-            native, runtime_assets = _runtime_spec(device, runtime_sha=cfg['runtime'])
             with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
                       device=cfg['device'], runtime_sha=cfg['runtime']) as (root, python, _, codes):
                 _languages(languages, codes)
