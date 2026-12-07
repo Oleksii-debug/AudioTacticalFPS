@@ -122,6 +122,15 @@ jobs:
                                 ('test_reviewed_process_closure_rejects_preloaded_registry[', 2),
                                 ('test_reviewed_process_closure_rejects_registry_change[', 2)):
               assert sum(n.startswith(prefix) for n in origin_cases) == count, origin_cases
+          for prefix, count in (('test_installed_package_executes_admitted_source[', 3),
+                                ('test_installed_package_refuses_changed_source[', 3),
+                                ('test_uninventoried_application_import_never_falls_back[', 2),
+                                ('test_reviewed_package_rejects_preloaded_modules[', 2)):
+              assert sum(n.startswith(prefix) for n in origin_cases) == count, origin_cases
+          for name in ('test_reviewed_package_rejects_redirected_parent',
+                       'test_reviewed_package_rejects_ambiguous_inventory',
+                       'test_reviewed_package_rejects_reload'):
+              assert origin_cases.count(name) == 1, origin_cases
           print(f'Managed maintenance: {len(cases)} passed, 0 failed, 0 skipped.')
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
