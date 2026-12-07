@@ -117,3 +117,9 @@ TXT/SRT/VTT/JSON and an exact file receipt into a new directory. Imported speake
 intervals must bind to the same retained audio hash and duration; mixed cues
 preserve every intersecting label. This import is not automatic diarization or
 speaker-quality acceptance. See [the editing workflow](TRANSCRIPTION_SUBTITLES_UK.md).
+
+## Convert an explicitly selected audio stream before transcription
+
+Use the existing **Audio and video conversion** tool: inspect the video, select the exact audio stream for each item, choose WAV, prepare and complete the batch. In **Local speech transcription**, choose **Choose converted audio queue** and select that completed batch. The review verifies the converter's receipts and actual WAV profiles. The list identifies each original filename and absolute stream index. Choose the local Whisper runtime and settings, then Prepare; Start remains separate.
+
+Prepare revalidates the exact reviewed batch and retains independent WAV copies. Each source-provenance record carries its converter receipt, original media hash, selected stream index, converter identity and WAV hash. The existing worker receives only the owned WAV files; subsequent subtitle editing and diarization use those same retained bytes. Moving or removing the old converter job does not invalidate the retained input. No network or new recognition engine is used. The existing direct video route is unchanged; for multi-track material use this explicit conversion route. This source contract does not certify private Whisper inference or NVDA speech.
