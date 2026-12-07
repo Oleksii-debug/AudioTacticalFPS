@@ -201,3 +201,67 @@ def test_render_and_resume_guards_assembly_not_parent_chunks(tmp_path, ffmpeg, m
     if engine == 'musicgen':
         assert state['chunks']['1']['parent_sha256'] == before
     assert not (work / 'guarded.partial.wav').exists()
+
+
+@pytest.mark.parametrize('rate,amplitude', [(24000, 21406), (44100, 21554),
+                                             (48000, 21779), (96000, 22132)])
+@pytest.mark.parametrize('engine', ['ace-step', 'musicgen'])
+@pytest.mark.parametrize('with_fade', [False, True])
+def test_single_neural_chunk_transition_is_peak_safe(tmp_path, ffmpeg, monkeypatch,
+                                                   rate, amplitude, engine, with_fade):
+    # A three-sample fade changes interpolation at the onset. The actual
+    # FFmpeg meter measures the input at -1.25 dBTP and the faded output
+    # above -1 dBTP on all four tested rates. No actual model is required.
+    from carr_library.audio.models import MusicDirection
+    root = tmp_path / 'model'
+    root.mkdir()
+    names = ['state_dict.bin', 'compression_state_dict.bin'] if engine == 'musicgen' else ['asset.bin']
+    for name in names:
+        (root / name).write_bytes(b'synthetic asset, not model weights')
+    manifest_path = root / 'manifest.json'
+    manifest_path.write_text(json.dumps(dict(schema_version=1, engine=engine,
+        model_id='synthetic-fade-fixture', revision='a'*40,
+        license='CC-BY-NC-4.0' if engine == 'musicgen' else 'synthetic-only',
+        license_accepted=True, trusted_weights=True, personal_noncommercial=True,
+        files={name: digest(root / name) for name in names},
+        settings={'chunk_seconds': 10, 'device': 'cpu',
+                  'output_rights_notice': 'synthetic fixture only'})), encoding='utf-8')
+    manifest = LocalModelManifest.load(manifest_path, engine=engine)
+    monkeypatch.setattr(music, '_music_profile', lambda *_: None)
+    calls = []
+    pattern = [-1, 1, -1, -1, -1, 1, -1, 1, -1, 1, 1, 1, -1, 1, -1, 1]
+    samples = [v * amplitude for v in pattern] + [0] * (rate - len(pattern))
+
+    def worker(path, *, frame_count, sample_rate, **kwargs):
+        assert frame_count == sample_rate == rate
+        calls.append(frame_count)
+        write_pcm(path, samples, rate)
+
+    monkeypatch.setattr(music, '_render_' + ('acestep' if engine == 'ace-step' else engine) + '_chunk', worker)
+    target = tmp_path / 'music.wav'
+    options = dict(duration=1, engine=engine, manifest=manifest, seed=23,
+        sample_rate=rate, ffmpeg=ffmpeg, direction=MusicDirection(fade_in=3/rate if with_fade else 0))
+    def stop(message):
+        if message.startswith('Music chunk 1 '):
+            raise InterruptedError('Stop after accepted single chunk')
+    with pytest.raises(InterruptedError):
+        music.render_music(target, on_status=stop, **options)
+    work = tmp_path / 'music.music-work'
+    part = work / 'part-00000000.wav'
+    original = digest(part)
+    assert peak(part, ffmpeg) <= -1.2
+    result = music.render_music(target, **options)
+    assert calls == [rate] and result['provenance']['reused_chunks'] == 1
+    assert digest(part) == original and wav_info(target).frames == rate
+    assert result['provenance']['sha256'] == digest(target)
+    assert peak(target, ffmpeg) <= -1.0
+    assert all(v not in (-32768, 32767) for v in read_pcm(target))
+    assert not (work / 'guarded.partial.wav').exists()
+    if with_fade:
+        correction = result['provenance']['assembly_peak_guard']
+        assert correction['input_dbtp'] > -1.0
+        assert correction['output_dbtp'] <= -1.0
+        assert 0 < correction['gain_factor'] < 1
+    else:
+        assert 'assembly_peak_guard' not in result['provenance']
+        assert list(read_pcm(target)) == samples
