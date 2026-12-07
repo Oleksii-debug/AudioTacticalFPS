@@ -48,6 +48,26 @@ execution remains bound to its own tested commit.
   CC-BY-NC-4.0, and the ACE-Step preflight declares test-only rights review;
   neither runtime qualification establishes unrestricted distribution.
 
+## Neural seed and repeatability contract
+
+The public cue accepts a nonnegative 63-bit seed. Both pinned neural workers
+receive `(seed + chunk_index) mod 2**31` (the existing outer 63-bit wrap does
+not change this result). Seeds separated by 2**31 therefore alias at the
+worker boundary; different requested seeds do not guarantee distinct audio.
+The original requested seed remains in the recipe and cache identity, and
+retained chunk identities are not changed. The mapping is not evidence of
+bit-identical output across hardware, runtimes or independent inference.
+The manual neural seed label distinguishes this from procedural composition.
+
+DONE — manual engine chooser labels (PR [#3147](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3147),
+source `e6f72e8e67f1882c913e33a52a418e501b2199ee`,
+[run 47922092814](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47922092814)):
+Linux 1230 + 1092 + 18, Windows 1229 + 1073 + 18, native FluidSynth 41,
+physical ENOSPC 3 = 4704 passing test executions, 39 skipped, zero failures.
+Integrated as `f74c5d7ee8839070280795324429f0208bdd2ec1`. This is source
+chooser acceptance plus existing native regressions, not NVDA speech or new
+neural inference.
+
 ## Initial Linux acceptance snapshot (historical)
 
 The FluidSynth shared-library backend actually rendered a 1.25-second mono
