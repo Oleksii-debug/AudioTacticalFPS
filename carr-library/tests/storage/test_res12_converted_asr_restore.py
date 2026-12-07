@@ -94,7 +94,9 @@ def test_res12_converted_asr_roundtrip(
     verify_backup(again, create_backup(LibraryApp(target), again))
 
 
-@pytest.mark.parametrize('change', ['receipt-sha', 'receipt-profile', 'owned-pcm'])
+@pytest.mark.parametrize('change', ['receipt-sha', 'receipt-profile', 'owned-pcm',
+                                    'receipt-frames', 'coherent-rate',
+                                    'coherent-channels', 'coherent-bits'])
 def test_res12_converted_asr_invalid_data_cannot_enter_backup(
         prepared_environment, tmp_path, change):
     app, asr, identity, _, media_job, _ = prepared_batch(prepared_environment, tmp_path)
@@ -106,12 +108,24 @@ def test_res12_converted_asr_invalid_data_cannot_enter_backup(
         raw = source.read_bytes()
         source.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
     else:
-        output = definition['source_provenance'][0]['media_conversion']['output']
+        receipt = definition['source_provenance'][0]['media_conversion']
+        output = receipt['output']
         if change == 'receipt-sha':
             output['sha256'] = '0' * 64
-        else:
+        elif change == 'receipt-profile':
             output['sample_rate'] *= 2
+        elif change == 'receipt-frames':
+            output['decoded_frames'] += 1
+        elif change == 'coherent-rate':
+            receipt['preset']['sample_rate'] = output['sample_rate'] = 32000
+        elif change == 'coherent-channels':
+            receipt['preset']['channels'] = output['channels'] = 2
+        else:
+            receipt['preset']['pcm_bits'] = output['pcm_bits'] = 24
+            output['codec'] = 'pcm_s24le'
         atomic_json(job / 'job.json', definition)
+    with pytest.raises(ValueError):
+        asr.definition(identity)
     before = (job / 'job.json').read_bytes(), source.read_bytes()
     target = tmp_path / 'rejected-backup'
     with pytest.raises(ValueError):
