@@ -1,4 +1,4 @@
-name: RES-11 exact numeric Unicode source qualification
+name: RES-11 exact semantic window Unicode source qualification
 on:
   pull_request:
     branches: [resonance/cloud-handoff]
@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 22f845f6c89efcfa201a2cdd46fb91de751a0738
+          ref: 2175a37a4990601dc44897265c3dd370d0199e5f
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res11-interchange-results
-          test "$(git rev-parse HEAD)" = "22f845f6c89efcfa201a2cdd46fb91de751a0738"
+          test "$(git rev-parse HEAD)" = "2175a37a4990601dc44897265c3dd370d0199e5f"
           git rev-parse HEAD | tee res11-interchange-results/commit.txt
           git rev-parse HEAD^{tree} | tee res11-interchange-results/tree.txt
           python - <<'PY'
@@ -67,21 +67,21 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res11-interchange-results/dependencies.json
-      - name: Complete actual numeric diagnostic and Unicode regressions
+      - name: Complete actual semantic-window join-control regressions
         run: |
           set -euo pipefail
-          test "$(git hash-object src/carr_library/search/semantic_numeric.py)" = "22ba1076faf16e3dcdbad8f81784ada0e04f5eca"
-          test "$(git hash-object tests/search/test_semantic_numeric.py)" = "8db1923d682bcfbd38849e8b508c672489b2f119"
-          python -m pytest -ra -q tests/search/test_semantic_numeric.py --junitxml=res11-interchange-results/numeric.xml 2>&1 | tee res11-interchange-results/numeric.txt
+          test "$(git hash-object src/carr_library/search/semantic_windows.py)" = "9584d79699732a1052c9626892c3b0ed1b3901cd"
+          test "$(git hash-object tests/search/test_res11_window_join_controls.py)" = "f84925b20da5da071bb1e5b4430e09f228b84131"
+          python -m pytest -ra -q tests/search/test_res11_window_join_controls.py --junitxml=res11-interchange-results/windows.xml 2>&1 | tee res11-interchange-results/windows.txt
           python - <<'PY'
           import xml.etree.ElementTree as ET
-          cases = list(ET.parse('res11-interchange-results/numeric.xml').getroot().iter('testcase'))
+          cases = list(ET.parse('res11-interchange-results/windows.xml').getroot().iter('testcase'))
           names = [c.get('name', '') for c in cases]
-          assert len(names) == len(set(names)) == 65
-          assert sum(n.startswith('test_reject_number_attached_by_joiner[') for n in names) == 12
-          assert sum(n.startswith('test_preserve_number_with_whitespace[') for n in names) == 4
+          assert len(names) == len(set(names)) == 25
+          assert sum(n.startswith('test_join_control_does_not_become_window_edge[') for n in names) == 18
+          assert sum(n.startswith('test_no_safe_cut_reports_capacity_instead_of_breaking_joiner[') for n in names) == 3
           assert not any(c.find(t) is not None for c in cases for t in ('failure', 'error', 'skipped'))
-          print('65 actual numeric source cases PASS, including exactly 16 new cases; 0 failures/skips.')
+          print('25 actual source cases PASS, 0 failures/skips.')
           PY
       - name: Acquire and seal the exact approved MiniLM bundle before offline checks
         run: |
@@ -90,12 +90,12 @@ jobs:
           import json, os, pathlib, runpy, shutil
           from huggingface_hub import hf_hub_download
           helper = runpy.run_path('packaging/model_bundle.py')
-          target = pathlib.Path(os.environ['RUNNER_TEMP']) / 'res11-numeric-minilm'
+          target = pathlib.Path(os.environ['RUNNER_TEMP']) / 'res11-window-minilm'
           target.mkdir(parents=True, exist_ok=False)
-          manifest = target.parent / 'res11-numeric-model-manifest.json'
+          manifest = target.parent / 'res11-window-model-manifest.json'
           for name in sorted(helper['FILES']):
               source = hf_hub_download(helper['REPO'], name, revision=helper['REVISION'],
-                                       cache_dir=target.parent / 'res11-numeric-cache', token=False)
+                                       cache_dir=target.parent / 'res11-window-cache', token=False)
               shutil.copyfile(source, target / name)
           proof = helper['seal'](target)
           with manifest.open('x', encoding='utf-8') as stream:
@@ -127,7 +127,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res11-interchange-${{ matrix.os }}-22f845f6c89efcfa201a2cdd46fb91de751a0738
+          name: res11-interchange-${{ matrix.os }}-2175a37a4990601dc44897265c3dd370d0199e5f
           path: carr-library/res11-interchange-results/
           if-no-files-found: error
           retention-days: 7
