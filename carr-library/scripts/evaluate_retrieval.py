@@ -187,10 +187,13 @@ def source_summary(rows):
             'cases_with_hits': sum(r['source_verified_hits'] > 0 for r in rows)}
 
 
-def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None, minimum_prominence=None):
+def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None, minimum_prominence=None,
+             diagnostic_numeric_evidence=False):
     _validate_k(k)
     if type(thematic_only) is not bool or thematic_only != (model_dir is None):
         raise ValueError('Choose exactly one evaluation mode: local model or thematic only.')
+    if type(diagnostic_numeric_evidence) is not bool or (diagnostic_numeric_evidence and thematic_only):
+        raise ValueError('Diagnostic numeric evidence requires a local model.')
     if minimum_similarity is not None and (thematic_only
             or type(minimum_similarity) not in (int, float)
             or not 0 <= minimum_similarity <= 1):
@@ -221,8 +224,8 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         from carr_library import semantic, semantic_cache
         from carr_library.search import semantic_windows
         cases['semantic'] = []
-        from carr_library.search import semantic_prominence
-        modules.extend((semantic, semantic_cache, semantic_windows, semantic_prominence))
+        from carr_library.search import semantic_prominence, semantic_numeric
+        modules.extend((semantic, semantic_cache, semantic_windows, semantic_prominence, semantic_numeric))
     # Actual production app; no synthetic ranker or alternate BM25.
     # An explicit thematic-only run never imports or constructs a model here.
     blocked = AssertionError('Network is forbidden during evaluation.')
@@ -238,6 +241,8 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                       else semantic.OfflineSemanticRanker(model_dir, minimum_similarity=minimum_similarity))
             if minimum_prominence is not None:
                 ranker.minimum_prominence = minimum_prominence
+            if diagnostic_numeric_evidence:
+                ranker.diagnostic_numeric_evidence = True
             load_ms = (perf_counter() - started) * 1000
         app = application.LibraryApp(Path(tmp) / 'library', semantic_ranker=ranker)
         workspace = app.create_workspace('Retrieval evaluation')
@@ -325,6 +330,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                                 'gpu_qualification': 'NOT_RUN', 'threads': None if thematic_only else 2,
                                 'minimum_similarity': None if ranker is None else ranker.minimum_similarity,
                                 'diagnostic_threshold_override': minimum_similarity is not None,
+                                'diagnostic_numeric_evidence': diagnostic_numeric_evidence,
                                 'minimum_prominence': None if ranker is None else getattr(ranker, 'minimum_prominence', None)},
             'source_checks': 'NOT_RUN' if thematic_only else source_status,
             'executed_source_checks': source_status, 'source_evidence': source_evidence,
@@ -350,7 +356,11 @@ def main():
                         help='Diagnostic model threshold only; never changes the application default')
     parser.add_argument('--minimum-prominence', type=float,
                         help='Diagnostic query prominence only (0 to 2); never changes the application default')
+    parser.add_argument('--diagnostic-numeric-evidence', action='store_true',
+                        help='Opt-in literal numeric reranking; never changes the application default')
     args = parser.parse_args()
+    if args.diagnostic_numeric_evidence and args.thematic_only:
+        parser.error('--diagnostic-numeric-evidence requires --model-dir')
     if args.minimum_similarity is not None and (args.thematic_only
             or not math.isfinite(args.minimum_similarity) or not 0 <= args.minimum_similarity <= 1):
         parser.error('--minimum-similarity requires --model-dir and a finite number from 0 to 1')
@@ -361,7 +371,8 @@ def main():
     with args.fixture.open('rb') as stream:
         raw = stream.read(1024 * 1024 + 1)
     print(json.dumps(evaluate(raw, args.model_dir, args.k, thematic_only=args.thematic_only,
-                              minimum_similarity=args.minimum_similarity, **diagnostic),
+                              minimum_similarity=args.minimum_similarity,
+                              diagnostic_numeric_evidence=args.diagnostic_numeric_evidence, **diagnostic),
                      ensure_ascii=False, allow_nan=False))
 
 
