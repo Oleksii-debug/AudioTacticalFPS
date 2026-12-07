@@ -61,6 +61,37 @@ class ReceiptBindingTests(unittest.TestCase):
         receipt["render_capture"]["endpoint"]["endpoint_id"] = "other"
         self.assertEqual(observed, ENDPOINT)
 
+    def test_explicit_speakers_receipt_retains_exact_seventh_field_and_detaches(self):
+        receipt = selected_receipt()
+        receipt["render_capture"]["endpoint"]["form_factor"] = 1
+        reader.validate_runtime_receipt(receipt)
+        observed = binding.receipt_endpoint(receipt)
+        self.assertEqual(observed, {**ENDPOINT, "form_factor": 1})
+        receipt["render_capture"]["endpoint"]["form_factor"] = 2
+        receipt["render_capture"]["endpoint"]["endpoint_id"] = "other"
+        self.assertEqual(observed, {**ENDPOINT, "form_factor": 1})
+
+    def test_explicit_receipt_rejects_non_speakers_untyped_or_extra_selection_metadata(self):
+        for factor in (None, True, False, 0, 2, 10, 11, -1, 1.0, "1", [], {}):
+            receipt = selected_receipt()
+            receipt["render_capture"]["endpoint"]["form_factor"] = factor
+            with self.subTest(form_factor=factor), self.assertRaises(AssertionError):
+                binding.receipt_endpoint(receipt)
+        for extra in ("friendly_name", "requested_form_factor"):
+            receipt = selected_receipt()
+            receipt["render_capture"]["endpoint"].update(form_factor=1, **{extra: "Speakers"})
+            with self.subTest(extra=extra), self.assertRaises(AssertionError):
+                binding.receipt_endpoint(receipt)
+
+    def test_speakers_metadata_never_replaces_any_required_topology_field(self):
+        for field in ENDPOINT:
+            receipt = selected_receipt()
+            row = receipt["render_capture"]["endpoint"]
+            row["form_factor"] = 1
+            del row[field]
+            with self.subTest(missing=field), self.assertRaises(AssertionError):
+                binding.receipt_endpoint(receipt)
+
     def test_present_partial_unknown_or_untyped_selection_cannot_fall_back(self):
         for value in (None, False, {}, "wasapi", {"backend": "wasapi-loopback"},
                       {**selected_receipt()["render_capture"], "schema": True},
@@ -127,7 +158,7 @@ class ProfileBindingTests(unittest.TestCase):
             portable.mkdir()
             (portable / "nvda.exe").write_bytes(b"unexecuted profile fixture")
             with patch.object(research.subprocess, "run", return_value=SimpleNamespace(returncode=1)), \
-                 patch.object(research.subprocess, "Popen") as launch:
+                 patch('carr_library.audio.capture_process.start_owned_process') as launch:
                 for index, value in enumerate(values):
                     with self.subTest(value=value):
                         with self.assertRaisesRegex(AssertionError, "ConfigObj interpolation token"):
@@ -169,7 +200,7 @@ class ProfileBindingTests(unittest.TestCase):
             portable.mkdir()
             (portable / "nvda.exe").write_bytes(b"unexecuted profile fixture")
             with patch.object(research.subprocess, "run", return_value=SimpleNamespace(returncode=1)), \
-                 patch.object(research.subprocess, "Popen", side_effect=LaunchBlocked):
+                 patch('carr_library.audio.capture_process.start_owned_process', side_effect=LaunchBlocked):
                 with self.assertRaises(LaunchBlocked):
                     research.start_nvda(portable, root / "profile", root / "nvda.log", "espeak",
                                         output_device=ENDPOINT["endpoint_id"])
@@ -273,6 +304,113 @@ class CaptureBindingTests(unittest.TestCase):
         self.assertEqual(evidence["physical_hearing"], "NOT_RUN")
         self.assertEqual(evidence["speaker_or_process_identity"], "NOT_ESTABLISHED")
 
+    def test_explicit_speakers_selector_is_passed_to_both_observations_of_shared_adapter(self):
+        speaker = {**ENDPOINT, "form_factor": 1}
+        line = {**ENDPOINT, "endpoint_id": "opaque/line", "form_factor": 2}
+        self.rows.side_effect = lambda: [dict(line), dict(speaker)]
+        self.topology.select_endpoint = Mock(wraps=endpoints.select_endpoint)
+        capture = binding.OwnedWasapiCapture(dict(speaker), self.path)
+        with capture:
+            pass
+        self.assertEqual(self.rows.call_count, 2)
+        self.assertEqual(self.topology.select_endpoint.call_count, 2)
+        for call in self.topology.select_endpoint.call_args_list:
+            self.assertEqual(call.args, ([line, speaker], ENDPOINT["adapter_instance_id"]))
+            self.assertEqual(call.kwargs, {"form_factor": 1})
+        self.assertEqual(self.calls[0][1], ENDPOINT["endpoint_id"])
+        evidence = capture.evidence()
+        self.assertEqual((evidence["status"], evidence["binding_status"]), ("PASS", "PASS"))
+        self.assertEqual(evidence["selected_endpoint"], speaker)
+        self.assertEqual(evidence["binding_before"], speaker)
+        self.assertEqual(evidence["binding_after"], speaker)
+        self.assertEqual(evidence["physical_hearing"], "NOT_RUN")
+        self.assertEqual(evidence["speaker_or_process_identity"], "NOT_ESTABLISHED")
+
+    def test_legacy_receipt_accepts_new_native_field_only_for_unambiguous_adapter(self):
+        speaker = {**ENDPOINT, "form_factor": 1}
+        self.rows.side_effect = lambda: [dict(speaker)]
+        self.topology.select_endpoint = Mock(wraps=endpoints.select_endpoint)
+        capture = binding.OwnedWasapiCapture(dict(ENDPOINT), self.path)
+        with capture:
+            pass
+        self.assertEqual(self.rows.call_count, 2)
+        for call in self.topology.select_endpoint.call_args_list:
+            self.assertEqual(call.kwargs, {})
+        self.assertEqual(capture.evidence()["binding_before"], ENDPOINT)
+        self.assertEqual(capture.evidence()["binding_after"], ENDPOINT)
+        self.calls.clear()
+        self.path.unlink()
+        self.rows.side_effect = lambda: [dict(speaker), {**speaker, "endpoint_id": "opaque/line", "form_factor": 2}]
+        ambiguous = binding.OwnedWasapiCapture(dict(ENDPOINT), self.path)
+        with self.assertRaisesRegex(endpoints.InventoryError, "found 2"):
+            ambiguous.__enter__()
+        self.assertFalse(self.calls)
+        self.assertFalse(self.path.exists())
+        self.assertEqual(ambiguous.evidence()["status"], "FAIL")
+
+    def test_invalid_speakers_receipt_is_rejected_before_loading_native_helpers(self):
+        for factor in (None, True, 2, 1.0, "1"):
+            with self.subTest(form_factor=factor), patch.object(binding, "_load_script") as loader:
+                with self.assertRaises(AssertionError):
+                    binding.OwnedWasapiCapture({**ENDPOINT, "form_factor": factor}, self.path)
+                loader.assert_not_called()
+        self.assertFalse(self.calls)
+        self.assertFalse(self.path.exists())
+
+    def test_explicit_speakers_capture_refuses_changed_or_ambiguous_metadata_before_open(self):
+        speaker = {**ENDPOINT, "form_factor": 1}
+        line = {**speaker, "endpoint_id": "opaque/line", "form_factor": 2}
+        invalid_rows = ([{**speaker, "form_factor": 2}, line],
+                        [{**speaker, "form_factor": True}, line],
+                        [dict(ENDPOINT), line],
+                        [speaker, {**line, "form_factor": 1}],
+                        [{**speaker, "adapter_device_id": "changed topology"}, line])
+        for rows in invalid_rows:
+            self.rows.side_effect = lambda rows=rows: deepcopy(rows)
+            capture = binding.OwnedWasapiCapture(speaker, self.path)
+            with self.subTest(rows=rows), self.assertRaises((AssertionError, endpoints.InventoryError)):
+                capture.__enter__()
+            self.assertFalse(self.calls)
+            self.assertFalse(self.path.exists())
+            self.assertEqual(capture.evidence()["status"], "FAIL")
+
+    def test_form_factor_change_after_capture_retains_audio_and_fails_binding(self):
+        speaker = {**ENDPOINT, "form_factor": 1}
+        line = {**speaker, "endpoint_id": "opaque/line", "form_factor": 2}
+        invalid_rows = ([{**speaker, "form_factor": 2}, line],
+                        [{**speaker, "form_factor": True}, line],
+                        [dict(ENDPOINT), line],
+                        [speaker, {**line, "form_factor": 1}],
+                        [{**speaker, "adapter_device_id": "changed topology"}, line])
+        for rows in invalid_rows:
+            self.rows.side_effect = [[dict(speaker), dict(line)], deepcopy(rows)]
+            before = self.rows.call_count
+            capture = binding.OwnedWasapiCapture(speaker, self.path)
+            with self.subTest(rows=rows), self.assertRaises((AssertionError, endpoints.InventoryError)), capture:
+                pass
+            self.assertEqual(self.rows.call_count - before, 2)
+            evidence = capture.evidence()
+            self.assertEqual((evidence["status"], evidence["binding_status"]), ("FAIL", "FAIL"))
+            self.assertEqual(evidence["binding_before"], speaker)
+            self.assertIsNone(evidence["binding_after"])
+            self.assertEqual(evidence["packets"], self.result["packets"])
+            self.assertEqual(evidence["wav_sha256"], self.result["wav_sha256"])
+            self.assertEqual(sha256(self.path.read_bytes()).hexdigest(), self.result["wav_sha256"])
+            self.assertTrue(any(event[0] == "closed" for event in self.calls))
+
+    def test_receipt_mutation_cannot_retarget_recorded_speakers_capture(self):
+        speaker = {**ENDPOINT, "form_factor": 1}
+        expected = dict(speaker)
+        self.rows.side_effect = lambda: [dict(expected)]
+        capture = binding.OwnedWasapiCapture(speaker, self.path)
+        speaker.update(form_factor=2, endpoint_id="opaque/retargeted")
+        with capture:
+            pass
+        self.assertEqual(capture.evidence()["selected_endpoint"], expected)
+        self.assertEqual(capture.evidence()["binding_before"], expected)
+        self.assertEqual(capture.evidence()["binding_after"], expected)
+        self.assertEqual(self.calls[0][1], ENDPOINT["endpoint_id"])
+
     def test_changed_topology_before_capture_never_opens_audio_or_falls_back(self):
         self.rows.side_effect = lambda: [{**ENDPOINT, "adapter_device_id": "changed-native-node"}]
         capture = binding.OwnedWasapiCapture(dict(ENDPOINT), self.path)
@@ -369,14 +507,16 @@ class ReaderCleanupTests(unittest.TestCase):
             events.write_text("synthetic transcript\n", encoding="utf-8")
             report = {"checks": []}
             with patch.object(reader, "shutdown_owned_nvda", side_effect=RuntimeError("shutdown failed")), \
+                 patch('carr_library.audio.capture_process.stop_owned_process') as stop, \
                  patch.object(reader.shutil, "copyfile", side_effect=OSError("copy failed")), \
                  patch.dict(os.environ, {"APPDATA": "temporary", "LOCALAPPDATA": "temporary"}):
                 reader.finish_owned_reader(process, object(), events, report, root,
                     {"APPDATA": "original", "LOCALAPPDATA": None}, first)
                 self.assertEqual(os.environ["APPDATA"], "original")
                 self.assertNotIn("LOCALAPPDATA", os.environ)
-            process.terminate.assert_called_once()
-            process.wait.assert_called_once_with(timeout=10)
+            stop.assert_called_once_with(process)
+            process.terminate.assert_not_called()
+            process.wait.assert_not_called()
             self.assertIn("shutdown failed", " ".join(first.__notes__))
             self.assertIn("copy failed", " ".join(first.__notes__))
 
@@ -384,11 +524,13 @@ class ReaderCleanupTests(unittest.TestCase):
         first = RuntimeError("first shutdown failure")
         process = SimpleNamespace(poll=Mock(return_value=0))
         with TemporaryDirectory() as temporary, \
+             patch('carr_library.audio.capture_process.stop_owned_process') as stop, \
              patch.object(reader, "shutdown_owned_nvda", side_effect=first):
             root = Path(temporary)
             with self.assertRaises(RuntimeError) as raised:
                 reader.finish_owned_reader(process, object(), root / "absent", {"checks": []}, root, {})
         self.assertIs(raised.exception, first)
+        stop.assert_called_once_with(process)
 
 
 if __name__ == "__main__":
