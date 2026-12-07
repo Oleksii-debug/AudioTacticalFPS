@@ -179,6 +179,29 @@ def main():
         assert sha(assets / 'take-a.wav') != sha(assets / 'take-b.wav')
         prep_calls = len(registry.calls)
         assert prep_calls == 3
+        report['stage_evidence'] = []
+        previous_render_calls = 0
+
+        def record_stage(name, expected_calls, no_reuse_calls, result=None, timeline=None):
+            nonlocal previous_render_calls
+            total = len(registry.calls) - prep_calls
+            observed = total - previous_render_calls
+            assert observed == expected_calls, (name, observed, expected_calls)
+            assert 0 <= observed <= no_reuse_calls
+            snapshot = []
+            if timeline is not None:
+                for event in line_events(timeline):
+                    snapshot.append({key: event[key] for key in ('event_id', 'sha256', 'frames')}
+                                    | {'selected_take': event.get('selected_take')})
+                assert len(snapshot) == len(fixture_lines)
+                assert len({row['event_id'] for row in snapshot}) == len(snapshot)
+            report['stage_evidence'].append({
+                'stage': name, 'observed_new_calls': observed,
+                'hypothetical_no_reuse_calls': no_reuse_calls,
+                'run_key': result['run_key'] if result is not None else None,
+                'line_events': snapshot,
+            })
+            previous_render_calls = total
         phase('real_public_clip_and_alternate_takes', calls=prep_calls,
               asset_sha256={p.name: sha(p) for p in sorted(assets.glob('*.wav'))})
 
@@ -239,6 +262,7 @@ def main():
         assert first_calls == 12, first_calls
         assert json.loads((audio / 'render-journal.json').read_text(encoding='utf-8'))['state'] == 'cancelled'
         assert not list((audio / 'renders').glob('*/complete.json'))
+        record_stage('cancel', first_calls, first_calls)
         phase('actual_speech_cancel_after_two_chapters', synthesis_calls=first_calls)
 
         studio = controller().open(saved)
@@ -283,6 +307,7 @@ def main():
         result = studio.render()
         before, _ = verify(result)
         assert len(registry.calls) - prep_calls == len(expected)
+        record_stage('resume', len(expected) - first_calls, len(expected), result, before)
         phase('resume_real_episode', new_synthesis_calls=len(expected) - first_calls,
               avoided_calls=first_calls, frames=result['frames'], seconds=result['frames'] / RATE)
         minimum_seconds = 180 if args.fixture == 'extended' else 60
@@ -303,6 +328,7 @@ def main():
         after, _ = verify(edited)
         changed_only(before, after)
         assert len(registry.calls) - prep_calls == len(expected) + 1
+        record_stage('text_edit', 1, len(expected), edited, after)
         phase('one_text_edit', new_synthesis_calls=1, unchanged_lines=len(expected) - 1)
 
         def take(name):
@@ -316,6 +342,7 @@ def main():
             timeline, folder = verify(result)
             assert line_events(timeline)[EDIT_INDEX]['selected_take'] == {
                 'asset': name, 'source_sha256': sha(assets / name)}
+            record_stage(name, 0, len(expected) - 1, result, timeline)
             return result, timeline, folder
 
         _, selected, _ = take('take-a.wav')
@@ -328,6 +355,9 @@ def main():
 
         again = studio.render()
         assert again['run_key'] == final['run_key'] and len(registry.calls) - prep_calls == len(expected) + 1
+        replayed, _ = verify(again)
+        assert line_events(replayed) == line_events(replaced)
+        record_stage('replay', 0, len(expected) - 1, again, replayed)
         line = replaced['lines'][EDIT_INDEX]
         service = studio._publication_service(bind_plan=True)
         master, start, end = service.review_line_playback(final['run_key'], line['event_id'])
@@ -374,8 +404,24 @@ def main():
             assert sha(delivery / row['name']) == row['sha256']
         assert not audio.exists() and len(registry.calls) - prep_calls == len(expected) + 1
         assert manifest.verify(require_complete=True) == report['runtime_inventory']
+        record_stage('restore', 0, len(expected) - 1, restored_result, restored_timeline)
         phase('independent_restore_without_resynthesis', new_synthesis_calls=0,
               files=restored['files'], bytes=restored['bytes'])
+        stages = report['stage_evidence']
+        assert [row['stage'] for row in stages] == [
+            'cancel', 'resume', 'text_edit', 'take-a.wav', 'take-b.wav', 'replay', 'restore']
+        observed = sum(row['observed_new_calls'] for row in stages)
+        assert observed == len(registry.calls) - prep_calls == len(expected) + 1
+        no_reuse = sum(row['hypothetical_no_reuse_calls'] for row in stages)
+        report['cache_accounting'] = {
+            'observed_render_calls': observed,
+            'hypothetical_no_reuse_calls': no_reuse,
+            'hypothetical_avoided_calls': no_reuse - observed,
+            'assumptions': ('Same stop boundary; disable both per-line and completed-render reuse; '
+                            'retain imported takes without synthesizing those lines; '
+                            'exclude the three separately counted preparation calls. '
+                            'Counterfactual only, not a second measured execution.'),
+        }
         report.update(status='PASS', frames=final['frames'], sample_rate=RATE,
                       duration_seconds=final['frames'] / RATE, chapters=len(chapters),
                       lines=len(expected), render_synthesis_calls=len(expected) + 1,
