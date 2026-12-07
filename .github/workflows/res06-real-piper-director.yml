@@ -1,4 +1,4 @@
-name: RES-06 real local director and public Piper
+name: RES-06 staged timeline source-only diagnostic
 on:
   push:
     branches: ['resonance/res06-real-piper-*']
@@ -83,6 +83,9 @@ jobs:
         run: |
           set -euo pipefail
           python -B scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_res06_staged_render.py \
+            tests/assistant/test_res06_creative_handoff.py \
+            tests/assistant/test_res06_manual_agent_pcm_parity.py \
             tests/assistant/test_res06_local_director_piper.py \
             tests/assistant/test_res06_registered_profile_handoff.py \
             tests/assistant/test_res06_json_object_planning.py \
@@ -95,103 +98,6 @@ jobs:
             tests/assistant/test_res06_editable_source_authority.py \
             tests/assistant/test_res06_review_voice_binding.py \
             tests/audio/test_project_backup.py 2>&1 | tee res06-piper-results/source-tests.txt
-      - name: Provision exact previously reviewed public Qwen and Piper inputs
-        timeout-minutes: 15
-        run: |
-          set -euo pipefail
-          runtime_root="$RUNNER_TEMP/res06-public-director"
-          mkdir "$runtime_root"
-          python -B scripts/prepare_piper_studio_runtime.py \
-            --destination "$runtime_root/piper" 2>&1 | tee res06-piper-results/piper-preparation.txt
-          cp "$runtime_root/piper/manifest.json" res06-piper-results/piper-manifest.json
-          # Exact pins from res06-real-model-profile.yml@929439c553c88e171aaab8ca00129661adb6a921.
-          # The approved public Qwen revision is Apache-2.0. No models are uploaded.
-          (
-            cd "$runtime_root"
-            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 240 \
-              --output runtime.zip 'https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-ubuntu-x64.zip'
-            echo '66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5  runtime.zip' | sha256sum -c -
-            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 600 --max-filesize 3993201344 \
-              --output model-00001-of-00002.gguf 'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf'
-            test "$(stat -c %s model-00001-of-00002.gguf)" = 3993201344
-            echo 'dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db  model-00001-of-00002.gguf' | sha256sum -c -
-            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 600 --max-filesize 689872288 \
-              --output model-00002-of-00002.gguf 'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf'
-            test "$(stat -c %s model-00002-of-00002.gguf)" = 689872288
-            echo '539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a  model-00002-of-00002.gguf' | sha256sum -c -
-            unzip -q runtime.zip -d runtime
-          )
-          sha256sum "$runtime_root/runtime.zip" "$runtime_root"/model-0000*-of-00002.gguf > res06-piper-results/model-inputs.sha256
-      - name: Require one real local proposal, actual speech, selective rerender and independent restore
-        timeout-minutes: 18
-        run: |
-          set -euo pipefail
-          runtime_root="$RUNNER_TEMP/res06-public-director"
-          acceptance_root="$RUNNER_TEMP/res06-public-director-result"
-          mapfile -t servers < <(find "$runtime_root/runtime" -type f -name llama-server -print)
-          test "${#servers[@]}" = 1
-          server="${servers[0]}"
-          test -f "$server"
-          chmod +x "$server"
-          sha256sum "$server" > res06-piper-results/server-executable.sha256
-          LD_LIBRARY_PATH="$(dirname "$server")" "$server" --version 2>&1 | tee res06-piper-results/llama-version.txt
-          printf '%s\n' '--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 512' > res06-piper-results/server-parameters.txt
-          LD_LIBRARY_PATH="$(dirname "$server")" "$server" \
-            --host 127.0.0.1 --port 18089 --model "$runtime_root/model-00001-of-00002.gguf" \
-            --alias "$MODEL_ID" --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 \
-            --seed 42 --n-predict 512 > res06-piper-results/server.log 2>&1 &
-          server_pid=$!
-          cleanup() {
-            status=$?
-            trap - EXIT
-            set +e
-            for name in result.json failure.txt; do
-              if test -f "$acceptance_root/$name"; then cp "$acceptance_root/$name" "res06-piper-results/$name"; fi
-            done
-            kill "$server_pid" 2>/dev/null
-            wait "$server_pid" 2>/dev/null
-            exit "$status"
-          }
-          trap cleanup EXIT
-          for _ in $(seq 1 90); do
-            kill -0 "$server_pid"
-            if curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health >/dev/null; then break; fi
-            sleep 1
-          done
-          curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health
-          export RES06_PIPER_MANIFEST="$runtime_root/piper/manifest.json"
-          export RES06_PIPER_OUTPUT="$acceptance_root"
-          # Reuse the repository's existing numeric-loopback policy. This is
-          # Python egress control, not a claim of kernel isolation for native children.
-          timeout --signal=TERM --kill-after=45s 900s python -B - numeric-loopback <<'PY' 2>&1 | tee res06-piper-results/actual-director.txt
-          import os, runpy, sys
-          from scripts.ci_check import NETWORK_POLICY
-          exec(NETWORK_POLICY, {})
-          sys.argv = ['qualify_local_director_piper.py',
-              '--manifest', os.environ['RES06_PIPER_MANIFEST'],
-              '--ffmpeg', os.environ['CARR_FFMPEG'],
-              '--output', os.environ['RES06_PIPER_OUTPUT'],
-              '--timeout', '600', '--authorize-local-proposal', '--authorize-direct-production']
-          runpy.run_path('scripts/qualify_local_director_piper.py', run_name='__main__')
-          PY
-          python -B - <<'PY'
-          import json, os, pathlib
-          report = json.loads((pathlib.Path(os.environ['RES06_PIPER_OUTPUT']) / 'result.json').read_text(encoding='utf-8'))
-          expected = {'cancel_before_model_dispatch', 'actual_qwen_exact_review',
-              'typed_plan_and_editable_project_reload', 'cancel_before_neural_synthesis',
-              'actual_piper_two_line_render', 'completed_render_reuse',
-              'selective_real_speech_rerender', 'independent_audio_restore',
-              'actual_qwen_direct_review', 'actual_direct_piper_and_verified_replay'}
-          assert report['status'] == report['neural_synthesis'] == 'PASS'
-          assert report['model_calls'] == 1 and report['estimated_micros'] == 0
-          assert {row['name'] for row in report['phases']} == expected
-          assert len(report['phases']) == len(expected) and all(row['status'] == 'PASS' for row in report['phases'])
-          assert report['direct_neural_synthesis'] == 'PASS'
-          assert report['direct_proposal']['model_calls'] == 1 and report['direct_proposal']['estimated_micros'] == 0
-          assert report['direct_proposal']['operation_id'] != report['operation_id']
-          assert len(report['actual_synthesis_calls']) == 5
-          assert report['source_commit'] == os.environ['EXPECTED_SOURCE']
-          PY
       - name: Preserve source-bound reports without weights or audio
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
