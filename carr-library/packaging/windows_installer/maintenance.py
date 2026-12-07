@@ -41,6 +41,11 @@ LEGACY_MAINTENANCE = tuple(name for name in MAINTENANCE if name != 'managed_inst
 
 
 def _module(name, path):
+    # The independent managed-update host supplies its captured authority
+    # before executing this module. The standalone Inno route is unchanged.
+    loader = globals().get('_reviewed_nested_loader')
+    if loader is not None:
+        return loader(name, path)
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -77,6 +82,9 @@ def _process_api():
     before the offline environment has been created.
     """
     directory = process_source.parent
+    reviewed_loader = globals().get('_reviewed_process_loader')
+    if reviewed_loader is not None:
+        return reviewed_loader(directory)
     for name in PROCESS_HELPERS:
         plain(directory / name)
     identity = hashlib.sha256(str(directory).encode('utf-8')).hexdigest()[:24]
