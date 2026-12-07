@@ -741,8 +741,13 @@ def restore_upgrade(root, *, proof_file, proof_sha256, owner, restore_wrapper):
         write(root / MARKER, read(previous / MARKER, 8192))
 
 
+class _PrivateSetupParser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, 'Invalid setup arguments. Use --help for the supported options.\n')
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = _PrivateSetupParser(prog='resonance-setup', description=__doc__)
     parser.add_argument('operation', choices=('preflight', 'check', 'install', 'uninstall', 'upgrade-check', 'upgrade'))
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--bundle-sha256', required=True)
@@ -802,10 +807,13 @@ _CLI_PUBLIC_DIAGNOSTICS = frozenset((
 ))
 
 
-def _cli():
+def _cli(argv=None):
     """Publish only fixed diagnostics; underlying exceptions stay local to the operation."""
     try:
-        return main()
+        return main(argv)
+    except KeyboardInterrupt:
+        print('Resonance setup: Operation interrupted.', file=sys.stderr)
+        return 130
     except Exception as error:
         if (type(error) in (ValueError, RuntimeError) and len(error.args) == 1
                 and type(error.args[0]) is str and error.args[0] in _CLI_PUBLIC_DIAGNOSTICS):
