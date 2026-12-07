@@ -57,7 +57,11 @@ def _groups(query):
     # with a separator. Preserve the boundaries of adjacent unquoted
     # concepts before both the upstream parser and the colon-token adapter.
     # Otherwise railway"industrial history"archive becomes railwayarchive.
-    normalized = re.sub(r'"([^"]+)"', r' "\1" ', normalized)
+    # Consume paired empty quotes too; otherwise the next opening quote
+    # can be mistaken for their closing quote and a real phrase is lost.
+    normalized = re.sub(r'"([^"]*)"',
+                        lambda m: ' "' + m.group(1) + '" ' if m.group(1).strip() else ' ',
+                        normalized)
     terms = extract_query_terms(normalized)
     # The reused parser recognizes content:/filename: fields and drops every
     # other colon token. In this plain-language adapter a time (10:30), ratio
