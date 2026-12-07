@@ -1,0 +1,88 @@
+name: RES-13 pinned portable Liblouis (do not merge)
+on:
+  push:
+    branches: [res13/ci-braille-portable-977b035]
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: 'utf-8'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Source dependencies only
+        run: |
+          python -m pip install pytest==9.0.2 pypdf==7.1.1 pypdfium2==5.13.0 python-docx==1.2.0 platformdirs==4.10.0 filelock==3.29.0 Pillow==13.0.0 defusedxml==0.7.1 bibtexparser==2.1.0 pylatexenc==2.11 quickjs-ng==0.18.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare only the pinned official portable runtime on a disposable runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not $IsWindows -or $env:GITHUB_ACTIONS -cne 'true' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted' -or $env:RUNNER_OS -cne 'Windows') { throw 'Disposable hosted Windows required' }
+          function Assert-NoNvda {
+            if (@(Get-CimInstance Win32_Process -Filter "Name = 'nvda.exe' OR Name = 'nvda_noUIAccess.exe' OR Name = 'nvda_slave.exe'").Count -ne 0) { throw 'Refusing to replace existing NVDA' }
+          }
+          Assert-NoNvda
+          $pin = Get-Content -Raw scripts/nvda-runtime.json | ConvertFrom-Json
+          if ($pin.version -cne '2026.3.2' -or $pin.sha256 -cne 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e') { throw 'Unexpected pinned manifest' }
+          $work = Join-Path $env:RUNNER_TEMP ("res13-braille-" + $env:GITHUB_RUN_ID + "-" + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $work) { throw 'Expected a new work folder' }
+          $null = New-Item -ItemType Directory -Path $work
+          $portable = Join-Path $work 'portable'
+          $bootstrap = Join-Path $work 'bootstrap-config'
+          $null = New-Item -ItemType Directory -Path $bootstrap
+          @'
+          [general]
+          language = en
+          showWelcomeDialogAtStartup = False
+          saveConfigurationOnExit = False
+          [update]
+          askedAllowUsageStats = True
+          autoCheck = False
+          startupNotification = False
+          allowUsageStats = False
+          '@ | Set-Content -Encoding utf8 -LiteralPath (Join-Path $bootstrap 'nvda.ini')
+          $archive = Join-Path $work 'nvda.exe'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive -TimeoutSec 120
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.bytes -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pin.sha256) { throw 'Pinned NVDA asset mismatch' }
+          Assert-NoNvda
+          $setupLog = Join-Path $work 'portable-setup.log'
+          $arguments = @('--create-portable-silent', '--minimal', '--no-sr-flag', "--portable-path=`"$portable`"", "--config-path=`"$bootstrap`"", "--log-file=`"$setupLog`"")
+          $process = Start-Process -FilePath $archive -ArgumentList $arguments -PassThru
+          if (-not $process.WaitForExit(120000)) { & taskkill.exe /PID $process.Id /T /F | Out-Null; throw 'Owned extraction timed out' }
+          if ($process.ExitCode -ne 0) { throw "Extraction failed: $($process.ExitCode)" }
+          Assert-NoNvda
+          Get-ChildItem -LiteralPath $portable -Recurse -Filter liblouis.dll | Select-Object -ExpandProperty FullName
+          "RES13_PORTABLE=$portable" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES13_EVIDENCE=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Run actual x64 DLL and exact four selected tables from source
+        run: |
+          git rev-parse HEAD
+          $expected = (git rev-parse "977b03516ba5768e53f21ab60e86b7954ea67360:carr-library/src/carr_library/reader/braille_export.py").Trim()
+          $actual = (git rev-parse "HEAD:carr-library/src/carr_library/reader/braille_export.py").Trim()
+          if ($expected -cne $actual) { throw 'Product translator differs from exact candidate' }
+          python -B -m pytest -vv -s -rs tests/reader/probe_res13_braille_runtime.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve evidence only, not NVDA binaries
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res13-portable-liblouis-evidence
+          path: |
+            ${{ env.RES13_EVIDENCE }}/liblouis-runtime.json
+            ${{ env.RES13_EVIDENCE }}/portable-setup.log
+          if-no-files-found: warn
