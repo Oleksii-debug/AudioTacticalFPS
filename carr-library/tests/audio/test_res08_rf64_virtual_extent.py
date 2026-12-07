@@ -95,5 +95,5 @@ def test_rf64_virtual_extent(monkeypatch, signature, mode):
         assert worker.check_declared_extent(reader, 'wav') is None
     assert reader.tell() == 7
     assert reader.reads[0] == (0, 48)
-    assert len(reader.reads) <= 4
+    assert len(reader.reads) <= 5  # Includes one bounded 16-byte PCM fmt prefix.
     assert all(position <= data_header for position, _ in reader.reads)
