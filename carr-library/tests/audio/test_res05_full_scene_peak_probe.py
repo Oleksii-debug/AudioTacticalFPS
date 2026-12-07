@@ -57,9 +57,12 @@ def payload(path):
 
 
 @pytest.mark.parametrize('rate', [24000, 48000, 96000])
-@pytest.mark.parametrize('positioned', [False, True])
-@pytest.mark.parametrize('hot', [False, True])
-def test_full_scene_master_peak_evidence(tmp_path, rate, positioned, hot):
+@pytest.mark.parametrize('positioned,hot,stress_clip', [
+    (False, False, False), (True, False, False),
+    (False, True, False), (True, True, False),
+    (True, False, True), (True, True, True),
+])
+def test_full_scene_master_peak_evidence(tmp_path, rate, positioned, hot, stress_clip):
     ffmpeg = resolve_ffmpeg()
     assert ffmpeg, 'Real FFmpeg required for this qualification'
     ffmpeg = Path(ffmpeg).resolve()
@@ -67,7 +70,11 @@ def test_full_scene_master_peak_evidence(tmp_path, rate, positioned, hot):
     root.mkdir()
     assets = root / 'assets'
     assets.mkdir()
-    imported = write_pcm(assets / 'reaction.wav', rate, rate // 2, 2000, 850)
+    imported = write_pcm(assets / 'reaction.wav', rate, rate // 2,
+                         30000 if stress_clip else 2000,
+                         rate / 4 if stress_clip else 850,
+                         channels=2 if stress_clip else 1,
+                         phase=math.pi / 4 if stress_clip else 0)
     original_hash = sha(imported)
     observations = []
     for mode in ('bypass', 'explicit'):
@@ -75,7 +82,10 @@ def test_full_scene_master_peak_evidence(tmp_path, rate, positioned, hot):
         if mode == 'explicit':
             script += ['[master mix=1]', '[master-effect loudness target_lufs=-18 peak_db=-1]']
         script += ['# Chapter one', '[music engine=procedural mood=calm tempo=90 gain=0.15 seed=7]']
-        if positioned:
+        if stress_clip:
+            script += ['[clip reaction.wav id=stress-a track=sfx start=0.5 gain_db=6]',
+                       '[clip reaction.wav id=stress-b track=sfx start=0.5 gain_db=6]']
+        elif positioned:
             script += ['[clip reaction.wav track=sfx start=0.5 pan=left]']
         script += ['Narrator: Synthetic test signal.', '# Chapter two', '[pause 1]']
         plan = production.parse_script('\n'.join(script))
@@ -105,7 +115,7 @@ def test_full_scene_master_peak_evidence(tmp_path, rate, positioned, hot):
         report = result.get('master_processing', {}).get('loudness_target')
         # A miss is recorded, never converted into a claimed quality pass.
         observations.append(dict(mode=mode, rate=rate, positioned=positioned, hot=hot,
-            frames=info.frames, lufs=lufs, dbtp=peak, target_report=report,
+            stress_clip=stress_clip, frames=info.frames, lufs=lufs, dbtp=peak, target_report=report,
             proposed_headroom='PASS' if peak <= -1 else 'FAIL',
             sha256=before, chapter_frames=[audio.wav_info(p).frames for p in chapters]))
     print('RES05_FULL_SCENE_PEAK ' + json.dumps(observations, ensure_ascii=False, sort_keys=True))
