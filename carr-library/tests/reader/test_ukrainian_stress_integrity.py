@@ -144,3 +144,29 @@ def test_independent_ukrainian_words_remain_eligible(dictionary, text, expected)
     assert p.returncode == 0, p.stderr
     assert json.loads(p.stdout) == expected
     assert mod.validate_stress_result(text, expected) == expected
+
+
+@pytest.mark.parametrize('mark', [
+    '\u0483', '\u0903', '\u1ab0', '\u1dc0', '\u20dd', '\ufe0f', '\U000e0100',
+])
+@pytest.mark.parametrize('template', [
+    'сло{mark}во', 'слово{mark}', '{mark}слово', 'слово{mark}-слово',
+    'слово-{mark}слово', 'a{mark}слово', 'слово{mark}a',
+])
+def test_extended_unicode_mark_preserves_complete_token(dictionary, mark, template):
+    original = template.format(mark=mark)
+    text = original + ', слово'
+    expected = original + ', сло́во'
+    # Any Ukrainian fragment of the unsupported token must remain unchanged.
+    for index, char in enumerate(original):
+        if char in mod.VOWELS:
+            proposed = original[:index+1] + mod.ACUTE + original[index+1:]
+            with pytest.raises(ValueError):
+                mod.validate_stress_result(original, proposed)
+    assert mod.validate_stress_result(text, expected) == expected
+    p = subprocess.run([sys.executable, '-I', '-S', '-B', '-X', 'utf8',
+                        '-c', mod._WORKER, str(dictionary), mod.WORD.pattern],
+                       input=json.dumps(text, ensure_ascii=False).encode(),
+                       capture_output=True, timeout=5)
+    assert p.returncode == 0, p.stderr
+    assert json.loads(p.stdout) == expected
