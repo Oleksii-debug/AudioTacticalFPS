@@ -1158,10 +1158,13 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
     source_guard = source_guard or (lambda: None)
     check_cancelled(cancelled)
     _validate_chaptered_export(plan)
+    check_cancelled(cancelled)
     source_guard()
+    check_cancelled(cancelled)
     root = checked_directory(project_dir, create=True)
     check_cancelled(cancelled)
     with project_lock(root):
+        check_cancelled(cancelled)
         if broker is None:
             return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
                                   on_status=on_status, music_manifest_resolver=music_manifest_resolver,
@@ -1172,39 +1175,57 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
             raise TypeError('Use the shared typed local resource coordinator.')
         models, devices, sounds = {}, [], {}
         for scene in plan.scenes:
+            check_cancelled(cancelled)
             cue = scene.music
             if cue is not None and cue.model_manifest is not None:
                 key = (cue.model_manifest, cue.engine)
                 if key not in models:
                     model = _production_music_manifest(root, *key,
                         resolver=music_manifest_resolver, cancelled=cancelled)
+                    check_cancelled(cancelled)
                     models[key] = model.manifest_sha256
                     if cue.engine in ('musicgen', 'ace-step'):
                         devices.append(model.settings.get('device', 'cpu'))
             for event in (*scene.events, *scene.clips):
+                check_cancelled(cancelled)
                 name = event.selected_take if isinstance(event, Line) else getattr(event, 'asset', None)
                 if name is not None and name not in sounds:
                     asset = checked_directory(root / 'assets') / name
+                    check_cancelled(cancelled)
                     regular_file(asset)
+                    check_cancelled(cancelled)
                     sounds[name] = audio.wav_info(asset).seconds
+                    check_cancelled(cancelled)
 
         def admitted_music(reference, engine_name, *, cancelled):
+            check_cancelled(cancelled)
             model = _production_music_manifest(root, reference, engine_name,
                 resolver=music_manifest_resolver, cancelled=cancelled)
+            check_cancelled(cancelled)
             if model.manifest_sha256 != models.get((reference, engine_name)):
                 raise ResourceConflict('The music profile changed after resource admission. Review and run again.')
             return model
 
+        check_cancelled(cancelled)
         request = production_request(plan, root, broker.limits,
                                      music_devices=devices, sound_seconds=sounds, cancelled=cancelled)
+        check_cancelled(cancelled)
         identity = operation_id or 'studio:' + hashlib.sha256(str(root).encode('utf-8')).hexdigest()[:32]
         on_status('Waiting for shared local resources.')
+        check_cancelled(cancelled)
         try:
             with broker.reserve(request, operation_id=identity, cancelled=cancelled, timeout=60) as lease:
+                check_cancelled(lease.cancelled)
                 # A replacement WAV can change the reservation while waiting.
                 for name, duration in sounds.items():
-                    if audio.wav_info(checked_directory(root / 'assets') / name).seconds != duration:
+                    check_cancelled(lease.cancelled)
+                    asset = checked_directory(root / 'assets') / name
+                    check_cancelled(lease.cancelled)
+                    measured = audio.wav_info(asset).seconds
+                    check_cancelled(lease.cancelled)
+                    if measured != duration:
                         raise ResourceConflict('A selected sound changed while waiting for resources.')
+                check_cancelled(lease.cancelled)
                 return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg,
                     cancelled=lease.cancelled, on_status=on_status,
                     music_manifest_resolver=admitted_music, source_guard=source_guard, pause_requested=pause_requested)
