@@ -101,3 +101,32 @@ def test_native_success_and_source_unchanged(original):
         assert len(reader.pages) == len(document) == 1
         assert opened == snapshot
     assert original.read_bytes() == before
+
+
+def test_encrypted_pdf_is_inspectable_but_not_admitted(tmp_path):
+    from pypdf import PdfWriter
+    path = tmp_path / 'Захищено.pdf'
+    writer = PdfWriter()
+    writer.add_blank_page(width=100, height=100)
+    writer.encrypt('synthetic-password')
+    with path.open('wb') as stream:
+        writer.write(stream)
+    writer.close()
+    before = path.read_bytes()
+    snapshot = pdf.inspect_pdf(path, pdf.PdfProfile())
+    assert snapshot.digest == sha256(before).hexdigest()
+    with pytest.raises(ValueError, match='Encrypted PDF'):
+        with pdf.open_pdf(path, pdf.PdfProfile()):
+            pytest.fail('Encrypted PDF admitted without a password')
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize('content', [b'not a PDF', b'%PDF-1.7\ntruncated'])
+def test_corrupt_pdf_never_reaches_parser_body(tmp_path, content):
+    from pypdf.errors import PdfReadError
+    path = tmp_path / 'Пошкоджено.pdf'
+    path.write_bytes(content)
+    with pytest.raises((ValueError, PdfReadError)):
+        with pdf.open_pdf(path, pdf.PdfProfile()):
+            pytest.fail('Corrupt PDF admitted')
+    assert path.read_bytes() == content
