@@ -6,6 +6,10 @@ From the checkout's carr-library directory:
 Windows: set PYTHONPATH=src in the shell or use the installed application.
 The fixture input is immutable bytes and has schema carr-retrieval-gold/1, documents [{id,text}], queries
 [{language,text,relevant:[document IDs]}]. Empty relevant means a negative query.
+Schema carr-retrieval-gold/2 adds explicit work and edition strings to every
+document: {id,text,work,edition}. Equal work identifiers share a real catalog
+work; edition IDs and source bytes remain independent. Work is also the title
+in this synthetic fixture. Equal edition labels are allowed.
 Use short, lawful, single-line documents and gold labels fixed before model use.
 Exact query text must be unique across all languages; language tags are grouped
 case-insensitively. Use actual search concepts, not punctuation-only queries.
@@ -54,24 +58,32 @@ def valid_text(value, maximum):
             value == value.strip() and all(c.isprintable() for c in value))
 
 
-def load_gold(raw):
+def load_gold(raw, *, with_works=False):
     if type(raw) is not bytes:
         raise ValueError('Fixture must be immutable bytes.')
     if not 0 < len(raw) <= 1024 * 1024:
         raise ValueError('Fixture must fit in 1 MiB.')
     data = json.loads(raw, object_pairs_hook=unique_object)
     if (type(data) is not dict or set(data) != {'schema', 'documents', 'queries'}
-            or data['schema'] != 'carr-retrieval-gold/1'
+            or data['schema'] not in ('carr-retrieval-gold/1', 'carr-retrieval-gold/2')
             or type(data['documents']) is not list or not 2 <= len(data['documents']) <= 100
             or type(data['queries']) is not list or not 1 <= len(data['queries']) <= 100):
         raise ValueError('Invalid bounded gold fixture schema.')
-    docs = {}
+    grouped = data['schema'] == 'carr-retrieval-gold/2'
+    fields = {'id', 'text', 'work', 'edition'} if grouped else {'id', 'text'}
+    docs, works = {}, {}
     for item in data['documents']:
-        if (type(item) is not dict or set(item) != {'id', 'text'}
+        if (type(item) is not dict or set(item) != fields
                 or type(item['id']) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', item['id'])
                 or item['id'] in docs or not valid_text(item['text'], 1000)
                 or item['text'] in docs.values()):
             raise ValueError('Invalid or duplicate gold document.')
+        if grouped:
+            if (type(item['work']) is not str
+                    or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', item['work'])
+                    or not valid_text(item['edition'], 128)):
+                raise ValueError('Invalid gold work identity or edition label.')
+            works[item['id']] = (item['work'], item['edition'])
         docs[item['id']] = item['text']
     queries = []
     seen_text = set()
@@ -90,7 +102,7 @@ def load_gold(raw):
         queries.append((item['language'].lower(), item['text'], set(item['relevant'])))
     if not any(q[2] for q in queries) or not any(not q[2] for q in queries):
         raise ValueError('Include positive and negative queries.')
-    return docs, queries
+    return (docs, queries, works) if with_works else (docs, queries)
 
 
 def _validate_k(k):
@@ -129,7 +141,7 @@ def aggregate(rows):
             'p50_ms': statistics.median(times), 'p95_ms': times[math.ceil(.95 * len(times)) - 1]}
 
 
-def verify_hit_sources(app, workspace, docs, by_edition, hits):
+def verify_hit_sources(app, workspace, docs, by_edition, hits, *, works=None):
     # Gold documents are single, unpaginated UTF-8 originals, not just strings
     # that happen to contain the returned quote. Reopen the exact reference and
     # independently bind its source, offsets, display locator and citation.
@@ -142,6 +154,7 @@ def verify_hit_sources(app, workspace, docs, by_edition, hits):
                 or type(hit.quote) is not str or not hit.quote or hit.quote not in docs[identity]):
             raise RuntimeError('Returned result failed original-source verification.')
         raw = docs[identity]
+        title, edition_label = (works or {}).get(identity, (identity, None))
         try:
             expected = Identity(workspace, hit.edition_id,
                                 sha256(raw.encode('utf-8')).hexdigest(), hit.revision)
@@ -153,8 +166,8 @@ def verify_hit_sources(app, workspace, docs, by_edition, hits):
             anchor = page.anchor
             resolve(anchor, expected, locator, raw)
             if (page.raw_text != raw or anchor.quote != hit.quote
-                    or anchor.metadata != Metadata(None, identity) or hit.title != identity
-                    or hit.author != 'Unknown author' or hit.edition != ''
+                    or anchor.metadata != Metadata(None, title, edition=edition_label) or hit.title != title
+                    or hit.author != 'Unknown author' or hit.edition != (edition_label or '')
                     or hit.page != locator.display()
                     or page.citation != format_citation(anchor) or hit.citation != page.citation):
                 raise ValueError('Reopened gold source or citation differs.')
@@ -186,7 +199,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         validate_prominence(minimum_prominence)
         if thematic_only:
             raise ValueError('Diagnostic prominence requires a model.')
-    docs, queries = load_gold(raw)
+    docs, queries, works = load_gold(raw, with_works=True)
     document_ordinals = {identity: i for i, identity in enumerate(docs, 1)}
     from carr_library.search import thematic
     # Reuse the production concept parser; a punctuation-only or otherwise
@@ -228,9 +241,11 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
             # Domain-separated fixture IDs are stable without leaking relevance labels
             # or imposing order by the fixture's title/edition numbering. Only the
             # disposable evaluation workspace uses these explicit catalog IDs.
-            work_id = sha256(('res11-gold-work\0' + identity).encode('utf-8')).hexdigest()[:32]
+            title, edition_label = works.get(identity, (identity, None))
+            work_namespace = 'res11-gold-group\0' if works else 'res11-gold-work\0'
+            work_id = sha256((work_namespace + title).encode('utf-8')).hexdigest()[:32]
             edition_id = sha256(('res11-gold-edition\0' + identity).encode('utf-8')).hexdigest()[:32]
-            imported = app.add_text(workspace, identity, original,
+            imported = app.add_text(workspace, title, original, edition=edition_label,
                                     work_id=work_id, edition_id=edition_id)
             edition = imported['edition']
             if edition != edition_id:
@@ -256,7 +271,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                     raise RuntimeError('Requested retrieval mode did not complete as declared.')
                 if any(hit.revision != revisions.get(hit.edition_id) for hit in hits):
                     raise RuntimeError('Returned result failed original-source verification: wrong imported revision.')
-                ranked = verify_hit_sources(app, workspace, docs, by_edition, hits)
+                ranked = verify_hit_sources(app, workspace, docs, by_edition, hits, works=works)
                 row = {'ordinal': index + 1, 'language': language,
                        'milliseconds': elapsed, 'source_verified_hits': len(ranked),
                        'returned_document_ordinals': [document_ordinals[key] for key in ranked],
@@ -288,6 +303,8 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                               for m in modules},
             'versions': versions,
             'k': k, 'documents': len(docs), 'model_load_ms': load_ms,
+            'fixture_schema': 'carr-retrieval-gold/2' if works else 'carr-retrieval-gold/1',
+            'fixture_work_count': len({works.get(i, (i, None))[0] for i in docs}),
             'host_profile': {'os': platform.system(), 'machine': platform.machine(),
                              'logical_cpus': os.cpu_count()},
             'runtime_profile': {'requested_provider': None if thematic_only else 'CPUExecutionProvider',
