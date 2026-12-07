@@ -160,6 +160,7 @@ jobs:
             tests/ui/test_res12_save_generation.py \
             tests/ui/test_res12_save_admission.py \
             tests/ui/test_res12_final_stop_dirty_recheck.py \
+            tests/ui/test_res12_save_final_probe.py \
             2>&1 | tee res12-source-results/save-all.txt
       - name: Require full graph, protected permissions and retained input restoration
         if: steps.admission.outcome == 'success' && !cancelled()
