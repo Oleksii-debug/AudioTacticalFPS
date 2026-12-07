@@ -11,8 +11,10 @@ label is substituted for speech. No real user material or external API is used.
 Automated speech output is distinct from human listening and physical devices.
 The explicit text mode observes NVDA-generated text with its bundled No speech
 output driver. It does not qualify audio synthesis or replace the eSpeak mode.
-The opt-in owned-source contract requires signed CI prerequisites, exact source
-origins, no installed application, genuine eSpeak, and actual loopback PCM.
+The opt-in owned contract requires signed CI prerequisites, genuine eSpeak and
+actual loopback PCM. Source mode requires exact source origins and no installed
+application. Explicit installed mode uses the admitted checkout only as a byte
+reference and verifies actual installed origins without adding source paths.
 """
 from argparse import ArgumentParser
 from contextlib import ExitStack
@@ -23,9 +25,11 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
+import sysconfig
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 import traceback
@@ -35,6 +39,20 @@ NVDA_VERSION = "2026.3.2"
 QUOTE = "Railway libraries support academic research."
 RAW_SOURCE = QUOTE + " Український оригінал залишається незмінним."
 DRAFT = "Unsaved NVDA research note remains separate."
+
+
+def fresh_copy_status(before, current, language, library):
+    """Require this action's exact localized publication status for its library."""
+    if language == "en":
+        success = f"Quote copied from {library}."
+        suffix = " Keep the application open while pasting."
+    elif language == "uk":
+        success = f"Цитату скопійовано з бібліотеки {library}."
+        suffix = " Не закривайте застосунок, доки не вставите текст."
+    else:
+        raise ValueError("Unsupported copy acceptance language.")
+    accepted = (success, success + suffix)
+    return type(before) is str and type(current) is str and before not in accepted and current in accepted
 
 
 def read_events(path):
@@ -47,7 +65,9 @@ def read_events(path):
 
 
 def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
-               output_device=None):
+                output_device=None, ui_language="en"):
+    from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+    voice, _language = owned_source_support().espeak_voice(ui_language)
     executable = root / "nvda.exe"
     if not executable.is_file():
         raise FileNotFoundError("Portable NVDA executable is absent.")
@@ -62,6 +82,9 @@ def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
     plugin_dir.mkdir(parents=True)
     shutil.copyfile(Path(__file__).with_name("nvda_capture_plugin.py"),
                     plugin_dir / "resonanceAcceptance.py")
+    if requested_synth == 'espeak':
+        shutil.copyfile(Path(__file__).resolve().parents[2] / 'scripts/nvda_pcm_observer.py',
+                       profile / 'scratchpad/nvda_pcm_observer.py')
     (profile / "nvda.ini").write_text(
         "[general]\n"
         "language = en\n"
@@ -78,16 +101,20 @@ def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
         "[speech]\n"
         f"synth = {requested_synth}\n"
         "[[espeak]]\n"
+        f"voice = {voice}\n"
         "rate = 100\n"
         "volume = 100\n"
         "[keyboard]\n"
+        "keyboardLayout = desktop\n"
+        "NVDAModifierKeys = 6\n"
         "speakTypedCharacters = False\n"
         "speakTypedWords = False\n" + (owned_source_support().render_capture_support()
             .profile_audio_section(output_device) if output_device is not None else ""),
         encoding="utf-8")
-    process = subprocess.Popen([str(executable), "--minimal", "--no-sr-flag",
+    process = start_owned_process([str(executable), "--minimal", "--ease-of-access", "--no-sr-flag",
                                 "--config-path=" + str(profile),
-                                "--log-file=" + str(log), "--log-level=12"])
+                                "--log-file=" + str(log), "--log-level=12"],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     events_path = profile / "resonance-speech.jsonl"
     deadline = monotonic() + 40
     try:
@@ -105,33 +132,72 @@ def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
                     raise RuntimeError("Unexpected or duplicated owned NVDA identity: " + repr(ready))
                 if ready[0]["synth"] != requested_synth:
                     raise RuntimeError("Requested bundled NVDA driver was not selected: " + repr(ready))
+                if requested_synth == "espeak":
+                    owned_source_support().validate_voice(ready[0], ui_language)
                 if output_device is not None and ready[0].get("configured_output_device") != output_device:
                     raise RuntimeError("The actual NVDA configuration did not retain the literal endpoint ID.")
                 return process, events_path, ready[0]
             sleep(0.1)
         raise TimeoutError("NVDA did not start its speech observer within 40 seconds.")
-    except BaseException:
-        # Startup ownership was not established. Stop this process handle only,
-        # without sending NVDA's global quit command to any unrelated process.
-        if process.poll() is None:
-            process.terminate()
-            process.wait(timeout=15)
+    except BaseException as error:
+        # A launcher may already have exited while its owned descendants live.
+        try:
+            stop_owned_process(process)
+        except BaseException as cleanup:
+            error.add_note('NVDA startup cleanup also failed: ' + str(cleanup))
         raise
 
 
 
 def owned_source_options(args):
     """An incomplete owned request cannot silently become legacy acceptance."""
+    mode = getattr(args, "mode", None)
+    if mode not in (None, "source", "installed"):
+        raise ValueError("Unknown owned application import mode.")
     owned = args.owned_source_receipt is not None
     if not owned:
-        if args.source_commit is not None:
+        if args.source_commit is not None or mode is not None:
             raise ValueError("An exact source commit requires the owned runtime receipt.")
         return False
     if args.source is None or args.source_commit is None:
         raise ValueError("Owned source acceptance requires its checkout and exact commit.")
+    if type(args.source_commit) is not str or re.fullmatch(r"[0-9a-f]{40}", args.source_commit) is None:
+        raise ValueError("Owned acceptance requires an exact product source commit.")
     if args.speech_output != "espeak":
         raise ValueError("Owned source acceptance requires genuine eSpeak output.")
     return True
+
+
+def bind_owned_imports(support, mode):
+    """Keep source injection exclusive to source mode; attest installed roots."""
+    support.require(mode in ("source", "installed"), "Unknown owned application import mode.")
+    support.application_identity(mode, require_uninstalled=mode == "source")
+    checkout = support.CHECKOUT.resolve(strict=True)
+    sources = {"bootstrap": checkout / "bootstrap", "carr_library": checkout / "src/carr_library"}
+    if mode == "source":
+        sys.path[:0] = [str(checkout / "src"), str(checkout)]
+        expected = sources
+    else:
+        installed = Path(sysconfig.get_paths()["purelib"]).resolve(strict=True)
+        support.require(installed.is_relative_to(Path(sys.prefix).resolve(strict=True))
+                        and not installed.is_relative_to(checkout),
+                        "Owned installed imports must come from the selected interpreter environment.")
+        expected = {name: installed / name for name in sources}
+    # Inspect both regular package specifications before executing either root.
+    for name, directory in expected.items():
+        spec = importlib.util.find_spec(name)
+        support.require(spec is not None and type(spec.origin) is str
+                        and Path(spec.origin).resolve(strict=True) == directory / "__init__.py"
+                        and spec.submodule_search_locations is not None
+                        and [Path(path).resolve(strict=True) for path in spec.submodule_search_locations]
+                            == [directory],
+                        "Owned application package origin differs: " + name)
+        support.require(sha256(Path(spec.origin).read_bytes()).digest()
+                        == sha256((sources[name] / "__init__.py").read_bytes()).digest(),
+                        "Owned application package bytes differ: " + name)
+    for name in expected:
+        importlib.import_module(name)
+    return support.module_origins(mode, required_modules=("bootstrap", "carr_library"))
 
 
 def owned_source_support():
@@ -142,14 +208,20 @@ def owned_source_support():
     return support
 
 
+# Both native probes use the same guarded key-edge implementation.
+NativeReadAll = owned_source_support().NativeReadAll
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--nvda-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--ui-language", choices=("en", "uk"), default="en")
     parser.add_argument("--source", type=Path)
+    parser.add_argument("--mode", choices=("source", "installed"),
+                        help="Owned application import mode; source is the default. Requires the owned runtime receipt.")
     parser.add_argument("--owned-source-receipt", type=Path,
-                        help="Require an exact uninstalled source on its owned signed CI runtime.")
+                        help="Require an exact product checkout and its owned signed CI runtime.")
     parser.add_argument("--source-commit",
                         help="Exact checkout SHA; requires --owned-source-receipt and --source.")
     parser.add_argument("--speech-output", choices=("espeak", "text"), default="espeak",
@@ -172,7 +244,7 @@ def main():
               "checks": [], "failures": []}
     process = None
     gui = frame = None
-    support = native = capture = events_path = None
+    support = native = capture = events_path = sampler = None
     endpoint = None
     capture_started = False
     resources = ExitStack()
@@ -182,6 +254,7 @@ def main():
             raise RuntimeError("This acceptance requires actual Windows.")
         owned = owned_source_options(args)
         if owned:
+            mode = args.mode or "source"
             support = owned_source_support()
             event_reader = support.read_events
             receipt, runner_temp, executable = support.admit_owned_runtime(
@@ -192,25 +265,26 @@ def main():
                             "The research probe must use the admitted exact checkout.")
             support.require(args.nvda_root.resolve(strict=True) == executable.parent,
                             "The research probe must use the admitted official portable NVDA.")
-            identity = support.application_identity("source", require_uninstalled=True)
+            identity = support.application_identity(mode, require_uninstalled=mode == "source")
             private = Path(resources.enter_context(
                 TemporaryDirectory(prefix="resonance-nvda-research-", dir=runner_temp)))
             resources.enter_context(support.isolated_product_locations(private))
             native = support.native_functions()
             support.require_no_nvda(native)
-            report.update(identity, mode="source", source_commit=args.source_commit,
+            report.update(identity, mode=mode, source_commit=args.source_commit,
                           owned_source_runtime=receipt, application_build="NOT_RUN",
                           selected_render_endpoint=endpoint,
-                          application_install="NOT_RUN", owned_source_contract=True,
+                          application_install="NOT_RUN", owned_source_contract=mode == "source",
+                          owned_installed_contract=mode == "installed",
                           product_pid=os.getpid(),
                           probe_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
                           owned_support_sha256=sha256(Path(support.__file__).read_bytes()).hexdigest(),
                           profile_isolation={key: os.environ[key] for key in ("APPDATA", "LOCALAPPDATA")})
-        if args.source is not None:
+        if support is not None:
+            report["initial_product_module_sha256"] = bind_owned_imports(support, mode)
+        elif args.source is not None:
             args.source = args.source.resolve()
             sys.path[:0] = [str(args.source / "src"), str(args.source)]
-        if support is not None:
-            importlib.import_module("bootstrap")
         import wx
         import carr_library.application as app_module
         import carr_library.ui.desktop_app as desktop_module
@@ -222,21 +296,31 @@ def main():
         modules = (app_module, desktop_module, federated_module)
         origins = {m.__name__: {"path": str(Path(m.__file__).resolve()),
                    "sha256": sha256(Path(m.__file__).read_bytes()).hexdigest()} for m in modules}
-        if args.source is None and any(Path(v["path"]).is_relative_to(checkout) for v in origins.values()):
+        if (args.source is None or (support is not None and mode == "installed")) and any(
+                Path(v["path"]).is_relative_to(checkout) for v in origins.values()):
             raise AssertionError("Installed acceptance imported application code from the checkout.")
         report.update(python=sys.version, windows=platform.platform(), wx=wx.version(),
-                      source_override=str(args.source) if args.source else None, origins=origins)
+                      source_override=(str(args.source) if args.source is not None
+                                       and (support is None or mode == "source") else None),
+                      source_reference=str(args.source) if args.source is not None else None,
+                      origins=origins)
         process, events_path, identity = start_nvda(args.nvda_root.resolve(), output / "profile",
                                                   output / "nvda.log", requested_synth,
                                                   event_reader=event_reader,
-                                                  output_device=endpoint['endpoint_id'] if endpoint else None)
+                                                   output_device=endpoint['endpoint_id'] if endpoint else None,
+                                                   ui_language=args.ui_language)
         report["nvda"] = identity
+        report.setdefault("audio_session_diagnostics", {})["after_ready"] = (
+            owned_source_support().observe_owned_audio(endpoint['endpoint_id'] if endpoint else None, process))
         report["nvda_profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
         report["observer_sha256"] = sha256(Path(identity["observer_path"]).read_bytes()).hexdigest()
         if support is not None:
             capture = support.create_render_capture(receipt, output / "synthetic-research-output.wav")
             capture.__enter__()
             capture_started = True
+            support.record_capture_boundary(report, 'start')
+            sampler = support.start_audio_sampler(process, endpoint["endpoint_id"] if endpoint else None,
+                                                  private, output, report)
         failures = report["failures"]
         timers = []
         marks = {}
@@ -244,14 +328,35 @@ def main():
         state = {}
 
         def fail(reason):
+            if state.get("failed"):
+                return
+            state["failed"] = True
             failures.append(reason)
+            reader = state.get("native_reader")
+            if reader is not None:
+                try:
+                    reader.close()
+                except BaseException:
+                    failures.append("Native key cleanup also failed: " + traceback.format_exc())
+            for timer in timers:
+                try:
+                    timer.Stop()
+                except BaseException:
+                    failures.append("Scenario timer cleanup also failed: " + traceback.format_exc())
+            # ExitMainLoop does nothing while a modal loop is active in the
+            # pinned wxWidgets 3.2.8. Schedule the actual outer loop explicitly.
+            try:
+                outer = gui.GetMainLoop()
+                if outer is not None:
+                    outer.ScheduleExit()
+            except BaseException:
+                failures.append("Outer event-loop cleanup also failed: " + traceback.format_exc())
             for window in list(wx.GetTopLevelWindows()):
                 try:
                     if isinstance(window, wx.Dialog) and window.IsModal():
                         window.EndModal(wx.ID_CANCEL)
-                except RuntimeError:
-                    pass
-            gui.ExitMainLoop()
+                except BaseException:
+                    failures.append("Native modal cleanup also failed: " + traceback.format_exc())
 
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
@@ -320,6 +425,7 @@ def main():
             "details": "Selected source details, excerpt and verification status" if en else "Відомості про джерело, уривок і стан перевірки",
             "context": "Verified original source context" if en else "Перевірений контекст оригінального джерела",
             "quote": "Copy quotation" if en else "Копіювати цитату",
+            "status": "Search Center status" if en else "Стан центру пошуку",
         }
 
         # Each yielded condition is bounded independently; modal windows run
@@ -329,6 +435,9 @@ def main():
 
         def speech(mark_name, parts, label):
             yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label)
+            record_speech(mark_name, parts, label)
+
+        def record_speech(mark_name, parts, label):
             rows = speech_since(mark_name)
             report.setdefault("speech_assertions", []).append({
                 "name": label, "required_text": parts,
@@ -336,10 +445,26 @@ def main():
                 "actual_text": [r["text"] for r in rows],
             })
 
+        def read_source(control, target, mark_name, parts, label):
+            mark(mark_name)
+            reader = NativeReadAll(wx, simulator, foreground, actions, control, target, True)
+            state["native_reader"] = reader
+            completed = False
+            try:
+                # The gesture and its genuine synth observation share the
+                # original 12-second checkpoint; neither gets a fresh budget.
+                yield from wait(lambda: reader() and spoken(mark_name, parts), "NVDA speech: " + label)
+                record_speech(mark_name, parts, label)
+                completed = True
+            finally:
+                state.pop("native_reader", None)
+                reader.close(suppress_errors=not completed)
+
         with TemporaryDirectory(prefix="resonance-nvda-fixture-") as temporary:
             root = Path(temporary)
             library = LibraryApp(root / "library")
-            workspace = library.create_workspace("NVDA synthetic library")
+            library_name = "NVDA synthetic library"
+            workspace = library.create_workspace(library_name)
             topic = library.create_topic(workspace, "NVDA synthetic topic")
             imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
                                         authors=("NVDA synthetic author",), language="en")
@@ -374,6 +499,7 @@ def main():
                 libraries = named(center, captions["libraries"])
                 results = named(center, captions["results"])
                 details = named(center, captions["details"])
+                status_control = named(center, captions["status"])
                 check("native accelerator opens the production Search Center", center.IsModal())
                 yield from wait(lambda: wx.Window.FindFocus() == query, "initial query focus")
                 yield from speech("open", [captions["center"], captions["query"]], "dialog and search input")
@@ -404,14 +530,12 @@ def main():
                 press(wx.WXK_TAB)
                 yield from wait(lambda: wx.Window.FindFocus() == details, "Tab to source details")
                 yield from speech("details", [captions["details"]], "read-only details name")
-                check("details contain the exact immutable quotation", hit.quote in details.GetValue())
+                check("details contain the exact immutable quotation", QUOTE in details.GetValue())
                 check("source details are native read-only text", not details.IsEditable())
-                # Selecting text asks NVDA to announce an actual native text
-                # selection, including the source excerpt, through its normal
-                # text provider and the explicitly selected observation path.
-                mark("excerpt")
-                press(ord("A"), wx.MOD_CONTROL)
-                yield from speech("excerpt", [QUOTE], "exact quotation in native details")
+                # Reach the exact excerpt using native cursor keys. Reading
+                # from that caret avoids spending the fixed speech checkpoint
+                # on preceding metadata; the native provider remains unchanged.
+                yield from read_source(details, QUOTE, "excerpt", [QUOTE], "exact quotation in native details")
                 press(wx.WXK_TAB)
                 yield from wait(lambda: isinstance(wx.Window.FindFocus(), wx.Button), "Tab to source context")
                 mark("context")
@@ -422,9 +546,8 @@ def main():
                 yield from wait(lambda: wx.Window.FindFocus() == reader, "context reading focus")
                 yield from speech("context", [captions["context"]], "original context window")
                 check("original context is unmodified and read-only", RAW_SOURCE in reader.GetValue() and not reader.IsEditable())
-                mark("context_text")
-                press(ord("A"), wx.MOD_CONTROL)
-                yield from speech("context_text", [QUOTE, "Український оригінал"], "original English and Ukrainian source text")
+                yield from read_source(reader, RAW_SOURCE, "context_text", [QUOTE, "Український оригінал"],
+                                       "original English and Ukrainian source text")
                 mark("return")
                 press(wx.WXK_ESCAPE)
                 yield from wait(lambda: modal(captions["context"]) is None and not frame.working
@@ -439,15 +562,27 @@ def main():
                       isinstance(quote_button, wx.Button) and quote_button.GetName() == captions["quote"]
                       and quote_button.IsEnabled())
                 mark("copy")
+                copy_status_before = status_control.GetValue()
                 press(wx.WXK_SPACE)
-                yield from wait(lambda: not frame.working and wx.Window.FindFocus() == results,
+                yield from wait(lambda: not frame.working and wx.Window.FindFocus() == results
+                                and fresh_copy_status(copy_status_before, status_control.GetValue(),
+                                                      args.ui_language, library_name),
                                 "verified copy completes and restores selected result", 20)
+                report['copy_completion'] = dict(before=copy_status_before,
+                    after=status_control.GetValue(), library=library_name, workspace=workspace)
                 if not wx.TheClipboard.Open():
                     raise RuntimeError("Native clipboard could not be opened for verification.")
                 try:
                     clipboard = wx.TextDataObject()
+                    loaded = wx.TheClipboard.GetData(clipboard)
+                    actual_quote = clipboard.GetText()
+                    report['clipboard'] = dict(expected_text=QUOTE, actual_text=actual_quote,
+                                               data_loaded=bool(loaded))
+                    # The UI's Short quotations mode selects the complete
+                    # authored sentence. The saved-note fixture's default
+                    # search hit is only the matched word "Railway".
                     check("native copy publishes the exact source quotation",
-                          wx.TheClipboard.GetData(clipboard) and clipboard.GetText() == hit.quote)
+                          loaded and actual_quote == QUOTE)
                 finally:
                     wx.TheClipboard.Close()
                 yield from speech("copy", ["NVDA source title"], "result after copying source")
@@ -500,7 +635,18 @@ def main():
 
             timers.append(wx.CallLater(300, step))
             timers.append(wx.CallLater(180000, fail, "NVDA keyboard acceptance exceeded 180 seconds."))
-            gui.MainLoop()
+            try:
+                gui.MainLoop()
+            finally:
+                try:
+                    driver.close()
+                except BaseException:
+                    failures.append("Native scenario cleanup also failed: " + traceback.format_exc())
+                for timer in timers:
+                    try:
+                        timer.Stop()
+                    except BaseException:
+                        failures.append("Scenario timer cleanup also failed: " + traceback.format_exc())
             report["keyboard_events"] = actions
             report["speech_event_count"] = len([r for r in event_reader(events_path)
                                                 if r["kind"] == event_kind])
@@ -512,7 +658,7 @@ def main():
                 gui.Yield()
             if support is not None:
                 report["product_module_sha256"] = support.module_origins(
-                    "source", required_modules=("bootstrap", "carr_library.application",
+                    mode, required_modules=("bootstrap", "carr_library.application",
                                                 "carr_library.ui.desktop_app",
                                                 "carr_library.ui.federated_search"))
     except BaseException:
@@ -531,6 +677,7 @@ def main():
         if capture is not None:
             try:
                 if capture_started:
+                    support.record_capture_boundary(report, 'end')
                     capture.__exit__(None, None, None)
             except BaseException:
                 report["failures"].append(traceback.format_exc())
@@ -542,21 +689,31 @@ def main():
                                 "The actual research/NVDA flow did not produce non-silent loopback PCM.")
             except BaseException:
                 report["failures"].append(traceback.format_exc())
-        if process is not None:
+        if sampler is not None:
             try:
-                if support is not None:
-                    report["nvda_shutdown"] = {}
-                    support.shutdown_owned_nvda(process, native, report["nvda_shutdown"])
-                else:
-                    # Preserve the historical standalone CLI. The owned source
-                    # contract above always uses the verified process/window path.
-                    stopped = subprocess.run([str(args.nvda_root.resolve() / "nvda.exe"), "--quit"],
-                                             timeout=15, check=False, capture_output=True)
-                    process.wait(timeout=15)
-                    if stopped.returncode != 0:
-                        raise RuntimeError(f"Owned NVDA quit returned {stopped.returncode}.")
+                sampler.collect()
             except BaseException:
                 report["failures"].append(traceback.format_exc())
+        if process is not None:
+            try:
+                report.setdefault("audio_session_diagnostics", {})["before_shutdown"] = (
+                    owned_source_support().observe_owned_audio(
+                        endpoint['endpoint_id'] if endpoint else None, process))
+            except BaseException:
+                report["failures"].append(traceback.format_exc())
+            try:
+                shutdown_support = support if support is not None else owned_source_support()
+                shutdown_native = native if support is not None else shutdown_support.native_functions()
+                report["nvda_shutdown"] = {}
+                shutdown_support.shutdown_owned_nvda(process, shutdown_native, report["nvda_shutdown"])
+            except BaseException:
+                report["failures"].append(traceback.format_exc())
+            finally:
+                try:
+                    from carr_library.audio.capture_process import stop_owned_process
+                    stop_owned_process(process)
+                except BaseException:
+                    report["failures"].append(traceback.format_exc())
         if support is not None and events_path is not None:
             try:
                 captured = support.read_events(events_path, complete=True)
@@ -566,9 +723,10 @@ def main():
                 support.require(endpoint is None
                     or captured[-1].get("configured_output_device") == endpoint['endpoint_id'],
                     "The actual NVDA configuration changed the selected render endpoint.")
+                support.validate_voice(captured[-1], args.ui_language)
                 report.update(transcript_sha256=sha256(events_path.read_bytes()).hexdigest(),
                               transcript_records=len(captured))
-                support.application_identity("source", require_uninstalled=True)
+                support.application_identity(mode, require_uninstalled=mode == "source")
             except BaseException:
                 report["failures"].append(traceback.format_exc())
         try:
