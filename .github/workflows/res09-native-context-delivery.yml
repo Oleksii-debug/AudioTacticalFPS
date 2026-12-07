@@ -1,0 +1,54 @@
+name: RES-09 native context delivery source qualification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/res09-native-context-delivery.yml'
+      - 'carr-library/packaging/setup_local_translation.py'
+      - 'carr-library/packaging/hymt3-setup/**'
+      - 'carr-library/packaging/build_windows_bundle.py'
+      - 'carr-library/tests/packaging/test_local_translation_setup.py'
+      - 'carr-library/tests/packaging/test_res09_native_context_wire.py'
+permissions:
+  contents: read
+jobs:
+  context-gateway:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install only declared source dependencies
+        working-directory: carr-library
+        shell: bash
+        run: |
+          python - <<'PY'
+          import importlib.metadata as m
+          from pathlib import Path
+          import subprocess, sys, tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'], 'pytest==9.0.2'])
+          try:
+              m.distribution(project['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('The application must not be installed for source qualification.')
+          PY
+      - name: Verify native delivery and legacy runtime compatibility without native launch
+        working-directory: carr-library
+        shell: bash
+        env:
+          PYTHONUTF8: '1'
+          PYTHONPATH: src
+        run: |
+          python -B -m unittest discover -s tests/packaging -p test_local_translation_setup.py -v
+          python -B -m unittest discover -s tests/packaging -p test_res09_native_context_wire.py -v

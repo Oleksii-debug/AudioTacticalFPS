@@ -897,7 +897,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             verify_runtime(destination)
         for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
                      "SetupLocalAudio.cmd", "Setup.cmd", "SetupUkrainianVoices.cmd",
-                     "SetupLocalModel.cmd", "StartLocalModel.cmd"):
+                     "SetupLocalModel.cmd", "StartLocalModel.cmd",
+                     "SetupLocalTranslator.cmd", "StartLocalTranslator.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
         # This adds only the explicit local setup source flow. Runtime archives
         # and audio payloads remain outside transferable core bundles.
@@ -942,6 +943,20 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                      "QWEN_LICENSE.txt", "QWEN_MODEL_CARD.md"):
             shutil.copyfile(regular(HERE / "qwen-setup" / name), model_setup / name)
         for name in ("LOCAL_MODEL_SETUP_UK.txt", "LOCAL_MODEL_SETUP_EN.txt"):
+            shutil.copyfile(regular(HERE.parent / "docs" / name), staged / name)
+        # First-party Hy-MT3 controller and separately pinned context wire.
+        # The original acquisition lock and prepared runtime format stay intact.
+        translator_setup = staged / "tools" / "hymt3-setup"
+        (translator_setup / "context-v1").mkdir(parents=True)
+        shutil.copyfile(regular(HERE / "setup_local_translation.py"),
+                        translator_setup / "setup_local_translation.py")
+        for name in ("source-lock.json", "resonance_hymt3_protocol.py",
+                     "resonance_hymt3_bridge.py", "NOTICES.txt"):
+            shutil.copyfile(regular(HERE / "hymt3-setup" / name), translator_setup / name)
+        for name in ("resonance_hymt3_protocol.py", "resonance_hymt3_bridge.py"):
+            shutil.copyfile(regular(HERE / "hymt3-setup" / "context-v1" / name),
+                            translator_setup / "context-v1" / name)
+        for name in ("LOCAL_TRANSLATOR_SETUP_UK.txt", "LOCAL_TRANSLATOR_SETUP_EN.txt"):
             shutil.copyfile(regular(HERE.parent / "docs" / name), staged / name)
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
