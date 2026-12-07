@@ -172,7 +172,7 @@ def test_extended_unicode_mark_preserves_complete_token(dictionary, mark, templa
     assert json.loads(p.stdout) == expected
 
 
-@pytest.mark.parametrize('opaque', ['\u0897', '\u0cf3', '\u0ece', '\U0001fae9'])
+@pytest.mark.parametrize('opaque', ['\u0897', '\u0cf3', '\u0ece', '\U0001fae9', '😀'])
 @pytest.mark.parametrize('template', [
     'сло{opaque}во', 'слово{opaque}', '{opaque}слово',
     'слово{opaque}-слово', 'слово-{opaque}слово',
