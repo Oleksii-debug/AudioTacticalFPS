@@ -428,7 +428,7 @@ until the exact candidate CI result arrives. No listening, final mix,
 Windows NVDA or redistribution acceptance is implied.
 
 
-## Neural assembled-output headroom (candidate, 2026-12-07)
+## Neural assembled-output headroom (accepted source, 2026-12-07)
 
 A true-peak-safe chunk does not imply a true-peak-safe concatenation. A
 synthetic FFmpeg 7.1.5 component reproduction of the existing
@@ -457,8 +457,30 @@ include the composer implementation digest.
 
 The exact-source regression includes the 12 overloaded joins, three
 safe controls, disk refusal, cancellation, and synthetic render/resume
-for both neural engines. The new source regression is pending until CI
-actually executes it. This addresses headroom only: it is not a
+for both neural engines. The exact candidate `28252a667f331f7f07d2b74887b7c12ff7f7d9e9` passed
+[run 47727606861](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47727606861): Linux 2198 PASS / 9 SKIP, Windows 2178 PASS / 29 SKIP,
+real offline FluidSynth 41 PASS, physical disk exhaustion 3 PASS, no FAIL.
+PR #2861 merged as `820a443013c3b350c5a3f0972252b1464d7f4900`. This addresses headroom only: it is not a
 crossfade or proof of click-free, musical, or semantic continuity.
 Single-window neural inference, the final multitrack mix, native
 Windows inference, human listening and NVDA are separate gates.
+
+
+### Single-chunk transitions (candidate, 2026-12-07)
+
+The previous guard was limited to multiple chunks. A real FFmpeg 7.1.5
+component probe used 48 synthetic one-second PCM16 inputs at 24, 44.1, 48
+and 96 kHz, with fade-in or fade-out of 1, 2, 3, 4, 5 or 8 samples.
+All inputs measured approximately -1.25 dBTP. All 24 fade-in outputs
+exceeded -1 dBTP (up to +0.33); the 24 fade-out controls did not require
+correction. The existing constant-gain guard corrected all overloaded
+outputs to at most -1 dBTP, preserving source SHA-256, frame count and
+zero PCM rails. These adversarial short transitions are allowed by
+MusicDirection; this is a DSP counterexample, not a model-quality claim.
+The candidate meters post-fade single neural chunks with the same guard
+and keeps no-fade single-chunk behavior and accepted checkpoint identities.
+The production composer digest changes the derived cache identity. Sixteen
+new real-FFmpeg synthetic-worker cases test fade/no-fade across both engines,
+four rates and cancellation/resume. Exact checked-in CI remains NOT_RUN
+until executed; native listening, NVDA and actual model fade output remain
+separate.
