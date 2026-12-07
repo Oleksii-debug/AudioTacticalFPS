@@ -199,8 +199,15 @@ def classify_extended(data, suffix):
     # MIME envelopes may declare an explicit body encoding; the bounded email
     # parser validates it later. Other text families use a lossless Unicode decode.
     if suffix.casefold() == '.eml':
-        prefix = data[:8192]
-        if b'\x00' in prefix or b':' not in prefix or b'\n' not in prefix:
+        # Only the envelope header is expected to be text. The MIME parser
+        # validates the transfer encoding, charset and exact body bytes; a
+        # supported binary UTF-16/32 body may legitimately contain NULs.
+        # Keep the existing bounded prefix and require header evidence, not
+        # a colon or newline supplied by the body.
+        prefix = data[:8192].replace(b'\r\n', b'\n')
+        headers, separator, _ = prefix.partition(b'\n\n')
+        if (b'\x00' in headers or b':' not in headers
+                or (not separator and b'\n' not in headers)):
             raise ValueError('The source is not a supported email message.')
     elif suffix.casefold() in ('.html', '.htm', '.xhtml'):
         # An HTML meta declaration may legitimately specify a supported legacy
