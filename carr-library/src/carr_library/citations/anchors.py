@@ -217,8 +217,9 @@ def validate_span(anchors):
 
 def format_citation(anchor):
     m = anchor.metadata
-    fields = [m.author or 'Unknown author', m.title or 'Unknown title']
-    if m.volume:
+    fields = [m.author if has_visible_label_base(m.author) else 'Unknown author',
+              m.title if has_visible_label_base(m.title) else 'Unknown title']
+    if has_visible_label_base(m.volume):
         fields.append(f'vol. {m.volume}')
     edition = m.edition if has_visible_label_base(m.edition) else 'unknown'
     fields.append(f'edition {edition}')
