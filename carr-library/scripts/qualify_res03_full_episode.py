@@ -121,7 +121,6 @@ def main():
     assert len({title for title, _ in chapters}) == len(chapters)
     assert len(set(fixture_lines)) == len(fixture_lines)
     assert all(line.strip() and '\n' not in line for line in fixture_lines)
-    args.ffmpeg = args.ffmpeg.resolve(strict=True)
     clone_mode = args.clone_manifests is not None
     if clone_mode:
         if os.environ.get('GITHUB_ACTIONS') or os.environ.get('CI'):
@@ -129,12 +128,16 @@ def main():
         if not args.authorized_personal_noncommercial:
             parser.error('Private cloning requires explicit reference consent and personal noncommercial use.')
         from carr_library.audio.model_manifest import local_path
+        args.ffmpeg = local_path(args.ffmpeg)
+        if not args.ffmpeg.is_file():
+            parser.error('Choose an existing reviewed local FFmpeg executable.')
         args.clone_manifests, root = private_paths(
             args.clone_manifests, args.output, Path(__file__).resolve().parents[2], local_path)
         language = 'uk'
     else:
         if args.authorized_personal_noncommercial:
             parser.error('The consent switch is only for the private clone route.')
+        args.ffmpeg = args.ffmpeg.resolve(strict=True)
         root = args.output.resolve()
         language = 'uk-UA'
     root.mkdir(parents=True, exist_ok=False)
