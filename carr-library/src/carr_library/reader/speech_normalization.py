@@ -370,7 +370,9 @@ def _combining_boundary(match):
 def abbreviation_ranges(text):
     """Exact spans of the finite pronunciation-profile abbreviations."""
     return (match.span() for match in re.finditer(_ABBREVIATION_TOKEN, text)
-            if not _combining_boundary(match))
+            if (not _combining_boundary(match)
+                and (match.group().casefold() in _EN_ABBREVIATIONS
+                     or match.group().casefold() in _UK_ABBREVIATIONS)))
 _OPERATORS = {
     '+': ('plus', 'плюс'), '-': ('minus', 'мінус'), '−': ('minus', 'мінус'),
     '*': ('times', 'помножити на'), '×': ('times', 'помножити на'),

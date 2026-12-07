@@ -633,3 +633,19 @@ def test_res02_abbreviation_ranges_keep_plain_boundaries(source):
     assert len(spans) == 1
     start, end = spans[0]
     assert source[start:end].casefold() in ('e.g.', 'і т. д.', 'і т. ін.', 'i.e.', 'напр.')
+
+
+@pytest.mark.parametrize('foreign', ['İ.e.', 'ı.e.', 'İ.E.', 'ı.E.'])
+def test_res02_abbreviation_regex_does_not_admit_unmapped_casefold(foreign):
+    source = foreign + '; e.g.'
+    assert list(module.abbreviation_ranges(source)) == [(len(foreign) + 2, len(source))]
+    for locale in ('en-US', 'uk-UA'):
+        preview = prepare_speech(foreign, spoken(locale, abbreviations=True))
+        assert preview.source == preview.text == foreign
+        assert not preview.edits
+        assert validate_preview(preview) is preview
+
+
+@pytest.mark.parametrize('valid', ['i.e.', 'I.E.', 'I.e.', 'І Т. Д.', 'і т. ін.', 'E.G.'])
+def test_res02_abbreviation_casefold_keeps_reviewed_forms(valid):
+    assert list(module.abbreviation_ranges(valid)) == [(0, len(valid))]
