@@ -1,0 +1,349 @@
+"""Full authored episode through the real local Studio controller.
+
+Public pinned Piper voices only; no private references or cloud speech. An
+automated functional run is not a human listening or physical-device verdict.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+import traceback
+import wave
+
+from qualify_piper_studio import ObservedRegistry, sha, write
+
+RATE = 24000
+PROFILES = ('question', 'statement', 'dry', 'exclamation', 'ironic', 'statement')
+# Independently authored, unique dialogue. Two supported Ukrainian voices;
+# the third public speaker supplies the imported reaction.
+CHAPTERS = (
+    ('Початок подорожі', (
+        'Чи пам’ятаєш ти, чому ми вирушаємо до старої бібліотеки?',
+        'Там зберігається щоденник мандрівника, який розповідав про наш край.',
+        'Ключ у мене. Двері відчинені. Можна заходити.',
+        'Нарешті ми побачимо залу, про яку стільки чули!',
+        'Звісно, пил у цій кімнаті теж має поважну історію.',
+        'Спершу запишемо назву книжки, а потім уважно переглянемо її сторінки.',
+    )),
+    ('Знахідка', (
+        'Ти бачиш цей запис на першій сторінці, поруч із маленьким малюнком?',
+        'Автор описав дорогу вздовж річки та зустріч із давніми друзями.',
+        'Дата зазначена. Назва міста є. Запис зберігся.',
+        'Яка несподіванка, тут навіть є опис давнього мосту!',
+        'О, звичайно, мандрівникові було зовсім не важко йти під дощем.',
+        'Ми прочитаємо уривок уголос, а оригінал залишимо недоторканим.',
+    )),
+    ('Звуки міста', (
+        'Як ти гадаєш, які звуки він почув, коли прийшов до міста?',
+        'Він згадував дзвони, тихі розмови, кроки й шум води під мостом.',
+        'Запис готовий. Додамо коротку паузу після цього речення.',
+        'Послухай, як оживає ця розповідь у нашій уяві!',
+        'Мабуть, навіть тоді хтось запізнювався на дуже важливу зустріч.',
+        'Кожна репліка залишиться окремою, щоб її можна було виправити.',
+    )),
+    ('Повернення', (
+        'Чи зможемо ми продовжити роботу завтра, якщо зупинимо запис сьогодні?',
+        'Так, збережемо всі готові глави та відкриємо той самий проєкт.',
+        'Перевірено. Попередні записи залишилися на своїх місцях.',
+        'Чудово, тепер наша перша завершена історія готова до прослуховування!',
+        'Залишилося всього нічого, лише ще раз уважно почути кожне слово.',
+        'Дякуємо за подорож. Нехай ця книжка знайде свого нового слухача.',
+    )),
+)
+EDIT_INDEX = 8
+EDITED = 'Дата зазначена. Назва міста є. Оригінал надійно збережено.'
+STRESS_INDEX = 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--manifest', required=True, type=Path)
+    parser.add_argument('--ffmpeg', required=True, type=Path)
+    parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--kernel-offline', action='store_true')
+    args = parser.parse_args()
+    args.ffmpeg = args.ffmpeg.resolve(strict=True)
+    root = args.output.resolve()
+    root.mkdir(parents=True, exist_ok=False)
+    report = {'status': 'RUNNING', 'phases': [], 'human_listening': 'NOT_RUN',
+              'physical_microphone': 'NOT_RUN', 'NVDA': 'NOT_RUN',
+              'voice_cloning': 'NOT_RUN', 'installed_application': 'NOT_RUN',
+              'kernel_offline': False}
+    started = time.monotonic()
+    registry = None
+
+    def phase(name, **details):
+        report['phases'].append({'name': name, 'status': 'PASS', **details})
+        write(root / 'result.json', report)
+        print(name + ': PASS ' + json.dumps(details, ensure_ascii=False), flush=True)
+
+    try:
+        product = Path(__file__).resolve().parents[1]
+        report['source_commit'] = subprocess.check_output(
+            ['git', '-C', str(product), 'rev-parse', 'HEAD'], text=True).strip()
+        report['harness_sha256'] = sha(__file__)
+        report['runtime_manifest_sha256'] = sha(args.manifest)
+        report['ffmpeg_sha256'] = sha(args.ffmpeg)
+        if args.kernel_offline:
+            from verify_offline import deny_network
+            deny_network()
+            report['kernel_offline'] = True
+
+        from carr_library.audio.backup import backup_project, restore_project
+        from carr_library.audio.ffmpeg import wav_info
+        from carr_library.audio.jobs import RenderCancelled
+        from carr_library.audio.model_manifest import LocalModelManifest
+        from carr_library.audio.production import replace_line_take
+        from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
+        from carr_library.ui.audio_studio import StudioController
+        sys.path.insert(0, str(product / 'docs/reference/kx47/studio-fixture'))
+        from verify_selective_render import (
+            line_events, verify_caption_identity, verify_chapter_pcm,
+            verify_line_timing, verify_srt_cues,
+        )
+
+        manifest = LocalModelManifest.load(args.manifest, engine='piper')
+        report['runtime_inventory'] = manifest.verify(require_complete=True)
+        report['model'] = manifest.cache_identity()
+        library = root / 'library'
+        library.mkdir()
+        profile = EngineProfileStore(library).register(args.manifest, name='Reviewed public Piper')
+        registry = ObservedRegistry(configured_voice_registry(library, ffmpeg=args.ffmpeg))
+        voices = sorted((v for v in registry.voices(refresh=True)
+                         if v.engine == 'local-' + profile.id), key=lambda v: v.id)
+        assert len(voices) == 3 and all(v.languages == ('uk-UA',) for v in voices)
+        report['voices'] = [v.id for v in voices]
+
+        audio = root / 'audio'
+        assets = audio / 'assets'
+        assets.mkdir(parents=True)
+        # Separate real synthesis for the public reaction and two alternate
+        # readings of the same edited line. Never count them as render calls.
+        registry.synthesize('Ой, дивись!', assets / 'reaction.wav',
+                            voice=voices[2].id, language='uk-UA')
+        take_voice = voices[EDIT_INDEX % 6 % 2].id
+        for name, rate in [('take-a.wav', -2), ('take-b.wav', 2)]:
+            registry.synthesize(EDITED, assets / name, voice=take_voice,
+                                language='uk-UA', rate=rate)
+        assert sha(assets / 'take-a.wav') != sha(assets / 'take-b.wav')
+        prep_calls = len(registry.calls)
+        assert prep_calls == 3
+        phase('real_public_clip_and_alternate_takes', calls=prep_calls,
+              asset_sha256={p.name: sha(p) for p in sorted(assets.glob('*.wav'))})
+
+        roles = []
+        expected = []
+        profiles = []
+        rows = ['[output format=mp3 sample_rate=24000 stems=true disk_budget_mb=4096]',
+                f'[role Lada voice={voices[0].id} language=uk-UA pan=left]',
+                f'[role Mykyta voice={voices[1].id} language=uk-UA pan=right]',
+                '[master mix=.5]', '[master-effect limiter ceiling_db=-1]']
+        for chapter_index, (title, lines) in enumerate(CHAPTERS):
+            rows.append('# ' + title)
+            if chapter_index == 0:
+                rows.append('[music mood=calm tempo=90 gain=0.03 seed=19]')
+            for index, text in enumerate(lines):
+                role = ('Lada', 'Mykyta')[index % 2]
+                if chapter_index == index == 0:
+                    rows.append('[clip reaction.wav id=reaction track=sfx start=0.25 gain_db=-12]')
+                rows += ['[delivery profile=' + PROFILES[index] + ']', role + ': ' + text]
+                expected.append(text)
+                roles.append(role)
+                profiles.append(PROFILES[index])
+        original_text = '\n'.join(rows) + '\n'
+        source = root / 'authored-episode.txt'
+        source.write_text(original_text, encoding='utf-8')
+        source_hash = sha(source)
+
+        def controller():
+            return StudioController(private_root=library, registry=registry, ffmpeg=args.ffmpeg)
+
+        studio = controller()
+        studio.new(original_text, title='Подорож до старої бібліотеки', input_kind='script')
+        studio.configure(voice=voices[0].id, language='uk-UA', output_dir=audio)
+        stress = expected[STRESS_INDEX].replace('пам’ятаєш', 'пам’ята́єш')
+        assert stress != expected[STRESS_INDEX]
+        assert studio.edit_script(studio.script.replace(expected[STRESS_INDEX], stress),
+                                  reason='Explicit authored stress copy')
+        expected[STRESS_INDEX] = stress
+        saved = studio.save(root / 'episode.json')
+        studio = controller().open(saved)
+        assert studio.draft.source_text == original_text and stress in studio.script
+        phase('original_and_stress_copy_save_reopen', original_sha256=source_hash, lines=len(expected))
+
+        stop = False
+
+        def progress(message):
+            nonlocal stop
+            if str(message).startswith('Chapter 2 is complete'):
+                stop = True
+
+        try:
+            studio.render(cancelled=lambda: stop, on_status=progress)
+        except (RenderCancelled, InterruptedError):
+            assert stop
+        else:
+            raise AssertionError('Expected Stop after the second chapter checkpoint')
+        first_calls = len(registry.calls) - prep_calls
+        assert first_calls == 12, first_calls
+        assert json.loads((audio / 'render-journal.json').read_text(encoding='utf-8'))['state'] == 'cancelled'
+        assert not list((audio / 'renders').glob('*/complete.json'))
+        phase('actual_speech_cancel_after_two_chapters', synthesis_calls=first_calls)
+
+        studio = controller().open(saved)
+
+        def verify(result):
+            assert result['status'] == 'complete'
+            folder = Path(result['output']).parent
+            assert Path(result['output']).name == 'master.mp3'
+            receipt = json.loads((folder / 'complete.json').read_text(encoding='utf-8'))
+            for row in receipt['files']:
+                path = folder / row['name']
+                assert path.stat().st_size == row['size'] and sha(path) == row['sha256']
+            timeline = json.loads((folder / 'timeline.json').read_text(encoding='utf-8'))
+            master = wav_info(folder / 'master.wav')
+            assert (master.rate, master.channels, master.frames) == (RATE, 2, result['frames'])
+            assert len(timeline['chapters']) == len(CHAPTERS)
+            assert [chapter['title'] for chapter in timeline['chapters']] == [item[0] for item in CHAPTERS]
+            verify_chapter_pcm(folder, timeline['chapters'], RATE)
+            verify_caption_identity(timeline['lines'], expected, roles)
+            verify_line_timing(timeline)
+            verify_srt_cues((folder / 'subtitles.srt').read_text(encoding='utf-8'), timeline['lines'], RATE)
+            assert [row['delivery']['profile'] for row in line_events(timeline)] == profiles
+            assert len(timeline['scenes'][0]['clips']) == 1
+            assert timeline['scenes'][0]['clips'][0]['source_sha256'] == sha(assets / 'reaction.wav')
+            assert len(result['stems']) >= 4
+            for path in result['stems']:
+                item = wav_info(path)
+                assert (item.rate, item.channels, item.frames) == (RATE, 2, master.frames)
+            decoded = root / 'verify-decoded.wav'
+            subprocess.run([str(args.ffmpeg), '-nostdin', '-v', 'error', '-xerror',
+                            '-protocol_whitelist', 'file', '-i', result['output'],
+                            '-map', '0:a:0', '-vn', '-sn', '-dn', '-c:a', 'pcm_s16le',
+                            '-n', str(decoded)], check=True, timeout=120)
+            try:
+                item = wav_info(decoded)
+                assert (item.rate, item.channels, item.frames) == (RATE, 2, master.frames)
+            finally:
+                decoded.unlink()
+            assert not result['measurements']['clipped']
+            return timeline, folder
+
+        result = studio.render()
+        before, _ = verify(result)
+        assert len(registry.calls) - prep_calls == len(expected)
+        phase('resume_real_episode', new_synthesis_calls=len(expected) - first_calls,
+              avoided_calls=first_calls, frames=result['frames'], seconds=result['frames'] / RATE)
+        assert result['frames'] >= 60 * RATE, 'Expected a full multi-minute authored episode, not a short probe'
+
+        def changed_only(a, b):
+            a, b = line_events(a), line_events(b)
+            assert len(a) == len(b) == len(expected)
+            assert a[EDIT_INDEX]['sha256'] != b[EDIT_INDEX]['sha256']
+            assert all(x['sha256'] == y['sha256'] for i, (x, y) in enumerate(zip(a, b))
+                       if i != EDIT_INDEX)
+
+        assert studio.edit_script(studio.script.replace(expected[EDIT_INDEX], EDITED))
+        expected[EDIT_INDEX] = EDITED
+        studio.save()
+        studio = controller().open(saved)
+        edited = studio.render()
+        after, _ = verify(edited)
+        changed_only(before, after)
+        assert len(registry.calls) - prep_calls == len(expected) + 1
+        phase('one_text_edit', new_synthesis_calls=1, unchanged_lines=len(expected) - 1)
+
+        def take(name):
+            line = next(i for i, text in enumerate(studio.script.splitlines(), 1)
+                        if text == roles[EDIT_INDEX] + ': ' + EDITED)
+            assert studio.edit_script(replace_line_take(studio.script, line, name,
+                                                        voice=voices[0].id, language='uk-UA'))
+            studio.save()
+            studio.open(saved)
+            result = studio.render()
+            timeline, folder = verify(result)
+            assert line_events(timeline)[EDIT_INDEX]['selected_take'] == {
+                'asset': name, 'source_sha256': sha(assets / name)}
+            return result, timeline, folder
+
+        _, selected, _ = take('take-a.wav')
+        final, replaced, folder = take('take-b.wav')
+        changed_only(after, selected)
+        changed_only(selected, replaced)
+        assert len(registry.calls) - prep_calls == len(expected) + 1
+        phase('select_and_replace_real_take', new_synthesis_calls=0,
+              unchanged_lines=len(expected) - 1)
+
+        again = studio.render()
+        assert again['run_key'] == final['run_key'] and len(registry.calls) - prep_calls == len(expected) + 1
+        line = replaced['lines'][EDIT_INDEX]
+        service = studio._publication_service(bind_plan=True)
+        master, start, end = service.review_line_playback(final['run_key'], line['event_id'])
+        assert (start, end) == (line['start_frame'] / RATE, line['end_frame'] / RATE)
+        excerpt = root / 'selected-dialogue.wav'
+        service.export_dialogue_line(final['run_key'], line['event_id'], excerpt)
+        with wave.open(str(master), 'rb') as src, wave.open(str(excerpt), 'rb') as out:
+            src.setpos(line['start_frame'])
+            frames = line['end_frame'] - line['start_frame']
+            assert out.getnframes() == frames and out.readframes(frames) == src.readframes(frames)
+        phase('exact_replay_and_dialogue_excerpt', new_synthesis_calls=0, excerpt_frames=frames)
+
+        # Keep the actual public, non-private outputs for human listening.
+        # Only the final receipt's reviewed files and the authored fixture are
+        # copied, not the library, model weights, voice profiles or caches.
+        delivery = root / 'delivery'
+        delivery.mkdir()
+        for row in json.loads((folder / 'complete.json').read_text(encoding='utf-8'))['files']:
+            name = Path(row['name'])
+            assert len(name.parts) == 1 and not name.is_absolute()
+            shutil.copy2(folder / name, delivery / name)
+            assert sha(delivery / name) == row['sha256']
+        shutil.copy2(folder / 'complete.json', delivery / 'complete.json')
+        shutil.copy2(source, delivery / source.name)
+        shutil.copy2(excerpt, delivery / excerpt.name)
+        studio.export_reading_copy(delivery / 'reading-copy.txt')
+        assert studio.draft.source_text == original_text and sha(source) == source_hash
+
+        archive = root / 'episode-backup.zip'
+        backup_project(saved, archive, project_dir=audio)
+        audio.rename(root / 'original-audio-detached')
+        assert not audio.exists()
+        restored = restore_project(archive, root / 'restored')
+        restored_studio = controller().open(restored['project_file'])
+        assert restored_studio.plan() == studio.plan()
+        assert Path(restored['project_dir']).resolve().is_relative_to((root / 'restored').resolve())
+        restored_result = restored_studio.render()
+        # Verify against the restored public assets, not the detached source.
+        assets = Path(restored['project_dir']) / 'assets'
+        restored_timeline, restored_folder = verify(restored_result)
+        assert restored_result['run_key'] == final['run_key']
+        assert line_events(restored_timeline) == line_events(replaced)
+        for row in json.loads((restored_folder / 'complete.json').read_text(encoding='utf-8'))['files']:
+            assert sha(delivery / row['name']) == row['sha256']
+        assert not audio.exists() and len(registry.calls) - prep_calls == len(expected) + 1
+        assert manifest.verify(require_complete=True) == report['runtime_inventory']
+        phase('independent_restore_without_resynthesis', new_synthesis_calls=0,
+              files=restored['files'], bytes=restored['bytes'])
+        report.update(status='PASS', frames=final['frames'], sample_rate=RATE,
+                      duration_seconds=final['frames'] / RATE, chapters=len(CHAPTERS),
+                      lines=len(expected), render_synthesis_calls=len(expected) + 1,
+                      public_asset_synthesis_calls=prep_calls,
+                      delivery_sha256={p.name: sha(p) for p in sorted(delivery.iterdir())})
+    except Exception as error:
+        report.update(status='FAIL', error_type=type(error).__name__, error=str(error))
+        (root / 'failure.txt').write_text(traceback.format_exc(), encoding='utf-8')
+        raise
+    finally:
+        if registry is not None:
+            report['actual_synthesis_calls'] = registry.calls
+        report['elapsed_seconds'] = time.monotonic() - started
+        write(root / 'result.json', report)
+
+
+if __name__ == '__main__':
+    main()
