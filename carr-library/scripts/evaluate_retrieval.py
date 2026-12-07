@@ -6,10 +6,11 @@ From the checkout's carr-library directory:
 Windows: set PYTHONPATH=src in the shell or use the installed application.
 The fixture input is immutable bytes and has schema carr-retrieval-gold/1, documents [{id,text}], queries
 [{language,text,relevant:[document IDs]}]. Empty relevant means a negative query.
-Schema carr-retrieval-gold/2 adds explicit work and edition strings to every
+Schema carr-retrieval-gold/2 adds an explicit work and edition label to every
 document: {id,text,work,edition}. Equal work identifiers share a real catalog
 work; edition IDs and source bytes remain independent. Work is also the title
-in this synthetic fixture. Equal edition labels are allowed.
+in this synthetic fixture. Equal edition labels and explicit null (unknown)
+labels are allowed; neither defines the edition identity.
 Use short, lawful, single-line documents and gold labels fixed before model use.
 Exact query text must be unique across all languages; language tags are grouped
 case-insensitively. Use actual search concepts, not punctuation-only queries.
@@ -81,7 +82,7 @@ def load_gold(raw, *, with_works=False):
         if grouped:
             if (type(item['work']) is not str
                     or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', item['work'])
-                    or not valid_text(item['edition'], 128)):
+                    or (item['edition'] is not None and not valid_text(item['edition'], 128))):
                 raise ValueError('Invalid gold work identity or edition label.')
             works[item['id']] = (item['work'], item['edition'])
         docs[item['id']] = item['text']
@@ -201,6 +202,12 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
             raise ValueError('Diagnostic prominence requires a model.')
     docs, queries, works = load_gold(raw, with_works=True)
     document_ordinals = {identity: i for i, identity in enumerate(docs, 1)}
+    work_ordinals = {}
+    document_work_ordinals = []
+    for identity in docs:
+        title = works.get(identity, (identity, None))[0]
+        work_ordinals.setdefault(title, len(work_ordinals) + 1)
+        document_work_ordinals.append(work_ordinals[title])
     from carr_library.search import thematic
     # Reuse the production concept parser; a punctuation-only or otherwise
     # empty query is not an inference case and must not enter gold metrics.
@@ -250,6 +257,12 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
             edition = imported['edition']
             if edition != edition_id:
                 raise RuntimeError('Gold import did not preserve explicit edition identity.')
+            if works:
+                with app.read(workspace) as db:
+                    stored = db.execute('SELECT work,edition FROM catalog_edition '
+                                        'WHERE workspace=? AND id=?', (workspace, edition)).fetchone()
+                if stored is None or tuple(stored) != (work_id, edition_label):
+                    raise RuntimeError('Gold import did not preserve explicit work and edition metadata.')
             if edition in by_edition:
                 raise ValueError('Gold documents collapsed into the same edition.')
             if (type(imported.get('id')) is not str or not imported['id'].strip()
@@ -304,7 +317,8 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
             'versions': versions,
             'k': k, 'documents': len(docs), 'model_load_ms': load_ms,
             'fixture_schema': 'carr-retrieval-gold/2' if works else 'carr-retrieval-gold/1',
-            'fixture_work_count': len({works.get(i, (i, None))[0] for i in docs}),
+            'fixture_work_count': len(work_ordinals),
+            'document_work_ordinals': document_work_ordinals,
             'host_profile': {'os': platform.system(), 'machine': platform.machine(),
                              'logical_cpus': os.cpu_count()},
             'runtime_profile': {'requested_provider': None if thematic_only else 'CPUExecutionProvider',
