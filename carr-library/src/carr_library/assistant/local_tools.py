@@ -205,15 +205,21 @@ def validate_admission(service, step, scope, *, cancelled=lambda: False):
         _check(cancelled)
     if tool == 'audio.plan':
         # Use the same Studio adapter selection as execution, including the
-        # older plan_for_studio contract. Plain plan-only adapters retain their
-        # original validation contract.
+        # older plan_for_studio contract and serializable plan-only adapters.
         studio = _studio_planner(service.production) is not None
         planned = plan_production(service, args, scope, cancelled=cancelled, studio=studio)
         if studio:
             plan, defaults = planned
-            _check(cancelled)
-            bounded_result(_audio_plan_result(plan, defaults), scope)
-            _check(cancelled)
+        elif callable(getattr(planned, 'to_dict', None)):
+            # Plan-only adapters that return an executable plan also expose
+            # exactly the envelope execution will serialize. Validation-only
+            # custom adapters (no plan result) retain their legacy contract.
+            plan, defaults = planned, None
+        else:
+            return
+        _check(cancelled)
+        bounded_result(_audio_plan_result(plan, defaults), scope)
+        _check(cancelled)
 
 
 def execute(service, step, scope, *, workspace, cancelled):

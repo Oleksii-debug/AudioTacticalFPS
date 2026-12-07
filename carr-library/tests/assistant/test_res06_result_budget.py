@@ -161,11 +161,19 @@ def test_legacy_studio_adapter_rejects_queue_after_budget_change(tmp_path, monke
 
 def test_legacy_studio_adapter_cancellation_after_planning():
     plan = SimpleNamespace(to_dict=lambda: pytest.fail('Cancelled plan must not be serialized.'))
+    stopped = False
+
+    def studio(*args, **kwargs):
+        nonlocal stopped
+        stopped = True
+        return plan, None
+
     service = SimpleNamespace(production=SimpleNamespace(
-        plan=lambda *a, **k: plan, plan_for_studio=lambda *a, **k: (plan, None)))
+        plan=lambda *a, **k: plan, plan_for_studio=studio))
     step = Step('audio.plan', {'text': 'Narrator: Hello.', 'input_kind': 'script'})
     with pytest.raises(InterruptedError):
-        tools.validate_admission(service, step, Scope(), cancelled=lambda: True)
+        tools.validate_admission(service, step, Scope(), cancelled=lambda: stopped)
+    assert stopped
 
 
 def test_modern_studio_adapter_has_priority_over_legacy():
@@ -190,3 +198,22 @@ def test_plain_plan_only_adapter_preserves_validation_contract():
     tools.validate_admission(service, step, Scope())
     assert calls == [step.arguments]
 
+
+@pytest.mark.parametrize('delta', [-1, 0, 1])
+def test_serializable_plan_only_adapter_result_budget(delta):
+    source = 'Narrator: Привіт. 漢字 🎵'
+    plan = SimpleNamespace(to_dict=lambda: {'original_script': source, 'scenes': [{'lines': [source]}]})
+    service = SimpleNamespace(production=SimpleNamespace(plan=lambda *a, **k: plan))
+    step = Step('audio.plan', {'text': source, 'input_kind': 'script'})
+    execute = lambda scope: tools.execute(service, step, scope, workspace=None, cancelled=lambda: False)
+    expected = execute(Scope())
+    size = len(canonical(expected).encode('utf-8'))
+    scope = Scope(max_bytes=size + delta)
+    if delta < 0:
+        with pytest.raises(ValueError, match='reviewed byte budget'):
+            tools.validate_admission(service, step, scope)
+        with pytest.raises(ValueError, match='reviewed byte budget'):
+            execute(scope)
+    else:
+        tools.validate_admission(service, step, scope)
+        assert execute(scope) == expected
