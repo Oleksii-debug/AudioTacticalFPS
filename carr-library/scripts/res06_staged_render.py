@@ -2,6 +2,7 @@
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
+import json
 import math
 import struct
 import wave
@@ -99,10 +100,82 @@ def verify_render(result, expected_source, expected_plan):
     return {name: records[name]['sha256'] for name in (master.name, *stem_names)}
 
 
+def verify_staged_timeline(result, scene, source_hash, pauses, *, render_subtitles):
+    """Check measured cues against the approved short creative fixture, not just file hashes."""
+    folder = Path(result['output']).parent
+    rate, total = result['sample_rate'], result['frames']
+
+    def read(name):
+        with (folder / name).open('rb') as stream:
+            data = stream.read(1024 * 1024 + 1)
+        require(len(data) <= 1024 * 1024, 'Creative timeline exceeds the fixture budget.')
+        return data.decode('utf-8')
+
+    try:
+        timeline = json.loads(read('timeline.json'))
+        srt = read('subtitles.srt')
+    except (OSError, ValueError) as exc:
+        raise ValueError('Invalid creative timeline or subtitles.') from exc
+    require(type(timeline) is dict and timeline.get('source_sha256') == result['source_sha256']
+            and type(timeline.get('sample_rate')) is int and timeline['sample_rate'] == rate,
+            'Creative timeline changed the source or sample rate.')
+    chapters, scenes, lines = (timeline.get(key) for key in ('chapters', 'scenes', 'lines'))
+    require(type(chapters) is list and len(chapters) == 1 and type(chapters[0]) is dict
+            and type(scenes) is list and len(scenes) == 1 and type(scenes[0]) is dict
+            and type(lines) is list and len(lines) == 2, 'Unexpected creative timeline shape.')
+    chapter, measured = chapters[0], scenes[0]
+    require(chapter.get('id') == measured.get('scene_id') == scene['id']
+            and chapter.get('title') == scene['title']
+            and all(type(chapter.get(key)) is int for key in ('start_frame', 'end_frame', 'sample_rate'))
+            and (chapter['start_frame'], chapter['end_frame'], chapter['sample_rate']) == (0, total, rate)
+            and chapters == result.get('chapters'), 'Creative chapter geometry or identity changed.')
+    events, clips = measured.get('events'), measured.get('clips')
+    require(type(events) is list and len(events) == len(scene['events']) == 3
+            and type(clips) is list and len(clips) == 1 and type(clips[0]) is dict,
+            'Unexpected creative events or clip count.')
+    position, cue_index = 0, 0
+    for event, observed in zip(scene['events'], events, strict=True):
+        require(type(observed) is dict and observed.get('event_id') == event['id']
+                and observed.get('kind') == event['kind']
+                and type(observed.get('start_frame')) is int and observed['start_frame'] == position
+                and type(observed.get('frames')) is int and 0 < observed['frames'] <= total - position,
+                'Creative event identity or measured interval changed.')
+        end = position + observed['frames']
+        if event['kind'] == 'line':
+            line = lines[cue_index]
+            require(type(line) is dict and line.get('event_id') == event['id']
+                    and line.get('role') == event['role'] and line.get('text') == event['text']
+                    and type(line.get('start_frame')) is int and type(line.get('end_frame')) is int
+                    and (line['start_frame'], line['end_frame']) == (position, end),
+                    'Creative subtitle cue changed the reviewed role, text or interval.')
+            require(observed.get('delivery') == event['delivery']
+                    and type(observed.get('pause_after_frames')) is int
+                    and observed['pause_after_frames'] == pauses[event['id']],
+                    'Creative delivery or its measured pause changed.')
+            end += pauses[event['id']]
+            cue_index += 1
+        else:
+            require(event['kind'] == 'pause' and observed['frames'] == round(event['seconds'] * rate),
+                    'Creative explicit pause changed.')
+        position = end
+    require(position == total and cue_index == 2, 'Creative timeline does not cover the master.')
+    clip, retained = clips[0], scene['clips'][0]
+    require(clip.get('clip_id') == retained['id'] and clip.get('asset') == retained['asset']
+            and clip.get('track') == retained['track'] and clip.get('source_sha256') == source_hash,
+            'Creative clip identity or retained bytes changed.')
+    geometry = {'start_frame': 0, 'frames': 4800, 'source_rate': 24000, 'source_frames': 9600,
+                'source_start': 0, 'source_end': 4800, 'fade_in': 0, 'fade_out': 0}
+    require(all(type(clip.get(key)) is int and clip[key] == expected for key, expected in geometry.items()),
+            'Creative clip measured window changed.')
+    require(srt == render_subtitles(lines, rate), 'Creative SRT differs from the measured timeline.')
+    return lines
+
+
 def run_staged_render(app, registry, ffmpeg, uk_voice, en_voice, creative_root, output, checkpoint):
     """Only called after the synthetic operator explicitly approves the staged render."""
     from carr_library.audio.clips import retain_pcm_asset
     from carr_library.audio.models import digest
+    from carr_library.audio.production import _srt_document
     from carr_library.ui.audio_studio import StudioController
 
     original = creative_root / 'edited-project.json'
@@ -136,6 +209,10 @@ def run_staged_render(app, registry, ffmpeg, uk_voice, en_voice, creative_root, 
                'staged_project_sha256': file_hash(saved), 'manual_render': 'NOT_RUN'})
     result = studio.render()
     hashes = verify_render(result, plan.source_sha256, digest(plan.to_dict()))
+    pauses = {event.id: round(event.delivery.settings()[3] * plan.sample_rate)
+              for event in plan.scenes[0].events if getattr(event, 'delivery', None) is not None}
+    verify_staged_timeline(result, plan.to_dict()['scenes'][0], source_hash, pauses,
+                           render_subtitles=_srt_document)
     require(file_hash(original) == original_hash and file_hash(clip) == source_hash
             and file_hash(folder / 'assets' / name) == source_hash, 'Render modified a source.')
     checkpoint('REAL_STAGED_STUDIO_RENDER_PASS', {'manual_render': 'PASS', 'master_and_stems_sha256': hashes,
