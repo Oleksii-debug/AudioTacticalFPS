@@ -423,8 +423,15 @@ wav32 explicitly selects FLOAT while a failed float save may fall back to
 ordinary wav. The new strict transport closes that bypass and bumps the
 ACE-Step peak revision to 2; revision 1 cannot resume or receive credit.
 The replay records raw bytes per sample and requires both observed metering
-and actual attenuation at gain 0.8. Corrected real inference remains NOT_RUN
-until the exact candidate CI result arrives. No listening, final mix,
+and actual attenuation at gain 0.8. Corrected real inference **PASS** on the exact candidate
+`e4dafca2431cdc13c2108d7fb153145a341d7bea` in
+[run 47715593454](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47715593454/job/146290987877):
+one actual 61-second window, gain 0.8, `--require-guard`, headroom PASS.
+The earlier adverse receipt is not superseded or erased as historical evidence.
+The text-evidence archive is [16016126374](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47715593454/artifacts/16016126374)
+(SHA-256 from the upload log `7fa0c6ab1386ec33540ffcfcd99a12ac539dac0dbb36108a3f3f61deacfb5eff`;
+archive contents were not independently inspected for this receipt).
+This is the historical Linux candidate, not a fresh run of the current tree. No listening, final mix,
 Windows NVDA or redistribution acceptance is implied.
 
 
@@ -515,3 +522,31 @@ The final cue and accepted continuation context remain mono PCM16. Checkpoint
 `musicgen_float_peak_revision=2` refuses old revision-1 workspaces without
 removing their saved files; choose a new output stem for a newly qualified run.
 This change is a source contract, not a new inference or listening result.
+
+
+## Integrated MusicGen: real post-Float32 short CPU receipt (2026-12-07)
+
+**DONE — bounded inference and measurement evidence, not release acceptance.**
+[PR #3051 qualification job](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47828686441/job/146661534797)
+checked out `b8d8fade6ce8c1422e5ed1402246b4c590ed8ab3`. All job steps succeeded;
+`python -B -m unittest discover -s carr-library/scripts -p check_musicgen_qualification_measurement.py -v`
+ran 7 tests, 0 failures. `musicgen_qualification.py render` used `unshare --net`
+after acquisition, CPU Torch 2.1.0+cpu, AudioCraft 1.4.0a2 source
+`896ec7c47f5e5d1e5aa1e4b260c4405328bf009d`, four reported CPUs and two
+OMP/MKL threads. The six assets matched MusicGen-small revision
+`4c8334b02c6ec4e8664a91979669a501ec497792` and T5-base revision
+`a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1`. Full manifest: 32,888 files,
+4,224,288,572 bytes, SHA-256 `d07043e66ddb63fd67d9ed3548d54e33de7d7efd937a5b2ab06bb941920debbd`.
+The adapter published 96,000 mono PCM16 frames at 48 kHz (2 seconds),
+-40.84 LUFS, -19.98 dBTP, sample peak 3283, SHA-256
+`f787f357b6f0144c09eb749e0fb8cc40bf8792ef9a660e97059e98aff288aacd`;
+110.982 s elapsed, child peak RSS 3,492,036 KiB. No audio/model upload.
+The job logs are the primary evidence. On receiver
+`6b815b4c40f8d8be356b6c61fac7425fc68b4178`, all five Git blob identities
+for `scripts/musicgen_qualification.py` and `audio/{music,engines,ffmpeg,model_manifest}.py`
+match the tested candidate; this is a source identity comparison, not a new inference
+or full-tree CI verdict. Actual overloaded MusicGen attenuation, longer generation,
+Windows inference, human listening and NVDA remain NOT_RUN for this profile.
+Weights are CC-BY-NC-4.0, not the unrestricted commercial default; final package
+rights and security qualification remain separate. The qualification-only
+branch filter change need not be merged merely to retain this evidence.
