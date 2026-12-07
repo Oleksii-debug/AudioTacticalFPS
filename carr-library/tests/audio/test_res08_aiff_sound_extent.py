@@ -194,3 +194,55 @@ def test_real_aifc_float_declared_sound_prefix(tmp_path, bits, channels, layout,
     path.write_bytes(raw)
     with pytest.raises(AudioError, match='shorter than its declared frame count'):
         validate(path)
+
+
+TAGGED_PCM = [(b'raw ', 8), (b'twos', 16), (b'in24', 24), (b'in32', 32)]
+
+
+@pytest.mark.parametrize('encoding', [tag for tag, _ in TAGGED_PCM])
+@pytest.mark.parametrize('bits', [8, 16, 24, 32])
+@pytest.mark.parametrize('channels', [1, 2, 6])
+@pytest.mark.parametrize('mode', ['valid', 'short', 'offset', 'unknown_zero',
+                                  'unknown_max', 'unknown_count'])
+def test_aifc_tagged_integer_frame_authority(tmp_path, encoding, bits, channels, mode):
+    align = channels * ((bits + 7) // 8)
+    frames = 16
+    offset = 3 if mode == 'offset' else 0
+    payload = bytes(offset + frames * align)
+    size = {'short': 8 + align, 'offset': 8 + len(payload) - 1,
+            'unknown_zero': 0, 'unknown_max': 0xffffffff}.get(mode)
+    header = common(frames=0 if mode == 'unknown_count' else frames,
+                    channels=channels, bits=bits, encoding=encoding)
+    path = tmp_path / 'Україна Ω.aiff'
+    path.write_bytes(form(header + sound(payload, offset=offset, size=size), kind=b'AIFC'))
+    if (encoding, bits) in TAGGED_PCM and mode in ('short', 'offset'):
+        with pytest.raises(AudioError, match='shorter than its declared frame count'):
+            validate(path)
+    else:
+        validate(path)
+
+
+@pytest.mark.parametrize('encoding,bits', TAGGED_PCM)
+@pytest.mark.parametrize('channels', [1, 2, 6])
+def test_real_aifc_tagged_integer_declared_sound_prefix(tmp_path, encoding, bits, channels):
+    binary = os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
+    if not binary:
+        pytest.skip('local FFmpeg unavailable')
+    path = tmp_path / 'Запис Ω.aiff'
+    frames = 4800
+    align = channels * (bits // 8)
+    header = chunk(b'FVER', bytes.fromhex('a2805140')) + chunk(
+        b'COMM', be(channels, 2) + be(frames) + be(bits, 2)
+        + bytes.fromhex('400ebb80000000000000') + encoding + bytes(2))
+    raw = bytearray(form(header + sound(bytes(frames * align)), kind=b'AIFC'))
+    path.write_bytes(raw)
+    decoded = subprocess.run([binary, '-v', 'error', '-nostdin', '-xerror', '-i',
+                              str(path), '-f', 's32le', 'pipe:1'],
+                             check=True, capture_output=True, timeout=30)
+    assert len(decoded.stdout) == frames * channels * 4
+    validate(path)
+    ssnd = find_chunk(raw, b'SSND')
+    raw[ssnd + 4:ssnd + 8] = be(8 + align)
+    path.write_bytes(raw)
+    with pytest.raises(AudioError, match='shorter than its declared frame count'):
+        validate(path)
