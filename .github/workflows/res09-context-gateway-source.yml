@@ -23,9 +23,27 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
+      - name: Install only declared source dependencies
+        working-directory: carr-library
+        shell: bash
+        run: |
+          python - <<'PY'
+          import importlib.metadata as m
+          from pathlib import Path
+          import subprocess, sys, tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies']])
+          try:
+              m.distribution(project['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('The application must not be installed for source qualification.')
+          PY
       - name: Source-only gateway and actual numeric loopback
+        working-directory: carr-library
         shell: bash
         env:
           PYTHONUTF8: '1'
-          PYTHONPATH: carr-library/src
-        run: python -B -m unittest discover -s carr-library/tests/loopback -p test_res09_context_gateway.py -v
+          PYTHONPATH: src
+        run: python -B -m unittest discover -s tests/loopback -p test_res09_context_gateway.py -v

@@ -2,6 +2,8 @@
 from dataclasses import asdict, replace
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
+import socket
+from unittest.mock import patch
 from pathlib import Path
 import tempfile
 from threading import Thread
@@ -84,8 +86,13 @@ class ContextGatewayTest(unittest.TestCase):
         server = HTTPServer(('127.0.0.1',0), Handler)
         thread = Thread(target=server.serve_forever, kwargs={'poll_interval':.01}, daemon=True)
         thread.start()
+        resolve = socket.getaddrinfo
+        def exact_loopback(host, port, *args, **kwargs):
+            if host != '127.0.0.1' or port != server.server_port:
+                raise AssertionError('No unapproved destination in the context test.')
+            return resolve(host, port, *args, **kwargs)
         try:
-            with tempfile.TemporaryDirectory() as tmp:
+            with patch('socket.getaddrinfo', side_effect=exact_loopback), tempfile.TemporaryDirectory() as tmp:
                 p=profile(server.server_port)
                 req=translation_request(p,'Source 17','en','uk',background='Context 42')
                 permit=JobApproval('a'*32,p.fingerprint,(req.fingerprint(p),),allow_loopback=True)
@@ -108,7 +115,10 @@ class ContextGatewayTest(unittest.TestCase):
                 self.assertEqual(len(calls),1)
                 self.assertEqual(calls[0][:2], _local_translation_wire(p,req))
                 self.assertFalse({'authorization','x-goog-api-key','xi-api-key'} & {k.lower() for k in calls[0][2]})
-                self.assertTrue(all(row['estimate_micros']==0 for row in gateway.ledger.report(permit.job_id)))
+                receipts = gateway.ledger.report(permit.job_id)
+                self.assertEqual(len(receipts),1)
+                self.assertEqual(receipts[0]['estimate_micros'],0)
+                self.assertEqual(receipts[0]['request_hash'],req.fingerprint(p))
                 with self.assertRaises(ValueError):
                     execute()
                 self.assertEqual(len(calls),1)
