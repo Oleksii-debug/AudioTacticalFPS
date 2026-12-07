@@ -37,7 +37,7 @@ FLUIDSYNTH_API_SOURCE = '5500b60788287ceb7297f628f75c488d2720f61a'
 
 DIRECTION_REVISION = 1
 ACESTEP_FLOAT_PEAK_REVISION = 2
-MUSICGEN_FLOAT_PEAK_REVISION = 1
+MUSICGEN_FLOAT_PEAK_REVISION = 2
 # General MIDI program numbers, zero-based. Procedural audio remains explicitly
 # labelled a tone preview; the selected instruments are carried in its SMF.
 INSTRUMENT_PROGRAMS = {'piano': (0, 0), 'strings': (48, 48), 'organ': (19, 16),
@@ -558,13 +558,14 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
                 raise ValueError('MusicGen returned a truncated chunk.')
             if file_identity(regular_file(raw)) != identity:
                 raise RuntimeError('Neural music PCM changed before conversion.')
-            floating = info.data_size == info.frames * info.channels * 4
-            volume = f'volume={gain:.8f}' + (':precision=double' if floating else '')
-            filters = (f'{volume},aresample={sample_rate},'
+            # The pinned worker always emits IEEE float32. An integer payload
+            # may already have clipped before the requested gain was applied.
+            if info.data_size != info.frames * info.channels * 4:
+                raise ValueError('MusicGen worker must return IEEE float32 WAV; integer fallback is disabled.')
+            filters = (f'volume={gain:.8f}:precision=double,aresample={sample_rate},'
                        f'apad=whole_len={frame_count},atrim=end_sample={frame_count}')
-            if floating:
-                filters = _guard_float_music_filters(raw, filters, frame_count=frame_count,
-                    sample_rate=sample_rate, ffmpeg=ffmpeg, cancelled=cancelled)
+            filters = _guard_float_music_filters(raw, filters, frame_count=frame_count,
+                sample_rate=sample_rate, ffmpeg=ffmpeg, cancelled=cancelled)
             diagnostics = _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-xerror', '-nostdin', '-protocol_whitelist', 'file',
                   '-f', 'wav', '-i', raw, '-af', filters, '-ar', str(sample_rate),
                   '-ac', '1', '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', path],
@@ -1757,7 +1758,9 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         # Old intermediates clipped decoder peaks before source attenuation.
         # Preserve their files, but do not reuse them under the float contract.
         settings['musicgen_receipt_revision'] = 3
-        # Pre-guard float chunks may have clipped at final PCM16 conversion.
+        # Older checkpoints could admit integer worker payloads, which may
+        # already have clipped before the gain/true-peak guard. Preserve their
+        # bytes, but require a new destination under the float-only contract.
         settings['musicgen_float_peak_revision'] = MUSICGEN_FLOAT_PEAK_REVISION
         # Preserve short single-chunk identities; old multi-chunk contexts
         # were not bound to the exact accepted parent bytes.
