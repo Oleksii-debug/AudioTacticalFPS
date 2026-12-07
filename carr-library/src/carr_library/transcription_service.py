@@ -232,9 +232,35 @@ class TranscriptionService:
         check_cancelled(cancelled)
         return result
 
+    def media_batches(self, *, cancelled=lambda: False):
+        from .transcription_media import list_media_batches
+        return list_media_batches(self.library_root, cancelled=cancelled)
+
+    def review_media_batch(self, job_id, *, cancelled=lambda: False):
+        from .transcription_media import review_media_batch
+        return review_media_batch(self.library_root, job_id, cancelled=cancelled)
+
+    def prepare_media_batch(self, batch, runtime_manifest, settings, *, title='Local transcription',
+                            expected_manifest_sha256=None, cancelled=lambda: False):
+        from .transcription_media import MediaBatch
+        if type(batch) is not MediaBatch:
+            raise ValueError('Review an exact converted-audio batch first.')
+        current = self.review_media_batch(batch.job, cancelled=cancelled)
+        if current != batch:
+            raise ValueError('The reviewed media conversion batch changed; select it again.')
+        return self._prepare(tuple(track.path for track in current.tracks), runtime_manifest, settings,
+            title=title, expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled,
+            media_receipts={track.path: track.receipt() for track in current.tracks})
+
     def prepare(self, sources, runtime_manifest, settings, *, title='Local transcription',
                 expected_manifest_sha256=None, cancelled=lambda: False, job_id=None,
                 retained_job_id=None):
+        return self._prepare(sources, runtime_manifest, settings, title=title,
+            expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled,
+            job_id=job_id, retained_job_id=retained_job_id)
+
+    def _prepare(self, sources, runtime_manifest, settings, *, title, expected_manifest_sha256,
+                 cancelled, job_id=None, retained_job_id=None, media_receipts=None):
         # A workflow may preallocate an ID before preparation. It grants no
         # permission to adopt or overwrite an existing job.
         if job_id is not None and (type(job_id) is not str or not JOB_ID.fullmatch(job_id)):
@@ -258,6 +284,9 @@ class TranscriptionService:
                     raise ValueError('A retained transcription input changed before copying.')
                 selected.append((path, job / row['root'], row['relative'],
                                  row['bytes'], file_identity(info)))
+        if media_receipts is not None and (previous is not None or
+                set(media_receipts) != {row[0] for row in selected}):
+            raise ValueError('The retained selection differs from the reviewed media batch.')
         identity = uuid4().hex if job_id is None else job_id
         # Match complete-backup lock order. No partially published job is visible.
         with exclusive_writer(self.library_root), project_lock(self.root):
@@ -288,7 +317,15 @@ class TranscriptionService:
                     checksum = digest_file(target, cancelled=cancelled, max_bytes=size)
                     inputs.append(dict(path=owned, root=root, relative=relative, bytes=size, sha256=checksum))
                     if previous is None:
-                        origins.append(dict(path=str(path), root=str(source_root), relative=relative, bytes=size, sha256=checksum))
+                        origin = dict(path=str(path), root=str(source_root), relative=relative,
+                                      bytes=size, sha256=checksum)
+                        if media_receipts is not None:
+                            from .transcription_media import validate_media_provenance, verify_retained_pcm
+                            receipt = media_receipts[path]
+                            validate_media_provenance(receipt, inputs[-1])
+                            verify_retained_pcm(target, receipt)
+                            origin['media_conversion'] = receipt
+                        origins.append(origin)
                     else:
                         if inputs[-1] != previous['inputs'][index]:
                             raise ValueError('A retained transcription input changed during copying.')
@@ -299,7 +336,7 @@ class TranscriptionService:
                              model_sha256=runtime.model_sha256, inputs=inputs, source_provenance=origins)
                 validate_definition(value, cancelled=cancelled)
                 check_cancelled(cancelled)
-                atomic_json(stage / 'job.json', value)
+                atomic_json(stage / 'job.json', value, limit=MAX_JSON_BYTES)
                 check_cancelled(cancelled)
                 # Reuse the publisher's final pre-rename cancellation checks.
                 publish_noreplace(stage, self.root / identity, cancelled=cancelled)

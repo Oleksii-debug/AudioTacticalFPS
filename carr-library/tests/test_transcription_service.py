@@ -1080,3 +1080,121 @@ def test_reprepare_rejects_same_size_retained_mutation_after_definition_check(
     assert {path.name for path in service.root.iterdir() if path.is_dir()} == {old}
     retained.write_bytes(original)
     assert original_definition(old) == before
+
+def _converted_batch_fixture(app, tmp_path, *, count=2):
+    """Synthetic converter receipts over real PCM WAV files, no fake inference."""
+    import wave
+    from carr_library.audio import media_types as mt
+    from carr_library.audio.media_conversion import MediaConversionService
+    job_id = 'e' * 32
+    job = app.library_root / mt.DIRECTORY / job_id
+    (job / 'inputs').mkdir(parents=True)
+    (job / 'results').mkdir()
+    preset = mt.ConversionPreset(sample_rate=16000, channels=1).to_dict()
+    processor = dict(ffmpeg_sha256='1' * 64, ffprobe_sha256='2' * 64)
+    rows = []
+    for index in range(1, count + 1):
+        name = f'Доріжка-{index}.mov'
+        original = b'Synthetic container identity ' + bytes([index])
+        retained = f'inputs/{index:06d}.media'
+        (job / retained).write_bytes(original)
+        rows.append(dict(index=index, name=name, origin=str(tmp_path / name), retained=retained,
+            bytes=len(original), sha256=checksum(original), container='mov', has_video=True,
+            streams=[mt.AudioStream(i, 'aac', 16000, 1).to_dict() for i in (1, 2)],
+            stream_index=index, preset=preset))
+    definition = dict(schema='carr-media-conversion/1', id=job_id, title='Selected streams',
+        created='2026-12-07T00:00:00+00:00', processor=processor,
+        allowance=mt.ConversionAllowance().to_dict(), inputs=rows)
+    atomic_json(job / 'definition.json', mt.validate_definition(definition))
+    conversion = MediaConversionService(app.library_root)
+    conversion._save(job, definition, 'complete', count, 'f' * 32, 'Verified synthetic fixtures')
+    for row in rows:
+        directory = job / 'results' / f"{row['index']:06d}"
+        directory.mkdir()
+        target = directory / mt.output_name(row)
+        with wave.open(str(target), 'wb') as stream:
+            stream.setnchannels(1)
+            stream.setsampwidth(2)
+            stream.setframerate(16000)
+            stream.writeframes(bytes([row['index'], 0]) * 160)
+        raw = target.read_bytes()
+        receipt = dict(schema='carr-media-output/1', job=job_id,
+            definition_sha256=mt.digest(definition), index=row['index'],
+            source={name: row[name] for name in ('name', 'bytes', 'sha256')},
+            stream_index=row['stream_index'], preset=preset, processor=processor,
+            output=dict(path=target.name, bytes=len(raw), sha256=checksum(raw), codec='pcm_s16le',
+                        sample_rate=16000, channels=1, pcm_bits=16, decoded_frames=160))
+        atomic_json(directory / 'receipt.json', mt.validate_receipt(receipt, definition, row))
+    return job_id, job
+
+
+def test_converted_batch_retains_selected_streams_and_runs_existing_protocol(
+        prepared_environment, real_protocol_child, tmp_path):
+    app, manifest, _, settings = prepared_environment()
+    job_id, media_job = _converted_batch_fixture(app, tmp_path)
+    assert [row['id'] for row in app.media_batches()] == [job_id]
+    batch = app.review_media_batch(job_id)
+    assert [track.receipt()['stream_index'] for track in batch.tracks] == [1, 2]
+    identity = app.prepare_media_batch(batch, manifest, settings)
+    job = app._job(identity)
+    definition = read_definition(job)
+    assert [row['media_conversion']['stream_index'] for row in definition['source_provenance']] == [1, 2]
+    for track, row in zip(batch.tracks, definition['inputs']):
+        assert (job / row['path']).read_bytes() == track.path.read_bytes()
+        assert row['sha256'] == track.receipt()['output']['sha256']
+    # The converter and its original files are not needed to run or reopen ASR.
+    shutil.rmtree(media_job)
+    assert read_definition(job) == definition
+    result = app.run(identity, manifest)
+    assert result['input_count'] == 2 and result['output_count'] == 2
+    assert app.completed(identity)['output_count'] == 2
+
+
+@pytest.mark.parametrize('change', ['output', 'receipt', 'frames', 'state'])
+def test_converted_batch_refuses_changed_or_unverified_material(
+        prepared_environment, tmp_path, change):
+    app, manifest, _, settings = prepared_environment()
+    job_id, media_job = _converted_batch_fixture(app, tmp_path, count=1)
+    batch = app.review_media_batch(job_id)
+    track = batch.tracks[0]
+    receipt_path = track.path.parent / 'receipt.json'
+    if change == 'output':
+        track.path.write_bytes(track.path.read_bytes() + b'changed')
+    elif change in ('receipt', 'frames'):
+        receipt = read_json(receipt_path)
+        if change == 'receipt':
+            receipt['stream_index'] = 2
+        else:
+            receipt['output']['decoded_frames'] += 1
+        atomic_json(receipt_path, receipt)
+    else:
+        state = read_json(media_job / 'job.json')
+        state['status'] = 'paused'
+        atomic_json(media_job / 'job.json', state)
+    with pytest.raises(ValueError):
+        app.prepare_media_batch(batch, manifest, settings)
+    assert not app.root.exists() or not app.jobs()
+
+
+def test_converted_provenance_is_bound_to_retained_pcm(prepared_environment, tmp_path):
+    app, manifest, _, settings = prepared_environment()
+    job_id, _ = _converted_batch_fixture(app, tmp_path, count=1)
+    identity = app.prepare_media_batch(app.review_media_batch(job_id), manifest, settings)
+    value = app.definition(identity)
+    value['source_provenance'][0]['media_conversion']['output']['sha256'] = '0' * 64
+    with pytest.raises(ValueError, match='retained input'):
+        validate_definition(value)
+
+
+def test_reprepare_converted_batch_preserves_receipts_after_converter_removal(
+        prepared_environment, tmp_path):
+    app, manifest, _, settings = prepared_environment()
+    job_id, media_job = _converted_batch_fixture(app, tmp_path)
+    original = app.prepare_media_batch(app.review_media_batch(job_id), manifest, settings)
+    previous = app.definition(original)
+    shutil.rmtree(media_job)
+    repeated = app.prepare(None, manifest, settings, retained_job_id=original)
+    current = app.definition(repeated)
+    assert current['inputs'] == previous['inputs']
+    assert current['source_provenance'] == previous['source_provenance']
+    assert app.definition(original) == previous
