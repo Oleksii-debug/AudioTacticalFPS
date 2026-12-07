@@ -304,8 +304,17 @@ def test_editor_retains_complete_source_bridge_timing_contract(prepared_environm
     assert [cue['text'] for cue in project['cues']] == [item['text'] for item in transcript['segments']]
     if mode == 'timed_json_edges':
         assert [(cue['start_ms'], cue['end_ms']) for cue in project['cues']] == [(250, 250), (2000, 4750)]
-        assert '00:00:00,250 --> 00:00:00,250' in edits.render(project, 'srt').decode()
-        assert '00:00:02,000 --> 00:00:04,750' in edits.render(project, 'srt').decode()
+        before = deepcopy(project)
+        with pytest.raises(edits.SrtTimingError) as error:
+            edits.render(project, 'srt')
+        assert error.value.cue_id == project['cues'][0]['id']
+        assert json.loads(edits.render(project, 'json')) == before
+        corrected = edits.revise_cue(project, 0, text=project['cues'][0]['text'],
+                                     start_ms=250, end_ms=251, speakers=[])
+        output = edits.render(corrected, 'srt').decode()
+        assert '00:00:00,250 --> 00:00:00,251' in output
+        assert '00:00:02,000 --> 00:00:04,750' in output
+        assert project == before
     else:
         assert project['duration_ms'] == 0 and project['cues'] == []
         assert edits.render(project, 'srt') == b''

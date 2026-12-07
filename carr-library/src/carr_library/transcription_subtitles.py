@@ -517,13 +517,29 @@ class WebVttTimingError(ValueError):
         super().__init__(f'WebVTT cue {cue_id} has zero duration. Correct its timing before export.')
 
 
-def require_webvtt_timing(project, *, cancelled=lambda: False):
-    """Check a validated project without altering the retained timestamps."""
+class SrtTimingError(ValueError):
+    """A retained, visible cue cannot be exported with a positive SRT duration."""
+    def __init__(self, cue_id):
+        self.cue_id = cue_id
+        super().__init__(f'SRT cue {cue_id} has zero duration. Correct its timing before export.')
+
+
+def _require_positive_timing(project, error, *, cancelled):
     for cue in project['cues']:
         check_cancelled(cancelled)
         if cue['start_ms'] == cue['end_ms'] and cue['text'].strip():
-            raise WebVttTimingError(cue['id'])
+            raise error(cue['id'])
     check_cancelled(cancelled)
+
+
+def require_webvtt_timing(project, *, cancelled=lambda: False):
+    """Check a validated project without altering the retained timestamps."""
+    _require_positive_timing(project, WebVttTimingError, cancelled=cancelled)
+
+
+def require_srt_timing(project, *, cancelled=lambda: False):
+    """Require positive visible intervals without rewriting retained data."""
+    _require_positive_timing(project, SrtTimingError, cancelled=cancelled)
 
 
 def render(project, format, *, cancelled=lambda: False):
@@ -534,6 +550,8 @@ def render(project, format, *, cancelled=lambda: False):
         return _bytes(project, cancelled=cancelled)
     if format == 'vtt':
         require_webvtt_timing(project, cancelled=cancelled)
+    elif format == 'srt':
+        require_srt_timing(project, cancelled=cancelled)
     raw = bytearray(b'WEBVTT\n\n' if format == 'vtt' else b'')
     number = 0
     for cue in project['cues']:
@@ -574,6 +592,12 @@ def export_project(project, destination, *, private_root, formats=FORMATS, cance
     parent_identity = jobs.file_identity(parent.stat())[:2]
     if os.path.lexists(destination):
         raise FileExistsError('Choose a new export folder; existing folders are never replaced.')
+    # Preserve the existing combined-export WebVTT diagnostic and reject
+    # collapsed SRT-only exports before creating any temporary directory.
+    if 'vtt' in formats:
+        require_webvtt_timing(project, cancelled=cancelled)
+    elif 'srt' in formats:
+        require_srt_timing(project, cancelled=cancelled)
     stage = Path(mkdtemp(prefix='.subtitle-export-', dir=parent))
     stage_identity = jobs.file_identity(stage.stat())[:2]
     committed = False
