@@ -991,16 +991,23 @@ def _guard_neural_assembly(assembled, *, frames, sample_rate, ffmpeg, cancelled)
     is needed, stage a second disk-backed WAV, validate it, and replace only the
     unpublished assembly. Do not claim musical continuity from this operation.
     """
-    from .jobs import sha256_file
+    from .jobs import RenderCancelled, sha256_file
+
+    def bound_digest(path, expected):
+        try:
+            return sha256_file(path, cancelled=cancelled, expected_identity=expected)
+        except RenderCancelled as exc:
+            raise InterruptedError('Music generation cancelled; verified chunks are saved.') from exc
+
     identity = _retained_music_identity(assembled)
-    source_digest = sha256_file(assembled, cancelled=cancelled, expected_identity=identity)
+    source_digest = bound_digest(assembled, identity)
     filters = 'aformat=sample_fmts=dbl:channel_layouts=mono'
     timeout = max(300, frames / sample_rate)
     def measure(path):
         return _measure_music_true_peak(path, filters, frame_count=frames,
             sample_rate=sample_rate, ffmpeg=ffmpeg, cancelled=cancelled, timeout=timeout)
     def verify_source():
-        if sha256_file(assembled, cancelled=cancelled, expected_identity=identity) != source_digest:
+        if bound_digest(assembled, identity) != source_digest:
             raise ValueError('Assembled neural music changed during peak correction.')
         _retained_music_identity(assembled, identity)
 
@@ -1028,11 +1035,11 @@ def _guard_neural_assembly(assembled, *, frames, sample_rate, ffmpeg, cancelled)
                                     'channels': 1, 'sample_width': 2}:
             raise ValueError('Neural music peak correction changed the measured PCM geometry.')
         staged_identity = _retained_music_identity(staged)
-        staged_digest = sha256_file(staged, cancelled=cancelled, expected_identity=staged_identity)
+        staged_digest = bound_digest(staged, staged_identity)
         corrected = measure(staged)
         if corrected is None or corrected > -1.0:
             raise EngineUnavailable('Corrected neural music assembly still exceeds the true peak ceiling.')
-        if sha256_file(staged, cancelled=cancelled, expected_identity=staged_identity) != staged_digest:
+        if bound_digest(staged, staged_identity) != staged_digest:
             raise ValueError('Corrected neural music changed before publication.')
         verify_source()
         if cancelled():
