@@ -115,6 +115,9 @@ jobs:
             tests/test_res06_studio_result_reopen.py \
             tests/assistant/test_res06_local_step_schema.py \
             tests/assistant/test_res06_proposal_review_source.py \
+            tests/assistant/test_res06_selected_script_binding.py \
+            tests/assistant/test_res06_goal_display_controls.py \
+            tests/assistant/test_res06_creative_handoff.py \
             tests/assistant/test_res06_review_display_controls.py \
             tests/assistant/test_res06_registered_engine_selection.py \
             tests/assistant/test_res06_guided_editable.py \
@@ -132,6 +135,69 @@ jobs:
             tests/audio/test_res12_cache_final_inventory.py \
             tests/audio/test_res12_cache_native_stamps.py \
             2>&1 | tee res06-source-results/offline.txt
+      - name: Provision reviewed native FFmpeg for synthetic qualification
+        id: ffmpeg
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Windows ]; then
+            python - <<'PY'
+          import os, pathlib, shutil, subprocess, zipfile
+          from carr_library.audio import runtime
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'res06-reviewed-ffmpeg'
+          root.mkdir()
+          archive = root / 'publisher.zip'
+          subprocess.check_call(['curl', '--fail', '--location', '--proto', '=https',
+              '--proto-redir', '=https', '--max-time', '300', '--max-filesize',
+              str(runtime.FFMPEG_ARCHIVE_BYTES), '--output', str(archive),
+              runtime.FFMPEG_ARCHIVE_URL])
+          assert archive.stat().st_size == runtime.FFMPEG_ARCHIVE_BYTES
+          assert runtime.file_sha256(archive) == runtime.FFMPEG_ARCHIVE_SHA256
+          # Exact named members only. No installation or archive-wide extraction.
+          with zipfile.ZipFile(archive) as source:
+              for name in ('ffmpeg.exe', 'ffprobe.exe', 'FFmpeg-LICENSE.txt'):
+                  member, size, digest = runtime.ARCHIVE_MEMBERS[name]
+                  info = source.getinfo(member)
+                  assert info.file_size == size
+                  target = root / name
+                  with source.open(info) as inp, target.open('xb') as out:
+                      shutil.copyfileobj(inp, out, length=1024 * 1024)
+                  assert target.stat().st_size == size
+                  assert runtime.file_sha256(target) == digest
+          archive.unlink()
+          with open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8') as stream:
+              stream.write(str(root) + '\n')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('RES06_FFMPEG_ROOT=' + str(root) + '\n')
+          PY
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg=7:6.1.1-3ubuntu5
+            dpkg-query -W ffmpeg > res06-source-results/ffmpeg-package.txt
+          fi
+      - name: Require actual FFmpeg for the staged synthetic director handoff
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && steps.ffmpeg.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, os, pathlib, shutil
+          paths = {name: shutil.which(name) for name in ('ffmpeg', 'ffprobe')}
+          assert all(paths.values()), 'Required FFmpeg runtime is unavailable'
+          if os.environ.get('RUNNER_OS') == 'Windows':
+              root = pathlib.Path(os.environ['RES06_FFMPEG_ROOT']).resolve()
+              assert all(pathlib.Path(path).resolve().parent == root for path in paths.values())
+          with pathlib.Path('res06-source-results/ffmpeg-executables.sha256').open('w', encoding='utf-8') as out:
+              for name, path in paths.items():
+                  with open(path, 'rb') as binary:
+                      out.write(hashlib.file_digest(binary, 'sha256').hexdigest() + '  ' + name + '\n')
+          PY
+          ffmpeg -version > res06-source-results/ffmpeg-version.txt
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/assistant/test_res06_registered_profile_handoff.py \
+            tests/assistant/test_res06_staged_render.py \
+            tests/assistant/test_res06_manual_agent_pcm_parity.py \
+            2>&1 | tee res06-source-results/staged-synthetic.txt
       - name: Preserve the complete platform-specific cache and file-read contracts
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
