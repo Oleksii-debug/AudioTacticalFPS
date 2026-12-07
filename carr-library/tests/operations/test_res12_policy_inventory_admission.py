@@ -179,3 +179,78 @@ def test_absent_policy_handoff_rejects_late_publication(tmp_path, monkeypatch, m
                 pytest.fail('guard admitted a stale empty policy inventory')
     assert mutated and (tmp_path / policy.FILENAME).read_bytes() == payload(3)
     assert not (tmp_path / 'runtime').exists()
+
+
+@pytest.mark.parametrize('method', ['paths', 'validate', 'guard'])
+@pytest.mark.parametrize('failure', ['stop', 'validation', 'iteration', 'cleanup-only'])
+def test_policy_scan_preserves_primary_error_and_closes_once(tmp_path, monkeypatch, method, failure):
+    import errno
+
+    path = write_policy(tmp_path)
+    if failure == 'validation':
+        path = path.rename(path.with_name('unregistered.json'))
+    original = path.read_bytes()
+    scandir = policy.os.scandir
+    active = False
+    closes = []
+
+    class Scanner:
+        def __enter__(self):
+            nonlocal active
+            self.inner = scandir(path.parent)
+            active = True
+            return self
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if failure == 'iteration':
+                raise OSError(errno.EIO, 'primary scan failure')
+            return next(self.inner)
+
+        def __exit__(self, *args):
+            self.inner.close()
+            closes.append(True)
+            raise OSError(errno.ENOSPC, 'synthetic scanner cleanup failure')
+
+    def scan(directory):
+        return Scanner() if directory == path.parent else scandir(directory)
+
+    def stop():
+        return active and failure == 'stop'
+
+    expected = {'stop': InterruptedError, 'validation': ValueError,
+                'iteration': OSError, 'cleanup-only': OSError}[failure]
+    with monkeypatch.context() as patch:
+        patch.setattr(policy.os, 'scandir', scan)
+        with pytest.raises(expected) as caught:
+            if method == 'paths':
+                policy.state_paths(tmp_path, cancelled=stop)
+            elif method == 'validate':
+                policy.validate_state_tree(None, tmp_path, cancelled=stop)
+            else:
+                with policy.snapshot_guard(tmp_path, cancelled=stop):
+                    pytest.fail('guard admitted a failed scan')
+    error = caught.value
+    if failure == 'stop':
+        assert 'cancelled' in str(error)
+    elif failure == 'validation':
+        assert 'Unregistered' in str(error)
+    elif failure == 'iteration':
+        assert error.errno == errno.EIO
+    else:
+        assert error.errno == errno.ENOSPC
+    if failure != 'cleanup-only':
+        assert any('Resource policy directory scanner close also failed' in note
+                   for note in getattr(error, '__notes__', ()))
+    assert closes == [True]
+    assert path.read_bytes() == original
+    assert not (tmp_path / 'runtime').exists()
+
+    if failure == 'validation':
+        path = path.rename(path.with_name('resources.json'))
+    assert policy.state_paths(tmp_path) == (path,)
+    policy.validate_state_tree(None, tmp_path)
+    assert path.read_bytes() == original
+    assert not (tmp_path / 'runtime').exists()
