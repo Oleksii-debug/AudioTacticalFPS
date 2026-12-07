@@ -29,6 +29,7 @@ class Control:
     def Add(self, *args): pass
     def SetSizer(self, *args): pass
     def SetEscapeId(self, *args): pass
+    def SetMinSize(self, size): self.min_size = size
 
 
 @pytest.fixture
@@ -37,7 +38,7 @@ def run_launcher(monkeypatch):
     path = Path(os.environ.get('RES13_LAUNCHER_SOURCE', str(root / 'src/carr_library/ui/keyboard_settings.py')))
     tree = ast.parse(path.read_text(encoding='utf-8'))
     funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef)
-             and n.name in {'show_command_launcher', '_selection_index'}]
+             and n.name in {'show_command_launcher', '_selection_index', '_launcher_selection_state'}]
     env = dict(interface_language=lambda manager: manager.language,
                dialog_text=lambda language, text: text,
                command_label=lambda language, cmd: cmd.labels[language],
@@ -50,7 +51,7 @@ def run_launcher(monkeypatch):
         state.states = dict.fromkeys(ids, True) if states is None else dict(states)
         state.focus = Control()
         widgets = {}
-        wx = NS(VERTICAL=1, HORIZONTAL=2, ALL=4, EXPAND=8, ALIGN_RIGHT=16, TE_READONLY=32,
+        wx = NS(VERTICAL=1, HORIZONTAL=2, ALL=4, EXPAND=8, ALIGN_RIGHT=16, TE_READONLY=32, TE_MULTILINE=64,
                 ID_OK=1, ID_CANCEL=2, EVT_TEXT='text', EVT_LISTBOX='select',
                 EVT_LISTBOX_DCLICK='double', EVT_BUTTON='button',
                 Window=NS(FindFocus=lambda: state.focus), BoxSizer=Control, StaticText=Control)
@@ -160,3 +161,43 @@ def test_empty_search_cannot_dispatch(run_launcher, language, query, event):
         target.handlers[event]()
     result, state = run_launcher(action, language=language)
     assert result is False and state.calls == [] and state.focus.focused
+
+
+@pytest.mark.parametrize('language', ['uk', 'en'])
+def test_launcher_status_distinguishes_selection_states(run_launcher, language):
+    def action(state, widgets):
+        results, run, status = widgets['results'], widgets['run'], widgets['status']
+        assert status.min_size == (-1, 55)
+        assert status.value == 'This command is unavailable in the current view.'
+        assert not run.enabled
+        run.handlers['button']()
+        assert not state.accepted
+        results.SetSelection(-1)
+        results.handlers['select']()
+        assert status.value == 'Choose a command first.' and not run.enabled
+        results.SetSelection(1)
+        results.handlers['select']()
+        assert status.value == 'Ready to run.' and run.enabled
+        widgets['search'].value = 'unmatched'
+        widgets['search'].handlers['text']()
+        assert status.value == 'No matching commands.' and not run.enabled
+    result, state = run_launcher(action, language=language,
+                                 states={'alpha': False, 'beta': True, 'gamma': True})
+    assert result is False and not state.calls and state.destroyed
+    assert state.queries == [(key, False, False) for key in ('alpha', 'beta', 'gamma')]
+
+
+@pytest.mark.parametrize('language', ['uk', 'en'])
+def test_launcher_queued_events_cannot_replace_settled_choice(run_launcher, language):
+    def action(state, widgets):
+        results = widgets['results']
+        results.SetSelection(1)
+        widgets['run'].handlers['button']()
+        assert state.accepted
+        results.SetSelection(2)
+        results.handlers['double']()
+        widgets['search'].value = 'unmatched'
+        widgets['search'].handlers['text']()
+        results.handlers['select']()
+    result, state = run_launcher(action, language=language)
+    assert result is True and state.calls == [('beta', True, True)]
