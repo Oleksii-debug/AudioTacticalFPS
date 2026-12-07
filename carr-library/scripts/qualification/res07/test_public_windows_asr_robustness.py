@@ -394,3 +394,38 @@ def test_bound_pcm_rejects_oversized_snapshot(tmp_path, monkeypatch):
     path.write_bytes(raw)
     with pytest.raises(ValueError, match='differs from its receipt'):
         S.bound_stress_pcm(path, dict(sha256=hashlib.sha256(raw).hexdigest(), frames=1))
+
+
+def test_head_context_receipt_binds_mode_geometry_and_keeps_manual_rows():
+    cases, baseline, candidate, quality = split_pair()
+    row = candidate[0]
+    row['raw_vad_spans'] = [{'start': 3000, 'end': 14080}]
+    helper = S.split_helper()
+    geometry = helper.extend_span_tails(row['raw_vad_spans'], 32000, single_span_head_context=True)[0]
+    span = row['speech_spans'][0]
+    span.update(geometry, duration=(geometry['end'] - geometry['start']) / S.RATE,
+                segments=[dict(start=0., end=.5, text=row['transcript'])])
+    row.update(helper.summarize_spans([span], 32000))
+    for item in candidate:
+        item['single_span_head_context'] = item['selected_language'] == 'auto'
+    assert len(S.compare_modes(cases, cases, baseline, candidate, quality, vad_split=True,
+                               single_span_head_context=True)) == 9
+    with pytest.raises(ValueError, match='head context'):
+        S.check_observations(cases, candidate, vad_split=True)
+    row['single_span_head_context'] = False
+    with pytest.raises(ValueError, match='head context'):
+        S.check_observations(cases, candidate, vad_split=True, single_span_head_context=True)
+    row['single_span_head_context'] = True
+    row['raw_vad_spans'][0]['start'] += 1
+    with pytest.raises(ValueError, match='bounded PCM context'):
+        S.check_observations(cases, candidate, vad_split=True, single_span_head_context=True)
+
+
+def test_head_context_cannot_override_unsplit_or_manual_mode():
+    cases, _, candidate, _ = split_pair()
+    with pytest.raises(ValueError, match='requires the VAD split mode'):
+        S.check_observations(cases, candidate, single_span_head_context=True)
+    for row in candidate:
+        row['single_span_head_context'] = True
+    with pytest.raises(ValueError, match='head context'):
+        S.check_observations(cases, candidate, vad_split=True, single_span_head_context=True)

@@ -154,8 +154,11 @@ def split_helper():
     return load('vad_split_decode', ROOT / 'scripts/qualification/res07/vad_split_decode.py')
 
 
-def check_observations(cases, observations, *, vad_filter=False, multilingual=False, vad_split=False):
+def check_observations(cases, observations, *, vad_filter=False, multilingual=False, vad_split=False,
+                       single_span_head_context=False):
     """Validate complete identities and measure boundary overrun separately from WER."""
+    if type(single_span_head_context) is not bool or (single_span_head_context and not vad_split):
+        raise ValueError('Single-span head context requires the VAD split mode.')
     expected = {(name, language) for name, modes in PLAN.items() for language in modes}
     if type(cases) is not dict or set(cases) != set(PLAN) or type(observations) is not list or len(observations) != len(expected):
         raise ValueError('Incomplete public stress observation matrix.')
@@ -178,10 +181,13 @@ def check_observations(cases, observations, *, vad_filter=False, multilingual=Fa
             raise ValueError('Invalid stress fixture identity.')
         duration = case['frames'] / RATE
         split = vad_split and key[1] == 'auto'
+        if row.get('single_span_head_context', False) is not (single_span_head_context and split):
+            raise ValueError('Stress head context mode differs from the requested mode.')
         if split:
             helper = split_helper()
             summary = helper.summarize_spans(row.get('speech_spans'), case['frames'])
-            expected_spans = helper.extend_span_tails(row.get('raw_vad_spans'), case['frames'])
+            expected_spans = helper.extend_span_tails(row.get('raw_vad_spans'), case['frames'],
+                single_span_head_context=single_span_head_context)
             if expected_spans != [{'start': s['start'], 'end': s['end']} for s in row['speech_spans']]:
                 raise ValueError('Decoded spans differ from the bounded PCM context policy.')
             if any(row.get(field) != value or type(row.get(field)) is not type(value)
@@ -228,13 +234,14 @@ def compare_vad(cases, baseline_cases, baseline_rows, vad_rows, quality):
 
 
 def compare_modes(cases, baseline_cases, baseline_rows, candidate_rows, quality, *,
-                  vad_filter=False, multilingual=False, vad_split=False):
+                  vad_filter=False, multilingual=False, vad_split=False, single_span_head_context=False):
     if sum((vad_filter, multilingual, vad_split)) != 1:
         raise ValueError('Compare exactly one decoding option against the baseline.')
     if cases != baseline_cases:
         raise ValueError('Candidate and baseline PCM receipts differ.')
     baseline = check_observations(cases, baseline_rows)
-    candidate = check_observations(cases, candidate_rows, vad_filter=vad_filter, multilingual=multilingual, vad_split=vad_split)
+    candidate = check_observations(cases, candidate_rows, vad_filter=vad_filter, multilingual=multilingual,
+                                   vad_split=vad_split, single_span_head_context=single_span_head_context)
     prefix = 'vad' if vad_filter else 'multilingual' if multilingual else 'split'
     key = lambda row: (row['case'], row['selected_language'])
     lookup = {key(row): row for row in baseline}
@@ -279,6 +286,8 @@ def inputs(base, evidence, source_commit):
 
 
 def output_name(args):
+    if args.single_span_head_context:
+        return 'robustness-split-head-context'
     return 'robustness-vad' if args.vad else 'robustness-multilingual' if args.multilingual else 'robustness-split' if args.vad_split else 'robustness'
 
 
@@ -326,7 +335,8 @@ def target(base, args):
                         raise ValueError('VAD input differs from the exact PCM duration.')
                     spans = get_speech_timestamps(decoded, VadOptions(min_silence_duration_ms=300,
                         speech_pad_ms=100), sampling_rate=RATE)
-                    receipt = helper.decode_spans(decoded, helper.extend_span_tails(spans, len(decoded)),
+                    receipt = helper.decode_spans(decoded, helper.extend_span_tails(spans, len(decoded),
+                        single_span_head_context=args.single_span_head_context),
                                                   model.transcribe, beam_size=BEAM)
                     observed = {**helper.summarize_spans(receipt, len(decoded)), 'speech_spans': receipt,
                                 'raw_vad_spans': spans}
@@ -340,11 +350,13 @@ def target(base, args):
                         'language_probability': info.language_probability, 'inference_completed': True, 'decoder_calls': 1}
                 report['observations'].append({'case': name, 'selected_language': selected, 'beam_size': BEAM,
                     'vad_filter': args.vad, 'multilingual': per_window, 'vad_split': split, 'condition_on_previous_text': False,
+                    'single_span_head_context': args.single_span_head_context and split,
                     'audio_sha256': metadata[name]['sha256'], 'reference': metadata[name]['reference'], **observed,
                     'transcript': ' '.join(s['text'].strip() for s in observed['segments']).strip(),
                     'elapsed_seconds': time.monotonic() - started})
                 base.write_json(output / 'inference.json', report)
-        check_observations(metadata, report['observations'], vad_filter=args.vad, multilingual=args.multilingual, vad_split=args.vad_split)
+        check_observations(metadata, report['observations'], vad_filter=args.vad, multilingual=args.multilingual, vad_split=args.vad_split,
+                           single_span_head_context=args.single_span_head_context)
         base.require_bundled_native_modules(report, Path(sys.executable).parent, phase='stress_inference')
         report['status'] = 'PASS'
     except BaseException as error:
@@ -360,6 +372,7 @@ def host(base, args):
     output.mkdir()
     report = {'status': 'RUNNING', 'source_commit': args.source_commit, 'supplied_worker_execution': 'NOT_RUN',
               'full_quality_acceptance': 'NOT_CLAIMED', 'vad_filter': args.vad, 'multilingual_auto': args.multilingual, 'vad_split_auto': args.vad_split,
+              'single_span_head_context_ms': split_helper().SINGLE_SPAN_HEAD_CONTEXT_MS if args.single_span_head_context else 0,
               'vad_split_options': {'min_silence_duration_ms': 300, 'speech_pad_ms': 100, 'tail_context_ms': split_helper().TAIL_CONTEXT_MS, 'final_multi_span_tail_context_ms': split_helper().FINAL_MULTI_SPAN_TAIL_CONTEXT_MS} if args.vad_split else None, 'network_policy': 'Python audit and offline environment; native egress NOT_RUN'}
     try:
         if subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip() != args.source_commit:
@@ -394,6 +407,8 @@ def host(base, args):
             command.append('--multilingual')
         if args.vad_split:
             command.append('--vad-split')
+        if args.single_span_head_context:
+            command.append('--single-span-head-context')
         with (output / 'inference.log').open('w', encoding='utf-8') as log:
             subprocess.run(command, cwd=evidence, env=environment, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=1200)
         observed = json.loads((output / 'inference.json').read_text(encoding='utf-8'))
@@ -408,7 +423,8 @@ def host(base, args):
             audio = output / (name + '.wav')
             if case['reference'] != expected_refs[name] or base.sha(audio) != case['sha256'] or inspect_pcm(audio) != case['frames']:
                 raise ValueError('Public stress audio or reference differs from its receipt.')
-        checked = check_observations(cases, observed['observations'], vad_filter=args.vad, multilingual=args.multilingual, vad_split=args.vad_split)
+        checked = check_observations(cases, observed['observations'], vad_filter=args.vad, multilingual=args.multilingual, vad_split=args.vad_split,
+                                     single_span_head_context=args.single_span_head_context)
         quality = load('stress_quality', ROOT / 'src/carr_library/transcription_quality.py')
         for row in checked:
             row['word_review'] = quality.review_recognized_words(row['reference'], row['transcript'], allow_empty_reference=row['case'] == 'silence')
@@ -424,7 +440,8 @@ def host(base, args):
                 raise ValueError('Decoding comparison requires a completed baseline on the same source commit.')
             report['vad_comparison' if args.vad else 'multilingual_comparison' if args.multilingual else 'split_comparison'] = compare_modes(
                 cases, baseline_cases, baseline['observations'], observed['observations'], quality,
-                vad_filter=args.vad, multilingual=args.multilingual, vad_split=args.vad_split)
+                vad_filter=args.vad, multilingual=args.multilingual, vad_split=args.vad_split,
+                single_span_head_context=args.single_span_head_context)
         verify_model()
         if (base.sha(uk), base.sha(en)) != source_hashes or base.inventory(runtime) != before or builder.NATIVE.verify_native_runtime(native_root) != native:
             raise ValueError('Public inputs or runtime changed during stress QA.')
@@ -460,10 +477,14 @@ def main():
     mode.add_argument('--vad', action='store_true', help='Repeat the baseline PCM matrix with local VAD enabled.')
     mode.add_argument('--multilingual', action='store_true', help='Repeat with per-window language detection only in automatic mode.')
     mode.add_argument('--vad-split', action='store_true', help='Compare independent automatic recognition of detected VAD speech spans.')
+    parser.add_argument('--single-span-head-context', action='store_true',
+                        help='Qualification only: restore 120 ms of real PCM before a single VAD span.')
     parser.add_argument('--work-dir', required=True, type=lambda s: Path(s).absolute())
     parser.add_argument('--evidence-dir', required=True, type=lambda s: Path(s).absolute())
     parser.add_argument('--source-commit', required=True)
     args = parser.parse_args()
+    if args.single_span_head_context and not args.vad_split:
+        parser.error('--single-span-head-context requires --vad-split')
     base = load('stress_base', ROOT / 'scripts/public_windows_asr_probe.py')
     (target if args.target else host)(base, args)
 

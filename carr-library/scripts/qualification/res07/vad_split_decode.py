@@ -9,6 +9,7 @@ RATE = 16000
 MAX_SPANS = 512
 TOLERANCE = 0.020000001
 TAIL_CONTEXT_MS = 120
+SINGLE_SPAN_HEAD_CONTEXT_MS = 120
 FINAL_MULTI_SPAN_TAIL_CONTEXT_MS = 320
 
 
@@ -32,11 +33,14 @@ def validate_spans(spans, frames):
     return spans
 
 
-def extend_span_tails(spans, frames):
-    """Use bounded real PCM, with extra context only after the final multi-span chunk."""
+def extend_span_tails(spans, frames, *, single_span_head_context=False):
+    """Use bounded real PCM; optionally restore leading context for a single span."""
     validate_spans(spans, frames)
+    if type(single_span_head_context) is not bool:
+        raise ValueError('Invalid single-span head context mode.')
+    head = RATE * SINGLE_SPAN_HEAD_CONTEXT_MS // 1000 if single_span_head_context and len(spans) == 1 else 0
     tail = RATE * TAIL_CONTEXT_MS // 1000
-    return [{'start': span['start'], 'end': min(span['end'] + (RATE * FINAL_MULTI_SPAN_TAIL_CONTEXT_MS // 1000
+    return [{'start': max(0, span['start'] - head), 'end': min(span['end'] + (RATE * FINAL_MULTI_SPAN_TAIL_CONTEXT_MS // 1000
              if len(spans) > 1 and i == len(spans) - 1 else tail),
              spans[i + 1]['start'] if i + 1 < len(spans) else frames)}
             for i, span in enumerate(spans)]

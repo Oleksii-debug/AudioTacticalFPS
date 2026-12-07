@@ -252,3 +252,51 @@ def test_valid_lazy_overlap_and_overrun_remain_visible():
     assert result['chunk_boundary_check'] == 'FAIL'
     assert result['segments'] == [dict(start=1.1,end=1.8,text='first'),
                                   dict(start=1.5,end=2.1,text='second')]
+
+
+@pytest.mark.parametrize('start,end,frames,expected_start,expected_end', [
+    (9152, 104000, 110000, 7232, 105920),
+    (100, 1000, 4000, 0, 2920),
+    (0, 16000, 16000, 0, 16000),
+    (100, 1000, 1100, 0, 1100),
+])
+def test_single_span_head_context_uses_only_original_pcm(start, end, frames, expected_start, expected_end):
+    raw = [{'start': start, 'end': end}]
+    result = S.extend_span_tails(raw, frames, single_span_head_context=True)
+    assert result == [{'start': expected_start, 'end': expected_end}]
+    assert raw == [{'start': start, 'end': end}]
+    assert S.extend_span_tails(raw, frames)[0]['start'] == start
+
+
+@pytest.mark.parametrize('raw,frames', [([], 16000),
+    ([{'start': 100, 'end': 1000}, {'start': 1400, 'end': 2000}], 4000),
+    ([{'start': 100, 'end': 1000}, {'start': 1000, 'end': 2000},
+      {'start': 3000, 'end': 3100}], 10000)])
+def test_head_context_never_changes_empty_or_multispan_geometry(raw, frames):
+    assert S.extend_span_tails(raw, frames, single_span_head_context=True) == S.extend_span_tails(raw, frames)
+
+
+@pytest.mark.parametrize('invalid', [1, 0, None, 'true', 120])
+def test_head_context_mode_requires_explicit_boolean(invalid):
+    with pytest.raises(ValueError, match='head context'):
+        S.extend_span_tails([{'start': 100, 'end': 1000}], 4000, single_span_head_context=invalid)
+
+
+def test_single_span_head_context_keeps_original_absolute_time_and_actual_input():
+    audio = list(range(32000))
+    raw = [{'start': 8000, 'end': 24000}]
+    spans = S.extend_span_tails(raw, len(audio), single_span_head_context=True)
+    def decode(chunk, **kwargs):
+        assert chunk == audio[6080:25920]
+        assert kwargs['language'] is None
+        options = SimpleNamespace(multilingual=False, condition_on_previous_text=False, beam_size=5)
+        duration = len(chunk) / S.RATE
+        info = SimpleNamespace(duration=duration, duration_after_vad=duration, vad_options=None,
+            transcription_options=options, language='uk', language_probability=.9)
+        return iter([SimpleNamespace(start=.12, end=1.12, text='текст')]), info
+    receipt = S.decode_spans(audio, spans, decode, beam_size=5)
+    result = S.summarize_spans(receipt, len(audio))
+    assert result['decoder_calls'] == 1
+    assert result['segments'][0]['start'] == pytest.approx(.5)
+    assert result['segments'][0]['end'] == pytest.approx(1.5)
+    assert result['chunk_boundary_check'] == 'PASS'
