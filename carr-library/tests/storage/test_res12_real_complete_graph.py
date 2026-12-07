@@ -109,7 +109,21 @@ def test_all_typed_components_share_one_real_library_restore(combined, tmp_path,
     completed = submit(translation, selected, doc)
     assert translation.resume(completed)['status'] == 'complete'
     queued = submit(translation, selected, doc)
+    uncertain = submit(translation, selected, doc)
+    transport.error = TimeoutError('synthetic provider timeout after dispatch')
+    try:
+        with pytest.raises(ProviderError, match='uncertain charge'):
+            translation.resume(uncertain)
+    finally:
+        transport.error = None
+    assert translation.jobs.load(uncertain)['status'] == 'attention'
+    uncertain_rows = gateway.ledger.report(uncertain)
+    assert len(uncertain_rows) == 1 and uncertain_rows[0]['state'] == 'uncertain'
     calls = len(text_calls(transport))
+    reopened_translation = TranslationService(app.root, gateway=gateway, profiles=profiles)
+    with pytest.raises(ProviderError, match='not retried'):
+        reopened_translation.resume(uncertain)
+    assert len(text_calls(transport)) == calls
 
     before = graph(app.database)
     with sqlite3.connect(app.database.as_uri() + '?mode=ro', uri=True) as db:
@@ -183,8 +197,12 @@ def test_all_typed_components_share_one_real_library_restore(combined, tmp_path,
     assert not (target / 'api-operations.sqlite').exists()
     moved_translation = TranslationService(target)
     assert moved_translation.export(completed, tmp_path / 'offline-export')['status'] == 'complete'
-    with pytest.raises(PermissionError, match='moved/restored'):
-        moved_translation.resume(queued)
+    for moved_job in (queued, uncertain):
+        with pytest.raises(PermissionError, match='moved/restored'):
+            moved_translation.resume(moved_job)
+    assert not (target / 'api-operations.sqlite').exists()
+    assert not (target / 'api-connections.json').exists()
+    assert BudgetLedger(app.root / 'api-operations.sqlite').report(uncertain) == uncertain_rows
     assert len(text_calls(transport)) == calls
 
     rebound = recovered.import_batch(workspace, batch['batch_id'])
