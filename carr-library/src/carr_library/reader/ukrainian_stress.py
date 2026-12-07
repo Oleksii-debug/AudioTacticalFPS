@@ -14,15 +14,31 @@ VOWELS = 'аеєиіїоуюяАЕЄИІЇОУЮЯ'
 # Reject attached foreign letters, numbers, underscores and mixed compounds.
 WORD = re.compile(r"(?<![\w\u0300-\u036f])(?<![\w\u0300-\u036f]['’ʼ-])[\u0300-\u036f]*[А-ЩЬЮЯа-щьюяІіЇїЄєҐґ][А-ЩЬЮЯа-щьюяІіЇїЄєҐґ\u0300-\u036f]*(?:['’ʼ-][А-ЩЬЮЯа-щьюяІіЇїЄєҐґ\u0300-\u036f]+)*(?![\w\u0300-\u036f]|['’ʼ-][\w\u0300-\u036f])")
 _DECOMPOSED = re.compile(r'[Іі]\u0308|[Ии]\u0306')
+def _opaque_mark(char):
+    category = unicodedata.category(char)
+    # A newer dictionary runtime may recognize a mark that the host does not.
+    # An unassigned codepoint is never a proven lexical separator.
+    return category.startswith('M') or category == 'Cn'
+
+
 def _lexical_shadow(text):
     # All Unicode mark categories belong to the same lexical boundary.
     # A one-codepoint sentinel preserves every original source offset.
-    return ''.join('\u0300' if unicodedata.category(char).startswith('M') else char
+    return ''.join('\u0300' if _opaque_mark(char) else char
                    for char in text)
 
 
 def _has_marks(text):
-    return any(unicodedata.category(char).startswith('M') for char in text)
+    return any(_opaque_mark(char) for char in text)
+
+
+def _worker_input(text):
+    # Preserve the old string wire for ordinary text. On UCD skew, carry the
+    # host's unknown positions so a newer worker cannot treat them as separators.
+    opaque = [index for index, char in enumerate(text)
+              if unicodedata.category(char) == 'Cn']
+    payload = {'text': text, 'opaque': opaque} if opaque else text
+    return json.dumps(payload, ensure_ascii=False).encode('utf-8')
 
 PACKAGE = 'ukrainian_word_stress'
 FILES = {
@@ -54,11 +70,17 @@ from ukrainian_word_stress import Disambiguation, OnAmbiguity, Stressifier, Stre
 
 dictionary = Stressifier(stress_symbol=StressSymbol.CombiningAcuteAccent,
     disambiguation=Disambiguation.Dictionary, on_ambiguity=OnAmbiguity.Skip)
-text = json.load(sys.stdin)
+payload = json.load(sys.stdin)
+if isinstance(payload, str):
+    text, opaque = payload, set()
+else:
+    text, opaque = payload['text'], set(payload['opaque'])
+opaque.update(index for index, char in enumerate(text)
+              if unicodedata.category(char) == 'Cn')
 
 def process(match):
     word = text[match.start():match.end()]
-    if '\u0301' in word:
+    if '\u0301' in word or any(index in opaque for index in range(match.start(), match.end())):
         return word
     # Compose only the two Ukrainian letter pairs, not the retained source.
     parts = re.findall(r'[Іі]\u0308|[Ии]\u0306|.', word)
@@ -85,8 +107,8 @@ def process(match):
     return ''.join(output)
 
 # Match on a same-length lexical shadow, but emit only original slices.
-shadow = ''.join('\u0300' if unicodedata.category(char).startswith('M') else char
-                 for char in text)
+shadow = ''.join('\u0300' if index in opaque or unicodedata.category(char).startswith('M') else char
+                 for index, char in enumerate(text))
 output, offset = [], 0
 for match in re.finditer(pattern, shadow):
     output.extend((text[offset:match.start()], process(match)))
@@ -151,7 +173,7 @@ def suggest_ukrainian_stress(root, text, *, cancelled=lambda: False):
 
     verify()
     raw = _run([executable, '-I', '-S', '-B', '-X', 'utf8', '-c', _WORKER, packages, WORD.pattern],
-               data=json.dumps(text, ensure_ascii=False).encode('utf-8'), env=offline_environment(),
+               data=_worker_input(text), env=offline_environment(),
                timeout=25, cancelled=cancelled)
     verify()
     _cancelled(cancelled)
