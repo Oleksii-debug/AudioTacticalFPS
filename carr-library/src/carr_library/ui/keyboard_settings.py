@@ -352,6 +352,7 @@ class KeyboardSettingsDialog:
         self.draft = dict(self.original_overrides)
         self._saving = False
         self._settled = False
+        self._nested = False
         self.dialog = wx.Dialog(parent, title=self.tr('Keyboard shortcuts'), size=(760, 670))
         try:
             layout = wx.BoxSizer(wx.VERTICAL)
@@ -462,7 +463,8 @@ class KeyboardSettingsDialog:
         self.shortcut.ChangeValue(self.manager.registry.shortcut(command.command_id, self.draft))
 
     def assign(self, event=None):
-        if getattr(self, '_settled', False) or getattr(self, '_saving', False):
+        if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
+                or getattr(self, '_nested', False)):
             return
         try:
             command = self._selected()
@@ -475,7 +477,8 @@ class KeyboardSettingsDialog:
             self._message(self.tr('Keyboard settings error: ') + str(exc))
 
     def reset_selected(self, event=None):
-        if getattr(self, '_settled', False) or getattr(self, '_saving', False):
+        if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
+                or getattr(self, '_nested', False)):
             return
         try:
             command = self._selected()
@@ -488,7 +491,8 @@ class KeyboardSettingsDialog:
             self._message(self.tr('Keyboard settings error: ') + str(exc))
 
     def reset_all(self, event=None):
-        if getattr(self, '_settled', False) or getattr(self, '_saving', False):
+        if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
+                or getattr(self, '_nested', False)):
             return
         try:
             self.draft = self.manager.validate({})
@@ -497,54 +501,100 @@ class KeyboardSettingsDialog:
         except ValueError as exc:
             self._message(self.tr('Keyboard settings error: ') + str(exc))
 
-    def import_map(self, event=None):
-        if getattr(self, '_settled', False) or getattr(self, '_saving', False):
-            return
+    def _nested_current(self, draft):
+        """Refuse a stale nested-dialog result before reading or publishing."""
+        if getattr(self, '_settled', False):
+            return False
+        if self.original_store is not self.manager.store:
+            self._message('The active library folder changed. Close and reopen keyboard settings.')
+            return False
+        if self.manager.overrides != self.original_overrides or self.draft != draft:
+            self._message('Keyboard shortcuts changed while this dialog was open. Close and reopen keyboard settings.')
+            return False
+        return True
+
+    def _choose_keymap_path(self, *, importing):
         wx = self.wx
-        chooser = wx.FileDialog(self.dialog, self.tr('Import keyboard shortcuts'), wildcard=self.tr('Keymap JSON (*.json)|*.json'),
-                                style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        if importing:
+            chooser = wx.FileDialog(self.dialog, self.tr('Import keyboard shortcuts'),
+                                    wildcard=self.tr('Keymap JSON (*.json)|*.json'),
+                                    style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        else:
+            chooser = wx.FileDialog(self.dialog, self.tr('Export keyboard shortcuts'),
+                                    defaultFile='keyboard-shortcuts.json',
+                                    wildcard=self.tr('Keymap JSON (*.json)|*.json'),
+                                    style=wx.FD_SAVE)
         try:
-            if chooser.ShowModal() != wx.ID_OK:
-                return
-            path = Path(chooser.GetPath())
+            if chooser.ShowModal() != wx.ID_OK or getattr(self, '_settled', False):
+                return None
+            return Path(chooser.GetPath())
         finally:
             chooser.Destroy()
+
+    def import_map(self, event=None):
+        if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
+                or getattr(self, '_nested', False)):
+            return
+        self._nested = True
         try:
+            draft = dict(self.draft)
+            if not self._nested_current(draft):
+                return
+            path = self._choose_keymap_path(importing=True)
+            if path is None or not self._nested_current(draft):
+                return
             proposed = self.manager.validate(KeymapStore(path).load())
+            if not self._nested_current(draft):
+                return
             self.draft = proposed
             self.rebuild()
-            self._message('Keymap imported into the draft. Review it and choose Save to apply.')
-        except (ValueError, OSError) as exc:
-            self._message(self.tr('Keymap not imported; the current draft was kept. ') + str(exc))
+            if not getattr(self, '_settled', False):
+                self._message('Keymap imported into the draft. Review it and choose Save to apply.')
+        except (ValueError, OSError, RuntimeError) as exc:
+            if not getattr(self, '_settled', False):
+                self._message(self.tr('Keymap not imported; the current draft was kept. ') + str(exc))
+        finally:
+            self._nested = False
 
     def export_map(self, event=None):
-        if getattr(self, '_settled', False) or getattr(self, '_saving', False):
+        if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
+                or getattr(self, '_nested', False)):
             return
-        wx = self.wx
-        chooser = wx.FileDialog(self.dialog, self.tr('Export keyboard shortcuts'), defaultFile='keyboard-shortcuts.json',
-                                wildcard=self.tr('Keymap JSON (*.json)|*.json'), style=wx.FD_SAVE)
+        self._nested = True
         try:
-            if chooser.ShowModal() != wx.ID_OK:
+            draft = dict(self.draft)
+            if not self._nested_current(draft):
                 return
-            path = Path(chooser.GetPath())
-        finally:
-            chooser.Destroy()
-        try:
+            path = self._choose_keymap_path(importing=False)
+            if path is None or not self._nested_current(draft):
+                return
             root = (self.manager.store.path.parent if self.manager.store is not None
                     else self.manager.private_root)
-            approval = approve_export_destination(self.dialog, path, private_root=root)
-            if approval is None:
-                return
-            normalized = self.manager.validate(self.draft)
+            normalized = self.manager.validate(draft)
             content = json.dumps({'version': 1, 'bindings': normalized}, ensure_ascii=False, indent=2) + '\n'
+            if not self._nested_current(draft):
+                return
+            approval = approve_export_destination(self.dialog, path, private_root=root)
+            if approval is None or not self._nested_current(draft):
+                return
+            current_root = (self.manager.store.path.parent if self.manager.store is not None
+                            else self.manager.private_root)
+            if current_root != root:
+                self._message('The active library folder changed. Close and reopen keyboard settings.')
+                return
             write_export(path, content, private_root=root, approval=approval)
-            self._message('The draft keymap was exported. Application shortcuts change only after Save.')
-        except (ValueError, OSError, AttributeError) as exc:
-            self._message(self.tr('Keymap not exported. ') + str(exc))
+            if not getattr(self, '_settled', False):
+                self._message('The draft keymap was exported. Application shortcuts change only after Save.')
+        except (ValueError, OSError, RuntimeError, AttributeError) as exc:
+            if not getattr(self, '_settled', False):
+                self._message(self.tr('Keymap not exported. ') + str(exc))
+        finally:
+            self._nested = False
 
     def save(self, event=None):
         # Native default-button and queued events must settle one draft once.
-        if getattr(self, '_settled', False) or getattr(self, '_saving', False):
+        if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
+                or getattr(self, '_nested', False)):
             return
         self._saving = True
         try:
