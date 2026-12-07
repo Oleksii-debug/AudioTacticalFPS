@@ -390,12 +390,16 @@ _SYMBOLS = {
     '∫': ('integral sign', 'знак інтеграла'),
 }
 # Whole nonselected/invalid dates are never partially reinterpreted as math.
+# Preserve common ASCII dot-atom punctuation in mailbox local parts. Keep
+# backticks outside this class: the reader's existing inline-code scanner
+# retains their delimiter authority. This is not an address validator.
+_MAILBOX_LOCAL = r"[\w.!#$%&'*+/=?^{}|~\-\u0300-\u036f]"
 _TOKEN = re.compile(
     # Protect common Unicode mailbox/domain spellings and case-insensitive
-    # web prefixes. This is a conservative reading-copy guard, not an
-    # email validity or deliverability check.
-    r'(?P<protected>(?i:https?://|www\.)[^\s<>]+'
-    r'|(?<![\w.+\-\u0300-\u036f])[\w.+\-\u0300-\u036f]+'
+    # explicit web/mailto prefixes, including query parameters.
+    # This is a reading-copy guard, not an email deliverability check.
+    r'(?P<protected>(?i:https?://|www\.|mailto:)[^\s<>]+'
+    r'|(?<!' + _MAILBOX_LOCAL + r')' + _MAILBOX_LOCAL + r'+'
     r'@(?:[^\W_]|[.\-\u0300-\u036f])+\.'
     r'(?:(?i:xn--)[A-Za-z0-9-]+|(?:[^\W\d_][\u0300-\u036f]*){2,})'
     r'(?![\w\-\u0300-\u036f])'
