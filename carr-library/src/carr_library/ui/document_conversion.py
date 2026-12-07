@@ -462,7 +462,9 @@ def _export_braille(frame):
 
     def done(result):
         translate = dialog_translator(frame, _BRAILLE_UK)
-        frame.report(translate('Unicode Braille exported to {path}.', path=result))
+        from ..research.export_file import export_completion
+        message = translate('Unicode Braille exported to {path}.', path=result.path)
+        frame.report(export_completion(message, result))
 
     frame.run_job('Translating reading text to Unicode Braille locally', operation, done=done)
 
