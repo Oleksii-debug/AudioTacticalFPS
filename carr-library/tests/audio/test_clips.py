@@ -592,8 +592,11 @@ def test_res04_preview_cache_settlement(tmp_path, monkeypatch, rate, hit, mode):
         assert result == returned[-1]
         if hit:
             assert result == first
-        with wave.open(str(result), 'rb') as stream:
-            assert (stream.getnframes(), stream.getframerate(), stream.getnchannels()) == (rate * 2 // 25, rate, 2)
+        # FFmpeg uses WAVE_FORMAT_EXTENSIBLE at 96 kHz; Python 3.11's
+        # wave reader rejects it. Use the same strict PCM parser as Studio.
+        from carr_library.audio.ffmpeg import wav_info
+        info = wav_info(result)
+        assert (info.frames, info.rate, info.channels) == (rate * 2 // 25, rate, 2)
     else:
         with pytest.raises(ValueError, match='preview changed'):
             preview()
