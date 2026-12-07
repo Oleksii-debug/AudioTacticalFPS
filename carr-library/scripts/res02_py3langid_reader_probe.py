@@ -59,8 +59,11 @@ def main():
         check(label + ' language', observed, expected)
         if expected is not None:
             default = 'en-US' if expected != 'en' else 'uk-UA'
-            check(label + ' additional route', routing.resolve_detected_language(observed, default,
-                        {expected: object()}), expected)
+            try:
+                chosen = routing.resolve_detected_language(observed, default, {expected: object()})
+            except ValueError as exc:
+                chosen = str(exc)
+            check(label + ' additional route', chosen, expected)
             try:
                 routing.resolve_detected_language(observed, default, {})
             except ValueError as exc:
