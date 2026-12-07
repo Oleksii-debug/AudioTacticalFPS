@@ -41,6 +41,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -50,11 +51,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir res06-piper-results
-          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
-          test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = e7a5da286fb1e5ba07b8cf6472544b4ddf193db3
-          test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 0eb8870fec4163b0a4e50228afb8fe3e1822d427
           git rev-parse HEAD > res06-piper-results/source-commit.txt
           git rev-parse HEAD:carr-library > res06-piper-results/product-tree.txt
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          test "$(git rev-parse HEAD^)" = 5706b2d995e8155739306af8417bd62ca05d2e40
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
+          test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = e7a5da286fb1e5ba07b8cf6472544b4ddf193db3
+          test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 0eb8870fec4163b0a4e50228afb8fe3e1822d427
           git diff --exit-code
           python -B - <<'PY'
           import subprocess, sys, tomllib
@@ -85,6 +88,7 @@ jobs:
           python -B scripts/ci_check.py --jobs 2 \
             tests/assistant/test_res06_local_director_piper.py \
             tests/assistant/test_res06_registered_profile_handoff.py \
+            tests/assistant/test_res06_manual_agent_pcm_parity.py \
             tests/assistant/test_res06_json_object_planning.py \
             tests/assistant/test_res06_local_step_schema.py \
             tests/assistant/test_res06_strict_plan_clarification_receiver.py \
