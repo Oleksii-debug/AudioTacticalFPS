@@ -175,14 +175,19 @@ def test_legacy_gold_has_no_inferred_groups():
     assert (docs, queries) == load(fixture())
 
 
-def test_grouped_gold_actual_thematic_import_and_citation_roundtrip():
-    raw = json.dumps(grouped_fixture()).encode()
-    report = evaluation.evaluate(raw, None, 3, thematic_only=True)
+@pytest.mark.parametrize('label', ['1921', '1901', None])
+def test_grouped_gold_actual_thematic_import_and_citation_roundtrip(label):
+    data = grouped_fixture()
+    data['documents'][1]['edition'] = label
+    raw = json.dumps(data).encode()
+    report = evaluation.evaluate(raw, None, 2, thematic_only=True)
     assert report['fixture_schema'] == 'carr-retrieval-gold/2'
     assert report['fixture_work_count'] == 2 and report['documents'] == 3
     assert report['semantic_status'] == 'NOT_RUN'
     positive, negative = report['modes']['thematic']['cases']
     assert set(positive['returned_document_ordinals']) == {1, 2, 3}
-    assert positive['source_verified_hits'] == 3 and positive['recall'] == 1
+    assert report['document_work_ordinals'] == [1, 1, 2]
+    assert positive['source_verified_hits'] == 3 and positive['recall'] == pytest.approx(2 / 3)
+    assert 3 in positive['returned_document_ordinals'][:2]
     assert negative['returned_document_ordinals'] == []
     assert negative['false_positive'] is False
