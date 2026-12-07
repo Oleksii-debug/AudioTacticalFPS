@@ -605,6 +605,17 @@ class OmniVoiceEngine:
                     info = _wave_info(ready, cancelled=cancelled)
                     if (info['sample_rate'], info['channels']) != (24000, 1) or not 1 <= info['frames'] <= 120 * 24000:
                         raise ModelManifestError('Unexpected OmniVoice output geometry.')
+                    # Independently admit the raw WAV at the parent boundary.
+                    # A zero-filled worker artifact must not become a successful
+                    # take, even when the requested gain is an intentional mute.
+                    from .ffmpeg import measure_peak
+                    from .jobs import RenderCancelled
+                    try:
+                        signal = measure_peak(ready, cancelled=cancelled)
+                    except RenderCancelled as exc:
+                        raise InterruptedError('Speech operation cancelled.') from exc
+                    if signal['peak'] == 0:
+                        raise EngineUnavailable('OmniVoice returned silent PCM.')
                     output_identity = _replacement_identity(raw_stat)
                     if volume < 1:
                         adjusted = stage / 'gain.wav'

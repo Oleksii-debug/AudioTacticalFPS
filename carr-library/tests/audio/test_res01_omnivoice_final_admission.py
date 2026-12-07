@@ -153,3 +153,59 @@ def test_early_prepare_cancel(voice, tmp_path, monkeypatch):
     with pytest.raises(InterruptedError):
         omni.prepare_profile(recording, 'Текст', root, tmp_path / 'profile', name='Synthetic',
                              languages=['pl'], device='CPU', authorized=True, cancelled=lambda: True)
+
+
+@pytest.mark.parametrize('language', ['ja', 'pl'])
+@pytest.mark.parametrize('volume', [0, .5, 1])
+def test_parent_rejects_silent_worker_artifact_before_gain(voice, tmp_path, monkeypatch, language, volume):
+    from carr_library.audio.engines import EngineUnavailable
+    engine, _, reference = voice
+    original = reference.read_bytes()
+    def silent_worker(*args, output, **kwargs):
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            stream.writeframes(bytes(48000))
+    monkeypatch.setattr(omni, '_run', silent_worker)
+    monkeypatch.setattr(omni, '_apply_pcm16_gain',
+                        lambda *args: pytest.fail('Silent raw PCM must fail before gain'))
+    target = tmp_path / 'silent.wav'
+    with pytest.raises(EngineUnavailable, match='silent PCM'):
+        engine.synthesize('Synthetic dialogue.', target, voice=engine.voice_id,
+                          language=language, volume=volume)
+    assert not target.exists()
+    assert reference.read_bytes() == original
+    assert not list(tmp_path.glob('.omnivoice-render-*'))
+
+
+@pytest.mark.parametrize('volume', [0, .5, 1])
+def test_parent_preserves_nonzero_raw_pcm_and_intentional_gain(voice, tmp_path, monkeypatch, volume):
+    engine, _, _ = voice
+    def quiet_worker(*args, output, **kwargs):
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            stream.writeframes(b'\x01\x00' + bytes(47998))
+    monkeypatch.setattr(omni, '_run', quiet_worker)
+    target = tmp_path / 'quiet.wav'
+    assert engine.synthesize('Synthetic dialogue.', target, voice=engine.voice_id,
+                             language='pl', volume=volume) == target
+    with wave.open(str(target), 'rb') as stream:
+        assert stream.getnframes() == 24000
+        assert stream.readframes(1) == (b'\x01\x00' if volume == 1 else b'\x00\x00')
+
+
+def test_parent_peak_scan_cancellation_never_publishes(voice, tmp_path, monkeypatch):
+    from carr_library.audio import ffmpeg
+    engine, _, _ = voice
+    actual = ffmpeg.measure_peak
+    stopped = False
+    def scan(path, *, cancelled):
+        nonlocal stopped
+        stopped = True
+        return actual(path, cancelled=cancelled)
+    monkeypatch.setattr(ffmpeg, 'measure_peak', scan)
+    target = tmp_path / 'cancelled.wav'
+    with pytest.raises(InterruptedError, match='cancelled'):
+        engine.synthesize('Synthetic dialogue.', target, voice=engine.voice_id,
+                          language='pl', cancelled=lambda: stopped)
+    assert not target.exists()
+    assert not list(tmp_path.glob('.omnivoice-render-*'))
