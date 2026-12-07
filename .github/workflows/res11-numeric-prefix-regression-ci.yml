@@ -1,0 +1,580 @@
+name: RES-11 numeric prefix regression (CI ONLY)
+'on':
+  push:
+    branches:
+    - resonance/res11-numeric-prefix-ci-b208197
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: res11-model-evaluation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows-model-evaluation:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: src;.
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      EXPECTED_SOURCE: 5389875e60069f0228189345b1009efaf51670e3
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: 5389875e60069f0228189345b1009efaf51670e3
+        persist-credentials: 'false'
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+        architecture: x64
+    - name: Install hash-locked dependencies and prove source origin
+      timeout-minutes: 10
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force res11-model-results | Out-Null
+        $sha = (git rev-parse HEAD).Trim()
+        if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout' }
+        $sha | Set-Content res11-model-results/tested-commit.txt
+        $venv = Join-Path $env:RUNNER_TEMP 'res11-model-eval-venv'
+        python -B -m venv $venv
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $python = Join-Path $venv 'Scripts/python.exe'
+        & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip check
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -c "import carr_library,bootstrap,pathlib; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); print('PASS: source application, no application install')" | Tee-Object res11-model-results/source-path.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip list --format=json | Set-Content res11-model-results/dependencies.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Acquire and seal the exact approved MiniLM bundle
+      timeout-minutes: 10
+      run: |
+        $model = Join-Path $env:RUNNER_TEMP 'res11-model-eval/minilm'
+        $manifest = Join-Path $env:RUNNER_TEMP 'res11-model-eval/model-manifest.json'
+        $acquire = @'
+        import json, pathlib, runpy, shutil, sys
+        from huggingface_hub import hf_hub_download
+        helper = runpy.run_path('packaging/model_bundle.py')
+        target, manifest = map(pathlib.Path, sys.argv[1:])
+        target.mkdir(parents=True, exist_ok=False)
+        for name in sorted(helper['FILES']):
+            source = hf_hub_download(helper['REPO'], name, revision=helper['REVISION'], cache_dir=target.parent / 'cache', token=False)
+            shutil.copyfile(source, target / name)
+        proof = helper['seal'](target)
+        with manifest.open('x', encoding='utf-8') as stream:
+            json.dump(proof, stream, sort_keys=True)
+        print(json.dumps(proof, sort_keys=True))
+        '@
+        $env:HF_HUB_OFFLINE = '0'
+        try {
+          $acquire | & $env:CARR_SOURCE_PYTHON -I -B - $model $manifest | Tee-Object res11-model-results/model-acquisition.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        } finally { $env:HF_HUB_OFFLINE = '1' }
+        & $env:CARR_SOURCE_PYTHON -B -c "import sys; from carr_library.semantic import verify_model_bundle; verify_model_bundle(sys.argv[1], sys.argv[2]); print('PASS: exact approved local model')" $model $manifest | Tee-Object res11-model-results/model-verification.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "CARR07_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "CARR07_MODEL_MANIFEST=$manifest" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Replay frozen answer and topic projections (known regression corpus)
+      timeout-minutes: 12
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $fixture = @'
+        {
+          "schema": "carr-retrieval-gold/2",
+          "documents": [
+            {
+              "id": "a1",
+              "work": "Aster_bridge",
+              "edition": "1873",
+              "text": "У 1873 році майстри Астерського мосту замінили дубові опори кам'яними. У зошиті записано ширину проїзду: шість метрів."
+            },
+            {
+              "id": "a2",
+              "work": "Aster_bridge",
+              "edition": "1886",
+              "text": "In 1886 the Aster Bridge received iron railings. The carriageway was eight metres wide. The report also mentions the earlier repair in 1873, without specifying its width."
+            },
+            {
+              "id": "a3",
+              "work": "Aster_bridge",
+              "edition": null,
+              "text": "Most Aster mal drevené zábradlie. Šírka prejazdu bola päť metrov; rok záznamu sa nezachoval."
+            },
+            {
+              "id": "b1",
+              "work": "Vela_school",
+              "edition": "1914",
+              "text": "The Vela School opened a night reading room in 1914. It held thirty seats and a catalogue of maps."
+            },
+            {
+              "id": "b2",
+              "work": "Vela_school",
+              "edition": "1931",
+              "text": "V škole Vela v roku 1931 otvorili večernú čitáreň s päťdesiatimi miestami. Starý zoznam z roku 1914 uvádza iba mená učiteľov."
+            },
+            {
+              "id": "b3",
+              "work": "Vela_school",
+              "edition": "1914",
+              "text": "У 1914 році школа Вела отримала нові вікна. У звіті немає відомостей про кількість місць у читальні."
+            },
+            {
+              "id": "c1",
+              "work": "Mira_ferry",
+              "edition": "1862",
+              "text": "Prievoz Mira používal v roku 1862 jedenásť vesiel a prepravoval len cestujúcich."
+            },
+            {
+              "id": "c2",
+              "work": "Mira_ferry",
+              "edition": "1899",
+              "text": "In 1899 the Mira ferry used a chain instead of oars. It carried six carts and twenty passengers."
+            },
+            {
+              "id": "c3",
+              "work": "Mira_ferry",
+              "edition": "1905",
+              "text": "На поромі Міра встановили дзвін для сигналу відправлення. Журнал видання не називає року встановлення."
+            },
+            {
+              "id": "d1",
+              "work": "Orin_archive",
+              "edition": "1873",
+              "text": "The Orin archive opened a cabinet for mineral specimens in 1873. The cabinet contained sixteen drawers and no bridge records."
+            },
+            {
+              "id": "d2",
+              "work": "Orin_archive",
+              "edition": "1914",
+              "text": "V archíve Orin v roku 1914 opravili sklenené vitríny; návštevníci používali samostatný vchod."
+            },
+            {
+              "id": "d3",
+              "work": "Orin_archive",
+              "edition": null,
+              "text": "Архів Орін зберіг етикетки гербарію в конвертах. Дата запису невідома, кількість конвертів не зазначено."
+            }
+          ],
+          "queries": [
+            {
+              "language": "en",
+              "text": "How wide was the Aster Bridge carriageway in 1873?",
+              "relevant": [
+                "a1"
+              ]
+            },
+            {
+              "language": "sk",
+              "text": "Aká bola šírka prejazdu mosta Aster v roku 1886?",
+              "relevant": [
+                "a2"
+              ]
+            },
+            {
+              "language": "uk",
+              "text": "Якою була ширина проїзду на мосту Астер у виданні без дати?",
+              "relevant": [
+                "a3"
+              ]
+            },
+            {
+              "language": "uk",
+              "text": "Скільки місць мала читальня школи Вела у 1914 році?",
+              "relevant": [
+                "b1"
+              ]
+            },
+            {
+              "language": "en",
+              "text": "How many seats were in the Vela School reading room in 1931?",
+              "relevant": [
+                "b2"
+              ]
+            },
+            {
+              "language": "sk",
+              "text": "Koľko miest mali čitárne školy Vela v rokoch 1914 a 1931?",
+              "relevant": [
+                "b1",
+                "b2"
+              ]
+            },
+            {
+              "language": "en",
+              "text": "How many oars did the Mira ferry use in 1862?",
+              "relevant": [
+                "c1"
+              ]
+            },
+            {
+              "language": "uk",
+              "text": "Скільки возів перевозив пором Міра у 1899 році?",
+              "relevant": [
+                "c2"
+              ]
+            },
+            {
+              "language": "sk",
+              "text": "Aký signál používal prievoz Mira v zázname vydania z roku 1905?",
+              "relevant": [
+                "c3"
+              ]
+            },
+            {
+              "language": "sk",
+              "text": "Koľko zásuviek mala skrinka na minerály v archíve Orin v roku 1873?",
+              "relevant": [
+                "d1"
+              ]
+            },
+            {
+              "language": "en",
+              "text": "What colour were the Vela School windows in 1914?",
+              "relevant": []
+            },
+            {
+              "language": "uk",
+              "text": "Якою була точна дата встановлення дзвона на поромі Міра?",
+              "relevant": []
+            },
+            {
+              "language": "sk",
+              "text": "Aký počet obálok sa uvádza v zázname herbára Orin?",
+              "relevant": []
+            },
+            {
+              "language": "en",
+              "text": "What was the atmospheric pressure on Neptune in 1873?",
+              "relevant": []
+            },
+            {
+              "language": "uk",
+              "text": "Який хімічний склад марсіанського льоду встановили у 1914 році?",
+              "relevant": []
+            },
+            {
+              "language": "sk",
+              "text": "Koľko klavírov malo observatórium Koral v roku 1862?",
+              "relevant": []
+            }
+          ]
+        }
+        '@
+        $fixture | Set-Content -Encoding utf8 "res11-model-results/independent-answer.json"
+        $fixture = @'
+        {
+          "schema": "carr-retrieval-gold/2",
+          "documents": [
+            {
+              "id": "a1",
+              "work": "Aster_bridge",
+              "edition": "1873",
+              "text": "У 1873 році майстри Астерського мосту замінили дубові опори кам'яними. У зошиті записано ширину проїзду: шість метрів."
+            },
+            {
+              "id": "a2",
+              "work": "Aster_bridge",
+              "edition": "1886",
+              "text": "In 1886 the Aster Bridge received iron railings. The carriageway was eight metres wide. The report also mentions the earlier repair in 1873, without specifying its width."
+            },
+            {
+              "id": "a3",
+              "work": "Aster_bridge",
+              "edition": null,
+              "text": "Most Aster mal drevené zábradlie. Šírka prejazdu bola päť metrov; rok záznamu sa nezachoval."
+            },
+            {
+              "id": "b1",
+              "work": "Vela_school",
+              "edition": "1914",
+              "text": "The Vela School opened a night reading room in 1914. It held thirty seats and a catalogue of maps."
+            },
+            {
+              "id": "b2",
+              "work": "Vela_school",
+              "edition": "1931",
+              "text": "V škole Vela v roku 1931 otvorili večernú čitáreň s päťdesiatimi miestami. Starý zoznam z roku 1914 uvádza iba mená učiteľov."
+            },
+            {
+              "id": "b3",
+              "work": "Vela_school",
+              "edition": "1914",
+              "text": "У 1914 році школа Вела отримала нові вікна. У звіті немає відомостей про кількість місць у читальні."
+            },
+            {
+              "id": "c1",
+              "work": "Mira_ferry",
+              "edition": "1862",
+              "text": "Prievoz Mira používal v roku 1862 jedenásť vesiel a prepravoval len cestujúcich."
+            },
+            {
+              "id": "c2",
+              "work": "Mira_ferry",
+              "edition": "1899",
+              "text": "In 1899 the Mira ferry used a chain instead of oars. It carried six carts and twenty passengers."
+            },
+            {
+              "id": "c3",
+              "work": "Mira_ferry",
+              "edition": "1905",
+              "text": "На поромі Міра встановили дзвін для сигналу відправлення. Журнал видання не називає року встановлення."
+            },
+            {
+              "id": "d1",
+              "work": "Orin_archive",
+              "edition": "1873",
+              "text": "The Orin archive opened a cabinet for mineral specimens in 1873. The cabinet contained sixteen drawers and no bridge records."
+            },
+            {
+              "id": "d2",
+              "work": "Orin_archive",
+              "edition": "1914",
+              "text": "V archíve Orin v roku 1914 opravili sklenené vitríny; návštevníci používali samostatný vchod."
+            },
+            {
+              "id": "d3",
+              "work": "Orin_archive",
+              "edition": null,
+              "text": "Архів Орін зберіг етикетки гербарію в конвертах. Дата запису невідома, кількість конвертів не зазначено."
+            }
+          ],
+          "queries": [
+            {
+              "language": "en",
+              "text": "How wide was the Aster Bridge carriageway in 1873?",
+              "relevant": [
+                "a1",
+                "a2",
+                "a3"
+              ]
+            },
+            {
+              "language": "sk",
+              "text": "Aká bola šírka prejazdu mosta Aster v roku 1886?",
+              "relevant": [
+                "a1",
+                "a2",
+                "a3"
+              ]
+            },
+            {
+              "language": "uk",
+              "text": "Якою була ширина проїзду на мосту Астер у виданні без дати?",
+              "relevant": [
+                "a1",
+                "a2",
+                "a3"
+              ]
+            },
+            {
+              "language": "uk",
+              "text": "Скільки місць мала читальня школи Вела у 1914 році?",
+              "relevant": [
+                "b1",
+                "b2",
+                "b3"
+              ]
+            },
+            {
+              "language": "en",
+              "text": "How many seats were in the Vela School reading room in 1931?",
+              "relevant": [
+                "b1",
+                "b2",
+                "b3"
+              ]
+            },
+            {
+              "language": "sk",
+              "text": "Koľko miest mali čitárne školy Vela v rokoch 1914 a 1931?",
+              "relevant": [
+                "b1",
+                "b2",
+                "b3"
+              ]
+            },
+            {
+              "language": "en",
+              "text": "How many oars did the Mira ferry use in 1862?",
+              "relevant": [
+                "c1",
+                "c2",
+                "c3"
+              ]
+            },
+            {
+              "language": "uk",
+              "text": "Скільки возів перевозив пором Міра у 1899 році?",
+              "relevant": [
+                "c1",
+                "c2",
+                "c3"
+              ]
+            },
+            {
+              "language": "sk",
+              "text": "Aký signál používal prievoz Mira v zázname vydania z roku 1905?",
+              "relevant": [
+                "c1",
+                "c2",
+                "c3"
+              ]
+            },
+            {
+              "language": "sk",
+              "text": "Koľko zásuviek mala skrinka na minerály v archíve Orin v roku 1873?",
+              "relevant": [
+                "d1",
+                "d2",
+                "d3"
+              ]
+            },
+            {
+              "language": "en",
+              "text": "What colour were the Vela School windows in 1914?",
+              "relevant": [
+                "b3"
+              ]
+            },
+            {
+              "language": "uk",
+              "text": "Якою була точна дата встановлення дзвона на поромі Міра?",
+              "relevant": [
+                "c3"
+              ]
+            },
+            {
+              "language": "sk",
+              "text": "Aký počet obálok sa uvádza v zázname herbára Orin?",
+              "relevant": [
+                "d3"
+              ]
+            },
+            {
+              "language": "en",
+              "text": "What was the atmospheric pressure on Neptune in 1873?",
+              "relevant": []
+            },
+            {
+              "language": "uk",
+              "text": "Який хімічний склад марсіанського льоду встановили у 1914 році?",
+              "relevant": []
+            },
+            {
+              "language": "sk",
+              "text": "Koľko klavírov malo observatórium Koral v roku 1862?",
+              "relevant": []
+            }
+          ]
+        }
+        '@
+        $fixture | Set-Content -Encoding utf8 "res11-model-results/independent-topic.json"
+        foreach ($axis in @('answer','topic')) {
+          $fixture = "res11-model-results/independent-$axis.json"
+          foreach ($variant in @('default','numeric')) {
+            $report = "res11-model-results/$axis-$variant.json"
+            $audit = "res11-model-results/$axis-$variant-audit.json"
+            $flags = @()
+            if ($variant -eq 'numeric') { $flags = @('--diagnostic-numeric-evidence') }
+            & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture $fixture --model-dir $env:CARR_TEST_MODEL_DIR --k 5 @flags | Tee-Object $report
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $fixture --report $report | Tee-Object $audit
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+        }
+        foreach ($variant in @('default','numeric')) {
+          & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture res11-model-results/independent-topic.json --report "res11-model-results/topic-$variant.json" --other-fixture res11-model-results/independent-answer.json --other-report "res11-model-results/answer-$variant.json" | Tee-Object "res11-model-results/paired-$variant.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
+    - name: Verify model, source and diagnostic identities
+      timeout-minutes: 3
+      run: |
+        $identity = @'
+        import hashlib, json, os, pathlib, subprocess
+        from carr_library.semantic import APPROVED_MANIFEST
+        from carr_library.semantic_cache import model_identity
+        root = pathlib.Path('.')
+        source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        assert source == os.environ['EXPECTED_SOURCE']
+        harness = hashlib.sha256((root / 'scripts/evaluate_retrieval.py').read_bytes()).hexdigest()
+        records = []
+        for axis in ('answer', 'topic'):
+            for variant in ('default', 'numeric'):
+                path = root / 'res11-model-results' / f'{axis}-{variant}.json'
+                report = json.loads(path.read_text(encoding='utf-8-sig'))
+                assert report['harness_sha256'] == harness
+                assert report['model'] == APPROVED_MANIFEST
+                assert report['model_identity'] == model_identity(APPROVED_MANIFEST)
+                assert report['executed_modes'] == ['thematic', 'semantic']
+                assert report['semantic_status'] == 'EXECUTED'
+                profile = report['runtime_profile']
+                assert profile['diagnostic_numeric_evidence'] is (variant == 'numeric')
+                assert profile['diagnostic_numeric_cutoff'] == (5 if variant == 'numeric' else None)
+                assert profile['minimum_similarity'] == 0.25
+                assert profile['minimum_prominence'] is None
+                assert profile['requested_provider'] == 'CPUExecutionProvider'
+                for module, expected in report['module_sha256'].items():
+                    module_path = root.joinpath('src', *module.split('.')).with_suffix('.py')
+                    assert hashlib.sha256(module_path.read_bytes()).hexdigest() == expected
+                records.append({'axis': axis, 'variant': variant,
+                                'report_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+                                'source_evidence': report['source_evidence']})
+        print(json.dumps({'source_commit': source, 'harness_sha256': harness,
+                          'records': records, 'quality_qualification': 'NOT_DECIDED',
+                          'native_egress': 'NOT_MEASURED'}, sort_keys=True))
+        '@
+        $identity | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-model-results/report-identity-audit.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Assert identical selected edition sets and complete result membership
+      timeout-minutes: 3
+      run: |
+        $compare = @'
+        import json, pathlib
+        root = pathlib.Path('res11-model-results')
+        records = []
+        for axis in ('answer', 'topic'):
+            before, after = [json.loads((root / f'{axis}-{v}.json').read_text(encoding='utf-8-sig')) for v in ('default', 'numeric')]
+            cases = [report['modes']['semantic']['cases'] for report in (before, after)]
+            assert len(cases[0]) == len(cases[1]) == 16
+            changed = []
+            for a, b in zip(*cases):
+                assert a['ordinal'] == b['ordinal']
+                old, new = a['returned_document_ordinals'], b['returned_document_ordinals']
+                assert len(old) == len(new) and set(old) == set(new), ('complete membership', axis, a['ordinal'])
+                assert set(old[:5]) == set(new[:5]), ('prefix membership', axis, a['ordinal'])
+                if old != new:
+                    changed.append({'ordinal': a['ordinal'], 'before': old, 'after': new})
+            records.append({'axis': axis, 'prefix_membership_checks': len(cases[0]), 'changed': changed,
+                            'default': before['modes']['semantic']['overall'], 'numeric': after['modes']['semantic']['overall']})
+        print(json.dumps({'status': 'PASS', 'regression_corpus_reused': True, 'records': records,
+                          'quality_qualification': 'NOT_DECIDED'}, sort_keys=True))
+        '@
+        $compare | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-model-results/prefix-regression.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Preserve textual evaluation evidence
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: res11-model-evaluation-${{ github.sha }}
+        path: carr-library/res11-model-results/
+        if-no-files-found: error
+        retention-days: 7
