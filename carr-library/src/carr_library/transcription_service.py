@@ -233,14 +233,31 @@ class TranscriptionService:
         return result
 
     def prepare(self, sources, runtime_manifest, settings, *, title='Local transcription',
-                expected_manifest_sha256=None, cancelled=lambda: False, job_id=None):
+                expected_manifest_sha256=None, cancelled=lambda: False, job_id=None,
+                retained_job_id=None):
         # A workflow may preallocate an ID before preparation. It grants no
         # permission to adopt or overwrite an existing job.
         if job_id is not None and (type(job_id) is not str or not JOB_ID.fullmatch(job_id)):
             raise ValueError('A supplied transcription job identity must be 32 lowercase hex characters.')
         runtime = review_runtime(runtime_manifest, settings, expected_sha256=expected_manifest_sha256,
                                  cancelled=cancelled)
-        selected = selected_inputs(sources, cancelled=cancelled)
+        previous = None
+        if retained_job_id is None:
+            selected = selected_inputs(sources, cancelled=cancelled)
+        else:
+            if sources is not None:
+                raise ValueError('Choose new sources or one retained transcription job, not both.')
+            previous = self.definition(retained_job_id, cancelled=cancelled)
+            job = self._job(retained_job_id)
+            selected = []
+            for row in previous['inputs']:
+                check_cancelled(cancelled)
+                path = job.joinpath(*relative_path(row['path']).parts)
+                info = regular(path)
+                if info.st_size != row['bytes']:
+                    raise ValueError('A retained transcription input changed before copying.')
+                selected.append((path, job / row['root'], row['relative'],
+                                 row['bytes'], file_identity(info)))
         identity = uuid4().hex if job_id is None else job_id
         # Match complete-backup lock order. No partially published job is visible.
         with exclusive_writer(self.library_root), project_lock(self.root):
@@ -257,16 +274,26 @@ class TranscriptionService:
             stage = Path(tempfile.mkdtemp(prefix='.prepare-', dir=self.root))
             try:
                 inputs, origins, roots = [], [], {}
-                for path, source_root, relative, size, snapshot in selected:
+                for index, (path, source_root, relative, size, snapshot) in enumerate(selected):
                     check_cancelled(cancelled)
-                    root = roots.setdefault(str(source_root), 'inputs/root-' + str(len(roots)))
-                    owned = root + '/' + relative
+                    if previous is None:
+                        root = roots.setdefault(str(source_root), 'inputs/root-' + str(len(roots)))
+                        owned = root + '/' + relative
+                    else:
+                        root = previous['inputs'][index]['root']
+                        owned = previous['inputs'][index]['path']
                     target = stage.joinpath(*relative_path(owned).parts)
                     checked_directory(target.parent, create=True)
                     publish_new(path, target, cancelled=cancelled, expected_identity=snapshot)
                     checksum = digest_file(target, cancelled=cancelled, max_bytes=size)
                     inputs.append(dict(path=owned, root=root, relative=relative, bytes=size, sha256=checksum))
-                    origins.append(dict(path=str(path), root=str(source_root), relative=relative, bytes=size, sha256=checksum))
+                    if previous is None:
+                        origins.append(dict(path=str(path), root=str(source_root), relative=relative, bytes=size, sha256=checksum))
+                    else:
+                        if inputs[-1] != previous['inputs'][index]:
+                            raise ValueError('A retained transcription input changed during copying.')
+                        # Keep original provenance inert; never reopen historical paths.
+                        origins.append(dict(previous['source_provenance'][index]))
                 value = dict(schema=SCHEMA, id=identity, title=title, created=_now(),
                              settings=runtime.settings, runtime_manifest_sha256=runtime.manifest.manifest_sha256,
                              model_sha256=runtime.model_sha256, inputs=inputs, source_provenance=origins)
