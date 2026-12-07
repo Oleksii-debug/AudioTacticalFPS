@@ -1,4 +1,5 @@
 """Portable restore must keep pending import roots valid after staging is deleted."""
+from hashlib import sha256
 from pathlib import Path
 from uuid import uuid4
 
@@ -19,12 +20,17 @@ def password_for(encrypted):
 
 
 @pytest.mark.parametrize('encrypted', [False, True])
-def test_portable_pending_batch_rebinds_retained_original_to_final_root(tmp_path, encrypted):
+@pytest.mark.parametrize('line_ending', ['\n', '\r\n'], ids=['LF', 'CRLF'])
+def test_portable_pending_batch_rebinds_retained_original_to_final_root(tmp_path, encrypted, line_ending):
     app = LibraryApp(tmp_path / 'library')
     workspace = app.create_workspace('Pending portable imports')
     original = tmp_path / 'Черга.txt'
-    raw = 'Queued immutable source.\nТочний текст для пошуку.'
-    original.write_text(raw, encoding='utf-8')
+    # Retain exact original bytes on both Windows and POSIX; text-mode writes
+    # otherwise translate LF to CRLF on Windows before import even begins.
+    raw = ('Queued immutable source.' + line_ending + 'Точний текст для пошуку.').encode('utf-8')
+    original.write_bytes(raw)
+    checksum = sha256(raw).hexdigest()
+    assert original.read_bytes() == raw
     batch = app.plan_import_batch(workspace, [original])
     assert batch['counts']['queued'] == 1
     service = SyncService(app)
@@ -40,7 +46,8 @@ def test_portable_pending_batch_rebinds_retained_original_to_final_root(tmp_path
     row = rebound['rows'][0]
     retained = Path(row['source'])
     assert retained.parent == restored.assets_dir
-    assert retained.read_bytes() == raw.encode('utf-8')
+    assert retained.read_bytes() == raw
+    assert sha256(retained.read_bytes()).hexdigest() == checksum
     assert not list(service.cache_root.glob('read-*'))
     completed = restored.run_import_batch(workspace, batch['batch_id'])
     assert completed['state'] == 'complete' and completed['counts']['complete'] == 1
@@ -50,6 +57,9 @@ def test_portable_pending_batch_rebinds_retained_original_to_final_root(tmp_path
     digest = create_backup(restored, checked)
     second = LibraryApp(restore_backup(checked, tmp_path / 'second-library', digest))
     assert len(second.search(workspace, 'Queued')) == 1
+    assert retained.read_bytes() == raw
+    assert (second.assets_dir / retained.name).read_bytes() == raw
+    assert sha256((second.assets_dir / retained.name).read_bytes()).hexdigest() == checksum
 
 
 @pytest.mark.parametrize('encrypted', [False, True])

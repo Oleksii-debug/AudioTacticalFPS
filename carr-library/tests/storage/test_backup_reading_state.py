@@ -229,8 +229,9 @@ def test_database_and_reader_snapshot_share_real_writer_lock(reading_library, tm
     original = Storage.backup
     attempted = []
 
-    def backup_and_try_reader_write(storage, path):
-        original(storage, path)
+    def backup_and_try_reader_write(storage, path, *, cancelled, maximum_bytes):
+        assert callable(cancelled) and maximum_bytes > 0
+        original(storage, path, cancelled=cancelled, maximum_bytes=maximum_bytes)
         with ThreadPoolExecutor(max_workers=1) as worker:
             future = worker.submit(ReadingState(app.root).remember, pages[0].location)
             with pytest.raises(WriterBusy):

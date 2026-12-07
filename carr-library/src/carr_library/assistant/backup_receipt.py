@@ -14,7 +14,7 @@ from pathlib import Path
 import re
 import stat
 
-from ..native_file_metadata import stream_change_time
+from ..native_file_metadata import identity_timestamp_ns, stream_change_time
 
 
 _SHA = re.compile(r'[0-9a-f]{64}')
@@ -52,7 +52,7 @@ def _root(value):
 
 def _stamp(value):
     return (value.st_dev, value.st_ino, value.st_mode, value.st_size,
-            value.st_mtime_ns, value.st_ctime_ns)
+            value.st_mtime_ns, identity_timestamp_ns(value))
 
 
 @contextmanager
