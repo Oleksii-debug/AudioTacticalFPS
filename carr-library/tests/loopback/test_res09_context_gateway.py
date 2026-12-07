@@ -70,6 +70,34 @@ class ContextGatewayTest(unittest.TestCase):
             translation_request(p, operation='languages', background='Context')
         self.assertEqual(len(translation_request(p,'Text','en','uk', background='я'*1024).background.encode('utf-8')),2048)
 
+    def test_preview_rejects_late_invalid_context_fragment(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from carr_library.assistant.translation import TranslationService, translation_approval
+        from carr_library.assistant.translation_structure import parts_and_mask, capture_text
+        from carr_library.assistant.translation_state import profile_splitter, HYMT_CONTEXT_SCHEMA
+
+        p = profile()
+        rows = [{'language': 'en', 'source': True, 'target': True},
+                {'language': 'uk', 'source': True, 'target': True}]
+        for source, target, prefix in [('en', 'uk', 'First valid paragraph.'),
+                                       ('uk', 'en', 'Перший коректний абзац.')]:
+            for marker in ('[Source Text]', '[Background Information]'):
+                with self.subTest(source=source, marker=marker):
+                    value = prefix + '\n\n' + prefix + ' ' + marker + ' ' + prefix
+                    parts, mask = parts_and_mask(value, capture_text(value),
+                        splitter=profile_splitter(p.provider, schema=HYMT_CONTEXT_SCHEMA))
+                    requested = [part for part, remote in zip(parts, mask) if remote]
+                    self.assertGreaterEqual(len(requested), 2)
+                    self.assertNotIn(marker, requested[0])
+                    self.assertTrue(any(marker in part for part in requested[1:]))
+                    svc = SimpleNamespace(_current_profile=Mock(), languages=Mock(return_value=rows))
+                    with self.assertRaisesRegex(ProviderError, 'bounded Hy-MT3'):
+                        translation_approval(p, value, source, target, 0, background='Exact context.')
+                    with self.assertRaisesRegex(ProviderError, 'bounded Hy-MT3'):
+                        TranslationService.preview(svc, p, value, source, target, background='Exact context.')
+                    svc.languages.assert_not_called()
+
     def test_actual_gateway(self):
         calls = []
         class Handler(BaseHTTPRequestHandler):
