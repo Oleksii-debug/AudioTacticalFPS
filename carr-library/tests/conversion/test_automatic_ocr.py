@@ -178,3 +178,60 @@ def test_cancellation_during_real_regional_ocr_retains_owner_until_private_stage
     assert observed
     assert source.read_bytes() == original
     assert list(output.iterdir()) == []
+
+
+def test_actual_mixed_raster_keeps_baseline_and_binds_each_language_crop(tmp_path):
+    """Native OCR + real pinned detector, never inferred from an oracle crop."""
+    source = tmp_path / 'Змішана knižnica.png'
+    lines = {
+        'ukr': ('Ґрунтовне дослідження зберігає кожен оригінал і точну адресу цитати.',
+                'Ганна перевірила ґанок, ґудзики та глиняний посуд у старому каталозі.'),
+        'eng': ('The evidence register records each edition and every source location.',
+                'A reader can verify the exact quotation without changing the original.'),
+        'slk': ('Štefan preskúmal knižnicu a uložil presný odkaz na pôvodný dokument.',
+                'Ľubica číta novú správu o mäkkom ľade a chráni pôvodné údaje.'),
+    }
+    # The Linux native gate installs fonts-dejavu-core. Do not silently use
+    # Pillow's Latin-only default font for Cyrillic or Slovak evidence.
+    font = ImageFont.truetype('DejaVuSans.ttf', 30)
+    regions_y = {}
+    with Image.new('RGB', (1600, 650), 'white') as image:
+        draw = ImageDraw.Draw(image)
+        for i, (language, pair) in enumerate(lines.items()):
+            y = 40 + i * 200
+            bounds = []
+            for j, line in enumerate(pair):
+                point = (55, y + j * 53)
+                box = draw.textbbox(point, line, font=font)
+                assert sum(c.isalpha() for c in line) >= language_detection.MIN_LETTERS
+                assert box[2] < image.width - 55 and box[3] < image.height
+                draw.text(point, line, font=font, fill='black')
+                bounds.append(box)
+            regions_y[language] = (min(b[1] for b in bounds) - 8,
+                                   max(b[3] for b in bounds) + 8)
+        image.save(source, dpi=(150, 150))
+    original = source.read_bytes()
+    options = dict(languages='ukr+eng+slk', dpi=150, timeout=120, model_policy=POLICY)
+    baseline = records(source, original, Config(**options))
+    automatic = records(source, original, Config(**options, automatic_languages=True))
+    assert len(baseline) == len(automatic) == 1
+    row = automatic[0]
+    review = row['logical_locator']['automatic_language_review']
+    observations = review['language_detection']
+    assert review['baseline_retained'] is True, observations
+    assert row['raw_text'] == baseline[0]['raw_text']
+    assert row['status'] == 'review_required'
+    assert observations['model_sha256'] == language_detection.MODEL_SHA256
+    candidates = [part for part in observations['regions'] if part['status'] == 'ocr_candidate']
+    assert {part['selected_model'] for part in candidates} == set(lines), observations
+    with Image.open(source) as image:
+        for part in candidates:
+            x, y, w, h = part['crop_bbox']
+            top, bottom = regions_y[part['selected_model']]
+            assert 0 <= x < x + w <= image.width and top <= y < y + h <= bottom
+            assert part['coordinate_frame'] == 'source_render_pixels_top_left'
+            with image.crop((x, y, x + w, y + h)) as crop:
+                assert sha256(crop.tobytes()).hexdigest() == part['crop_rgb_sha256']
+            assert part['raw_text'].strip() and part['raw_tsv'] and part['blocks']
+    assert source.read_bytes() == original
+    assert not list(tmp_path.glob('raster-ocr-*'))
