@@ -491,6 +491,83 @@ class SearchCenter:
             self.service.clear()
 
 
+def _make_library_checklist(wx, parent, choices):
+    """Use the Windows native check-state provider, not an owner-drawn list.
+
+    A wx.CheckListBox on MSW exposes selection but not a checked state
+    through its native accessibility provider. The report ListCtrl exposes
+    the actual checked state without conflating it with row selection.
+    Keep the existing portable control on other platforms.
+    """
+    if getattr(wx, 'Platform', None) != '__WXMSW__':
+        return wx.CheckListBox(parent, choices=choices, size=(-1, 95))
+
+    class NativeLibraryChecks(wx.ListCtrl):
+        def __init__(self):
+            super().__init__(parent, style=wx.LC_REPORT | wx.LC_SINGLE_SEL |
+                             wx.LC_NO_HEADER, size=(-1, 95))
+            self._known_checked = set()
+            self._check_callback = None
+            self.InsertColumn(0, '')
+            self.EnableCheckBoxes(True)
+            if not self.HasCheckBoxes():
+                raise RuntimeError('The native library check-state control is unavailable.')
+            for index, label in enumerate(choices):
+                self.InsertItem(index, label)
+            if self.GetItemCount():
+                self.SetColumnWidth(0, wx.LIST_AUTOSIZE)
+                self.Focus(0)
+                self.Select(0)
+            self.Bind(wx.EVT_LIST_ITEM_CHECKED, self._native_check_changed)
+            self.Bind(wx.EVT_LIST_ITEM_UNCHECKED, self._native_check_changed)
+            self.Bind(wx.EVT_KEY_DOWN, self._check_key)
+
+        def Check(self, index, checked=True):
+            if self.IsItemChecked(index) != bool(checked):
+                self.CheckItem(index, bool(checked))
+            # Some providers dispatch the native notification synchronously;
+            # others queue it. Commit the actual state once in either case.
+            self._settle_check(index)
+
+        def IsChecked(self, index):
+            return bool(self.IsItemChecked(index))
+
+        def GetCheckedItems(self):
+            return tuple(index for index in range(self.GetItemCount())
+                         if self.IsChecked(index))
+
+        def bind_check_change(self, callback):
+            self._check_callback = callback
+
+        def _settle_check(self, index):
+            if not 0 <= index < self.GetItemCount():
+                return
+            checked = self.IsChecked(index)
+            if checked == (index in self._known_checked):
+                return
+            if checked:
+                self._known_checked.add(index)
+            else:
+                self._known_checked.discard(index)
+            if self._check_callback is not None:
+                self._check_callback()
+
+        def _native_check_changed(self, event):
+            self._settle_check(event.GetIndex())
+            event.Skip()
+
+        def _check_key(self, event):
+            if event.GetKeyCode() == wx.WXK_SPACE and event.GetModifiers() == wx.MOD_NONE:
+                index = self.GetFocusedItem()
+                if 0 <= index < self.GetItemCount():
+                    self.Check(index, not self.IsChecked(index))
+                # Consume the key to prevent a second native toggle.
+                return
+            event.Skip()
+
+    return NativeLibraryChecks()
+
+
 class NativeSearchCenter:
     """Standard native controls; no custom rendering or assumed NVDA result."""
 
@@ -528,7 +605,7 @@ class NativeSearchCenter:
 
         choices = scope_labels((row.id, None, row.name) for row in self.libraries)
         self.libraries_control = field('Libraries to search (Space selects)',
-            lambda: wx.CheckListBox(self.window, choices=choices, size=(-1, 95)))
+            lambda: _make_library_checklist(wx, self.window, choices))
         selected = default_libraries(self.libraries, frame.active)
         for index, row in enumerate(self.libraries):
             self.libraries_control.Check(index, row.id in selected)
@@ -617,7 +694,10 @@ class NativeSearchCenter:
         self.save_button.Bind(wx.EVT_BUTTON, lambda event: controller.save())
         self.results.Bind(wx.EVT_LISTBOX, lambda event: controller.selection_changed())
         self.results.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: controller.context())
-        self.libraries_control.Bind(wx.EVT_CHECKLISTBOX, lambda event: controller.options_changed())
+        if getattr(wx, 'Platform', None) == '__WXMSW__':
+            self.libraries_control.bind_check_change(controller.options_changed)
+        else:
+            self.libraries_control.Bind(wx.EVT_CHECKLISTBOX, lambda event: controller.options_changed())
         for control in (self.query, *self.filters.values()):
             control.Bind(wx.EVT_TEXT, lambda event: controller.options_changed())
         for control in (self.retrieval, self.presentation, self.limit):
