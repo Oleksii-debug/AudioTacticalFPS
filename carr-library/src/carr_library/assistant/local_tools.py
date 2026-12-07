@@ -163,6 +163,20 @@ def plan_production(service, arguments, scope, *, cancelled, studio=False):
     return (plan, None) if studio else plan
 
 
+def _audio_plan_result(plan, defaults):
+    result = dict(production_plan=plan.to_dict(), rendered=False)
+    if defaults is not None:
+        result['studio_defaults'] = defaults
+    return result
+
+
+def _audio_effect_result(args, *, cancelled):
+    script, plan, defaults = _editable_effects(args, cancelled=cancelled)
+    return dict(script=script, production_plan=plan.to_dict(), studio_defaults=defaults,
+                original_sha256=sha256(args['script'].encode('utf-8')).hexdigest(),
+                target=args['target'], draft_modified=False, rendered=False)
+
+
 def validate_admission(service, step, scope, *, cancelled=lambda: False):
     tool, args = step.tool, step.arguments
     if tool in ('document.convert', 'player.inspect'):
@@ -180,12 +194,20 @@ def validate_admission(service, step, scope, *, cancelled=lambda: False):
     if tool == 'audio.effects':
         # Keep pure backup/schema validation compatible with older journals,
         # but do not approve a new effect result the Studio cannot open.
-        _editable_effects(args, cancelled=cancelled)
+        result = _audio_effect_result(args, cancelled=cancelled)
+        _check(cancelled)
+        bounded_result(result, scope)
+        _check(cancelled)
     if tool == 'audio.plan':
         # Real local production shares the Studio's exact reconstruction gate.
         # Older adapters retain their original validation contract.
         editable = callable(getattr(service.production, 'editable_plan', None))
-        plan_production(service, args, scope, cancelled=cancelled, studio=editable)
+        planned = plan_production(service, args, scope, cancelled=cancelled, studio=editable)
+        if editable:
+            plan, defaults = planned
+            _check(cancelled)
+            bounded_result(_audio_plan_result(plan, defaults), scope)
+            _check(cancelled)
 
 
 def execute(service, step, scope, *, workspace, cancelled):
@@ -271,15 +293,10 @@ def execute(service, step, scope, *, workspace, cancelled):
             authority(args, cancelled=cancelled)
         plan, defaults = plan_production(service, args, scope, cancelled=cancelled, studio=True)
         _check(cancelled)
-        result = dict(production_plan=plan.to_dict(), rendered=False)
-        if defaults is not None:
-            result['studio_defaults'] = defaults
+        result = _audio_plan_result(plan, defaults)
     elif tool == 'audio.effects':
         # Also revalidate pending legacy jobs that predate the review gate.
-        script, plan, defaults = _editable_effects(args, cancelled=cancelled)
-        result = dict(script=script, production_plan=plan.to_dict(), studio_defaults=defaults,
-                      original_sha256=sha256(args['script'].encode('utf-8')).hexdigest(),
-                      target=args['target'], draft_modified=False, rendered=False)
+        result = _audio_effect_result(args, cancelled=cancelled)
     elif tool == 'player.inspect':
         from ..audio.ffmpeg import wav_info
         from ..audio.jobs import regular_file, file_identity, verified_reader
