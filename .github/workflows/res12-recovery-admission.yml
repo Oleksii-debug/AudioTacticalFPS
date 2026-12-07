@@ -4,6 +4,8 @@ on:
   pull_request:
     branches: ['resonance/cloud-handoff', 'resonance/res15-*']
     paths:
+      - 'carr-library/src/carr_library/assistant/backup_receipt.py'
+      - 'carr-library/tests/assistant/test_res12_receipt_close_primary.py'
       - 'carr-library/src/carr_library/audio/backup.py'
       - 'carr-library/src/carr_library/audio/jobs.py'
       - 'carr-library/src/carr_library/native_file_metadata.py'
@@ -76,7 +78,7 @@ jobs:
           else:
               raise SystemExit('Installed application cannot qualify source.')
           PY
-      - name: Require all eight recovery admission and rollback suites without skips
+      - name: Require all nine recovery admission and rollback suites without skips
         run: |
           python -B scripts/ci_check.py --jobs 2 \
             tests/audio/test_res12_chunk_rollback_owner.py \
@@ -86,4 +88,5 @@ jobs:
             tests/audio/test_res12_studio_metadata_final_stop_20261206.py \
             tests/operations/test_res12_disk_directory_admission.py \
             tests/operations/test_res12_final_control_scope.py \
-            tests/operations/test_res12_policy_inventory_admission.py
+            tests/operations/test_res12_policy_inventory_admission.py \
+            tests/assistant/test_res12_receipt_close_primary.py
