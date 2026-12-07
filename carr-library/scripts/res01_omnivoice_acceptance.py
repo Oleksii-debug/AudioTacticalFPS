@@ -752,7 +752,8 @@ def run(args):
         registry = configured_voice_registry(private, ffmpeg=ffmpeg)
         rows = [v for v in registry.voices() if v.id == voice]
         require(len(rows) == 1 and tuple(rows[0].languages) == languages, 'Profile languages did not reopen.')
-        require(registry.segment_limit(voice) == 400, 'Unexpected segmentation contract.')
+        expected_limit, _ = omni._synthesis_policy(native)
+        require(registry.segment_limit(voice) == expected_limit, 'Unexpected segmentation contract.')
         return CountingRegistry(registry)
 
     registry = open_registry()
@@ -792,7 +793,7 @@ def run(args):
     old = verify_scene_render(first, expected, studio.plan(), ffmpeg, project)
     pieces = [expected[1]]
     if args.extended:
-        pieces.extend(speech_segments(expected[2], 400))
+        pieces.extend(speech_segments(expected[2], registry.segment_limit(voice)))
     require(registry.calls == [(voice, languages[1], piece) for piece in pieces],
             'Unexpected resumed voice, language or exact segment text.')
     resume_calls = len(registry.calls)

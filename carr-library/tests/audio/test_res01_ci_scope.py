@@ -95,6 +95,8 @@ def test_registry_and_optional_workshop_matrices_are_selected(name, modules):
     "missing-premaster", "duplicate-premaster", "skip-premaster", "fail-premaster", "error-premaster",
     "missing-render", "duplicate-render", "skip-render", "fail-render", "error-render",
     "old-93-only", "wrong-render-name", "unrelated-premaster-replacement",
+    "missing-policy", "duplicate-policy", "wrong-policy-name", "wrong-policy-module",
+    "skip-policy", "fail-policy", "error-policy",
 ])
 def test_physical_receipt_gate(tmp_path, fault):
     import subprocess
@@ -121,7 +123,25 @@ def test_physical_receipt_gate(tmp_path, fault):
                           name=f"{function}[{i}]") for i in range(count)
         ]
     stem, mp3, chapter, premaster, render = groups.values()
-    if fault == "old-64-only":
+    policy = [
+        ET.SubElement(root, "testcase", classname="tests.audio.test_res01_omnivoice_avx2_guard",
+                      name=name)
+        for name in (
+            "test_pack_policy_matches_exact_embedded_worker[vulkan]",
+            "test_pack_policy_matches_exact_embedded_worker[cpu]",
+            "test_pack_policy_matches_exact_embedded_worker[avx2]",
+            "test_registered_avx2_policy_preserves_deadline_and_separates_old_cache",
+        )
+    ]
+    if fault == "missing-policy":
+        root.remove(policy[-1])
+    elif fault == "duplicate-policy":
+        policy[-1].set("name", policy[0].get("name"))
+    elif fault == "wrong-policy-name":
+        policy[-2].set("name", "test_pack_policy_matches_exact_embedded_worker[unknown]")
+    elif fault == "wrong-policy-module":
+        policy[-1].set("classname", "tests.audio.test_other")
+    elif fault == "old-64-only":
         for case in mp3 + chapter:
             root.remove(case)
     elif fault == "old-79-only":
@@ -157,7 +177,7 @@ def test_physical_receipt_gate(tmp_path, fault):
     elif fault and fault.split("-")[0] in ("skip", "fail", "error"):
         kind, group = fault.split("-")
         ET.SubElement({"stem": stem, "mp3": mp3, "chapter": chapter,
-                       "premaster": premaster, "render": render}[group][0],
+                       "premaster": premaster, "render": render, "policy": policy}[group][0],
                       {"skip": "skipped", "fail": "failure", "error": "error"}[kind])
     elif fault == "unrelated-replacement":
         mp3[-1].set("classname", "tests.audio.test_other")
@@ -175,6 +195,7 @@ def test_physical_receipt_gate(tmp_path, fault):
     assert (result.returncode == 0) == (fault is None), result.stdout + result.stderr
     if fault is None:
         assert all(f"{count} PASS" in result.stdout for count in (64, 15, 14, 27, 2))
+        assert 'Required AVX2 policy cases: 4 PASS' in result.stdout
 
 
 @pytest.mark.parametrize("module", [
