@@ -105,6 +105,12 @@ jobs:
                      for n in origin_cases) == 16, origin_cases
           assert sum(n.startswith('test_regular_nonpackage_cannot_gain_import_paths[')
                      for n in origin_cases) == 4, origin_cases
+          assert sum(n.startswith('test_reviewed_helper_executes_admitted_source_not_bytecode[')
+                     for n in origin_cases) == 3, origin_cases
+          assert sum(n.startswith('test_reviewed_helper_rejects_unadmitted_bytes_before_execution[')
+                     for n in origin_cases) == 4, origin_cases
+          assert origin_cases.count('test_reviewed_helper_supports_python_source_encoding') == 1, origin_cases
+          assert origin_cases.count('test_wrapper_rejects_changed_helper_after_host_admission') == 1, origin_cases
           print(f'Managed maintenance: {len(cases)} passed, 0 failed, 0 skipped.')
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
