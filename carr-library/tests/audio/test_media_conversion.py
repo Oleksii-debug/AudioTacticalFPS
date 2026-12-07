@@ -779,3 +779,79 @@ def test_res08_resume_insufficient_remaining_reservation_preserves_prefix(enviro
     assert path.read_bytes() == original
     assert service.verify(job_id)['completed'] == 1
     assert broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('header,frame_size', [
+    ('fffb90c0', 417), ('fff384c0', 192), ('ffe384c0', 384), ('fffa90c0', 417),
+])
+@pytest.mark.parametrize('mode', ['exact', 'prefix', 'partial_header', 'partial_payload',
+                                  'partial_last_byte', 'id3v1', 'unknown_tail', 'cancel'])
+def test_unindexed_mp3_frame_extent(tmp_path, header, frame_size, mode):
+    frame = bytes.fromhex(header) + bytes(frame_size - 4)
+    # Conventional ID3v2.4 tag with zero payload, followed by complete frames.
+    raw = b'ID3\x04\x00\x00\x00\x00\x00\x00' + frame * 3
+    if mode == 'prefix':
+        raw = raw[:-frame_size]
+    elif mode == 'partial_header':
+        raw = raw[:-frame_size + 4]
+    elif mode == 'partial_payload':
+        raw = raw[:-frame_size + 17]
+    elif mode == 'partial_last_byte':
+        raw = raw[:-1]
+    elif mode == 'id3v1':
+        raw += b'TAG' + bytes(125)
+    elif mode == 'unknown_tail':
+        raw += b'unknown trailing data'
+    source = tmp_path / 'Україна Ω.mp3'
+    source.write_bytes(raw)
+    calls = []
+
+    def cancelled():
+        calls.append(None)
+        return mode == 'cancel' and len(calls) >= 3
+
+    with source.open('rb') as stream:
+        stream.seek(7)
+        if mode.startswith('partial'):
+            with pytest.raises(worker.AudioError, match='declared MP3 frame extent is truncated'):
+                worker.check_mp3_extent(stream, cancelled=cancelled)
+        elif mode == 'cancel':
+            with pytest.raises(InterruptedError):
+                worker.check_mp3_extent(stream, cancelled=cancelled)
+        else:
+            assert worker.check_mp3_extent(stream, cancelled=cancelled) is None
+        assert stream.tell() == 7
+    assert source.read_bytes() == raw
+
+
+@pytest.mark.parametrize('format', ['mp3', 'm4a'])
+def test_unindexed_mp3_partial_frame_cannot_publish(environment, tmp_path, format):
+    _, service, _, broker = environment
+    original = wav(tmp_path / 'PCM source.wav', seconds=1, rate=24000)
+    source = tmp_path / 'Unindexed Україна Ω.mp3'
+    run_process([str(resolve_ffmpeg()), '-hide_banner', '-nostdin', '-v', 'error', '-n',
+        '-i', str(original), '-c:a', 'libmp3lame', '-b:a', '64k', '-ar', '24000',
+        '-ac', '1', '-write_xing', '0', str(source)],
+        budget=AudioBudget(timeout=15, max_output_bytes=1024**2), owned_tree=True, watch=(source,))
+    complete = source.read_bytes()
+    assert complete[:3] == b'ID3' and not any(b & 128 for b in complete[6:10])
+    start = 10
+    tag_size = 0
+    for b in complete[6:10]:
+        tag_size = (tag_size << 7) | b
+    start += tag_size + (10 if complete[3] == 4 and complete[5] & 16 else 0)
+    # MPEG-2 at 24 kHz / 64 kbit/s: each conventional frame is 192 bytes.
+    assert (len(complete) - start) % 192 == 0 and len(complete) - start > 384
+    assert all(worker._mp3_frame_size(int.from_bytes(complete[offset:offset+4], 'big')) == 192
+               for offset in range(start, len(complete), 192))
+    source.write_bytes(complete[:-192 + 17])
+    damaged = source.read_bytes()
+    job_id = prepared(environment, sources=[source], preset=ConversionPreset(format=format))
+    with pytest.raises(RuntimeError, match='declared MP3 frame extent is truncated'):
+        service.run(job_id)
+    summary = service.verify(job_id)
+    assert summary['completed'] == 0 and summary['status'] == 'failed'
+    root = service.root / job_id
+    assert not list((root / 'results').iterdir())
+    assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
+    assert source.read_bytes() == damaged
