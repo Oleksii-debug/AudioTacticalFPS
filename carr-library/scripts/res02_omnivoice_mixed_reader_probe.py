@@ -111,8 +111,11 @@ def run(args):
 
         registry = selected_registry()
         identity = registry.cache_identity(voice_id)
-        require(identity['engine'] == omni.ENGINE and registry.segment_limit(voice_id) == 400,
-                'Unexpected actual registered runtime contract.')
+        require(identity['engine'] == omni.ENGINE
+                and identity.get('adapter') == 'kx47-omnivoice-5-avx2-quality'
+                and identity.get('synthesis_steps') == 16
+                and identity.get('segment_limit') == registry.segment_limit(voice_id) == 200,
+                'Unexpected actual registered AVX2 quality runtime contract.')
         phase('import-and-bookmark')
         workspace = app.create_workspace('Synthetic bilingual OmniVoice reader')
         original = scratch / 'source.txt'

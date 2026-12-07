@@ -29,10 +29,10 @@ jobs:
       - name: Require only diagnostic additions over the exact product candidate
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "94ec0aaaa637b9ea874d471782b8b5d61dc80371"
-          test "$(git diff --name-only HEAD^ HEAD)" = "$(printf '%s\n' '.github/workflows/res02-ci-only-omnivoice-mixed-full.yml' 'carr-library/docs/reference/kx47/omnivoice_languages.tsv' 'carr-library/scripts/res02_omnivoice_mixed_reader_probe.py' 'carr-library/scripts/res02_py3langid_probe.lock')"
+          test "$(git rev-parse HEAD~2)" = "94ec0aaaa637b9ea874d471782b8b5d61dc80371"
+          test "$(git diff --name-only HEAD~2 HEAD)" = "$(printf '%s\n' '.github/workflows/res02-ci-only-omnivoice-mixed-full.yml' 'carr-library/docs/reference/kx47/omnivoice_languages.tsv' 'carr-library/scripts/res02_omnivoice_mixed_reader_probe.py' 'carr-library/scripts/res02_py3langid_probe.lock')"
           git rev-parse HEAD
-          git rev-parse HEAD^
+          git rev-parse HEAD~2
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
@@ -224,6 +224,8 @@ jobs:
               receipt = json.loads((output / 'reader-evidence.json').read_text(encoding='utf-8'))
               assert receipt['status'] == 'PASS' and receipt['languages'] == ['en', 'uk']
               assert receipt['mixed_same_sentence'] is True and receipt['classifier'].startswith('py3langid')
+              assert receipt['voice_identity']['adapter'] == 'kx47-omnivoice-5-avx2-quality'
+              assert receipt['voice_identity']['segment_limit'] == 200 and receipt['voice_identity']['synthesis_steps'] == 16
               assert receipt['expected_spans'] == [[0, 84, 'en'], [85, 158, 'uk']]
               assert [(row['start'], row['end']) for row in receipt['records'] if 'frames' in row] == [(0, 84), (0, 84), (85, 158), (85, 158)]
               assert receipt['runtime_pack'] == 'Інструменти/OmniVoiceCPUAVX2'
