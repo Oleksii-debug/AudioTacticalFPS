@@ -15,7 +15,8 @@ import time
 import xml.etree.ElementTree as ET
 import zipfile
 
-import numpy as np
+from array import array
+import math
 
 
 def digest(path):
@@ -89,23 +90,33 @@ def owned_reader_window(process, title, env):
 
 
 def tone_metrics(path):
-    data = np.fromfile(path, dtype='<i2').astype(np.float64)
+    data = array('h')
+    data.frombytes(path.read_bytes())
+    if sys.byteorder != 'little':
+        data.byteswap()
     window = 2400
     qualified = []
-    nonzero = int(np.count_nonzero(data))
+    nonzero = sum(x != 0 for x in data)
+    hann = [.5 - .5*math.cos(2*math.pi*i/(window-1)) for i in range(window)]
+    basis = [([math.cos(2*math.pi*k*i/window) for i in range(window)],
+              [math.sin(2*math.pi*k*i/window) for i in range(window)])
+             for k in range(20,25)]
     for offset in range(0, len(data) - window + 1, window):
         chunk = data[offset:offset+window]
-        rms = float(np.sqrt(np.mean(chunk*chunk)))
+        rms = math.sqrt(sum(x*x for x in chunk)/window)
         if rms < 50:
             continue
-        power = np.abs(np.fft.rfft(chunk*np.hanning(window)))**2
-        freqs = np.fft.rfftfreq(window, 1/48000)
-        # 440 Hz bin with allowance for the Hann main lobe.
-        fraction = float(power[(freqs>=400)&(freqs<=480)].sum()/max(power.sum(), 1))
+        tapered = [x*h for x,h in zip(chunk,hann)]
+        # Parseval: one-sided spectral energy. 20 Hz bins, band 400-480 Hz.
+        total = window*sum(x*x for x in tapered)/2
+        band = sum(sum(x*c for x,c in zip(tapered,cosine))**2 +
+                   sum(x*t for x,t in zip(tapered,sine))**2
+                   for cosine,sine in basis)
+        fraction = min(1.0,band/max(total,1))
         if fraction >= .7:
             qualified.append([offset/48000, round(rms,3), round(fraction,5)])
-    return dict(frames=int(len(data)), nonzero=nonzero,
-                peak=int(np.max(np.abs(data))) if len(data) else 0,
+    return dict(frames=len(data), nonzero=nonzero,
+                peak=max((abs(x) for x in data),default=0),
                 authored_440hz_windows=qualified, status='PASS' if len(qualified)>=2 else 'FAIL')
 
 
