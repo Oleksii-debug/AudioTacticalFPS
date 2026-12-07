@@ -622,3 +622,82 @@ in this review; no weight download or rehash was performed. Exact notices,
 VAE origin and rights, tokenizer and dependency inventory, complete package
 redistribution review, and generated-output review remain NOT_RUN. MusicGen
 weights remain noncommercial and are not an unrestricted commercial default.
+
+
+## 2026-12-07 — two-hour 48 kHz native and 120-second single neural acceptance
+
+**DONE (bounded functional profiles, not release-wide quality).** The following
+independent GitHub Actions evidence completed on 2026-12-07. The evidence ZIPs
+were downloaded, matched to the published SHA-256 digests and checked for ZIP CRC
+errors. Their embedded tested-commit receipts and measurements were inspected.
+The archives contain text evidence, not the complete generated WAV or model weights.
+
+### Two hours of actual native FluidSynth at 48 kHz
+
+Exact tested source `13e1d0fa86522f372308b630487065c40f29c20b`, donor #3114.
+[Linux native and source](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47889743770)
+and [Windows native](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47889703484).
+Both generated 225 chunks, reused four verified chunks after interruption,
+assembled 345,600,000 mono PCM16 frames (7,200 s) and verified the final PCM
+against the generated parts. WAV size 691,200,114 bytes; source gain 0.8.
+
+| Metric | Linux | Windows |
+|---|---:|---:|
+| FluidSynth | 2.3.4 | 2.6.3 |
+| Render seconds | 117.102 | 157.026 |
+| Integrated LUFS | -50.06 | -49.64 |
+| True peak dBTP | -32.82 | -32.41 |
+| Clipping | false | false |
+| Peak child RSS KiB | 77764 | NOT_RUN |
+| Peak parent RSS KiB | 50592 | NOT_RUN |
+
+Linux native: 41 PASS, then 1 long PASS and 3 physical ENOSPC PASS.
+Windows: 12 SoundFont extraction, 32 native, 1 Unicode and 1 long PASS.
+Source suites: Linux 1228 + 1092 + 18 PASS (9 SKIP); Windows
+1227 + 1073 + 18 PASS (29 SKIP). The native Linux initial suite skipped
+the separately opted-in long case. No failures. These are execution counts,
+not unique tests or functions. Native WAVs are very quiet: the test qualifies
+duration, integrity and resume, not final loudness or musical quality.
+
+- Windows evidence artifact 16092615375:
+  `cefdc17fe7312134b0e50a5171f688b8eb811f78826359373bfd19863b68fba3`.
+- Linux evidence artifact 16092885134:
+  `f41e4bb58dcfc852838f209338d2620228304c303307c2f0055f4eef1c11a624`.
+
+### One genuine 120-second ACE-Step Turbo model call
+
+Exact source `88800b98f14af2ff862a38fbcd7d27f849a2e0dd`, donor #3118,
+[run 47890092113](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47890092113/job/146877688563).
+Publisher checkpoint revision `19671f406d603126926c1b7e2adc169acbcade22`,
+reviewed source `ca1e85fe9430179831e6bc6be790c332190a3866`,
+PyTorch 2.10.0+cpu. Preflight 37,291 files / 7,930,558,359 bytes; exact
+manifest `1c1f62fcebe3e5d790e5627bc945b34d20775c900e7272c29ba6478eb2fa6a66`.
+Disposable 120-second profile has its own manifest hash
+`fb398f8a942d37b6d8943cb17efe22c2d22b73e006c7ca2d6a2cb674aca64a51`.
+Seed 77, tempo 123, gain 0.8, one call, 5,760,000 frames at 48 kHz;
+stereo Float32 worker transport. Offline isolated network PASS.
+Elapsed 1066.884 s, child peak RSS 14,459,056 KiB. Measured -17.92 LUFS,
+guard input -0.92 dBTP, guarded output -1.20 dBTP, zero PCM rail samples.
+Audio hash recorded in the archive; no listening verdict.
+Evidence artifact 16093936396 SHA-256:
+`1bf242532f2377d57782bf04a278e713570742e8d971f5e9a7719b6018bdf96c`.
+
+These tests do not establish native Windows 120-second ACE inference,
+multi-hour neural composition, prompt adherence, musical continuity, listening,
+NVDA speech or redistribution clearance. Cancellation was NOT_RUN in this
+particular single-call profile; earlier cancellation evidence remains separate.
+
+### Remaining master peak quality gate
+
+The independent [scene probe #2873](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2873)
+distinguishes bypass rendering from explicitly requested loudness processing.
+Do not declare sample-rail checks equivalent to true-peak acceptance:
+the current production path measures both, but the hard refusal at final
+publication is based on `measurements['clipped']`. Keep the explicit dry/bypass
+semantics; resolve the proposed final headroom policy and qualification
+without silently changing user-selected processing or rewriting existing
+published material. The new native/ACE evidence does not close this gate.
+
+The receive branch reuses the five exact donor test/workflow blobs;
+this is not a new inference at the combined revision. Repeat source acceptance
+on the integrated tree before whole-tree certification.
