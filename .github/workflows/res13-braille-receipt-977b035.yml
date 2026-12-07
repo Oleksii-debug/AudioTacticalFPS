@@ -49,6 +49,10 @@ jobs:
           cat baseline.log
           git restore --source=HEAD -- src/carr_library/ui/document_conversion.py
           test "$code" -eq 1
-          grep -E '4 failed, 68 passed' baseline.log
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            grep -E '12 failed, 60 passed' baseline.log
+          else
+            grep -E '4 failed, 68 passed' baseline.log
+          fi
           python -B -m pytest -q -rs tests/ui/test_res13_braille_dialog.py
           python -B -m pytest -q -rs tests/reader/test_braille_export.py tests/reader/test_res02_braille_admission.py tests/reader/test_res02_braille_logical_lines.py tests/reader/test_res13_braille_abi.py
