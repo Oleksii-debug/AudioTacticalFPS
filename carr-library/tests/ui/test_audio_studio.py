@@ -675,3 +675,78 @@ def test_assistant_plan_opens_as_an_exact_editable_studio_project(tmp_path):
     with pytest.raises(ValueError, match='does not reconstruct'):
         StudioController.from_production_plan(root, replace(plan, roles=(
             plan.roles[0], replace(plan.roles[1], voice='another:voice'))))
+
+
+# RES-03: exact text-import decoding and no-mutation boundary.
+
+
+def _res03_import_dialog(controller, source):
+    from carr_library.ui.audio_studio import AudioStudioDialog
+
+    calls, errors = [], []
+
+    def record(name, value=None):
+        calls.append(name)
+        return value
+
+    dialog = SimpleNamespace(
+        controller=controller, busy=False, parent=SimpleNamespace(ui_language='uk'),
+        _unsaved=lambda: record('unsaved', True),
+        _file=lambda *args, **kwargs: record('file', source),
+        _stop_for_project_change=lambda: record('stop', True),
+        _refresh_text=lambda: record('refresh'),
+        _message=lambda *args, **kwargs: record('message'),
+        _error=errors.append,
+    )
+    AudioStudioDialog.import_text(dialog)
+    return calls, errors
+
+
+_RES03_TEXT_ENCODINGS = (
+    ('utf-8', b''), ('utf-8', b'\xef\xbb\xbf'),
+    ('utf-16-le', b'\xff\xfe'), ('utf-16-be', b'\xfe\xff'),
+    ('utf-32-le', b'\xff\xfe\x00\x00'), ('utf-32-be', b'\x00\x00\xfe\xff'),
+)
+
+
+@pytest.mark.parametrize('encoding,bom', _RES03_TEXT_ENCODINGS)
+def test_res03_file_import_preserves_exact_unicode(controller, tmp_path, encoding, bom):
+    text = 'Пам’я́ть — voice 𝄞.\r\nНаступний рядок.\r\n'
+    payload = bom + text.encode(encoding)
+    source = tmp_path / 'Оригінал.txt'
+    source.write_bytes(payload)
+    calls, errors = _res03_import_dialog(controller, source)
+    assert calls == ['unsaved', 'file', 'stop', 'refresh', 'message'] and not errors
+    assert controller.draft.source_text == controller.script == text
+    assert controller.draft.source_id == 'text-file:' + hashlib.sha256(text.encode('utf-8')).hexdigest()
+    assert controller.source_reference['bytes_sha256'] == hashlib.sha256(payload).hexdigest()
+    assert source.read_bytes() == payload
+
+
+@pytest.mark.parametrize('encoding,bom', _RES03_TEXT_ENCODINGS)
+def test_res03_file_import_rejects_embedded_nul(controller, tmp_path, encoding, bom):
+    source = tmp_path / 'invalid.txt'
+    source.write_bytes(bom + 'First\x00Second'.encode(encoding))
+    controller.new('Existing project')
+    before = controller.to_dict()
+    calls, errors = _res03_import_dialog(controller, source)
+    assert calls == ['unsaved', 'file']
+    assert len(errors) == 1 and str(errors[0]) == 'Imported text contains a NUL character. Choose a plain Unicode text file.'
+    assert controller.to_dict() == before
+
+
+@pytest.mark.parametrize('payload', (
+    b'\xffbad', b'\xff\xfeA', b'\xfe\xffA',
+    b'\xff\xfe\x00\x00A', b'\x00\x00\xfe\xffA',
+    b'\xff\xfe\x00\x00\x00\x00\x11\x00',
+    b'\x00\x00\xfe\xff\x00\x00\xd8\x00',
+))
+def test_res03_file_import_rejects_malformed_unicode(controller, tmp_path, payload):
+    source = tmp_path / 'invalid.txt'
+    source.write_bytes(payload)
+    controller.new('Existing project')
+    before = controller.to_dict()
+    calls, errors = _res03_import_dialog(controller, source)
+    assert calls == ['unsaved', 'file']
+    assert len(errors) == 1 and str(errors[0]) == 'Choose valid UTF-8, UTF-16 or UTF-32 text.'
+    assert controller.to_dict() == before

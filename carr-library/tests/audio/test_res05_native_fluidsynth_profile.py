@@ -525,11 +525,13 @@ def test_real_two_hour_fluidsynth_resume_and_pcm_identity(tmp_path, native_asset
     from carr_library.audio.models import MusicDirection
 
     manifest = profile(tmp_path / 'model', native_assets, 'library')
-    rate, seconds = 8000, 7200
+    rate, seconds = int(os.environ.get('RES05_LONG_RATE', '8000')), 7200
+    assert rate in (8000, 48000), 'Only the reviewed native long profiles are supported'
+    gain = .2 if rate == 8000 else .8
     frames = rate * seconds
     target = tmp_path / 'two-hour.wav'
     options = dict(duration=seconds, sample_rate=rate, tempo=30, seed=37,
-                   mood='calm', gain=.2, engine='fluidsynth', manifest=manifest,
+                   mood='calm', gain=gain, engine='fluidsynth', manifest=manifest,
                    ffmpeg=native_assets[-1],
                    direction=MusicDirection(genre='cinematic', instrumentation='strings'))
     work = tmp_path / 'two-hour.music-work'
@@ -568,7 +570,7 @@ def test_real_two_hour_fluidsynth_resume_and_pcm_identity(tmp_path, native_asset
         assert digest(chunk) == state[str(number)]['sha256']
         with wave.open(str(chunk), 'rb') as audio:
             assert (audio.getnframes(), audio.getframerate(), audio.getnchannels(),
-                    audio.getsampwidth()) == (256000, rate, 1, 2)
+                    audio.getsampwidth()) == (32 * rate, rate, 1, 2)
             while block := audio.readframes(32768):
                 expected.update(block)
     with wave.open(str(target), 'rb') as audio:
@@ -590,6 +592,7 @@ def test_real_two_hour_fluidsynth_resume_and_pcm_identity(tmp_path, native_asset
     else:
         child_rss = self_rss = None
     print(json.dumps(dict(profile='two-hour-real-native-resume', frames=frames,
+        rate=rate, gain=gain, runtime=native_assets[-2], platform=sys.platform,
         chunks=225, reused=4, render_seconds=elapsed, bytes=target.stat().st_size,
         max_child_rss_kib=child_rss, self_rss_kib=self_rss,
         pcm_sha256=actual.hexdigest(), wav_sha256=provenance['sha256'],

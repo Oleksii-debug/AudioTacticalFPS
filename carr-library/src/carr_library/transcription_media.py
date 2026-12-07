@@ -64,9 +64,10 @@ def validate_media_provenance(receipt, row):
     return receipt
 
 
-def verify_retained_pcm(path, receipt):
+def verify_retained_pcm(path, receipt, *, expected_identity=None):
     output = receipt['output']
-    info = wav_info(path, allowed_sample_widths=(output['pcm_bits'] // 8,))
+    info = wav_info(path, expected_identity=expected_identity,
+                    allowed_sample_widths=(output['pcm_bits'] // 8,))
     if (info.rate, info.channels, info.frames, info.data_size) != (
             output['sample_rate'], output['channels'], output['decoded_frames'],
             output['decoded_frames'] * output['channels'] * (output['pcm_bits'] // 8)):

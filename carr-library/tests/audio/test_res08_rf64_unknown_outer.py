@@ -164,10 +164,88 @@ def test_extensible_pcm_sample_count_bounds(tmp_path, signature, channels, bits,
     source.write_bytes(original)
     with source.open('rb') as stream:
         stream.seek(7)
-        if mode == 'short':
+        if mode == 'short' or (mode == 'float' and bits == 32):
             with pytest.raises(worker.AudioError, match='RF64 PCM payload is shorter'):
                 worker.check_declared_extent(stream, 'wav')
         else:
             assert worker.check_declared_extent(stream, 'wav') is None
         assert stream.tell() == 7
     assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+@pytest.mark.parametrize('channels', [1, 2, 6])
+@pytest.mark.parametrize('bits', [16, 24, 32, 64])
+@pytest.mark.parametrize('finite_outer', [False, True])
+@pytest.mark.parametrize('extensible,mode', [
+    (extensible, mode)
+    for extensible in (False, True)
+    for mode in ('valid', 'short', 'unknown_data', 'unknown_count',
+                 'bad_align', 'bad_cb', 'bad_valid')
+    if extensible or mode not in ('bad_cb', 'bad_valid')
+])
+def test_float_pcm_sample_count_bounds(tmp_path, signature, channels, bits,
+                                       finite_outer, extensible, mode):
+    align = channels * (bits // 8)
+    frames = 16
+    data_size = (frames if mode == 'valid' else frames - 1) * align
+    if mode == 'unknown_data':
+        data_size = 0xffffffffffffffff
+    count = 0 if mode == 'unknown_count' else frames
+    ds = struct.pack('<QQQI', 0, data_size, count, 0)
+    fmt = struct.pack('<HHIIHH', 0xfffe if extensible else 3, channels,
+                      16000, 16000 * align,
+                      align + 1 if mode == 'bad_align' else align, bits)
+    if extensible:
+        fmt += (struct.pack('<HHI', 21 if mode == 'bad_cb' else 22,
+                            bits - 1 if mode == 'bad_valid' else bits, 0)
+                + bytes.fromhex('0300000000001000800000aa00389b71'))
+    original = (signature + b'\xff'*4 + b'WAVEds64' + struct.pack('<I', len(ds))
+                + ds + b'fmt ' + struct.pack('<I', len(fmt)) + fmt
+                + b'data' + b'\xff'*4 + bytes(frames * align))
+    if finite_outer:
+        original = original[:20] + struct.pack('<Q', len(original) - 8) + original[28:]
+    source = tmp_path / 'Україна Ω.wav'
+    source.write_bytes(original)
+    with source.open('rb') as stream:
+        stream.seek(7)
+        if mode == 'short' and bits in (32, 64):
+            with pytest.raises(worker.AudioError, match='RF64 PCM payload is shorter'):
+                worker.check_declared_extent(stream, 'wav')
+        else:
+            assert worker.check_declared_extent(stream, 'wav') is None
+        assert stream.tell() == 7
+    assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('bits', [32, 64])
+@pytest.mark.parametrize('channels', [1, 2, 6])
+def test_real_rf64_float_declared_sample_prefix(tmp_path, bits, channels):
+    import os
+    import shutil
+    import subprocess
+    binary = os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
+    if not binary:
+        pytest.skip('local FFmpeg unavailable')
+    source = tmp_path / 'Україна Ω.wav'
+    subprocess.run([binary, '-hide_banner', '-nostdin', '-v', 'error',
+        '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000:duration=0.1',
+        '-ac', str(channels), '-c:a', f'pcm_f{bits}le', '-rf64', 'always',
+        str(source)], check=True, capture_output=True, timeout=30)
+    raw = bytearray(source.read_bytes())
+    assert raw[:4] == b'RF64' and raw[12:16] == b'ds64'
+    assert struct.unpack_from('<Q', raw, 36)[0] == 4800
+    for corrupt in (False, True):
+        sample = raw[:]
+        if corrupt:
+            struct.pack_into('<Q', sample, 28, channels * (bits // 8))
+        source.write_bytes(sample)
+        with source.open('rb') as stream:
+            stream.seek(7)
+            if corrupt:
+                with pytest.raises(worker.AudioError, match='RF64 PCM payload is shorter'):
+                    worker.check_declared_extent(stream, 'wav')
+            else:
+                assert worker.check_declared_extent(stream, 'wav') is None
+            assert stream.tell() == 7
+        assert source.read_bytes() == sample

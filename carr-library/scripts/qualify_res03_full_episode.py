@@ -16,6 +16,7 @@ import traceback
 import wave
 
 from qualify_piper_studio import ObservedRegistry, sha, write
+from res03_import_probe import probe_imports
 
 RATE = 24000
 PROFILES = ('question', 'statement', 'dry', 'exclamation', 'ironic', 'statement')
@@ -226,15 +227,18 @@ def main():
                 profiles.append(PROFILES[index])
         original_text = '\n'.join(rows) + '\n'
         source = root / 'authored-episode.txt'
-        source.write_text(original_text, encoding='utf-8')
+        # Keep the authored LF bytes exact on both Windows and Linux.
+        source.write_bytes(original_text.encode('utf-8'))
         source_hash = sha(source)
 
         def controller():
             return StudioController(private_root=library, registry=registry, ffmpeg=args.ffmpeg)
 
-        studio = controller()
-        studio.new(original_text, title='Подорож до старої бібліотеки', input_kind='script')
-        studio.configure(voice=voices[0].id, language='uk-UA', output_dir=audio)
+        studio, import_cases = probe_imports(controller, root / 'import-fixtures', source, original_text)
+        phase('existing_file_import_handler', cases=import_cases,
+              native_dialog='NOT_RUN', native_keyboard='NOT_RUN', NVDA='NOT_RUN')
+        studio.configure(title='Подорож до старої бібліотеки', input_kind='script',
+                         voice=voices[0].id, language='uk-UA', output_dir=audio)
         stress = expected[STRESS_INDEX].replace('пам’ятаєш', 'пам’ята́єш')
         assert stress != expected[STRESS_INDEX]
         assert studio.edit_script(studio.script.replace(expected[STRESS_INDEX], stress),
@@ -243,6 +247,8 @@ def main():
         saved = studio.save(root / 'episode.json')
         studio = controller().open(saved)
         assert studio.draft.source_text == original_text and stress in studio.script
+        assert studio.source_reference['bytes_sha256'] == source_hash
+        assert studio.source_reference['filename'] == source.name
         phase('original_and_stress_copy_save_reopen', original_sha256=source_hash, lines=len(expected))
 
         stop = False
