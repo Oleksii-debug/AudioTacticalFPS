@@ -35,9 +35,14 @@ def client(targets):
         element = automation.ElementFromHandle(hwnd)
         if not self_only:
             items = element.FindAll(4, automation.CreatePropertyCondition(30005, name))
-            if items.Length != 1:
-                return {"matches": items.Length}
-            element = items.GetElement(0)
+            # A native report list exposes both the row and its named cell.
+            # Only the independently observed ListItem/CheckBox is eligible.
+            matches = [items.GetElement(i) for i in range(items.Length)]
+            roles = [int(item.CurrentControlType) for item in matches]
+            eligible = [item for item in matches if int(item.CurrentControlType) in (50007, 50002)]
+            if len(eligible) != 1:
+                return {"matches": items.Length, "matched_roles": roles}
+            element = eligible[0]
         def toggle():
             pointer = element.GetCurrentPattern(10015)
             return (int(pointer.QueryInterface(u.IUIAutomationTogglePattern).CurrentToggleState)
@@ -155,12 +160,48 @@ def native(output):
                                  and bool(ms & 16) == expected)
             row["uia_exact"] = (type(ui) is int and row["uia"].get("name") == row["name"]
                                 and ui == int(expected))
+            legacy = row["uia"].get("legacy_state")
+            row["uia_legacy_exact"] = (type(legacy) is int and row["uia"].get("name") == row["name"]
+                                       and bool(legacy & 16) == expected)
         summary = {}
         for kind in ("checklist", "native_listview", "native_checkbox"):
             cases = [row for row in rows if row["kind"] == kind]
             summary[kind] = dict(cases=len(cases), msaa_exact=sum(r["msaa_exact"] for r in cases),
-                                 uia_exact=sum(r["uia_exact"] for r in cases))
-        receipt = dict(source=os.environ.get("GITHUB_SHA"), wx=wx.version(), rows=rows,
+                                 uia_exact=sum(r["uia_exact"] for r in cases),
+                                 uia_legacy_exact=sum(r["uia_legacy_exact"] for r in cases))
+        keyboard = {}
+        # Programmatically injected OS key; do not describe it as a physical key.
+        user32 = ctypes.windll.user32
+        user32.GetForegroundWindow.restype = ctypes.c_void_p
+        frame.Raise()
+        for kind, control in (("native_listview", listview), ("native_checkbox", boxes[0])):
+            control.SetFocus()
+            if kind == "native_listview":
+                listview.Focus(0)
+                listview.Select(0)
+                listview.CheckItem(0, False)
+                read_checked = lambda: listview.IsItemChecked(0)
+            else:
+                boxes[0].SetValue(False)
+                read_checked = boxes[0].GetValue
+            app.Yield()
+            if (int(user32.GetForegroundWindow() or 0) != int(frame.GetHandle())
+                    or wx.Window.FindFocus() != control):
+                keyboard[kind] = {"status": "NOT_RUN", "reason": "No owned focus"}
+                continue
+            sim = wx.UIActionSimulator()
+            states = [bool(read_checked())]
+            for _ in range(2):
+                sim.Char(wx.WXK_SPACE)
+                deadline = time.monotonic() + 2
+                while bool(read_checked()) == states[-1] and time.monotonic() < deadline:
+                    app.Yield()
+                    time.sleep(.02)
+                states.append(bool(read_checked()))
+            keyboard[kind] = {"status": "PASS" if states == [False, True, False] else "FAIL",
+                              "states": states}
+        print(json.dumps(keyboard, ensure_ascii=True), flush=True)
+        receipt = dict(keyboard=keyboard, source=os.environ.get("GITHUB_SHA"), wx=wx.version(), rows=rows,
                        summary=summary, physical_keyboard="NOT_RUN", nvda="NOT_RUN",
                        product_integration="NOT_RUN")
         Path(output).write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -168,7 +209,7 @@ def native(output):
         assert len(rows) == 18
         # Native checkboxes are positive controls; do not require the known
         # failing old list provider to pass a diagnostic experiment.
-        assert summary["native_checkbox"] == dict(cases=6, msaa_exact=6, uia_exact=6)
+        assert summary["native_checkbox"] == dict(cases=6, msaa_exact=6, uia_exact=6, uia_legacy_exact=6)
     finally:
         frame.Destroy()
         app.Yield()
