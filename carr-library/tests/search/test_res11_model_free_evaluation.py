@@ -39,8 +39,9 @@ def app_adapter(monkeypatch, tmp_path):
             self.titles = {}
         def create_workspace(self, title):
             return 'selected'
-        def add_text(self, workspace, title, text, *, work_id, edition_id):
+        def add_text(self, workspace, title, text, *, work_id, edition_id, edition):
             assert workspace == 'selected'
+            assert edition is None  # Gold/1 has no explicit edition label.
             assert work_id == sha256(('res11-gold-work\0' + title).encode('utf-8')).hexdigest()[:32]
             assert edition_id == sha256(('res11-gold-edition\0' + title).encode('utf-8')).hexdigest()[:32]
             assert edition_id not in self.docs

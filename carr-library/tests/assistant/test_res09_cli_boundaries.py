@@ -210,7 +210,7 @@ def test_late_stop_does_not_hide_committed_result(capsys, monkeypatch, operation
 def test_late_stop_preserves_queued_id_even_when_inspection_fails(capsys, monkeypatch):
     service = Service()
     monkeypatch.setattr(cli, '_document', lambda *a, **k: {})
-    monkeypatch.setattr(cli, 'review', lambda *a, **k: {'review_sha256': 'review'})
+    monkeypatch.setattr(cli, 'review', lambda *a, **k: {'review_sha256': 'review', 'language_catalog_sha256': 'c'*64})
     monkeypatch.setattr(cli, 'source_text', lambda d: 'Original.')
     monkeypatch.setattr(cli, 'translation_approval', lambda *a, **k: object())
     def submit(*a, **k):
@@ -329,3 +329,64 @@ def test_context_requires_explicit_local_profile_and_exact_review(capsys, tmp_pa
     service.preview = lambda *a, **k: {'background': 'different'}
     code, value = invoke(capsys, service, 'preview', *args)
     assert code == 1 and 'exact explicit background' in value['message']
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('local', [True, False])
+@pytest.mark.parametrize('drift', [False, True])
+def test_context_free_queue_binds_reviewed_language_catalog(capsys, monkeypatch, tmp_path,
+                                                          source, target, local, drift):
+    """The inventory can change after the queue's repeated preview but before submit."""
+    from hashlib import sha256
+    source_file = tmp_path / 'source.txt'
+    source_file.write_bytes(b'Original 42.')
+    service = Service()
+    selected_profile = profile()
+    if not local:
+        selected_profile.local = False
+        selected_profile.provider = 'google-translation-v3'
+        selected_profile.credential_ref = 'synthetic-only'
+    service.available_profiles = lambda: [selected_profile]
+    approved_catalog = 'a' * 64
+    live_catalog = [approved_catalog]
+    published = []
+    calls = []
+
+    def preview(selected, value, src, dst, **kwargs):
+        assert (src, dst) == (source, target)
+        assert 'background' not in kwargs
+        return {'estimated_cost': '0' if local else None,
+                'source_sha256': sha256(value.encode('utf-8')).hexdigest(),
+                'language_catalog_sha256': live_catalog[0]}
+
+    service.preview = preview
+
+    def approve(*args, **kwargs):
+        if drift:
+            live_catalog[0] = 'b' * 64
+        return object()
+
+    monkeypatch.setattr(cli, 'translation_approval', approve)
+
+    def submit(*args, expected_language_catalog_sha256=None, **kwargs):
+        calls.append(expected_language_catalog_sha256)
+        if (expected_language_catalog_sha256 is not None
+                and expected_language_catalog_sha256 != live_catalog[0]):
+            raise PermissionError('The reviewed translation language inventory changed. Preview it again.')
+        published.append('queued-id')
+        return 'queued-id'
+
+    service.submit = submit
+    common = ['--profile', 'local', '--input', str(source_file), '--source', source,
+              '--target', target, '--budget-micros', '0' if local else '100']
+    code, reviewed = invoke(capsys, service, 'preview', *common)
+    assert code == 0 and reviewed['schema'] == 'carr-translation-review/1'
+    code, result = invoke(capsys, service, 'queue', *common,
+                         '--approve-profile', 'fp', '--approve-preview', reviewed['review_sha256'],
+                         '--approve-transfer')
+    assert calls == [approved_catalog]
+    if drift:
+        assert code == 1 and 'inventory changed' in result['message']
+        assert published == []
+    else:
+        assert code == 0 and result['id'] == 'queued-id'
+        assert published == ['queued-id']

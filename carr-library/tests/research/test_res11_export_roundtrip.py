@@ -271,3 +271,55 @@ def test_dossier_bibliography_discloses_invisible_metadata(label, visible, fmt):
         assert '<p class="paragraph">' + escape(expected) + '</p>' in data
         assert raw in data and 'separate note' in data
     assert anchor.metadata == metadata and anchor.quote == raw
+
+
+@pytest.mark.parametrize('fmt', ['ris', 'bibtex'])
+@pytest.mark.parametrize('label,visible', [
+    ('', False), (' ', False), ('\u00a0', False), ('\u0301', False),
+    ('\u2800', False), ('\u3164', False), ('Автор', True),
+    ('Prameň', True), ('2', True), ('\u0301A', True),
+])
+def test_interchange_omits_nonidentifying_bibliographic_fields(fmt, label, visible):
+    identity = Identity('a', 'edition-a', 'a' * 64, 'revision-1')
+    locator = Locator('logical_segment', 1)
+    raw = 'Ґрунт та citácia'
+    meta = Metadata(label, label, volume=label, edition=label)
+    anchor = make_anchor(identity, locator, raw, 0, len(raw), meta, text_verified=True)
+    row = SavedEvidence('topic', 'evidence-1', anchor, 'PRIVATE-NOTE')
+
+    def load(source, location):
+        assert (source, location) == (identity, locator)
+        return source, location, raw, True
+
+    data = export_saved('a', 'topic', [row], load, format=fmt)
+    if fmt == 'ris':
+        from carr_library.research._vendor_rispy.config import TAG_KEY_MAPPING
+        keys = {'title', 'authors', 'edition', 'volume'}
+        present = {TAG_KEY_MAPPING.get(line[:2]) for line in data.splitlines()
+                   if re.match(r'^[A-Z0-9]{2}  - ', line)} & keys
+        assert present == (keys if visible else set())
+        assert 'ER  - ' in data
+    else:
+        for name in ('title', 'author', 'edition', 'volume'):
+            assert ('  ' + name + ' = ' in data) is visible
+        assert data.count('@misc{') == 1
+    assert ('edition unknown' in data) is not visible
+    assert 'Segment 1 (unpaginated)' in data
+    assert 'PRIVATE-NOTE' not in data and raw not in data
+    csv_data = export_saved('a', 'topic', [row], load, format='csv')
+    record, = csv.DictReader(io.StringIO(csv_data))
+    for name in ('title', 'author', 'edition', 'volume'):
+        assert json.loads(record[name + '_json']) == label
+    assert anchor.metadata == meta and anchor.quote == raw
+
+
+@pytest.mark.parametrize('fmt', ['ris', 'bibtex'])
+@pytest.mark.parametrize('field', ['title', 'author', 'edition', 'volume'])
+def test_interchange_omission_never_bypasses_control_validation(fmt, field):
+    rows, _, load = fixture()
+    original = rows[0]
+    anchors = tuple(replace(a, metadata=replace(a.metadata, **{field: '\u200b'}))
+                    for a in original.anchors)
+    row = replace(original, anchor=anchors[0], span=anchors)
+    with pytest.raises(ValueError, match='unsafe'):
+        export_saved('a', 'topic', [row], load, format=fmt)
