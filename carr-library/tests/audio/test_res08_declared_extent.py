@@ -131,3 +131,56 @@ def test_flac_precancel_and_unknown_extent_do_not_launch(monkeypatch):
     with pytest.raises(InterruptedError):
         worker.verify_flac_extent(['ffmpeg'], 'in.flac', 0, (48000, 48000),
                                   cancelled=lambda: True, budget=budget)
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+@pytest.mark.parametrize('outer', ['finite', 'zero', 'max'])
+@pytest.mark.parametrize('mode', ['valid', 'valid-table', 'short-chunk', 'short-table'])
+def test_ds64_payload_and_optional_table_bounds(tmp_path, signature, outer, mode):
+    table = b'JUNK' + struct.pack('<Q', 16) if mode == 'valid-table' else b''
+    size = 40 if mode in ('valid-table', 'short-chunk') else 28
+    entries = 1 if mode in ('valid-table', 'short-table') else 0
+    data = signature + b'\xff'*4 + b'WAVEds64' + struct.pack('<IQQQI', size, 0, 0, 0, entries) + table
+    if outer == 'finite':
+        data = data[:20] + struct.pack('<Q', len(data)-8) + data[28:]
+    elif outer == 'max':
+        data = data[:20] + b'\xff'*8 + data[28:]
+    path = tmp_path / 'Україна Ω.wav'
+    path.write_bytes(data)
+    with path.open('rb') as stream:
+        stream.seek(7)
+        if mode.startswith('short'):
+            with pytest.raises(AudioError, match='declared ds64 chunk or table is truncated'):
+                worker.check_declared_extent(stream, 'wav')
+        else:
+            assert worker.check_declared_extent(stream, 'wav') is None
+        assert stream.tell() == 7
+    assert path.read_bytes() == data
+
+
+@pytest.mark.parametrize('rate,frames', [(8000, 1), (44100, 48001), (192000, 2**35+17), (48000, 0)])
+@pytest.mark.parametrize('mode', ['initial', 'late'])
+def test_flac_extent_cancellation_precedes_admission(tmp_path, rate, frames, mode):
+    path = tmp_path / 'record.flac'
+    path.write_bytes(flac_header(rate, frames))
+    with path.open('rb') as stream:
+        stream.seek(5)
+        with pytest.raises(InterruptedError):
+            worker.check_declared_extent(stream, 'flac',
+                cancelled=lambda: mode == 'initial' or stream.tell() > 5)
+        assert stream.tell() == 5
+
+
+@pytest.mark.parametrize('container', ['wav', 'aiff', 'flac', 'avi', 'asf'])
+def test_declared_extent_precancel_does_not_read_or_stat(container):
+    class Unreadable:
+        def tell(self):
+            pytest.fail('Cancelled extent must not touch the stream.')
+        def read(self, size):
+            pytest.fail('Cancelled extent must not read.')
+        def fileno(self):
+            pytest.fail('Cancelled extent must not stat.')
+        def seek(self, offset):
+            pytest.fail('Cancelled extent must not seek.')
+    with pytest.raises(InterruptedError):
+        worker.check_declared_extent(Unreadable(), container, cancelled=lambda: True)
