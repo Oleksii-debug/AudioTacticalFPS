@@ -6,6 +6,7 @@ on:
       - '.github/workflows/res05-acestep-turbo-inference.yml'
       - 'carr-library/scripts/acestep_turbo_inference_qualification.py'
       - 'carr-library/scripts/test_acestep_checkpoint_staging.py'
+      - 'carr-library/scripts/acestep_windows_qualification.py'
   workflow_dispatch:
 
 permissions:
@@ -79,5 +80,139 @@ jobs:
         with:
           name: res05-ace-inference-${{ github.event.pull_request.head.sha || github.sha }}
           path: res05-ace-inference-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+
+  actual-windows-turbo-cpu:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res05/plan3-windows-native-daf8900'
+    name: Windows / actual offline ACE-Step Turbo Stop and resume
+    runs-on: windows-2022
+    timeout-minutes: 85
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      RES05_TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Check exact source and staging tests
+        run: |
+          New-Item -ItemType Directory -Force res05-ace-windows-results | Out-Null
+          $head = (git rev-parse HEAD).Trim()
+          if ($head -ne $env:RES05_TESTED_SHA) { throw 'Source identity mismatch' }
+          $head | Set-Content res05-ace-windows-results/tested-commit.txt
+          python -B -c "import ast; from pathlib import Path; ast.parse(Path('carr-library/scripts/acestep_windows_qualification.py').read_text(encoding='utf-8'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B carr-library/scripts/test_acestep_checkpoint_staging.py 2>&1 | Tee-Object res05-ace-windows-results/staging-tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the separately pinned FFmpeg runtime
+        run: |
+          $env:PYTHONPATH = Join-Path $PWD 'carr-library/src'
+          $root = Join-Path $env:RUNNER_TEMP 'ace-audio'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $root 'pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $bin = Join-Path $root 'bin'
+          python carr-library/packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $bin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Join-Path $bin 'ffmpeg-runtime.json') res05-ace-windows-results/
+          $ffmpeg = Join-Path $bin 'ffmpeg.exe'
+          "CARR_FFMPEG=$ffmpeg" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $bin | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Acquire pinned Windows CPU dependencies without installing Resonance
+        run: |
+          $runtime = Join-Path $env:RUNNER_TEMP 'ace-rt'
+          python -m venv --copies $runtime
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $py = Join-Path $runtime 'Scripts/python.exe'
+          & $py -m pip install --only-binary=:all: --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.10.0+cpu torchaudio==2.10.0+cpu torchvision==0.25.0+cpu
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m pip install --only-binary=:all: --no-cache-dir transformers==4.57.1 tokenizers==0.22.1 diffusers==0.37.0 accelerate==1.12.0 loguru==0.7.3 einops==0.8.1 soundfile==0.13.1 scipy==1.15.3 numpy==2.2.6 peft==0.18.0 numba==0.63.1 vector-quantize-pytorch==1.27.15 pytorch-wavelets==1.3.0 pywavelets==1.9.0 torchao==0.16.0 torchcodec==0.9.1 toml==0.10.2 setuptools==71.1.0 psutil==7.0.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m pip list --format=json | Set-Content res05-ace-windows-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "RES05_ACE_ROOT=$runtime" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES05_ACE_PY=$py" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Acquire the exact LF upstream source and explicitly pinned weights
+        env:
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DOWNLOAD_TIMEOUT: '120'
+        run: |
+          $source = Join-Path $env:RUNNER_TEMP 'ace-source'
+          git init $source
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git -C $source -c credential.helper= -c core.autocrlf=false fetch --depth=1 https://github.com/ACE-Music/ACE-Step-1.5.git ca1e85fe9430179831e6bc6be790c332190a3866
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git -C $source -c core.autocrlf=false checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $revision = (git -C $source rev-parse HEAD).Trim()
+          if ($revision -ne 'ca1e85fe9430179831e6bc6be790c332190a3866') { throw 'Upstream source identity mismatch' }
+          $revision | Set-Content res05-ace-windows-results/upstream-commit.txt
+          $package = Join-Path $env:RES05_ACE_ROOT 'Lib/site-packages'
+          Copy-Item -LiteralPath (Join-Path $source 'acestep') -Destination $package -Recurse
+          $work = Join-Path $env:RUNNER_TEMP 'ace-work'
+          "RES05_ACE_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          & $env:RES05_ACE_PY -B carr-library/scripts/acestep_turbo_inference_qualification.py prepare --source-root (Join-Path $PWD 'carr-library') --root $env:RES05_ACE_ROOT --results (Join-Path $PWD 'res05-ace-windows-results') --work $work --tested-sha $env:RES05_TESTED_SHA 2>&1 | Tee-Object res05-ace-windows-results/preparation.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Render actual model with scoped outbound block, Stop, and resume
+        timeout-minutes: 60
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          TORCH_FORCE_WEIGHTS_ONLY_LOAD: '1'
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          $py = $env:RES05_ACE_PY
+          $base = (& $py -B -c "import sys; print(sys._base_executable)").Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $programs = @($py, $base, $env:CARR_FFMPEG) | ForEach-Object { (Resolve-Path -LiteralPath $_).Path } | Sort-Object -Unique
+          $ip = (& $py -B -c "import socket; ip=socket.getaddrinfo('huggingface.co',443,socket.AF_INET,socket.SOCK_STREAM)[0][4][0]; s=socket.create_connection((ip,443),timeout=10); s.close(); print(ip)").Trim()
+          if ($LASTEXITCODE -ne 0) { throw 'Pre-block external TCP probe failed; cannot qualify block.' }
+          $group = "RES05-ACE-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          $profiles = Get-NetFirewallProfile -PolicyStore ActiveStore
+          if ($profiles | Where-Object { $_.Enabled -ne 'True' -or $_.AllowLocalFirewallRules -eq 'False' }) { throw 'Required firewall profiles not active' }
+          try {
+            $i = 0
+            foreach ($program in $programs) {
+              New-NetFirewallRule -DisplayName "$group-$i" -Group $group -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True -ErrorAction Stop | Out-Null
+              $i++
+            }
+            $rules = @(Get-NetFirewallRule -PolicyStore ActiveStore -Group $group)
+            if ($rules.Count -ne $programs.Count -or ($rules | Where-Object { $_.Enabled -ne 'True' -or $_.Action -ne 'Block' -or $_.Direction -ne 'Outbound' })) { throw 'Scoped network block not active' }
+            $actual = @($rules | Get-NetFirewallApplicationFilter | ForEach-Object { $_.Program } | Sort-Object -Unique)
+            if (Compare-Object $programs $actual) { throw 'Firewall program identities differ' }
+            @{programs=$actual; pre_block_tcp='PASS'; endpoint=$ip; scope='program-specific outbound block'} | ConvertTo-Json | Set-Content res05-ace-windows-results/firewall.json
+            & $py -B carr-library/scripts/acestep_windows_qualification.py --source-root (Join-Path $PWD 'carr-library') --root $env:RES05_ACE_ROOT --results (Join-Path $PWD 'res05-ace-windows-results') --work $env:RES05_ACE_WORK --blocked-ip $ip --tested-sha $env:RES05_TESTED_SHA 2>&1 | Tee-Object res05-ace-windows-results/render.log
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            Get-NetFirewallRule -Group $group -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
+          }
+      - name: Preserve only text qualification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res05-ace-windows-${{ github.event.pull_request.head.sha || github.sha }}
+          path: res05-ace-windows-results/
           if-no-files-found: warn
           retention-days: 7

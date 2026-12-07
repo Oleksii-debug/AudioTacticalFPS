@@ -70,8 +70,11 @@ def clip_directive(clip):
 def retain_pcm_asset(source, project_dir, *, cancelled=lambda: False, expected_sha256=None,
                      disk_budget_bytes=32 * 1024 ** 3):
     """Retain one checked independent PCM copy under the existing project lock."""
+    check_cancelled(cancelled)
     root = checked_directory(project_dir)
+    check_cancelled(cancelled)
     with project_lock(root):
+        check_cancelled(cancelled)
         return _retain_pcm_asset(source, root, cancelled=cancelled,
                                  expected_sha256=expected_sha256, disk_budget_bytes=disk_budget_bytes)
 
@@ -403,6 +406,7 @@ class ClipEditor:
         # cancellation/return boundary, as in the crossfade route. A late
         # lease failure must not acknowledge an edit or clipboard receipt.
         with project_lock(self.root), ExitStack() as edit_readers:
+            check_cancelled(cancelled)
             if action == 'add':
                 index, scene = self._scene(request['scene_id'])
                 if len(scene.clips) >= 32:
@@ -516,10 +520,13 @@ class ClipEditor:
     def consolidate(self, identity, other_id, *, ffmpeg, cancelled=lambda: False,
                     broker=None, operation_id=None):
         """Bake a reviewed adjacent pair, then return one ordinary draft edit."""
+        check_cancelled(cancelled)
         from .clip_consolidation import consolidate_clips
 
         index, _, first = self._clip(identity)
+        check_cancelled(cancelled)
         other_index, _, second = self._clip(other_id)
+        check_cancelled(cancelled)
         if index != other_index:
             raise ValueError('Choose both clips from the same chapter.')
         value = consolidate_clips(self.root, first, second, ffmpeg=ffmpeg,
@@ -537,7 +544,9 @@ class ClipEditor:
 
     def preview(self, identity, *, ffmpeg, cancelled=lambda: False, broker=None, operation_id=None):
         """Render only the selected trim/gain/pan/fades through the shared cache."""
+        check_cancelled(cancelled)
         with project_lock(self.root):
+            check_cancelled(cancelled)
             _, _, clip = self._clip(identity)
             source, stamp, info = self._retained(clip, cancelled=cancelled)
             window = clip_window(clip, info, self.plan.sample_rate)
