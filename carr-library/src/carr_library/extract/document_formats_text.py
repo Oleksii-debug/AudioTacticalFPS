@@ -276,6 +276,7 @@ class _HTMLPreview(HTMLParser):
         self.block_has_text = False
         self.title = []
         self.title_chars = 0
+        self.document_title_seen = False
         self.has_markup = False
         budget.warnings.update(('html_text_preview', 'html_styles_not_applied',
                                 'html_images_and_media_not_transcribed'))
@@ -310,9 +311,36 @@ class _HTMLPreview(HTMLParser):
             self.current.append(piece)
             self.current_chars += len(piece)
 
+    def _document_title(self):
+        return tuple(name for name, _ in self.stack) in (
+            ('title',), ('head', 'title'), ('html', 'title'),
+            ('html', 'head', 'title'))
+
+    def _text_context(self):
+        if self._document_title():
+            return 'title'
+        if (not self.allow_nonvoid_self_closing and self.stack
+                and self.stack[-1][0] in ('textarea', 'iframe')
+                and not any(name in ('svg', 'math') for name, _ in self.stack)):
+            return self.stack[-1][0]
+        return None
+
     def handle_starttag(self, tag, attrs):
         self.budget.node()
         self.has_markup = True
+        if self._text_context():
+            raise ValueError('HTML text context requires separate review.')
+        if (not self.allow_nonvoid_self_closing
+                and tag in ('xmp', 'plaintext', 'noembed', 'noframes')):
+            raise ValueError('HTML text context requires separate review.')
+        if tag == 'title':
+            parents = tuple(name for name, _ in self.stack)
+            if parents in ((), ('head',), ('html',), ('html', 'head')):
+                if self.document_title_seen:
+                    raise ValueError('HTML document title is ambiguous.')
+                self.document_title_seen = True
+            elif not self.stack[-1][1]:
+                raise ValueError('HTML document title is misplaced.')
         raw = self.get_starttag_text()
         if len(raw) > _MAX_TOKEN or len(attrs) > 256 or len(tag) > 128:
             raise ValueError('HTML token budget exceeded.')
@@ -383,6 +411,9 @@ class _HTMLPreview(HTMLParser):
 
     def handle_endtag(self, tag):
         self.budget.node()
+        context = self._text_context()
+        if context and tag != context:
+            raise ValueError('HTML text context requires separate review.')
         if tag in _VOID:
             return
         positions = [i for i, item in enumerate(self.stack) if item[0] == tag]
@@ -396,8 +427,16 @@ class _HTMLPreview(HTMLParser):
             self._flush()
 
     def handle_data(self, data):
+        # Patched Python HTMLParser versions deliver RCDATA/RAWTEXT markup
+        # as data rather than start/end/comment callbacks. Reject literal
+        # opening delimiters consistently, but not decoded character references.
+        if self._text_context() and "<" in data:
+            raise ValueError('HTML text context requires separate review.')
+        self._accept_data(data)
+
+    def _accept_data(self, data):
         self.budget.check()
-        if any(tag == 'title' for tag, _ in self.stack):
+        if self._document_title():
             self.title_chars += len(data)
             if self.title_chars > 4096:
                 raise ValueError('HTML metadata budget exceeded.')
@@ -430,7 +469,7 @@ class _HTMLPreview(HTMLParser):
             raise ValueError('HTML reference source position is invalid.')
         if self.source[end:end + 1] == ';':
             end += 1
-        self.handle_data(unescape(self.source[start:end]))
+        self._accept_data(unescape(self.source[start:end]))
 
     def handle_charref(self, name):
         self.budget.node()
@@ -453,9 +492,15 @@ class _HTMLPreview(HTMLParser):
             raise ValueError('HTML character reference is invalid.')
         if rendered != chr(value):
             self.budget.warnings.add('html_legacy_character_reference_mapped')
-        self.handle_data(rendered)
+        self._accept_data(rendered)
+
+    def handle_comment(self, data):
+        if self._text_context():
+            raise ValueError('HTML text context requires separate review.')
 
     def handle_decl(self, decl):
+        if self._text_context():
+            raise ValueError('HTML text context requires separate review.')
         if decl.strip().lower() != 'doctype html':
             raise ValueError('HTML external or complex document type is unsupported.')
 
@@ -463,6 +508,8 @@ class _HTMLPreview(HTMLParser):
         raise ValueError('HTML declaration is unsupported.')
 
     def handle_pi(self, data):
+        if self._text_context():
+            raise ValueError('HTML text context requires separate review.')
         # Do not interpret PHP, template instructions, XML stylesheet PIs, etc.
         if not data.lower().startswith(('xml ', 'xml\t', 'xml\r', 'xml\n')):
             raise ValueError('HTML processing instruction is unsupported.')
@@ -494,6 +541,16 @@ def _html(text, budget, prefix=(), *, encoding=None, allow_nonvoid_self_closing=
     return title
 
 
+def _mail_header_operation(operation, *args):
+    # CPython's RFC 2231 parameter parser can raise IndexError on malformed
+    # empty extended values before it can expose a structured header defect.
+    # Normalize only the stdlib parser/header calls, not body extraction.
+    try:
+        return operation(*args)
+    except IndexError:
+        raise ValueError('Email structural headers are malformed.') from None
+
+
 def _mail(data, budget):
     count = 0
 
@@ -522,8 +579,8 @@ def _mail(data, budget):
                                  policy=policy.default.clone(raise_on_defect=True))
         for start in range(0, len(data), _CHUNK):
             budget.check()
-            parser.feed(data[start:start + _CHUNK])
-        root = parser.close()
+            _mail_header_operation(parser.feed, data[start:start + _CHUNK])
+        root = _mail_header_operation(parser.close)
         budget.check()
         pending = [(root, 1)]
         while pending:
@@ -535,16 +592,28 @@ def _mail(data, budget):
                 raise ValueError('Email structure is malformed.')
             for name in ('Content-Type', 'Content-Transfer-Encoding',
                          'Content-Disposition', 'MIME-Version', 'Content-ID'):
-                headers = item.get_all(name, [])
+                headers = _mail_header_operation(item.get_all, name, [])
                 if len(headers) > 1 or any(getattr(v, 'defects', ()) for v in headers):
                     raise ValueError('Email structural headers are ambiguous or malformed.')
+                if headers and name in ('Content-Type', 'Content-Disposition'):
+                    # MIME parameter names are case-insensitive. Some Python
+                    # versions do not flag case-variant duplicates as defects;
+                    # get_params preserves those pairs instead of collapsing
+                    # them into a dict or silently choosing the first value.
+                    params = _mail_header_operation(item.get_params, [], name)
+                    names = [key.casefold() for key, _ in params[1:]]
+                    if len(names) != len(set(names)):
+                        raise ValueError('Email structural parameters are ambiguous.')
             if item.is_multipart():
                 pending.extend((child, depth + 1) for child in item.iter_parts())
         budget.warnings.update(('email_body_only', 'email_headers_not_authenticated'))
         _mail_parts(root, budget, ())
         metadata = {}
-        subject = root.get('Subject')
-        if subject is not None:
+        subjects = root.get_all('Subject', [])
+        if len(subjects) > 1:
+            budget.warnings.add('email_subject_ambiguous_omitted')
+        elif subjects:
+            subject = subjects[0]
             value = str(subject).strip()
             if (not getattr(subject, 'defects', ()) and len(value) <= 512
                     and not _UNSAFE_CONTROL.search(value)):
@@ -590,7 +659,9 @@ def _mail_parts(part, budget, path):
             return
         if subtype == 'related':
             start = part.get_param('start')
-            if start:
+            if start is not None:
+                if not start.strip():
+                    raise ValueError('Email related root identifier is empty.')
                 matches = [(i, child) for i, child in enumerate(children, 1)
                            if str(child.get('Content-ID', '')) == start]
                 if len(matches) != 1:
@@ -600,6 +671,10 @@ def _mail_parts(part, budget, path):
                 i, child = 1, children[0]
             else:
                 raise ValueError('Email related body is empty.')
+            declared_type = part.get_param('type')
+            if (declared_type is not None
+                    and declared_type.lower() != child.get_content_type()):
+                raise ValueError('Email related root type conflicts with its declaration.')
             budget.warnings.add('email_related_resources_omitted')
             _mail_parts(child, budget, (*path, i))
             return
@@ -651,10 +726,14 @@ def _mail_parts(part, budget, path):
         if not raw.isascii():
             raise ValueError('Email 7-bit payload contains non-ASCII bytes.')
     budget.check()
-    charset = part.get_content_charset()
-    if not charset:
+    declared_charset = part.get_param('charset')
+    if declared_charset is None:
         charset = 'ascii' if transfer == '7bit' else 'utf-8'
         budget.warnings.add('email_charset_default_used')
+    else:
+        charset = part.get_content_charset()
+        if not charset:
+            raise ValueError('Email declared character encoding is unsupported.')
     text, effective_encoding = _decode(raw, budget, charset, return_encoding=True)
     if content_type == 'text/html':
         # The MIME charset may name a generic UTF family. Compare embedded
@@ -716,11 +795,15 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
         provenance['html_admission_revision'] = 1
         provenance['html_named_reference_revision'] = 1
         provenance['html_charset_admission_revision'] = 3
+        provenance['html_text_context_revision'] = 1
     if suffix == '.eml':
+        provenance['mime_charset_admission_revision'] = 1
+        provenance['mime_parameter_admission_revision'] = 1
         # MIME HTML now validates declarations against each part's actual BOM.
         provenance['html_preview_revision'] = 3
         # Bind the MIME admission contract separately from embedded HTML.
         provenance['mime_preview_revision'] = 1
+        provenance['mime_root_authority_revision'] = 1
     elif suffix in ('.html', '.htm', '.xhtml'):
         provenance['html_preview_revision'] = 2
     return dict(status='review_required', records=budget.records,
