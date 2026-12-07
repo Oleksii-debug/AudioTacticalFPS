@@ -568,7 +568,8 @@ class ClipEditor:
             def render(stopping):
                 # A warm cache hit is also an admission boundary. Keep the
                 # source immutable until the checked preview is returned.
-                with verified_reader(source, expected_identity=stamp):
+                with ExitStack() as readers:
+                    readers.enter_context(verified_reader(source, expected_identity=stamp))
                     if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
                         raise ValueError('The retained clip changed while waiting for resources.')
                     cache = ChunkCache(self.root / 'cache', cancelled=stopping,
@@ -585,6 +586,13 @@ class ClipEditor:
                                 raise ValueError('The retained input changed during clip preview.')
                             ready = cache.seal(digest(settings), target, provenance={'kind': 'clip_preview',
                                                                                   'source_sha256': source_hash})
+                    # The ready file is independently checked again because get/seal
+                    # has already released its own readers. Refuse a changed cache
+                    # entry instead of acknowledging it as this source selection.
+                    ready_stamp = file_identity(regular_file(ready[0]))
+                    readers.enter_context(verified_reader(ready[0], expected_identity=ready_stamp))
+                    if sha256_file(ready[0], cancelled=stopping, expected_identity=ready_stamp) != ready[1]['sha256']:
+                        raise ValueError('The clip preview changed before it could be opened.')
                     check_cancelled(stopping)
                     return ready[0]
 
