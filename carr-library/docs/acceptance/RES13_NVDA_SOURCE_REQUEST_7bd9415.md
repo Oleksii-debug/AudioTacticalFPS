@@ -1,0 +1,3 @@
+# RES-13: повторний source-only NVDA gate (NOT_RUN until logs)
+
+Exact product base: `7bd9415ee0a4be385b79f6d67a5576dcb5592f12`. This diagnostic branch adds only this request marker; do not merge. Reuse `.github/workflows/res02-nvda-source-runtime.yml` without changing the product, signed audio preparation, runtime manifest, or its owned cleanup. Gate: existing reader and research native providers and actual NVDA speech/non-silent render output on temporary GitHub Windows runner. No final app build/install, no owner's NVDA configuration. Manual physical keyboard, tactile Braille and independent EPUB/DAISY readers remain NOT_RUN. Preserve failure and skip details, exact source and actual logs; a workflow launch is not a pass.
