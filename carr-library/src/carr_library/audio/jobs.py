@@ -801,7 +801,7 @@ def storage_bytes(root, *, cancelled=lambda: False):
             entries = os.scandir(directory)
         except FileNotFoundError:
             continue  # A subprocess may have just removed its private stage.
-        with entries:
+        with _close_stage_resource(entries, label='Audio storage inventory') as entries:
             for entry in entries:
                 check_cancelled(cancelled)
                 try:

@@ -1085,7 +1085,7 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
 
     def original_names(check=stopping):
         seen = set()
-        with os.scandir(originals) as children:
+        with file_jobs._close_stage_resource(os.scandir(originals), label='Library original inventory') as children:
             for child in children:
                 check()
                 if child.name not in expected_names:
