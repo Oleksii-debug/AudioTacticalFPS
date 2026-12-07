@@ -118,9 +118,15 @@ def publish_json(path, value):
 
 
 def _publish_json(path, value):
-    encoded = canonical(value)
+    if not isinstance(value, dict):
+        raise ValueError('Expected a supplied transcription object.')
+    try:
+        encoded = canonical(value)
+    except RecursionError:
+        raise ValueError('The supplied transcription JSON is nested too deeply.') from None
     if len(encoded) > MAX_RESULT_BYTES:
         raise ValueError('A transcription checkpoint exceeds its byte allowance.')
+    _check_json_depth(encoded)
     parent = _checkpoint_parent(path.parent)
     previous = _checkpoint_target(path)
     stage = None
@@ -293,12 +299,7 @@ def attach_local_boundary(job, stage):
     sys.addaudithook(audit)
 
 
-def strict_worker_json(data, *, check_active=None):
-    """Admit bounded, unambiguous UTF-8 JSON objects from the supplied worker."""
-    if check_active is not None:
-        check_active()
-    if len(data) > MAX_RESULT_BYTES:
-        raise ValueError('A supplied transcription record exceeds its byte allowance.')
+def _check_json_depth(data, check_active=None):
     # Match the saved subtitle JSON depth contract. This standalone bridge
     # cannot import the product package in its reviewed private runtime.
     depth, quoted, escaped = 0, False, False
@@ -322,6 +323,15 @@ def strict_worker_json(data, *, check_active=None):
             depth -= 1
     if check_active is not None:
         check_active()
+
+
+def strict_worker_json(data, *, check_active=None):
+    """Admit bounded, unambiguous UTF-8 JSON objects from the supplied worker."""
+    if check_active is not None:
+        check_active()
+    if len(data) > MAX_RESULT_BYTES:
+        raise ValueError('A supplied transcription record exceeds its byte allowance.')
+    _check_json_depth(data, check_active)
 
     def unique_pairs(pairs):
         result = {}
