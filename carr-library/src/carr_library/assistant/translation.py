@@ -181,10 +181,14 @@ class TranslationService:
         structure = _local_structure(profile, value, structure)
         parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(
             profile.provider, schema=HYMT_CONTEXT_SCHEMA if background is not None else None))
-        first = next(part for part, remote in zip(parts, mask) if remote)
         billable = sum(len(part) for part, remote in zip(parts, mask) if remote)
         context = {'background': background} if background is not None else {}
-        translation_request(profile, first, source, target, glossary=glossary, **context)
+        # Preview must admit the same exact inventory as approval, not just its prefix.
+        if not any(mask):
+            raise ValueError('Choose at least one nonempty translation fragment.')
+        for part, remote in zip(parts, mask):
+            if remote:
+                translation_request(profile, part, source, target, glossary=glossary, **context)
         rows = self.languages(profile)
         sources = {row['language'] for row in rows if row.get('source', True)}
         targets = {row['language'] for row in rows if row.get('target', True)}
