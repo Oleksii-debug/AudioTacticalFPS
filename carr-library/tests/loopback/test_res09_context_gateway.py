@@ -132,7 +132,15 @@ class ContextGatewayTest(unittest.TestCase):
 
 
     def test_context_job_pause_resume_and_export(self):
+        self._exercise_context_job(backup=False)
+
+    def test_context_job_backup_retains_history_not_authority(self):
+        self._exercise_context_job(backup=True)
+
+    def _exercise_context_job(self, *, backup):
         from copy import deepcopy
+        from hashlib import sha256
+        from carr_library.library_backup import create_backup, restore_backup, verify_backup
         from carr_library.application import LibraryApp
         from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
         from carr_library.assistant.translation_state import HYMT_CONTEXT_SCHEMA, validate_translation_job, text_hash
@@ -202,6 +210,23 @@ class ContextGatewayTest(unittest.TestCase):
                     paused=service.jobs.load(jobid)
                     self.assertEqual(paused['background'],background)
                     self.assertGreater(len(paused['receipts']),0)
+                    if backup:
+                        snapshot = Path(tmp) / ('paused-backup-' + source)
+                        root = Path(tmp) / ('paused-restored-' + source)
+                        raw = service.jobs.path(jobid).read_bytes()
+                        receipt = create_backup(app, snapshot)
+                        verify_backup(snapshot, receipt)
+                        restore_backup(snapshot, root, receipt)
+                        self.assertFalse((root / 'api-connections.json').exists())
+                        self.assertFalse((root / 'api-operations.sqlite').exists())
+                        restored = TranslationService(root)
+                        self.assertEqual(restored.jobs.path(jobid).read_bytes(), raw)
+                        self.assertEqual(restored.jobs.load(jobid), paused)
+                        self.assertEqual(restored.gateway.ledger.report(jobid), [])
+                        with self.assertRaisesRegex(PermissionError, 'moved/restored'):
+                            restored.resume(jobid)
+                        self.assertEqual(restored.jobs.path(jobid).read_bytes(), raw)
+                        self.assertEqual(len(calls), before+1)
                     reopened=TranslationService(app.root,profiles=profiles,gateway=gateway)
                     self.assertEqual(reopened.resume(jobid)['status'],'complete')
                     self.assertEqual(len(calls)-before,permit.max_calls)
@@ -222,6 +247,35 @@ class ContextGatewayTest(unittest.TestCase):
                     self.assertEqual(reopened.resume(jobid)['status'],'complete')
                     self.assertEqual(len(calls)-before,permit.max_calls)
                     self.assertTrue(all(row['estimate_micros']==0 for row in gateway.ledger.report(jobid)))
+                    if backup:
+                        snapshot = Path(tmp) / ('complete-backup-' + source)
+                        root = Path(tmp) / ('complete-restored-' + source)
+                        raw = reopened.jobs.path(jobid).read_bytes()
+                        receipt = create_backup(app, snapshot)
+                        verify_backup(snapshot, receipt)
+                        restore_backup(snapshot, root, receipt)
+                        self.assertFalse((root / 'api-connections.json').exists())
+                        self.assertFalse((root / 'api-operations.sqlite').exists())
+                        restored = TranslationService(root)
+                        self.assertEqual(restored.jobs.path(jobid).read_bytes(), raw)
+                        self.assertEqual(restored.jobs.load(jobid), finished)
+                        self.assertEqual(restored.gateway.ledger.report(jobid), [])
+                        recovered_out = Path(tmp) / ('recovered-export-' + source)
+                        restored.export(jobid, recovered_out)
+                        recovered_manifest = json.loads((recovered_out /
+                            'translation-provenance.json').read_text(encoding='utf-8'))
+                        self.assertEqual(recovered_manifest['background_sha256'], text_hash(background))
+                        self.assertNotIn('background', recovered_manifest)
+                        self.assertFalse(recovered_manifest['quotation_authority'])
+                        self.assertEqual(recovered_manifest['files'], manifest['files'])
+                        for name, digest in manifest['files'].items():
+                            payload = (recovered_out / name).read_bytes()
+                            self.assertEqual(payload, (out / name).read_bytes())
+                            self.assertEqual(sha256(payload).hexdigest(), digest)
+                        self.assertEqual(restored.resume(jobid)['status'], 'complete')
+                        second = Path(tmp) / ('restored-rebackup-' + source)
+                        verify_backup(second, create_backup(LibraryApp(root), second))
+                        self.assertEqual(len(calls)-before, permit.max_calls)
         finally:
             server.shutdown()
             server.server_close()
