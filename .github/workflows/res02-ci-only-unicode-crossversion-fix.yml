@@ -1,0 +1,39 @@
+name: RES-02 Unicode cross-version fix diagnostic only
+on:
+  push:
+    branches: [qualification/res02-unicode-crossversion-fix-20261207]
+    paths: ['.github/workflows/res02-ci-only-unicode-crossversion-fix.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        id: host
+        with:
+          python-version: '3.11.9'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        id: worker
+        with:
+          python-version: '3.14.10'
+      - name: Execute exact lexical contract on both versions
+        shell: pwsh
+        env:
+          HOST_PY: ${{ steps.host.outputs.python-path }}
+          WORKER_PY: ${{ steps.worker.outputs.python-path }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:HOST_PY -B "carr-library/scripts/res02_unicode_crossversion_fix/probe.py" --worker $env:WORKER_PY --output "$env:RUNNER_TEMP/res02-unicode-crossversion.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res02-unicode-crossversion-${{ github.sha }}
+          path: ${{ runner.temp }}/res02-unicode-crossversion.json
+          if-no-files-found: warn
+          retention-days: 7
