@@ -65,3 +65,49 @@ def test_adjacent_quotes_keep_concepts_and_exact_source(query, relevant, irrelev
 ))
 def test_spaced_phrases_and_legacy_query_concepts_unchanged(query, expected):
     assert _groups(query) == expected
+
+
+EMPTY_QUOTE_CASES = (
+    ('railway""archive', 'railway old archive', 'railway only'),
+    ('залізниця""архів', 'залізниця старий архів', 'залізниця лише'),
+    ('železnica""archív', 'železnica starý archív', 'železnica iba'),
+    ('railway"""industrial history"archive', 'railway old industrial history archive',
+     'railway industrial archive history'),
+    ('"""industrial history"railway', 'industrial history old railway',
+     'industrial old history railway'),
+    ('railway"industrial history"""archive', 'railway industrial history old archive',
+     'railway industrial archive history'),
+    ('railway" "archive', 'railway old archive', 'railway only'),
+    ('railway"\t"archive', 'railway old archive', 'railway only'),
+    ('railway""""archive', 'railway old archive', 'railway only'),
+    ('Herzen""archive', 'Gertsen old archive', 'Gertsen only'),
+    ('ratio:1:2""archive', 'ratio 1:2 old archive', 'ratio 1:3 archive'),
+    ('content:""railway archive', 'railway old archive', 'railway only'),
+)
+
+
+@pytest.mark.parametrize('query,relevant,irrelevant', EMPTY_QUOTE_CASES)
+def test_empty_quotes_do_not_change_concepts(query, relevant, irrelevant):
+    good = passage('correct', relevant)
+    bad = passage('distractor', irrelevant)
+    hit, = search('library', [bad, good], query)
+    assert hit['passage_id'] == good.passage_id
+    assert (hit['edition_id'], hit['revision_id']) == (good.edition_id, good.revision_id)
+    assert (hit['start'], hit['end']) == (good.start, good.end)
+    assert hit['raw_quote'] == good.raw_page[good.start:good.end] == relevant
+    assert hit['page_sha256'] == good.page_sha256
+    assert hit['locator_kind'] == 'logical_segment'
+    assert hit['segment_index'] == 1
+    assert hit['physical_index'] is None
+
+
+@pytest.mark.parametrize('query,expected', (
+    ('""', []),
+    ('" "', []),
+    ('"" railway', [('railway',)]),
+    ('railway "industrial history" archive', [('industrial history',), ('railway',), ('archive',)]),
+    ('railway"history""archive"catalog', [('history',), ('archive',), ('railway',), ('catalog',)]),
+    ('"AND" archive', [('AND',), ('archive',)]),
+))
+def test_empty_and_legacy_query_groups(query, expected):
+    assert _groups(query) == expected
