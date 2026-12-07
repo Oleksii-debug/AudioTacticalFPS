@@ -19,7 +19,7 @@ from carr_library.audio import media_backup, media_conversion
 from carr_library.audio.voice_profiles import VoiceProfileStore, ManagedVoiceEngine
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
 from carr_library.providers import (BudgetLedger, ProfileStore, ProviderGateway,
-                                    ProviderProfile, GOOGLE_TRANSLATION_ENDPOINT)
+                                    ProviderProfile, ProviderError, GOOGLE_TRANSLATION_ENDPOINT)
 from carr_library.reader.narration import NarrationStore
 from carr_library.reader.reading_state import ReadingState
 from carr_library.sync.service import SyncService

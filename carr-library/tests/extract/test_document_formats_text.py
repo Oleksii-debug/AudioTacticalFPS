@@ -530,3 +530,47 @@ def test_valid_xml_declaration_preserves_text(declaration):
     result = extract(declaration + '<p>Київ Ґрунт</p>', '.xhtml')
     assert texts(result) == ['Київ Ґрунт']
     assert 'html_xml_declaration_not_rendered' in result['warnings']
+
+# Raster OCR may conflate visually identical apostrophes, but text-bearing
+# documents have exact Unicode authority. Do not apply OCR normalization here.
+_APOSTROPHE_TEXT = "Ґанок, ґрунт, зв'язок, п’ять, обʼєкт, Žilina."
+_APOSTROPHE_HTML = '<p>' + _APOSTROPHE_TEXT + '</p>'
+_APOSTROPHE_REFS = ('<p>&#x490;анок, &#x491;рунт, зв&#39;язок, '
+                    'п&#8217;ять, об&#x02BC;єкт, Žilina.</p>')
+
+
+def _assert_apostrophe_authority(data, suffix, locator):
+    out = extract(data, suffix)
+    record, = out['records']
+    assert record['raw_text'] == _APOSTROPHE_TEXT
+    assert record['logical_locator'] == locator
+    assert record['text_sha256'] == sha256(_APOSTROPHE_TEXT.encode()).hexdigest()
+    assert out['provenance']['asset_sha256'] == sha256(data).hexdigest()
+    assert record['printed_label_verified'] is False
+
+
+@pytest.mark.parametrize('suffix,body', [
+    ('.md', _APOSTROPHE_TEXT), ('.markdown', _APOSTROPHE_TEXT),
+    ('.html', _APOSTROPHE_HTML), ('.htm', _APOSTROPHE_REFS),
+    ('.xhtml', _APOSTROPHE_REFS),
+])
+def test_text_document_preserves_distinct_apostrophe_codepoints(suffix, body):
+    _assert_apostrophe_authority(body.encode('utf-8'), suffix, [1])
+
+
+@pytest.mark.parametrize('mime_type,body', [
+    ('text/plain', _APOSTROPHE_TEXT), ('text/html', _APOSTROPHE_HTML),
+    ('text/html', _APOSTROPHE_REFS),
+])
+@pytest.mark.parametrize('transfer', ['8bit', 'base64', 'quoted-printable'])
+def test_mime_preserves_distinct_apostrophe_codepoints(mime_type, body, transfer):
+    import base64
+    import quopri
+    payload = body.encode('utf-8')
+    if transfer == 'base64':
+        payload = base64.b64encode(payload)
+    elif transfer == 'quoted-printable':
+        payload = quopri.encodestring(payload)
+    data = (f'Content-Type: {mime_type}; charset=utf-8\r\n'
+            f'Content-Transfer-Encoding: {transfer}\r\n\r\n'.encode() + payload)
+    _assert_apostrophe_authority(data, '.eml', [1, 1])
