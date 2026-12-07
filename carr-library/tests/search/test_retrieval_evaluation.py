@@ -216,3 +216,31 @@ def test_grouped_holdout_labels_share_originals_but_distinguish_answer_support()
             assert a <= t
             if t:
                 assert len({works[identity][0] for identity in t}) == 1
+
+
+def test_grouped_receipt_attests_work_layout_and_rejects_changed_axes(monkeypatch):
+    monkeypatch.syspath_prepend(str(script.parent))
+    from verify_retrieval_receipt import compare_axes, verify
+    data = grouped_fixture()
+    raw = json.dumps(data).encode()
+    report = evaluation.evaluate(raw, None, 2, thematic_only=True)
+    assert 'thematic' in verify(raw, report)
+    for field, value in (
+        ('fixture_schema', 'carr-retrieval-gold/1'),
+        ('fixture_work_count', True),
+        ('fixture_work_count', 3),
+        ('document_work_ordinals', [1, 2, 3]),
+        ('document_work_ordinals', [True, 1, 2]),
+    ):
+        with pytest.raises(ValueError, match='work grouping mismatch'):
+            verify(raw, {**report, field: value})
+    for field in ('fixture_schema', 'fixture_work_count', 'document_work_ordinals'):
+        changed = dict(report)
+        del changed[field]
+        with pytest.raises(ValueError, match='work grouping mismatch'):
+            verify(raw, changed)
+    for field, value in (('work', 'other'), ('edition', 'unrelated'), ('edition', None)):
+        changed = grouped_fixture()
+        changed['documents'][1][field] = value
+        with pytest.raises(ValueError, match='work/edition metadata'):
+            compare_axes(raw, report, json.dumps(changed).encode(), report)
