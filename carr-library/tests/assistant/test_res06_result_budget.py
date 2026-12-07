@@ -95,3 +95,125 @@ def test_real_studio_result_over_budget_cannot_enter_durable_queue(tmp_path, mon
     assert service.store.identities() == ()
     assert approved.digest == before
     assert draft.steps[0].arguments == args
+
+@pytest.mark.parametrize('defaults', [None, {'voice': 'fixture:voice', 'language': 'uk'}])
+@pytest.mark.parametrize('delta', [-1, 0, 1])
+def test_legacy_studio_adapter_result_budget(defaults, delta):
+    source = 'Narrator: Привіт. 漢字 🎵'
+    args = {'text': source, 'input_kind': 'script'}
+    calls = []
+    plan = SimpleNamespace(to_dict=lambda: {'original_script': source, 'scenes': [{'lines': [source]}]})
+
+    def studio(arguments, *, max_bytes, cancelled):
+        calls.append('studio')
+        return plan, defaults
+
+    def plain(arguments, *, max_bytes, cancelled):
+        calls.append('plain')
+        return plan
+
+    service = SimpleNamespace(production=SimpleNamespace(plan=plain, plan_for_studio=studio))
+    step = Step('audio.plan', args)
+    execute = lambda scope: tools.execute(service, step, scope, workspace=None, cancelled=lambda: False)
+    expected = execute(Scope())
+    size = len(canonical(expected).encode('utf-8'))
+    calls.clear()
+    scope = Scope(max_bytes=size + delta)
+    if delta < 0:
+        with pytest.raises(ValueError, match='reviewed byte budget'):
+            tools.validate_admission(service, step, scope)
+        assert calls == ['studio']
+        with pytest.raises(ValueError, match='reviewed byte budget'):
+            execute(scope)
+    else:
+        tools.validate_admission(service, step, scope)
+        assert calls == ['studio']
+        assert execute(scope) == expected
+    assert calls == ['studio', 'studio']
+    assert step.arguments == args
+
+
+def test_legacy_studio_adapter_rejects_queue_after_budget_change(tmp_path, monkeypatch):
+    from carr_library.assistant.models import Plan
+    from carr_library.assistant.service import AssistantService
+
+    source = 'Narrator: Привіт.'
+    args = {'text': source, 'input_kind': 'script'}
+    plan = SimpleNamespace(to_dict=lambda: {'original_script': source})
+    adapter = SimpleNamespace(
+        plan=lambda *a, **k: plan,
+        plan_for_studio=lambda *a, **k: (plan, {'voice': 'fixture:voice', 'language': 'uk'}))
+    service = AssistantService(SimpleNamespace(root=tmp_path), production=adapter)
+    draft = Plan(Scope(), (Step('audio.plan', args),))
+    approved = service.review(draft)
+    before = approved.digest
+    result = tools.execute(service, approved.steps[0], approved.scope,
+                           workspace=None, cancelled=lambda: False)
+    monkeypatch.setattr(tools, 'MAX_RESULT_BYTES', len(canonical(result).encode('utf-8')) - 1)
+    with pytest.raises(ValueError, match='reviewed byte budget'):
+        service.review(draft)
+    with pytest.raises(ValueError, match='reviewed byte budget'):
+        service.submit(approved)
+    assert service.store.identities() == ()
+    assert approved.digest == before
+    assert draft.steps[0].arguments == args
+
+
+def test_legacy_studio_adapter_cancellation_after_planning():
+    plan = SimpleNamespace(to_dict=lambda: pytest.fail('Cancelled plan must not be serialized.'))
+    stopped = False
+
+    def studio(*args, **kwargs):
+        nonlocal stopped
+        stopped = True
+        return plan, None
+
+    service = SimpleNamespace(production=SimpleNamespace(
+        plan=lambda *a, **k: plan, plan_for_studio=studio))
+    step = Step('audio.plan', {'text': 'Narrator: Hello.', 'input_kind': 'script'})
+    with pytest.raises(InterruptedError):
+        tools.validate_admission(service, step, Scope(), cancelled=lambda: stopped)
+    assert stopped
+
+
+def test_modern_studio_adapter_has_priority_over_legacy():
+    plan = SimpleNamespace(to_dict=lambda: {'original_script': 'Narrator: Hello.'})
+    def forbidden(*args, **kwargs):
+        pytest.fail('Must use the current editable planner.')
+    service = SimpleNamespace(production=SimpleNamespace(
+        plan=forbidden, plan_for_studio=forbidden, editable_plan=lambda *a, **k: (plan, None)))
+    step = Step('audio.plan', {'text': 'Narrator: Hello.', 'input_kind': 'script'})
+    tools.validate_admission(service, step, Scope())
+    assert tools.execute(service, step, Scope(), workspace=None, cancelled=lambda: False) == {
+        'production_plan': plan.to_dict(), 'rendered': False}
+
+
+def test_plain_plan_only_adapter_preserves_validation_contract():
+    calls = []
+    def plan(arguments, *, max_bytes, cancelled):
+        calls.append(arguments)
+        return None
+    service = SimpleNamespace(production=SimpleNamespace(plan=plan))
+    step = Step('audio.plan', {'text': 'Narrator: Hello.', 'input_kind': 'script'})
+    tools.validate_admission(service, step, Scope())
+    assert calls == [step.arguments]
+
+
+@pytest.mark.parametrize('delta', [-1, 0, 1])
+def test_serializable_plan_only_adapter_result_budget(delta):
+    source = 'Narrator: Привіт. 漢字 🎵'
+    plan = SimpleNamespace(to_dict=lambda: {'original_script': source, 'scenes': [{'lines': [source]}]})
+    service = SimpleNamespace(production=SimpleNamespace(plan=lambda *a, **k: plan))
+    step = Step('audio.plan', {'text': source, 'input_kind': 'script'})
+    execute = lambda scope: tools.execute(service, step, scope, workspace=None, cancelled=lambda: False)
+    expected = execute(Scope())
+    size = len(canonical(expected).encode('utf-8'))
+    scope = Scope(max_bytes=size + delta)
+    if delta < 0:
+        with pytest.raises(ValueError, match='reviewed byte budget'):
+            tools.validate_admission(service, step, scope)
+        with pytest.raises(ValueError, match='reviewed byte budget'):
+            execute(scope)
+    else:
+        tools.validate_admission(service, step, scope)
+        assert execute(scope) == expected

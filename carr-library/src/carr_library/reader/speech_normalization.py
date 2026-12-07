@@ -338,7 +338,8 @@ _UNIT_SPACE = r'[ \t\u00a0\u202f]*'
 # finite unit lookup. An unknown denominator or exponent must not turn a
 # familiar prefix into a different spoken physical quantity. Atomic matching
 # avoids repartitioning long continuations during scanner backtracking.
-_UNIT_CONTINUATION = r'(?>(?:[/·⋅*][^\W\d_]\w*|\^[+−-]?[0-9]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)*)'
+# Degree-prefixed temperature units are also possible compound operands.
+_UNIT_CONTINUATION = r'(?>(?:[/·⋅*]°?[^\W\d_]\w*|\^[+−-]?[0-9]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)*)'
 # Preserve numeric-looking identifiers or malformed punctuation across a
 # nonbreaking group boundary instead of converting just their first digits.
 _GROUPED_LEXEME = (r'(?:[^\W\d_][\w.-]*-[\w.-]*[0-9]|[+−-]?(?:\w+[.,])*\w*[0-9])'

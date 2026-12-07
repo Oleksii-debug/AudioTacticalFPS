@@ -655,3 +655,35 @@ def test_res02_abbreviation_regex_does_not_admit_unmapped_casefold(foreign):
 @pytest.mark.parametrize('valid', ['i.e.', 'I.E.', 'I.e.', 'І Т. Д.', 'і т. ін.', 'E.G.'])
 def test_res02_abbreviation_casefold_keeps_reviewed_forms(valid):
     assert list(module.abbreviation_ranges(valid)) == [(0, len(valid))]
+
+
+@pytest.mark.parametrize('source', [
+    '2 kg/°C', '3 кг/°F', '4 kg·°C', '5 °C/°F',
+    '6 kg/°C/s', '7 kg/°F^2', '8 kg*°C', '9 kg⋅°F',
+])
+@pytest.mark.parametrize('locale,expected', [('en-US', 'forty-two'), ('uk-UA', 'сорок два')])
+def test_res02_unsupported_temperature_compound_keeps_exact_source(source, locale, expected):
+    original = source + '; 42'
+    preview = prepare_speech(original, spoken(locale, numbers=True, units=True,
+        math=True, symbols=True))
+    assert preview.source == original
+    assert preview.text == source + '; ' + expected
+    assert len(preview.edits) == 1
+    edit = preview.edits[0]
+    assert (edit.start, edit.end, edit.before) == (len(original) - 2, len(original), '42')
+    assert preview.source_sha256 == sha256(original.encode()).hexdigest()
+    assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('locale,source,expected', [
+    ('en-US', '2 °C; 3 kg', 'two degrees Celsius; three kilograms'),
+    ('en-US', '1 °F; 2 kg/s', 'one degree Fahrenheit; 2 kg/s'),
+    ('uk-UA', '2 °C; 3 кг', 'два градуси Цельсія; три кілограми'),
+    ('uk-UA', '1 °F; 2 кг/с', 'один градус Фаренгейта; 2 кг/с'),
+])
+def test_res02_standalone_temperature_and_existing_compound_semantics(locale, source, expected):
+    preview = prepare_speech(source, spoken(locale, numbers=True, units=True, math=True))
+    assert preview.source == source
+    assert preview.text == expected
+    assert all(source[edit.start:edit.end] == edit.before for edit in preview.edits)
+    assert validate_preview(preview) == preview

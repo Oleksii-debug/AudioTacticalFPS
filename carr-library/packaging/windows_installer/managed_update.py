@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import stat
 import sys
+import types
 
 
 HERE = Path(__file__).absolute().parent
@@ -64,7 +65,8 @@ def _file(path):
     return len(raw), sha256(raw).hexdigest()
 
 
-def _load_reviewed_helper(name, path, checksum, *, nested_loader=None):
+def _load_reviewed_helper(name, path, checksum, *, nested_loader=None,
+                          process_loader=None, register=False):
     """Execute the admitted source bytes, never a cached code object."""
     raw = _read_file(path)
     if sha256(raw).hexdigest() != checksum:
@@ -73,9 +75,20 @@ def _load_reviewed_helper(name, path, checksum, *, nested_loader=None):
     module = importlib.util.module_from_spec(spec)
     if nested_loader is not None:
         module._reviewed_nested_loader = nested_loader
+    if process_loader is not None:
+        module._reviewed_process_loader = process_loader
+    if register:
+        if name in sys.modules:
+            raise RuntimeError('A reviewed process module is already registered.')
+        sys.modules[name] = module
     # SourceFileLoader.exec_module may read a .pyc even with -B or -I.
     # Compile the exact already checked bytes, retaining module metadata.
-    exec(compile(raw, str(path), 'exec', dont_inherit=True), vars(module))
+    try:
+        exec(compile(raw, str(path), 'exec', dont_inherit=True), vars(module))
+    except BaseException:
+        if register and sys.modules.get(name) is module:
+            del sys.modules[name]
+        raise
     return module
 
 
@@ -93,6 +106,58 @@ def _nested_loader(paths, checksums):
                 or Path(path).absolute() != paths[key]):
             raise RuntimeError('A nested maintenance helper differs from the admitted closure.')
         return _load_reviewed_helper(name, path, checksums[key])
+
+    return load
+
+
+def _reviewed_process_loader(paths, checksums):
+    """Load the finite process-helper closure from admitted source bytes."""
+    order = ('capture_types.py', 'cleanup.py', 'windows_job.py')
+    registered = {}
+    api = None
+
+    def load(directory):
+        nonlocal api
+        directory = Path(directory).absolute()
+        if any(key not in paths or key not in checksums
+               or paths[key] != directory / key for key in order):
+            raise RuntimeError('The process helper differs from the admitted closure.')
+        name = '_resonance_installer_process_' + sha256(str(directory).encode('utf-8')).hexdigest()[:24]
+        present = {key for key in sys.modules if key == name or key.startswith(name + '.')}
+        if api is not None:
+            if (present != set(registered)
+                    or any(sys.modules.get(key) is not value for key, value in registered.items())
+                    or registered[name].__path__ != []
+                    or registered[name].__spec__.submodule_search_locations != []):
+                raise RuntimeError('The reviewed process package registration changed.')
+            return api
+        if present:
+            raise RuntimeError('The reviewed process package is already registered.')
+        package = types.ModuleType(name)
+        package.__package__ = name
+        # The complete closure is explicitly registered below. No fallback
+        # filesystem search (including cached bytecode) is permitted.
+        package.__path__ = []
+        package.__spec__ = importlib.util.spec_from_loader(name, loader=None, is_package=True)
+        sys.modules[name] = registered[name] = package
+        try:
+            for key in order:
+                stem = key[:-3]
+                qualified = name + '.' + stem
+                module = _load_reviewed_helper(qualified, paths[key], checksums[key], register=True)
+                registered[qualified] = module
+                setattr(package, stem, module)
+            api = types.SimpleNamespace(
+                JobProcess=package.windows_job.JobProcess,
+                pending_cleanup=package.cleanup.pending_cleanup,
+                AudioCleanupPending=package.capture_types.AudioCleanupPending)
+        except BaseException:
+            for key, value in reversed(tuple(registered.items())):
+                if sys.modules.get(key) is value:
+                    del sys.modules[key]
+            registered.clear()
+            raise
+        return api
 
     return load
 
@@ -301,7 +366,8 @@ def main(argv=None):
     maintenance = _load_reviewed_helper('_resonance_reviewed_external_maintenance',
                                         paths['maintenance.py'],
                                         before['helpers']['maintenance.py'],
-                                        nested_loader=_nested_loader(paths, before['helpers']))
+                                        nested_loader=_nested_loader(paths, before['helpers']),
+                                        process_loader=_reviewed_process_loader(paths, before['helpers']))
     if {name: Path(path).absolute() for name, path in maintenance.HELPERS.items()} != paths:
         raise RuntimeError('The current maintenance owner loaded another helper closure.')
     try:

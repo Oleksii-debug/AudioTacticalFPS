@@ -72,9 +72,14 @@ class BookAudioService:
         return plan
 
     def saved(self, *, cancelled=lambda: False):
+        stopping = lambda: self._stopping(cancelled)
+        _check(stopping, lambda: None)
         with self.library.read(self.workspace):
             pass
-        return self.store.saved(workspace=self.workspace, cancelled=cancelled)
+        _check(stopping, lambda: None)
+        result = self.store.saved(workspace=self.workspace, cancelled=stopping)
+        _check(stopping, lambda: None)
+        return result
 
     def _stopping(self, cancelled):
         return self._closed.is_set() or bool(cancelled())

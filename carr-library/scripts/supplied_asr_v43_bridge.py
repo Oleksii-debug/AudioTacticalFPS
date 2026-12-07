@@ -354,7 +354,25 @@ def strict_worker_json(data, *, check_active=None):
     return value
 
 
-def verify_vtt_cue_durations(text, check_active):
+def _visible_segment_times(segments, check_active):
+    for index, segment in enumerate(segments):
+        if index % 64 == 0:
+            check_active()
+        if segment['text'].strip():
+            yield segment['start'], segment['end']
+
+
+def _match_visible_cue(expected, actual):
+    segment = next(expected, None)
+    if segment is None:
+        raise ValueError('A supplied subtitle has an extra visible cue.')
+    # Match the independent qualification's one-millisecond allowance for
+    # rounding/truncation, not the supplied formatter's own output.
+    if any(abs(ms - seconds * 1000) > 1.000001 for ms, seconds in zip(actual, segment)):
+        raise ValueError('A supplied subtitle cue differs from its checked segment timing.')
+
+
+def verify_vtt_cue_durations(text, check_active, *, segments=None):
     """Check serialized cue times independently of the supplied formatter.
 
     Positive float intervals can collapse during millisecond formatting. The
@@ -371,6 +389,8 @@ def verify_vtt_cue_durations(text, check_active):
         return ((hours * 60 + int(parts[-2])) * 60 + int(seconds)) * 1000 + int(fraction)
 
     check_active()
+    expected = None if segments is None else _visible_segment_times(segments, check_active)
+    pending = None
     cue_line = None
     header = True
     for index, match in enumerate(re.finditer(r'[^\n]*\n|[^\n]+$', text)):
@@ -382,6 +402,7 @@ def verify_vtt_cue_durations(text, check_active):
                 raise ValueError('Invalid supplied WebVTT header.')
             continue
         if not line:
+            pending = None
             if cue_line == 'identifier':
                 raise ValueError('Invalid supplied WebVTT cue timing.')
             header = False
@@ -390,6 +411,10 @@ def verify_vtt_cue_durations(text, check_active):
         if header:
             raise ValueError('Missing supplied WebVTT header separator.')
         if cue_line == 'payload':
+            if pending is not None and line.strip():
+                if expected is not None:
+                    _match_visible_cue(expected, pending)
+                pending = None
             continue
         times = timing.fullmatch(line)
         if times is None:
@@ -397,15 +422,18 @@ def verify_vtt_cue_durations(text, check_active):
                 cue_line = 'identifier'
                 continue
             raise ValueError('Invalid supplied WebVTT cue timing.')
-        if milliseconds(times[2]) <= milliseconds(times[1]):
+        pending = milliseconds(times[1]), milliseconds(times[2])
+        if pending[1] <= pending[0]:
             raise ValueError('A supplied WebVTT cue has nonpositive serialized duration.')
         cue_line = 'payload'
     if cue_line == 'identifier' or not text:
         raise ValueError('Invalid supplied WebVTT cue timing.')
+    if expected is not None and next(expected, None) is not None:
+        raise ValueError('A supplied subtitle is missing a visible cue.')
     check_active()
 
 
-def verify_srt_cue_durations(text, check_active):
+def verify_srt_cue_durations(text, check_active, *, segments=None):
     """Independently check the supplied plain SRT serialization, not its payload."""
     stamp = r'[0-9]{2,}:[0-5][0-9]:[0-5][0-9],[0-9]{3}'
     timing = re.compile(rf'({stamp})[ \t]+-->[ \t]+({stamp})')
@@ -416,17 +444,24 @@ def verify_srt_cue_durations(text, check_active):
         return ((int(hours) * 60 + int(minutes)) * 60 + int(seconds)) * 1000 + int(fraction)
 
     check_active()
+    expected = None if segments is None else _visible_segment_times(segments, check_active)
+    pending = None
     cue_line = 'identifier'
     for index, match in enumerate(re.finditer(r'[^\n]*\n|[^\n]+$', text)):
         if index % 64 == 0:
             check_active()
         line = match.group().rstrip('\n')
         if not line:
+            pending = None
             if cue_line == 'timing':
                 raise ValueError('Missing supplied SubRip cue timing.')
             cue_line = 'identifier'
             continue
         if cue_line == 'payload':
+            if pending is not None and line.strip():
+                if expected is not None:
+                    _match_visible_cue(expected, pending)
+                pending = None
             continue
         if cue_line == 'identifier':
             if not re.fullmatch(r'[0-9]+', line):
@@ -436,11 +471,14 @@ def verify_srt_cue_durations(text, check_active):
         times = timing.fullmatch(line)
         if times is None:
             raise ValueError('Invalid supplied SubRip cue timing.')
-        if milliseconds(times[2]) <= milliseconds(times[1]):
+        pending = milliseconds(times[1]), milliseconds(times[2])
+        if pending[1] <= pending[0]:
             raise ValueError('A supplied SubRip cue has nonpositive serialized duration.')
         cue_line = 'payload'
     if cue_line == 'timing':
         raise ValueError('Missing supplied SubRip cue timing.')
+    if expected is not None and next(expected, None) is not None:
+        raise ValueError('A supplied subtitle is missing a visible cue.')
     check_active()
 
 
@@ -584,9 +622,9 @@ def selected_outputs(worker, supplied, items, settings, groups, job):
                 if expected is not None and decode_text(data) != expected:
                     raise ValueError('A supplied transcript export differs from its checked segments.')
                 if format == 'srt':
-                    verify_srt_cue_durations(decode_text(data), lambda: ensure_active(job))
+                    verify_srt_cue_durations(decode_text(data), lambda: ensure_active(job), segments=segments)
                 if format == 'vtt':
-                    verify_vtt_cue_durations(decode_text(data), lambda: ensure_active(job))
+                    verify_vtt_cue_durations(decode_text(data), lambda: ensure_active(job), segments=segments)
                 selected[target] = ([index], sha256(data).hexdigest())
     if settings['output_txt'] and settings['output_mode'] == 'one_per_folder':
         for name, indices in groups.items():

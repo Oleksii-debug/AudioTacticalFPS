@@ -10,6 +10,8 @@ on:
       - 'carr-library/tests/audio/test_res03_request_stop.py'
       - 'carr-library/tests/audio/test_res03_cache_stop.py'
       - 'carr-library/tests/audio/test_res03_admission_stop.py'
+      - 'carr-library/tests/audio/test_res03_batch_status.py'
+      - 'carr-library/tests/audio/test_res03_batch_run.py'
       - 'carr-library/tests/conftest.py'
       - 'carr-library/pyproject.toml'
       - '.github/workflows/res03-cache-admission.yml'
@@ -22,6 +24,8 @@ on:
       - 'carr-library/tests/audio/test_res03_request_stop.py'
       - 'carr-library/tests/audio/test_res03_cache_stop.py'
       - 'carr-library/tests/audio/test_res03_admission_stop.py'
+      - 'carr-library/tests/audio/test_res03_batch_status.py'
+      - 'carr-library/tests/audio/test_res03_batch_run.py'
       - 'carr-library/tests/conftest.py'
       - 'carr-library/pyproject.toml'
       - '.github/workflows/res03-cache-admission.yml'
@@ -86,7 +90,7 @@ jobs:
               pass
           else:
               raise SystemExit('Source qualification must not install the application.')
-          paths = ["src/carr_library/audio/jobs.py","src/carr_library/audio/production.py","src/carr_library/operations/admission.py","tests/test_res03_render_inventory.py","tests/audio/test_res03_request_stop.py","tests/audio/test_res03_cache_stop.py","tests/audio/test_res03_admission_stop.py"]
+          paths = ["src/carr_library/audio/jobs.py","src/carr_library/audio/production.py","src/carr_library/operations/admission.py","tests/test_res03_render_inventory.py","tests/audio/test_res03_request_stop.py","tests/audio/test_res03_cache_stop.py","tests/audio/test_res03_admission_stop.py","src/carr_library/audio/book_batch.py","src/carr_library/audio/book_audio.py","tests/audio/test_res03_batch_status.py","tests/audio/test_res03_batch_run.py"]
           evidence = {'python': sys.version, 'platform': platform.platform(),
                       'source_sha256': {p: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in paths}}
           Path('res03-cache-admission-results/source.json').write_text(json.dumps(evidence, indent=2), encoding='utf-8')
@@ -101,10 +105,12 @@ jobs:
           python -m pytest -q tests/audio/test_res03_request_stop.py --junitxml=res03-cache-admission-results/group-1.xml 2>&1 | tee res03-cache-admission-results/group-1.txt || status=1
           python -m pytest -q tests/audio/test_res03_cache_stop.py --junitxml=res03-cache-admission-results/group-2.xml 2>&1 | tee res03-cache-admission-results/group-2.txt || status=1
           python -m pytest -q tests/audio/test_res03_admission_stop.py --junitxml=res03-cache-admission-results/group-3.xml 2>&1 | tee res03-cache-admission-results/group-3.txt || status=1
+          python -m pytest -q tests/audio/test_res03_batch_status.py --junitxml=res03-cache-admission-results/group-4.xml 2>&1 | tee res03-cache-admission-results/group-4.txt || status=1
+          python -m pytest -q tests/audio/test_res03_batch_run.py --junitxml=res03-cache-admission-results/group-5.xml 2>&1 | tee res03-cache-admission-results/group-5.txt || status=1
           test "$status" = 0
           python - <<'PY'
           import xml.etree.ElementTree as ET
-          for i, minimum in enumerate((18, 28, 23, 23)):
+          for i, minimum in enumerate((18, 28, 23, 23, 42, 59)):
               suites = list(ET.parse(f'res03-cache-admission-results/group-{i}.xml').getroot().iter('testsuite'))
               assert sum(int(x.get('tests', '0')) for x in suites) >= minimum, suites
               assert all(int(x.get(k, '0')) == 0 for x in suites for k in ('skipped', 'failures', 'errors')), suites
