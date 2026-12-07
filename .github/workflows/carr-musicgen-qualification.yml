@@ -3,7 +3,7 @@
 name: CARR optional real MusicGen CPU qualification
 on:
   push:
-    branches: [resonance/res05-real-musicgen-cpu-20261203, resonance/res05-musicgen-measured-20261203]
+    branches: [resonance/res05-real-musicgen-cpu-20261203, resonance/res05-musicgen-measured-20261203, res05/musicgen-float-real-20261207]
     paths:
       - carr-library/scripts/musicgen_qualification.py
       - carr-library/src/carr_library/audio/model_manifest.py
@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   musicgen-cpu:
-    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/resonance/res05-real-musicgen-cpu-20261203' || github.ref == 'refs/heads/resonance/res05-musicgen-measured-20261203')) || inputs.accept_nc_weights == true }}
+    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/resonance/res05-real-musicgen-cpu-20261203' || github.ref == 'refs/heads/resonance/res05-musicgen-measured-20261203' || github.ref == 'refs/heads/res05/musicgen-float-real-20261207')) || inputs.accept_nc_weights == true }}
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     env:
@@ -89,6 +89,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          profile=()
+          if [[ "$GITHUB_REF" == "refs/heads/res05/musicgen-float-real-20261207" ]]; then
+            profile=(--gain 0.8 --require-float-transport)
+          fi
           sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
             env -i PATH=/usr/bin:/bin LANG=C.UTF-8 \
             LD_LIBRARY_PATH="$RUNNER_TEMP/carr-musicgen-install/runtime/lib" \
@@ -96,5 +100,5 @@ jobs:
             "$RUNNER_TEMP/carr-musicgen-install/runtime/bin/python3.11" -I -B \
             "$GITHUB_WORKSPACE/carr-library/scripts/musicgen_qualification.py" render \
             --source-root "$GITHUB_WORKSPACE/carr-library" --root "$RUNNER_TEMP/carr-musicgen-install" \
-            --output "$RUNNER_TEMP/carr-musicgen-output/sample.wav"
+            --output "$RUNNER_TEMP/carr-musicgen-output/sample.wav" "${profile[@]}"
       # Deliberately no upload-artifact, cache save, public WAV, or model archive.
