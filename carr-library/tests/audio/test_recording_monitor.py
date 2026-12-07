@@ -307,3 +307,99 @@ def test_malformed_monitor_header_is_bounded_and_never_opens_another_input(tmp_p
         assert sink.blocks == []
     finally:
         tap.close()
+
+
+@pytest.mark.parametrize('rate', [16000, 24000, 44100, 48000])
+@pytest.mark.parametrize('channels', [1, 2])
+@pytest.mark.parametrize('streaming', [False, True], ids=['finite', 'streaming'])
+def test_combined_monitor_queue_and_growing_pcm_exact_frames(tmp_path, native, rate, channels, streaming):
+    """Real file tap plus the actual bounded WinMM owner, controlled native ABI."""
+    import struct
+
+    path = tmp_path / 'growing.wav'
+    block = rate * 50 // 1000
+    width = channels * 2
+    first, second, third = 6 * block + 3, block + 1, 2 * block + 2
+    total = first + second + third + 1
+    # Distinct signed samples in each channel make misalignment, repeated
+    # frames, channel swaps and stale reads observable.
+    pcm = b''.join(struct.pack('<' + 'h' * channels,
+        *((n * 17 + c * 8191) % 65536 - 32768 for c in range(channels)))
+        for n in range(total))
+
+    def header(unknown):
+        return struct.pack('<4sI4s4sIHHIIHH4sI', b'RIFF',
+            0xffffffff if unknown else 36 + len(pcm), b'WAVE', b'fmt ', 16,
+            1, channels, rate, rate * width, width, 16, b'data',
+            0xffffffff if unknown else len(pcm))
+
+    def frames(start, stop):
+        return pcm[start * width:stop * width]
+
+    def writes():
+        return [call[2] for call in native.calls if call[0] == 'write']
+
+    def append(output, data):
+        output.write(data)
+        output.flush()
+
+    owner = monitor.DryMonitor()
+    owner.open(rate, channels, DEVICE)
+    tap = monitor.RecordingMonitorTap(path, rate, channels, total, owner)
+    try:
+        with path.open('w+b') as output:
+            append(output, header(streaming) + frames(0, first))
+            tap.poll()
+            assert len(owner.pending) == 4
+            assert writes() == [frames(first - (4 - i) * block,
+                                       first - (3 - i) * block) for i in range(4)]
+            assert (tap.position, tap.submitted_frames, tap.dropped_frames) == (
+                first, 4 * block, first - 4 * block)
+            # All four native buffers are still owned: new frames must be
+            # dropped from the monitor, not from the source recording.
+            append(output, frames(first, first + second))
+            tap.poll()
+            assert len(writes()) == 4 and len(owner.pending) == 4
+            assert (tap.position, tap.submitted_frames, tap.dropped_frames) == (
+                first + second, 4 * block, first + second - 4 * block)
+            # Release exactly two completed buffers and accept two new blocks.
+            for token in tuple(owner.pending)[:2]:
+                token.header.flags |= 1
+            start = first + second
+            append(output, frames(start, start + third))
+            tap.poll()
+            assert writes()[-2:] == [frames(start, start + block),
+                                     frames(start + block, start + 2 * block)]
+            assert len(writes()) == 6 and len(owner.pending) == 4
+            assert (tap.position, tap.submitted_frames, tap.dropped_frames) == (
+                total - 1, 6 * block, total - 1 - 6 * block)
+            # An incomplete sample frame must not advance any cursor.
+            append(output, frames(total - 1, total)[:-1])
+            tap.poll()
+            assert tap.position == total - 1 and len(writes()) == 6
+            # Finish the last frame and settle the streaming header, after
+            # freeing only one native slot.
+            owner.pending[0].header.flags |= 1
+            append(output, pcm[-1:])
+            output.seek(0)
+            append(output, header(False))
+            tap.poll()
+            assert writes()[-1] == frames(total - 1, total)
+            assert len(writes()) == 7 and len(owner.pending) == 4
+            assert (tap.position, tap.submitted_frames, tap.dropped_frames) == (
+                total, 6 * block + 1, total - 6 * block - 1)
+            tap.poll()
+            assert len(writes()) == 7
+    finally:
+        try:
+            tap.close()
+        finally:
+            owner.close()
+
+    assert owner.backend is None and not owner.pending
+    assert path.read_bytes() == header(False) + pcm
+    assert len([call for call in native.calls if call[0] == 'open']) == 1
+    with wave.open(str(path), 'rb') as reader:
+        assert (reader.getframerate(), reader.getnchannels(), reader.getnframes()) == (
+            rate, channels, total)
+        assert reader.readframes(total) == pcm
