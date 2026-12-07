@@ -452,9 +452,9 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
             # Unknown outer size does not erase a finite data chunk extent.
             _check_riff_wave_data_extent(stream, total if declared is None else declared + 8,
                 'little' if head[:4] == b'RIFF' else 'big', cancelled=cancelled)
-        if (rf64_data_size is not None and (declared is not None
-                or rf64_data_size not in (0, 0xffffffffffffffff))):
-            # A streaming outer extent does not erase a finite ds64 data extent.
+        if rf64_data_size is not None:
+            # Unknown outer and ds64 sizes do not erase a finite 32-bit data
+            # declaration. The bounded walk also preserves unknown data sizes.
             _check_rf64_wave_data_extent(stream, total if declared is None else declared + 8,
                 int.from_bytes(head[16:20], 'little'), rf64_data_size,
                 cancelled=cancelled)
