@@ -412,19 +412,28 @@ def verified_runtime(manifest, *, cancelled=lambda: False, approved_manifest_sha
                 or value['source_lock_sha256'] != LOCK_SHA256 or value['license_accepted'] is not True
                 or value['endpoint'] != _endpoint(value['port'])):
             raise ValueError('The prepared translator manifest differs from this profile.')
-        _rows(value['files'])
+        declared = _rows(value['files'])
         expected = _fixed_files(lock, raw, support)
-        readers = {name: _hold(held, root / name, row, cancelled) for name, row in expected.items()}
+        # A self-edited manifest is not authority for the fixed resources.
+        # Reject cheap inventory failures before reading the multi-GiB model.
+        if any(declared.get(name) != row for name, row in expected.items()):
+            raise ValueError('The manifest cannot authorize changed or extra native/model bytes.')
+        _inventory(root, set(declared) | {MANIFEST}, cancelled)
+        model_name = _relative(lock['assets']['model']['destination'])
+        readers = {name: _hold(held, root / name, row, cancelled)
+                   for name, row in expected.items() if name != model_name}
         protocol = _protocol(support)
         code = _layout(readers[lock['runtime']['destination']], protocol, cancelled=cancelled)
         if set(code) & set(expected):
             raise ValueError('Native execution paths overlap fixed assets.')
         expected.update(code)
-        if value['files'] != expected:
+        if declared != expected:
             raise ValueError('The manifest cannot authorize changed or extra native/model bytes.')
-        _inventory(root, set(expected) | {MANIFEST}, cancelled)
         for name, row in code.items():
             _hold(held, root / name, row, cancelled)
+        # Keep the original full byte check and hold the model until exit.
+        _hold(held, root / model_name, expected[model_name], cancelled)
+        _inventory(root, set(expected) | {MANIFEST}, cancelled)
         primary = None
         try:
             yield root, value, {'family': FAMILY, 'manifest_sha256': manifest_row['sha256'],
