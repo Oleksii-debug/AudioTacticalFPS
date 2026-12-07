@@ -569,6 +569,12 @@ def test_res02_compound_quantity_keeps_neighboring_reviewed_units(locale, source
     'Іван.42@example.org', 'rene\u0301e+42@exemple.fr', 'user42@cafe\u0301.fr',
     'користувач12@xn--e1afmkfd.xn--p1ai', 'test+42@domain.xn--p1ai',
     'name@domain.de\u0301',
+    'mailto:user@example.org?subject=42&body=5',
+    'MAILTO:tag%2B42@example.org?subject=12',
+    'mailto:team@example.org,other@example.org?body=7',
+    'tag%42@example.org', 'sales&support@example.org',
+    'box#42@example.org', 'price$42@example.org',
+    "o'connor@example.org", 'user!test@example.org',
 ])
 @pytest.mark.parametrize('locale,number', [('en-US', 'forty-two'), ('uk-UA', 'сорок два')])
 def test_res02_web_and_unicode_mailbox_spans_are_literal(address, locale, number):
