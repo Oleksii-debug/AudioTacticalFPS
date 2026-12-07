@@ -609,3 +609,27 @@ def test_res02_combining_boundary_preserves_neighboring_number_and_exact_span(lo
     edit = preview.edits[0]
     assert (edit.start, edit.end, edit.before) == (len(source) - 2, len(source), '42')
     assert validate_preview(preview) is preview
+
+
+@pytest.mark.parametrize('marked', [
+    'a\u0301e.g.', 'e.g.\u0301', 'а\u0301і т. д.', 'і т. ін.\u0301',
+    'ا\u0651i.e.', 'i.e.\u1ab0',
+])
+def test_res02_abbreviation_ranges_exclude_combining_boundaries(marked):
+    source = marked + '; e.g.'
+    assert list(module.abbreviation_ranges(source)) == [(len(marked) + 2, len(source))]
+    for locale in ('en-US', 'uk-UA'):
+        preview = prepare_speech(source, spoken(locale, abbreviations=True))
+        assert preview.source == source
+        assert preview.text.startswith(marked + '; ')
+        assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('source', [
+    'e.g.', 'і т. д.', '«і т. ін.»', 'за́мок; e.g.', 'i.e.', 'напр.',
+])
+def test_res02_abbreviation_ranges_keep_plain_boundaries(source):
+    spans = list(module.abbreviation_ranges(source))
+    assert len(spans) == 1
+    start, end = spans[0]
+    assert source[start:end].casefold() in ('e.g.', 'і т. д.', 'і т. ін.', 'i.e.', 'напр.')
