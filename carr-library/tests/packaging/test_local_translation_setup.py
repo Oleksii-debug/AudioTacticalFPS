@@ -90,6 +90,7 @@ class PreparedFixture(unittest.TestCase):
             (self.support / name).write_bytes(raw)
         self.stack.enter_context(patch.object(subject, 'SUPPORT', self.support))
         self.reseal_support()
+        self.context_target = self.add_context_support()
 
     def asset(self, name, destination, raw):
         url = 'https://huggingface.co/fixture/resolve/immutable/' + name
@@ -234,6 +235,59 @@ class PreparedFixture(unittest.TestCase):
         self.assertFalse(self.output.exists())
         self.assertEqual(self.calls, [])
 
+    def test_context_setup_preflight_refuses_missing_or_changed_before_acquisition(self):
+        for name in subject.CODE:
+            path = self.context_target / name
+            raw = path.read_bytes()
+            for mode in ('missing', 'changed'):
+                with self.subTest(name=name, mode=mode):
+                    try:
+                        if mode == 'missing':
+                            path.unlink()
+                        else:
+                            path.write_bytes(b'changed context helper')
+                        with self.assertRaises((ValueError, OSError)):
+                            self.prepare()
+                        self.assertFalse(self.output.exists())
+                        self.assertEqual(self.calls, [])
+                    finally:
+                        path.write_bytes(raw)
+
+    def test_context_change_during_acquisition_prevents_publication(self):
+        original = self.download
+        def mutate(row, destination, cancelled):
+            result = original(row, destination, cancelled)
+            if len(self.calls) == 1:
+                (self.context_target / 'resonance_hymt3_bridge.py').write_bytes(b'changed during acquisition')
+            return result
+        with patch.object(self, 'download', side_effect=mutate):
+            with self.assertRaisesRegex(ValueError, 'context helper changed'):
+                self.prepare()
+        self.assertEqual(len(self.calls), 5)
+        self.assertFalse(self.output.exists())
+        self.assertFalse(list(self.root.glob('.translator-prepare-*')))
+
+    def test_context_start_preflight_refuses_before_runtime_scan(self):
+        self.prepare()
+        for name in subject.CODE:
+            path = self.context_target / name
+            raw = path.read_bytes()
+            for mode in ('missing', 'changed'):
+                with self.subTest(name=name, mode=mode):
+                    try:
+                        if mode == 'missing':
+                            path.unlink()
+                        else:
+                            path.write_bytes(b'changed context helper')
+                        with patch.object(subject, '_windows'), patch.object(
+                                subject, 'verified_runtime',
+                                side_effect=AssertionError('Runtime scan must not start')) as runtime:
+                            with self.assertRaises((ValueError, OSError)):
+                                subject.run(self.manifest())
+                            runtime.assert_not_called()
+                    finally:
+                        path.write_bytes(raw)
+
     def test_archive_traversal_case_alias_and_file_parent_are_refused(self):
         for rows in (
             [('llama-server.exe', b'x'), ('../outside', b'x')],
@@ -322,7 +376,6 @@ class PreparedFixture(unittest.TestCase):
 
     def test_existing_prepared_manifest_starts_exact_context_wire(self):
         self.prepare()
-        self.add_context_support()
         manifest = self.manifest().read_bytes()
         files = {path.relative_to(self.output): path.read_bytes()
                  for path in self.output.rglob('*') if path.is_file()}
@@ -355,7 +408,7 @@ class PreparedFixture(unittest.TestCase):
 
     def test_changed_context_support_refused_before_bridge_execution(self):
         self.prepare()
-        target = self.add_context_support()
+        target = self.context_target
         (target / 'resonance_hymt3_bridge.py').write_bytes(b'raise AssertionError("unapproved code")')
         original = subject._module
         calls = []
