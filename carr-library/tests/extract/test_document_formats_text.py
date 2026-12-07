@@ -574,3 +574,59 @@ def test_mime_preserves_distinct_apostrophe_codepoints(mime_type, body, transfer
     data = (f'Content-Type: {mime_type}; charset=utf-8\r\n'
             f'Content-Transfer-Encoding: {transfer}\r\n\r\n'.encode() + payload)
     _assert_apostrophe_authority(data, '.eml', [1, 1])
+
+
+@pytest.mark.parametrize('encoding,bom', [
+    ('utf-16-le', codecs.BOM_UTF16_LE),
+    ('utf-16-be', codecs.BOM_UTF16_BE),
+    ('utf-32-le', codecs.BOM_UTF32_LE),
+    ('utf-32-be', codecs.BOM_UTF32_BE),
+])
+@pytest.mark.parametrize('newline', [b'\r\n', b'\n'])
+def test_eml_binary_unicode_body_passes_preflight_and_preserves_identity(encoding, bom, newline):
+    from carr_library.extract.document_formats import classify_extended, extract_document
+
+    body = 'Ґрунт, Žilina; п’ять'
+    source = newline.join([
+        ('Content-Type: text/plain; charset=' + encoding).encode('ascii'),
+        b'Content-Transfer-Encoding: binary', b'', b'',
+    ]) + bom + body.encode(encoding)
+    assert classify_extended(source, '.eml') == 'message/rfc822'
+    result = extract_document(source, '.eml')
+    assert result['status'] == 'review_required'
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+    assert result['provenance']['encoding'] == encoding
+    record, = result['records']
+    assert record['raw_text'] == body
+    assert record['logical_locator'] == [1, 1]
+    assert record['text_sha256'] == sha256(body.encode('utf-8')).hexdigest()
+    assert record['physical_index'] is None
+    assert record['printed_label_verified'] is False
+
+
+@pytest.mark.parametrize('source', [
+    b'Subject: bad\x00header\r\n\r\nBody',
+    b'Not a header\r\n\r\nBody: false header',
+    b'Not a header\n\nBody: false header',
+    b'MZ\r\nSubject: Body\r\n\r\nText',
+])
+def test_eml_preflight_rejects_malformed_envelopes(source):
+    from carr_library.extract.document_formats import classify_extended
+
+    with pytest.raises(ValueError):
+        classify_extended(source, '.eml')
+
+
+@pytest.mark.parametrize('charset,body', [
+    ('utf-8', b'Bad\x00body'),
+    ('utf-16-be', codecs.BOM_UTF16_LE + 'Ґрунт'.encode('utf-16-le')),
+    ('utf-32-le', codecs.BOM_UTF32_LE + b'A'),
+])
+def test_eml_binary_preflight_does_not_override_strict_body_validation(charset, body):
+    from carr_library.extract.document_formats import classify_extended, extract_document
+
+    source = (('Content-Type: text/plain; charset=' + charset + '\r\n'
+               'Content-Transfer-Encoding: binary\r\n\r\n').encode('ascii') + body)
+    assert classify_extended(source, '.eml') == 'message/rfc822'
+    with pytest.raises(ValueError):
+        extract_document(source, '.eml')
