@@ -201,3 +201,73 @@ def test_interchange_unknown_edition_does_not_bypass_control_validation(format, 
     row = replace(row, anchor=anchors[0], span=anchors)
     with pytest.raises(ValueError, match=error):
         export_saved('a', 'topic', [row], load, format=format)
+
+
+# Presentation must not confuse invisible metadata with an identified author,
+# title, or volume. Keep the historical values in the reversible CSV fields.
+_VISIBLE_METADATA_CASES = (
+    ('', False), (' ', False), ('\u00a0', False), ('\u200b', False),
+    ('\u0301', False), ('\u2800', False), ('\u3164', False), ('\ufdd0', False),
+    ('Автор', True), ('Prameň', True), ('2', True), ('\u0301A', True),
+)
+
+
+@pytest.mark.parametrize('label,visible', _VISIBLE_METADATA_CASES)
+def test_invisible_metadata_copy_and_reversible_export(label, visible):
+    identity = Identity('a', 'edition-a', 'a' * 64, 'revision-1')
+    locator = Locator('logical_segment', 1)
+    raw = 'Ґрунт та citácia'
+    metadata = Metadata(label, label, volume=label, edition=label)
+    anchor = make_anchor(identity, locator, raw, 0, len(raw), metadata, text_verified=True)
+    row = SavedEvidence('topic', 'evidence-1', anchor, 'separate note')
+
+    def load(source, location):
+        assert (source, location) == (identity, locator)
+        return source, location, raw, True
+
+    location = 'Segment 1 (unpaginated)'
+    copied = (f'{label}, {label}, vol. {label}, edition {label}, {location}' if visible
+              else f'Unknown author, Unknown title, edition unknown, {location}')
+    citation = (f'{label}, {label}, edition {label}, volume {label}, {location}' if visible
+                else f'Unknown author, Unknown title, edition unknown, volume unknown, {location}')
+    assert format_citation(anchor) == copied
+    record, = csv.DictReader(io.StringIO(export_saved('a', 'topic', [row], load, format='csv')))
+    assert json.loads(record['citation_json']) == citation
+    for field in ('author', 'title', 'edition', 'volume'):
+        assert json.loads(record[field + '_json']) == label
+    assert json.loads(record['quotation_json']) == raw
+    assert json.loads(record['research_note_json']) == 'separate note'
+    assert json.loads(record['revision_id_json']) == identity.revision
+    for fmt in ('text', 'markdown'):
+        data = export_saved('a', 'topic', [row], load, format=fmt)
+        assert json.dumps(citation, ensure_ascii=False) in data
+    assert anchor.metadata == metadata and anchor.quote == raw
+
+
+@pytest.mark.parametrize('label,visible', _VISIBLE_METADATA_CASES)
+@pytest.mark.parametrize('fmt', ['html', 'docx'])
+def test_dossier_bibliography_discloses_invisible_metadata(label, visible, fmt):
+    identity = Identity('a', 'edition-a', 'a' * 64, 'revision-1')
+    locator = Locator('logical_segment', 1)
+    raw = 'Ґрунт та citácia'
+    metadata = Metadata(label, label, volume=label, edition=label)
+    anchor = make_anchor(identity, locator, raw, 0, len(raw), metadata, text_verified=True)
+    row = SavedEvidence('topic', 'evidence-1', anchor, 'separate note')
+
+    def load(source, location):
+        assert (source, location) == (identity, locator)
+        return source, location, raw, True
+
+    data = export_saved('a', 'topic', [row], load, format=fmt)
+    expected = (f'{label}. {label}. Edition {label}; volume {label}.' if visible
+                else 'Author unknown. Title unknown. Edition unknown; volume unknown.')
+    if fmt == 'docx':
+        from docx import Document
+        paragraphs = [p.text for p in Document(io.BytesIO(data)).paragraphs]
+        assert expected in paragraphs
+        assert raw in paragraphs and 'separate note' in paragraphs
+    else:
+        from html import escape
+        assert '<p class="paragraph">' + escape(expected) + '</p>' in data
+        assert raw in data and 'separate note' in data
+    assert anchor.metadata == metadata and anchor.quote == raw
