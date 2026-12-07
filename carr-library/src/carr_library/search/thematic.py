@@ -119,19 +119,23 @@ def _diverse_ranked(ranked, identity, check=lambda: None):
     return first + second + rest
 
 
-def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambda: False):
+def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambda: False,
+           question_fallback=False):
     """Rank active, authorized source spans supplied by the caller.
 
     The caller must resolve active revisions and collection/topic memberships
     in storage before invoking this adapter. Mixed workspace input fails closed.
     Scores are scope-local; the temporary FTS5 table is discarded after use.
     Returns exact code-point spans, never transformed snippets or page labels.
+    An explicitly enabled natural-question fallback uses the same admitted
+    index only after the strict thematic query has no matches.
     Cancellation is cooperative; a blocking caller iterator or native operation
     may exceed the deadline, but a stopped search never returns partial results.
     """
     if (not _source_id(workspace) or type(limit) is not int
             or not 1 <= limit <= 100 or type(timeout) not in (int, float)
-            or not 0 < timeout <= 60 or not callable(cancelled)):
+            or not 0 < timeout <= 60 or not callable(cancelled)
+            or type(question_fallback) is not bool):
         raise ValueError("explicit workspace and bounded search budget required")
     deadline = monotonic() + timeout
     latched = False
@@ -213,8 +217,21 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
         check()
         # Native SQLite BM25: lower is better. All concepts must occur in the
         # same contiguous span, with OR only for controlled spelling variants.
-        ranked = db.execute("SELECT rowid,bm25(scoped) FROM scoped WHERE scoped MATCH ? ORDER BY 2,rowid", (match,)).fetchall()
+        rank_sql = "SELECT rowid,bm25(scoped) FROM scoped WHERE scoped MATCH ? ORDER BY 2,rowid"
+        ranked = db.execute(rank_sql, (match,)).fetchall()
         check()
+        reason = "lexical BM25 with controlled variants; not semantic verification"
+        partial_match = False
+        if not ranked and question_fallback:
+            from .question_terms import QUESTION_FALLBACK_REASON, question_match
+            alternative = question_match(query, _groups, _quote)
+            if alternative is not None:
+                groups, match = alternative
+                check()
+                ranked = db.execute(rank_sql, (match,)).fetchall()
+                check()
+                reason = QUESTION_FALLBACK_REASON
+                partial_match = True
         ranked.sort(key=lambda r: (r[1], refs[r[0]-1].edition_id, refs[r[0]-1].revision_id, refs[r[0]-1].passage_id))
         def identity(pair):
             p = refs[pair[0]-1]
@@ -232,7 +249,9 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
                 "physical_index": p.physical_index, "start": p.start, "end": p.end,
                 "page_sha256": p.page_sha256, "raw_quote": p.raw_page[p.start:p.end],
                 "score": -rank, "matched_terms": matched,
-                "reason": "lexical BM25 with controlled variants; not semantic verification"})
+                "reason": reason})
+            if partial_match:
+                result[-1]["question_fallback"] = True
             if p.physical_index is None:
                 result[-1].update(locator_kind="logical_segment", segment_index=p.segment_index)
         check()
@@ -359,7 +378,8 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
     source = passages()
     primary = None
     try:
-        hits = search(workspace, source, query, limit=limit, timeout=timeout, cancelled=stopped)
+        hits = search(workspace, source, query, limit=limit, timeout=timeout, cancelled=stopped,
+                      question_fallback=True)
     except BaseException as exc:
         primary = exc
         # Do not call the cancellation callback again after a source failure.
