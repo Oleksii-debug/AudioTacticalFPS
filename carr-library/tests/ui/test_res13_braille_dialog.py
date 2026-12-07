@@ -27,16 +27,19 @@ def route(monkeypatch, tmp_path):
         def __init__(self, parent, title, **kwargs):
             self.stage = 'source' if kwargs['style'] & wx.FD_OPEN else 'target'
             calls.append((self.stage, title, kwargs))
+            state.mutate(self.stage + '-create')
 
         def ShowModal(self):
             state.mutate(self.stage)
             return 0 if state.stop == self.stage else wx.ID_OK
 
         def GetPath(self):
+            state.mutate(self.stage + '-path')
             return str(source if self.stage == 'source' else target)
 
         def Destroy(self):
             calls.append(('destroy', self.stage))
+            state.mutate(self.stage + '-destroy')
 
     class NativeDialogs:
         def choose(self, parent, title, label, choices):
@@ -154,3 +157,59 @@ def test_worker_cancellation_checks_close_and_root_change(route):
     route.frame._closing = False
     route.original.root = route.original.root / 'changed'
     assert cancelled()
+
+
+
+_MODAL_BOUNDARIES = [
+    'source-create', 'source', 'source-path', 'source-destroy', 'table',
+    'target-create', 'target', 'target-path', 'target-destroy', 'approve',
+]
+
+
+@pytest.mark.parametrize('stage', _MODAL_BOUNDARIES)
+def test_reentrant_menu_event_does_not_open_another_export(route, stage):
+    entered = False
+
+    def mutate(current):
+        nonlocal entered
+        if current == stage and not entered:
+            entered = True
+            document_conversion.export_braille(route.frame)
+
+    route.state.mutate = mutate
+    document_conversion.export_braille(route.frame)
+    assert entered
+    for kind in ('source', 'table', 'target', 'approve', 'job'):
+        assert sum(c[0] == kind for c in route.calls) == 1
+
+
+@pytest.mark.parametrize('stage', _MODAL_BOUNDARIES)
+@pytest.mark.parametrize('language', ['uk', 'en'])
+def test_native_failure_is_reported_and_next_export_can_start(route, stage, language):
+    route.frame.ui_language = language
+
+    def mutate(current):
+        if current == stage:
+            raise RuntimeError('synthetic native failure')
+
+    route.state.mutate = mutate
+    document_conversion.export_braille(route.frame)
+    assert not any(c[0] == 'job' for c in route.calls)
+    prefix = 'Не вдалося розпочати' if language == 'uk' else 'Braille export could not start'
+    assert any(c[0] == 'report' and c[1].startswith(prefix)
+               and 'synthetic native failure' in c[1] for c in route.calls)
+    route.state.mutate = lambda current: None
+    document_conversion.export_braille(route.frame)
+    assert sum(c[0] == 'job' for c in route.calls) == 1
+
+
+@pytest.mark.parametrize('stage', ['source', 'table', 'target', 'approve'])
+def test_decline_releases_modal_guard_for_next_export(route, stage):
+    route.state.stop = stage
+    route.state.approve = stage != 'approve'
+    document_conversion.export_braille(route.frame)
+    assert not any(c[0] == 'job' for c in route.calls)
+    route.state.stop = None
+    route.state.approve = True
+    document_conversion.export_braille(route.frame)
+    assert sum(c[0] == 'job' for c in route.calls) == 1
