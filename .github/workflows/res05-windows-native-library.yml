@@ -1,7 +1,7 @@
 name: RES-05 native Windows FluidSynth library qualification
 on:
   push:
-    branches: ['resonance/res05-native-windows-extraction-db6a015', 'resonance/res05-native-direction-validator-402ec4f']
+    branches: ['resonance/res05-native-windows-extraction-db6a015', 'resonance/res05-native-direction-validator-402ec4f', 'res05/plan3-windows-native-daf8900']
   workflow_dispatch:
 permissions:
   contents: read
@@ -133,7 +133,9 @@ jobs:
             "$($module)::test_real_mixed_scene_with_retained_clips_and_master[library-mp3-48000]",
             "$($module)::test_real_mixed_scene_with_retained_clips_and_master[library-wav-44100]",
             "$($module)::test_real_music_direction_matrix",
-            "$($module)::test_real_music_direction_seed_and_instrument_scope"
+            "$($module)::test_real_music_direction_seed_and_instrument_scope",
+            "$($module)::test_res05_real_fluidsynth_manual_resume_credit[library]",
+            "$($module)::test_res05_real_fluidsynth_credited_chunk_and_asset_refusal[library]"
           )
           try {
             foreach ($program in $programs) {
@@ -149,7 +151,7 @@ jobs:
             & $python -B -m pytest -q -ra -s --import-mode=importlib --basetemp=$unicode --junitxml=res05-windows-native-results/unicode.xml $nodes[0] 2>&1 | Tee-Object res05-windows-native-results/unicode.txt
             $unicodeResult = $LASTEXITCODE
             if ($result -ne 0 -or $unicodeResult -ne 0) { throw "Native failures: $result / $unicodeResult" }
-            & $python -c "import xml.etree.ElementTree as E; from pathlib import Path; files=Path('res05-windows-native-results'); suites=[(files/'native.xml',30),(files/'unicode.xml',1)]; assert all(len(cases:=(root:=E.parse(p)).findall('.//testcase'))==n and len({(c.get('classname'),c.get('name')) for c in cases})==n and all(c.get('classname') and c.get('name') for c in cases) and not any(root.findall('.//'+tag) for tag in ('failure','error','skipped')) for p,n in suites)"
+            & $python -c "import xml.etree.ElementTree as E; from pathlib import Path; files=Path('res05-windows-native-results'); suites=[(files/'native.xml',32),(files/'unicode.xml',1)]; assert all(len(cases:=(root:=E.parse(p)).findall('.//testcase'))==n and len({(c.get('classname'),c.get('name')) for c in cases})==n and all(c.get('classname') and c.get('name') for c in cases) and not any(root.findall('.//'+tag) for tag in ('failure','error','skipped')) for p,n in suites)"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {
             Get-NetFirewallRule -Group $group -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
