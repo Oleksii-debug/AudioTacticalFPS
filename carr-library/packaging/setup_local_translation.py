@@ -447,6 +447,8 @@ def prepare(output, *, port=DEFAULT_PORT, assets=None, cancelled=lambda: False):
     _windows()
     lock, raw, support = inputs()
     _qualified(lock)  # No directory or acquisition before the reviewed profile admission.
+    _cancel(cancelled)
+    context_inputs()  # Start requires the reviewed wire; refuse unusable preparation.
     port = _port(port)
     output = _external(output, new=True)
     if assets is not None:
@@ -492,6 +494,8 @@ def prepare(output, *, port=DEFAULT_PORT, assets=None, cancelled=lambda: False):
         with verified_runtime(stage / MANIFEST, cancelled=cancelled):
             pass
         _cancel(cancelled)
+        context_inputs()  # Recheck after potentially lengthy acquisition.
+        _cancel(cancelled)
         publish_directory_no_replace(stage, output)
     return {'status': 'PREPARED', 'manifest': str(output / MANIFEST),
             'endpoint': _endpoint(port), 'family': FAMILY, 'registered': False}
@@ -501,9 +505,10 @@ def run(manifest, *, cancelled=lambda: False, on_ready=lambda info: None):
     _windows()
     lock, raw, support = inputs()
     _qualified(lock)
+    _cancel(cancelled)
+    context = context_inputs()  # Reject bad helpers before hashing the large runtime.
     with verified_runtime(manifest, cancelled=cancelled) as (root, value, identity):
         _cancel(cancelled)
-        context = context_inputs()
         protocol = _protocol(context)
         bridge = _module('resonance_hymt3_bridge', context['resonance_hymt3_bridge.py'])
         identity = {**identity, 'wire_revision': 'explicit-context/1',
