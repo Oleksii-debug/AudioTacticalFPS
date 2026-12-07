@@ -1,0 +1,83 @@
+name: RES-11 grouped edition source qualification
+'on':
+  push:
+    branches:
+      - resonance/res11-grouped-source-4521981
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_SOURCE: 452198150674f62601177ca846909c77551b20a0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 452198150674f62601177ca846909c77551b20a0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install only declared test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res11-source-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git rev-parse HEAD | tee res11-source-results/tested-commit.txt
+          python - <<'PY'
+          import importlib.metadata as metadata, pathlib, subprocess, sys, tomllib
+          p = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *p['dependencies'], *p['optional-dependencies']['test']])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--only-binary=:all:', '--no-deps', '--require-hashes', '-r', 'packaging/trusted-client.lock'])
+          try:
+              metadata.distribution(p['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application must remain uninstalled.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res11-source-results/dependencies.json
+      - name: Source qualification with exact grouped evaluation and citation contracts
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/search/test_retrieval_evaluation.py \
+            tests/search/test_res11_evaluation_input_integrity.py \
+            tests/search/test_res11_exact_edition.py \
+            tests/search/test_res11_source_evidence_admission.py \
+            tests/search/test_thematic_hybrid_fusion.py \
+            tests/research/test_academic_editions.py \
+            tests/research/test_academic_library.py \
+            tests/e2e/test_academic_workflow.py \
+            2>&1 | tee res11-source-results/source-tests.log
+      - name: Verify unchanged tracked source
+        if: always()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git diff --exit-code HEAD -- src bootstrap scripts tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res11-grouped-source-${{ matrix.os }}
+          path: carr-library/res11-source-results/
+          if-no-files-found: error
+          retention-days: 7
