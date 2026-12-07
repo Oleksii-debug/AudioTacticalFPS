@@ -196,3 +196,45 @@ def test_success_status_is_localized_without_granting_approval():
     assert dialog.template_result is None
     assert not dialog.template_controls['buttons']['save'].enabled
     assert not dialog.template_controls['buttons']['update'].enabled
+
+
+@pytest.mark.parametrize('english,ukrainian', [
+    ("Invalid workflow name.", "Некоректна назва робочого процесу."),
+    ("Invalid workflow summary.", "Некоректний опис робочого процесу."),
+    ("A workflow name cannot contain control characters.", "Назва робочого процесу не може містити керівних символів."),
+    ("A workflow draft needs its schema, summary and 1 to 128 typed steps.", "Чернетка робочого процесу має містити схему, опис і від 1 до 128 типізованих кроків."),
+    ("A workflow step needs only its allowed tool and arguments.", "Крок робочого процесу має містити лише дозволений інструмент та його аргументи."),
+    ("The workflow draft exceeds its 8 MiB record budget.", "Розмір чернетки робочого процесу перевищує 8 МіБ."),
+    ("The workflow template exceeds its 8 MiB record budget.", "Розмір шаблону робочого процесу перевищує 8 МіБ."),
+    ("Choose a supported saved assistant plan.", "Виберіть підтримуваний збережений план асистента."),
+    ("Unsupported workflow template fields or schema.", "Непідтримувані поля або схема шаблону робочого процесу."),
+    ("The selected workflow batch exceeds 128 steps.", "Вибраний пакет робочих процесів перевищує 128 кроків."),
+    ("Workflow templates exceed 256 records or 64 MiB.", "Шаблони робочих процесів перевищують обмеження у 256 записів або 64 МіБ."),
+    ("The workflow library changed. Open its current templates again.", "Бібліотека робочих процесів змінилася. Відкрийте її поточні шаблони повторно."),
+    ("This workflow changed after review. Reload it before saving.", "Робочий процес змінився після перегляду. Завантажте його повторно перед збереженням."),
+    ("Choose a distinct name for this workflow template.", "Виберіть унікальну назву для цього шаблону робочого процесу."),
+    ("This workflow changed after review. Reload it before removal.", "Робочий процес змінився після перегляду. Завантажте його повторно перед видаленням."),
+    ("This workflow changed after review. Reload it before export.", "Робочий процес змінився після перегляду. Завантажте його повторно перед експортом."),
+    ("Workflow settings operation cancelled.", "Операцію з налаштуваннями робочого процесу скасовано."),
+    ("Workflow save is present, but durability is unconfirmed. Reload the saved templates before another change.", "Збережений робочий процес наявний, але надійність запису не підтверджено. Завантажте збережені шаблони повторно перед наступною зміною."),
+    ("Workflow removal is present, but durability is unconfirmed. Reload the saved templates before another change.", "Видалення робочого процесу відбулося, але надійність запису не підтверджено. Завантажте збережені шаблони повторно перед наступною зміною."),
+])
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_workflow_domain_error_reaches_localized_status(english, ukrainian, language):
+    dialog, _, queue, owner = open_dialog(language, error=ValueError(english))
+    controls = dialog.template_controls
+    assert controls['status'].value == (ukrainian if language == 'uk' else english)
+    assert controls['rows'].enabled and controls['buttons']['close'].enabled
+    assert dialog.template_result is None and not queue.pending
+    assert owner.ui_language == language
+
+
+@pytest.mark.parametrize('operation', ['save', 'removal'])
+def test_uncertain_durability_preserves_warning_and_requires_reload(operation):
+    from carr_library.assistant.templates import TemplateChangeCommittedError
+    error = TemplateChangeCommittedError(operation, object())
+    dialog, _, _, _ = open_dialog('uk', error=error)
+    message = dialog.template_controls['status'].value
+    assert 'надійність запису не підтверджено' in message
+    assert 'повторно перед наступною зміною' in message
+    assert error.durability_confirmed is False and dialog.template_result is None
