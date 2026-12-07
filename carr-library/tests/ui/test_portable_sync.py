@@ -1057,3 +1057,87 @@ def test_native_task_dialog_requires_unique_visible_directui_pane(
         confirmation.reply(99, 'Synthetic confirmation', accept=True)
     confirmation.api.PostMessageW.assert_not_called()
     constructor.assert_not_called()
+
+
+@pytest.mark.parametrize('running', [False, True])
+def test_native_outer_pump_settles_returned_modal_without_timer(
+        confirmation_probe, monkeypatch, running):
+    from types import SimpleNamespace
+    windows, _, _ = _native_confirmation_tree(
+        confirmation_probe, monkeypatch, task_dialog=True)
+    owner = Mock(return_value=99)
+    responses = [('Synthetic confirmation', None)]
+    controller = SimpleNamespace(running=running)
+    assert not windows.reply(owner(), responses[0][0], accept=True)
+    windows.api.IsWindow.return_value = False
+    # The modal handler returned; the scheduled wx timer has not run again.
+    assert confirmation_probe.native_job_settled(
+        controller, windows, owner, responses) is (not running)
+    assert windows.pending is None and responses == []
+    controller.running = False
+    assert confirmation_probe.native_job_settled(controller, windows, owner, responses)
+    windows.api.PostMessageW.assert_called_once_with(101, 0x0466, 6, 0)
+
+
+def test_native_outer_pump_waits_for_actual_owned_confirmation_close(
+        confirmation_probe, monkeypatch):
+    from types import SimpleNamespace
+    windows, _, _ = _native_confirmation_tree(
+        confirmation_probe, monkeypatch, task_dialog=True)
+    responses = [('Synthetic confirmation', None)]
+    owner = Mock(return_value=99)
+    controller = SimpleNamespace(running=False)
+    assert not windows.reply(owner(), responses[0][0], accept=True)
+    assert not confirmation_probe.native_job_settled(controller, windows, owner, responses)
+    assert windows.pending is not None and len(responses) == 1
+    windows.api.IsWindow.return_value = False
+    assert confirmation_probe.native_job_settled(controller, windows, owner, responses)
+    windows.api.PostMessageW.assert_called_once()
+
+
+@pytest.mark.parametrize('responses', [[], [('Other confirmation', None)]])
+def test_native_outer_pump_rejects_missing_or_mismatched_response(
+        confirmation_probe, monkeypatch, responses):
+    from types import SimpleNamespace
+    windows, _, _ = _native_confirmation_tree(
+        confirmation_probe, monkeypatch, task_dialog=True)
+    owner = Mock(return_value=99)
+    assert not windows.reply(owner(), 'Synthetic confirmation', accept=True)
+    before = list(responses)
+    with pytest.raises(AssertionError, match='no pending response|different owned confirmation'):
+        confirmation_probe.native_job_settled(
+            SimpleNamespace(running=False), windows, owner, responses)
+    assert responses == before and windows.pending is not None
+    windows.api.PostMessageW.assert_called_once()
+
+
+@pytest.mark.parametrize('native_windows', [False, True])
+def test_native_outer_pump_never_passes_unanswered_modal_or_reposts(
+        confirmation_probe, native_windows):
+    from types import SimpleNamespace
+    windows = SimpleNamespace(pending=None, reply=Mock()) if native_windows else None
+    owner = Mock()
+    responses = [('Snapshot password', 'synthetic')]
+    controller = SimpleNamespace(running=False)
+    assert not confirmation_probe.native_job_settled(controller, windows, owner, responses)
+    responses.clear()
+    assert confirmation_probe.native_job_settled(controller, windows, owner, responses)
+    owner.assert_not_called()
+    if windows is not None:
+        windows.reply.assert_not_called()
+
+
+def test_native_outer_pump_retains_unanswered_successor(
+        confirmation_probe, monkeypatch):
+    from types import SimpleNamespace
+    windows, _, _ = _native_confirmation_tree(
+        confirmation_probe, monkeypatch, task_dialog=True)
+    owner = Mock(return_value=99)
+    responses = [('Synthetic confirmation', None), ('Snapshot password', 'synthetic')]
+    assert not windows.reply(owner(), responses[0][0], accept=True)
+    windows.api.IsWindow.return_value = False
+    assert not confirmation_probe.native_job_settled(
+        SimpleNamespace(running=False), windows, owner, responses)
+    assert windows.pending is None
+    assert responses == [('Snapshot password', 'synthetic')]
+    windows.api.PostMessageW.assert_called_once()
