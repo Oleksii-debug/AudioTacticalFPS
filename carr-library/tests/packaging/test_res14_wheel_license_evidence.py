@@ -1597,3 +1597,92 @@ def test_audit_binds_final_check_to_original_wheel_size_and_digest(fixture, monk
     monkeypatch.setattr(audit, "_verify_selected_wheel", spy)
     audit.audit(lock, sbom, wheels)
     assert checks == [(wheel, len(data), sha256(data).hexdigest())]
+
+
+@pytest.mark.parametrize("length", [0, 1, 7, 8])
+def test_res14_wheel_snapshot_byte_budget(tmp_path, monkeypatch, length):
+    monkeypatch.setattr(audit, "MAX_AUDIT_WHEEL_BYTES", 7)
+    wheel = tmp_path / "input.whl"
+    snapshot = tmp_path / "snapshot.whl"
+    raw = b"x" * length
+    wheel.write_bytes(raw)
+    if 0 < length <= 7:
+        assert audit._copy_wheel_snapshot(wheel, snapshot) == (sha256(raw).hexdigest(), length)
+        assert snapshot.read_bytes() == raw
+    else:
+        with pytest.raises(ValueError, match="audit byte budget"):
+            audit._copy_wheel_snapshot(wheel, snapshot)
+        assert not snapshot.exists()
+    assert wheel.read_bytes() == raw
+
+
+@pytest.mark.parametrize("final", [False, True])
+@pytest.mark.parametrize("count", [1, 2, 3])
+def test_res14_wheelhouse_enumeration_is_bounded(tmp_path, monkeypatch, final, count):
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+    calls = []
+
+    @contextmanager
+    def scandir(path):
+        assert path == tmp_path
+        def entries():
+            for n in range(count):
+                calls.append(n)
+                yield SimpleNamespace(path=str(tmp_path / str(n)))
+            if count > 2:
+                pytest.fail("unbounded directory enumeration")
+        yield entries()
+
+    monkeypatch.setattr(audit.os, "scandir", scandir)
+    if count == 2:
+        assert audit._wheelhouse_entries(tmp_path, 2, final=final) == [
+            tmp_path / "0", tmp_path / "1"]
+    else:
+        message = "changed during the evidence audit" if final else "inventory is incomplete or excessive"
+        with pytest.raises(ValueError, match=message):
+            audit._wheelhouse_entries(tmp_path, 2, final=final)
+    assert len(calls) == count
+
+
+@pytest.mark.parametrize("maximum", [1, 2, 3])
+def test_res14_notice_scan_bounds_all_archive_members(fixture, monkeypatch, maximum):
+    from email.parser import BytesParser
+    _, _, _, wheel = fixture
+    monkeypatch.setattr(audit, "MAX_AUDIT_WHEEL_MEMBERS", maximum)
+    if maximum == 1:
+        with pytest.raises(ValueError, match="archive-member budget"):
+            audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+    else:
+        _, _, rows = audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+        assert len(rows) == 1
+
+
+@pytest.mark.parametrize("length", [0, 7, 8])
+def test_res14_final_wheel_check_byte_budget(tmp_path, monkeypatch, length):
+    monkeypatch.setattr(audit, "MAX_AUDIT_WHEEL_BYTES", 7)
+    wheel = tmp_path / "input.whl"
+    raw = b"x" * length
+    wheel.write_bytes(raw)
+    if length == 7:
+        audit._verify_selected_wheel(wheel, length, sha256(raw).hexdigest())
+    else:
+        with pytest.raises(ValueError, match="audit byte budget"):
+            audit._verify_selected_wheel(wheel, length, sha256(raw).hexdigest())
+
+
+@pytest.mark.parametrize("mutation", ["extra", "rename"])
+def test_res14_final_wheelhouse_inventory_mutation(fixture, monkeypatch, mutation):
+    lock, sbom, wheels, wheel = fixture
+    original = audit._verify_selected_wheel
+
+    def mutate(*args):
+        original(*args)
+        if mutation == "extra":
+            (wheels / "extra.txt").write_bytes(b"synthetic")
+        else:
+            wheel.rename(wheels / "other-1.0-py3-none-any.whl")
+
+    monkeypatch.setattr(audit, "_verify_selected_wheel", mutate)
+    with pytest.raises(ValueError, match="changed during the evidence audit"):
+        audit.audit(lock, sbom, wheels)
