@@ -426,3 +426,39 @@ The replay records raw bytes per sample and requires both observed metering
 and actual attenuation at gain 0.8. Corrected real inference remains NOT_RUN
 until the exact candidate CI result arrives. No listening, final mix,
 Windows NVDA or redistribution acceptance is implied.
+
+
+## Neural assembled-output headroom (candidate, 2026-12-07)
+
+A true-peak-safe chunk does not imply a true-peak-safe concatenation. A
+synthetic FFmpeg 7.1.5 component reproduction of the existing
+`_assemble_music_chunks` stream-copy chain at 24, 44.1, 48 and 96 kHz used
+two individually safe PCM16 parts (approximately -1.68 dBTP) with an
+opposite-phase join. All 12 overloaded join cases measured +0.36 to +0.43
+dBTP after concatenation despite zero PCM rails. Uniform gain on the
+assembled PCM brought all 12 to -1.2 dBTP without changing frame counts
+or the source part hashes. 12 quiet/silent/same-phase controls required
+no correction. This is a standalone DSP reproduction, not model
+inference or listening acceptance.
+
+The candidate reuses the established true-peak meter after neural
+multi-chunk assembly and optional whole-cue fades. Only if the measured
+ceiling is exceeded does it stage a second PCM16/RF64 WAV, applying one
+constant reduction across the entire cue. It verifies the resulting
+true peak (at most -1 dBTP), exact geometry, source/temporary identity,
+disk capacity and cancellation before replacing the unpublished
+assembly. Accepted chunk bytes, continuation parent receipts and
+checkpoint settings are not changed. The new staging name is reserved.
+An actual correction is recorded as `assembly_peak_guard` in the
+output provenance. A previously retained incompatible output receipt
+fails closed rather than being silently overwritten; it requires a
+new output name. Source-based production cache identities already
+include the composer implementation digest.
+
+The exact-source regression includes the 12 overloaded joins, three
+safe controls, disk refusal, cancellation, and synthetic render/resume
+for both neural engines. The new source regression is pending until CI
+actually executes it. This addresses headroom only: it is not a
+crossfade or proof of click-free, musical, or semantic continuity.
+Single-window neural inference, the final multitrack mix, native
+Windows inference, human listening and NVDA are separate gates.
