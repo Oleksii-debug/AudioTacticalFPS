@@ -55,6 +55,43 @@ CHAPTERS = (
         'Дякуємо за подорож. Нехай ця книжка знайде свого нового слухача.',
     )),
 )
+# A second material group exercises longer checkpoint reuse, without repeating
+# any dialogue from the original four-chapter fixture.
+EXTENDED_CHAPTERS = (
+    ('Радіостудія', (
+        'Чи чути мене в навушниках, коли я говорю звичайним голосом?',
+        'Сьогодні ми записуємо радіопередачу про роботу міської обсерваторії.',
+        'Мікрофон готовий. Рівень сигналу стабільний. Починаємо запис.',
+        'Який чудовий краєвид відкривається з даху обсерваторії!',
+        'Авжеж, зорі напевно спеціально чекали на нашого ведучого.',
+        'Після короткого вступу ми запросимо до розмови чергового астронома.',
+    )),
+    ('Розмова про зорі', (
+        'Чому деякі зорі здаються яскравішими за інші на нічному небі?',
+        'Видима яскравість залежить від властивостей зорі та відстані до неї.',
+        'Запитання записано. Відповідь є. Наступний фрагмент готовий.',
+        'Подумати тільки, яке довге минуле приховане у світлі далеких зір!',
+        'Звичайно, було б дуже зручно вимкнути хмари однією кнопкою.',
+        'Записана розмова залишиться доступною для тих, хто пропустив ефір.',
+    )),
+    ('Відкрита лекція', (
+        'Як пояснити слухачеві рух планет без малюнків і складних схем?',
+        'Можна описати напрямок руху словами та порівняти тривалість обертання.',
+        'Приклад підготовлено. Терміни перевірено. Переходимо до пояснення.',
+        'Ось тепер навіть складна схема стала зрозумілою без зображення!',
+        'Так, звісно, усі небесні тіла чемно рухаються за нашим розкладом.',
+        'Наприкінці лекції залишимо час для запитань і короткого підсумку.',
+    )),
+    ('Архів передачі', (
+        'Де слухач зможе знайти окрему частину цієї передачі наступного тижня?',
+        'Ми підготуємо розділи, текстову розшифровку та повний звуковий запис.',
+        'Назви звірено. Доріжки збережено. Архів можна перевіряти.',
+        'Нарешті всі випуски матимуть власні назви й точні часові позначки!',
+        'Яка дрібниця, перевірити кілька десятків реплік перед публікацією.',
+        'На цьому завершимо ефір і збережемо матеріали для наступної програми.',
+    )),
+)
+
 EDIT_INDEX = 8
 EDITED = 'Дата зазначена. Назва міста є. Оригінал надійно збережено.'
 STRESS_INDEX = 0
@@ -66,14 +103,23 @@ def main():
     parser.add_argument('--ffmpeg', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--kernel-offline', action='store_true')
+    parser.add_argument('--fixture', choices=('historical', 'extended'),
+                        default='extended', help='historical: 4 chapters; extended: 8 chapters')
     args = parser.parse_args()
+    chapters = CHAPTERS if args.fixture == 'historical' else CHAPTERS + EXTENDED_CHAPTERS
+    fixture_lines = [line for _, lines in chapters for line in lines]
+    assert all(len(lines) == len(PROFILES) for _, lines in chapters)
+    assert len({title for title, _ in chapters}) == len(chapters)
+    assert len(set(fixture_lines)) == len(fixture_lines)
+    assert all(line.strip() and '\n' not in line for line in fixture_lines)
     args.ffmpeg = args.ffmpeg.resolve(strict=True)
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
     report = {'status': 'RUNNING', 'phases': [], 'human_listening': 'NOT_RUN',
               'physical_microphone': 'NOT_RUN', 'NVDA': 'NOT_RUN',
               'voice_cloning': 'NOT_RUN', 'installed_application': 'NOT_RUN',
-              'kernel_offline': False}
+              'kernel_offline': False, 'fixture': args.fixture,
+              'planned_chapters': len(chapters), 'planned_lines': len(fixture_lines)}
     started = time.monotonic()
     registry = None
 
@@ -143,7 +189,7 @@ def main():
                 f'[role Lada voice={voices[0].id} language=uk-UA pan=left]',
                 f'[role Mykyta voice={voices[1].id} language=uk-UA pan=right]',
                 '[master mix=.5]', '[master-effect limiter ceiling_db=-1]']
-        for chapter_index, (title, lines) in enumerate(CHAPTERS):
+        for chapter_index, (title, lines) in enumerate(chapters):
             rows.append('# ' + title)
             if chapter_index == 0:
                 rows.append('[music mood=calm tempo=90 gain=0.03 seed=19]')
@@ -208,8 +254,8 @@ def main():
             timeline = json.loads((folder / 'timeline.json').read_text(encoding='utf-8'))
             master = wav_info(folder / 'master.wav')
             assert (master.rate, master.channels, master.frames) == (RATE, 2, result['frames'])
-            assert len(timeline['chapters']) == len(CHAPTERS)
-            assert [chapter['title'] for chapter in timeline['chapters']] == [item[0] for item in CHAPTERS]
+            assert len(timeline['chapters']) == len(chapters)
+            assert [chapter['title'] for chapter in timeline['chapters']] == [item[0] for item in chapters]
             verify_chapter_pcm(folder, timeline['chapters'], RATE)
             verify_caption_identity(timeline['lines'], expected, roles)
             verify_line_timing(timeline)
@@ -239,7 +285,8 @@ def main():
         assert len(registry.calls) - prep_calls == len(expected)
         phase('resume_real_episode', new_synthesis_calls=len(expected) - first_calls,
               avoided_calls=first_calls, frames=result['frames'], seconds=result['frames'] / RATE)
-        assert result['frames'] >= 60 * RATE, 'Expected a full multi-minute authored episode, not a short probe'
+        minimum_seconds = 180 if args.fixture == 'extended' else 60
+        assert result['frames'] >= minimum_seconds * RATE, 'Expected a full authored episode, not a short probe'
 
         def changed_only(a, b):
             a, b = line_events(a), line_events(b)
@@ -330,7 +377,7 @@ def main():
         phase('independent_restore_without_resynthesis', new_synthesis_calls=0,
               files=restored['files'], bytes=restored['bytes'])
         report.update(status='PASS', frames=final['frames'], sample_rate=RATE,
-                      duration_seconds=final['frames'] / RATE, chapters=len(CHAPTERS),
+                      duration_seconds=final['frames'] / RATE, chapters=len(chapters),
                       lines=len(expected), render_synthesis_calls=len(expected) + 1,
                       public_asset_synthesis_calls=prep_calls,
                       delivery_sha256={p.name: sha(p) for p in sorted(delivery.iterdir())})
