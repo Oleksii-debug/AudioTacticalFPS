@@ -949,34 +949,99 @@ print(json.dumps({'engine': 'fluidsynth', 'runtime_version': version}))
 '''
 
 
-def _guard_float_music_filters(raw, filters, *, frame_count, sample_rate, ffmpeg, cancelled):
-    """Meter the selected float window and apply attenuation before PCM quantization."""
+def _measure_music_true_peak(raw, filters, *, frame_count, sample_rate, ffmpeg,
+                             cancelled, timeout):
+    """Meter the exact selected mono window without publishing an intermediate."""
     from .jobs import file_identity
     from .loudness_measurement import parse_loudnorm_input
     identity = file_identity(regular_file(raw))
-    # Measure the exact selected mono window after resampling and source
-    # gain, but before integer quantization. No intermediate PCM file or
-    # additional disk reservation is needed. A one-second measurement
-    # floor avoids a false -inf report for a very short nonzero cue.
-    filters = ('aformat=sample_fmts=dbl,' + filters
-               + ',aformat=sample_fmts=dbl:channel_layouts=mono')
+    # A one-second floor prevents an unmeasurable report on very short cues.
     measurement = (filters + f',apad=whole_len={max(frame_count, sample_rate)},'
                    'loudnorm=I=-18:TP=-1:LRA=11:print_format=json')
     log = _run([ffmpeg, '-hide_banner', '-loglevel', 'info', '-nostats', '-xerror',
                 '-nostdin', '-protocol_whitelist', 'file', '-f', 'wav', '-i', raw,
                 '-af', measurement, '-f', 'null', '-'],
-               cancelled=cancelled, timeout=120, env=offline_environment(), return_stderr=True)
+               cancelled=cancelled, timeout=timeout, env=offline_environment(), return_stderr=True)
     peak = parse_loudnorm_input(log.decode('utf-8', errors='replace'))['true_peak_dbfs']
     if cancelled():
         raise InterruptedError('Music generation cancelled before peak-safe conversion.')
     if file_identity(regular_file(raw)) != identity:
         raise RuntimeError('Neural music PCM changed during peak measurement.')
+    return peak
+
+
+def _guard_float_music_filters(raw, filters, *, frame_count, sample_rate, ffmpeg, cancelled):
+    """Meter the selected float window and apply attenuation before PCM quantization."""
+    filters = ('aformat=sample_fmts=dbl,' + filters
+               + ',aformat=sample_fmts=dbl:channel_layouts=mono')
+    peak = _measure_music_true_peak(raw, filters, frame_count=frame_count,
+        sample_rate=sample_rate, ffmpeg=ffmpeg, cancelled=cancelled, timeout=120)
     # Reduce only an overloaded window. The 0.2 dB engineering margin
     # covers meter/PCM rounding; no loudness normalization or upgain.
     if peak is not None and peak > -1.2:
         reduction = 10 ** ((-1.2 - peak) / 20)
         filters += f',volume={reduction:.17g}:precision=double'
     return filters
+
+
+def _guard_neural_assembly(assembled, *, frames, sample_rate, ffmpeg, cancelled):
+    """Guard intersample peaks at joins using one uniform attenuation, not a crossfade.
+
+    Accepted checkpoint PCM and its identities are never rewritten. If correction
+    is needed, stage a second disk-backed WAV, validate it, and replace only the
+    unpublished assembly. Do not claim musical continuity from this operation.
+    """
+    from .jobs import sha256_file
+    identity = _retained_music_identity(assembled)
+    source_digest = sha256_file(assembled, cancelled=cancelled, expected_identity=identity)
+    filters = 'aformat=sample_fmts=dbl:channel_layouts=mono'
+    timeout = max(300, frames / sample_rate)
+    def measure(path):
+        return _measure_music_true_peak(path, filters, frame_count=frames,
+            sample_rate=sample_rate, ffmpeg=ffmpeg, cancelled=cancelled, timeout=timeout)
+    def verify_source():
+        if sha256_file(assembled, cancelled=cancelled, expected_identity=identity) != source_digest:
+            raise ValueError('Assembled neural music changed during peak correction.')
+        _retained_music_identity(assembled, identity)
+
+    peak = measure(assembled)
+    verify_source()
+    if peak is None or peak <= -1.2:
+        return None
+    if shutil.disk_usage(assembled.parent).free < frames * 2 + 8 * 1024**2:
+        raise OSError('Insufficient free disk for neural music peak correction; verified chunks are saved for resume.')
+    reduction = 10 ** ((-1.2 - peak) / 20)
+    staged = local_path(assembled.with_name('guarded.partial.wav'), must_exist=False)
+    if staged.exists():
+        _require_private_music_checkpoint(staged)
+        staged.unlink()
+    try:
+        diagnostics = _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-xerror',
+            '-protocol_whitelist', 'file', '-f', 'wav', '-i', assembled,
+            '-af', filters + f',volume={reduction:.17g}:precision=double',
+            '-ar', str(sample_rate), '-ac', '1', '-c:a', 'pcm_s16le',
+            '-rf64', 'auto', '-f', 'wav', '-n', staged],
+            cancelled=cancelled, timeout=timeout, env=offline_environment(), return_stderr=True)
+        if diagnostics:
+            raise EngineUnavailable('Neural music assembly peak correction reported an error.')
+        if _wave_frames(staged) != {'frames': frames, 'sample_rate': sample_rate,
+                                    'channels': 1, 'sample_width': 2}:
+            raise ValueError('Neural music peak correction changed the measured PCM geometry.')
+        staged_identity = _retained_music_identity(staged)
+        staged_digest = sha256_file(staged, cancelled=cancelled, expected_identity=staged_identity)
+        corrected = measure(staged)
+        if corrected is None or corrected > -1.0:
+            raise EngineUnavailable('Corrected neural music assembly still exceeds the true peak ceiling.')
+        if sha256_file(staged, cancelled=cancelled, expected_identity=staged_identity) != staged_digest:
+            raise ValueError('Corrected neural music changed before publication.')
+        verify_source()
+        if cancelled():
+            raise InterruptedError('Music generation cancelled; verified chunks are saved.')
+        os.replace(staged, assembled)
+        return {'revision': 1, 'input_dbtp': peak, 'output_dbtp': corrected,
+                'gain_factor': reduction}
+    finally:
+        staged.unlink(missing_ok=True)
 
 
 def _convert_music_chunk(raw, output, *, frame_count, sample_rate, gain, ffmpeg, cancelled,
@@ -1463,7 +1528,7 @@ def _reject_unclaimed_music_workspace(work, cancelled):
             raise InterruptedError('Music generation cancelled.')
         name = entry.name.casefold()
         if (name in {'state.json', 'assembled.partial.wav', 'faded.partial.wav',
-                     'score.partial.mid', 'provenance.partial.json'}
+                     'guarded.partial.wav', 'score.partial.mid', 'provenance.partial.json'}
                 or re.fullmatch(r'part-[0-9]{8,}(?:\.partial)?\.wav', name)):
             raise FileExistsError(f'Unclaimed music workspace contains a reserved entry: {entry.name}. Choose a new output file.')
 
@@ -1919,6 +1984,14 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 os.replace(faded, assembled)
             finally:
                 faded.unlink(missing_ok=True)
+        assembly_peak_guard = None
+        if engine in ('musicgen', 'ace-step') and chunk_count > 1:
+            check_binary()
+            assembly_peak_guard = _guard_neural_assembly(assembled, frames=frames,
+                sample_rate=sample_rate, ffmpeg=binary, cancelled=cancelled)
+            check_binary()
+            for number in range(chunk_count):
+                verify_accepted_chunk(number)
         if assembled.stat().st_size > max_output_bytes:
             raise ValueError('Music exceeds the selected output disk budget including WAV headers.')
         midi = None
@@ -1955,6 +2028,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                       'kind': kinds[engine], 'assembly': assemblies[engine],
                       'model': model.cache_identity() if model else None,
                       'listening_acceptance': 'NOT_RUN', 'rights': model.license if model else 'Original procedural score; no sampled recording or bundled SoundFont'}
+        if assembly_peak_guard is not None:
+            provenance['assembly_peak_guard'] = assembly_peak_guard
         if engine in ('fluidsynth', 'ace-step'):
             provenance['output_rights_notice'] = model.settings['output_rights_notice']
         if description:
