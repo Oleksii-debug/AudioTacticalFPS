@@ -148,6 +148,17 @@ def _vlq(value):
     return bytes(result)
 
 
+def _write_midi_event(stream, delta, message, cancelled):
+    """Split long silent gaps into legal SMF deltas without sounding notes."""
+    while delta > 0x0fffffff:
+        if cancelled():
+            raise InterruptedError('Music generation cancelled.')
+        # Empty text meta-event: no channel, tempo, or audible state change.
+        stream.write(_vlq(0x0fffffff) + b'\xff\x01\x00')
+        delta -= 0x0fffffff
+    stream.write(_vlq(delta) + message)
+
+
 def _midi_wire_timing_revision(tempo):
     """Keep the old clock only when the SMF tempo is exactly representable."""
     from fractions import Fraction
@@ -209,12 +220,12 @@ def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
                 events.extend(((begin, 1, bytes((0x90 + note.channel, note.pitch, note.velocity))),
                                (end, 0, bytes((0x80 + note.channel, note.pitch, 0)))))
             for tick, _, message in sorted(events):
-                stream.write(_vlq(tick - last_tick) + message)
+                _write_midi_event(stream, tick - last_tick, message, cancelled)
                 last_tick = tick
         if cancelled():
             raise InterruptedError('Music generation cancelled.')
         end_tick = max(last_tick, tick_at(end_frame))
-        stream.write(_vlq(end_tick - last_tick) + b'\xff\x2f\x00')
+        _write_midi_event(stream, end_tick - last_tick, b'\xff\x2f\x00', cancelled)
         size = stream.tell() - 22
         if size > 0xffffffff:
             raise ValueError('The MIDI track exceeds the selected file format; split the score into chapters.')
