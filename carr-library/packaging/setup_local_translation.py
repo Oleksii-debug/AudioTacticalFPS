@@ -392,7 +392,7 @@ def _fixed_files(lock, raw, support):
 
 
 @contextmanager
-def verified_runtime(manifest, *, cancelled=lambda: False):
+def verified_runtime(manifest, *, cancelled=lambda: False, approved_manifest_sha256=None):
     lock, raw, support = inputs()
     _qualified(lock)
     manifest = _external(manifest)
@@ -402,6 +402,8 @@ def verified_runtime(manifest, *, cancelled=lambda: False):
     with ExitStack() as held:
         content = _read(manifest)
         manifest_row = _row(content)
+        if approved_manifest_sha256 is not None and manifest_row['sha256'] != approved_manifest_sha256:
+            raise ValueError('The prepared translator manifest changed after confirmation; confirm again.')
         _hold(held, manifest, manifest_row, cancelled)
         value = _decode(content)
         if (type(value) is not dict or set(value) != {
@@ -501,13 +503,15 @@ def prepare(output, *, port=DEFAULT_PORT, assets=None, cancelled=lambda: False):
             'endpoint': _endpoint(port), 'family': FAMILY, 'registered': False}
 
 
-def run(manifest, *, cancelled=lambda: False, on_ready=lambda info: None):
+def run(manifest, *, cancelled=lambda: False, on_ready=lambda info: None,
+        approved_manifest_sha256=None):
     _windows()
     lock, raw, support = inputs()
     _qualified(lock)
     _cancel(cancelled)
     context = context_inputs()  # Reject bad helpers before hashing the large runtime.
-    with verified_runtime(manifest, cancelled=cancelled) as (root, value, identity):
+    with verified_runtime(manifest, cancelled=cancelled,
+                          approved_manifest_sha256=approved_manifest_sha256) as (root, value, identity):
         _cancel(cancelled)
         protocol = _protocol(context)
         bridge = _module('resonance_hymt3_bridge', context['resonance_hymt3_bridge.py'])
@@ -580,14 +584,16 @@ def main(argv=None):
                 'Виберіть local-translator-runtime.json / Choose local-translator-runtime.json',
                 _default_root() / MANIFEST)
             manifest = _external(manifest)
-            selected = _decode(_read(manifest))
+            selected_raw = _read(manifest)
+            selected = _decode(selected_raw)
+            approved_manifest_sha256 = _row(selected_raw)['sha256']
             print('Локальна адреса / Local endpoint: ' + _endpoint(selected['port']))
             print('Файли буде перевірено. Завантаження не виконується.\n'
                   'Files are checked before start. No download is performed.')
             if input('Запустити? / Start? Enter YES: ').strip() != 'YES':
                 return 0
             print('Перевірка файлів і запуск / Verifying files and starting…', flush=True)
-            run(manifest, on_ready=_announce)
+            run(manifest, on_ready=_announce, approved_manifest_sha256=approved_manifest_sha256)
             return 0
         output = args.output or (_choose('Нова папка перекладача / New translator folder',
                                          _default_root()) if args.interactive else _default_root())

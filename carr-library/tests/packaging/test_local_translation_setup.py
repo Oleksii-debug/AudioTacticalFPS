@@ -400,11 +400,64 @@ class PreparedFixture(unittest.TestCase):
             return result
         with patch.object(subject, '_windows'), patch.object(subject, '_module', side_effect=module), \
                 patch.object(subject, '_download', side_effect=AssertionError('Start must never download')):
-            self.assertEqual(subject.run(self.manifest()), {'status': 'CONTROLLED_PEER_ONLY'})
+            self.assertEqual(subject.run(self.manifest(), approved_manifest_sha256=subject._row(manifest)['sha256']),
+                             {'status': 'CONTROLLED_PEER_ONLY'})
         self.assertEqual(calls, ['serve'])
         self.assertEqual(self.manifest().read_bytes(), manifest)
         self.assertEqual({path.relative_to(self.output): path.read_bytes()
                           for path in self.output.rglob('*') if path.is_file()}, files)
+
+    def test_interactive_start_binds_exact_confirmed_manifest_bytes(self):
+        self.prepare(port=18127)
+        raw = self.manifest().read_bytes()
+        with (patch('builtins.input', return_value='YES'),
+              patch.object(subject, 'run') as run):
+            self.assertEqual(subject.main(['--start-interactive', '--manifest', str(self.manifest())]), 0)
+        run.assert_called_once_with(self.manifest(), on_ready=subject._announce,
+                                    approved_manifest_sha256=subject._row(raw)['sha256'])
+        self.assertEqual(self.manifest().read_bytes(), raw)
+
+    def test_interactive_start_decline_does_not_run(self):
+        self.prepare()
+        for answer in ('NO', EOFError()):
+            with (self.subTest(answer=type(answer).__name__),
+                  patch('builtins.input', side_effect=[answer]),
+                  patch.object(subject, 'run') as run):
+                self.assertEqual(subject.main(['--start-interactive', '--manifest', str(self.manifest())]), 0)
+                run.assert_not_called()
+
+    def test_interactive_start_refuses_valid_port_change_during_confirmation(self):
+        self.prepare(port=18127)
+        manifest = self.manifest()
+        def change_before_yes(prompt):
+            value = subject._decode(manifest.read_bytes())
+            value['port'] = 18128
+            value['endpoint'] = subject._endpoint(18128)
+            manifest.write_bytes(encoded(value))
+            return 'YES'
+        with (patch('builtins.input', side_effect=change_before_yes),
+              patch.object(subject, '_windows'),
+              patch.object(subject, '_hold') as hold,
+              patch.object(subject, '_module') as module,
+              patch('sys.stderr', new_callable=io.StringIO) as stderr):
+            self.assertEqual(subject.main(['--start-interactive', '--manifest', str(manifest)]), 1)
+        self.assertIn('manifest changed after confirmation', stderr.getvalue())
+        hold.assert_not_called()
+        module.assert_not_called()
+
+    def test_start_rejects_even_semantically_equivalent_manifest_byte_change(self):
+        self.prepare()
+        raw = self.manifest().read_bytes()
+        changed = raw + b'\n'
+        self.assertEqual(subject._decode(raw), subject._decode(changed))
+        self.manifest().write_bytes(changed)
+        with (patch.object(subject, '_windows'),
+              patch.object(subject, '_hold') as hold,
+              patch.object(subject, '_module') as module):
+            with self.assertRaisesRegex(ValueError, 'manifest changed after confirmation'):
+                subject.run(self.manifest(), approved_manifest_sha256=subject._row(raw)['sha256'])
+        hold.assert_not_called()
+        module.assert_not_called()
 
     def test_changed_context_support_refused_before_bridge_execution(self):
         self.prepare()
