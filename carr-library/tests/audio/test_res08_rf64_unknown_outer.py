@@ -92,3 +92,40 @@ def test_unknown_ds64_preserves_raw_extent(tmp_path, signature, outer, ds_size, 
             assert worker.check_declared_extent(stream, 'wav') is None
         assert stream.tell() == 7
     assert source.read_bytes() == original
+
+
+@pytest.mark.parametrize('signature', [b'RF64', b'BW64'])
+@pytest.mark.parametrize('channels', [1, 2])
+@pytest.mark.parametrize('bits', [8, 16, 24, 32])
+@pytest.mark.parametrize('finite_outer', [False, True])
+@pytest.mark.parametrize('mode', ['valid', 'short', 'unknown_count_zero',
+    'unknown_count_max', 'unknown_data_zero', 'unknown_data_max',
+    'lower_count', 'non_pcm'])
+def test_finite_pcm_sample_count_bounds(tmp_path, signature, channels, bits,
+                                        finite_outer, mode):
+    align = channels * (bits // 8)
+    frames = 16
+    size = (frames - 1 if mode == 'short' else frames) * align
+    ds_size = {'unknown_data_zero': 0,
+               'unknown_data_max': 0xffffffffffffffff}.get(mode, size)
+    count = {'unknown_count_zero': 0, 'unknown_count_max': 0xffffffffffffffff,
+             'lower_count': frames - 1}.get(mode, frames)
+    ds = struct.pack('<QQQI', 0, ds_size, count, 0)
+    tag = 6 if mode == 'non_pcm' else 1
+    fmt = b'fmt ' + struct.pack('<IHHIIHH', 16, tag, channels, 16000,
+                                16000 * align, align, bits)
+    data = b'data' + b'\xff'*4 + bytes(frames * align)
+    original = signature + b'\xff'*4 + b'WAVEds64' + struct.pack('<I', len(ds)) + ds + fmt + data
+    if finite_outer:
+        original = original[:20] + struct.pack('<Q', len(original) - 8) + original[28:]
+    source = tmp_path / 'Україна Ω.wav'
+    source.write_bytes(original)
+    with source.open('rb') as stream:
+        stream.seek(7)
+        if mode == 'short':
+            with pytest.raises(worker.AudioError, match='RF64 PCM payload is shorter'):
+                worker.check_declared_extent(stream, 'wav')
+        else:
+            assert worker.check_declared_extent(stream, 'wav') is None
+        assert stream.tell() == 7
+    assert source.read_bytes() == original
