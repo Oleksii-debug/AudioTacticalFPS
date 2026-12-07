@@ -110,7 +110,7 @@ jobs:
           test "$status" = 0
           python - <<'PY'
           import xml.etree.ElementTree as ET
-          for i, minimum in enumerate((18, 28, 23, 23, 42, 35)):
+          for i, minimum in enumerate((18, 28, 23, 23, 42, 59)):
               suites = list(ET.parse(f'res03-cache-admission-results/group-{i}.xml').getroot().iter('testsuite'))
               assert sum(int(x.get('tests', '0')) for x in suites) >= minimum, suites
               assert all(int(x.get(k, '0')) == 0 for x in suites for k in ('skipped', 'failures', 'errors')), suites
