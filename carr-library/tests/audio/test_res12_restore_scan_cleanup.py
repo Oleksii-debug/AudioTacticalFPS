@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from carr_library.audio import backup
+from carr_library.audio.jobs import RenderCancelled
 
 
 @pytest.mark.parametrize('scan_number,label', [
@@ -104,7 +105,7 @@ def test_restore_scan_keeps_stop_even_when_close_fails(tmp_path, monkeypatch):
 
     monkeypatch.setattr(backup.os, 'scandir',
                         lambda path: Scan() if Path(path) == root else real_scan(path))
-    with pytest.raises(InterruptedError) as caught:
+    with pytest.raises(RenderCancelled) as caught:
         backup._verify_restore_tree(root, {}, cancelled=lambda: entered)
     assert closed == [True]
     assert any('Audio restore inventory close also failed' in note for note in caught.value.__notes__)
