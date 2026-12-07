@@ -47,3 +47,8 @@ jobs:
         run: |
           python -B scripts/res02_full_classifier_probe.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Real language model through stop, checkpoint, reopen and synthetic PCM
+        if: ${{ !cancelled() }}
+        run: |
+          python -B scripts/res02_full_reader_session_probe.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
