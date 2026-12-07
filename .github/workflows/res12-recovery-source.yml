@@ -21,6 +21,62 @@ on:
       - 'carr-library/tests/ui/native_save_all_smoke.py'
       - 'carr-library/tests/ui/test_save_all*.py'
       - 'carr-library/tests/ui/test_res12_*.py'
+      - 'carr-library/src/carr_library/backup_*.py'
+      - 'carr-library/src/carr_library/library_backup.py'
+      - 'carr-library/src/carr_library/pending_backup.py'
+      - 'carr-library/src/carr_library/incremental_backup*.py'
+      - 'carr-library/src/carr_library/transcription_backup.py'
+      - 'carr-library/src/carr_library/assistant/translation_state.py'
+      - 'carr-library/src/carr_library/audio/backup.py'
+      - 'carr-library/src/carr_library/audio/voice_profile_backup.py'
+      - 'carr-library/src/carr_library/native_file_metadata.py'
+      - 'carr-library/src/carr_library/file_publication.py'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/tests/storage/test_translation_structure_backup.py'
+      - 'carr-library/tests/storage/test_voice_backup_*.py'
+      - 'carr-library/tests/storage/test_incremental_backup.py'
+      - 'carr-library/tests/storage/test_backup_productivity_state.py'
+      - 'carr-library/tests/storage/test_backup_reading_state.py'
+      - 'carr-library/tests/audio/test_res12_restore_tree_integrity.py'
+      - 'carr-library/tests/audio/test_res12_snapshot_restore_route.py'
+  push:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res12-recovery-source.yml'
+      - 'carr-library/src/carr_library/ingest/pipeline.py'
+      - 'carr-library/src/carr_library/ingest/streamed_ingest.py'
+      - 'carr-library/src/carr_library/ingest/file_pdf_ingest.py'
+      - 'carr-library/src/carr_library/ui/save_all.py'
+      - 'carr-library/src/carr_library/ui/audio_studio.py'
+      - 'carr-library/src/carr_library/ui/narration_editor.py'
+      - 'carr-library/src/carr_library/ui/productivity.py'
+      - 'carr-library/src/carr_library/ui/playback_queue.py'
+      - 'carr-library/src/carr_library/ui/desktop_evidence_panel.py'
+      - 'carr-library/tests/ingest/test_res12_*.py'
+      - 'carr-library/tests/ingest/test_res10_checkpoint_canonical.py'
+      - 'carr-library/src/carr_library/storage/**'
+      - 'carr-library/tests/storage/test_res12_*.py'
+      - 'carr-library/tests/ui/native_save_all_smoke.py'
+      - 'carr-library/tests/ui/test_save_all*.py'
+      - 'carr-library/tests/ui/test_res12_*.py'
+      - 'carr-library/src/carr_library/backup_*.py'
+      - 'carr-library/src/carr_library/library_backup.py'
+      - 'carr-library/src/carr_library/pending_backup.py'
+      - 'carr-library/src/carr_library/incremental_backup*.py'
+      - 'carr-library/src/carr_library/transcription_backup.py'
+      - 'carr-library/src/carr_library/assistant/translation_state.py'
+      - 'carr-library/src/carr_library/audio/backup.py'
+      - 'carr-library/src/carr_library/audio/voice_profile_backup.py'
+      - 'carr-library/src/carr_library/native_file_metadata.py'
+      - 'carr-library/src/carr_library/file_publication.py'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/tests/storage/test_translation_structure_backup.py'
+      - 'carr-library/tests/storage/test_voice_backup_*.py'
+      - 'carr-library/tests/storage/test_incremental_backup.py'
+      - 'carr-library/tests/storage/test_backup_productivity_state.py'
+      - 'carr-library/tests/storage/test_backup_reading_state.py'
+      - 'carr-library/tests/audio/test_res12_restore_tree_integrity.py'
+      - 'carr-library/tests/audio/test_res12_snapshot_restore_route.py'
   workflow_dispatch:
 
 permissions:
@@ -178,6 +234,19 @@ jobs:
             tests/audio/test_res12_restore_tree_integrity.py \
             tests/audio/test_res12_snapshot_restore_route.py \
             2>&1 | tee res12-source-results/restoration.txt
+      - name: Require complete derived state, voices and historical recovery without skips
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/storage/test_translation_structure_backup.py \
+            tests/storage/test_voice_backup_native_graph.py \
+            tests/storage/test_voice_backup_catalog_admission.py \
+            tests/storage/test_incremental_backup.py \
+            tests/storage/test_backup_productivity_state.py \
+            tests/storage/test_backup_reading_state.py \
+            tests/storage/test_res12_historical_roundtrip.py \
+            2>&1 | tee res12-source-results/derived-restoration.txt
       - name: Native Windows Save All, Ctrl+S and safe closing in English and Ukrainian
         if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
         timeout-minutes: 6

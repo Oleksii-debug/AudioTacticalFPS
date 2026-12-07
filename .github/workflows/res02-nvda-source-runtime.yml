@@ -171,7 +171,9 @@ jobs:
         if: ${{ always() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 5
         run: |
-          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_reading_desk_accessibility.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_keymap_context.py tests/ui/test_reader_command_dispatch.py tests/ui/test_federated_labels.py tests/ui/test_federated_search.py tests/ui/test_literal_static_text.py tests/ui/test_res13_native_library_checklist.py 2>&1 | Tee-Object nvda-source-results/product-source-regressions.txt
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_reading_desk_accessibility.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_keymap_context.py tests/ui/test_reader_command_dispatch.py tests/ui/test_federated_labels.py tests/ui/test_federated_search.py tests/ui/test_literal_static_text.py tests/ui/test_res13_native_library_checklist.py tests/ui/test_res13_job_control_state.py tests/ui/test_res13_job_control_lifetime.py 2>&1 | Tee-Object nvda-source-results/product-source-regressions.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 -m pytest -vv -s -rs tests/ui/probe_native_job_control_modal.py 2>&1 | Tee-Object nvda-source-results/native-job-modal.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual reader UIA and MSAA labels values and native keys
         id: reader_providers

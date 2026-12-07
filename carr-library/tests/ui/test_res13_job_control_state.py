@@ -154,3 +154,31 @@ def test_submit_error_restores_disabled_controls_and_menu(frame):
     assert value.menu_bar.enabled == dict(zip(menus, enabled))
     assert not value.choice.enabled and not value.book.enabled and not value.cancel_button.enabled
     assert failed == [error] and not done
+
+
+@pytest.mark.parametrize('parent_enabled', [True, False])
+@pytest.mark.parametrize('mask', range(8))
+def test_modal_parent_does_not_change_intrinsic_job_control_state(parent_enabled, mask):
+    from carr_library.ui.job_control_state import JobControlState
+
+    class ModalControl(Control):
+        def IsEnabled(self):
+            return owner.enabled and self.enabled
+
+        def IsThisEnabled(self):
+            return self.enabled
+
+    keys = ('choice', 'book', 'cancel_button')
+    original = tuple(bool(mask & (1 << index)) for index in range(3))
+    menus = (object(), object())
+    owner = SimpleNamespace(enabled=parent_enabled, menu_bar=Bar(menus, (True, False)))
+    for key, enabled in zip(keys, original):
+        setattr(owner, key, ModalControl(enabled))
+    snapshot = JobControlState(owner)
+    snapshot.lock(owner, keep_help=False)
+    assert tuple(getattr(owner, key).IsThisEnabled() for key in keys) == (False, False, True)
+    snapshot.restore(owner)
+    assert tuple(getattr(owner, key).IsThisEnabled() for key in keys) == original
+    assert owner.menu_bar.enabled == dict(zip(menus, (True, False)))
+    owner.enabled = True
+    assert tuple(getattr(owner, key).IsEnabled() for key in keys) == original

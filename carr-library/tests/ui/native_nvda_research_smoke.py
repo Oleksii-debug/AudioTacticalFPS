@@ -597,6 +597,15 @@ def main():
                 finally:
                     wx.TheClipboard.Close()
                 yield from speech("copy", ["NVDA source title"], "result after copying source")
+                # Retain actual owner/child state before the final native Escape.
+                report["modal_owner_state"] = {
+                    "owner_enabled": frame.IsEnabled(),
+                    "book_intrinsic": frame.book.IsThisEnabled(),
+                    "book_effective": frame.book.IsEnabled(),
+                    "note_intrinsic": frame.evidence.note.IsThisEnabled(),
+                    "note_effective": frame.evidence.note.IsEnabled(),
+                }
+                print("MODAL_OWNER_STATE: " + json.dumps(report["modal_owner_state"]), flush=True)
                 mark("close")
                 press(wx.WXK_ESCAPE)
                 yield from wait(lambda: modal(captions["center"]) is None

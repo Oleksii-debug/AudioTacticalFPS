@@ -4,7 +4,9 @@ from dataclasses import replace
 from hashlib import sha256
 import copy
 import json
+import math
 import os
+import struct
 from pathlib import Path
 import shutil
 from types import SimpleNamespace
@@ -47,7 +49,7 @@ class Broker:
         yield SimpleNamespace(cancelled=cancelled, checkpoint=lambda: None)
 
 
-def fixture(tmp_path, chapters=2, fmt='wav'):
+def fixture(tmp_path, chapters=2, fmt='wav', *, signal=False):
     project = replace(plan_narration('\f'.join(['Текст.'] * chapters), title='Book'),
                       export_stems=False, output_format=fmt)
     plan = Book(project)
@@ -62,13 +64,24 @@ def fixture(tmp_path, chapters=2, fmt='wav'):
     measurements = guard = None
     chapter_frames = project.sample_rate // 10
     frames = chapter_frames * chapters
+    pcm = []
+    if signal:
+        for chapter in range(chapters):
+            frequency = 220 + chapter * 10
+            data = bytearray()
+            for i in range(chapter_frames):
+                sample = round(2000 * math.sin(2 * math.pi * frequency * i / project.sample_rate))
+                data.extend(struct.pack('<hh', sample, sample))
+            pcm.append(bytes(data))
+    else:
+        pcm = [b'\x00\x00\x00\x00' * chapter_frames] * chapters
     for name in names:
         path = source / name
         if name.endswith('.wav'):
             with wave.open(str(path), 'wb') as stream:
                 stream.setparams((2, 2, project.sample_rate, 0, 'NONE', 'not compressed'))
-                stream.writeframes(b'\x00\x00\x00\x00' * (
-                    chapter_frames if name.startswith('chapter-') else frames))
+                stream.writeframes(pcm[int(path.stem.split('-')[1]) - 1]
+                                   if name.startswith('chapter-') else b''.join(pcm))
         elif name == 'master.mp3':
             ffmpeg = Path(os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg') or '/missing-ffmpeg')
             if not ffmpeg.is_file():
@@ -375,3 +388,56 @@ def test_export_receipt_stop_between_validation_steps(tmp_path, monkeypatch, poi
         expected = expected[:expected.index(point) + 1]
     assert events == expected
     assert {p.name: sha256(p.read_bytes()).hexdigest() for p in path.iterdir()} == before
+
+
+
+def test_native_mp3_new_export_and_reuse_twelve_chapters(tmp_path):
+    """Encode actual nonzero, distinct synthetic PCM; this is not speech inference."""
+    f = fixture(tmp_path, 12, 'mp3', signal=True)
+    _, _, source, parent, _, target, receipt, provenance = f
+
+    def read_pcm(path):
+        with wave.open(str(path), 'rb') as stream:
+            assert stream.getnchannels() == 2 and stream.getsampwidth() == 2
+            assert stream.getframerate() == receipt['sample_rate']
+            return stream.readframes(stream.getnframes())
+
+    chapters = [read_pcm(source / f'chapter-{i:06d}.wav') for i in range(1, 13)]
+    assert len(set(chapters)) == 12 and all(any(pcm) for pcm in chapters)
+    assert read_pcm(source / 'master.wav') == b''.join(chapters)
+    assert receipt['encoded_measurements']['sha256'] == sha256((source / 'master.mp3').read_bytes()).hexdigest()
+    before = {p.name: sha256(p.read_bytes()).hexdigest() for p in source.iterdir()}
+    shutil.rmtree(target)
+    result = reuse(f)
+    assert result['status'] == 'complete' and result['reused'] is False
+    assert reuse(f)['reused'] is True
+    assert not list(parent.glob('.book-export-*'))
+    assert {p.name: sha256(p.read_bytes()).hexdigest() for p in source.iterdir()} == before
+    for row in receipt['files']:
+        assert sha256((target / row['name']).read_bytes()).hexdigest() == row['sha256']
+    assert encode(json.loads((target / 'complete.json').read_bytes())) == encode(receipt)
+    assert encode(json.loads((target / 'book-source.json').read_bytes())) == encode(provenance)
+
+
+@pytest.mark.parametrize('location', ['source', 'target'])
+@pytest.mark.parametrize('damage', ['truncated', 'same-size'])
+def test_native_mp3_changed_encoded_bytes_are_not_reused(tmp_path, location, damage):
+    f = fixture(tmp_path, 12, 'mp3', signal=True)
+    _, _, source, parent, _, target, _, _ = f
+    path = (source if location == 'source' else target) / 'master.mp3'
+    data = path.read_bytes()
+    stat = path.stat()
+    if damage == 'truncated':
+        changed = data[:-1]
+    else:
+        changed = data[:-1] + bytes([data[-1] ^ 1])
+    path.write_bytes(changed)
+    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    before = {p: sha256(p.read_bytes()).hexdigest()
+              for directory in (source, target) for p in directory.iterdir()}
+    with pytest.raises(ValueError):
+        reuse(f)
+    assert {p: sha256(p.read_bytes()).hexdigest()
+            for directory in (source, target) for p in directory.iterdir()} == before
+    assert path.read_bytes() == changed
+    assert not list(parent.glob('.book-export-*'))
