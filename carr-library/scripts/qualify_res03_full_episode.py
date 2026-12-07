@@ -1,12 +1,14 @@
 """Full authored episode through the real local Studio controller.
 
-Public pinned Piper voices only; no private references or cloud speech. An
-automated functional run is not a human listening or physical-device verdict.
+Public pinned Piper is the default CI route. An explicit local-only route uses
+two approved OmniVoice reference profiles outside the checkout. An automated
+functional run is not a human listening or physical-device verdict.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -17,6 +19,7 @@ import wave
 
 from qualify_piper_studio import ObservedRegistry, sha, write
 from res03_import_probe import probe_imports
+from res03_clone_inputs import admit_pair, private_paths, select_pair
 
 RATE = 24000
 PROFILES = ('question', 'statement', 'dry', 'exclamation', 'ironic', 'statement')
@@ -100,7 +103,12 @@ STRESS_INDEX = 0
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--manifest', required=True, type=Path)
+    source_group = parser.add_mutually_exclusive_group(required=True)
+    source_group.add_argument('--manifest', type=Path, help='Public Piper manifest')
+    source_group.add_argument('--clone-manifests', nargs=2, type=Path, metavar=('A', 'B'),
+                              help='Two approved private OmniVoice manifests (local only)')
+    parser.add_argument('--authorized-personal-noncommercial', action='store_true',
+                        help='Confirm both reference permissions and model use terms')
     parser.add_argument('--ffmpeg', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--kernel-offline', action='store_true')
@@ -113,13 +121,32 @@ def main():
     assert len({title for title, _ in chapters}) == len(chapters)
     assert len(set(fixture_lines)) == len(fixture_lines)
     assert all(line.strip() and '\n' not in line for line in fixture_lines)
-    args.ffmpeg = args.ffmpeg.resolve(strict=True)
-    root = args.output.resolve()
+    clone_mode = args.clone_manifests is not None
+    if clone_mode:
+        if os.environ.get('GITHUB_ACTIONS') or os.environ.get('CI'):
+            parser.error('Private reference qualification must run locally, not in CI.')
+        if not args.authorized_personal_noncommercial:
+            parser.error('Private cloning requires explicit reference consent and personal noncommercial use.')
+        from carr_library.audio.model_manifest import local_path
+        args.ffmpeg = local_path(args.ffmpeg)
+        if not args.ffmpeg.is_file():
+            parser.error('Choose an existing reviewed local FFmpeg executable.')
+        args.clone_manifests, root = private_paths(
+            args.clone_manifests, args.output, Path(__file__).resolve().parents[2], local_path)
+        language = 'uk'
+    else:
+        if args.authorized_personal_noncommercial:
+            parser.error('The consent switch is only for the private clone route.')
+        args.ffmpeg = args.ffmpeg.resolve(strict=True)
+        root = args.output.resolve()
+        language = 'uk-UA'
     root.mkdir(parents=True, exist_ok=False)
     report = {'status': 'RUNNING', 'phases': [], 'human_listening': 'NOT_RUN',
               'physical_microphone': 'NOT_RUN', 'NVDA': 'NOT_RUN',
               'voice_cloning': 'NOT_RUN', 'installed_application': 'NOT_RUN',
               'kernel_offline': False, 'fixture': args.fixture,
+              'engine_route': 'private_omnivoice' if clone_mode else 'public_piper',
+              'private_artifacts': clone_mode,
               'planned_chapters': len(chapters), 'planned_lines': len(fixture_lines)}
     started = time.monotonic()
     registry = None
@@ -134,7 +161,10 @@ def main():
         report['source_commit'] = subprocess.check_output(
             ['git', '-C', str(product), 'rev-parse', 'HEAD'], text=True).strip()
         report['harness_sha256'] = sha(__file__)
-        report['runtime_manifest_sha256'] = sha(args.manifest)
+        if clone_mode:
+            report['private_manifest_sha256'] = [sha(path) for path in args.clone_manifests]
+        else:
+            report['runtime_manifest_sha256'] = sha(args.manifest)
         report['ffmpeg_sha256'] = sha(args.ffmpeg)
         if args.kernel_offline:
             from verify_offline import deny_network
@@ -154,29 +184,49 @@ def main():
             verify_line_timing, verify_srt_cues,
         )
 
-        manifest = LocalModelManifest.load(args.manifest, engine='piper')
-        report['runtime_inventory'] = manifest.verify(require_complete=True)
-        report['model'] = manifest.cache_identity()
         library = root / 'library'
         library.mkdir()
-        profile = EngineProfileStore(library).register(args.manifest, name='Reviewed public Piper')
-        registry = ObservedRegistry(configured_voice_registry(library, ffmpeg=args.ffmpeg))
-        voices = sorted((v for v in registry.voices(refresh=True)
-                         if v.engine == 'local-' + profile.id), key=lambda v: v.id)
-        assert len(voices) == 3 and all(v.languages == ('uk-UA',) for v in voices)
+        store = EngineProfileStore(library)
+        if clone_mode:
+            manifests, inventories = admit_pair(args.clone_manifests, LocalModelManifest.load)
+            if [m.manifest_sha256 for m in manifests] != report['private_manifest_sha256']:
+                raise ValueError('Private manifest changed during admission.')
+            report['runtime_inventory'] = inventories
+            report['model'] = [m.cache_identity() for m in manifests]
+            profiles = tuple(store.register(m.path, name=f'Private reference {i + 1}',
+                                            expected_sha256=m.manifest_sha256)
+                             for i, m in enumerate(manifests))
+            registry = ObservedRegistry(configured_voice_registry(library, ffmpeg=args.ffmpeg))
+            voices = select_pair(registry.voices(refresh=True), profiles)
+            reaction_voice = voices[0]
+        else:
+            manifest = LocalModelManifest.load(args.manifest, engine='piper')
+            manifests = (manifest,)
+            inventories = (manifest.verify(require_complete=True),)
+            report['runtime_inventory'] = inventories[0]
+            report['model'] = manifest.cache_identity()
+            profile = store.register(args.manifest, name='Reviewed public Piper')
+            registry = ObservedRegistry(configured_voice_registry(library, ffmpeg=args.ffmpeg))
+            voices = sorted((v for v in registry.voices(refresh=True)
+                             if v.engine == 'local-' + profile.id), key=lambda v: v.id)
+            assert len(voices) == 3 and all(v.languages == ('uk-UA',) for v in voices)
+            reaction_voice = voices[2]
         report['voices'] = [v.id for v in voices]
 
         audio = root / 'audio'
         assets = audio / 'assets'
         assets.mkdir(parents=True)
-        # Separate real synthesis for the public reaction and two alternate
-        # readings of the same edited line. Never count them as render calls.
+        # Three separate real synthesis calls, excluded from the render count.
         registry.synthesize('Ой, дивись!', assets / 'reaction.wav',
-                            voice=voices[2].id, language='uk-UA')
+                            voice=reaction_voice.id, language=language)
         take_voice = voices[EDIT_INDEX % 6 % 2].id
-        for name, rate in [('take-a.wav', -2), ('take-b.wav', 2)]:
+        # OmniVoice exposes volume only; tempo/pitch belong to Studio processing.
+        # Distinct volume takes prove selection, not independently qualified prosody.
+        controls = ({'volume': .65}, {'volume': 1.0}) if clone_mode else ({'rate': -2}, {'rate': 2})
+        report['alternate_take_controls'] = controls
+        for name, settings in zip(('take-a.wav', 'take-b.wav'), controls):
             registry.synthesize(EDITED, assets / name, voice=take_voice,
-                                language='uk-UA', rate=rate)
+                                language=language, **settings)
         assert sha(assets / 'take-a.wav') != sha(assets / 'take-b.wav')
         prep_calls = len(registry.calls)
         assert prep_calls == 3
@@ -210,8 +260,8 @@ def main():
         expected = []
         profiles = []
         rows = ['[output format=mp3 sample_rate=24000 stems=true disk_budget_mb=4096]',
-                f'[role Lada voice={voices[0].id} language=uk-UA pan=left]',
-                f'[role Mykyta voice={voices[1].id} language=uk-UA pan=right]',
+                f'[role Lada voice={voices[0].id} language={language} pan=left]',
+                f'[role Mykyta voice={voices[1].id} language={language} pan=right]',
                 '[master mix=.5]', '[master-effect limiter ceiling_db=-1]']
         for chapter_index, (title, lines) in enumerate(chapters):
             rows.append('# ' + title)
@@ -238,7 +288,7 @@ def main():
         phase('existing_file_import_handler', cases=import_cases,
               native_dialog='NOT_RUN', native_keyboard='NOT_RUN', NVDA='NOT_RUN')
         studio.configure(title='Подорож до старої бібліотеки', input_kind='script',
-                         voice=voices[0].id, language='uk-UA', output_dir=audio)
+                         voice=voices[0].id, language=language, output_dir=audio)
         stress = expected[STRESS_INDEX].replace('пам’ятаєш', 'пам’ята́єш')
         assert stress != expected[STRESS_INDEX]
         assert studio.edit_script(studio.script.replace(expected[STRESS_INDEX], stress),
@@ -341,7 +391,7 @@ def main():
             line = next(i for i, text in enumerate(studio.script.splitlines(), 1)
                         if text == roles[EDIT_INDEX] + ': ' + EDITED)
             assert studio.edit_script(replace_line_take(studio.script, line, name,
-                                                        voice=voices[0].id, language='uk-UA'))
+                                                        voice=take_voice, language=language))
             studio.save()
             studio.open(saved)
             result = studio.render()
@@ -376,9 +426,9 @@ def main():
             assert out.getnframes() == frames and out.readframes(frames) == src.readframes(frames)
         phase('exact_replay_and_dialogue_excerpt', new_synthesis_calls=0, excerpt_frames=frames)
 
-        # Keep the actual public, non-private outputs for human listening.
-        # Only the final receipt's reviewed files and the authored fixture are
-        # copied, not the library, model weights, voice profiles or caches.
+        # Keep the reviewed audio and authored fixture for human listening.
+        # In clone mode the entire output tree is private; never publish it.
+        # The delivery subdirectory excludes model weights, profiles and caches.
         delivery = root / 'delivery'
         delivery.mkdir()
         for row in json.loads((folder / 'complete.json').read_text(encoding='utf-8'))['files']:
@@ -409,7 +459,9 @@ def main():
         for row in json.loads((restored_folder / 'complete.json').read_text(encoding='utf-8'))['files']:
             assert sha(delivery / row['name']) == row['sha256']
         assert not audio.exists() and len(registry.calls) - prep_calls == len(expected) + 1
-        assert manifest.verify(require_complete=True) == report['runtime_inventory']
+        assert tuple(m.verify(require_complete=True) for m in manifests) == inventories
+        if clone_mode:
+            assert [sha(path) for path in args.clone_manifests] == report['private_manifest_sha256']
         record_stage('restore', 0, len(expected) - 1, restored_result, restored_timeline)
         phase('independent_restore_without_resynthesis', new_synthesis_calls=0,
               files=restored['files'], bytes=restored['bytes'])
@@ -428,6 +480,8 @@ def main():
                             'exclude the three separately counted preparation calls. '
                             'Counterfactual only, not a second measured execution.'),
         }
+        if clone_mode:
+            report['voice_cloning'] = 'EXECUTED_REFERENCE_PROFILE_NOT_QUALITY_QUALIFIED'
         report.update(status='PASS', frames=final['frames'], sample_rate=RATE,
                       duration_seconds=final['frames'] / RATE, chapters=len(chapters),
                       lines=len(expected), render_synthesis_calls=len(expected) + 1,
