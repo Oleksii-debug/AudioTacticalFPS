@@ -139,3 +139,58 @@ def test_chunk_count_bound(tmp_path):
     path.write_bytes(form(chunk(b'ANNO', b'') * 1024 + common() + sound()))
     with pytest.raises(AudioError, match='too many AIFF chunks'):
         validate(path)
+
+
+@pytest.mark.parametrize('encoding', [b'fl32', b'FL32', b'fl64', b'FL64',
+                                      b'NONE', b'sowt', b'alaw', b'ulaw'])
+@pytest.mark.parametrize('bits', [16, 32, 64])
+@pytest.mark.parametrize('channels', [1, 2, 6])
+@pytest.mark.parametrize('mode', ['valid', 'short', 'offset', 'unknown_zero',
+                                  'unknown_max', 'unknown_count'])
+def test_aifc_fixed_width_frame_authority(tmp_path, encoding, bits, channels, mode):
+    align = channels * ((bits + 7) // 8)
+    frames = 16
+    offset = 3 if mode == 'offset' else 0
+    payload = bytes(offset + frames * align)
+    size = {'short': 8 + align, 'offset': 8 + len(payload) - 1,
+            'unknown_zero': 0, 'unknown_max': 0xffffffff}.get(mode)
+    header = common(frames=0 if mode == 'unknown_count' else frames,
+                    channels=channels, bits=bits, encoding=encoding)
+    path = tmp_path / 'Україна Ω.aiff'
+    path.write_bytes(form(header + sound(payload, offset=offset, size=size), kind=b'AIFC'))
+    fixed_width = ((encoding in (b'NONE', b'sowt') and bits <= 32)
+                   or (encoding in (b'fl32', b'FL32') and bits == 32)
+                   or (encoding in (b'fl64', b'FL64') and bits == 64))
+    if fixed_width and mode in ('short', 'offset'):
+        with pytest.raises(AudioError, match='shorter than its declared frame count'):
+            validate(path)
+    else:
+        validate(path)
+
+
+@pytest.mark.parametrize('bits', [32, 64])
+@pytest.mark.parametrize('channels,layout', [(1, 'mono'), (2, 'stereo'), (6, '5.1')])
+@pytest.mark.parametrize('upper', [False, True])
+def test_real_aifc_float_declared_sound_prefix(tmp_path, bits, channels, layout, upper):
+    binary = os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
+    if not binary:
+        pytest.skip('local FFmpeg unavailable')
+    path = tmp_path / 'Запис Ω.aiff'
+    subprocess.run([binary, '-v', 'error', '-nostdin', '-f', 'lavfi', '-i',
+                    f'anullsrc=r=48000:cl={layout}', '-t', '0.1',
+                    '-c:a', f'pcm_f{bits}be', '-f', 'aiff', str(path)],
+                   check=True, capture_output=True, timeout=30)
+    raw = bytearray(path.read_bytes())
+    comm = find_chunk(raw, b'COMM')
+    ssnd = find_chunk(raw, b'SSND')
+    assert raw[8:12] == b'AIFC'
+    assert int.from_bytes(raw[comm + 10:comm + 14], 'big') == 4800
+    assert raw[comm + 26:comm + 30].lower() == f'fl{bits}'.encode()
+    if upper:
+        raw[comm + 26:comm + 30] = raw[comm + 26:comm + 30].upper()
+    path.write_bytes(raw)
+    validate(path)
+    raw[ssnd + 4:ssnd + 8] = be(8 + channels * (bits // 8))
+    path.write_bytes(raw)
+    with pytest.raises(AudioError, match='shorter than its declared frame count'):
+        validate(path)

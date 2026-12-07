@@ -450,12 +450,17 @@ def _check_aiff_sound_extent(stream, end, form_type, *, cancelled):
             raise AudioError('Local audio worker failed: declared media audio chunk is truncated.')
         if name == b'COMM' and size >= common_size:
             common = stream.read(common_size)
-            if (len(common) == common_size and (form_type == b'AIFF'
-                    or common[18:22] in (b'NONE', b'sowt'))):
+            if len(common) == common_size:
                 channels = int.from_bytes(common[:2], 'big')
                 frames = int.from_bytes(common[2:6], 'big')
                 bits = int.from_bytes(common[6:8], 'big')
-                if channels and frames and 1 <= bits <= 32:
+                encoding = common[18:22]
+                integer_pcm = ((form_type == b'AIFF' or encoding in (b'NONE', b'sowt'))
+                               and 1 <= bits <= 32)
+                float_pcm = (form_type == b'AIFC' and
+                             ((encoding in (b'fl32', b'FL32') and bits == 32)
+                              or (encoding in (b'fl64', b'FL64') and bits == 64)))
+                if channels and frames and (integer_pcm or float_pcm):
                     pcm_bytes = channels * frames * ((bits + 7) // 8)
         if name == b'SSND':
             sound_header = stream.read(8) if size >= 8 else b''
