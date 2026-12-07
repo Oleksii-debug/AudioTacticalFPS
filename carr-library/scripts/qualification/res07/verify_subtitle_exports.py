@@ -181,6 +181,7 @@ def verify_exports(media, files, expected_hashes, *, ffprobe=None, ffmpeg=None, 
             raise ValueError('Input changed during export qualification: ' + key) from exc
         if current != snapshots[key]:
             raise ValueError('Input changed during export qualification: ' + key)
+        check(cancelled)
     return dict(schema=schema, sha256=hashes, **media_report,
                 formats=results, inference='NOT_RUN', receipt_authentication='NOT_RUN',
                 acceptance='NOT_CERTIFIED')
