@@ -180,3 +180,85 @@ def test_reject_invalid_pcm_even_with_matching_hash(tmp_path, name, change):
     _refresh_record(result, path)
     with pytest.raises(ValueError):
         verify_render(result, 'source', 'plan')
+
+
+def _timeline_fixture(tmp_path):
+    import json
+    data, name = bound()
+    scene = data['scenes'][0]
+    scene.update(id='scene', title='Greenhouse')
+    for index, event in enumerate(scene['events']):
+        event['id'] = f'event-{index}'
+    scene['clips'][0]['id'] = 'clip'
+    pauses = {'event-0': 3840, 'event-2': 0}
+    lines = [dict(event_id='event-0', role='Guide', text=scene['events'][0]['text'], start_frame=0, end_frame=12000),
+             dict(event_id='event-2', role='Guest', text=scene['events'][2]['text'], start_frame=21840, end_frame=33840)]
+    chapter = dict(id='scene', title='Greenhouse', start_frame=0, end_frame=33840, sample_rate=24000)
+    timeline = dict(source_sha256='source', sample_rate=24000, chapters=[chapter.copy()], lines=lines,
+        scenes=[dict(scene_id='scene', events=[
+            dict(event_id='event-0', kind='line', start_frame=0, frames=12000,
+                 delivery=scene['events'][0]['delivery'], pause_after_frames=3840),
+            dict(event_id='event-1', kind='pause', start_frame=15840, frames=6000),
+            dict(event_id='event-2', kind='line', start_frame=21840, frames=12000,
+                 delivery=scene['events'][2]['delivery'], pause_after_frames=0)],
+            clips=[dict(clip_id='clip', asset=name, track='ambience', source_sha256='a'*64,
+                        start_frame=0, frames=4800, source_rate=24000, source_frames=9600,
+                        source_start=0, source_end=4800, fade_in=0, fade_out=0)])])
+    result = dict(output=str(tmp_path / 'master.wav'), source_sha256='source', sample_rate=24000,
+                  frames=33840, chapters=[chapter])
+    srt = ('1\n00:00:00,000 --> 00:00:00,500\nGuide: ' + lines[0]['text'] + '\n\n'
+           '2\n00:00:00,910 --> 00:00:01,410\nGuest: ' + lines[1]['text'] + '\n')
+    (tmp_path / 'subtitles.srt').write_bytes(srt.encode('utf-8'))
+    (tmp_path / 'timeline.json').write_text(json.dumps(timeline), encoding='utf-8')
+    return result, scene, pauses, timeline, srt
+
+
+@pytest.mark.parametrize('variant', ['exact', 'wrong-source', 'wrong-text', 'wrong-role', 'wrong-cue-id',
+    'reordered-cues', 'bool-frame', 'wrong-pause', 'wrong-delivery', 'wrong-delivery-pause',
+    'wrong-clip-hash', 'wrong-clip-window', 'wrong-chapter', 'wrong-srt', 'broken-json', 'extra-cue'])
+def test_creative_timeline_checks_reviewed_source_not_only_hashes(tmp_path, variant):
+    import json
+    from res06_staged_render import verify_staged_timeline
+
+    result, scene, pauses, timeline, srt = _timeline_fixture(tmp_path)
+    if variant == 'wrong-source':
+        timeline['source_sha256'] = 'other'
+    elif variant == 'wrong-text':
+        timeline['lines'][0]['text'] = 'Other question?'
+    elif variant == 'wrong-role':
+        timeline['lines'][0]['role'] = 'Guest'
+    elif variant == 'wrong-cue-id':
+        timeline['lines'][0]['event_id'] = 'event-2'
+    elif variant == 'reordered-cues':
+        timeline['lines'].reverse()
+    elif variant == 'bool-frame':
+        timeline['lines'][0]['start_frame'] = False
+    elif variant == 'wrong-pause':
+        timeline['scenes'][0]['events'][1]['frames'] = 1
+    elif variant == 'wrong-delivery':
+        timeline['scenes'][0]['events'][0]['delivery'] = {'profile': 'dry'}
+    elif variant == 'wrong-delivery-pause':
+        timeline['scenes'][0]['events'][0]['pause_after_frames'] = 0
+    elif variant == 'wrong-clip-hash':
+        timeline['scenes'][0]['clips'][0]['source_sha256'] = 'b'*64
+    elif variant == 'wrong-clip-window':
+        timeline['scenes'][0]['clips'][0]['source_end'] = 4799
+    elif variant == 'wrong-chapter':
+        timeline['chapters'][0]['end_frame'] = 123
+    elif variant == 'wrong-srt':
+        (tmp_path / 'subtitles.srt').write_bytes(b'Not the measured subtitles')
+    elif variant == 'extra-cue':
+        timeline['lines'].append(timeline['lines'][0].copy())
+    (tmp_path / 'timeline.json').write_text('{' if variant == 'broken-json' else json.dumps(timeline),
+                                           encoding='utf-8')
+    before = deepcopy(scene)
+    # The application path supplies its existing _srt_document formatter.
+    # The isolated fixture uses a fixed, independently authored reference.
+    render_subtitles = lambda lines, rate: srt
+    if variant == 'exact':
+        assert verify_staged_timeline(result, scene, 'a'*64, pauses,
+                                      render_subtitles=render_subtitles) == timeline['lines']
+    else:
+        with pytest.raises(ValueError):
+            verify_staged_timeline(result, scene, 'a'*64, pauses, render_subtitles=render_subtitles)
+    assert scene == before
