@@ -128,6 +128,7 @@ def _run_callback():
 def factory(controller, values, job_title, rate, glossary, wx, begin, report, controls):
     current_job = None
     structured_source = None
+    background = type('Background', (), {'GetValue': lambda self: ''})()
     dialog = object()
     return run
 ''').body[0]
