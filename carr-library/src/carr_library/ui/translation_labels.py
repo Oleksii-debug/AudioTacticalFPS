@@ -1,6 +1,16 @@
 """Translation workspace chrome; selected content and provider records stay literal."""
 
 UK = {
+    'Optional translation &background for local Hy-MT3; up to 2048 UTF-8 bytes':
+        'Необов’язковий контекст перекладу для локального Hy-MT3; до 2048 байтів UTF-8 (&B)',
+    'Explicit background is available only for the selected local Hy-MT3 translator.':
+        'Явний контекст доступний лише для вибраного локального перекладача Hy-MT3.',
+    'The preview did not preserve the exact translation background.':
+        'Попередній перегляд не зберіг точний контекст перекладу.',
+    'Explicit translation background (sent only to the selected local endpoint):\n{background}\n':
+        'Явний контекст перекладу (передається лише вибраній локальній адресі):\n{background}\n',
+    'The translation background changed during approval. Preview it again.':
+        'Під час погодження змінився контекст перекладу. Повторіть перегляд.',
     'Check the selected Qwen model at {endpoint}? No selected text is sent. '
     'English/Ukrainian are adapter directions, not independently qualified language quality.':
         'Перевірити вибрану модель Qwen за адресою {endpoint}? Вибраний текст не надсилатиметься. '
