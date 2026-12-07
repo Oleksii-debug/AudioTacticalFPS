@@ -15,6 +15,7 @@ on:
       - 'carr-library/tests/security/test_schema_transition_health.py'
       - 'carr-library/tests/security/test_managed_maintenance_entry.py'
       - 'carr-library/tests/packaging/test_managed_maintenance_host.py'
+      - 'carr-library/tests/packaging/test_standard_installer.py'
 permissions:
   contents: read
 jobs:
@@ -143,6 +144,23 @@ jobs:
                        'test_bootstrap_imports_reject_redirected_parent'):
               assert origin_cases.count(name) == 1, origin_cases
           print(f'Managed maintenance: {len(cases)} passed, 0 failed, 0 skipped.')
+          PY
+      - name: Full standard installer source regression
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/packaging/test_standard_installer.py --junitxml=res14-cli-results/standard.xml 2>&1 | tee res14-cli-results/standard.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-cli-results/standard.xml').getroot().iter('testcase'))
+          names = [c.get('name', '') for c in cases]
+          assert len(cases) >= 113 and len(set(names)) == len(names), len(cases)
+          assert not any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped'))
+          assert sum(n.startswith('test_operation_failure_emits_only_fixed_diagnostic[') for n in names) == 11
+          assert sum(n.startswith('test_control_flow_is_not_swallowed[') for n in names) == 2
+          for name in ('test_success_keeps_stdout_and_exit_code', 'test_setup_cli_passes_explicit_argument_vector'):
+              assert names.count(name) == 1
+          print(f'Standard setup: {len(cases)} passed, 0 failed, 0 skipped.')
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
