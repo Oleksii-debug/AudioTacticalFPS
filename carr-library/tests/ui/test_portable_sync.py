@@ -1057,3 +1057,69 @@ def test_native_task_dialog_requires_unique_visible_directui_pane(
         confirmation.reply(99, 'Synthetic confirmation', accept=True)
     confirmation.api.PostMessageW.assert_not_called()
     constructor.assert_not_called()
+
+
+@pytest.mark.parametrize('fault', [KeyboardInterrupt, SystemExit])
+@pytest.mark.parametrize('kind', ['list', 'publish', 'inspect', 'restore'])
+def test_worker_exit_settles_snapshot_without_receipt_or_automatic_retry(state, fault, kind):
+    """A real Future carrying a worker exit must still deliver UI settlement."""
+    if kind == 'publish':
+        state.controller.refresh(state.folder)
+        finish(state)
+    elif kind == 'restore':
+        verify(state)
+    executor = defer(state)
+    state.service.fail = fault(PASSWORD)
+    calls_before = len(state.service.calls)
+    if kind == 'list':
+        state.controller.refresh(state.folder)
+    elif kind == 'publish':
+        state.controller.publish(state.folder, 'Worker exit', password=PASSWORD, confirmed=True)
+    elif kind == 'inspect':
+        state.controller.verify(state.folder, TOKEN, password=PASSWORD)
+    else:
+        state.controller.restore(state.folder, TOKEN, state.destination,
+                                 password=PASSWORD, confirmed=True)
+    assert state.controller.running and state.view.busy
+    try:
+        executor.run()
+    except BaseException as error:
+        pytest.fail('Worker exit escaped its completion boundary: ' + type(error).__name__)
+    finish(state)
+    assert not state.controller.running and not state.view.busy
+    assert state.controller.inspection is None and not state.view.verified
+    assert state.view.preview == '' and not state.destination.exists()
+    assert state.view.messages[-1] == 'The snapshot worker stopped unexpectedly. Check history before retrying.'
+    assert PASSWORD not in '\n'.join(state.view.messages)
+    assert len(state.service.calls) == calls_before + 1
+    if kind in ('list', 'publish'):
+        assert state.controller.history_folder is None
+    state.service.fail = None
+    # Recovery is an explicit new operation; never replay a mutating call.
+    state.controller.refresh(state.folder)
+    executor.run()
+    finish(state)
+    assert state.controller.history_folder == state.folder
+    assert len(state.service.calls) == calls_before + 2
+    assert state.service.calls[-1][0] == 'list'
+
+
+@pytest.mark.parametrize('fault', [KeyboardInterrupt, SystemExit])
+def test_worker_exit_settles_deferred_snapshot_close(state, fault):
+    executor = defer(state)
+    def close_after_admission(name, values):
+        assert state.controller.request_close() is False
+        assert state.controller.cancel_event.is_set() and not state.view.closed
+    state.service.on_call = close_after_admission
+    state.service.fail = fault(PASSWORD)
+    state.controller.verify(state.folder, TOKEN, password=PASSWORD)
+    try:
+        executor.run()
+    except BaseException as error:
+        pytest.fail('Worker exit escaped its completion boundary: ' + type(error).__name__)
+    finish(state)
+    assert state.view.closed and not state.controller.alive and executor.stopped
+    assert not state.controller.running
+    assert state.controller.inspection is None
+    assert len(state.service.calls) == 1
+    assert PASSWORD not in '\n'.join(state.view.messages)

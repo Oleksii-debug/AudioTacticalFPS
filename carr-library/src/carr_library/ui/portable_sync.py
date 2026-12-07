@@ -204,7 +204,10 @@ class PortableSyncController:
         def returned(future):
             try:
                 outcome = future.result()
-            except Exception:
+            except BaseException:
+                # Future.result() re-raises worker exits, including SystemExit and
+                # KeyboardInterrupt. Settle the modeless window on the UI thread
+                # even if no normal worker outcome exists; never echo the exception.
                 outcome = _Outcome(error='The snapshot worker stopped unexpectedly. Check history before retrying.')
             try:
                 self.dispatch(self._complete, epoch, kind, outcome, complete)
