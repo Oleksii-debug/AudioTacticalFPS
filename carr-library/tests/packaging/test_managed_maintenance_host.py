@@ -502,7 +502,7 @@ def test_wrapper_rejects_changed_helper_after_host_admission(host, tmp_path, mon
     path = tmp_path / 'maintenance.py'
     path.write_bytes(b'raise AssertionError("Unexpected execution")\n')
     before = {'package': {}, 'helpers': {'maintenance.py': sha256(b'pass\n').hexdigest()}}
-    monkeypatch.setattr(host, 'sys', SimpleNamespace(flags=SimpleNamespace(isolated=True), modules={}))
+    monkeypatch.setattr(host, 'sys', SimpleNamespace(flags=SimpleNamespace(isolated=True), modules={}, meta_path=[]))
     monkeypatch.setattr(host, 'os', SimpleNamespace(**{**vars(os), 'name': 'nt'}))
     monkeypatch.setattr(host, '_owner', lambda value, **kw: Path(value))
     monkeypatch.setattr(host, '_host', lambda owners: (tmp_path, {'maintenance.py': path}, before))
@@ -683,3 +683,159 @@ def test_reviewed_process_closure_rejects_registry_change(host, tmp_path, monkey
         sys.modules[namespace].__path__.append(str(tmp_path))
     with pytest.raises(RuntimeError, match='registration changed'):
         owner._process_api()
+
+
+@pytest.fixture
+def reviewed_package(host, tmp_path, monkeypatch):
+    # The test runner already imports the application. Isolate only its
+    # registrations, and restore them even when the guarded import fails.
+    import importlib
+    for name in tuple(sys.modules):
+        if name == 'carr_library' or name.startswith('carr_library.'):
+            monkeypatch.delitem(sys.modules, name)
+    package = tmp_path / 'carr_library'
+    package.mkdir()
+    (package / '__init__.py').write_bytes(b"VALUE = 'reviewed'\n")
+    (package / 'security').mkdir()
+    (package / 'security/maintenance.py').write_bytes(
+        b"from .. import VALUE\nfrom .nested import NESTED\n")
+    (package / 'security/nested.py').write_bytes(b"NESTED = 'reviewed'\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    return package, host._inventory(package)
+
+
+@pytest.mark.parametrize('cache_mode', ['absent', 'timestamp', 'unchecked-hash'])
+def test_installed_package_executes_admitted_source(host, reviewed_package, cache_mode):
+    import importlib
+    import py_compile
+
+    package, inventory = reviewed_package
+    paths = (package / '__init__.py', package / 'security/nested.py')
+    for path in paths:
+        reviewed = path.read_bytes()
+        if cache_mode != 'absent':
+            path.write_bytes(reviewed.replace(b'reviewed', b'old-data'))
+            stamp = path.stat()
+            mode = (py_compile.PycInvalidationMode.TIMESTAMP if cache_mode == 'timestamp'
+                    else py_compile.PycInvalidationMode.UNCHECKED_HASH)
+            py_compile.compile(str(path), doraise=True, invalidation_mode=mode)
+            path.write_bytes(reviewed)
+            os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+    before = tuple(sys.meta_path)
+    with host._reviewed_package_imports(package, inventory):
+        module = importlib.import_module('carr_library.security.maintenance')
+        assert module.VALUE == module.NESTED == 'reviewed'
+        assert host._loaded_origins(package, inventory) is None
+        assert importlib.import_module(module.__name__) is module
+    assert tuple(sys.meta_path) == before
+    assert 'carr_library' not in sys.modules
+
+
+@pytest.mark.parametrize('target', ['__init__.py', 'security/maintenance.py', 'security/nested.py'])
+def test_installed_package_refuses_changed_source(host, reviewed_package, target):
+    import importlib
+
+    package, inventory = reviewed_package
+    (package / target).write_bytes(b'raise AssertionError("Unexpected execution")\n')
+    before = tuple(sys.meta_path)
+    with pytest.raises(RuntimeError, match='changed before execution'):
+        with host._reviewed_package_imports(package, inventory):
+            importlib.import_module('carr_library.security.maintenance')
+    assert tuple(sys.meta_path) == before
+    assert not any(name == 'carr_library' or name.startswith('carr_library.') for name in sys.modules)
+
+
+@pytest.mark.parametrize('kind', ['source', 'sourceless'])
+def test_uninventoried_application_import_never_falls_back(host, reviewed_package, kind):
+    import importlib
+    import py_compile
+
+    package, inventory = reviewed_package
+    path = package / 'extra.py'
+    path.write_bytes(b'raise AssertionError("Unexpected fallback")\n')
+    if kind == 'sourceless':
+        py_compile.compile(str(path), cfile=str(package / 'extra.pyc'), doraise=True)
+        path.unlink()
+    with host._reviewed_package_imports(package, inventory):
+        with pytest.raises(ModuleNotFoundError, match='not in the reviewed'):
+            importlib.import_module('carr_library.extra')
+
+
+@pytest.mark.parametrize('name', ['carr_library', 'carr_library.security.nested'])
+def test_reviewed_package_rejects_preloaded_modules(host, reviewed_package, monkeypatch, name):
+    package, inventory = reviewed_package
+    module = SimpleNamespace()
+    monkeypatch.setitem(sys.modules, name, module)
+    with pytest.raises(RuntimeError, match='preloaded'):
+        with host._reviewed_package_imports(package, inventory):
+            pytest.fail('A preloaded application module cannot be admitted.')
+    assert sys.modules[name] is module
+
+
+def test_reviewed_package_rejects_redirected_parent(host, reviewed_package, tmp_path):
+    import importlib
+
+    package, inventory = reviewed_package
+    with host._reviewed_package_imports(package, inventory):
+        parent = importlib.import_module('carr_library.security')
+        parent.__path__ = [str(tmp_path)]
+        with pytest.raises(ImportError, match='parent package path'):
+            importlib.import_module('carr_library.security.nested')
+
+
+def test_reviewed_package_rejects_ambiguous_inventory(host, reviewed_package):
+    import importlib
+
+    package, inventory = reviewed_package
+    (package / 'security.py').write_bytes(b'pass\n')
+    (package / 'security/__init__.py').write_bytes(b'pass\n')
+    inventory = host._inventory(package)
+    with host._reviewed_package_imports(package, inventory):
+        with pytest.raises(ImportError, match='Ambiguous'):
+            importlib.import_module('carr_library.security')
+
+
+def test_reviewed_package_rejects_reload(host, reviewed_package):
+    import importlib
+
+    package, inventory = reviewed_package
+    with host._reviewed_package_imports(package, inventory):
+        module = importlib.import_module('carr_library')
+        with pytest.raises(ImportError, match='Unexpected maintenance package import'):
+            importlib.reload(module)
+
+
+def test_reviewed_package_imports_actual_maintenance_closure_in_fresh_process():
+    """Import the real source closure; do not install or activate the product."""
+    import subprocess
+
+    code = r'''
+import importlib.util
+from pathlib import Path
+import sys
+wrapper, package = map(lambda value: Path(value).resolve(), sys.argv[1:])
+# The source-only gate deliberately does not install the application. The
+# separately packaged bootstrap vendor tree must therefore be selected
+# explicitly, just as pytest's declared source pythonpath selects it.
+sys.path.insert(0, str(package.parent.parent))
+spec = importlib.util.spec_from_file_location('actual_external_host', wrapper)
+host = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(host)
+inventory = host._inventory(package)
+with host._reviewed_package_imports(package, inventory):
+    from carr_library.security.maintenance import main
+    assert callable(main)
+    assert host._loaded_origins(package, inventory) is None
+    assert host._inventory(package) == inventory
+    assert all(isinstance(module.__spec__.loader, host._ReviewedSourceLoader)
+               for name, module in sys.modules.copy().items()
+               if (name == 'carr_library' or name.startswith('carr_library.'))
+               and getattr(module, '__file__', None) is not None)
+assert not any(name == 'carr_library' or name.startswith('carr_library.') for name in sys.modules)
+'''
+    result = subprocess.run(
+        [sys.executable, '-I', '-B', '-c', code,
+         str(ROOT / 'packaging/windows_installer/managed_update.py'),
+         str(ROOT / 'src/carr_library')],
+        capture_output=True, timeout=120)
+    assert result.returncode == 0, result.stderr.decode('utf-8', errors='replace')
