@@ -196,6 +196,7 @@ def callbacks(frame, controller, service, chosen, document, wx, completed):
     status = Control()
     dialog = SimpleNamespace(EndModal=lambda code: None)
     job_title, rate, glossary = Control('Worker source'), Control(''), Control('')
+    background = Control('')
     values = lambda: chosen
     widget_threads = []
     controls = lambda: widget_threads.append(get_ident())
