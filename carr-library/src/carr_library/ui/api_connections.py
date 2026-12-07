@@ -28,25 +28,9 @@ def parse_budget(text):
         amount = Decimal(text)
     except InvalidOperation:
         raise ValueError('Enter a nonnegative decimal amount in USD.') from None
-    message = 'Enter a USD amount from 0 to 10000 with at most six decimal places.'
-    if not amount.is_finite() or amount < 0 or amount > 10000:
-        raise ValueError(message)
-    if amount.is_zero():
-        return 0
-    # Decimal multiplication uses the ambient context: rounding or underflow
-    # can silently admit fractional micros or change a reviewed budget.
-    # Check the exact coefficient first, before any arithmetic or large power.
-    _, digits, exponent = amount.as_tuple()
-    scale = exponent + 6
-    if scale < 0:
-        excess = -scale
-        if excess >= len(digits) or any(digits[-excess:]):
-            raise ValueError(message)
-        digits, scale = digits[:-excess], 0
-    micros = 0
-    for digit in digits:
-        micros = micros * 10 + digit
-    return micros * 10 ** scale
+    if not amount.is_finite() or amount < 0 or amount > 10000 or amount * 1000000 != (amount * 1000000).to_integral_value():
+        raise ValueError('Enter a USD amount from 0 to 10000 with at most six decimal places.')
+    return int(amount * 1000000)
 
 
 class ConnectionsController:
@@ -96,18 +80,12 @@ class ConnectionsController:
                 if not Path(temporary).exists() and output.exists() and os.path.samestat(output.stat(), published):
                     temporary = str(output)
                 raise
-        except Exception as failure:
+        except Exception:
             if completed:
                 state = f'Recover the complete result from {temporary}' if durable else f'A partial result may remain at {temporary}'
                 raise ProviderError(f'The provider completed but its output could not be saved. '
                     f'{state}. Operation {operation}; do not repeat the paid request.') from None
-            try:
-                os.unlink(temporary)
-            except OSError as cleanup_error:
-                # A failed cleanup must not conceal the gateway's uncertain
-                # charge or cancellation verdict. No result was written.
-                failure.add_note('Temporary provider result cleanup failed: ' +
-                                 type(cleanup_error).__name__)
+            os.unlink(temporary)
             raise
         return {'output': str(output), 'operation': operation,
                 'estimated_micros': estimate_micros, 'billed_cost': 'unknown'}
@@ -200,12 +178,16 @@ def show_api_connections(frame):
                 'Google Cloud Translation Basic v2 (NMT)',
                 'Google Cloud Translation Advanced v3 (NMT; IAM/ADC OAuth)',
                 'Local LibreTranslate service (explicit loopback; no credentials)',
-                'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)'])
+                'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)',
+                'Local English/Ukrainian translator (Hy-MT3)'])
             if provider_index is None:
                 return
-            provider = ('openai-compatible', 'elevenlabs', *TRANSLATION_PROVIDERS)[provider_index]
+            provider = ('openai-compatible', 'elevenlabs', *TRANSLATION_PROVIDERS,
+                        LOCAL_TRANSLATION_PROVIDER)[provider_index]
+            hymt3 = provider_index == 2 + len(TRANSLATION_PROVIDERS)
             fields = {}
-            prompts = [('name', 'Friendly account name', '')]
+            prompts = [('name', 'Friendly account name',
+                        t('Local English/Ukrainian translator (Hy-MT3)') if hymt3 else '')]
             if provider == 'google-translation-v2':
                 # This adapter never accepts an arbitrary host, model or API key URL.
                 fields.update(endpoint=GOOGLE_TRANSLATION_ENDPOINT, model='nmt')
@@ -229,16 +211,28 @@ def show_api_connections(frame):
                 prompts.append(('endpoint', 'Selected llama.cpp b6000 origin; explicit loopback IP and port',
                                 'http://127.0.0.1:18089'))
             elif provider == LOCAL_TRANSLATION_PROVIDER:
-                prompts.extend([
-                    ('endpoint', 'Selected local translator origin; loopback IP and port', 'http://127.0.0.1:5000'),
-                    ('model', 'Your reviewed local runtime label; the API does not attest model files', '')])
+                if hymt3:
+                    from ..providers import HYMT_CONTEXT_MODEL
+                    fields['model'] = HYMT_CONTEXT_MODEL
+                    prompts.append(('endpoint', 'Address shown by your local translator',
+                                    'http://127.0.0.1:18090'))
+                else:
+                    prompts.extend([
+                        ('endpoint', 'Selected local translator origin; loopback IP and port', 'http://127.0.0.1:5000'),
+                        ('model', 'Your reviewed local runtime label; the API does not attest model files', '')])
             else:
                 prompts.extend([
                     ('endpoint', 'API base URL (loopback IP for local service)',
                      'http://127.0.0.1:8080/v1' if provider_index == 0 else 'https://api.elevenlabs.io/v1'),
                     ('model', 'Installed model ID or provider model ID', '')])
+            unchanged_adapter = previous is not None and previous.provider == provider
+            if unchanged_adapter and provider == LOCAL_TRANSLATION_PROVIDER:
+                # The generic and Hy-MT3 choices share a provider ID but not
+                # their default endpoint or model. Retain the old values only
+                # when the selected local runtime is unchanged.
+                from ..providers import HYMT_CONTEXT_MODEL
+                unchanged_adapter = (previous.model == HYMT_CONTEXT_MODEL) == hymt3
             for key, label, default in prompts:
-                unchanged_adapter = previous is not None and previous.provider == provider
                 value = self.prompt('Connection profile', label,
                     getattr(previous, key, default) if unchanged_adapter or key == 'name' else default)
                 if value is None:
