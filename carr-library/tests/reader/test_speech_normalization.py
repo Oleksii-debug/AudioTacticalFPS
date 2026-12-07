@@ -723,6 +723,9 @@ def test_res02_parenthesized_compound_does_not_change_finite_units(locale, sourc
 @pytest.mark.parametrize('quantity', [
     '2 kg^(−2)', '3 кг^(1/2)', '4 m^n', '5 м^α',
     '6 kg^(-2)/s', '7 m^+n',
+    '2 kg^(n)', '3 kg^(−n)', '4 m^(0.5)', '5 м^(-1.5)',
+    '6 m^(2/−3)', '7 kg^2.5', '8 м^(α+1)', '9 m^−2,5',
+    '10 kg^(a*b)/s', '11 м^(x^2)', '12 kg^(n_2)', '13 м^+0,25',
 ])
 @pytest.mark.parametrize('locale,expected', [('en-US', 'forty-two'), ('uk-UA', 'сорок два')])
 def test_res02_unsupported_symbolic_and_parenthesized_unit_exponents(quantity, locale, expected):
