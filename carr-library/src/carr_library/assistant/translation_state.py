@@ -48,6 +48,9 @@ LOCAL_CACHE_SCHEMA = 'carr-translation-languages/3'
 QWEN_CACHE_SCHEMA = 'carr-translation-languages/4'
 # Explicit context changes the durable approval, not historical jobs.
 HYMT_CONTEXT_SCHEMA = 'carr-translation-job/10'
+# New jobs use the qualified sentence preference; /10 stays immutable.
+HYMT_NEW_CONTEXT_SCHEMA = 'carr-translation-job/11'
+HYMT_CONTEXT_SCHEMAS = (HYMT_CONTEXT_SCHEMA, HYMT_NEW_CONTEXT_SCHEMA)
 HYMT_CHUNK_BYTES = 512
 ADVANCED_CACHE_SCHEMA = 'carr-translation-languages/2'
 _JOB = re.compile(r'([0-9a-f]{32})\.json')
@@ -151,8 +154,35 @@ def rendered_translation(value, *, cancelled=lambda: False):
                                    boundaries=boundaries, cancelled=cancelled)
 
 
-def _hymt_split_text(value):
-    """Keep the published Hy UTF-8 boundaries and boundary whitespace literal."""
+_HYMT_SENTENCE_END = re.compile(r'[.!?…][»”’"\')\]]*(?=\s)')
+_HYMT_SENTENCE_ABBR = re.compile(r'(?:\b(?:Mr|Mrs|Ms|Dr|Prof|St|No|vs|etc|e\.g|i\.e|Fig|Eq|Vol|pp|Rev|Inc|Ltd|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|т\.д|т\.п|ім|вул|проф|р|м|рис|табл|ст|напр|див|обл|тис|млн|грн|ред|акад|доц|ін)|\b[^\W\d_])\.$', re.IGNORECASE)
+_HYMT_SENTENCE_OPENERS = '«“‘"\'(['
+
+
+def _hymt_sentence_end(value, start, end):
+    sample = value[start:min(len(value), end+1)]
+    candidates = []
+    for match in _HYMT_SENTENCE_END.finditer(sample):
+        boundary = start + match.end()
+        if boundary > end or boundary < start+(end-start)//2:
+            continue
+        prefix = sample[:match.end()].rstrip('»”’"\')]')
+        if prefix.endswith('.') and _HYMT_SENTENCE_ABBR.search(prefix):
+            continue
+        # A punctuation mark followed by a lowercase reporting clause or
+        # a dialogue dash/comma is not positive evidence of a sentence seam.
+        # Look past whitespace even when it crosses the 512-byte window.
+        # Bound the lookahead; no full-tail slicing or quadratic scans.
+        following = value[boundary:boundary+64].lstrip()
+        following = following.lstrip(_HYMT_SENTENCE_OPENERS).lstrip()
+        if not following or not following[0].isupper():
+            continue
+        candidates.append(boundary)
+    return candidates[-1] if candidates else None
+
+
+def _hymt_split_text(value, *, sentence_boundaries=False):
+    """Keep historical UTF-8 boundaries unless a new checkpoint opts in."""
     text(value, 'selected translation text', maximum=MAX_SOURCE_CHARACTERS, empty=True)
     if not value:
         raise ValueError('Choose nonempty translation text.')
@@ -170,8 +200,10 @@ def _hymt_split_text(value):
             end += 1
         if not whitespace:
             if end < len(value):
-                boundary = max((index for index in range(start + (end - start) // 2, end)
-                                if value[index].isspace()), default=-1)
+                boundary = _hymt_sentence_end(value, start, end) if sentence_boundaries else None
+                if boundary is None:
+                    boundary = max((index for index in range(start + (end - start) // 2, end)
+                                    if value[index].isspace()), default=-1)
                 if boundary > start:
                     end = boundary
             while end > start and value[end - 1].isspace():
@@ -181,11 +213,16 @@ def _hymt_split_text(value):
     return tuple(parts)
 
 
+def _hymt_sentence_split_text(value):
+    return _hymt_split_text(value, sentence_boundaries=True)
+
+
 def profile_splitter(provider, *, schema=None):
-    if schema == HYMT_CONTEXT_SCHEMA:
+    if schema in HYMT_CONTEXT_SCHEMAS:
         if provider != LOCAL_TRANSLATION_PROVIDER:
             raise ValueError('Explicit context requires the local Hy-MT3 translator.')
-        return _hymt_split_text
+        return (_hymt_sentence_split_text if schema == HYMT_NEW_CONTEXT_SCHEMA
+                else _hymt_split_text)
     if provider == QWEN_TRANSLATION_PROVIDER:
         from .translation_qwen import split_text as qwen_split_text, legacy_split_text, identifier_split_text
         if schema == QWEN_LEGACY_SCHEMA:
@@ -277,9 +314,9 @@ def validate_translation_job(value, *, identity=None):
     if type(value) is not dict:
         raise ValueError('Invalid typed translation checkpoint.')
     advanced = is_advanced_job(value)
-    contextual = value.get('schema') == HYMT_CONTEXT_SCHEMA
-    local = value.get('schema') in (LOCAL_SCHEMA, HYMT_CONTEXT_SCHEMA, *QWEN_SCHEMAS)
-    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, HYMT_CONTEXT_SCHEMA, *QWEN_SCHEMAS)
+    contextual = value.get('schema') in HYMT_CONTEXT_SCHEMAS
+    local = value.get('schema') in (LOCAL_SCHEMA, *HYMT_CONTEXT_SCHEMAS, *QWEN_SCHEMAS)
+    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *HYMT_CONTEXT_SCHEMAS, *QWEN_SCHEMAS)
     keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
             'profile', 'title', 'source_text', 'source_sha256', 'source_language',
             'target_language', 'language_catalog_sha256', 'approval', 'allocations',
@@ -290,7 +327,7 @@ def validate_translation_job(value, *, identity=None):
         keys.add('structure')
     if contextual:
         keys.add('background')
-    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, HYMT_CONTEXT_SCHEMA, *QWEN_SCHEMAS)
+    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, *HYMT_CONTEXT_SCHEMAS, *QWEN_SCHEMAS)
             or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
             or (identity is not None and value['id'] != identity)):
         raise ValueError('Invalid typed translation checkpoint.')
@@ -566,7 +603,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         value = validate_state_document(path.name, raw)
         if cancelled():
             raise InterruptedError('Translation snapshot cancelled.')
-        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, HYMT_CONTEXT_SCHEMA, *QWEN_SCHEMAS):
+        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *HYMT_CONTEXT_SCHEMAS, *QWEN_SCHEMAS):
             validate_historical_sources(db, value['structure'], cancelled=cancelled)
     if cancelled():
         raise InterruptedError('Translation snapshot cancelled.')

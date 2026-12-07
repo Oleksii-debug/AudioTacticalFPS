@@ -7,6 +7,8 @@ on:
       - 'carr-library/src/carr_library/assistant/translation.py'
       - 'carr-library/src/carr_library/assistant/translation_state.py'
       - 'carr-library/tests/loopback/test_res09_context_gateway.py'
+      - 'carr-library/src/carr_library/translation_cli.py'
+      - 'carr-library/tests/assistant/test_res09_cli_boundaries.py'
 permissions:
   contents: read
 jobs:
@@ -16,7 +18,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -34,7 +36,7 @@ jobs:
           from pathlib import Path
           import subprocess, sys, tomllib
           project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
-          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies']])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'], 'pytest==9.0.2'])
           try:
               m.distribution(project['name'])
           except m.PackageNotFoundError:
@@ -49,3 +51,11 @@ jobs:
           PYTHONUTF8: '1'
           PYTHONPATH: src
         run: python -B -m unittest discover -s tests/loopback -p test_res09_context_gateway.py -v
+
+      - name: Explicit keyboard CLI review compatibility
+        working-directory: carr-library
+        shell: bash
+        env:
+          PYTHONUTF8: '1'
+          PYTHONPATH: src
+        run: python -m pytest -q -p no:cacheprovider tests/assistant/test_res09_cli_boundaries.py

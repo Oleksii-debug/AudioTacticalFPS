@@ -261,11 +261,21 @@ def test_context_file_preview_queue_binds_exact_bytes_and_inventory(capsys, monk
     assert 'background' not in observed[-1][1] and 'background_sha256' not in legacy
     args = common + ['--background-file', str(context)]
     code, reviewed = invoke(capsys, service, 'preview', *args)
-    assert code == 0 and reviewed['schema'] == 'carr-translation-review/2'
+    assert code == 0 and reviewed['schema'] == 'carr-translation-review/3'
+    assert reviewed['job_schema'] == 'carr-translation-job/11'
     assert reviewed['background'] == original.decode('utf-8')
     assert reviewed['background_sha256'] == sha256(original).hexdigest()
     assert reviewed['review_sha256'] != legacy['review_sha256']
     approved = ['--approve-profile', 'fp', '--approve-preview', reviewed['review_sha256'], '--approve-transfer']
+    # A review from the old boundary policy must not authorize a new job.
+    with monkeypatch.context() as legacy_policy:
+        legacy_policy.setattr(cli, 'HYMT_NEW_CONTEXT_SCHEMA', 'carr-translation-job/10')
+        code, old_policy = invoke(capsys, service, 'preview', *args)
+    assert code == 0 and old_policy['review_sha256'] != reviewed['review_sha256']
+    code, refusal = invoke(capsys, service, 'queue', *args, '--approve-profile', 'fp',
+                           '--approve-preview', old_policy['review_sha256'], '--approve-transfer')
+    assert code == 1 and 'Preview and approve' in refusal['message']
+    assert not any(name in ('approve', 'submit') for name, _ in observed)
     context.write_bytes(b'A season, not a spring.')
     code, refusal = invoke(capsys, service, 'queue', *args, *approved)
     assert code == 1 and 'Preview and approve' in refusal['message']

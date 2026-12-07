@@ -9,6 +9,7 @@ from threading import Event
 
 from .assistant.models import canonical, local_path
 from .assistant.translation import TranslationService, language_approval, translation_approval
+from .assistant.translation_state import HYMT_NEW_CONTEXT_SCHEMA
 from .assistant.translation_state import rendered_translation
 from .assistant.translation_structure import capture_text, capture_library, source_text, structure_hash
 from .assistant.validation import decode_state_json
@@ -79,7 +80,8 @@ def review(service, profile, document, *, source, target, budget_micros, title, 
               'budget_micros': budget_micros, 'currency': 'USD', 'rate': rate, 'glossary': glossary,
               'language_catalog_sha256': preview['language_catalog_sha256']}
     if background is not None:
-        record.update(schema='carr-translation-review/2',
+        record.update(schema='carr-translation-review/3',
+                      job_schema=HYMT_NEW_CONTEXT_SCHEMA,
                       background_sha256=sha256(background.encode('utf-8')).hexdigest())
     return {**preview, **record,
             'review_sha256': sha256(canonical(record).encode('utf-8')).hexdigest(),
