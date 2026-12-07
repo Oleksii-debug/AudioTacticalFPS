@@ -460,7 +460,12 @@ def _check_aiff_sound_extent(stream, end, form_type, *, cancelled):
                 float_pcm = (form_type == b'AIFC' and
                              ((encoding in (b'fl32', b'FL32') and bits == 32)
                               or (encoding in (b'fl64', b'FL64') and bits == 64)))
-                if channels and frames and (integer_pcm or float_pcm):
+                # These AIFC tags have explicit fixed-width PCM encodings.
+                # Only trust exact storage-width declarations.
+                tagged_pcm = (form_type == b'AIFC' and
+                              (encoding, bits) in ((b'raw ', 8), (b'twos', 16),
+                                                   (b'in24', 24), (b'in32', 32)))
+                if channels and frames and (integer_pcm or float_pcm or tagged_pcm):
                     pcm_bytes = channels * frames * ((bits + 7) // 8)
         if name == b'SSND':
             sound_header = stream.read(8) if size >= 8 else b''
