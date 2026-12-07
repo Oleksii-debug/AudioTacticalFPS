@@ -269,3 +269,69 @@ def test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness(
         assert 'Qwen' in message
         assert ('not attested' if language == 'en' else 'не підтверджує') in message
     open_workspace(language, inspect)
+
+
+@pytest.mark.parametrize('language, field_name, source_name, preview_name, run_name', [
+    ('en', 'Optional translation background for local Hy-MT3; up to 2048 UTF-8 bytes',
+     'Source language', 'Preview', 'Translate / resume'),
+    ('uk', 'Необов’язковий контекст перекладу для локального Hy-MT3; до 2048 байтів UTF-8',
+     'Мова оригіналу', 'Переглянути', 'Перекласти / продовжити'),
+])
+@pytest.mark.parametrize('changed', [False, True])
+def test_explicit_background_is_readable_approved_and_revalidated(
+        open_workspace, monkeypatch, language, field_name, source_name, preview_name, run_name, changed):
+    from carr_library.providers import HYMT_CONTEXT_MODEL
+    from carr_library.assistant.translation import translation_approval
+    exact = 'Mechanical spring, not the season.  Контекст {target}.'
+    initial = PresentationService.__init__
+    def initialize(self, root):
+        initial(self, root)
+        self.profile = ProviderProfile('hymt-local', 'Hy-MT3 reviewed', LOCAL_TRANSLATION_PROVIDER,
+            'http://127.0.0.1:18090', HYMT_CONTEXT_MODEL, ('translation',), local=True)
+    monkeypatch.setattr(PresentationService, '__init__', initialize)
+    old_preview = PresentationService.preview
+    old_submit = PresentationService.submit
+    def preview(self, profile, value, source, target, *, rate_per_million=None, background=None):
+        data = old_preview(self, profile, value, source, target, rate_per_million=rate_per_million)
+        assert background == exact
+        return {**data, 'background': background}
+    def submit(self, profile, value, source, target, *, approval, title, cancelled,
+               expected_language_catalog_sha256, background=None):
+        assert background == exact
+        wanted = translation_approval(profile, value, source, target, 0, background=exact)
+        assert approval.request_hashes == wanted.request_hashes
+        assert approval.mode == 'LOCAL_ONLY' and approval.budget_micros == 0
+        return old_submit(self, profile, value, source, target, approval=approval, title=title,
+                          cancelled=cancelled, expected_language_catalog_sha256=expected_language_catalog_sha256)
+    monkeypatch.setattr(PresentationService, 'preview', preview)
+    monkeypatch.setattr(PresentationService, 'submit', submit)
+    fields = []
+    def inspect(view):
+        field = view.find(field_name)
+        fields.append(field)
+        assert field.enabled and field.editable and field.value == ''
+        assert view.find(source_name).choices == ['en — English', 'uk — Українська']
+        field.ChangeValue(exact)
+        view.click(preview_name)
+        assert [x[0] for x in view.service.calls] == ['preview']
+        view.click(run_name)
+        view.drain()
+        assert len(view.questions) == 1 and exact in view.questions[0][0]
+        if changed:
+            assert [x[0] for x in view.service.calls] == ['preview']
+            assert not view.frame.jobs
+        else:
+            assert [x[0] for x in view.service.calls] == ['preview', 'submit', 'resume']
+    def approve(*args):
+        if changed:
+            fields[0].ChangeValue(exact + ' changed')
+        return True
+    open_workspace(language, inspect, approve=approve)
+
+
+def test_ordinary_local_profile_never_enables_context(open_workspace):
+    def inspect(view):
+        field = view.find('Optional translation background for local Hy-MT3; up to 2048 UTF-8 bytes')
+        assert not field.enabled and not field.editable and field.value == ''
+        assert not view.service.calls
+    open_workspace('en', inspect)
