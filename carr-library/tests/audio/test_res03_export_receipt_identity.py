@@ -299,3 +299,79 @@ def test_book_export_rechecks_source_after_destination_review(
     for row in receipt['files']:
         actual = sha256((source / row['name']).read_bytes()).hexdigest()
         assert (actual != row['sha256']) is (change == 'pcm' and row['name'] == 'master.wav')
+
+
+@pytest.mark.parametrize('point,damage', [
+    ('directory', False), ('inventory', False),
+    ('complete.json', False), ('complete.json', True),
+    ('book-source.json', False), ('book-source.json', True),
+    ('verify', False), ('verify', True), ('sync', False), ('none', False),
+])
+def test_export_receipt_stop_between_validation_steps(tmp_path, monkeypatch, point, damage):
+    """Physical files with controlled verification/stop boundaries; no codec claim."""
+    path = tmp_path / 'book'
+    path.mkdir()
+    receipt = {'run_key': RUN, 'files': [{'name': 'master.wav'}]}
+    provenance = {'quotation_authority': False}
+    with wave.open(str(path / 'master.wav'), 'wb') as stream:
+        stream.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(b'\x00\x00' * 160)
+    (path / 'complete.json').write_bytes(encode(receipt))
+    (path / 'book-source.json').write_bytes(encode(provenance))
+    before = {p.name: sha256(p.read_bytes()).hexdigest() for p in path.iterdir()}
+    events = []
+    stopped = False
+    seen = 0
+    project = object()
+    original_directory = book_export.checked_directory
+    original_regular = book_export.regular_file
+    original_read = book_export.read_json
+    original_sync = book_export._sync_directory
+
+    def observe(name):
+        nonlocal stopped
+        events.append(name)
+        if point == name:
+            stopped = True
+
+    def directory(p):
+        value = original_directory(p)
+        observe('directory')
+        return value
+
+    def regular(p):
+        nonlocal seen
+        value = original_regular(p)
+        seen += 1
+        observe('inventory' if seen == 3 else 'file')
+        return value
+
+    def read(p, *, limit):
+        value = original_read(p, limit=limit)
+        observe(p.name)
+        return {'changed': True} if damage and point == p.name else value
+
+    def verify(p, key, cancelled, *, plan, book_source):
+        assert p == path and key == RUN and plan is project and book_source is provenance
+        observe('verify')
+        return {'changed': True} if damage and point == 'verify' else receipt
+
+    def sync(p):
+        original_sync(p)
+        observe('sync')
+
+    monkeypatch.setattr(book_export, 'checked_directory', directory)
+    monkeypatch.setattr(book_export, 'regular_file', regular)
+    monkeypatch.setattr(book_export, 'read_json', read)
+    monkeypatch.setattr(book_export, '_verified_output', verify)
+    monkeypatch.setattr(book_export, '_sync_directory', sync)
+    expected = ['directory', 'file', 'file', 'inventory',
+                'complete.json', 'book-source.json', 'verify', 'sync']
+    if point == 'none':
+        book_export._existing(path, receipt, provenance, lambda: stopped, project=project)
+    else:
+        with pytest.raises(InterruptedError, match='Book export verification cancelled'):
+            book_export._existing(path, receipt, provenance, lambda: stopped, project=project)
+        expected = expected[:expected.index(point) + 1]
+    assert events == expected
+    assert {p.name: sha256(p.read_bytes()).hexdigest() for p in path.iterdir()} == before

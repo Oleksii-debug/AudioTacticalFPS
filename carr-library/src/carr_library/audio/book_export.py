@@ -75,29 +75,39 @@ def _provenance(plan, index, receipt):
 
 
 def _existing(path, receipt, provenance, cancelled, *, project):
-    if cancelled():
-        raise InterruptedError('Book export verification cancelled.')
+    def check():
+        if cancelled():
+            raise InterruptedError('Book export verification cancelled.')
+
+    def compare(value, expected):
+        check()
+        matches = encode(value) == encode(expected)
+        check()
+        if not matches:
+            raise ValueError('The existing part export differs from the accepted completed production.')
+
+    check()
     checked_directory(path)
+    check()
     names = {row['name'] for row in receipt['files']} | {'complete.json', 'book-source.json'}
     actual = set()
     with os.scandir(path) as entries:
         for entry in entries:
-            if cancelled():
-                raise InterruptedError('Book export verification cancelled.')
+            check()
             if len(actual) >= len(names) or entry.name not in names:
                 raise ValueError('The existing part export contains changed or unrelated files.')
             actual.add(entry.name)
             regular_file(path / entry.name)
-    if (actual != names or encode(read_json(path / 'complete.json', limit=16 * 1024**2)) != encode(receipt)
-            or encode(read_json(path / 'book-source.json', limit=4 * 1024**2)) != encode(provenance)
-            or encode(_verified_output(path, receipt['run_key'], cancelled, plan=project,
-                                           book_source=provenance)) != encode(receipt)):
+            check()
+    check()
+    if actual != names:
         raise ValueError('The existing part export differs from the accepted completed production.')
-    if cancelled():
-        raise InterruptedError('Book export verification cancelled.')
+    compare(read_json(path / 'complete.json', limit=16 * 1024**2), receipt)
+    compare(read_json(path / 'book-source.json', limit=4 * 1024**2), provenance)
+    compare(_verified_output(path, receipt['run_key'], cancelled, plan=project,
+                             book_source=provenance), receipt)
     _sync_directory(path.parent)
-    if cancelled():
-        raise InterruptedError('Book export verification cancelled.')
+    check()
 
 
 def export_part(plan, index, result, root, parent, parent_identity, *,
