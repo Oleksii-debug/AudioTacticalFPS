@@ -254,8 +254,13 @@ class OfflineSemanticRanker:
                 check()
                 return []
             check()
-        return [key for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
-                if score >= self.minimum_similarity]
+        ranked = [key for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
+                  if score >= self.minimum_similarity]
+        if getattr(self, 'diagnostic_numeric_evidence', False) is True:
+            from .search.semantic_numeric import prefer_numeric_evidence
+            ranked = prefer_numeric_evidence(query, ranked, candidates, check=check)
+        check()
+        return ranked
 
 
 def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
