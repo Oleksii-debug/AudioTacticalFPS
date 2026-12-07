@@ -229,3 +229,61 @@ def test_unexpected_status_programming_error_is_not_suppressed(scenario):
     s.service.status = failed
     with pytest.raises(AssertionError, match='implementation failure'):
         s.service.run(s.batch.id, s.outputs, approval=approval)
+
+
+@pytest.mark.parametrize('batches', [False, True])
+@pytest.mark.parametrize('point', ['before', 'scope-enter', 'scope-exit', 'store', 'store-return', 'none'])
+@pytest.mark.parametrize('closed', [False, True])
+def test_saved_book_inventory_stop_boundaries(batches, point, closed):
+    from carr_library.audio.book_audio import BookAudioService
+    events = []
+    stop = Event()
+    books = object.__new__(BookAudioService)
+    books._closed = Event()
+    books.workspace = 'selected-workspace'
+    signal = books._closed if closed else stop
+    values = (object(), object())
+
+    def observe(name):
+        events.append(name)
+        if point == name:
+            signal.set()
+
+    @contextmanager
+    def read(workspace):
+        assert workspace == books.workspace
+        observe('scope-enter')
+        try:
+            yield
+        finally:
+            observe('scope-exit')
+
+    def saved(*, workspace, cancelled, batches=False):
+        assert workspace == books.workspace
+        assert batches is expected_batches
+        observe('store')
+        if cancelled():
+            raise InterruptedError('store stop')
+        observe('store-return')
+        return values
+
+    expected_batches = batches
+    books.library = SimpleNamespace(read=read)
+    books.store = SimpleNamespace(saved=saved)
+    service = books
+    if batches:
+        service = object.__new__(book_batch.BookBatchService)
+        service.books = books
+    if point == 'before':
+        signal.set()
+    if point == 'none':
+        assert service.saved(cancelled=stop.is_set) is values
+        assert events == ['scope-enter', 'scope-exit', 'store', 'store-return']
+    else:
+        with pytest.raises(InterruptedError):
+            service.saved(cancelled=stop.is_set)
+        expected = {'before': [], 'scope-enter': ['scope-enter', 'scope-exit'],
+                    'scope-exit': ['scope-enter', 'scope-exit'],
+                    'store': ['scope-enter', 'scope-exit', 'store'],
+                    'store-return': ['scope-enter', 'scope-exit', 'store', 'store-return']}
+        assert events == expected[point]
