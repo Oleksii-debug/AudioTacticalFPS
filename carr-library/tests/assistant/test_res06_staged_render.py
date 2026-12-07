@@ -262,3 +262,102 @@ def test_creative_timeline_checks_reviewed_source_not_only_hashes(tmp_path, vari
         with pytest.raises(ValueError):
             verify_staged_timeline(result, scene, 'a'*64, pauses, render_subtitles=render_subtitles)
     assert scene == before
+
+
+def test_staged_timeline_against_real_studio_and_ffmpeg(tmp_path):
+    """Run the actual staged diagnostic; only the two speech engines are synthetic."""
+    import json
+    import shutil
+    from carr_library.application import LibraryApp
+    from carr_library.audio.engines import Voice, VoiceRegistry
+    from carr_library.audio.production import _srt_document
+    from carr_library.ui.audio_studio import StudioController
+    from tests.assistant.test_res06_registered_profile_handoff import FixtureEngine, VOICE
+    from res06_staged_render import run_staged_render, verify_staged_timeline
+
+    class BilingualFixture(FixtureEngine):
+        def __init__(self, identity, locale):
+            super().__init__()
+            self.id, self.locale = identity.split(':')[0], locale
+            self.identity = identity
+
+        def voices(self, *, cancelled=lambda: False):
+            return (Voice(self.identity, 'Synthetic ' + self.locale,
+                          (self.locale,), self.id, controls=('volume',)),)
+
+        def cache_identity(self, voice, *, cancelled=lambda: False):
+            assert voice == self.identity and not cancelled()
+            return {'engine': self.id, 'revision': 'synthetic-only', 'voice': voice}
+
+        def synthesize(self, text, output, *, voice, language, **kwargs):
+            assert voice == self.identity and language == self.locale
+            return super().synthesize(text, output, voice=VOICE, language=language, **kwargs)
+
+    binary = shutil.which('ffmpeg')
+    assert binary, 'This qualification requires actual FFmpeg.'
+    app = LibraryApp(tmp_path / 'library')
+    uk, en = BilingualFixture(UK, 'uk'), BilingualFixture(EN, 'en')
+    registry = VoiceRegistry([uk, en])
+    creative = tmp_path / 'creative'
+    creative.mkdir()
+    script = (f'[output format=wav sample_rate=24000 stems=true]\n'
+              f'[role Guide voice="{UK}" language=uk pan=left]\n'
+              f'[role Guest voice="{EN}" language=en pan=right]\n'
+              '[music mood=calm tempo=90 gain=0.1 seed=7]\n'
+              '[delivery profile=question]\nGuide: Що сховано в оранжереї?\n'
+              '[pause 0.25]\n[delivery profile=statement]\nGuest: A rare orchid survived.\n'
+              f'[clip "{ASSET}" start=0 duration=0.2 gain_db=-18 track=ambience]')
+    studio = StudioController(private_root=app.root, registry=registry, ffmpeg=binary)
+    studio.new(script, title='Greenhouse', input_kind='script')
+    original = studio.save(creative / 'edited-project.json')
+    before = original.read_bytes()
+    phases = []
+    output = tmp_path / 'staged'
+    result = run_staged_render(app, registry, binary, UK, EN, creative, output,
+                               lambda phase, proof: phases.append((phase, proof)))
+    assert [phase for phase, _ in phases] == ['STAGED_CLIP_REOPEN_PASS', 'REAL_STAGED_STUDIO_RENDER_PASS']
+    assert phases[0][1]['cancelled_before_render'] == 'PASS'
+    assert phases[1][1]['manual_render'] == 'PASS'
+    assert original.read_bytes() == before
+    assert len(uk.calls) == len(en.calls) == 1
+    assert uk.calls[0][1:] == ('uk', 'Що сховано в оранжереї?')
+    assert en.calls[0][1:] == ('en', 'A rare orchid survived.')
+
+    reopened = StudioController(private_root=app.root, registry=registry, ffmpeg=binary).open(
+        output / 'staged-project.json')
+    plan = reopened.plan()
+    scene = plan.to_dict()['scenes'][0]
+    pauses = {event.id: round(event.delivery.settings()[3] * plan.sample_rate)
+              for event in plan.scenes[0].events if getattr(event, 'delivery', None) is not None}
+    clip_hash = phases[0][1]['retained_sha256']
+    folder = Path(result['output']).parent
+    timeline_path, srt_path = folder / 'timeline.json', folder / 'subtitles.srt'
+    timeline_bytes, srt_bytes = timeline_path.read_bytes(), srt_path.read_bytes()
+    original_result = deepcopy(result)
+    assert verify_staged_timeline(result, scene, clip_hash, pauses,
+                                  render_subtitles=_srt_document) == json.loads(timeline_bytes)['lines']
+
+    # Rehash altered artifacts so the byte-receipt checks alone still pass.
+    for variant in ('wrong-text', 'wrong-clip-window', 'wrong-srt'):
+        changed = deepcopy(original_result)
+        try:
+            if variant == 'wrong-srt':
+                srt_path.write_bytes(b'Not the measured subtitles')
+                path = srt_path
+            else:
+                timeline = json.loads(timeline_bytes)
+                if variant == 'wrong-text':
+                    timeline['lines'][0]['text'] = 'Different question?'
+                else:
+                    timeline['scenes'][0]['clips'][0]['source_end'] -= 1
+                timeline_path.write_text(json.dumps(timeline), encoding='utf-8')
+                path = timeline_path
+            _refresh_record(changed, path)
+            assert len(verify_render(changed, result['source_sha256'], result['plan_sha256'])) == 5
+            with pytest.raises(ValueError):
+                verify_staged_timeline(changed, scene, clip_hash, pauses,
+                                       render_subtitles=_srt_document)
+        finally:
+            timeline_path.write_bytes(timeline_bytes)
+            srt_path.write_bytes(srt_bytes)
+    assert original.read_bytes() == before and result == original_result
