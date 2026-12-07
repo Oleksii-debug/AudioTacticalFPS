@@ -37,10 +37,10 @@ jobs:
       - name: Require only the four diagnostic changes over the exact combined product candidate
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD~4)" = "3e2628f4629bf1a899118b57b4376454acbe193c"
-          test "$(git diff --name-only HEAD~4 HEAD)" = "$(printf '%s\n' '.github/workflows/res01-ci-only-synthetic-cpu.yml' 'carr-library/docs/reference/kx47/omnivoice_languages.tsv' 'carr-library/scripts/res01_omnivoice_acceptance.py' 'carr-library/scripts/res01_omnivoice_asr_diagnostic.py')"
+          test "$(git rev-parse HEAD~5)" = "3e2628f4629bf1a899118b57b4376454acbe193c"
+          test "$(git diff --name-only HEAD~5 HEAD)" = "$(printf '%s\n' '.github/workflows/res01-ci-only-synthetic-cpu.yml' 'carr-library/docs/reference/kx47/omnivoice_languages.tsv' 'carr-library/scripts/res01_omnivoice_acceptance.py' 'carr-library/scripts/res01_omnivoice_asr_diagnostic.py')"
           git rev-parse HEAD
-          git rev-parse HEAD~4
+          git rev-parse HEAD~5
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
@@ -330,7 +330,7 @@ jobs:
           segment_calls = []
           def diagnostic_run(argv, *args, **kwargs):
               # Only the exact OmniVoice worker invocation may use the isolated budget.
-              if len(argv) < 5 or argv[3] != variant or kwargs.get('timeout') != 600:
+              if len(argv) != 13 or argv[1:4] != ['-I', '-B', '-c'] or argv[4] != variant or kwargs.get('timeout') != 600:
                   raise RuntimeError('Unexpected OmniVoice diagnostic subprocess contract.')
               kwargs['timeout'] = 1800
               start = time.monotonic()
