@@ -163,7 +163,8 @@ def validate_definition(value, *, identity=None, cancelled=lambda: False):
             raise ValueError('Invalid transcription input size.')
         total += row['bytes']
         content_hash(row['sha256'])
-        if (type(origin) is not dict or set(origin) != {'path', 'root', 'relative', 'bytes', 'sha256'}
+        origin_keys = {'path', 'root', 'relative', 'bytes', 'sha256'}
+        if (type(origin) is not dict or set(origin) not in (origin_keys, origin_keys | {'media_conversion'})
                 or type(origin['bytes']) is not int
                 or origin['bytes'] != row['bytes'] or origin['sha256'] != row['sha256']
                 or origin['relative'] != row['relative']):
@@ -176,6 +177,9 @@ def validate_definition(value, *, identity=None, cancelled=lambda: False):
                 raise ValueError('Invalid original transcription source location.')
             _require_unicode(origin[name], 'Invalid original transcription source location.')
             _original_path(origin[name])
+        if 'media_conversion' in origin:
+            from .transcription_media import validate_media_provenance
+            validate_media_provenance(origin['media_conversion'], row)
     if total > MAX_JOB_BYTES:
         raise ValueError('Transcription inputs exceed the retained byte budget.')
     check_cancelled(cancelled)
