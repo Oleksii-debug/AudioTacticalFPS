@@ -1,0 +1,171 @@
+name: RES-11 MiniLM diagnostic calibration (not holdout acceptance)
+'on':
+  push:
+    branches:
+    - resonance/res11-calibration-4521981
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: res11-model-evaluation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows-model-evaluation:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: src;.
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      EXPECTED_SOURCE: 452198150674f62601177ca846909c77551b20a0
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: 452198150674f62601177ca846909c77551b20a0
+        persist-credentials: 'false'
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+        architecture: x64
+    - name: Install hash-locked dependencies and prove source origin
+      timeout-minutes: 10
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force res11-model-results | Out-Null
+        $sha = (git rev-parse HEAD).Trim()
+        if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout' }
+        $sha | Set-Content res11-model-results/tested-commit.txt
+        $venv = Join-Path $env:RUNNER_TEMP 'res11-model-eval-venv'
+        python -B -m venv $venv
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $python = Join-Path $venv 'Scripts/python.exe'
+        & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip check
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -c "import carr_library,bootstrap,pathlib; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); print('PASS: source application, no application install')" | Tee-Object res11-model-results/source-path.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip list --format=json | Set-Content res11-model-results/dependencies.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Acquire and seal the exact approved MiniLM bundle
+      timeout-minutes: 10
+      run: |
+        $model = Join-Path $env:RUNNER_TEMP 'res11-model-eval/minilm'
+        $manifest = Join-Path $env:RUNNER_TEMP 'res11-model-eval/model-manifest.json'
+        $acquire = @'
+        import json, pathlib, runpy, shutil, sys
+        from huggingface_hub import hf_hub_download
+        helper = runpy.run_path('packaging/model_bundle.py')
+        target, manifest = map(pathlib.Path, sys.argv[1:])
+        target.mkdir(parents=True, exist_ok=False)
+        for name in sorted(helper['FILES']):
+            source = hf_hub_download(helper['REPO'], name, revision=helper['REVISION'], cache_dir=target.parent / 'cache', token=False)
+            shutil.copyfile(source, target / name)
+        proof = helper['seal'](target)
+        with manifest.open('x', encoding='utf-8') as stream:
+            json.dump(proof, stream, sort_keys=True)
+        print(json.dumps(proof, sort_keys=True))
+        '@
+        $env:HF_HUB_OFFLINE = '0'
+        try {
+          $acquire | & $env:CARR_SOURCE_PYTHON -I -B - $model $manifest | Tee-Object res11-model-results/model-acquisition.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        } finally { $env:HF_HUB_OFFLINE = '1' }
+        & $env:CARR_SOURCE_PYTHON -B -c "import sys; from carr_library.semantic import verify_model_bundle; verify_model_bundle(sys.argv[1], sys.argv[2]); print('PASS: exact approved local model')" $model $manifest | Tee-Object res11-model-results/model-verification.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "CARR07_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "CARR07_MODEL_MANIFEST=$manifest" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Compare predeclared diagnostic profiles on reused development corpus
+      timeout-minutes: 12
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $profiles = @(
+          @{ Name = 'baseline'; Args = @() },
+          @{ Name = 'sim35'; Args = @('--minimum-similarity', '0.35') },
+          @{ Name = 'sim45'; Args = @('--minimum-similarity', '0.45') },
+          @{ Name = 'prom10'; Args = @('--minimum-prominence', '0.10') },
+          @{ Name = 'prom20'; Args = @('--minimum-prominence', '0.20') }
+        )
+        foreach ($profile in $profiles) {
+          $name = $profile.Name
+          $extra = $profile.Args
+          foreach ($axis in @('topic', 'answer')) {
+            $fixture = "tests/search/fixtures/retrieval_grouped_${axis}_uk_en_sk.json"
+            $report = "res11-model-results/${name}-${axis}.json"
+            & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture $fixture --model-dir $env:CARR_TEST_MODEL_DIR --k 5 @extra | Tee-Object $report
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture tests/search/fixtures/retrieval_grouped_topic_uk_en_sk.json --report "res11-model-results/${name}-topic.json" --other-fixture tests/search/fixtures/retrieval_grouped_answer_uk_en_sk.json --other-report "res11-model-results/${name}-answer.json" | Tee-Object "res11-model-results/${name}-paired-audit.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
+    - name: Summarize diagnostic quality without selecting production defaults
+      timeout-minutes: 3
+      run: |
+        $audit = @'
+        import hashlib, json, os, pathlib, subprocess
+        from carr_library.semantic import APPROVED_MANIFEST
+        from carr_library.semantic_cache import model_identity
+        root = pathlib.Path('.')
+        assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == os.environ['EXPECTED_SOURCE']
+        harness = hashlib.sha256((root / 'scripts/evaluate_retrieval.py').read_bytes()).hexdigest()
+        profiles = {'baseline': (0.25, None, False), 'sim35': (0.35, None, True),
+                    'sim45': (0.45, None, True), 'prom10': (0.25, 0.10, False),
+                    'prom20': (0.25, 0.20, False)}
+        rows = []
+        for name, (similarity, prominence, override) in profiles.items():
+            for axis in ('topic', 'answer'):
+                p = root / 'res11-model-results' / f'{name}-{axis}.json'
+                report = json.loads(p.read_text(encoding='utf-8-sig'))
+                assert report['harness_sha256'] == harness
+                assert report['model'] == APPROVED_MANIFEST and report['model_identity'] == model_identity(APPROVED_MANIFEST)
+                assert report['semantic_status'] == 'EXECUTED' and report['fixture_work_count'] == 4 and report['documents'] == 12
+                assert report['fixture_schema'] == 'carr-retrieval-gold/2'
+                profile = report['runtime_profile']
+                assert profile['minimum_similarity'] == similarity and profile['minimum_prominence'] == prominence
+                assert profile['diagnostic_threshold_override'] is override
+                assert profile['requested_provider'] == 'CPUExecutionProvider' and profile['threads'] == 2
+                for module, expected in report['module_sha256'].items():
+                    assert hashlib.sha256(root.joinpath('src', *module.split('.')).with_suffix('.py').read_bytes()).hexdigest() == expected
+                m = report['modes']['semantic']
+                pos = [c for c in m['cases'] if c['recall'] is not None]
+                neg = [c for c in m['cases'] if c['false_positive'] is not None]
+                assert len(pos) == (15 if axis == 'topic' else 12)
+                assert len(neg) == (3 if axis == 'topic' else 6)
+                rows.append({'profile': name, 'axis': axis, 'metrics': m['overall'],
+                             'rank1': sum(c['mrr'] == 1 for c in pos),
+                             'top5_found': sum(c['recall'] > 0 for c in pos),
+                             'negatives_with_hits': sum(c['false_positive'] for c in neg),
+                             'source_evidence': report['source_evidence'],
+                             'report_sha256': hashlib.sha256(p.read_bytes()).hexdigest()})
+        print(json.dumps({'source_commit': os.environ['EXPECTED_SOURCE'], 'corpus_role': 'REUSED_DEVELOPMENT_CALIBRATION',
+                          'quality_qualification': 'NOT_DECIDED', 'production_defaults_changed': False,
+                          'native_egress': 'NOT_MEASURED', 'profiles': rows}, sort_keys=True))
+        '@
+        $audit | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-model-results/calibration-summary.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Preserve textual evaluation evidence
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: res11-model-evaluation-${{ github.sha }}
+        path: carr-library/res11-model-results/
+        if-no-files-found: error
+        retention-days: 7
