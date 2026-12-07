@@ -246,19 +246,17 @@ def _bibtex(workspace, topic, items):
         first = slices[0]
         key = hashlib.sha256(json.dumps([workspace, topic, evidence],
                              ensure_ascii=True, separators=(',', ':')).encode('ascii')).hexdigest()
-        fields = [('title', first.title)]
-        for name in ('author', 'edition', 'volume'):
+        fields = []
+        for name in ('title', 'author', 'edition', 'volume'):
             value = getattr(first, name)
-            if name == 'edition' and not has_visible_label_base(value):
-                # Preserve the existing rejection of unsafe control characters.
-                _bibtex_text(value)
-                continue
-            if value:
-                fields.append((name, value))
-        fields.append(('note', _bibliography_locator(slices)))
-        entry = [f'@misc{{evidence_{key},']
-        for name, value in fields:
+            # Validate even omitted values: missing display metadata must not
+            # bypass the existing interchange control-character boundary.
             safe = _bibtex_text(value)
+            if has_visible_label_base(value):
+                fields.append((name, safe))
+        fields.append(('note', _bibtex_text(_bibliography_locator(slices))))
+        entry = [f'@misc{{evidence_{key},']
+        for name, safe in fields:
             # Metadata contains a single immutable author display string, not
             # a structured list of people. Retain it as a literal name rather
             # than interpreting a source's "and" or semicolons as separators.
@@ -308,11 +306,14 @@ def export_topic(workspace_id, topic_id, rows, *, format="text", title="Research
                 if any(unicodedata.category(c).startswith('C') or c in '\u2028\u2029' for c in value):
                     raise ValueError("unsafe multiline RIS metadata")
                 return value
-            ref = dict(type_of_reference="GEN", id=single(row.evidence_id),
-                       title=single(row.title), authors=[single(row.author)] if row.author else [],
-                       edition=single(row.edition), volume=single(row.volume))
-            if not has_visible_label_base(row.edition):
-                del ref['edition']
+            ref = dict(type_of_reference="GEN", id=single(row.evidence_id))
+            for name in ('title', 'author', 'edition', 'volume'):
+                value = single(getattr(row, name))
+                if has_visible_label_base(value):
+                    if name == 'author':
+                        ref['authors'] = [value]
+                    else:
+                        ref[name] = value
             # Pinpoint locators are not the publication's start/end pages.
             # Only this generated locator note is exported, never row.note.
             ref['notes'] = [single(_bibliography_locator(slices))]
