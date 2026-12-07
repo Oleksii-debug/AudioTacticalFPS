@@ -1,0 +1,55 @@
+name: RES-13 launcher fixture qualification
+on:
+  push:
+    branches: ['verification/res13-launcher-fixture-83183eb']
+    paths: ['.github/workflows/res13-launcher-fixture.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONPATH: 'src:.'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify exact candidate and install source dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '83183eb2e01f3ecfb2bae711a445c7993ddaf903'
+          git diff --exit-code '83183eb2e01f3ecfb2bae711a445c7993ddaf903' HEAD -- .
+          mkdir -p res13-receiver-results
+          git rev-parse HEAD HEAD^ 'HEAD:carr-library' > res13-receiver-results/identity.txt
+          python -c "import tomllib, subprocess, sys; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*(p['optional-dependencies']['desktop'] if sys.platform == 'win32' else [])])"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then python -c "import wx; print(wx.version())"; fi
+      - name: Exercise exact launcher fixture and status/settlement regressions
+        run: |
+          set -euo pipefail
+          tests=(tests/ui/test_res13_launcher_selection.py)
+          filters=()
+          python -B -m pytest -q -rs --junitxml=res13-receiver-results/source.xml "${tests[@]}" "${filters[@]}" 2>&1 | tee res13-receiver-results/source.log
+          python -c "import xml.etree.ElementTree as E; cases=E.parse('res13-receiver-results/source.xml').findall('.//testcase'); print('cases:',len(cases)); assert len(cases)==172 and not any(c.find('failure') is not None or c.find('error') is not None or c.find('skipped') is not None for c in cases)"
+          git diff --exit-code '83183eb2e01f3ecfb2bae711a445c7993ddaf903' HEAD -- .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res13-launcher-fixture-${{ matrix.os }}
+          path: carr-library/res13-receiver-results/
+          if-no-files-found: warn
