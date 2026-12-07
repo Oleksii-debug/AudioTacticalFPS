@@ -169,3 +169,81 @@ def test_native_clip_pan_trim_gain_fades(tmp_path, source_rate, target_rate, cha
     with pytest.raises(FileExistsError):
         dsp.process_clip(source, out, clip, ffmpeg=binary, sample_rate=target_rate)
     assert sha256(out.read_bytes()).digest() == before
+
+
+@pytest.mark.parametrize('route,boundary', [
+    ('retain', boundary) for boundary in ('entry', 'directory', 'lock', 'none')
+] + [
+    (route, boundary) for route in ('add', 'remove', 'duration', 'preview')
+    for boundary in ('entry', 'lock', 'none')
+])
+def test_editor_stop_before_clip_worker(tmp_path, monkeypatch, route, boundary):
+    """Stop at admission must not dispatch the edit, retention or preview."""
+    from carr_library.audio import clips
+
+    class ReachedWorker(Exception):
+        pass
+
+    editor = clips.ClipEditor('Words.', tmp_path)
+    stopped = boundary == 'entry'
+    calls = []
+    original_directory = clips.checked_directory
+    original_lock = clips.project_lock
+
+    def directory(path):
+        nonlocal stopped
+        calls.append('directory')
+        value = original_directory(path)
+        if boundary == 'directory':
+            stopped = True
+        return value
+
+    @contextmanager
+    def lock(path):
+        nonlocal stopped
+        calls.append('lock')
+        with original_lock(path):
+            try:
+                if boundary == 'lock':
+                    stopped = True
+                yield
+            finally:
+                calls.append('unlock')
+
+    def worker(*args, **kwargs):
+        calls.append('worker')
+        raise ReachedWorker
+
+    monkeypatch.setattr(clips, 'checked_directory', directory)
+    monkeypatch.setattr(clips, 'project_lock', lock)
+    monkeypatch.setattr(clips, '_retain_pcm_asset', worker)
+    monkeypatch.setattr(editor, '_scene', worker)
+    monkeypatch.setattr(editor, '_clip', worker)
+
+    def run():
+        if route == 'retain':
+            return clips.retain_pcm_asset(tmp_path / 'unused.wav', tmp_path,
+                                          cancelled=lambda: stopped)
+        if route == 'preview':
+            return editor.preview('clip', ffmpeg='unused', cancelled=lambda: stopped)
+        return editor.apply({'action': route, 'clip_id': 'clip',
+                             'scene_id': 'scene-000001', 'source': 'unused.wav'},
+                            cancelled=lambda: stopped)
+
+    # The no-Stop control deliberately stops at the first worker call, not
+    # after actual audio work. All cancelled cases must avoid that call.
+    with pytest.raises(ReachedWorker if boundary == 'none' else RenderCancelled):
+        run()
+    prefix = ['directory'] if route == 'retain' and boundary != 'entry' else []
+    expected = prefix + {
+        'entry': [], 'directory': [], 'lock': ['lock', 'unlock'],
+        'none': ['lock', 'worker', 'unlock'],
+    }[boundary]
+    assert calls == expected
+    assert (tmp_path / '.render.lock').exists() == (boundary in ('lock', 'none'))
+    if boundary in ('lock', 'none'):
+        # Actual project lock can be reacquired after cancellation/dispatch.
+        with original_lock(tmp_path):
+            pass
+    assert not (tmp_path / 'assets').exists()
+    assert not (tmp_path / 'cache').exists()
