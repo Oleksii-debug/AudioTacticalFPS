@@ -58,8 +58,12 @@ stderr; final results use JSON on stdout.
 Settings are the current 17-field contract. Available flags include local
 `--model`, `--language`, `--task transcribe|translate`, `--device`,
 `--compute-type`, `--beam-size`, `--parallel-files`, `--output-mode`,
-repeated `--format`, `--multilingual`, `--no-vad`, `--include-headers`
-and `--no-previous-text`. Whisper translation here means English output,
+repeated `--format`, `--multilingual` / `--no-multilingual`,
+`--vad` / `--no-vad`, `--include-headers` / `--no-include-headers`, and
+`--previous-text` / `--no-previous-text`. Each pair is mutually exclusive.
+On `reprepare`, omitting both flags preserves the retained value; explicitly
+selecting either flag changes only the new job. On `submit`, omission uses
+existing defaults. Whisper translation here means English output,
 without a remote translation provider. The current run admission requires an
 explicit CPU or CUDA selection and declared hardware allowances; an automatic
 device value in a saved setting does not bypass that check.
