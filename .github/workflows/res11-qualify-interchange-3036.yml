@@ -10,7 +10,7 @@ jobs:
   source:
     if: github.event.pull_request.head.ref == 'resonance/res11-qualify-interchange-3036'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -27,11 +27,16 @@ jobs:
       HF_HUB_OFFLINE: '1'
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
       PYTHONPATH: 'src'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 79b132ad64124aa423731915499d9595e1f08958
+          ref: 22f845f6c89efcfa201a2cdd46fb91de751a0738
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -40,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res11-interchange-results
-          test "$(git rev-parse HEAD)" = "79b132ad64124aa423731915499d9595e1f08958"
+          test "$(git rev-parse HEAD)" = "22f845f6c89efcfa201a2cdd46fb91de751a0738"
           git rev-parse HEAD | tee res11-interchange-results/commit.txt
           git rev-parse HEAD^{tree} | tee res11-interchange-results/tree.txt
           python - <<'PY'
@@ -51,7 +56,8 @@ jobs:
           from pathlib import Path
           project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
           subprocess.check_call([sys.executable, '-m', 'pip', 'install',
-                                 *project['dependencies'], *project['optional-dependencies']['test']])
+                                 *project['dependencies'], *project['optional-dependencies']['test'],
+                                 *project['optional-dependencies']['semantic']])
           try:
               m.distribution(project['name'])
           except m.PackageNotFoundError:
@@ -77,14 +83,51 @@ jobs:
           assert not any(c.find(t) is not None for c in cases for t in ('failure', 'error', 'skipped'))
           print('65 actual numeric source cases PASS, including exactly 16 new cases; 0 failures/skips.')
           PY
-      - name: Strict source qualification
+      - name: Acquire and seal the exact approved MiniLM bundle before offline checks
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --jobs 2 tests/research tests/search tests/e2e/test_advanced_research_search.py 2>&1 | tee res11-interchange-results/source.txt
+          HF_HUB_OFFLINE=0 python - <<'PY' | tee res11-interchange-results/model-acquisition.json
+          import json, os, pathlib, runpy, shutil
+          from huggingface_hub import hf_hub_download
+          helper = runpy.run_path('packaging/model_bundle.py')
+          target = pathlib.Path(os.environ['RUNNER_TEMP']) / 'res11-numeric-minilm'
+          target.mkdir(parents=True, exist_ok=False)
+          manifest = target.parent / 'res11-numeric-model-manifest.json'
+          for name in sorted(helper['FILES']):
+              source = hf_hub_download(helper['REPO'], name, revision=helper['REVISION'],
+                                       cache_dir=target.parent / 'res11-numeric-cache', token=False)
+              shutil.copyfile(source, target / name)
+          proof = helper['seal'](target)
+          with manifest.open('x', encoding='utf-8') as stream:
+              json.dump(proof, stream, sort_keys=True)
+          print(json.dumps(proof, sort_keys=True))
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env:
+              env.write(f'CARR_TEST_MODEL_DIR={target}\nCARR07_MODEL_DIR={target}\nCARR07_MODEL_MANIFEST={manifest}\n')
+          PY
+      - name: Verify the sealed model locally
+        run: |
+          set -euo pipefail
+          python -B -c "import os; from carr_library.semantic import verify_model_bundle; verify_model_bundle(os.environ['CARR_TEST_MODEL_DIR'], os.environ['CARR07_MODEL_MANIFEST']); print('PASS: approved model assets')" | tee res11-interchange-results/model-verification.txt
+      - name: Strict source qualification by individual module
+        run: |
+          set -euo pipefail
+          python - <<'PY' 2>&1 | tee res11-interchange-results/source.txt
+          import json, pathlib, subprocess, sys
+          suites = sorted({p.as_posix() for root in ('tests/research', 'tests/search')
+                           for pattern in ('test_*.py', '*_test.py')
+                           for p in pathlib.Path(root).rglob(pattern)})
+          suites.append('tests/e2e/test_advanced_research_search.py')
+          assert len(suites) == len(set(suites)) and len(suites) > 100
+          assert 'tests/search/test_thematic_onnx_probe.py' in suites
+          assert 'tests/search/test_semantic_window_page_ranking.py' in suites
+          pathlib.Path('res11-interchange-results/suites.json').write_text(
+              json.dumps(suites, indent=2), encoding='utf-8')
+          subprocess.check_call([sys.executable, 'scripts/ci_check.py', '--jobs', '2', *suites])
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res11-interchange-${{ matrix.os }}-79b132ad64124aa423731915499d9595e1f08958
+          name: res11-interchange-${{ matrix.os }}-22f845f6c89efcfa201a2cdd46fb91de751a0738
           path: carr-library/res11-interchange-results/
           if-no-files-found: error
           retention-days: 7
