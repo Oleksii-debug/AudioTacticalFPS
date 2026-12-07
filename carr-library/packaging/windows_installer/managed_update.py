@@ -36,7 +36,7 @@ def _plain(path, *, folder=False):
     return info
 
 
-def _file(path):
+def _read_file(path):
     before = _plain(path)
     if before.st_size > MAX_FILE:
         raise RuntimeError('A maintenance host file exceeds its finite identity bound.')
@@ -56,7 +56,25 @@ def _file(path):
             raise RuntimeError('A maintenance host file changed while reading.')
     if stamp(_plain(path)) != stamp(before):
         raise RuntimeError('A maintenance host pathname changed during verification.')
+    return raw
+
+
+def _file(path):
+    raw = _read_file(path)
     return len(raw), sha256(raw).hexdigest()
+
+
+def _load_reviewed_helper(name, path, checksum):
+    """Execute the admitted source bytes, never a cached code object."""
+    raw = _read_file(path)
+    if sha256(raw).hexdigest() != checksum:
+        raise RuntimeError('The reviewed maintenance helper changed before execution.')
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    # SourceFileLoader.exec_module may read a .pyc even with -B or -I.
+    # Compile the exact already checked bytes, retaining module metadata.
+    exec(compile(raw, str(path), 'exec', dont_inherit=True), vars(module))
+    return module
 
 
 def _inventory(root):
@@ -260,10 +278,9 @@ def main(argv=None):
                           'python_sha256': _file(Path(sys.executable))[1],
                           'package_files': len(before['package'])}, sort_keys=True), flush=True)
         return 0
-    spec = importlib.util.spec_from_file_location('_resonance_reviewed_external_maintenance',
-                                                  paths['maintenance.py'])
-    maintenance = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(maintenance)
+    maintenance = _load_reviewed_helper('_resonance_reviewed_external_maintenance',
+                                        paths['maintenance.py'],
+                                        before['helpers']['maintenance.py'])
     if {name: Path(path).absolute() for name, path in maintenance.HELPERS.items()} != paths:
         raise RuntimeError('The current maintenance owner loaded another helper closure.')
     try:

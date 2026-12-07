@@ -442,3 +442,70 @@ def test_regular_nonpackage_cannot_gain_import_paths(host, tmp_path, monkeypatch
     else:
         with pytest.raises(RuntimeError, match='unexpected import paths'):
             host._loaded_origins(package, inventory)
+
+
+@pytest.mark.parametrize('cache_mode', ['absent', 'timestamp', 'unchecked-hash'])
+def test_reviewed_helper_executes_admitted_source_not_bytecode(host, tmp_path, cache_mode):
+    import py_compile
+
+    path = tmp_path / 'maintenance.py'
+    reviewed = b"VALUE = 'reviewed'\n"
+    stale = b"VALUE = 'old-data'\n"
+    assert len(reviewed) == len(stale)
+    path.write_bytes(stale)
+    stamp = path.stat()
+    cache = Path(importlib.util.cache_from_source(str(path)))
+    if cache_mode != 'absent':
+        mode = (py_compile.PycInvalidationMode.TIMESTAMP if cache_mode == 'timestamp'
+                else py_compile.PycInvalidationMode.UNCHECKED_HASH)
+        py_compile.compile(str(path), cfile=str(cache), doraise=True, invalidation_mode=mode)
+    path.write_bytes(reviewed)
+    os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+    prior = cache.read_bytes() if cache.exists() else None
+    module = host._load_reviewed_helper('reviewed_fixture', path, sha256(reviewed).hexdigest())
+    assert module.VALUE == 'reviewed'
+    assert module.__name__ == module.__spec__.name == 'reviewed_fixture'
+    assert Path(module.__file__) == path
+    assert (cache.read_bytes() if cache.exists() else None) == prior
+
+
+@pytest.mark.parametrize('change', ['changed', 'missing', 'hardlink', 'oversized'])
+def test_reviewed_helper_rejects_unadmitted_bytes_before_execution(host, tmp_path, monkeypatch, change):
+    path = tmp_path / 'maintenance.py'
+    reviewed = b'pass\n'
+    path.write_bytes(reviewed)
+    checksum = sha256(reviewed).hexdigest()
+    if change == 'changed':
+        path.write_bytes(b'raise AssertionError("Unexpected execution")\n')
+    elif change == 'missing':
+        path.unlink()
+    elif change == 'hardlink':
+        os.link(path, tmp_path / 'alias.py')
+    else:
+        monkeypatch.setattr(host, 'MAX_FILE', 1)
+    def forbidden(*args, **kwargs):
+        pytest.fail('Unadmitted helper cannot reach module creation.')
+    monkeypatch.setattr(host.importlib.util, 'spec_from_file_location', forbidden)
+    with pytest.raises((RuntimeError, FileNotFoundError)):
+        host._load_reviewed_helper('reviewed_fixture', path, checksum)
+
+
+def test_reviewed_helper_supports_python_source_encoding(host, tmp_path):
+    path = tmp_path / 'maintenance.py'
+    reviewed = "# coding: latin-1\nVALUE = 'caf\xe9'\n".encode('latin-1')
+    path.write_bytes(reviewed)
+    module = host._load_reviewed_helper('reviewed_encoding', path, sha256(reviewed).hexdigest())
+    assert module.VALUE == 'caf\xe9'
+
+
+def test_wrapper_rejects_changed_helper_after_host_admission(host, tmp_path, monkeypatch):
+    path = tmp_path / 'maintenance.py'
+    path.write_bytes(b'raise AssertionError("Unexpected execution")\n')
+    before = {'package': {}, 'helpers': {'maintenance.py': sha256(b'pass\n').hexdigest()}}
+    monkeypatch.setattr(host, 'sys', SimpleNamespace(flags=SimpleNamespace(isolated=True), modules={}))
+    monkeypatch.setattr(host, 'os', SimpleNamespace(**{**vars(os), 'name': 'nt'}))
+    monkeypatch.setattr(host, '_owner', lambda value, **kw: Path(value))
+    monkeypatch.setattr(host, '_host', lambda owners: (tmp_path, {'maintenance.py': path}, before))
+    with pytest.raises(RuntimeError, match='changed before execution'):
+        host.main(['apply', '--program', 'program', '--data', 'data',
+                   '--recovery', 'recovery', '--cache', 'cache'])

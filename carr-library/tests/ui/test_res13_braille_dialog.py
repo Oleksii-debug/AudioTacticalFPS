@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from carr_library.reader import braille_export, narration
+from carr_library.research.export_file import ExportReceipt
 from carr_library.ui import document_conversion, export_destination, research_actions
 
 
@@ -19,7 +20,7 @@ def route(monkeypatch, tmp_path):
     frame.report = lambda text: calls.append(('report', text))
     frame.run_job = lambda title, operation, done: calls.append(('job', title, operation, done))
     source, target = tmp_path / 'джерело.txt', tmp_path / 'результат.txt'
-    receipt, approval = tmp_path / 'published.txt', object()
+    receipt, approval = ExportReceipt(tmp_path / 'published.txt'), object()
     state = SimpleNamespace(index=0, stop=None, mutate=lambda stage: None, approve=True)
     wx = SimpleNamespace(ID_OK=1, FD_OPEN=2, FD_FILE_MUST_EXIST=4, FD_SAVE=8)
 
@@ -94,7 +95,7 @@ def test_locale_does_not_change_table_identity_or_approved_path(route, language,
     assert exported[3]['approval'] is route.approval
     assert exported[3]['private_root'] == route.original.root
     assert not exported[3]['cancelled']()
-    assert str(route.receipt) in route.calls[-1][1]
+    assert str(route.receipt.path) in route.calls[-1][1]
     assert ('експортовано' if language == 'uk' else 'exported') in route.calls[-1][1]
 
 
@@ -213,3 +214,17 @@ def test_decline_releases_modal_guard_for_next_export(route, stage):
     route.state.approve = True
     document_conversion.export_braille(route.frame)
     assert sum(c[0] == 'job' for c in route.calls) == 1
+
+
+
+@pytest.mark.parametrize('language', ['uk', 'en'])
+@pytest.mark.parametrize('warning', [None, 'Synthetic retained staging cleanup warning.'])
+def test_publication_receipt_uses_path_and_preserves_cleanup_warning(route, language, warning):
+    route.frame.ui_language = language
+    document_conversion.export_braille(route.frame)
+    job = next(c for c in route.calls if c[0] == 'job')
+    receipt = ExportReceipt(route.receipt.path, warning)
+    job[3](receipt)
+    message = (f'Шрифт Брайля Unicode експортовано до {receipt.path}.' if language == 'uk'
+               else f'Unicode Braille exported to {receipt.path}.')
+    assert route.calls[-1] == ('report', message + (' ' + warning if warning else ''))
