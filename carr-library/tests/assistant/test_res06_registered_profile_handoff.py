@@ -504,3 +504,99 @@ def test_profile_identity_matches_registry_contract(probe, variant):
     else:
         with pytest.raises(ValueError, match='profile'):
             probe.verify_profile_identity(result, expected)
+
+
+@pytest.mark.parametrize('variant', ['garden', 'orchid', 'unknown-voice', 'unknown-clip', 'malformed'])
+def test_creative_model_to_staged_studio_with_two_selected_voices(tmp_path, probe, monkeypatch, variant):
+    """Real gateway, typed handoff, staged assets and FFmpeg; deterministic synthetic speech."""
+    import json
+    from carr_library.assistant import AssistantService
+    from carr_library.providers import DirectTransport, ProfileStore, ProviderProfile
+    from res06_creative_handoff import ASSET, run_creative
+    from res06_staged_render import file_hash, run_staged_render
+
+    class EnglishFixture(FixtureEngine):
+        id = 'local-' + 'b' * 32
+        selected = id + ':voice'
+
+        def voices(self, *, cancelled=lambda: False):
+            return (Voice(self.selected, 'English synthetic fixture', ('en',), self.id,
+                          controls=('volume',)),)
+
+        def cache_identity(self, voice, *, cancelled=lambda: False):
+            assert voice == self.selected
+            return {**super().cache_identity(VOICE, cancelled=cancelled),
+                    'local_profile_id': 'b' * 32, 'manifest_sha256': 'b' * 64}
+
+        def synthesize(self, text, output, *, voice, language, **kwargs):
+            assert voice == self.selected and language == 'en'
+            result = super().synthesize(text, output, voice=VOICE, language=language, **kwargs)
+            self.calls[-1] = (voice, language, text)
+            return result
+
+    binary = shutil.which('ffmpeg')
+    assert binary, 'This required qualification needs actual FFmpeg.'
+    app = LibraryApp(tmp_path / 'library')
+    uk, en = FixtureEngine(), EnglishFixture()
+    registry = VoiceRegistry([uk, en])
+    profile = ProviderProfile('creative-fixture', 'Synthetic local model', 'openai-compatible',
+                              'http://127.0.0.1:8080/v1', 'fixture-model', ('llm',), local=True)
+    ProfileStore(app.root / 'api-connections.json').save(profile)
+    first, second = ('Чому́ сад зачинено?', 'The keeper left a key.') if variant == 'garden' else (
+        'Де́ сховано рідкісну орхіде́ю?', 'Behind the glass door.')
+    script = (f'[output format=wav sample_rate=24000 stems=true]\n'
+              f'[role Guide voice="{VOICE}" language=uk pan=left]\n'
+              f'[role Guest voice="{en.selected}" language=en pan=right]\n'
+              '[music mood=calm tempo=90 gain=0.1 seed=7]\n'
+              f'[delivery profile=question]\nGuide: {first}\n'
+              f'[pause 0.25]\n[delivery profile=statement]\nGuest: {second}\n'
+              f'[clip "{ASSET}" start=0 duration=0.2 gain_db=-18 track=ambience]')
+    if variant == 'unknown-voice':
+        script = script.replace(en.selected, 'invented:voice')
+    elif variant == 'unknown-clip':
+        script = script.replace(ASSET, 'unselected.wav')
+    wire = json.dumps({'schema': 'carr-assistant-plan/1', 'summary': 'Synthetic creative draft',
+                       'steps': [{'tool': 'audio.plan',
+                                  'arguments': {'text': script, 'input_kind': 'script'}}]})
+    if variant == 'malformed':
+        wire = wire[:-1]
+    response = json.dumps({'model': profile.model, 'choices': [{'index': 0, 'finish_reason': 'stop',
+        'message': {'role': 'assistant', 'content': wire}}]}).encode()
+    calls, checkpoints = [], {}
+
+    def post(self, selected, route, payload, headers, **options):
+        assert selected == profile and route == '/chat/completions' and not headers
+        assert not uk.calls and not en.calls
+        calls.append(payload)
+        return response
+
+    def checkpoint(name, data):
+        assert name not in checkpoints
+        checkpoints[name] = data
+        if name != 'REAL_STAGED_STUDIO_RENDER_PASS':
+            assert not uk.calls and not en.calls
+
+    monkeypatch.setattr(DirectTransport, 'post', post)
+    root = tmp_path / 'creative'
+    if variant not in ('garden', 'orchid'):
+        with pytest.raises(ValueError):
+            run_creative(app, registry, Path(binary), VOICE, en.selected, root, profile.id, checkpoint)
+        assert not uk.calls and not en.calls
+        assert not AssistantService(app).store.identities() and not list((root / 'agent').iterdir())
+        assert not (root / 'edited-project.json').exists()
+    else:
+        run_creative(app, registry, Path(binary), VOICE, en.selected, root, profile.id, checkpoint)
+        assert set(checkpoints) == {'CREATIVE_MODEL_REVIEWED', 'CREATIVE_TYPED_FIXTURE_PASS',
+                                    'UNSTAGED_CLIP_REFUSED', 'CREATIVE_EDITABLE_REOPEN_PASS'}
+        original = root / 'edited-project.json'
+        before = file_hash(original)
+        assert not uk.calls and not en.calls and not list((root / 'agent').iterdir())
+        result = run_staged_render(app, registry, Path(binary), VOICE, en.selected,
+                                   root, tmp_path / 'staged', checkpoint)
+        assert uk.calls == [(VOICE, 'uk', first)]
+        assert en.calls == [(en.selected, 'en', 'The greenhouse has one more secret.')]
+        assert result['status'] == 'complete' and len(result['stem_names']) == 4
+        assert checkpoints['STAGED_CLIP_REOPEN_PASS']['cancelled_before_render'] == 'PASS'
+        assert checkpoints['REAL_STAGED_STUDIO_RENDER_PASS']['manual_render'] == 'PASS'
+        assert file_hash(original) == before and not list((root / 'agent').iterdir())
+    assert len(calls) == 1
