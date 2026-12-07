@@ -60,12 +60,15 @@ def _document(arguments, service, *, cancelled=lambda: False):
     return document
 
 
-def review(service, profile, document, *, source, target, budget_micros, title, rate='', glossary=''):
+def review(service, profile, document, *, source, target, budget_micros, title, rate='', glossary='', background=None):
     if type(budget_micros) is not int or not 0 <= budget_micros <= 10**12:
         raise ValueError('Choose an explicit bounded integer USD reservation.')
     value = source_text(document)
+    context = {} if background is None else {'background': background}
     preview = service.preview(profile, value, source, target, rate_per_million=rate or None,
-                              glossary=glossary, structure=document)
+                              glossary=glossary, structure=document, **context)
+    if background is not None and preview.get('background') != background:
+        raise ValueError('The selected translator did not review the exact explicit background.')
     if preview['estimated_cost'] is not None:
         from decimal import Decimal
         if Decimal(preview['estimated_cost']) * 1000000 > budget_micros:
@@ -75,6 +78,9 @@ def review(service, profile, document, *, source, target, budget_micros, title, 
               'source_sha256': preview['source_sha256'], 'structure_sha256': structure_hash(document),
               'budget_micros': budget_micros, 'currency': 'USD', 'rate': rate, 'glossary': glossary,
               'language_catalog_sha256': preview['language_catalog_sha256']}
+    if background is not None:
+        record.update(schema='carr-translation-review/2',
+                      background_sha256=sha256(background.encode('utf-8')).hexdigest())
     return {**preview, **record,
             'review_sha256': sha256(canonical(record).encode('utf-8')).hexdigest(),
             'text_transferred': False, 'network_performed': False}
@@ -105,6 +111,8 @@ def parser():
         command.add_argument('--title', default='Translation')
         command.add_argument('--rate', default='')
         command.add_argument('--glossary', default='')
+        command.add_argument('--background-file',
+                             help='Explicit local Hy-MT3 background as a UTF-8 file (1–2048 bytes). Review before queueing.')
         if name == 'queue':
             command.add_argument('--approve-profile', required=True)
             command.add_argument('--approve-preview', required=True)
@@ -118,7 +126,7 @@ def parser():
             command.add_argument('--allow-network', action='store_true')
             command.add_argument('--approve-job-sha256', required=True)
         elif name == 'read':
-            command.add_argument('--part', choices=('original', 'translation', 'structure'), default='translation')
+            command.add_argument('--part', choices=('original', 'translation', 'structure', 'background'), default='translation')
         elif name == 'export':
             command.add_argument('--destination', required=True)
     return result
@@ -165,9 +173,15 @@ def main(argv=None, *, service_factory=TranslationService):
             profile = _profile(service, arguments.profile)
             document = _document(arguments, service, cancelled=cancelled.is_set)
             check_cancelled(cancelled.is_set)
+            context = {}
+            if arguments.background_file is not None:
+                if not profile.local or profile.credential_ref:
+                    raise PermissionError('Explicit background is available only to an approved local translator without credentials.')
+                background = _read(arguments.background_file, 2048, cancelled=cancelled.is_set).decode('utf-8')
+                context = {'background': background}
             selected = review(service, profile, document, source=arguments.source, target=arguments.target,
                 budget_micros=arguments.budget_micros, title=arguments.title, rate=arguments.rate,
-                glossary=arguments.glossary)
+                glossary=arguments.glossary, **context)
             if command == 'preview':
                 read_result(selected)
             else:
@@ -177,10 +191,12 @@ def main(argv=None, *, service_factory=TranslationService):
                     raise PermissionError('Preview and approve these exact source bytes, structure, profile and budget.')
                 value = source_text(document)
                 permit = translation_approval(profile, value, arguments.source, arguments.target,
-                    arguments.budget_micros, glossary=arguments.glossary, structure=document)
+                    arguments.budget_micros, glossary=arguments.glossary, structure=document, **context)
+                admission = ({'expected_language_catalog_sha256': selected['language_catalog_sha256']}
+                             if context else {})
                 identity = service.submit(profile, value, arguments.source, arguments.target,
                     approval=permit, title=arguments.title, glossary=arguments.glossary,
-                    structure=document, cancelled=cancelled.is_set)
+                    structure=document, cancelled=cancelled.is_set, **context, **admission)
                 # Retain the committed ID even if a later inspection fails.
                 response = {'status': 'queued', 'id': identity, 'text_transferred': False}
                 try:
@@ -192,7 +208,9 @@ def main(argv=None, *, service_factory=TranslationService):
             read_result(list(service.list()))
         elif command == 'inspect':
             job = service.jobs.load(arguments.job)
-            read_result({**service._summary(job),
+            context = ({'background_sha256': sha256(job['background'].encode('utf-8')).hexdigest()}
+                       if 'background' in job else {})
+            read_result({**service._summary(job), **context,
                 'job_sha256': sha256(canonical(job).encode('utf-8')).hexdigest(),
                 'source_sha256': job['source_sha256'],
                 'structure_sha256': None if job.get('structure') is None else structure_hash(job['structure']),
@@ -214,6 +232,10 @@ def main(argv=None, *, service_factory=TranslationService):
                 value = job['source_text']
             elif arguments.part == 'translation':
                 value = rendered_translation(job, cancelled=cancelled.is_set)
+            elif arguments.part == 'background':
+                if 'background' not in job:
+                    raise ValueError('This translation has no explicit background.')
+                value = job['background']
             else:
                 value = job.get('structure')
             read_result({'id': job['id'], 'status': job['status'], 'part': arguments.part,

@@ -118,3 +118,129 @@ def test_evaluation_rejects_empty_production_concepts_before_inference(monkeypat
     monkeypatch.setattr(semantic, 'OfflineSemanticRanker', forbidden)
     with pytest.raises(ValueError, match='production search concept'):
         evaluation.evaluate(json.dumps(data).encode(), 'unused', 5)
+
+
+def grouped_fixture():
+    return {'schema': 'carr-retrieval-gold/2',
+            'documents': [
+                {'id': 'a', 'text': 'Archive history alpha.', 'work': 'history', 'edition': '1901'},
+                {'id': 'b', 'text': 'Archive history beta.', 'work': 'history', 'edition': '1921'},
+                {'id': 'c', 'text': 'Archive catalog gamma.', 'work': 'catalog', 'edition': '1901'},
+            ],
+            'queries': [{'language': 'en', 'text': 'archive', 'relevant': ['a', 'b', 'c']},
+                        {'language': 'uk', 'text': 'астрономія', 'relevant': []}]}
+
+
+def test_grouped_gold_keeps_distinct_edition_ids_and_shared_work():
+    data = grouped_fixture()
+    raw = json.dumps(data).encode()
+    docs, queries, works = evaluation.load_gold(raw, with_works=True)
+    assert list(docs) == ['a', 'b', 'c']
+    assert works == {'a': ('history', '1901'), 'b': ('history', '1921'),
+                     'c': ('catalog', '1901')}
+    assert evaluation.load_gold(raw) == (docs, queries)
+
+
+@pytest.mark.parametrize('field,value', [
+    ('work', ''), ('work', '../history'), ('work', 'x' * 65), ('work', True),
+    ('work', ['history']), ('edition', ''), ('edition', ' 1901'),
+    ('edition', '1901\n1921'), ('edition', 1901), ('edition', 'x' * 129),
+])
+def test_grouped_gold_rejects_malformed_metadata(field, value):
+    data = grouped_fixture()
+    data['documents'][0][field] = value
+    with pytest.raises(ValueError, match='work identity or edition label'):
+        load(data)
+
+
+@pytest.mark.parametrize('field', ['work', 'edition'])
+def test_grouped_gold_requires_explicit_metadata(field):
+    data = grouped_fixture()
+    del data['documents'][0][field]
+    with pytest.raises(ValueError):
+        load(data)
+
+
+def test_grouped_gold_does_not_infer_work_from_title_or_edition_label():
+    data = grouped_fixture()
+    data['documents'][1]['edition'] = '1901'
+    _, _, works = evaluation.load_gold(json.dumps(data).encode(), with_works=True)
+    assert works['a'] == works['b']  # equal label is not an edition identity
+    assert works['a'][0] != works['c'][0]
+
+
+def test_legacy_gold_has_no_inferred_groups():
+    docs, queries, works = evaluation.load_gold(json.dumps(fixture()).encode(), with_works=True)
+    assert works == {}
+    assert (docs, queries) == load(fixture())
+
+
+@pytest.mark.parametrize('label', ['1921', '1901', None])
+def test_grouped_gold_actual_thematic_import_and_citation_roundtrip(label):
+    data = grouped_fixture()
+    data['documents'][1]['edition'] = label
+    raw = json.dumps(data).encode()
+    report = evaluation.evaluate(raw, None, 2, thematic_only=True)
+    assert report['fixture_schema'] == 'carr-retrieval-gold/2'
+    assert report['fixture_work_count'] == 2 and report['documents'] == 3
+    assert report['semantic_status'] == 'NOT_RUN'
+    positive, negative = report['modes']['thematic']['cases']
+    assert set(positive['returned_document_ordinals']) == {1, 2, 3}
+    assert report['document_work_ordinals'] == [1, 1, 2]
+    assert positive['source_verified_hits'] == 3 and positive['recall'] == pytest.approx(2 / 3)
+    assert 3 in positive['returned_document_ordinals'][:2]
+    assert negative['returned_document_ordinals'] == []
+    assert negative['false_positive'] is False
+
+
+def test_grouped_holdout_labels_share_originals_but_distinguish_answer_support():
+    fixtures = Path(__file__).parent / 'fixtures'
+    answer_raw = (fixtures / 'retrieval_grouped_answer_uk_en_sk.json').read_bytes()
+    topic_raw = (fixtures / 'retrieval_grouped_topic_uk_en_sk.json').read_bytes()
+    answer_docs, answer, works = evaluation.load_gold(answer_raw, with_works=True)
+    topic_docs, topic, topic_works = evaluation.load_gold(topic_raw, with_works=True)
+    assert answer_docs == topic_docs and works == topic_works
+    assert len(works) == 12 and len({group for group, _ in works.values()}) == 4
+    assert sum(label is None for _, label in works.values()) == 1
+    assert len(answer) == len(topic) == 18
+    assert [row[:2] for row in answer] == [row[:2] for row in topic]
+    assert sum(bool(row[2]) for row in answer) == 12
+    assert sum(bool(row[2]) for row in topic) == 15
+    for language in ('uk', 'en', 'sk'):
+        pairs = [(a[2], t[2]) for a, t in zip(answer, topic) if a[0] == language]
+        assert len(pairs) == 6
+        assert sum(len(a) == 1 and len(t) == 3 and a < t for a, t in pairs) == 4
+        assert sum(not a and len(t) == 3 for a, t in pairs) == 1
+        assert sum(not a and not t for a, t in pairs) == 1
+        for a, t in pairs:
+            assert a <= t
+            if t:
+                assert len({works[identity][0] for identity in t}) == 1
+
+
+def test_grouped_receipt_attests_work_layout_and_rejects_changed_axes(monkeypatch):
+    monkeypatch.syspath_prepend(str(script.parent))
+    from verify_retrieval_receipt import compare_axes, verify
+    data = grouped_fixture()
+    raw = json.dumps(data).encode()
+    report = evaluation.evaluate(raw, None, 2, thematic_only=True)
+    assert 'thematic' in verify(raw, report)
+    for field, value in (
+        ('fixture_schema', 'carr-retrieval-gold/1'),
+        ('fixture_work_count', True),
+        ('fixture_work_count', 3),
+        ('document_work_ordinals', [1, 2, 3]),
+        ('document_work_ordinals', [True, 1, 2]),
+    ):
+        with pytest.raises(ValueError, match='work grouping mismatch'):
+            verify(raw, {**report, field: value})
+    for field in ('fixture_schema', 'fixture_work_count', 'document_work_ordinals'):
+        changed = dict(report)
+        del changed[field]
+        with pytest.raises(ValueError, match='work grouping mismatch'):
+            verify(raw, changed)
+    for field, value in (('work', 'other'), ('edition', 'unrelated'), ('edition', None)):
+        changed = grouped_fixture()
+        changed['documents'][1][field] = value
+        with pytest.raises(ValueError, match='work/edition metadata'):
+            compare_axes(raw, report, json.dumps(changed).encode(), report)

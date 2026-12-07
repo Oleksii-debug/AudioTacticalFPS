@@ -1,0 +1,285 @@
+"""Explicit Hy-MT3 background gateway; real local HTTP, synthetic model replies."""
+from dataclasses import asdict, replace
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
+import socket
+from unittest.mock import patch
+from pathlib import Path
+import tempfile
+from threading import Event, Thread
+import unittest
+
+from carr_library.providers import (
+    BudgetLedger, DirectTransport, JobApproval, LocalContextTranslationRequest,
+    LocalTranslationRequest, ProviderError, ProviderGateway, ProviderProfile,
+    HYMT_CONTEXT_MODEL, _digest, _local_translation_wire,
+    decode_translation_response, translation_request,
+)
+
+
+def profile(port=55123, **kwargs):
+    values = dict(id='local-translator', name='Local Hy-MT3',
+                  provider='libretranslate-local', endpoint=f'http://127.0.0.1:{port}',
+                  model=HYMT_CONTEXT_MODEL, capabilities=('translation',), local=True)
+    values.update(kwargs)
+    return ProviderProfile(**values)
+
+
+class ContextGatewayTest(unittest.TestCase):
+    def test_legacy_identity(self):
+        p = profile()
+        old = translation_request(p, 'Spring.', 'en', 'uk')
+        self.assertIs(type(old), LocalTranslationRequest)
+        self.assertEqual(old.fingerprint(p), _digest({'profile': p.fingerprint, 'request': asdict(old)}))
+        self.assertEqual(_local_translation_wire(p, old), ('/translate', {
+            'q': 'Spring.', 'source': 'en', 'target': 'uk', 'format': 'text'}))
+        self.assertEqual(set(asdict(old)), {'text', 'source', 'target', 'operation'})
+
+    def test_exact_context_and_hash(self):
+        p = profile()
+        for source, target in [('en', 'uk'), ('uk', 'en')]:
+            with self.subTest(source=source):
+                a = translation_request(p, 'Spring.', source, target, background='  Mechanical spring.\n')
+                self.assertIs(type(a), LocalContextTranslationRequest)
+                route, body = _local_translation_wire(p, a)
+                self.assertEqual(route, '/translate-context')
+                self.assertEqual(body, {'q': 'Spring.', 'source': source, 'target': target,
+                    'format': 'text', 'background': '  Mechanical spring.\n'})
+                self.assertNotEqual(a.fingerprint(p), replace(a, background='Season.').fingerprint(p))
+                self.assertNotEqual(a.fingerprint(p), translation_request(p, 'Spring.', source, target).fingerprint(p))
+                self.assertEqual(decode_translation_response(a, b'{"translatedText":"exact"}', profile=p),
+                                 {'text': 'exact', 'detected_source': None})
+
+    def test_reject_context_before_wire(self):
+        p = profile()
+        for bad in ['', ' ', None, 123, 'я' * 1025, '\ud800', '\x00', '[Source Text]',
+                    '[Background Information]', '<|im_end|>']:
+            with self.subTest(background=repr(bad)):
+                with self.assertRaises(ValueError):
+                    LocalContextTranslationRequest('Text', 'en', 'uk', 'text', bad)
+        for source, target in [('auto','uk'), ('en','fr'), ('uk','uk')]:
+            with self.subTest(pair=(source,target)), self.assertRaises(ValueError):
+                translation_request(p, 'Text', source, target, background='Context')
+        with self.assertRaises(ValueError):
+            translation_request(p, '[Source Text]', 'en','uk', background='Context')
+        with self.assertRaises(ValueError):
+            translation_request(p, 'Text', 'en','uk', glossary='x', background='Context')
+        with self.assertRaises(ValueError):
+            translation_request(profile(model='other'), 'Text', 'en','uk', background='Context')
+        with self.assertRaises(ValueError):
+            translation_request(p, operation='languages', background='Context')
+        self.assertEqual(len(translation_request(p,'Text','en','uk', background='я'*1024).background.encode('utf-8')),2048)
+
+    def test_actual_gateway(self):
+        calls = []
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args): pass
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                calls.append((self.path, body, dict(self.headers)))
+                raw = b'{"translatedText":"synthetic"}'
+                self.send_response(200)
+                self.send_header('Content-Type','application/json')
+                self.send_header('Content-Length',str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+        server = HTTPServer(('127.0.0.1',0), Handler)
+        thread = Thread(target=server.serve_forever, kwargs={'poll_interval':.01}, daemon=True)
+        thread.start()
+        resolve = socket.getaddrinfo
+        def exact_loopback(host, port, *args, **kwargs):
+            if host != '127.0.0.1' or port != server.server_port:
+                raise AssertionError('No unapproved destination in the context test.')
+            return resolve(host, port, *args, **kwargs)
+        try:
+            with patch('socket.getaddrinfo', side_effect=exact_loopback), tempfile.TemporaryDirectory() as tmp:
+                p=profile(server.server_port)
+                req=translation_request(p,'Source 17','en','uk',background='Context 42')
+                permit=JobApproval('a'*32,p.fingerprint,(req.fingerprint(p),),allow_loopback=True)
+                gateway=ProviderGateway(BudgetLedger(Path(tmp)/'ledger.sqlite'))
+                def execute(r=req, a=permit, selected=p, **kw):
+                    return gateway.perform(selected,r,approval=a,operation_id='b'*32,
+                                           estimated_micros=0,**kw)
+                for r,a,selected in [
+                    (replace(req,background='Changed'),permit,p),
+                    (req,replace(permit,allow_loopback=False),p),
+                    (req,replace(permit,budget_micros=1),p),
+                    (req,replace(permit,mode='APPROVED_REMOTE'),p),
+                    (req,permit,replace(p,model='other'))]:
+                    with self.subTest(r=r,a=a,model=selected.model),self.assertRaises(ValueError):
+                        execute(r,a,selected)
+                with self.assertRaises(ValueError):
+                    execute(cancelled=lambda:True)
+                self.assertEqual(calls,[])
+                self.assertEqual(execute(), b'{"translatedText":"synthetic"}')
+                self.assertEqual(len(calls),1)
+                self.assertEqual(calls[0][:2], _local_translation_wire(p,req))
+                self.assertFalse({'authorization','x-goog-api-key','xi-api-key'} & {k.lower() for k in calls[0][2]})
+                receipts = gateway.ledger.report(permit.job_id)
+                self.assertEqual(len(receipts),1)
+                self.assertEqual(receipts[0]['estimate_micros'],0)
+                self.assertEqual(receipts[0]['request_hash'],req.fingerprint(p))
+                with self.assertRaises(ValueError):
+                    execute()
+                self.assertEqual(len(calls),1)
+                with self.assertRaises(ValueError):
+                    DirectTransport().post(replace(p,model='other'),'/translate-context',b'{}',{})
+                self.assertEqual(len(calls),1)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(3)
+
+
+    def test_context_job_pause_resume_and_export(self):
+        self._exercise_context_job(backup=False)
+
+    def test_context_job_backup_retains_history_not_authority(self):
+        self._exercise_context_job(backup=True)
+
+    def _exercise_context_job(self, *, backup):
+        from copy import deepcopy
+        from hashlib import sha256
+        from carr_library.library_backup import create_backup, restore_backup, verify_backup
+        from carr_library.application import LibraryApp
+        from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
+        from carr_library.assistant.translation_state import HYMT_CONTEXT_SCHEMA, validate_translation_job, text_hash
+        from carr_library.providers import ProfileStore
+        calls = []
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args): pass
+            def emit(self, value):
+                raw = json.dumps(value, ensure_ascii=False).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type','application/json')
+                self.send_header('Content-Length',str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+            def do_GET(self):
+                calls.append((self.path, None))
+                self.emit([{'code':'en','name':'English','targets':['uk']},
+                           {'code':'uk','name':'Ukrainian','targets':['en']}])
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                calls.append((self.path,body))
+                self.emit({'translatedText':'DERIVED '+body['q']})
+        server=HTTPServer(('127.0.0.1',0),Handler)
+        thread=Thread(target=server.serve_forever, kwargs={'poll_interval':.01}, daemon=True)
+        thread.start()
+        resolve=socket.getaddrinfo
+        def exact_loopback(host,port,*args,**kwargs):
+            if host!='127.0.0.1' or port!=server.server_port:
+                raise AssertionError('No unapproved destination in the job test.')
+            return resolve(host,port,*args,**kwargs)
+        class NoVault:
+            def get(self,*args): raise AssertionError('No local credential lookup.')
+            def put(self,*args): raise AssertionError('No local credential write.')
+            def delete(self,*args): raise AssertionError('No local credential delete.')
+        try:
+            with patch('socket.getaddrinfo',side_effect=exact_loopback), tempfile.TemporaryDirectory() as tmp:
+                app=LibraryApp(Path(tmp)/'library')
+                profiles=ProfileStore(app.root/'api-connections.json',NoVault())
+                p=profiles.save(profile(server.server_port))
+                gateway=ProviderGateway(BudgetLedger(app.root/'api-operations.sqlite'),vault=NoVault())
+                service=TranslationService(app.root,profiles=profiles,gateway=gateway)
+                service.refresh_languages(p,approval=language_approval(p))
+                for source,target in [('en','uk'),('uk','en')]:
+                    text=('Spring 17.\n\n'+'Mechanical spring. '*80 if source=='en' else
+                          'Пружина 17.\n\n'+'Механічна пружина. '*80)
+                    background='Exact background 42'
+                    preview=service.preview(p,text,source,target,background=background)
+                    self.assertEqual(preview['background'],background)
+                    permit=translation_approval(p,text,source,target,0,background=background)
+                    with self.assertRaises(ValueError):
+                        service.submit(p,text,source,target,approval=permit,background='Changed')
+                    jobid=service.submit(p,text,source,target,approval=permit,background=background)
+                    initial=service.jobs.load(jobid)
+                    self.assertEqual(initial['schema'],HYMT_CONTEXT_SCHEMA)
+                    self.assertEqual(initial['source_text'],text)
+                    for key,value in [('background',None),('background','Changed'),('schema','carr-translation-job/4')]:
+                        bad=deepcopy(initial);bad[key]=value
+                        with self.assertRaises(ValueError):
+                            validate_translation_job(bad)
+                    before=len(calls)
+                    stop = Event()
+                    def accepted(*args):
+                        if len(calls)>before:
+                            stop.set()
+                    self.assertEqual(service.resume(jobid,cancelled=stop.is_set,progress=accepted)['status'],'paused')
+                    self.assertEqual(len(calls),before+1)
+                    paused=service.jobs.load(jobid)
+                    self.assertEqual(paused['background'],background)
+                    self.assertGreater(len(paused['receipts']),0)
+                    if backup:
+                        snapshot = Path(tmp) / ('paused-backup-' + source)
+                        root = Path(tmp) / ('paused-restored-' + source)
+                        raw = service.jobs.path(jobid).read_bytes()
+                        receipt = create_backup(app, snapshot)
+                        verify_backup(snapshot, receipt)
+                        restore_backup(snapshot, root, receipt)
+                        self.assertFalse((root / 'api-connections.json').exists())
+                        self.assertFalse((root / 'api-operations.sqlite').exists())
+                        restored = TranslationService(root)
+                        self.assertEqual(restored.jobs.path(jobid).read_bytes(), raw)
+                        self.assertEqual(restored.jobs.load(jobid), paused)
+                        self.assertEqual(restored.gateway.ledger.report(jobid), [])
+                        with self.assertRaisesRegex(PermissionError, 'moved/restored'):
+                            restored.resume(jobid)
+                        self.assertEqual(restored.jobs.path(jobid).read_bytes(), raw)
+                        self.assertEqual(len(calls), before+1)
+                    reopened=TranslationService(app.root,profiles=profiles,gateway=gateway)
+                    self.assertEqual(reopened.resume(jobid)['status'],'complete')
+                    self.assertEqual(len(calls)-before,permit.max_calls)
+                    finished=reopened.jobs.load(jobid)
+                    self.assertEqual(finished['receipts'][:len(paused['receipts'])],paused['receipts'])
+                    for route,body in calls[before:]:
+                        self.assertEqual(route,'/translate-context')
+                        self.assertEqual(body['background'],background)
+                        self.assertEqual((body['source'],body['target']),(source,target))
+                        self.assertLessEqual(len(body['q'].encode('utf-8')),512)
+                    out=Path(tmp)/('export-'+source)
+                    reopened.export(jobid,out)
+                    self.assertEqual((out/'original.txt').read_bytes(),text.encode('utf-8'))
+                    manifest=json.loads((out/'translation-provenance.json').read_text(encoding='utf-8'))
+                    self.assertEqual(manifest['schema'],'carr-translation-export/5')
+                    self.assertEqual(manifest['background_sha256'],text_hash(background))
+                    self.assertNotIn('background',manifest)
+                    self.assertEqual(reopened.resume(jobid)['status'],'complete')
+                    self.assertEqual(len(calls)-before,permit.max_calls)
+                    self.assertTrue(all(row['estimate_micros']==0 for row in gateway.ledger.report(jobid)))
+                    if backup:
+                        snapshot = Path(tmp) / ('complete-backup-' + source)
+                        root = Path(tmp) / ('complete-restored-' + source)
+                        raw = reopened.jobs.path(jobid).read_bytes()
+                        receipt = create_backup(app, snapshot)
+                        verify_backup(snapshot, receipt)
+                        restore_backup(snapshot, root, receipt)
+                        self.assertFalse((root / 'api-connections.json').exists())
+                        self.assertFalse((root / 'api-operations.sqlite').exists())
+                        restored = TranslationService(root)
+                        self.assertEqual(restored.jobs.path(jobid).read_bytes(), raw)
+                        self.assertEqual(restored.jobs.load(jobid), finished)
+                        self.assertEqual(restored.gateway.ledger.report(jobid), [])
+                        recovered_out = Path(tmp) / ('recovered-export-' + source)
+                        restored.export(jobid, recovered_out)
+                        recovered_manifest = json.loads((recovered_out /
+                            'translation-provenance.json').read_text(encoding='utf-8'))
+                        self.assertEqual(recovered_manifest['background_sha256'], text_hash(background))
+                        self.assertNotIn('background', recovered_manifest)
+                        self.assertFalse(recovered_manifest['quotation_authority'])
+                        self.assertEqual(recovered_manifest['files'], manifest['files'])
+                        for name, digest in manifest['files'].items():
+                            payload = (recovered_out / name).read_bytes()
+                            self.assertEqual(payload, (out / name).read_bytes())
+                            self.assertEqual(sha256(payload).hexdigest(), digest)
+                        self.assertEqual(restored.resume(jobid)['status'], 'complete')
+                        second = Path(tmp) / ('restored-rebackup-' + source)
+                        verify_backup(second, create_backup(LibraryApp(root), second))
+                        self.assertEqual(len(calls)-before, permit.max_calls)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(3)
+
+if __name__ == '__main__':
+    unittest.main()

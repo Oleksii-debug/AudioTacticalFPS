@@ -201,3 +201,11 @@ def test_tiny_budget_and_explicit_range_remain_authoritative(text):
 def test_non_abbreviation_boundary_is_not_reclassified(text, first):
     span = select_range(text, 'sentence', cursor=0)
     assert text[span.start:span.end] == first
+
+
+@pytest.mark.parametrize('foreign', ['İ.e.', 'ı.e.', 'İ.E.', 'ı.E.'])
+def test_res02_unmapped_casefold_does_not_hide_sentence_boundary(foreign):
+    source = foreign + ' Next.'
+    span = select_range(source, 'sentence', cursor=0)
+    assert (span.start, span.end) == (0, 2)
+    assert source[span.start:span.end] == foreign[:2]

@@ -41,6 +41,11 @@ LEGACY_MAINTENANCE = tuple(name for name in MAINTENANCE if name != 'managed_inst
 
 
 def _module(name, path):
+    # The independent managed-update host supplies its captured authority
+    # before executing this module. The standalone Inno route is unchanged.
+    loader = globals().get('_reviewed_nested_loader')
+    if loader is not None:
+        return loader(name, path)
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

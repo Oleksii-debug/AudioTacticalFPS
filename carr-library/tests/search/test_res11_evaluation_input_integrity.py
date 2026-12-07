@@ -88,8 +88,9 @@ def test_valid_evaluation_threshold_reaches_gold(monkeypatch, value):
     class FixtureBoundary(Exception):
         pass
 
-    def boundary(raw):
+    def boundary(raw, *, with_works=False):
         assert raw == GOLD_RAW
+        assert with_works is True
         raise FixtureBoundary
     monkeypatch.setattr(evaluation, 'load_gold', boundary)
     with pytest.raises(FixtureBoundary):

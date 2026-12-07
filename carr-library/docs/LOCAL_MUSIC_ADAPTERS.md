@@ -428,7 +428,7 @@ until the exact candidate CI result arrives. No listening, final mix,
 Windows NVDA or redistribution acceptance is implied.
 
 
-## Neural assembled-output headroom (candidate, 2026-12-07)
+## Neural assembled-output headroom (accepted source, 2026-12-07)
 
 A true-peak-safe chunk does not imply a true-peak-safe concatenation. A
 synthetic FFmpeg 7.1.5 component reproduction of the existing
@@ -457,8 +457,33 @@ include the composer implementation digest.
 
 The exact-source regression includes the 12 overloaded joins, three
 safe controls, disk refusal, cancellation, and synthetic render/resume
-for both neural engines. The new source regression is pending until CI
-actually executes it. This addresses headroom only: it is not a
+for both neural engines. The exact candidate `28252a667f331f7f07d2b74887b7c12ff7f7d9e9` passed
+[run 47727606861](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47727606861): Linux 2198 PASS / 9 SKIP, Windows 2178 PASS / 29 SKIP,
+real offline FluidSynth 41 PASS, physical disk exhaustion 3 PASS, no FAIL.
+PR #2861 merged as `820a443013c3b350c5a3f0972252b1464d7f4900`. This addresses headroom only: it is not a
 crossfade or proof of click-free, musical, or semantic continuity.
 Single-window neural inference, the final multitrack mix, native
 Windows inference, human listening and NVDA are separate gates.
+
+
+### Single-chunk transitions (accepted donor source, 2026-12-07)
+
+The previous guard was limited to multiple chunks. A real FFmpeg 7.1.5
+component probe used 48 synthetic one-second PCM16 inputs at 24, 44.1, 48
+and 96 kHz, with fade-in or fade-out of 1, 2, 3, 4, 5 or 8 samples.
+All inputs measured approximately -1.25 dBTP. All 24 fade-in outputs
+exceeded -1 dBTP (up to +0.33); the 24 fade-out controls did not require
+correction. The existing constant-gain guard corrected all overloaded
+outputs to at most -1 dBTP, preserving source SHA-256, frame count and
+zero PCM rails. These adversarial short transitions are allowed by
+MusicDirection; this is a DSP counterexample, not a model-quality claim.
+The candidate meters post-fade single neural chunks with the same guard
+and keeps no-fade single-chunk behavior and accepted checkpoint identities.
+The production composer digest changes the derived cache identity. Sixteen
+new real-FFmpeg synthetic-worker cases test fade/no-fade across both engines,
+four rates and cancellation/resume. Exact donor candidate `f3bf00c34ad3ecd3a381b66b16edc318083c2849` passed [run 47735860029](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47735860029): Linux 2214 PASS / 9 SKIP, Windows 2194 PASS / 29 SKIP, native offline FluidSynth 41 PASS and physical ENOSPC 3 PASS; 0 FAIL. Native listening, NVDA and actual model fade output remain separate. Combined receiver CI is NOT_RUN until executed.
+
+
+## Exact MusicGen float transport repeat (2026-12-07)
+
+DONE — [PR #2901](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2901), exact qualification candidate `c167e8b2a2c23381cb15581c0c700c25cea40f75`, [job 146356529244](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47736141680/job/146356529244). Actual MusicGen-small CPU inference (AudioCraft `896ec7c47f5e5d1e5aa1e4b260c4405328bf009d`, 1.4.0a2; Torch 2.1.0+cpu; model `4c8334b02c6ec4e8664a91979669a501ec497792`, T5 `a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1`) used source gain 0.8; the runner reported four CPUs (OMP_NUM_THREADS=2, MKL_NUM_THREADS=2, OPENBLAS_NUM_THREADS=1). The verified manifest covered 32,888 files / 4,224,288,572 bytes, SHA-256 `2bb1109d3aaf576ac2f819be26125cedbffd58be30f2ffa0a3b05d73900bf8d0`. Actual 32 kHz mono float32 transport 64,000 frames; selected pre-guard true peak -7.03 dBTP, attenuation not required/applied. Final mono PCM16 96,000 frames at 48 kHz, -27.87 LUFS, -7.03 dBTP, sample peak 14592, SHA-256 `77a10769fbd752e5cf1639247bb36b9e775e5983c47e88f5590f012d95205f32`; 172.518 s, child peak RSS 3,552,536 KiB. No model or audio assets uploaded. This establishes transport and safe real output, not overloaded real MusicGen attenuation, long inference, musical quality, Windows/NVDA or commercial distribution. MusicGen weights remain CC-BY-NC-4.0. Qualification-only PR not for integration.

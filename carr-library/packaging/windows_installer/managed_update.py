@@ -64,17 +64,37 @@ def _file(path):
     return len(raw), sha256(raw).hexdigest()
 
 
-def _load_reviewed_helper(name, path, checksum):
+def _load_reviewed_helper(name, path, checksum, *, nested_loader=None):
     """Execute the admitted source bytes, never a cached code object."""
     raw = _read_file(path)
     if sha256(raw).hexdigest() != checksum:
         raise RuntimeError('The reviewed maintenance helper changed before execution.')
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
+    if nested_loader is not None:
+        module._reviewed_nested_loader = nested_loader
     # SourceFileLoader.exec_module may read a .pyc even with -B or -I.
     # Compile the exact already checked bytes, retaining module metadata.
     exec(compile(raw, str(path), 'exec', dont_inherit=True), vars(module))
     return module
+
+
+def _nested_loader(paths, checksums):
+    """Bind the external owner's direct helper imports to admitted bytes."""
+    allowed = {
+        'resonance_installation_lease': 'installation_lease.py',
+        'resonance_trusted_bundle_verifier': 'bundle_verifier.py',
+        'resonance_managed_upgrade_protocol': 'managed_installation.py',
+    }
+
+    def load(name, path):
+        key = allowed.get(name)
+        if (key is None or key not in paths or key not in checksums
+                or Path(path).absolute() != paths[key]):
+            raise RuntimeError('A nested maintenance helper differs from the admitted closure.')
+        return _load_reviewed_helper(name, path, checksums[key])
+
+    return load
 
 
 def _inventory(root):
@@ -280,7 +300,8 @@ def main(argv=None):
         return 0
     maintenance = _load_reviewed_helper('_resonance_reviewed_external_maintenance',
                                         paths['maintenance.py'],
-                                        before['helpers']['maintenance.py'])
+                                        before['helpers']['maintenance.py'],
+                                        nested_loader=_nested_loader(paths, before['helpers']))
     if {name: Path(path).absolute() for name, path in maintenance.HELPERS.items()} != paths:
         raise RuntimeError('The current maintenance owner loaded another helper closure.')
     try:

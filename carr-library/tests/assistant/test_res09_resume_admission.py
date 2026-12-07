@@ -65,7 +65,7 @@ def scenario(monkeypatch):
     stop = Event()
     profile = SimpleNamespace(provider='google-translation-v2')
     calls, operations = [], {}
-    value = {'status':'queued','pending':None,'receipts':[], 'approval':{},
+    value = {'schema': mod.SCHEMA, 'status':'queued','pending':None,'receipts':[], 'approval':{},
              'source_language':'en','target_language':'uk','ledger_identity':[1,2],
              'allocations':[0]}
     service.jobs = Store(value)
@@ -115,6 +115,7 @@ def test_local_preflight_refusal_preserves_receipts_and_classifies_stop(
         scenario, status, stop_during_check, boundary, error_type):
     s = scenario
     s.profile.provider = mod.LOCAL_TRANSLATION_PROVIDER
+    s.service.jobs.value['schema'] = mod.LOCAL_SCHEMA
     s.service.jobs.value.update(status=status, receipts=[{'synthetic': 'accepted'}])
     before = deepcopy(s.service.jobs.value)
     def reject(*args):
@@ -139,6 +140,7 @@ def test_local_preflight_refusal_preserves_receipts_and_classifies_stop(
 def test_concurrent_stop_does_not_hide_changed_local_inventory(scenario):
     s = scenario
     s.profile.provider = mod.LOCAL_TRANSLATION_PROVIDER
+    s.service.jobs.value['schema'] = mod.LOCAL_SCHEMA
     s.service.jobs.value['language_catalog_sha256'] = '0'*64
     def inventory(profile):
         s.stop.set()
