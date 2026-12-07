@@ -6,7 +6,49 @@ same scene cue, chunk checkpoint, cancellation, MIDI/provenance publication and
 project cache contracts. A missing installation raises a clear error. There is
 no model, SoundFont or runtime download and no provider fallback.
 
-## Current acceptance boundary
+## Current acceptance boundary (2026-12-07)
+
+The initial Linux snapshot below is historical; its NOT_RUN statements must not
+be interpreted as a present absence of Windows or neural evidence. Each actual
+execution remains bound to its own tested commit.
+
+- Windows ACE-Step 1.5 Turbo: [run 47818340693 / job 146626126343](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47818340693/job/146626126343),
+  exact source `7130581ee0252f9a3cd7d29d30daa56fd0fe2dd8`. The original
+  archive SHA-256 `fa8656fe28bb2c02f84f54e73eeb7db5697d6531cb5b47648b03cc7a3d28f53d`
+  passed ZIP CRC; its acceptance/preflight receipts agree on the tested SHA,
+  checkpoint revision `19671f406d603126926c1b7e2adc169acbcade22`,
+  pinned source `ca1e85fe9430179831e6bc6be790c332190a3866` and manifest
+  SHA-256 `2311498929c47bb59d3359d0c1bb1719f31e481b76031adbd22956f4aa1cf208`
+  (37,305 files, 7,552,632,810 bytes). Actual CPU float32 transport;
+  528,000 mono PCM16 frames at 48 kHz (11 s), -35.75 LUFS, -16.55 dBTP,
+  zero rail samples, 1054.938 s, sampled process-tree peak 13,458,386,944
+  bytes; Stop, verified resume and scoped outbound TCP refusal passed.
+  This is not a long single-call Windows run or a general OS network sandbox.
+- Windows native FluidSynth: [run 47818282979 / job 146625928235](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47818282979/job/146625928235),
+  same exact source. ZIP SHA-256
+  `33f1a91c6e162a74e494960146c2db79a9bc8976f4364981b12e7a1ce9d5ec16`,
+  CRC PASS; native XML 32 PASS and Unicode XML 1 PASS, no failures or skips.
+  Actual 180.125-second, 26-chunk library render: 1,441,000 frames at 8 kHz,
+  8.342 s, -45.61 LUFS, -31.95 dBTP, unclipped. Child RSS was not measured.
+  Native DLL SHA-256 `4a7b99879f5166d792f02060b8d9b4d4912ada2042c3698b99a9597ac8c53fb2`;
+  TimGM6mb.sf2 SHA-256 `c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854`.
+  Archived runtime notice is LGPL 2.1; the SoundFont's Debian notice is GPL-2
+  (version 2). The native fixture also has separate SDL3 and sndfile DLLs.
+  This is a verified test asset, not permission to bundle all dependencies.
+- On receiver `ca64ae40724a0c7aa55ac77056864831ee129705`, all seven blob
+  identities for audio `music.py`, `engines.py`, `ffmpeg.py`,
+  `model_manifest.py`, `music_binary.py`, `production.py` and
+  `test_res05_native_fluidsynth_profile.py` match the exact tested source.
+  This establishes selected source identity only, not a fresh run or
+  whole-tree acceptance. The exact post-Float32 MusicGen and actual
+  61-second ACE-Step Linux evidence is recorded in later sections.
+- Listening, physical NVDA speech, musical continuity, actual multi-hour
+  neural synthesis, final installed product and complete distribution
+  rights remain separate acceptance gates. MusicGen weights remain
+  CC-BY-NC-4.0, and the ACE-Step preflight declares test-only rights review;
+  neither runtime qualification establishes unrestricted distribution.
+
+## Initial Linux acceptance snapshot (historical)
 
 The FluidSynth shared-library backend actually rendered a 1.25-second mono
 PCM16 recording at 8 kHz, exactly 10,000 frames, on Linux with installed
