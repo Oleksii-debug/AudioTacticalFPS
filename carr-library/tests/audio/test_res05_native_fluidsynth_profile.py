@@ -516,3 +516,81 @@ def test_res05_real_fluidsynth_credited_chunk_and_asset_refusal(tmp_path, native
     with pytest.raises(ValueError, match='Credited music checkpoints changed'):
         music.render_music(target, resume_chunks=chunks, **render_options)
     assert not target.exists() and chunk.read_bytes() == b'changed'
+
+
+@pytest.mark.skipif(os.environ.get('RES05_LONG_NATIVE') != '1',
+                    reason='Explicit two-hour native qualification opt-in required')
+def test_real_two_hour_fluidsynth_resume_and_pcm_identity(tmp_path, native_assets):
+    """Actual original two-hour SoundFont synthesis, not prebuilt PCM assembly."""
+    from carr_library.audio.models import MusicDirection
+
+    manifest = profile(tmp_path / 'model', native_assets, 'library')
+    rate, seconds = 8000, 7200
+    frames = rate * seconds
+    target = tmp_path / 'two-hour.wav'
+    options = dict(duration=seconds, sample_rate=rate, tempo=30, seed=37,
+                   mood='calm', gain=.2, engine='fluidsynth', manifest=manifest,
+                   ffmpeg=native_assets[-1],
+                   direction=MusicDirection(genre='cinematic', instrumentation='strings'))
+    work = tmp_path / 'two-hour.music-work'
+    completed = []
+    def stop_after_four(message):
+        completed.append(message)
+        if len(completed) == 4:
+            raise InterruptedError('Stop after four accepted native chunks.')
+
+    started = time.perf_counter()
+    with pytest.raises(InterruptedError, match='four accepted native chunks'):
+        music.render_music(target, on_status=stop_after_four, **options)
+    assert not target.exists() and not target.with_suffix('.mid').exists()
+    assert not target.with_suffix('.music.json').exists()
+    prefix = json.loads((work / 'state.json').read_text(encoding='utf-8'))['chunks']
+    assert set(prefix) == {'0', '1', '2', '3'}
+    result = music.render_music(target, **options)
+    elapsed = time.perf_counter() - started
+    provenance = result['provenance']
+    info = wav_info(target)
+    assert (info.frames, info.rate, info.channels) == (frames, rate, 1)
+    assert provenance['chunks'] == 225 and provenance['reused_chunks'] == 4
+    state = json.loads((work / 'state.json').read_text(encoding='utf-8'))['chunks']
+    assert len(state) == 225 and all(state[k] == v for k, v in prefix.items())
+    assert sum(row['frames'] for row in state.values()) == frames
+    assert len({row['sha256'] for row in state.values()}) > 1
+
+    def digest(path):
+        with path.open('rb') as stream:
+            return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+    # Verify original checkpoints and final PCM in sequence, bounded memory.
+    expected, actual = hashlib.sha256(), hashlib.sha256()
+    for number in range(225):
+        chunk = work / f'part-{number:08d}.wav'
+        assert digest(chunk) == state[str(number)]['sha256']
+        with wave.open(str(chunk), 'rb') as audio:
+            assert (audio.getnframes(), audio.getframerate(), audio.getnchannels(),
+                    audio.getsampwidth()) == (256000, rate, 1, 2)
+            while block := audio.readframes(32768):
+                expected.update(block)
+    with wave.open(str(target), 'rb') as audio:
+        while block := audio.readframes(32768):
+            actual.update(block)
+    assert actual.digest() == expected.digest()
+    assert digest(target) == provenance['sha256']
+    assert result['midi'].read_bytes().startswith(b'MThd')
+    assert provenance['listening_acceptance'] == 'NOT_RUN'
+    measured = measure_peak(target)
+    measured.update(measure_loudness(target, ffmpeg=Path(native_assets[-1])))
+    assert 0 < measured['peak'] < 1 and not measured['clipped']
+    assert measured['integrated_lufs'] is not None
+    assert measured['true_peak_dbfs'] is not None
+    if sys.platform != 'win32':
+        import resource
+        child_rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+        self_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    else:
+        child_rss = self_rss = None
+    print(json.dumps(dict(profile='two-hour-real-native-resume', frames=frames,
+        chunks=225, reused=4, render_seconds=elapsed, bytes=target.stat().st_size,
+        max_child_rss_kib=child_rss, self_rss_kib=self_rss,
+        pcm_sha256=actual.hexdigest(), wav_sha256=provenance['sha256'],
+        measurements=measured, listening='NOT_RUN')))
