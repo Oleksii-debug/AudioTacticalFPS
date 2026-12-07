@@ -86,6 +86,11 @@ on:
       - 'carr-library/tests/sync/test_res12_portable_component_graph.py'
       - 'carr-library/tests/audio/test_res12_snapshot_restore_route.py'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      complete_plan:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -99,7 +104,7 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     name: ${{ matrix.os }} / import, drafts and separate-root restoration
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -269,6 +274,112 @@ jobs:
           python -B tests/ui/native_save_all_smoke.py --native --source-only \
             --expected-source-commit "$RES12_TESTED_SHA" --language uk --output res12-source-results/save-uk.json \
             2>&1 | tee res12-source-results/native-uk.txt
+      - name: Complete-plan test-only dependencies
+        if: inputs.complete_plan && steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: zstandard==0.25.0 pytesseract==0.3.13
+          python -m pip check
+          python -m pip list --format=json > res12-source-results/complete-plan-dependencies.json
+      - name: Require ASR snapshot admission and retained historical payloads
+        if: inputs.complete_plan && steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 tests/storage/test_res12_transcription_admission.py 2>&1 | tee res12-source-results/asr-admission.txt
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            python -B scripts/ci_check.py --jobs 2 tests/storage/test_res12_transcription_crash_links.py tests/storage/test_res12_legacy_open.py 2>&1 | tee res12-source-results/native-posix-recovery.txt
+          else
+            python -B scripts/res15_check_junit.py --pytest -ra -q tests/storage/test_res12_legacy_open.py::test_verified_restore_preserves_bytes tests/storage/test_res12_legacy_open.py::test_bad_digest_rejected tests/storage/test_res12_legacy_open.py::test_existing_target_not_overwritten tests/storage/test_res12_legacy_open.py::test_manifest_read_is_bounded_by_admitted_size tests/storage/test_res12_legacy_open.py::test_manifest_wrong_digest --junitxml=res12-source-results/legacy-windows.xml 2>&1 | tee res12-source-results/legacy-windows.txt
+            python -B scripts/res15_check_junit.py res12-source-results/legacy-windows.xml
+          fi
+      - if: inputs.complete_plan && steps.admission.outcome == 'success' && !cancelled()
+        name: Protected exchange and no inherited authorization (12 modules)
+        run: |
+          set -euo pipefail
+          python -c "import cryptography; print('cryptography', cryptography.__version__)"
+          python -m pytest -ra -q tests/sync/test_res12_crypto_ownership.py tests/sync/test_res12_pending_transfer.py tests/sync/test_res12_portable_archive.py tests/sync/test_res12_portable_component_graph.py tests/sync/test_res12_portable_pending_binding.py tests/sync/test_res12_portable_restore_copy.py tests/sync/test_res12_portable_tree_admission.py tests/sync/test_res12_portable_zip_boundary.py tests/sync/test_res12_protected_archive.py tests/sync/test_res12_vault_manifest.py tests/sync/test_res12_vault_native_recovery.py tests/storage/test_backup_assistant_state.py --junitxml=res12-source-results/protected-transfer.xml
+          python - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          cases = ET.parse('res12-source-results/protected-transfer.xml').findall('.//testcase')
+          assert cases
+          skips = [c for c in cases if c.find('skipped') is not None]
+          expected = {
+              'test_replaced_source_rejects_and_closes_before_stream': 3,
+              'test_observed_foreign_stage_is_preserved': 4,
+              'test_path_replacement_during_read_rejected': 2,
+              'test_replaced_output_is_not_accepted_or_removed': 1,
+              'test_replaced_output_not_removed_on_cancellation': 1,
+              'test_archive_replacement_during_unpack_rejected': 1,
+              'test_fifo_replacement_between_admission_and_open_does_not_hang': 1,
+              'test_source_replaced_by_fifo_does_not_block_worker': 1,
+          } if os.name == 'nt' else {}
+          from collections import Counter
+          assert Counter(c.attrib['name'].split('[')[0] for c in skips) == expected
+          assert all('POSIX' in c.find('skipped').get('message', '') for c in skips)
+          assert not any(c.find('failure') is not None or c.find('error') is not None for c in cases)
+          print('Protected transfer:', len(cases)-len(skips), 'PASS,', len(skips), 'explicit platform-only skips')
+          PY
+      - if: inputs.complete_plan && steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        name: Native incremental backup and separate-root restoration
+        run: python -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit "$RES12_TESTED_SHA" --output res12-source-results/incremental.json
+      - name: Native Windows plain snapshot publication and restore
+        if: inputs.complete_plan && steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -B tests/ui/probe_portable_sync_native.py --native --source "$PWD" 2>&1 | tee res12-source-results/portable-native.txt
+      - name: Native Windows encrypted snapshot publication and restore
+        if: inputs.complete_plan && steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -B tests/ui/probe_portable_sync_native.py --native --source "$PWD" --encrypted 2>&1 | tee res12-source-results/protected-native.txt
+      - if: inputs.complete_plan && steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Linux'
+        name: Prepare local Linux OCR
+        id: ocrlinux
+        run: |
+          set -euo pipefail
+          if ! command -v tesseract >/dev/null || ! tesseract --list-langs | grep -Fx eng || ! tesseract --list-langs | grep -Fx ukr; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr
+          fi
+          tesseract --version
+          tesseract --list-langs
+          tesseract --list-langs | grep -Fx eng
+          tesseract --list-langs | grep -Fx ukr
+      - name: Prepare the existing pinned Windows OCR runtime (no app install)
+        if: inputs.complete_plan && steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        id: ocrwindows
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'res12-ocr'
+          $cache = Join-Path $root 'cache'
+          $ocr = Join-Path $root 'runtime'
+          New-Item -ItemType Directory -Force $cache | Out-Null
+          python packaging/prepare_windows_ocr.py --cache $cache --output $ocr --source-archive (Join-Path $root 'ocr-corresponding-source.tar') --download
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $ocr 'ocr-manifest.json') -Destination res12-source-results/ocr-manifest.json
+          "TESSDATA_PREFIX=$(Join-Path $ocr 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $ocr | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & (Join-Path $ocr 'tesseract.exe') --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $languages = & (Join-Path $ocr 'tesseract.exe') --list-langs --tessdata-dir (Join-Path $ocr 'tessdata')
+          if ($LASTEXITCODE -ne 0 -or 'eng' -notin $languages -or 'ukr' -notin $languages) { throw 'Required pinned OCR languages unavailable.' }
+          $languages
+      - if: inputs.complete_plan && steps.admission.outcome == 'success' && !cancelled() && (steps.ocrlinux.outcome == 'success' || steps.ocrwindows.outcome == 'success')
+        name: Actual OCR checkpoint restore with verified executable
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, shutil
+          from pathlib import Path
+          exe = Path(shutil.which('tesseract') or '').resolve()
+          assert exe.is_file(), exe
+          with exe.open('rb') as stream:
+              print('OCR', exe, hashlib.file_digest(stream, 'sha256').hexdigest())
+          PY
+          python -B scripts/ci_check.py --jobs 2 tests/storage/test_pending_backup_ocr.py tests/storage/test_res12_real_ocr_replay.py 2>&1 | tee res12-source-results/real-ocr-recovery.txt
       - name: Verify the tested source remains unchanged
         if: steps.admission.outcome == 'success' && !cancelled()
         run: |

@@ -10,7 +10,7 @@ from pathlib import PurePosixPath
 import re
 
 from ..backup_files import optional_present
-from .jobs import checked_directory
+from .jobs import _close_stage_resource, checked_directory
 from .voice_profiles import (DIRECTORY, MAX_REFERENCE_BYTES, MAX_SNAPSHOT_BYTES,
     MAX_STATE_BYTES, MAX_VERSIONS, VoiceProfileStore, _cancel, _regular)
 
@@ -42,7 +42,7 @@ def _inventory(store, snapshot, cancelled):
     checked_directory(store.root)
     deleted = {ref['filename'] for row in snapshot.profiles for ref in row['pending_delete']}
     result, total = [], 0
-    with os.scandir(store.root) as entries:
+    with _close_stage_resource(os.scandir(store.root), label='Voice profile directory scanner') as entries:
         for count, entry in enumerate(entries, 1):
             _cancel(cancelled)
             if count > 2 * MAX_FILES + 2:
