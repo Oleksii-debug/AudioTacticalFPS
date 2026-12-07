@@ -194,11 +194,10 @@ def main(argv=None, *, service_factory=TranslationService):
                 value = source_text(document)
                 permit = translation_approval(profile, value, arguments.source, arguments.target,
                     arguments.budget_micros, glossary=arguments.glossary, structure=document, **context)
-                admission = ({'expected_language_catalog_sha256': selected['language_catalog_sha256']}
-                             if context else {})
                 identity = service.submit(profile, value, arguments.source, arguments.target,
                     approval=permit, title=arguments.title, glossary=arguments.glossary,
-                    structure=document, cancelled=cancelled.is_set, **context, **admission)
+                    structure=document, cancelled=cancelled.is_set, **context,
+                    expected_language_catalog_sha256=selected['language_catalog_sha256'])
                 # Retain the committed ID even if a later inspection fails.
                 response = {'status': 'queued', 'id': identity, 'text_transferred': False}
                 try:
