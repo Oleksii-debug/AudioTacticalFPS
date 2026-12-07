@@ -469,18 +469,24 @@ def main():
                   not calls and len(errors) == 1 and 'Playback changed' in str(errors[0]))
             selector.Destroy()
 
-        for index, device in ((0, None), (1, 7)):
-            view, selector, calls, errors, pending, cancellations = output_view()
-            selector.SetSelection(index)
-            audio_studio.AudioStudioDialog.play(view)
-            check('native Studio schedules explicit output without opening it: ' + str(index),
-                  len(pending) == 1 and not calls and not errors)
-            pending[0]()
-            check('native Studio preserves output and exact chapter/marker frames: ' + str(index),
-                  calls == [((original,), {'device_id': device,
-                             'segment_frames': [(0, 'Початок'), (1, 'Marker: Boundary')]})]
-                  and not errors and not cancellations)
-            selector.Destroy()
+        # The preceding segment-label matrix ends in Ukrainian. Explicitly
+        # exercise both locales instead of assuming its last locale is English.
+        for language, marker_label in (('en', 'Marker: Boundary'),
+                                       ('uk', 'Маркер: Boundary')):
+            locale.ui_language = language
+            for index, device in ((0, None), (1, 7)):
+                tag = f'{language}/{index}'
+                view, selector, calls, errors, pending, cancellations = output_view()
+                selector.SetSelection(index)
+                audio_studio.AudioStudioDialog.play(view)
+                check('native Studio schedules explicit output without opening it: ' + tag,
+                      len(pending) == 1 and not calls and not errors)
+                pending[0]()
+                check('native Studio preserves output and exact chapter/marker frames: ' + tag,
+                      calls == [((original,), {'device_id': device,
+                                 'segment_frames': [(0, 'Початок'), (1, marker_label)]})]
+                      and not errors and not cancellations)
+                selector.Destroy()
 
         # Native pause/resume uses the production button factory, event handler,
         # quiet-output request ownership, and session admission. Only the PCM
