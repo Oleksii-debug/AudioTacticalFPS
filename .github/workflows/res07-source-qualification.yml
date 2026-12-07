@@ -88,7 +88,7 @@ jobs:
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py tests/test_transcription_quality.py -k 'not real_mov_pcm_video_batch'
       - name: Test speaker repeatability contracts
         run: |
-          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_speaker_repeatability.py -k 'not real_video_repeatability and not video_corrupt_bytes_rejected'
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_speaker_repeatability.py tests/test_transcription_repeat_stability.py -k 'not real_video_repeatability and not video_corrupt_bytes_rejected'
       - name: Test declared fixture voice admission and transactional publication
         run: |
           python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_voice_admission.py
@@ -197,7 +197,7 @@ jobs:
       - name: Exercise integrated preparer, historical schema and saved CLI regressions
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |
-          python -m pytest -q -rs --junitxml=ci-results/res07-source/regressions.xml tests/test_res07_numeric_admission.py tests/test_res07_legacy_timestamp_range.py tests/test_res07_legacy_schema_types.py tests/test_res07_preparer_admission.py tests/test_res07_preparer_publication.py tests/test_res07_cli_workflow.py tests/test_transcription_cli.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_transcription_terminal_diagnostics.py tests/test_supplied_asr*.py
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/regressions.xml tests/test_res07_numeric_admission.py tests/test_res07_legacy_timestamp_range.py tests/test_res07_legacy_schema_types.py tests/test_res07_preparer_admission.py tests/test_res07_preparer_publication.py tests/test_res07_cli_workflow.py tests/test_transcription_cli.py tests/test_transcription_cli_reprepare_flags.py tests/test_transcription_subtitles.py tests/test_transcription_subtitle_safety.py tests/test_transcription_terminal_diagnostics.py tests/test_supplied_asr*.py
       - name: Verify smoke fixture and prepared definition authority (no inference)
         if: ${{ !cancelled() && steps.source_dependencies.outcome == 'success' }}
         run: |

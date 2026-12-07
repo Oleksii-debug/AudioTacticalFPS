@@ -1058,3 +1058,25 @@ def test_supervisor_does_not_forward_untyped_worker_phase(prepared_environment, 
     assert injected
     assert all(phase == 'verifying' for _, _, phase in seen)
     assert app.completed(identity)['completion_sha256'] == result['completion_sha256']
+
+
+def test_reprepare_rejects_same_size_retained_mutation_after_definition_check(
+        prepared_environment, monkeypatch):
+    service, manifest, source, settings = prepared_environment()
+    old = service.prepare([source], manifest, settings)
+    original_definition = service.definition
+    before = original_definition(old)
+    retained = service._job(old) / before['inputs'][0]['path']
+    original = retained.read_bytes()
+
+    def changed_after_verification(identity, **kwargs):
+        result = original_definition(identity, **kwargs)
+        retained.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+        return result
+
+    monkeypatch.setattr(service, 'definition', changed_after_verification)
+    with pytest.raises(ValueError, match='changed during copying'):
+        service.prepare(None, manifest, settings, retained_job_id=old)
+    assert {path.name for path in service.root.iterdir() if path.is_dir()} == {old}
+    retained.write_bytes(original)
+    assert original_definition(old) == before
