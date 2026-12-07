@@ -24,8 +24,8 @@ def _ranker():
         # Only an absent legacy package permits selecting the reviewed FULL
         # runtime. Never mask a broken installed classifier or its dependency.
         if exc.name == 'langid':
-            from ..extract import language_detection
             try:
+                from ..extract import language_detection
                 rank = language_detection.reader_raw_ranker()
             except Exception as fallback_exc:
                 from importlib.metadata import PackageNotFoundError
