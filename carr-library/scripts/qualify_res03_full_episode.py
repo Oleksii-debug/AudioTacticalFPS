@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -123,6 +124,8 @@ def main():
     args.ffmpeg = args.ffmpeg.resolve(strict=True)
     clone_mode = args.clone_manifests is not None
     if clone_mode:
+        if os.environ.get('GITHUB_ACTIONS') or os.environ.get('CI'):
+            parser.error('Private reference qualification must run locally, not in CI.')
         if not args.authorized_personal_noncommercial:
             parser.error('Private cloning requires explicit reference consent and personal noncommercial use.')
         from carr_library.audio.model_manifest import local_path
