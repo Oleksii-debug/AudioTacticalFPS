@@ -194,3 +194,98 @@ def test_empty_list_rejects_replaced_recording_root(tmp_path):
         service.list(cancelled=replace_before_return)
     assert displaced.is_dir() and not list(displaced.iterdir())
     assert service.root.is_dir() and not list(service.root.iterdir())
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('channels', CHANNELS)
+@pytest.mark.parametrize('action', ['overwrite', 'replace', 'stop', 'clean'])
+def test_pcm_final_poll_settles_reader(tmp_path, monkeypatch, rate, channels, action):
+    service, marker, output, receipt = fixture(tmp_path, 3, rate, channels)
+    options = recording.RecordingOptions(**receipt['limits'])
+    before = (marker.read_bytes(), output.read_bytes())
+    original = recording._digest
+    ready = False
+    attempted = []
+
+    def digest_then_poll(*args, **kwargs):
+        nonlocal ready
+        digest = original(*args, **kwargs)
+        ready = True
+        return digest
+
+    monkeypatch.setattr(recording, '_digest', digest_then_poll)
+
+    def final_poll():
+        if not ready:
+            return False
+        assert not attempted, 'Unexpected additional final PCM poll'
+        attempted.append(mutate(output, action) if action in ('overwrite', 'replace') else action)
+        return action == 'stop'
+
+    if action == 'stop':
+        with pytest.raises(AudioCancelled, match='Recording PCM verification cancelled'):
+            service._audio(output, options, final_poll)
+        assert attempted == ['stop']
+    elif action == 'clean':
+        assert service._audio(output, options, final_poll) == receipt['audio']
+        assert attempted == ['clean']
+    else:
+        rejected = False
+        try:
+            result = service._audio(output, options, final_poll)
+        except (RuntimeError, ValueError, OSError):
+            rejected = True
+        assert len(attempted) == 1
+        assert rejected or attempted == [False], 'PCM verification acknowledged changed bytes'
+        if not rejected:
+            assert result == receipt['audio']
+    assert marker.read_bytes() == before[0]
+    if action in ('stop', 'clean') or attempted == [False]:
+        assert output.read_bytes() == before[1]
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('channels', CHANNELS)
+@pytest.mark.parametrize('action', ['overwrite', 'clean'])
+def test_pcm_final_poll_rejects_aliased_metadata(tmp_path, monkeypatch, rate, channels, action):
+    from carr_library.audio import jobs
+    from carr_library import native_file_metadata
+    service, marker, output, receipt = fixture(tmp_path, 3, rate, channels)
+    options = recording.RecordingOptions(**receipt['limits'])
+    before = (marker.read_bytes(), output.read_bytes())
+
+    # Model indistinguishable timestamps while retaining actual file reads.
+    def same_metadata(info):
+        return (info.st_dev, info.st_ino, info.st_size, 0, 0)
+    monkeypatch.setattr(recording, 'file_identity', same_metadata)
+    monkeypatch.setattr(jobs, 'file_identity', same_metadata)
+    monkeypatch.setattr(native_file_metadata, 'stream_change_time', lambda stream: 7)
+    original = recording._digest
+    ready = False
+    attempted = []
+
+    def digest_then_poll(*args, **kwargs):
+        nonlocal ready
+        digest = original(*args, **kwargs)
+        ready = True
+        return digest
+
+    monkeypatch.setattr(recording, '_digest', digest_then_poll)
+
+    def final_poll():
+        if ready:
+            assert not attempted, 'Unexpected additional final PCM poll'
+            attempted.append(action)
+            if action == 'overwrite':
+                output.write_bytes(before[1][:-1] + bytes([before[1][-1] ^ 1]))
+        return False
+
+    if action == 'overwrite':
+        with pytest.raises(RuntimeError, match='changed'):
+            service._audio(output, options, final_poll)
+        assert output.read_bytes() != before[1]
+    else:
+        assert service._audio(output, options, final_poll) == receipt['audio']
+        assert output.read_bytes() == before[1]
+    assert attempted == [action]
+    assert marker.read_bytes() == before[0]
