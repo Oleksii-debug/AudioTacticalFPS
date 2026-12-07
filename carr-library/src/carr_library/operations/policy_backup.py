@@ -70,7 +70,7 @@ def state_limit(value):
 
 
 def _state_inventory(root, *, cancelled=lambda: False):
-    from ..audio.jobs import file_identity
+    from ..audio.jobs import _close_stage_resource, file_identity
     _check(cancelled)
     root = local_path(root, exists=True)
     directory = root / 'state' / 'operations'
@@ -80,7 +80,13 @@ def _state_inventory(root, *, cancelled=lambda: False):
     local_path(directory, root=root, exists=True)
     regular(directory, directory=True)
     paths = []
-    with os.scandir(directory) as entries:
+    scanner = os.scandir(directory)
+    entries = scanner.__enter__()
+    # Preserve the primary Stop/admission/iteration error if closing the
+    # scanner also fails. Native scandir never suppresses exceptions; retain
+    # its context protocol for the existing instrumented inventory tests.
+    with _close_stage_resource(scanner, label='Resource policy directory scanner',
+                               close=lambda resource: resource.__exit__(None, None, None)):
         for index, entry in enumerate(entries):
             _check(cancelled)
             if index >= 256:
