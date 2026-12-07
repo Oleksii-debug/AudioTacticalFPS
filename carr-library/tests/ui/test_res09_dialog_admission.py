@@ -41,10 +41,12 @@ def harness(frame, service, current_job):
     t = lambda message, **kwargs: message.format(**kwargs)
     QWEN_TRANSLATION_PROVIDER = 'qwen-translation-local'
     LOCAL_TRANSLATION_PROVIDERS = {QWEN_TRANSLATION_PROVIDER}
+    from carr_library.ui.translation_dialog import supports_background
     rendered_translation = Mock(return_value='Porch 123')
     def profile():
         return profiles[0]
-    source, target, provider, job_title, glossary, selected, result_view, budget, rate = [Mock() for _ in range(9)]
+    source, target, provider, job_title, glossary, selected, result_view, budget, rate, background = [Mock() for _ in range(10)]
+    background.GetValue.return_value = ''
     provider.GetSelection.return_value = 0
     def state():
         return busy, current_job, controller.reviewed
