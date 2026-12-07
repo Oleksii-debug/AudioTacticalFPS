@@ -100,7 +100,10 @@ def bridge_worker(args):
 
 
 def exercise(args, info, local):
-    sys.path[:0] = [str(args.gateway / 'carr-library/src')]
+    project = args.gateway / 'carr-library'
+    # Source-only isolated entry: the existing ingest code imports bootstrap
+    # from the project root, not from the src package.
+    sys.path[:0] = [str(project / 'src'), str(project)]
     from carr_library import translation_cli as cli
     from carr_library.application import LibraryApp
     from carr_library.assistant.translation import TranslationService, language_approval
