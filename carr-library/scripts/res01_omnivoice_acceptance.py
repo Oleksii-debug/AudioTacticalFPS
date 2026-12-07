@@ -56,7 +56,39 @@ def clean_source(repo):
     return git('rev-parse', 'HEAD')
 
 
-def script_for(voice, languages, *, edited=False, extended=False):
+_DIVERSE_UK = (
+    "Біля відчиненого вікна стоїть дерев'яний стіл.",
+    "На подвір'ї діти збирають жовте листя.",
+    "Після дощу над містом з'явилася веселка.",
+    "У бібліотеці відвідувачі обирають нові книжки.",
+    "Ми почули тихий шурхіт за дверима.",
+    "Обережно постав чашку на полицю.",
+    "Вузька стежка веде крізь густий ліс.",
+    "Сестра розповіла цікаву історію про подорож.",
+    "Завтра вранці вирушимо до залізничної станції.",
+    "На кухні пахне свіжим хлібом і м'ятою.",
+    "Хлопчик уважно слухав розмову дорослих.",
+    "Під старим мостом повільно тече річка.",
+    "Вечірнє світло торкнулося верхівок дерев.",
+    "Будь ласка, перевір, чи зачинені двері.",
+    "Далеко за пагорбом видніється невелике село.",
+    "Надвечір повернемося додому й продовжимо читання.",
+)
+
+
+
+def extended_fixture(language, *, diverse_uk=False):
+    if not diverse_uk:
+        return ' '.join(f'{i}. {CASES[language][0]}' for i in range(1, 41))
+    require(language == 'uk', 'Diverse fixture requires Ukrainian as second target.')
+    text = ' '.join(_DIVERSE_UK)
+    require(len(text) > 400 and len(set(_DIVERSE_UK)) == 16 and not any(c.isdecimal() for c in text),
+            'Invalid diverse Ukrainian fixture.')
+    return text
+
+
+def script_for(voice, languages, *, edited=False, extended=False, diverse_uk=False):
+    require(not diverse_uk or extended, 'Diverse fixture requires extended mode.')
     a, b = languages
     text = CASES[b][int(edited)]
     result = ('[output format=mp3 sample_rate=24000 stems=true]\n'
@@ -68,7 +100,7 @@ def script_for(voice, languages, *, edited=False, extended=False):
     if extended:
         # A genuinely long text line, not a looped audio file. Each sentence is
         # distinguishable by its numeral; the product must segment the line.
-        text = ' '.join(f'{i}. {CASES[b][0]}' for i in range(1, 41))
+        text = extended_fixture(b, diverse_uk=diverse_uk)
         require(len(text) > 400, 'Extended fixture is too short.')
         result += f'[language {b}]\nNarrator: {text}\n'
     return result
@@ -635,16 +667,25 @@ def register_preflight_profile(omni, store, reference, transcript, toolkit, dest
 
 class CountingRegistry:
     """Observes the normal registry call; never substitutes the engine."""
-    def __init__(self, registry):
+    def __init__(self, registry, *, diagnostic_limit=None, diagnostic_steps=None):
         self.registry = registry
         self.calls = []
+        require((diagnostic_limit, diagnostic_steps) == (None, None) or
+                (diagnostic_limit == 200 and diagnostic_steps in (8, 16)), 'Invalid diagnostic variant.')
+        self.diagnostic_limit = diagnostic_limit
+        self.diagnostic_steps = diagnostic_steps
 
     def cache_identity(self, *args, **kwargs):
-        return self.registry.cache_identity(*args, **kwargs)
+        identity = self.registry.cache_identity(*args, **kwargs)
+        if self.diagnostic_limit is not None:
+            return {**identity, 'res01_diagnostic_only': {'segment_limit': self.diagnostic_limit,
+                                                        'steps': self.diagnostic_steps}}
+        return identity
 
     def segment_limit(self, voice, *, cancelled=lambda: False):
         from carr_library.audio.engines import speech_segment_limit
-        return speech_segment_limit(self.registry, voice, cancelled=cancelled)
+        limit = speech_segment_limit(self.registry, voice, cancelled=cancelled)
+        return limit if self.diagnostic_limit is None else min(limit, self.diagnostic_limit)
 
     def synthesize(self, text, output, *, voice, language, **kwargs):
         result = self.registry.synthesize(text, output, voice=voice, language=language, **kwargs)
@@ -678,6 +719,14 @@ def run(args):
 
     require(os.name == 'nt', 'This probe requires the reviewed Windows model package.')
     languages = tuple(args.languages)
+    diverse_uk = getattr(args, 'diverse_uk', False)
+    diagnostic_limit = getattr(args, 'diagnostic_segment_limit', None)
+    diagnostic_steps = getattr(args, 'diagnostic_steps', None)
+    require(not diverse_uk or (args.extended and len(languages) == 2 and languages[1] == 'uk'),
+            'Diverse fixture requires extended mode with Ukrainian second.')
+    require((diagnostic_limit, diagnostic_steps) == (None, None) or
+            (diagnostic_limit == 200 and diagnostic_steps in (8, 16) and diverse_uk),
+            'Short diagnostic segments require explicit steps and diverse fixture.')
     require(len(languages) == 2 and len(set(languages)) == 2, 'Choose two different target languages.')
     require(set(languages) <= CASES.keys(), 'Choose target languages with a qualification fixture.')
     require(re.fullmatch(r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*', args.reference_language),
@@ -753,11 +802,11 @@ def run(args):
         rows = [v for v in registry.voices() if v.id == voice]
         require(len(rows) == 1 and tuple(rows[0].languages) == languages, 'Profile languages did not reopen.')
         require(registry.segment_limit(voice) == 400, 'Unexpected segmentation contract.')
-        return CountingRegistry(registry)
+        return CountingRegistry(registry, diagnostic_limit=diagnostic_limit, diagnostic_steps=diagnostic_steps)
 
     registry = open_registry()
     studio = StudioController(private_root=private, ffmpeg=ffmpeg)
-    script = script_for(voice, languages, extended=args.extended)
+    script = script_for(voice, languages, extended=args.extended, diverse_uk=diverse_uk)
     studio.new(script, title='Local OmniVoice acceptance', input_kind='script')
     saved = studio.save(project / 'project.json')
     studio.open(saved)
@@ -787,16 +836,16 @@ def run(args):
     registry = open_registry()
     expected = [CASES[languages[0]][0], CASES[languages[1]][0]]
     if args.extended:
-        expected.append(' '.join(f'{i}. {CASES[languages[1]][0]}' for i in range(1, 41)))
+        expected.append(extended_fixture(languages[1], diverse_uk=diverse_uk))
     first = render()
     old = verify_scene_render(first, expected, studio.plan(), ffmpeg, project)
     pieces = [expected[1]]
     if args.extended:
-        pieces.extend(speech_segments(expected[2], 400))
+        pieces.extend(speech_segments(expected[2], diagnostic_limit or 400))
     require(registry.calls == [(voice, languages[1], piece) for piece in pieces],
             'Unexpected resumed voice, language or exact segment text.')
     resume_calls = len(registry.calls)
-    studio.edit_script(script_for(voice, languages, edited=True, extended=args.extended))
+    studio.edit_script(script_for(voice, languages, edited=True, extended=args.extended, diverse_uk=diverse_uk))
     studio.save()
     studio.open(saved)
     expected[1] = CASES[languages[1]][1]
@@ -832,6 +881,10 @@ def run(args):
         'signal_diagnostics': signal_diagnostics,
         'listening_quality': 'NOT_RUN', 'network_isolation': 'NOT_RUN', 'native_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN',
         'LoRA': 'NOT_RUN', 'distribution_clearance': 'NOT_RUN'}
+    if diverse_uk:
+        receipt['diverse_uk_fixture'] = True
+    if diagnostic_limit is not None:
+        receipt.update(diagnostic_segment_limit=diagnostic_limit, diagnostic_steps=diagnostic_steps)
     with (output / 'acceptance.json').open('x', encoding='utf-8') as stream:
         json.dump(receipt, stream, ensure_ascii=False, indent=2)
         stream.write('\n')
@@ -854,6 +907,9 @@ def main():
     parser.add_argument('--personal-noncommercial', action='store_true')
     parser.add_argument('--reference-is-monolingual', action='store_true')
     parser.add_argument('--extended', action='store_true')
+    parser.add_argument('--diverse-uk', action='store_true')
+    parser.add_argument('--diagnostic-segment-limit', type=int, choices=(200,))
+    parser.add_argument('--diagnostic-steps', type=int, choices=(8, 16))
     parser.add_argument('--preflight-only', action='store_true')
     run(parser.parse_args())
 
