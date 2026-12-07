@@ -974,7 +974,7 @@ def check_asf_extent(stream, *, cancelled):
     """Check finalized ASF extents without interpreting compressed timestamps.
 
     File Properties and the Data Object repeat the packet count. For fixed
-    packet sizes they also supply an independent lower bound on payload bytes.
+    packet sizes they also supply an exact independent payload byte count.
     Broadcast metadata is explicitly provisional; it cannot establish a
     complete recording. Seek across header objects, never read audio packets.
     """
@@ -1035,7 +1035,9 @@ def check_asf_extent(stream, *, cancelled):
                 or (file_size and end + data_size > file_size)
                 or packets != data_packets):
             fail()
-        if minimum and maximum == minimum and packets * minimum > data_size - 50:
+        if minimum and maximum and minimum > maximum:
+            fail()
+        if minimum and maximum == minimum and packets * minimum != data_size - 50:
             fail()
         check(cancelled)
     finally:

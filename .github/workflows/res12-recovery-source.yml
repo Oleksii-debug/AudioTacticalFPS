@@ -38,6 +38,8 @@ on:
       - 'carr-library/tests/storage/test_backup_productivity_state.py'
       - 'carr-library/tests/storage/test_backup_reading_state.py'
       - 'carr-library/tests/audio/test_res12_restore_tree_integrity.py'
+      - 'carr-library/tests/audio/test_res12_restore_scan_cleanup.py'
+      - 'carr-library/tests/sync/test_res12_portable_component_graph.py'
       - 'carr-library/tests/audio/test_res12_snapshot_restore_route.py'
   push:
     branches: [resonance/cloud-handoff]
@@ -76,6 +78,8 @@ on:
       - 'carr-library/tests/storage/test_backup_productivity_state.py'
       - 'carr-library/tests/storage/test_backup_reading_state.py'
       - 'carr-library/tests/audio/test_res12_restore_tree_integrity.py'
+      - 'carr-library/tests/audio/test_res12_restore_scan_cleanup.py'
+      - 'carr-library/tests/sync/test_res12_portable_component_graph.py'
       - 'carr-library/tests/audio/test_res12_snapshot_restore_route.py'
   workflow_dispatch:
 
@@ -232,6 +236,8 @@ jobs:
             tests/storage/test_res12_final_pending_recheck.py \
             tests/storage/test_res12_restore_final_stop.py \
             tests/audio/test_res12_restore_tree_integrity.py \
+            tests/audio/test_res12_restore_scan_cleanup.py \
+            tests/sync/test_res12_portable_component_graph.py \
             tests/audio/test_res12_snapshot_restore_route.py \
             2>&1 | tee res12-source-results/restoration.txt
       - name: Require complete derived state, voices and historical recovery without skips
