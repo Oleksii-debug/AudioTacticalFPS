@@ -20,6 +20,7 @@ import wave
 from qualify_piper_studio import ObservedRegistry, sha, write
 from res03_import_probe import probe_imports
 from res03_clone_inputs import admit_pair, private_paths, select_pair
+from res03_mp3_receipt import require_exact_mp3_geometry
 
 RATE = 24000
 PROFILES = ('question', 'statement', 'dry', 'exclamation', 'ironic', 'statement')
@@ -146,7 +147,7 @@ def main():
               'voice_cloning': 'NOT_RUN', 'installed_application': 'NOT_RUN',
               'kernel_offline': False, 'fixture': args.fixture,
               'engine_route': 'private_omnivoice' if clone_mode else 'public_piper',
-              'private_artifacts': clone_mode, 'mp3_geometry': [],
+              'private_artifacts': clone_mode, 'mp3_geometry': [], 'mp3_exact': 'NOT_RUN',
               'planned_chapters': len(chapters), 'planned_lines': len(fixture_lines)}
     started = time.monotonic()
     registry = None
@@ -323,7 +324,7 @@ def main():
 
         studio = controller().open(saved)
 
-        def verify(result):
+        def verify(result, stage):
             assert result['status'] == 'complete'
             folder = Path(result['output']).parent
             assert Path(result['output']).name == 'master.mp3'
@@ -354,7 +355,7 @@ def main():
                             '-n', str(decoded)], check=True, timeout=120)
             try:
                 item = wav_info(decoded)
-                geometry = {'run_key': result['run_key'],
+                geometry = {'stage': stage, 'run_key': result['run_key'],
                             'expected_rate': RATE, 'expected_channels': 2,
                             'master_frames': master.frames, 'decoded_rate': item.rate,
                             'decoded_channels': item.channels, 'decoded_frames': item.frames,
@@ -363,14 +364,19 @@ def main():
                 report['mp3_geometry'].append(geometry)
                 write(root / 'result.json', report)
                 print('MP3 decoded geometry: ' + json.dumps(geometry), flush=True)
-                assert geometry['exact'], 'MP3 gapless geometry mismatch: ' + json.dumps(geometry)
+                if not geometry['exact']:
+                    report['mp3_exact'] = 'FAIL'
+                    print('MP3 exact geometry: FAIL; continue independent WAV and project checks', flush=True)
+                # A frame-count mismatch is independent of the authoritative WAV
+                # timeline; do not silently mark the complete run PASS later.
+                assert (item.rate, item.channels) == (RATE, 2) and item.frames > 0
             finally:
                 decoded.unlink()
             assert not result['measurements']['clipped']
             return timeline, folder
 
         result = studio.render()
-        before, _ = verify(result)
+        before, _ = verify(result, 'resume')
         assert len(registry.calls) - prep_calls == len(expected)
         record_stage('resume', len(expected) - first_calls, len(expected), result, before)
         phase('resume_real_episode', new_synthesis_calls=len(expected) - first_calls,
@@ -390,7 +396,7 @@ def main():
         studio.save()
         studio = controller().open(saved)
         edited = studio.render()
-        after, _ = verify(edited)
+        after, _ = verify(edited, 'text_edit')
         changed_only(before, after)
         assert len(registry.calls) - prep_calls == len(expected) + 1
         record_stage('text_edit', 1, len(expected), edited, after)
@@ -404,7 +410,7 @@ def main():
             studio.save()
             studio.open(saved)
             result = studio.render()
-            timeline, folder = verify(result)
+            timeline, folder = verify(result, name)
             assert line_events(timeline)[EDIT_INDEX]['selected_take'] == {
                 'asset': name, 'source_sha256': sha(assets / name)}
             record_stage(name, 0, len(expected) - 1, result, timeline)
@@ -420,7 +426,7 @@ def main():
 
         again = studio.render()
         assert again['run_key'] == final['run_key'] and len(registry.calls) - prep_calls == len(expected) + 1
-        replayed, _ = verify(again)
+        replayed, _ = verify(again, 'replay')
         assert line_events(replayed) == line_events(replaced)
         record_stage('replay', 0, len(expected) - 1, again, replayed)
         line = replaced['lines'][EDIT_INDEX]
@@ -462,7 +468,7 @@ def main():
         restored_result = restored_studio.render()
         # Verify against the restored public assets, not the detached source.
         assets = Path(restored['project_dir']) / 'assets'
-        restored_timeline, restored_folder = verify(restored_result)
+        restored_timeline, restored_folder = verify(restored_result, 'restore')
         assert restored_result['run_key'] == final['run_key']
         assert line_events(restored_timeline) == line_events(replaced)
         for row in json.loads((restored_folder / 'complete.json').read_text(encoding='utf-8'))['files']:
@@ -491,11 +497,15 @@ def main():
         }
         if clone_mode:
             report['voice_cloning'] = 'EXECUTED_REFERENCE_PROFILE_NOT_QUALITY_QUALIFIED'
-        report.update(status='PASS', frames=final['frames'], sample_rate=RATE,
+        report.update(frames=final['frames'], sample_rate=RATE,
                       duration_seconds=final['frames'] / RATE, chapters=len(chapters),
                       lines=len(expected), render_synthesis_calls=len(expected) + 1,
                       public_asset_synthesis_calls=prep_calls,
                       delivery_sha256={p.name: sha(p) for p in sorted(delivery.iterdir())})
+        report['independent_non_mp3_checks'] = 'PASS'
+        report['mp3_exact'] = 'FAIL'
+        require_exact_mp3_geometry(report['mp3_geometry'], [row['stage'] for row in stages[1:]])
+        report.update(status='PASS', mp3_exact='PASS')
     except Exception as error:
         report.update(status='FAIL', error_type=type(error).__name__, error=str(error))
         (root / 'failure.txt').write_text(traceback.format_exc(), encoding='utf-8')
