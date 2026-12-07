@@ -1,0 +1,65 @@
+name: RES-05 full scene peak qualification
+on:
+  pull_request:
+    branches: ['resonance/cloud-handoff']
+    paths:
+      - '.github/workflows/res05-full-scene-peak.yml'
+      - 'carr-library/tests/audio/test_res05_full_scene_peak_probe.py'
+permissions:
+  contents: read
+jobs:
+  source-probe:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res05/full-scene-peak-probe-20261207'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare source-only runtime
+        run: |
+          set -euo pipefail
+          mkdir -p res05-scene-results
+          git rev-parse HEAD | tee res05-scene-results/tested-commit.txt
+          python - <<'PY'
+          import sys, subprocess, tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *p['dependencies'], *p['optional-dependencies']['test'], *p['optional-dependencies']['sync']])
+          PY
+          python -m pip check
+          if ! command -v ffmpeg; then
+            sudo apt-get update -q
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | tee res05-scene-results/ffmpeg-version.txt
+          sha256sum "$(command -v ffmpeg)" > res05-scene-results/ffmpeg-sha256.txt
+          echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$PWD/src:$PWD" >> "$GITHUB_ENV"
+      - name: Actual source-tree scene export and measurement
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v python -B -m pytest -q -s -ra --import-mode=importlib --junitxml=res05-scene-results/pytest.xml tests/audio/test_res05_full_scene_peak_probe.py 2>&1 | tee res05-scene-results/log.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: res05-full-scene-peak-evidence
+          path: carr-library/res05-scene-results/
