@@ -401,3 +401,48 @@ def test_managed_voice_publishes_only_the_validated_take(tmp_path, monkeypatch, 
     assert original.read_bytes() == before
     assert len(engine.calls) == 1
     assert not list(tmp_path.glob('.managed-voice-*'))
+
+
+@pytest.mark.parametrize('change', ['audio-after-get', 'receipt-after-get', 'receipt-after-review'])
+def test_recording_reference_rejects_split_receipt_and_pcm_authority(tmp_path, monkeypatch, change):
+    from carr_library.application import LibraryApp
+    from carr_library.audio.recording import RecordingService
+    from tests.storage.test_recording_backup import retained
+    import wave
+
+    app = LibraryApp(tmp_path / 'library')
+    recorder, record = retained(app)
+    store = VoiceProfileStore(app.root)
+    path = Path(record['path'])
+    receipt = recorder.root / (record['id'] + '.json')
+    get = RecordingService.get
+    inspect = store.inspect_reference
+
+    def change_receipt():
+        value = json.loads(receipt.read_text(encoding='utf-8'))
+        value['title'] = 'Changed title'
+        receipt.write_text(json.dumps(value), encoding='utf-8')
+
+    def after_get(self, *args, **kwargs):
+        result = get(self, *args, **kwargs)
+        if change == 'audio-after-get':
+            with wave.open(str(path), 'wb') as stream:
+                stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+                stream.writeframes(b'\x02\x00' * 24000)
+        elif change == 'receipt-after-get':
+            change_receipt()
+        return result
+
+    def after_review(*args, **kwargs):
+        result = inspect(*args, **kwargs)
+        if change == 'receipt-after-review':
+            change_receipt()
+        return result
+
+    monkeypatch.setattr(RecordingService, 'get', after_get)
+    monkeypatch.setattr(store, 'inspect_reference', after_review)
+    # Windows may refuse the adversarial write at the verified reader fence;
+    # POSIX must independently reject the changed bytes.
+    with pytest.raises((OSError, ValueError, RuntimeError)):
+        store.inspect_recording(record['id'])
+    assert store.snapshot().profiles == ()

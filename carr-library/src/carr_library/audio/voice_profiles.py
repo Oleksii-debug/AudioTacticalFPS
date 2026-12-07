@@ -366,12 +366,26 @@ class VoiceProfileStore:
 
     def inspect_recording(self, identity, *, cancelled=lambda: False):
         from .recording import RecordingService
+        _cancel(cancelled)
+        if not isinstance(identity, str) or _ID.fullmatch(identity) is None:
+            raise ValueError('Invalid recording identity.')
         service = RecordingService(self.library_root)
-        record = service.get(identity, cancelled=cancelled)
-        review = self.inspect_reference(record['path'], cancelled=cancelled)
         receipt = service.root / (identity + '.json')
+        with verified_reader(receipt):
+            saved, receipt_sha = _read_json_snapshot(receipt, max_bytes=65536)
+            record = service.get(identity, cancelled=cancelled)
+            if saved != {key: value for key, value in record.items() if key != 'path'}:
+                raise ValueError('The recording receipt changed during voice reference review.')
+            review = self.inspect_reference(record['path'], cancelled=cancelled)
+            if (review.sha256 != record['audio']['sha256']
+                    or review.size_bytes != record['audio']['size_bytes']):
+                raise ValueError('The recording audio changed during voice reference review.')
+            _cancel(cancelled)
+            _, current_sha = _read_json_snapshot(receipt, max_bytes=65536)
+            if current_sha != receipt_sha:
+                raise ValueError('The recording receipt changed during voice reference review.')
         return replace(review, source=dict(kind='recording', name=_text(record['title'], 255),
-            recording_id=identity, receipt_sha256=sha256_file(receipt, cancelled=cancelled)))
+            recording_id=identity, receipt_sha256=receipt_sha))
 
     def _fresh(self, review, cancelled):
         if not isinstance(review, ReferenceReview):
