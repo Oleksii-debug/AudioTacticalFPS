@@ -6,6 +6,8 @@ installation, execution or redistribution of downloaded wheel contents.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
+from itertools import islice
 from email.header import Header, decode_header
 from hashlib import sha256
 import json
@@ -23,6 +25,9 @@ import build_windows_bundle as bundle
 MAX_LICENSE_BYTES = 4 * 1024 * 1024
 MAX_LICENSE_FILES = 128
 MAX_LICENSE_TOTAL = 32 * 1024 * 1024
+# Locked Windows wheels only; not a model or general asset archive limit.
+MAX_AUDIT_WHEEL_BYTES = 1024 * 1024 * 1024
+MAX_AUDIT_WHEEL_MEMBERS = 100_000
 
 # A reviewed text encoding is not legal clearance. Bind the exception to the
 # exact selected wheel, member path, original bytes and upstream UTF-8 bytes.
@@ -82,22 +87,25 @@ def _bounded_bytes(path, maximum):
 
 def _copy_wheel_snapshot(path, snapshot):
     """Bound the copy by its opened size; parse only hash-admitted private bytes."""
-    with bundle.regular(path).open("rb") as source, snapshot.open("xb") as target:
+    with bundle.regular(path).open("rb") as source:
         info = os.fstat(source.fileno())
         if not stat.S_ISREG(info.st_mode):
             raise ValueError("expected a regular wheel")
+        if not 0 < info.st_size <= MAX_AUDIT_WHEEL_BYTES:
+            raise ValueError("wheel exceeds audit byte budget or is empty")
         remaining = info.st_size
         digest = sha256()
-        while remaining:
-            block = source.read(min(1024 * 1024, remaining))
-            if not block:
-                raise ValueError("wheel was truncated during the evidence audit")
-            if target.write(block) != len(block):
-                raise OSError("short wheel snapshot write")
-            digest.update(block)
-            remaining -= len(block)
-        if source.read(1):
-            raise ValueError("wheel grew during the evidence audit")
+        with snapshot.open("xb") as target:
+            while remaining:
+                block = source.read(min(1024 * 1024, remaining))
+                if not block:
+                    raise ValueError("wheel was truncated during the evidence audit")
+                if target.write(block) != len(block):
+                    raise OSError("short wheel snapshot write")
+                digest.update(block)
+                remaining -= len(block)
+            if source.read(1):
+                raise ValueError("wheel grew during the evidence audit")
     expected = digest.hexdigest()
     # The source digest alone cannot establish what the parser will read.
     # Verify the completed private snapshot after the writer has closed.
@@ -148,10 +156,16 @@ def _license_members(path, metadata):
     if len({name.casefold() for name in declared}) != len(declared):
         raise ValueError("ambiguous declared license path")
     with ZipFile(path) as archive:
+        # Bounds the license scan after ZIP central-directory parsing, not
+        # the parser's initial memory allocation.
+        members = archive.infolist()
+        if len(members) > MAX_AUDIT_WHEEL_MEMBERS:
+            raise ValueError("wheel license scan exceeds archive-member budget")
+        counts = Counter(info.filename for info in members)
         by_name = {}
         root = prefix + "licenses/"
         root_key = tuple(root.rstrip("/").casefold().split("/"))
-        for info in archive.infolist():
+        for info in members:
             name = info.filename
             # A notice can have an arbitrary leaf name inside the PEP 639 root.
             # Do not silently omit a noncanonical alias of that root on Windows.
@@ -187,14 +201,14 @@ def _license_members(path, metadata):
         missing = []
         for name in declared:
             matches = [candidate for candidate in (prefix + "licenses/" + name, prefix + name)
-                       if candidate in archive.namelist()]
+                       if candidate in counts]
             if len(matches) > 1:
                 raise ValueError("ambiguous declared license path")
             if not matches:
                 missing.append(name)
             else:
                 candidate = matches[0]
-                if archive.namelist().count(candidate) != 1:
+                if counts[candidate] != 1:
                     raise ValueError("ambiguous declared license archive member")
                 by_name[candidate] = archive.getinfo(candidate)
         if len(by_name) > MAX_LICENSE_FILES:
@@ -557,10 +571,22 @@ def _report_license_metadata(metadata):
                 license_classifiers=[value for value in classifiers if value.startswith("License ::")])
 
 
+def _wheelhouse_entries(wheelhouse, expected_count, *, final=False):
+    """Bound directory enumeration by the lock before and after the audit."""
+    # CPython 3.11 Path.iterdir may materialize os.listdir first.
+    with os.scandir(wheelhouse) as directory:
+        entries = [Path(entry.path) for entry in islice(directory, expected_count + 1)]
+    if len(entries) != expected_count:
+        if final:
+            raise ValueError("audit inputs changed during the evidence audit")
+        raise ValueError("wheelhouse inventory is incomplete or excessive")
+    return sorted(entries)
+
+
 def _preflight_wheelhouse(wheelhouse, pins):
     """Reject wrong inventory before copying any unadmitted wheel bytes."""
     planned, seen = [], set()
-    for path in sorted(wheelhouse.iterdir()):
+    for path in _wheelhouse_entries(wheelhouse, len(pins)):
         bundle.regular(path)
         if path.suffix != ".whl":
             raise ValueError("unexpected wheelhouse entry")
@@ -578,6 +604,8 @@ def _preflight_wheelhouse(wheelhouse, pins):
 
 def _verify_selected_wheel(path, expected_size, expected_digest):
     """Revalidate the selected file without reading beyond its admitted size."""
+    if not 0 < expected_size <= MAX_AUDIT_WHEEL_BYTES:
+        raise ValueError("wheel exceeds audit byte budget or is empty")
     try:
         with bundle.regular(path).open("rb") as stream:
             info = os.fstat(stream.fileno())
@@ -660,7 +688,7 @@ def audit(lock, sbom, wheelhouse, notices=None):
         _verify_selected_wheel(path, license_details[name][0], inventory[path.name])
     if (_bounded_bytes(lock, 1024 * 1024) != lock_raw
             or _bounded_bytes(sbom, 4 * 1024 * 1024) != raw
-            or {path.name for path in wheelhouse.iterdir()} != set(inventory)):
+            or {path.name for path in _wheelhouse_entries(wheelhouse, len(pins), final=True)} != set(inventory)):
         raise ValueError("audit inputs changed during the evidence audit")
     return dict(schema=1, target=bundle.TARGET, lock=lock.name, lock_sha256=sha256(lock_raw).hexdigest(),
                 source_sbom=sbom.name, source_sbom_sha256=sha256(raw).hexdigest(),
