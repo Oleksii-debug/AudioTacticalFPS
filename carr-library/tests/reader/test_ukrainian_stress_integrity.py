@@ -170,3 +170,38 @@ def test_extended_unicode_mark_preserves_complete_token(dictionary, mark, templa
                        capture_output=True, timeout=5)
     assert p.returncode == 0, p.stderr
     assert json.loads(p.stdout) == expected
+
+
+@pytest.mark.parametrize('opaque', ['\u0897', '\u0cf3', '\u0ece', '\U0001fae9', '😀'])
+@pytest.mark.parametrize('template', [
+    'сло{opaque}во', 'слово{opaque}', '{opaque}слово',
+    'слово{opaque}-слово', 'слово-{opaque}слово',
+])
+def test_host_unknown_codepoint_remains_opaque_to_newer_worker(
+        dictionary, monkeypatch, opaque, template):
+    # Simulate the older host UCD only; the isolated subprocess uses the
+    # actual runtime UCD. This also covers a newly assigned non-mark symbol.
+    category = mod.unicodedata.category
+    monkeypatch.setattr(mod.unicodedata, 'category',
+                        lambda char: 'Cn' if char == opaque else category(char))
+    original = template.format(opaque=opaque)
+    for index, char in enumerate(original):
+        if char in mod.VOWELS:
+            proposed = original[:index+1] + mod.ACUTE + original[index+1:]
+            with pytest.raises(ValueError):
+                mod.validate_stress_result(original, proposed)
+    text = original + ', слово'
+    expected = original + ', сло́во'
+    payload = mod._worker_input(text)
+    assert json.loads(payload) == {'text': text, 'opaque': [original.index(opaque)]}
+    p = subprocess.run([sys.executable, '-I', '-S', '-B', '-X', 'utf8',
+                        '-c', mod._WORKER, str(dictionary), mod.WORD.pattern],
+                       input=payload, capture_output=True, timeout=5)
+    assert p.returncode == 0, p.stderr
+    assert json.loads(p.stdout) == expected
+    assert mod.validate_stress_result(text, expected) == expected
+
+
+def test_known_text_keeps_existing_worker_wire():
+    text = 'і\u0308жак, слово 😀'
+    assert json.loads(mod._worker_input(text)) == text
