@@ -592,3 +592,33 @@ Windows inference, human listening and NVDA remain NOT_RUN for this profile.
 Weights are CC-BY-NC-4.0, not the unrestricted commercial default; final package
 rights and security qualification remain separate. The qualification-only
 branch filter change need not be merged merely to retain this evidence.
+
+
+## ACE-Step embedded Qwen weight identity and declared license (2026-12-07)
+
+DONE — limited public metadata comparison against product source
+`36eb9dc3223475cd795a15f0ea333a364c620c14`. The [ACE-Step package file listing](https://huggingface.co/ACE-Music/Ace-Step1.5/tree/main)
+reported revision prefix `19671f4`, consistent with the existing full pin
+`19671f406d603126926c1b7e2adc169acbcade22`, and the [publisher model card](https://huggingface.co/ACE-Music/Ace-Step1.5)
+declares MIT and describes commercial use of generated music. These are publisher
+statements, not an independent training-data or output-rights guarantee.
+
+The product's pinned acquisition script records
+`Qwen3-Embedding-0.6B/model.safetensors` SHA-256
+`0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd`.
+The [original Qwen publisher's weight pointer](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/blob/main/model.safetensors)
+reports that same complete SHA-256, with file commit
+[99cabfa1346cbf4ac8b0e73079bb2e286cff3a1f](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/commit/99cabfa1346cbf4ac8b0e73079bb2e286cff3a1f).
+The [Qwen publisher card](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B)
+separately declares Apache-2.0. Preserve this independent component license;
+do not treat the ACE-Step package's MIT label as replacing Qwen's license.
+For any redistributed Qwen component retain the applicable Apache-2.0 license,
+attribution and NOTICE if supplied, and record any modifications. Do not copy
+private evaluation manifests into a release package.
+
+Scope: matching published SHA-256 strings and declared licenses only. Exact ACE
+revision web file pages and standalone Qwen LICENSE file were not accessible
+in this review; no weight download or rehash was performed. Exact notices,
+VAE origin and rights, tokenizer and dependency inventory, complete package
+redistribution review, and generated-output review remain NOT_RUN. MusicGen
+weights remain noncommercial and are not an unrestricted commercial default.
