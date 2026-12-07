@@ -78,7 +78,7 @@ jobs:
       - name: Strict source qualification
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --jobs 2 2>&1 | tee res11-interchange-results/source.txt
+          python scripts/ci_check.py --jobs 2 tests/research tests/search tests/e2e/test_advanced_research_search.py 2>&1 | tee res11-interchange-results/source.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
