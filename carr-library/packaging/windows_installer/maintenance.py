@@ -82,6 +82,9 @@ def _process_api():
     before the offline environment has been created.
     """
     directory = process_source.parent
+    reviewed_loader = globals().get('_reviewed_process_loader')
+    if reviewed_loader is not None:
+        return reviewed_loader(directory)
     for name in PROCESS_HELPERS:
         plain(directory / name)
     identity = hashlib.sha256(str(directory).encode('utf-8')).hexdigest()[:24]

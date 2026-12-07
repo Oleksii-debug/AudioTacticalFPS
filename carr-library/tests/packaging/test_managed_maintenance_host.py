@@ -576,3 +576,110 @@ def test_nested_maintenance_loader_binds_name_path_and_digest(host, tmp_path, ch
         del checksums['installation_lease.py']
     with pytest.raises(RuntimeError, match='admitted closure'):
         host._nested_loader(paths, checksums)(name, path)
+
+
+def _process_fixture(tmp_path, monkeypatch):
+    paths, checksums, reviewed, _ = _nested_fixture(tmp_path)
+    for name in ('installation_lease.py', 'bundle_verifier.py', 'managed_installation.py'):
+        paths[name].write_bytes(reviewed)
+    source = ROOT / 'src/carr_library/audio'
+    for name in ('capture_types.py', 'cleanup.py', 'windows_job.py'):
+        paths[name] = tmp_path / name
+        shutil.copyfile(source / name, paths[name])
+        checksums[name] = sha256(paths[name].read_bytes()).hexdigest()
+    namespace = '_resonance_installer_process_' + sha256(str(tmp_path).encode('utf-8')).hexdigest()[:24]
+    # Undo the fixture's registrations even on failure; never touch other modules.
+    for name in (namespace, *(namespace + '.' + x for x in ('capture_types', 'cleanup', 'windows_job'))):
+        monkeypatch.delitem(sys.modules, name, raising=False)
+        # monkeypatch.delitem on an absent key does not register teardown.
+        monkeypatch.setitem(sys.modules, name, None)
+        monkeypatch.delitem(sys.modules, name)
+    return paths, checksums, namespace
+
+
+def _process_owner(host, paths, checksums):
+    return host._load_reviewed_helper(
+        'process_maintenance_fixture', paths['maintenance.py'], checksums['maintenance.py'],
+        nested_loader=host._nested_loader(paths, checksums),
+        process_loader=host._reviewed_process_loader(paths, checksums))
+
+
+@pytest.mark.parametrize('cache_mode', ['absent', 'timestamp', 'unchecked-hash'])
+def test_reviewed_process_closure_ignores_cache(host, tmp_path, monkeypatch, cache_mode):
+    import py_compile
+
+    paths, checksums, namespace = _process_fixture(tmp_path, monkeypatch)
+    for key in ('capture_types.py', 'cleanup.py', 'windows_job.py'):
+        path = paths[key]
+        reviewed = path.read_bytes()
+        if cache_mode != 'absent':
+            # Same-size benign stale source; no private data or native operation.
+            stale = b'raise AssertionError("Unexpected stale process code")\n'
+            assert len(stale) < len(reviewed)
+            path.write_bytes(stale + b' ' * (len(reviewed) - len(stale)))
+            stamp = path.stat()
+            mode = (py_compile.PycInvalidationMode.TIMESTAMP if cache_mode == 'timestamp'
+                    else py_compile.PycInvalidationMode.UNCHECKED_HASH)
+            py_compile.compile(str(path), doraise=True, invalidation_mode=mode)
+            path.write_bytes(reviewed)
+            os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+    owner = _process_owner(host, paths, checksums)
+    api = owner._process_api()
+    assert api is owner._process_api()
+    assert api.JobProcess is sys.modules[namespace + '.windows_job'].JobProcess
+    assert api.pending_cleanup is sys.modules[namespace + '.cleanup'].pending_cleanup
+    assert api.AudioCleanupPending is sys.modules[namespace + '.capture_types'].AudioCleanupPending
+    assert sys.modules[namespace + '.cleanup'].AudioCleanupPending is api.AudioCleanupPending
+    assert sys.modules[namespace].__path__ == []
+
+
+@pytest.mark.parametrize('target', ['capture_types.py', 'cleanup.py', 'windows_job.py'])
+def test_reviewed_process_closure_refuses_changed_bytes(host, tmp_path, monkeypatch, target):
+    paths, checksums, namespace = _process_fixture(tmp_path, monkeypatch)
+    owner = _process_owner(host, paths, checksums)
+    paths[target].write_bytes(b'raise AssertionError("Unexpected changed helper")\n')
+    with pytest.raises(RuntimeError, match='changed before execution'):
+        owner._process_api()
+    assert not any(key == namespace or key.startswith(namespace + '.') for key in sys.modules)
+    # A failed load leaves no partial registry and can be retried after restoration.
+    shutil.copyfile(ROOT / 'src/carr_library/audio' / target, paths[target])
+    assert owner._process_api().JobProcess is not None
+
+
+@pytest.mark.parametrize('change', ['missing-path', 'missing-digest', 'wrong-path'])
+def test_reviewed_process_closure_binds_inventory(host, tmp_path, monkeypatch, change):
+    paths, checksums, namespace = _process_fixture(tmp_path, monkeypatch)
+    owner = _process_owner(host, paths, checksums)
+    if change == 'missing-path':
+        del paths['cleanup.py']
+    elif change == 'missing-digest':
+        del checksums['cleanup.py']
+    else:
+        paths['cleanup.py'] = paths['windows_job.py']
+    with pytest.raises(RuntimeError, match='admitted closure'):
+        owner._process_api()
+    assert namespace not in sys.modules
+
+
+@pytest.mark.parametrize('target', ['', '.cleanup'])
+def test_reviewed_process_closure_rejects_preloaded_registry(host, tmp_path, monkeypatch, target):
+    paths, checksums, namespace = _process_fixture(tmp_path, monkeypatch)
+    owner = _process_owner(host, paths, checksums)
+    foreign = SimpleNamespace(__path__=[str(tmp_path)])
+    monkeypatch.setitem(sys.modules, namespace + target, foreign)
+    with pytest.raises(RuntimeError, match='already registered'):
+        owner._process_api()
+    assert sys.modules[namespace + target] is foreign
+
+
+@pytest.mark.parametrize('change', ['child', 'search-path'])
+def test_reviewed_process_closure_rejects_registry_change(host, tmp_path, monkeypatch, change):
+    paths, checksums, namespace = _process_fixture(tmp_path, monkeypatch)
+    owner = _process_owner(host, paths, checksums)
+    owner._process_api()
+    if change == 'child':
+        monkeypatch.setitem(sys.modules, namespace + '.cleanup', SimpleNamespace())
+    else:
+        sys.modules[namespace].__path__.append(str(tmp_path))
+    with pytest.raises(RuntimeError, match='registration changed'):
+        owner._process_api()
