@@ -121,3 +121,33 @@ def test_advanced_search_checks_retained_original_before_publishing_hit(library)
     with pytest.raises(ValueError):
         app.search(workspace, 'memory AND identity', mode='advanced')
     assert not app._selections
+
+
+@pytest.mark.parametrize('query,source,decoy', [
+    ('Where is the railway bridge?', 'The railway bridge was repaired.', 'The railway opened.'),
+    ('Де розташований залізничний міст?', 'Залізничний міст відкрито.', 'Залізничний транспорт.'),
+    ('Kde bol železničný most?', 'Železničný most otvorili.', 'Železničný vlak.'),
+    ('What happened in 1907 at Lumen Harbor?', 'Lumen 1907.', 'Lumen 1911.'),
+])
+def test_natural_question_keeps_source_scope_and_exact_evidence(library, query, source, decoy):
+    app, workspace = library
+    collection = app.create_collection(workspace, 'Selected sources')
+    imported = app.add_text(workspace, 'Selected source', source, collections=(collection,))
+    app.add_text(workspace, 'Partial decoy', decoy, collections=(collection,))
+    app.add_text(workspace, 'Outside collection', source)
+    foreign = app.create_workspace('Foreign')
+    app.add_text(foreign, 'Foreign source', source)
+    hit, = app.search(workspace, query, mode='thematic', collection=collection)
+    assert hit.title == 'Selected source' and hit.verified
+    assert hit.quote == source and hit.revision == imported['id']
+    assert app.copy(workspace, hit.ref, hit.revision, 'quote') == source
+    assert app.context(workspace, hit.ref, hit.revision).pages[0].raw_text == source
+    page = app.search_page(workspace, query, mode='thematic', collection=collection)
+    paged, = page.results
+    assert paged.quote == source and paged.revision == hit.revision
+    topic = app.create_topic(workspace, 'Research question')
+    app.save_hit(workspace, topic, hit.ref, hit.revision, note='Independent note')
+    reopened = LibraryApp(app.root)
+    evidence, = reopened.evidence(workspace, topic)
+    assert evidence.anchor.quote == source
+    assert app.assets.resolve(imported['asset']).read_bytes() == source.encode('utf-8')
