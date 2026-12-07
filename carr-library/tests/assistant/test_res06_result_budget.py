@@ -217,3 +217,71 @@ def test_serializable_plan_only_adapter_result_budget(delta):
     else:
         tools.validate_admission(service, step, scope)
         assert execute(scope) == expected
+
+
+@pytest.fixture(params=['audio.plan', 'audio.effects'])
+def draft(request, monkeypatch):
+    source = 'Narrator: Привіт.'
+    data = {'original_script': source}
+    plan = SimpleNamespace(to_dict=lambda: data.copy())
+    defaults = {'voice': 'fixture:voice', 'language': 'uk'}
+    service = SimpleNamespace(production=SimpleNamespace(
+        editable_plan=lambda *a, **k: (plan, defaults)))
+    if request.param == 'audio.plan':
+        step = Step('audio.plan', {'text': source, 'input_kind': 'script'})
+    else:
+        monkeypatch.setattr(tools, '_editable_effects', lambda *a, **k: (source, plan, defaults))
+        step = Step('audio.effects', {'script': source, 'target': None, 'effects': []})
+    return service, step, plan
+
+
+def test_stop_during_result_budget_does_not_return_completed_draft(monkeypatch, draft):
+    service, step, _ = draft
+    stopped = False
+    original = tools.bounded_result
+
+    def budget(result, scope):
+        nonlocal stopped
+        checked = original(result, scope)
+        stopped = True
+        return checked
+
+    monkeypatch.setattr(tools, 'bounded_result', budget)
+    with pytest.raises(InterruptedError):
+        tools.execute(service, step, Scope(), workspace=None, cancelled=lambda: stopped)
+    assert stopped
+
+
+def test_stop_during_plan_serialization_never_checks_result_budget(monkeypatch, draft):
+    service, step, plan = draft
+    stopped = False
+    budget_calls = []
+    original = plan.to_dict
+    check_budget = tools.bounded_result
+
+    def serialize():
+        nonlocal stopped
+        data = original()
+        stopped = True
+        return data
+
+    def budget(result, scope):
+        budget_calls.append(result)
+        return check_budget(result, scope)
+
+    monkeypatch.setattr(plan, 'to_dict', serialize)
+    monkeypatch.setattr(tools, 'bounded_result', budget)
+    with pytest.raises(InterruptedError):
+        tools.validate_admission(service, step, Scope(), cancelled=lambda: stopped)
+    assert stopped
+    assert budget_calls == []
+
+
+def test_ordinary_draft_returns_same_reviewed_result(draft):
+    service, step, _ = draft
+    args = step.arguments.copy()
+    tools.validate_admission(service, step, Scope())
+    result = tools.execute(service, step, Scope(), workspace=None, cancelled=lambda: False)
+    assert result['rendered'] is False
+    assert result['production_plan']['original_script'] == 'Narrator: Привіт.'
+    assert step.arguments == args
