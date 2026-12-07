@@ -157,12 +157,8 @@ def test_neural_raw_pcm_lease(tmp_path, monkeypatch, engine, mutation):
         if 'data' in kwargs:
             request = json.loads(kwargs['data'])
             raw = Path(request['output'])
-            if engine == 'ace-step':
-                _float_fixture(raw, 80000, 8000, 1)
-            else:
-                with wave.open(str(raw), 'wb') as out:
-                    out.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
-                    out.writeframes(b'\x00\x10' * 80000)
+            # Both neural engines now require the same float32 transport.
+            _float_fixture(raw, 80000, 8000, 1)
             return json.dumps({'engine': engine, 'frames': 80000,
                                'sample_rate': 8000, 'channels': 1}).encode()
         conversions.append(command)
@@ -186,7 +182,9 @@ def test_neural_raw_pcm_lease(tmp_path, monkeypatch, engine, mutation):
     if mutation == 'none':
         render(target, **options)
         assert real_info(target).frames == 8000
-        assert len(conversions) == (2 if engine == 'ace-step' else 1)
+        assert len(conversions) == 2  # mandatory meter, then PCM16 conversion
+        assert conversions[0][-2:] == ['null', '-']
+        assert Path(conversions[1][-1]) == target
     else:
         # Windows can refuse the competing writer immediately. POSIX may
         # allow it, but the retained reader must reject the changed input
