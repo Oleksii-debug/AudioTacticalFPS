@@ -630,3 +630,18 @@ def test_eml_binary_preflight_does_not_override_strict_body_validation(charset, 
     assert classify_extended(source, '.eml') == 'message/rfc822'
     with pytest.raises(ValueError):
         extract_document(source, '.eml')
+
+
+@pytest.mark.parametrize('bad_header', [
+    b'Subject: bad\x00header',
+    b'X-Research-Note: bad\x00header',
+])
+def test_eml_binary_admission_does_not_allow_nul_in_nested_headers(bad_header):
+    from carr_library.extract.document_formats import classify_extended, extract_document
+
+    source = (b'Content-Type: multipart/mixed; boundary=b\r\n\r\n'
+              b'--b\r\nContent-Type: text/plain; charset=utf-8\r\n'
+              + bad_header + b'\r\n\r\nBody\r\n--b--\r\n')
+    assert classify_extended(source, '.eml') == 'message/rfc822'
+    with pytest.raises(ValueError, match='structural headers'):
+        extract_document(source, '.eml')
