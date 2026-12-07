@@ -81,10 +81,15 @@ def _settings_arguments(parser):
     parser.add_argument('--parallel-files', type=int)
     parser.add_argument('--output-mode', choices=('separate', 'one_per_folder', 'one_whole_job'))
     parser.add_argument('--format', dest='formats', action='append', choices=_FORMATS)
-    parser.add_argument('--multilingual', action='store_true', default=None)
-    parser.add_argument('--no-vad', action='store_true', default=None)
-    parser.add_argument('--include-headers', action='store_true', default=None)
-    parser.add_argument('--no-previous-text', action='store_true', default=None)
+    # None preserves a retained setting; either explicit flag overrides it.
+    for dest, true_flag, false_flag in (
+            ('multilingual', '--multilingual', '--no-multilingual'),
+            ('no_vad', '--no-vad', '--vad'),
+            ('include_headers', '--include-headers', '--no-include-headers'),
+            ('no_previous_text', '--no-previous-text', '--previous-text')):
+        pair = parser.add_mutually_exclusive_group()
+        pair.add_argument(true_flag, dest=dest, action='store_true', default=None)
+        pair.add_argument(false_flag, dest=dest, action='store_false', default=None)
 
 
 def _settings(args, *, base=None, model=None):
@@ -101,10 +106,10 @@ def _settings(args, *, base=None, model=None):
             raise ValueError('Choose each output format once.')
         for format in _FORMATS:
             value['output_' + format] = format in args.formats
-    if getattr(args, 'no_vad', None):
-        value['vad_filter'] = False
-    if getattr(args, 'no_previous_text', None):
-        value['condition_on_previous_text'] = False
+    if getattr(args, 'no_vad', None) is not None:
+        value['vad_filter'] = not args.no_vad
+    if getattr(args, 'no_previous_text', None) is not None:
+        value['condition_on_previous_text'] = not args.no_previous_text
     return validate_settings(value)
 
 
