@@ -1,7 +1,7 @@
 name: RES-05 native Windows FluidSynth library qualification
 on:
   push:
-    branches: ['resonance/res05-native-windows-extraction-db6a015', 'resonance/res05-native-direction-validator-402ec4f', 'res05/plan3-windows-native-daf8900']
+    branches: ['resonance/res05-native-windows-extraction-db6a015', 'resonance/res05-native-direction-validator-402ec4f', 'res05/plan3-windows-native-daf8900', 'res05/two-hour-48khz-7ce4b72']
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,7 +9,7 @@ jobs:
   native-library:
     name: Windows / pinned real FluidSynth DLL and SoundFont
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 60
     defaults:
       run:
         shell: pwsh
@@ -113,7 +113,7 @@ jobs:
           Copy-Item (Join-Path $assets 'runtime-license.txt') res05-windows-native-results/
           "RES05_WINDOWS_ASSETS=$assets" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Run exact source using real native DLL with scoped outbound block
-        timeout-minutes: 18
+        timeout-minutes: 45
         run: |
           $env:RES05_NATIVE_FIXTURES = '1'
           $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
@@ -153,6 +153,14 @@ jobs:
             if ($result -ne 0 -or $unicodeResult -ne 0) { throw "Native failures: $result / $unicodeResult" }
             & $python -c "import xml.etree.ElementTree as E; from pathlib import Path; files=Path('res05-windows-native-results'); suites=[(files/'native.xml',32),(files/'unicode.xml',1)]; assert all(len(cases:=(root:=E.parse(p)).findall('.//testcase'))==n and len({(c.get('classname'),c.get('name')) for c in cases})==n and all(c.get('classname') and c.get('name') for c in cases) and not any(root.findall('.//'+tag) for tag in ('failure','error','skipped')) for p,n in suites)"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            if ($env:GITHUB_REF_NAME -eq 'res05/two-hour-48khz-7ce4b72') {
+              $env:RES05_LONG_NATIVE = '1'
+              $env:RES05_LONG_RATE = '48000'
+              & $python -B -m pytest -q -ra -s --import-mode=importlib --basetemp "$($env:RUNNER_TEMP)\res05-long-48k" --junitxml=res05-windows-native-results/long-48k.xml "$($module)::test_real_two_hour_fluidsynth_resume_and_pcm_identity" 2>&1 | Tee-Object res05-windows-native-results/long-48k.txt
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              & $python -c "import xml.etree.ElementTree as E; r=E.parse('res05-windows-native-results/long-48k.xml'); assert len(r.findall('.//testcase'))==1 and not any(r.findall('.//'+tag) for tag in ('failure','error','skipped'))"
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
           } finally {
             Get-NetFirewallRule -Group $group -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
           }
