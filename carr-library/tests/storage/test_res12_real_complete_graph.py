@@ -200,7 +200,11 @@ def test_all_typed_components_share_one_real_library_restore(combined, tmp_path,
     for moved_job in (queued, uncertain):
         with pytest.raises(PermissionError, match='moved/restored'):
             moved_translation.resume(moved_job)
-    assert not (target / 'api-operations.sqlite').exists()
+    # TranslationService initializes a fresh local ledger on construction.
+    # The restored backup had no ledger; the new ledger must remain empty.
+    with sqlite3.connect(target / 'api-operations.sqlite') as restored_ledger:
+        assert restored_ledger.execute('SELECT COUNT(*) FROM operation').fetchone() == (0,)
+        assert restored_ledger.execute('SELECT COUNT(*) FROM approval').fetchone() == (0,)
     assert not (target / 'api-connections.json').exists()
     assert BudgetLedger(app.root / 'api-operations.sqlite').report(uncertain) == uncertain_rows
     assert len(text_calls(transport)) == calls
