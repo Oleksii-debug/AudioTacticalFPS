@@ -365,12 +365,22 @@ def validate_translation_job(value, *, identity=None):
     if contextual and type(value['background']) is not str:
         raise ValueError('A contextual translation must retain its exact explicit background.')
     context = {'background': value['background']} if contextual else {}
-    requests = [translation_request(profile, part, value['source_language'], value['target_language'], glossary=glossary, **context)
-                for part, remote in zip(parts, mask) if remote]
+    # All request inputs other than the exact source part are fixed for this
+    # validation. Reuse freshly computed fingerprints within this call only,
+    # retaining the full ordered inventory and every separate approved call.
+    fingerprints = {}
+    ordered_hashes = []
+    for part, remote in zip(parts, mask):
+        if remote:
+            if part not in fingerprints:
+                fingerprints[part] = translation_request(
+                    profile, part, value['source_language'], value['target_language'],
+                    glossary=glossary, **context).fingerprint(profile)
+            ordered_hashes.append(fingerprints[part])
     approval = approval_from_dict(value['approval'])
     if (approval.job_id != value['id'] or approval.profile_fingerprint != profile.fingerprint
-            or approval.request_hashes != tuple(request.fingerprint(profile) for request in requests)
-            or approval.max_calls != len(requests) or approval.currency != 'USD'
+            or approval.request_hashes != tuple(ordered_hashes)
+            or approval.max_calls != len(ordered_hashes) or approval.currency != 'USD'
             or approval.mode != ('LOCAL_ONLY' if local else 'APPROVED_REMOTE')
             or approval.allow_loopback is not local or local and approval.budget_micros != 0):
         raise ValueError('Translation approval does not match the exact profile, source, languages and call count.')
@@ -400,10 +410,8 @@ def validate_translation_job(value, *, identity=None):
         if output_size > MAX_OUTPUT_CHARACTERS:
             raise ValueError('Translation output exceeds its storage budget.')
         if mask[index]:
-            expected = translation_request(profile, parts[index], value['source_language'],
-                                           value['target_language'], glossary=glossary, **context)
             if (not translated.strip() or row['operation_id'] != value['id'] + '_' + str(index)
-                    or row['request_hash'] != expected.fingerprint(profile)):
+                    or row['request_hash'] != fingerprints[parts[index]]):
                 raise ValueError('A translation receipt does not match its approved request.')
             _hash(row['response_sha256'])
             language_pattern = _ADVANCED_LANGUAGE if advanced or local else _LANGUAGE

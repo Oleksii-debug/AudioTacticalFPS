@@ -210,13 +210,16 @@ def consolidate_clips(project_dir, first, second, *, ffmpeg, sample_rate,
     One project lock and the existing resource lease cover all owned children,
     verification, provenance publication and private-stage cleanup.
     """
+    check_cancelled(cancelled)
     root = checked_directory(project_dir)
+    check_cancelled(cancelled)
     if (type(first) is not Clip or type(second) is not Clip or first.id == second.id
             or first.track != second.track or type(sample_rate) is not int or sample_rate not in SAMPLE_RATES):
         raise ValueError('Choose two adjacent clips in the same track.')
     if type(disk_budget_bytes) is not int or disk_budget_bytes <= 0:
         raise ValueError('Choose a positive project disk allowance.')
     with project_lock(root):
+        check_cancelled(cancelled)
         return _consolidate(root, first, second, ffmpeg=ffmpeg, sample_rate=sample_rate,
                             disk_budget_bytes=disk_budget_bytes, cancelled=cancelled,
                             broker=broker, operation_id=operation_id)

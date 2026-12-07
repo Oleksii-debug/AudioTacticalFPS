@@ -840,8 +840,15 @@ with host._reviewed_package_imports(package, inventory,
                                    bootstrap=(bootstrap, bootstrap_inventory)):
     from carr_library.security.maintenance import main
     assert callable(main)
-    from bootstrap.vendor.cairn_extractors import html_extractor
-    assert html_extractor.__name__.startswith('bootstrap.')
+    # Exercise the actual vendor package and its relative import from base.
+    # HTML extraction is optional and imports bs4; requiring that unrelated
+    # dependency in the core maintenance host falsely rejects minimal hosts.
+    from bootstrap.vendor.cairn_extractors import txt_extractor, base
+    extractor = txt_extractor.TxtExtractor()
+    assert isinstance(extractor, base.BaseExtractor)
+    assert '.txt' in extractor.supported_extensions
+    assert txt_extractor.__name__ == 'bootstrap.vendor.cairn_extractors.txt_extractor'
+    assert base.__name__ == 'bootstrap.vendor.cairn_extractors.base'
     assert host._loaded_origins(package, inventory) is None
     assert host._loaded_origins(bootstrap, bootstrap_inventory, root_name='bootstrap') is None
     assert host._inventory(package) == inventory

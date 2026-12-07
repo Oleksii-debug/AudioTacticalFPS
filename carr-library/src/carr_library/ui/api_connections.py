@@ -200,12 +200,16 @@ def show_api_connections(frame):
                 'Google Cloud Translation Basic v2 (NMT)',
                 'Google Cloud Translation Advanced v3 (NMT; IAM/ADC OAuth)',
                 'Local LibreTranslate service (explicit loopback; no credentials)',
-                'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)'])
+                'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)',
+                'Local English/Ukrainian translator (Hy-MT3)'])
             if provider_index is None:
                 return
-            provider = ('openai-compatible', 'elevenlabs', *TRANSLATION_PROVIDERS)[provider_index]
+            provider = ('openai-compatible', 'elevenlabs', *TRANSLATION_PROVIDERS,
+                        LOCAL_TRANSLATION_PROVIDER)[provider_index]
+            hymt3 = provider_index == 2 + len(TRANSLATION_PROVIDERS)
             fields = {}
-            prompts = [('name', 'Friendly account name', '')]
+            prompts = [('name', 'Friendly account name',
+                        t('Local English/Ukrainian translator (Hy-MT3)') if hymt3 else '')]
             if provider == 'google-translation-v2':
                 # This adapter never accepts an arbitrary host, model or API key URL.
                 fields.update(endpoint=GOOGLE_TRANSLATION_ENDPOINT, model='nmt')
@@ -229,16 +233,28 @@ def show_api_connections(frame):
                 prompts.append(('endpoint', 'Selected llama.cpp b6000 origin; explicit loopback IP and port',
                                 'http://127.0.0.1:18089'))
             elif provider == LOCAL_TRANSLATION_PROVIDER:
-                prompts.extend([
-                    ('endpoint', 'Selected local translator origin; loopback IP and port', 'http://127.0.0.1:5000'),
-                    ('model', 'Your reviewed local runtime label; the API does not attest model files', '')])
+                if hymt3:
+                    from ..providers import HYMT_CONTEXT_MODEL
+                    fields['model'] = HYMT_CONTEXT_MODEL
+                    prompts.append(('endpoint', 'Address shown by your local translator',
+                                    'http://127.0.0.1:18090'))
+                else:
+                    prompts.extend([
+                        ('endpoint', 'Selected local translator origin; loopback IP and port', 'http://127.0.0.1:5000'),
+                        ('model', 'Your reviewed local runtime label; the API does not attest model files', '')])
             else:
                 prompts.extend([
                     ('endpoint', 'API base URL (loopback IP for local service)',
                      'http://127.0.0.1:8080/v1' if provider_index == 0 else 'https://api.elevenlabs.io/v1'),
                     ('model', 'Installed model ID or provider model ID', '')])
+            unchanged_adapter = previous is not None and previous.provider == provider
+            if unchanged_adapter and provider == LOCAL_TRANSLATION_PROVIDER:
+                # The generic and Hy-MT3 choices share a provider ID but not
+                # their default endpoint or model. Retain the old values only
+                # when the selected local runtime is unchanged.
+                from ..providers import HYMT_CONTEXT_MODEL
+                unchanged_adapter = (previous.model == HYMT_CONTEXT_MODEL) == hymt3
             for key, label, default in prompts:
-                unchanged_adapter = previous is not None and previous.provider == provider
                 value = self.prompt('Connection profile', label,
                     getattr(previous, key, default) if unchanged_adapter or key == 'name' else default)
                 if value is None:

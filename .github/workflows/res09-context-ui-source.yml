@@ -7,6 +7,9 @@ on:
       - 'carr-library/src/carr_library/ui/translation_labels.py'
       - 'carr-library/tests/ui/test*translation*.py'
       - 'carr-library/tests/ui/test_res09_dialog_admission.py'
+      - 'carr-library/src/carr_library/ui/api_connections.py'
+      - 'carr-library/src/carr_library/ui/api_connection_labels.py'
+      - 'carr-library/tests/ui/test_api_connections_locale.py'
 permissions:
   contents: read
 jobs:
@@ -52,3 +55,4 @@ jobs:
           PYTHONPATH: src
         run: |
           python scripts/ci_check.py --jobs 1 tests/ui/test_res09_dialog_admission.py tests/ui/test_res15_translation_lifecycle.py tests/ui/test_translation_advanced.py tests/ui/test_translation_locale.py tests/ui/test_translation_structure.py
+          python -m pytest -q -p no:cacheprovider tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py
