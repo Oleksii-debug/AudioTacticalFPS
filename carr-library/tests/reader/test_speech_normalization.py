@@ -718,3 +718,21 @@ def test_res02_parenthesized_compound_does_not_change_finite_units(locale, sourc
     assert preview.source == source
     assert preview.text == expected
     assert validate_preview(preview) == preview
+
+
+@pytest.mark.parametrize('quantity', [
+    '2 kg^(−2)', '3 кг^(1/2)', '4 m^n', '5 м^α',
+    '6 kg^(-2)/s', '7 m^+n',
+])
+@pytest.mark.parametrize('locale,expected', [('en-US', 'forty-two'), ('uk-UA', 'сорок два')])
+def test_res02_unsupported_symbolic_and_parenthesized_unit_exponents(quantity, locale, expected):
+    original = quantity + '; 42'
+    preview = prepare_speech(original, spoken(locale, numbers=True, units=True,
+        math=True, symbols=True))
+    assert preview.source == original
+    assert preview.text == quantity + '; ' + expected
+    assert len(preview.edits) == 1
+    edit = preview.edits[0]
+    assert (edit.start, edit.end, edit.before) == (len(original) - 2, len(original), '42')
+    assert preview.source_sha256 == sha256(original.encode()).hexdigest()
+    assert validate_preview(preview) == preview
