@@ -105,7 +105,9 @@ def show_generation(studio):
             engine, manifest_path = None, None
         else:
             selection = choose('Local music engine', 'Choose an installed local engine.',
-                ('Procedural score and MIDI', 'FluidSynth and SoundFont', 'MusicGen', 'ACE-Step 1.5'))
+                ('Procedural score and MIDI', 'FluidSynth and SoundFont',
+                 'MusicGen (audio-context continuation)',
+                 'ACE-Step 1.5 (independent sections for long music)'))
             if not current() or selection is None:
                 return
             engine = ENGINES[selection]

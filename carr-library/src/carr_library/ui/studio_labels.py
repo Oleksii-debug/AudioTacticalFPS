@@ -417,6 +417,8 @@ _UK = {
     'Choose an installed local engine.': 'Виберіть установлений локальний рушій.',
     'Procedural score and MIDI': 'Процедурна партитура й MIDI',
     'FluidSynth and SoundFont': 'FluidSynth і SoundFont',
+    'MusicGen (audio-context continuation)': 'MusicGen (продовження з аудіоконтекстом)',
+    'ACE-Step 1.5 (independent sections for long music)': 'ACE-Step 1.5 (незалежні частини довгої музики)',
     'Music mood': 'Настрій музики', 'Choose a mood.': 'Виберіть настрій.',
     'calm': 'Спокійний', 'suspense': 'Напружений', 'bright': 'Світлий',
     'sad': 'Сумний', 'neutral': 'Нейтральний', 'energetic': 'Енергійний', 'dark': 'Похмурий',

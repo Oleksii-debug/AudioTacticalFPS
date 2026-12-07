@@ -607,3 +607,29 @@ def test_picker_revoked_during_construction_or_path_read(monkeypatch, sound, eng
     assert observed == (['destroy'] if phase == 'construct' else ['show', 'read', 'destroy'])
     assert not h.jobs and not h.errors and not h.renders and not h.broker_calls
     assert getattr(h.studio, '_generation_intent', None) is None
+
+
+@pytest.mark.parametrize('language,expected', [
+    ('en', ('Procedural score and MIDI', 'FluidSynth and SoundFont',
+            'MusicGen (audio-context continuation)',
+            'ACE-Step 1.5 (independent sections for long music)')),
+    ('uk', ('Процедурна партитура й MIDI', 'FluidSynth і SoundFont',
+            'MusicGen (продовження з аудіоконтекстом)',
+            'ACE-Step 1.5 (незалежні частини довгої музики)')),
+])
+def test_manual_engine_choices_distinguish_neural_continuity(monkeypatch, language, expected):
+    h = Harness(monkeypatch)
+    h.studio.parent = SimpleNamespace(ui_language=language)
+    observed = []
+    def choose(parent, title, label, choices):
+        if title == generation.studio_text(language, 'Generate local audio'):
+            return 0
+        assert title == generation.studio_text(language, 'Local music engine')
+        observed.append(tuple(choices))
+        return None  # The user may cancel before choosing any manifest or destination.
+    h.choose = choose
+    generation.show_generation(h.studio)
+    assert observed == [expected]
+    assert generation.ENGINES == ('procedural', 'fluidsynth', 'musicgen', 'ace-step')
+    assert not h.jobs and not h.renders and not h.errors
+    assert getattr(h.studio, '_generation_intent', None) is None
