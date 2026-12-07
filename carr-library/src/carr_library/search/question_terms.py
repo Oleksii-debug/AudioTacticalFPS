@@ -21,8 +21,11 @@ _STOP = _OPENERS | frozenset('''a an the is are was were be been being do does d
 # Do not broaden Boolean expressions, explicit exclusions, quoted/prefixed
 # queries or multi-question syntax. Ordinary keyword mode remains strict.
 _EXCLUDE = frozenset('''and or nor not near without except excluding
-    не без ні або чи ані крім окрім
-    nie bez alebo či ani okrem'''.split())
+    no none neither never nobody nothing nowhere cannot can't can’t
+    не без ні або чи ані крім окрім нема немає ніколи ніхто нікого нічого
+    жоден жодна жодне жодні жодного жодної жодному жодній жодним жодною жодних жодними
+    nie bez alebo či ani okrem nikdy nikto nikoho nič nikde
+    žiaden žiadny žiadna žiadne žiadni žiadneho žiadnej žiadnemu žiadnym žiadnou žiadnych žiadnymi'''.split())
 
 
 def question_match(query, groups_for, quote):
