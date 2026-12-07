@@ -46,6 +46,9 @@ QWEN_SCHEMA = 'carr-translation-job/8'
 QWEN_SCHEMAS = (QWEN_LEGACY_SCHEMA, QWEN_IDENTIFIER_SCHEMA, QWEN_SHARED_SCHEMA, QWEN_SCHEMA)
 LOCAL_CACHE_SCHEMA = 'carr-translation-languages/3'
 QWEN_CACHE_SCHEMA = 'carr-translation-languages/4'
+# Explicit context changes the durable approval, not historical jobs.
+HYMT_CONTEXT_SCHEMA = 'carr-translation-job/10'
+HYMT_CHUNK_BYTES = 512
 ADVANCED_CACHE_SCHEMA = 'carr-translation-languages/2'
 _JOB = re.compile(r'([0-9a-f]{32})\.json')
 _CACHE = re.compile(r'languages-([a-zA-Z0-9_-]{1,100})\.json')
@@ -148,7 +151,41 @@ def rendered_translation(value, *, cancelled=lambda: False):
                                    boundaries=boundaries, cancelled=cancelled)
 
 
+def _hymt_split_text(value):
+    """Keep the published Hy UTF-8 boundaries and boundary whitespace literal."""
+    text(value, 'selected translation text', maximum=MAX_SOURCE_CHARACTERS, empty=True)
+    if not value:
+        raise ValueError('Choose nonempty translation text.')
+    parts, start = [], 0
+    while start < len(value):
+        end, size = start, 0
+        whitespace = value[start].isspace()
+        while end < len(value):
+            if whitespace and not value[end].isspace():
+                break
+            width = len(value[end].encode('utf-8'))
+            if size + width > HYMT_CHUNK_BYTES:
+                break
+            size += width
+            end += 1
+        if not whitespace:
+            if end < len(value):
+                boundary = max((index for index in range(start + (end - start) // 2, end)
+                                if value[index].isspace()), default=-1)
+                if boundary > start:
+                    end = boundary
+            while end > start and value[end - 1].isspace():
+                end -= 1
+        parts.append(value[start:end])
+        start = end
+    return tuple(parts)
+
+
 def profile_splitter(provider, *, schema=None):
+    if schema == HYMT_CONTEXT_SCHEMA:
+        if provider != LOCAL_TRANSLATION_PROVIDER:
+            raise ValueError('Explicit context requires the local Hy-MT3 translator.')
+        return _hymt_split_text
     if provider == QWEN_TRANSLATION_PROVIDER:
         from .translation_qwen import split_text as qwen_split_text, legacy_split_text, identifier_split_text
         if schema == QWEN_LEGACY_SCHEMA:
@@ -240,8 +277,9 @@ def validate_translation_job(value, *, identity=None):
     if type(value) is not dict:
         raise ValueError('Invalid typed translation checkpoint.')
     advanced = is_advanced_job(value)
-    local = value.get('schema') in (LOCAL_SCHEMA, *QWEN_SCHEMAS)
-    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS)
+    contextual = value.get('schema') == HYMT_CONTEXT_SCHEMA
+    local = value.get('schema') in (LOCAL_SCHEMA, HYMT_CONTEXT_SCHEMA, *QWEN_SCHEMAS)
+    structured = value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, HYMT_CONTEXT_SCHEMA, *QWEN_SCHEMAS)
     keys = {'schema', 'id', 'library_root', 'ledger_identity', 'created', 'updated', 'status',
             'profile', 'title', 'source_text', 'source_sha256', 'source_language',
             'target_language', 'language_catalog_sha256', 'approval', 'allocations',
@@ -250,7 +288,9 @@ def validate_translation_job(value, *, identity=None):
         keys.add('glossary')
     if structured:
         keys.add('structure')
-    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS)
+    if contextual:
+        keys.add('background')
+    if (set(value) != keys or value['schema'] not in (SCHEMA, ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, HYMT_CONTEXT_SCHEMA, *QWEN_SCHEMAS)
             or not isinstance(value['id'], str) or not re.fullmatch('[0-9a-f]{32}', value['id'])
             or (identity is not None and value['id'] != identity)):
         raise ValueError('Invalid typed translation checkpoint.')
@@ -285,7 +325,10 @@ def validate_translation_job(value, *, identity=None):
     glossary = value['glossary'] if advanced else ''
     if structured and not advanced and value['glossary'] != '':
         raise ValueError('Basic v2 does not support an Advanced glossary.')
-    requests = [translation_request(profile, part, value['source_language'], value['target_language'], glossary=glossary)
+    if contextual and type(value['background']) is not str:
+        raise ValueError('A contextual translation must retain its exact explicit background.')
+    context = {'background': value['background']} if contextual else {}
+    requests = [translation_request(profile, part, value['source_language'], value['target_language'], glossary=glossary, **context)
                 for part, remote in zip(parts, mask) if remote]
     approval = approval_from_dict(value['approval'])
     if (approval.job_id != value['id'] or approval.profile_fingerprint != profile.fingerprint
@@ -321,7 +364,7 @@ def validate_translation_job(value, *, identity=None):
             raise ValueError('Translation output exceeds its storage budget.')
         if mask[index]:
             expected = translation_request(profile, parts[index], value['source_language'],
-                                           value['target_language'], glossary=glossary)
+                                           value['target_language'], glossary=glossary, **context)
             if (not translated.strip() or row['operation_id'] != value['id'] + '_' + str(index)
                     or row['request_hash'] != expected.fingerprint(profile)):
                 raise ValueError('A translation receipt does not match its approved request.')
@@ -523,7 +566,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         value = validate_state_document(path.name, raw)
         if cancelled():
             raise InterruptedError('Translation snapshot cancelled.')
-        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, *QWEN_SCHEMAS):
+        if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA, HYMT_CONTEXT_SCHEMA, *QWEN_SCHEMAS):
             validate_historical_sources(db, value['structure'], cancelled=cancelled)
     if cancelled():
         raise InterruptedError('Translation snapshot cancelled.')
