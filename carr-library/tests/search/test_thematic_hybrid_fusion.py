@@ -116,3 +116,69 @@ def test_fusion_retains_scores_and_work_then_edition_priority():
                                    work_ids={key: 'same' for key in keys})
     assert [key for key, _ in diverse] == [A, C, B]
     assert dict(diverse) == dict(raw)
+
+
+@pytest.mark.parametrize('query,positive,decoy', [
+    ('Where is the railway bridge?', 'The railway bridge was repaired.', 'The railway opened.'),
+    ('Де розташований залізничний міст?', 'Залізничний міст відкрито.', 'Залізничний транспорт.'),
+    ('Kde bol železničný most?', 'Železničný most otvorili.', 'Železničný vlak.'),
+    ('What happened in 1907 at Lumen Harbor?', 'Lumen 1907.', 'Lumen 1911.'),
+    ('Коли працював маяк Лумен у 1907 році?', 'Lumen маяк 1907.', 'Лумен маяк 1911.'),
+    ('Aký bol maják Lumen v roku 1907?', 'Lumen 1907.', 'Lumen 19070.'),
+])
+def test_question_fallback_requires_two_evidence_concepts(query, positive, decoy):
+    from hashlib import sha256
+    from carr_library.search.thematic import Passage, search
+    docs = [positive, decoy, '1907', 'unrelated']
+    passages = [Passage('w', str(i), str(i), 'r', str(i), 1, 0, len(raw),
+                        raw, sha256(raw.encode()).hexdigest()) for i, raw in enumerate(docs)]
+    assert search('w', passages, query) == []
+    hit, = search('w', passages, query, question_fallback=True)
+    assert hit['raw_quote'] == positive and hit['page_sha256'] == passages[0].page_sha256
+    assert 'partial terms' in hit['reason']
+
+
+@pytest.mark.parametrize('query', [
+    'railway bridge', 'railway bridge?', 'Where is "railway bridge"?',
+    'What is content:railway?', 'What is railway OR bridge?',
+    'What is railway not bridge?', 'Де міст без річки?', 'Kde most bez rieky?',
+    'What is railway?', 'What is railway R?', 'What is 1907 1922 railway?',
+    'What is 1907?', 'What is 1907-1922 railway bridge?', 'What is railway railway?',
+    'What is Herzen Gertsen?', 'What is railway? bridge?', 'What is a?',
+    'What is 1907 1907?',
+])
+def test_question_relaxation_declines_ambiguous_or_structured_input(query):
+    from carr_library.search.question_terms import question_match
+    from carr_library.search.thematic import _groups, _quote
+    assert question_match(query, _groups, _quote) is None
+
+
+def test_question_fallback_keeps_strict_results_and_hybrid_default():
+    from hashlib import sha256
+    from carr_library.search.thematic import Passage, search, search_hybrid
+    query = 'Where is the railway bridge?'
+    docs = ['The railway bridge was repaired.', query]
+    passages = [Passage('w', str(i), str(i), 'r', str(i), 1, 0, len(raw),
+                        raw, sha256(raw.encode()).hexdigest()) for i, raw in enumerate(docs)]
+    assert search('w', passages, query, question_fallback=True) == search('w', passages, query)
+    assert search_hybrid('w', passages[:1], query, semantic_ranker=lambda *_: []) == []
+
+
+def test_question_fallback_numbers_diacritics_and_aliases():
+    from hashlib import sha256
+    from carr_library.search.thematic import Passage, search
+    docs = ['1907', 'bridge', 'bridge 1907', 'bridge 11907',
+            'most Žilina', 'most Zilina', 'Gertsen letters', 'Herzen']
+    passages = [Passage('w', str(i), str(i), 'r', str(i), 1, 0, len(raw),
+                        raw, sha256(raw.encode()).hexdigest()) for i, raw in enumerate(docs)]
+    for query, source in [('What is the bridge in 1907?', 'bridge 1907'),
+                          ('Kde bol most Žilina?', 'most Žilina'),
+                          ('Where did Herzen publish letters?', 'Gertsen letters')]:
+        hit, = search('w', passages, query, question_fallback=True)
+        assert hit['raw_quote'] == source
+
+
+def test_question_fallback_expression_bound():
+    from carr_library.search.question_terms import question_match
+    from carr_library.search.thematic import _groups, _quote
+    assert question_match('What ' + ' '.join('word'+str(i) for i in range(13)) + '?', _groups, _quote) is None
