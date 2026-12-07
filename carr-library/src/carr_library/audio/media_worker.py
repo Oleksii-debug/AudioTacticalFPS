@@ -356,13 +356,15 @@ def _check_riff_wave_data_extent(stream, end, byteorder, *, cancelled):
     raise AudioError('Local audio worker failed: too many WAVE chunks before audio data.')
 
 
-def _check_rf64_wave_data_extent(stream, end, ds64_size, data_size, *, cancelled):
+def _check_rf64_wave_data_extent(stream, end, ds64_size, data_size, sample_count, *, cancelled):
     """Check the first finite RF64/BW64 audio extent without reading payload.
 
     An extended-size non-data chunk requires the optional ds64 table; leave
     that layout to the decoder rather than guessing its extent.
     """
     stream.seek(20 + ds64_size + (ds64_size & 1))
+    pcm_align = None
+    fmt_seen = False
     for _ in range(1024):
         check(cancelled)
         if end - stream.tell() < 8:
@@ -378,12 +380,31 @@ def _check_rf64_wave_data_extent(stream, end, ds64_size, data_size, *, cancelled
             ds_extent = 0 if data_size == 0xffffffffffffffff else data_size
             if stream.tell() + max(raw_extent, ds_extent) > end:
                 raise AudioError('Local audio worker failed: declared WAVE chunk is truncated.')
+            if (pcm_align is not None and ds_extent
+                    and sample_count not in (0, 0xffffffffffffffff)
+                    and sample_count * pcm_align > ds_extent):
+                raise AudioError('Local audio worker failed: RF64 PCM payload is shorter than its declared sample count.')
             return
         if size == 0xffffffff:
             return  # Optional extended-size table is not interpreted here.
         payload_end = stream.tell() + size
         if payload_end > end:
             raise AudioError('Local audio worker failed: declared WAVE chunk is truncated.')
+        # Only classic integer PCM with self-consistent geometry is an
+        # independent frame authority. Compressed/extensible and unknown
+        # declarations retain decoder validation.
+        if name == b'fmt ' and not fmt_seen:
+            fmt_seen = True
+            if (size >= 16 and data_size not in (0, 0xffffffffffffffff)
+                    and sample_count not in (0, 0xffffffffffffffff)):
+                fmt = stream.read(16)
+                check(cancelled)
+                if len(fmt) == 16 and int.from_bytes(fmt[:2], 'little') == 1:
+                    channels = int.from_bytes(fmt[2:4], 'little')
+                    align = int.from_bytes(fmt[12:14], 'little')
+                    bits = int.from_bytes(fmt[14:16], 'little')
+                    if channels and bits in (8, 16, 24, 32) and align == channels * (bits // 8):
+                        pcm_align = align
         stream.seek(payload_end + (size & 1))
     raise AudioError('Local audio worker failed: too many WAVE chunks before audio data.')
 
@@ -513,7 +534,7 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
             # Unknown outer and ds64 sizes do not erase a finite 32-bit data
             # declaration. The bounded walk also preserves unknown data sizes.
             _check_rf64_wave_data_extent(stream, end, ds64_size, rf64_data_size,
-                cancelled=cancelled)
+                int.from_bytes(head[36:44], 'little'), cancelled=cancelled)
         if (container == 'aiff' and head[:4] == b'FORM'
                 and head[8:12] in (b'AIFF', b'AIFC')):
             _check_aiff_sound_extent(stream, total if declared is None else declared + 8,
