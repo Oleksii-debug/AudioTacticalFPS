@@ -13,7 +13,8 @@ def native(monkeypatch):
                          EVT_BUTTON=3, DEFAULT_DIALOG_STYLE=4, RESIZE_BORDER=8,
                          VERTICAL=0, ALL=16, EXPAND=32, ALIGN_RIGHT=64,
                          TE_MULTILINE=128, TE_READONLY=256, pending=[],
-                         early_cancel=False, dialog=None, focused=None)
+                         early_cancel=False, hide_before_ready=False,
+                         read_hook=None, dialog=None, focused=None)
 
     class Control:
         def __init__(self, parent, value='', label=''):
@@ -28,6 +29,9 @@ def native(monkeypatch):
 
         def GetValue(self):
             assert not self.parent.destroyed, 'read from destroyed control'
+            if wx.read_hook is not None:
+                hook, wx.read_hook = wx.read_hook, None
+                hook()
             return self.value
 
         def ChangeValue(self, value):
@@ -41,7 +45,7 @@ def native(monkeypatch):
     class Dialog:
         def __init__(self, parent, **kwargs):
             wx.dialog = self
-            self.destroyed, self.modal = False, False
+            self.destroyed, self.modal, self.shown = False, False, False
             self.code, self.ends, self.handler = wx.ID_CANCEL, 0, None
             self.buttons = {i: Control(self) for i in (wx.ID_OK, wx.ID_CANCEL)}
 
@@ -67,21 +71,34 @@ def native(monkeypatch):
             assert not self.destroyed, 'queried destroyed dialog'
             return self.modal
 
+        def IsShown(self):
+            assert not self.destroyed, 'queried destroyed dialog'
+            return self.shown
+
         def EndModal(self, code):
             self.ends += 1
-            assert self.modal and not self.destroyed, 'duplicate or late EndModal'
-            self.modal, self.code = False, code
+            assert self.modal and self.shown and not self.destroyed, 'duplicate or late EndModal'
+            # MSW hides synchronously, but IsModal can remain true until
+            # the nested ShowModal loop returns to its caller.
+            self.shown, self.code = False, code
 
         def ShowModal(self):
-            self.modal = True
-            if wx.early_cancel:
-                self.EndModal(wx.ID_CANCEL)
-            else:
-                while wx.pending and self.modal:
-                    wx.pending.pop(0)()
-                if self.modal:
+            self.modal = self.shown = True
+            try:
+                if wx.early_cancel:
                     self.EndModal(wx.ID_CANCEL)
-            return self.code
+                elif wx.hide_before_ready:
+                    self.EndModal(wx.ID_CANCEL)
+                    assert self.modal and not self.shown
+                    wx.pending.pop(0)()
+                else:
+                    while wx.pending and self.shown:
+                        wx.pending.pop(0)()
+                    if self.shown:
+                        self.EndModal(wx.ID_CANCEL)
+                return self.code
+            finally:
+                self.modal = self.shown = False
 
         def Destroy(self):
             self.destroyed = True
@@ -189,4 +206,52 @@ def test_cancel_after_validation_never_returns_metadata(native, locale):
         dialog.EndModal(native.ID_CANCEL)
         dialog.handler(None)
     assert open_dialog(native, locale, 'epub', ready) is None
+    assert native.dialog.ends == 1
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('fmt', ['epub', 'daisy-2.02'])
+def test_ready_queued_after_hide_before_modal_unwind_is_inert(native, locale, fmt):
+    native.hide_before_ready = True
+    invoked = []
+    assert open_dialog(native, locale, fmt, lambda *args: invoked.append(args)) is None
+    assert invoked == []
+    assert native.pending == []
+    assert native.dialog.ends == 1
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('fmt', ['epub', 'daisy-2.02'])
+def test_confirm_queued_after_hide_before_modal_unwind_is_inert(native, locale, fmt):
+    def ready(dialog, fields, status):
+        if fmt == 'daisy-2.02':
+            fields['publisher'].value = 'Publisher'
+        focus, message = native.focused, status.value
+        dialog.EndModal(native.ID_CANCEL)
+        assert dialog.modal and not dialog.shown
+        def unexpected_read():
+            pytest.fail('hidden confirmation read metadata')
+        native.read_hook = unexpected_read
+        dialog.handler(None)
+        assert native.read_hook is unexpected_read
+        assert native.focused is focus and status.value == message
+    assert open_dialog(native, locale, fmt, ready) is None
+    assert native.dialog.ends == 1
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('fmt', ['epub', 'daisy-2.02'])
+@pytest.mark.parametrize('valid', [True, False])
+def test_hide_during_metadata_read_cannot_settle_or_steal_focus(native, locale, fmt, valid):
+    def ready(dialog, fields, status):
+        fields['language'].value = 'uk' if valid else 'invalid language!'
+        if fmt == 'daisy-2.02':
+            fields['publisher'].value = 'Publisher'
+        focus, message = native.focused, status.value
+        native.read_hook = lambda: dialog.EndModal(native.ID_CANCEL)
+        dialog.handler(None)
+        assert dialog.modal and not dialog.shown
+        assert native.read_hook is None
+        assert native.focused is focus and status.value == message
+    assert open_dialog(native, locale, fmt, ready) is None
     assert native.dialog.ends == 1
