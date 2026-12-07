@@ -429,3 +429,13 @@ def test_head_context_cannot_override_unsplit_or_manual_mode():
         row['single_span_head_context'] = True
     with pytest.raises(ValueError, match='head context'):
         S.check_observations(cases, candidate, vad_split=True, single_span_head_context=True)
+
+
+def test_baseline_pcm_frame_count_requires_its_own_integer_receipt():
+    from copy import deepcopy
+    cases, baseline, vad, quality = vad_pair()
+    baseline_cases = deepcopy(cases)
+    baseline_cases['uk-clean']['frames'] = float(cases['uk-clean']['frames'])
+    assert baseline_cases == cases  # Python numeric equality is not schema identity.
+    with pytest.raises(ValueError, match='fixture identity'):
+        S.compare_vad(cases, baseline_cases, baseline, vad, quality)

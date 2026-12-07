@@ -239,7 +239,7 @@ def compare_modes(cases, baseline_cases, baseline_rows, candidate_rows, quality,
         raise ValueError('Compare exactly one decoding option against the baseline.')
     if cases != baseline_cases:
         raise ValueError('Candidate and baseline PCM receipts differ.')
-    baseline = check_observations(cases, baseline_rows)
+    baseline = check_observations(baseline_cases, baseline_rows)
     candidate = check_observations(cases, candidate_rows, vad_filter=vad_filter, multilingual=multilingual,
                                    vad_split=vad_split, single_span_head_context=single_span_head_context)
     prefix = 'vad' if vad_filter else 'multilingual' if multilingual else 'split'
