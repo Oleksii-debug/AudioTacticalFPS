@@ -265,3 +265,81 @@ def test_history_capture_and_master_admission(controller, action, changed,
         assert not errors
         assert playback == [(old, {'device_id': 7, 'segment_frames': [(0, 'Глава — Marker: Реакція')]})]
     assert old.read_bytes() == b'previous material'
+
+
+@pytest.mark.parametrize('action', [
+    'cancel', 'unchanged', 'format', 'stems', 'reset', 'hidden_only', 'empty',
+])
+def test_output_dialog_preserves_unrelated_overrides(controller, action):
+    """Run the actual dialog handler without claiming native wx acceptance."""
+    from carr_library.audio.models import FORMATS
+
+    c = controller
+    hidden = {'sample_rate': 48000, 'disk_budget_bytes': 2**20}
+    previous = {**hidden, 'output_format': 'wav', 'export_stems': True}
+    if action == 'hidden_only':
+        previous = dict(hidden)
+    if action == 'empty':
+        previous = {}
+    c.output_settings = dict(previous)
+    old_options = c.output_settings
+    receipt = c.result
+    material = c.output_dir / 'master.wav'
+    changed, notices, choices, destroyed = [], [], [], []
+    selections = {'format': (FORMATS.index('mp3') + 1, None),
+                  'stems': (None, 2), 'reset': (0, 0)}.get(action, (None, None))
+
+    class Choice:
+        def __init__(self, parent, *, choices):
+            self.override = selections[len(controls)]
+            controls.append(self)
+        def SetName(self, value):
+            pass
+        def SetSelection(self, value):
+            self.selection = value
+            choices.append(value)
+        def GetSelection(self):
+            return self.selection if self.override is None else self.override
+        def SetFocus(self):
+            pass
+
+    controls = []
+    box = SimpleNamespace(Add=lambda *a, **k: None)
+    modal = SimpleNamespace(
+        CreateStdDialogButtonSizer=lambda *a: None,
+        SetSizerAndFit=lambda *a: None, SetEscapeId=lambda *a: None,
+        ShowModal=lambda: 0 if action == 'cancel' else 1,
+        Destroy=lambda: destroyed.append(True),
+    )
+    wx = SimpleNamespace(
+        Dialog=lambda *a, **k: modal, BoxSizer=lambda *a: box,
+        StaticText=lambda *a, **k: None, Choice=Choice,
+        VERTICAL=1, ALL=2, LEFT=4, RIGHT=8, TOP=16, EXPAND=32,
+        OK=64, CANCEL=128, ID_OK=1, ID_CANCEL=0,
+    )
+    d = SimpleNamespace(wx=wx, dialog=None, controller=c,
+        _capture=lambda: None, _error=pytest.fail,
+        plan_text=SimpleNamespace(ChangeValue=lambda text: changed.append(text)),
+        _changed=lambda: changed.append('dirty'),
+        _message=lambda *a, **kw: notices.append(a))
+
+    studio.AudioStudioDialog.choose_audio_output(d)
+    expected = dict(previous)
+    if action == 'format':
+        expected['output_format'] = 'mp3'
+    elif action == 'stems':
+        expected['export_stems'] = False
+    elif action == 'reset':
+        expected = hidden
+    assert c.output_settings == expected
+    assert old_options == previous
+    assert choices == [(FORMATS.index(previous['output_format']) + 1)
+                       if 'output_format' in previous else 0,
+                       1 if previous.get('export_stems') is True else 0]
+    assert destroyed == [True]
+    if expected == previous:
+        assert c.output_settings is old_options and c.result is receipt
+        assert changed == notices == []
+    else:
+        assert c.result is None and changed == ['', 'dirty'] and len(notices) == 1
+    assert material.read_bytes() == b'previous material'
