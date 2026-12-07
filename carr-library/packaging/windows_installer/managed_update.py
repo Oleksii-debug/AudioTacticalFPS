@@ -6,7 +6,9 @@ entry; running installed applications are refused by their existing exclusive
 maintenance lease. This wrapper does not accept an in-application handoff.
 """
 import argparse
+from contextlib import contextmanager
 from hashlib import sha256
+import importlib.machinery
 import importlib.util
 import json
 import os
@@ -315,6 +317,85 @@ def _loaded_origins(package, inventory):
         if expected.resolve(strict=True) != expected:
             raise RuntimeError('A loaded maintenance namespace changed its local directory: ' + name)
 
+class _ReviewedSourceLoader(importlib.machinery.SourceFileLoader):
+    def __init__(self, name, path, checksum):
+        super().__init__(name, str(path))
+        self.checksum = checksum
+
+    def get_code(self, fullname):
+        if fullname != self.name:
+            raise ImportError('Unexpected maintenance module identity.')
+        raw = _read_file(Path(self.path))
+        if sha256(raw).hexdigest() != self.checksum:
+            raise RuntimeError('The reviewed maintenance package changed before execution.')
+        return compile(raw, self.path, 'exec', dont_inherit=True)
+
+
+class _ReviewedPackageFinder:
+    """Resolve the installed application namespace only from its admitted inventory."""
+
+    def __init__(self, package, inventory):
+        self.package = package
+        self.inventory = dict(inventory)
+
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname != 'carr_library' and not fullname.startswith('carr_library.'):
+            return None
+        parts = fullname.split('.')[1:]
+        if any(not part.isidentifier() for part in parts) or target is not None:
+            raise ImportError('Unexpected maintenance package import.')
+        if parts and (path is None or tuple(Path(value) for value in path) !=
+                      (self.package.joinpath(*parts[:-1]),)):
+            raise ImportError('Unexpected maintenance parent package path.')
+        stem = '/'.join(parts)
+        prefix = stem + '/' if stem else ''
+        candidates = [prefix + '__init__.py']
+        if stem:
+            candidates.append(stem + '.py')
+        matches = [relative for relative in candidates if relative in self.inventory]
+        if len(matches) > 1:
+            raise ImportError('Ambiguous maintenance module in reviewed inventory.')
+        if matches:
+            relative = matches[0]
+            filename = self.package / relative
+            loader = _ReviewedSourceLoader(fullname, filename, self.inventory[relative])
+            return importlib.util.spec_from_file_location(fullname, filename, loader=loader)
+        if stem and any(relative.startswith(prefix) for relative in self.inventory):
+            directory = self.package.joinpath(*parts)
+            _plain(directory, folder=True)
+            if directory.resolve(strict=True) != directory:
+                raise ImportError('Unexpected maintenance namespace directory.')
+            spec = importlib.util.spec_from_loader(fullname, loader=None, is_package=True)
+            spec.submodule_search_locations = [str(directory)]
+            return spec
+        # Raising rather than returning None prevents a fallback to .pyc,
+        # extension modules or another finder outside the reviewed inventory.
+        raise ModuleNotFoundError('Module is not in the reviewed maintenance inventory: ' + fullname,
+                                  name=fullname)
+
+
+@contextmanager
+def _reviewed_package_imports(package, inventory):
+    def owned(name):
+        return name == 'carr_library' or name.startswith('carr_library.')
+
+    # Exact on-disk origins cannot attest to code which ran before admission.
+    if any(owned(name) for name in sys.modules):
+        raise RuntimeError('Use a fresh maintenance host without preloaded application modules.')
+    finder = _ReviewedPackageFinder(package, inventory)
+    sys.meta_path.insert(0, finder)
+    try:
+        yield
+    finally:
+        if finder in sys.meta_path:
+            sys.meta_path.remove(finder)
+        # This is a one-shot operator host; never reuse an admitted module
+        # under a subsequent, potentially different inventory.
+        for name in tuple(sys.modules):
+            if owned(name):
+                del sys.modules[name]
+
+
 class _PrivateArgumentParser(argparse.ArgumentParser):
     def error(self, message):
         self.exit(2, 'Invalid maintenance arguments. Use --help for the supported options.\n')
@@ -363,21 +444,22 @@ def main(argv=None):
                           'python_sha256': _file(Path(sys.executable))[1],
                           'package_files': len(before['package'])}, sort_keys=True), flush=True)
         return 0
-    maintenance = _load_reviewed_helper('_resonance_reviewed_external_maintenance',
-                                        paths['maintenance.py'],
-                                        before['helpers']['maintenance.py'],
-                                        nested_loader=_nested_loader(paths, before['helpers']),
-                                        process_loader=_reviewed_process_loader(paths, before['helpers']))
-    if {name: Path(path).absolute() for name, path in maintenance.HELPERS.items()} != paths:
-        raise RuntimeError('The current maintenance owner loaded another helper closure.')
-    try:
-        from carr_library.security.maintenance import main as execute
-        result = execute(argv, maintenance=maintenance)
-    finally:
-        after_package, _, after = _host(owners)
-        if after_package != package or after != before:
-            raise RuntimeError('The independent maintenance host changed during the operation.')
-        _loaded_origins(package, before['package'])
+    with _reviewed_package_imports(package, before['package']):
+        maintenance = _load_reviewed_helper('_resonance_reviewed_external_maintenance',
+                                            paths['maintenance.py'],
+                                            before['helpers']['maintenance.py'],
+                                            nested_loader=_nested_loader(paths, before['helpers']),
+                                            process_loader=_reviewed_process_loader(paths, before['helpers']))
+        if {name: Path(path).absolute() for name, path in maintenance.HELPERS.items()} != paths:
+            raise RuntimeError('The current maintenance owner loaded another helper closure.')
+        try:
+            from carr_library.security.maintenance import main as execute
+            result = execute(argv, maintenance=maintenance)
+        finally:
+            after_package, _, after = _host(owners)
+            if after_package != package or after != before:
+                raise RuntimeError('The independent maintenance host changed during the operation.')
+            _loaded_origins(package, before['package'])
     print(json.dumps({'schema': 'carr-maintenance-host-proof/1',
                       'package_files': len(before['package']),
                       'host_sha256': host_digest,
