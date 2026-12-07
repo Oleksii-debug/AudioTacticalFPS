@@ -223,3 +223,99 @@ def test_late_stop_preserves_queued_id_even_when_inspection_fails(capsys, monkey
                          '--target', 'uk', '--budget-micros', '0', '--approve-profile', 'fp',
                          '--approve-preview', 'review', '--approve-transfer')
     assert code == 0 and value['id'] == 'queued-id' and value['status'] == 'queued_inspection_pending'
+
+
+def test_context_file_preview_queue_binds_exact_bytes_and_inventory(capsys, monkeypatch, tmp_path):
+    from hashlib import sha256
+    source = tmp_path / 'source.txt'
+    source.write_bytes(b'Spring broke in spring. 17')
+    context = tmp_path / 'context.txt'
+    original = '  Механічна пружина.\r\n'.encode('utf-8')
+    context.write_bytes(original)
+    service = Service()
+    observed = []
+    permit = object()
+    def preview(selected, value, source, target, **kwargs):
+        observed.append(('preview', dict(kwargs)))
+        assert source == 'en' and target == 'uk'
+        return {'estimated_cost': None, 'source_sha256': sha256(value.encode('utf-8')).hexdigest(),
+                'language_catalog_sha256': 'c'*64,
+                **({'background': kwargs['background']} if 'background' in kwargs else {})}
+    service.preview = preview
+    def approve(selected, value, source, target, budget, **kwargs):
+        observed.append(('approve', dict(kwargs)))
+        assert kwargs['background'] == original.decode('utf-8') and budget == 0
+        return permit
+    monkeypatch.setattr(cli, 'translation_approval', approve)
+    def submit(selected, value, source, target, **kwargs):
+        observed.append(('submit', dict(kwargs)))
+        assert kwargs['approval'] is permit
+        assert kwargs['background'] == original.decode('utf-8')
+        assert kwargs['expected_language_catalog_sha256'] == 'c'*64
+        return 'queued-id'
+    service.submit = submit
+    common = ['--profile', 'local', '--input', str(source), '--source', 'en',
+              '--target', 'uk', '--budget-micros', '0']
+    code, legacy = invoke(capsys, service, 'preview', *common)
+    assert code == 0 and legacy['schema'] == 'carr-translation-review/1'
+    assert 'background' not in observed[-1][1] and 'background_sha256' not in legacy
+    args = common + ['--background-file', str(context)]
+    code, reviewed = invoke(capsys, service, 'preview', *args)
+    assert code == 0 and reviewed['schema'] == 'carr-translation-review/2'
+    assert reviewed['background'] == original.decode('utf-8')
+    assert reviewed['background_sha256'] == sha256(original).hexdigest()
+    assert reviewed['review_sha256'] != legacy['review_sha256']
+    approved = ['--approve-profile', 'fp', '--approve-preview', reviewed['review_sha256'], '--approve-transfer']
+    context.write_bytes(b'A season, not a spring.')
+    code, refusal = invoke(capsys, service, 'queue', *args, *approved)
+    assert code == 1 and 'Preview and approve' in refusal['message']
+    assert not any(name in ('approve', 'submit') for name, _ in observed)
+    context.write_bytes(original)
+    code, queued = invoke(capsys, service, 'queue', *args, *approved)
+    assert code == 0 and queued['id'] == 'queued-id'
+    assert [name for name, _ in observed].count('submit') == 1
+    saved = job()
+    saved['background'] = original.decode('utf-8')
+    service.jobs.load = lambda identity: saved
+    code, inspected = invoke(capsys, service, 'inspect', '--job', 'job')
+    assert code == 0 and inspected['background_sha256'] == sha256(original).hexdigest()
+    assert 'background' not in inspected
+    code, read = invoke(capsys, service, 'read', '--job', 'job', '--part', 'background')
+    assert code == 0 and read['value'] == original.decode('utf-8') and not read['quotation_authority']
+    service.jobs.load = lambda identity: job()
+    code, absent = invoke(capsys, service, 'read', '--job', 'job', '--part', 'background')
+    assert code == 1 and 'no explicit background' in absent['message']
+
+
+@pytest.mark.parametrize('raw', [b'', b'x'*2049, b'\xff'])
+def test_context_file_rejects_bad_bytes_before_review(capsys, monkeypatch, tmp_path, raw):
+    source = tmp_path / 'source.txt'
+    source.write_bytes(b'Original.')
+    context = tmp_path / 'context.txt'
+    context.write_bytes(raw)
+    service = Service()
+    service.preview = lambda *a, **k: pytest.fail('invalid background entered review')
+    code, value = invoke(capsys, service, 'preview', '--profile', 'local', '--input', str(source),
+                         '--source', 'en', '--target', 'uk', '--budget-micros', '0',
+                         '--background-file', str(context))
+    assert code == 1 and value['status'] == 'error'
+
+
+def test_context_requires_explicit_local_profile_and_exact_review(capsys, tmp_path):
+    source = tmp_path / 'source.txt'
+    source.write_bytes(b'Original.')
+    context = tmp_path / 'context.txt'
+    context.write_bytes(b'Exact context.')
+    service = Service()
+    remote = profile()
+    remote.local = False
+    service.available_profiles = lambda: [remote]
+    service.preview = lambda *a, **k: pytest.fail('remote background entered review')
+    args = ['--profile', 'local', '--input', str(source), '--source', 'en', '--target', 'uk',
+            '--budget-micros', '0', '--background-file', str(context)]
+    code, value = invoke(capsys, service, 'preview', *args)
+    assert code == 1 and 'approved local translator' in value['message']
+    service.available_profiles = lambda: [profile()]
+    service.preview = lambda *a, **k: {'background': 'different'}
+    code, value = invoke(capsys, service, 'preview', *args)
+    assert code == 1 and 'exact explicit background' in value['message']
