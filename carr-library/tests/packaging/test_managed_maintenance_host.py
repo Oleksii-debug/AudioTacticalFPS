@@ -803,3 +803,35 @@ def test_reviewed_package_rejects_reload(host, reviewed_package):
         module = importlib.import_module('carr_library')
         with pytest.raises(ImportError, match='Unexpected maintenance package import'):
             importlib.reload(module)
+
+
+def test_reviewed_package_imports_actual_maintenance_closure_in_fresh_process():
+    """Import the real source closure; do not install or activate the product."""
+    import subprocess
+
+    code = r'''
+import importlib.util
+from pathlib import Path
+import sys
+wrapper, package = map(lambda value: Path(value).resolve(), sys.argv[1:])
+spec = importlib.util.spec_from_file_location('actual_external_host', wrapper)
+host = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(host)
+inventory = host._inventory(package)
+with host._reviewed_package_imports(package, inventory):
+    from carr_library.security.maintenance import main
+    assert callable(main)
+    assert host._loaded_origins(package, inventory) is None
+    assert host._inventory(package) == inventory
+    assert all(isinstance(module.__spec__.loader, host._ReviewedSourceLoader)
+               for name, module in sys.modules.copy().items()
+               if (name == 'carr_library' or name.startswith('carr_library.'))
+               and getattr(module, '__file__', None) is not None)
+assert not any(name == 'carr_library' or name.startswith('carr_library.') for name in sys.modules)
+'''
+    result = subprocess.run(
+        [sys.executable, '-I', '-B', '-c', code,
+         str(ROOT / 'packaging/windows_installer/managed_update.py'),
+         str(ROOT / 'src/carr_library')],
+        capture_output=True, timeout=120)
+    assert result.returncode == 0, result.stderr.decode('utf-8', errors='replace')
