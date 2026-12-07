@@ -132,3 +132,46 @@ def test_res12_converted_asr_invalid_data_cannot_enter_backup(
         create_backup(app, target)
     assert not target.exists()
     assert ((job / 'job.json').read_bytes(), source.read_bytes()) == before
+
+def test_res12_converted_asr_stop_after_pcm_check(
+        prepared_environment, tmp_path, monkeypatch):
+    from carr_library import transcription_media
+    app, asr, identity, _, media_job, _ = prepared_batch(prepared_environment, tmp_path)
+    shutil.rmtree(media_job)
+    original = transcription_media.verify_retained_pcm
+    stopped = False
+
+    def stop_after(*args, **kwargs):
+        nonlocal stopped
+        original(*args, **kwargs)
+        stopped = True
+
+    monkeypatch.setattr(transcription_media, 'verify_retained_pcm', stop_after)
+    job = asr._job(identity)
+    before = (job / 'job.json').read_bytes()
+    target = tmp_path / 'cancelled-backup'
+    with pytest.raises(InterruptedError):
+        create_backup(app, target, cancelled=lambda: stopped)
+    assert stopped and not target.exists()
+    assert (job / 'job.json').read_bytes() == before
+
+
+def test_res12_converted_asr_same_bytes_replacement_rejected_before_pcm_parse(
+        prepared_environment, tmp_path, monkeypatch):
+    from carr_library import transcription_media
+    _, asr, identity, _, media_job, _ = prepared_batch(prepared_environment, tmp_path)
+    shutil.rmtree(media_job)
+    original = transcription_media.verify_retained_pcm
+    calls = []
+
+    def replace_before(path, receipt, *, expected_identity=None):
+        stage = path.with_suffix('.replacement')
+        stage.write_bytes(path.read_bytes())
+        stage.replace(path)
+        calls.append(expected_identity)
+        return original(path, receipt, expected_identity=expected_identity)
+
+    monkeypatch.setattr(transcription_media, 'verify_retained_pcm', replace_before)
+    with pytest.raises(RuntimeError, match='changed after'):
+        asr.definition(identity)
+    assert len(calls) == 1 and calls[0] is not None
