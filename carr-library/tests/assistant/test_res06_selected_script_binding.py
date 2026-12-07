@@ -67,7 +67,8 @@ def test_legacy_literal_wire_is_not_rewritten():
                                 Scope()).steps[0].arguments == args
 
 
-@pytest.mark.parametrize('source', ['', '   ', 'NUL\x00', '\ud800', '"' * (3 * 1024 * 1024)])
+@pytest.mark.parametrize('source', ['', '   ', 'NUL\x00', '\ud800', '"' * (3 * 1024 * 1024)],
+                         ids=['empty', 'blank', 'nul', 'surrogate', 'oversized-escaped-source'])
 def test_invalid_source_rejected_before_request(source):
     with pytest.raises((ValueError, UnicodeError)):
         local_plan_request('Open draft', selected_script=source)
