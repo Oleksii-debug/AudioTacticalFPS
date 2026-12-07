@@ -339,14 +339,14 @@ def main(argv=None):
                         sources = args.inputs
                     else:
                         previous = service.definition(job_id, cancelled=cancelled)
-                        job = service._job(job_id)
-                        sources = [job / row['path'] for row in previous['inputs']]
+                        sources = None
                     settings = _settings(args, base=None if previous is None else previous['settings'],
                                          model=manifest.settings.get('model'))
                     job_id = service.prepare(sources, manifest.path, settings,
                         title=(args.title if args.title is not None else
                                ('Local transcription' if previous is None else previous['title'])),
-                        expected_manifest_sha256=manifest.manifest_sha256, cancelled=cancelled)
+                        expected_manifest_sha256=manifest.manifest_sha256, cancelled=cancelled,
+                        **({'retained_job_id': job_id} if previous is not None else {}))
                     # Acknowledgement is emitted immediately after durable prepare, before any later read/run.
                     result = dict(status='prepared', id=job_id, executed=False)
                     _write(dict(prepared_job=job_id), stream=sys.stderr)
