@@ -1,0 +1,86 @@
+name: Plan 4 — complete RES-13 source and native menu qualification
+on:
+  push:
+    branches: ['verification/res02-nvda-source-plan4-10318ba']
+permissions:
+  contents: read
+jobs:
+  accessibility:
+    runs-on: windows-2022
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONPATH: '${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned dependencies and exact source only
+        id: dependencies
+        run: |
+          New-Item -ItemType Directory -Force res13-plan4-results | Out-Null
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -cne $env:GITHUB_SHA) { throw 'Wrong checkout.' }
+          $actual | Set-Content res13-plan4-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | Set-Content res13-plan4-results/source-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "from pathlib import Path; import carr_library, importlib.metadata as m; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Every RES-13 UI test module and existing command registry and menu contracts
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          $required = @(Get-ChildItem tests/ui/test_res13_*.py -File | Sort-Object Name | ForEach-Object { 'tests/ui/' + $_.Name })
+          if ($required.Count -lt 82) { throw 'Missing RES-13 inventory.' }
+          $required += @('tests/ui/test_command_registry.py', 'tests/ui/test_keyboard_labels.py', 'tests/ui/test_keyboard_manager.py', 'tests/ui/test_main_menu_language.py', 'tests/ui/test_accessibility_provider_values.py', 'tests/ui/test_search_panel_accessibility.py', 'tests/ui/test_reading_desk_accessibility.py', 'tests/ui/test_reader_keymap_context.py', 'tests/ui/test_reader_command_dispatch.py')
+          $required | Set-Content res13-plan4-results/required-suites.txt
+          python -B scripts/ci_check.py --jobs 1 @required 2>&1 | Tee-Object res13-plan4-results/source-suite.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual bilingual dialogs and native menu keyboard settings
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          $failed = 0
+          python -B scripts/windows_dialog_locale_smoke.py --expected-source-root src --expected-source-commit $env:GITHUB_SHA --output res13-plan4-results/dialog-locale.json 2>&1 | Tee-Object res13-plan4-results/dialog-locale.txt
+          if ($LASTEXITCODE -ne 0) { $failed++ }
+          python -I -B -X utf8 tests/ui/native_keyboard_settings_smoke.py --native --source . 2>&1 | Tee-Object res13-plan4-results/native-keyboard-settings.txt
+          if ($LASTEXITCODE -ne 0) { $failed++ }
+          python -I -B -X utf8 tests/ui/native_reader_keymap_smoke.py --native --source . 2>&1 | Tee-Object res13-plan4-results/native-reader-keymap.txt
+          if ($LASTEXITCODE -ne 0) { $failed++ }
+          if ($failed -ne 0) { throw "$failed native routes did not pass." }
+      - name: Actual Windows modal controls for synchronized reading and Braille table
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          python -B scripts/ci_check.py --jobs 1 tests/ui/probe_native_sync_reader.py tests/ui/probe_native_braille_choice.py tests/ui/probe_native_job_control_modal.py 2>&1 | Tee-Object res13-plan4-results/native-publication.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain all source and native results including failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: plan4-res13-${{ github.sha }}
+          path: carr-library/res13-plan4-results/
+          if-no-files-found: error
+          retention-days: 7
