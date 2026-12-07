@@ -6,7 +6,7 @@ import socket
 from unittest.mock import patch
 from pathlib import Path
 import tempfile
-from threading import Thread
+from threading import Event, Thread
 import unittest
 
 from carr_library.providers import (
@@ -176,7 +176,8 @@ class ContextGatewayTest(unittest.TestCase):
                 service=TranslationService(app.root,profiles=profiles,gateway=gateway)
                 service.refresh_languages(p,approval=language_approval(p))
                 for source,target in [('en','uk'),('uk','en')]:
-                    text='Spring 17.\n\n'+'Mechanical spring. '*80
+                    text=('Spring 17.\n\n'+'Mechanical spring. '*80 if source=='en' else
+                          'Пружина 17.\n\n'+'Механічна пружина. '*80)
                     background='Exact background 42'
                     preview=service.preview(p,text,source,target,background=background)
                     self.assertEqual(preview['background'],background)
@@ -192,7 +193,11 @@ class ContextGatewayTest(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             validate_translation_job(bad)
                     before=len(calls)
-                    self.assertEqual(service.resume(jobid,cancelled=lambda:len(calls)>before)['status'],'paused')
+                    stop = Event()
+                    def accepted(*args):
+                        if len(calls)>before:
+                            stop.set()
+                    self.assertEqual(service.resume(jobid,cancelled=stop.is_set,progress=accepted)['status'],'paused')
                     self.assertEqual(len(calls),before+1)
                     paused=service.jobs.load(jobid)
                     self.assertEqual(paused['background'],background)
