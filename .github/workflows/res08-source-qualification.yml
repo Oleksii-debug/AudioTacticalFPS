@@ -6,6 +6,7 @@ on:
       - 'resonance/res08-qualification-*'
       - 'resonance/res08-studio-resume-*'
       - 'resonance/res08-borrowed-settings-*'
+      - 'resonance/res08-receive-long-*'
 
 permissions:
   contents: read
@@ -84,25 +85,25 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 15
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_cancel_boundaries.py tests/audio/test_res08_cleanup_timeout.py tests/audio/test_res08_close_admission.py tests/audio/test_res08_command_admission.py tests/audio/test_res08_stop_admission.py tests/audio/test_res08_terminal_commands.py tests/audio/test_res08_thread_start_failure.py tests/test_res08_play_admission.py tests/audio/test_res08_starting_observer.py tests/test_res08_worker_frames.py tests/audio/test_bounded_seek.py tests/audio/test_playback.py tests/audio/test_player.py tests/audio/test_res08_repeat_arming.py tests/audio/test_res08_frame_navigation.py tests/audio/test_res08_player_state_commit.py tests/audio/test_playback_configuration.py tests/audio/test_res08_configuration_validation.py tests/audio/test_playback_processing.py tests/audio/test_res08_windows_payload_authority.py tests/audio/test_managed_playback_queue.py tests/audio/test_res08_queue_replace_guard.py tests/ui/test_managed_playback_queue.py tests/audio/test_res08_queue_process_crash.py tests/audio/test_res08_export_stop.py tests/ui/test_res08_deferred_resume.py tests/ui/test_res08_studio_deferred_resume.py tests/ui/test_res08_selected_command.py tests/ui/test_playback_controls.py tests/ui/test_audio_playback_controls.py tests/ui/test_reader_playback_controls.py tests/ui/test_res08_overlay_intent.py tests/ui/test_media_overlay.py tests/ui/test_res08_live_intent.py tests/ui/test_live_reading.py 2>&1 | Tee-Object res08-source-results/strict-player-queue.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_cancel_boundaries.py tests/audio/test_res08_cleanup_timeout.py tests/audio/test_res08_close_admission.py tests/audio/test_res08_command_admission.py tests/audio/test_res08_stop_admission.py tests/audio/test_res08_terminal_commands.py tests/audio/test_res08_thread_start_failure.py tests/test_res08_play_admission.py tests/audio/test_res08_starting_observer.py tests/test_res08_worker_frames.py tests/audio/test_bounded_seek.py tests/audio/test_playback.py tests/audio/test_player.py tests/audio/test_res08_repeat_arming.py tests/audio/test_res08_frame_navigation.py tests/audio/test_res08_player_state_commit.py tests/audio/test_playback_configuration.py tests/audio/test_res08_configuration_validation.py tests/audio/test_playback_processing.py tests/audio/test_res08_windows_payload_authority.py tests/audio/test_managed_playback_queue.py tests/audio/test_res08_queue_replace_guard.py tests/ui/test_managed_playback_queue.py tests/audio/test_res08_queue_process_crash.py tests/audio/test_res08_export_stop.py tests/ui/test_res08_deferred_resume.py tests/ui/test_res08_studio_deferred_resume.py tests/ui/test_res08_selected_command.py tests/ui/test_playback_controls.py tests/ui/test_audio_playback_controls.py tests/ui/test_reader_playback_controls.py tests/ui/test_res08_overlay_intent.py tests/ui/test_media_overlay.py tests/ui/test_res08_live_intent.py tests/ui/test_live_reading.py tests/audio/test_res03_master_playback_preflight.py 2>&1 | Tee-Object res08-source-results/strict-player-queue.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require real stereo stream selection and exact conversion outputs
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 15
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_stereo_stream_identity.py tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py tests/audio/test_res08_aiff_metadata.py tests/audio/test_media_conversion.py tests/audio/test_media_verification_coherence.py tests/audio/test_res08_output_metadata.py tests/audio/test_res08_output_metadata_real.py 2>&1 | Tee-Object res08-source-results/strict-converter.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_stereo_stream_identity.py tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py tests/audio/test_res08_aiff_metadata.py tests/audio/test_media_conversion.py tests/audio/test_media_verification_coherence.py tests/audio/test_res08_output_metadata.py tests/audio/test_res08_output_metadata_real.py tests/audio/test_res08_long_conversion.py 2>&1 | Tee-Object res08-source-results/strict-converter.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require structural media extent and truncated-source contracts
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 10
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_res08_mp3_extent.py tests/audio/test_res08_ogg_extent.py tests/audio/test_res08_flac_crc.py tests/test_res08_ogg_continuation.py 2>&1 | Tee-Object res08-source-results/strict-container-extent.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_aiff_comm_extent.py tests/audio/test_res08_aiff_sound_extent.py tests/audio/test_res08_rf64_unknown_outer.py tests/audio/test_res08_rf64_virtual_extent.py tests/audio/test_res08_riff_unknown_outer.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_res08_mp3_extent.py tests/audio/test_res08_ogg_extent.py tests/audio/test_res08_flac_crc.py tests/test_res08_ogg_continuation.py 2>&1 | Tee-Object res08-source-results/strict-container-extent.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require structural MOV ADTS and ASF input and output boundaries
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 15
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_mov_extent.py tests/audio/test_res08_mov_conversion_boundary.py tests/audio/test_res08_mov_video_extent.py tests/audio/test_res08_adts_extent.py tests/audio/test_res08_adts_conversion_boundary.py tests/audio/test_res08_asf_extent.py tests/audio/test_res08_asf_conversion_boundary.py 2>&1 | Tee-Object res08-source-results/strict-mov-adts-asf.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_mov_extent.py tests/audio/test_res08_mov_conversion_boundary.py tests/audio/test_res08_mov_video_extent.py tests/audio/test_res08_adts_extent.py tests/audio/test_res08_adts_partial_id3.py tests/audio/test_res08_adts_conversion_boundary.py tests/audio/test_res08_asf_extent.py tests/audio/test_res08_asf_conversion_boundary.py 2>&1 | Tee-Object res08-source-results/strict-mov-adts-asf.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require independent MP3 frame counts and exact Vorbis reopening
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -114,7 +115,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 15
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_counter_epochs.py tests/audio/test_playback_device_termination.py tests/audio/test_playback_devices.py tests/audio/test_res08_stream_evidence.py tests/audio/test_vorbis_preflight.py tests/test_res08_read_cancellation.py tests/audio/test_res08_queue_admission.py tests/audio/test_mp3_preset.py tests/audio/test_mp3_preset_entrypoints.py tests/audio/test_res08_legacy_pcm_and_pin.py tests/audio/test_res08_aac_timescale.py 2>&1 | Tee-Object res08-source-results/strict-device-and-admission.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_counter_epochs.py tests/audio/test_playback_device_termination.py tests/audio/test_playback_devices.py tests/audio/test_res08_device_buffers.py tests/audio/test_res08_device_size_receipt.py tests/test_res08_legacy_final_cancel.py tests/audio/test_res08_stream_evidence.py tests/audio/test_vorbis_preflight.py tests/test_res08_read_cancellation.py tests/audio/test_res08_queue_admission.py tests/audio/test_mp3_preset.py tests/audio/test_mp3_preset_entrypoints.py tests/audio/test_res08_legacy_pcm_and_pin.py tests/audio/test_res08_aac_timescale.py 2>&1 | Tee-Object res08-source-results/strict-device-and-admission.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require retained PCM source, immutable selections, portable names and queue activation
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -228,10 +229,18 @@ jobs:
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
           ffmpeg -version > res08-linux-results/ffmpeg-version.txt
           PYTHONPATH="$PWD/src:$PWD" python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve())"
-      - name: Require actual Matroska WebM and AVI truncation boundaries
+      - name: Require actual Matroska WebM AVI and ADTS truncation boundaries
         run: |
           set -euo pipefail
-          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py 2>&1 | tee res08-linux-results/strict-container-extent.txt
+          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_aiff_comm_extent.py tests/audio/test_res08_aiff_sound_extent.py tests/audio/test_res08_rf64_unknown_outer.py tests/audio/test_res08_rf64_virtual_extent.py tests/audio/test_res08_riff_unknown_outer.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_res08_adts_extent.py tests/audio/test_res08_adts_partial_id3.py 2>&1 | tee res08-linux-results/strict-container-extent.txt
+      - name: Require actual MP3 extent and converter publication gates on Linux
+        run: |
+          set -euo pipefail
+          ffmpeg_bin="$(command -v ffmpeg)"
+          probe="$(dirname "$ffmpeg_bin")/ffprobe"
+          test -x "$probe"
+          "$probe" -version > res08-linux-results/ffprobe-version.txt
+          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$ffmpeg_bin" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_mp3_extent.py tests/audio/test_media_conversion.py 2>&1 | tee res08-linux-results/strict-mp3-converter.txt
       - name: Require all real ENOSPC cases in a private 16 MiB mount namespace
         run: |
           set -euo pipefail
@@ -257,7 +266,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py tests/audio/test_res08_starting_observer.py tests/test_res08_worker_frames.py tests/audio/test_bounded_seek.py tests/audio/test_res08_repeat_arming.py tests/audio/test_res08_frame_navigation.py tests/audio/test_res08_player_state_commit.py tests/audio/test_res08_configuration_validation.py tests/ui/test_res08_selected_command.py 2>&1 | tee res08-linux-results/strict-frame-matrix.txt
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py tests/audio/test_res08_starting_observer.py tests/test_res08_worker_frames.py tests/audio/test_bounded_seek.py tests/audio/test_res08_repeat_arming.py tests/audio/test_res08_frame_navigation.py tests/audio/test_res08_player_state_commit.py tests/audio/test_res08_configuration_validation.py tests/ui/test_res08_selected_command.py tests/audio/test_res03_master_playback_preflight.py 2>&1 | tee res08-linux-results/strict-frame-matrix.txt
+      - name: Require received player, prepared PCM, metadata and long media publication
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_player.py tests/audio/test_playback_processing.py tests/audio/test_res08_output_metadata.py tests/audio/test_res08_output_metadata_real.py tests/audio/test_res08_long_conversion.py 2>&1 | tee res08-linux-results/strict-received-long.txt
       - name: Require actual AIFF metadata and PCM reopening on Linux
         if: ${{ !cancelled() }}
         run: |
@@ -268,7 +283,7 @@ jobs:
         timeout-minutes: 12
         run: |
           set -euo pipefail
-          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_counter_epochs.py tests/audio/test_playback_device_termination.py tests/audio/test_playback_devices.py tests/audio/test_res08_stream_evidence.py tests/audio/test_vorbis_preflight.py tests/test_res08_read_cancellation.py tests/audio/test_res08_queue_admission.py tests/audio/test_res08_queue_files.py tests/audio/test_mp3_preset.py tests/audio/test_mp3_preset_entrypoints.py tests/audio/test_res08_legacy_pcm_and_pin.py tests/audio/test_res08_aac_timescale.py tests/audio/test_player.py tests/audio/test_playback_processing.py tests/audio/test_res08_output_metadata.py tests/audio/test_res08_output_metadata_real.py tests/audio/test_media_conversion.py 2>&1 | tee res08-linux-results/strict-device-and-admission.txt
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_counter_epochs.py tests/audio/test_playback_device_termination.py tests/audio/test_playback_devices.py tests/audio/test_res08_device_buffers.py tests/audio/test_res08_device_size_receipt.py tests/test_res08_legacy_final_cancel.py tests/audio/test_res08_stream_evidence.py tests/audio/test_vorbis_preflight.py tests/test_res08_read_cancellation.py tests/audio/test_res08_queue_admission.py tests/audio/test_res08_queue_files.py tests/audio/test_mp3_preset.py tests/audio/test_mp3_preset_entrypoints.py tests/audio/test_res08_legacy_pcm_and_pin.py tests/audio/test_res08_aac_timescale.py 2>&1 | tee res08-linux-results/strict-device-and-admission.txt
       - name: Require POSIX source mutation, immutable selections, portable names and queue activation
         if: ${{ !cancelled() }}
         timeout-minutes: 12
