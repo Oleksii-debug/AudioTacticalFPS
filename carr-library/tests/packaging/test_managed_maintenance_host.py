@@ -509,3 +509,70 @@ def test_wrapper_rejects_changed_helper_after_host_admission(host, tmp_path, mon
     with pytest.raises(RuntimeError, match='changed before execution'):
         host.main(['apply', '--program', 'program', '--data', 'data',
                    '--recovery', 'recovery', '--cache', 'cache'])
+
+
+def _nested_fixture(tmp_path):
+    actual = ROOT / 'packaging/windows_installer/maintenance.py'
+    path = tmp_path / 'maintenance.py'
+    shutil.copyfile(actual, path)
+    names = ('installation_lease.py', 'bundle_verifier.py', 'managed_installation.py')
+    reviewed = b"VALUE = 'reviewed'\nplain = installation_lease = None\n"
+    stale = b"VALUE = 'old-data'\nplain = installation_lease = None\n"
+    assert len(reviewed) == len(stale)
+    paths = {name: tmp_path / name for name in names}
+    paths['maintenance.py'] = path
+    checksums = {name: sha256(reviewed).hexdigest() for name in names}
+    checksums['maintenance.py'] = sha256(path.read_bytes()).hexdigest()
+    return paths, checksums, reviewed, stale
+
+
+@pytest.mark.parametrize('cache_mode', ['absent', 'timestamp', 'unchecked-hash'])
+def test_nested_maintenance_imports_execute_admitted_source(host, tmp_path, cache_mode):
+    import py_compile
+
+    paths, checksums, reviewed, stale = _nested_fixture(tmp_path)
+    for name in ('installation_lease.py', 'bundle_verifier.py', 'managed_installation.py'):
+        path = paths[name]
+        path.write_bytes(stale)
+        stamp = path.stat()
+        if cache_mode != 'absent':
+            mode = (py_compile.PycInvalidationMode.TIMESTAMP if cache_mode == 'timestamp'
+                    else py_compile.PycInvalidationMode.UNCHECKED_HASH)
+            py_compile.compile(str(path), doraise=True, invalidation_mode=mode)
+        path.write_bytes(reviewed)
+        os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+    module = host._load_reviewed_helper(
+        'nested_maintenance_fixture', paths['maintenance.py'], checksums['maintenance.py'],
+        nested_loader=host._nested_loader(paths, checksums))
+    assert [module.lease_module.VALUE, module.verifier.VALUE,
+            module.upgrade_protocol.VALUE] == ['reviewed'] * 3
+
+
+@pytest.mark.parametrize('target', ['installation_lease.py', 'bundle_verifier.py', 'managed_installation.py'])
+def test_nested_maintenance_refuses_changed_helper_before_execution(host, tmp_path, target):
+    paths, checksums, reviewed, _ = _nested_fixture(tmp_path)
+    for name, path in paths.items():
+        if name != 'maintenance.py':
+            path.write_bytes(reviewed)
+    paths[target].write_bytes(b'raise AssertionError("Unadmitted helper executed")\n')
+    with pytest.raises(RuntimeError, match='changed before execution'):
+        host._load_reviewed_helper(
+            'nested_maintenance_fixture', paths['maintenance.py'], checksums['maintenance.py'],
+            nested_loader=host._nested_loader(paths, checksums))
+
+
+@pytest.mark.parametrize('change', ['unknown-name', 'wrong-path', 'missing-digest'])
+def test_nested_maintenance_loader_binds_name_path_and_digest(host, tmp_path, change):
+    paths, checksums, reviewed, _ = _nested_fixture(tmp_path)
+    path = paths['installation_lease.py']
+    path.write_bytes(reviewed)
+    name = 'resonance_installation_lease'
+    if change == 'unknown-name':
+        name = 'unknown_helper'
+    elif change == 'wrong-path':
+        path = paths['bundle_verifier.py']
+        path.write_bytes(reviewed)
+    else:
+        del checksums['installation_lease.py']
+    with pytest.raises(RuntimeError, match='admitted closure'):
+        host._nested_loader(paths, checksums)(name, path)

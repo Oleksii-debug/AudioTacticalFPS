@@ -8,6 +8,7 @@ on:
       - 'carr-library/src/carr_library/security/schema_transition_health.py'
       - 'carr-library/src/carr_library/security/maintenance.py'
       - 'carr-library/packaging/windows_installer/managed_update.py'
+      - 'carr-library/packaging/windows_installer/maintenance.py'
       - 'carr-library/tests/security/test_res14_cli_privacy.py'
       - 'carr-library/tests/security/test_res14_managed_cli_privacy.py'
       - 'carr-library/tests/security/test_schema_transition_health.py'
@@ -111,6 +112,10 @@ jobs:
                      for n in origin_cases) == 4, origin_cases
           assert origin_cases.count('test_reviewed_helper_supports_python_source_encoding') == 1, origin_cases
           assert origin_cases.count('test_wrapper_rejects_changed_helper_after_host_admission') == 1, origin_cases
+          for prefix in ('test_nested_maintenance_imports_execute_admitted_source[',
+                         'test_nested_maintenance_refuses_changed_helper_before_execution[',
+                         'test_nested_maintenance_loader_binds_name_path_and_digest['):
+              assert sum(n.startswith(prefix) for n in origin_cases) == 3, origin_cases
           print(f'Managed maintenance: {len(cases)} passed, 0 failed, 0 skipped.')
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
