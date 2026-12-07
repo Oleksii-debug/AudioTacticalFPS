@@ -45,9 +45,22 @@ def render_completion_text(result, *, language='en'):
     pcm = _mapping(result.get('measurements'))
     lines.extend(measurements(pcm))
     pcm_peak = _number(pcm.get('true_peak_dbfs'))
-    if pcm.get('clipped') is True or (pcm_peak is not None and pcm_peak > 0):
-        lines.append(tr('Warning: PCM master has a clipping or true-peak warning.',
-                        'Увага: PCM-майстер має ознаки кліпінгу або перевищення істинного піка.'))
+    clipped = pcm.get('clipped') is True
+    if clipped:
+        lines.append(tr('Warning: PCM master contains clipped samples.',
+                        'Увага: PCM-майстер містить кліповані семпли.'))
+    if pcm_peak is None:
+        lines.append(tr('Warning: PCM master true peak was not established; measure the PCM master again.',
+                        'Увага: істинний пік PCM-майстра не встановлено; повторно виміряйте PCM-майстер.'))
+    elif pcm_peak > 0:
+        lines.append(tr('Warning: PCM master true peak exceeds 0 dBTP.',
+                        'Увага: істинний пік PCM-майстра перевищує 0 dBTP.'))
+    elif not clipped and pcm_peak > -1:
+        lines.append(tr('Advisory: less than 1 dB of true-peak headroom remains.',
+                        'Рекомендація: запас за істинним піком менший за 1 дБ.'))
+    if clipped or (pcm_peak is not None and pcm_peak > -1):
+        lines.append(tr('For more headroom, lower the mix levels or explicitly select master loudness processing; render again and check the peak.',
+                        'Для більшого запасу зменште рівні міксу або явно виберіть обробку гучності майстра; повторіть рендеринг і перевірте пік.'))
 
     target = _mapping(_mapping(result.get('master_processing')).get('loudness_target'))
     if target:
