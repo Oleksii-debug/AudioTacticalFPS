@@ -126,6 +126,8 @@ def _capture_header(stream, sample_rate, channels):
         if name == b'data':
             if not format_seen:
                 raise AudioError('The monitoring capture has no preceding PCM format.')
+            if size != 0xffffffff and size % (channels * 2):
+                raise AudioError('The monitoring capture declares an incomplete PCM frame.')
             return offset, size
         if size == 0xffffffff:
             return None  # Our writer has not yet finalized this non-data header.
