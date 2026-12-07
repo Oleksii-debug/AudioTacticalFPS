@@ -338,6 +338,8 @@ def test_regular_module_origin_is_bound_to_exact_reviewed_bytes(host, tmp_path, 
     module = ModuleType(name)
     module.__file__ = str(origin)
     module.__spec__ = importlib.util.spec_from_file_location(name, origin)
+    if change == 'root':
+        module.__path__ = list(module.__spec__.submodule_search_locations)
     if change == 'spec-origin':
         module.__spec__.origin = str(other)
     if change == 'spec-name':
@@ -380,3 +382,63 @@ def test_wrong_preloaded_module_is_refused_before_helper_admission(host, tmp_pat
         host.main(['apply', '--program', 'program', '--data', 'data',
                    '--recovery', 'recovery', '--cache', 'cache'])
     assert host._inventory(package) == inventory
+
+
+@pytest.mark.parametrize('kind', ['root', 'nested'])
+@pytest.mark.parametrize('change', ['valid', 'missing', 'foreign', 'extra', 'duplicate',
+                                    'spec-foreign', 'spec-missing', 'alias'])
+def test_regular_package_import_paths_are_bound(host, tmp_path, monkeypatch, kind, change):
+    package = tmp_path / 'carr_library'
+    expected = package if kind == 'root' else package / 'nested'
+    expected.mkdir(parents=True)
+    source = expected / '__init__.py'
+    source.write_bytes(b'pass\n')
+    foreign = tmp_path / 'foreign'
+    foreign.mkdir()
+    name = 'carr_library' if kind == 'root' else 'carr_library.nested'
+    module = importlib.util.module_from_spec(importlib.util.spec_from_file_location(name, source))
+    assert tuple(module.__path__) == (str(expected),)
+    if change == 'missing':
+        del module.__path__
+    elif change == 'foreign':
+        module.__path__ = [str(foreign)]
+    elif change == 'extra':
+        module.__path__ = [str(expected), str(foreign)]
+    elif change == 'duplicate':
+        module.__path__ = [str(expected), str(expected)]
+    elif change == 'spec-foreign':
+        module.__spec__.submodule_search_locations = [str(foreign)]
+    elif change == 'spec-missing':
+        module.__spec__.submodule_search_locations = None
+    elif change == 'alias':
+        module.__path__ = [str(expected / '..' / expected.name)]
+    monkeypatch.setattr(host, 'sys', SimpleNamespace(modules={name: module}))
+    inventory = {source.relative_to(package).as_posix(): sha256(source.read_bytes()).hexdigest()}
+    if change == 'valid':
+        assert host._loaded_origins(package, inventory) is None
+    else:
+        with pytest.raises(RuntimeError, match='unexpected import paths'):
+            host._loaded_origins(package, inventory)
+
+
+@pytest.mark.parametrize('change', ['valid', 'module-path', 'spec-path', 'empty-path'])
+def test_regular_nonpackage_cannot_gain_import_paths(host, tmp_path, monkeypatch, change):
+    package = tmp_path / 'carr_library'
+    package.mkdir()
+    source = package / 'module.py'
+    source.write_bytes(b'pass\n')
+    name = 'carr_library.module'
+    module = importlib.util.module_from_spec(importlib.util.spec_from_file_location(name, source))
+    if change == 'module-path':
+        module.__path__ = [str(package)]
+    elif change == 'spec-path':
+        module.__spec__.submodule_search_locations = [str(package)]
+    elif change == 'empty-path':
+        module.__path__ = []
+    monkeypatch.setattr(host, 'sys', SimpleNamespace(modules={name: module}))
+    inventory = {source.name: sha256(source.read_bytes()).hexdigest()}
+    if change == 'valid':
+        assert host._loaded_origins(package, inventory) is None
+    else:
+        with pytest.raises(RuntimeError, match='unexpected import paths'):
+            host._loaded_origins(package, inventory)
