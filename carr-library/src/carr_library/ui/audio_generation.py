@@ -72,11 +72,15 @@ def show_generation(studio):
         return dialogs.choose(parent, text(title), text(label), tuple(text(choice) for choice in choices))
 
     def choose_file(title, wildcard, style, default=''):
+        if not current():
+            return None
         picker = wx.FileDialog(parent, text(title), wildcard=wildcard, style=style, defaultFile=default)
         try:
-            if picker.ShowModal() != wx.ID_OK or not current():
+            if not current() or picker.ShowModal() != wx.ID_OK or not current():
                 return None
             raw = picker.GetPath()
+            if not current():
+                return None
             filename_component(raw.replace('\\', '/').rsplit('/', 1)[-1])
             return Path(raw)
         finally:
