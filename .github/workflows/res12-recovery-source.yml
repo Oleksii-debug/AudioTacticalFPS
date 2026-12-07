@@ -38,6 +38,8 @@ on:
       - 'carr-library/tests/storage/test_backup_productivity_state.py'
       - 'carr-library/tests/storage/test_backup_reading_state.py'
       - 'carr-library/tests/audio/test_res12_restore_tree_integrity.py'
+      - 'carr-library/tests/audio/test_res12_restore_scan_cleanup.py'
+      - 'carr-library/tests/sync/test_res12_portable_component_graph.py'
       - 'carr-library/tests/audio/test_res12_snapshot_restore_route.py'
   push:
     branches: [resonance/cloud-handoff]
@@ -76,6 +78,8 @@ on:
       - 'carr-library/tests/storage/test_backup_productivity_state.py'
       - 'carr-library/tests/storage/test_backup_reading_state.py'
       - 'carr-library/tests/audio/test_res12_restore_tree_integrity.py'
+      - 'carr-library/tests/audio/test_res12_restore_scan_cleanup.py'
+      - 'carr-library/tests/sync/test_res12_portable_component_graph.py'
       - 'carr-library/tests/audio/test_res12_snapshot_restore_route.py'
   workflow_dispatch:
   workflow_call:
@@ -237,6 +241,8 @@ jobs:
             tests/storage/test_res12_final_pending_recheck.py \
             tests/storage/test_res12_restore_final_stop.py \
             tests/audio/test_res12_restore_tree_integrity.py \
+            tests/audio/test_res12_restore_scan_cleanup.py \
+            tests/sync/test_res12_portable_component_graph.py \
             tests/audio/test_res12_snapshot_restore_route.py \
             2>&1 | tee res12-source-results/restoration.txt
       - name: Require complete derived state, voices and historical recovery without skips
@@ -311,12 +317,17 @@ jobs:
       - if: inputs.complete_plan && steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
         name: Native incremental backup and separate-root restoration
         run: python -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit "$RES12_TESTED_SHA" --output res12-source-results/incremental.json
-      - name: Native Windows portable plain and encrypted snapshot publication and restore
+      - name: Native Windows plain snapshot publication and restore
         if: inputs.complete_plan && steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
         timeout-minutes: 5
         run: |
           set -euo pipefail
           python -B tests/ui/probe_portable_sync_native.py --native --source "$PWD" 2>&1 | tee res12-source-results/portable-native.txt
+      - name: Native Windows encrypted snapshot publication and restore
+        if: inputs.complete_plan && steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
           python -B tests/ui/probe_portable_sync_native.py --native --source "$PWD" --encrypted 2>&1 | tee res12-source-results/protected-native.txt
       - if: inputs.complete_plan && steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Linux'
         name: Prepare local Linux OCR

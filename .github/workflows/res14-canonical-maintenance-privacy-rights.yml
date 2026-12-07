@@ -1,0 +1,225 @@
+name: RES-14 canonical setup and maintenance source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res14-canonical-maintenance-privacy-rights.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event.pull_request.head.ref == 'res14/qualify-canonical-regressions-20261207'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 230885ddbbe146282eaa0d341b7a9694c1be333c
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact source and acquire test dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res14-cli-results
+          test "$(git rev-parse HEAD)" = "230885ddbbe146282eaa0d341b7a9694c1be333c"
+          git rev-parse HEAD | tee res14-cli-results/tested-commit.txt
+          test "$(git rev-parse HEAD^{tree})" = "1f40cc3fa8f0d5655da12950afea0653005c8d87"
+          git rev-parse HEAD^{tree} | tee res14-cli-results/tested-tree.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *project['dependencies'],
+                                 *[s for s in project['optional-dependencies']['test'] if s.startswith('pytest==')]])
+          PY
+          python - <<'PY'
+          from importlib.util import find_spec
+          assert find_spec('bs4') is None, 'Minimal host must not contain optional HTML dependency'
+          PY
+          python -m pytest --noconftest -ra -q tests/packaging/test_managed_maintenance_host.py::test_reviewed_package_imports_actual_maintenance_closure_in_fresh_process --junitxml=res14-cli-results/minimal-closure.xml 2>&1 | tee res14-cli-results/minimal-closure.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-cli-results/minimal-closure.xml').getroot().iter('testcase'))
+          assert len(cases) == 1 and not any(cases[0].find(tag) is not None for tag in ('failure', 'error', 'skipped'))
+          print('Minimal real reviewed closure: 1 passed, 0 failed, 0 skipped; bs4 absent.')
+          PY
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *project['optional-dependencies']['test']])
+          for spec in project['optional-dependencies']['trusted-client']:
+              name, version = spec.split('==')
+              assert m.version(name) == version
+          try:
+              m.distribution(project['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source-only gate must not install the application.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res14-cli-results/dependencies.json
+      - name: Run every new privacy regression
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/packaging/test_res14_standalone_cli_privacy.py tests/security/test_res14_cli_privacy.py tests/security/test_res14_managed_cli_privacy.py tests/security/test_schema_transition_health.py::test_cli_failure_does_not_disclose_private_error_or_notes tests/security/test_schema_transition_health.py::test_cli_success_preserves_machine_readable_receipt --junitxml=res14-cli-results/privacy.xml 2>&1 | tee res14-cli-results/privacy.txt
+          python - <<'PY'
+          from collections import Counter
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-cli-results/privacy.xml').getroot().iter('testcase'))
+          counts = Counter(case.get('classname', '').split('.')[-1] for case in cases)
+          required = {'test_res14_cli_privacy': 18, 'test_res14_managed_cli_privacy': 17,
+                      'test_schema_transition_health': 7, 'test_res14_standalone_cli_privacy': 23}
+          assert set(counts) == set(required) and all(counts[k] >= n for k, n in required.items()), counts
+          assert len({(c.get('classname'), c.get('name')) for c in cases}) == len(cases)
+          assert not any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped'))
+          print(f'Privacy: {len(cases)} passed, 0 failed, 0 skipped.')
+          PY
+      - name: Existing public managed maintenance contracts
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/security/test_managed_maintenance_entry.py tests/packaging/test_managed_maintenance_host.py --junitxml=res14-cli-results/maintenance.xml 2>&1 | tee res14-cli-results/maintenance.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-cli-results/maintenance.xml').getroot().iter('testcase'))
+          assert cases and not any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped'))
+          origin_cases = [c.get('name', '') for c in cases
+                          if c.get('classname', '').split('.')[-1] == 'test_managed_maintenance_host']
+          assert sum(n.startswith('test_regular_module_origin_is_bound_to_exact_reviewed_bytes[')
+                     for n in origin_cases) == 8, origin_cases
+          assert origin_cases.count('test_wrong_preloaded_module_is_refused_before_helper_admission') == 1, origin_cases
+          assert sum(n.startswith('test_regular_package_import_paths_are_bound[')
+                     for n in origin_cases) == 16, origin_cases
+          assert sum(n.startswith('test_regular_nonpackage_cannot_gain_import_paths[')
+                     for n in origin_cases) == 4, origin_cases
+          assert sum(n.startswith('test_reviewed_helper_executes_admitted_source_not_bytecode[')
+                     for n in origin_cases) == 3, origin_cases
+          assert sum(n.startswith('test_reviewed_helper_rejects_unadmitted_bytes_before_execution[')
+                     for n in origin_cases) == 4, origin_cases
+          assert origin_cases.count('test_reviewed_helper_supports_python_source_encoding') == 1, origin_cases
+          assert origin_cases.count('test_wrapper_rejects_changed_helper_after_host_admission') == 1, origin_cases
+          for prefix in ('test_nested_maintenance_imports_execute_admitted_source[',
+                         'test_nested_maintenance_refuses_changed_helper_before_execution[',
+                         'test_nested_maintenance_loader_binds_name_path_and_digest['):
+              assert sum(n.startswith(prefix) for n in origin_cases) == 3, origin_cases
+          for prefix, count in (('test_reviewed_process_closure_ignores_cache[', 3),
+                                ('test_reviewed_process_closure_refuses_changed_bytes[', 3),
+                                ('test_reviewed_process_closure_binds_inventory[', 3),
+                                ('test_reviewed_process_closure_rejects_preloaded_registry[', 2),
+                                ('test_reviewed_process_closure_rejects_registry_change[', 2)):
+              assert sum(n.startswith(prefix) for n in origin_cases) == count, origin_cases
+          for prefix, count in (('test_installed_package_executes_admitted_source[', 3),
+                                ('test_installed_package_refuses_changed_source[', 3),
+                                ('test_uninventoried_application_import_never_falls_back[', 2),
+                                ('test_reviewed_package_rejects_preloaded_modules[', 2)):
+              assert sum(n.startswith(prefix) for n in origin_cases) == count, origin_cases
+          for name in ('test_reviewed_package_rejects_redirected_parent',
+                       'test_reviewed_package_rejects_ambiguous_inventory',
+                       'test_reviewed_package_rejects_reload',
+                       'test_reviewed_package_imports_actual_maintenance_closure_in_fresh_process'):
+              assert origin_cases.count(name) == 1, origin_cases
+          for prefix, count in (('test_bootstrap_host_requires_exact_packaged_projection[', 6),
+                                ('test_bootstrap_imports_only_reviewed_bytes[', 3),
+                                ('test_bootstrap_imports_reject_changed_bytes[', 3),
+                                ('test_bootstrap_imports_reject_unlisted_modules[', 2),
+                                ('test_bootstrap_imports_reject_preloaded_modules[', 2)):
+              assert sum(n.startswith(prefix) for n in origin_cases) == count, origin_cases
+          for name in ('test_bootstrap_projection_matches_declared_package_layout',
+                       'test_bootstrap_imports_reject_redirected_parent'):
+              assert origin_cases.count(name) == 1, origin_cases
+          print(f'Managed maintenance: {len(cases)} passed, 0 failed, 0 skipped.')
+          PY
+      - name: Full standard setup source regression
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/packaging/test_standard_installer.py --junitxml=res14-cli-results/standard.xml 2>&1 | tee res14-cli-results/standard.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-cli-results/standard.xml').getroot().iter('testcase'))
+          names = [c.get('name', '') for c in cases]
+          assert len(cases) == 113 and len(set(names)) == len(names), len(cases)
+          assert not any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped'))
+          assert sum(n.startswith('test_operation_failure_emits_only_fixed_diagnostic[') for n in names) == 11
+          assert sum(n.startswith('test_control_flow_is_not_swallowed[') for n in names) == 2
+          for name in ('test_success_keeps_stdout_and_exit_code', 'test_setup_cli_passes_explicit_argument_vector'):
+              assert names.count(name) == 1
+          print(f'Standard setup: {len(cases)} passed, 0 failed, 0 skipped.')
+          PY
+      - name: Canonical standalone maintenance and trust contracts
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/packaging/test_res14_maintenance_admission.py tests/security/test_maintenance_ownership.py tests/security/test_res14_real_tuf_roles.py tests/security/test_res14_populated_update_recovery.py --junitxml=res14-cli-results/canonical.xml 2>&1 | tee res14-cli-results/canonical.txt
+          python - <<'PY'
+          from collections import Counter
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-cli-results/canonical.xml').getroot().iter('testcase'))
+          counts = Counter(case.get('classname', '').split('.')[-1] for case in cases)
+          required = {'test_res14_maintenance_admission', 'test_maintenance_ownership',
+                      'test_res14_real_tuf_roles', 'test_res14_populated_update_recovery'}
+          assert set(counts) == required and all(counts[k] > 0 for k in required), counts
+          assert len({(c.get('classname'), c.get('name')) for c in cases}) == len(cases)
+          assert not any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped'))
+          print(f'Canonical contracts: {len(cases)} passed, 0 failed, 0 skipped.')
+          PY
+      - name: Selected dependency inventories, license evidence and transfer admission
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pytest --collect-only -q tests/packaging/test_res14_sbom_authority.py tests/packaging/test_res14_sbom_validation.py tests/packaging/test_res14_sbom_hash_text_integrity.py tests/packaging/test_res14_pdfium_sbom_identity.py tests/packaging/test_res14_wheel_license_evidence.py tests/packaging/test_res14_notice_version_binding.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_res14_update_metadata_admission.py tests/packaging/test_res14_update_target_admission.py tests/packaging/test_res14_delivery_shared_admission.py tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests > res14-cli-results/rights-collection.txt
+          python -m pytest -ra -q tests/packaging/test_res14_sbom_authority.py tests/packaging/test_res14_sbom_validation.py tests/packaging/test_res14_sbom_hash_text_integrity.py tests/packaging/test_res14_pdfium_sbom_identity.py tests/packaging/test_res14_wheel_license_evidence.py tests/packaging/test_res14_notice_version_binding.py tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_res14_update_metadata_admission.py tests/packaging/test_res14_update_target_admission.py tests/packaging/test_res14_delivery_shared_admission.py tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests --junitxml=res14-cli-results/rights.xml 2>&1 | tee res14-cli-results/rights.txt
+          python - <<'PY'
+          from collections import Counter
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          required = set(["test_res14_sbom_authority","test_res14_sbom_validation","test_res14_sbom_hash_text_integrity","test_res14_pdfium_sbom_identity","test_res14_wheel_license_evidence","test_res14_notice_version_binding","test_res14_runtime_transfer_rights","test_res14_update_metadata_admission","test_res14_update_target_admission","test_res14_delivery_shared_admission","test_windows_bundle"])
+          collected = [line for line in Path('res14-cli-results/rights-collection.txt').read_text(encoding='utf-8').splitlines() if line.startswith('tests/') and '::' in line]
+          cases = list(ET.parse('res14-cli-results/rights.xml').getroot().iter('testcase'))
+          counts = Counter()
+          for case in cases:
+              found = required.intersection(case.get('classname', '').split('.'))
+              assert len(found) == 1, case.attrib
+              counts.update(found)
+          assert set(counts) == required and all(counts[k] > 0 for k in required), counts
+          assert len(collected) == len(set(collected)) == len(cases), (len(collected), len(cases))
+          assert len({(c.get('classname'), c.get('name')) for c in cases}) == len(cases)
+          assert not any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped'))
+          print(f'Inventory and transfer contracts: {len(cases)} passed, 0 failed, 0 skipped.')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-canonical-combined-${{ matrix.os }}-230885ddbbe146282eaa0d341b7a9694c1be333c
+          path: carr-library/res14-cli-results/
+          if-no-files-found: error
+          retention-days: 7

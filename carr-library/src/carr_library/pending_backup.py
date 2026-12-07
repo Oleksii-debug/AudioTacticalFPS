@@ -1199,7 +1199,7 @@ def _component_inventory(source, *, cancelled=lambda: False, restored_paths=None
     while pending:
         _check(cancelled)
         directory = pending.pop()
-        with os.scandir(directory) as children:
+        with _close_stage_resource(os.scandir(directory), label='Pending component inventory') as children:
             for entry in children:
                 _check(cancelled)
                 count += 1

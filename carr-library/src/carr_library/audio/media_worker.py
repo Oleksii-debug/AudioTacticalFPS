@@ -388,6 +388,54 @@ def _check_rf64_wave_data_extent(stream, end, ds64_size, data_size, *, cancelled
     raise AudioError('Local audio worker failed: too many WAVE chunks before audio data.')
 
 
+def _check_aiff_sound_extent(stream, end, form_type, *, cancelled):
+    """Receive the AIFF portion of #652/#664 without replacing WAVE guards.
+
+    Finite SSND extent is independent of FORM length and decoder duration.
+    For linear PCM, also retain the COMM frame count and SSND offset contract.
+    Unknown streaming sizes and compressed AIFC frame geometry stay unqualified.
+    Read only chunk headers and the bounded COMM/SSND prefixes.
+    """
+    stream.seek(12)
+    pcm_bytes = None
+    common_size = 22 if form_type == b'AIFC' else 18
+    for _ in range(1024):
+        check(cancelled)
+        if end - stream.tell() < 8:
+            return
+        chunk = stream.read(8)
+        if len(chunk) != 8:
+            return
+        name, size = chunk[:4], int.from_bytes(chunk[4:], 'big')
+        if name == b'SSND' and size in (0, 0xffffffff):
+            return
+        payload_end = stream.tell() + size
+        if payload_end > end:
+            raise AudioError('Local audio worker failed: declared media audio chunk is truncated.')
+        if name == b'COMM' and size >= common_size:
+            common = stream.read(common_size)
+            if (len(common) == common_size and (form_type == b'AIFF'
+                    or common[18:22] in (b'NONE', b'sowt'))):
+                channels = int.from_bytes(common[:2], 'big')
+                frames = int.from_bytes(common[2:6], 'big')
+                bits = int.from_bytes(common[6:8], 'big')
+                if channels and frames and 1 <= bits <= 32:
+                    pcm_bytes = channels * frames * ((bits + 7) // 8)
+        if name == b'SSND':
+            sound_header = stream.read(8) if size >= 8 else b''
+            if len(sound_header) != 8:
+                raise AudioError('Local audio worker failed: incomplete AIFF sound header.')
+            offset = int.from_bytes(sound_header[:4], 'big')
+            if offset > size - 8:
+                raise AudioError('Local audio worker failed: invalid AIFF sound offset.')
+            if pcm_bytes is not None and pcm_bytes > size - 8 - offset:
+                raise AudioError('Local audio worker failed: AIFF PCM payload is shorter than its declared frame count.')
+            check(cancelled)
+            return
+        stream.seek(payload_end + (size & 1))
+    raise AudioError('Local audio worker failed: too many AIFF chunks before audio data.')
+
+
 def check_declared_extent(stream, container, *, cancelled=lambda: False):
     """Reject truncated declared RIFF/RF64/AVI/AIFF/ASF; return native FLAC extent.
 
@@ -458,6 +506,10 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
             _check_rf64_wave_data_extent(stream, total if declared is None else declared + 8,
                 int.from_bytes(head[16:20], 'little'), rf64_data_size,
                 cancelled=cancelled)
+        if (container == 'aiff' and head[:4] == b'FORM'
+                and head[8:12] in (b'AIFF', b'AIFC')):
+            _check_aiff_sound_extent(stream, total if declared is None else declared + 8,
+                head[8:12], cancelled=cancelled)
     finally:
         stream.seek(position)
 
@@ -922,7 +974,7 @@ def check_asf_extent(stream, *, cancelled):
     """Check finalized ASF extents without interpreting compressed timestamps.
 
     File Properties and the Data Object repeat the packet count. For fixed
-    packet sizes they also supply an independent lower bound on payload bytes.
+    packet sizes they also supply an exact independent payload byte count.
     Broadcast metadata is explicitly provisional; it cannot establish a
     complete recording. Seek across header objects, never read audio packets.
     """
@@ -983,7 +1035,9 @@ def check_asf_extent(stream, *, cancelled):
                 or (file_size and end + data_size > file_size)
                 or packets != data_packets):
             fail()
-        if minimum and maximum == minimum and packets * minimum > data_size - 50:
+        if minimum and maximum and minimum > maximum:
+            fail()
+        if minimum and maximum == minimum and packets * minimum != data_size - 50:
             fail()
         check(cancelled)
     finally:

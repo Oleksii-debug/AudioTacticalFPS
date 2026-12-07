@@ -66,7 +66,7 @@ def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revi
     if engine=='musicgen':
         assert state['settings']['musicgen_float_peak_revision'] == music.MUSICGEN_FLOAT_PEAK_REVISION
         legacy = json.loads(original)
-        del legacy['settings']['musicgen_float_peak_revision']
+        legacy['settings']['musicgen_float_peak_revision'] = 1  # Former integer fallback was accepted.
         legacy['settings_sha256'] = settings_hash(legacy['settings'])
         state_path.write_text(json.dumps(legacy), encoding='utf-8')
         old_bytes = state_path.read_bytes()
@@ -196,10 +196,7 @@ def test_res05_neural_resume_credit_verified_prefix(tmp_path, monkeypatch, engin
         # not just after the locked renderer starts.
         key = ('acestep_float_peak_revision' if engine == 'ace-step'
                else 'musicgen_float_peak_revision')
-        if engine == 'ace-step':
-            state['settings'][key] = 1  # Reject old guarded-float-only identity too.
-        else:
-            del state['settings'][key]
+        state['settings'][key] = 1  # Reject earlier integer-fallback identities for both engines.
         state['settings_sha256'] = settings_hash(state['settings'])
     state_path.write_text(json.dumps(state), encoding='utf-8')
     admission = dict(options)

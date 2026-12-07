@@ -144,10 +144,11 @@ def _records(workspace_id, topic_id, rows):
 
 
 def _citation(row):
+    author = row.author if has_visible_label_base(row.author) else 'Unknown author'
+    title = row.title if has_visible_label_base(row.title) else 'Unknown title'
+    volume = row.volume if has_visible_label_base(row.volume) else 'unknown'
     edition = row.edition if has_visible_label_base(row.edition) else 'unknown'
-    return (f"{row.author or 'Unknown author'}, {row.title or 'Unknown title'}, "
-            f"edition {edition}, volume {row.volume or 'unknown'}, "
-            f"{_locator(row)}")
+    return f'{author}, {title}, edition {edition}, volume {volume}, {_locator(row)}'
 
 
 def _encoded(value):

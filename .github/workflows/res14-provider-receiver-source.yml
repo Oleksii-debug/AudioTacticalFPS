@@ -6,6 +6,10 @@ on:
       - '.github/workflows/res14-provider-receiver-source.yml'
       - 'carr-library/src/carr_library/providers.py'
       - 'carr-library/tests/e2e/test_provider*.py'
+      - 'carr-library/src/carr_library/ui/api_connections.py'
+      - 'carr-library/src/carr_library/ui/api_connection_labels.py'
+      - 'carr-library/tests/ui/test_api_connections*.py'
+      - 'carr-library/tests/storage/test_res12_real_complete_graph.py'
       - 'carr-library/tests/e2e/test_res14_*.py'
       - 'carr-library/tests/e2e/test_google_translation*.py'
       - 'carr-library/tests/assistant/test_res06_local*.py'
@@ -101,6 +105,8 @@ jobs:
             tests/e2e/test_res14_profile_admission.py \
             tests/e2e/test_res14_profile_publication.py \
             tests/e2e/test_res14_provider_composition.py \
+            tests/ui/test_api_connections.py \
+            tests/ui/test_api_connections_locale.py \
             tests/assistant/test_res06_local_envelope_budget.py \
             2>&1 | tee res14-provider-results/provider.txt
       - name: Explicit numeric loopback only

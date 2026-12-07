@@ -17,7 +17,7 @@ from .models import canonical, local_path
 from .state import now, read_json, regular
 from .translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, LOCAL_SCHEMA, MAX_CACHE_BYTES,
-    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, HYMT_CONTEXT_SCHEMA, profile_splitter, job_splitter,
+    QWEN_SCHEMA, QWEN_CACHE_SCHEMA, HYMT_NEW_CONTEXT_SCHEMA, HYMT_CONTEXT_SCHEMAS, profile_splitter, job_splitter,
     MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job,
     allocations, approval_from_dict, rendered_translation, split_text, text_hash, validate_language_cache,
     translation_chunk_boundaries)
@@ -59,7 +59,7 @@ def translation_approval(profile, value, source, target, budget_micros, *, gloss
         raise ValueError('The local translator uses zero remote reservation; enter a zero budget.')
     structure = _local_structure(profile, value, structure)
     parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(
-            profile.provider, schema=HYMT_CONTEXT_SCHEMA if background is not None else None))
+            profile.provider, schema=HYMT_NEW_CONTEXT_SCHEMA if background is not None else None))
     context = {'background': background} if background is not None else {}
     hashes = tuple(translation_request(profile, part, source, target, glossary=glossary, **context).fingerprint(profile)
                    for part, remote in zip(parts, mask) if remote)
@@ -180,7 +180,7 @@ class TranslationService:
         self._current_profile(profile)
         structure = _local_structure(profile, value, structure)
         parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(
-            profile.provider, schema=HYMT_CONTEXT_SCHEMA if background is not None else None))
+            profile.provider, schema=HYMT_NEW_CONTEXT_SCHEMA if background is not None else None))
         billable = sum(len(part) for part, remote in zip(parts, mask) if remote)
         context = {'background': background} if background is not None else {}
         # Preview must admit the same exact inventory as approval, not just its prefix.
@@ -242,9 +242,9 @@ class TranslationService:
         if not isinstance(approval, JobApproval):
             raise PermissionError('Review a fresh exact translation approval.')
         parts, mask = parts_and_mask(value, structure, splitter=profile_splitter(
-            profile.provider, schema=HYMT_CONTEXT_SCHEMA if background is not None else None))
+            profile.provider, schema=HYMT_NEW_CONTEXT_SCHEMA if background is not None else None))
         stamp = now()
-        schema = (HYMT_CONTEXT_SCHEMA if background is not None else
+        schema = (HYMT_NEW_CONTEXT_SCHEMA if background is not None else
                   QWEN_SCHEMA if profile.provider == QWEN_TRANSLATION_PROVIDER else
                   LOCAL_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
                   STRUCTURED_SCHEMA if structure is not None else
@@ -256,9 +256,9 @@ class TranslationService:
             'language_catalog_sha256': preview['language_catalog_sha256'],
             'approval': _json_value(asdict(approval)), 'allocations': allocations(parts, approval.budget_micros, mask=mask),
             'receipts': [], 'pending': None}
-        if schema == HYMT_CONTEXT_SCHEMA:
+        if schema in HYMT_CONTEXT_SCHEMAS:
             job['background'] = background
-        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, HYMT_CONTEXT_SCHEMA):
+        if schema in (ADVANCED_SCHEMA, STRUCTURED_SCHEMA, LOCAL_SCHEMA, QWEN_SCHEMA, *HYMT_CONTEXT_SCHEMAS):
             job['glossary'] = glossary
         if structure is not None:
             job['structure'] = structure
@@ -372,7 +372,7 @@ class TranslationService:
             if job['status'] == 'complete':
                 return self._summary(job)
             profile = self._binding(job)
-            context = {'background': job['background']} if job['schema'] == HYMT_CONTEXT_SCHEMA else {}
+            context = {'background': job['background']} if job['schema'] in HYMT_CONTEXT_SCHEMAS else {}
             operations = self._operations(job)
             self._check_receipts(job, operations)
             if job['pending'] is not None:
@@ -563,7 +563,7 @@ class TranslationService:
                         if job['profile']['provider'] == QWEN_TRANSLATION_PROVIDER else
                         'LibreTranslate selected loopback origin; credentials forbidden'),
                     billed_cost='zero remote reservation; runtime operating costs not measured')
-            if job['schema'] == HYMT_CONTEXT_SCHEMA:
+            if job['schema'] in HYMT_CONTEXT_SCHEMAS:
                 # The exact background remains in the local checkpoint; export
                 # records its identity without exposing it as a new document.
                 report.update(schema='carr-translation-export/5',

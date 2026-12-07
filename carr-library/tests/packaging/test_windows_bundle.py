@@ -89,6 +89,7 @@ class WindowsBundleTests(unittest.TestCase):
             "CheckInstallation.cmd", "Install.cmd", "ResearchLibrary.cmd",
             "Setup.cmd", "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd",
             "SetupLocalModel.cmd", "StartLocalModel.cmd",
+            "SetupLocalTranslator.cmd", "StartLocalTranslator.cmd",
         }
         packaging = ROOT / "packaging"
         self.assertEqual({path.name for path in packaging.glob("*.cmd")}, names)

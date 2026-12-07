@@ -120,6 +120,18 @@ def inert_host(host, tmp_path, monkeypatch):
     (here / 'managed_update.py').write_bytes(b'pass # inert wrapper identity\n')
     (project / 'packaging/install_windows.py').write_bytes(b'pass # inert verifier\n')
     shutil.copytree(source, installed)
+    bootstrap_source = project / 'bootstrap'
+    for name in ('__init__.py', 'vendor/__init__.py',
+                 'vendor/cairn_extractors/__init__.py',
+                 'vendor/cairn_extractors/html_extractor.py',
+                 'vendor/cairn_extractors/LICENSE'):
+        path = bootstrap_source / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'pass\n')
+    shutil.copytree(bootstrap_source, installed.parent / 'bootstrap')
+    (bootstrap_source / 'semantic_compat').mkdir()
+    (bootstrap_source / 'semantic_compat/probe.py').write_bytes(b'pass\n')
+    (bootstrap_source / 'requirements-external.txt').write_bytes(b'# source only\n')
     owners = tuple(tmp_path / name for name in ('program', 'research', 'recovery'))
     for path in owners:
         path.mkdir()
@@ -143,6 +155,7 @@ def test_host_requires_complete_installed_package_equality_before_loading_helper
     selected, helpers, before = host._host(owners)
     assert selected == installed.resolve()
     assert before['package'] == host._inventory(source) == host._inventory(installed)
+    assert before['bootstrap'] == host._inventory(installed.parent / 'bootstrap')
     assert set(helpers) == {'maintenance.py', 'installation_lease.py', 'bundle_verifier.py',
                            'managed_installation.py', 'windows_job.py', 'cleanup.py', 'capture_types.py'}
     (installed / 'notice.txt').write_bytes(b'Replaced notice.\n')
@@ -501,7 +514,8 @@ def test_reviewed_helper_supports_python_source_encoding(host, tmp_path):
 def test_wrapper_rejects_changed_helper_after_host_admission(host, tmp_path, monkeypatch):
     path = tmp_path / 'maintenance.py'
     path.write_bytes(b'raise AssertionError("Unexpected execution")\n')
-    before = {'package': {}, 'helpers': {'maintenance.py': sha256(b'pass\n').hexdigest()}}
+    before = {'package': {}, 'bootstrap': {},
+              'helpers': {'maintenance.py': sha256(b'pass\n').hexdigest()}}
     monkeypatch.setattr(host, 'sys', SimpleNamespace(flags=SimpleNamespace(isolated=True), modules={}, meta_path=[]))
     monkeypatch.setattr(host, 'os', SimpleNamespace(**{**vars(os), 'name': 'nt'}))
     monkeypatch.setattr(host, '_owner', lambda value, **kw: Path(value))
@@ -814,24 +828,38 @@ import importlib.util
 from pathlib import Path
 import sys
 wrapper, package = map(lambda value: Path(value).resolve(), sys.argv[1:])
-# The source-only gate deliberately does not install the application. The
-# separately packaged bootstrap vendor tree must therefore be selected
-# explicitly, just as pytest's declared source pythonpath selects it.
-sys.path.insert(0, str(package.parent.parent))
+# Source-only qualification: the guarded finder, not an ordinary sys.path
+# import, must resolve the separately packaged reviewed bootstrap tree.
+bootstrap = package.parent.parent / 'bootstrap'
 spec = importlib.util.spec_from_file_location('actual_external_host', wrapper)
 host = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(host)
 inventory = host._inventory(package)
-with host._reviewed_package_imports(package, inventory):
+bootstrap_inventory = host._bootstrap_source_inventory(bootstrap)
+with host._reviewed_package_imports(package, inventory,
+                                   bootstrap=(bootstrap, bootstrap_inventory)):
     from carr_library.security.maintenance import main
     assert callable(main)
+    # Exercise the actual vendor package and its relative import from base.
+    # HTML extraction is optional and imports bs4; requiring that unrelated
+    # dependency in the core maintenance host falsely rejects minimal hosts.
+    from bootstrap.vendor.cairn_extractors import txt_extractor, base
+    extractor = txt_extractor.TxtExtractor()
+    assert isinstance(extractor, base.BaseExtractor)
+    assert '.txt' in extractor.supported_extensions
+    assert txt_extractor.__name__ == 'bootstrap.vendor.cairn_extractors.txt_extractor'
+    assert base.__name__ == 'bootstrap.vendor.cairn_extractors.base'
     assert host._loaded_origins(package, inventory) is None
+    assert host._loaded_origins(bootstrap, bootstrap_inventory, root_name='bootstrap') is None
     assert host._inventory(package) == inventory
+    assert host._bootstrap_source_inventory(bootstrap) == bootstrap_inventory
     assert all(isinstance(module.__spec__.loader, host._ReviewedSourceLoader)
                for name, module in sys.modules.copy().items()
-               if (name == 'carr_library' or name.startswith('carr_library.'))
+               if (name in ('carr_library', 'bootstrap') or
+                   name.startswith(('carr_library.', 'bootstrap.')))
                and getattr(module, '__file__', None) is not None)
-assert not any(name == 'carr_library' or name.startswith('carr_library.') for name in sys.modules)
+assert not any(name in ('carr_library', 'bootstrap') or
+               name.startswith(('carr_library.', 'bootstrap.')) for name in sys.modules)
 '''
     result = subprocess.run(
         [sys.executable, '-I', '-B', '-c', code,
@@ -839,3 +867,139 @@ assert not any(name == 'carr_library' or name.startswith('carr_library.') for na
          str(ROOT / 'src/carr_library')],
         capture_output=True, timeout=120)
     assert result.returncode == 0, result.stderr.decode('utf-8', errors='replace')
+
+
+@pytest.mark.parametrize('change', ['missing', 'changed', 'extra', 'source-only',
+                                    'missing-root', 'missing-nested-root'])
+def test_bootstrap_host_requires_exact_packaged_projection(inert_host, change):
+    host, source, installed, here, owners = inert_host
+    root = installed.parent / 'bootstrap'
+    if change == 'missing':
+        (root / 'vendor/cairn_extractors/LICENSE').unlink()
+    elif change == 'changed':
+        (root / 'vendor/cairn_extractors/html_extractor.py').write_bytes(b'raise AssertionError()\n')
+    elif change == 'extra':
+        (root / 'extra.py').write_bytes(b'pass\n')
+    elif change == 'source-only':
+        shutil.copytree(host.PROJECT / 'bootstrap/semantic_compat', root / 'semantic_compat')
+    elif change == 'missing-root':
+        shutil.rmtree(root)
+    else:
+        (root / 'vendor/__init__.py').unlink()
+    with pytest.raises((RuntimeError, FileNotFoundError)):
+        host._host(owners)
+
+
+def test_bootstrap_projection_matches_declared_package_layout(host):
+    import tomllib
+    config = tomllib.loads((ROOT / 'pyproject.toml').read_text(encoding='utf-8'))
+    setuptools = config['tool']['setuptools']
+    packages = {name for name in setuptools['packages']
+                if name == 'bootstrap' or name.startswith('bootstrap.')}
+    assert packages == {'bootstrap', 'bootstrap.vendor', 'bootstrap.vendor.cairn_extractors'}
+    assert setuptools['package-dir']['bootstrap'] == 'bootstrap'
+    assert set(setuptools['package-data']['*']) == {
+        '*.sql', '*.md', 'LICENSE', 'UPSTREAM.json', '_rispy_LICENSE'}
+    root = ROOT / 'bootstrap'
+    inventory = host._bootstrap_source_inventory(root)
+    expected = {}
+    for name in packages:
+        directory = ROOT.joinpath(*name.split('.'))
+        for path in directory.iterdir():
+            if path.is_file() and (path.suffix in ('.py', '.sql', '.md') or
+                                   path.name in ('LICENSE', 'UPSTREAM.json', '_rispy_LICENSE')):
+                expected[path.relative_to(root).as_posix()] = sha256(path.read_bytes()).hexdigest()
+    assert inventory == expected
+    assert 'vendor/cairn_extractors/LICENSE' in inventory
+
+
+@pytest.fixture
+def reviewed_bootstrap(host, reviewed_package, tmp_path, monkeypatch):
+    for name in tuple(sys.modules):
+        if name == 'bootstrap' or name.startswith('bootstrap.'):
+            monkeypatch.delitem(sys.modules, name)
+    package, inventory = reviewed_package
+    bootstrap = tmp_path / 'bootstrap'
+    nested = bootstrap / 'vendor/cairn_extractors'
+    nested.mkdir(parents=True)
+    (bootstrap / '__init__.py').write_bytes(b"VALUE = 'reviewed'\n")
+    (nested.parent / '__init__.py').write_bytes(b'pass\n')
+    (nested / '__init__.py').write_bytes(b'pass\n')
+    (nested / 'helper.py').write_bytes(b"NESTED = 'reviewed'\n")
+    (package / 'security/maintenance.py').write_bytes(
+        b'from bootstrap import VALUE\nfrom bootstrap.vendor.cairn_extractors.helper import NESTED\n')
+    return package, host._inventory(package), bootstrap, host._bootstrap_source_inventory(bootstrap)
+
+
+@pytest.mark.parametrize('cache_mode', ['absent', 'timestamp', 'unchecked-hash'])
+def test_bootstrap_imports_only_reviewed_bytes(host, reviewed_bootstrap, cache_mode):
+    import importlib
+    import py_compile
+    package, inventory, bootstrap, boot_inventory = reviewed_bootstrap
+    for path in (bootstrap / '__init__.py', bootstrap / 'vendor/cairn_extractors/helper.py'):
+        reviewed = path.read_bytes()
+        if cache_mode != 'absent':
+            path.write_bytes(reviewed.replace(b'reviewed', b'old-data'))
+            stamp = path.stat()
+            mode = (py_compile.PycInvalidationMode.TIMESTAMP if cache_mode == 'timestamp'
+                    else py_compile.PycInvalidationMode.UNCHECKED_HASH)
+            py_compile.compile(str(path), doraise=True, invalidation_mode=mode)
+            path.write_bytes(reviewed)
+            os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+    before = tuple(sys.meta_path)
+    with host._reviewed_package_imports(package, inventory, bootstrap=(bootstrap, boot_inventory)):
+        module = importlib.import_module('carr_library.security.maintenance')
+        assert module.VALUE == module.NESTED == 'reviewed'
+        assert host._loaded_origins(bootstrap, boot_inventory, root_name='bootstrap') is None
+    assert tuple(sys.meta_path) == before
+    assert not any(name == 'bootstrap' or name.startswith('bootstrap.') for name in sys.modules)
+
+
+@pytest.mark.parametrize('target', ['__init__.py', 'vendor/__init__.py',
+                                    'vendor/cairn_extractors/helper.py'])
+def test_bootstrap_imports_reject_changed_bytes(host, reviewed_bootstrap, target):
+    import importlib
+    package, inventory, bootstrap, boot_inventory = reviewed_bootstrap
+    (bootstrap / target).write_bytes(b'raise AssertionError("Unexpected execution")\n')
+    before = tuple(sys.meta_path)
+    with pytest.raises(RuntimeError, match='changed before execution'):
+        with host._reviewed_package_imports(package, inventory, bootstrap=(bootstrap, boot_inventory)):
+            importlib.import_module('carr_library.security.maintenance')
+    assert tuple(sys.meta_path) == before
+    assert not any(name == 'bootstrap' or name.startswith('bootstrap.') for name in sys.modules)
+
+
+@pytest.mark.parametrize('kind', ['source', 'sourceless'])
+def test_bootstrap_imports_reject_unlisted_modules(host, reviewed_bootstrap, kind):
+    import importlib
+    import py_compile
+    package, inventory, bootstrap, boot_inventory = reviewed_bootstrap
+    path = bootstrap / 'vendor/extra.py'
+    path.write_bytes(b'raise AssertionError("Unexpected fallback")\n')
+    if kind == 'sourceless':
+        py_compile.compile(str(path), cfile=str(path.with_suffix('.pyc')), doraise=True)
+        path.unlink()
+    with host._reviewed_package_imports(package, inventory, bootstrap=(bootstrap, boot_inventory)):
+        with pytest.raises(ModuleNotFoundError, match='not in the reviewed'):
+            importlib.import_module('bootstrap.vendor.extra')
+
+
+@pytest.mark.parametrize('name', ['bootstrap', 'bootstrap.vendor.cairn_extractors.helper'])
+def test_bootstrap_imports_reject_preloaded_modules(host, reviewed_bootstrap, monkeypatch, name):
+    package, inventory, bootstrap, boot_inventory = reviewed_bootstrap
+    module = SimpleNamespace()
+    monkeypatch.setitem(sys.modules, name, module)
+    with pytest.raises(RuntimeError, match='preloaded'):
+        with host._reviewed_package_imports(package, inventory, bootstrap=(bootstrap, boot_inventory)):
+            pytest.fail('A preloaded bootstrap module cannot be admitted.')
+    assert sys.modules[name] is module
+
+
+def test_bootstrap_imports_reject_redirected_parent(host, reviewed_bootstrap, tmp_path):
+    import importlib
+    package, inventory, bootstrap, boot_inventory = reviewed_bootstrap
+    with host._reviewed_package_imports(package, inventory, bootstrap=(bootstrap, boot_inventory)):
+        parent = importlib.import_module('bootstrap.vendor')
+        parent.__path__ = [str(tmp_path)]
+        with pytest.raises(ImportError, match='parent package path'):
+            importlib.import_module('bootstrap.vendor.cairn_extractors')

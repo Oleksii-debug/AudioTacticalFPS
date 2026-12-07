@@ -12,14 +12,10 @@ import pytest
 from carr_library.audio import music, ffmpeg as dsp
 
 
-def float_wave(path, samples, channels, rate=8000):
-    raw = struct.pack('<' + 'f' * len(samples), *samples)
-    fmt = struct.pack('<HHIIHH', 3, channels, rate, rate * channels * 4, channels * 4, 32)
-    body = b'WAVEfmt ' + struct.pack('<I', len(fmt)) + fmt + b'data' + struct.pack('<I', len(raw)) + raw
-    path.write_bytes(b'RIFF' + struct.pack('<I', len(body)) + body)
+from tests.audio.musicgen_float_fixture import float_wave
 
 
-@pytest.mark.parametrize('case', ['mono','stereo','overload','overload-stereo','nan','inf','wrong_receipt','short','cancel','truncated'])
+@pytest.mark.parametrize('case', ['mono','stereo','overload','overload-stereo','nan','inf','wrong_receipt','short','cancel','truncated','integer'])
 def test_musicgen_float_parent(tmp_path, monkeypatch, case):
     binary = shutil.which('ffmpeg')
     if not binary:
@@ -42,11 +38,20 @@ def test_musicgen_float_parent(tmp_path, monkeypatch, case):
             if case in ('nan','inf'):
                 values[2] = float(case)
             samples = [values[i%8] for i in range(frames) for _ in range(channels)]
-            float_wave(path, samples, channels)
+            if case == 'integer':
+                # Correct receipt and valid PCM16 geometry are insufficient:
+                # overload information may already have been destroyed.
+                with wave.open(str(path), 'wb') as audio:
+                    audio.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+                    audio.writeframes(struct.pack('<h', 32767) * frames)
+                assert dsp.wav_info(path).frames == frames
+            else:
+                float_wave(path, samples, channels)
             if case == 'truncated':
                 path.write_bytes(path.read_bytes()[:-4])
-            with pytest.raises(ValueError):
-                dsp.wav_info(path)  # No global weakening of ordinary PCM16 admission.
+            if case != 'integer':
+                with pytest.raises(ValueError):
+                    dsp.wav_info(path)  # No global weakening of ordinary PCM16 admission.
             if case == 'cancel': stopped = True
             return json.dumps(dict(engine='musicgen',frames=frames-1 if case=='wrong_receipt' else frames,
                                    sample_rate=8000,channels=channels)).encode()
@@ -78,7 +83,8 @@ def test_musicgen_float_parent(tmp_path, monkeypatch, case):
             expected=[0,.135,.225,.36,-.135,-.225,-.36,0]
             assert all(abs(actual/32768-wanted)<2/32768 for actual,wanted in zip(samples,expected))
     else:
-        with pytest.raises(InterruptedError if case=='cancel' else ValueError):
+        with pytest.raises(InterruptedError if case=='cancel' else ValueError,
+                           match='integer fallback' if case == 'integer' else None):
             music._render_musicgen_chunk(target,**args)
         assert not conversions and not target.exists()
     assert not list(tmp_path.glob('.musicgen-*'))

@@ -198,3 +198,99 @@ def test_persistent_malformed_rank_does_not_retry_in_same_request(monkeypatch):
             routing.detect_language(SAMPLE)
         assert len(attempts) == count
         assert routing._ranker.cache_info().currsize == 0
+
+
+def missing_legacy(monkeypatch, name='langid'):
+    original = builtins.__import__
+    error = ModuleNotFoundError('missing classifier dependency', name=name)
+    def fake_import(module, *args, **kwargs):
+        if module == 'langid.langid':
+            raise error
+        return original(module, *args, **kwargs)
+    monkeypatch.setattr(builtins, '__import__', fake_import)
+    return error
+
+
+def test_full_fallback_used_only_when_legacy_absent(monkeypatch):
+    from carr_library.extract import language_detection as lid
+    missing_legacy(monkeypatch)
+    calls = []
+    def factory():
+        calls.append('new')
+        return lambda text: [('uk', -1.), ('en', -21.)]
+    monkeypatch.setattr(lid, 'reader_raw_ranker', factory)
+    assert routing.resolve_language(SAMPLE, 'en-US', {'uk': object()}) == 'uk'
+    assert routing.resolve_language(SAMPLE, 'uk-UA', {}) is None
+    assert calls == ['new']
+
+
+@pytest.mark.parametrize('name', ['numpy', 'langid.langid'])
+def test_broken_legacy_import_never_falls_back(monkeypatch, name):
+    from carr_library.extract import language_detection as lid
+    error = missing_legacy(monkeypatch, name)
+    monkeypatch.setattr(lid, 'reader_raw_ranker', lambda: pytest.fail('unexpected fallback'))
+    with pytest.raises(ValueError, match='could not initialize') as exc:
+        routing.detect_language(SAMPLE)
+    assert exc.value.__cause__ is error
+
+
+def test_missing_both_classifiers_preserves_explicit_voice_status(monkeypatch):
+    from importlib.metadata import PackageNotFoundError
+    from carr_library.extract import language_detection as lid
+    missing_legacy(monkeypatch)
+    def absent():
+        raise lid.DetectorUnavailable('unavailable') from PackageNotFoundError('py3langid')
+    monkeypatch.setattr(lid, 'reader_raw_ranker', absent)
+    with pytest.raises(ValueError, match='needs the local LangID component.*explicitly selected voice'):
+        routing.detect_language(SAMPLE)
+    assert routing._ranker.cache_info().currsize == 0
+
+
+@pytest.mark.parametrize('failure', [RuntimeError('ABI'), ValueError('pin mismatch'), OSError('asset')])
+def test_broken_full_fallback_preserves_initialization_status(monkeypatch, failure):
+    from carr_library.extract import language_detection as lid
+    missing_legacy(monkeypatch)
+    def broken():
+        raise failure
+    monkeypatch.setattr(lid, 'reader_raw_ranker', broken)
+    with pytest.raises(ValueError, match='could not initialize.*explicitly selected voice') as exc:
+        routing.detect_language(SAMPLE)
+    assert exc.value.__cause__ is failure
+    assert routing._ranker.cache_info().currsize == 0
+
+
+def test_full_fallback_reconstructed_after_failed_ranking(monkeypatch):
+    from carr_library.extract import language_detection as lid
+    missing_legacy(monkeypatch)
+    attempts = []
+    def factory():
+        attempts.append(1)
+        if len(attempts) == 1:
+            return lambda text: []
+        return lambda text: [('uk', -1.), ('en', -21.)]
+    monkeypatch.setattr(lid, 'reader_raw_ranker', factory)
+    with pytest.raises(ValueError, match='invalid ranking'):
+        routing.detect_language(SAMPLE)
+    assert attempts == [1]
+    assert routing.detect_language(SAMPLE) == 'uk'
+    assert attempts == [1, 1]
+
+
+def test_raw_loader_reuses_pins_but_not_ocr_classifier_instance(monkeypatch):
+    from carr_library.extract import language_detection as lid
+    events = []
+    def verify(remaining):
+        remaining()
+        events.append('verified')
+        return {}, {'model': b'pinned'}
+    def construct(captured, *, norm_probs):
+        assert captured == (('model', b'pinned'),)
+        assert norm_probs is False
+        events.append('raw')
+        return SimpleNamespace(rank=lambda text: [('uk', -1.), ('en', -21.)])
+    monkeypatch.setattr(lid, '_verified', verify)
+    monkeypatch.setattr(lid, '_construct_identifier', construct)
+    monkeypatch.setattr(lid, '_loaded_identifier', lambda *args: pytest.fail('OCR cache used'))
+    a, b = lid.reader_raw_ranker(), lid.reader_raw_ranker()
+    assert a is not b
+    assert events == ['verified', 'raw', 'verified'] * 2

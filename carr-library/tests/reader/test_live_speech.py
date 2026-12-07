@@ -506,3 +506,98 @@ def test_sentence_navigation_streams_a_long_dotted_numeric_sequence():
     for cursor in (0, 100_001, len(first) - 1):
         assert select_range(source, 'sentence', cursor=cursor) == SpeechSelection(0, len(first))
     assert select_range(source, 'sentence', cursor=len(first)) == SpeechSelection(len(first), len(source))
+
+UK_CLAUSE = 'Український голос читає повний абзац із наголосами'
+EN_CLAUSE = 'The English voice reads the complete paragraph aloud'
+
+
+def rank_script(text):
+    import unicodedata
+    names = [unicodedata.name(ch, '') for ch in text if ch.isalpha()]
+    if names and all(name.startswith('LATIN ') for name in names):
+        return [('en', -10.), ('de', -30.)]
+    if names and all(name.startswith('CYRILLIC ') for name in names):
+        return [('uk', -10.), ('ru', -30.)]
+    return [('uk', -10.), ('en', -11.)]
+
+
+@pytest.mark.parametrize('first_language,second_language', [('uk', 'en'), ('en', 'uk')])
+@pytest.mark.parametrize('separator', ['; ', ' — '])
+def test_mixed_clause_language_routes_survive_stop_and_durable_cursor(tmp_path, monkeypatch,
+                                                               first_language, second_language, separator):
+    from carr_library.reader import language_routing
+    clauses = {'uk': UK_CLAUSE, 'en': EN_CLAUSE}
+    first = (clauses[first_language] + separator).rstrip()
+    second = clauses[second_language] + '.'
+    source = clauses[first_language] + separator + second
+    monkeypatch.setattr(language_routing, '_ranker', lambda: rank_script)
+    engine = PcmEngine()
+    monkeypatch.setattr(engine, 'voices', lambda **_: (
+        Voice('fixture:voice', 'English', ('en',), 'fixture'),
+        Voice('fixture:other', 'Ukrainian', ('uk',), 'fixture')))
+    settings = SpeechSettings('fixture:voice', 'en')
+    uk = SpeechSettings('fixture:other', 'uk')
+
+    def make(start=0, routes=(uk,)):
+        return SpeechSession(tmp_path, source, settings, SpeechSelection(start, len(source)),
+                             registry=engine, language_voices=routes, temporary_parent=tmp_path)
+
+    active = make()
+    try:
+        initial = active.render_next()
+        assert initial.selection == SpeechSelection(0, len(first))
+        assert initial.language == first_language
+        assert engine.calls[-1][0] == first
+        active.release(completed=False)
+        assert active.cursor == 0
+        retry = active.render_next()
+        assert retry.selection == initial.selection and retry.language == first_language
+        active.release(completed=True)
+        saved = active.checkpoint()
+        assert saved['cursor'] == len(first)
+    finally:
+        active.close()
+    assert SpeechPositionStore(tmp_path).load(source)['cursor'] == len(first)
+    active = make(saved['cursor'])
+    try:
+        resumed = active.render_next()
+        assert resumed.language == second_language
+        assert source[resumed.selection.start:resumed.selection.end] == second
+        assert engine.calls[-1][0] == second
+        active.release(completed=True)
+        assert active.checkpoint()['cursor'] == len(source)
+        assert active.render_next() is None
+        assert active.text == source
+    finally:
+        active.close()
+
+
+def test_mixed_clause_missing_route_never_synthesizes_confident_unassigned_prefix(tmp_path, monkeypatch):
+    from carr_library.reader import language_routing
+    source = UK_CLAUSE + '; ' + EN_CLAUSE + '.'
+    monkeypatch.setattr(language_routing, '_ranker', lambda: rank_script)
+    engine = PcmEngine()
+    session = SpeechSession(tmp_path, source, SpeechSettings('fixture:voice', 'en'),
+                            SpeechSelection(0, len(source)), registry=engine,
+                            language_voices=(SpeechSettings('fixture:de', 'de'),),
+                            temporary_parent=tmp_path)
+    try:
+        with pytest.raises(ValueError, match='No automatic reading voice is selected for language uk'):
+            session.render_next()
+        assert session.cursor == 0 and session.current is None and engine.calls == []
+    finally:
+        session.close()
+
+
+def test_explicit_voice_does_not_invoke_mixed_clause_classifier(tmp_path, monkeypatch):
+    from carr_library.reader import language_routing
+    source = EN_CLAUSE + '; ' + UK_CLAUSE + '.'
+    monkeypatch.setattr(language_routing, '_ranker', lambda: pytest.fail('explicit mode must not classify'))
+    engine = PcmEngine()
+    session = SpeechSession(tmp_path, source, SpeechSettings('fixture:voice', 'en'),
+                            SpeechSelection(0, len(source)), registry=engine, temporary_parent=tmp_path)
+    try:
+        assert session.render_next().selection == SpeechSelection(0, len(source))
+        assert engine.calls[-1][0] == source
+    finally:
+        session.close()

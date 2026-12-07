@@ -149,6 +149,46 @@ def test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source(lo
         assert body['n_predict'] == qwen.MAX_OUTPUT_TOKENS
 
 
+def test_checkpoint_reuses_only_exact_request_fingerprints_within_one_validation(local, monkeypatch):
+    from carr_library.providers import QwenTranslationRequest
+
+    original = '# Title\n\nSame QX-17.\n\nSame QX-17.\n\nOther A_B-09.\n'
+    identity = submit(local, original, structure=capture_text(original, markdown=True))
+    assert local.service.resume(identity)['status'] == 'complete'
+    complete = local.service.jobs.load(identity)
+    parts, mask = job_parts(complete)
+    remote_parts = [part for part, remote in zip(parts, mask) if remote]
+    assert 1 < len(set(remote_parts)) < len(remote_parts)
+    assert len(complete['approval']['request_hashes']) == len(remote_parts)
+    assert len([c for c in local.state.calls if c[0] == 'POST']) == len(remote_parts)
+    calls = []
+    original_fingerprint = QwenTranslationRequest.fingerprint
+
+    def counted(self, profile):
+        calls.append(self.text)
+        return original_fingerprint(self, profile)
+
+    monkeypatch.setattr(QwenTranslationRequest, 'fingerprint', counted)
+    assert validate_translation_job(complete) == complete
+    assert calls == list(dict.fromkeys(remote_parts))
+    # A new validation must compute fresh hashes and reject a different
+    # approved request assigned to a receipt at the wrong source index.
+    damaged = deepcopy(complete)
+    index = next(i for i, remote in enumerate(mask) if remote)
+    other = next(row for row in complete['receipts']
+                 if row['request_hash'] and row['request_hash'] != complete['receipts'][index]['request_hash'])
+    damaged['receipts'][index]['request_hash'] = other['request_hash']
+    calls.clear()
+    with pytest.raises(ValueError, match='receipt does not match its approved request'):
+        validate_translation_job(damaged)
+    assert calls == list(dict.fromkeys(remote_parts))
+    # Approval order/count cannot be compressed just because requests repeat.
+    damaged = deepcopy(complete)
+    damaged['approval']['request_hashes'] = list(dict.fromkeys(damaged['approval']['request_hashes']))
+    with pytest.raises(ValueError, match='approval does not match'):
+        validate_translation_job(damaged)
+
+
 def test_quiet_native_http_cancellation_keeps_uncertain_intent_and_never_retries(local):
     identity = submit(local, 'One exact original QX-17.')
     local.state.quiet = True
