@@ -11,6 +11,7 @@ import importlib.util
 import io
 import json
 import os
+import secrets
 from pathlib import Path
 import subprocess
 import sys
@@ -23,6 +24,10 @@ WEIGHTS = 'f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849'
 LOCK = '18a5563388cb5f07fe5c211493d2969b023997ef8de6ef5bb034d80278409e51'
 GATEWAY = '65a4cb3afca04355afaab9cea5ae9f26377ef696'
 CLI_BLOB = '992513d48987219c8c7d9da3217e0037804decc3'
+WIRE_HASHES = {
+    'resonance_hymt3_protocol': 'cb1f439798aca2527d5eda00fc557a879c746fda4b3605f3888864b1d85fd54c',
+    'resonance_hymt3_bridge': 'aa147082177b65af131eef4402b506dff9d94612441b6191cf58fc636c660784',
+}
 CASES = (
     ('en', 'uk',
      'The spring broke in spring, not in winter.\n\nThe children saw the cranes near the construction site.',
@@ -64,14 +69,17 @@ def bridge_worker(args):
     support = {name: args.wire / 'carr-library/packaging/hymt3-setup' / (name + '.py') for name in names}
     raw = {name: path.read_bytes() for name, path in support.items()}
     reviewed = {name: source_identity(path) for name, path in support.items()}
-    require(all(reviewed[name]['sha256'] != lock['support'][name + '.py']['sha256'] for name in names),
+    require(all(reviewed[name]['sha256'] == WIRE_HASHES[name] and
+                reviewed[name]['sha256'] != lock['support'][name + '.py']['sha256'] for name in names),
             'Both contextual source files must be the reviewed patch postimages.')
     protocol, bridge = (helper._module(name, raw[name]) for name in names)
     require(protocol.CONTEXT_ROUTE == '/translate-context', 'Wrong contextual route.')
     def ready(info):
         target = args.output / 'ready.json'
         tmp = target.with_suffix('.tmp')
-        json_file(tmp, {**info, 'diagnostic_source_support': reviewed})
+        json_file(tmp, {**info, 'diagnostic_source_support': reviewed,
+                        'worker_pid': os.getpid(), 'worker_parent_pid': os.getppid(),
+                        'challenge': args.challenge})
         os.replace(tmp, target)
     try:
         with helper.verified_runtime(args.manifest, cancelled=args.stop_file.exists) as (root, value, identity):
@@ -224,17 +232,36 @@ def exercise(args, info, local):
               'installed_product': False, 'native_keyboard_nvda': 'NOT_RUN'})
 
 
+def validate_ready(info, launcher_pid, challenge):
+    # Windows venv python.exe can be a redirector: the interpreter is its
+    # direct child, not necessarily the PID returned by Popen. The native
+    # bridge has already verified the listening socket belongs to itself.
+    require(type(info.get('worker_pid')) is int and info['worker_pid'] > 0
+            and info.get('bridge_pid') == info['worker_pid']
+            and (info['worker_pid'] == launcher_pid or info.get('worker_parent_pid') == launcher_pid)
+            and info.get('challenge') == challenge,
+            'Unexpected bridge process lineage: launcher=%r worker=%r parent=%r' %
+            (launcher_pid, info.get('worker_pid'), info.get('worker_parent_pid')))
+    require(info['family'] == FAMILY and info['model_sha256'] == WEIGHTS
+            and info['source_lock_sha256'] == LOCK and info['api_weight_attestation'] is False
+            and info['endpoint'].startswith('http://127.0.0.1:'),
+            'Unexpected native model or endpoint identity.')
+    require({k: v['sha256'] for k, v in info['diagnostic_source_support'].items()} == WIRE_HASHES,
+            'Unexpected patched bridge identity.')
+
+
 def parent(args):
     require(args.allow_loopback and not args.output.exists(), 'Explicit loopback and new evidence directory required.')
     args.output.mkdir()
     with tempfile.TemporaryDirectory(prefix='res09-context-app-', dir=args.output.parent.parent) as temp:
         local = Path(temp)
         args.stop_file = local / 'stop.txt'
+        challenge = secrets.token_hex(32)
         with (args.output / 'bridge.log.txt').open('x', encoding='utf-8') as log:
             command = [sys.executable, '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()),
                        '--bridge-worker', '--canonical', str(args.canonical), '--wire', str(args.wire),
                        '--gateway', str(args.gateway), '--manifest', str(args.manifest), '--output', str(args.output),
-                       '--stop-file', str(args.stop_file)]
+                       '--stop-file', str(args.stop_file), '--challenge', challenge]
             child = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
             primary = None
             try:
@@ -244,11 +271,10 @@ def parent(args):
                     require(child.poll() is None and time.monotonic() < deadline, 'Native bridge did not become ready.')
                     time.sleep(.2)
                 info = json.loads(ready.read_text(encoding='utf-8'))
-                require(info['bridge_pid'] == child.pid and info['family'] == FAMILY
-                        and info['model_sha256'] == WEIGHTS and info['source_lock_sha256'] == LOCK
-                        and info['api_weight_attestation'] is False
-                        and info['endpoint'].startswith('http://127.0.0.1:'),
-                        'Unexpected native readiness identity.')
+                validate_ready(info, child.pid, challenge)
+                require(child.poll() is None, 'Bridge launcher exited after readiness.')
+                json_file(args.output / 'launcher.json', {'launcher_pid': child.pid,
+                          'worker_pid': info['worker_pid'], 'worker_parent_pid': info['worker_parent_pid']})
                 exercise(args, info, local)
             except BaseException as exc:
                 primary = exc
@@ -276,9 +302,11 @@ def main():
     parser.add_argument('--allow-loopback', action='store_true')
     parser.add_argument('--bridge-worker', action='store_true')
     parser.add_argument('--stop-file', type=Path)
+    parser.add_argument('--challenge')
     args = parser.parse_args()
     if args.bridge_worker:
-        require(args.stop_file is not None, 'Owned worker stop marker required.')
+        require(args.stop_file is not None and args.challenge is not None and len(args.challenge) == 64,
+                'Owned worker stop marker and challenge required.')
         bridge_worker(args)
     else:
         parent(args)
