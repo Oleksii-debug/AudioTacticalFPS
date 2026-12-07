@@ -985,7 +985,7 @@ def _guard_float_music_filters(raw, filters, *, frame_count, sample_rate, ffmpeg
 
 
 def _guard_neural_assembly(assembled, *, frames, sample_rate, ffmpeg, cancelled):
-    """Guard intersample peaks at joins using one uniform attenuation, not a crossfade.
+    """Guard intersample peaks after joins or fades using uniform attenuation.
 
     Accepted checkpoint PCM and its identities are never rewritten. If correction
     is needed, stage a second disk-backed WAV, validate it, and replace only the
@@ -1992,7 +1992,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             finally:
                 faded.unlink(missing_ok=True)
         assembly_peak_guard = None
-        if engine in ('musicgen', 'ace-step') and chunk_count > 1:
+        # A fade can raise intersample peaks even for one already-safe chunk.
+        if engine in ('musicgen', 'ace-step') and (chunk_count > 1 or fades):
             check_binary()
             assembly_peak_guard = _guard_neural_assembly(assembled, frames=frames,
                 sample_rate=sample_rate, ffmpeg=binary, cancelled=cancelled)
