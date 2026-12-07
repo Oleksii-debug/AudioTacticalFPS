@@ -219,6 +219,61 @@ class PreparedFixture(unittest.TestCase):
             with subject.verified_runtime(self.manifest()):
                 self.fail('Missing native file admitted.')
 
+    def test_prepared_manifest_and_native_failures_precede_model_hash(self):
+        self.prepare()
+        manifest = self.manifest()
+        original = manifest.read_bytes()
+        model = self.output / self.lock['assets']['model']['destination']
+        native = self.output / 'native/cpu/ggml.dll'
+        native_raw = native.read_bytes()
+        extra = self.output / 'native/extra.dll'
+
+        def refused_before_model():
+            with patch.object(subject, '_hold', wraps=subject._hold) as hold:
+                with self.assertRaises((ValueError, OSError)):
+                    with subject.verified_runtime(manifest):
+                        self.fail('Invalid prepared inventory admitted.')
+                self.assertNotIn(model, [call.args[1] for call in hold.call_args_list])
+
+        with self.subTest(case='fixed manifest row changed'):
+            value = subject._decode(original)
+            value['files'][self.lock['assets']['model']['destination']]['sha256'] = '0' * 64
+            manifest.write_bytes(encoded(value))
+            refused_before_model()
+            manifest.write_bytes(original)
+        with self.subTest(case='unlisted actual file'):
+            extra.write_bytes(b'unlisted')
+            refused_before_model()
+            extra.unlink()
+        with self.subTest(case='missing native'):
+            native.unlink()
+            refused_before_model()
+            native.write_bytes(native_raw)
+        with self.subTest(case='same-size native mutation'):
+            native.write_bytes(bytes([native_raw[0] ^ 1]) + native_raw[1:])
+            refused_before_model()
+            native.write_bytes(native_raw)
+        with self.subTest(case='native manifest row changed'):
+            value = subject._decode(original)
+            value['files']['native/cpu/ggml.dll']['sha256'] = '0' * 64
+            manifest.write_bytes(encoded(value))
+            refused_before_model()
+            manifest.write_bytes(original)
+
+    def test_valid_prepared_model_still_held_once_and_rehashed(self):
+        self.prepare()
+        model = self.output / self.lock['assets']['model']['destination']
+        original = model.read_bytes()
+        with patch.object(subject, '_hold', wraps=subject._hold) as hold:
+            with subject.verified_runtime(self.manifest()):
+                paths = [call.args[1] for call in hold.call_args_list]
+                self.assertEqual(paths.count(model), 1)
+                self.assertEqual(paths[-1], model)
+        model.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+        with self.assertRaisesRegex(ValueError, 'changed bytes'):
+            with subject.verified_runtime(self.manifest()):
+                self.fail('Changed model bytes admitted.')
+
     def test_actual_hardlinked_asset_is_refused(self):
         self.prepare()
         model = self.output / 'models/model.gguf'
