@@ -74,10 +74,10 @@ def _source_text(value, label, kind):
 
 
 def _bibliography_text(row):
-    author = _metadata(row.author) if row.author.strip() else 'Author unknown'
-    title = _metadata(row.title) if row.title.strip() else 'Title unknown'
+    author = _metadata(row.author) if has_visible_label_base(row.author) else 'Author unknown'
+    title = _metadata(row.title) if has_visible_label_base(row.title) else 'Title unknown'
     edition = _metadata(row.edition) if has_visible_label_base(row.edition) else 'unknown'
-    volume = _metadata(row.volume) if row.volume.strip() else 'unknown'
+    volume = _metadata(row.volume) if has_visible_label_base(row.volume) else 'unknown'
     return f'{author}. {title}. Edition {edition}; volume {volume}.'
 
 
