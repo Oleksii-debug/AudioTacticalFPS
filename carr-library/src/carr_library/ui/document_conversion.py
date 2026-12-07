@@ -375,6 +375,17 @@ _BRAILLE_UK = {
 
 
 def export_braille(frame):
+    # Native modal loops can dispatch an already queued menu/shortcut event.
+    if getattr(frame, '_braille_export_modal_active', False):
+        return
+    frame._braille_export_modal_active = True
+    try:
+        return _export_braille(frame)
+    finally:
+        frame._braille_export_modal_active = False
+
+
+def _export_braille(frame):
     import wx
     from ..reader.braille_export import TABLES, export_reading_file
     from ..reader.narration import protect_original_path
@@ -402,18 +413,18 @@ def export_braille(frame):
 
     if not current():
         return
-    source_dialog = wx.FileDialog(frame, tr('Choose UTF-8 reading text for Braille export'),
-        wildcard=tr('UTF-8 text (*.txt)|*.txt'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
-        if source_dialog.ShowModal() != wx.ID_OK:
+        source_dialog = wx.FileDialog(frame, tr('Choose UTF-8 reading text for Braille export'),
+            wildcard=tr('UTF-8 text (*.txt)|*.txt'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        try:
+            if source_dialog.ShowModal() != wx.ID_OK:
+                return
+            source = Path(source_dialog.GetPath())
+        finally:
+            source_dialog.Destroy()
+        if not current():
             return
-        source = Path(source_dialog.GetPath())
-    finally:
-        source_dialog.Destroy()
-    if not current():
-        return
 
-    try:
         index = NativeDialogs().choose(frame, tr('Choose a Braille translation table'),
             tr('Choose the table for the language and grade of this text.'),
             tuple(tr(label) for _, label in TABLES))
@@ -434,7 +445,7 @@ def export_braille(frame):
             return
         protect_original_path(str(source), target)
         approval = approve_export_destination(frame, target, private_root=private_root)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RuntimeError) as exc:
         if current():
             frame.report(tr('Braille export could not start: {error}', error=exc))
         return
