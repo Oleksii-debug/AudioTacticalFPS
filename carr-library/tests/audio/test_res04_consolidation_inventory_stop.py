@@ -63,3 +63,59 @@ def test_inventory_unchanged_without_stop(tmp_path, monkeypatch, layout):
         expected[receipt.name] = (receipt, {'synthetic': True})
     monkeypatch.setattr(consolidation, 'verify_receipt', lambda *args, **kwargs: {'synthetic': True})
     assert consolidation.retained_receipts(tmp_path) == expected
+
+
+@pytest.mark.parametrize('rate', consolidation.SAMPLE_RATES)
+@pytest.mark.parametrize('boundary', ['entry', 'directory', 'lock', 'none'])
+def test_consolidation_admission_stop(tmp_path, monkeypatch, rate, boundary):
+    """Stop before project inspection/lock or before admitting the worker."""
+    stopped = boundary == 'entry'
+    calls = []
+    result = object()
+    original_directory = consolidation.checked_directory
+    original_lock = consolidation.project_lock
+
+    def directory(path):
+        nonlocal stopped
+        calls.append('directory')
+        value = original_directory(path)
+        if boundary == 'directory':
+            stopped = True
+        return value
+
+    @contextmanager
+    def lock(path):
+        nonlocal stopped
+        calls.append('lock')
+        with original_lock(path):
+            try:
+                if boundary == 'lock':
+                    stopped = True
+                yield
+            finally:
+                calls.append('unlock')
+
+    def worker(*args, **kwargs):
+        calls.append('worker')
+        return result
+
+    monkeypatch.setattr(consolidation, 'checked_directory', directory)
+    monkeypatch.setattr(consolidation, 'project_lock', lock)
+    monkeypatch.setattr(consolidation, '_consolidate', worker)
+
+    def run():
+        return consolidation.consolidate_clips(
+            tmp_path, consolidation.Clip('first', 'first.wav'),
+            consolidation.Clip('second', 'second.wav'), ffmpeg='unused',
+            sample_rate=rate, cancelled=lambda: stopped)
+
+    if boundary == 'none':
+        assert run() is result
+        assert calls == ['directory', 'lock', 'worker', 'unlock']
+    else:
+        with pytest.raises(RenderCancelled):
+            run()
+        assert calls == {'entry': [], 'directory': ['directory'],
+                         'lock': ['directory', 'lock', 'unlock']}[boundary]
+    assert (tmp_path / '.render.lock').exists() == (boundary in ('lock', 'none'))
+    assert not (tmp_path / 'cache').exists()
