@@ -44,6 +44,18 @@ def _canonical_ukrainian_stress_spelling(text):
     parts = _PHONEME_BLOCK.split(text)
     for index in range(0, len(parts), 2):
         parts[index] = _DECOMPOSED_WORD.sub(marked_word, parts[index])
+        # Refuse partial conversion next to an unsupported combining mark or
+        # a mixed-script/alphanumeric token; do not send a word fragment to IPA.
+        part = parts[index]
+        for match in _WORD.finditer(part):
+            if _ACUTE not in match.group():
+                continue
+            start, end = match.span()
+            neighbors = (part[start - 1:start] if start else '', part[end:end + 1])
+            if any(char and char not in "’ʼ'" and
+                   (char.isalnum() or char == '_' or unicodedata.category(char).startswith('M'))
+                   for char in neighbors):
+                raise ValueError('Explicit stress requires a complete Ukrainian word.')
     return ''.join(parts)
 
 

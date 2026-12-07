@@ -1,0 +1,38 @@
+"""Whole-word Ukrainian stress admission; synthetic phonemizer, not inference."""
+import pytest
+from carr_library.audio import piper_module_worker as worker
+
+
+@pytest.mark.parametrize('word', [
+    'за́м\u0323ок', 'за\u0323мо́к', 'за́м\u034fок', 'за\u20ddмо́к',
+    'Xза́мок', 'за́мокX', '2за́мок', 'за́мок2', 'за́мок_2',
+    'а́\U000e0100', 'і\u0308\u0301жа\u0323',
+])
+@pytest.mark.parametrize('route', ['parent', 'worker'])
+def test_reject_partial_word_before_phonemization(word, route):
+    def no_phonemizer(*args):
+        pytest.fail('A partial Ukrainian word reached the phonemizer')
+    with pytest.raises(ValueError, match='complete Ukrainian word'):
+        if route == 'parent':
+            worker.prepare_ukrainian_piper_request(word, {}, cli='python-module')
+        else:
+            worker.prepare_ukrainian_stress(word, {}, no_phonemizer)
+
+
+@pytest.mark.parametrize('source,expected', [
+    ('Café, за́мок', 'Café, за́мок'),
+    ('[[за́м\u0323ок]]', '[[за́м\u0323ок]]'),
+    ('і\u0308\u0301жа', 'ї́жа'),
+    ('«за́мок»', '«за́мок»'),
+    ('за́мок-за́мок', 'за́мок-за́мок'),
+    ('JoséУкраїна', 'JoséУкраїна'),
+    ('за́мок 42', 'за́мок 42'),
+    ('П’Я́ТЬ', 'П’Я́ТЬ'),
+])
+def test_preserve_existing_boundaries(source, expected):
+    assert worker.prepare_ukrainian_piper_request(source, {}, cli='python-module') == expected
+
+
+def test_worker_preserves_foreign_accent_and_converts_whole_word():
+    assert worker.prepare_ukrainian_stress(
+        'Café, за́мок', {}, lambda *_: [list('zamok')]) == 'Café, [[zˈamok]]'
