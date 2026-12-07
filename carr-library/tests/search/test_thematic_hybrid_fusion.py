@@ -189,3 +189,30 @@ def test_question_fallback_expression_bound():
     from carr_library.search.question_terms import question_match
     from carr_library.search.thematic import _groups, _quote
     assert question_match('What ' + ' '.join('word'+str(i) for i in range(13)) + '?', _groups, _quote) is None
+
+
+@pytest.mark.parametrize('query,affirmative', [
+    ('Where is no railway bridge?', 'railway bridge'),
+    ('Which railway bridge never reopened?', 'railway bridge reopened'),
+    ('Which railway bridge has no station?', 'railway bridge has station'),
+    ('Which railway bridge has neither station nor platform?', 'railway bridge has station platform'),
+    ('Where is nobody using the railway bridge?', 'using railway bridge'),
+    ('Where is nothing recorded about the railway bridge?', 'recorded railway bridge'),
+    ('Де немає залізничного мосту?', 'залізничного мосту'),
+    ('Де нема залізничного мосту?', 'залізничного мосту'),
+    ('Де ніколи працював залізничний міст?', 'працював залізничний міст'),
+    ('Де жодного залізничного мосту?', 'залізничного мосту'),
+    ('Де нічого про залізничний міст?', 'залізничний міст'),
+    ('Kde je žiadny železničný most?', 'železničný most'),
+    ('Kde je žiadne železničné spojenie?', 'železničné spojenie'),
+    ('Kde nikdy otvorili železničný most?', 'otvorili železničný most'),
+    ('Kde nikto nepoužíva železničný most?', 'železničný most'),
+])
+def test_question_relaxation_never_ignores_negative_markers(query, affirmative):
+    from hashlib import sha256
+    from carr_library.search.question_terms import question_match
+    from carr_library.search.thematic import Passage, search, _groups, _quote
+    assert question_match(query, _groups, _quote) is None
+    passage = Passage('w', 'work', 'edition', 'r', 'p', 1, 0, len(affirmative),
+                      affirmative, sha256(affirmative.encode()).hexdigest())
+    assert search('w', [passage], query, question_fallback=True) == search('w', [passage], query) == []
