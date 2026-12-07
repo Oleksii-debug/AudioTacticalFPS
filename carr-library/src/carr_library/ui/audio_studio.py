@@ -2340,7 +2340,7 @@ class AudioStudioDialog:
                     if (type(frame) is not int or not isinstance(title, str)
                             or not title.strip() or '\x00' in title):
                         raise ValueError('Invalid marker navigation metadata.')
-                    labels.setdefault(frame, []).append('Marker: ' + title)
+                    labels.setdefault(frame, []).append(_studio_text(self, 'Marker: {title}', title=title))
             self.playback.play(result_file.parent / 'master.wav' if result_file.suffix.lower() != '.wav' else result_file,
                                device_id=device, segment_frames=[
                                    (frame, ' — '.join(names)[:500])
