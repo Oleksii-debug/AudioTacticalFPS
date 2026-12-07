@@ -20,14 +20,39 @@ def language_base(locale):
 def _ranker():
     try:
         from langid.langid import LanguageIdentifier, model
+    except ModuleNotFoundError as exc:
+        # Only an absent legacy package permits selecting the reviewed FULL
+        # runtime. Never mask a broken installed classifier or its dependency.
+        if exc.name == 'langid':
+            try:
+                from ..extract import language_detection
+                rank = language_detection.reader_raw_ranker()
+            except Exception as fallback_exc:
+                from importlib.metadata import PackageNotFoundError
+                if isinstance(fallback_exc.__cause__, PackageNotFoundError):
+                    raise ValueError('Automatic language switching needs the local LangID component. '
+                                     'Use an explicitly selected voice to continue reading.') from fallback_exc
+                raise ValueError('The local language identifier could not initialize. '
+                                 'Use an explicitly selected voice to continue reading.') from fallback_exc
+        elif exc.name is None:
+            raise ValueError('Automatic language switching needs the local LangID component. '
+                             'Use an explicitly selected voice to continue reading.') from exc
+        else:
+            raise ValueError('The local language identifier could not initialize. '
+                             'Use an explicitly selected voice to continue reading.') from exc
     except ImportError as exc:
-        raise ValueError('Automatic language switching needs the local LangID component. '
+        raise ValueError('The local language identifier could not initialize. '
                          'Use an explicitly selected voice to continue reading.') from exc
     except Exception as exc:
         raise ValueError('The local language identifier could not initialize. '
                          'Use an explicitly selected voice to continue reading.') from exc
+    else:
+        try:
+            rank = LanguageIdentifier.from_modelstring(model).rank
+        except Exception as exc:
+            raise ValueError('The local language identifier could not initialize. '
+                             'Use an explicitly selected voice to continue reading.') from exc
     try:
-        rank = LanguageIdentifier.from_modelstring(model).rank
         if not callable(rank):
             raise TypeError('Invalid local language identifier rank method.')
     except Exception as exc:
