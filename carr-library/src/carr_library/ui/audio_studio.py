@@ -1759,10 +1759,15 @@ class AudioStudioDialog:
         try:
             if dialog.ShowModal() != wx.ID_OK:
                 return
-            options = {}
+            # The dialog owns only format and stems. Retain the sample rate
+            # and disk budget of a reopened or assistant-provided plan.
+            options = dict(previous)
             for (key, _, values, _), choice in zip(fields, controls):
-                if choice.GetSelection() > 0:
-                    options[key] = values[choice.GetSelection()]
+                selection = choice.GetSelection()
+                if selection > 0:
+                    options[key] = values[selection]
+                else:
+                    options.pop(key, None)
         finally:
             dialog.Destroy()
         if options != previous:
