@@ -453,11 +453,20 @@ def prepare(output, *, port=DEFAULT_PORT, assets=None, cancelled=lambda: False):
     context_inputs()  # Start requires the reviewed wire; refuse unusable preparation.
     port = _port(port)
     output = _external(output, new=True)
+    # Validate small notices before acquiring the multi-gigabyte model.
+    asset_rows = [lock['assets'][key] for key in ('model_card', 'model_license', 'runtime_license')]
+    asset_rows.extend((lock['runtime'], lock['assets']['model']))
     if assets is not None:
         assets = local_path(assets)
         checked_directory(assets)
         if assets.is_relative_to(output) or output.is_relative_to(assets):
             raise ValueError('The original asset folder and new output must be disjoint.')
+        # Reject incomplete offline inventories before creating any staging files.
+        for item in asset_rows:
+            _cancel(cancelled)
+            if plain(local_path(assets / item['filename'])).st_size != item['bytes']:
+                raise ValueError('An original offline asset differs from its admitted size.')
+    _cancel(cancelled)
     checked_directory(output.parent, create=True)
     if shutil.disk_usage(output.parent).free < WORKING_DISK:
         raise OSError('Preparation needs at least 12 GiB of free working space.')
@@ -471,7 +480,7 @@ def prepare(output, *, port=DEFAULT_PORT, assets=None, cancelled=lambda: False):
         for name, content in support.items():
             (stage / 'provenance' / name).write_bytes(content)
         rows = _fixed_files(lock, raw, support)
-        for item in [lock['runtime'], *lock['assets'].values()]:
+        for item in asset_rows:
             target = stage / item['destination']
             target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             _asset(item, target, cancelled, assets)

@@ -401,3 +401,29 @@ def test_res04_duration_edit_follows_parser_grammar(tmp_path, directive, separat
         assert left.duration == right.duration == .5
     assert source.read_bytes() == original_bytes
     assert editor.original == script
+
+
+@pytest.mark.parametrize('sample_rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+@pytest.mark.parametrize('offset', [-.25, 0, .25])
+def test_split_refuses_fractional_source_sample(tmp_path, sample_rate, offset):
+    """No silent rounding of a requested split to a different source sample."""
+    root, source, clip, info, prefix, editor = editing_fixture(tmp_path, sample_rate=sample_rate)
+    original = source.read_bytes()
+    retained = root / 'assets' / clip.asset
+    before = clip_window(clip, info, sample_rate)
+    request = {'action': 'split', 'clip_id': clip.id,
+               'split_at': 1 + offset / info.rate}
+    if offset:
+        with pytest.raises(ValueError, match='whole source sample'):
+            editor.apply(request)
+        assert editor.plan.scenes[0].clips == (clip,)
+    else:
+        result = editor.apply(request)
+        changed = ClipEditor(result['script'], root)
+        first, second = changed.plan.scenes[0].clips
+        a, b = clip_window(first, info, sample_rate), clip_window(second, info, sample_rate)
+        assert a.source_end == b.source_start == before.source_start + info.rate
+        assert a.frames + b.frames == before.frames
+        assert a.start_frame + a.frames == b.start_frame
+        assert result['script'].startswith(prefix)
+    assert source.read_bytes() == retained.read_bytes() == original

@@ -28,6 +28,12 @@ on:
       - 'carr-library/src/carr_library/pending_backup.py'
       - 'carr-library/src/carr_library/incremental_backup*.py'
       - 'carr-library/src/carr_library/transcription_backup.py'
+      - 'carr-library/src/carr_library/transcription_state.py'
+      - 'carr-library/src/carr_library/transcription_media.py'
+      - 'carr-library/src/carr_library/transcription_service.py'
+      - 'carr-library/src/carr_library/audio/jobs.py'
+      - 'carr-library/src/carr_library/audio/media_conversion.py'
+      - 'carr-library/tests/test_transcription_service.py'
       - 'carr-library/src/carr_library/assistant/translation_state.py'
       - 'carr-library/src/carr_library/audio/backup.py'
       - 'carr-library/src/carr_library/audio/voice_profile_backup.py'
@@ -70,6 +76,12 @@ on:
       - 'carr-library/src/carr_library/pending_backup.py'
       - 'carr-library/src/carr_library/incremental_backup*.py'
       - 'carr-library/src/carr_library/transcription_backup.py'
+      - 'carr-library/src/carr_library/transcription_state.py'
+      - 'carr-library/src/carr_library/transcription_media.py'
+      - 'carr-library/src/carr_library/transcription_service.py'
+      - 'carr-library/src/carr_library/audio/jobs.py'
+      - 'carr-library/src/carr_library/audio/media_conversion.py'
+      - 'carr-library/tests/test_transcription_service.py'
       - 'carr-library/src/carr_library/assistant/translation_state.py'
       - 'carr-library/src/carr_library/audio/backup.py'
       - 'carr-library/src/carr_library/audio/voice_profile_backup.py'
@@ -240,6 +252,7 @@ jobs:
             tests/storage/test_res12_real_complete_graph.py \
             tests/storage/test_backup_unified_audio.py \
             tests/storage/test_transcription_backup.py \
+            tests/storage/test_res12_converted_asr_restore.py \
             tests/storage/test_complete_pending_backup.py \
             tests/storage/test_backup_pending_integration.py \
             tests/storage/test_res12_pending_restore_route.py \

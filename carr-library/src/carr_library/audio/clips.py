@@ -309,7 +309,11 @@ class ClipEditor:
         _, _, info = self._retained(clip, cancelled=cancelled, readers=readers)
         window = clip_window(clip, info, self.plan.sample_rate)
         number(at, 0, MAX_CLIP_SECONDS, 'Split position from clip start')
-        count = round(at * info.rate)
+        position = at * info.rate
+        count = round(position)
+        if not math.isclose(position, count, rel_tol=0,
+                            abs_tol=max(1e-7, 4 * math.ulp(position))):
+            raise ValueError('Split at a whole source sample strictly inside the selected clip.')
         total = window.source_end - window.source_start
         if not 0 < count < total:
             raise ValueError('Split at a whole source sample strictly inside the selected clip.')

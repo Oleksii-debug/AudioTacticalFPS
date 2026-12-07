@@ -58,6 +58,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip list --format=json | Set-Content episode-results/dependencies.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise the exact Studio controller and Unicode import regressions before inference
+        timeout-minutes: 10
+        run: |
+          $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
+          python -B -m pytest -q tests/ui/test_audio_studio.py --junitxml=episode-results/studio-controller.xml 2>&1 | Tee-Object episode-results/studio-controller.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "from collections import Counter; import xml.etree.ElementTree as E; r=E.parse('episode-results/studio-controller.xml'); c=list(r.iter('testcase')); assert len(c)>=66; assert not any(x.find(k) is not None for x in c for k in ('failure','error','skipped')); assert Counter(x.get('name').split('[')[0] for x in c if x.get('name').startswith('test_res03_file_import_'))=={'test_res03_file_import_preserves_exact_unicode':6,'test_res03_file_import_rejects_embedded_nul':6,'test_res03_file_import_rejects_malformed_unicode':7}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify the separate pinned audio runtime without installing the application
         id: runtime
         run: |
@@ -88,7 +96,7 @@ jobs:
         run: |
           python -B scripts/prepare_piper_studio_runtime.py --destination (Join-Path $env:RUNNER_TEMP 'piper-studio-runtime') 2>&1 | Tee-Object episode-results/piper-preparation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Render complete four-chapter episode, cancel, edit, replace take, export and restore
+      - name: Render complete authored episode, cancel, edit, replace take, export and restore
         if: ${{ !cancelled() && steps.piper.outcome == 'success' }}
         timeout-minutes: 30
         run: |
@@ -128,7 +136,7 @@ jobs:
 
   linux-source:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     defaults:
       run:
         shell: bash
@@ -158,7 +166,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Require exact source and public runtime dependencies without installing the application
-        timeout-minutes: 10
+        timeout-minutes: 25
         run: |
           set -euo pipefail
           mkdir episode-results
@@ -182,10 +190,14 @@ jobs:
           assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve())
           assert not list(importlib.metadata.distributions(name='universal-research-library'))
           PY
+          # Source controller tests do not require a physical device or native FFmpeg.
+          # Preserve these receipts even when the subsequent package mirror fails.
+          python -B -m pytest -q tests/ui/test_audio_studio.py --junitxml=episode-results/studio-controller.xml 2>&1 | tee episode-results/studio-controller.txt
+          python -c "from collections import Counter; import xml.etree.ElementTree as E; r=E.parse('episode-results/studio-controller.xml'); c=list(r.iter('testcase')); assert len(c)>=66; assert not any(x.find(k) is not None for x in c for k in ('failure','error','skipped')); assert Counter(x.get('name').split('[')[0] for x in c if x.get('name').startswith('test_res03_file_import_'))=={'test_res03_file_import_preserves_exact_unicode':6,'test_res03_file_import_rejects_embedded_nul':6,'test_res03_file_import_rejects_malformed_unicode':7}"
           # Exact Ubuntu package versions observed in the qualified Qwen run
           # 46985149347. Refuse unavailable versions instead of selecting newer code.
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ffmpeg=7:6.1.1-3ubuntu5 espeak-ng=1.51+dfsg-12build1
+          sudo apt-get -o Acquire::Retries=3 update -qq
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg=7:6.1.1-3ubuntu5 espeak-ng=1.51+dfsg-12build1
           dpkg-query -W ffmpeg espeak-ng espeak-ng-data > episode-results/native-packages.txt
           sha256sum "$(command -v ffmpeg)" "$(command -v ffprobe)" "$(command -v espeak-ng)" > episode-results/native-executables.sha256
           ffmpeg -version > episode-results/ffmpeg-version.txt

@@ -1,0 +1,177 @@
+"""Qualify the new selected-stream ASR provenance through real backup routes.
+
+The WAVs and protocol peer are synthetic. No model, personal data or actual
+FFmpeg conversion is claimed by this recovery test.
+"""
+import hashlib
+from pathlib import Path
+import shutil
+
+import pytest
+
+from carr_library import transcription_service as service
+from carr_library.application import LibraryApp
+from carr_library.audio.jobs import atomic_json
+from carr_library.library_backup import create_backup, restore_backup, verify_backup
+from carr_library.sync.service import SyncService
+from tests.test_transcription_service import (
+    _converted_batch_fixture, prepared_environment, real_protocol_child,
+)
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def prepared_batch(prepared_environment, tmp_path):
+    asr, manifest, _, settings = prepared_environment()
+    app = LibraryApp(asr.library_root)
+    app.create_workspace('Synthetic selected-stream recovery')
+    media_id, media_job = _converted_batch_fixture(asr, tmp_path)
+    reviewed = asr.review_media_batch(media_id)
+    identity = asr.prepare_media_batch(reviewed, manifest, settings)
+    return app, asr, identity, manifest, media_job, reviewed
+
+
+@pytest.mark.parametrize('route', ['direct', 'protected'])
+@pytest.mark.parametrize('completed', [False, True], ids=['queued', 'completed'])
+def test_res12_converted_asr_roundtrip(
+        prepared_environment, real_protocol_child, tmp_path, monkeypatch, route, completed):
+    app, asr, identity, manifest, media_job, reviewed = prepared_batch(
+        prepared_environment, tmp_path)
+    job = asr._job(identity)
+    definition = asr.definition(identity)
+    assert len(definition['inputs']) == len(reviewed.tracks) == 2
+    assert [row['media_conversion']['stream_index']
+            for row in definition['source_provenance']] == [1, 2]
+    expected_inputs = {row['path']: row['sha256'] for row in definition['inputs']}
+    assert {name: digest(job / name) for name in expected_inputs} == expected_inputs
+    assert [row['media_conversion'] for row in definition['source_provenance']] == [
+        track.receipt() for track in reviewed.tracks]
+    # The converter and its output paths must not be required for recovery.
+    shutil.rmtree(media_job)
+    expected_outputs = None
+    if completed:
+        asr.run(identity, manifest, timeout=15)
+        accepted = asr.completed(identity)
+        assert accepted['output_count'] == 2
+        expected_outputs = accepted['outputs']
+    shutil.rmtree(manifest.parent)
+    monkeypatch.setattr(service, 'review_runtime', lambda *a, **k:
+                        pytest.fail('Recovery must not review or activate an ASR runtime.'))
+    target = tmp_path / 'recovered library ü'
+    if route == 'direct':
+        archive = tmp_path / 'direct-backup'
+        seal = create_backup(app, archive)
+        verify_backup(archive, seal)
+        restore_backup(archive, target, seal)
+    else:
+        sync = SyncService(app)
+        password = 'Synthetic selected-stream recovery Ω'
+        portable = tmp_path / 'protected'
+        receipt = sync.publish(portable, 'Selected streams', None, password)
+        assert receipt['encrypted']
+        assert sync.inspect(portable, receipt['token'], password)['verified']
+        assert sync.restore(portable, receipt['token'], target, password)['verified']
+    restored = service.TranscriptionService(target)
+    moved = restored._job(identity)
+    assert restored.definition(identity) == definition
+    assert {name: digest(moved / name) for name in expected_inputs} == expected_inputs
+    assert {name: digest(job / name) for name in expected_inputs} == expected_inputs
+    assert not media_job.exists() and not manifest.exists()
+    assert not (target / media_job.relative_to(app.root)).exists()
+    if completed:
+        accepted = restored.completed(identity)
+        assert accepted['historical'] is True
+        assert accepted['runtime_current_verified'] is False
+        assert accepted['outputs'] == expected_outputs
+        assert Path(accepted['job_root']) == moved
+        for row in accepted['outputs']:
+            assert digest(Path(accepted['results_root']) / row['path']) == row['sha256']
+    else:
+        assert not (moved / 'execution.json').exists()
+    again = tmp_path / 'second-backup'
+    verify_backup(again, create_backup(LibraryApp(target), again))
+
+
+@pytest.mark.parametrize('change', ['receipt-sha', 'receipt-profile', 'owned-pcm',
+                                    'receipt-frames', 'coherent-rate',
+                                    'coherent-channels', 'coherent-bits'])
+def test_res12_converted_asr_invalid_data_cannot_enter_backup(
+        prepared_environment, tmp_path, change):
+    app, asr, identity, _, media_job, _ = prepared_batch(prepared_environment, tmp_path)
+    job = asr._job(identity)
+    definition = asr.definition(identity)
+    source = job / definition['inputs'][0]['path']
+    shutil.rmtree(media_job)
+    if change == 'owned-pcm':
+        raw = source.read_bytes()
+        source.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+    else:
+        receipt = definition['source_provenance'][0]['media_conversion']
+        output = receipt['output']
+        if change == 'receipt-sha':
+            output['sha256'] = '0' * 64
+        elif change == 'receipt-profile':
+            output['sample_rate'] *= 2
+        elif change == 'receipt-frames':
+            output['decoded_frames'] += 1
+        elif change == 'coherent-rate':
+            receipt['preset']['sample_rate'] = output['sample_rate'] = 32000
+        elif change == 'coherent-channels':
+            receipt['preset']['channels'] = output['channels'] = 2
+        else:
+            receipt['preset']['pcm_bits'] = output['pcm_bits'] = 24
+            output['codec'] = 'pcm_s24le'
+        atomic_json(job / 'job.json', definition)
+    with pytest.raises(ValueError):
+        asr.definition(identity)
+    before = (job / 'job.json').read_bytes(), source.read_bytes()
+    target = tmp_path / 'rejected-backup'
+    with pytest.raises(ValueError):
+        create_backup(app, target)
+    assert not target.exists()
+    assert ((job / 'job.json').read_bytes(), source.read_bytes()) == before
+
+def test_res12_converted_asr_stop_after_pcm_check(
+        prepared_environment, tmp_path, monkeypatch):
+    from carr_library import transcription_media
+    app, asr, identity, _, media_job, _ = prepared_batch(prepared_environment, tmp_path)
+    shutil.rmtree(media_job)
+    original = transcription_media.verify_retained_pcm
+    stopped = False
+
+    def stop_after(*args, **kwargs):
+        nonlocal stopped
+        original(*args, **kwargs)
+        stopped = True
+
+    monkeypatch.setattr(transcription_media, 'verify_retained_pcm', stop_after)
+    job = asr._job(identity)
+    before = (job / 'job.json').read_bytes()
+    target = tmp_path / 'cancelled-backup'
+    with pytest.raises(InterruptedError):
+        create_backup(app, target, cancelled=lambda: stopped)
+    assert stopped and not target.exists()
+    assert (job / 'job.json').read_bytes() == before
+
+
+def test_res12_converted_asr_same_bytes_replacement_rejected_before_pcm_parse(
+        prepared_environment, tmp_path, monkeypatch):
+    from carr_library import transcription_media
+    _, asr, identity, _, media_job, _ = prepared_batch(prepared_environment, tmp_path)
+    shutil.rmtree(media_job)
+    original = transcription_media.verify_retained_pcm
+    calls = []
+
+    def replace_before(path, receipt, *, expected_identity=None):
+        stage = path.with_suffix('.replacement')
+        stage.write_bytes(path.read_bytes())
+        stage.replace(path)
+        calls.append(expected_identity)
+        return original(path, receipt, expected_identity=expected_identity)
+
+    monkeypatch.setattr(transcription_media, 'verify_retained_pcm', replace_before)
+    with pytest.raises(RuntimeError, match='changed after'):
+        asr.definition(identity)
+    assert len(calls) == 1 and calls[0] is not None

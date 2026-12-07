@@ -344,6 +344,88 @@ class PreparedFixture(unittest.TestCase):
                 subject.prepare(self.output, assets=assets)
         self.assertFalse(self.output.exists())
 
+    def test_offline_preflight_rejects_all_missing_or_wrong_size_assets_before_copy(self):
+        assets = self.root / 'preflight originals'
+        assets.mkdir()
+        rows = [self.lock['runtime'], *self.lock['assets'].values()]
+        for row in rows:
+            (assets / row['filename']).write_bytes(self.payloads[row['url']])
+        for row in rows:
+            path = assets / row['filename']
+            original = path.read_bytes()
+            for mode in ('missing', 'wrong-size', 'directory'):
+                with self.subTest(asset=row['filename'], mode=mode):
+                    try:
+                        path.unlink()
+                        if mode == 'wrong-size':
+                            path.write_bytes(b'')
+                        elif mode == 'directory':
+                            path.mkdir()
+                        with patch.object(subject, '_asset', wraps=subject._asset) as acquire:
+                            with self.assertRaises((ValueError, OSError)):
+                                self.prepare(assets=assets)
+                            acquire.assert_not_called()
+                        self.assertFalse(self.output.exists())
+                        self.assertFalse(list(self.root.glob('.translator-prepare-*')))
+                        self.assertEqual(self.calls, [])
+                    finally:
+                        if path.is_dir():
+                            path.rmdir()
+                        path.write_bytes(original)
+
+    def test_bad_same_size_offline_notice_refused_before_runtime_or_model(self):
+        assets = self.root / 'notice originals'
+        assets.mkdir()
+        for row in [self.lock['runtime'], *self.lock['assets'].values()]:
+            (assets / row['filename']).write_bytes(self.payloads[row['url']])
+        for key in ('model_card', 'model_license', 'runtime_license'):
+            row = self.lock['assets'][key]
+            path = assets / row['filename']
+            original = path.read_bytes()
+            try:
+                path.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+                with patch.object(subject, '_asset', wraps=subject._asset) as acquire:
+                    with self.assertRaises(ValueError):
+                        self.prepare(assets=assets)
+                    acquired = [call.args[0]['filename'] for call in acquire.call_args_list]
+                self.assertIn(row['filename'], acquired)
+                self.assertNotIn(self.lock['runtime']['filename'], acquired)
+                self.assertNotIn(self.lock['assets']['model']['filename'], acquired)
+                self.assertFalse(self.output.exists())
+                self.assertFalse(list(self.root.glob('.translator-prepare-*')))
+                self.assertEqual(self.calls, [])
+            finally:
+                path.write_bytes(original)
+
+    def test_download_validates_notices_before_runtime_and_model(self):
+        self.prepare()
+        expected = [self.lock['assets'][key]['url']
+                    for key in ('model_card', 'model_license', 'runtime_license')]
+        expected += [self.lock['runtime']['url'], self.lock['assets']['model']['url']]
+        self.assertEqual([url for url, _ in self.calls], expected)
+
+    def test_cancel_during_offline_preflight_starts_no_acquisition(self):
+        assets = self.root / 'cancel originals'
+        assets.mkdir()
+        for row in [self.lock['runtime'], *self.lock['assets'].values()]:
+            (assets / row['filename']).write_bytes(self.payloads[row['url']])
+        original = subject.plain
+        probes = []
+        def observe(path, *args, **kwargs):
+            result = original(path, *args, **kwargs)
+            if Path(path).parent == assets:
+                probes.append(path)
+            return result
+        with patch.object(subject, 'plain', side_effect=observe), \
+                patch.object(subject, '_asset', wraps=subject._asset) as acquire:
+            with self.assertRaises(InterruptedError):
+                self.prepare(assets=assets, cancelled=lambda: len(probes) >= 2)
+            acquire.assert_not_called()
+        self.assertEqual(len(probes), 2)
+        self.assertEqual(self.calls, [])
+        self.assertFalse(self.output.exists())
+        self.assertFalse(list(self.root.glob('.translator-prepare-*')))
+
     def test_decline_and_eof_never_prepare(self):
         for answer in ('NO', EOFError()):
             with self.subTest(answer=type(answer).__name__), \

@@ -1603,8 +1603,20 @@ class AudioStudioDialog:
             return
         try:
             payload = read_document(path, byte_budget=self.controller.loading_budget)
-            encoding = 'utf-16' if payload.startswith((b'\xff\xfe', b'\xfe\xff')) else 'utf-8-sig'
-            source = payload.decode(encoding)
+            # UTF-32 LE shares the first two BOM bytes with UTF-16 LE.
+            # Match the longest BOM first or a valid file becomes NUL-filled text.
+            if payload.startswith((b'\xff\xfe\x00\x00', b'\x00\x00\xfe\xff')):
+                encoding = 'utf-32'
+            elif payload.startswith((b'\xff\xfe', b'\xfe\xff')):
+                encoding = 'utf-16'
+            else:
+                encoding = 'utf-8-sig'
+            try:
+                source = payload.decode(encoding)
+            except UnicodeError as exc:
+                raise ValueError('Choose valid UTF-8, UTF-16 or UTF-32 text.') from exc
+            if '\x00' in source:
+                raise ValueError('Imported text contains a NUL character. Choose a plain Unicode text file.')
             if not self._stop_for_project_change():
                 return
             self.controller.new(source, title=path.stem, source_id='text-file:' + text_digest(source),
