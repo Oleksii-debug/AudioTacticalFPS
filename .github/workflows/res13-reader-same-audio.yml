@@ -1,0 +1,86 @@
+name: RES-13 same-audio reader comparison
+on:
+  push:
+    branches: ['verification/res13-reader-control-153e7f9']
+    paths: ['.github/workflows/res13-reader-same-audio.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Recover exact previous synthetic artifact, never user material
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir scripts/fixtures
+          curl --fail --location --proto '=https' --proto-redir '=https' --max-time 120 --retry 2 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16089379411/zip' -o "$RUNNER_TEMP/res13-prior.zip"
+          printf '%s  %s\n' f8559eb3d602b2bcd8d2a6c048cfebc38189c7e6996c73dd2cc1a395288fdefa "$RUNNER_TEMP/res13-prior.zip" | sha256sum --check
+          python -B - <<'PY'
+          import os, zipfile
+          from pathlib import Path
+          root=Path('scripts/fixtures')
+          with zipfile.ZipFile(Path(os.environ['RUNNER_TEMP'])/'res13-prior.zip') as archive:
+              for name in ('manifest.json','epub-narrated-from-wav.epub','daisy-2.02-narrated-from-wav.zip'):
+                  with (root/name).open('xb') as f:
+                      f.write(archive.read(name))
+          PY
+      - name: Prepare and test independent controls with original audio
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get -o Acquire::Retries=3 update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python -B scripts/res13_reader_control.py scripts/fixtures
+          python -B scripts/test_res13_reader_control.py 2>&1 | tee scripts/fixtures/control-tests.txt
+          ffmpeg -version > scripts/fixtures/ffmpeg-version.txt
+      - name: Install only exact independent reader and native test dependencies
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/Thorium-3.5.1-amd64.deb"
+          curl --fail --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 180 'https://github.com/edrlab/thorium-reader/releases/download/v3.5.1/Thorium-3.5.1-amd64.deb' -o "$pkg"
+          test "$(stat -c '%s' "$pkg")" = 106569576
+          printf '%s  %s\n' 72ab951d4963500b68c91a6496c662f30698dc27422a1b1af720b1cfbdfd327e "$pkg" | sha256sum --check
+          dpkg-deb -f "$pkg" Package Version | tee scripts/fixtures/thorium-package.txt
+          package="$(dpkg-deb -f "$pkg" Package)"
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get install -y --no-install-recommends "$pkg" xvfb xauth dbus-x11 pulseaudio pulseaudio-utils xdotool openbox
+          test "$(dpkg-query -W -f='${Version}' "$package")" = "$(dpkg-deb -f "$pkg" Version)"
+          dpkg -L "$package" > scripts/fixtures/thorium-package-files.txt
+          reader="$(command -v thorium || command -v Thorium || true)"
+          if [ -z "$reader" ]; then reader="$(dpkg -L "$package" | grep -Ei '/(thorium|thorium-reader)$' | while read -r p; do if [ -f "$p" ] && [ -x "$p" ]; then printf '%s\n' "$p"; break; fi; done)"; fi
+          test -x "$reader"
+          printf 'RES13_THORIUM=%s\n' "$reader" >> "$GITHUB_ENV"
+      - name: Compare original and control books in same reader and audio route
+        run: |
+          set -euo pipefail
+          dbus-run-session -- xvfb-run -a python -B scripts/res13_thorium_control_probe.py "$RES13_THORIUM" scripts/fixtures
+      - name: Preserve all outcomes without accepting unqualified controls
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-same-audio-comparison-${{ github.sha }}
+          path: carr-library/scripts/fixtures/
+          if-no-files-found: error
+          retention-days: 7
