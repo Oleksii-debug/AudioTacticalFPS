@@ -350,6 +350,8 @@ class KeyboardSettingsDialog:
         self.original_store = manager.store
         self.original_overrides = dict(manager.overrides)
         self.draft = dict(self.original_overrides)
+        self._saving = False
+        self._settled = False
         self.dialog = wx.Dialog(parent, title=self.tr('Keyboard shortcuts'), size=(760, 670))
         try:
             layout = wx.BoxSizer(wx.VERTICAL)
@@ -417,6 +419,8 @@ class KeyboardSettingsDialog:
         self.status.SetFocus()
 
     def rebuild(self, event=None, *, selected=None):
+        if getattr(self, '_settled', False):
+            return
         index = _selection_index(self.commands, len(self.rows))
         if selected is None and index is not None:
             selected = self.rows[index].command_id
@@ -446,6 +450,8 @@ class KeyboardSettingsDialog:
         return self.rows[index]
 
     def selected(self, event=None):
+        if getattr(self, '_settled', False):
+            return
         try:
             command = self._selected()
         except ValueError:
@@ -456,6 +462,8 @@ class KeyboardSettingsDialog:
         self.shortcut.ChangeValue(self.manager.registry.shortcut(command.command_id, self.draft))
 
     def assign(self, event=None):
+        if getattr(self, '_settled', False) or getattr(self, '_saving', False):
+            return
         try:
             command = self._selected()
             proposed = dict(self.draft)
@@ -467,6 +475,8 @@ class KeyboardSettingsDialog:
             self._message(self.tr('Keyboard settings error: ') + str(exc))
 
     def reset_selected(self, event=None):
+        if getattr(self, '_settled', False) or getattr(self, '_saving', False):
+            return
         try:
             command = self._selected()
             proposed = dict(self.draft)
@@ -478,6 +488,8 @@ class KeyboardSettingsDialog:
             self._message(self.tr('Keyboard settings error: ') + str(exc))
 
     def reset_all(self, event=None):
+        if getattr(self, '_settled', False) or getattr(self, '_saving', False):
+            return
         try:
             self.draft = self.manager.validate({})
             self.rebuild()
@@ -486,6 +498,8 @@ class KeyboardSettingsDialog:
             self._message(self.tr('Keyboard settings error: ') + str(exc))
 
     def import_map(self, event=None):
+        if getattr(self, '_settled', False) or getattr(self, '_saving', False):
+            return
         wx = self.wx
         chooser = wx.FileDialog(self.dialog, self.tr('Import keyboard shortcuts'), wildcard=self.tr('Keymap JSON (*.json)|*.json'),
                                 style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
@@ -504,6 +518,8 @@ class KeyboardSettingsDialog:
             self._message(self.tr('Keymap not imported; the current draft was kept. ') + str(exc))
 
     def export_map(self, event=None):
+        if getattr(self, '_settled', False) or getattr(self, '_saving', False):
+            return
         wx = self.wx
         chooser = wx.FileDialog(self.dialog, self.tr('Export keyboard shortcuts'), defaultFile='keyboard-shortcuts.json',
                                 wildcard=self.tr('Keymap JSON (*.json)|*.json'), style=wx.FD_SAVE)
@@ -527,32 +543,41 @@ class KeyboardSettingsDialog:
             self._message(self.tr('Keymap not exported. ') + str(exc))
 
     def save(self, event=None):
-        if self.original_store is not self.manager.store:
-            self._message('The active library folder changed. Close and reopen keyboard settings.')
+        # Native default-button and queued events must settle one draft once.
+        if getattr(self, '_settled', False) or getattr(self, '_saving', False):
             return
-        # A second editor sharing this manager can advance the store's observed
-        # identity. Its successful save must not authorize our older draft.
-        if self.manager.overrides != self.original_overrides:
-            self._message('Keyboard shortcuts changed while this dialog was open. Close and reopen keyboard settings.')
-            return
+        self._saving = True
         try:
-            if _selection_index(self.context, len(self.contexts)) is None:
-                raise ValueError(self.tr('Choose a command context.'))
-            if self.rows:
-                command = self._selected()
-                proposed = dict(self.draft)
-                proposed[command.command_id] = self.shortcut.GetValue()
-                self.draft = self.manager.validate(proposed)
-            self.manager.apply_overrides(self.draft)
-        except (ValueError, OSError) as exc:
-            self._message(self.tr('Shortcuts were not saved. ') + str(exc))
-            return
-        self.dialog.EndModal(self.wx.ID_OK)
+            if self.original_store is not self.manager.store:
+                self._message('The active library folder changed. Close and reopen keyboard settings.')
+                return
+            # A second editor sharing this manager can advance the store's observed
+            # identity. Its successful save must not authorize our older draft.
+            if self.manager.overrides != self.original_overrides:
+                self._message('Keyboard shortcuts changed while this dialog was open. Close and reopen keyboard settings.')
+                return
+            try:
+                if _selection_index(self.context, len(self.contexts)) is None:
+                    raise ValueError(self.tr('Choose a command context.'))
+                if self.rows:
+                    command = self._selected()
+                    proposed = dict(self.draft)
+                    proposed[command.command_id] = self.shortcut.GetValue()
+                    self.draft = self.manager.validate(proposed)
+                self.manager.apply_overrides(self.draft)
+            except (ValueError, OSError) as exc:
+                self._message(self.tr('Shortcuts were not saved. ') + str(exc))
+                return
+            self._settled = True
+            self.dialog.EndModal(self.wx.ID_OK)
+        finally:
+            self._saving = False
 
     def show(self):
         try:
             return self.dialog.ShowModal() == self.wx.ID_OK
         finally:
+            self._settled = True
             self.dialog.Destroy()
 
 
@@ -588,6 +613,7 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
     language = interface_language(manager)
     tr = lambda message: dialog_text(language, message)
     dialog = None
+    settled = False
     try:
         dialog = wx.Dialog(parent, title=tr('Find a command'), size=(720, 560))
         layout = wx.BoxSizer(wx.VERTICAL)
@@ -617,11 +643,15 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
         choice = []
 
         def selected(event=None):
+            if settled:
+                return
             can_run, message = _launcher_selection_state(results, rows, enabled)
             run.Enable(can_run)
             status.ChangeValue(tr(message))
 
         def rebuild(event=None):
+            if settled:
+                return
             index = _selection_index(results, len(rows))
             previous = rows[index].command_id if index is not None else None
             needle = search.GetValue().strip().casefold()
@@ -635,9 +665,13 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
             selected()
 
         def accept(event=None):
+            nonlocal settled
+            if settled:
+                return
             index = _selection_index(results, len(rows))
             if index is not None and enabled.get(rows[index].command_id, False):
                 choice[:] = [rows[index].command_id]
+                settled = True
                 dialog.EndModal(wx.ID_OK)
 
         search.Bind(wx.EVT_TEXT, rebuild)
@@ -648,6 +682,7 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
         search.SetFocus()
         accepted = dialog.ShowModal() == wx.ID_OK
     finally:
+        settled = True
         try:
             if dialog is not None:
                 dialog.Destroy()
