@@ -121,7 +121,7 @@ def _final_pins(observed, native_pins):
                     raise ValueError('The backup tree changed during verification.')
                 continue
             names = []
-            with os.scandir(path) as entries:
+            with _close_stage_resource(os.scandir(path), label='Backup receipt directory scanner') as entries:
                 for entry in entries:
                     if len(names) >= len(expected):
                         raise ValueError('The backup tree changed during verification.')
@@ -203,7 +203,7 @@ def capture_backup_receipt(directory, manifest_sha256, *, max_bytes, max_files,
             raise ValueError('Backup directory nesting exceeds the verification budget.')
         before = _plain(path, directory=True)
         names = []
-        with os.scandir(path) as entries:
+        with _close_stage_resource(os.scandir(path), label='Backup receipt directory scanner') as entries:
             for entry in entries:
                 check()
                 visited += 1
@@ -268,7 +268,7 @@ def capture_backup_receipt(directory, manifest_sha256, *, max_bytes, max_files,
                 raise ValueError('The backup tree changed during verification.')
             if is_directory:
                 names = []
-                with os.scandir(path) as entries:
+                with _close_stage_resource(os.scandir(path), label='Backup receipt directory scanner') as entries:
                     for entry in entries:
                         check()
                         if len(names) >= len(expected):

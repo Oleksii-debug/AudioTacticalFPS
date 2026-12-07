@@ -92,3 +92,86 @@ def test_close_preserves_primary(tmp_path, monkeypatch, primary, cleanup):
         os.fstat(handles[0])
     assert missing.value.errno == errno.EBADF
     assert path.read_bytes() == b'validated bytes'
+
+
+@pytest.mark.parametrize('phase,primary', [
+    (phase, primary) for phase in (1, 2, 3)
+    for primary in ('cancel', 'timeout', 'reject', 'none')
+] + [(1, 'callback'), (2, 'callback')])
+def test_directory_scan_close_preserves_primary(tmp_path, monkeypatch, phase, primary):
+    from hashlib import sha256
+    root = tmp_path / 'backup'
+    root.mkdir()
+    payload = b'backup manifest'
+    (root / 'manifest.json').write_bytes(payload)
+    expected = sha256(payload).hexdigest()
+    real_scan = os.scandir
+    scans, closed = [], []
+    primary_error = {
+        'cancel': InterruptedError('synthetic scan Stop'),
+        'timeout': TimeoutError('synthetic scan timeout'),
+        'reject': ValueError('synthetic scan rejection'),
+        'none': None,
+        'callback': None,
+    }[primary]
+
+    class Scan:
+        def __init__(self, stream, index):
+            self.stream = stream
+            self.index = index
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.close()
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if self.index == phase and primary_error is not None:
+                raise primary_error
+            return next(self.stream)
+
+        def close(self):
+            closed.append(self.index)
+            self.stream.close()
+            if self.index == phase:
+                raise OSError(errno.EIO, 'synthetic directory close failure')
+
+    def scan(path):
+        stream = real_scan(path)
+        if path != root:
+            return stream
+        scans.append(len(scans) + 1)
+        return Scan(stream, scans[-1])
+
+    def cancelled():
+        return primary == 'callback' and phase in scans and phase not in closed
+
+    with monkeypatch.context() as patch:
+        patch.setattr(receipt.os, 'scandir', scan)
+        error_type = (InterruptedError if primary == 'callback' else
+                      type(primary_error) if primary_error is not None else
+                      OSError if phase == 1 else ValueError)
+        with pytest.raises(error_type) as caught:
+            receipt.capture_backup_receipt(root, expected, max_bytes=1024, max_files=4,
+                                           cancelled=cancelled)
+    if primary_error is not None or primary == 'callback':
+        if primary == 'callback':
+            assert str(caught.value) == 'Backup verification was cancelled.'
+        else:
+            assert caught.value is primary_error
+        assert any('directory scanner close also failed' in note
+                   for note in getattr(caught.value, '__notes__', []))
+    elif phase == 1:
+        assert caught.value.errno == errno.EIO
+    else:
+        assert 'changed during verification' in str(caught.value)
+    assert scans == closed == list(range(1, phase + 1))
+    assert (root / 'manifest.json').read_bytes() == payload
+    recovered = receipt.capture_backup_receipt(root, expected, max_bytes=1024, max_files=4)
+    assert recovered.manifest_sha256 == expected
+    assert recovered.files == 1
+    assert receipt.verify_backup_receipt(root, recovered, max_bytes=1024, max_files=4) == recovered
