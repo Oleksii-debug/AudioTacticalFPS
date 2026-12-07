@@ -524,3 +524,80 @@ def test_res04_retention_settlement_normal_receipt(tmp_path, warm):
     assert name == target.name and info.frames == 257
     assert source.read_bytes() == target.read_bytes() == original
     assert list(target.parent.iterdir()) == [target]
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+@pytest.mark.parametrize('hit', [False, True], ids=['seal', 'get'])
+@pytest.mark.parametrize('mode', ['unchanged', 'replace', 'rewrite-restored-mtime'])
+def test_res04_preview_cache_settlement(tmp_path, monkeypatch, rate, hit, mode):
+    """Reuse the preview receipt and verify it after cache get/seal returns."""
+    import os
+    from types import SimpleNamespace
+    from carr_library.audio import clips, jobs
+    from carr_library.audio.runtime import resolve_ffmpeg
+
+    binary = resolve_ffmpeg()
+    assert binary is not None, 'Actual FFmpeg required for this PCM preview test'
+    assets = tmp_path / 'assets'
+    assets.mkdir()
+    source = assets / 'source.wav'
+    frames = rate // 5
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((2, 2, rate, frames, 'NONE', 'PCM'))
+        stream.writeframes(struct.pack('<hh', 771, -209) * frames)
+    original = source.read_bytes()
+    clip = Clip('original', source.name, trim_start=.04, duration=.08)
+    editor = object.__new__(clips.ClipEditor)
+    editor.root = tmp_path
+    editor.plan = SimpleNamespace(sample_rate=rate, disk_budget_bytes=1024**3)
+    editor._clip = lambda identity: (0, None, clip)
+    monkeypatch.setattr(clips.audio, 'ffmpeg_identity',
+                        lambda path, *, cancelled: {'fixture_identity': 'local-ffmpeg'})
+
+    def preview():
+        return editor.preview('original', ffmpeg=binary)
+
+    first = preview() if hit else None
+    if hit:
+        def no_render(*args, **kwargs):
+            pytest.fail('A valid warm preview must not invoke the renderer')
+        monkeypatch.setattr(clips, 'process_clip', no_render)
+    member = 'get' if hit else 'seal'
+    real = getattr(jobs.ChunkCache, member)
+    returned = []
+
+    def boundary(self, *args, **kwargs):
+        ready = real(self, *args, **kwargs)
+        assert ready is not None
+        path, receipt = ready
+        before = path.read_bytes()
+        assert sha256(before).hexdigest() == receipt['sha256']
+        returned.append(path)
+        if mode != 'unchanged':
+            changed = before[:-2] + b'\x00\x00'
+            assert changed != before
+            if mode == 'replace':
+                stage = path.with_suffix('.stage')
+                stage.write_bytes(changed)
+                os.replace(stage, path)
+            else:
+                st = path.stat()
+                path.write_bytes(changed)
+                os.utime(path, ns=(st.st_atime_ns, st.st_mtime_ns))
+        return ready
+
+    monkeypatch.setattr(jobs.ChunkCache, member, boundary)
+    if mode == 'unchanged':
+        result = preview()
+        assert result == returned[-1]
+        if hit:
+            assert result == first
+        # FFmpeg uses WAVE_FORMAT_EXTENSIBLE at 96 kHz; Python 3.11's
+        # wave reader rejects it. Use the same strict PCM parser as Studio.
+        from carr_library.audio.ffmpeg import wav_info
+        info = wav_info(result)
+        assert (info.frames, info.rate, info.channels) == (rate * 2 // 25, rate, 2)
+    else:
+        with pytest.raises(ValueError, match='preview changed'):
+            preview()
+    assert returned and source.read_bytes() == original
