@@ -40,8 +40,16 @@ def write_pcm(path, samples, rate):
 
 
 def read_pcm(path):
-    with wave.open(str(path), 'rb') as stream:
-        values = array('h', stream.readframes(stream.getnframes()))
+    # FFmpeg uses WAVE_FORMAT_EXTENSIBLE at 96 kHz; Python 3.11's
+    # wave module rejects that valid PCM header. Reuse production admission
+    # and inspect the exact payload without transcoding or normalizing.
+    info = wav_info(path)
+    assert info.channels == 1 and info.data_size == info.frames * 2
+    with path.open('rb') as stream:
+        stream.seek(info.data_offset)
+        payload = stream.read(info.data_size)
+    assert len(payload) == info.data_size
+    values = array('h', payload)
     if sys.byteorder != 'little':
         values.byteswap()
     return values
