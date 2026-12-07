@@ -66,4 +66,64 @@ require(routing.detect_language('42, Київ / Kyiv') is None, 'short mixed tex
 mixed = uk[0] + ' ' + en[0]
 print(json.dumps({'mixed_sample': mixed, 'observed_language': routing.detect_language(mixed)}, ensure_ascii=True), flush=True)
 require(routing._ranker.cache_info().currsize == 1, 'healthy actual model cached')
-print('PASS: real local LangID route smoke; mixed sample is observation only; acoustic and NVDA NOT_RUN', flush=True)
+# The historical six monolingual samples are now reused in explicit, mixed
+# clauses. This checks real classifier decisions and source offsets, not PCM.
+MODEL_SHA256 = 'e2d675b6d0f511cbb5317b4770c9289754b7338dec97fce660ff09c91b3d95a7'
+require(hashlib.sha256(model.encode('ascii') if isinstance(model, str) else model).hexdigest()
+        == MODEL_SHA256, 'exact previously qualified model bytes')
+
+def verify_mixed_sequence(clauses, languages, separators):
+    # Compose the oracle independently from the router's regular expression.
+    pieces = [clause.rstrip('.') for clause in clauses]
+    source = ''
+    expected = []
+    for index, (piece, language) in enumerate(zip(pieces, languages)):
+        start = len(source)
+        if index < len(separators):
+            separator = separators[index]
+            source += piece + separator.rstrip()
+            expected.append((start, len(source), language))
+            source += separator[len(separator.rstrip()):]
+        else:
+            source += piece + '.'
+            expected.append((start, len(source), language))
+    before = digest(source)
+    cursor = 0
+    observed = []
+    for index, (start, end, language) in enumerate(expected):
+        while cursor < len(source) and source[cursor].isspace():
+            cursor += 1
+        require(cursor == start, 'exact resume start for clause ' + str(index))
+        remaining = source[cursor:]
+        if index < len(expected) - 1:
+            result = routing.mixed_language_prefix(remaining)
+            require(result == (end - start, language), 'actual mixed prefix ' + language)
+            cursor += result[0]
+        else:
+            require(routing.mixed_language_prefix(remaining) is None,
+                    'last monolingual clause has no mixed split')
+            require(routing.detect_language(remaining) == language, 'actual final language ' + language)
+            cursor = len(source)
+        require(source[start:cursor] == source[start:end], 'exact retained clause bytes')
+        default = 'en-US' if language == 'uk' else 'uk-UA'
+        require(routing.resolve_detected_language(language, default, {language: object()}) == language,
+                'explicit additional route ' + language)
+        try:
+            routing.resolve_detected_language(language, default, {})
+        except ValueError as exc:
+            require('No automatic reading voice is selected for language ' + language in str(exc),
+                    'missing mixed route is actionable: ' + language)
+        else:
+            raise AssertionError('missing mixed route silently accepted')
+        observed.append({'start': start, 'end': cursor, 'language': language})
+    require(cursor == len(source) and digest(source) == before, 'complete unchanged source coverage')
+    print(json.dumps({'mixed_source': source, 'source_sha256': before,
+                      'expected': expected, 'observed': observed}, ensure_ascii=True), flush=True)
+
+for separator in ('; ', ': ', ' — ', ' – '):
+    verify_mixed_sequence((uk[0], en[0]), ('uk', 'en'), (separator,))
+    verify_mixed_sequence((en[1], uk[1]), ('en', 'uk'), (separator,))
+verify_mixed_sequence((uk[0], en[0], uk[2]), ('uk', 'en', 'uk'), ('; ', ' — '))
+verify_mixed_sequence((en[0], uk[1], en[2]), ('en', 'uk', 'en'), (': ', ' – '))
+
+print('PASS: real local LangID mixed-clause route smoke; acoustic, native playback and NVDA NOT_RUN', flush=True)
