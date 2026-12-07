@@ -185,6 +185,30 @@ def _inventory(root):
     return result
 
 
+def _bootstrap_source_inventory(root):
+    """Project reviewed source onto the declared setuptools bootstrap packages.
+
+    The semantic_compat research directory and requirements-external.txt are
+    source-only. Match the explicit bootstrap package directories and shared
+    package-data declaration in pyproject.toml; extra installed files never
+    become import authority.
+    """
+    inventory = _inventory(root)
+    directories = {'.', 'vendor', 'vendor/cairn_extractors'}
+    result = {}
+    for relative, checksum in inventory.items():
+        path = Path(relative)
+        if path.parent.as_posix() not in directories:
+            continue
+        if path.suffix in ('.py', '.sql', '.md') or path.name in (
+                'LICENSE', 'UPSTREAM.json', '_rispy_LICENSE'):
+            result[relative] = checksum
+    if not {'__init__.py', 'vendor/__init__.py',
+            'vendor/cairn_extractors/__init__.py'} <= result.keys():
+        raise RuntimeError('The complete reviewed bootstrap packages are required.')
+    return result
+
+
 def _owner(value, *, allow_absent=False):
     raw = os.fspath(value)
     path = Path(raw).absolute()
@@ -243,6 +267,14 @@ def _host(owners):
     expected, installed = _inventory(source), _inventory(package)
     if installed != expected:
         raise RuntimeError('The installed maintenance package differs from the adjacent reviewed source.')
+    # Both application-owned top-level namespaces share the independently
+    # installed distribution. Bind bootstrap to that exact sibling rather
+    # than to a same-named package selected by a generic import finder.
+    bootstrap_source = _outside(project / 'bootstrap', owners)
+    bootstrap = _outside(package.parent / 'bootstrap', owners)
+    expected_bootstrap = _bootstrap_source_inventory(bootstrap_source)
+    if bootstrap == bootstrap_source or _inventory(bootstrap) != expected_bootstrap:
+        raise RuntimeError('The installed bootstrap package differs from the adjacent reviewed source.')
     helpers = {
         'maintenance.py': HERE / 'maintenance.py',
         'installation_lease.py': source / 'installation_lease.py',
@@ -257,16 +289,17 @@ def _host(owners):
             raise RuntimeError('An adjacent override cannot replace the reviewed current maintenance helper.')
     identity = {name: _file(_outside(path, owners))[1] for name, path in helpers.items()}
     identity['managed_update.py'] = _file(Path(__file__))[1]
-    return package, helpers, {'package': expected, 'helpers': identity}
+    return package, helpers, {'package': expected, 'bootstrap': expected_bootstrap,
+                              'helpers': identity}
 
 
 
-def _loaded_origins(package, inventory):
+def _loaded_origins(package, inventory, root_name='carr_library'):
     """Bind real namespace portions as well as regular loaded package files."""
     from importlib.machinery import NamespaceLoader
 
     for name, module in tuple(sys.modules.items()):
-        if name != 'carr_library' and not name.startswith('carr_library.'):
+        if name != root_name and not name.startswith(root_name + '.'):
             continue
         origin = getattr(module, '__file__', None)
         if origin is not None:
@@ -304,7 +337,7 @@ def _loaded_origins(package, inventory):
         locations = getattr(spec, 'submodule_search_locations', None)
         module_locations = getattr(module, '__path__', None)
         prefix = '/'.join(parts[1:]) + '/'
-        if (name == 'carr_library' or any(not part.isidentifier() for part in parts)
+        if (name == root_name or any(not part.isidentifier() for part in parts)
                 or spec is None or spec.name != name or spec.origin is not None
                 or not isinstance(spec.loader, NamespaceLoader)
                 or locations is None or module_locations is None
@@ -332,14 +365,15 @@ class _ReviewedSourceLoader(importlib.machinery.SourceFileLoader):
 
 
 class _ReviewedPackageFinder:
-    """Resolve the installed application namespace only from its admitted inventory."""
+    """Resolve one installed application namespace from its admitted inventory."""
 
-    def __init__(self, package, inventory):
+    def __init__(self, package, inventory, root_name='carr_library'):
         self.package = package
         self.inventory = dict(inventory)
+        self.root_name = root_name
 
     def find_spec(self, fullname, path=None, target=None):
-        if fullname != 'carr_library' and not fullname.startswith('carr_library.'):
+        if fullname != self.root_name and not fullname.startswith(self.root_name + '.'):
             return None
         parts = fullname.split('.')[1:]
         if any(not part.isidentifier() for part in parts) or target is not None:
@@ -375,20 +409,25 @@ class _ReviewedPackageFinder:
 
 
 @contextmanager
-def _reviewed_package_imports(package, inventory):
+def _reviewed_package_imports(package, inventory, *, bootstrap=None):
+    finders = [_ReviewedPackageFinder(package, inventory)]
+    if bootstrap is not None:
+        finders.append(_ReviewedPackageFinder(*bootstrap, root_name='bootstrap'))
+    roots = tuple(finder.root_name for finder in finders)
+
     def owned(name):
-        return name == 'carr_library' or name.startswith('carr_library.')
+        return any(name == root or name.startswith(root + '.') for root in roots)
 
     # Exact on-disk origins cannot attest to code which ran before admission.
     if any(owned(name) for name in sys.modules):
         raise RuntimeError('Use a fresh maintenance host without preloaded application modules.')
-    finder = _ReviewedPackageFinder(package, inventory)
-    sys.meta_path.insert(0, finder)
+    sys.meta_path[:0] = finders
     try:
         yield
     finally:
-        if finder in sys.meta_path:
-            sys.meta_path.remove(finder)
+        for finder in finders:
+            if finder in sys.meta_path:
+                sys.meta_path.remove(finder)
         # This is a one-shot operator host; never reuse an admitted module
         # under a subsequent, potentially different inventory.
         for name in tuple(sys.modules):
@@ -433,6 +472,8 @@ def main(argv=None):
     # Reject unexpected already-loaded module origins before loading the
     # external helper or opening any mutable research/installation owner.
     _loaded_origins(package, before['package'])
+    bootstrap = package.parent / 'bootstrap'
+    _loaded_origins(bootstrap, before['bootstrap'], root_name='bootstrap')
     host_digest = sha256(json.dumps(before, sort_keys=True,
                                    separators=(',', ':')).encode('utf-8')).hexdigest()
     if review.describe_host:
@@ -444,7 +485,8 @@ def main(argv=None):
                           'python_sha256': _file(Path(sys.executable))[1],
                           'package_files': len(before['package'])}, sort_keys=True), flush=True)
         return 0
-    with _reviewed_package_imports(package, before['package']):
+    with _reviewed_package_imports(package, before['package'],
+                                   bootstrap=(bootstrap, before['bootstrap'])):
         maintenance = _load_reviewed_helper('_resonance_reviewed_external_maintenance',
                                             paths['maintenance.py'],
                                             before['helpers']['maintenance.py'],
@@ -460,6 +502,7 @@ def main(argv=None):
             if after_package != package or after != before:
                 raise RuntimeError('The independent maintenance host changed during the operation.')
             _loaded_origins(package, before['package'])
+            _loaded_origins(bootstrap, before['bootstrap'], root_name='bootstrap')
     print(json.dumps({'schema': 'carr-maintenance-host-proof/1',
                       'package_files': len(before['package']),
                       'host_sha256': host_digest,
