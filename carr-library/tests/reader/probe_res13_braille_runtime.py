@@ -75,7 +75,7 @@ def test_real_portable_translation_and_publication(tmp_path, table, text, expect
     private.mkdir()
     target = tmp_path / 'результат.txt'
     result = braille_export.export_reading_file(original, target, table=table, private_root=private)
-    assert Path(result) == target
+    assert result.path == target and result.cleanup_warning is None
     assert target.read_bytes() == (expected + '\n\n' + expected + '\n').encode('utf-8')
     assert digest(original) == before
     assert braille_export.translate_text(text, table) == expected
