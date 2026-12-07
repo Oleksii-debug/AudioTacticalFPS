@@ -34,6 +34,12 @@ def test_close_preserves_primary(tmp_path, monkeypatch, primary, cleanup):
         def __init__(self, stream):
             self.stream = stream
 
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.close()
+
         def close(self):
             streams.append(True)
             self.stream.close()
@@ -55,9 +61,6 @@ def test_close_preserves_primary(tmp_path, monkeypatch, primary, cleanup):
 
     error_type = {'cancel': InterruptedError, 'admission': ValueError,
                   'wrapper': OSError, 'none': OSError}[primary]
-    if primary in ('admission', 'wrapper') and cleanup == 'stream':
-        # No stream is admitted; the primary failure remains sufficient.
-        pass
     with pytest.raises(error_type) as caught:
         with receipt._open_pinned(path, stamp):
             if primary == 'cancel':
