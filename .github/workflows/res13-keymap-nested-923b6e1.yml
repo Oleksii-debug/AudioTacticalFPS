@@ -1,0 +1,62 @@
+name: RES13 keymap nested exact source acceptance
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    types: [opened, synchronize, reopened]
+    paths: ['.github/workflows/res13-keymap-nested-923b6e1.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.head_ref == 'res13/ci-keymap-nested-923b6e1'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 923b6e1e80f1b38465dfe510ecda20f21536693b
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare source test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = '923b6e1e80f1b38465dfe510ecda20f21536693b'
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          python -c "import subprocess,sys,tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies']]); subprocess.check_call([sys.executable,'-m','pip','install',*p['optional-dependencies']['desktop']]) if sys.platform=='win32' else None"
+          python -c "import importlib.metadata as m; assert not any(d.metadata.get('Name','').lower()=='universal-research-library' for d in m.distributions())"
+      - name: Reproduce against exact original source
+        run: |
+          set -euo pipefail
+          mkdir -p res13-results
+          target=src/carr_library/ui/keyboard_settings.py
+          cp "$target" res13-results/candidate.py
+          trap 'cp res13-results/candidate.py "$target"' EXIT
+          git show 'bb0e468c6ee57f3c19fdde5fccc7a51a748237de:carr-library/src/carr_library/ui/keyboard_settings.py' > "$target"
+          set +e
+          python -B -m pytest -q -rs tests/ui/test_res13_keymap_nested_modal.py --junitxml=res13-results/baseline.xml 2>&1 | tee res13-results/baseline.log
+          status=${PIPESTATUS[0]}
+          set -e
+          test "$status" = 1
+          python -c "import xml.etree.ElementTree as E; s=E.parse('res13-results/baseline.xml').getroot().find('testsuite'); print(s.attrib); assert int(s.attrib['tests'])==42 and int(s.attrib['failures'])>0 and s.attrib['errors']==s.attrib['skipped']=='0',s.attrib"
+      - name: Run exact candidate and neighboring regression suites
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- src/carr_library/ui/keyboard_settings.py
+          python -B -m pytest -q -rs tests/ui/test_res13_keymap_nested_modal.py tests/ui/test_res13_keymap_single_settlement.py tests/ui/test_res13_keymap_draft.py tests/ui/test_res13_keyboard_live_selection.py tests/ui/test_res13_keyboard_dialog_cleanup.py tests/ui/test_command_registry.py tests/ui/test_keyboard_labels.py --junitxml=res13-results/candidate.xml 2>&1 | tee res13-results/candidate.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res13-keymap-nested-${{ matrix.os }}
+          path: carr-library/res13-results
+          retention-days: 7
