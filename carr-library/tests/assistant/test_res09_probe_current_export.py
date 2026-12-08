@@ -176,3 +176,38 @@ def test_full_synthetic_probe_uses_current_service_exports(monkeypatch, tmp_path
     assert report['actual_model_inference'] == 'NOT_INDEPENDENTLY_ATTESTED'
     assert report['linguistic_quality'] == 'NOT_RUN'
     assert report['nvda'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('case', ['missing', 'changed', 'attribute', 'nested', 'invented', 'source'])
+def test_rehashed_inline_code_markup_corruption_is_rejected(local_ready, tmp_path, case):
+    value = exported(local_ready, tmp_path, 'Before `code` after.', markdown=True)
+    page = (value.folder / 'structured-bilingual.html').read_bytes().decode('utf-8')
+    assert '<code>code</code>' in page
+    if case == 'missing':
+        changed = page.replace('<code>code</code>', '`code`', 1)
+    elif case == 'changed':
+        changed = page.replace('<code>code</code>', '<code>wrong</code>', 1)
+    elif case == 'attribute':
+        changed = page.replace('<code>code</code>', '<code onclick="bad()">code</code>', 1)
+    elif case == 'nested':
+        changed = page.replace('<code>code</code>', '<code><code>code</code></code>', 1)
+    elif case == 'invented':
+        changed = page.replace('<code>code</code>', '<code>code</code><code>invented</code>', 1)
+    else:
+        changed = page.replace('`code`', '<code>code</code>', 1)
+    assert changed != page
+    rewrite_html(value, changed)
+    with pytest.raises(RuntimeError):
+        verify(value)
+    if case == 'missing':
+        verify(value, html_profile='grouped-escaped')
+    else:
+        with pytest.raises(RuntimeError):
+            verify(value, html_profile='grouped-escaped')
+
+
+def test_current_semantic_html_never_uses_historical_profile_implicitly(local_ready, tmp_path):
+    value = exported(local_ready, tmp_path, 'Before `code` after.', markdown=True)
+    verify(value)
+    with pytest.raises(RuntimeError, match='inline code'):
+        verify(value, html_profile='grouped-escaped')
