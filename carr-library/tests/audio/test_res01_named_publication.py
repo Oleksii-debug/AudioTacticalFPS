@@ -110,6 +110,9 @@ def context(tmp_path, monkeypatch):
                     (state.pending / 'unexpected.bin').write_bytes(b'extra')
                 elif state.late == 'hardlink':
                     os.link(state.pending / named._PROFILE, tmp_path / 'outside-link')
+                elif state.late == 'runtime':
+                    data = model.read_bytes()
+                    model.write_bytes(bytes([data[0] ^ 1]) + data[1:])
                 elif state.late == 'cancel':
                     state.stopped = True
         return state.stopped
@@ -216,6 +219,19 @@ def test_private_profile_cancellation_at_commit_preserves_source(context, phase)
     context.state.late, context.state.phase = 'cancel', phase
     with pytest.raises(InterruptedError):
         context.run()
+    assert not context.destination.exists()
+    assert context.embedding.read_bytes() == original
+    assert not list(context.tmp.glob('.kx47-named-voice-*'))
+
+
+@pytest.mark.parametrize('route', ['import', 'create'])
+@pytest.mark.parametrize('phase', [1, 2])
+def test_private_profile_rejects_runtime_mutated_by_publication_callback(context, route, phase):
+    original = context.embedding.read_bytes()
+    context.state.late, context.state.phase = 'runtime', phase
+    with pytest.raises(named.EngineUnavailable, match='OpenVoice runtime changed'):
+        context.run(route)
+    assert context.state.probes == phase
     assert not context.destination.exists()
     assert context.embedding.read_bytes() == original
     assert not list(context.tmp.glob('.kx47-named-voice-*'))
