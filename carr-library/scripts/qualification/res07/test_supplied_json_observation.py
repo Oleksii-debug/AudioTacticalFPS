@@ -129,3 +129,38 @@ def test_bad_unicode(inputs):
     inputs[2]['segments'][0]['text'] = '\ud800'
     with pytest.raises(UnicodeError):
         invoke(inputs)
+
+
+@pytest.mark.parametrize('bad', ['\x00', '\x0b', '\x0c', '\x1c', '\x7f', '\x80', '\x85', '\x9f'])
+def test_supplied_text_and_segments_cannot_collude_on_controls(inputs, bad):
+    meta = inputs[2]
+    meta['segments'][0]['text'] += bad
+    meta['text'] = 'Привіт' + bad + ' world'
+    with pytest.raises(ValueError, match='Unexpected control'):
+        invoke(inputs)
+
+
+@pytest.mark.parametrize('bad', ['\x0b', '\x0c', '\x1c', '\x85'])
+@pytest.mark.parametrize('field', ['transcript', 'segment'])
+def test_supplied_rejects_controls_hidden_by_whitespace_normalization(inputs, bad, field):
+    meta = inputs[2]
+    if field == 'transcript':
+        meta['text'] = meta['text'].replace(' ', bad)
+    else:
+        meta['segments'][0]['text'] += bad
+    with pytest.raises(ValueError, match='Unexpected control'):
+        invoke(inputs)
+
+
+def test_supplied_preserves_multilingual_text_and_allowed_whitespace(inputs):
+    meta = inputs[2]
+    meta['segments'][0]['text'] = '  Привіт\t'
+    meta['segments'][1]['text'] = '\r\nworld! café 😀 '
+    meta['text'] = 'Привіт\r\nworld! café 😀'
+    assert invoke(inputs)['text'] == meta['text']
+
+
+def test_supplied_preserves_blank_segment_policy(inputs):
+    meta = inputs[2]
+    meta['segments'].insert(1, dict(start=.8, end=.9, text=' \t'))
+    assert invoke(inputs)['text'] == 'Привіт world'

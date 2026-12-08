@@ -5,11 +5,29 @@ an accepted job. This does not authenticate a receipt or execute inference.
 """
 import argparse
 import json
+import re
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 from score_observation import (MAX_ANNOTATION, MAX_MEDIA, SCHEMA, check, read_bound,
                                require_bound_digests, decode_qualification_json)
+
+
+# Reject before whitespace normalization or structural parsing; NEL (U+0085)
+# and other control characters must not disappear into an apparently exact match.
+_INVALID_TEXT = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ud800-\udfff]')
+
+
+def _reject_controls(value):
+    if _INVALID_TEXT.search(value):
+        raise ValueError('Unexpected control or invalid Unicode in transcript text.')
+
+
+def _plain(value):
+    if not isinstance(value, str):
+        raise ValueError('Expected plain transcript text.')
+    _reject_controls(value)
+    return ' '.join(value.split())
 
 
 def _unique(pairs):
@@ -46,6 +64,7 @@ def supplied_observation(media, output, *, expected_media_sha256, expected_outpu
         raise ValueError('Media or transcript differs from the independently recorded digest.')
     if type(meta) is not dict or type(meta.get('text')) is not str:
         raise ValueError('Expected supplied worker JSON with transcript text.')
+    transcript_text = _plain(meta['text'])
     duration = _ms(meta.get('duration'))
     if duration == 0:
         raise ValueError('Qualification requires positive recording duration.')
@@ -69,7 +88,7 @@ def supplied_observation(media, output, *, expected_media_sha256, expected_outpu
         if not previous <= start < end <= meta['duration'] or not a < b <= duration:
             raise ValueError('Segment timing cannot be used without explicit review.')
         previous = start
-        segment_text.append(row['text'])
+        segment_text.append(_plain(row['text']))
         if cues is not None:
             label = cue_map[i]
             if (type(label) is not str or not label.strip() or len(label) > 128
@@ -79,7 +98,7 @@ def supplied_observation(media, output, *, expected_media_sha256, expected_outpu
             label.encode('utf-8')
             labels.add(label)
             cues.append(dict(id=label, start_ms=a, end_ms=b))
-    if ' '.join(meta['text'].split()) != ' '.join(' '.join(segment_text).split()):
+    if transcript_text != ' '.join(part for part in segment_text if part):
         raise ValueError('JSON transcript text differs from its ordered segments.')
     require_bound_digests(((media, media_hash, MAX_MEDIA),
                            (output, output_hash, MAX_ANNOTATION)), cancelled)
