@@ -184,6 +184,58 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language):
                 check(provider + ' complete saved-copy status',
                       value.get('result') == 'OBSERVED' and value.get('complete') is True
                       and value.get('value', '').replace('\r\n', '\n') == status.GetValue())
+            # Exercise the canonical review state through OS keys after a real save.
+            flag_controls = [controls[n] for n in names[6:10]]
+            def toggle(control, expected):
+                dialog.Raise()
+                control.SetFocus()
+                check('flag native focus: ' + control.GetName(),
+                      pump(lambda: wx.Window.FindFocus() == control))
+                check('native Space on flag: ' + control.GetName(), simulator.Char(wx.WXK_SPACE))
+                check('flag state after native Space: ' + control.GetName(),
+                      pump(lambda: control.GetValue() == expected))
+
+            def check_review_state(state, caption, expected_flags):
+                check('canonical model state: ' + state, review.row(0)['review_status'] == state)
+                check('localized position state: ' + state, position.GetValue().endswith('; ' + caption))
+                check('native consent flags: ' + state,
+                      [w.GetValue() for w in flag_controls] == expected_flags)
+                check('saved copy state: ' + state,
+                      json.loads(target.read_text(encoding='utf-8'))[0]['review_status'] == state)
+                check('save status retains native focus: ' + state, wx.Window.FindFocus() == status)
+                targets = [dict(control=names[1], hwnd=int(position.GetHandle()),
+                                value_pattern='multiline', expected_value=position.GetValue())]
+                targets += [dict(control=w.GetName(), hwnd=int(w.GetHandle())) for w in flag_controls]
+                observed = observe(app, targets, 15)
+                records.extend(observed)
+                check('provider handles: ' + state,
+                      [r['hwnd'] for r in observed] == [r['hwnd'] for r in targets])
+                for provider in ('uia', 'msaa'):
+                    value = observed[0][provider].get('value_observation', {})
+                    check(provider + ' complete canonical position: ' + state,
+                          value.get('result') == 'OBSERVED' and value.get('complete') is True
+                          and value.get('value', '').replace('\r\n', '\n') == position.GetValue())
+                for w, item, expected in zip(flag_controls, observed[1:], expected_flags, strict=True):
+                    provider = item['msaa']
+                    check('MSAA checked bit: ' + state + ' ' + w.GetName(),
+                          provider.get('result') == 'OBSERVED' and provider.get('name') == w.GetName()
+                          and bool(int(provider['state']) & 16) == expected)
+
+            for flag in flag_controls:
+                toggle(flag, True)
+            check('native Ctrl+S excludes', simulator.Char(ord('S'), wx.MOD_CONTROL))
+            check('exclusion committed', pump(lambda: review.row(0)['review_status'] == 'excluded'
+                  and wx.Window.FindFocus() == status))
+            check_review_state('excluded', 'виключено' if language == 'uk' else 'excluded',
+                               [False, False, False, True])
+            toggle(flag_controls[-1], False)
+            check('native Ctrl+S reincludes', simulator.Char(ord('S'), wx.MOD_CONTROL))
+            check('reinclusion committed', pump(lambda: review.row(0)['review_status'] == 'pending'
+                  and wx.Window.FindFocus() == status))
+            check_review_state('pending', 'очікує перевірки' if language == 'uk' else 'pending',
+                               [False, False, False, False])
+            check('no silent approval revival', not any(review.row(0)[key]
+                  for key in ('speaker_verified', 'text_verified', 'clean_verified')))
             check('native Escape injected', simulator.Char(wx.WXK_ESCAPE))
         except BaseException as exc:
             errors.append(repr(exc))
