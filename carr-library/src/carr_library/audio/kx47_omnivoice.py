@@ -530,16 +530,30 @@ class OmniVoiceEngine:
         manifest = self.store.admit(self.profile_id, engine=ENGINE, cancelled=cancelled).manifest
         return manifest, profile_parameters(manifest, cancelled=cancelled)
 
+    def _current_registration(self, manifest):
+        """Recheck local authority after callbacks without reopening model weights."""
+        try:
+            profile = self.store.snapshot().profile(self.profile_id)
+        except ValueError as exc:
+            raise ModelManifestError('The registration changed during OmniVoice use.') from exc
+        if (not profile.enabled or profile.engine != ENGINE
+                or profile.manifest_sha256 != manifest.manifest_sha256):
+            raise ModelManifestError('The registration changed during OmniVoice use.')
+        return profile
+
     def voices(self, *, cancelled=lambda: False):
         manifest, languages = self._selected(self.voice_id, cancelled)
-        return (Voice(self.voice_id, self.name, languages, self.id, controls=('volume',),
+        profile = self._current_registration(manifest)
+        return (Voice(self.voice_id, profile.name, languages, self.id, controls=('volume',),
                       license=manifest.license, revision=manifest.revision),)
 
     def segment_limit(self, voice, *, cancelled=lambda: False):
         manifest, _ = self._selected(voice, cancelled)
         cfg = manifest.settings
         native, _ = _runtime_spec(cfg['device'], runtime_sha=cfg['runtime'])
-        return _synthesis_policy(native)[0]
+        limit = _synthesis_policy(native)[0]
+        self._current_registration(manifest)
+        return limit
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         manifest, languages = self._selected(voice, cancelled)
@@ -554,6 +568,7 @@ class OmniVoiceEngine:
             limit, steps = _synthesis_policy(native)
             identity.update(adapter='kx47-omnivoice-5-avx2-quality',
                             synthesis_steps=steps, segment_limit=limit)
+        self._current_registration(manifest)
         return identity
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
@@ -632,7 +647,12 @@ class OmniVoiceEngine:
             _cancelled(cancelled)
             if not os.path.samestat(parent, checked_directory(output.parent).stat()):
                 raise ModelManifestError('The output folder changed during local synthesis.')
-            publish_noreplace(ready, output, cancelled=cancelled,
+            def publication_cancelled():
+                _cancelled(cancelled)
+                self._current_registration(manifest)
+                return False
+
+            publish_noreplace(ready, output, cancelled=publication_cancelled,
                               expected_stage_identity=output_identity,
                               expected_parent_identity=(parent.st_dev, parent.st_ino))
         return output
