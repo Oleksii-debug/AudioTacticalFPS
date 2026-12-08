@@ -110,7 +110,7 @@ class _MediaRequest:
                 self.close()
                 self.failed(RuntimeError('Progress audio has not released its device. Playback was not started.'))
             else:
-                self.timer = self.presenter.wx.CallLater(25, self._poll)
+                self.timer = self.presenter.wx.CallLater(25, self._poll_deferred)
             return
         try:
             self.action()
@@ -118,6 +118,18 @@ class _MediaRequest:
             self.failed(exc)
         finally:
             self.close()
+
+    def _poll_deferred(self):
+        # A timer callback no longer has the constructor's cleanup boundary.
+        try:
+            self._poll()
+        except Exception as exc:
+            if self.closed:
+                raise  # Already settled, e.g. a failure callback itself raised.
+            try:
+                self.close()
+            finally:
+                self.failed(exc)
 
     def close(self):
         if not self.closed:
