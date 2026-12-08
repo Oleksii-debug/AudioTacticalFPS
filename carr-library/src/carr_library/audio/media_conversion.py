@@ -455,7 +455,9 @@ class MediaConversionService:
                     remaining -= sum(row['output']['bytes'] for row in reviewed)
                     if len(reviewed) == len(definition['inputs']):
                         remaining = 0  # No new audio allocation is needed.
-                with self._admission('media:' + job_id, cancelled=stopped, cpu=allowance.threads,
+                observe_lease = True
+                with self._admission('media:' + job_id,
+                                     cancelled=lambda: stopped(observe=observe_lease), cpu=allowance.threads,
                                      disk=remaining, disk_path=job if remaining else None) as lease:
                     def check():
                         lease.checkpoint()
@@ -481,7 +483,11 @@ class MediaConversionService:
                         budget = AudioBudget(timeout=allowance.timeout_seconds,
                             max_output_bytes=allowance.disk_bytes - used, threads=allowance.threads,
                             max_log_bytes=1024**2, max_alloc_bytes=64 * 1024**2, max_staging_files=4)
+                        result_parent = regular(job / 'results', directory=True)
+                        result_parent_identity = (result_parent.st_dev, result_parent.st_ino)
                         stage = Path(tempfile.mkdtemp(prefix='.work-', dir=job))
+                        stage_info = regular(stage, directory=True)
+                        stage_owner = (stage_info.st_dev, stage_info.st_ino)
                         try:
                             output = media_worker.convert_item(job, definition, row, stage, self.ffmpeg,
                                 cancelled=check, budget=budget)
@@ -490,17 +496,42 @@ class MediaConversionService:
                                 source={name: row[name] for name in ('name', 'bytes', 'sha256')},
                                 stream_index=row['stream_index'], preset=row['preset'],
                                 processor=definition['processor'], output=output), definition, row)
-                            atomic_json(stage / 'receipt.json', receipt)
-                            _hash(stage / output['path'], output, check)
+                            receipt_path = stage / 'receipt.json'
+                            atomic_json(receipt_path, receipt)
+                            observed = []
+                            _hash(stage / output['path'], output, check, observed=observed)
+                            raw = _json_bytes(receipt)
+
+                            def content_check():
+                                # ResourceLease.checkpoint also polls its admission
+                                # callback. Keep that poll pure while retaining
+                                # ownership, timeout and cancellation enforcement.
+                                nonlocal observe_lease
+                                observe_lease = False
+                                try:
+                                    lease.checkpoint()
+                                    return stopped(observe=False)
+                                finally:
+                                    observe_lease = True
+
+                            _hash(receipt_path, {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()},
+                                  content_check, observed=observed)
                             media_worker.check(check)
-                            publish_noreplace(stage, job / 'results' / f"{row['index']:06d}", cancelled=check)
+                            # Like export, bind the entire staged result after its
+                            # last mutation-capable observer and before publication.
+                            _recheck_results(observed, {stage: (stage_owner,
+                                {output['path'], 'receipt.json'})}, content_cancelled=content_check)
+                            publish_noreplace(stage, job / 'results' / f"{row['index']:06d}",
+                                cancelled=content_check, expected_parent_identity=result_parent_identity)
                             count += 1
                             used += output['bytes']
                             self._save(job, definition, 'running', count, run_id, 'Verified an audio result')
                             _notify(progress, count, len(definition['inputs']), 'Verified an audio result')
                         finally:
                             if optional_present(stage):
-                                shutil.rmtree(stage)
+                                info = stage.lstat()
+                                if (info.st_dev, info.st_ino) == stage_owner:
+                                    shutil.rmtree(stage)
                     # A stop arriving after the last publication cannot erase
                     # or falsely report failure for the completed batch.
                     self._save(job, definition, 'complete', count, run_id, 'All results verified')
