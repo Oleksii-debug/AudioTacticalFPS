@@ -67,7 +67,7 @@ def test_real_gain_trial(tmp_path, binary, rate, target):
     print(rate, target, before, after)
 
 
-@pytest.mark.parametrize('mode,seconds', [('silence', 2), ('tone', .2), ('impulse', 2)])
+@pytest.mark.parametrize('mode,seconds', [('silence', 2), ('tone', .2)])
 def test_infeasible_material_retains_original(tmp_path, binary, mode, seconds):
     stage = pcm(tmp_path / 'stage.wav', mode=mode, seconds=seconds)
     original = stage.read_bytes()
@@ -92,7 +92,8 @@ def test_bypass_no_measurement(tmp_path, monkeypatch, mix, effects):
 
 def test_explicit_report_distinguishes_unmeasurable_and_miss():
     effects = (effect(), Effect('gain', enabled=False))
-    for level, peak, status in [(None, None, 'unmeasurable'), (-18, 0, 'outside_target'),
+    for level, peak, status in [(None, None, 'unmeasurable'), (None, 0, 'outside_target'),
+                                (-18, 0, 'outside_target'),
                                 (-20, -3, 'outside_target'), (-18.02, -3, 'within_target'),
                                 (-18.1, -3, 'within_target'), (-17.9, -3, 'within_target'),
                                 (-18.11, -3, 'outside_target')]:
@@ -261,3 +262,100 @@ def test_subsecond_peak_drain_additional_rates_and_unbalanced_channels(
     info = audio.wav_info(source)
     assert (info.frames, info.rate, info.channels) == (frames, rate, channels)
     assert not audio.measure_peak(source)['clipped']
+
+
+@pytest.mark.parametrize('rate', [24000, 48000, 96000])
+@pytest.mark.parametrize('short', [False, True])
+def test_explicit_terminal_peak_has_priority_over_infeasible_loudness(tmp_path, binary, rate, short):
+    stage = tmp_path / 'stage.wav'
+    frames = 8 if short else 2 * rate
+    values = array('h')
+    for i in range(frames):
+        values.extend([(30000, 30000, -30000, -30000)[i % 4]] * 2)
+    if sys.byteorder != 'little':
+        values.byteswap()
+    with wave.open(str(stage), 'wb') as stream:
+        stream.setparams((2, 2, rate, 0, 'NONE', ''))
+        stream.writeframes(values.tobytes())
+    original = stage.read_bytes()
+    info = audio.wav_info(stage)
+    before = audio.measure_loudness(stage, ffmpeg=binary)
+    assert before['true_peak_dbfs'] > -1
+    if short:
+        assert before['integrated_lufs'] is None
+    effects = (effect(),)
+    for mix in (0, .5):
+        assert correct_master_loudness(stage, info, ffmpeg=binary, effects=effects, mix=mix) == stage
+    output = correct_master_loudness(stage, info, ffmpeg=binary, effects=effects, mix=1)
+    after = audio.measure_loudness(output, ffmpeg=binary)
+    assert output != stage
+    assert stage.read_bytes() == original
+    assert after['true_peak_dbfs'] <= -1
+    assert (audio.wav_info(output).frames, audio.wav_info(output).rate,
+            audio.wav_info(output).channels) == (frames, rate, 2)
+    assert not audio.measure_peak(output)['clipped']
+
+
+def test_explicit_impulse_peak_attenuation_does_not_inflate_loudness(tmp_path, binary):
+    stage = pcm(tmp_path / 'stage.wav', mode='impulse')
+    original = stage.read_bytes()
+    effects = (effect(),)
+    before = audio.measure_loudness(stage, ffmpeg=binary)
+    assert before['true_peak_dbfs'] > -1
+    output = correct_master_loudness(stage, audio.wav_info(stage), ffmpeg=binary,
+        effects=effects, mix=1)
+    after = audio.measure_loudness(output, ffmpeg=binary)
+    assert output != stage and stage.read_bytes() == original
+    assert after['true_peak_dbfs'] <= -1
+    assert after['integrated_lufs'] < before['integrated_lufs']
+    assert master_loudness_report(effects, 1, after)['status'] == 'outside_target'
+
+
+def test_full_master_downsampling_retains_selected_peak_ceiling(tmp_path, binary):
+    rate = 48000
+    source = tmp_path / 'mixed.wav'
+    values = array('h')
+    for i in range(2 * rate):
+        value = (round(30000 * math.sin(2 * math.pi * .37 * i))
+                 if rate // 2 <= i < rate // 2 + rate // 10
+                 else round(1000 * math.sin(2 * math.pi * 220 * i / rate)))
+        values.extend((value, value))
+    if sys.byteorder != 'little':
+        values.byteswap()
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((2, 2, rate, 0, 'NONE', ''))
+        stream.writeframes(values.tobytes())
+    original = source.read_bytes()
+    output = tmp_path / 'master.wav'
+    effects = (effect(-9, -9),)
+    process_master(source, output, ffmpeg=binary, effects=effects)
+    measured = audio.measure_loudness(output, ffmpeg=binary)
+    assert measured['true_peak_dbfs'] <= -9
+    assert audio.wav_info(output).frames == 2 * rate
+    assert source.read_bytes() == original
+    assert not list(tmp_path.glob('.master-*'))
+
+
+@pytest.mark.parametrize('bad_peak', [None, -.5])
+def test_explicit_peak_miss_never_publishes_unverified_trial(tmp_path, binary, monkeypatch, bad_peak):
+    stage = pcm(tmp_path / 'stage.wav')
+    info = audio.wav_info(stage)
+    original = stage.read_bytes()
+    values = iter([{'integrated_lufs': -22, 'true_peak_dbfs': 1},
+                   {'integrated_lufs': -24, 'true_peak_dbfs': bad_peak}])
+    monkeypatch.setattr(audio, 'measure_loudness', lambda *a, **k: next(values))
+    with pytest.raises(RuntimeError, match='true-peak limit could not be verified'):
+        correct_master_loudness(stage, info, ffmpeg=binary, effects=(effect(),), mix=1)
+    assert stage.read_bytes() == original
+
+
+def test_explicit_peak_miss_respects_attenuation_bound(tmp_path, binary, monkeypatch):
+    stage = pcm(tmp_path / 'stage.wav')
+    monkeypatch.setattr(audio, 'measure_loudness', lambda *a, **k:
+        {'integrated_lufs': -22, 'true_peak_dbfs': 4})
+    def fail(*args, **kwargs):
+        pytest.fail('Bound must be checked before native processing.')
+    monkeypatch.setattr(audio, 'run_ffmpeg', fail)
+    with pytest.raises(RuntimeError, match='excessive attenuation'):
+        correct_master_loudness(stage, audio.wav_info(stage), ffmpeg=binary,
+            effects=(effect(-18, -9),), mix=1)
