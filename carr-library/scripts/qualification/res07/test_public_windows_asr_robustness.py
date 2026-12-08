@@ -404,3 +404,47 @@ def test_baseline_pcm_frame_count_requires_its_own_integer_receipt():
     assert baseline_cases == cases  # Python numeric equality is not schema identity.
     with pytest.raises(ValueError, match='fixture identity'):
         S.compare_vad(cases, baseline_cases, baseline, vad, quality)
+
+
+@pytest.mark.parametrize('changes', [dict(beam_size=1), dict(duration=2.2, duration_after_vad=2.2),
+    dict(language=''), dict(language_probability=None), dict(language_probability=float('nan')),
+    dict(language_probability=True), dict(language_probability=1.1)])
+def test_unsplit_invalid_runtime_does_not_consume_generator(changes):
+    info = decoder_info(**changes)
+    if 'language_probability' not in changes:
+        info.language_probability = .9
+    def generate():
+        pytest.fail('Invalid runtime receipt must be rejected before lazy decoding.')
+        yield
+    with pytest.raises(ValueError):
+        S.decode_unsplit(lambda *a, **k: (generate(), info), object(), frames=32000,
+                         selected='auto', vad_filter=False, multilingual=False)
+
+
+@pytest.mark.parametrize('bad', [dict(start=-1., end=1., text='a'), dict(start=1., end=.5, text='a'),
+    dict(start=float('nan'), end=1., text='a'), dict(start=0., end=1., text=None),
+    dict(start=0., text='a'), dict(end=1., text='a')])
+def test_unsplit_invalid_segment_stops_lazy_decoding(bad):
+    from types import SimpleNamespace
+    info = decoder_info(language_probability=.9)
+    def generate():
+        yield SimpleNamespace(**bad)
+        pytest.fail('Invalid segment must stop the iterator immediately.')
+    with pytest.raises(ValueError, match='segment metadata'):
+        S.decode_unsplit(lambda *a, **k: (generate(), info), object(), frames=32000,
+                         selected='auto', vad_filter=False, multilingual=False)
+
+
+def test_unsplit_retains_overlap_and_overrun_for_independent_scoring():
+    from types import SimpleNamespace
+    info = decoder_info(language_probability=.9)
+    original = [dict(start=0., end=1.5, text='one'), dict(start=1., end=2.1, text='two')]
+    pcm = object()
+    def transcribe(value, **options):
+        assert value is pcm
+        assert options == dict(language='uk', task='transcribe', beam_size=S.BEAM,
+                               vad_filter=False, multilingual=False, condition_on_previous_text=False)
+        return iter(SimpleNamespace(**s) for s in original), info
+    result = S.decode_unsplit(transcribe, pcm, frames=32000, selected='uk', vad_filter=False, multilingual=False)
+    assert result['segments'] == original
+    assert result['decoder_calls'] == 1 and result['inference_completed'] is True
