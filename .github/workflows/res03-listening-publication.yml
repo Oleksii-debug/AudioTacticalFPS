@@ -1,0 +1,50 @@
+name: RES-03 listening pack native publication
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - 'carr-library/scripts/res03_make_listening_pack.py'
+      - 'carr-library/scripts/res03_stem_receipt.py'
+      - 'carr-library/scripts/test_res03_make_listening_pack.py'
+      - 'carr-library/scripts/test_res03_atomic_native.py'
+      - '.github/workflows/res03-listening-publication.yml'
+  push:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - 'carr-library/scripts/res03_make_listening_pack.py'
+      - 'carr-library/scripts/res03_stem_receipt.py'
+      - 'carr-library/scripts/test_res03_make_listening_pack.py'
+      - 'carr-library/scripts/test_res03_atomic_native.py'
+      - '.github/workflows/res03-listening-publication.yml'
+permissions:
+  contents: read
+jobs:
+  source-publication:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record source and interpreter
+        run: |
+          git rev-parse HEAD
+          python --version
+      - name: Record Windows temporary volume
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $temp = python -c "import tempfile; print(tempfile.gettempdir())"
+          Get-Volume -DriveLetter ([IO.Path]::GetPathRoot($temp).Substring(0,1)) | Select-Object DriveLetter,FileSystem
+      - name: Native filesystem and source regressions
+        working-directory: carr-library/scripts
+        run: python -B -m unittest -v test_res03_make_listening_pack test_res03_atomic_native

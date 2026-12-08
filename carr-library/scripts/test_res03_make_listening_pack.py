@@ -313,4 +313,67 @@ class ListeningPackTests(unittest.TestCase):
         self.timeline['scenes'][0]['clips'][0]['track'] = 'other'
         self.reject('reaction track identity')
 
+    def test_write_failure_does_not_publish_partial_archive(self):
+        identity = self.prepare()
+        original = zipfile.ZipFile.writestr
+        calls = 0
+        def fail_second(archive, name, data, *args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise OSError('simulated output write failure')
+            return original(archive, name, data, *args, **kwargs)
+        with mock.patch.object(zipfile.ZipFile, 'writestr', fail_second):
+            with self.assertRaisesRegex(OSError, 'simulated output write failure'):
+                build(self.src, self.dst, identity, 'a'*40)
+        self.assertFalse(self.dst.exists())
+        self.assertEqual(set(self.root.iterdir()), {self.src})
+
+    def test_output_verification_failure_never_publishes(self):
+        identity = self.prepare()
+        original = zipfile.ZipFile.testzip
+        calls = 0
+        def corrupt_output(archive):
+            nonlocal calls
+            calls += 1
+            return 'manifest.json' if calls == 2 else original(archive)
+        with mock.patch.object(zipfile.ZipFile, 'testzip', corrupt_output):
+            with self.assertRaisesRegex(ValueError, 'output inventory'):
+                build(self.src, self.dst, identity, 'a'*40)
+        self.assertFalse(self.dst.exists())
+        self.assertEqual(set(self.root.iterdir()), {self.src})
+
+    def test_output_is_invisible_until_verified(self):
+        identity = self.prepare()
+        original = zipfile.ZipFile.testzip
+        calls = 0
+        def check_visibility(archive):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                self.assertFalse(self.dst.exists())
+            return original(archive)
+        with mock.patch.object(zipfile.ZipFile, 'testzip', check_visibility):
+            build(self.src, self.dst, identity, 'a'*40)
+        self.assertEqual(calls, 2)
+        self.assertTrue(self.dst.is_file())
+        self.assertEqual(set(self.root.iterdir()), {self.src, self.dst})
+
+    def test_competing_destination_is_not_overwritten(self):
+        identity = self.prepare()
+        original = zipfile.ZipFile.testzip
+        calls = 0
+        def competitor(archive):
+            nonlocal calls
+            calls += 1
+            result = original(archive)
+            if calls == 2:
+                self.dst.write_bytes(b'other writer')
+            return result
+        with mock.patch.object(zipfile.ZipFile, 'testzip', competitor):
+            with self.assertRaises(FileExistsError):
+                build(self.src, self.dst, identity, 'a'*40)
+        self.assertEqual(self.dst.read_bytes(), b'other writer')
+        self.assertEqual(set(self.root.iterdir()), {self.src, self.dst})
+
 if __name__=='__main__': unittest.main()
