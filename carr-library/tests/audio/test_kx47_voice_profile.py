@@ -521,8 +521,9 @@ def test_derived_voice_cannot_be_registered_as_openvoice_carrier(input_data, mon
     assert recording.read_bytes() == original
 
 
+@pytest.mark.parametrize('action', ['disable', 'remove'])
 @pytest.mark.parametrize('operation', ['voices', 'cache', 'publish-first', 'publish-last'])
-def test_named_voice_refuses_registration_disabled_at_final_boundary(input_data, monkeypatch, operation):
+def test_named_voice_refuses_registration_revoked_at_final_boundary(input_data, monkeypatch, operation, action):
     from carr_library.audio import engines, kx47_named_voice as named
     from carr_library.runtime_settings import EngineProfileStore
 
@@ -557,14 +558,20 @@ def test_named_voice_refuses_registration_disabled_at_final_boundary(input_data,
     assert engine.voices()[0].id == engine.voice_id
     assert engine.cache_identity(engine.voice_id)['local_profile_id'] == profile.id
 
+    def revoke():
+        if action == 'disable':
+            store.set_enabled(profile.id, False)
+        else:
+            store.remove(profile.id)
+
     if operation in ('voices', 'cache'):
         verify = engine._verify_runtime
 
-        def disable_after_review(*args, **kwargs):
+        def revoke_after_review(*args, **kwargs):
             verify(*args, **kwargs)
-            store.set_enabled(profile.id, False)
+            revoke()
 
-        monkeypatch.setattr(engine, '_verify_runtime', disable_after_review)
+        monkeypatch.setattr(engine, '_verify_runtime', revoke_after_review)
         invoke = (engine.voices if operation == 'voices'
                   else lambda: engine.cache_identity(engine.voice_id))
     else:
@@ -572,21 +579,25 @@ def test_named_voice_refuses_registration_disabled_at_final_boundary(input_data,
         probes = []
         target = 1 if operation == 'publish-first' else 2
 
-        def disable_on_publication(source, destination, *, cancelled, **kwargs):
+        def revoke_on_publication(source, destination, *, cancelled, **kwargs):
             def probe():
                 probes.append(1)
                 if len(probes) == target:
                     # This is not a Stop: the callback returns the same
                     # cancellation result, but local authorization changed.
-                    store.set_enabled(profile.id, False)
+                    revoke()
                 return cancelled()
             return publish(source, destination, cancelled=probe, **kwargs)
 
-        monkeypatch.setattr(named, 'publish_noreplace', disable_on_publication)
+        monkeypatch.setattr(named, 'publish_noreplace', revoke_on_publication)
         invoke = lambda: engine.synthesize('Words for this profile.', output, voice=engine.voice_id)
 
     with pytest.raises(engines.EngineUnavailable, match='registration changed'):
         invoke()
-    assert not store.snapshot().profile(profile.id).enabled
+    if action == 'disable':
+        assert not store.snapshot().profile(profile.id).enabled
+    else:
+        with pytest.raises(ValueError, match='no longer exists'):
+            store.snapshot().profile(profile.id)
     assert not output.exists()
     assert not list(output.parent.glob('.kx47-voice-*'))
