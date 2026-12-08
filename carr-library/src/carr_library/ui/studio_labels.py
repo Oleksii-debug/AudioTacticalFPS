@@ -378,6 +378,7 @@ _UK = {
     'Read playback controls': 'Прочитати параметри відтворення',
     'Rendered chapters and scene markers': 'Готові глави та маркери сцени',
     'Playback chapters and segments': 'Глави й сегменти відтворення',
+    'Marker: {title}': 'Маркер: {title}',
     'Go to selected segment': 'Перейти до вибраного сегмента',
     'Previous segment': 'Попередній сегмент', 'Next segment': 'Наступний сегмент',
     'Audio Studio status and render progress': 'Стан аудіостудії та перебіг рендерингу',

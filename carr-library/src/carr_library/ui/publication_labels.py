@@ -2,6 +2,7 @@
 import re
 
 _UK = {
+    'Playback settings changed. Choose Play again to use the current settings.': 'Параметри відтворення змінилися. Натисніть «Відтворити» повторно, щоб застосувати поточні параметри.',
     'Read synchronized EPUB or DAISY': 'Читання синхронізованого EPUB або DAISY',
     'Synchronized publication reading': 'Читання синхронізованого видання',
     'Publication selection and measured navigation': 'Вибір видання й навігація за виміряними інтервалами',
