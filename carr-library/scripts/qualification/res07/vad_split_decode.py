@@ -32,9 +32,13 @@ def validate_spans(spans, frames):
     return spans
 
 
-def extend_span_tails(spans, frames):
-    """Use bounded real PCM, with extra context only after the final multi-span chunk."""
+def extend_span_tails(spans, frames, *, single_span_full_context=False):
+    """Use real PCM; optionally preserve the entire bounded single-span fixture."""
     validate_spans(spans, frames)
+    if type(single_span_full_context) is not bool:
+        raise ValueError('Single-span full context must be a boolean.')
+    if single_span_full_context and len(spans) == 1:
+        return [{'start': 0, 'end': frames}]
     tail = RATE * TAIL_CONTEXT_MS // 1000
     return [{'start': span['start'], 'end': min(span['end'] + (RATE * FINAL_MULTI_SPAN_TAIL_CONTEXT_MS // 1000
              if len(spans) > 1 and i == len(spans) - 1 else tail),
