@@ -34,7 +34,7 @@ _STOP = _OPENERS | frozenset('''a an the is are was were be been being do does d
 # in lower or mixed case. This deliberately small literal vocabulary is not
 # a synonym table, translation, language detector, or general acronym guess.
 _SCIENTIFIC_ANCHORS = frozenset('dna rna mrna trna rrna hiv hpv atp gtp днк рнк атф гтф'.split())
-# A lower-case Latin single-letter label can coincide with a function word
+# A lower-case single-letter label can coincide with a function word
 # in this multilingual stop list (vitamin a, blood group o, factor v).
 # Only recognized scientific heads trigger strict-only behavior; this is not
 # language detection or a general grammar, and ambiguous phrasing stays strict.
@@ -91,12 +91,14 @@ def question_match(query, groups_for, quote):
         # A scientific head followed by a single-letter label remains
         # ambiguous even across a hyphen or a possessive suffix. Preserve
         # the strict route, including labels inside a compound (vitamin-a,
-        # blood-group-o) or immediately after a compound head.
+        # blood-group-o) or immediately after a compound head. Greek and
+        # Cyrillic labels are also meaningful; do not restrict to ASCII.
         label_parts = key.split('-')
         if index > opener_size:
             label_parts.insert(0, folded[index - 1].rsplit('-', 1)[-1])
         if any(head in _SCIENTIFIC_LABEL_HEADS
-               and re.fullmatch(r"[a-z](?:['’]s)?", label)
+               and (len(label.removesuffix("'s").removesuffix("’s")) == 1
+                    and label[0].isalpha())
                for head, label in zip(label_parts, label_parts[1:])):
             return None
         # A capital letter may be an identifier even when its lowercase form
