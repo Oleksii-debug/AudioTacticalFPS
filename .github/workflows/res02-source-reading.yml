@@ -4,7 +4,7 @@ name: RES-02 source-only Windows reading qualification
 on:
   push:
     branches:
-      - 'resonance/res02-source-*'
+      - 'verification/res02-nfc-source-9b5c64c'
   pull_request:
     branches:
       - resonance/res15-topic-projection-36f7022
@@ -318,6 +318,7 @@ jobs:
             'tests/reader/test_res02_native_voice_evidence.py',
             'tests/audio/test_res02_piper_stress_protocol.py',
             'tests/audio/test_res02_piper_combining_stress.py',
+            'tests/audio/test_res02_piper_whole_word_stress.py',
             'tests/test_piper_runtime_admission.py',
             'tests/ui/test_speech_preparation.py',
             'tests/ui/test_speech_preparation_hooks.py'
