@@ -793,3 +793,54 @@ def test_corpus_approval_state_changes_only_after_validation(monkeypatch, tmp_pa
     ui.show_voice_corpus_review(studio(language), review)
     assert review.source.read_bytes() == original
     assert wx.file_dialogs[0].destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize(('entered', 'canonical'), [(' EN_US ', 'en-us'), (' UK ', 'uk'), ('', 'und'), (' PT_BR ', 'pt-br')])
+@pytest.mark.parametrize('route', ['save', 'find_pending'])
+def test_corpus_normalized_fields_match_committed_model(monkeypatch, tmp_path, language, entered, canonical, route):
+    review, row, original = real_review(tmp_path)
+    target = tmp_path / 'Reviewed.json'
+    review.save(target)
+    changed = '  Exact {literal} & Україна\r\nNext line.  '
+    def interact(wx):
+        wx.texts[1].ChangeValue('  Мовець {literal}  ')
+        wx.texts[2].ChangeValue(entered)
+        wx.texts[3].ChangeValue(changed)
+        wx.buttons[5 if route == 'save' else 2].click()
+        saved_row = review.row(0)
+        assert saved_row['speaker'] == 'Мовець {literal}'
+        assert saved_row['language_id'] == canonical
+        assert wx.texts[1].GetValue() == saved_row['speaker']
+        assert wx.texts[2].GetValue() == saved_row['language_id']
+        assert wx.texts[3].GetValue() == saved_row['text'] == changed
+        assert wx.texts[-1].focused
+        if route == 'find_pending':
+            assert review.dirty
+            wx.buttons[5].click()
+        assert not review.dirty
+        assert json.loads(target.read_text(encoding='utf-8'))[0] == review.row(0)
+        wx.buttons[-1].click()
+    wx = review_wx(monkeypatch, interact)
+    ui.show_voice_corpus_review(studio(language), review)
+    assert review.source.read_bytes() == original and not wx.prompts
+    assert wx.dialog.destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_corpus_invalid_language_retains_uncommitted_inputs(monkeypatch, tmp_path, language):
+    review, row, original = real_review(tmp_path)
+    target = tmp_path / 'Reviewed.json'
+    review.save(target)
+    prior = target.read_bytes()
+    def interact(wx):
+        wx.texts[1].ChangeValue('  Pending {user}  ')
+        wx.texts[2].ChangeValue('not a language tag')
+        wx.buttons[5].click()
+        assert wx.texts[1].GetValue() == '  Pending {user}  '
+        assert wx.texts[2].GetValue() == 'not a language tag'
+        assert wx.texts[-1].focused
+        assert review.row(0) == row and target.read_bytes() == prior and not review.dirty
+    review_wx(monkeypatch, interact)
+    ui.show_voice_corpus_review(studio(language), review)
+    assert review.source.read_bytes() == original
