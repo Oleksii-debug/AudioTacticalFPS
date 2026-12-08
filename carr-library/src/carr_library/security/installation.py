@@ -23,7 +23,7 @@ import unicodedata
 import uuid
 import zipfile
 
-from ._files import TrustError, atomic_write, component, directory, file_info, json_bytes, json_value, locked, read_bytes, sync_directory
+from ._files import TrustError, atomic_write, component, directory, file_info, json_bytes, json_value, locked, read_bytes, snapshot_reader, sync_directory
 from .anchors import Anchor, AnchorStore
 from .updates import Release, UpdatePolicy, VerifiedPackage, _cancel, relative_path, require_verified_package
 
@@ -53,11 +53,7 @@ def _verified_snapshot(package, parent, cancelled):
     if shutil.disk_usage(parent).free < info.st_size + 16 * 1024**2:
         raise TrustError('Not enough free space to verify the update package.')
     with tempfile.TemporaryFile(dir=parent) as snapshot:
-        descriptor = os.open(package.path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
-        with os.fdopen(descriptor, 'rb') as source:
-            opened = os.fstat(source.fileno())
-            if (opened.st_dev, opened.st_ino, opened.st_size) != (info.st_dev, info.st_ino, info.st_size):
-                raise TrustError('The reviewed update package changed while opening.')
+        with snapshot_reader(package.path, info) as source:
             digest, count = hashlib.sha256(), 0
             while block := source.read(65536):
                 _cancel(cancelled)
@@ -482,6 +478,9 @@ class UpdateTransaction:
                 self._verify_candidate(self.installed, record)
                 if not self.adapter.health(self.installed, release):
                     raise TrustError('A committed update failed recovery health checks. Preserve data and use owner recovery.')
+                self._verify_candidate(self.installed, record)
+                if not self._anchor_committed(before, release, self.anchor.load()):
+                    raise TrustError('Protected update state changed during recovery. Preserve data and use owner recovery.')
                 self._write(record, 'complete')
                 return 'complete'
             if current != before:
@@ -593,7 +592,12 @@ class UpdateTransaction:
                     if current == before:
                         self._rollback(record)
                     raise
-            self._write(record, 'complete')
+                # After the protected commit, never enter the rollback handler
+                # again. Keep the pending receipt if final authority changed.
+                self._verify_candidate(self.installed, record)
+                if self.anchor.load() != replacement:
+                    raise TrustError('Protected update state changed after portable commit. Preserve data and use owner recovery.')
+                self._write(record, 'complete')
             return {'status': 'complete', 'version': release.version, 'build': release.build,
                     'backup': str(self.work / record['backup']), 'backup_sha256': record['backup_sha256'],
                     'previous': str(previous), 'source_commit': release.source_commit}

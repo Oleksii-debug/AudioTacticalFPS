@@ -494,3 +494,58 @@ def test_real_hot_journal_recovers_v5_without_initialization_or_upgrade(tmp_path
     assert entered == [item.app.database] and not journal.exists()
     assert files(item.app.assets_dir) == item.originals
     assert version(item.app.database) == 5
+
+@pytest.mark.parametrize('route,stop_at', [
+    ('catalog', 'last-field'),
+    ('prepare', 'first-field'),
+    ('prepare', 'last-field'),
+])
+def test_stop_during_live_catalog_proof_preserves_source_and_snapshot(
+        tmp_path, monkeypatch, route, stop_at):
+    item = legacy(tmp_path)
+    source = item.app.database.read_bytes()
+    archive, originals = files(item.snapshot), files(item.app.assets_dir)
+    actual_field, actual_catalog = migration._field, migration.catalog
+    count, target, scanning = 0, None, False
+
+    def field(digest, value):
+        nonlocal count
+        actual_field(digest, value)
+        if scanning:
+            count += 1
+
+    def catalog(path, **options):
+        nonlocal scanning
+        scanning = Path(path) == item.app.database
+        try:
+            return actual_catalog(path, **options)
+        finally:
+            scanning = False
+
+    monkeypatch.setattr(migration, '_field', field)
+    monkeypatch.setattr(migration, 'catalog', catalog)
+    # Determine the actual final hashed field of this complete V5 fixture.
+    assert migration.catalog(item.app.database, required=5) == item.plan['catalog']
+    assert count > 1
+    target = 1 if stop_at == 'first-field' else count
+    count = 0
+
+    def cancelled():
+        return count >= target
+
+    with exclusive_writer(item.app.root):
+        with pytest.raises(UpdateCancelled):
+            if route == 'catalog':
+                migration.catalog(item.app.database, required=5, cancelled=cancelled)
+            else:
+                migration.prepare(item.app, item.snapshot, item.receipt,
+                                  migration.binding(item.app), cancelled=cancelled)
+    assert count >= target
+    assert item.app.database.read_bytes() == source
+    assert files(item.snapshot) == archive
+    assert files(item.app.assets_dir) == originals
+    assert version(item.app.database) == 5
+    # Retry without Stop using the same real library and completed snapshot.
+    with exclusive_writer(item.app.root):
+        assert migration.prepare(item.app, item.snapshot, item.receipt,
+                                 migration.binding(item.app)) == item.plan

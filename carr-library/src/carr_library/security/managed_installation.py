@@ -411,6 +411,12 @@ class ManagedUpdateTransaction(UpdateTransaction):
         if any(current.get(key) != value for key, value in expected.items()):
             raise TrustError('The managed installation disagrees with its terminal update identity.')
 
+    def _verify_committed_program(self, record, before, release):
+        """Revalidate the completed installation before publishing its journal."""
+        self._verify_terminal_program(record, release)
+        if not self._anchor_committed(before, release, self.anchor.load()):
+            raise TrustError('Protected update state changed after managed completion; preserve data for reviewed recovery.')
+
     def _rollback(self, record, owner, *, check_graph=None):
         _, previous, _ = self._paths(record)
         if record['version'] == 2:
@@ -469,6 +475,7 @@ class ManagedUpdateTransaction(UpdateTransaction):
                         raise TrustError('Protected update state changed; current committed data was retained.')
                     self.adapter.maintenance.finish_upgrade(self.root,
                         proof_file=previous / protocol.PROOF_FILE, proof_sha256=record['proof_sha256'], owner=owner)
+                    self._verify_committed_program(record, before, release)
                     self._write(record, 'complete')
                     return 'complete'
                 if current != before:
@@ -568,6 +575,7 @@ class ManagedUpdateTransaction(UpdateTransaction):
                         if self.anchor.load() == before:
                             self._rollback(record, owner, check_graph=check_graph)
                         raise
+            self._verify_committed_program(record, before, release)
             self._write(record, 'complete')
             result = {'status': 'complete', 'version': release.version, 'build': release.build,
                     'source_commit': release.source_commit, 'previous': str(previous),
