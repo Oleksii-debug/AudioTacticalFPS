@@ -17,10 +17,6 @@ import tempfile
 from time import monotonic
 import wave
 
-from carr_library.audio import engines, piper_module_worker
-from carr_library.audio.model_manifest import LocalModelManifest, digest_file
-from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
-
 SENTENCES = {
     'plain': 'Українська мова звучить у нашій бібліотеці. Сьогодні ми читаємо нову книжку.',
     'stress': 'На горі стоїть ста́рий за́мок. На дверях висить нови́й замо́к.',
@@ -38,18 +34,37 @@ def write_json(path, value):
         stream.write('\n')
 
 
-def run(args):
-    require(sys.platform == 'win32', 'The selected inference runtime requires actual Windows.')
-    require(re.fullmatch(r'[0-9a-f]{40}', args.source_commit), 'Use the exact product commit.')
-    actual_commit = subprocess.check_output(
+def product_source_fingerprints(product, commit, modules):
+    """Bind the product checkout, not the separate diagnostic checkout.
+
+    The real Piper workflow uses two checkouts. Reuse SAPI 4's committed-byte
+    check for the imported production modules, including the model manifest.
+    This is not a sandbox or proof of every transitive import.
+    """
+    from res02_sapi4_reader_probe import source_fingerprints
+
+    product = product.resolve(strict=True)
+    require(re.fullmatch(r'[0-9a-f]{40}', commit), 'Use the exact product commit.')
+    actual = subprocess.check_output(
         ['git', '--no-replace-objects', '-c', 'protocol.allow=never', 'rev-parse', 'HEAD'],
-        cwd=args.product, text=True, timeout=10).strip()
-    require(actual_commit == args.source_commit, 'The product checkout differs from the selected exact commit.')
-    source = (args.product / 'src/carr_library').resolve(strict=True)
-    require(Path(engines.__file__).resolve() == source / 'audio/engines.py',
-            'Piper adapter import does not belong to the selected source checkout.')
-    require(Path(piper_module_worker.__file__).resolve() == source / 'audio/piper_module_worker.py',
-            'Piper worker import does not belong to the selected source checkout.')
+        cwd=product, text=True, timeout=10).strip()
+    require(actual == commit, 'Wrong product checkout.')
+    prefix = 'src/carr_library/'
+    fingerprints = source_fingerprints(product, commit,
+        [(module.__file__, prefix + name) for module, name in modules])
+    return {name: fingerprints[prefix + name] for _, name in modules}
+
+
+def run(args):
+    from carr_library import runtime_settings
+    from carr_library.audio import engines, model_manifest, piper_module_worker
+    from carr_library.audio.model_manifest import LocalModelManifest, digest_file
+    from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
+
+    require(sys.platform == 'win32', 'The selected inference runtime requires actual Windows.')
+    modules = ((engines, 'audio/engines.py'), (piper_module_worker, 'audio/piper_module_worker.py'),
+               (model_manifest, 'audio/model_manifest.py'), (runtime_settings, 'runtime_settings.py'))
+    source_sha256 = product_source_fingerprints(args.product, args.source_commit, modules)
     args.output.mkdir(parents=True, exist_ok=False)
     manifest = LocalModelManifest.load(args.manifest, engine='piper')
     before = manifest.verify(require_complete=True, require_unlinked=True)
@@ -105,11 +120,10 @@ def run(args):
         require(not refused.exists(), 'An unsupported-language request published PCM.')
     after = manifest.verify(require_complete=True, require_unlinked=True)
     require(before == after, 'The complete registered runtime inventory changed.')
+    require(product_source_fingerprints(args.product, args.source_commit, modules) == source_sha256,
+            'Product source bytes changed during inference.')
     result = dict(schema='res02-piper-native-runtime/1', status='PASS',
-        source_commit=args.source_commit, source_sha256={
-            'audio/engines.py': digest_file(Path(engines.__file__)),
-            'audio/piper_module_worker.py': digest_file(Path(piper_module_worker.__file__)),
-            'runtime_settings.py': digest_file(source / 'runtime_settings.py')},
+        source_commit=args.source_commit, source_sha256=source_sha256,
         runtime_manifest_sha256=manifest.manifest_sha256, runtime_inventory=after,
         provenance=provenance, records=records,
         actual_inference='Piper 1.8.0 ONNX through the real registered application adapter',
