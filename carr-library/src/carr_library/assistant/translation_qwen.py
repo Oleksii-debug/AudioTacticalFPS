@@ -17,6 +17,7 @@ MAX_PROMPT_TOKENS = 2048
 MAX_OUTPUT_TOKENS = 1536
 CONTEXT_TOKENS = 4096
 MAX_RESPONSE = 1024 * 1024
+MAX_JSON_DEPTH = 64
 _RESPONSE_FIELDS = ('index', 'content', 'model', 'prompt', 'stop', 'stop_type',
                     'stopping_word', 'truncated', 'tokens_evaluated',
                     'tokens_predicted', 'generation_settings')
@@ -261,9 +262,34 @@ def _unique(pairs):
     return result
 
 
+def _check_json_depth(raw):
+    """Bound JSON containers before parsing, independently of interpreter limits."""
+    depth = 0
+    in_string = escaped = False
+    for byte in raw:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif byte == 92:  # backslash
+                escaped = True
+            elif byte == 34:  # quote
+                in_string = False
+        elif byte == 34:
+            in_string = True
+        elif byte in (91, 123):  # [ or {
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                raise ValueError('The Qwen response exceeds its JSON nesting allowance.')
+        elif byte in (93, 125):  # ] or }
+            depth -= 1
+            if depth < 0:
+                raise ValueError('Malformed Qwen JSON response.')
+
+
 def _decode(raw):
     if type(raw) is not bytes or not 0 < len(raw) <= MAX_RESPONSE:
         raise ValueError('The Qwen response exceeds its byte allowance.')
+    _check_json_depth(raw)
     try:
         value = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique,
                            parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Non-finite response.')))
@@ -316,9 +342,11 @@ def _scalar_candidates(value):
         negative = sign in ('-', '−') and (integer != '0' or bool(decimals))
         return negative, integer, decimals
     candidates = {canonical(whole, fraction or '')}
-    if match is not None and fraction is not None and len(fraction) == 3:
-        # Conservatively keep the grouping interpretation even for nonstandard
-        # leading group lengths; do not make a new locale assumption here.
+    if (match is not None and fraction is not None and len(fraction) == 3
+            and whole != '0'):
+        # Keep nonzero grouping ambiguity, including historical nonstandard
+        # group lengths. A zero integer part cannot be a thousands group:
+        # 0.123 is a fraction, not 123 (the grouped pattern also rejects zero).
         candidates.add(canonical(whole + fraction, ''))
     return candidates
 
