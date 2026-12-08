@@ -402,3 +402,97 @@ def test_res12_asr_failed_restart_archival_preserves_accepted_transcript(
     assert asr.completed(identity)['outputs'] == accepted['outputs']
     archive = tmp_path / 'archive-failure-backup'
     verify_backup(archive, create_backup(app, archive))
+
+
+
+def _asr_restart_archival_process_death(root, identity, manifest, name, boundary):
+    """Stop the actual restart supervisor before any new ASR launch."""
+    from dataclasses import replace
+    import os
+    import sys
+    from carr_library.audio import capture_process
+
+    asr = service.TranscriptionService(root)
+    job = asr._job(identity)
+    review = service.review_runtime
+    move = service.publish_noreplace
+
+    def reviewed(*args, **kwargs):
+        return replace(review(*args, **kwargs), interpreter=Path(sys.executable))
+
+    def crash(source, destination, **kwargs):
+        if source == job / name:
+            if boundary == 'after':
+                move(source, destination, **kwargs)
+            os._exit(73)
+        return move(source, destination, **kwargs)
+
+    def unexpected_launch(*args, **kwargs):
+        os._exit(75)
+
+    service.review_runtime = reviewed
+    service.publish_noreplace = crash
+    capture_process.start_owned_process = unexpected_launch
+    asr.run(identity, manifest, timeout=30)
+    os._exit(74)
+
+
+@pytest.mark.parametrize('name', ['job_config.json', 'execution.json',
+                                  'logs/completion-v1.json'])
+@pytest.mark.parametrize('boundary', ['before', 'after'])
+def test_res12_asr_restart_archival_process_death_preserves_accepted_result(
+        prepared_environment, real_protocol_child, tmp_path, monkeypatch, name, boundary):
+    """Regression target: an interrupted restart cannot revoke accepted output.
+
+    This test is intentionally a red-gate diagnostic until durable archival
+    recovery is implemented. No real model, network or personal data is used.
+    """
+    from multiprocessing import get_context
+    from carr_library.audio import capture_process
+
+    app, asr, identity, manifest, media_job, _ = prepared_batch(
+        prepared_environment, tmp_path)
+    shutil.rmtree(media_job)
+    asr.run(identity, manifest, timeout=15)
+    accepted = asr.completed(identity)
+    job = asr._job(identity)
+    definition = asr.definition(identity)
+    inputs = {row['path']: row['sha256'] for row in definition['inputs']}
+    result_root = Path(accepted['results_root'])
+    outputs = {(result_root / row['path']).relative_to(job).as_posix(): row['sha256']
+               for row in accepted['outputs']}
+    worker = get_context('spawn').Process(
+        target=_asr_restart_archival_process_death,
+        args=(asr.library_root, identity, manifest, name, boundary))
+    worker.start()
+    try:
+        worker.join(60)
+        assert not worker.is_alive(), 'supervisor did not reach archival boundary'
+        assert worker.exitcode == 73, 'must stop before a new worker launches'
+    finally:
+        if worker.is_alive():
+            worker.kill()
+        worker.join()
+        worker.close()
+    assert {name: digest(job / name) for name in {**inputs, **outputs}} == {
+        **inputs, **outputs}
+    shutil.rmtree(manifest.parent)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Recovery must not review or activate an ASR runtime.')
+
+    monkeypatch.setattr(service, 'review_runtime', forbidden)
+    monkeypatch.setattr(capture_process, 'start_owned_process', forbidden)
+    reopened = service.TranscriptionService(asr.library_root)
+    recovered = reopened.completed(identity)
+    assert recovered['run_id'] == accepted['run_id']
+    assert recovered['outputs'] == accepted['outputs']
+    archive = tmp_path / 'archival-crash-backup'
+    seal = create_backup(app, archive)
+    verify_backup(archive, seal)
+    target = tmp_path / 'archival crash restored ü'
+    restore_backup(archive, target, seal)
+    restored = service.TranscriptionService(target)
+    assert restored.completed(identity)['outputs'] == accepted['outputs']
+    assert {name: digest(restored._job(identity) / name)
+            for name in {**inputs, **outputs}} == {**inputs, **outputs}
