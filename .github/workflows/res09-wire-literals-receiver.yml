@@ -13,6 +13,8 @@ on:
       - 'carr-library/src/carr_library/translation_cli.py'
       - 'carr-library/scripts/res09_local_runtime_probe.py'
       - 'carr-library/tests/assistant/test_res09_inventory_case_boundaries.py'
+      - 'carr-library/tests/assistant/test_res09_resume_catalog.py'
+      - 'carr-library/tests/assistant/test_res09_gateway_loopback.py'
       - 'carr-library/tests/assistant/test_res09_literal_reconciliation.py'
       - 'carr-library/tests/assistant/test_res09_plain_identifiers.py'
       - 'carr-library/tests/assistant/test_res09_autolink_literals.py'
@@ -126,6 +128,7 @@ jobs:
             tests/assistant/test_res09_probe_current_export.py \
             tests/assistant/test_res09_structure_job_compatibility.py \
             tests/assistant/test_res09_resume_admission.py \
+            tests/assistant/test_res09_resume_catalog.py \
             tests/ui/test_translation_locale.py \
             tests/ui/test_res15_translation_lifecycle.py \
             tests/ui/test_res09_dialog_admission.py \
@@ -137,6 +140,7 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 1 --allow-loopback \
+            tests/assistant/test_res09_gateway_loopback.py \
             tests/loopback/test_translation_local_adapter.py \
             tests/loopback/test_translation_qwen_adapter.py \
             2>&1 | tee res09-receiver-results/local-adapter-loopback.txt
