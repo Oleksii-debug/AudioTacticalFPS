@@ -71,6 +71,7 @@ _UK = {
     "There are no more pending candidates after this one.": "Після цього зразка немає інших, що очікують перевірки.",
     "Could not play the candidate. {error}": "Не вдалося відтворити зразок. {error}",
     "Playback requested for candidate {number}.": "Запитано відтворення зразка {number}.",
+    "Playback was not started because the progress host is no longer active.": "Відтворення не розпочато, оскільки механізм прогресу більше не активний.",
     "Save a new reviewed VoiceWorkshop copy": "Зберегти нову перевірену копію VoiceWorkshop",
     "Reviewed copy saved. {path}": "Перевірену копію збережено. {path}",
     "Save the reviewed copy before closing?": "Зберегти перевірену копію перед закриттям?",
@@ -291,6 +292,7 @@ def show_voice_corpus_review(studio, review):
     observer = studio.operation_progress
     player = request = unregister = None
     index, alive = 0, True
+    active_playback = None
     baseline = None
 
     def field(label, *, proportion=0, **kwargs):
@@ -331,7 +333,8 @@ def show_voice_corpus_review(studio, review):
             status.SetFocus()
 
     def stop():
-        nonlocal request
+        nonlocal request, active_playback
+        active_playback = None
         if request is not None:
             request.close()
             request = None
@@ -379,7 +382,7 @@ def show_voice_corpus_review(studio, review):
             show_row(found)
 
     def listen():
-        nonlocal player, request, unregister
+        nonlocal player, request, unregister, active_playback
         stop()
         source = review.audio_path(index)
         if player is None:
@@ -389,8 +392,27 @@ def show_voice_corpus_review(studio, review):
         if observer is None:
             player.play(source)
         else:
-            request = observer.media_action(lambda: player.play(source), alive=lambda: alive,
-                failed=lambda error: report(t('Could not play the candidate. {error}', error=str(error))))
+            token = active_playback = object()
+            playback_failed = False
+
+            def current():
+                return alive and active_playback is token
+
+            def failed(error):
+                nonlocal playback_failed
+                if current():
+                    playback_failed = True
+                    report(t('Could not play the candidate. {error}', error=str(error)))
+
+            request = observer.media_action(lambda: player.play(source), alive=current, failed=failed)
+            # media_action may fail synchronously (including a recording hold)
+            # or decline to create a request when its host is already closed.
+            if playback_failed or not current():
+                return
+            if request is None:
+                active_playback = None
+                report(t('Playback was not started because the progress host is no longer active.'))
+                return
         report(t('Playback requested for candidate {number}.', number=index + 1), focus=False)
 
     def save():
