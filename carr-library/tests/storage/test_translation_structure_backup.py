@@ -87,3 +87,115 @@ def test_rehashed_structured_history_must_match_the_copied_database(ready, tmp_p
     with pytest.raises(ValueError, match='source|metadata'):
         create_backup(app, target)
     assert not target.exists() and not text_calls(transport)
+
+
+def _translation_crash_child(root, identity, values, boundary, trace):
+    """Run the actual store and ledger; only the transport response is synthetic."""
+    import os
+    from pathlib import Path
+    import socket
+    from carr_library.providers import BudgetLedger, ProfileStore, ProviderGateway
+    from tests.assistant.test_translation import Vault, Transport
+
+    def deny_network(*args, **kwargs):
+        raise AssertionError('No real network in the crash test')
+
+    socket.getaddrinfo = deny_network
+    root = Path(root)
+    vault = Vault()
+    vault.values.update(values)
+
+    class TracedTransport(Transport):
+        def post(self, *args, **kwargs):
+            result = super().post(*args, **kwargs)
+            with open(trace, 'ab') as stream:
+                stream.write(b'call\n')
+                stream.flush()
+                os.fsync(stream.fileno())
+            return result
+
+    profiles = ProfileStore(root / 'api-connections.json', vault)
+    gateway = ProviderGateway(BudgetLedger(root / 'api-operations.sqlite'),
+                              vault=vault, transport=TracedTransport())
+    service = TranslationService(root, gateway=gateway, profiles=profiles)
+    save = service.jobs.save
+
+    def crash(value, **kwargs):
+        if len(value['receipts']) == 2 and value['pending'] is None:
+            if boundary == 'before':
+                os._exit(73)
+            save(value, **kwargs)
+            os._exit(73)
+        return save(value, **kwargs)
+
+    service.jobs.save = crash
+    service.resume(identity)
+    os._exit(74)
+
+
+@pytest.mark.parametrize('boundary', ['before', 'after'])
+def test_translation_receipt_real_process_death(ready, tmp_path, boundary):
+    """A lost accepted-output write never repeats a settled request."""
+    from multiprocessing import get_context
+    from threading import Event
+    from carr_library.providers import ProviderError
+    from carr_library.assistant.translation import split_text
+    from tests.assistant.test_translation import submit as submit_plain
+
+    service, selected, vault, transport = ready
+    source = 'Synthetic paragraph. ' * 1000
+    parts = split_text(source)
+    assert len(parts) > 2
+    identity = submit_plain(service, selected, source)
+    stop = Event()
+    assert service.resume(identity, cancelled=stop.is_set,
+                          progress=lambda *args: stop.set())['completed'] == 1
+    first = deepcopy(service.jobs.load(identity)['receipts'][0])
+    assert len(text_calls(transport)) == 1
+    trace = tmp_path / 'child-calls.txt'
+    worker = get_context('spawn').Process(
+        target=_translation_crash_child,
+        args=(service.root, identity, vault.values, boundary, trace),
+    )
+    worker.start()
+    try:
+        worker.join(60)
+        assert not worker.is_alive(), 'worker did not reach receipt boundary'
+        assert worker.exitcode == 73
+    finally:
+        if worker.is_alive():
+            worker.kill()
+        worker.join()
+        worker.close()
+    assert trace.read_bytes() == b'call\n'
+    reopened = TranslationService(service.root, gateway=service.gateway,
+                                  profiles=service.profiles)
+    saved = reopened.jobs.load(identity)
+    assert saved['receipts'][0] == first
+    rows = {row['id']: row for row in service.gateway.ledger.report(identity)}
+    assert len(rows) == 2
+    assert all(row['state'] == 'complete' for row in rows.values())
+    if boundary == 'before':
+        assert len(saved['receipts']) == 1
+        assert saved['pending'] == {'index': 1, 'operation_id': identity + '_1'}
+        checkpoint = reopened.jobs.path(identity).read_bytes()
+        for _ in range(2):
+            with pytest.raises(ProviderError, match='not retried'):
+                reopened.resume(identity)
+        assert reopened.jobs.path(identity).read_bytes() == checkpoint
+        assert len(text_calls(transport)) == 1
+        assert {row['id']: row for row in service.gateway.ledger.report(identity)} == rows
+    else:
+        assert len(saved['receipts']) == 2 and saved['pending'] is None
+        accepted = deepcopy(saved['receipts'])
+        assert reopened.resume(identity)['status'] == 'complete'
+        complete = reopened.jobs.load(identity)
+        assert complete['receipts'][:2] == accepted
+        assert len(text_calls(transport)) + 1 == len(parts)
+        assert len(service.gateway.ledger.report(identity)) == len(parts)
+        assert reopened.resume(identity)['status'] == 'complete'
+        assert len(text_calls(transport)) + 1 == len(parts)
+        for part, receipt in zip(parts, complete['receipts']):
+            assert receipt['source_sha256'] == sha256(part.encode()).hexdigest()
+            assert receipt['translation_sha256'] == sha256(receipt['text'].encode()).hexdigest()
+    assert trace.read_bytes() == b'call\n'
