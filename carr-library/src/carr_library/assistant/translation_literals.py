@@ -109,8 +109,32 @@ def backtick_run_links(value, *, check, run_limit, single_line=False,
         next_start = start
     return runs, following
 
+def _wrapped_terminal_range(value, start, end, check, *, period, marks):
+    """Keep a narrowly balanced identifier and its internal terminal marks."""
+    pairs = {'"': '"', "'": "'", '«': '»', '“': '”', '‘': '’',
+             '(': ')', '[': ']', '{': '}'}
+    if not start or (start > 1 and not value[start - 2].isspace()):
+        return start, end
+    closer = pairs.get(value[start - 1])
+    if closer is None:
+        return start, end
+    terminal = end
+    if period and value[end:end + 1] == '.':
+        terminal += 1
+    elif marks and value[end:end + 1] in ('!', '?'):
+        while terminal < len(value) and value[terminal] in '!?':
+            terminal += 1
+            if (terminal - end) % 1024 == 0:
+                check()
+    if (terminal > end and value[terminal:terminal + 1] == closer
+            and (terminal + 1 == len(value) or value[terminal + 1].isspace())):
+        return start - 1, terminal + 1
+    return start, end
+
+
 def inline_parts(value, *, cancelled=lambda: False, markdown=True,
-                 identifier_sentence_period=True, identifier_sentence_marks=True):
+                 identifier_sentence_period=True, identifier_sentence_marks=True,
+                 identifier_wrapped_marks=True):
     """Return ordered (literal, text) slices, retaining all original characters.
 
     Outside a code span an odd backslash prefix escapes only the first tick;
@@ -118,7 +142,7 @@ def inline_parts(value, *, cancelled=lambda: False, markdown=True,
     prefix with a matched span. Unmatched runs remain ordinary text. No
     placeholder is transmitted to the translation engine. With markdown=False
     only the existing narrow identifier grammar is active. The old period
-    boundary and period-only policy are available for historical HTML replay.
+    boundary, period-only and unwrapped policies remain available for historical HTML replay.
     """
     def check():
         if cancelled():
@@ -161,6 +185,13 @@ def inline_parts(value, *, cancelled=lambda: False, markdown=True,
             continue
         if len(extra) >= MAX_IDENTIFIER_SPANS:
             raise ValueError('Choose a smaller Markdown paragraph within the identifier allowance.')
+        # A quote or bracket immediately surrounding an identifier and its
+        # terminal punctuation is an exact literal. Keep this narrow rule
+        # independent of the historical bare-identifier boundary policies.
+        if identifier_wrapped_marks:
+            start, end = _wrapped_terminal_range(
+                value, start, end, check, period=identifier_sentence_period,
+                marks=identifier_sentence_marks)
         # A standalone identifier ending a sentence must retain its period
         # and following spacing. Actual EN/UK Hy-MT3 document responses
         # dropped the leading period of the next prose fragment, joining

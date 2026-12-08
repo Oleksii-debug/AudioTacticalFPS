@@ -245,3 +245,77 @@ def test_terminal_mark_scan_is_cooperatively_cancellable():
     with pytest.raises(InterruptedError):
         literals.inline_parts('Read QX-17' + '!' * 5000 + ' Next.', markdown=False,
                               cancelled=stop)
+
+
+# Synthetic regression: balanced wrappers and internal terminal punctuation
+# must not be sent as leading/trailing punctuation on separate prose requests.
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('left,right', [('"','"'), ("'","'"), ('«','»'),
+    ('“','”'), ('‘','’'), ('(',')'), ('[',']'), ('{','}')])
+@pytest.mark.parametrize('mark', ['.', '!', '?', '?!', '!!', '!?'])
+@pytest.mark.parametrize('before,identifier,after', [
+    ('Read', 'QX-17', 'Next record.'),
+    ('Прочитайте', 'A_B-09', 'Наступний запис.'),
+])
+def test_wrapped_terminal_marks_are_exact_literals(markdown, left, right, mark,
+                                                  before, identifier, after):
+    core = left + identifier + mark + right
+    source = before + ' ' + core + ' ' + after
+    doc = capture_text(source, markdown=markdown)
+    parts, mask = parts_and_mask(source, doc)
+    assert source_text(doc) == ''.join(parts) == source
+    assert (False, ' ' + core + ' ') in tuple(zip(mask, parts))
+    # Emulate model trimming at both seams, without altering saved receipts.
+    output = ''.join(part.strip(' .!?\"\'«»“”‘’()[]{}') + ('.' if part == after else '')
+                     if remote else part for part, remote in zip(parts, mask))
+    assert output == source
+
+
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('separator', [' ', '\t', '\r\n', '\u00a0'])
+@pytest.mark.parametrize('period,marks,wrapped', [
+    (True, True, True), (True, True, False),
+    (True, False, False), (False, False, False),
+])
+def test_html_replays_all_wrapped_and_historical_policies(markdown, separator,
+                                                          period, marks, wrapped):
+    from copy import deepcopy
+    from carr_library.assistant.translation_structure import _blocks, _html_sections
+    source = 'Read «QX-17?!»' + separator + 'Next record.'
+    rows, _ = _blocks(source, markdown=markdown, identifier_sentence_period=period,
+                      identifier_sentence_marks=marks, identifier_wrapped_marks=wrapped)
+    for row in rows:
+        row['translated'] = row['text'] if row['kind'] == 'literal' else 'Derivative: ' + row['text']
+    original = deepcopy(rows)
+    assert any('«QX-17?!»' in row['text'] and row['kind'] == 'literal' for row in rows) == wrapped
+    result = list(_html_sections(rows, cancelled=lambda: False))
+    assert rows == original
+    assert len(result) == 1 and result[0]['kind'] == 'paragraph'
+    assert result[0]['text'] == source
+    assert result[0]['translated'] == ''.join(row['translated'] for row in original)
+
+
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('source', [
+    'Read QX-17?query now.', 'Read "QX-17?"suffix now.',
+    'Read «QX-17?" next.', 'Read [QX-17?](path) next.',
+    "Read foo'QX-17?' next.", 'Read "QX-17" next.',
+    'Read "QX-17.." next.', 'Read QX-17.txt now.',
+    r'Read \"QX-17?\" next.',
+])
+def test_wrapped_policy_does_not_expand_nonmatching_delimiters(markdown, source):
+    assert literals.inline_parts(source, markdown=markdown) == literals.inline_parts(
+        source, markdown=markdown, identifier_wrapped_marks=False)
+
+
+def test_wrapped_terminal_scan_is_cooperatively_cancellable():
+    calls = 0
+
+    def stop():
+        nonlocal calls
+        calls += 1
+        return calls >= 4
+
+    with pytest.raises(InterruptedError):
+        literals.inline_parts('Read «QX-17' + '!' * 5000 + '» Next.', markdown=False,
+                              cancelled=stop)
