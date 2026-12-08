@@ -110,7 +110,7 @@ def backtick_run_links(value, *, check, run_limit, single_line=False,
     return runs, following
 
 def inline_parts(value, *, cancelled=lambda: False, markdown=True,
-                 identifier_sentence_period=True):
+                 identifier_sentence_period=True, identifier_sentence_marks=True):
     """Return ordered (literal, text) slices, retaining all original characters.
 
     Outside a code span an odd backslash prefix escapes only the first tick;
@@ -118,7 +118,7 @@ def inline_parts(value, *, cancelled=lambda: False, markdown=True,
     prefix with a matched span. Unmatched runs remain ordinary text. No
     placeholder is transmitted to the translation engine. With markdown=False
     only the existing narrow identifier grammar is active. The old period
-    boundary is available for exact historical HTML capture replay.
+    boundary and period-only policy are available for historical HTML replay.
     """
     def check():
         if cancelled():
@@ -169,6 +169,17 @@ def inline_parts(value, *, cancelled=lambda: False, markdown=True,
         if (identifier_sentence_period and value[end:end + 1] == '.'
                 and (end + 1 == len(value) or value[end + 1].isspace())):
             end += 1
+        # The same seam can expose a question or exclamation mark to the
+        # following request. Protect only a complete terminal run followed
+        # by whitespace or end of input; do not extend query/path suffixes.
+        if identifier_sentence_marks and value[end:end + 1] in ('!', '?'):
+            terminal = end
+            while terminal < len(value) and value[terminal] in '!?':
+                terminal += 1
+                if (terminal - end) % 1024 == 0:
+                    check()
+            if terminal == len(value) or value[terminal].isspace():
+                end = terminal
         start, end = _expand_whitespace(value, start, end, check)
         extra.append((start, end))
     # Narrow Markdown autolinks: explicit angle-delimited HTTP(S)/mailto

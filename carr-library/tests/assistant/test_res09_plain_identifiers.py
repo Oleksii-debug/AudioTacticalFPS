@@ -182,3 +182,66 @@ def test_html_replays_saved_period_capture_without_rewriting_receipts(
         assert rendered[0]['kind'] == 'paragraph'
     else:
         assert rendered == original
+
+
+# Synthetic extension of the observed period seam failure; not inference.
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('identifier', ['QX-17', 'A_B-09', 'DOC-42'])
+@pytest.mark.parametrize('mark', ['!', '?', '?!', '!!', '!?'])
+@pytest.mark.parametrize('space', [' ', '\t', '\r\n', '\u00a0'])
+@pytest.mark.parametrize('before,after', [
+    ('Check ', 'Next record.'),
+    ('Перевірте ', 'Наступний запис.'),
+])
+def test_terminal_marks_survive_leading_punctuation_loss(markdown, identifier, mark, space, before, after):
+    source = before + identifier + mark + space + after
+    doc = capture_text(source, markdown=markdown)
+    parts, mask = parts_and_mask(source, doc)
+    assert source_text(doc) == ''.join(parts) == source
+    assert (False, ' ' + identifier + mark + space) in tuple(zip(mask, parts))
+    output = ''.join(part.lstrip('!? \t\r\n\u00a0') if remote else part
+                     for part, remote in zip(parts, mask))
+    assert output == source
+
+
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('suffix', ['?query', '!important', '?!suffix', '?=1', '!!/path'])
+def test_nonterminal_mark_suffix_does_not_extend_identifier(markdown, suffix):
+    source = 'Read QX-17' + suffix + ' now.'
+    assert literals.inline_parts(source, markdown=markdown) == (
+        (False, 'Read'), (True, ' QX-17'), (False, suffix + ' now.'))
+
+
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('period,marks', [(False, False), (True, False), (True, True)])
+@pytest.mark.parametrize('separator', [' ', '\r\n'])
+def test_html_replays_three_identifier_policies(markdown, period, marks, separator):
+    from copy import deepcopy
+    from carr_library.assistant.translation_structure import _blocks, _html_sections
+    source = 'Read QX-17.' + separator + 'Check A_B-09?!' + separator + 'Next record.'
+    rows, _ = _blocks(source, markdown=markdown, identifier_sentence_period=period,
+                      identifier_sentence_marks=marks)
+    for row in rows:
+        row['translated'] = row['text'] if row['kind'] == 'literal' else 'Derivative: ' + row['text']
+    original = deepcopy(rows)
+    literal = [row['text'] for row in rows if row['kind'] == 'literal']
+    assert (' QX-17.' + separator in literal) == period
+    assert (' A_B-09?!' + separator in literal) == marks
+    result = list(_html_sections(rows, cancelled=lambda: False))
+    assert rows == original
+    assert len(result) == 1 and result[0]['kind'] == 'paragraph'
+    assert result[0]['text'] == source
+    assert result[0]['translated'] == ''.join(row['translated'] for row in rows)
+
+
+def test_terminal_mark_scan_is_cooperatively_cancellable():
+    calls = 0
+
+    def stop():
+        nonlocal calls
+        calls += 1
+        return calls >= 4
+
+    with pytest.raises(InterruptedError):
+        literals.inline_parts('Read QX-17' + '!' * 5000 + ' Next.', markdown=False,
+                              cancelled=stop)
