@@ -187,12 +187,32 @@ def run(a):
             or p["frames"] != SECONDS*RATE or "right-outpainting" not in p["assembly"]):
         raise ValueError("Actual resumed output differs from accepted contract")
     pcm = pcm_summary(target, SECONDS*RATE)
+    # Final assembly may legitimately receive uniform true-peak attenuation;
+    # the accepted checkpoint bytes must remain untouched in both cases.
+    guard = p.get("assembly_peak_guard")
+    factor = 1.0 if guard is None else guard["gain_factor"]
+    if guard is not None and (not 0 < factor < 1 or guard["output_dbtp"] > -1.0):
+        raise ValueError("Invalid assembly guard receipt")
+    max_pcm_error = 0.0
     with wave.open(str(target), "rb") as final:
         for i in range(COUNT):
             with wave.open(str(work / f"part-{i:08d}.wav"), "rb") as part:
                 while block := part.readframes(32768):
-                    if final.readframes(len(block)//2) != block:
-                        raise ValueError("Published PCM differs from accepted parts")
+                    actual = final.readframes(len(block)//2)
+                    if len(actual) != len(block):
+                        raise ValueError("Truncated published PCM")
+                    if guard is None:
+                        if actual != block:
+                            raise ValueError("Unguarded PCM differs from accepted parts")
+                    else:
+                        before, after = array("h", block), array("h", actual)
+                        if sys.byteorder != "little":
+                            before.byteswap()
+                            after.byteswap()
+                        max_pcm_error = max(max_pcm_error,
+                            max(abs(y - x * factor) for x, y in zip(before, after)))
+                        if max_pcm_error > 1.0:
+                            raise ValueError("Published PCM differs from uniformly guarded parts")
         if final.readframes(1):
             raise ValueError("Unexpected trailing published PCM")
     final_digest = sha(target)
@@ -203,12 +223,13 @@ def run(a):
         "-f", "null", "-"], capture_output=True, text=True, timeout=120, check=True)
     metrics = json.loads(proc.stderr[proc.stderr.rfind("{"):proc.stderr.rfind("}")+1])
     lufs, peak = float(metrics["input_i"]), float(metrics["input_tp"])
-    if not math.isfinite(lufs) or not math.isfinite(peak):
+    if not math.isfinite(lufs) or not math.isfinite(peak) or peak > -1.0:
         raise ValueError("Unmeasurable actual output")
     joins = [abs(chunks[i]["last"]-chunks[i+1]["first"]) for i in range(COUNT-1)]
     dump(a.results / "long-acceptance.json", dict(status="PASS", tested_sha=a.tested_sha,
         actual_inference="PASS", parent_context_outpainting="PASS",
-        exact_pcm_assembly="PASS",
+        verified_pcm_assembly="PASS", assembly_peak_guard=guard,
+        maximum_pcm_quantization_error=max_pcm_error,
         cancellation="PASS", resume="PASS", rejected_requests=negative,
         duration_seconds=SECONDS, windows=COUNT, reused_windows=STOP_AFTER,
         chunks=chunks, final_sha256=final_digest, pcm=pcm,
