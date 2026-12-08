@@ -521,6 +521,11 @@ def snapshot_guard(root, *, cancelled=lambda: False):
             stack.enter_context(project_lock(job / 'logs', lock_name='.worker-v5.lock'))
         if _jobs(root, cancelled=cancelled) != jobs:
             _error('The job inventory changed while snapshot locks were acquired.')
+        # Recover an interrupted supervisor archival before enumerating any
+        # portable state. A recovery conflict blocks backup without launching ASR.
+        from .transcription_service import _recover_archival
+        for job in jobs:
+            _recover_archival(job, cancelled=cancelled)
         check_cancelled(cancelled)
         yield
 

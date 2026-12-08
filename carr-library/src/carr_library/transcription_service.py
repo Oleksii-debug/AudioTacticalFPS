@@ -20,7 +20,8 @@ import unicodedata
 from uuid import uuid4
 
 from .audio.jobs import (atomic_json, checked_directory, file_identity, project_lock,
-                         publish_new, publish_noreplace, verified_reader, RenderCancelled)
+                         publish_new, publish_noreplace, verified_reader, RenderCancelled,
+                         _sync_directory)
 from .audio.model_manifest import (LocalModelManifest, _read_json_snapshot, digest_file,
                                    local_path, offline_environment)
 from .audio.models import canonical
@@ -33,6 +34,156 @@ from .transcription_state import (
 )
 
 _STATES = frozenset(('queued', 'verifying', 'running', 'paused', 'cancelled', 'failed', 'complete'))
+
+
+_ARCHIVE_NAMES = ('job_config.json', 'job_status.json', 'execution.json',
+                  'settings_live.json', 'logs/completion-v1.json')
+_ARCHIVE_INTENT = '.archive-intent.json'
+_ARCHIVE_INTENT_LIMIT = 65536
+
+
+def _archive_owner(path):
+    info = checked_directory(path).lstat()
+    return info.st_dev, info.st_ino
+
+
+def _archive_pair(value):
+    if (type(value) is not list or len(value) != 2
+            or any(type(item) is not int or item < 0 for item in value)
+            or not value[1]):
+        raise ValueError('Invalid transcription archival ownership.')
+    return tuple(value)
+
+
+def _archive_marker(job):
+    """Read only the bounded local transaction; never adopt an archived runtime."""
+    marker = job / _ARCHIVE_INTENT
+    if not os.path.lexists(marker):
+        return None
+    before = file_identity(regular(marker))
+    value, checksum = _read_json_snapshot(marker, max_bytes=_ARCHIVE_INTENT_LIMIT)
+    if (file_identity(regular(marker)) != before
+            or digest_file(marker, max_bytes=_ARCHIVE_INTENT_LIMIT) != checksum):
+        raise ValueError('Transcription archival intent changed during admission.')
+    if (type(value) is not dict or set(value) !=
+            {'schema', 'target', 'target_owner', 'records', 'next_run_id'}
+            or type(value['schema']) is not int or value['schema'] != 1
+            or type(value['target']) is not str or not JOB_ID.fullmatch(value['target'])
+            or (value['next_run_id'] is not None and
+                (type(value['next_run_id']) is not str or not JOB_ID.fullmatch(value['next_run_id'])))
+            or type(value['records']) is not list or not 1 <= len(value['records']) <= len(_ARCHIVE_NAMES)):
+        raise ValueError('Invalid transcription archival intent.')
+    _archive_pair(value['target_owner'])
+    names = set()
+    for row in value['records']:
+        if (type(row) is not dict or set(row) != {'name', 'owner', 'parent', 'sha256'}
+                or type(row['name']) is not str or row['name'] not in _ARCHIVE_NAMES
+                or row['name'] in names):
+            raise ValueError('Invalid transcription archival record.')
+        names.add(row['name'])
+        _archive_pair(row['owner'])
+        _archive_pair(row['parent'])
+        content_hash(row['sha256'])
+    return value, before
+
+
+def _clear_archive_marker(job, before):
+    marker = job / _ARCHIVE_INTENT
+    if file_identity(regular(marker)) != before:
+        raise ValueError('Transcription archival intent changed before settlement.')
+    marker.unlink()
+    _sync_directory(job)
+
+
+def _archive_record(path, row):
+    info = regular(path)
+    if ((info.st_dev, info.st_ino) != _archive_pair(row['owner'])
+            or info.st_size > MAX_JSON_BYTES
+            or digest_file(path, max_bytes=MAX_JSON_BYTES) != row['sha256']
+            or file_identity(regular(path)) != file_identity(info)):
+        raise ValueError('Transcription archival record identity or bytes changed.')
+    return info
+
+
+def _recover_archival(job, *, cancelled=lambda: False):
+    """Settle an interrupted archival under the namespace and worker locks.
+
+    Until the next run's verifying state is published, restore the previous
+    live records. A durable new state is the explicit handoff to the new run.
+    The intent is never included in a portable snapshot or used to launch ASR.
+    """
+    check_cancelled(cancelled)
+    captured = _archive_marker(job)
+    if captured is None:
+        return False
+    intent, marker_identity = captured
+    target = checked_directory(job / 'history' / intent['target'])
+    target_owner = _archive_pair(intent['target_owner'])
+    if _archive_owner(target) != target_owner:
+        raise ValueError('Transcription history directory changed during archival recovery.')
+    rows = {row['name']: row for row in intent['records']}
+    allowed = {Path(name).name for name in rows}
+    with os.scandir(target) as children:
+        for child in children:
+            check_cancelled(cancelled)
+            if child.name not in allowed:
+                raise ValueError('Unexpected file in transcription archival target.')
+    execution = job / 'execution.json'
+    committed = False
+    # A new verifying state may coexist only with a completely archived old
+    # generation. It is not evidence that the worker ran or completed.
+    if intent['next_run_id'] is not None and os.path.lexists(execution):
+        old = rows.get('execution.json')
+        info = regular(execution)
+        if old is None or (info.st_dev, info.st_ino) != _archive_pair(old['owner']):
+            state, _ = _read_json_snapshot(execution, max_bytes=65536)
+            committed = (type(state) is dict
+                         and set(state) == {'schema', 'state', 'run_id', 'exit_code', 'updated'}
+                         and state['schema'] == SCHEMA and state['state'] == 'verifying'
+                         and state['run_id'] == intent['next_run_id']
+                         and state['exit_code'] is None and type(state['updated']) is str)
+    pending = []
+    # Preflight the complete bounded set before changing any path. An
+    # unrelated live file, altered archive, or missing record is a conflict,
+    # not permission to overwrite or infer a completed execution.
+    for name in _ARCHIVE_NAMES:
+        check_cancelled(cancelled)
+        path = job / name
+        archived = target / Path(name).name
+        row = rows.get(name)
+        live_present, archived_present = os.path.lexists(path), os.path.lexists(archived)
+        if row is None:
+            if archived_present or (live_present and not (committed and name == 'execution.json')):
+                raise ValueError('Unexpected transcription record during archival recovery.')
+            continue
+        if _archive_owner(path.parent) != _archive_pair(row['parent']):
+            raise ValueError('Transcription live directory changed during archival recovery.')
+        if committed:
+            if not archived_present or (live_present and name != 'execution.json'):
+                raise ValueError('Incomplete prior generation at transcription handoff.')
+            _archive_record(archived, row)
+        else:
+            if live_present == archived_present:
+                raise ValueError('Conflicting or missing transcription archival record.')
+            info = _archive_record(path if live_present else archived, row)
+            if archived_present:
+                pending.append((archived, path, row, info))
+    if not committed:
+        for archived, path, row, info in reversed(pending):
+            check_cancelled(cancelled)
+            if _archive_owner(target) != target_owner:
+                raise ValueError('Transcription history changed before archival recovery.')
+            publish_noreplace(archived, path,
+                              expected_stage_identity=(*file_identity(info), info.st_mode, info.st_nlink),
+                              expected_parent_identity=_archive_pair(row['parent']))
+        for name, row in rows.items():
+            _archive_record(job / name, row)
+    _clear_archive_marker(job, marker_identity)
+    if not committed:
+        # The marker is cleared only after all old bytes are back. A crash
+        # before this optional empty-directory cleanup leaves harmless history.
+        target.rmdir()
+    return committed
 
 
 def _now():
@@ -402,10 +553,9 @@ class TranscriptionService:
         except BaseException as state_error:
             error.add_note('Could not persist the terminal transcription state: ' + type(state_error).__name__)
 
-    def _archive_execution(self, job):
-        """Retain old bindings, rolling back owned moves on a controlled error."""
-        names = ('job_config.json', 'job_status.json', 'execution.json', 'settings_live.json', 'logs/completion-v1.json')
-        paths = [(name, job / name) for name in names if os.path.lexists(job / name)]
+    def _archive_execution(self, job, *, next_run_id=None):
+        """Retain old bindings with a durable, bounded recovery intent."""
+        paths = [(name, job / name) for name in _ARCHIVE_NAMES if os.path.lexists(job / name)]
         if not paths:
             return
         def owner(path):
@@ -422,6 +572,22 @@ class TranscriptionService:
             admitted.append((name, path, info, checksum, owner(path.parent)))
         target = checked_directory(job / 'history' / uuid4().hex, create=True)
         target_owner = owner(target)
+        intent = dict(schema=1, target=target.name, target_owner=list(target_owner),
+                      next_run_id=next_run_id,
+                      records=[dict(name=name, owner=[info.st_dev, info.st_ino],
+                                    parent=list(parent_owner), sha256=checksum)
+                               for name, _, info, checksum, parent_owner in admitted])
+        try:
+            atomic_json(job / _ARCHIVE_INTENT, intent, create_only=True, limit=_ARCHIVE_INTENT_LIMIT)
+        except BaseException as error:
+            # Publication may raise after rename; retain a visible intent for
+            # recovery, even though no old record has yet moved.
+            if not os.path.lexists(job / _ARCHIVE_INTENT):
+                try:
+                    target.rmdir()
+                except BaseException as cleanup_error:
+                    error.add_note('Transcription archival preparation cleanup failed: ' + type(cleanup_error).__name__)
+            raise
         attempted = []
         try:
             for name, path, info, checksum, parent_owner in admitted:
@@ -450,11 +616,14 @@ class TranscriptionService:
                 except BaseException as rollback_error:
                     error.add_note('Transcription archival rollback also failed: ' + type(rollback_error).__name__)
             try:
-                if owner(target) == target_owner:
-                    target.rmdir()
+                _recover_archival(job)
             except BaseException as cleanup_error:
                 error.add_note('Transcription history retained after archival failure: ' + type(cleanup_error).__name__)
             raise
+        if next_run_id is None:
+            # Direct internal archival has no subsequent state transition.
+            _, marker_identity = _archive_marker(job)
+            _clear_archive_marker(job, marker_identity)
 
     def run(self, identity, runtime_manifest, *, cancelled=lambda: False, progress=None, timeout=24 * 3600,
             expected_definition_sha256=None):
@@ -469,6 +638,7 @@ class TranscriptionService:
             # preparation/admission mutation, using its existing byte-zero lock.
             logs = checked_directory(job / 'logs', create=True)
             preparation.enter_context(project_lock(logs, lock_name='.worker-v5.lock'))
+            _recover_archival(job, cancelled=cancelled)
             with self._admission(identity, cancelled=cancelled):
                 def run_cancelled():
                     requested = cancelled()
@@ -496,12 +666,27 @@ class TranscriptionService:
                 if shutil.disk_usage(job).free < sum(sorted((row['bytes'] for row in definition['inputs']), reverse=True)[:definition['settings']['parallel_files']]) + 32 * 1024**2:
                     raise OSError('Not enough space for the worker to capture the selected concurrent inputs and their results.')
                 check_cancelled(run_cancelled)
-                self._archive_execution(job)
                 run_id = uuid4().hex
+                self._archive_execution(job, next_run_id=run_id)
                 phase, reason = 'prelaunch', None
                 exit_code, exit_observation = None, 'unavailable'
                 try:
                     self._state(job, 'verifying', run_id)
+                except BaseException as error:
+                    if os.path.lexists(job / _ARCHIVE_INTENT):
+                        try:
+                            committed = _recover_archival(job)
+                        except BaseException as recovery_error:
+                            error.add_note('Transcription archival settlement failed: ' + type(recovery_error).__name__)
+                            raise error
+                        if not committed:
+                            raise
+                    self._record_failed_run(job, run_id, error)
+                    raise
+                # Do not publish a new config or launch while the old
+                # generation's transaction remains unsettled.
+                _recover_archival(job)
+                try:
                     inputs = [dict(row, path=str(job / row['path']), root=str(job / row['root']))
                               for row in definition['inputs']]
                     results = checked_directory(job / 'results', create=True)
@@ -648,8 +833,13 @@ class TranscriptionService:
         It does not grant launch permission or establish new ASR inference.
         """
         job = self._job(identity)
-        definition = read_definition(job, cancelled=cancelled)
         from .transcription_backup import verify_saved_completion
+        if os.path.lexists(job / _ARCHIVE_INTENT):
+            with project_lock(self.root), project_lock(job), project_lock(job / 'logs', lock_name='.worker-v5.lock'):
+                _recover_archival(job, cancelled=cancelled)
+                definition = read_definition(job, cancelled=cancelled)
+                return verify_saved_completion(job, definition, cancelled=cancelled)
+        definition = read_definition(job, cancelled=cancelled)
         return verify_saved_completion(job, definition, cancelled=cancelled)
 
     def reading_copy(self, identity, output_relative, *, cancelled=lambda: False):
