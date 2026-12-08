@@ -277,7 +277,7 @@ jobs:
             application_install = 'NOT_RUN'
             real_model_inference = 'NOT_RUN'
             production_synthesis = 'NOT_RUN'
-            studio_save_prompt = 'NOT_RUN'
+            studio_save_prompt = 'REQUIRED_IN_DIRECTOR_REPORT'
             manual_nvda = 'NOT_RUN'
             physical_keyboard = 'NOT_RUN'
             physical_hearing = 'NOT_RUN'
@@ -305,7 +305,10 @@ jobs:
                              "optional local model action", "assistant review", "explicit run action",
                              "open Studio 1", "Studio editable script 1", "Studio read-only plan 1",
                              "open Studio 2", "Studio editable script 2", "Studio read-only plan 2",
-                             "assistant close action"}
+                             "assistant close action",
+                             "Studio save question cancel", "Studio save button cancel",
+                             "Studio save question discard", "Studio save button discard",
+                             "Studio save question save", "Studio save button save"}
           for language in (os.environ["DIRECTOR_LANGUAGE"],):
               directory = results / ("director-" + language)
               report = json.loads((directory / "result.json").read_text(encoding="utf-8"))
@@ -316,8 +319,29 @@ jobs:
               assert report["owned_source_contract"] is True and report["speech_output"] == "espeak"
               assert report["requested_synth"] == report["nvda"]["synth"] == "espeak"
               assert report["director_plan_only"] is True and report["model_inference"] == "NOT_RUN"
-              assert report["production_synthesis"] == report["studio_save_prompt"] == "NOT_RUN"
-              assert report["studio_close_method"] == "fixture_discard"
+              assert report["production_synthesis"] == "NOT_RUN"
+              assert report["studio_save_prompt"] == "PASS"
+              assert report["studio_close_method"] == "native_save_discard_cancel"
+              choices = report["studio_close_choices"]
+              assert [row["choice"] for row in choices] == ["cancel", "discard", "save"]
+              assert all(type(row["dialog_handle"]) is int and row["dialog_handle"] > 0
+                         and type(row["button_handle"]) is int and row["button_handle"] > 0
+                         and row["button_caption"] for row in choices)
+              expected_captions = {"en": ["Cancel", "Discard changes", "Save changes"],
+                                   "uk": ["Скасувати", "Відхилити зміни", "Зберегти зміни"]}
+              assert [row["button_caption"] for row in choices] == expected_captions[language]
+              copy = report["studio_saved_copy"]
+              assert copy["source_preserved"] is True and copy["edited_copy_reopened"] is True
+              assert copy["artifact"] == "director-saved-project.json"
+              saved_bytes = (directory / copy["artifact"]).read_bytes()
+              assert sha256(saved_bytes).hexdigest() == copy["sha256"]
+              assert json.loads(saved_bytes)["project_id"] == copy["project_id"]
+              discarded = report["studio_discarded_copy"]
+              assert discarded["artifact"] == "director-discarded-project.json"
+              discarded_bytes = (directory / discarded["artifact"]).read_bytes()
+              assert sha256(discarded_bytes).hexdigest() == discarded["sha256"] == discarded["baseline_sha256"]
+              assert json.loads(discarded_bytes)["project_id"] == discarded["project_id"] != copy["project_id"]
+              assert type(discarded["recovery_sidecar_present"]) is bool
               assert report["physical_keyboard"] == report["manual_listening"] == "NOT_RUN"
               assert Path(report["source_override"]).resolve() == root
               receipt = report["owned_source_runtime"]
