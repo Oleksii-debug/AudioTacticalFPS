@@ -887,7 +887,7 @@ def test_run_rechecks_complete_result_stage_after_last_observer(environment, mon
             changed.append(path)
         return False
 
-    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+    with pytest.raises((ValueError, RuntimeError), match='changed|differ'):
         service.run(job_id, cancelled=cancelled)
     assert len(changed) == 1
     assert not list((job / 'results').iterdir())
