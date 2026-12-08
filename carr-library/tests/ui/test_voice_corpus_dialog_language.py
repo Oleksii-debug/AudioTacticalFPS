@@ -940,3 +940,105 @@ def test_corpus_stop_known_error_localizes_without_claiming_success(monkeypatch,
         wx.buttons[-1].click()
     review_wx(monkeypatch, interact)
     ui.show_voice_corpus_review(view, review)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('nested', ['save', 'save_as', 'find_pending', 'close'])
+def test_corpus_nested_parent_commands_do_not_commit_cancelled_picker(monkeypatch, tmp_path, language, nested):
+    review, row, original = real_review(tmp_path)
+    old, new = tmp_path / 'old.json', tmp_path / 'new.json'
+    review.save(old)
+    old_bytes = old.read_bytes()
+    changed = 'Pending edit & Україна {literal}'
+
+    def interact(wx):
+        original_picker = wx.FileDialog
+        def create(*args, **kwargs):
+            picker = original_picker(*args, **kwargs)
+            if len(wx.file_dialogs) == 1:
+                def modal():
+                    wx.buttons[{'save': 5, 'save_as': 6, 'find_pending': 2, 'close': 7}[nested]].click()
+                    return wx.ID_CANCEL
+                picker.ShowModal = modal
+            return picker
+        wx.FileDialog = create
+        wx.texts[3].ChangeValue(changed)
+        wx.buttons[6].click()
+        assert len(wx.file_dialogs) == 1 and wx.file_dialogs[0].destroyed
+        assert not wx.prompts and not wx.dialog.ended
+        assert old.read_bytes() == old_bytes and not new.exists()
+        assert review.row(0) == row and not review.dirty
+        assert wx.texts[3].GetValue() == changed
+        # The next explicit command, after cancellation, is allowed.
+        wx.buttons[5].click()
+        assert json.loads(old.read_text(encoding='utf-8'))[0]['text'] == changed
+        assert not review.dirty
+        wx.buttons[-1].click()
+        assert wx.dialog.ended == [wx.ID_CLOSE]
+
+    wx = review_wx(monkeypatch, interact, path=new, file_result=5, message_result=3)
+    ui.show_voice_corpus_review(studio(language), review)
+    assert review.source.read_bytes() == original and wx.dialog.destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_corpus_nested_save_cannot_bypass_cancelled_close_confirmation(monkeypatch, tmp_path, language):
+    review, row, original = real_review(tmp_path)
+    old = tmp_path / 'old.json'
+    review.save(old)
+    old_bytes = old.read_bytes()
+    changed = 'Edit preserved while choosing Cancel'
+
+    def interact(wx):
+        original_prompt = wx.MessageDialog
+        def create(*args, **kwargs):
+            prompt = original_prompt(*args, **kwargs)
+            def modal():
+                save_id, = [identity for flags, key, identity in wx.dialog.accelerators
+                            if flags == wx.ACCEL_CTRL and key == ord('S')]
+                wx.dialog.bindings[('menu', save_id)](None)
+                return wx.ID_CANCEL
+            prompt.ShowModal = modal
+            return prompt
+        wx.MessageDialog = create
+        wx.texts[3].ChangeValue(changed)
+        wx.buttons[-1].click()
+        assert len(wx.prompts) == 1 and wx.prompts[0].destroyed
+        assert not wx.dialog.ended and old.read_bytes() == old_bytes
+        assert review.row(0) == row and not review.dirty
+        assert wx.texts[3].GetValue() == changed
+        wx.buttons[5].click()
+        assert json.loads(old.read_text(encoding='utf-8'))[0]['text'] == changed
+        wx.buttons[-1].click()
+        assert wx.dialog.ended == [wx.ID_CLOSE]
+
+    wx = review_wx(monkeypatch, interact)
+    ui.show_voice_corpus_review(studio(language), review)
+    assert review.source.read_bytes() == original and wx.dialog.destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('phase', ['ended', 'destroyed'])
+def test_corpus_late_parent_command_cannot_write_after_close(monkeypatch, tmp_path, language, phase):
+    review, row, original = real_review(tmp_path)
+    old = tmp_path / 'old.json'
+    review.save(old)
+    old_bytes = old.read_bytes()
+
+    def stale(wx):
+        wx.texts[3].ChangeValue('Stale native callback must not commit')
+        wx.buttons[5].click()
+        assert old.read_bytes() == old_bytes and review.row(0) == row
+        assert not review.dirty and wx.dialog.ended == [wx.ID_CLOSE]
+
+    def interact(wx):
+        wx.buttons[-1].click()
+        assert wx.dialog.ended == [wx.ID_CLOSE]
+        if phase == 'ended':
+            stale(wx)
+
+    wx = review_wx(monkeypatch, interact)
+    ui.show_voice_corpus_review(studio(language), review)
+    if phase == 'destroyed':
+        stale(wx)
+    assert review.source.read_bytes() == original and wx.dialog.destroyed
