@@ -1462,17 +1462,30 @@ class ProviderGateway:
             self.ledger._finish_locked(operation_id, output_sha256=sha256(output).hexdigest())
             return output
         except BaseException as exc:
-            if submitted:
-                self.ledger._finish_locked(operation_id)
-            else:
-                self.ledger._cancel_before_send_locked(operation_id)
+            settlement_failed = False
+            try:
+                if submitted:
+                    self.ledger._finish_locked(operation_id)
+                else:
+                    self.ledger._cancel_before_send_locked(operation_id)
+            except Exception:
+                # A failed or ambiguously committed SQLite settlement must not
+                # conceal dispatch state or disclose raw database/transport errors.
+                # The durable reservation is never silently released or retried.
+                settlement_failed = True
             if isinstance(exc, (KeyboardInterrupt, SystemExit)):
+                if settlement_failed:
+                    exc.add_note('Provider reservation settlement failed; review the ledger before retrying.')
                 raise
             # Transport implementations may include raw request/key material in
             # exceptions. No third-party exception is displayed or chained.
             if not submitted:
-                raise ProviderError('Provider operation stopped before transmission. No request was sent.') from None
-            raise ProviderError('Provider operation did not complete. Review its uncertain charge status before retrying.') from None
+                message = 'Provider operation stopped before transmission. No request was sent.'
+            else:
+                message = 'Provider operation did not complete. Review its uncertain charge status before retrying.'
+            if settlement_failed:
+                message += ' The local reservation could not be settled; review the ledger before retrying.'
+            raise ProviderError(message) from None
         finally:
             headers.clear()
             secret = None
