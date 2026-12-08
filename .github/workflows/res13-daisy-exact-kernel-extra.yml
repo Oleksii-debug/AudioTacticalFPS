@@ -1,0 +1,121 @@
+name: RES-13 DAISY exact kernel extra modules
+on:
+  push:
+    branches: ['verification/res13-daisy-exact-kernel-extra-20261208']
+    paths: ['.github/workflows/res13-daisy-exact-kernel-extra.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  daisy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6913926099457cab015d8b4d95bd7f1b41705329
+          path: probe
+          sparse-checkout: carr-library/scripts
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b0fd8228e43dec286733e644a082fc9115893312
+          path: donor
+          sparse-checkout: carr-library/scripts
+          persist-credentials: false
+      - name: Recover exact historical fixtures without reusing old PCM
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C probe rev-parse HEAD)" = 6913926099457cab015d8b4d95bd7f1b41705329
+          test "$(git -C donor rev-parse HEAD)" = b0fd8228e43dec286733e644a082fc9115893312
+          mkdir -p "$RUNNER_TEMP/res13-daisy-fixtures"
+          curl --fail --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16123634039/zip' -o "$RUNNER_TEMP/res13-prior.zip"
+          printf '%s  %s\n' 717b4df79a4d24558377b3301da0c6d3f6bd3df593e6d7a935c0dfbb542b69a4 "$RUNNER_TEMP/res13-prior.zip" | sha256sum --check
+          python3 -B - <<'PY'
+          import os, zipfile
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'res13-daisy-fixtures'
+          with zipfile.ZipFile(root.parent/'res13-prior.zip') as archive:
+              for name in ('manifest.json','control-manifest.json','daisy-2.02-narrated-from-wav.zip','control-minimal-daisy.zip'):
+                  with (root/name).open('xb') as f:
+                      f.write(archive.read(name))
+          PY
+      - name: Install independent reader and required mixer utilities
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get install -y --no-install-recommends daisy-player=13.0-4build2 alsa-utils pulseaudio pulseaudio-utils python3-pexpect dbus-x11 ffmpeg
+          dpkg-query -W daisy-player alsa-utils pulseaudio pulseaudio-utils python3-pexpect | tee "$RUNNER_TEMP/res13-daisy-fixtures/runtime-versions.txt"
+          sha256sum /usr/bin/daisy-player | tee "$RUNNER_TEMP/res13-daisy-fixtures/reader-sha256.txt"
+      - name: Require actual ALSA kernel card enumeration before reader startup
+        id: preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/res13-daisy-fixtures"
+          ready=false
+          {
+            uname -r
+            if ! grep -Eq '^[[:space:]]*[0-9]+[[:space:]]+\[' /proc/asound/cards 2>/dev/null; then
+              echo 'No ALSA cards; inspect official exact-running-kernel extra modules package'
+              kernel="$(uname -r)"
+              package="linux-modules-extra-$kernel"
+              if ! modinfo snd-dummy; then
+                apt-cache policy "$package"
+                candidate="$(apt-cache policy "$package" | awk '/Candidate:/ {print $2; exit}')"
+                if [[ -n "$candidate" && "$candidate" != '(none)' ]]; then
+                  if sudo apt-get install -y --no-install-recommends "$package=$candidate"; then
+                    dpkg-query -W "$package"
+                    sudo depmod "$kernel"
+                  else
+                    echo 'Exact extra-module package installation failed'
+                  fi
+                else
+                  echo 'No exact extra-module package in configured signed Ubuntu repositories'
+                fi
+              fi
+              if modinfo snd-dummy; then
+                sudo modprobe snd-dummy || true
+              fi
+            fi
+            cat /proc/asound/cards || true
+            aplay -l || true
+            if grep -Eq '^[[:space:]]*[0-9]+[[:space:]]+\[' /proc/asound/cards 2>/dev/null && test -x /usr/bin/amixer && /usr/bin/amixer info; then
+              ready=true
+            fi
+            echo "ready=$ready"
+          } 2>&1 | tee "$root/alsa-preflight.log"
+          if grep -qx 'ready=true' "$root/alsa-preflight.log"; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+            printf '%s\n' '{"preflight":"PASS","card":"kernel-enumerated; physical device not asserted"}' > "$root/alsa-preflight.json"
+          else
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            printf '%s\n' '{"preflight":"FAIL","reader_open":"NOT_RUN","reader_playback":"NOT_RUN","reason":"ALSA card or mixer unavailable"}' > "$root/alsa-preflight.json"
+          fi
+      - name: Run existing exact reader probe only after successful preflight
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONUNBUFFERED: '1'
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$PWD/donor/carr-library/scripts"
+          dbus-run-session -- /usr/bin/python3 -B probe/carr-library/scripts/res13_daisy_player_probe.py "$RUNNER_TEMP/res13-daisy-fixtures"
+      - name: Do not silently pass a blocked reader
+        if: steps.preflight.outputs.ready == 'false'
+        run: exit 1
+      - name: Retain evidence including failed preflight
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-daisy-kernel-extra-${{ github.sha }}
+          path: ${{ runner.temp }}/res13-daisy-fixtures/
+          if-no-files-found: error
+          retention-days: 7
