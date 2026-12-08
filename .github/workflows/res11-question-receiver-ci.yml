@@ -97,13 +97,14 @@ jobs:
         run: |
           set -euo pipefail
           out="$(pwd)/res11-question-results"
+          source_pythonpath="$(python -c 'import os; print(os.pathsep.join(("src", ".")))')"
           basepath="$(cd ../../baseline/carr-library && pwd)"
           for f in scripts/evaluate_retrieval.py scripts/project_retrieval_intents.py scripts/verify_retrieval_receipt.py tests/search/fixtures/res11_retrieval_gold_v1.json tests/search/fixtures/res11_uk_morphology_revision_holdout_20261205.json; do
             cmp "$f" "$basepath/$f"
           done
           fixture=tests/search/fixtures/res11_uk_morphology_revision_holdout_20261205.json
           for axis in topic answer; do
-            PYTHONPATH=src python -B scripts/project_retrieval_intents.py --fixture "$fixture" --axis "$axis" --output "$out/holdout-$axis.json" > "$out/projection-$axis.json"
+            PYTHONPATH="$source_pythonpath" python -B scripts/project_retrieval_intents.py --fixture "$fixture" --axis "$axis" --output "$out/holdout-$axis.json" > "$out/projection-$axis.json"
           done
           for revision in baseline candidate; do
             if [ "$revision" = baseline ]; then root="$basepath"; else root="$(pwd)"; fi
@@ -111,8 +112,8 @@ jobs:
               cd "$root"
               for name in gold holdout-topic holdout-answer; do
                 if [ "$name" = gold ]; then input=tests/search/fixtures/res11_retrieval_gold_v1.json; else input="$out/$name.json"; fi
-                PYTHONPATH=src python -B scripts/evaluate_retrieval.py --fixture "$input" --thematic-only --k 5 > "$out/$revision-$name.json"
-                PYTHONPATH=src python -B scripts/verify_retrieval_receipt.py --fixture "$input" --report "$out/$revision-$name.json" > "$out/$revision-$name-audit.json"
+                PYTHONPATH="$source_pythonpath" python -B scripts/evaluate_retrieval.py --fixture "$input" --thematic-only --k 5 > "$out/$revision-$name.json"
+                PYTHONPATH="$source_pythonpath" python -B scripts/verify_retrieval_receipt.py --fixture "$input" --report "$out/$revision-$name.json" > "$out/$revision-$name-audit.json"
               done
             )
           done
