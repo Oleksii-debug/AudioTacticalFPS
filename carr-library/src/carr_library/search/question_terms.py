@@ -32,8 +32,9 @@ def question_match(query, groups_for, quote):
     """Return (groups, FTS expression), or None for strict-only input.
 
     At least two distinct concepts must match in one source span; if a decimal number
-    or digit-bearing identifier occurs, require it AND a textual concept. Multiple
-    distinct numeric concepts are ambiguous and keep strict behavior. Bound expression size.
+    or digit-bearing identifier occurs, require it AND a textual concept. Explicit
+    uppercase identifiers are mandatory as well. Multiple distinct numeric
+    concepts are ambiguous and keep strict behavior. Bound expression size.
     """
     value = normalize('NFC', query).strip()
     if not _QUESTION.fullmatch(value):
@@ -47,20 +48,30 @@ def question_match(query, groups_for, quote):
             or any(part.endswith(("n't", "n’t")) for part in logical_parts)
             or any(key.startswith('non-') for key in folded)):
         return None
+    def token_identity(text):
+        return re.sub(r"['’\-]", ' ', text.casefold())
+
     concepts = []
     seen = set()
-    for word, key in zip(words, folded):
+    anchors = set()
+    for index, (word, key) in enumerate(zip(words, folded)):
         # unicode61 treats apostrophes and hyphens as token separators.
         # Do not let two spellings of the same token sequence satisfy the
         # two-concept fallback with a single occurrence in the source.
-        token_key = re.sub(r"['’\-]", ' ', key)
+        token_key = token_identity(word)
         # A capital letter may be an identifier even when its lowercase form
         # is a function word (vitamin A, group O). Unsupported numeric forms
         # must not become optional text or disappear from the relaxed query.
         if ((len(word) == 1 and word.isupper())
                 or any(c.isnumeric() and not c.isdecimal() for c in word)):
             return None
-        if key in _STOP or token_key in seen:
+        # Explicit uppercase identifiers (DNA, ДНК, ISO-9001) cannot
+        # disappear in partial-term discovery. The initial question opener
+        # is never an identifier; later uppercase function words are ambiguous
+        # and conservatively retained as anchors.
+        if index and len(word) >= 2 and word.isupper():
+            anchors.add(token_key)
+        if (key in _STOP and token_key not in anchors) or token_key in seen:
             continue
         seen.add(token_key)
         # A compound made of digits/punctuation is not a disposable term.
@@ -81,9 +92,18 @@ def question_match(query, groups_for, quote):
     if len(numbers) > 1 or not words:
         return None
     expr = lambda g: '(' + ' OR '.join(map(quote, g)) + ')'
-    terms = [expr(g) for g in words]
-    if numbers:
-        match = expr(numbers[0]) + ' AND (' + ' OR '.join(terms) + ')'
+    anchored = {g for g in groups if anchors.intersection(map(token_identity, g))}
+    resolved = {token_identity(v) for g in anchored for v in g}
+    if not anchors <= resolved:
+        return None
+    required = [g for g in groups if g in anchored or g in numbers]
+    terms = [expr(g) for g in groups if g not in required]
+    if len(required) >= 2:
+        match = ' AND '.join(map(expr, required))
+    elif required:
+        if not terms:
+            return None
+        match = expr(required[0]) + ' AND (' + ' OR '.join(terms) + ')'
     else:
         if len(terms) < 2:
             return None
