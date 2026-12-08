@@ -13,7 +13,7 @@ def test_late_staging_mutation_rejected(layout, monkeypatch, kind):
     real = mod.copy_wheel_notices
 
     def mutate(notices_root, selected, staged):
-        real(notices_root, selected, staged)
+        receipt = real(notices_root, selected, staged)
         target = staged / 'wheelhouse' / dep.name
         if kind == 'wheel':
             target.write_bytes(wheel('fixture', requires=('unreviewed==1.0',)))
@@ -31,6 +31,7 @@ def test_late_staging_mutation_rejected(layout, monkeypatch, kind):
                 target.symlink_to(dep)
             except OSError as exc:
                 pytest.skip(f'symlink unavailable: {exc}')
+        return receipt
 
     monkeypatch.setattr(mod, 'copy_wheel_notices', mutate)
     with pytest.raises(ValueError):
