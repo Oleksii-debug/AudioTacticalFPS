@@ -316,9 +316,11 @@ def _scalar_candidates(value):
         negative = sign in ('-', '−') and (integer != '0' or bool(decimals))
         return negative, integer, decimals
     candidates = {canonical(whole, fraction or '')}
-    if match is not None and fraction is not None and len(fraction) == 3:
-        # Conservatively keep the grouping interpretation even for nonstandard
-        # leading group lengths; do not make a new locale assumption here.
+    if (match is not None and fraction is not None and len(fraction) == 3
+            and whole != '0'):
+        # Keep nonzero grouping ambiguity, including historical nonstandard
+        # group lengths. A zero integer part cannot be a thousands group:
+        # 0.123 is a fraction, not 123 (the grouped pattern also rejects zero).
         candidates.add(canonical(whole + fraction, ''))
     return candidates
 
