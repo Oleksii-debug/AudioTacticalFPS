@@ -657,3 +657,143 @@ def test_managed_voice_segment_limit_refuses_carrier_changed_by_delegate(tmp_pat
     with pytest.raises(EngineUnavailable, match='changed during use'):
         registry.segment_limit(voice)
     assert original.read_bytes() == before
+
+
+@pytest.mark.parametrize('carrier_engine', ['piper', 'dordiai-voices', 'sapi4'])
+@pytest.mark.parametrize('phase', ['delegate', 'publication-first', 'publication-commit'])
+@pytest.mark.parametrize('change', ['unchanged', 'disable', 'remove', 'revision', 'engine', 'cancel'])
+def test_registered_carrier_pcm_publication_authority(
+        tmp_path, monkeypatch, carrier_engine, phase, change):
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from carr_library.audio import jobs
+    from carr_library.audio.model_manifest import ModelManifestError
+    from carr_library.runtime_settings import EngineProfile, EngineProfileStore, _ProfileSpeechEngine
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    profile = EngineProfile('1' * 32, 'Carrier', carrier_engine,
+                            str(tmp_path / 'manifest.json'), '2' * 64, True)
+    with store._writer():
+        store._save(store.snapshot(), (profile,))
+    engine = _ProfileSpeechEngine(store, profile)
+    output = tmp_path / 'registered-carrier.wav'
+    stopped = False
+    calls = []
+
+    def mutate():
+        nonlocal stopped
+        if change == 'disable':
+            store.set_enabled(profile.id, False)
+        elif change == 'remove':
+            store.remove(profile.id)
+        elif change in ('revision', 'engine'):
+            altered = (replace(profile, manifest_sha256='3' * 64) if change == 'revision'
+                       else replace(profile, engine='piper' if carrier_engine != 'piper' else 'sapi4'))
+            with store._writer():
+                store._save(store.snapshot(), (altered,))
+        elif change == 'cancel':
+            stopped = True
+
+    def synthesize(text, target, *, voice, cancelled, **settings):
+        assert voice == carrier_engine + ':carrier'
+        assert settings == {'language': 'uk', 'rate': 0, 'volume': .5}
+        calls.append(text)
+        result = wav(target)
+        if phase == 'delegate':
+            mutate()
+        return result
+
+    adapter = SimpleNamespace(manifest=SimpleNamespace(manifest_sha256=profile.manifest_sha256),
+                              synthesize=synthesize)
+    monkeypatch.setattr(engine, '_admit', lambda cancelled: adapter)
+    native_publish = jobs.publish_noreplace
+
+    def publish(source, target, *, cancelled, **kwargs):
+        probes = 0
+
+        def late_change():
+            nonlocal probes
+            probes += 1
+            if (phase, probes) in (('publication-first', 1), ('publication-commit', 2)):
+                mutate()
+            return cancelled()
+
+        return native_publish(source, target, cancelled=late_change, **kwargs)
+
+    monkeypatch.setattr(jobs, 'publish_noreplace', publish)
+    invoke = lambda: engine.synthesize('Reviewed carrier.', output, voice=engine.id + ':carrier',
+                                      language='uk', rate=0, volume=.5, cancelled=lambda: stopped)
+    if change == 'unchanged':
+        assert invoke() == output
+        assert output.read_bytes() == wav(tmp_path / 'expected.wav').read_bytes()
+    elif change == 'cancel':
+        with pytest.raises(InterruptedError):
+            invoke()
+    else:
+        with pytest.raises(ModelManifestError, match='changed'):
+            invoke()
+    assert calls == ['Reviewed carrier.']
+    if change != 'unchanged':
+        assert not output.exists()
+    assert not list(tmp_path.glob('.registered-speech-*'))
+
+
+@pytest.mark.parametrize('fault', ['invalid-pcm', 'replaced-pcm', 'cleanup-pending'])
+def test_registered_carrier_pcm_stage_is_validated_or_retained(tmp_path, monkeypatch, fault):
+    from types import SimpleNamespace
+    from carr_library.audio import jobs
+    from carr_library.audio.cleanup import AudioCleanupPending, CleanupOwner
+    from carr_library.runtime_settings import EngineProfile, EngineProfileStore, _ProfileSpeechEngine
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    profile = EngineProfile('1' * 32, 'Carrier', 'piper',
+                            str(tmp_path / 'manifest.json'), '2' * 64, True)
+    with store._writer():
+        store._save(store.snapshot(), (profile,))
+    engine = _ProfileSpeechEngine(store, profile)
+    output = tmp_path / 'registered-carrier.wav'
+    quiet = [False]
+    owner = CleanupOwner(lambda: quiet[0])
+    stage_paths = []
+
+    def synthesize(text, target, **settings):
+        stage_paths.append(Path(target))
+        if fault == 'invalid-pcm':
+            Path(target).write_bytes(b'Not a WAV')
+        else:
+            wav(target)
+        if fault == 'cleanup-pending':
+            raise AudioCleanupPending('Synthetic pending owner.', cleanup_owner=owner)
+        return Path(target)
+
+    adapter = SimpleNamespace(manifest=SimpleNamespace(manifest_sha256=profile.manifest_sha256),
+                              synthesize=synthesize)
+    monkeypatch.setattr(engine, '_admit', lambda cancelled: adapter)
+    native_publish = jobs.publish_noreplace
+
+    def publish(source, target, **kwargs):
+        if fault == 'replaced-pcm':
+            replacement = wav(Path(source).with_name('replacement.wav'), sample=-4096)
+            os.replace(replacement, source)
+        return native_publish(source, target, **kwargs)
+
+    monkeypatch.setattr(jobs, 'publish_noreplace', publish)
+    invoke = lambda: engine.synthesize('Reviewed carrier.', output, voice=engine.id + ':carrier')
+    if fault == 'cleanup-pending':
+        with pytest.raises(AudioCleanupPending) as caught:
+            invoke()
+        assert caught.value.cleanup_owner is owner and stage_paths[0].is_file()
+        assert not owner.close()
+        assert stage_paths[0].is_file()
+        quiet[0] = True
+        assert owner.close()
+    else:
+        with pytest.raises((OSError, ValueError, RuntimeError)):
+            invoke()
+    assert not output.exists()
+    assert not stage_paths[0].parent.exists()
+    assert not list(tmp_path.glob('.registered-speech-*'))
