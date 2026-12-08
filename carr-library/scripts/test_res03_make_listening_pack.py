@@ -250,7 +250,7 @@ class ListeningPackTests(unittest.TestCase):
         self.timeline['chapters'][1]['end_frame'] = 12
         self.report.update(frames=18, chapters=3)
         self.receipt['frames'] = 18
-        self.files = {name: wav(frames=18) if name.endswith('.wav') else data for name, data in self.files}
+        self.files = {name: wav(frames=18) if name.endswith('.wav') else data for name, data in self.files.items()}
         self.reject('chapter/scene identity')
 
     def test_inconsistent_reading_copy(self):
