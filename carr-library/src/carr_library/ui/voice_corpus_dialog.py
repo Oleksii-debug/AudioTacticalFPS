@@ -91,6 +91,8 @@ _UK = {
     "Save reviewed copy as (Ctrl+Shift+S)": "Зберегти перевірену копію як (Ctrl+Shift+S)",
     "Choose a new path for the reviewed copy.": "Виберіть новий шлях для перевіреної копії.",
     "The reviewed copy changed on disk. Save to a new file.": "Перевірена копія змінилася на диску. Збережіть її в новий файл.",
+    "The reviewed copy is missing. Save to a new file.": "Перевірену копію не знайдено. Збережіть її в новий файл.",
+    "A reviewed copy already exists at the selected path. Choose a new file.": "За вибраним шляхом уже існує файл. Виберіть новий файл.",
     "Keep the candidate manifest unchanged. Choose a different file.": "Залиште початковий список зразків без змін. Виберіть інший файл.",
     "Enter the verbatim words before approving the transcript.": "Введіть дослівний текст перед затвердженням транскрипту.",
     "Enter the transcript language as a code such as uk, en or sk.": "Введіть код мови транскрипту, наприклад uk, en або sk.",
