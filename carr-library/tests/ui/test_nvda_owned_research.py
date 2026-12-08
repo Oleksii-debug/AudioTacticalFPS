@@ -293,6 +293,7 @@ class NativeFailureRegressionTests(unittest.TestCase):
                 actions.append(("modal", value))
         outer = SimpleNamespace(ScheduleExit=lambda: actions.append("outer exit"))
         namespace = dict(failures=failures, state=state,
+            args=SimpleNamespace(journey="research"),
             timers=[SimpleNamespace(Stop=lambda: actions.append("timer stopped"))],
             wx=SimpleNamespace(Dialog=Modal, ID_CANCEL=0, GetTopLevelWindows=lambda: [Modal()]),
             gui=SimpleNamespace(GetMainLoop=lambda: outer,
@@ -322,6 +323,7 @@ class NativeFailureRegressionTests(unittest.TestCase):
         state['native_reader'] = SimpleNamespace(close=broken('keys'))
         outer = SimpleNamespace(ScheduleExit=broken('outer'))
         namespace = dict(failures=failures, state=state,
+            args=SimpleNamespace(journey="research"),
             timers=[SimpleNamespace(Stop=broken('timer'))],
             wx=SimpleNamespace(Dialog=Modal, ID_CANCEL=0, GetTopLevelWindows=lambda: [Modal()]),
             gui=SimpleNamespace(GetMainLoop=lambda: outer), traceback=research.traceback)
@@ -334,6 +336,24 @@ class NativeFailureRegressionTests(unittest.TestCase):
         self.assertEqual(failures[0], 'original speech timeout')
         self.assertEqual(len(failures), 5)
         self.assertNotIn('later watchdog', failures)
+
+
+    def test_director_failure_dispatches_only_one_deferred_unwind(self):
+        failures, actions, state = [], [], {}
+        unwind = object()
+        namespace = dict(failures=failures, state=state,
+            args=SimpleNamespace(journey="director"), unwind_director=unwind,
+            timers=[SimpleNamespace(Stop=lambda: actions.append("timer stopped"))],
+            wx=SimpleNamespace(CallAfter=lambda callback: actions.append(callback)),
+            gui=SimpleNamespace(), traceback=research.traceback)
+        tree = ast.parse(Path(research.__file__).read_text(encoding="utf-8"))
+        node, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "fail"]
+        exec(compile(ast.Module(body=[node], type_ignores=[]), research.__file__, "exec"), namespace)
+        namespace["fail"]("original director error")
+        namespace["fail"]("later watchdog")
+        self.assertEqual(failures, ["original director error"])
+        self.assertEqual(actions, ["timer stopped", unwind])
+        self.assertTrue(state["failed"])
 
 
 class VoiceObservationTests(unittest.TestCase):
