@@ -57,7 +57,10 @@ def test_new_admission_has_separate_cache_identity(monkeypatch, languages):
     engine = object.__new__(named.NamedOpenVoiceEngine)
     engine.profile_id = 'fixture'
     runtime = {'weights': 'fixture'}
-    manifest = SimpleNamespace(settings={'runtime': runtime}, cache_identity=lambda: {'source': 'fixture'})
+    manifest = SimpleNamespace(settings={'runtime': runtime}, cache_identity=lambda: {'source': 'fixture'},
+                               manifest_sha256='b' * 64)
+    registration = SimpleNamespace(enabled=True, engine=named.ENGINE, manifest_sha256=manifest.manifest_sha256)
+    engine.store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda _: registration))
     carriers = {language: ('carrier:' + language, 'a' * 64) for language in languages}
     seen = []
     cancel = lambda: False
