@@ -8,6 +8,8 @@ from collections import Counter
 import json
 import os
 from pathlib import Path
+import shutil
+import stat
 import sys
 import time
 
@@ -49,8 +51,42 @@ def _receipt(report, name):
         tmp.replace(path)
 
 
+def _raise_walk_error(error):
+    raise error
+
+
+def _tree_disk_metrics(root):
+    """Count regular path bytes, not exclusive filesystem allocation."""
+    count = logical = allocated = 0
+    allocation_available = True
+    for directory, subdirs, names in os.walk(root, followlinks=False, onerror=_raise_walk_error):
+        for name in subdirs:
+            assert stat.S_ISDIR((Path(directory) / name).lstat().st_mode)
+        for name in names:
+            info = (Path(directory) / name).lstat()
+            assert stat.S_ISREG(info.st_mode)
+            count += 1
+            logical += info.st_size
+            blocks = getattr(info, 'st_blocks', None)
+            if blocks is None:
+                allocation_available = False
+            else:
+                allocated += blocks * 512
+    return {'regular_files': count, 'logical_bytes': logical,
+            'allocated_path_bytes': allocated if allocation_available else None}
+
+
+def _disk_sample(path, phase):
+    usage = shutil.disk_usage(path)
+    assert usage.total > 0 and 0 <= usage.free <= usage.total
+    assert 0 <= usage.used <= usage.total and usage.used + usage.free <= usage.total
+    return {'phase': phase, 'total_bytes': usage.total,
+            'used_bytes': usage.used, 'free_bytes': usage.free}
+
+
 def test_five_thousand_publication(tmp_path):
     started = time.monotonic()
+    disk_samples = [_disk_sample(tmp_path, 'before_corpus')]
     root = tmp_path / 'Матеріали-č'
     authority, originals = generate(root, PER_FORMAT)
     for index in range(2):
@@ -68,6 +104,10 @@ def test_five_thousand_publication(tmp_path):
     expected = [{digest(p): authority[digest(p)] for p in group} for group in groups]
     assert set(expected[0]).isdisjoint(expected[1])
     assert set(expected[0]) | set(expected[1]) == set(authority)
+    source_disk_before = _tree_disk_metrics(root)
+    assert source_disk_before['regular_files'] == len(originals)
+    assert source_disk_before['logical_bytes'] > 0
+    disk_samples.append(_disk_sample(tmp_path, 'after_corpus'))
 
     app = LibraryApp(tmp_path / 'Бібліотеки-ľ')
     scopes = [app.create_workspace('Перша бібліотека'),
@@ -77,6 +117,14 @@ def test_five_thousand_publication(tmp_path):
     report = {'phase': 'IN_PROGRESS', 'source_files': len(originals),
               'unique_documents': len(authority), 'batch_size': BATCH_SIZE,
               'workspaces': [], 'scope': 'partitioned real publications; no UI; synthetic'}
+    disk_samples.append(_disk_sample(tmp_path, 'before_import'))
+    report['disk'] = {
+        'source_before': source_disk_before,
+        'library_initial': _tree_disk_metrics(app.root),
+        'volume_samples': disk_samples,
+        'scope': 'fixture path sizes; allocation per path may double-count hardlinks; '
+                 'volume-wide free-space samples at phase boundaries, not peak usage',
+    }
     _receipt(report, 'progress.json')
     identities = []
     all_counts = Counter()
@@ -135,6 +183,7 @@ def test_five_thousand_publication(tmp_path):
             receipts.append({'batch': batch, 'counts': final['counts'],
                              'seconds': round(time.monotonic()-t0, 3)})
             workspace['counts'] = dict(counts)
+            disk_samples.append(_disk_sample(tmp_path, f'workspace_{i}_batch_{j}_complete'))
             _receipt(report, 'progress.json')
             app = LibraryApp(app.root)
         assert counts['complete'] == len(expected[i])
@@ -168,6 +217,14 @@ def test_five_thousand_publication(tmp_path):
     assert identities[0][0].isdisjoint(identities[1][0])
     assert identities[0][1].isdisjoint(identities[1][1])
     assert {str(p.relative_to(root)): digest(p) for p in root.rglob('*') if p.is_file()} == originals
+    source_disk_after = _tree_disk_metrics(root)
+    assert source_disk_after['regular_files'] == source_disk_before['regular_files']
+    assert source_disk_after['logical_bytes'] == source_disk_before['logical_bytes']
+    library_disk_final = _tree_disk_metrics(app.root)
+    assert library_disk_final['regular_files'] > 0 and library_disk_final['logical_bytes'] > 0
+    disk_samples.append(_disk_sample(tmp_path, 'after_final_verification'))
+    report['disk'].update(source_after=source_disk_after, library_final=library_disk_final,
+                          minimum_sampled_free_bytes=min(s['free_bytes'] for s in disk_samples))
     report.update(phase='PASS', totals=dict(all_counts), originals_unchanged=True,
                   independent_editions=True, independent_revisions=True,
                   elapsed_seconds=round(time.monotonic()-started, 3))
