@@ -60,7 +60,9 @@ def main():
     parser.add_argument('root', type=Path)
     parser.add_argument('ffmpeg', type=Path)
     parser.add_argument('source_sha')
-    parser.add_argument('--hour-pcm', action='store_true')
+    duration = parser.add_mutually_exclusive_group()
+    duration.add_argument('--hour-pcm', action='store_true')
+    duration.add_argument('--two-hour-pcm', action='store_true')
     args = parser.parse_args()
     import verify_long_queue as fixture
     from carr_library.audio import production, jobs
@@ -73,7 +75,9 @@ def main():
         (jobs.ChunkCache, ('get', 'seal', 'reserve')),
     )
     fixture_args = [str(fixture.__file__), str(args.root), str(args.ffmpeg), args.source_sha]
-    if args.hour_pcm:
+    if args.two_hour_pcm:
+        fixture_args.append('--two-hour-pcm')
+    elif args.hour_pcm:
         fixture_args.append('--hour-pcm')
     with ExitStack() as stack:
         stack.enter_context(patch.object(sys, 'argv', fixture_args))
@@ -86,7 +90,7 @@ def main():
     receipt = json.loads((args.root / 'long-queue-receipt.json').read_text(encoding='utf-8'))
     if (receipt['status'] != 'PASS' or receipt['source_commit_argument'] != args.source_sha
             or receipt['speech'] != 'synthetic PCM only'
-            or (args.hour_pcm and receipt['long_duration'] != 'PASS')
+            or ((args.hour_pcm or args.two_hour_pcm) and receipt['long_duration'] != 'PASS')
             or [row['outcome'] for row in profiler.rows] != ['RenderCancelled'] + ['returned'] * 5):
         raise RuntimeError('Queue qualification or expected profile phases did not pass')
     report = {'source_sha': args.source_sha, 'status': 'PASS', 'synthetic_pcm_only': True,

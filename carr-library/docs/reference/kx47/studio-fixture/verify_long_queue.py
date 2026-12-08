@@ -5,6 +5,8 @@ from pathlib import Path
 import time
 import wave
 
+from res03_long_geometry import decoded_geometry
+
 from verify_selective_render import SyntheticVoice, tone, require, sha, read_json, line_events, verify_output, verify_synthesis_requests, RATE
 from carr_library.audio.jobs import RenderCancelled
 from carr_library.audio.models import digest
@@ -40,13 +42,17 @@ def main():
     parser.add_argument('root', type=Path)
     parser.add_argument('ffmpeg', type=Path)
     parser.add_argument('source_sha')
-    parser.add_argument('--hour-pcm', action='store_true',
-                        help='Use 160 seconds of synthetic PCM per authored line.')
+    duration = parser.add_mutually_exclusive_group()
+    duration.add_argument('--hour-pcm', action='store_true',
+                          help='Use 160 seconds of synthetic PCM per authored line.')
+    duration.add_argument('--two-hour-pcm', action='store_true',
+                          help='Use 320 seconds of synthetic PCM per authored line.')
     args = parser.parse_args()
     root = args.root.resolve()
     ffmpeg = args.ffmpeg.resolve(strict=True)
     source_sha = args.source_sha
-    speech_frames = 160 * RATE if args.hour_pcm else 5700
+    minimum_seconds = 7200 if args.two_hour_pcm else 3600 if args.hour_pcm else 0
+    speech_frames = (320 if args.two_hour_pcm else 160) * RATE if minimum_seconds else 5700
     # Finite independent geometry limit; generous for tempo effects and pauses.
     max_frames = max(1000000, CHAPTERS * 2 * (speech_frames * 2 + RATE))
     root.mkdir(exist_ok=False)
@@ -177,9 +183,14 @@ def main():
         require(clip.getnchannels() == source.getnchannels() == 2, 'Dialogue WAV channels mismatch')
         require(clip.readframes(frames) == source.readframes(frames), 'Dialogue WAV is not exact master PCM')
     require(len(elapsed) == 6, 'Render timing inventory mismatch')
-    if args.hour_pcm:
-        require(all(item['frames'] >= 3600 * RATE for item in (first, second, third, fourth, same)),
-                'Requested one-hour PCM qualification did not reach one hour')
+    geometry = []
+    if minimum_seconds:
+        require(all(item['frames'] >= minimum_seconds * RATE for item in (first, second, third, fourth, same)),
+                'Requested long PCM qualification did not reach its minimum duration')
+        require(same['frames'] == fourth['frames'], 'Replay changed the retained frame extent')
+        for item in (first, second, third, fourth):
+            measurement = decoded_geometry(ffmpeg, item['output'], rate=RATE, channels=2, frames=item['frames'])
+            geometry.append({'run_key': item['run_key'], **measurement})
     receipt = {'source_commit_argument': source_sha, 'status': 'PASS', 'speech': 'synthetic PCM only',
                'chapters': CHAPTERS, 'lines': CHAPTERS*2, 'cancelled_after_chapters': CUT,
                'first_attempt_synthesis_requests': cancelled_count,
@@ -191,7 +202,9 @@ def main():
                'original_sha256': original_hash, 'final_frames': fourth['frames'],
                'real_voice': 'NOT_RUN', 'listening_quality': 'NOT_RUN', 'NVDA': 'NOT_RUN',
                'native_keyboard': 'NOT_RUN',
-               'long_duration': 'PASS' if args.hour_pcm else 'NOT_RUN',
+               'long_duration': 'PASS' if minimum_seconds else 'NOT_RUN',
+               'minimum_duration_seconds': minimum_seconds,
+               'decoded_mp3_geometry': geometry,
                'input_pcm_seconds_per_line': speech_frames / RATE,
                'final_duration_seconds': fourth['frames'] / RATE,
                'render_elapsed_seconds': dict(zip(('stop', 'resume', 'text_edit',
