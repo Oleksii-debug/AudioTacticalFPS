@@ -351,8 +351,17 @@ def run_staged_health(program_root, pairing_path, pairing_sha256, *, owner, time
             return dict(status=receipt['status'], receipt=str(work / HEALTH_FILE), sha256=digest)
 
 
+class _PrivateArgumentParser(ArgumentParser):
+    def error(self, message):
+        # Do not echo private command-line values across the child boundary.
+        self.print_usage(sys.stderr)
+        self.exit(2, f'{self.prog}: invalid arguments; use --help for accepted options.\n')
+
+
 def main(argv=None):
-    parser = ArgumentParser(description=__doc__)
+    parser = _PrivateArgumentParser(
+        prog='python -m carr_library.security.schema_transition_health',
+        description=__doc__)
     parser.add_argument('--program-root', type=Path, required=True)
     parser.add_argument('--pairing', type=Path, required=True)
     parser.add_argument('--pairing-sha256', required=True)
