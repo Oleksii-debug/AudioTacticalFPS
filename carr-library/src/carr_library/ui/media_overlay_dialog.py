@@ -383,21 +383,41 @@ class MediaOverlayDialog:
         except Exception as exc:
             self._error(exc)
 
+    def _visible_selection(self, control_name, start_name, rows_name):
+        if (self.closed or self.future is not None or self.close_pending
+                or self.stop_pending or self.session is None):
+            return None
+        session = self.session
+        document, index, serial = session.document, session.index, self.serial
+        control, start = getattr(self, control_name), getattr(self, start_name)
+        rows = getattr(document, rows_name)
+        # Read the native choice once. A queued selection outside the visible
+        # 200-row window must never address another page of the publication.
+        try:
+            selected = control.GetSelection()
+        except RuntimeError:
+            return None
+        if (self.closed or self.future is not None or self.close_pending or self.stop_pending
+                or self.session is not session or session.document is not document
+                or session.index != index or self.serial != serial
+                or getattr(self, control_name) is not control
+                or getattr(self, start_name) != start):
+            return None
+        if (type(start) is not int or not 0 <= start < len(rows)
+                or type(selected) is not int or not 0 <= selected < min(200, len(rows) - start)):
+            return None
+        return rows, start + selected
+
     def select_interval(self, event=None):
-        if self.closed or self.future is not None or self.close_pending or self.stop_pending:
-            return
-        selected = self.interval.GetSelection()
-        if selected >= 0:
-            self._navigate(self.interval_start + selected)
+        selection = self._visible_selection('interval', 'interval_start', 'intervals')
+        if selection is not None:
+            self._navigate(selection[1])
 
     def select_chapter(self, event=None):
-        if self.closed or self.future is not None or self.close_pending or self.stop_pending:
-            return
-        if self.session is None:
-            return
-        selected = self.chapter_start + self.chapter.GetSelection()
-        if self.chapter.GetSelection() >= 0:
-            self._navigate(self.session.document.chapters[selected]['first_interval'])
+        selection = self._visible_selection('chapter', 'chapter_start', 'chapters')
+        if selection is not None:
+            rows, index = selection
+            self._navigate(rows[index]['first_interval'])
 
     def move_interval(self, direction):
         if self.closed or self.future is not None or self.close_pending or self.stop_pending:
