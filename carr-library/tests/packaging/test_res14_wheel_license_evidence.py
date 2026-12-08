@@ -1766,3 +1766,43 @@ def test_res14_forged_low_count_does_not_replace_actual_count(fixture, monkeypat
     with pytest.raises(ValueError, match="archive-member budget"):
         audit.audit(lock, sbom, wheels)
     assert wheel.read_bytes() == raw
+
+
+
+@pytest.mark.parametrize("method", [0, 8, 12, 14])
+@pytest.mark.parametrize("selected", ["metadata", "license"])
+def test_audit_codec_policy_on_exact_locked_wheel(fixture, monkeypatch, method, selected):
+    from zipfile import ZipExtFile, ZIP_STORED, ZIP_DEFLATED
+    lock, sbom, wheels, wheel = fixture
+    with ZipFile(wheel) as archive:
+        entries = [(info.filename, archive.read(info)) for info in archive.infolist()]
+    with ZipFile(wheel, "w") as archive:
+        for name, body in entries:
+            is_selected = name.endswith("/METADATA") if selected == "metadata" else name.endswith("/LICENSE")
+            archive.writestr(name, body, compress_type=method if is_selected else ZIP_STORED)
+    raw = wheel.read_bytes()
+    digest = sha256(raw).hexdigest()
+    lock.write_text("example-fixture==1.0 --hash=sha256:" + digest + "\n")
+    data = json.loads(sbom.read_text())
+    data["components"][0]["hashes"][0]["content"] = digest
+    sbom.write_text(json.dumps(data))
+    original = ZipExtFile.read
+    calls = []
+
+    def tracked(stream, n=-1):
+        calls.append((stream.name, n))
+        return original(stream, n)
+
+    monkeypatch.setattr(ZipExtFile, "read", tracked)
+    if method in (ZIP_STORED, ZIP_DEFLATED):
+        result = audit.audit(lock, sbom, wheels)
+        row, = result["components"]
+        assert row["sha256"] == digest
+        assert row["license_members"][0]["sha256"] == sha256(entries[1][1]).hexdigest()
+        assert result["redistribution_clearance"] == "NOT_ESTABLISHED"
+        assert calls == [(name, len(body) + 1) for name, body in entries]
+    else:
+        with pytest.raises(ValueError, match=selected + ".*compression"):
+            audit.audit(lock, sbom, wheels)
+        assert calls == ([] if selected == "metadata" else [(entries[0][0], len(entries[0][1]) + 1)])
+    assert wheel.read_bytes() == raw
