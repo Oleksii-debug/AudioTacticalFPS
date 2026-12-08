@@ -109,17 +109,8 @@ def _marked_word_parts(word):
 def apply_ukrainian_stress(text, phonemize, *, phoneme_id_map=None, num_symbols=None):
     """Feed explicit stress to Piper as IPA while preserving the other phones."""
     text = _canonical_ukrainian_stress_spelling(text)
-    reserved_ids = set()
-    if phoneme_id_map is not None:
-        for control in '_^$':
-            if control not in phoneme_id_map:
-                continue
-            ids = phoneme_id_map[control]
-            if (not isinstance(ids, list) or not ids
-                    or any(type(value) is not int or value < 0
-                           or (num_symbols is not None and value >= num_symbols) for value in ids)):
-                raise ValueError('The selected Piper eSpeak model has invalid sequence control IDs.')
-            reserved_ids.update(ids)
+    reserved_ids = (_sequence_control_ids(phoneme_id_map, num_symbols, 'eSpeak')
+                    if phoneme_id_map is not None else set())
     def marked_word(match):
         word = match.group()
         if _ACUTE not in word:
@@ -195,19 +186,34 @@ def _valid_text_phone_ids(ids, num_symbols, reserved_ids):
                     and (num_symbols is None or value < num_symbols) for value in ids))
 
 
+def _sequence_control_ids(phones, num_symbols, kind):
+    # Full model configs must carry PAD/BOS/EOS: Piper indexes them directly.
+    # Preserve the existing map-only helper contract for synthetic callers.
+    reserved_ids = set()
+    for control in '_^$':
+        if num_symbols is None and control not in phones:
+            continue
+        if not _valid_text_phone_ids(phones.get(control), num_symbols, ()):
+            raise ValueError(f'The selected Piper {kind} model has invalid sequence control IDs.')
+        reserved_ids.update(phones[control])
+    return reserved_ids
+
+
 def _text_model_limits(config, phones):
     num_symbols = config.get('num_symbols')
     if 'num_symbols' in config and (type(num_symbols) is not int or num_symbols <= 0):
         raise ValueError('The selected Piper text model has an invalid symbol count.')
-    reserved_ids = set()
-    for control in '_^$':
-        if control not in phones:
-            continue
-        ids = phones[control]
-        if not _valid_text_phone_ids(ids, num_symbols, ()):
-            raise ValueError('The selected Piper text model has invalid sequence control IDs.')
-        reserved_ids.update(ids)
-    return num_symbols, reserved_ids
+    return num_symbols, _sequence_control_ids(phones, num_symbols, 'text')
+
+
+def _espeak_model_limits(config):
+    phone_ids = config.get('phoneme_id_map')
+    if ('phoneme_id_map' in config or 'num_symbols' in config) and not isinstance(phone_ids, dict):
+        raise ValueError('The selected Piper eSpeak model has an invalid phoneme inventory.')
+    num_symbols = config.get('num_symbols')
+    if 'num_symbols' in config and (type(num_symbols) is not int or num_symbols <= 0):
+        raise ValueError('The selected Piper eSpeak model has an invalid symbol count.')
+    return phone_ids, num_symbols
 
 
 def prepare_ukrainian_stress(text, config, phonemize):
@@ -232,12 +238,7 @@ def prepare_ukrainian_stress(text, config, phonemize):
     if kind == 'espeak':
         # The loaded production model declares phoneme_id_map. Keep the
         # map-free helper usable for isolated phonemizer contract tests.
-        phone_ids = config.get('phoneme_id_map')
-        if 'phoneme_id_map' in config and not isinstance(phone_ids, dict):
-            raise ValueError('The selected Piper eSpeak model has an invalid phoneme inventory.')
-        num_symbols = config.get('num_symbols')
-        if 'num_symbols' in config and (type(num_symbols) is not int or num_symbols <= 0):
-            raise ValueError('The selected Piper eSpeak model has an invalid symbol count.')
+        phone_ids, num_symbols = _espeak_model_limits(config)
         return apply_ukrainian_stress(text, phonemize, phoneme_id_map=phone_ids,
                                       num_symbols=num_symbols)
     raise ValueError('The selected Piper phoneme type does not support explicit Ukrainian stress.')
@@ -320,6 +321,9 @@ def prepare_ukrainian_piper_request(text, config, *, cli):
         raise ValueError('The selected Piper phoneme type does not support explicit Ukrainian stress.')
     if cli != 'python-module':
         raise ValueError('Explicit Ukrainian stress with eSpeak requires the reviewed Python-module Piper runtime.')
+    phone_ids, num_symbols = _espeak_model_limits(config)
+    if phone_ids is not None:
+        _sequence_control_ids(phone_ids, num_symbols, 'eSpeak')
     return prepared
 
 
