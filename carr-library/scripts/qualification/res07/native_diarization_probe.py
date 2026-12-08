@@ -506,14 +506,16 @@ def cpu_preflight():
 
 
 def firewall_claim(row, executable):
-    """A rule alone does not establish enforcement when profiles are disabled."""
-    if type(row) is not dict or set(row) != {"program", "rule_active", "profiles_enabled", "service_running"}:
+    """Require an active all-profile rule and each named firewall profile enabled."""
+    if type(row) is not dict or set(row) != {"program", "rule_active", "rule_profile", "profiles_enabled", "service_running"}:
         return False
+    profiles = row["profiles_enabled"]
     return (type(row["program"]) is str
         and os.path.normcase(os.path.abspath(row["program"])) == os.path.normcase(str(executable))
         and row["rule_active"] is True and row["service_running"] is True
-        and type(row["profiles_enabled"]) is list and len(row["profiles_enabled"]) == 3
-        and all(value is True for value in row["profiles_enabled"]))
+        and row["rule_profile"] == "Any"
+        and type(profiles) is dict and set(profiles) == {"Domain", "Private", "Public"}
+        and all(value is True for value in profiles.values()))
 
 
 def observe_firewall(rule, executable):
@@ -527,9 +529,15 @@ def observe_firewall(rule, executable):
         "$r=Get-NetFirewallRule -PolicyStore ActiveStore -Name $env:RES07_RULE_NAME;"
         "$p=$r|Get-NetFirewallApplicationFilter;"
         "$f=@(Get-NetFirewallProfile -PolicyStore ActiveStore);"
+        "if ($f.Count -ne 3) {throw 'Expected three distinct firewall profiles'};"
+        "$enabled=@{};foreach ($profile in $f) {"
+        "$name=[string]$profile.Name;"
+        "if ($enabled.ContainsKey($name)) {throw 'Duplicate firewall profile'};"
+        "$enabled[$name]=($profile.Enabled -eq 'True')};"
         "@{program=[string]$p.Program;"
         "rule_active=($r.Enabled -eq 'True' -and $r.Direction -eq 'Outbound' -and $r.Action -eq 'Block');"
-        "profiles_enabled=@($f|ForEach-Object {[bool]$_.Enabled});"
+        "rule_profile=[string]$r.Profile;"
+        "profiles_enabled=$enabled;"
         "service_running=((Get-Service MpsSvc).Status -eq 'Running')}|ConvertTo-Json -Compress"
     )
     env = dict(os.environ, RES07_RULE_NAME=rule)
