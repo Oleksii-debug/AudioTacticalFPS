@@ -42,6 +42,7 @@ class OutpaintPlanTests(unittest.TestCase):
         a = SimpleNamespace(parent_netns=None, blocked_ip="8.8.8.8", root=Path(sys.prefix), results=Path("unused"))
         network = dict(network_isolated=False, network_scope="windows-scoped-program-block")
         with patch.object(q.sys, "platform", "win32"), patch.object(q, "network_boundary", return_value=network), patch.object(q, "render", side_effect=lambda *args: dict(windows=2, **network)), patch("acestep_windows_qualification.TreeRSS") as mem, patch("acestep_windows_qualification.require_blocked", return_value={"status":"BLOCKED"}) as blocked, patch.object(q, "dump") as dump:
+            mem.return_value.__enter__.return_value = mem.return_value
             mem.return_value.receipt.return_value = {"sampled_tree_peak_rss_bytes": 100}
             q.run(a)
             receipt = dump.call_args.args[1]
