@@ -142,6 +142,13 @@ def _clusters(values, records, *, note_style):
 
 
 class _SafeHTML(HTMLParser):
+    # This is a conservative passive-text projection, not a browser. Keep
+    # iframe contents in the suppression stack even on Python releases that
+    # classify iframe as RAWTEXT; otherwise a nested closing tag can expose
+    # the remaining hidden content. Preserve the other parser defaults.
+    CDATA_CONTENT_ELEMENTS = tuple(
+        tag for tag in HTMLParser.CDATA_CONTENT_ELEMENTS if tag != 'iframe')
+
     _allowed = frozenset(('i', 'em', 'b', 'strong', 'u', 'sup', 'sub'))
 
     def __init__(self):
