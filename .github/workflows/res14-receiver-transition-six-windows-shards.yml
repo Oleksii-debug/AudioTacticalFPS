@@ -1,0 +1,162 @@
+name: RES-14 exact receiver Windows migration six independent source shards
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res14-receiver-transition-six-windows-shards.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event.pull_request.head.ref == 'res14/qualify-receiver-transition-six-windows-shards-20261208'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [guard, native, seal, health-a, health-b, health-c]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      RES14_SCOPE: ${{ matrix.scope }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 40e28d59b8bafbf8db2d36b1a681dbb5b66599eb
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact source and acquire test dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res14-cli-results
+          test "$(git rev-parse HEAD)" = "40e28d59b8bafbf8db2d36b1a681dbb5b66599eb"
+          git rev-parse HEAD | tee res14-cli-results/tested-commit.txt
+          test "$(git rev-parse HEAD^{tree})" = "cc13febfd1f92e6c5060ca0e0729f95d21ea8f7d"
+          git rev-parse HEAD^{tree} | tee res14-cli-results/tested-tree.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *project['dependencies'], *project['optional-dependencies']['test']])
+          for spec in project['optional-dependencies']['trusted-client']:
+              name, version = spec.split('==')
+              assert m.version(name) == version
+          try:
+              m.distribution(project['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source-only gate must not install the application.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res14-cli-results/dependencies.json
+      - name: Exact previously unfinished Windows migration subshard
+        run: |
+          set -euo pipefail
+          files=()
+          case "$RES14_SCOPE" in
+            guard)
+              files=(tests/security/test_res14_received_snapshot_guards.py)
+              ;;
+            native)
+              files=(tests/security/test_schema_transition_snapshot_mutex.py tests/security/test_schema_transition_admission_snapshot.py)
+              ;;
+            seal)
+              files=(tests/security/test_res14_snapshot_final_check.py tests/security/test_res14_transition_root_separation.py)
+              ;;
+            health-a)
+              files=(
+                tests/security/test_schema_transition_health.py::test_real_staged_migration_preserves_sources_notes_and_every_sidecar
+                tests/security/test_schema_transition_health.py::test_selected_profile_is_bound_before_real_archive_validation_and_staged_migration
+                tests/security/test_schema_transition_health.py::test_capacity_binding_is_mandatory_named_and_not_inferred_from_archive
+                tests/security/test_schema_transition_health.py::test_profile_preflight_rejects_rehashed_nested_escalation_before_payload_reads
+                tests/security/test_schema_transition_health.py::test_profile_preflight_enforces_selected_manifest_bytes_and_retained_digest
+                tests/security/test_schema_transition_health.py::test_changed_prepared_database_refuses_before_constructor
+                tests/security/test_schema_transition_health.py::test_unknown_schema_cannot_be_relabelled_as_a_prepared_v5_catalog
+              )
+              ;;
+            health-b)
+              files=(
+                tests/security/test_schema_transition_health.py::test_post_migration_user_data_drift_never_gets_a_health_receipt
+                tests/security/test_schema_transition_health.py::test_existing_health_record_prevents_even_staged_migration
+                tests/security/test_schema_transition_health.py::test_linked_staged_payload_is_refused_without_touching_live_source
+                tests/security/test_schema_transition_health.py::test_strict_migration_and_committed_recovery_edition_policies_are_distinct
+                tests/security/test_schema_transition_health.py::test_readonly_pairing_parser_derives_only_fixed_separate_paths
+                tests/security/test_schema_transition_health.py::test_reforged_pairing_cannot_cross_transaction_or_file_boundaries
+              )
+              ;;
+            health-c)
+              files=(
+                tests/security/test_schema_transition_health.py::test_stale_expected_pairing_digest_cannot_authorize_new_local_json
+                tests/security/test_schema_transition_health.py::test_plain_records_or_forged_owner_cannot_reach_the_migration
+                tests/security/test_schema_transition_health.py::test_real_parent_lease_survives_rejected_source_helper_admission
+                tests/security/test_schema_transition_health.py::test_cancelled_staging_does_not_initialize_or_migrate_data
+                tests/security/test_schema_transition_health.py::test_health_publication_is_bounded_no_replace_and_readable
+                tests/security/test_schema_transition_health.py::test_receipt_directory_sync_failure_is_not_returned_as_success
+                tests/security/test_schema_transition_health.py::test_real_namespace_and_file_module_origins_require_exact_owned_inventory
+                tests/security/test_schema_transition_health.py::test_namespace_aliases_or_extra_search_locations_are_not_silently_ignored
+              )
+              ;;
+            *) exit 2 ;;
+          esac
+          printf 'Selected exact nodes: %s\n' "${files[@]}"
+          python -m pytest -ra -vv "${files[@]}" --junitxml=res14-cli-results/transition.xml 2>&1 | tee res14-cli-results/transition.txt
+          python - <<'PY'
+          import os
+          from collections import Counter
+          import xml.etree.ElementTree as ET
+          expected = {
+              'guard': {'test_res14_received_snapshot_guards': 19},
+              'native': {'test_schema_transition_snapshot_mutex': 11,
+                         'test_schema_transition_admission_snapshot': 8},
+              'seal': {'test_res14_snapshot_final_check': 11,
+                       'test_res14_transition_root_separation': 10},
+              'health-a': {'test_schema_transition_health': 7},
+              'health-b': {'test_schema_transition_health': 10},
+              'health-c': {'test_schema_transition_health': 13},
+          }[os.environ['RES14_SCOPE']]
+          cases = list(ET.parse('res14-cli-results/transition.xml').getroot().iter('testcase'))
+          counts = Counter(case.get('classname', '').split('.')[-1] for case in cases)
+          assert counts == expected, counts
+          names = {
+              'health-a': ["test_real_staged_migration_preserves_sources_notes_and_every_sidecar","test_selected_profile_is_bound_before_real_archive_validation_and_staged_migration","test_capacity_binding_is_mandatory_named_and_not_inferred_from_archive","test_profile_preflight_rejects_rehashed_nested_escalation_before_payload_reads","test_profile_preflight_enforces_selected_manifest_bytes_and_retained_digest","test_changed_prepared_database_refuses_before_constructor","test_unknown_schema_cannot_be_relabelled_as_a_prepared_v5_catalog"],
+              'health-b': ["test_post_migration_user_data_drift_never_gets_a_health_receipt","test_existing_health_record_prevents_even_staged_migration","test_linked_staged_payload_is_refused_without_touching_live_source","test_strict_migration_and_committed_recovery_edition_policies_are_distinct","test_readonly_pairing_parser_derives_only_fixed_separate_paths","test_reforged_pairing_cannot_cross_transaction_or_file_boundaries"],
+              'health-c': ["test_stale_expected_pairing_digest_cannot_authorize_new_local_json","test_plain_records_or_forged_owner_cannot_reach_the_migration","test_real_parent_lease_survives_rejected_source_helper_admission","test_cancelled_staging_does_not_initialize_or_migrate_data","test_health_publication_is_bounded_no_replace_and_readable","test_receipt_directory_sync_failure_is_not_returned_as_success","test_real_namespace_and_file_module_origins_require_exact_owned_inventory","test_namespace_aliases_or_extra_search_locations_are_not_silently_ignored"],
+          }.get(os.environ['RES14_SCOPE'])
+          if names is not None:
+              assert {c.get('name', '').split('[', 1)[0] for c in cases} == set(names)
+          assert len({(c.get('classname'), c.get('name')) for c in cases}) == len(cases)
+          assert not any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped'))
+          print(f'Windows exact transition shard: {len(cases)} passed, 0 failed, 0 skipped; {dict(counts)}.')
+          PY
+      - name: Verify source tree remains untouched and application not installed
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "40e28d59b8bafbf8db2d36b1a681dbb5b66599eb"
+          test "$(git rev-parse HEAD^{tree})" = "cc13febfd1f92e6c5060ca0e0729f95d21ea8f7d"
+          git diff --exit-code HEAD --
+          python -c "import importlib.metadata as m; assert not any(d.metadata.get('Name','').lower() == 'universal-research-library' for d in m.distributions())"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-receiver-transition-six-windows-${{ matrix.scope }}-40e28d59b8bafbf8db2d36b1a681dbb5b66599eb
+          path: carr-library/res14-cli-results/
+          if-no-files-found: error
+          retention-days: 7
