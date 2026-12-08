@@ -187,14 +187,10 @@ def test_retained_receipt_binds_format_checksum_and_measurement(tmp_path, monkey
     assert not encoded_measurement_matches(report, 'master.wav', files)
 
 
-# The existing Opus exporter explicitly resamples to 48 kHz. FFmpeg 7.1.5
-# emits an undecodable container for 1/8-frame 24 kHz sources; use 32/64
-# frames for that path and retain 1/8-frame decoder drain coverage at 48 kHz.
 @pytest.mark.parametrize('rate,frames,format', [
     (rate, frames, fmt) for rate in (24000, 48000)
-    for frames in (1, 8) for fmt in ('flac', 'aiff')
-] + [(48000, 1, 'opus'), (48000, 8, 'opus'),
-     (24000, 32, 'opus'), (24000, 64, 'opus')])
+    for frames in (1, 8) for fmt in ('flac', 'aiff', 'opus')
+] + [(24000, 32, 'opus'), (24000, 64, 'opus')])
 def test_tiny_decoded_peak_drain(tmp_path, binary, rate, frames, format):
     import subprocess
     from carr_library.audio.export_measurement import encoded_measurement_matches
@@ -258,3 +254,32 @@ def test_decoded_peak_drain_cancelled(tmp_path, monkeypatch, stop_at):
         measure_encoded_output(target, format='flac', ffmpeg=None,
                                cancelled=lambda: len(calls) >= stop_at)
     assert len(calls) == stop_at and target.read_bytes() == b'fixture'
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+@pytest.mark.parametrize('frames', [1, 8, 32, 63, 128])
+@pytest.mark.parametrize('gain_db', [0, -2])
+def test_tiny_opus_resampling_drains_exact_timeline(tmp_path, binary, rate, frames, gain_db):
+    import struct
+    import subprocess
+    source = tmp_path / 'master.wav'
+    values = array('h', (v for i in range(frames) for v in
+        ((24000, 24000, -24000, -24000)[i % 4], -(24000, 24000, -24000, -24000)[i % 4])))
+    if sys.byteorder != 'little':
+        values.byteswap()
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((2, 2, rate, 0, 'NONE', ''))
+        stream.writeframes(values.tobytes())
+    original = source.read_bytes()
+    target = tmp_path / 'master.opus'
+    audio.transcode(source, target, ffmpeg=binary, format='opus', gain_db=gain_db)
+    payload = subprocess.run([str(binary), '-hide_banner', '-nostdin', '-v', 'error',
+        '-xerror', '-i', str(target), '-map', '0:a:0', '-c:a', 'pcm_f32le',
+        '-f', 'f32le', '-'], capture_output=True, check=True, timeout=30).stdout
+    expected = (frames * 48000 + rate - 1) // rate
+    assert len(payload) == expected * 2 * 4
+    samples = struct.unpack('<' + 'f' * (expected * 2), payload)
+    assert all(math.isfinite(sample) for sample in samples)
+    assert any(abs(sample) > .001 for sample in samples)
+    assert source.read_bytes() == original
+    assert not list(tmp_path.glob('.encode-*'))
