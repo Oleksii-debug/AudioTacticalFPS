@@ -23,6 +23,7 @@ on:
       - 'carr-library/tests/audio/test_res03_completion_receipt.py'
       - 'carr-library/tests/audio/test_res03_export_receipt_identity.py'
       - 'carr-library/tests/audio/test_res03_stem_geometry.py'
+      - 'carr-library/tests/audio/test_res03_pcm_peak.py'
       - 'carr-library/tests/audio/test_res03_line_edit_transaction.py'
       - 'carr-library/tests/audio/test_res03_plan_save_limit.py'
       - 'carr-library/tests/audio/test_res03_narration_cross_contract.py'
@@ -78,6 +79,7 @@ on:
       - 'carr-library/tests/audio/test_res03_completion_receipt.py'
       - 'carr-library/tests/audio/test_res03_export_receipt_identity.py'
       - 'carr-library/tests/audio/test_res03_stem_geometry.py'
+      - 'carr-library/tests/audio/test_res03_pcm_peak.py'
       - 'carr-library/tests/audio/test_res03_line_edit_transaction.py'
       - 'carr-library/tests/audio/test_res03_plan_save_limit.py'
       - 'carr-library/tests/audio/test_res03_narration_cross_contract.py'
@@ -135,6 +137,37 @@ permissions:
   contents: read
 
 jobs:
+  pcm-peak-source:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'resonance/res03-reconcile-pcm-peak-'))
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONPATH: src
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ env.EXPECTED_SOURCE_SHA }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Exact PCM peak source tests without installation
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          python -B -m unittest discover -s tests/audio -p test_res03_pcm_peak.py -v
+
   source-audio:
     if: (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res03/legacy-chapter-fixture-geometry-fa8a951') || github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-') || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res03-legacy-chapter-pcm-b9f0fbb') || github.head_ref == 'resonance/res03-snapshot-stop-b875ad3' || github.head_ref == 'resonance/res03-source-receipt-types-04b234a' || github.head_ref == 'resonance/res03-daisy-linear-b744348' || github.head_ref == 'res03/final-asset-binding-098aabc' || github.head_ref == 'res03/publication-sync-rehash-098aabc' || github.head_ref == 'res03/book-landmark-stop-bcf24e3' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res03/recovery-draft-ownership-098aabc') || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res03-pcm-nonperiodic-oracle-20261206')
     runs-on: ubuntu-24.04
