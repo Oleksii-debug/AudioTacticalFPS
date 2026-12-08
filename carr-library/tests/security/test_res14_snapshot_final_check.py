@@ -8,7 +8,10 @@ from carr_library.security._files import TrustError
 from carr_library.security.schema_transition_snapshot import file_snapshot
 
 
-@pytest.mark.parametrize('original', [b'', b'private synthetic payload', b'x' * (1024 * 1024 + 1)])
+@pytest.mark.parametrize(
+    'original', [b'', b'private synthetic payload', b'x' * (1024 * 1024 + 1)],
+    ids=['empty', 'small-payload', 'two-block-payload'],
+)
 def test_unchanged_snapshot_and_checkpoint_count(tmp_path, original):
     path = tmp_path / 'data.bin'
     path.write_bytes(original)
