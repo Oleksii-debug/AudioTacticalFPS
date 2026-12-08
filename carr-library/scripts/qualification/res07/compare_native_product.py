@@ -12,6 +12,13 @@ def _same_json(left, right):
         return False
 
 
+def _valid_label(label):
+    # Match the label domain of transcription_timing._intervals.
+    return (type(label) is str and bool(label.strip()) and len(label) <= 128
+            and not any(ord(c) < 32 or 127 <= ord(c) < 160
+                        or 0xD800 <= ord(c) <= 0xDFFF for c in label))
+
+
 def _valid_der_diagnostics(result, duration):
     """Validate the existing scorer's optional overlap and speaker receipts."""
     if 'diagnostics' not in result:
@@ -46,6 +53,7 @@ def _valid_der_diagnostics(result, duration):
         minimum, maximum = {'silence': (0, 0), 'single': (wall, wall),
                             'overlap': (2 * wall, nr * wall)}[name]
         if (wall > duration or not minimum <= ref <= maximum or hyp > nh * wall
+                or correct > len(result['hypothesis_to_reference']) * wall
                 or ref != missed + confusion + correct or hyp != false_alarm + confusion + correct
                 or error != missed + false_alarm + confusion or not rate(row['der'], error, ref)):
             return False
@@ -60,7 +68,7 @@ def _valid_der_diagnostics(result, duration):
         return False
     ref_total = correct_total = 0
     for label, row in speakers.items():
-        if (type(label) is not str or not label.strip() or type(row) is not dict
+        if (not _valid_label(label) or type(row) is not dict
                 or not {'reference_ms', 'correct_ms', 'recall', 'hypothesis_label'} <= row.keys()):
             return False
         ref, correct = row['reference_ms'], row['correct_ms']
@@ -85,7 +93,8 @@ def _same_der_result(left, right, duration):
             or not {'der', 'hypothesis_to_reference', 'overlap_scored'} <= left.keys()
             or not _same_json(left, right)):
         return False
-    if (type(duration) is not int or duration <= 0 or left['duration_ms'] != duration
+    if (type(duration) is not int or not 1 <= duration <= 7 * 24 * 3600 * 1000
+            or left['duration_ms'] != duration
             or left['collar_ms'] != 0 or left['overlap_scored'] is not True):
         return False
     ref, hyp = left['reference_speaker_ms'], left['hypothesis_speaker_ms']
@@ -104,11 +113,16 @@ def _same_der_result(left, right, duration):
             or hyp != false_alarm + confusion + correct
             or error != missed + false_alarm + confusion
             or type(mapping) is not dict or len(mapping) > min(nr, nh)
-            or any(type(k) is not str or not k or type(v) is not str or not v
-                   for k, v in mapping.items())
+            or any(not _valid_label(k) or not _valid_label(v) for k, v in mapping.items())
             or len(set(mapping.values())) != len(mapping)
             or not len(mapping) <= correct <= len(mapping) * duration
             or (not mapping and confusion != 0)):
+        return False
+    # Averaging all assignments of the padded square overlap matrix yields
+    # sum(pair overlaps) / max(nr, nh). The sum is at least the potential
+    # matched speaker-time, so a maximum-weight assignment cannot fall below
+    # this bound (in particular, one speaker on each side has no confusion).
+    if correct + confusion > max(nr, nh) * correct:
         return False
     # DER is undefined on reference silence and may legitimately exceed 1.
     return (der is None if not ref else type(der) is float and der == error / ref) \

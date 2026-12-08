@@ -593,5 +593,105 @@ class ParityContracts(unittest.TestCase):
             del row['metrics']['der']['result']['diagnostics']['per_reference_speaker']['R2']
         self.assertEqual(compare(native, score, case, **args)['status'], 'FAIL')
 
+
+    def test_der_optimal_assignment_and_label_domain(self):
+        def receipt(nr=1, nh=1, ref=5, hyp=5, correct=5, confusion=0,
+                    overlap=0, duration=10, mapping=None):
+            missed, false_alarm = ref - correct - confusion, hyp - correct - confusion
+            error = missed + false_alarm + confusion
+            return dict(duration_ms=duration, reference_speakers=nr,
+                hypothesis_speakers=nh, reference_speaker_ms=ref, hypothesis_speaker_ms=hyp,
+                reference_overlap_ms=overlap, correct_speaker_ms=correct,
+                confusion_speaker_ms=confusion, missed_speaker_ms=missed,
+                false_alarm_speaker_ms=false_alarm, error_speaker_ms=error,
+                der=error / ref if ref else None,
+                hypothesis_to_reference={'H': 'R'} if mapping is None else mapping,
+                collar_ms=0, overlap_scored=True)
+
+        def evaluate(result):
+            native, score, case, args = self.inputs()
+            args['fixture']['duration_ms'] = result['duration_ms']
+            for row in (native, score, case):
+                row['duration_ms'] = result['duration_ms']
+            for row in (native, score):
+                row['metrics']['der']['result'] = deepcopy(result)
+            return compare(native, score, case, **args)['checks']['der_components']
+
+        invalid_labels = (' ', 'x\x00', 'x\x7f', 'x\x85', 'x\ud800', 'x' * 129)
+        bad = [receipt(correct=2, confusion=2),
+               receipt(nr=2, nh=2, correct=1, confusion=2),
+               receipt(nr=1, nh=3, correct=1, confusion=3),
+               receipt(duration=7*24*3600*1000+1)]
+        for label in invalid_labels:
+            bad.extend((receipt(mapping={label: 'R'}), receipt(mapping={'H': label})))
+
+        def stratum(wall, ref, hyp, correct, confusion):
+            row = receipt(ref=ref, hyp=hyp, correct=correct, confusion=confusion)
+            keys = ('reference_speaker_ms', 'hypothesis_speaker_ms', 'correct_speaker_ms',
+                    'confusion_speaker_ms', 'missed_speaker_ms', 'false_alarm_speaker_ms',
+                    'error_speaker_ms', 'der')
+            return dict(wall_ms=wall, **{key: row[key] for key in keys})
+
+        impossible = receipt(nr=2, nh=2, ref=5, hyp=5, correct=2, confusion=1, overlap=1)
+        impossible['diagnostics'] = dict(reference_strata=dict(
+            silence=stratum(6, 0, 0, 0, 0), single=stratum(3, 3, 3, 0, 1),
+            overlap=stratum(1, 2, 2, 2, 0)),
+            per_reference_speaker={'R': dict(reference_ms=3, correct_ms=2, recall=2/3,
+                                            hypothesis_label='H'),
+                                   'S': dict(reference_ms=2, correct_ms=0, recall=0.0,
+                                            hypothesis_label=None)})
+        bad.append(impossible)
+        impossible_label = receipt(nr=2, nh=1, ref=5, hyp=3, correct=3)
+        impossible_label['diagnostics'] = dict(reference_strata=dict(
+            silence=stratum(5, 0, 0, 0, 0), single=stratum(5, 5, 3, 3, 0),
+            overlap=stratum(0, 0, 0, 0, 0)),
+            per_reference_speaker={'R': dict(reference_ms=3, correct_ms=3, recall=1.0,
+                                            hypothesis_label='H'),
+                                   'x\x00': dict(reference_ms=2, correct_ms=0, recall=0.0,
+                                                hypothesis_label=None)})
+        bad.append(impossible_label)
+        for i, result in enumerate(bad):
+            with self.subTest(invalid=i):
+                self.assertFalse(evaluate(result))
+        valid = [receipt(), receipt(correct=2, ref=3, hyp=4),
+                 receipt(nr=0, nh=1, ref=0, hyp=5, correct=0, mapping={}),
+                 receipt(duration=7*24*3600*1000), receipt(mapping={'Голос 🎙': 'Мовець'}),
+                 receipt(nr=1, nh=1, ref=2, hyp=7, correct=2)]
+        for i, result in enumerate(valid):
+            with self.subTest(valid=i):
+                self.assertTrue(evaluate(result))
+
+    def test_der_optimality_three_label_discrete_oracle(self):
+        from itertools import permutations, product
+        from compare_native_product import _same_der_result
+
+        labels = range(3)
+        assignments = list(permutations(labels))
+        patterns = list(product(range(8), repeat=2))
+        for a, b in product(patterns, repeat=2):
+            first = [{i for i in labels if mask & (1 << i)} for mask in a]
+            second = [{i for i in labels if mask & (1 << i)} for mask in b]
+            best = max(assignments, key=lambda perm: sum(
+                len(u & {perm[i] for i in v}) for u, v in zip(first, second)))
+            weights = {(i, j): sum(i in u and j in v for u, v in zip(first, second))
+                       for i in labels for j in labels}
+            mapping = {f'H{j}': f'R{i}' for j, i in enumerate(best) if weights[i, j]}
+            correct = sum(weights[i, j] for j, i in enumerate(best))
+            potential = sum(min(len(u), len(v)) for u, v in zip(first, second))
+            ref, hyp = sum(map(len, first)), sum(map(len, second))
+            missed, false_alarm = ref - potential, hyp - potential
+            confusion = potential - correct
+            error = missed + false_alarm + confusion
+            result = dict(duration_ms=2, reference_speakers=len(set.union(*first)),
+                hypothesis_speakers=len(set.union(*second)), reference_speaker_ms=ref,
+                hypothesis_speaker_ms=hyp, reference_overlap_ms=sum(len(u)>1 for u in first),
+                correct_speaker_ms=correct, confusion_speaker_ms=confusion,
+                missed_speaker_ms=missed, false_alarm_speaker_ms=false_alarm,
+                error_speaker_ms=error, der=error / ref if ref else None,
+                hypothesis_to_reference=mapping, collar_ms=0, overlap_scored=True)
+            with self.subTest(first=a, second=b):
+                self.assertTrue(_same_der_result(result, deepcopy(result), 2))
+
+
 if __name__ == '__main__':
     unittest.main()
