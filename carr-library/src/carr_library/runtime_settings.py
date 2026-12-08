@@ -411,7 +411,9 @@ class _ProfileSpeechEngine:
             profile = self.store.snapshot().profile(self.profile_id)
         except ValueError as exc:
             raise ModelManifestError('The local speech profile changed during its voice review.') from exc
-        if (not profile.enabled or profile.engine != self.engine
+        if not profile.enabled:
+            raise ModelManifestError('The local speech profile changed during its voice review: disabled.')
+        if (profile.engine != self.engine
                 or profile.manifest_sha256 != manifest_sha256):
             raise ModelManifestError('The local speech profile changed during its voice review.')
         return profile
