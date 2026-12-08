@@ -340,7 +340,8 @@ class ResourceBroker:
         local_path(self.leases_root, exists=True)
         _check_stop(cancelled)
         identities, slots, generations = set(), {}, {}
-        with os.scandir(self.leases_root) as entries:
+        with _close_stage_resource(os.scandir(self.leases_root),
+                                   label='Resource lease inventory') as entries:
             for index, entry in enumerate(entries):
                 _check_stop(cancelled)
                 if index >= _MAX_RECORDS:
