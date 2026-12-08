@@ -538,3 +538,147 @@ class PlayerRegistrationRollbackTests(unittest.TestCase):
                         self.assertEqual(sum(ref() is candidate for ref in p._players.values()), 1)
                         remove()
                     self.assertEqual(p._players, previous)
+
+
+class ProgressShutdownTests(unittest.TestCase):
+    def fixture(self):
+        from unittest.mock import Mock
+        p = OperationProgress.__new__(OperationProgress)
+        p.closed = False
+        a, b = Mock(), Mock()
+        p._requests = {a, b}
+        p.timer, p._voice_cancel, p.notifications, p._voice_executor = [Mock() for _ in range(4)]
+        return p, a, b
+
+    def assert_settled(self, p, a, b):
+        self.assertTrue(p.closed)
+        a.close.assert_called_once_with()
+        b.close.assert_called_once_with()
+        p.timer.Stop.assert_called_once_with()
+        p._voice_cancel.set.assert_called_once_with()
+        p.notifications.close.assert_called_once_with()
+        p._voice_executor.shutdown.assert_called_once_with(wait=False, cancel_futures=True)
+        p.close()
+        a.close.assert_called_once_with()
+        p.notifications.close.assert_called_once_with()
+
+    def single(self, target, exc_type=RuntimeError):
+        p, a, b = self.fixture()
+        error = exc_type('Synthetic close error')
+        {'request': a.close, 'timer': p.timer.Stop, 'cancel': p._voice_cancel.set,
+         'notifications': p.notifications.close, 'executor': p._voice_executor.shutdown}[target].side_effect = error
+        with self.assertRaises(exc_type) as caught:
+            p.close()
+        self.assertIs(caught.exception, error)
+        self.assert_settled(p, a, b)
+
+    def test_request(self): self.single('request')
+    def test_timer(self): self.single('timer')
+    def test_cancel(self): self.single('cancel')
+    def test_notifications(self): self.single('notifications')
+    def test_executor(self): self.single('executor')
+    def test_interrupt(self): self.single('request', KeyboardInterrupt)
+
+    def test_multiple(self):
+        p, a, b = self.fixture()
+        first, second = RuntimeError('timer'), OSError('notifications')
+        p.timer.Stop.side_effect = first
+        p.notifications.close.side_effect = second
+        with self.assertRaises(BaseExceptionGroup) as caught:
+            p.close()
+        self.assertEqual(caught.exception.exceptions, (first, second))
+        self.assert_settled(p, a, b)
+
+    def test_normal(self):
+        p, a, b = self.fixture()
+        p.close()
+        self.assert_settled(p, a, b)
+
+
+class ReentrantMediaAdmissionTests(unittest.TestCase):
+    def fixture(self):
+        from unittest.mock import Mock
+        p = OperationProgress.__new__(OperationProgress)
+        p.clock, p.closed = lambda: 0, False
+        p.library = object()
+        p.frame = SimpleNamespace(library=p.library)
+        p._requests, p._holds, p._recording_holds = set(), set(), set()
+        p.wx = NativeBoundary()
+        p.notifications = SimpleNamespace(quiescent=False)
+        p._environment = Mock()
+        self.p = p
+        self.action, self.failure, self.release = Mock(), Mock(), Mock()
+        self.alive = Mock(return_value=True)
+        self.request = p.media_action(self.action, alive=self.alive, failed=self.failure,
+                                      on_close=self.release)
+        self.assertFalse(self.request.closed)
+        self.timer = p.wx.later.pop(0)
+
+    def assert_rejected(self):
+        self.assertTrue(self.request.closed)
+        self.assertFalse(self.p._requests)
+        self.assertFalse(self.p._holds)
+        self.action.assert_not_called()
+        self.failure.assert_not_called()
+        self.release.assert_called_once_with()
+        self.assertEqual(self.p.wx.later, [])
+        self.timer.action()
+        self.release.assert_called_once_with()
+
+    def test_alive_changes_root(self):
+        self.fixture()
+        def alive():
+            self.p.frame.library = object()
+            return True
+        self.alive.side_effect = alive
+        self.p.notifications.quiescent = True
+        self.timer.run()
+        self.assert_rejected()
+
+    def test_alive_closes_request(self):
+        self.fixture()
+        def alive():
+            self.request.close()
+            return True
+        self.alive.side_effect = alive
+        self.timer.run()
+        self.assert_rejected()
+
+    def test_ready_closes_request(self):
+        self.fixture()
+        def ready():
+            self.request.close()
+            return True
+        with patch.object(type(self.request.hold), 'ready', new_callable=PropertyMock,
+                          side_effect=ready):
+            self.timer.run()
+        self.assert_rejected()
+
+    def test_ready_changes_root(self):
+        self.fixture()
+        def ready():
+            self.p.frame.library = object()
+            return False
+        with patch.object(type(self.request.hold), 'ready', new_callable=PropertyMock,
+                          side_effect=ready):
+            self.timer.run()
+        self.assert_rejected()
+
+    def test_ready_closes_presenter(self):
+        self.fixture()
+        def ready():
+            self.p.closed = True
+            return True
+        with patch.object(type(self.request.hold), 'ready', new_callable=PropertyMock,
+                          side_effect=ready):
+            self.timer.run()
+        self.assert_rejected()
+
+    def test_normal(self):
+        self.fixture()
+        self.p.notifications.quiescent = True
+        self.timer.run()
+        self.action.assert_called_once_with()
+        self.release.assert_called_once_with()
+        self.failure.assert_not_called()
+        self.assertTrue(self.request.closed)
