@@ -1,4 +1,4 @@
-name: RES-13 actual bilingual corpus NVDA f0f34f5
+name: RES-13 actual bilingual corpus NVDA 26b1f7d
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: res13-corpus-nvda-559cc79-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   native-nvda-source:
@@ -31,14 +31,14 @@ jobs:
       HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
-      EXPECTED_SOURCE: f0f34f56254381e284b178f4003c603ffda0dc0d
+      EXPECTED_SOURCE: 26b1f7d4668f54f500712aaff465245a48cb2f59
     steps:
       - name: Preserve source line endings
         working-directory: ${{ github.workspace }}
         run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: f0f34f56254381e284b178f4003c603ffda0dc0d
+          ref: 26b1f7d4668f54f500712aaff465245a48cb2f59
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -111,7 +111,7 @@ jobs:
         id: contracts
         timeout-minutes: 8
         run: |
-          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_voice_corpus_dialog_language.py tests/audio/test_voiceworkshop_review.py tests/audio/test_voiceworkshop_export_contract.py tests/audio/test_voiceworkshop_duplicate_labels.py tests/ui/test_res13_studio_action_locale.py tests/ui/test_studio_control_language.py
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_voice_corpus_dialog_language.py tests/audio/test_voiceworkshop_review.py tests/audio/test_voiceworkshop_export_contract.py tests/audio/test_voiceworkshop_duplicate_labels.py tests/ui/test_res13_studio_action_locale.py tests/ui/test_studio_control_language.py tests/ui/test_native_nvda_voice_corpus_observer.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/ui/probe_native_voice_corpus.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
