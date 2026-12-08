@@ -726,3 +726,70 @@ def test_corpus_missing_saved_copy_recovers_through_save_as(monkeypatch, tmp_pat
     assert json.loads(recovered.read_text(encoding='utf-8'))[0]['text'] == changed
     assert not old.exists() and review.source.read_bytes() == original
     assert wx.dialog.destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('route', ['save', 'find_pending'])
+def test_corpus_exclusion_refreshes_state_and_clears_approval_controls(monkeypatch, tmp_path, language, route):
+    review, row, original = real_review(tmp_path)
+    target = tmp_path / 'Reviewed.json'
+    pending = 'очікує перевірки' if language == 'uk' else 'pending'
+    excluded = 'виключено' if language == 'uk' else 'excluded'
+    def interact(wx):
+        assert wx.texts[0].value.endswith('; ' + pending)
+        for control in wx.checks:
+            control.SetValue(True)
+        wx.buttons[5 if route == 'save' else 2].click()
+        assert review.row(0)['review_status'] == 'excluded'
+        assert wx.texts[0].value.endswith('; ' + excluded)
+        assert [control.GetValue() for control in wx.checks] == [False, False, False, True]
+        assert wx.texts[-1].focused
+        if route == 'save':
+            assert json.loads(target.read_text(encoding='utf-8'))[0]['review_status'] == 'excluded'
+        # Reinclude without a new approval: the previously cleared flags must not revive.
+        wx.checks[-1].SetValue(False)
+        wx.buttons[5].click()
+        saved = json.loads(target.read_text(encoding='utf-8'))[0]
+        assert saved['review_status'] == 'pending'
+        assert not any(saved[key] for key in ('speaker_verified', 'text_verified', 'clean_verified'))
+        assert wx.texts[0].value.endswith('; ' + pending)
+        assert wx.texts[1].value == row['speaker'] and wx.texts[3].value == row['text']
+        assert not review.dirty
+        wx.buttons[-1].click()
+    wx = review_wx(monkeypatch, interact, path=target)
+    ui.show_voice_corpus_review(studio(language), review)
+    assert review.source.read_bytes() == original and not wx.prompts
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('valid_audio', [True, False])
+def test_corpus_approval_state_changes_only_after_validation(monkeypatch, tmp_path, language, valid_audio):
+    import wave
+    review, row, original = real_review(tmp_path)
+    target = tmp_path / 'Reviewed.json'
+    if valid_audio:
+        with wave.open(row['audio_path'], 'wb') as stream:
+            stream.setparams((1, 2, 16000, 16000, 'NONE', 'not compressed'))
+            stream.writeframes(b'\x01\x00' * 16000)
+    pending = 'очікує перевірки' if language == 'uk' else 'pending'
+    approved = 'затверджено' if language == 'uk' else 'approved'
+    def interact(wx):
+        for control in wx.checks[:3]:
+            control.SetValue(True)
+        wx.buttons[5].click()
+        assert wx.texts[-1].focused
+        assert [control.GetValue() for control in wx.checks] == [True, True, True, False]
+        if valid_audio:
+            saved = json.loads(target.read_text(encoding='utf-8'))[0]
+            assert saved['review_status'] == 'approved'
+            assert len(saved['approved_audio_sha256']) == 64
+            assert wx.texts[0].value.endswith('; ' + approved)
+            assert not review.dirty
+            wx.buttons[-1].click()
+        else:
+            assert not target.exists() and review.row(0) == row
+            assert wx.texts[0].value.endswith('; ' + pending)
+    wx = review_wx(monkeypatch, interact, path=target)
+    ui.show_voice_corpus_review(studio(language), review)
+    assert review.source.read_bytes() == original
+    assert wx.file_dialogs[0].destroyed
