@@ -23,6 +23,21 @@ class OutpaintPlanTests(unittest.TestCase):
             with self.subTest(windows=windows, stop=stop), self.assertRaises(ValueError):
                 q.window_plan(windows, stop)
 
+    def test_all_ordered_second_stops(self):
+        for windows in range(3, 13):
+            for first in range(1, windows - 1):
+                for second in range(first + 1, windows):
+                    with self.subTest(windows=windows, first=first, second=second):
+                        self.assertEqual(q.window_plan(windows, first, second),
+                                         (10 * windows, windows, first))
+
+    def test_reject_invalid_second_stops(self):
+        for second in (0, 1, 3, 6, 7, True, False, 4.0, "4"):
+            with self.subTest(second=second), self.assertRaises(ValueError):
+                q.window_plan(6, 3, second)
+        self.assertEqual(q.window_plan(6, 3, None), (60, 6, 3))
+        self.assertEqual(q.window_plan(12, 4, 8), (120, 12, 4))
+
     def test_three_window_parent_chain_and_reject_wrong_parent(self):
         with tempfile.TemporaryDirectory() as root, patch.object(q, "RATE", 8):
             work = Path(root)
