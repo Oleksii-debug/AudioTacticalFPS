@@ -436,3 +436,32 @@ def test_grouped_numeric_values_keep_exact_localization(source, target, original
 def test_grouped_numeric_guard_does_not_infer_malformed_formats(source, target, original):
     assert admit(source, target, original, '42') == {
         'text': '42', 'detected_source': None}
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('0.001', '1'), ('0,123', '123'), ('0.999', '999'), ('0,010', '10'),
+    ('−0.123', '-123'), ('+0,250', '+250'), ('-0,001', '−1'),
+    ('0.001?', '1.000!'), ('0.123', '123.000'), ('0.100', '100'),
+])
+@pytest.mark.parametrize('reverse', [False, True])
+def test_zero_integer_part_cannot_be_a_thousands_group(source, target, original, translated, reverse):
+    if reverse:
+        original, translated = translated, original
+    with pytest.raises(ValueError, match='changed an unambiguous numeric value'):
+        admit(source, target, original, translated)
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('0.001', '0,001'), ('0,123', '0.1230'), ('0.000', '0'),
+    ('−0.123', '-0,1230'), ('+0,250', '0.25'), ('-0,001', '−0.001'),
+    ('0.001?', '0,001!'), ('1,000', '1000'), ('1.000', '1'),
+    ('1234.567', '1234567'), ('1,234.000', '1234'), ('1 000', '1000'),
+])
+@pytest.mark.parametrize('reverse', [False, True])
+def test_zero_fraction_preserves_equal_values_and_nonzero_ambiguity(source, target, original, translated, reverse):
+    if reverse:
+        original, translated = translated, original
+    assert admit(source, target, original, translated) == {
+        'text': translated, 'detected_source': None}
