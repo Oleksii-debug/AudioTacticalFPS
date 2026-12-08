@@ -476,7 +476,10 @@ def test_explicit_corpus_stop_reports_only_confirmed_state(monkeypatch, tmp_path
                'backend-error': 'error'}.get(mode, 'stopped'),
         error=raw_error if mode == 'backend-error' else None)
     if mode == 'stop-error':
-        playback.stop.side_effect = [RuntimeError(raw_error), None]
+        def fail_first_stop():
+            if playback.stop.call_count == 1:
+                raise RuntimeError(raw_error)
+        playback.stop.side_effect = fail_first_stop
     factory = Mock(return_value=playback)
     monkeypatch.setattr(player, 'WavePlayer', factory)
     view = studio(language)
@@ -523,6 +526,7 @@ def test_explicit_corpus_stop_reports_only_confirmed_state(monkeypatch, tmp_path
     assert wx.dialog.destroyed and review.source.read_bytes() == original
     if mode != 'not-started':
         request.close.assert_called_once()
+        assert playback.stop.call_count == 3  # user stop, modal close, final cleanup
         playback.close.assert_called_once()
 
 
