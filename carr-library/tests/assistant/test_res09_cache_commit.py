@@ -55,7 +55,7 @@ def rig(tmp_path, monkeypatch):
     canonical = lambda obj: json.dumps(obj, sort_keys=True, ensure_ascii=False)
     digest = lambda value: sha256(value.encode()).hexdigest()
     schemas = {'libretranslate-local': 'local', 'google-translation-v2': 'basic',
-               'google-translation-v3': 'advanced'}
+               'google-translation-v3': 'advanced', state.QWEN_TRANSLATION_PROVIDER: 'qwen'}
     schema = lambda profile: schemas[profile.provider]
     def request(profile, *, operation):
         assert operation == 'languages'
@@ -108,7 +108,8 @@ def rig(tmp_path, monkeypatch):
              now=lambda: '2026-11-30T00:00:00+00:00', text_hash=digest, canonical=canonical)),
         (state, dict(ProviderProfile=Profile, TRANSLATION_PROVIDERS=tuple(schemas),
              LOCAL_TRANSLATION_PROVIDER='libretranslate-local', LOCAL_CACHE_SCHEMA='local',
-             ADVANCED_CACHE_SCHEMA='advanced', CACHE_SCHEMA='basic', translation_request=request,
+             ADVANCED_CACHE_SCHEMA='advanced', CACHE_SCHEMA='basic', QWEN_CACHE_SCHEMA='qwen',
+             translation_request=request,
              validate_language_cache=validate, canonical=canonical, state_limit=lambda relative: 1_000_000,
              exclusive_writer=writer, state_write_guard=state_guard, state_paths=scan,
              _JOB=re.compile(r'[0-9a-f]{32}\.json'), _CACHE=re.compile(r'languages-.*\.json'),
@@ -169,13 +170,16 @@ def test_profile_replacement_during_refresh_preserves_cache(rig,boundary,field,v
     assert rig.calls == 1 and rig.writes == 0 and rig.path.read_bytes() == b'old cache'
 
 
-@pytest.mark.parametrize('provider', ['libretranslate-local','google-translation-v2','google-translation-v3'])
+@pytest.mark.parametrize('provider', ['libretranslate-local','google-translation-v2',
+                                      'google-translation-v3', state.QWEN_TRANSLATION_PROVIDER])
 def test_valid_refresh_all_adapters(rig, provider):
-    p = replace(rig.profile, provider=provider, local=provider=='libretranslate-local')
+    p = replace(rig.profile, provider=provider,
+                local=provider in ('libretranslate-local', state.QWEN_TRANSLATION_PROVIDER))
     rig.current = p
     rows = rig.refresh(p)
     saved = json.loads(rig.path.read_text())
     assert tuple(saved['languages']) == rows
+    assert saved['schema'] == rig.record(p)['schema']
     assert saved['profile_fingerprint'] == p.fingerprint
     assert saved['request_hash'] == Request().fingerprint(p)
     assert rig.calls == rig.writes == 1
@@ -186,3 +190,31 @@ def test_live_profile_read_inside_writer_guard(rig):
     rig.on_profile = lambda: seen.append(rig.locked)
     rig.refresh()
     assert seen[-1] is True and not any(seen[:-1])
+
+
+@pytest.mark.parametrize('field,value', [('schema','local'), ('profile_fingerprint','0'*64),
+    ('endpoint','http://127.0.0.1:5001'), ('model','new-model'), ('request_hash','1'*64)])
+def test_qwen_cache_rejects_wrong_binding(rig, field, value):
+    p = replace(rig.profile, provider=state.QWEN_TRANSLATION_PROVIDER)
+    record = rig.record(p)
+    record[field] = value
+    with pytest.raises(ValueError):
+        rig.store.save_cache(p, record)
+    assert rig.path.read_bytes() == b'old cache' and rig.writes == 0
+
+
+@pytest.mark.parametrize('boundary', ['send','decode','scan'])
+@pytest.mark.parametrize('mutation', ['cancel','model','endpoint'])
+def test_qwen_refresh_admission_retains_existing_cache(rig, boundary, mutation):
+    p = replace(rig.profile, provider=state.QWEN_TRANSLATION_PROVIDER)
+    rig.current = p
+    def change():
+        if mutation == 'cancel':
+            rig.stopped = True
+        else:
+            rig.current = replace(p, **{mutation: ('replacement' if mutation == 'model'
+                                                 else 'http://127.0.0.1:5001')})
+    setattr(rig, 'on_' + boundary, change)
+    with pytest.raises(InterruptedError if mutation == 'cancel' else PermissionError):
+        rig.refresh(p)
+    assert rig.calls == 1 and rig.writes == 0 and rig.path.read_bytes() == b'old cache'
