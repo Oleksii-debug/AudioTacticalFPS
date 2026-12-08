@@ -63,7 +63,7 @@ class CloneInputsTests(unittest.TestCase):
 
     def manifest(self, reference, **kwargs):
         data = dict(personal_noncommercial=True, settings={'owner_authorized': True, 'languages': ['en', 'uk']},
-                    files={'sample.wav': reference}, verify=lambda **kw: kw['require_complete'])
+                    files=(('sample.wav', reference),), verify=lambda **kw: kw['require_complete'])
         data.update(kwargs)
         return NS(**data)
 
@@ -83,7 +83,7 @@ class CloneInputsTests(unittest.TestCase):
 
     def test_missing_consent_language_or_terms(self):
         for changes in (dict(personal_noncommercial=False), dict(settings={'owner_authorized': False, 'languages': ['uk']}),
-                        dict(settings={'owner_authorized': True, 'languages': ['en']}), dict(files={})):
+                        dict(settings={'owner_authorized': True, 'languages': ['en']}), dict(files=())):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 self.admit(self.manifest('a'), self.manifest('b', **changes))
 
@@ -113,6 +113,56 @@ class CloneInputsTests(unittest.TestCase):
         for changes in (dict(languages=('en',)), dict(controls=())):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 select_pair([self.voice('a'), self.voice('b', **changes)], [NS(id='a'), NS(id='b')])
+
+
+
+class RealManifestContractTests(unittest.TestCase):
+    """Use the production loader and complete inventory, not a dict-shaped fake."""
+
+    def setUp(self):
+        from carr_library.audio.model_manifest import LocalModelManifest
+        self.load = LocalModelManifest.load
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve(strict=True)
+
+    def profile(self, name, marker):
+        import hashlib
+        import json
+        import wave
+        folder = self.root / name
+        folder.mkdir()
+        with wave.open(str(folder / 'sample.wav'), 'wb') as audio:
+            audio.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+            audio.writeframes(marker.to_bytes(2, 'little', signed=True) * 240)
+        (folder / 'sample.txt').write_text('Synthetic fixture', encoding='utf-8')
+        files = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+                 for path in folder.iterdir()}
+        manifest = folder / 'manifest.json'
+        manifest.write_text(json.dumps(dict(schema_version=1, engine='kx47-omnivoice',
+            model_id=name, revision='a' * 40, license='synthetic-test-only',
+            files=files, settings=dict(owner_authorized=True, languages=['uk']),
+            license_accepted=True, trusted_weights=True, personal_noncommercial=True)),
+            encoding='utf-8')
+        return manifest
+
+    def test_real_loaded_pair(self):
+        a, b = self.profile('a', 100), self.profile('b', 200)
+        pair, inventories = admit_pair((a, b), self.load)
+        self.assertTrue(all(isinstance(m.files, tuple) for m in pair))
+        self.assertEqual([i['files'] for i in inventories], [2, 2])
+        self.assertEqual([m.path for m in pair], [a, b])
+
+    def test_real_duplicate_audio(self):
+        a, b = self.profile('a', 100), self.profile('b', 100)
+        with self.assertRaisesRegex(ValueError, 'distinct reference'):
+            admit_pair((a, b), self.load)
+
+    def test_real_changed_asset(self):
+        a, b = self.profile('a', 100), self.profile('b', 200)
+        (b.parent / 'sample.txt').write_text('Changed', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'Checksum mismatch'):
+            admit_pair((a, b), self.load)
 
 
 if __name__ == '__main__':
