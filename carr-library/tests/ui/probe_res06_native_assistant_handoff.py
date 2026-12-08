@@ -1,10 +1,11 @@
 """Source-only native Windows assistant controls -> ordinary StudioController.
 
 The model response is synthetic; button command events are programmatic.
-The Studio factory observes the actual detached controller instead of displaying
-the Studio window. No neural speech, physical keyboard, NVDA or installed build
+The first six cases observe the detached controller; two additional cases open
+the actual Studio dialog and edit through native controls. No neural speech, physical keyboard, NVDA or installed build
 claim follows from this probe.
 """
+import faulthandler
 import json
 import sys
 import time
@@ -15,15 +16,26 @@ from tests.assistant.test_res06_local_director_piper import case, response
 from tests.assistant.test_res06_registered_profile_handoff import VOICE
 
 
+@pytest.fixture(autouse=True)
+def native_watchdog():
+    # A nested native modal or a driver call can block the wx event loop:
+    # in that case wx.CallLater deadlines cannot fire. Never report success.
+    faulthandler.dump_traceback_later(120, repeat=False, exit=True)
+    try:
+        yield
+    finally:
+        faulthandler.cancel_dump_traceback_later()
+
+
 @pytest.mark.parametrize('scenario', ['approve', 'decline', 'invalid-json', 'missing-source',
-    'unknown-voice-draft', 'unknown-voice-render'])
+    'unknown-voice-draft', 'unknown-voice-render', 'full-studio-uk', 'full-studio-en'])
 def test_native_assistant_review_handoff(case, monkeypatch, scenario):
     assert sys.platform == 'win32', 'Run this explicit native probe on Windows.'
     import wx
     from carr_library.assistant.proposal_review import format_model_proposal_review
     from carr_library.providers import DirectTransport
     from carr_library.ui.assistant_dialog import show_assistant
-    from carr_library.ui.audio_studio import AudioStudioActions
+    from carr_library.ui.audio_studio import AudioStudioActions, AudioStudioDialog, _studio_text
 
     probe, service, scope, profile, engine = case
     script = probe.script_for(VOICE)
@@ -54,15 +66,91 @@ def test_native_assistant_review_handoff(case, monkeypatch, scenario):
         draft = '{invalid'
 
     app = wx.GetApp() or wx.App(False)
+    # Turn wx debug assertions into observable exceptions instead of a native
+    # assertion message box that would block an unattended test indefinitely.
+    app.SetAssertMode(wx.APP_ASSERT_EXCEPTION)
+
+    def trace(stage):
+        print(f'RES06 native {scenario}: {stage}', file=sys.stderr, flush=True)
+
+    trace('creating frame')
     frame = wx.Frame(None, title='RES-06 isolated native source probe')
     frame.library = service.app
     frame.active = ()
-    frame.ui_language = 'uk'
+    frame.ui_language = 'en' if scenario == 'full-studio-en' else 'uk'
     frame.Show()
     failures, observations = [], []
     phase = 'start'
     controls = {}
     deadline = time.monotonic() + 90
+
+    full_studio = scenario.startswith('full-studio-')
+    approvals = ('approve', 'full-studio-uk', 'full-studio-en')
+    native_observations = []
+    studio_active = False
+    assistant_dialog = None
+
+    def native_studio(controller, *, first):
+        # The existing synthetic registry is the only voice authority in this probe.
+        controller.registry = service.production._registry()
+        trace(f'constructing Studio first={first}')
+        studio = AudioStudioDialog(frame, controller)
+        trace('Studio constructed')
+        state = []
+        errors = []
+        until = time.monotonic() + 30
+
+        def normalize(value):
+            return value.replace('\r\n', '\n')
+
+        def inspect():
+            try:
+                assert time.monotonic() < until, 'Studio voice discovery timed out'
+                if studio.busy:
+                    wx.CallLater(30, inspect)
+                    return
+                trace('Studio voice discovery settled; checking modal controls')
+                assert studio.dialog.IsModal() and studio.dialog.IsShown()
+                assert studio.notebook.GetPageCount() == 4
+                assert isinstance(studio.script, wx.TextCtrl) and studio.script.IsEditable()
+                assert isinstance(studio.plan_text, wx.TextCtrl) and not studio.plan_text.IsEditable()
+                assert studio.script.GetName() and studio.plan_text.GetName()
+                assert normalize(studio.script.GetValue()) == normalize(script)
+                assert controller.script == script
+                if first:
+                    studio.script.SetValue(probe.script_for(VOICE, edited=True))
+                button = next(control for control in studio.controls
+                    if isinstance(control, wx.Button) and control.GetName() == _studio_text(studio, 'Preview plan'))
+                assert button.IsEnabled()
+                event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+                event.SetEventObject(button)
+                trace('dispatching Studio Preview')
+                assert button.GetEventHandler().ProcessEvent(event)
+                trace('Studio Preview returned')
+                expected = probe.script_for(VOICE, edited=True) if first else script
+                assert controller.script == expected
+                probe.check_plan(controller.plan(), expected, VOICE, edited=first)
+                assert studio.notebook.GetSelection() == 2
+                assert normalize(studio.plan_text.GetValue()) == normalize(controller.preview())
+                assert controller.project_path is None and not engine.calls
+                state.append(True)
+            except BaseException as exc:
+                errors.append(exc)
+                trace(f'Studio inspection failed: {exc!r}')
+            finally:
+                if state or errors:
+                    # Test-only discard: do not exercise Save or authorize rendering.
+                    if studio.dialog.IsModal():
+                        studio.dialog.EndModal(wx.ID_CANCEL)
+
+        wx.CallLater(30, inspect)
+        trace('entering Studio modal')
+        studio.show()
+        trace('Studio modal returned')
+        if errors:
+            raise errors[0]
+        assert state == [True]
+        native_observations.append(first)
 
     class CapturedStudio:
         def __init__(self, parent, controller):
@@ -70,10 +158,23 @@ def test_native_assistant_review_handoff(case, monkeypatch, scenario):
             self.controller = controller
 
         def show(self):
+            nonlocal studio_active
             # Real AudioStudioActions.open_plan reconstructed this controller.
             probe.check_plan(self.controller.plan(), script, VOICE)
             observations.append(self.controller)
-            if len(observations) == 1:
+            if full_studio:
+                studio_active = True
+                try:
+                    native_studio(self.controller, first=len(observations) == 1)
+                except BaseException as exc:
+                    # Production reports open failures in its status field; keep
+                    # the original test exception as evidence rather than losing it.
+                    failures.append(exc)
+                    trace(f'Studio open failed: {exc!r}')
+                    raise
+                finally:
+                    studio_active = False
+            elif len(observations) == 1:
                 assert self.controller.edit_script(probe.script_for(VOICE, edited=True))
                 probe.check_plan(self.controller.plan(), probe.script_for(VOICE, edited=True),
                                  VOICE, edited=True)
@@ -94,10 +195,29 @@ def test_native_assistant_review_handoff(case, monkeypatch, scenario):
         assert service.store.identities() == ()
         assert engine.calls == [] and not list(scope.output_root.iterdir())
 
+    def abort():
+        # A failed assertion must not generate a second assertion by clicking a
+        # disabled parent button. Let the active child modal finish first, then
+        # use the normal EVT_CLOSE handler; keep the original failure.
+        if studio_active:
+            wx.CallLater(30, abort)
+            return
+        assert assistant_dialog is not None
+        assistant_dialog.Close()
+
     def tick():
         nonlocal phase
         try:
+            if failures:
+                abort()
+                return
             assert time.monotonic() < deadline, 'Native state timed out: ' + phase
+            # ShowModal pumps timers. Observations are appended on entry, not
+            # return, so neither the second Open nor Close may run while the
+            # child owns the native modal loop.
+            if studio_active:
+                wx.CallLater(30, tick)
+                return
             if phase == 'previewed' and controls['preview'].IsEnabled():
                 no_dispatch()
                 if scenario in ('invalid-json', 'missing-source', 'unknown-voice-render'):
@@ -128,9 +248,14 @@ def test_native_assistant_review_handoff(case, monkeypatch, scenario):
                 phase = 'first-open'
                 fire('studio')
             elif phase == 'first-open' and observations and controls['studio'].IsEnabled():
+                if full_studio:
+                    assert native_observations == [True]
                 phase = 'second-open'
                 fire('studio')
-            elif phase == 'second-open' and len(observations) == 2:
+            elif (phase == 'second-open' and len(observations) == 2
+                    and controls['close'].IsEnabled()):
+                if full_studio:
+                    assert native_observations == [True, False]
                 assert observations[0].script != script and observations[1].script == script
                 phase = 'done'
                 fire('close')
@@ -138,10 +263,11 @@ def test_native_assistant_review_handoff(case, monkeypatch, scenario):
             wx.CallLater(30, tick)
         except BaseException as exc:
             failures.append(exc)
-            fire('close')
+            abort()
 
     def ready(dialog, rows):
-        nonlocal phase
+        nonlocal phase, assistant_dialog
+        assistant_dialog = dialog
         try:
             controls.update(rows)
             assert isinstance(dialog, wx.Dialog)
@@ -156,17 +282,21 @@ def test_native_assistant_review_handoff(case, monkeypatch, scenario):
             wx.CallLater(30, tick)
         except BaseException as exc:
             failures.append(exc)
-            fire('close')
+            abort()
 
     try:
+        trace('entering assistant modal')
         show_assistant(frame, production=service.production, on_ready=ready)
+        trace(f'assistant modal returned: {phase}')
         if failures:
             raise failures[0]
         assert phase == 'done'
         assert len(model_calls) == 1
         assert not engine.calls and not list(scope.output_root.iterdir())
-        if scenario == 'approve':
+        if scenario in approvals:
             assert len(observations) == 2 and len(service.store.identities()) == 1
+            if full_studio:
+                assert native_observations == [True, False]
         else:
             assert not observations
             no_dispatch()

@@ -500,3 +500,83 @@ def test_reference_review_keeps_one_pcm_identity_across_measurement_and_digest(t
     assert file_identity(original.stat()) == identity
     assert sha256(original.read_bytes()).hexdigest() == digest
     assert store.snapshot().profiles == ()
+
+
+@pytest.mark.parametrize('carrier_engine,operation', [
+    ('piper', 'voices'), ('piper', 'cache_identity'), ('piper', 'review_voice'),
+    ('dordiai-voices', 'voices'), ('dordiai-voices', 'cache_identity'),
+    ('sapi4', 'voices'), ('sapi4', 'cache_identity'),
+])
+@pytest.mark.parametrize('change', ['unchanged', 'disable', 'remove', 'revision', 'engine', 'cancel'])
+def test_registered_carrier_rechecks_authority_after_delegate(tmp_path, monkeypatch, carrier_engine, operation, change):
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from carr_library.audio.engines import Voice
+    from carr_library.runtime_settings import EngineProfile, EngineProfileStore, _ProfileSpeechEngine
+    from carr_library.audio.model_manifest import ModelManifestError
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    profile = EngineProfile('1' * 32, 'Carrier', carrier_engine,
+                            str(tmp_path / 'manifest.json'), '2' * 64, True)
+    with store._writer():
+        store._save(store.snapshot(), (profile,))
+    engine = _ProfileSpeechEngine(store, profile)
+    voice = Voice(carrier_engine + ':carrier', 'Carrier', ('uk',), carrier_engine)
+    manifest = SimpleNamespace(manifest_sha256=profile.manifest_sha256)
+    identity = {'manifest_sha256': manifest.manifest_sha256}
+    calls = []
+    stopped = False
+
+    def mutate():
+        nonlocal stopped
+        calls.append(operation)
+        if change == 'disable':
+            store.set_enabled(profile.id, False)
+        elif change == 'remove':
+            store.remove(profile.id)
+        elif change in ('revision', 'engine'):
+            altered = (replace(profile, manifest_sha256='3' * 64) if change == 'revision'
+                       else replace(profile, engine='piper' if carrier_engine != 'piper' else 'sapi4'))
+            with store._writer():
+                store._save(store.snapshot(), (altered,))
+        elif change == 'cancel':
+            stopped = True
+
+    def voices(**kwargs):
+        mutate()
+        return (voice,)
+
+    def cache_identity(*args, **kwargs):
+        mutate()
+        return identity
+
+    def review_voice(*args, **kwargs):
+        mutate()
+        return voice, identity
+
+    adapter = SimpleNamespace(manifest=manifest, voices=voices,
+                              cache_identity=cache_identity, review_voice=review_voice)
+    # Isolate only delegate inference/discovery; all registration writes and
+    # final authority reads use the real local EngineProfileStore.
+    monkeypatch.setattr(engine, '_admit', lambda cancelled: adapter)
+    registered_id = engine.id + ':carrier'
+    args = () if operation == 'voices' else (registered_id,)
+    invoke = lambda: getattr(engine, operation)(*args, cancelled=lambda: stopped)
+    if change == 'unchanged':
+        result = invoke()
+        if operation == 'voices':
+            assert len(result) == 1 and result[0].id == registered_id
+        elif operation == 'cache_identity':
+            assert result == {**identity, 'local_profile_id': profile.id}
+        else:
+            assert result[0].id == registered_id
+            assert result[1] == {**identity, 'local_profile_id': profile.id}
+    elif change == 'cancel':
+        with pytest.raises(InterruptedError):
+            invoke()
+    else:
+        with pytest.raises(ModelManifestError, match='changed'):
+            invoke()
+    assert calls == [operation]
