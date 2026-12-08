@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 0baa9f204b2b69b9e737f7d4d332572fc7a08e06
+          ref: 139a37dc9d2bda146642cba8b1e4a23c0ce520db
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -45,12 +45,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res11-export-results
-          test "$(git rev-parse HEAD)" = "0baa9f204b2b69b9e737f7d4d332572fc7a08e06"
+          test "$(git rev-parse HEAD)" = "139a37dc9d2bda146642cba8b1e4a23c0ce520db"
           test "$(git hash-object src/carr_library/research/export_file.py)" = "b76f9cca5d8dccb35f7dbfa2a9cca7555e3439d4"
           test "$(git hash-object tests/research/test_export_path_syntax.py)" = "439d7485e0f79991d9f84e3cd466ce1ad11e5f90"
           test "$(git hash-object src/carr_library/research/bibliography_file.py)" = "9400bc6485fabadc60d19514eb89b21ba578abd6"
           test "$(git hash-object tests/catalog/test_res11_ris_admission.py)" = "c366766ae9ccd8be860cce850333580844d31236"
-          test "$(git rev-parse HEAD^{tree})" = "dff4ba805385ac4ed04513320dc31270f3452fc6"
+          test "$(git rev-parse HEAD^{tree})" = "7f62ecfbcb0547291f74687ae5bbf7ccc7ee3183"
           git rev-parse HEAD | tee res11-export-results/commit.txt
           git rev-parse HEAD^{tree} | tee res11-export-results/tree.txt
           python - <<'PY'
@@ -98,7 +98,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res11-export-${{ matrix.os }}-0baa9f204b2b69b9e737f7d4d332572fc7a08e06
+          name: res11-export-${{ matrix.os }}-139a37dc9d2bda146642cba8b1e4a23c0ce520db
           path: carr-library/res11-export-results/
           if-no-files-found: error
           retention-days: 7
