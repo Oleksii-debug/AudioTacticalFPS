@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 import warnings
 import wave
 import zipfile
@@ -170,5 +171,68 @@ class ListeningPackTests(unittest.TestCase):
             with self.subTest(start=start,end=end),self.assertRaisesRegex(ValueError,'invalid excerpt interval'):
                 excerpt(b'\x01\x00\x01\x00'*12,start,end,24000)
 
+
+    def test_archive_replacement_after_hash(self):
+        identity = self.prepare()
+        original = self.root/'original.zip'
+        self.src.replace(original)
+        self.timeline['lines'][0]['text'] = 'Substituted after hashing'
+        self.prepare()
+        replacement = self.root/'replacement.zip'
+        self.src.replace(replacement)
+        original.replace(self.src)
+        real_zip = zipfile.ZipFile
+        swapped = False
+
+        def swap_then_open(file, *args, **kwargs):
+            nonlocal swapped
+            if not swapped:
+                swapped = True
+                replacement.replace(self.src)
+            return real_zip(file, *args, **kwargs)
+
+        with mock.patch('res03_make_listening_pack.zipfile.ZipFile', side_effect=swap_then_open):
+            build(self.src, self.dst, identity, 'a'*40)
+        self.assertTrue(swapped)
+        with real_zip(self.dst) as z:
+            manifest = json.loads(z.read('manifest.json'))
+        self.assertEqual(manifest['archive_sha256'], identity)
+        self.assertEqual(manifest['lines'][0]['text'], 'Line 0')
+
+    def test_duplicate_json_keys(self):
+        for member, prefix in [('result.json', b'{"private_artifacts":true,'),
+                               ('delivery/complete.json', b'{"status":"cancelled",'),
+                               ('delivery/timeline.json', b'{"sample_rate":1,')]:
+            with self.subTest(member=member):
+                self.prepare()
+                with zipfile.ZipFile(self.src) as z:
+                    files = {name: z.read(name) for name in z.namelist()}
+                files[member] = prefix + files[member][1:]
+                if member.startswith('delivery/'):
+                    report = json.loads(files['result.json'])
+                    report['delivery_sha256'][member.removeprefix('delivery/')] = sha(files[member])
+                    files['result.json'] = json.dumps(report).encode()
+                with zipfile.ZipFile(self.src, 'w') as z:
+                    for name, data in files.items():
+                        z.writestr(name, data)
+                try:
+                    with self.assertRaisesRegex(ValueError, 'duplicate JSON key'):
+                        build(self.src, self.dst, sha(self.src.read_bytes()), 'a'*40)
+                    self.assertFalse(self.dst.exists())
+                finally:
+                    self.dst.unlink(missing_ok=True)
+
+    def test_duplicate_empty_chapter_hides_scene(self):
+        self.timeline['scenes'][1]['events'] = []
+        self.timeline['lines'].pop()
+        self.report['lines'] = 1
+        self.timeline['chapters'][1]['id'] = 'scene-2'
+        self.timeline['scenes'].append(dict(scene_id='scene-2', events=[], clips=[]))
+        self.timeline['chapters'].append(dict(id='scene-2', title='Duplicate', start_frame=12, end_frame=18))
+        self.timeline['chapters'][1]['end_frame'] = 12
+        self.report.update(frames=18, chapters=3)
+        self.receipt['frames'] = 18
+        self.files = {name: wav(frames=18) for name in self.files}
+        self.reject('chapter/scene identity')
 
 if __name__=='__main__': unittest.main()
