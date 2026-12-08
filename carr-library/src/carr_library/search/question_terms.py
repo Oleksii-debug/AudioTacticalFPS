@@ -88,8 +88,16 @@ def question_match(query, groups_for, quote):
         # Do not let two spellings of the same token sequence satisfy the
         # two-concept fallback with a single occurrence in the source.
         token_key = token_identity(word)
-        if (index and len(word) == 1 and word.isascii() and word.isalpha()
-                and key in _STOP and folded[index - 1] in _SCIENTIFIC_LABEL_HEADS):
+        # A scientific head followed by a single-letter label remains
+        # ambiguous even across a hyphen or a possessive suffix. Preserve
+        # the strict route, including labels inside a compound (vitamin-a,
+        # blood-group-o) or immediately after a compound head.
+        label_parts = key.split('-')
+        if index > opener_size:
+            label_parts.insert(0, folded[index - 1].rsplit('-', 1)[-1])
+        if any(head in _SCIENTIFIC_LABEL_HEADS
+               and re.fullmatch(r"[a-z](?:['’]s)?", label)
+               for head, label in zip(label_parts, label_parts[1:])):
             return None
         # A capital letter may be an identifier even when its lowercase form
         # is a function word (vitamin A, group O). Unsupported numeric forms
