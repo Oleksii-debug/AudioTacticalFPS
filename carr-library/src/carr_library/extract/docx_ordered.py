@@ -187,7 +187,12 @@ def extract_docx(data: bytes):
                         or len(row._tr.tc_lst) != columns):
                     raise ValueError('nonrectangular table requires review')
                 for k, cell in enumerate(row.cells, 1):
-                    for n, paragraph in enumerate(cell.paragraphs, 1):
+                    paragraphs = cell.paragraphs
+                    # A blank cell still contains a paragraph. A missing
+                    # paragraph or repeated cell properties is malformed.
+                    if not paragraphs or len(cell._tc.xpath('./w:tcPr')) > 1:
+                        raise ValueError('nonrectangular table requires review')
+                    for n, paragraph in enumerate(paragraphs, 1):
                         add(paragraph, [i, j, k, n])
         else:
             raise ValueError('unknown block type')
