@@ -855,3 +855,74 @@ def test_unindexed_mp3_partial_frame_cannot_publish(environment, tmp_path, forma
     assert not list((root / 'results').iterdir())
     assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
     assert source.read_bytes() == damaged
+
+
+@pytest.mark.parametrize('damage', ['audio', 'receipt', 'foreign-file'])
+def test_run_rechecks_complete_result_stage_after_last_observer(environment, monkeypatch, damage):
+    _, service, _, broker = environment
+    job_id = prepared(environment)
+    job = service.root / job_id
+    hashed = []
+    actual_hash = store._hash
+
+    def observe(path, *args, **kwargs):
+        result = actual_hash(path, *args, **kwargs)
+        if path.parent.name.startswith('.work-') and path.name != 'receipt.json':
+            hashed.append(path)
+        return result
+
+    monkeypatch.setattr(store, '_hash', observe)
+    changed = []
+
+    def cancelled():
+        if hashed and not changed:
+            audio = hashed[0]
+            if damage == 'foreign-file':
+                path = audio.parent / 'unregistered.txt'
+                path.write_bytes(b'foreign')
+            else:
+                path = audio if damage == 'audio' else audio.parent / 'receipt.json'
+                raw = path.read_bytes()
+                path.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+            changed.append(path)
+        return False
+
+    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+        service.run(job_id, cancelled=cancelled)
+    assert len(changed) == 1
+    assert not list((job / 'results').iterdir())
+    assert not list(job.glob('.work-*'))
+    assert service.verify(job_id)['status'] == 'failed'
+    assert broker.snapshot()['leases'] == []
+    assert service.run(job_id)['status'] == 'complete'
+
+
+@pytest.mark.parametrize('stop_at_fence', [False, True])
+def test_run_uses_pure_stop_after_final_result_observer(environment, monkeypatch, stop_at_fence):
+    _, service, _, broker = environment
+    job_id = prepared(environment)
+    stop = threading.Event()
+    fence = []
+    original = store._recheck_results
+
+    def observer():
+        assert not fence, 'Mutation-capable observer called after result byte fence'
+        return False
+
+    def sweep(files, directories, **options):
+        if any(path.name.startswith('.work-') for path in directories):
+            fence.append(True)
+            if stop_at_fence:
+                stop.set()
+        return original(files, directories, **options)
+
+    monkeypatch.setattr(store, '_recheck_results', sweep)
+    if stop_at_fence:
+        with pytest.raises(InterruptedError):
+            service.run(job_id, cancelled=observer, content_cancelled=stop.is_set)
+        assert not list((service.root / job_id / 'results').iterdir())
+    else:
+        assert service.run(job_id, cancelled=observer, content_cancelled=stop.is_set)['status'] == 'complete'
+        assert service.verify(job_id)['completed'] == 1
+    assert fence == [True]
+    assert broker.snapshot()['leases'] == []
