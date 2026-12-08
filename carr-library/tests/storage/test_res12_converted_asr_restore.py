@@ -175,3 +175,127 @@ def test_res12_converted_asr_same_bytes_replacement_rejected_before_pcm_parse(
     with pytest.raises(RuntimeError, match='changed after'):
         asr.definition(identity)
     assert len(calls) == 1 and calls[0] is not None
+
+
+def _asr_supervisor_crash(root, identity, manifest, boundary, trace):
+    """Terminate the real supervisor only after its synthetic worker has exited."""
+    from dataclasses import replace
+    import os
+    import sys
+    from carr_library.audio import capture_process
+
+    review = service.review_runtime
+    start = capture_process.start_owned_process
+
+    def reviewed(*args, **kwargs):
+        return replace(review(*args, **kwargs), interpreter=Path(sys.executable))
+
+    def traced(*args, **kwargs):
+        with open(trace, 'ab') as stream:
+            stream.write(b'launch\n')
+            stream.flush()
+            os.fsync(stream.fileno())
+        return start(*args, **kwargs)
+
+    service.review_runtime = reviewed
+    capture_process.start_owned_process = traced
+    asr = service.TranscriptionService(root)
+    state = asr._state
+
+    def crash(job, name, run_id, **kwargs):
+        if name == 'complete':
+            if boundary == 'before':
+                os._exit(73)
+            state(job, name, run_id, **kwargs)
+            os._exit(73)
+        return state(job, name, run_id, **kwargs)
+
+    asr._state = crash
+    asr.run(identity, manifest, timeout=30)
+    os._exit(74)
+
+
+@pytest.mark.parametrize('route', ['direct', 'protected'])
+@pytest.mark.parametrize('boundary', ['before', 'after'])
+def test_res12_asr_supervisor_commit_process_death(
+        prepared_environment, tmp_path, monkeypatch, route, boundary):
+    """Distinguish a worker receipt from a supervisor-accepted transcript."""
+    from multiprocessing import get_context
+    from carr_library.audio.jobs import read_json
+    from carr_library.audio import capture_process
+
+    app, asr, identity, manifest, media_job, _ = prepared_batch(
+        prepared_environment, tmp_path)
+    job = asr._job(identity)
+    definition = asr.definition(identity)
+    inputs = {row['path']: row['sha256'] for row in definition['inputs']}
+    shutil.rmtree(media_job)
+    trace = tmp_path / 'asr-launches.txt'
+    worker = get_context('spawn').Process(
+        target=_asr_supervisor_crash,
+        args=(asr.library_root, identity, manifest, boundary, trace))
+    worker.start()
+    try:
+        worker.join(60)
+        assert not worker.is_alive(), 'supervisor did not reach the commit boundary'
+        assert worker.exitcode == 73
+    finally:
+        if worker.is_alive():
+            worker.kill()
+        worker.join()
+        worker.close()
+    assert trace.read_bytes() == b'launch\n'
+    state = read_json(job / 'execution.json')
+    assert state['state'] == ('running' if boundary == 'before' else 'complete')
+    receipt_path = job / 'logs/completion-v1.json'
+    receipt = read_json(receipt_path)['payload']
+    assert receipt['run_id'] == state['run_id']
+    assert len(receipt['outputs']) == 2
+    result_dir = Path(receipt['results_root'])
+    outputs = {(result_dir / row['path']).relative_to(job).as_posix(): row['sha256']
+               for row in receipt['outputs']}
+    assert {name: digest(job / name) for name in outputs} == outputs
+    records = {name: digest(job / name) for name in (
+        'job.json', 'job_config.json', 'job_status.json', 'execution.json',
+        'logs/completion-v1.json')}
+
+    shutil.rmtree(manifest.parent)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('A saved receipt or restore must not activate a runtime or launch a worker.')
+
+    monkeypatch.setattr(service, 'review_runtime', forbidden)
+    monkeypatch.setattr(capture_process, 'start_owned_process', forbidden)
+    target = tmp_path / 'recovered supervisor ü'
+    if route == 'direct':
+        archive = tmp_path / 'crash-backup'
+        seal = create_backup(app, archive)
+        verify_backup(archive, seal)
+        restore_backup(archive, target, seal)
+    else:
+        sync = SyncService(app)
+        password = 'Synthetic supervisor crash Ω'
+        portable = tmp_path / 'protected-crash'
+        token = sync.publish(portable, 'Supervisor crash', None, password)['token']
+        assert sync.restore(portable, token, target, password)['verified']
+    restored = service.TranscriptionService(target)
+    moved = restored._job(identity)
+    assert restored.definition(identity) == definition
+    expected = {**inputs, **outputs, **records}
+    assert {name: digest(moved / name) for name in expected} == expected
+    assert {name: digest(job / name) for name in expected} == expected
+    for instance in (asr, restored):
+        if boundary == 'before':
+            # Durable worker data is retained, but is not falsely certified.
+            with pytest.raises(ValueError, match='No successfully completed'):
+                instance.completed(identity)
+        else:
+            for _ in range(2):
+                accepted = instance.completed(identity)
+                assert accepted['outputs'] == receipt['outputs']
+                assert accepted['historical'] is True
+                assert accepted['runtime_current_verified'] is False
+    assert trace.read_bytes() == b'launch\n'
+    assert not manifest.exists() and not media_job.exists()
+    again = tmp_path / 'rebackup-crash'
+    verify_backup(again, create_backup(LibraryApp(target), again))
