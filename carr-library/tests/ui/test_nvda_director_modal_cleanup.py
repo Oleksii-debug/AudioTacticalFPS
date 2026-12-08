@@ -75,6 +75,59 @@ class DirectorPlanSpeechTests(unittest.TestCase):
         self.assertEqual(_probe.director_plan_speech([row], 2, label), [])
 
 
+class DirectorNativePromptTests(unittest.TestCase):
+    def matches(self, handle=2, owner=1, pid=42, title="Save"):
+        return _probe.director_native_prompt_owned(handle, owner, pid, title,
+            expected_owner=1, expected_pid=42, expected_title="Save")
+
+    def test_exact_owned_native_child(self):
+        self.assertTrue(self.matches())
+
+    def test_rejects_parent_or_missing_handle(self):
+        for handle in (0, None, 1, True):
+            with self.subTest(handle=handle):
+                self.assertFalse(self.matches(handle=handle))
+
+    def test_rejects_unrelated_owner(self):
+        self.assertFalse(self.matches(owner=3))
+
+    def test_rejects_other_process(self):
+        self.assertFalse(self.matches(pid=43))
+
+    def test_rejects_wrong_caption(self):
+        self.assertFalse(self.matches(title="Other prompt"))
+
+
+class DirectorChoiceButtonTests(unittest.TestCase):
+    ids = {"cancel": 5101, "save": 5103, "discard": 5104}
+
+    def choose(self, rows, choice="cancel", language="uk"):
+        return _probe.director_choice_button(rows, choice, language, self.ids)
+
+    def test_native_zero_ids_both_locales(self):
+        for language, labels in (("en", ("Save changes", "Discard changes", "Cancel")),
+                                 ("uk", ("Зберегти зміни", "Відхилити зміни", "Скасувати"))):
+            rows = [(10+i, 0, label) for i, label in enumerate(labels)]
+            for i, choice in enumerate(("save", "discard", "cancel")):
+                self.assertEqual(self.choose(rows, choice, language), (10+i, labels[i]))
+
+    def test_known_id_with_wrong_language_rejected(self):
+        self.assertIsNone(self.choose([(12, 2, "Cancel")]))
+
+    def test_contradictory_id_rejected(self):
+        self.assertIsNone(self.choose([(12, 6, "Скасувати")]))
+
+    def test_duplicate_caption_rejected(self):
+        self.assertIsNone(self.choose([(12, 0, "Скасувати"), (13, 2, "Скасувати")]))
+
+    def test_native_and_toolkit_ids_and_mnemonic(self):
+        for cid in (2, self.ids["cancel"]):
+            self.assertEqual(self.choose([(12, cid, "&Скасувати")]), (12, "&Скасувати"))
+
+    def test_missing_handle_rejected(self):
+        self.assertIsNone(self.choose([(0, 0, "Скасувати")]))
+
+
 class DirectorBoundedUnwindTests(unittest.TestCase):
     def test_never_reenters_same_modal_and_stops_after_bound(self):
         state, action = _probe.director_unwind_step((None, 0), 2, limit=2)
