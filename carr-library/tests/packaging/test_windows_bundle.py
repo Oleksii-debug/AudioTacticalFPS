@@ -56,6 +56,21 @@ class WindowsBundleTests(unittest.TestCase):
     def build(self):
         return builder.build_bundle(self.app, self.wheels, self.lock, self.output)
 
+    def test_late_unapproved_wheel_notice_cannot_enter_final_bundle(self):
+        original = builder.copy_wheel_notices
+
+        def inject_after_copy(*args):
+            admitted = original(*args)
+            destination = args[2] / "notices" / "wheels"
+            destination.mkdir(parents=True, exist_ok=True)
+            (destination / "unapproved.txt").write_bytes(b"synthetic unapproved notice")
+            return admitted
+
+        with patch.object(builder, "copy_wheel_notices", side_effect=inject_after_copy):
+            with self.assertRaisesRegex(ValueError, "wheel notice inventory differs"):
+                self.build()
+        self.assertFalse(self.output.exists())
+
     def test_complete_bundle_verifies_without_network(self):
         result = self.build()
         self.assertEqual(result["wheels"], 2)
