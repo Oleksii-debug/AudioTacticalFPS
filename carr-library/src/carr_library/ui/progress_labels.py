@@ -37,6 +37,16 @@ _UK = {
     "Exporting research outline": "Експорт плану дослідження",
     "Exporting source comparison": "Експорт порівняння джерел",
     "Loading book metadata": "Завантаження метаданих книжки",
+    'A progress pitch needs an actual percentage between 0 and 100.': 'Для звукової висоти потрібне фактичне значення від 0 до 100 відсотків.',
+    'Notification audio requires a shared progress event.': 'Для звукового повідомлення потрібна спільна подія перебігу.',
+    'Select English, Ukrainian or Slovak for progress speech.': 'Виберіть англійську, українську або словацьку мову мовленнєвих повідомлень.',
+    'Progress speech supports English, Ukrainian and Slovak notices.': 'Мовленнєві повідомлення підтримують англійську, українську та словацьку мови.',
+    'The selected local voice and notification language are unavailable.': 'Вибраний локальний голос і мова повідомлень недоступні.',
+    'The local audio device could not play a progress notification.': 'Локальний аудіопристрій не зміг відтворити повідомлення про перебіг.',
+    'Choose a local progress voice in Progress settings. No substitute was used.': 'Виберіть локальний голос у налаштуваннях повідомлень про перебіг. Інший голос не використовувався.',
+    'The selected progress voice or runtime changed. Review and select it again.': 'Вибраний голос повідомлень або рушій змінився. Перевірте й виберіть його повторно.',
+    'Progress speech stopped.': 'Мовленнєве повідомлення зупинено.',
+    'The local voice exceeded the short-notification audio budget.': 'Локальний голос перевищив обмеження тривалості короткого повідомлення.',
     'Enter a valid notification interval.': 'Введіть коректний інтервал повідомлень.',
     'Enter a valid notification volume.': 'Введіть коректну гучність повідомлень.',
     'Choose Off, Beep, Speech, or Beep and Speech.': 'Виберіть «Вимкнено», «Сигнал», «Мовлення» або «Сигнал і мовлення».',
@@ -143,6 +153,14 @@ def caption(language, value):
     return _UK.get(value, value) if language == 'uk' else value
 
 
+def notification_error(language, error):
+    """Translate only the owned notification wrapper and known exact diagnostics."""
+    prefix = 'Progress audio unavailable: '
+    if language == 'uk' and error.startswith(prefix):
+        return 'Звукові повідомлення про перебіг недоступні: ' + caption(language, error[len(prefix):])
+    return error
+
+
 def progress_text(event, language, error=''):
     """Keep raw service diagnostics and measured values; never translate IDs."""
     if event is None:
@@ -166,7 +184,7 @@ def progress_text(event, language, error=''):
         if event.eta_seconds is not None:
             parts.append(f'Орієнтовно залишилося {ceil(event.eta_seconds)} с за виміряним обсягом')
         text = '; '.join(parts) + '.'
-    return text + (' ' + error if error else '')
+    return text + (' ' + notification_error(language, error) if error else '')
 
 
 def elapsed_text(language, seconds):

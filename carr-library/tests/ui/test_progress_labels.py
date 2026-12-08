@@ -74,3 +74,33 @@ def test_unknown_caption_unchanged():
 def test_elapsed():
     assert elapsed_text('uk', 7) == ' Минуло секунд: 7.'
     assert elapsed_text('en', 7) == ' Elapsed 7 seconds.'
+
+
+@pytest.mark.parametrize('detail, translated', [
+    ('A progress pitch needs an actual percentage between 0 and 100.', 'Для звукової висоти потрібне фактичне значення від 0 до 100 відсотків.'),
+    ('Notification audio requires a shared progress event.', 'Для звукового повідомлення потрібна спільна подія перебігу.'),
+    ('Select English, Ukrainian or Slovak for progress speech.', 'Виберіть англійську, українську або словацьку мову мовленнєвих повідомлень.'),
+    ('Progress speech supports English, Ukrainian and Slovak notices.', 'Мовленнєві повідомлення підтримують англійську, українську та словацьку мови.'),
+    ('The selected local voice and notification language are unavailable.', 'Вибраний локальний голос і мова повідомлень недоступні.'),
+    ('The local audio device could not play a progress notification.', 'Локальний аудіопристрій не зміг відтворити повідомлення про перебіг.'),
+    ('Choose a local progress voice in Progress settings. No substitute was used.', 'Виберіть локальний голос у налаштуваннях повідомлень про перебіг. Інший голос не використовувався.'),
+    ('The selected progress voice or runtime changed. Review and select it again.', 'Вибраний голос повідомлень або рушій змінився. Перевірте й виберіть його повторно.'),
+    ('Progress speech stopped.', 'Мовленнєве повідомлення зупинено.'),
+    ('The local voice exceeded the short-notification audio budget.', 'Локальний голос перевищив обмеження тривалості короткого повідомлення.'),
+])
+def test_owned_audio_diagnostic_bilingual(detail, translated):
+    error = 'Progress audio unavailable: ' + detail
+    assert progress_text(None, 'uk', error) == ('Немає активної операції. '
+        'Звукові повідомлення про перебіг недоступні: ' + translated)
+    assert progress_text(event(), 'en', error) == 'Canonical English event. ' + error
+    assert caption('uk', detail) == translated
+    assert caption('en', detail) == detail
+
+
+def test_unknown_audio_diagnostic_preserves_literal_detail():
+    detail = r'C:\Аудіо\{voice} & Ω: unknown provider error'
+    error = 'Progress audio unavailable: ' + detail
+    assert progress_text(event(), 'uk', error) == ('Import Ω; Робота триває; 50%; 2 з 4 файлів. '
+        'Звукові повідомлення про перебіг недоступні: ' + detail)
+    assert progress_text(None, 'uk', detail).endswith(detail)
+    assert progress_text(event(), 'en', error).endswith(error)
