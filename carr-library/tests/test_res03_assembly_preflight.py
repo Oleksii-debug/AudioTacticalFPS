@@ -80,16 +80,21 @@ def test_stop_at_assembly_boundary(tmp_path, monkeypatch, rate, channels, phase)
         if phase == 'identity' and len(identities) == 12:
             stopped = True
         return value
+    reading_header = False
     def header(path, **kwargs):
-        nonlocal stopped
+        nonlocal stopped, reading_header
         headers.append(Path(path))
-        result = original_header(path, **kwargs)
+        reading_header = True
+        try:
+            result = original_header(path, **kwargs)
+        finally:
+            reading_header = False
         if phase == 'header' and len(headers) == 12:
             stopped = True
         return result
     original_reader = ffmpeg.verified_reader
     def reader(path, **kwargs):
-        if kwargs.get("expected_identity") is not None:
+        if not reading_header and kwargs.get("expected_identity") is not None:
             payloads.append(Path(path))
         return original_reader(path, **kwargs)
     def status(message):
@@ -241,3 +246,37 @@ def test_mismatch_stops_enumerating_remaining_chapters(tmp_path):
     with pytest.raises(ValueError, match='different formats'):
         ffmpeg.concatenate(inputs(), output)
     assert not output.parent.exists()
+
+
+@pytest.mark.parametrize('rate', SAMPLE_RATES)
+@pytest.mark.parametrize('channels', (1, 2))
+def test_assembly_header_is_bound_to_original_file_identity(tmp_path, monkeypatch, rate, channels):
+    """A transient directory replacement must not supply another file's header."""
+    live, alternate, saved = (tmp_path / name for name in ('live', 'alternate', 'saved'))
+    live.mkdir()
+    alternate.mkdir()
+    source = live / 'source.wav'
+    other_rate = SAMPLE_RATES[(SAMPLE_RATES.index(rate) + 1) % len(SAMPLE_RATES)]
+    wav(source, rate, channels, 257, 123)
+    wav(alternate / source.name, other_rate, channels, 257, 456)
+    before = digest(source)
+    original_header = ffmpeg.wav_info
+
+    def swapped_header(path, **kwargs):
+        if Path(path) != source:
+            return original_header(path, **kwargs)
+        live.rename(saved)
+        alternate.rename(live)
+        try:
+            return original_header(path, **kwargs)
+        finally:
+            live.rename(alternate)
+            saved.rename(live)
+
+    monkeypatch.setattr(ffmpeg, 'wav_info', swapped_header)
+    output = tmp_path / 'out' / 'master.wav'
+    with pytest.raises(RuntimeError, match='changed'):
+        ffmpeg.concatenate((source,), output)
+    assert not output.parent.exists()
+    assert digest(source) == before
+    assert not list(tmp_path.rglob('.assemble-*'))
