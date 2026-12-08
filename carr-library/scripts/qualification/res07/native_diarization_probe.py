@@ -506,16 +506,23 @@ def cpu_preflight():
 
 
 def firewall_claim(row, executable):
-    """Require an active all-profile rule and each named firewall profile enabled."""
-    if type(row) is not dict or set(row) != {"program", "rule_active", "rule_profile", "profiles_enabled", "service_running"}:
+    """Require active all-profile, address, port and interface scope evidence."""
+    if type(row) is not dict or set(row) != {"program", "rule_active", "rule_profile", "profiles_enabled", "service_running", "filters"}:
         return False
     profiles = row["profiles_enabled"]
+    filters = row["filters"]
     return (type(row["program"]) is str
         and os.path.normcase(os.path.abspath(row["program"])) == os.path.normcase(str(executable))
         and row["rule_active"] is True and row["service_running"] is True
         and row["rule_profile"] == "Any"
         and type(profiles) is dict and set(profiles) == {"Domain", "Private", "Public"}
-        and all(value is True for value in profiles.values()))
+        and all(value is True for value in profiles.values())
+        and type(filters) is dict and set(filters) == {
+            "local_address", "remote_address", "protocol", "local_port", "remote_port",
+            "interface_alias", "interface_type"}
+        and filters["protocol"] == "Any" and filters["interface_type"] == "Any"
+        and all(type(filters[key]) is list and filters[key] == ["Any"] for key in (
+            "local_address", "remote_address", "local_port", "remote_port", "interface_alias")))
 
 
 def observe_firewall(rule, executable):
@@ -526,8 +533,17 @@ def observe_firewall(rule, executable):
     powershell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
     command = (
         "$ErrorActionPreference='Stop';"
-        "$r=Get-NetFirewallRule -PolicyStore ActiveStore -Name $env:RES07_RULE_NAME;"
-        "$p=$r|Get-NetFirewallApplicationFilter;"
+        "$rules=@(Get-NetFirewallRule -PolicyStore ActiveStore -Name $env:RES07_RULE_NAME);"
+        "if ($rules.Count -ne 1) {throw 'Expected one active firewall rule'};"
+        "$r=$rules[0];"
+        "$p=@($r|Get-NetFirewallApplicationFilter);"
+        "$a=@($r|Get-NetFirewallAddressFilter);"
+        "$ports=@($r|Get-NetFirewallPortFilter);"
+        "$iface=@($r|Get-NetFirewallInterfaceFilter);"
+        "$kind=@($r|Get-NetFirewallInterfaceTypeFilter);"
+        "if ($p.Count -ne 1 -or $a.Count -ne 1 -or $ports.Count -ne 1 -or "
+        "$iface.Count -ne 1 -or $kind.Count -ne 1) {throw 'Expected one of each firewall filter'};"
+        "$p=$p[0];$a=$a[0];$ports=$ports[0];$iface=$iface[0];$kind=$kind[0];"
         "$f=@(Get-NetFirewallProfile -PolicyStore ActiveStore);"
         "if ($f.Count -ne 3) {throw 'Expected three distinct firewall profiles'};"
         "$enabled=@{};foreach ($profile in $f) {"
@@ -538,7 +554,14 @@ def observe_firewall(rule, executable):
         "rule_active=($r.Enabled -eq 'True' -and $r.Direction -eq 'Outbound' -and $r.Action -eq 'Block');"
         "rule_profile=[string]$r.Profile;"
         "profiles_enabled=$enabled;"
-        "service_running=((Get-Service MpsSvc).Status -eq 'Running')}|ConvertTo-Json -Compress"
+        "filters=@{local_address=@($a.LocalAddress|ForEach-Object {[string]$_});"
+        "remote_address=@($a.RemoteAddress|ForEach-Object {[string]$_});"
+        "protocol=[string]$ports.Protocol;"
+        "local_port=@($ports.LocalPort|ForEach-Object {[string]$_});"
+        "remote_port=@($ports.RemotePort|ForEach-Object {[string]$_});"
+        "interface_alias=@($iface.InterfaceAlias|ForEach-Object {[string]$_});"
+        "interface_type=[string]$kind.InterfaceType};"
+        "service_running=((Get-Service MpsSvc).Status -eq 'Running')}|ConvertTo-Json -Depth 5 -Compress"
     )
     env = dict(os.environ, RES07_RULE_NAME=rule)
     try:
