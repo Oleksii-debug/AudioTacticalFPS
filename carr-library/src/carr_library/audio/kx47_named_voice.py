@@ -4,14 +4,13 @@ from hashlib import sha256
 from pathlib import Path
 import os
 import re
-from tempfile import TemporaryDirectory
 
 from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
                       _invoke, _number, _output, _wave_info)
 from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
                    file_identity, publish_noreplace, regular_file, verified_reader)
 from .kx47_voice_profile import (
-    MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input, _stopped,
+    MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input, _retained_stage, _stopped,
     create_voice_profile, openvoice_transfer_identity, transfer_voice_profile,
 )
 from .model_manifest import LocalModelManifest, digest_file, local_path
@@ -159,7 +158,7 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
         _, checksum = _carrier(registry, carrier_id, locale, cancelled)
         reviewed[locale] = {'voice': carrier_id, 'sha256': checksum}
     runtime = openvoice_transfer_identity(toolkit, cancelled=cancelled)
-    with TemporaryDirectory(prefix='.kx47-named-voice-', dir=destination.parent) as folder:
+    with _retained_stage(prefix='.kx47-named-voice-', directory=destination.parent) as folder:
         pending = Path(folder) / 'profile'
         pending.mkdir()
         if embedding is None:
@@ -299,7 +298,7 @@ class NamedOpenVoiceEngine:
         _cancelled(cancelled)
         output = _output(output)
         parent = checked_directory(output.parent).stat()
-        with TemporaryDirectory(prefix='.kx47-voice-', dir=output.parent) as folder:
+        with _retained_stage(prefix='.kx47-voice-', directory=output.parent) as folder:
             carrier_audio, ready = (Path(folder) / name for name in ('carrier.wav', 'voice.wav'))
             self.carriers.synthesize(text, carrier_audio, voice=carrier.id, language=selected_language,
                                      cancelled=cancelled, volume=1, **settings)
