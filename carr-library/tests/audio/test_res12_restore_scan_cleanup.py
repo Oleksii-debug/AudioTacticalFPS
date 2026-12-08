@@ -285,3 +285,115 @@ def test_project_inventory_keeps_exact_allowed_tree(tmp_path, monkeypatch, inclu
     if include_audio:
         expected.add('audio/' + render)
     assert set(backup._inventory(project, root, include_cache=include_cache, include_audio=include_audio)) == expected
+
+
+@pytest.mark.parametrize('location,failure', [
+    (location, failure)
+    for location in ('assistant', 'asr', 'leases')
+    for failure in ('read', 'cancel', 'limit', 'close-only', 'normal')
+] + [('leases', 'foreign')])
+def test_operation_inventory_preserves_primary_error(tmp_path, monkeypatch, location, failure):
+    from carr_library.operations import broker, facade
+    from carr_library.operations.models import ResourceCancelled, ResourceStateError
+
+    if location == 'leases':
+        owner = broker.ResourceBroker(tmp_path / 'coordinator')
+        target = owner.leases_root
+        names = (['slot-000.lock', 'slot-001.lock'] if failure in ('cancel', 'limit')
+                 else ['foreign.txt'] if failure == 'foreign' else [])
+        if failure == 'limit':
+            monkeypatch.setattr(broker, '_MAX_RECORDS', 1)
+        label = 'Resource lease inventory'
+        stop_error = ResourceCancelled
+    else:
+        owner = facade.OperationFacade(SimpleNamespace(root=tmp_path))
+        target = tmp_path / ('state/assistant' if location == 'assistant' else 'transcription-jobs')
+        target.mkdir(parents=True)
+        names = ['Голос.tmp', 'foreign.txt']
+        if failure == 'limit':
+            monkeypatch.setattr(facade, '_MAX_DISCOVERY', 1)
+        label = 'Operation dashboard inventory'
+        stop_error = InterruptedError
+
+    for name in names:
+        (target / name).write_bytes(b'' if location == 'leases' else b'unchanged')
+    before = {p.name: p.read_bytes() for p in target.iterdir()}
+    real_scan = broker.os.scandir
+    seen, closed = [], []
+
+    class Scan:
+        def __init__(self):
+            self.inner = real_scan(target)
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if failure == 'read' and not seen:
+                seen.append('read')
+                raise OSError(errno.ENOSPC, 'synthetic iteration failure')
+            entry = next(self.inner)
+            seen.append(entry.name)
+            return entry
+
+        def close(self):
+            closed.append(True)
+            self.inner.close()
+            if failure != 'normal':
+                raise OSError(errno.EIO, 'synthetic close failure')
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.close()
+
+    monkeypatch.setattr(broker.os, 'scandir',
+                        lambda path: Scan() if Path(path) == target else real_scan(path))
+
+    def run():
+        cancelled = lambda: failure == 'cancel' and bool(seen)
+        if location == 'leases':
+            return owner.snapshot(cancelled=cancelled)['leases']
+        return owner.list(limit=1, cancelled=cancelled)
+
+    if failure == 'normal':
+        assert not run()
+    else:
+        expected = (stop_error if failure == 'cancel' else
+                    ResourceStateError if failure in ('limit', 'foreign') else OSError)
+        with pytest.raises(expected) as caught:
+            run()
+        if failure in ('read', 'close-only'):
+            assert caught.value.errno == (errno.ENOSPC if failure == 'read' else errno.EIO)
+        if failure != 'close-only':
+            assert any(label + ' close also failed' in note for note in caught.value.__notes__)
+    assert closed == [True]
+    if failure in ('read', 'cancel', 'limit', 'foreign'):
+        assert len(seen) == (2 if failure == 'limit' else 1)
+    monkeypatch.undo()
+    assert {p.name: p.read_bytes() for p in target.iterdir()} == before
+
+
+@pytest.mark.parametrize('location', ['dashboard', 'leases'])
+def test_operation_inventory_pre_cancel_does_not_open_directory(tmp_path, monkeypatch, location):
+    from carr_library.operations import broker, facade
+    from carr_library.operations.models import ResourceCancelled
+
+    if location == 'leases':
+        owner = broker.ResourceBroker(tmp_path / 'coordinator')
+        target = owner.leases_root
+        run = lambda: owner.snapshot(cancelled=lambda: True)
+        expected = ResourceCancelled
+    else:
+        owner = facade.OperationFacade(SimpleNamespace(root=tmp_path))
+        target = tmp_path / 'state' / 'assistant'
+        target.mkdir(parents=True)
+        run = lambda: owner.list(cancelled=lambda: True)
+        expected = InterruptedError
+    real_scan = broker.os.scandir
+    monkeypatch.setattr(broker.os, 'scandir',
+                        lambda path: pytest.fail('opened after Stop') if Path(path) == target
+                        else real_scan(path))
+    with pytest.raises(expected):
+        run()

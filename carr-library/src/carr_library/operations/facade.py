@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 import re
 
-from ..audio.jobs import read_json
+from ..audio.jobs import _close_stage_resource, read_json
 from ._state import local_path, regular
 from .models import ResourceLimits, ResourceRequest, ResourceStateError
 
@@ -362,7 +362,8 @@ class OperationFacade:
                 continue
             local_path(base, root=self.root, exists=True)
             regular(base, directory=True)
-            with os.scandir(base) as entries:
+            with _close_stage_resource(os.scandir(base),
+                                       label='Operation dashboard inventory') as entries:
                 for entry in entries:
                     # Count every entry, including non-job control/temporary
                     # files, before filtering. Unknown names cannot defeat the cap.
