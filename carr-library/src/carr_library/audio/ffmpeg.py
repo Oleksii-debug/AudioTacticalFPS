@@ -677,13 +677,15 @@ def mix_scene(voices, music, output, *, ffmpeg, music_gain=0.15, cancelled=lambd
     return output
 
 
-def measure_peak(path, *, cancelled=lambda: False):
+def measure_peak(path, *, cancelled=lambda: False, expected_identity=None):
     """Integer peak measurement in 1 MiB blocks, independent of project length."""
     check_cancelled(cancelled)
     identity = file_identity(regular_file(path))
+    if expected_identity is not None and identity != expected_identity:
+        raise RuntimeError('An audio input changed after it was validated. Restart the production.')
     check_cancelled(cancelled)
     with verified_reader(path, expected_identity=identity) as source:
-        info, peak = wav_info(path), 0
+        info, peak = wav_info(path, expected_identity=identity), 0
         check_cancelled(cancelled)
         source.seek(info.data_offset)
         remaining = info.data_size
