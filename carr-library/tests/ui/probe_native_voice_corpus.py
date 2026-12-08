@@ -117,7 +117,7 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language):
                 item = dict(control=name, hwnd=int(w.GetHandle()), expected_names=[name],
                             expected_uia_role=role[0], expected_msaa_role=role[1],
                             wx_enabled=bool(w.IsEnabled()))
-                if w in (position, transcript, status):
+                if w in (position, transcript):
                     item.update(value_pattern='multiline', expected_value=w.GetValue())
                 targets.append(item)
             rows = observe(app, targets, 25)
@@ -151,6 +151,17 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language):
             check('Ctrl+S saved the actual reviewed copy and focused status',
                   pump(lambda: json.loads(target.read_text(encoding='utf-8'))[0]['text'] == changed
                        and wx.Window.FindFocus() == status))
+            saved_target = dict(control=names[5], hwnd=int(status.GetHandle()), value_pattern='multiline',
+                                expected_value=status.GetValue())
+            saved_rows = observe(app, [saved_target], 10)
+            assert not errors, errors
+            records.extend(saved_rows)
+            check('exact saved-copy status contains output path', str(target) in status.GetValue())
+            for provider in ('uia', 'msaa'):
+                value = saved_rows[0][provider].get('value_observation', {})
+                check(provider + ' complete saved-copy status',
+                      value.get('result') == 'OBSERVED' and value.get('complete') is True
+                      and value.get('value', '').replace('\r\n', '\n') == status.GetValue())
             check('native Escape injected', simulator.Char(wx.WXK_ESCAPE))
         except BaseException as exc:
             errors.append(repr(exc))
