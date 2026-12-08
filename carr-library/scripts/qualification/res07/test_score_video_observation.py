@@ -538,3 +538,27 @@ def test_generic_score_refuses_selected_schema(selected_stream_fixture, tmp_path
     paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
     with pytest.raises(ValueError, match='annotation schema'):
         score(selected_stream_fixture[0], *paths)
+
+
+@pytest.mark.parametrize('selection', [None, 1])
+@pytest.mark.parametrize('extra_indices', [(0,), (1,), (2, 2), (True,), ('2',),
+                                          (-1,), (65536,), (None,)])
+def test_all_stream_indices_are_valid_and_unique(selection, extra_indices):
+    audio = dict(index=1, codec_type='audio', codec_name='pcm_s16le', start_pts=0,
+                 duration_ts=16000, time_base='1/16000')
+    picture = dict(index=0, codec_type='video', start_pts=0)
+    extra = [dict(index=index, codec_type='subtitle') for index in extra_indices]
+    with pytest.raises(ValueError, match='ambiguous stream indices'):
+        video.timeline({'streams': [picture, audio, *extra]}, audio_stream_index=selection)
+
+
+@pytest.mark.parametrize('selection', [None, 1])
+@pytest.mark.parametrize('extra_indices', [(), (2,), (65535, 2)])
+def test_nonconflicting_auxiliary_streams_remain_supported(selection, extra_indices):
+    audio = dict(index=1, codec_type='audio', codec_name='pcm_s16le', start_pts=0,
+                 duration_ts=16000, time_base='1/16000')
+    picture = dict(index=0, codec_type='video', start_pts=0)
+    extra = [dict(index=index, codec_type='subtitle') for index in extra_indices]
+    result = video.timeline({'streams': [picture, audio, *extra]}, audio_stream_index=selection)
+    assert result['audio_stream_index'] == 1
+    assert result['duration_ms'] == 1000
