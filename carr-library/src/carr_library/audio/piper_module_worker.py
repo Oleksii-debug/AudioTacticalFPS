@@ -9,6 +9,8 @@ import unicodedata
 
 
 _ACUTE = '\u0301'
+_ACUTE_ALIAS = '\u0341'  # Canonical equivalent of U+0301, not a second stress mark.
+_UKRAINIAN = frozenset('абвгґдеєжзиіїйклмнопрстуфхцчшщьюя')
 # Capture misplaced leading marks and marks immediately after an apostrophe too,
 # without taking an accent away from an adjacent non-Ukrainian word.
 _WORD = re.compile(r"(?:(?<![\w\u0301])\u0301+)?[а-яіїєґ]"
@@ -25,8 +27,37 @@ _DECOMPOSED_WORD = re.compile(r"[а-яіїєґ][а-яіїєґ\u0301\u0306\u0308�
 _UKRAINIAN_LETTER_PAIR = re.compile(r'[іІ]\u0308|[иИ]\u0306')
 
 
+def _canonical_acute_aliases(part):
+    """Normalize U+0341 on Ukrainian clusters, not foreign accents or raw IPA."""
+    if _ACUTE_ALIAS not in part:
+        return part
+    result = []
+    index = 0
+    while index < len(part):
+        start = index
+        base = part[index]
+        if not unicodedata.category(base).startswith('M'):
+            index += 1
+        marks_start = index
+        while index < len(part) and unicodedata.category(part[index]).startswith('M'):
+            index += 1
+        marks = part[marks_start:index]
+        previous = part[start - 1] if start else ''
+        following = part[index] if index < len(part) else ''
+        ukrainian = (base.lower() in _UKRAINIAN
+                      or (base in "’ʼ'" and previous.lower() in _UKRAINIAN)
+                      or (following.lower() in _UKRAINIAN and not base.isalnum()
+                          and unicodedata.category(base) != 'Pc'))
+        if _ACUTE_ALIAS in marks and ukrainian:
+            if any(mark not in (_ACUTE, _ACUTE_ALIAS, '\u0306', '\u0308') for mark in marks):
+                raise ValueError('Put Ukrainian combining marks only on their supported letters.')
+            marks = marks.replace(_ACUTE_ALIAS, _ACUTE)
+        result.append(part[start:marks_start] + marks)
+    return ''.join(result)
+
+
 def _canonical_ukrainian_stress_spelling(text):
-    if _ACUTE not in text:
+    if _ACUTE not in text and _ACUTE_ALIAS not in text:
         return text
 
     def marked_word(match):
@@ -43,7 +74,7 @@ def _canonical_ukrainian_stress_spelling(text):
 
     parts = _PHONEME_BLOCK.split(text)
     for index in range(0, len(parts), 2):
-        parts[index] = _DECOMPOSED_WORD.sub(marked_word, parts[index])
+        parts[index] = _DECOMPOSED_WORD.sub(marked_word, _canonical_acute_aliases(parts[index]))
         # Refuse partial conversion next to an unsupported combining mark or
         # a mixed-script/alphanumeric token; do not send a word fragment to IPA.
         part = parts[index]
