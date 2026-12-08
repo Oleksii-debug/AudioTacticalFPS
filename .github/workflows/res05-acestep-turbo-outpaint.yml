@@ -8,6 +8,8 @@ on:
       - 'carr-library/scripts/test_acestep_checkpoint_staging.py'
       - 'carr-library/scripts/acestep_dependency_lock.py'
       - 'carr-library/scripts/test_acestep_dependency_lock.py'
+      - 'carr-library/scripts/acestep_seam_metrics.py'
+      - 'carr-library/scripts/test_acestep_seam_metrics.py'
       - 'carr-library/scripts/test_acestep_outpaint_plan.py'
   workflow_dispatch:
 
@@ -16,7 +18,7 @@ permissions:
 
 jobs:
   actual-outpaint-turbo-cpu:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'res05/ace-dependency-lock-3826bbd' || github.head_ref == 'res05/receive-stage-apt-f667eba' || github.head_ref == 'res05/ace-outpaint-opt-in-20261208' || github.head_ref == 'res05/outpaint-reconcile-f9bb99e' || github.head_ref == 'res05/outpaint-six-window-20261208' || github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b'))
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'res05/final-pcm-join-metrics-d1bd461' || github.head_ref == 'res05/ace-dependency-lock-3826bbd' || github.head_ref == 'res05/receive-stage-apt-f667eba' || github.head_ref == 'res05/ace-outpaint-opt-in-20261208' || github.head_ref == 'res05/outpaint-reconcile-f9bb99e' || github.head_ref == 'res05/outpaint-six-window-20261208' || github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b'))
     runs-on: ubuntu-24.04
     timeout-minutes: 110
     env:
@@ -39,6 +41,7 @@ jobs:
           python -B -c 'import ast; from pathlib import Path; ast.parse(Path("carr-library/scripts/acestep_turbo_outpaint_qualification.py").read_text())'
           python -B carr-library/scripts/test_acestep_checkpoint_staging.py 2>&1 | tee res05-ace-outpaint-results/staging-tests.log
           python -B carr-library/scripts/test_acestep_outpaint_plan.py 2>&1 | tee res05-ace-outpaint-results/window-plan-tests.log
+          python -B carr-library/scripts/test_acestep_seam_metrics.py 2>&1 | tee res05-ace-outpaint-results/seam-tests.log
       - name: Acquire pinned CPU framework and candidate inference dependencies
         run: |
           set -euo pipefail
@@ -78,9 +81,9 @@ jobs:
           "$PY" -B carr-library/scripts/acestep_turbo_inference_qualification.py prepare --source-root "$PWD/carr-library" --root "$RUNNER_TEMP/ace-runtime" --results "$PWD/res05-ace-outpaint-results" --work "$RUNNER_TEMP/ace-outpaint-work" --tested-sha "$RES05_TESTED_SHA" 2>&1 | tee res05-ace-outpaint-results/preparation.log
       - name: Generate, reject invalid resume requests and resume actual ACE-Step windows offline
         env:
-          RES05_WINDOW_COUNT: ${{ (github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b') && '12' || github.head_ref == 'res05/outpaint-six-window-20261208' && '6' || '2' }}
-          RES05_STOP_AFTER: ${{ (github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b') && '4' || github.head_ref == 'res05/outpaint-six-window-20261208' && '3' || '1' }}
-          RES05_SECOND_STOP_AFTER: ${{ (github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b') && '8' || '' }}
+          RES05_WINDOW_COUNT: ${{ (github.head_ref == 'res05/final-pcm-join-metrics-d1bd461' || github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b') && '12' || github.head_ref == 'res05/outpaint-six-window-20261208' && '6' || '2' }}
+          RES05_STOP_AFTER: ${{ (github.head_ref == 'res05/final-pcm-join-metrics-d1bd461' || github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b') && '4' || github.head_ref == 'res05/outpaint-six-window-20261208' && '3' || '1' }}
+          RES05_SECOND_STOP_AFTER: ${{ (github.head_ref == 'res05/final-pcm-join-metrics-d1bd461' || github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b') && '8' || '' }}
         run: |
           set -euo pipefail
           parent_ns="$(readlink /proc/self/ns/net)"
