@@ -128,9 +128,11 @@ def _relative(value):
             or "\\" in value or ":" in value or "\x00" in value):
         raise ValueError("Invalid relative pack name.")
     parts = value.split("/")
-    reserved = {"CON", "PRN", "AUX", "NUL"} | {"COM" + str(n) for n in range(1, 10)} | {"LPT" + str(n) for n in range(1, 10)}
+    reserved = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
+    reserved.update(prefix + digit for prefix in ("COM", "LPT")
+                    for digit in "123456789¹²³")
     if any(p in ("", ".", "..") or p.endswith((" ", ".")) or not p.isprintable()
-           or any(c in p for c in '<>"|?*') or p.split(".")[0].upper() in reserved for p in parts):
+           or any(c in p for c in '<>"|?*') or p.split(".", 1)[0].rstrip(" ").upper() in reserved for p in parts):
         raise ValueError("Invalid relative pack component.")
     return PurePosixPath(value)
 
@@ -215,18 +217,27 @@ def _download(url, path, *, size=None, sha256=None, git_blob=None):
 
 def extract_runtime(archive, target):
     """Extract the separately hash-checked ZIP without links or ambiguous names."""
-    target.mkdir()
     with zipfile.ZipFile(archive) as source:
         entries = source.infolist()
         if len(entries) > MAX_INVENTORY:
             raise ValueError("Runtime ZIP contains too many entries.")
-        seen, total = set(), 0
+        seen, nodes, total = set(), {}, 0
         for row in entries:
             name = row.filename.rstrip("/") if row.is_dir() else row.filename
             relative = _relative(name)
             if str(relative).casefold() in seen:
                 raise ValueError("Runtime ZIP contains duplicate or case-colliding entries.")
             seen.add(str(relative).casefold())
+            # ZIPs may omit explicit directory records. Admit every path prefix
+            # before writing anything, including implicit parent directories.
+            for depth in range(1, len(relative.parts) + 1):
+                prefix = "/".join(relative.parts[:depth])
+                key = prefix.casefold()
+                directory = depth < len(relative.parts) or row.is_dir()
+                node = (prefix, directory)
+                if key in nodes and nodes[key] != node:
+                    raise ValueError("Runtime ZIP contains conflicting path prefixes.")
+                nodes[key] = node
             mode = (row.external_attr >> 16) & 0xFFFF
             if row.flag_bits & 1 or stat.S_ISLNK(mode) or (
                     stat.S_IFMT(mode) not in (0, stat.S_IFREG, stat.S_IFDIR)):
@@ -234,6 +245,7 @@ def extract_runtime(archive, target):
             total += row.file_size
             if row.file_size > MAX_FILE or total > MAX_FILE:
                 raise ValueError("Expanded runtime exceeds its fixed allowance.")
+        target.mkdir()
         for row in entries:
             name = row.filename.rstrip("/") if row.is_dir() else row.filename
             destination = target / _relative(name)
