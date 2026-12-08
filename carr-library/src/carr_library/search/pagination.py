@@ -343,7 +343,8 @@ def _rank(workspace, passages, metadata, query, mode, limit, budget, ranker, cac
             report(reason)
         budget.check()
         return thematic.search(workspace, passages, query, limit=limit,
-                               timeout=min(60.0, budget.remaining()), cancelled=budget.stopped)
+                               timeout=min(60.0, budget.remaining()), cancelled=budget.stopped,
+                               question_fallback=True)
     if mode == 'semantic' and ranker is not None:
         from ..semantic import OfflineSemanticRanker
         if not isinstance(ranker, OfflineSemanticRanker):
