@@ -1,7 +1,7 @@
-name: RES-02 real registered Ukrainian Piper runtime
+name: RES-02 diagnostic real Ukrainian Piper eSpeak candidates
 on:
   push:
-    branches: [resonance/piper-runtime-qualification-f1c8c1-20261203, resonance/piper-runtime-reader-555a5a7-authority, resonance/piper-runtime-reader-27f6dbc-accepted]
+    branches: [resonance/res02-espeak-real-20261209]
 permissions:
   contents: read
 concurrency:
@@ -10,12 +10,12 @@ concurrency:
 jobs:
   native:
     runs-on: windows-2022
-    timeout-minutes: 35
+    timeout-minutes: 55
     defaults:
       run:
         shell: pwsh
     env:
-      QUALIFICATION_SHA: ${{ github.ref_name == 'resonance/piper-runtime-qualification-f1c8c1-20261203' && '9dfc8b87e363c694185e92fa494c8a18801b9d46' || github.sha }}
+      QUALIFICATION_SHA: '7db1dd109a70389fad8e768edd88431d20cc035b'
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
@@ -85,21 +85,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item (Join-Path $runtime 'setup-provenance.json') (Join-Path $env:PIPER_EVIDENCE 'setup-provenance.json')
           Copy-Item (Join-Path $runtime 'voices/MODEL_CARD') (Join-Path $env:PIPER_EVIDENCE 'MODEL_CARD.txt')
-      - name: Synthesize real PCM through the existing registered application adapter
+      - name: Qualify two real pinned eSpeak voices through the existing registered adapter
+        timeout-minutes: 25
         env:
           HF_HUB_OFFLINE: '1'
           TRANSFORMERS_OFFLINE: '1'
         run: |
-          python -B diagnostic/carr-library/scripts/res02_piper_runtime_probe.py --manifest (Join-Path $env:PIPER_RUNTIME 'piper-manifest.json') --product $env:PIPER_PRODUCT --source-commit $env:QUALIFICATION_SHA --output (Join-Path $env:PIPER_EVIDENCE 'inference') 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'inference.txt')
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Exercise actual registered Piper across imported reader source, stop and reopen
-        timeout-minutes: 12
-        if: github.ref_name == 'resonance/piper-runtime-reader-555a5a7-authority' || github.ref_name == 'resonance/piper-runtime-reader-27f6dbc-accepted'
-        env:
-          HF_HUB_OFFLINE: '1'
-          TRANSFORMERS_OFFLINE: '1'
-        run: |
-          python -B -u diagnostic/carr-library/scripts/res02_piper_reader_probe.py --manifest (Join-Path $env:PIPER_RUNTIME 'piper-manifest.json') --product $env:PIPER_PRODUCT --source-commit $env:QUALIFICATION_SHA --output (Join-Path $env:PIPER_EVIDENCE 'reader-inference') 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'reader-inference.txt')
+          python -B -u diagnostic/carr-library/scripts/res02_espeak_real_probe.py --manifest (Join-Path $env:PIPER_RUNTIME 'piper-manifest.json') --product $env:PIPER_PRODUCT --source-commit $env:QUALIFICATION_SHA --output (Join-Path $env:PIPER_EVIDENCE 'espeak-inference') 2>&1 | Tee-Object (Join-Path $env:PIPER_EVIDENCE 'espeak-inference.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
