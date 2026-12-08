@@ -31,3 +31,43 @@ def test_compound_token_not_promoted(markdown, suffix):
 def test_non_sentence_identifier_preserves_existing_segmentation(markdown):
     assert inline_parts('Read QX-17 now.', markdown=markdown) == (
         (False, 'Read'), (True, ' QX-17 '), (False, 'now.'))
+
+
+@pytest.mark.parametrize('legacy', [False, True])
+@pytest.mark.parametrize('with_origin', [False, True])
+@pytest.mark.parametrize('value,old,new', [
+    ('Read QX-17.',
+     [('paragraph', 'Read'), ('literal', ' QX-17'), ('literal', '.')],
+     [('paragraph', 'Read'), ('literal', ' QX-17.')]),
+    ('QX-17. Перевірте запис.',
+     [('literal', 'QX-17'), ('paragraph', '. Перевірте запис.')],
+     [('literal', 'QX-17. '), ('paragraph', 'Перевірте запис.')]),
+    ('QX-17.\nCheck the record.',
+     [('literal', 'QX-17'), ('paragraph', '.\nCheck the record.')],
+     [('literal', 'QX-17.\n'), ('paragraph', 'Check the record.')]),
+])
+def test_html_replays_saved_period_capture_without_rewriting_receipts(
+        legacy, with_origin, value, old, new):
+    # A multiline paragraph needs the full source-bound replay, not the
+    # conservative physical-line fallback used by pre-origin rows.
+    expected_combined = with_origin or '\n' not in value
+    from copy import deepcopy
+    from carr_library.assistant.translation_structure import _html_sections
+
+    rows = [dict(kind=kind, level=0, text=text,
+                 translated=text if kind == 'literal' else 'Derivative: ' + text)
+            for kind, text in (old if legacy else new)]
+    if with_origin:
+        for row in rows:
+            row['origin'] = None
+    original = deepcopy(rows)
+    rendered = list(_html_sections(rows, cancelled=lambda: False))
+    assert rows == original
+    assert ''.join(row['text'] for row in rendered) == value
+    assert ''.join(row['translated'] for row in rendered) == ''.join(
+        row['translated'] for row in original)
+    if expected_combined:
+        assert len(rendered) == 1
+        assert rendered[0]['kind'] == 'paragraph'
+    else:
+        assert rendered == original
