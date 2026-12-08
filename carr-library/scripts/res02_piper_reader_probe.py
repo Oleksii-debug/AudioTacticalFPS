@@ -7,7 +7,6 @@ import hashlib
 import io
 import json
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import threading
@@ -126,24 +125,19 @@ def validate_reader_pcm(excerpt, text, expected, language, *, artifact=None):
 def run(args):
     phase('imports')
     from carr_library import application, runtime_settings
-    from carr_library.audio import engines, piper_module_worker
+    from carr_library.audio import engines, model_manifest, piper_module_worker
     from carr_library.audio.model_manifest import LocalModelManifest, digest_file
     from carr_library.reader import live_speech, reading_desk, reading_state
-    from res02_piper_runtime_probe import require, write_json
+    from res02_piper_runtime_probe import product_source_fingerprints, require, write_json
 
     phase('source-identity')
     require(sys.platform == 'win32', 'Actual Windows runtime is required.')
-    commit = subprocess.check_output(['git', '--no-replace-objects', '-c', 'protocol.allow=never',
-                                      'rev-parse', 'HEAD'], cwd=args.product, text=True, timeout=10).strip()
-    require(commit == args.source_commit, 'Wrong product checkout.')
-    source = (args.product / 'src/carr_library').resolve(strict=True)
+    commit = args.source_commit
     modules = ((application, 'application.py'), (runtime_settings, 'runtime_settings.py'),
                (engines, 'audio/engines.py'), (piper_module_worker, 'audio/piper_module_worker.py'),
-               (live_speech, 'reader/live_speech.py'), (reading_desk, 'reader/reading_desk.py'),
+               (model_manifest, 'audio/model_manifest.py'), (live_speech, 'reader/live_speech.py'), (reading_desk, 'reader/reading_desk.py'),
                (reading_state, 'reader/reading_state.py'))
-    for module, name in modules:
-        require(Path(module.__file__).resolve() == (source / name).resolve(strict=True),
-                'Unexpected source import: ' + name)
+    source_sha256 = product_source_fingerprints(args.product, commit, modules)
     phase('manifest-before')
     manifest = LocalModelManifest.load(args.manifest, engine='piper')
     before = manifest.verify(require_complete=True, require_unlinked=True)
@@ -283,8 +277,10 @@ def run(args):
     phase('manifest-after')
     after = manifest.verify(require_complete=True, require_unlinked=True)
     require(before == after, 'Runtime inventory changed.')
+    require(product_source_fingerprints(args.product, commit, modules) == source_sha256,
+            'Product source bytes changed during inference.')
     result = dict(schema='res02-piper-reader-runtime/1', status='PASS', source_commit=commit,
-                  source_sha256={name: digest_file(Path(module.__file__)) for module, name in modules},
+                  source_sha256=source_sha256,
                   helper_sha256=digest_file(Path(__file__)), runtime_manifest_sha256=manifest.manifest_sha256,
                   voice_id=voice.id, voice_identity=identity, language='uk', records=records, authority_checks=authority_evidence,
                   original_sha256=hashlib.sha256(raw).hexdigest(), bookmark='PASS', resume='PASS',

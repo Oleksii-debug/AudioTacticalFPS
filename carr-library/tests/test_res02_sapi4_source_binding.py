@@ -181,3 +181,61 @@ def test_run_records_native_worker_digest(reader_checkout, monkeypatch, ending):
     with pytest.raises(AdmissionObserved):
         probe.run(args)
     assert not args.output.exists()
+
+
+# Piper uses two checkouts in CI; this helper binds only actual product modules.
+def piper_receipt(checkout, *, file=None, commit=None):
+    from types import SimpleNamespace
+    from res02_piper_runtime_probe import product_source_fingerprints
+    product, script, _, head = checkout
+    module = SimpleNamespace(__file__=str(file or script))
+    return product_source_fingerprints(product, commit or head,
+                                      [(module, 'audio/model_manifest.py')])
+
+
+def test_piper_product_exact_committed_bytes(checkout):
+    _, script, _, _ = checkout
+    assert piper_receipt(checkout) == {'audio/model_manifest.py': hashlib.sha256(script.read_bytes()).hexdigest()}
+
+
+@pytest.mark.parametrize('flag', ['--assume-unchanged', '--skip-worktree'])
+def test_piper_product_hidden_source_drift(checkout, flag):
+    product, script, name, _ = checkout
+    git(product, 'update-index', flag, name)
+    script.write_bytes(b'VALUE = 2\n')
+    assert git(product, 'diff', '--exit-code', 'HEAD', '--', 'src') == b''
+    with pytest.raises(AssertionError, match='Source bytes differ'):
+        piper_receipt(checkout)
+
+
+def test_piper_product_wrong_import_origin(checkout):
+    product, script, _, _ = checkout
+    other = product / 'shadow.py'
+    other.write_bytes(script.read_bytes())
+    with pytest.raises(AssertionError, match='Wrong module'):
+        piper_receipt(checkout, file=other)
+
+
+def test_piper_product_changed_head_even_with_same_modules(checkout):
+    product, _, _, _ = checkout
+    assert piper_receipt(checkout)
+    git(product, 'commit', '--allow-empty', '-qm', 'Unrelated revision')
+    with pytest.raises(AssertionError, match='Wrong product checkout'):
+        piper_receipt(checkout)
+
+
+def test_piper_product_late_change(checkout):
+    _, script, _, _ = checkout
+    assert piper_receipt(checkout)
+    script.write_bytes(b'VALUE = 9\n')
+    with pytest.raises(AssertionError, match='Source bytes differ'):
+        piper_receipt(checkout)
+
+
+def test_piper_product_crlf_raw_fingerprint(checkout):
+    _, script, _, _ = checkout
+    before = piper_receipt(checkout)
+    script.write_bytes(b'VALUE = 1\r\n')
+    after = piper_receipt(checkout)
+    assert after == {'audio/model_manifest.py': hashlib.sha256(script.read_bytes()).hexdigest()}
+    assert before != after
