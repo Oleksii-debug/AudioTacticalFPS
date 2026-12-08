@@ -1180,3 +1180,117 @@ def test_generated_standard_setup_registration_matches_strict_update_health(tmp_
     native.snapshot = lambda selected: dict(values=values, shortcuts=shortcuts)
     assert native.health(root, SimpleNamespace(version=prepared['application_version'])) is (changed is None)
     assert native.health_failure == (None if changed is None else 'registration-' + changed)
+
+# CLI output is a public boundary; synthetic operation failures must not reveal
+# a private path, command, exception note, or a traceback.
+_CLI_SECRET = r'C:\Users\Synthetic\Private\voice.wav'
+
+
+class _CLIHostile(RuntimeError):
+    def __str__(self):
+        raise AssertionError('Exception text must not be evaluated')
+
+
+def _invoke_setup_cli(monkeypatch, callback, argv=None):
+    """Call the actual public helper with its current explicit argv contract."""
+    calls = []
+
+    def invoke(arguments):
+        calls.append(arguments)
+        return callback()
+
+    monkeypatch.setattr(service, 'main', invoke)
+    try:
+        return service._cli(argv)
+    finally:
+        assert len(calls) == 1 and calls[0] is argv
+
+
+def test_setup_cli_passes_explicit_argument_vector(monkeypatch, capsys):
+    argv = ['check', '--root', _CLI_SECRET]
+
+    def succeed():
+        print('{"status":"PASS"}')
+        return 0
+
+    assert _invoke_setup_cli(monkeypatch, succeed, argv) == 0
+    captured = capsys.readouterr()
+    assert captured.out == '{"status":"PASS"}\n'
+    assert captured.err == ''
+
+
+@pytest.mark.parametrize('error, message', [
+    (ValueError(_CLI_SECRET), 'Setup input or integrity check failed.'),
+    (PermissionError(13, 'denied', _CLI_SECRET), 'Access denied.'),
+    (FileExistsError(17, 'exists', _CLI_SECRET), 'Destination already exists.'),
+    (FileNotFoundError(2, 'missing', _CLI_SECRET), 'Required file not found.'),
+    (OSError(5, 'failed', _CLI_SECRET), 'File or system operation failed.'),
+    (TimeoutError(_CLI_SECRET), 'Operation timed out.'),
+    (subprocess.TimeoutExpired([_CLI_SECRET], 1, stderr=_CLI_SECRET), 'Operation timed out.'),
+    (subprocess.CalledProcessError(1, [_CLI_SECRET], stderr=_CLI_SECRET), 'Setup subprocess failed.'),
+    (RuntimeError(_CLI_SECRET), 'Setup operation failed.'),
+    (KeyError(_CLI_SECRET), 'Setup operation failed.'),
+    (_CLIHostile(_CLI_SECRET), 'Setup operation failed.'),
+], ids=['value', 'permission', 'exists', 'missing', 'os', 'timeout',
+        'subprocess-timeout', 'subprocess', 'runtime', 'unknown', 'hostile-text'])
+def test_operation_failure_emits_only_fixed_diagnostic(monkeypatch, capsys, error, message):
+    error.add_note(_CLI_SECRET)
+
+    def fail():
+        raise error
+
+    assert _invoke_setup_cli(monkeypatch, fail) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ''
+    assert captured.err == 'Resonance setup: ' + message + '\n'
+
+    # Preserve actionable fixed recovery advice, but never a near match with
+    # additional private content or a str subclass with custom rendering.
+    public = {
+        ValueError: 'The maintenance tools changed. Use the original verified setup.',
+        RuntimeError: 'Close Resonance and its running jobs before repairing or uninstalling.',
+    }.get(type(error))
+    if public is not None:
+        class RenderPrivate(str):
+            def __str__(self):
+                return _CLI_SECRET
+
+        for value, expected in ((public, public), (public + ' ' + _CLI_SECRET, message),
+                                (RenderPrivate(public), message)):
+            def reject():
+                raise type(error)(value)
+
+            assert _invoke_setup_cli(monkeypatch, reject) == 1
+            captured = capsys.readouterr()
+            assert (captured.out, captured.err) == ('', 'Resonance setup: ' + expected + '\n')
+
+
+def test_success_keeps_stdout_and_exit_code(monkeypatch, capsys):
+    def succeed():
+        print('{"status":"PASS"}')
+        return 0
+
+    assert _invoke_setup_cli(monkeypatch, succeed) == 0
+    captured = capsys.readouterr()
+    assert captured.out == '{"status":"PASS"}\n'
+    assert captured.err == ''
+
+
+@pytest.mark.parametrize('error', [SystemExit(2), KeyboardInterrupt(_CLI_SECRET)],
+                         ids=['parser-exit', 'interrupt'])
+def test_control_flow_is_not_swallowed(monkeypatch, capsys, error):
+    def stop():
+        raise error
+
+    if isinstance(error, SystemExit):
+        with pytest.raises(SystemExit) as raised:
+            _invoke_setup_cli(monkeypatch, stop)
+        assert raised.value is error
+        expected = ''
+    else:
+        # The accepted standalone CLI maps interruption to 130 with fixed
+        # public advice instead of leaking an exception and traceback.
+        assert _invoke_setup_cli(monkeypatch, stop) == 130
+        expected = 'Resonance setup: Operation interrupted.\n'
+    captured = capsys.readouterr()
+    assert (captured.out, captured.err) == ('', expected)

@@ -24,11 +24,18 @@ from carr_library.security._files import TrustError, directory, file_info, json_
 
 
 def _endpoint(value):
+    # The worker transmits only ASCII URL spellings. International hostnames
+    # must be configured using their explicit DNS A-label (Punycode).
     if (type(value) is not str or not 1 <= len(value) <= 2048
-            or any(ord(c) < 33 or ord(c) == 127 or c in '\\%?#' for c in value)):
+            or any(ord(c) < 33 or ord(c) > 126 or c in '\\%?#' for c in value)):
         raise TrustError('Invalid configured HTTPS repository.')
     try:
         parsed = urlsplit(value)
+        # urlsplit is not an authority validator: empty ports and bracketed
+        # IPvFuture spellings can parse as ordinary DNS names. Require the
+        # supported DNS/IPv4 authority spelling before using parsed fields.
+        if not re.fullmatch(r'[A-Za-z0-9.-]+(?::[0-9]+)?', parsed.netloc):
+            raise ValueError()
         host = parsed.hostname
         port = 443 if parsed.port is None else parsed.port
         if (parsed.scheme != 'https' or not host or parsed.username is not None
@@ -57,6 +64,20 @@ def _directories(path):
 
 def _file_identity(info):
     return [info.st_dev, info.st_ino, info.st_nlink]
+
+
+def _tls_context(ca):
+    """Use verified TLS without honoring the ambient session-key-log setting."""
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    # Preserve the stricter create_default_context policy on Python 3.13+.
+    if sys.version_info >= (3, 13):
+        context.verify_flags |= ssl.VERIFY_X509_PARTIAL_CHAIN | ssl.VERIFY_X509_STRICT
+    if ca is None:
+        context.load_default_certs(ssl.Purpose.SERVER_AUTH)
+    else:
+        context.load_verify_locations(cadata=ca)
+    context.set_alpn_protocols(['http/1.1'])
+    return context
 
 
 def transfer(request):
@@ -116,8 +137,7 @@ def transfer(request):
     ca = request['ca_pem']
     if ca is not None and (type(ca) is not str or not 1 <= len(ca) <= 16384):
         raise TrustError('Invalid explicitly configured TLS trust.')
-    context = ssl.create_default_context(cadata=ca)
-    context.set_alpn_protocols(['http/1.1'])
+    context = _tls_context(ca)
     connection = http.client.HTTPSConnection(host, port, timeout=min(10, timeout), context=context)
     response = None
     try:
@@ -180,8 +200,13 @@ def transfer(request):
         connection.close()
 
 
+class _PrivateArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, 'Invalid update transfer arguments. Use --help for the supported options.\n')
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = _PrivateArgumentParser(prog='resonance-update-transfer', description=__doc__)
     parser.add_argument('--request', required=True, type=Path)
     parser.add_argument('--sha256', required=True)
     args = parser.parse_args(argv)
