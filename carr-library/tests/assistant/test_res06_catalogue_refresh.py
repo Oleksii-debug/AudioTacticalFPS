@@ -4,13 +4,12 @@ The engines are controlled local adapters. No synthesis, native UI or model
 inference is asserted by these tests.
 """
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
 from carr_library import runtime_settings
 from carr_library.assistant import production as p
-from carr_library.audio.engines import VoiceRegistry
+from carr_library.audio.engines import Voice, VoiceRegistry
 
 
 MIB = 1024 ** 2
@@ -18,7 +17,7 @@ VOICE = 'fixture:voice'
 
 
 def voice(identity=VOICE, languages=('uk', 'en'), available=True):
-    return SimpleNamespace(id=identity, languages=languages, available=available)
+    return Voice(identity, 'Fixture voice', languages, 'fixture', available=available)
 
 
 class Catalogue:
