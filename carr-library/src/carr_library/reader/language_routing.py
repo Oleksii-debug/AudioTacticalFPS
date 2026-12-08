@@ -169,7 +169,11 @@ def mixed_language_prefix(text):
     groups = []
     start = 0
     for end in (*cuts, len(text)):
-        letters = [char for char in text[start:end] if char.isalpha()]
+        # U+02BC is a normal Ukrainian apostrophe, despite Unicode's Lm
+        # category. Treat it like ASCII/right-curly apostrophes for script
+        # geometry only; never strip it from the original classifier input.
+        letters = [char for char in text[start:end]
+                   if char.isalpha() and char != '\u02bc']
         scripts = set()
         for char in letters:
             name = unicodedata.name(char, '')
