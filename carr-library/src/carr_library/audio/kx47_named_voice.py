@@ -250,12 +250,23 @@ class NamedOpenVoiceEngine:
         if actual != manifest.settings['runtime']:
             raise EngineUnavailable('The OpenVoice model changed. Prepare and review a new voice profile revision.')
 
+    def _current_registration(self, manifest):
+        """Check the current local authority without reopening large model weights."""
+        try:
+            profile = self.store.snapshot().profile(self.profile_id)
+        except ValueError as exc:
+            raise EngineUnavailable('The local voice registration changed during use.') from exc
+        if (not profile.enabled or profile.engine != ENGINE
+                or profile.manifest_sha256 != manifest.manifest_sha256):
+            raise EngineUnavailable('The local voice registration changed during use.')
+        return profile
+
     def voices(self, *, cancelled=lambda: False):
         manifest, toolkit, carriers, _ = self._selected(self.voice_id, cancelled)
         controls = set.intersection(*(set(self._verified_carrier(row, locale, cancelled).controls)
                                       for locale, row in carriers.items()))
         self._verify_runtime(manifest, toolkit, cancelled)
-        profile = self.store.snapshot().profile(self.profile_id)
+        profile = self._current_registration(manifest)
         return (Voice(self.voice_id, profile.name, tuple(carriers), self.id, controls=tuple(sorted(controls)),
                       license=manifest.license, revision=manifest.revision),)
 
@@ -264,6 +275,7 @@ class NamedOpenVoiceEngine:
         for locale, row in carriers.items():
             self._verified_carrier(row, locale, cancelled)
         self._verify_runtime(manifest, toolkit, cancelled)
+        self._current_registration(manifest)
         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
                 'adapter': 'kx47-registered-voice-5'}
 
@@ -322,7 +334,15 @@ class NamedOpenVoiceEngine:
             _cancelled(cancelled)
             if not os.path.samestat(parent, checked_directory(output.parent).stat()):
                 raise ValueError('The selected voice output directory changed during synthesis.')
-            publish_noreplace(ready, output, cancelled=lambda: _cancelled(cancelled),
+            def publication_cancelled():
+                # Stop callbacks can also disable or replace the registered
+                # voice after the last full runtime review. Recheck the
+                # registration after each callback, including at commit.
+                _cancelled(cancelled)
+                self._current_registration(manifest)
+                return False
+
+            publish_noreplace(ready, output, cancelled=publication_cancelled,
                               expected_stage_identity=output_identity,
                               expected_parent_identity=(parent.st_dev, parent.st_ino))
         return output
