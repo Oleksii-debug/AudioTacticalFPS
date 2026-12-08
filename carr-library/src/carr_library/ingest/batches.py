@@ -162,7 +162,8 @@ class ImportBatchStore:
                         or result.get('edition') != row['edition_id']
                         or ('workspace' in result and result['workspace'] != record['workspace'])
                         or ('asset' in result and result['asset'] != manifest['sha256'])
-                        or ('id' in result and not _text(result['id'], 200, empty=False))):
+                        or ('id' in result and not _text(result['id'], 200, empty=False))
+                        or ('request_id' in result and result['request_id'] != row['request_id'])):
                     raise ValueError('Completed import batch result differs from its row identity.')
         counts = dict.fromkeys(STATES, 0)
         counts.update(Counter(row['state'] for row in record['rows']))
@@ -426,6 +427,29 @@ class ImportBatchStore:
             raise ValueError('Import batch belongs to another library.')
         return self._reconcile(record)
 
+    def _check_completed_publications(self, record, rows=None):
+        """Check explicit revision claims against one authorized catalog snapshot.
+
+        Old minimal journal results have no revision claim to check. Historical
+        revisions remain valid even after the active revision changes. A
+        publication receipt, when present, must also belong to this request.
+        """
+        claimed = [row for row in (record['rows'] if rows is None else rows)
+                   if row['state'] == 'complete' and 'id' in row['result']]
+        if not claimed:
+            return
+        with self.app.read(record['workspace']) as db:
+            for row in claimed:
+                found = db.execute(
+                    'SELECT r.workspace,r.edition,r.asset,p.request_id FROM revision r '
+                    'JOIN sealed s ON s.revision=r.id '
+                    'LEFT JOIN import_publication p ON p.revision=r.id WHERE r.id=?',
+                    (row['result']['id'],)).fetchone()
+                expected = (record['workspace'], row['edition_id'], row['manifest']['sha256'])
+                if (found is None or tuple(found[:3]) != expected
+                        or (found[3] is not None and found[3] != row['request_id'])):
+                    raise ValueError('Completed import batch result differs from its sealed publication.')
+
     def _reconcile(self, record):
         """Refresh completed external resumes without guessing about live jobs.
 
@@ -462,6 +486,7 @@ class ImportBatchStore:
         if changed:
             self._refresh(record, paused=record['state'] == 'paused')
             self._validate(record, record['batch_id'])
+        self._check_completed_publications(record)
         return record
 
     def list(self, workspace):
@@ -572,6 +597,7 @@ class ImportBatchStore:
                     continue
                 if request.get('state') == 'complete' and isinstance(request.get('result'), dict):
                     self._result(row, request['result'])
+                    self._check_completed_publications(record, (row,))
                     save(record)
                     continue
                 if stop():
@@ -582,6 +608,7 @@ class ImportBatchStore:
                     result = self.app.resume_import(workspace, row['request_id'],
                                                      cancelled=stop, timeout=timeout)
                     self._result(row, result)
+                    self._check_completed_publications(record, (row,))
                     if result.get('state') == 'cancelled':
                         stopped = True
                 except (ValueError, OSError, sqlite3.Error, RuntimeError) as exc:
