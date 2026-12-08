@@ -299,3 +299,106 @@ def test_res12_asr_supervisor_commit_process_death(
     assert not manifest.exists() and not media_job.exists()
     again = tmp_path / 'rebackup-crash'
     verify_backup(again, create_backup(LibraryApp(target), again))
+
+
+_ARCHIVAL_RECORDS = (
+    'job_config.json', 'job_status.json', 'execution.json',
+    'settings_live.json', 'logs/completion-v1.json',
+)
+
+
+@pytest.mark.parametrize('name', _ARCHIVAL_RECORDS)
+@pytest.mark.parametrize('boundary', ['before', 'after'])
+def test_res12_asr_archival_controlled_failure_restores_live_records(
+        tmp_path, monkeypatch, name, boundary):
+    import errno
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    asr = service.TranscriptionService(library)
+    job = tmp_path / 'archive test'
+    (job / 'logs').mkdir(parents=True)
+    for record in _ARCHIVAL_RECORDS:
+        atomic_json(job / record, {'synthetic_record': record})
+    before = {record: digest(job / record) for record in _ARCHIVAL_RECORDS}
+    move = service.publish_noreplace
+
+    def fault(source, destination, **kwargs):
+        if source == job / name:
+            if boundary == 'after':
+                move(source, destination, **kwargs)
+            raise OSError(errno.ENOSPC, 'synthetic ASR archival publication error')
+        return move(source, destination, **kwargs)
+
+    monkeypatch.setattr(service, 'publish_noreplace', fault)
+    with pytest.raises(OSError) as exc:
+        asr._archive_execution(job)
+    assert exc.value.errno == errno.ENOSPC
+    assert {record: digest(job / record) for record in _ARCHIVAL_RECORDS} == before
+    assert not list((job / 'history').iterdir())
+
+
+def test_res12_asr_archival_does_not_replace_conflicting_live_record(tmp_path, monkeypatch):
+    import errno
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    asr = service.TranscriptionService(library)
+    job = tmp_path / 'archive conflict'
+    (job / 'logs').mkdir(parents=True)
+    for record in _ARCHIVAL_RECORDS:
+        atomic_json(job / record, {'synthetic_record': record})
+    before = {record: digest(job / record) for record in _ARCHIVAL_RECORDS}
+    move = service.publish_noreplace
+
+    def fault(source, destination, **kwargs):
+        move(source, destination, **kwargs)
+        if source == job / 'job_status.json':
+            atomic_json(source, {'new': 'competing live record'})
+            raise OSError(errno.ENOSPC, 'synthetic ASR archival publication error')
+
+    monkeypatch.setattr(service, 'publish_noreplace', fault)
+    with pytest.raises(OSError) as exc:
+        asr._archive_execution(job)
+    assert exc.value.errno == errno.ENOSPC
+    assert service._read_json_snapshot(job / 'job_status.json')[0] == {'new': 'competing live record'}
+    history = list((job / 'history').iterdir())
+    assert len(history) == 1
+    assert digest(history[0] / 'job_status.json') == before['job_status.json']
+    assert {record: digest(job / record) for record in _ARCHIVAL_RECORDS
+            if record != 'job_status.json'} == {record: value for record, value in before.items()
+                                               if record != 'job_status.json'}
+    assert any('rollback also failed' in note for note in exc.value.__notes__)
+
+
+@pytest.mark.parametrize('boundary', ['before', 'after'])
+def test_res12_asr_failed_restart_archival_preserves_accepted_transcript(
+        prepared_environment, real_protocol_child, tmp_path, monkeypatch, boundary):
+    import errno
+
+    app, asr, identity, manifest, media_job, _ = prepared_batch(
+        prepared_environment, tmp_path)
+    shutil.rmtree(media_job)
+    asr.run(identity, manifest, timeout=15)
+    accepted = asr.completed(identity)
+    job = asr._job(identity)
+    before = {record: digest(job / record) for record in _ARCHIVAL_RECORDS
+              if (job / record).is_file()}
+    move = service.publish_noreplace
+
+    def fault(source, destination, **kwargs):
+        if source == job / 'execution.json':
+            if boundary == 'after':
+                move(source, destination, **kwargs)
+            raise OSError(errno.ENOSPC, 'synthetic ASR archival publication error')
+        return move(source, destination, **kwargs)
+
+    monkeypatch.setattr(service, 'publish_noreplace', fault)
+    with pytest.raises(OSError) as exc:
+        asr.run(identity, manifest, timeout=15)
+    assert exc.value.errno == errno.ENOSPC
+    assert {record: digest(job / record) for record in before} == before
+    assert asr.completed(identity)['run_id'] == accepted['run_id']
+    assert asr.completed(identity)['outputs'] == accepted['outputs']
+    archive = tmp_path / 'archive-failure-backup'
+    verify_backup(archive, create_backup(app, archive))
