@@ -43,6 +43,60 @@ def test_invalid_unused_json_metadata_is_not_admitted(bad, operation):
         qwen.response(raw, **kwargs)
 
 
+def _depth_extension(depth, kind):
+    if kind == 'array':
+        return b'[' * depth + b'0' + b']' * depth
+    if kind == 'object':
+        return b'{"x":' * depth + b'0' + b'}' * depth
+    prefix = [b'[' if index % 2 else b'{"x":' for index in range(depth)]
+    suffix = [b']' if index % 2 else b'}' for index in range(depth)]
+    return b''.join(prefix) + b'0' + b''.join(reversed(suffix))
+
+
+def _depth_fixture(operation):
+    if operation == 'languages':
+        value = discovery()
+        value['data'][0]['meta']['extension'] = 'BAD_MARKER'
+        return value, {'operation': operation}, 4, {'languages': qwen.languages()}
+    source, target = ('en', 'uk') if operation == 'en-uk' else ('uk', 'en')
+    original, translated = ('Keep QX-17.', 'Збережіть QX-17.') if source == 'en' else (
+        'Збережіть QX-17.', 'Keep QX-17.')
+    value = completion(source, target, original, translated)
+    value['generation_settings']['extension'] = 'BAD_MARKER'
+    return value, {'operation': 'text', 'text': original, 'source': source, 'target': target}, 2, {
+        'text': translated, 'detected_source': None}
+
+
+@pytest.mark.parametrize('operation', ['languages', 'en-uk', 'uk-en'])
+@pytest.mark.parametrize('kind', ['array', 'object', 'mixed'])
+@pytest.mark.parametrize('over', [1, 2, 2000])
+def test_deep_valid_json_extension_refused_before_admission(operation, kind, over):
+    value, kwargs, parent_depth, _ = _depth_fixture(operation)
+    raw = encoded(value).replace(b'"BAD_MARKER"',
+        _depth_extension(64 - parent_depth + over, kind))
+    with pytest.raises(ValueError, match='JSON nesting allowance'):
+        qwen.response(raw, **kwargs)
+
+
+@pytest.mark.parametrize('operation', ['languages', 'en-uk', 'uk-en'])
+@pytest.mark.parametrize('kind', ['array', 'object', 'mixed'])
+@pytest.mark.parametrize('under', [0, 1])
+def test_json_depth_boundary_preserves_valid_extensions(operation, kind, under):
+    value, kwargs, parent_depth, expected = _depth_fixture(operation)
+    raw = encoded(value).replace(b'"BAD_MARKER"',
+        _depth_extension(64 - parent_depth - under, kind))
+    assert qwen.response(raw, **kwargs) == expected
+
+
+@pytest.mark.parametrize('operation', ['languages', 'en-uk', 'uk-en'])
+@pytest.mark.parametrize('literal', ['[' * 2000, '}' * 2000, '{[\\"' * 200,
+    '\\' * 100 + '[' * 200, 'Ґ🙂[]{}', '"' + '[' * 100, '\\u005b' * 100])
+def test_json_quoted_brackets_do_not_count_toward_depth(operation, literal):
+    value, kwargs, _, expected = _depth_fixture(operation)
+    raw = encoded(value).replace(b'"BAD_MARKER"', encoded(literal))
+    assert qwen.response(raw, **kwargs) == expected
+
+
 @pytest.mark.parametrize('vocab_type', [b'2.0', b'2e0'])
 def test_tokenizer_enum_must_be_an_integer(vocab_type):
     value = discovery()
