@@ -133,6 +133,9 @@ jobs:
             tests/assistant/test_res06_checkpoint_admission.py \
             tests/assistant/test_res06_plan_admission.py \
             tests/assistant/test_res06_review_cancellation.py \
+            tests/assistant/test_res06_render_dispatch_cancel.py \
+            tests/assistant/test_res06_guided_admission.py \
+            tests/assistant/test_res06_saved_job_review.py \
             tests/assistant/test_res06_audio_production_boundary.py \
             tests/test_res06_studio_defaults.py \
             tests/assistant/test_execution_deadline.py \
@@ -223,6 +226,7 @@ jobs:
           set -euo pipefail
           python -B scripts/ci_check.py --allow-loopback \
             tests/assistant/test_res06_durable_review_handoff.py \
+            tests/assistant/test_res06_real_loopback_review.py \
             2>&1 | tee res06-source-results/loopback.txt
       - name: Qualify real mixed publication and bounded continuation
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && startsWith(github.ref_name, 'resonance/res06-source-qualification-library-pages-') }}
