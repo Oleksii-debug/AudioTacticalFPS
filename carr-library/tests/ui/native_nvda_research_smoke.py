@@ -821,8 +821,13 @@ def main():
                 user32.GetWindowThreadProcessId.restype = ctypes.c_ulong
                 user32.GetWindowTextW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
                 user32.GetWindowTextW.restype = ctypes.c_int
-                user32.GetDlgItem.argtypes = [ctypes.c_void_p, ctypes.c_int]
-                user32.GetDlgItem.restype = ctypes.c_void_p
+                user32.GetDlgCtrlID.argtypes = [ctypes.c_void_p]
+                user32.GetDlgCtrlID.restype = ctypes.c_int
+                user32.GetClassNameW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
+                user32.GetClassNameW.restype = ctypes.c_int
+                enum_child_callback = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_ssize_t)
+                user32.EnumChildWindows.argtypes = [ctypes.c_void_p, enum_child_callback, ctypes.c_ssize_t]
+                user32.EnumChildWindows.restype = ctypes.c_int
                 user32.GetFocus.restype = ctypes.c_void_p
                 user32.IsWindow.argtypes = [ctypes.c_void_p]
                 user32.IsWindowVisible.argtypes = [ctypes.c_void_p]
@@ -860,9 +865,30 @@ def main():
                     state["director_native_prompt"] = handle
                     yield from speech(stage + "_question", [label("unsaved_question")],
                                       "Studio save question " + choice)
-                    target = user32.GetDlgItem(handle, {"cancel": 2, "save": 6, "discard": 7}[choice])
-                    check("owned native choice exists " + choice, target and
-                          user32.IsWindowVisible(target) and user32.IsWindowEnabled(target))
+                    # wx may implement MessageDialog with nested/native children
+                    # and toolkit IDs instead of the standard Win32 direct IDs.
+                    # Enumerate only descendants of the verified owned HWND.
+                    # Resolve a unique enabled visible button by semantic ID,
+                    # never by its position, and retain the actual caption.
+                    native_ids = {"cancel": 2, "save": 6, "discard": 7}
+                    toolkit_ids = {"cancel": wx.ID_CANCEL, "save": wx.ID_YES, "discard": wx.ID_NO}
+                    children = []
+
+                    @enum_child_callback
+                    def collect(child, _):
+                        class_buffer = ctypes.create_unicode_buffer(256)
+                        user32.GetClassNameW(child, class_buffer, len(class_buffer))
+                        if class_buffer.value.casefold() == "button" and user32.IsWindowVisible(child):
+                            children.append((child, user32.GetDlgCtrlID(child), native_caption(child)))
+                        return 1
+
+                    user32.EnumChildWindows(handle, collect, 0)
+                    print("DIRECTOR: owned native buttons", [(cid, caption) for _, cid, caption in children], flush=True)
+                    matches = [child for child, cid, _ in children
+                               if cid in {native_ids[choice], toolkit_ids[choice]}
+                               and user32.IsWindowEnabled(child)]
+                    check("unique owned native choice exists " + choice, len(matches) == 1)
+                    target = matches[0]
                     button_label = native_caption(target).replace("&", "").strip()
                     check("native choice has a caption " + choice, bool(button_label))
 
