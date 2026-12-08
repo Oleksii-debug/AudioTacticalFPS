@@ -765,8 +765,19 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, can
                 # FFmpeg 7.1.5 writes non-syncsafe CHAP/CTOC sizes in ID3v2.4.
                 # Version 2.3 uses big-endian sizes and preserves long Unicode chapters.
                 args += ['-id3v2_version', '3']
-            if gain_db:
-                args += ['-af', f'volume={gain_db:.8f}dB']
+            filters = [f'volume={gain_db:.8f}dB'] if gain_db else []
+            if format == 'opus' and info.rate != 48000 and 0 < info.frames < 128:
+                # The default native resampler can drain no frames at all for
+                # tiny input, leaving an Ogg header without an audio packet.
+                # Feed a bounded zero tail to drain it, then trim the padding
+                # at the exact ceil of the source timeline in 48 kHz frames.
+                # The original PCM is never changed; normal-length exports
+                # and already-48-kHz inputs retain their original route.
+                frames = (info.frames * 48000 + info.rate - 1) // info.rate
+                filters.extend(('apad=pad_len=128', 'aresample=48000',
+                                f'atrim=end_sample={frames}'))
+            if filters:
+                args += ['-af', ','.join(filters)]
             if format in ('mp3', 'm4a', 'm4b', 'aac', 'wma'):
                 args += ['-b:a', '192k']
             if format in ('m4a', 'm4b') and info.rate in SAMPLE_RATES:
