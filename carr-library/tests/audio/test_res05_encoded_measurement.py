@@ -185,3 +185,71 @@ def test_retained_receipt_binds_format_checksum_and_measurement(tmp_path, monkey
         assert not encoded_measurement_matches(report, target.name, bad_files)
     assert not encoded_measurement_matches(None, target.name, files)
     assert not encoded_measurement_matches(report, 'master.wav', files)
+
+
+@pytest.mark.parametrize('rate', [24000, 48000])
+@pytest.mark.parametrize('frames', [1, 8])
+@pytest.mark.parametrize('format', ['flac', 'aiff', 'opus'])
+def test_tiny_decoded_peak_drain(tmp_path, binary, rate, frames, format):
+    import subprocess
+    from carr_library.audio.export_measurement import encoded_measurement_matches
+    from carr_library.audio.loudness_measurement import parse_loudnorm_input
+    from carr_library.audio.peak_guard import encode_peak_guard, peak_guard_matches
+    source = tmp_path / 'master.wav'
+    values = array('h', (v for i in range(frames) for v in
+        ((24000, 24000, -24000, -24000)[i % 4], -(24000, 24000, -24000, -24000)[i % 4])))
+    if sys.byteorder != 'little':
+        values.byteswap()
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((2, 2, rate, 0, 'NONE', ''))
+        stream.writeframes(values.tobytes())
+    original = source.read_bytes()
+    target = tmp_path / ('master.' + format)
+    audio.transcode(source, target, ffmpeg=binary, format=format)
+    encoded = target.read_bytes()
+    def direct(prefix):
+        log = subprocess.run([str(binary), '-hide_banner', '-nostdin', '-nostats',
+            '-i', str(target), '-map', '0:a:0', '-af',
+            prefix + 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json',
+            '-f', 'null', '-'], capture_output=True, check=True, timeout=30)
+        return parse_loudnorm_input(log.stderr.decode('utf-8', errors='replace'))
+    before = direct('')
+    expected = before['true_peak_dbfs']
+    if expected is None:
+        expected = direct('apad=whole_dur=1,')['true_peak_dbfs']
+    report = measure_encoded_output(target, format=format, ffmpeg=binary)
+    assert report['true_peak_dbfs'] == expected
+    assert report['integrated_lufs'] == before['integrated_lufs']
+    assert report['loudness_range_lu'] == before['loudness_range_lu']
+    assert target.read_bytes() == encoded and source.read_bytes() == original
+    assert encoded_measurement_matches(report, target.name,
+        [{'name': target.name, 'sha256': hashlib.sha256(encoded).hexdigest()}])
+    if format in ('flac', 'aiff'):
+        assert expected is not None
+        if frames == 8:
+            assert expected > 0
+    target.unlink()
+    final, decision = encode_peak_guard(source, target, ffmpeg=binary, format=format)
+    assert peak_guard_matches(decision, final)
+    assert source.read_bytes() == original
+    if expected is not None and expected > 0:
+        if format == 'opus':
+            assert decision['status'] == 'corrected' and final['true_peak_dbfs'] <= 0
+        else:
+            assert decision['status'] == 'over_full_scale' and decision['gain_db'] == 0
+    print('TINY_DECODED', rate, frames, format, before['true_peak_dbfs'], expected, decision)
+
+
+@pytest.mark.parametrize('stop_at', [1, 2])
+def test_decoded_peak_drain_cancelled(tmp_path, monkeypatch, stop_at):
+    target = tmp_path / 'master.flac'
+    target.write_bytes(b'fixture')
+    calls = []
+    def run(*a, **k):
+        calls.append(a)
+        return '{"input_i":"-inf","input_tp":"-inf","input_lra":"0.0"}'
+    monkeypatch.setattr(audio, 'run_ffmpeg', run)
+    with pytest.raises(RenderCancelled):
+        measure_encoded_output(target, format='flac', ffmpeg=None,
+                               cancelled=lambda: len(calls) >= stop_at)
+    assert len(calls) == stop_at and target.read_bytes() == b'fixture'
