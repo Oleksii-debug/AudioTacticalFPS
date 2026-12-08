@@ -111,3 +111,51 @@ def test_text_inventory_preserves_valid_stress_and_plain_words(source, expected,
         actual = worker.prepare_ukrainian_piper_request(
             source, config, cli='python-module' if route == 'parent-module' else 'standalone')
     assert actual == expected
+
+
+
+@pytest.mark.parametrize('source,expected', [
+    ('за\u0341мок', 'за́мок'), ('замо\u0341к', 'замо́к'),
+    ('і\u0308\u0341жа', 'ї́жа'), ('п’Я\u0341ть', 'п’Я́ть'),
+    ('Cafe\u0341, за\u0341мок', 'Cafe\u0341, за́мок'),
+    ('[[за\u0341мок]] за\u0341мок', '[[за\u0341мок]] за́мок'),
+    ('Cafe\u0341Україна', 'Cafe\u0341Україна'),
+    ('Cafe\u0341', 'Cafe\u0341'),
+])
+def test_espeak_canonical_acute_alias_parent(source, expected):
+    assert worker.prepare_ukrainian_piper_request(source, {}, cli='python-module') == expected
+
+
+@pytest.mark.parametrize('source,expected', [
+    ('за\u0341мок', '[[zˈamok]]'), ('замо\u0341к', '[[zamˈok]]'),
+    ('Cafe\u0341, за\u0341мок', 'Cafe\u0341, [[zˈamok]]'),
+    ('[[за\u0341мок]] за\u0341мок', '[[за\u0341мок]] [[zˈamok]]'),
+])
+def test_espeak_canonical_acute_alias_worker(source, expected):
+    calls = []
+    def phonemize(locale, word):
+        calls.append((locale, word))
+        return [list('zamok')]
+    assert worker.prepare_ukrainian_stress(source, {}, phonemize) == expected
+    assert calls == [('uk', 'замок')]
+
+
+@pytest.mark.parametrize('word', [
+    '\u0341замок', 'з\u0341амок', 'за\u0341\u0341мок', 'за́\u0341мок',
+    'п’\u0341ять', 'Xза\u0341мок', 'за\u0341мок2', 'за\u0323\u0341',
+    'за\u0341\u0323', 'за\u0323\u0341мок',
+])
+@pytest.mark.parametrize('route', ['parent', 'worker'])
+def test_espeak_reject_malformed_acute_alias(word, route):
+    def no_phonemizer(*args):
+        pytest.fail('Malformed alias reached phonemizer')
+    with pytest.raises(ValueError):
+        if route == 'parent':
+            worker.prepare_ukrainian_piper_request(word, {}, cli='python-module')
+        else:
+            worker.prepare_ukrainian_stress(word, {}, no_phonemizer)
+
+
+def test_standalone_espeak_refuses_alias_instead_of_silent_fallback():
+    with pytest.raises(ValueError, match='reviewed Python-module'):
+        worker.prepare_ukrainian_piper_request('за\u0341мок', {}, cli='standalone')
