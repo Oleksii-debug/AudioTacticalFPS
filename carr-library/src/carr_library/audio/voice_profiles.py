@@ -687,9 +687,9 @@ class ManagedVoiceEngine:
             with verified_reader(review.path, expected_identity=review.identity):
                 _cancel(cancelled)
                 yield profile, row, binding, installed, identity
-                if publish is not None and _identity(self.registry.cache_identity(
+                if _identity(self.registry.cache_identity(
                         binding['voice_id'], cancelled=cancelled)) != binding['engine_sha256']:
-                    raise EngineUnavailable('The installed voice changed during synthesis.')
+                    raise EngineUnavailable('The installed voice changed during use.')
             _cancel(cancelled)
             if (self.store.snapshot().sha256 != snapshot.sha256
                     or self.store._bindings().get(profile['id']) != binding):
