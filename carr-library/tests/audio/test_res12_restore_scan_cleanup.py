@@ -430,6 +430,7 @@ def test_exact_backup_namespace_is_bounded_and_preserves_primary(tmp_path, monke
             if failure == 'missing':
                 raise StopIteration
             if failure == 'duplicate' and len(seen) == 1:
+                seen.append(seen[0])
                 return SimpleNamespace(name=seen[0])
             entry = next(self.inner)
             seen.append(entry.name)
@@ -440,6 +441,12 @@ def test_exact_backup_namespace_is_bounded_and_preserves_primary(tmp_path, monke
             self.inner.close()
             if failure not in ('normal', 'empty'):
                 raise OSError(errno.EIO, 'synthetic close failure')
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.close()
 
     def scan(path):
         if Path(path) != root:
@@ -469,7 +476,7 @@ def test_exact_backup_namespace_is_bounded_and_preserves_primary(tmp_path, monke
                        for note in caught.value.__notes__)
     assert closed == ([] if failure == 'pre-cancel' else [True])
     if failure in ('read', 'cancel', 'foreign', 'duplicate'):
-        assert len(seen) == 1
+        assert len(seen) == (2 if failure == 'duplicate' else 1)
     assert expected == (set() if failure == 'empty' else {'Голос.txt', 'second.txt'})
     monkeypatch.undo()
     assert {p.name: p.read_bytes() for p in root.iterdir()} == before
