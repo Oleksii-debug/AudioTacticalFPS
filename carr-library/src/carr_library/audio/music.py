@@ -50,6 +50,35 @@ def _neural_worker_seed(seed):
     return seed % (2**31)
 
 
+def _acestep_outpaint_mode(options):
+    """Keep independent windows as the default; require an explicit reviewed profile."""
+    mode = options.get('continuation_mode', 'independent')
+    if mode not in ('independent', 'right-outpaint-v1'):
+        raise ModelManifestError('Unknown ACE-Step continuation mode.')
+    if mode == 'right-outpaint-v1':
+        seconds = options.get('chunk_seconds', 30)
+        if type(seconds) is not int or not 10 <= seconds <= 115:
+            raise ModelManifestError('ACE-Step outpainting requires integer chunk seconds from 10 to 115.')
+        return True
+    return False
+
+
+def _acestep_outpaint_end(new_frames):
+    """Plan a 5-second parent context plus complete 40 ms latent cells at 48 kHz."""
+    rate, cell, context = 48000, 1920, 240000
+    if type(new_frames) is not int or not 1 <= new_frames <= 115 * rate:
+        raise ValueError('ACE-Step outpainting requires 1 frame through 115 seconds.')
+    cells = max(250, (context + new_frames + cell - 1) // cell)
+    end = cells * cell / rate
+    # The reviewed upstream floors both PCM padding and latent-mask indices.
+    if int((end - 5) * rate) < cells * cell - context or int(end * rate // cell) < cells:
+        end = math.nextafter(end, math.inf)
+    if (int((end - 5) * rate) != cells * cell - context or
+            int(end * rate // cell) != cells or end > 120):
+        raise ValueError('ACE-Step outpainting geometry cannot be represented safely.')
+    return end
+
+
 def _direction_options(direction):
     if direction is None:
         return {}
@@ -365,7 +394,8 @@ print(json.dumps({'frames': samples.shape[1], 'sample_rate': model.sample_rate,
 
 
 @contextmanager
-def _musicgen_context(previous, directory, cancelled, *, expected_sha256=None):
+def _musicgen_context(previous, directory, cancelled, *, expected_sha256=None,
+                      max_parent_bytes=8 * 1024**2, require_full_context=False):
     """Give older isolated Python workers a bounded canonical PCM16 context."""
     if previous is None:
         yield None
@@ -385,7 +415,7 @@ def _musicgen_context(previous, directory, cancelled, *, expected_sha256=None):
             # Bind the actual context bytes to the accepted checkpoint hash.
             # A generated parent is at most 25 seconds of mono PCM16 at 96 kHz.
             # Copy and hash the same descriptor, then parse only the private copy.
-            if identity[2] > 8 * 1024**2:
+            if identity[2] > max_parent_bytes:
                 raise ValueError('MusicGen continuation checkpoint exceeds its byte budget.')
             snapshot = Path(temporary) / 'checkpoint.wav'
             digest = hashlib.sha256()
@@ -408,6 +438,8 @@ def _musicgen_context(previous, directory, cancelled, *, expected_sha256=None):
         info = wav_info(previous, expected_identity=identity)
         if info.channels != 1:
             raise ValueError('Expected mono PCM16 MusicGen continuation context.')
+        if require_full_context and (info.rate != 48000 or info.frames < 240000):
+            raise ValueError('ACE-Step continuation requires five seconds of accepted 48 kHz PCM.')
         frames = min(info.frames, info.rate * 5)
         remaining = frames * 2
         with verified_reader(previous, expected_identity=identity) as source:
@@ -883,6 +915,22 @@ def _music_profile(manifest, engine, cancelled=lambda: False):
         _acestep_configuration(manifest, name, cancelled)
         _acestep_checkpoint_code(manifest, name, cancelled)
         _number(options.get('chunk_seconds', 30), 10, 120, 'ACE-Step chunk seconds')
+        if _acestep_outpaint_mode(options):
+            # Bind the exact padding/mask implementations used by the geometry probe,
+            # independently of the caller-authored complete package inventory.
+            for relative, expected in {
+                'core/generation/handler/padding_utils.py': '7d95e4f2eb2593a8b3eecab4f52f7fb9b1ef925d',
+                'core/generation/handler/conditioning_masks.py': '7973c6a4285af2f072506d3673e0edff547d24ac',
+            }.items():
+                source = package / 'acestep' / relative
+                if cancelled():
+                    raise InterruptedError('ACE-Step outpainting preflight cancelled.')
+                if source.stat().st_size > 1024**2:
+                    raise ModelManifestError('ACE-Step outpainting source exceeds its reviewed size.')
+                data = source.read_bytes()
+                blob = hashlib.sha1(f'blob {len(data)}\0'.encode('ascii') + data).hexdigest()
+                if blob != expected:
+                    raise ModelManifestError('ACE-Step outpainting source differs from the reviewed revision.')
         threads = options.get('threads', 2)
         steps = options.get('inference_steps', 8 if name.endswith('turbo') else 32)
         if type(threads) is not int or not 1 <= threads <= 64 or type(steps) is not int or not 1 <= steps <= 100:
@@ -1369,7 +1417,7 @@ with contextlib.redirect_stdout(sys.stderr):
         bpm=round(job['tempo']), keyscale=job['keyscale'], timesignature=job.get('timesignature', '4'),
         duration=job['duration'], seed=job['seed'], inference_steps=job['inference_steps'],
         thinking=False, use_cot_metas=False, use_cot_caption=False, use_cot_language=False,
-        enable_normalization=False)
+        enable_normalization=False, **job.get('continuation', {}))
     # The reviewed upstream exposes wav32 explicitly; ordinary wav may use
     # an integer PCM backend and irreversibly quantize before source gain.
     config = GenerationConfig(batch_size=1, use_random_seed=False, seeds=[job['seed']], audio_format='wav32')
@@ -1406,8 +1454,13 @@ print(json.dumps(receipt))
 
 
 def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain,
-                         ffmpeg, manifest, cancelled, description='', direction=None):
+                         ffmpeg, manifest, cancelled, description='', direction=None,
+                         previous=None, previous_sha256=None):
     options = manifest.settings
+    if previous is not None and (not _acestep_outpaint_mode(options)
+                                or sample_rate != 48000 or not previous_sha256):
+        raise ValueError('ACE-Step continuation requires the reviewed mode and accepted parent hash at 48 kHz.')
+    skip_frames = 240000 if previous is not None else 0
     with tempfile.TemporaryDirectory(prefix='.ace-step-', dir=Path(path).parent) as temporary:
         stage = Path(temporary)
         raw = stage / 'selected.wav'
@@ -1436,11 +1489,24 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
             ACESTEP_DISABLE_TQDM='1', TORCH_HOME=str(stage / 'torch-cache'),
             TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage))
         check = lambda: _stage_budget(stage, cancelled)
-        result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],
-                      data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
-                      timeout=options.get('timeout_seconds', 3600), cancelled=check, env=environment, cwd=stage)
-        if check():
-            raise InterruptedError('Music generation cancelled before chunk validation.')
+        with _musicgen_context(previous, stage, cancelled, expected_sha256=previous_sha256,
+                               max_parent_bytes=16 * 1024**2, require_full_context=True) as context:
+            if context is not None:
+                end = _acestep_outpaint_end(frame_count)
+                request['duration'] = end
+                request['continuation'] = {
+                    'task_type': 'repaint', 'src_audio': str(context),
+                    'instruction': 'Repaint the mask area based on the given conditions:',
+                    'repainting_start': 5.0, 'repainting_end': end,
+                    'chunk_mask_mode': 'explicit', 'repaint_wav_crossfade_sec': 0.0,
+                }
+            if check():
+                raise InterruptedError('Music generation cancelled before worker launch.')
+            result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],
+                          data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
+                          timeout=options.get('timeout_seconds', 3600), cancelled=check, env=environment, cwd=stage)
+            if check():
+                raise InterruptedError('Music generation cancelled before chunk validation.')
         # A worker receipt is a small, unambiguous JSON object, not a log.
         from .model_manifest import _unique_object
         error = 'ACE-Step worker receipt does not match its actual PCM output.'
@@ -1468,12 +1534,16 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
                 raise ValueError(error)
             # Short scene tails still request the upstream ten-second minimum.
             # Apply the same 50 ms tolerance as the shared conversion boundary.
-            if info.seconds + .05 < request['duration']:
+            if skip_frames:
+                if info.rate != 48000 or info.frames < round(request['duration'] * 48000):
+                    raise ValueError('ACE-Step outpainting returned incomplete 48 kHz context/window audio.')
+            elif info.seconds + .05 < request['duration']:
                 raise ValueError('ACE-Step worker returned less audio than its requested generation duration.')
             if file_identity(regular_file(raw)) != identity:
                 raise RuntimeError('Neural music PCM changed before conversion.')
             _convert_music_chunk(raw, path, frame_count=frame_count, sample_rate=sample_rate,
-                                 gain=gain, ffmpeg=ffmpeg, cancelled=cancelled, allow_float32=True)
+                                 gain=gain, ffmpeg=ffmpeg, cancelled=cancelled, allow_float32=True,
+                                 **({'skip_frames': skip_frames} if skip_frames else {}))
 
 
 def music_capabilities():
@@ -1636,6 +1706,7 @@ def _independent_resume_admission(output, *, duration, mood, tempo, seed, gain, 
         return 0, ()
     if recorded_hash != state.get('settings_sha256'):
         return 0, ()
+    dependent = engine == 'musicgen' or (engine == 'ace-step' and _acestep_outpaint_mode(model.settings))
     if neural:
         if recorded.get('description', '') != description or recorded.get('neural_cache_environment_revision') != 1:
             return 0, ()
@@ -1649,6 +1720,8 @@ def _independent_resume_admission(output, *, duration, mood, tempo, seed, gain, 
             if (recorded.get('acestep_receipt_revision') != 1 or
                     recorded.get('acestep_float_peak_revision') != ACESTEP_FLOAT_PEAK_REVISION or
                     (model.settings.get('device', 'cpu') == 'cuda' and recorded.get('acestep_device_revision') != 1)):
+                return 0, ()
+            if dependent and recorded.get('acestep_outpaint_revision') != 1:
                 return 0, ()
             seconds = model.settings.get('chunk_seconds', 30)
             _number(seconds, 10, 120, 'ACE-Step chunk seconds')
@@ -1678,7 +1751,7 @@ def _independent_resume_admission(output, *, duration, mood, tempo, seed, gain, 
         count = stop - start
         digest = record.get('sha256')
         if (count <= 0 or type(record.get('frames')) is not int
-                or record['frames'] != count or record.get('parent_sha256') != (previous_digest if engine == 'musicgen' else None)
+                or record['frames'] != count or record.get('parent_sha256') != (previous_digest if dependent else None)
                 or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)):
             continue
         try:
@@ -1739,6 +1812,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         _music_profile(model, engine, cancelled)
     elif manifest is not None:
         raise ValueError('Procedural music does not use an installed asset manifest.')
+    outpaint = engine == 'ace-step' and _acestep_outpaint_mode(model.settings)
+    if outpaint and sample_rate != 48000:
+        raise ValueError('ACE-Step outpainting is currently restricted to 48 kHz.')
+    dependent = engine == 'musicgen' or outpaint
     check_binary()
     build = _run([binary, '-version'], timeout=15, cancelled=cancelled, env=offline_environment())
     check_binary()
@@ -1786,6 +1863,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     # Reject legacy checkpoints without deleting their audio or state.
     elif engine == 'ace-step':
         settings['acestep_receipt_revision'] = 1
+        if outpaint:
+            settings['acestep_outpaint_revision'] = 1
         # Old float windows may already have lost overloaded samples. Keep
         # their checkpoint files, but never mix their PCM with guarded windows.
         settings['acestep_float_peak_revision'] = ACESTEP_FLOAT_PEAK_REVISION
@@ -1875,7 +1954,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         chunk = local_path(work / name, must_exist=False)
         record = state['chunks'].get(str(number))
         valid = False
-        expected_parent = previous_digest if engine == 'musicgen' else None
+        expected_parent = previous_digest if dependent else None
         if chunk.exists():
             _require_private_music_checkpoint(chunk)
         if (chunk.is_file() and isinstance(record, dict) and type(record.get('frames')) is int
@@ -1922,9 +2001,14 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                         frame_count=count, sample_rate=sample_rate, tempo=tempo, mood=mood, seed=seed,
                         gain=gain, ffmpeg=binary, manifest=model, cancelled=cancelled, **direction_options)
                 elif engine == 'ace-step':
+                    context_arguments = {}
+                    if outpaint and previous is not None:
+                        verify_accepted_chunk(number - 1)
+                        context_arguments = {'previous': previous, 'previous_sha256': previous_digest}
                     _render_acestep_chunk(partial, frame_count=count, sample_rate=sample_rate,
                         tempo=tempo, mood=mood, seed=(seed + number) % (2**63), gain=gain,
-                        ffmpeg=binary, manifest=model, cancelled=cancelled, **prompt_arguments, **direction_options)
+                        ffmpeg=binary, manifest=model, cancelled=cancelled, **prompt_arguments,
+                        **direction_options, **context_arguments)
                 else:
                     if previous is not None:
                         verify_accepted_chunk(number - 1)
@@ -2048,6 +2132,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                       'fluidsynth': 'four-bar MIDI windows with one preceding bar of instrument release context',
                       'musicgen': '25-second generations with five-second audio context; no full-project waveform in RAM',
                       'ace-step': 'independent bounded instrumental chunks; shared prompt and sequential seeds; seamless neural continuity unaccepted'}
+        if outpaint:
+            assemblies['ace-step'] = 'five-second accepted parent PCM context; right-outpainting; listening and seamless continuity unaccepted'
         provenance = {'schema_version': 1, 'engine': engine, 'settings_sha256': settings_hash,
                       'frames': frames, 'sample_rate': sample_rate, 'channels': 1,
                       'sha256': digest_file(assembled, cancelled=cancelled), 'chunks': chunk_count,
