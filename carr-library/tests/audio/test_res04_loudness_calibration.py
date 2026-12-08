@@ -37,7 +37,7 @@ def binary():
     return value
 
 
-@pytest.mark.parametrize('rate', [8000, 16000, 24000, 44100, 48000, 96000])
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
 @pytest.mark.parametrize('layout', ['mono', 'dual', 'left', 'opposite'])
 def test_calibrated_channel_energy_and_gain(tmp_path, binary, rate, layout):
     channels = 1 if layout == 'mono' else 2
@@ -65,7 +65,7 @@ def test_calibrated_channel_energy_and_gain(tmp_path, binary, rate, layout):
         assert readings[1][field] - readings[0][field] == pytest.approx(20 * math.log10(2), abs=.10)
 
 
-@pytest.mark.parametrize('rate', [16000, 24000, 44100, 48000, 96000])
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
 def test_true_peak_is_not_pcm_sample_peak(tmp_path, binary, rate):
     # Fs/4 with a pi/4 phase has no sample at the continuous sine crest.
     # A short linear edge ramp removes the abrupt-start overshoot ambiguity.
@@ -80,7 +80,7 @@ def test_true_peak_is_not_pcm_sample_peak(tmp_path, binary, rate):
     print(rate, sample_peak, measured)
 
 
-@pytest.mark.parametrize('rate', [8000, 48000, 96000])
+@pytest.mark.parametrize('rate', [8000, 22050, 48000, 96000])
 @pytest.mark.parametrize('ratio', [2, 4])
 @pytest.mark.parametrize('channels', [1, 2])
 def test_calibrated_nonzero_loudness_range(tmp_path, binary, rate, ratio, channels):
@@ -113,7 +113,7 @@ def test_calibrated_nonzero_loudness_range(tmp_path, binary, rate, ratio, channe
     print(rate, ratio, channels, measured)
 
 
-@pytest.mark.parametrize('rate', [8000, 48000, 96000])
+@pytest.mark.parametrize('rate', [8000, 22050, 48000, 96000])
 @pytest.mark.parametrize('channels', [1, 2])
 def test_absolute_loudness_gate_retains_finite_peak(tmp_path, binary, rate, channels):
     # The low-level tone is below the -70 LUFS absolute gate even in stereo.
@@ -134,7 +134,7 @@ def test_absolute_loudness_gate_retains_finite_peak(tmp_path, binary, rate, chan
         print(rate, channels, amplitude, measured)
 
 
-@pytest.mark.parametrize('rate', [8000, 48000, 96000])
+@pytest.mark.parametrize('rate', [8000, 22050, 48000, 96000])
 @pytest.mark.parametrize('channels', [1, 2])
 def test_relative_loudness_gate_excludes_quiet_sections(tmp_path, binary, rate, channels):
     # A quiet plateau is above the absolute gate but 30 dB below the main tone.
