@@ -510,6 +510,80 @@ def _current_expected_html_groups(sections):
     return result
 
 
+def _expected_inline_code_markup(rows, translated):
+    """Independently bind semantic code to the exact admitted source rows.
+
+    The canonical source scanner is shared; no product HTML renderer is used.
+    Reconstruct escaped output by source offsets, never by scanning derivatives.
+    """
+    from bisect import bisect_right
+    from html import escape
+    from itertools import accumulate
+    from carr_library.assistant.translation_literals import (
+        LINE_BREAK_CHARACTERS, MAX_BACKTICK_RUNS, backtick_run_links, inline_parts,
+    )
+    plain = escape(''.join(translated))
+    if not any(row['kind'] == 'literal' and chr(96) in row['text'] for row in rows):
+        return plain
+    source = ''.join(row['text'] for row in rows)
+    signature = tuple((row['kind'] == 'literal', row['text']) for row in rows)
+    policies = ((True, True, True, True), (True, True, True, False),
+                (True, True, False, False), (True, False, False, False),
+                (False, False, False, False))
+
+    def matches(markdown):
+        for period, marks, wrapped, suffix in policies:
+            try:
+                if inline_parts(source, markdown=markdown,
+                        identifier_sentence_period=period, identifier_sentence_marks=marks,
+                        identifier_wrapped_marks=wrapped, identifier_wrapped_suffix=suffix) == signature:
+                    return True
+            except ValueError:
+                continue
+        return False
+
+    if matches(False) or not matches(True):
+        return plain
+    try:
+        runs, next_run = backtick_run_links(source, check=lambda: None,
+            run_limit=MAX_BACKTICK_RUNS, escaped_openings=True)
+    except ValueError:
+        return plain
+    ends = list(accumulate(len(row['text']) for row in rows))
+    starts = [0, *ends[:-1]]
+    per_row = {}
+    i = 0
+    while i < len(runs):
+        j = next_run[i]
+        if j is None:
+            i += 1
+            continue
+        first, body_start = runs[i]
+        body_end, last = runs[j]
+        prefix = first
+        while prefix and source[prefix - 1] == '\\':
+            prefix -= 1
+        row_index = bisect_right(ends, first)
+        if ((first - prefix) % 2 == 0 and last <= ends[row_index]
+                and rows[row_index]['kind'] == 'literal'
+                and translated[row_index] == rows[row_index]['text']
+                and not any(ch in LINE_BREAK_CHARACTERS for ch in source[body_start:body_end])):
+            per_row.setdefault(row_index, []).append((first, body_start, body_end, last))
+        i = j + 1
+    rendered = []
+    for index, value in enumerate(translated):
+        if index not in per_row:
+            rendered.append(escape(value))
+            continue
+        cursor = starts[index]
+        for first, body_start, body_end, last in per_row[index]:
+            rendered.append(escape(source[cursor:first]))
+            rendered.append('<code>' + escape(source[body_start:body_end]) + '</code>')
+            cursor = last
+        rendered.append(escape(source[cursor:ends[index]]))
+    return ''.join(rendered)
+
+
 def _verify_current_export_html(folder, job, payload):
     """Read strict markup and bind each displayed group to saved source spans.
 
@@ -521,7 +595,7 @@ def _verify_current_export_html(folder, job, payload):
     from html import escape, unescape
     section_pattern = re.compile(
         r'\n<section lang="(?P<language>[^"<]*)"><(?P<tag>p|pre|h[1-6])>'
-        r'(?P<translated>[^<]*)</(?P=tag)><details lang="en"><summary>Original</summary>'
+        r'(?P<translated>(?:[^<]*<code>[^<]*</code>)*[^<]*)</(?P=tag)><details lang="en"><summary>Original</summary>'
         r'<pre lang="(?P<original_language>[^"<]*)">(?P<source>[^<]*)</pre></details></section>')
     value = (folder / 'structured-bilingual.html').read_bytes().decode('utf-8')
     prefix = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title>'
@@ -550,12 +624,14 @@ def _verify_current_export_html(folder, job, payload):
             require(rows and ''.join(row['text'] for row in rows) == original
                     and match['source'] == escape(original),
                     'Current structured HTML source spans changed.')
-            derivative = ''.join(row['translated'] for row in item['sections'][start:end])
-            require(match['translated'] == escape(derivative),
-                    'Current structured HTML derivative changed.')
+            translated = [row['translated'] for row in item['sections'][start:end]]
             tag = match['tag']
             require(groups[start] == (end, tag),
                     'Current structured HTML changed a proven source group boundary.')
+            expected_markup = (_expected_inline_code_markup(rows, translated)
+                               if tag != 'pre' else escape(''.join(translated)))
+            require(match['translated'] == expected_markup,
+                    'Current structured HTML derivative or source-bound inline code changed.')
             if tag == 'pre':
                 valid = len(rows) == 1 and rows[0]['kind'] == 'literal'
             elif tag == 'p':
