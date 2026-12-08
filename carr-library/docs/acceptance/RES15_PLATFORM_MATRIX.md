@@ -1,5 +1,27 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 
+### Незалежна звірка 09.12.2026 — повторне комплексне приймання плану 7, межі мережевої ізоляції та NVDA
+
+Frozen receiver `fa06da4833b1bcc19e32bc69a0e45fd6cb6e2db4`. Three independent evidence scopes; no final direction promotion.
+
+- **DONE / SOURCE_PLAN_7_PASS (requirements 14–15, source/native synthetic scope):** [diagnostic #3480](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3480), exact control da0311ec35805d3e61803cbbe2b16f25268b04f7 from integrated 938ec042d0d0f8234f403d3fd032c3a6db1589ba; only added workflow comment. [Run 48175165940](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48175165940): all eleven jobs SUCCESS. Independent final [verdict job 147879963642](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48175165940/job/147879963642) asserts all five dependency groups successful and prints SOURCE_PLAN_7_PASS with exact control SHA, 2026-12-08 22:46:43 UTC. Strict JUnit counts independently recomputed from all ten group job logs:
+
+| Group | Windows receipts / PASS | Linux receipts / PASS | Windows / Linux job |
+|---|---:|---:|---|
+| Restore including actual OCR replay | 61 / 1659 | 63 / 1681 | 147863143226 / 147863143099 |
+| Optional providers (includes settlement 10 PASS per OS) | 22 / 738 | 22 / 738 | 147863142615 / 147863142025 |
+| Pending audio | 11 / 116 | 12 / 121 | 147863143319 / 147863143410 |
+| Recovery admission | 9 / 115 | 9 / 115 | 147863142937 / 147863142408 |
+| GPU admission | 1 / 32 | 1 / 32 | 147863143034 / 147863143054 |
+
+All 104 Windows / 107 Linux strict receipts: zero FAIL/SKIP/nonzero exit; 2660 Windows / 2687 Linux case executions, not unique features. Separate credential 31 and OAuth 14 PASS per OS; Windows native vault 29 PASS. Protected exchange 244 PASS / 14 SKIP Windows, 258 PASS Linux, not folded into strict totals. Real native snapshot dialog PASS and real OCR replay 4 PASS each (included). Prior blocker #3132 superseded by merged #3438 is now exercised on the same Plan 7 source. No real paid provider call, physical power loss, actual model inference, actual NVDA speech or final installed product claim. The diagnostic remains DO NOT MERGE. Comparison of control to frozen receiver: common ancestor 938ec04, 18 receiver commits / 17 changed paths, one divergent diagnostic commit; receiver includes changes to audio/production.py and tests, hence whole new source not certified by old verdict. #3472 is merged as 46470c763c3ad41d3848d5d2ab3e836efada35f2 (expanded recovery trigger), not duplicated. Final requirements 14–15 stay OPEN; source barrier accepted at its precise revision.
+
+- **DONE / RES-07 qualification of firewall filter scope:** [#3482](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3482), donor 707aeecb0ce0d3761b29efa8cfad178c8c152478, merged as frozen receiver. All three candidate workflows SUCCESS. [Public native run 48175316327](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48175316327), streaming 147863658358 and full-attention 147863658966: 40 native probe unittest, 38 product probe unittest and 104 pytest PASS per mode, total 182 per mode. Actual neural diarization executes on public 30-second English crop; actual Windows NetSecurity reports all profiles active and all seven filters Any before and after primary executable in streaming receipt. Primary executable only, not process-tree or continuous isolation. Streaming DER 0.33704445334401284, gate NOT_DEFINED, acceptance NOT_CERTIFIED. No ASR, Ukrainian or listening certification. [Independent DER oracle 48175316006](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48175316006): 47+141 PASS and 90 subtests per OS. Product probe rejects missing/restricted firewall evidence; no quality promotion.
+
+- **DONE on donor / RES-06 bilingual Studio Save/Discard/Cancel:** [run 48174857879](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48174857879), Ukrainian job 147862057238, English 147862057753: each 458 unittest and 316 native checks PASS, zero failures, real isolated NVDA/WASAPI source route; both logs still contain Windows COM 0x8001010d. Current candidate [#3492](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3492) owns exact fresh composition; donor success not current candidate success. Physical keyboard, manual hearing and final installed route NOT_RUN.
+
+#99 merged; #152/#173/#199–202 remain open. No own local pytest, new inference or final build/install/signature/rollback. Both full common-head production and document-to-citation routes remain OPEN, language dimensions unchanged. No paid services, private recordings, production files, main or canonical branch touched by this audit.
+
 ### Незалежна звірка 08.12.2026 — тривала конвертація, HTML перекладу, голосова публікація та доступність
 
 Frozen receiver `1dacaf7a338058763a9253cc9be4ce2d01197bb0`; publication base `59207e54616e7f7e597e586c3eff96f6d62489e7`. From prior matrix head 11fafc1: 22 commits / 19 paths; further 11 commits / six paths, none touch the seven independently compared donor/receiver blobs below. Five acceptance evidence scopes, no promotion of entire directions.
