@@ -110,3 +110,79 @@ def test_restore_scan_keeps_stop_even_when_close_fails(tmp_path, monkeypatch):
     assert closed == [True]
     assert any('Audio restore inventory close also failed' in note for note in caught.value.__notes__)
     assert (root / 'project' / 'audio').is_dir()
+
+
+@pytest.mark.parametrize('failure', ['read', 'cancel', 'limit', 'foreign', 'close-only', 'normal', 'empty'])
+def test_audio_input_scan_keeps_primary_and_bounds_entries(tmp_path, monkeypatch, failure):
+    root = tmp_path / 'assets'
+    root.mkdir()
+    if failure != 'empty':
+        for name in ('Голос.WAV', 'second.wav', 'foreign.txt'):
+            (root / name).write_bytes(b'unchanged')
+    real_scan = backup.os.scandir
+    seen, closed = [], []
+
+    class Scan:
+        def __init__(self):
+            self.inner = real_scan(root)
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if failure == 'read' and not seen:
+                seen.append('read')
+                raise OSError(errno.ENOSPC, 'synthetic iteration failure')
+            entry = next(self.inner)
+            seen.append(entry.name)
+            return entry
+
+        def close(self):
+            closed.append(True)
+            self.inner.close()
+            if failure not in ('normal', 'empty'):
+                raise OSError(errno.EIO, 'synthetic close failure')
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.close()
+
+    before = {p.name: p.read_bytes() for p in root.iterdir()}
+    monkeypatch.setattr(backup.os, 'scandir', lambda path: Scan() if Path(path) == root else real_scan(path))
+    def run():
+        return backup._scan_asset_names(root, set(), strict=failure == 'foreign',
+                                       file_budget=1 if failure == 'limit' else 10,
+                                       cancelled=lambda: failure == 'cancel' and bool(seen))
+    if failure in ('normal', 'empty'):
+        assert run() == ({'Голос.WAV', 'second.wav'} if failure == 'normal' else set())
+    else:
+        expected = RenderCancelled if failure == 'cancel' else ValueError if failure in ('limit', 'foreign') else OSError
+        with pytest.raises(expected) as caught:
+            run()
+        if failure in ('read', 'close-only'):
+            assert caught.value.errno == (errno.ENOSPC if failure == 'read' else errno.EIO)
+        if failure != 'close-only':
+            assert any('Audio input inventory close also failed' in note for note in caught.value.__notes__)
+    assert closed == [True]
+    if failure in ('read', 'cancel', 'limit'):
+        assert len(seen) == (2 if failure == 'limit' else 1)
+    monkeypatch.undo()
+    assert {p.name: p.read_bytes() for p in root.iterdir()} == before
+
+
+def test_audio_input_pre_cancel_does_not_open_directory(tmp_path, monkeypatch):
+    monkeypatch.setattr(backup.os, 'scandir', lambda _: pytest.fail('opened after Stop'))
+    with pytest.raises(RenderCancelled):
+        backup._scan_asset_names(tmp_path, set(), strict=False, file_budget=1, cancelled=lambda: True)
+
+
+def test_audio_input_required_non_wav_and_combined_budget(tmp_path):
+    (tmp_path / 'retained.pcm').write_bytes(b'retained')
+    (tmp_path / 'new.wav').write_bytes(b'new')
+    assert backup._scan_asset_names(tmp_path, {'retained.pcm'}, strict=True, file_budget=2,
+                                   cancelled=lambda: False) == {'retained.pcm', 'new.wav'}
+    with pytest.raises(ValueError, match='budget'):
+        backup._scan_asset_names(tmp_path, {'missing.wav', 'missing2.wav'}, strict=False, file_budget=2,
+                                 cancelled=lambda: False)
