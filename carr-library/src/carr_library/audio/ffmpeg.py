@@ -710,14 +710,30 @@ def measure_loudness(path, *, ffmpeg, cancelled=lambda: False):
     from contextlib import ExitStack
     with ExitStack() as readers:
         path = _retain_dsp_input(readers, path, cancelled)
-        wav_info(path)
+        info = wav_info(path)
         check_cancelled(cancelled)
-        log = run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(path),
-                                 '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
-                         cancelled=cancelled, loglevel='info')
-        check_cancelled(cancelled)
+        meter = 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json'
+
+        def measure(filters):
+            log = run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(path),
+                                     '-af', filters, '-f', 'null', '-'],
+                             cancelled=cancelled, loglevel='info')
+            check_cancelled(cancelled)
+            return parse_loudnorm_input(log)
+
+        report = measure(meter)
+        method = 'FFmpeg loudnorm input measurements'
+        # Very short nonzero PCM can yield an undefined native true peak because
+        # the analysis window never drains. Meter a zero-padded copy in the
+        # filter graph only; do not report its different LUFS/LRA as measured
+        # properties of the original duration. Silence stays undefined.
+        if report['true_peak_dbfs'] is None and 0 < info.frames < info.rate:
+            padded = measure(f'apad=whole_len={info.rate},' + meter)
+            if padded['true_peak_dbfs'] is not None:
+                report['true_peak_dbfs'] = padded['true_peak_dbfs']
+                method += '; true peak only uses zero padding to one second'
     check_cancelled(cancelled)
-    return {**parse_loudnorm_input(log), 'measurement': 'FFmpeg loudnorm input measurements'}
+    return {**report, 'measurement': method}
 
 
 def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, cancelled=lambda: False):

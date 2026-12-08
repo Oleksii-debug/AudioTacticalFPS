@@ -82,9 +82,24 @@ def profile_from_value(value):
     return text_profile(value)
 
 
-def profile_from_config(value):
+def _unique_json_object(pairs):
+    """Reject ambiguous identities, including duplicate nested members."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('Duplicate member in extraction identity.')
+        result[key] = value
+    return result
+
+
+def _decode_extraction_identity(value):
     if isinstance(value, str):
-        value = json.loads(value)
+        return json.loads(value, object_pairs_hook=_unique_json_object)
+    return value
+
+
+def profile_from_config(value):
+    value = _decode_extraction_identity(value)
     if type(value) is not dict:
         return None
     if value.get('adapter') == TEXT_ADAPTER:

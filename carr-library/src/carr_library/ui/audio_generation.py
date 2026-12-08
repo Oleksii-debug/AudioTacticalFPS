@@ -116,7 +116,8 @@ def show_generation(studio):
                 return
             title, name = 'Local music settings', 'music'
             fields = (('duration', 'Duration in seconds', '15', False),
-                      ('seed', 'Seed for reproducible generation', '0', False),
+                      ('seed', ('Neural seed (31-bit worker mapping; repeatability varies)' if engine in ('musicgen', 'ace-step')
+                                else 'Seed for reproducible generation'), '0', False),
                       ('tempo', 'Tempo in beats per minute', '90', False),
                       ('gain', 'Source level from 0 to 1', '0.18', False))
             if engine in ('musicgen', 'ace-step'):

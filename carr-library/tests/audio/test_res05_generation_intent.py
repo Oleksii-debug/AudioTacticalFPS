@@ -633,3 +633,30 @@ def test_manual_engine_choices_distinguish_neural_continuity(monkeypatch, langua
     assert generation.ENGINES == ('procedural', 'fluidsynth', 'musicgen', 'ace-step')
     assert not h.jobs and not h.renders and not h.errors
     assert getattr(h.studio, '_generation_intent', None) is None
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('sound,engine', [(True,0), (False,0), (False,1), (False,2), (False,3)])
+def test_seed_label_matches_selected_engine(monkeypatch, language, sound, engine):
+    h = Harness(monkeypatch, sound=sound, engine=engine)
+    h.studio.parent = SimpleNamespace(ui_language=language)
+    captions = ('Generate local audio', 'Local music engine', 'Music mood',
+                'Procedural sound cue', 'Choose an already reviewed local music asset manifest')
+    reverse = {generation.studio_text(language, title): title for title in captions}
+    choose, file_dialog = h.choose, h.file_dialog
+    h.choose = lambda parent, title, label, choices: choose(parent, reverse.get(title, title), label, choices)
+    h.studio.wx.FileDialog = lambda parent, title, **kwargs: file_dialog(parent, reverse.get(title, title), **kwargs)
+    observed = []
+    def fields(parent, title, specs):
+        observed.extend(label for key, label, default, multiline in specs if key == 'seed')
+        return None
+    h.fields = fields
+    generation.show_generation(h.studio)
+    if not sound and engine in (2, 3):
+        expected = ('Початкове число нейромоделі (31-бітове перетворення; повторюваність залежить від середовища)'
+                    if language == 'uk' else 'Neural seed (31-bit worker mapping; repeatability varies)')
+    else:
+        expected = ('Початкове число для відтворюваної генерації (seed)'
+                    if language == 'uk' else 'Seed for reproducible generation')
+    assert observed == [expected]
+    assert not h.jobs and not h.errors and not h.renders
