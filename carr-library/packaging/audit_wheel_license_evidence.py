@@ -16,6 +16,7 @@ import tempfile
 import stat
 import os
 import re
+import zipfile
 from zipfile import ZipFile
 
 from packaging.licenses import InvalidLicenseExpression, canonicalize_license_expression
@@ -28,6 +29,7 @@ MAX_LICENSE_TOTAL = 32 * 1024 * 1024
 # Locked Windows wheels only; not a model or general asset archive limit.
 MAX_AUDIT_WHEEL_BYTES = 1024 * 1024 * 1024
 MAX_AUDIT_WHEEL_MEMBERS = 100_000
+MAX_AUDIT_WHEEL_DIRECTORY_BYTES = 32 * 1024 * 1024
 
 # A reviewed text encoding is not legal clearance. Bind the exception to the
 # exact selected wheel, member path, original bytes and upstream UTF-8 bytes.
@@ -583,6 +585,23 @@ def _wheelhouse_entries(wheelhouse, expected_count, *, final=False):
     return sorted(entries)
 
 
+def _bound_wheel_directory(path):
+    """Reject excessive declared ZIP directory size before either full parser."""
+    # Use the same CPython end-record reader as ZipFile, including ZIP64 and
+    # archive comments. This is a private stdlib API, not a second ZIP parser.
+    with path.open("rb") as stream:
+        try:
+            record = zipfile._EndRecData(stream)
+        except zipfile.BadZipFile as exc:
+            raise ValueError("invalid wheel central directory") from exc
+    if record is None:
+        raise ValueError("invalid wheel central directory")
+    if not 0 <= record[zipfile._ECD_SIZE] <= MAX_AUDIT_WHEEL_DIRECTORY_BYTES:
+        raise ValueError("wheel exceeds central-directory byte budget")
+    if not 0 <= record[zipfile._ECD_ENTRIES_TOTAL] <= MAX_AUDIT_WHEEL_MEMBERS:
+        raise ValueError("wheel license scan exceeds archive-member budget")
+
+
 def _preflight_wheelhouse(wheelhouse, pins):
     """Reject wrong inventory before copying any unadmitted wheel bytes."""
     planned, seen = [], set()
@@ -646,6 +665,10 @@ def audit(lock, sbom, wheelhouse, notices=None):
             digest, size = _copy_wheel_snapshot(path, snapshot)
             if digest not in pins[name][1]:
                 raise ValueError("wheelhouse identity differs from dependency lock")
+            # Before either ZipFile constructor allocates the central directory.
+            # Keep the actual member-count check in _license_members: a declared
+            # count is not proof of the number of parsed entries.
+            _bound_wheel_directory(snapshot)
             actual_name, actual_version, metadata = bundle.wheel_metadata(snapshot)
             if actual_name != name or actual_version != version:
                 raise ValueError('wheel metadata differs from admitted identity')
