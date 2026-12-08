@@ -1,0 +1,89 @@
+name: RES-13 exact deferred media admission source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-deferred-media-receipt.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.head_ref == 'res13/deferred-media-receipt-c0c8b89'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TESTED_SHA: 5a5bc6e10901707f47902386bf9849049e80ad12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        run: |
+          New-Item -ItemType Directory -Force res13-deferred-media-results | Out-Null
+          $actual = git rev-parse HEAD:carr-library
+          $expected = git rev-parse "$($env:TESTED_SHA):carr-library"
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) { throw 'Product tree differs' }
+          @($env:TESTED_SHA,$actual) | Set-Content res13-deferred-media-results/source-identity.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+          python -m pip list --format=json | Set-Content res13-deferred-media-results/dependencies.json
+      - name: Strict progress admission and corpus review contracts
+        run: |
+          $env:PYTHONPATH = (Join-Path $PWD 'src') + [IO.Path]::PathSeparator + $PWD.Path + [IO.Path]::PathSeparator + (Join-Path $PWD 'bootstrap')
+          python -B scripts/ci_check.py --jobs 1 tests/ui/test_operation_progress.py tests/ui/test_voice_corpus_dialog_language.py tests/audio/test_voiceworkshop_review.py tests/ui/probe_native_voice_corpus.py 2>&1 | Tee-Object res13-deferred-media-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Source regression gate failed' }
+      - name: Negative control on parent product tree
+        run: |
+          $root = (Get-Item ..).FullName
+          $baseline = Join-Path $env:RUNNER_TEMP 'res13-deferred-media-baseline'
+          git -C $root worktree add --detach $baseline c0c8b89f47d7c5642b8ec5303c999c5d514591b2
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline worktree failed' }
+          $result = Join-Path $PWD 'res13-deferred-media-results'
+          $test = 'tests/ui/test_operation_progress.py'
+          Copy-Item $test (Join-Path $baseline ('carr-library/' + $test))
+          Push-Location (Join-Path $baseline 'carr-library')
+          try {
+            $PSNativeCommandUseErrorActionPreference = $false
+            $env:PYTHONPATH = (Join-Path $PWD 'src') + [IO.Path]::PathSeparator + $PWD.Path + [IO.Path]::PathSeparator + (Join-Path $PWD 'bootstrap')
+            python -B -m pytest -q -p no:cacheprovider $test -k 'test_deferred_' --junitxml="$result/baseline.xml" 2>&1 | Tee-Object "$result/baseline.txt"
+            $code = $LASTEXITCODE
+            [xml]$xml = Get-Content "$result/baseline.xml" -Raw
+            $s = $xml.testsuites.testsuite
+            $cases = @($s.testcase)
+            $failed = @($cases | Where-Object { $_.failure })
+            $passed = @($cases | Where-Object { -not $_.failure -and -not $_.error -and -not $_.skipped })
+            $expected = @('test_deferred_destroyed_owner_releases_media_admission','test_deferred_device_status_error_releases_media_admission','test_deferred_clock_error_releases_media_admission','test_deferred_timer_rejection_releases_media_admission','test_deferred_report_failure_does_not_retain_admission')
+            if ($code -ne 1 -or [int]$s.tests -ne 6 -or [int]$s.failures -ne 5 -or [int]$s.errors -ne 0 -or [int]$s.skipped -ne 0 -or $cases.Count -ne 6 -or $failed.Count -ne 5 -or @($failed | Where-Object { $_.name -notin $expected }).Count -ne 0 -or $passed.Count -ne 1 -or $passed[0].name -ne 'test_deferred_action_failure_reported_only_once') { throw 'Unexpected negative control' }
+          } finally {
+            Pop-Location
+            git -C $root worktree remove --force $baseline
+          }
+          $global:LASTEXITCODE = 0
+      - name: Retain evidence including failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-deferred-media-5a5bc6e
+          path: carr-library/res13-deferred-media-results/
+          if-no-files-found: warn
