@@ -10,26 +10,11 @@ import re
 
 from observation_file import ordinary
 from score_observation import MAX_ANNOTATION, MAX_MEDIA, check, identity, read_bound
-from supplied_json_observation import _ms, _read_json
+from supplied_json_observation import _ms, _read_json, _plain, _reject_controls
 from verify_pcm_observation import verify_pcm_observation
 from score_video_observation import MAX_FIXTURE, probe_snapshot
 
 FORMATS = ('txt', 'srt', 'vtt', 'json')
-# Reject before whitespace normalization or structural parsing; NEL (U+0085)
-# and other control characters must not disappear into an apparently exact match.
-_INVALID_TEXT = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ud800-\udfff]')
-
-
-def _reject_controls(value):
-    if _INVALID_TEXT.search(value):
-        raise ValueError('Unexpected control or invalid Unicode in transcript text.')
-
-
-def _plain(value):
-    if not isinstance(value, str):
-        raise ValueError('Expected plain transcript text.')
-    _reject_controls(value)
-    return ' '.join(value.split())
 
 
 def _timestamp(value, format):
@@ -90,7 +75,7 @@ def _export_snapshot(path):
 
 
 def verify_exports(media, files, expected_hashes, *, ffprobe=None, ffmpeg=None, cancelled=lambda: False):
-    """All four files are required; independently pinned hashes are mandatory.
+    """Four distinct export files and independent hash pins are required.
 
     Compare at millisecond precision with a one-ms rounding tolerance. Only
     whitespace is normalized; punctuation, case, and diacritics remain exact.
@@ -105,7 +90,17 @@ def verify_exports(media, files, expected_hashes, *, ffprobe=None, ffmpeg=None, 
     check(cancelled)
     files = dict(files)
     paths = [('media', media), *files.items()]
-    snapshots = {key: _export_snapshot(path) for key, path in paths}
+    snapshots = {}
+    seen = set()
+    for key, path in paths:
+        check(cancelled)
+        snapshot = _export_snapshot(path)
+        file_identity = snapshot[0][:2]
+        if file_identity in seen:
+            raise ValueError('Require separate media and export files, not aliases.')
+        seen.add(file_identity)
+        snapshots[key] = snapshot
+        check(cancelled)
     observed, meta = _read_json(files['json'], cancelled)
     if observed != hashes['json'] or not isinstance(meta, dict):
         raise ValueError('JSON export identity or structure mismatch.')
