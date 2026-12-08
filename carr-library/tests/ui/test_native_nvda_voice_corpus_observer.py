@@ -80,3 +80,29 @@ def test_action_focus_gate(rows, marker, accept):
         with pytest.raises(AssertionError, match='No fresh owned NVDA action focus'):
             observer.await_focus(marker, HWND, NAME, lambda predicate, timeout: predicate())
     assert report['speech_checks'] == []
+
+
+@pytest.mark.parametrize('rows', [
+    [f(),s(PHRASES[0]),d(),s(PHRASES[1]),d()],
+    [f(),s(PHRASES[0]),f(),s(PHRASES[1]),d()],
+    [f(),s(),f(),d()],
+    [f(),s(PHRASES[0]),d(synth='silence'),s(PHRASES[1]),d()],
+    [f(),s(),dict(kind='observer_stopped',pid=PID),d()],
+], ids=['split-completions','repeat-same-focus','stale-speech-new-focus',
+        'foreign-synth-completion','stopped-observer'])
+def test_reject_cross_boundary_evidence(rows):
+    with pytest.raises(AssertionError, match='No fresh owned'):
+        run(rows)
+
+
+@pytest.mark.parametrize('rows,expected_focus,expected_speech,expected_done', [
+    ([f(),s(PHRASES[0]),s(PHRASES[1]),d()],1,[2,3],4),
+    ([f(),s(PHRASES[0]),d(),s(),d()],1,[4],5),
+    ([f(),s(PHRASES[0]),f(),s(),d()],3,[4],5),
+    ([f(),d(),s(),d()],1,[3],4),
+])
+def test_exact_evidence_boundaries(rows,expected_focus,expected_speech,expected_done):
+    result=run(rows)
+    assert result['focus_sequences'] == [expected_focus]
+    assert result['speech_sequences'] == expected_speech
+    assert result['synth_done_sequence'] == expected_done
