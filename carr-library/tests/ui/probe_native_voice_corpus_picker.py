@@ -216,10 +216,10 @@ def picker_client(pid, owner, title, mode, target):
             assert automation
         if limit >= 3:
             if provider == 'uia-hwnd':
-                verified_hwnd = focused_edit()
+                verified_hwnd = filename()
                 assert verified_hwnd and exact_path()
                 element = call('focus', lambda: automation.ElementFromHandle(verified_hwnd))
-                assert focused_edit() == verified_hwnd
+                assert filename() == verified_hwnd
                 records['uia_element_acquisition'] = 'ElementFromHandle'
             else:
                 element = call('focus', automation.GetFocusedElement)
