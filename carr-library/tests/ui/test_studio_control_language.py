@@ -10,12 +10,15 @@ from carr_library.ui.audio_studio import AudioStudioDialog
 class Control:
     def __init__(self, parent=None, *, label=None, value=None):
         self.label, self.value, self.name = label, value, None
-        self.items, self.selection, self.binding = [], None, None
+        self.items, self.selection, self.binding = [], -1, None
 
     def SetName(self, value): self.name = value
     def SetLabel(self, value): self.label = value
-    def SetItems(self, value): self.items = value
+    def SetItems(self, value):
+        self.items, self.selection = list(value), -1
+    def GetItems(self): return list(self.items)
     def SetSelection(self, value): self.selection = value
+    def GetSelection(self): return self.selection
     def Bind(self, event, handler): self.binding = (event, handler)
 
 
@@ -82,8 +85,29 @@ def test_device_names_and_segment_identity(monkeypatch, language):
         else ['Windows default output','Output 8: '+device])
     obj.playlist_choice,obj.segment_choice=Control(),Control()
     title='Chapter {назва}'
-    obj.playback=SimpleNamespace(playlist=[Path('Файл {1}.wav')],playlist_index=0,segments=[(1.25,title)])
+    obj.playback=SimpleNamespace(playlist=[Path('Файл {1}.wav')],playlist_index=0,
+                                 path=Path('Файл {1}.wav'),segments=[(1.25,title)])
     obj._refresh_playback_choices()
     assert obj.playlist_choice.items == ['1. Файл {1}.wav']
     assert obj.segment_choice.items == [('1.25 с — ' if language=='uk' else '1.25 seconds — ')+title]
     assert obj.segment_choice.selection==0
+
+
+@pytest.mark.parametrize('language', ['uk', 'en'])
+def test_localized_choice_refresh_preserves_pending_selection(language):
+    obj = studio(language)
+    obj.playlist_choice, obj.segment_choice = Control(), Control()
+    one, two = Path('Файл {1}.wav'), Path('Other {2}.wav')
+    obj.playback = SimpleNamespace(playlist=[one, two], playlist_index=0, path=one,
+                                   segments=[(1.25, 'Chapter {one}'), (2.5, 'Розділ {two}')])
+    obj._refresh_playback_choices()
+    obj.playlist_choice.SetSelection(1)
+    obj.segment_choice.SetSelection(1)
+    obj._refresh_playback_choices()
+    assert obj.playlist_choice.GetSelection() == obj.segment_choice.GetSelection() == 1
+    assert obj.playlist_choice.GetItems() == ['1. Файл {1}.wav', '2. Other {2}.wav']
+    assert obj.segment_choice.GetItems()[1].endswith('Розділ {two}')
+    obj.playback.path = two
+    obj.playback._queue = object()
+    obj._refresh_playback_choices()
+    assert obj.playlist_choice.GetSelection() == obj.segment_choice.GetSelection() == 0
