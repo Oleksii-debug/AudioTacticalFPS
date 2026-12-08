@@ -455,7 +455,9 @@ class MediaConversionService:
                     remaining -= sum(row['output']['bytes'] for row in reviewed)
                     if len(reviewed) == len(definition['inputs']):
                         remaining = 0  # No new audio allocation is needed.
-                with self._admission('media:' + job_id, cancelled=stopped, cpu=allowance.threads,
+                observe_lease = True
+                with self._admission('media:' + job_id,
+                                     cancelled=lambda: stopped(observe=observe_lease), cpu=allowance.threads,
                                      disk=remaining, disk_path=job if remaining else None) as lease:
                     def check():
                         lease.checkpoint()
@@ -501,8 +503,16 @@ class MediaConversionService:
                             raw = _json_bytes(receipt)
 
                             def content_check():
-                                lease.checkpoint()
-                                return stopped(observe=False)
+                                # ResourceLease.checkpoint also polls its admission
+                                # callback. Keep that poll pure while retaining
+                                # ownership, timeout and cancellation enforcement.
+                                nonlocal observe_lease
+                                observe_lease = False
+                                try:
+                                    lease.checkpoint()
+                                    return stopped(observe=False)
+                                finally:
+                                    observe_lease = True
 
                             _hash(receipt_path, {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()},
                                   content_check, observed=observed)
