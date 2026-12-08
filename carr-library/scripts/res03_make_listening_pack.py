@@ -5,10 +5,12 @@ installs an app or invokes a speech engine. Use only public authored fixtures.
 """
 import argparse
 import csv
+from contextlib import contextmanager
 import hashlib
 import io
 import json
 from pathlib import Path
+import tempfile
 import wave
 import zipfile
 
@@ -45,18 +47,42 @@ def excerpt(pcm, start, end, rate):
     return data
 
 
+def unique_json(data):
+    def unique_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            require(key not in result, 'duplicate JSON key: ' + key)
+            result[key] = value
+        return result
+    return json.loads(data, object_pairs_hook=unique_pairs)
+
+
+@contextmanager
+def verified_archive(source, expected_sha):
+    # Parse only the exact bytes that passed the archive digest check.
+    # A private temporary snapshot also prevents in-place source mutation.
+    with tempfile.TemporaryFile() as snapshot:
+        digest = hashlib.sha256()
+        with source.open('rb') as f:
+            while chunk := f.read(1024 * 1024):
+                digest.update(chunk)
+                snapshot.write(chunk)
+        archive_sha = digest.hexdigest()
+        require(archive_sha == expected_sha, 'archive identity')
+        snapshot.seek(0)
+        with zipfile.ZipFile(snapshot) as z:
+            yield z, archive_sha
+
+
 def build(source, destination, expected_sha, expected_commit):
     source, destination = Path(source), Path(destination)
-    with source.open('rb') as f:
-        archive_sha = hashlib.file_digest(f, 'sha256').hexdigest()
-    require(archive_sha == expected_sha, 'archive identity')
     outputs = {}
-    with zipfile.ZipFile(source) as z:
+    with verified_archive(source, expected_sha) as (z, archive_sha):
         names = z.namelist()
         require(len(names) == len(set(names)), 'duplicate archive member')
         report_names = [n for n in ('result.json', 'piper-result.json') if n in names]
         require(len(report_names) == 1, 'unique run report')
-        report = json.loads(z.read(report_names[0]))
+        report = unique_json(z.read(report_names[0]))
         require(report['status'] == 'PASS' and report['source_commit'] == expected_commit,
                 'source/run identity')
         # Private clone reports may have the same valid delivery geometry.
@@ -71,9 +97,9 @@ def build(source, destination, expected_sha, expected_commit):
             data = z.read('delivery/' + name)
             require(sha(data) == report['delivery_sha256'][name], 'delivery digest: ' + name)
             return data
-        receipt = json.loads(read('complete.json'))
+        receipt = unique_json(read('complete.json'))
         require(receipt['status'] == 'complete', 'publication status')
-        timeline = json.loads(read('timeline.json'))
+        timeline = unique_json(read('timeline.json'))
         rate, frames = receipt['sample_rate'], receipt['frames']
         require(rate == timeline['sample_rate'] == report['sample_rate'] == 24000
                 and frames == report['frames'], 'report geometry')
@@ -88,7 +114,8 @@ def build(source, destination, expected_sha, expected_commit):
                 stem_hashes[role] = report['delivery_sha256'][name]
         chapters = timeline['chapters']
         scenes = {s['scene_id']: s for s in timeline['scenes']}
-        require(len(scenes) == len(chapters) == len(timeline['scenes']) == report['chapters'],
+        require(len(scenes) == len(chapters) == len(timeline['scenes']) == report['chapters']
+                and {c['id'] for c in chapters} == set(scenes),
                 'chapter/scene identity')
         events = {}
         reaction = []
