@@ -1,4 +1,5 @@
 """Named OpenVoice: bind the admitted PCM to final no-replace publication."""
+from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 import wave
@@ -125,5 +126,49 @@ def test_named_refuses_stereo_transfer(local_voice, tmp_path, monkeypatch):
     target = tmp_path / 'take.wav'
     with pytest.raises(ValueError, match='Unexpected OpenVoice output geometry'):
         engine.synthesize('Тест', target, voice=engine.voice_id, language='uk')
+    assert not target.exists()
+    assert not stages[0].parent.exists()
+
+
+@pytest.mark.parametrize('phase', [1, 2])
+@pytest.mark.parametrize('volume', [1, .5])
+@pytest.mark.parametrize('component', ['encoder', 'converter', 'script', 'interpreter'])
+def test_named_output_rejects_runtime_mutated_by_publication_callback(
+        local_voice, tmp_path, monkeypatch, phase, volume, component):
+    engine, stages = local_voice
+    names = ('encoder', 'converter', 'script', 'interpreter')
+    for name in names:
+        (tmp_path / name).write_bytes(name.encode())
+
+    def identity(toolkit, *, cancelled):
+        named._stopped(cancelled)
+        return {name: sha256((toolkit / name).read_bytes()).hexdigest() for name in names}
+
+    manifest, _, _, _ = engine._selected(engine.voice_id, lambda: False)
+    manifest.settings['runtime'].clear()
+    manifest.settings['runtime'].update(identity(tmp_path, cancelled=lambda: False))
+    monkeypatch.setattr(named, 'openvoice_transfer_identity', identity)
+    original_publish = named.publish_noreplace
+    state = SimpleNamespace(active=False, probes=0)
+
+    def publish(source, destination, **kwargs):
+        state.active = True
+        return original_publish(source, destination, **kwargs)
+
+    def cancelled():
+        if state.active:
+            state.probes += 1
+            if state.probes == phase:
+                path = tmp_path / component
+                data = path.read_bytes()
+                path.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+        return False
+
+    monkeypatch.setattr(named, 'publish_noreplace', publish)
+    target = tmp_path / 'take.wav'
+    with pytest.raises(named.EngineUnavailable, match='OpenVoice model changed'):
+        engine.synthesize('Тест', target, voice=engine.voice_id, language='uk',
+                          volume=volume, cancelled=cancelled)
+    assert state.probes == phase
     assert not target.exists()
     assert not stages[0].parent.exists()
