@@ -20,7 +20,7 @@ NAMES = {
         'Speaker and permission to use this recording confirmed', 'Transcript is verbatim',
         'Clean single-speaker recording', 'Exclude this candidate from training',
         'Previous candidate', 'Next candidate', 'Find next pending', 'Listen to candidate',
-        'Stop playback', 'Save reviewed copy (Ctrl+S)', 'Close'),
+        'Stop playback', 'Save reviewed copy (Ctrl+S)', 'Save reviewed copy as (Ctrl+Shift+S)', 'Close'),
     'uk': (
         'Перевірка голосового корпусу', 'Номер зразка, сесія та стан перевірки',
         'Перевірена мітка мовця', 'Код мови транскрипту, наприклад uk або en',
@@ -29,7 +29,7 @@ NAMES = {
         'Чистий запис одного мовця', 'Не використовувати цей зразок для навчання',
         'Попередній зразок', 'Наступний зразок', 'Знайти наступний неперевірений зразок',
         'Прослухати зразок', 'Зупинити відтворення',
-        'Зберегти перевірену копію (Ctrl+S)', 'Закрити'),
+        'Зберегти перевірену копію (Ctrl+S)', 'Зберегти перевірену копію як (Ctrl+Shift+S)', 'Закрити'),
 }
 
 
@@ -99,8 +99,8 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language):
             children = dialog.GetChildren()
             controls = {w.GetName(): w for w in children
                         if isinstance(w, (wx.TextCtrl, wx.CheckBox, wx.Button))}
-            check('all 16 actual controls have exact locale names',
-                  len(controls) == 16 and set(controls) == set(names[1:]))
+            check('all 17 actual controls have exact locale names',
+                  len(controls) == 17 and set(controls) == set(names[1:]))
             position, speaker, lang, transcript, status = (controls[name] for name in names[1:6])
             check('user input stays literal', speaker.GetValue() == row['speaker']
                   and lang.GetValue() == row['language_id'] and transcript.GetValue() == row['text'])
