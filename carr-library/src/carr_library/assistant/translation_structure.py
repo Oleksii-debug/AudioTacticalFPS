@@ -140,7 +140,8 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
 
 def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lambda: False,
             initial_fence=None, paragraph_ranges=None, identifier_sentence_period=True,
-            identifier_sentence_marks=True, identifier_wrapped_marks=True):
+            identifier_sentence_marks=True, identifier_wrapped_marks=True,
+            identifier_wrapped_suffix=True):
     """Return page-local source spans and the outgoing Markdown fence state."""
     text(value, 'selected translation text', maximum=MAX_CHARACTERS, empty=True)
     if not value:
@@ -162,7 +163,8 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
             pieces = inline_parts(fragment, cancelled=cancelled, markdown=markdown,
                                   identifier_sentence_period=identifier_sentence_period,
                                   identifier_sentence_marks=identifier_sentence_marks,
-                                  identifier_wrapped_marks=identifier_wrapped_marks)
+                                  identifier_wrapped_marks=identifier_wrapped_marks,
+                                  identifier_wrapped_suffix=identifier_wrapped_suffix)
             if any(literal for literal, _ in pieces):
                 for literal, part in pieces:
                     emit_raw('literal' if literal else kind, part, start, 0 if literal else level)
@@ -504,13 +506,14 @@ def _html_edge_paragraph(sections, start, *, cancelled):
         return None
     expected = tuple((item['kind'] == 'literal', item['text']) for item in pieces)
     source = ''.join(item['text'] for item in pieces)
-    for period, marks, wrapped in ((True, True, True), (True, True, False),
-                                       (True, False, False), (False, False, False)):
+    for period, marks, wrapped, suffix in ((True, True, True, True), (True, True, True, False),
+                                               (True, True, False, False),
+                                               (True, False, False, False), (False, False, False, False)):
         for markdown in (False, True):
             try:
                 actual = inline_parts(source, cancelled=cancelled, markdown=markdown,
                                       identifier_sentence_period=period, identifier_sentence_marks=marks,
-                                      identifier_wrapped_marks=wrapped)
+                                      identifier_wrapped_marks=wrapped, identifier_wrapped_suffix=suffix)
             except ValueError:
                 # Historical receipts can exceed a newer scanner allowance.
                 # Keep their original export layout rather than reject the export.
@@ -529,7 +532,7 @@ def _html_paragraph_ranges(sections, *, cancelled):
     separately, with the original Markdown fence carry; page separators and
     terminal line endings never become paragraph content. Saved structures
     from another capture grammar keep the conservative historical renderer.
-    Current and three historical punctuation-policy replays are bounded passes, avoiding
+    Current and four historical punctuation-policy replays are bounded passes, avoiding
     rescanning every suffix of a code block.
     """
     if not sections or any('origin' not in row for row in sections):
@@ -572,8 +575,9 @@ def _html_paragraph_ranges(sections, *, cancelled):
 
     proven = []
     for markdown in (False, True):
-        for period, marks, wrapped in ((True, True, True), (True, True, False),
-                                       (True, False, False), (False, False, False)):
+        for period, marks, wrapped, suffix in ((True, True, True, True), (True, True, True, False),
+                                               (True, True, False, False),
+                                               (True, False, False, False), (False, False, False, False)):
             ranges = set()
             fence = None
             for first, last in pages:
@@ -585,7 +589,7 @@ def _html_paragraph_ranges(sections, *, cancelled):
                     replay, fence = _blocks(source, markdown=markdown, cancelled=cancelled,
                         initial_fence=fence, paragraph_ranges=captured_ranges,
                         identifier_sentence_period=period, identifier_sentence_marks=marks,
-                        identifier_wrapped_marks=wrapped)
+                        identifier_wrapped_marks=wrapped, identifier_wrapped_suffix=suffix)
                 except ValueError:
                     # A newer capture allowance must not invalidate old receipts.
                     break
