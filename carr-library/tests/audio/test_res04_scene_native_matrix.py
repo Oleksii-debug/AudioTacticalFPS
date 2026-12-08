@@ -155,3 +155,33 @@ def test_four_track_scene_headroom_and_measurement(tmp_path, ffmpeg, rate):
     assert -15 < report['true_peak_dbfs'] < 2
     assert report['loudness_range_lu'] >= 0
     assert _hashes(core, ambience, music, reaction) == original
+
+
+@pytest.mark.parametrize('rate', SAMPLE_RATES)
+@pytest.mark.parametrize('reverse', [False, True])
+def test_exact_overlapping_four_track_sum(tmp_path, ffmpeg, rate, reverse):
+    # Distinct signed stereo ramps exercise overlap, non-block-aligned starts,
+    # and final-frame delivery without invoking the limiter's gain reduction.
+    frames = 4097
+    base = [v for i in range(frames) for v in (200 + i % 31, -400 - i % 29)]
+    core = _write(tmp_path/'dialogue.wav', rate, base)
+    expected = array('h', base)
+    rows = []
+    sources = [core]
+    for index, (track, start, count) in enumerate([
+        ('ambience', 17, 2051), ('music', 1023, 3074),
+        ('sfx', 1024, 1025), ('microphone', 2047, 2050),
+    ]):
+        samples = [v for i in range(count) for v in (
+            (index+1)*200 + i % 73, -(index+1)*300 + i % 79)]
+        source = _write(tmp_path/f'{track}.wav', rate, samples)
+        sources.append(source)
+        rows.append((source, start, track))
+        for i, value in enumerate(samples):
+            expected[2*start+i] += value
+    original = _hashes(*sources)
+    if reverse:
+        rows.reverse()
+    result = mix_tracks(core, rows, tmp_path/'master.wav', ffmpeg=ffmpeg, duck=False)
+    assert _read(result, rate, frames) == expected
+    assert _hashes(*sources) == original

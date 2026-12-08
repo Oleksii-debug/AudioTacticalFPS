@@ -34,6 +34,13 @@ def window_plan(windows, stop_after, second_stop_after=None):
     return windows * CHUNK, windows, stop_after
 
 
+def qualification_output_budget(seconds):
+    # FFmpeg WAV with -rf64 auto contains JUNK/ds64 and metadata chunks.
+    # The 44-byte minimum is not a sufficient bound on the actual container.
+    # Keep a small explicit allowance; production still checks actual bytes.
+    return max(8 * 1024**2, seconds * RATE * 2 + 4096)
+
+
 def pcm_summary(path, frames):
     with wave.open(str(path), "rb") as stream:
         if (stream.getnframes(), stream.getframerate(), stream.getnchannels(),
@@ -113,7 +120,7 @@ def run(a):
     options = dict(duration=seconds, mood="dark", tempo=123, seed=77,
                    engine="ace-step", ffmpeg=str(Path(shutil.which("ffmpeg")).resolve()),
                    gain=.8, sample_rate=RATE, manifest=manifest,
-                   max_output_bytes=max(8*1024**2, seconds*RATE*2+44),
+                   max_output_bytes=qualification_output_budget(seconds),
                    description="Original instrumental brass, low strings and soft percussion, no vocals.")
     stopped = False
 

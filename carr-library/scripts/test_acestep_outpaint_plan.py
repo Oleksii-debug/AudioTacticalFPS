@@ -38,6 +38,17 @@ class OutpaintPlanTests(unittest.TestCase):
         self.assertEqual(q.window_plan(6, 3, None), (60, 6, 3))
         self.assertEqual(q.window_plan(12, 4, 8), (120, 12, 4))
 
+    def test_output_budget_covers_container_overhead(self):
+        for windows in range(2, 13):
+            seconds = windows * q.CHUNK
+            frames = seconds * q.RATE
+            with self.subTest(windows=windows):
+                self.assertEqual(q.qualification_output_budget(seconds),
+                                 max(8 * 1024**2, frames * 2 + 4096))
+                self.assertGreaterEqual(q.qualification_output_budget(seconds),
+                                        frames * 2 + 114)
+        self.assertEqual(q.qualification_output_budget(120), 11524096)
+
     def test_three_window_parent_chain_and_reject_wrong_parent(self):
         with tempfile.TemporaryDirectory() as root, patch.object(q, "RATE", 8):
             work = Path(root)

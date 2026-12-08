@@ -241,3 +241,29 @@ def test_stage_zero_link_stat_race(tmp_path, monkeypatch, live, remove, replace_
     else:
         with pytest.raises(ValueError, match='linked or replaced'):
             music._stage_budget(tmp_path, lambda: False, live=live)
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX open-directory rename fixture')
+@pytest.mark.parametrize('live', [False, True])
+@pytest.mark.parametrize('payload', [b'', b'pcm'])
+def test_stage_root_replaced_after_scandir(tmp_path, monkeypatch, live, payload):
+    root = tmp_path / 'stage'
+    old = tmp_path / 'old-stage'
+    root.mkdir()
+    if payload:
+        (root / 'scratch.wav').write_bytes(payload)
+    real_scan = os.scandir
+    def swap(path):
+        if Path(path) == root:
+            entries = real_scan(path)
+            root.rename(old)
+            root.mkdir()
+            if payload:
+                (root / 'scratch.wav').write_bytes(payload)
+            return entries
+        return real_scan(path)
+    monkeypatch.setattr(os, 'scandir', swap)
+    with pytest.raises(ValueError, match='staging directory was replaced'):
+        music._stage_budget(root, lambda: False, live=live)
+    assert root.is_dir() and old.is_dir()
+    assert not os.path.samefile(root, old)

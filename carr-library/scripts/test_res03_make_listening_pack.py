@@ -38,7 +38,8 @@ class ListeningPackTests(unittest.TestCase):
                 start_frame=0,frames=4,delivery={'profile':'question'})],clips=[dict(clip_id='reaction',start_frame=1,frames=2)] if i==0 else []))
             self.timeline['lines'].append(dict(event_id=eid,role=role,text=f'Line {i}',start_frame=base,end_frame=base+4))
         self.files = {name:wav() for name in ('master.wav','a.wav','b.wav','c.wav')}
-        self.report = dict(status='PASS', source_commit='a'*40, sample_rate=24000,frames=12,chapters=2,lines=2)
+        self.report = dict(status='PASS', source_commit='a'*40, sample_rate=24000,frames=12,chapters=2,lines=2,
+                           engine_route='public_piper', private_artifacts=False, voice_cloning='NOT_RUN')
 
     def prepare(self, wrong_digest=False, duplicate=False, extra_report=False):
         files = self.files | {'complete.json':json.dumps(self.receipt).encode(),
@@ -73,6 +74,29 @@ class ListeningPackTests(unittest.TestCase):
             self.assertEqual(len(manifest['stem_sha256']),3)
             self.assertIn('NOT_RUN',z.read('listening-review.csv').decode('utf-8-sig'))
             for name,digest in manifest['files'].items(): self.assertEqual(sha(z.read(name)),digest)
+
+    def test_private_clone_report(self):
+        self.report.update(engine_route='private_omnivoice', private_artifacts=True,
+                           voice_cloning='PASS')
+        self.reject('public Piper provenance')
+
+    def test_missing_or_invalid_public_provenance(self):
+        original = self.report.copy()
+        for key, invalid in [('engine_route', None), ('engine_route', 'other'),
+                             ('private_artifacts', None), ('private_artifacts', True),
+                             ('private_artifacts', 0), ('private_artifacts', 'false'),
+                             ('voice_cloning', None), ('voice_cloning', 'PASS')]:
+            with self.subTest(key=key, invalid=invalid):
+                self.report = original.copy()
+                if invalid is None:
+                    del self.report[key]
+                else:
+                    self.report[key] = invalid
+                self.reject('public Piper provenance')
+
+    def test_private_manifest_even_with_public_flags(self):
+        self.report['private_manifest_sha256'] = ['a'*64, 'b'*64]
+        self.reject('public Piper provenance')
 
     def test_bad_archive_identity(self):
         self.prepare()
