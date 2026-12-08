@@ -12,9 +12,10 @@ import re
 
 from carr_library.transcription_timing import review_speaker_timing
 from observation_file import ordinary
-from score_observation import annotation, check, identity, read_bound, MAX_ANNOTATION, MAX_MEDIA
+from score_observation import (annotation, check, identity, read_bound, MAX_ANNOTATION, MAX_MEDIA,
+                               SELECTED_AUDIO_FIELDS)
 from verify_pcm_observation import verify_pcm_observation
-from score_video_observation import MAX_FIXTURE, probe_snapshot
+from score_video_observation import MAX_FIXTURE, probe_snapshot, verify_selected_audio
 
 
 def _union_by_label(rows, cancelled):
@@ -107,19 +108,33 @@ def _observation_pair(first, second):
 
 def score_repeatability(media, first, second, *, expected_media_sha256,
                         expected_first_sha256, expected_second_sha256,
-                        ffprobe=None, ffmpeg=None, cancelled=lambda: False):
+                        ffprobe=None, ffmpeg=None, audio_stream_index=None, cancelled=lambda: False):
     check(cancelled)
     media_hash = _digest(expected_media_sha256)
     first_hash = _digest(expected_first_sha256)
     second_hash = _digest(expected_second_sha256)
     suffix = Path(media).suffix.lower()
     video = suffix in ('.mov', '.mp4')
+    if audio_stream_index is not None and (not video or type(audio_stream_index) is not int
+                                           or not 0 <= audio_stream_index <= 65535):
+        raise ValueError('Selected audio requires a MOV/MP4 and a valid absolute stream index.')
     if video and (ffprobe is None or ffmpeg is None):
         raise ValueError('Video repeatability requires both FFprobe and FFmpeg.')
     media_snapshot = _file_snapshot(media)
     pair = _observation_pair(first, second)
-    a_hash, a = annotation(first, 'hypothesis', media_hash, cancelled)
-    b_hash, b = annotation(second, 'hypothesis', media_hash, cancelled)
+    selected = None
+    if audio_stream_index is not None:
+        # Reject unpinned observations before starting the independent decoder.
+        for path, digest in ((first, first_hash), (second, second_hash)):
+            actual, _ = read_bound(path, MAX_ANNOTATION, cancelled)
+            if actual != digest:
+                raise ValueError('Observation differs from the independently recorded digest.')
+        verified = verify_selected_audio(media, media_hash, audio_stream_index,
+                                         ffprobe=ffprobe, ffmpeg=ffmpeg, cancelled=cancelled)
+        selected = {key: verified[key] for key in SELECTED_AUDIO_FIELDS}
+    binding = {} if selected is None else {'selected_audio': selected}
+    a_hash, a = annotation(first, 'hypothesis', media_hash, cancelled, **binding)
+    b_hash, b = annotation(second, 'hypothesis', media_hash, cancelled, **binding)
     if (a_hash, b_hash) != (first_hash, second_hash):
         raise ValueError('Observation differs from the independently recorded digest.')
     if a['duration_ms'] != b['duration_ms']:
@@ -127,15 +142,19 @@ def score_repeatability(media, first, second, *, expected_media_sha256,
     if a['speakers'] is None or b['speakers'] is None:
         raise ValueError('Both observations must explicitly supply speaker intervals.')
     if video:
-        actual, raw = read_bound(media, MAX_FIXTURE, cancelled, retain=True)
-        if actual != media_hash:
-            raise ValueError('Media SHA-256 mismatch.')
-        verified = probe_snapshot(raw, ffprobe, cancelled, ffmpeg)
+        if selected is None:
+            actual, raw = read_bound(media, MAX_FIXTURE, cancelled, retain=True)
+            if actual != media_hash:
+                raise ValueError('Media SHA-256 mismatch.')
+            verified = probe_snapshot(raw, ffprobe, cancelled, ffmpeg)
         if verified['decoded_sample_duration'] != 'MEASURED_PCM_FRAMES':
             raise ValueError('Video repeatability requires actual PCM decoding.')
         if verified['duration_ms'] != a['duration_ms']:
             raise ValueError('Observation duration differs from audio stream timeline.')
         verification = dict(video_verification=verified)
+        if selected is not None:
+            verification = dict(selected_audio=selected,
+                                video_verification=dict(verified, annotation_binding='MATCHED_DECLARED_IDENTITY'))
     else:
         verification = dict(pcm_verification=verify_pcm_observation(
             media, media_hash, a['duration_ms'], cancelled=cancelled))
@@ -171,12 +190,15 @@ def main():
         parser.add_argument('--' + name + '-sha256', required=True)
     parser.add_argument('--ffprobe', type=Path)
     parser.add_argument('--ffmpeg', type=Path)
+    parser.add_argument('--audio-stream-index', type=int,
+                        help='Absolute FFprobe stream index for selected-audio annotations.')
     args = parser.parse_args()
     result = score_repeatability(args.media, args.first, args.second,
                                  expected_media_sha256=args.media_sha256,
                                  expected_first_sha256=args.first_sha256,
                                  expected_second_sha256=args.second_sha256,
-                                 ffprobe=args.ffprobe, ffmpeg=args.ffmpeg)
+                                 ffprobe=args.ffprobe, ffmpeg=args.ffmpeg,
+                                 audio_stream_index=args.audio_stream_index)
     print(json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2))
 
 
