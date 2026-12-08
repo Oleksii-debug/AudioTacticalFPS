@@ -159,6 +159,13 @@ def inline_parts(value, *, cancelled=lambda: False, markdown=True):
             continue
         if len(extra) >= MAX_IDENTIFIER_SPANS:
             raise ValueError('Choose a smaller Markdown paragraph within the identifier allowance.')
+        # A standalone identifier ending a sentence must retain its period
+        # and following spacing. Actual EN/UK Hy-MT3 document responses
+        # dropped the leading period of the next prose fragment, joining
+        # QX-17 directly to the next sentence. Do not extend compound tokens:
+        # the narrow identifier grammar has already admitted this boundary.
+        if value[end:end + 1] == '.' and (end + 1 == len(value) or value[end + 1].isspace()):
+            end += 1
         start, end = _expand_whitespace(value, start, end, check)
         extra.append((start, end))
     # Narrow Markdown autolinks: explicit angle-delimited HTTP(S)/mailto
