@@ -7,6 +7,8 @@ on:
       - 'carr-library/scripts/acestep_turbo_inference_qualification.py'
       - 'carr-library/scripts/test_acestep_checkpoint_staging.py'
       - 'carr-library/scripts/acestep_windows_qualification.py'
+      - 'carr-library/scripts/acestep_turbo_outpaint_qualification.py'
+      - 'carr-library/scripts/test_acestep_outpaint_plan.py'
   workflow_dispatch:
 
 permissions:
@@ -85,7 +87,7 @@ jobs:
 
 
   actual-windows-turbo-cpu:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res05/plan3-windows-native-daf8900'
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'res05/plan3-windows-native-daf8900' || github.head_ref == 'res05/windows-outpaint-dbf8d9b')
     name: Windows / actual offline ACE-Step Turbo Stop and resume
     runs-on: windows-2022
     timeout-minutes: 85
@@ -116,6 +118,8 @@ jobs:
           python -B -c "import ast; from pathlib import Path; ast.parse(Path('carr-library/scripts/acestep_windows_qualification.py').read_text(encoding='utf-8'))"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B carr-library/scripts/test_acestep_checkpoint_staging.py 2>&1 | Tee-Object res05-ace-windows-results/staging-tests.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B carr-library/scripts/test_acestep_outpaint_plan.py 2>&1 | Tee-Object res05-ace-windows-results/window-plan-tests.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the separately pinned FFmpeg runtime
         run: |
@@ -203,7 +207,11 @@ jobs:
             $actual = @($rules | Get-NetFirewallApplicationFilter | ForEach-Object { $_.Program } | Sort-Object -Unique)
             if (Compare-Object $programs $actual) { throw 'Firewall program identities differ' }
             @{programs=$actual; pre_block_tcp='PASS'; endpoint=$ip; scope='program-specific outbound block'} | ConvertTo-Json | Set-Content res05-ace-windows-results/firewall.json
-            & $py -B carr-library/scripts/acestep_windows_qualification.py --source-root (Join-Path $PWD 'carr-library') --root $env:RES05_ACE_ROOT --results (Join-Path $PWD 'res05-ace-windows-results') --work $env:RES05_ACE_WORK --blocked-ip $ip --tested-sha $env:RES05_TESTED_SHA 2>&1 | Tee-Object res05-ace-windows-results/render.log
+            if ($env:GITHUB_HEAD_REF -eq 'res05/windows-outpaint-dbf8d9b') {
+              & $py -B carr-library/scripts/acestep_turbo_outpaint_qualification.py --source-root (Join-Path $PWD 'carr-library') --root $env:RES05_ACE_ROOT --results (Join-Path $PWD 'res05-ace-windows-results') --work $env:RES05_ACE_WORK --blocked-ip $ip --tested-sha $env:RES05_TESTED_SHA --windows 2 --stop-after 1 2>&1 | Tee-Object res05-ace-windows-results/render.log
+            } else {
+              & $py -B carr-library/scripts/acestep_windows_qualification.py --source-root (Join-Path $PWD 'carr-library') --root $env:RES05_ACE_ROOT --results (Join-Path $PWD 'res05-ace-windows-results') --work $env:RES05_ACE_WORK --blocked-ip $ip --tested-sha $env:RES05_TESTED_SHA 2>&1 | Tee-Object res05-ace-windows-results/render.log
+            }
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {
             Get-NetFirewallRule -Group $group -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue

@@ -10,7 +10,6 @@ import json
 import math
 import os
 from pathlib import Path
-import resource
 import shutil
 import subprocess
 import sys
@@ -88,14 +87,43 @@ def require_rejection(call, expected_type, message_fragment):
     raise RuntimeError("Unexpected acceptance: " + message_fragment)
 
 
-def run(a):
-    from carr_library.audio import music
-    from carr_library.audio.model_manifest import LocalModelManifest, ModelManifestError
-
-    if not a.parent_netns or os.readlink("/proc/self/ns/net") == a.parent_netns:
-        raise RuntimeError("Distinct OS network namespace required")
+def network_boundary(a):
     if os.environ.get("TORCH_FORCE_WEIGHTS_ONLY_LOAD") != "1":
         raise RuntimeError("Explicit safe Torch load policy required")
+    if sys.platform == "win32":
+        if a.parent_netns or not a.blocked_ip or Path(sys.prefix).resolve() != a.root.resolve():
+            raise RuntimeError("Native Windows isolated venv and scoped outbound block required")
+        if any(os.environ.get(key) != "1" for key in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE")):
+            raise RuntimeError("Explicit Windows offline policy required")
+        from acestep_windows_qualification import require_blocked
+        return dict(network_isolated=False, network_scope="windows-scoped-program-block",
+                    scoped_outbound_block_probe=require_blocked(a.blocked_ip))
+    if sys.platform != "linux" or a.blocked_ip or not a.parent_netns or os.readlink("/proc/self/ns/net") == a.parent_netns:
+        raise RuntimeError("Distinct OS network namespace required")
+    return dict(network_isolated=True, network_scope="linux-distinct-network-namespace")
+
+
+def run(a):
+    network = network_boundary(a)
+    if sys.platform == "win32":
+        from acestep_windows_qualification import TreeRSS, require_blocked
+        with TreeRSS() as memory:
+            result = render(a, network)
+        result["sampled_process_tree_memory"] = memory.receipt()
+        result["post_render_outbound_block_probe"] = require_blocked(a.blocked_ip)
+        result["child_peak_rss_kib"] = None
+        result["windows_native"] = "PASS"
+    else:
+        import resource
+        result = render(a, network)
+        result["child_peak_rss_kib"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    dump(a.results / "long-acceptance.json", result)
+    print(f"Actual {result['windows']}-window parent-context ACE-Step inference and resume PASS", flush=True)
+
+
+def render(a, network):
+    from carr_library.audio import music
+    from carr_library.audio.model_manifest import LocalModelManifest, ModelManifestError
     seconds, count, stop_after = window_plan(a.windows, a.stop_after, a.second_stop_after)
     initial_stop_after = stop_after
     a.work.mkdir()
@@ -118,7 +146,7 @@ def run(a):
     if manifest.settings.get("chunk_seconds") != CHUNK:
         raise ValueError("Long test must use the reviewed ten-second windows")
     options = dict(duration=seconds, mood="dark", tempo=123, seed=77,
-                   engine="ace-step", ffmpeg=str(Path(shutil.which("ffmpeg")).resolve()),
+                   engine="ace-step", ffmpeg=str(Path(os.environ["CARR_FFMPEG"] if sys.platform == "win32" else shutil.which("ffmpeg")).resolve(strict=True)),
                    gain=.8, sample_rate=RATE, manifest=manifest,
                    max_output_bytes=qualification_output_budget(seconds),
                    description="Original instrumental brass, low strings and soft percussion, no vocals.")
@@ -143,7 +171,7 @@ def run(a):
     prefix = verify_prefix(work, stop_after, seconds)
     state_hash = sha(work / "state.json")
     dump(a.results / "long-prefix.json", dict(status="PASS", tested_sha=a.tested_sha,
-        elapsed_seconds=prefix_elapsed, chunks=prefix, network_isolated=True))
+        elapsed_seconds=prefix_elapsed, chunks=prefix, **network))
 
     # Admission failures must not consume or discard accepted actual chunks.
     negative = {}
@@ -217,7 +245,7 @@ def run(a):
         dump(a.results / "long-second-prefix.json", dict(
             status="PASS", tested_sha=a.tested_sha, elapsed_seconds=second_elapsed,
             initial_reused_windows=initial_stop_after, chunks=second_prefix,
-            prefix_unchanged=True, network_isolated=True))
+            prefix_unchanged=True, **network))
         prefix = second_prefix
         # Re-open the exact profile before the second independent admission.
         options["manifest"] = LocalModelManifest.load(manifest_path, engine="ace-step")
@@ -273,7 +301,7 @@ def run(a):
     if not math.isfinite(lufs) or not math.isfinite(peak) or peak > -1.0:
         raise ValueError("Unmeasurable actual output")
     joins = [abs(chunks[i]["last"]-chunks[i+1]["first"]) for i in range(count-1)]
-    dump(a.results / "long-acceptance.json", dict(status="PASS", tested_sha=a.tested_sha,
+    return dict(status="PASS", tested_sha=a.tested_sha,
         actual_inference="PASS", parent_context_outpainting="PASS",
         verified_pcm_assembly="PASS", assembly_peak_guard=guard,
         maximum_pcm_quantization_error=max_pcm_error,
@@ -287,20 +315,20 @@ def run(a):
         join_sample_deltas=joins, integrated_lufs=lufs, true_peak_dbtp=peak,
         elapsed_prefix_seconds=prefix_elapsed, elapsed_resume_seconds=resume_elapsed,
         realtime_factor_excluding_negative_probes=(prefix_elapsed+resume_elapsed)/seconds,
-        child_peak_rss_kib=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
         manifest_sha256=options["manifest"].manifest_sha256, model_revision=REVISION,
-        source_revision=PIN, network_isolated=True,
+        source_revision=PIN, **network,
         continuous_neural_composition="NOT_RUN", neural_continuity="NOT_RUN",
         listening="NOT_RUN", windows_native="NOT_RUN", nvda="NOT_RUN",
-        redistribution="NOT_RUN"))
-    print(f"Actual {count}-window parent-context ACE-Step inference and resume PASS", flush=True)
+        redistribution="NOT_RUN")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("source-root", "root", "results", "work"):
         parser.add_argument("--"+name, type=Path, required=True)
-    parser.add_argument("--parent-netns", required=True)
+    network = parser.add_mutually_exclusive_group(required=True)
+    network.add_argument("--parent-netns")
+    network.add_argument("--blocked-ip")
     parser.add_argument("--tested-sha", required=True)
     parser.add_argument("--windows", type=int, default=2)
     parser.add_argument("--stop-after", type=int, default=1)

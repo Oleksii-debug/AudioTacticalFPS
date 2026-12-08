@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Synthetic qualification-plan and multi-window checkpoint chain tests."""
 from pathlib import Path
+import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import wave
@@ -10,6 +12,49 @@ import acestep_turbo_outpaint_qualification as q
 
 
 class OutpaintPlanTests(unittest.TestCase):
+    def test_windows_network_boundary_requires_venv_and_offline_policy(self):
+        a = SimpleNamespace(parent_netns=None, blocked_ip="8.8.8.8", root=Path(sys.prefix))
+        env = dict(TORCH_FORCE_WEIGHTS_ONLY_LOAD="1", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+        with patch.object(q.sys, "platform", "win32"), patch.dict(q.os.environ, env, clear=True), patch("acestep_windows_qualification.require_blocked", return_value={"status": "BLOCKED"}) as blocked:
+            receipt = q.network_boundary(a)
+            self.assertFalse(receipt["network_isolated"])
+            self.assertEqual(receipt["network_scope"], "windows-scoped-program-block")
+            self.assertEqual(receipt["scoped_outbound_block_probe"]["status"], "BLOCKED")
+            blocked.assert_called_once_with(a.blocked_ip)
+            for key, value in (("parent_netns", "linux"), ("blocked_ip", None), ("root", a.root / "wrong")):
+                with self.subTest(key=key), patch.object(a, key, value), self.assertRaises(RuntimeError):
+                    q.network_boundary(a)
+            for key in env:
+                with self.subTest(key=key), patch.dict(q.os.environ, {key: "0"}), self.assertRaises(RuntimeError):
+                    q.network_boundary(a)
+            self.assertEqual(blocked.call_count, 1)
+
+    def test_linux_network_boundary_requires_distinct_namespace(self):
+        a = SimpleNamespace(parent_netns="net:[1]", blocked_ip=None, root=Path(sys.prefix))
+        with patch.object(q.sys, "platform", "linux"), patch.dict(q.os.environ, {"TORCH_FORCE_WEIGHTS_ONLY_LOAD":"1"}), patch.object(q.os, "readlink", return_value="net:[2]"):
+            self.assertTrue(q.network_boundary(a)["network_isolated"])
+            with patch.object(q.os, "readlink", return_value=a.parent_netns), self.assertRaises(RuntimeError):
+                q.network_boundary(a)
+            with patch.object(a, "blocked_ip", "8.8.8.8"), self.assertRaises(RuntimeError):
+                q.network_boundary(a)
+
+    def test_windows_final_receipt_only_after_post_render_block(self):
+        a = SimpleNamespace(parent_netns=None, blocked_ip="8.8.8.8", root=Path(sys.prefix), results=Path("unused"))
+        network = dict(network_isolated=False, network_scope="windows-scoped-program-block")
+        with patch.object(q.sys, "platform", "win32"), patch.object(q, "network_boundary", return_value=network), patch.object(q, "render", side_effect=lambda *args: dict(windows=2, **network)), patch("acestep_windows_qualification.TreeRSS") as mem, patch("acestep_windows_qualification.require_blocked", return_value={"status":"BLOCKED"}) as blocked, patch.object(q, "dump") as dump:
+            mem.return_value.__enter__.return_value = mem.return_value
+            mem.return_value.receipt.return_value = {"sampled_tree_peak_rss_bytes": 100}
+            q.run(a)
+            receipt = dump.call_args.args[1]
+            self.assertEqual(receipt["windows_native"], "PASS")
+            self.assertIsNone(receipt["child_peak_rss_kib"])
+            self.assertEqual(receipt["sampled_process_tree_memory"]["sampled_tree_peak_rss_bytes"], 100)
+            dump.reset_mock()
+            blocked.side_effect = RuntimeError("network restored")
+            with self.assertRaises(RuntimeError):
+                q.run(a)
+            dump.assert_not_called()
+
     def test_all_bounded_plans(self):
         for windows in range(2, 13):
             for stop in range(1, windows):
