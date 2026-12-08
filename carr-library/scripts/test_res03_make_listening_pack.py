@@ -39,12 +39,21 @@ class ListeningPackTests(unittest.TestCase):
                 start_frame=0,frames=4,delivery={'profile':'question'})],clips=[dict(clip_id='reaction',start_frame=1,frames=2)] if i==0 else []))
             self.timeline['lines'].append(dict(event_id=eid,role=role,text=f'Line {i}',start_frame=base,end_frame=base+4))
         self.files = {name:wav() for name in ('master.wav','a.wav','b.wav','c.wav')}
+        self.files['reading-copy.txt'] = b'public fixture reading copy'
+        self.files['subtitles.srt'] = (b'1\n00:00:00,000 --> 00:00:00,001\nLada: Line 0\n\n'
+                                       b'2\n00:00:00,000 --> 00:00:00,001\nMykyta: Line 1\n')
+        self.receipt_override = {}
         self.report = dict(status='PASS', source_commit='a'*40, sample_rate=24000,frames=12,chapters=2,lines=2,
                            engine_route='public_piper', private_artifacts=False, voice_cloning='NOT_RUN')
 
     def prepare(self, wrong_digest=False, duplicate=False, extra_report=False):
-        files = self.files | {'complete.json':json.dumps(self.receipt).encode(),
-                              'timeline.json':json.dumps(self.timeline).encode()}
+        self.timeline['source_sha256'] = sha(self.files['reading-copy.txt'])
+        files = self.files | {'timeline.json':json.dumps(self.timeline).encode()}
+        self.receipt.update(source_sha256=self.timeline['source_sha256'], chapters=copy.deepcopy(self.timeline['chapters']),
+            stem_names=list(self.receipt['stem_labels']), files=[dict(name=name, sha256=sha(data), size=len(data))
+                for name,data in files.items() if name != 'reading-copy.txt'])
+        self.receipt.update(self.receipt_override)
+        files['complete.json'] = json.dumps(self.receipt).encode()
         self.report['delivery_sha256'] = {name:sha(data) for name,data in files.items()}
         if wrong_digest:
             self.report['delivery_sha256']['master.wav'] = '0'*64
@@ -60,9 +69,12 @@ class ListeningPackTests(unittest.TestCase):
 
     def reject(self, message, **kwargs):
         identity = self.prepare(**kwargs)
-        with self.assertRaisesRegex((ValueError, KeyError), message):
-            build(self.src,self.dst,identity,'a'*40)
-        self.assertFalse(self.dst.exists())
+        try:
+            with self.assertRaisesRegex((ValueError, KeyError), message):
+                build(self.src,self.dst,identity,'a'*40)
+            self.assertFalse(self.dst.exists())
+        finally:
+            self.dst.unlink(missing_ok=True)
 
     def test_valid(self):
         result=build(self.src,self.dst,self.prepare(),'a'*40)
@@ -210,6 +222,12 @@ class ListeningPackTests(unittest.TestCase):
                 files[member] = prefix + files[member][1:]
                 if member.startswith('delivery/'):
                     report = json.loads(files['result.json'])
+                    if member == 'delivery/timeline.json':
+                        receipt = json.loads(files['delivery/complete.json'])
+                        record = next(row for row in receipt['files'] if row['name'] == 'timeline.json')
+                        record.update(sha256=sha(files[member]), size=len(files[member]))
+                        files['delivery/complete.json'] = json.dumps(receipt).encode()
+                        report['delivery_sha256']['complete.json'] = sha(files['delivery/complete.json'])
                     report['delivery_sha256'][member.removeprefix('delivery/')] = sha(files[member])
                     files['result.json'] = json.dumps(report).encode()
                 with zipfile.ZipFile(self.src, 'w') as z:
@@ -232,7 +250,44 @@ class ListeningPackTests(unittest.TestCase):
         self.timeline['chapters'][1]['end_frame'] = 12
         self.report.update(frames=18, chapters=3)
         self.receipt['frames'] = 18
-        self.files = {name: wav(frames=18) for name in self.files}
+        self.files = {name: wav(frames=18) if name.endswith('.wav') else data for name, data in self.files}
         self.reject('chapter/scene identity')
+
+    def test_inconsistent_reading_copy(self):
+        self.receipt_override['source_sha256'] = '0'*64
+        self.reject('reading source identity')
+
+    def test_inconsistent_receipt_chapter(self):
+        chapters = copy.deepcopy(self.timeline['chapters'])
+        chapters[0]['title'] = 'Other chapter'
+        self.receipt_override['chapters'] = chapters
+        self.reject('publication chapter identity')
+
+    def test_duplicate_receipt_file(self):
+        self.prepare()
+        self.receipt_override['files'] = self.receipt['files'] + [self.receipt['files'][0]]
+        self.reject('duplicate publication file')
+
+    def test_inconsistent_receipt_file(self):
+        for field, value in [('sha256', '0'*64), ('size', 1)]:
+            with self.subTest(field=field):
+                self.receipt_override.clear()
+                self.prepare()
+                records = copy.deepcopy(self.receipt['files'])
+                next(row for row in records if row['name'] == 'master.wav')[field] = value
+                self.receipt_override['files'] = records
+                self.reject('publication file identity: master.wav')
+
+    def test_inconsistent_stem_inventory(self):
+        self.receipt_override['stem_names'] = ['a.wav', 'b.wav', 'b.wav']
+        self.reject('publication stem inventory')
+
+    def test_inconsistent_subtitles(self):
+        original = self.files['subtitles.srt']
+        for old, new in [(b'Lada: Line 0', b'Mykyta: Line 0'), (b'Line 0', b'Wrong words'),
+                         (b'00:00:00,001', b'00:00:00,002')]:
+            with self.subTest(old=old):
+                self.files['subtitles.srt'] = original.replace(old, new, 1)
+                self.reject('subtitle text/timing identity')
 
 if __name__=='__main__': unittest.main()
