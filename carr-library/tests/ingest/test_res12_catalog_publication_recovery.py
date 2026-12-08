@@ -226,13 +226,18 @@ def test_stop_arriving_after_catalog_commit_cannot_cancel_accepted_rows(tmp_path
                 raise primary
 
             monkeypatch.setattr(storage, 'publish_revision', committed)
-            result = ingest.run('A', job, tmp_path, source.name, cancelled=lambda: stopped)
+            caller_cancelled = lambda: stopped
+            prior_cancelled = ingest._cancelled if route == 'file-pdf' else None
+            result = ingest.run('A', job, tmp_path, source.name, cancelled=caller_cancelled)
             assert result['state'] == 'complete' and result['publication_recovered'] is True
             assert result['completed'] == result['total'] and result['error'] is None
             assert ingest.inspect('A', job)['state'] == 'complete'
             assert storage.db.execute('SELECT revision FROM active').fetchone()[0] == job
             if route == 'file-pdf':
-                assert ingest._cancelled() is True  # Preserve the caller's cancellation callback.
+                # The caller still observes Stop, but its callback must not leak into a later attempt.
+                assert caller_cancelled() is True
+                assert ingest._cancelled is prior_cancelled
+                assert ingest._cancelled() is False
             storage.check()
 
 
