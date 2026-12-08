@@ -313,7 +313,9 @@ def test_res12_asr_archival_controlled_failure_restores_live_records(
         tmp_path, monkeypatch, name, boundary):
     import errno
 
-    asr = service.TranscriptionService(tmp_path / 'library')
+    library = tmp_path / 'library'
+    library.mkdir()
+    asr = service.TranscriptionService(library)
     job = tmp_path / 'archive test'
     (job / 'logs').mkdir(parents=True)
     for record in _ARCHIVAL_RECORDS:
@@ -339,7 +341,9 @@ def test_res12_asr_archival_controlled_failure_restores_live_records(
 def test_res12_asr_archival_does_not_replace_conflicting_live_record(tmp_path, monkeypatch):
     import errno
 
-    asr = service.TranscriptionService(tmp_path / 'library')
+    library = tmp_path / 'library'
+    library.mkdir()
+    asr = service.TranscriptionService(library)
     job = tmp_path / 'archive conflict'
     (job / 'logs').mkdir(parents=True)
     for record in _ARCHIVAL_RECORDS:
