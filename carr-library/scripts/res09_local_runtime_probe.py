@@ -584,7 +584,7 @@ def _expected_inline_code_markup(rows, translated):
     return ''.join(rendered)
 
 
-def _verify_current_export_html(folder, job, payload):
+def _verify_current_export_html(folder, job, payload, *, semantic_code=True):
     """Read strict markup and bind each displayed group to saved source spans.
 
     This does not call export_structure, _html_sections, or any HTML grouping
@@ -629,7 +629,7 @@ def _verify_current_export_html(folder, job, payload):
             require(groups[start] == (end, tag),
                     'Current structured HTML changed a proven source group boundary.')
             expected_markup = (_expected_inline_code_markup(rows, translated)
-                               if tag != 'pre' else escape(''.join(translated)))
+                               if semantic_code and tag != 'pre' else escape(''.join(translated)))
             require(match['translated'] == expected_markup,
                     'Current structured HTML derivative or source-bound inline code changed.')
             if tag == 'pre':
@@ -656,10 +656,10 @@ def _verify_current_export_html(folder, job, payload):
 def verify_export_details(folder, job, parts, section_parts, *, html_profile='current'):
     """Independently bind every exported representation to accepted receipts.
 
-    Historical untagged evidence must opt in to its explicit legacy profile.
-    A damaged current export must not silently fall back to that old format.
+    Historical untagged and pre-semantic grouped evidence must opt in to
+    explicit historical profiles. Current exports never silently fall back.
     """
-    require(html_profile in ('current', 'legacy'), 'Unsupported structured HTML verification profile.')
+    require(html_profile in ('current', 'legacy', 'grouped-escaped'), 'Unsupported structured HTML verification profile.')
     from html import escape
     original = job['source_text']
     receipts = job['receipts']
@@ -711,7 +711,7 @@ def verify_export_details(folder, job, parts, section_parts, *, html_profile='cu
         require((folder / 'structured-bilingual.html').read_bytes() == '\n'.join(lines).encode(),
                 'Structured HTML derivative changed.')
     else:
-        _verify_current_export_html(folder, job, payload)
+        _verify_current_export_html(folder, job, payload, semantic_code=html_profile == 'current')
 
 
 def run(origin_url, model_label, output, *, quality_review=False):
