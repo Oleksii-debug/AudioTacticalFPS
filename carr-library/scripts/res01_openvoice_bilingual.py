@@ -1,0 +1,166 @@
+"""Opt-in source-host OpenVoice en/uk scene probe; local reviewed assets only."""
+import argparse
+import json
+from pathlib import Path
+import time
+
+
+def choose_carrier(rows, profile_id, language):
+    """Use exactly one available voice from the explicitly registered Piper pack."""
+    engine = 'local-' + profile_id
+    candidates = [row for row in rows if row.engine == engine
+                  and row.id.startswith(engine + ':') and row.available
+                  and any(code.casefold().replace('_', '-').split('-')[0] == language
+                          for code in row.languages)]
+    if len(candidates) != 1:
+        raise ValueError(f'Choose a reviewed single-voice Piper pack for {language}.')
+    return candidates[0].id
+
+
+def run(args):
+    from res01_omnivoice_acceptance import (CASES, CountingRegistry, clean_source,
+        measure_scene_signal, require, script_for, sha, verify_scene_render)
+    from carr_library.audio import kx47_named_voice as named
+    from carr_library.audio import kx47_voice_profile as direct
+    from carr_library.audio.model_manifest import LocalModelManifest, local_path
+    from carr_library.audio.production import render_project
+    from carr_library.operations import ResourceBroker
+    from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
+    from carr_library.ui.audio_studio import StudioController
+
+    require(args.authorized and args.reference_is_monolingual and args.personal_noncommercial,
+            'Explicit reference consent, source language and model terms are required.')
+    languages = ('en', 'uk') if args.reference_language == 'en' else ('uk', 'en')
+    repo = Path(__file__).resolve().parents[2]
+    require(Path(named.__file__).resolve().is_relative_to(repo / 'carr-library' / 'src'),
+            'Use the source package from this checkout, not an installed copy.')
+    source_sha = clean_source(repo)
+    toolkit, reference, ffmpeg = (local_path(path) for path in (args.toolkit, args.reference, args.ffmpeg))
+    piper = {lang: local_path(getattr(args, 'piper_' + lang)) for lang in languages}
+    require(len(set(piper.values())) == 2, 'Choose two distinct reviewed Piper manifests.')
+    manifests = {lang: LocalModelManifest.load(path, engine='piper') for lang, path in piper.items()}
+    output = local_path(args.output, must_exist=False)
+    protected = [repo, toolkit, reference.parent, ffmpeg.parent, *(m.root for m in manifests.values())]
+    require(not any(output.is_relative_to(path) or path.is_relative_to(output) for path in protected),
+            'Choose a new private output folder separate from checkout and input installations.')
+    require(reference.suffix.casefold() == '.wav' and reference.is_file(), 'Choose a local WAV.')
+    require(0 < reference.stat().st_size <= 64 * 1024**2, 'Reference exceeds the 64 MiB probe budget.')
+    reference_sha, ffmpeg_sha = sha(reference), sha(ffmpeg)
+    # Use the existing reviewed PCM/container admission, not a second decoder.
+    geometry = direct._read_wav(reference, minimum=3, maximum=30, fingerprint=True)
+    runtime = direct.openvoice_transfer_identity(toolkit)
+    require(sha(reference) == reference_sha, 'Reference changed during admission.')
+    output.mkdir(exist_ok=False)
+    snapshot = output / 'reference.wav'
+    _, copied_sha = direct._copy_input(reference, snapshot, maximum=64 * 1024**2, cancelled=lambda: False)
+    require(copied_sha == reference_sha and sha(snapshot) == reference_sha,
+            'Private reference snapshot differs from the preflight reference.')
+    library, project = output / 'library', output / 'scene'
+    library.mkdir(); project.mkdir(); (project / 'assets').mkdir()
+    store = EngineProfileStore(library)
+    profiles = {lang: store.register(piper[lang], name='Probe Piper ' + lang,
+        expected_sha256=manifests[lang].manifest_sha256) for lang in languages}
+    registry = configured_voice_registry(library, ffmpeg=ffmpeg)
+    rows = registry.voices()
+    carriers = {lang: choose_carrier(rows, profiles[lang].id, lang) for lang in languages}
+    carrier_ids = {lang: registry.cache_identity(carriers[lang]) for lang in languages}
+    require(clean_source(repo) == source_sha and sha(reference) == reference_sha and sha(ffmpeg) == ffmpeg_sha,
+            'Source or input changed during preflight.')
+    base = dict(source_sha=source_sha, engine=named.ENGINE, reference_language_attested=args.reference_language,
+                reference_sha256=reference_sha, reference_pcm_geometry=list(geometry[:4]),
+                ffmpeg_sha256=ffmpeg_sha, runtime=runtime,
+                carrier_manifest_sha256={lang: manifests[lang].manifest_sha256 for lang in languages},
+                carrier_ids=carriers, carrier_identity=carrier_ids, declared_languages=list(languages))
+
+    def receipt(filename, value):
+        with (output / filename).open('x', encoding='utf-8') as stream:
+            json.dump(value, stream, ensure_ascii=False, indent=2)
+            stream.write('\n')
+
+    receipt('preflight.json', {**base, 'status': 'PREFLIGHT_PASS', 'rendered_languages': [], 'inference': 'NOT_RUN'})
+    if args.preflight_only:
+        print('PREFLIGHT_PASS: reviewed installed runtime and carriers; inference NOT_RUN.')
+        return
+    start = time.monotonic()
+    manifest_path, intended = named.prepare_named_voice(None, toolkit, output / 'profile',
+        name='OpenVoice bilingual probe', registry=registry, authorized=True, carriers=carriers,
+        recordings=[snapshot], return_manifest_sha=True)
+    manifest = LocalModelManifest.load(manifest_path, engine=named.ENGINE, expected_sha256=intended)
+    require(manifest.settings['runtime'] == runtime and sha(reference) == reference_sha
+            and sha(snapshot) == reference_sha,
+            'Enrollment differs from the preflight reference or runtime.')
+    for lang in languages:
+        require(manifest.settings['carriers'][lang] == {'voice': carriers[lang],
+                'sha256': named.digest(carrier_ids[lang])}, 'Enrollment carrier differs from preflight.')
+    profile = store.register(manifest_path, expected_sha256=intended)
+    voice = 'local-' + profile.id + ':voice'
+
+    def reopened():
+        current = configured_voice_registry(library, ffmpeg=ffmpeg)
+        rows = [row for row in current.voices() if row.id == voice and row.available]
+        require(len(rows) == 1 and set(rows[0].languages) == set(languages), 'Profile did not reopen with both languages.')
+        return CountingRegistry(current)
+
+    registry = reopened()
+    studio = StudioController(private_root=library, ffmpeg=ffmpeg)
+    script = script_for(voice, languages, extended=args.extended)
+    studio.new(script, title='OpenVoice bilingual probe', input_kind='script')
+    saved = studio.save(project / 'project.json')
+    studio.open(saved)
+    broker = ResourceBroker.for_app(library)
+
+    def render():
+        return render_project(studio.plan(), project, engine=registry, ffmpeg=ffmpeg, broker=broker)
+
+    expected = [CASES[lang][0] for lang in languages]
+    if args.extended:
+        expected.append(' '.join(f'{i}. {CASES[languages[1]][0]}' for i in range(1, 41)))
+    first = render()
+    old = verify_scene_render(first, expected, studio.plan(), ffmpeg, project)
+    require(registry.calls[:2] == [(voice, lang, CASES[lang][0]) for lang in languages],
+            'Both first-language and cross-language text must reach the same named voice.')
+    require(all(call[0] == voice and call[1] in languages for call in registry.calls),
+            'Unexpected voice or language in render.')
+    first_calls = len(registry.calls)
+    studio = StudioController(private_root=library, ffmpeg=ffmpeg)
+    studio.open(saved)
+    registry = reopened()
+    studio.edit_script(script_for(voice, languages, edited=True, extended=args.extended))
+    studio.save(); studio.open(saved)
+    expected[1] = CASES[languages[1]][1]
+    second = render()
+    new = verify_scene_render(second, expected, studio.plan(), ffmpeg, project)
+    require(registry.calls == [(voice, languages[1], expected[1])], 'Edit must synthesize exactly the edited line.')
+    require(old[1] != new[1] and all(a == b for i, (a, b) in enumerate(zip(old, new)) if i != 1),
+            'Selective PCM reuse failed.')
+    replay = render()
+    require(verify_scene_render(replay, expected, studio.plan(), ffmpeg, project) == new
+            and replay['run_key'] == second['run_key'] and len(registry.calls) == 1,
+            'Exact replay did not use the verified completed render.')
+    require(studio.draft.source_text == script and clean_source(repo) == source_sha
+            and sha(reference) == reference_sha and sha(snapshot) == reference_sha and sha(ffmpeg) == ffmpeg_sha
+            and all(registry.cache_identity(carriers[lang]) == carrier_ids[lang] for lang in languages)
+            and direct.openvoice_transfer_identity(toolkit) == runtime,
+            'Original source or reviewed inputs changed during acceptance.')
+    receipt('acceptance.json', {**base, 'status': 'PASS', 'inference': 'EXECUTED',
+        'rendered_languages': list(languages), 'profile_manifest_sha256': intended,
+        'profile_reopened': True, 'first_render_calls': first_calls, 'edited_calls': 1,
+        'exact_replay_calls': 0, 'extended': args.extended, 'frames': second['frames'],
+        'signal_diagnostics': measure_scene_signal(second), 'elapsed_seconds': round(time.monotonic()-start, 3),
+        'listening_quality': 'NOT_RUN', 'network_isolation': 'NOT_RUN', 'native_keyboard': 'NOT_RUN',
+        'NVDA': 'NOT_RUN', 'LoRA': 'NOT_RUN', 'distribution_clearance': 'NOT_RUN'})
+    print('PASS: local OpenVoice bilingual scene and selective rerender; listening and NVDA NOT_RUN.')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('toolkit', 'reference', 'ffmpeg', 'output', 'piper-en', 'piper-uk'):
+        parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--reference-language', choices=('en', 'uk'), required=True)
+    for flag in ('authorized', 'reference-is-monolingual', 'personal-noncommercial', 'extended', 'preflight-only'):
+        parser.add_argument('--' + flag, action='store_true')
+    run(parser.parse_args())
+
+
+if __name__ == '__main__':
+    main()
