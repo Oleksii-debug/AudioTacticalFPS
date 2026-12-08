@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real two-window ACE-Step outpainting CPU qualification using the reviewed setup.
+"""Real bounded multi-window ACE-Step outpainting CPU qualification using the reviewed setup.
 
 No audio or model is exported. Parent-context inference is not a listening verdict.
 The only mutable model is the disposable test copy; restore it before inference.
@@ -20,10 +20,15 @@ import wave
 from acestep_turbo_inference_qualification import dump, sha, PIN, REVISION, PINNED
 
 RATE = 48000
-SECONDS = 20
 CHUNK = 10
-COUNT = 2
-STOP_AFTER = 1
+
+
+def window_plan(windows, stop_after):
+    if type(windows) is not int or not 2 <= windows <= 12:
+        raise ValueError("Expected 2 to 12 qualification windows")
+    if type(stop_after) is not int or not 1 <= stop_after < windows:
+        raise ValueError("Cancellation must leave at least one window to resume")
+    return windows * CHUNK, windows, stop_after
 
 
 def pcm_summary(path, frames):
@@ -41,7 +46,7 @@ def pcm_summary(path, frames):
                 rms=math.sqrt(sum(x*x for x in samples)/frames))
 
 
-def verify_prefix(work, count):
+def verify_prefix(work, count, seconds):
     state = json.loads((work / "state.json").read_text(encoding="utf-8"))
     if set(state["chunks"]) != {str(i) for i in range(count)}:
         raise ValueError("Unexpected accepted checkpoint set")
@@ -50,7 +55,7 @@ def verify_prefix(work, count):
     result = []
     parent_digest = None
     for i in range(count):
-        frames = min(CHUNK, SECONDS-i*CHUNK)*RATE
+        frames = min(CHUNK, seconds-i*CHUNK)*RATE
         path = work / f"part-{i:08d}.wav"
         record = state["chunks"][str(i)]
         digest = sha(path)
@@ -81,6 +86,7 @@ def run(a):
         raise RuntimeError("Distinct OS network namespace required")
     if os.environ.get("TORCH_FORCE_WEIGHTS_ONLY_LOAD") != "1":
         raise RuntimeError("Explicit safe Torch load policy required")
+    seconds, count, stop_after = window_plan(a.windows, a.stop_after)
     a.work.mkdir()
     target = a.work / "long.wav"
     work = a.work / "long.music-work"
@@ -100,17 +106,17 @@ def run(a):
         continuation_mode="right-outpaint-v1", rights="test-only"))
     if manifest.settings.get("chunk_seconds") != CHUNK:
         raise ValueError("Long test must use the reviewed ten-second windows")
-    options = dict(duration=SECONDS, mood="dark", tempo=123, seed=77,
+    options = dict(duration=seconds, mood="dark", tempo=123, seed=77,
                    engine="ace-step", ffmpeg=str(Path(shutil.which("ffmpeg")).resolve()),
                    gain=.8, sample_rate=RATE, manifest=manifest,
-                   max_output_bytes=8*1024**2,
+                   max_output_bytes=max(8*1024**2, seconds*RATE*2+44),
                    description="Original instrumental brass, low strings and soft percussion, no vocals.")
     stopped = False
 
     def stop_status(message):
         nonlocal stopped
         print(message, flush=True)
-        if message.startswith(f"Music chunk {STOP_AFTER} of {COUNT} verified;"):
+        if message.startswith(f"Music chunk {stop_after} of {count} verified;"):
             stopped = True
 
     start = time.monotonic()
@@ -123,7 +129,7 @@ def run(a):
     else:
         raise RuntimeError("Expected cancellation after accepted prefix")
     prefix_elapsed = time.monotonic() - start
-    prefix = verify_prefix(work, STOP_AFTER)
+    prefix = verify_prefix(work, stop_after, seconds)
     state_hash = sha(work / "state.json")
     dump(a.results / "long-prefix.json", dict(status="PASS", tested_sha=a.tested_sha,
         elapsed_seconds=prefix_elapsed, chunks=prefix, network_isolated=True))
@@ -163,7 +169,7 @@ def run(a):
             os.fsync(f.fileno())
     if sha(tensor) != PINNED[rel]:
         raise ValueError("Disposable tensor restoration failed")
-    if (sha(work / "state.json") != state_hash or verify_prefix(work, STOP_AFTER) != prefix
+    if (sha(work / "state.json") != state_hash or verify_prefix(work, stop_after, seconds) != prefix
             or target.exists() or target.with_suffix(".music.json").exists()):
         raise ValueError("Rejected requests changed actual accepted state")
     dump(a.results / "long-negative.json", dict(status="PASS", checks=negative,
@@ -171,22 +177,22 @@ def run(a):
 
     options["manifest"] = LocalModelManifest.load(manifest_path, engine="ace-step")
     credit, admitted = music.neural_resume_admission(
-        target, engine="ace-step", manifest=options["manifest"], duration=SECONDS,
+        target, engine="ace-step", manifest=options["manifest"], duration=seconds,
         mood=options["mood"], tempo=options["tempo"], seed=options["seed"],
         gain=options["gain"], description=options["description"])
-    if credit != CHUNK * RATE * 2 or len(admitted) != STOP_AFTER:
+    if credit != stop_after * CHUNK * RATE * 2 or len(admitted) != stop_after:
         raise ValueError("Incorrect actual resume credit")
     start = time.monotonic()
     result = music.render_music(target, **options, resume_chunks=admitted,
                                 on_status=lambda s: print(s, flush=True))
     resume_elapsed = time.monotonic() - start
-    chunks = verify_prefix(work, COUNT)
+    chunks = verify_prefix(work, count, seconds)
     p = result["provenance"]
-    if (chunks[:STOP_AFTER] != prefix or p["chunks"] != COUNT
-            or p["reused_chunks"] != STOP_AFTER or p["engine"] != "ace-step"
-            or p["frames"] != SECONDS*RATE or "right-outpainting" not in p["assembly"]):
+    if (chunks[:stop_after] != prefix or p["chunks"] != count
+            or p["reused_chunks"] != stop_after or p["engine"] != "ace-step"
+            or p["frames"] != seconds*RATE or "right-outpainting" not in p["assembly"]):
         raise ValueError("Actual resumed output differs from accepted contract")
-    pcm = pcm_summary(target, SECONDS*RATE)
+    pcm = pcm_summary(target, seconds*RATE)
     # Final assembly may legitimately receive uniform true-peak attenuation;
     # the accepted checkpoint bytes must remain untouched in both cases.
     guard = p.get("assembly_peak_guard")
@@ -195,7 +201,7 @@ def run(a):
         raise ValueError("Invalid assembly guard receipt")
     max_pcm_error = 0.0
     with wave.open(str(target), "rb") as final:
-        for i in range(COUNT):
+        for i in range(count):
             with wave.open(str(work / f"part-{i:08d}.wav"), "rb") as part:
                 while block := part.readframes(32768):
                     actual = final.readframes(len(block)//2)
@@ -225,24 +231,24 @@ def run(a):
     lufs, peak = float(metrics["input_i"]), float(metrics["input_tp"])
     if not math.isfinite(lufs) or not math.isfinite(peak) or peak > -1.0:
         raise ValueError("Unmeasurable actual output")
-    joins = [abs(chunks[i]["last"]-chunks[i+1]["first"]) for i in range(COUNT-1)]
+    joins = [abs(chunks[i]["last"]-chunks[i+1]["first"]) for i in range(count-1)]
     dump(a.results / "long-acceptance.json", dict(status="PASS", tested_sha=a.tested_sha,
         actual_inference="PASS", parent_context_outpainting="PASS",
         verified_pcm_assembly="PASS", assembly_peak_guard=guard,
         maximum_pcm_quantization_error=max_pcm_error,
         cancellation="PASS", resume="PASS", rejected_requests=negative,
-        duration_seconds=SECONDS, windows=COUNT, reused_windows=STOP_AFTER,
+        duration_seconds=seconds, windows=count, reused_windows=stop_after,
         chunks=chunks, final_sha256=final_digest, pcm=pcm,
         join_sample_deltas=joins, integrated_lufs=lufs, true_peak_dbtp=peak,
         elapsed_prefix_seconds=prefix_elapsed, elapsed_resume_seconds=resume_elapsed,
-        realtime_factor_excluding_negative_probes=(prefix_elapsed+resume_elapsed)/SECONDS,
+        realtime_factor_excluding_negative_probes=(prefix_elapsed+resume_elapsed)/seconds,
         child_peak_rss_kib=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
         manifest_sha256=options["manifest"].manifest_sha256, model_revision=REVISION,
         source_revision=PIN, network_isolated=True,
         continuous_neural_composition="NOT_RUN", neural_continuity="NOT_RUN",
         listening="NOT_RUN", windows_native="NOT_RUN", nvda="NOT_RUN",
         redistribution="NOT_RUN"))
-    print("Actual two-window parent-context ACE-Step inference and resume PASS", flush=True)
+    print(f"Actual {count}-window parent-context ACE-Step inference and resume PASS", flush=True)
 
 
 def main():
@@ -251,7 +257,13 @@ def main():
         parser.add_argument("--"+name, type=Path, required=True)
     parser.add_argument("--parent-netns", required=True)
     parser.add_argument("--tested-sha", required=True)
+    parser.add_argument("--windows", type=int, default=2)
+    parser.add_argument("--stop-after", type=int, default=1)
     a = parser.parse_args()
+    try:
+        window_plan(a.windows, a.stop_after)
+    except ValueError as exc:
+        parser.error(str(exc))
     for name in ("source_root", "root", "results", "work"):
         setattr(a, name, getattr(a, name).absolute())
     a.results.mkdir(parents=True, exist_ok=True)
