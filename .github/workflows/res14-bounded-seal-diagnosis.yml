@@ -17,43 +17,37 @@ jobs:
         include:
           - os: windows-2022
             target: receiver
-            sha: 40e28d59b8bafbf8db2d36b1a681dbb5b66599eb
-            tree: cc13febfd1f92e6c5060ca0e0729f95d21ea8f7d
+            sha: 28f29c74bb91e532df58d9884497bbbb15232d11
             scope: final-check
             module: test_res14_snapshot_final_check
             count: 11
           - os: windows-2022
             target: receiver
-            sha: 40e28d59b8bafbf8db2d36b1a681dbb5b66599eb
-            tree: cc13febfd1f92e6c5060ca0e0729f95d21ea8f7d
+            sha: 28f29c74bb91e532df58d9884497bbbb15232d11
             scope: root-separation
             module: test_res14_transition_root_separation
             count: 10
           - os: windows-2022
             target: handoff
-            sha: dad65a1d5b17d8e1a8d478ee779cf4a99775cde4
-            tree: 1b2c1ffb2cf73b006c4ce8399036f85f5b30c46c
+            sha: d9435aba857c63abe52ae5cf680a7e745bf03280
             scope: final-check
             module: test_res14_snapshot_final_check
             count: 11
           - os: windows-2022
             target: handoff
-            sha: dad65a1d5b17d8e1a8d478ee779cf4a99775cde4
-            tree: 1b2c1ffb2cf73b006c4ce8399036f85f5b30c46c
+            sha: d9435aba857c63abe52ae5cf680a7e745bf03280
             scope: root-separation
             module: test_res14_transition_root_separation
             count: 10
           - os: ubuntu-24.04
             target: handoff
-            sha: dad65a1d5b17d8e1a8d478ee779cf4a99775cde4
-            tree: 1b2c1ffb2cf73b006c4ce8399036f85f5b30c46c
+            sha: d9435aba857c63abe52ae5cf680a7e745bf03280
             scope: final-check
             module: test_res14_snapshot_final_check
             count: 11
           - os: ubuntu-24.04
             target: handoff
-            sha: dad65a1d5b17d8e1a8d478ee779cf4a99775cde4
-            tree: 1b2c1ffb2cf73b006c4ce8399036f85f5b30c46c
+            sha: d9435aba857c63abe52ae5cf680a7e745bf03280
             scope: root-separation
             module: test_res14_transition_root_separation
             count: 10
@@ -71,7 +65,6 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
       RES14_SHA: ${{ matrix.sha }}
-      RES14_TREE: ${{ matrix.tree }}
       RES14_MODULE: ${{ matrix.module }}
       RES14_COUNT: ${{ matrix.count }}
     steps:
@@ -87,7 +80,7 @@ jobs:
           set -euo pipefail
           mkdir -p res14-seal-results
           test "$(git rev-parse HEAD)" = "$RES14_SHA"
-          test "$(git rev-parse HEAD^{tree})" = "$RES14_TREE"
+          test "$(git rev-parse HEAD:carr-library/tests/security/test_res14_snapshot_final_check.py)" = "d54e43463fd7c149510f0ec3c32fe7fccf27de67"
           git rev-parse HEAD | tee res14-seal-results/tested-commit.txt
           git rev-parse HEAD^{tree} | tee res14-seal-results/tested-tree.txt
           python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
@@ -143,11 +136,12 @@ jobs:
                   event(stage='collect', status='TIMEOUT')
                   raise
           collected = (output / 'collect.txt').read_text(encoding='utf-8', errors='replace')
-          print(collected, flush=True)
           nodes = [line.strip().replace('\\', '/') for line in collected.splitlines()
                    if line.strip().replace('\\', '/').startswith(module + '::')]
           assert collection.returncode == 0, collection.returncode
-          assert len(nodes) == len(set(nodes)) == expected, nodes
+          assert len(nodes) == len(set(nodes)) == expected, (len(nodes), expected)
+          assert all(len(node.encode('utf-8')) <= 1024 for node in nodes), 'Unbounded collected node ID'
+          print('\n'.join(nodes), flush=True)
           (output / 'nodes.json').write_text(json.dumps(nodes, indent=2), encoding='utf-8')
           passed = 0
           for index, node in enumerate(nodes, 1):
@@ -181,7 +175,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$RES14_SHA"
-          test "$(git rev-parse HEAD^{tree})" = "$RES14_TREE"
+          test "$(git rev-parse HEAD^{tree})" = "$(cat res14-seal-results/tested-tree.txt)"
           git diff --exit-code HEAD --
           python -c "import importlib.metadata as m; assert not any(d.metadata.get('Name','').lower() == 'universal-research-library' for d in m.distributions())"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
