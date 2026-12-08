@@ -28,7 +28,8 @@ def imported(tmp_path):
     return app, workspace, store, path, final, original, data
 
 
-@pytest.mark.parametrize('bad', ('none', 'empty', 'state', 'edition', 'workspace', 'asset', 'id'))
+@pytest.mark.parametrize('bad', ('none', 'empty', 'state', 'edition', 'workspace', 'asset', 'id',
+                                 'nonexistent_revision', 'foreign_request', 'row_request'))
 def test_corrupt_completed_result_is_never_reported_complete(imported, bad):
     app, scope, store, path, final, original, data = imported
     record = deepcopy(final)
@@ -37,6 +38,15 @@ def test_corrupt_completed_result_is_never_reported_complete(imported, bad):
         row['result'] = None
     elif bad == 'empty':
         row['result'] = {}
+    elif bad == 'nonexistent_revision':
+        row['result']['id'] = '0' * 64
+    elif bad == 'foreign_request':
+        row['result']['request_id'] = uuid4().hex
+    elif bad == 'row_request':
+        replacement = uuid4().hex
+        row['request_id'] = replacement
+        if 'request_id' in row['result']:
+            row['result']['request_id'] = replacement
     else:
         row['result'][bad] = {'state': 'failed', 'edition': uuid4().hex,
                               'workspace': 'інша', 'asset': '0'*64, 'id': ''}[bad]
@@ -47,6 +57,8 @@ def test_corrupt_completed_result_is_never_reported_complete(imported, bad):
         app.import_batch(scope, final['batch_id'])
     with pytest.raises(ValueError, match='Completed import batch result'):
         app.run_import_batch(scope, final['batch_id'])
+    with pytest.raises(ValueError, match='Completed import batch result'):
+        app.import_batches(scope)
     assert path.read_bytes() == corrupted
     assert original.read_bytes() == data
     assert app.assets.resolve(row['manifest']['sha256']).read_bytes() == data
@@ -71,3 +83,33 @@ def test_valid_completed_row_still_loads(imported, legacy):
     store._store(record)
     assert app.import_batch(scope, final['batch_id'])['rows'] == record['rows']
     assert original.read_bytes() == data
+
+
+@pytest.mark.parametrize('foreign_workspace', (False, True))
+def test_existing_revision_cannot_be_substituted_for_completed_result(imported, tmp_path,
+                                                                 foreign_workspace):
+    app, scope, store, path, final, original, data = imported
+    other = app.create_workspace('Інша бібліотека') if foreign_workspace else scope
+    other_source = tmp_path / 'Інший документ.txt'
+    other_source.write_text('Інше незалежне джерело.', encoding='utf-8')
+    other_plan = app.plan_import_batch(other, [other_source])
+    other_final = app.run_import_batch(other, other_plan['batch_id'])
+    other_row, = other_final['rows']
+    assert other_row['state'] == 'complete'
+    altered = deepcopy(final)
+    row, = altered['rows']
+    assert row['result']['id'] != other_row['result']['id']
+    row['result']['id'] = other_row['result']['id']
+    valid_journal = path.read_bytes()
+    corrupted = json.dumps(altered, ensure_ascii=False, allow_nan=False).encode('utf-8')
+    path.write_bytes(corrupted)
+    for action in (lambda: app.import_batch(scope, final['batch_id']),
+                   lambda: app.run_import_batch(scope, final['batch_id']),
+                   lambda: app.import_batches(scope)):
+        with pytest.raises(ValueError, match='Completed import batch result'):
+            action()
+    assert path.read_bytes() == corrupted
+    assert original.read_bytes() == data
+    path.write_bytes(valid_journal)
+    assert app.run_import_batch(scope, final['batch_id'])['rows'] == final['rows']
+    assert app.run_import_batch(other, other_plan['batch_id'])['rows'] == other_final['rows']
