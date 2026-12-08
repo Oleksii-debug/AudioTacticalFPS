@@ -93,19 +93,28 @@ class _MediaRequest:
             self.close()
             raise
 
+    def _current(self):
+        return (not self.closed and not self.presenter.closed
+                and self.presenter.scope_current and self.presenter.library is self.scope)
+
     def _poll(self):
         self.timer = None
         if self.closed:
             return
-        if (self.presenter.closed or not self.presenter.scope_current
-                or self.presenter.library is not self.scope or not self.alive()):
+        if not self._current() or not self.alive() or not self._current():
             self.close()
             return
         if self.presenter._recording_holds:
             self.close()
             self.failed(RuntimeError('Stop the microphone recording and confirm cleanup before starting playback.'))
             return
-        if not self.hold.ready:
+        ready = self.hold.ready
+        # Native status access can re-enter the event loop. Do not start or
+        # requeue an invalidated request after returning from that boundary.
+        if not self._current():
+            self.close()
+            return
+        if not ready:
             if self.presenter.clock() >= self.deadline:
                 self.close()
                 self.failed(RuntimeError('Progress audio has not released its device. Playback was not started.'))
@@ -513,14 +522,27 @@ class OperationProgress:
         if self.closed:
             return
         self.closed = True
+        errors = []
+
+        def attempt(action):
+            try:
+                action()
+            except BaseException as exc:
+                errors.append(exc)
+
+        # Even a failed native release must not strand the other resources.
         for request in tuple(self._requests):
-            request.close()
+            attempt(request.close)
         if self.timer is not None:
-            self.timer.Stop()
-        self._voice_cancel.set()
-        self.notifications.close()
+            attempt(self.timer.Stop)
+        attempt(self._voice_cancel.set)
+        attempt(self.notifications.close)
         if self._voice_executor is not None:
-            self._voice_executor.shutdown(wait=False, cancel_futures=True)
+            attempt(lambda: self._voice_executor.shutdown(wait=False, cancel_futures=True))
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise BaseExceptionGroup('Progress shutdown failed.', errors)
 
 
 def _parse_progress_number(value, language, error):
