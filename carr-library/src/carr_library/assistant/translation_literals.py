@@ -109,7 +109,7 @@ def backtick_run_links(value, *, check, run_limit, single_line=False,
         next_start = start
     return runs, following
 
-def _wrapped_terminal_range(value, start, end, check, *, period, marks):
+def _wrapped_terminal_range(value, start, end, check, *, period, marks, suffix):
     """Keep a narrowly balanced identifier and its internal terminal marks."""
     pairs = {'"': '"', "'": "'", '«': '»', '“': '”', '‘': '’',
              '(': ')', '[': ']', '{': '}'}
@@ -126,15 +126,21 @@ def _wrapped_terminal_range(value, start, end, check, *, period, marks):
             terminal += 1
             if (terminal - end) % 1024 == 0:
                 check()
-    if (terminal > end and value[terminal:terminal + 1] == closer
-            and (terminal + 1 == len(value) or value[terminal + 1].isspace())):
-        return start - 1, terminal + 1
+    if terminal > end and value[terminal:terminal + 1] == closer:
+        boundary = terminal + 1
+        # An exterior punctuation mark can belong to the enclosing sentence.
+        # Keep it only at a complete whitespace/end boundary; not in paths,
+        # link syntax, or compound tokens. Historical capture opts out.
+        if suffix and value[boundary:boundary + 1] in (',', ';', ':', '.', '!', '?'):
+            boundary += 1
+        if boundary == len(value) or value[boundary].isspace():
+            return start - 1, boundary
     return start, end
 
 
 def inline_parts(value, *, cancelled=lambda: False, markdown=True,
                  identifier_sentence_period=True, identifier_sentence_marks=True,
-                 identifier_wrapped_marks=True):
+                 identifier_wrapped_marks=True, identifier_wrapped_suffix=True):
     """Return ordered (literal, text) slices, retaining all original characters.
 
     Outside a code span an odd backslash prefix escapes only the first tick;
@@ -142,7 +148,8 @@ def inline_parts(value, *, cancelled=lambda: False, markdown=True,
     prefix with a matched span. Unmatched runs remain ordinary text. No
     placeholder is transmitted to the translation engine. With markdown=False
     only the existing narrow identifier grammar is active. The old period
-    boundary, period-only and unwrapped policies remain available for historical HTML replay.
+    boundary, period-only, unwrapped and no-suffix policies remain available
+    for historical HTML replay.
     """
     def check():
         if cancelled():
@@ -191,7 +198,7 @@ def inline_parts(value, *, cancelled=lambda: False, markdown=True,
         if identifier_wrapped_marks:
             start, end = _wrapped_terminal_range(
                 value, start, end, check, period=identifier_sentence_period,
-                marks=identifier_sentence_marks)
+                marks=identifier_sentence_marks, suffix=identifier_wrapped_suffix)
         # A standalone identifier ending a sentence must retain its period
         # and following spacing. Actual EN/UK Hy-MT3 document responses
         # dropped the leading period of the next prose fragment, joining
