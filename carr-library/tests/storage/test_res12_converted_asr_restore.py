@@ -500,3 +500,108 @@ def test_res12_asr_restart_archival_process_death_preserves_accepted_result(
     assert restored.completed(identity)['outputs'] == accepted['outputs']
     assert {name: digest(restored._job(identity) / name)
             for name in {**inputs, **outputs}} == {**inputs, **outputs}
+
+
+def _asr_archival_recovery_process_death(root, identity, name, boundary):
+    """Interrupt the real completed() recovery while it returns an owned record."""
+    import os
+    from carr_library.audio import capture_process
+
+    asr = service.TranscriptionService(root)
+    job = asr._job(identity)
+    move = service.publish_noreplace
+
+    def crash(source, destination, **kwargs):
+        if destination == job / name:
+            if boundary == 'after':
+                move(source, destination, **kwargs)
+            os._exit(73)
+        return move(source, destination, **kwargs)
+
+    def unexpected_runtime(*args, **kwargs):
+        os._exit(75)
+
+    service.publish_noreplace = crash
+    service.review_runtime = unexpected_runtime
+    capture_process.start_owned_process = unexpected_runtime
+    asr.completed(identity)
+    os._exit(74)
+
+
+@pytest.mark.parametrize('name', ['logs/completion-v1.json', 'job_config.json'])
+@pytest.mark.parametrize('boundary', ['before', 'after'])
+@pytest.mark.parametrize('next_access', ['reopen', 'backup'])
+def test_res12_asr_second_process_death_during_archival_recovery(
+        prepared_environment, real_protocol_child, tmp_path, monkeypatch, name,
+        boundary, next_access):
+    """Two process deaths cannot lose the previous accepted result or launch ASR."""
+    from multiprocessing import get_context
+    from carr_library.audio import capture_process
+
+    def expect_crash(target, args):
+        worker = get_context('spawn').Process(target=target, args=args)
+        worker.start()
+        try:
+            worker.join(60)
+            assert not worker.is_alive(), 'child did not reach the crash boundary'
+            assert worker.exitcode == 73, 'must stop at the specified publication'
+        finally:
+            if worker.is_alive():
+                worker.kill()
+            worker.join()
+            worker.close()
+
+    app, asr, identity, manifest, media_job, _ = prepared_batch(
+        prepared_environment, tmp_path)
+    shutil.rmtree(media_job)
+    asr.run(identity, manifest, timeout=15)
+    accepted = asr.completed(identity)
+    job = asr._job(identity)
+    definition = asr.definition(identity)
+    records = {record: digest(job / record) for record in service._ARCHIVE_NAMES
+               if (job / record).is_file()}
+    assert name in records
+    inputs = {row['path']: row['sha256'] for row in definition['inputs']}
+    result_root = Path(accepted['results_root'])
+    outputs = {(result_root / row['path']).relative_to(job).as_posix(): row['sha256']
+               for row in accepted['outputs']}
+    expect_crash(_asr_restart_archival_process_death,
+                 (asr.library_root, identity, manifest, 'logs/completion-v1.json', 'after'))
+    marker = job / service._ARCHIVE_INTENT
+    assert marker.is_file()
+    marker_hash = digest(marker)
+    shutil.rmtree(manifest.parent)
+    expect_crash(_asr_archival_recovery_process_death,
+                 (asr.library_root, identity, name, boundary))
+    assert marker.is_file() and digest(marker) == marker_hash
+    assert (job / name).is_file() == (boundary == 'after')
+    assert {record: digest(job / record) for record in {**inputs, **outputs}} == {
+        **inputs, **outputs}
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Repeated recovery must not review or activate an ASR runtime.')
+
+    monkeypatch.setattr(service, 'review_runtime', forbidden)
+    monkeypatch.setattr(capture_process, 'start_owned_process', forbidden)
+    reopened = service.TranscriptionService(asr.library_root)
+    archive = tmp_path / 'second-crash-backup'
+    if next_access == 'backup':
+        seal = create_backup(app, archive)
+        verify_backup(archive, seal)
+    recovered = reopened.completed(identity)
+    assert recovered['run_id'] == accepted['run_id']
+    assert recovered['completion_sha256'] == accepted['completion_sha256']
+    assert recovered['outputs'] == accepted['outputs']
+    assert {record: digest(job / record) for record in records} == records
+    assert not marker.exists()
+    assert reopened.completed(identity)['completion_sha256'] == accepted['completion_sha256']
+    if next_access == 'reopen':
+        seal = create_backup(app, archive)
+        verify_backup(archive, seal)
+    target = tmp_path / 'second crash restored ü'
+    restore_backup(archive, target, seal)
+    restored = service.TranscriptionService(target)
+    assert restored.completed(identity)['outputs'] == accepted['outputs']
+    assert {record: digest(restored._job(identity) / record)
+            for record in {**inputs, **outputs}} == {**inputs, **outputs}
+    assert not (restored._job(identity) / service._ARCHIVE_INTENT).exists()
