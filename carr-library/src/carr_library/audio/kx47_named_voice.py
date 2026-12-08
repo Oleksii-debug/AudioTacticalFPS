@@ -211,6 +211,10 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
             # Re-admit the bounded private manifest and embedding after each
             # such callback, without invoking it again inside verification.
             _stopped(cancelled)
+            # The callback may also replace a model or runtime component.
+            # Hash before the final carrier and private-stage checks.
+            if openvoice_transfer_identity(toolkit, cancelled=lambda: False) != runtime:
+                raise EngineUnavailable('The OpenVoice runtime changed during profile preparation.')
             # A carrier can be removed or revised by that same callback.
             # Do not reenter it inside this final authority review.
             for locale, row in reviewed.items():
@@ -350,6 +354,9 @@ class NamedOpenVoiceEngine:
                 # voice after the last full runtime review. Recheck the
                 # registration after each callback, including at commit.
                 _cancelled(cancelled)
+                # Check the model identity after the external callback and
+                # before the final carrier and registration checks.
+                self._verify_runtime(manifest, toolkit, lambda: False)
                 # Re-admit the selected carrier after the external callback,
                 # then check the named registration after carrier review.
                 self._verified_carrier(carriers[selected_language], selected_language, lambda: False)
