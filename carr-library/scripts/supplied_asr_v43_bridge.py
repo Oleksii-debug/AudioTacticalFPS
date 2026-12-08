@@ -354,12 +354,12 @@ def strict_worker_json(data, *, check_active=None):
     return value
 
 
-def _visible_segment_times(segments, check_active):
+def _visible_segments(segments, check_active):
     for index, segment in enumerate(segments):
         if index % 64 == 0:
             check_active()
         if segment['text'].strip():
-            yield segment['start'], segment['end']
+            yield segment
 
 
 def _match_visible_cue(expected, actual):
@@ -368,8 +368,22 @@ def _match_visible_cue(expected, actual):
         raise ValueError('A supplied subtitle has an extra visible cue.')
     # Match the independent qualification's one-millisecond allowance for
     # rounding/truncation, not the supplied formatter's own output.
-    if any(abs(ms - seconds * 1000) > 1.000001 for ms, seconds in zip(actual, segment)):
+    if any(abs(ms - seconds * 1000) > 1.000001 for ms, seconds in zip(actual, (segment['start'], segment['end']))):
         raise ValueError('A supplied subtitle cue differs from its checked segment timing.')
+    return (match.group() for match in re.finditer(r'\S+', segment['text']))
+
+
+def _match_cue_payload(tokens, line, check_active):
+    for index, match in enumerate(re.finditer(r'\S+', line)):
+        if index % 64 == 0:
+            check_active()
+        if next(tokens, None) != match.group():
+            raise ValueError('A supplied subtitle cue differs from its checked segment text.')
+
+
+def _finish_cue_payload(tokens):
+    if tokens is not None and next(tokens, None) is not None:
+        raise ValueError('A supplied subtitle cue differs from its checked segment text.')
 
 
 def verify_vtt_cue_durations(text, check_active, *, segments=None):
@@ -377,7 +391,8 @@ def verify_vtt_cue_durations(text, check_active, *, segments=None):
 
     Positive float intervals can collapse during millisecond formatting. The
     worker's own expected bytes cannot independently establish valid cue times.
-    Only inspect the timing line, not timing-shaped lines in the cue payload.
+    When segments are supplied, also bind each plain cue payload to its
+    corresponding segment using whitespace-only token identity.
     """
     stamp = r'(?:[0-9]{2,}:)?[0-5][0-9]:[0-5][0-9]\.[0-9]{3}'
     timing = re.compile(rf'({stamp})[ \t]+-->[ \t]+({stamp})(?:[ \t]+[^\n]*)?')
@@ -389,8 +404,9 @@ def verify_vtt_cue_durations(text, check_active, *, segments=None):
         return ((hours * 60 + int(parts[-2])) * 60 + int(seconds)) * 1000 + int(fraction)
 
     check_active()
-    expected = None if segments is None else _visible_segment_times(segments, check_active)
+    expected = None if segments is None else _visible_segments(segments, check_active)
     pending = None
+    payload_tokens = None
     cue_line = None
     header = True
     for index, match in enumerate(re.finditer(r'[^\n]*\n|[^\n]+$', text)):
@@ -402,6 +418,8 @@ def verify_vtt_cue_durations(text, check_active, *, segments=None):
                 raise ValueError('Invalid supplied WebVTT header.')
             continue
         if not line:
+            _finish_cue_payload(payload_tokens)
+            payload_tokens = None
             pending = None
             if cue_line == 'identifier':
                 raise ValueError('Invalid supplied WebVTT cue timing.')
@@ -413,8 +431,10 @@ def verify_vtt_cue_durations(text, check_active, *, segments=None):
         if cue_line == 'payload':
             if pending is not None and line.strip():
                 if expected is not None:
-                    _match_visible_cue(expected, pending)
+                    payload_tokens = _match_visible_cue(expected, pending)
                 pending = None
+            if payload_tokens is not None:
+                _match_cue_payload(payload_tokens, line, check_active)
             continue
         times = timing.fullmatch(line)
         if times is None:
@@ -426,6 +446,7 @@ def verify_vtt_cue_durations(text, check_active, *, segments=None):
         if pending[1] <= pending[0]:
             raise ValueError('A supplied WebVTT cue has nonpositive serialized duration.')
         cue_line = 'payload'
+    _finish_cue_payload(payload_tokens)
     if cue_line == 'identifier' or not text:
         raise ValueError('Invalid supplied WebVTT cue timing.')
     if expected is not None and next(expected, None) is not None:
@@ -434,7 +455,7 @@ def verify_vtt_cue_durations(text, check_active, *, segments=None):
 
 
 def verify_srt_cue_durations(text, check_active, *, segments=None):
-    """Independently check the supplied plain SRT serialization, not its payload."""
+    """Independently check the supplied plain SRT timing and optional segment binding."""
     stamp = r'[0-9]{2,}:[0-5][0-9]:[0-5][0-9],[0-9]{3}'
     timing = re.compile(rf'({stamp})[ \t]+-->[ \t]+({stamp})')
 
@@ -444,14 +465,17 @@ def verify_srt_cue_durations(text, check_active, *, segments=None):
         return ((int(hours) * 60 + int(minutes)) * 60 + int(seconds)) * 1000 + int(fraction)
 
     check_active()
-    expected = None if segments is None else _visible_segment_times(segments, check_active)
+    expected = None if segments is None else _visible_segments(segments, check_active)
     pending = None
+    payload_tokens = None
     cue_line = 'identifier'
     for index, match in enumerate(re.finditer(r'[^\n]*\n|[^\n]+$', text)):
         if index % 64 == 0:
             check_active()
         line = match.group().rstrip('\n')
         if not line:
+            _finish_cue_payload(payload_tokens)
+            payload_tokens = None
             pending = None
             if cue_line == 'timing':
                 raise ValueError('Missing supplied SubRip cue timing.')
@@ -460,8 +484,10 @@ def verify_srt_cue_durations(text, check_active, *, segments=None):
         if cue_line == 'payload':
             if pending is not None and line.strip():
                 if expected is not None:
-                    _match_visible_cue(expected, pending)
+                    payload_tokens = _match_visible_cue(expected, pending)
                 pending = None
+            if payload_tokens is not None:
+                _match_cue_payload(payload_tokens, line, check_active)
             continue
         if cue_line == 'identifier':
             if not re.fullmatch(r'[0-9]+', line):
@@ -475,6 +501,7 @@ def verify_srt_cue_durations(text, check_active, *, segments=None):
         if pending[1] <= pending[0]:
             raise ValueError('A supplied SubRip cue has nonpositive serialized duration.')
         cue_line = 'payload'
+    _finish_cue_payload(payload_tokens)
     if cue_line == 'timing':
         raise ValueError('Missing supplied SubRip cue timing.')
     if expected is not None and next(expected, None) is not None:
