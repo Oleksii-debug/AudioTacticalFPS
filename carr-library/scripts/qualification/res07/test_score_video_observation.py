@@ -538,3 +538,53 @@ def test_generic_score_refuses_selected_schema(selected_stream_fixture, tmp_path
     paths = _selected_annotations(tmp_path, selected_stream_fixture, 1)
     with pytest.raises(ValueError, match='annotation schema'):
         score(selected_stream_fixture[0], *paths)
+
+
+@pytest.mark.parametrize('selection', [None, 1])
+@pytest.mark.parametrize('extra_indices', [(0,), (1,), (2, 2), (True,), ('2',),
+                                          (-1,), (65536,), (None,)])
+def test_all_stream_indices_are_valid_and_unique(selection, extra_indices):
+    audio = dict(index=1, codec_type='audio', codec_name='pcm_s16le', start_pts=0,
+                 duration_ts=16000, time_base='1/16000')
+    picture = dict(index=0, codec_type='video', start_pts=0)
+    extra = [dict(index=index, codec_type='subtitle') for index in extra_indices]
+    with pytest.raises(ValueError, match='ambiguous stream indices'):
+        video.timeline({'streams': [picture, audio, *extra]}, audio_stream_index=selection)
+
+
+@pytest.mark.parametrize('selection', [None, 1])
+@pytest.mark.parametrize('extra_indices', [(), (2,), (65535, 2)])
+def test_nonconflicting_auxiliary_streams_remain_supported(selection, extra_indices):
+    audio = dict(index=1, codec_type='audio', codec_name='pcm_s16le', start_pts=0,
+                 duration_ts=16000, time_base='1/16000')
+    picture = dict(index=0, codec_type='video', start_pts=0)
+    extra = [dict(index=index, codec_type='subtitle') for index in extra_indices]
+    result = video.timeline({'streams': [picture, audio, *extra]}, audio_stream_index=selection)
+    assert result['audio_stream_index'] == 1
+    assert result['duration_ms'] == 1000
+
+
+def test_actual_subtitle_track_does_not_change_audio_binding(tmp_path):
+    ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
+    assert ffmpeg and ffprobe
+    subtitle = tmp_path / 'subtitle.srt'
+    subtitle.write_text('1\n00:00:00,000 --> 00:00:00,750\nДобрий день / Hello\n',
+                        encoding='utf-8')
+    media = tmp_path / 'with-subtitles.mp4'
+    subprocess.run([ffmpeg, '-nostdin', '-v', 'error', '-y',
+                    '-f', 'lavfi', '-i', 'color=black:s=32x32:r=25:d=1',
+                    '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=16000:duration=1',
+                    '-i', str(subtitle), '-map', '0:v', '-map', '1:a', '-map', '2:s',
+                    '-c:v', 'mpeg4', '-c:a', 'aac', '-c:s', 'mov_text', str(media)],
+                   check=True, timeout=30)
+    raw = media.read_bytes()
+    implicit = video.probe_snapshot(raw, ffprobe, lambda: False, ffmpeg)
+    explicit = video.probe_snapshot(raw, ffprobe, lambda: False, ffmpeg, audio_stream_index=1)
+    assert implicit == explicit
+    assert implicit['duration_ms'] == 1000
+    assert implicit['decoded_sample_duration'] == 'MEASURED_PCM_FRAMES'
+    pcm = subprocess.check_output([ffmpeg, '-nostdin', '-v', 'error', '-i', str(media),
+                                   '-map', '0:1', '-c:a', 'pcm_s16le', '-f', 's16le', '-'],
+                                  timeout=30)
+    assert implicit['decoded_pcm_frames'] == len(pcm) // 2
+    assert implicit['decoded_pcm_s16le_sha256'] == hashlib.sha256(pcm).hexdigest()
