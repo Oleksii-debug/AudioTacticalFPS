@@ -121,6 +121,9 @@ jobs:
             tests/assistant/test_res06_review_display_controls.py \
             tests/assistant/test_res06_registered_engine_selection.py \
             tests/assistant/test_res06_guided_editable.py \
+            tests/assistant/test_res06_audio_plan_studio_defaults.py \
+            tests/assistant/test_res06_guided_geometry.py \
+            tests/assistant/test_res06_guided_source.py \
             tests/assistant/test_res06_direct_operation_receipt.py \
             tests/assistant/test_res06_voice_availability.py \
             tests/assistant/test_res06_modal_proposal_authority.py \
@@ -266,19 +269,19 @@ jobs:
           assert receipts['complete-pages']['exact_editions'] == 504
           print('PASS: 508 real imports and all five bounded continuation scenarios.')
           PY
-      - name: Require actual native assistant controls and detached Studio handoff
+      - name: Require actual native assistant controls and bilingual Studio dialogs
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && runner.os == 'Windows' }}
         timeout-minutes: 12
         run: |
           set -euo pipefail
-          python -B -m pytest -q tests/ui/probe_res06_native_assistant_handoff.py \
+          python -B -m pytest -vv -s tests/ui/probe_res06_native_assistant_handoff.py \
             --junitxml=res06-source-results/native-assistant.xml \
             2>&1 | tee res06-source-results/native-assistant.txt
           python - <<'PY'
           import xml.etree.ElementTree as ET
           suite = ET.parse('res06-source-results/native-assistant.xml').getroot()
           cases = list(suite.iter('testcase'))
-          assert len(cases) == 6 and all(not any(c.find(x) is not None for x in ('failure', 'error', 'skipped')) for c in cases)
+          assert len(cases) == 8 and all(not any(c.find(x) is not None for x in ('failure', 'error', 'skipped')) for c in cases)
           PY
       - name: Retain source receipts including failures
         if: always()
