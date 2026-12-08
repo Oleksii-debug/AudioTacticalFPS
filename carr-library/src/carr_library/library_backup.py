@@ -498,6 +498,21 @@ def _children(path, limit, *, cancelled=lambda: False):
     return children
 
 
+def _require_directory_names(path, expected, message, *, cancelled=lambda: False):
+    """Compare an exact namespace without collecting untrusted directory entries."""
+    _check_backup_stop(cancelled)
+    remaining = set(expected)
+    with file_jobs._close_stage_resource(os.scandir(path), label='Library exact namespace') as entries:
+        for entry in entries:
+            _check_backup_stop(cancelled)
+            if entry.name not in remaining:
+                raise RestoreError(message)
+            remaining.remove(entry.name)
+        if remaining:
+            raise RestoreError(message)
+    _check_backup_stop(cancelled)
+
+
 def _projects(root, *, cancelled=lambda: False):
     _check_backup_stop(cancelled)
     folder = root / 'audio-projects'
@@ -1306,9 +1321,9 @@ def _preserved_source_graph(app, source, expected_manifest_sha256, *,
             hashed(source / MANIFEST, dict(size_bytes=regular(source / MANIFEST).st_size,
                                           sha256=expected_manifest_sha256))
             hashed(source / DATABASE, manifest['database'])
-            if {path.name for path in (source / ORIGINALS).iterdir()} != {
-                    entry['filename'] for entry in manifest['assets']}:
-                raise RestoreError('The preserved backup original inventory changed.')
+            _require_directory_names(source / ORIGINALS,
+                {entry['filename'] for entry in manifest['assets']},
+                'The preserved backup original inventory changed.')
             for entry in manifest['assets']:
                 hashed(source / ORIGINALS / entry['filename'], entry)
             for entry in expected_sidecars.values():
@@ -1448,9 +1463,9 @@ def _preserved_source_graph(app, source, expected_manifest_sha256, *,
             if (archived_pending is not None and
                     pending._component_inventory(source / PENDING) != archived_pending):
                 raise RestoreError('The preserved backup pending files changed during comparison.')
-            if {path.name for path in (source / ORIGINALS).iterdir()} != {
-                    entry['filename'] for entry in manifest['assets']}:
-                raise RestoreError('The preserved backup originals changed during comparison.')
+            _require_directory_names(source / ORIGINALS,
+                {entry['filename'] for entry in manifest['assets']},
+                'The preserved backup originals changed during comparison.')
             for path, (stamp, _, sidecar) in tracked.items():
                 info = (_sidecar_info(root, sidecar) if sidecar is not None
                         else regular(local_path(path, exists=True)))
@@ -1851,7 +1866,8 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
         expected_names.update(item['filename'].split('/')[0] for item in _historical_entries(manifest))
         if manifest.get('pending') is not None:
             expected_names.add(PENDING)
-        if {p.name for p in _children(directory, max_sidecar_files + 4)} != expected_names:
+        if {p.name for p in _children(directory, max_sidecar_files + 4,
+                                      cancelled=cancelled)} != expected_names:
             raise RestoreError('incomplete legacy application state backup')
         if 'state' in expected_names:
             _plain(directory / 'state', directory=True)
@@ -1976,8 +1992,8 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
     if manifest.get('pending') is not None:
         expected_names.add(PENDING)
     expected_names.update({SIDECARS} if subdirectory else {entry['path'].split('/')[0] for entry in normalized})
-    if set(p.name for p in directory.iterdir()) != expected_names:
-        raise RestoreError('incomplete backup or unexpected reading-state/sidecar files')
+    _require_directory_names(directory, expected_names,
+        'incomplete backup or unexpected reading-state/sidecar files', cancelled=cancelled)
     _verify_sidecar_tree(directory / subdirectory, normalized, max_sidecar_files,
                          ignored=() if subdirectory else {DATABASE, ORIGINALS, MANIFEST}, cancelled=cancelled)
     return manifest
