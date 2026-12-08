@@ -504,7 +504,8 @@ def main():
                       delivery_sha256={p.name: sha(p) for p in sorted(delivery.iterdir())})
         report['independent_non_mp3_checks'] = 'PASS'
         report['mp3_exact'] = 'FAIL'
-        require_exact_mp3_geometry(report['mp3_geometry'], [row['stage'] for row in stages[1:]])
+        require_exact_mp3_geometry(report['mp3_geometry'], [row['stage'] for row in stages[1:]],
+                                   expected_run_keys=[row['run_key'] for row in stages[1:]])
         report.update(status='PASS', mp3_exact='PASS')
     except Exception as error:
         report.update(status='FAIL', error_type=type(error).__name__, error=str(error))
