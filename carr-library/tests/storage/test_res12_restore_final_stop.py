@@ -248,3 +248,75 @@ def test_live_pending_inventory_settles_scanner(tmp_path, monkeypatch, relative,
                            for note in getattr(error, '__notes__', ()))
             assert closed == [True]
     assert original.read_bytes() == b'unchanged journal'
+
+
+@pytest.mark.parametrize('failure', ['read', 'stop', 'budget', 'close-only', 'normal', 'empty', 'zero'])
+def test_library_children_stream_and_settle(tmp_path, monkeypatch, failure):
+    """Bound enumeration, retain sorted paths, and preserve primary failures."""
+    import errno
+    from pathlib import Path
+
+    directory = tmp_path / 'sidecars'
+    directory.mkdir()
+    names = [] if failure == 'empty' else ['c.json', 'a.json', 'b.json']
+    for name in names:
+        (directory / name).write_bytes(b'unchanged')
+    real_scan = backup.os.scandir
+    entered, closed = [], []
+
+    class Scanner:
+        def __init__(self, path):
+            self.inner = real_scan(path)
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            value = next(self.inner)
+            entered.append(value.name)
+            if failure == 'read':
+                raise OSError(errno.ENOSPC, 'synthetic directory read failure')
+            return value
+
+        def close(self):
+            closed.append(True)
+            self.inner.close()
+            if failure in ('read', 'stop', 'budget', 'close-only'):
+                raise OSError(errno.EIO, 'synthetic scanner close failure')
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.close()
+
+    def scan(path):
+        return Scanner(path) if Path(path) == directory else real_scan(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(backup.os, 'scandir', scan)
+        limit = 0 if failure in ('empty', 'zero') else 1 if failure == 'budget' else 3
+        cancelled = lambda: failure == 'stop' and bool(entered)
+        if failure in ('normal', 'empty'):
+            assert backup._children(directory, limit, cancelled=cancelled) == tuple(
+                directory / n for n in sorted(names))
+        else:
+            expected = {'read': OSError, 'stop': InterruptedError, 'budget': backup.RestoreError,
+                        'close-only': OSError, 'zero': backup.RestoreError}[failure]
+            with pytest.raises(expected) as caught:
+                backup._children(directory, limit, cancelled=cancelled)
+            if failure == 'read':
+                assert caught.value.errno == errno.ENOSPC
+            elif failure == 'close-only':
+                assert caught.value.errno == errno.EIO
+            elif failure in ('budget', 'zero'):
+                assert 'entry limit' in str(caught.value)
+            if failure in ('read', 'stop', 'budget'):
+                assert any('Library sidecar directory close also failed' in note
+                           for note in getattr(caught.value, '__notes__', ()))
+        assert closed == [True]
+        expected_count = {'read': 1, 'stop': 1, 'budget': 2, 'close-only': 3,
+                          'normal': 3, 'empty': 0, 'zero': 1}[failure]
+        assert len(entered) == expected_count
+    assert sorted(p.name for p in directory.iterdir()) == sorted(names)
+    assert all((directory / name).read_bytes() == b'unchanged' for name in names)
