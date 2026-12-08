@@ -612,10 +612,10 @@ def test_picker_revoked_during_construction_or_path_read(monkeypatch, sound, eng
 @pytest.mark.parametrize('language,expected', [
     ('en', ('Procedural score and MIDI', 'FluidSynth and SoundFont',
             'MusicGen (audio-context continuation)',
-            'ACE-Step 1.5 (independent sections for long music)')),
+            'ACE-Step 1.5 (independent or audio-context sections, per manifest)')),
     ('uk', ('Процедурна партитура й MIDI', 'FluidSynth і SoundFont',
             'MusicGen (продовження з аудіоконтекстом)',
-            'ACE-Step 1.5 (незалежні частини довгої музики)')),
+            'ACE-Step 1.5 (незалежні частини або продовження з аудіоконтекстом, за маніфестом)')),
 ])
 def test_manual_engine_choices_distinguish_neural_continuity(monkeypatch, language, expected):
     h = Harness(monkeypatch)
