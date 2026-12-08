@@ -98,7 +98,7 @@ def google_oauth_credential(token, expires, endpoint):
         except (ValueError, OverflowError, OSError):
             raise ProviderError('Enter the actual OAuth expiry with a UTC offset, such as 2026-11-27T15:30:00Z.') from None
     current = time()
-    if (type(expires) not in (int, float) or not math.isfinite(expires)
+    if (type(expires) not in (int, float)
             or not current < expires <= current + 12 * 3600):
         raise ProviderError('Enter the real future OAuth expiry, at most twelve hours from now.')
     result = _json({'schema': 'carr-google-oauth/1', 'access_token': token,
@@ -116,7 +116,8 @@ def google_oauth_token(record, endpoint):
         value = json.loads(record, object_pairs_hook=_unique_json,
                            parse_constant=lambda item: (_ for _ in ()).throw(ValueError()))
         if (type(value) is not dict or set(value) != {'schema', 'access_token', 'expires_at', 'endpoint'}
-                or value['schema'] != 'carr-google-oauth/1' or value['endpoint'] != endpoint):
+                or value['schema'] != 'carr-google-oauth/1' or value['endpoint'] != endpoint
+                or type(value['expires_at']) not in (int, float)):
             raise ValueError
         google_oauth_credential(value['access_token'], value['expires_at'], endpoint)
         return value['access_token'], value['expires_at']
@@ -1109,10 +1110,12 @@ class DirectTransport:
         local_translation = profile.provider in LOCAL_TRANSLATION_PROVIDERS
         advanced = profile.provider == 'google-translation-v3'
         if advanced:
+            current = time()
             expected = (':translateText' if method == 'POST' else
                         _advanced_wire(profile, GoogleAdvancedTranslationRequest(operation='languages'))[0])
             if (method not in ('GET', 'POST') or route != expected or (method == 'GET' and payload is not None)
-                    or type(credential_expires_at) not in (int, float) or not math.isfinite(credential_expires_at)):
+                    or type(credential_expires_at) not in (int, float)
+                    or not current < credential_expires_at <= current + 12 * 3600):
                 raise ProviderError('Invalid Google Advanced v3 adapter route or OAuth expiry.')
         elif google:
             expected = '' if method == 'POST' else '/languages?target=en&model=nmt'
