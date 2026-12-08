@@ -168,11 +168,34 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language):
                       and value.get('value', '').replace('\r\n', '\n') == expected_stop)
             # Only the transcript fixture is injected programmatically; save and close use OS keys.
             transcript.ChangeValue(changed)
+            canonical_speaker = 'Speaker {user} & Україна'
+            speaker.ChangeValue('  ' + canonical_speaker + '  ')
+            lang.ChangeValue(' UK_UA ')
             transcript.SetFocus()
             check('native Ctrl+S injected', simulator.Char(ord('S'), wx.MOD_CONTROL))
             check('Ctrl+S saved the actual reviewed copy and focused status',
                   pump(lambda: json.loads(target.read_text(encoding='utf-8'))[0]['text'] == changed
                        and wx.Window.FindFocus() == status))
+            check('canonical speaker and language reflected after OS save',
+                  speaker.GetValue() == canonical_speaker and lang.GetValue() == 'uk-ua'
+                  and review.row(0)['speaker'] == canonical_speaker
+                  and review.row(0)['language_id'] == 'uk-ua')
+            canonical_targets = [
+                dict(control=w.GetName(), hwnd=int(w.GetHandle()), value_pattern='value',
+                     expected_value=expected)
+                for w, expected in ((speaker, canonical_speaker), (lang, 'uk-ua'))]
+            canonical_rows = observe(app, canonical_targets, 10)
+            records.extend(canonical_rows)
+            check('exact canonical field provider handles',
+                  [r['hwnd'] for r in canonical_rows] == [r['hwnd'] for r in canonical_targets])
+            for observed, expected in zip(canonical_rows, canonical_targets, strict=True):
+                for provider in ('uia', 'msaa'):
+                    value = observed[provider].get('value_observation', {})
+                    check(provider + ' exact canonical value: ' + expected['control'],
+                          value.get('result') == 'OBSERVED' and value.get('complete') is True
+                          and value.get('value') == expected['expected_value'])
+            check('canonical observation did not steal saved status focus',
+                  wx.Window.FindFocus() == status)
             saved_target = dict(control=names[5], hwnd=int(status.GetHandle()), value_pattern='multiline',
                                 expected_value=status.GetValue())
             saved_rows = observe(app, [saved_target], 10)
@@ -250,7 +273,8 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language):
         assert original.read_bytes() == raw
         reopened = VoiceWorkshopReview(target, audio, continue_copy=True)
         assert reopened.row(0)['text'] == changed
-        assert reopened.row(0)['speaker'] == row['speaker']
+        assert reopened.row(0)['speaker'] == 'Speaker {user} & Україна'
+        assert reopened.row(0)['language_id'] == 'uk-ua'
         assert reopened.row(0)['review_status'] == 'pending'
         assert not review.dirty
         assert pump(lambda: modal() is None)
