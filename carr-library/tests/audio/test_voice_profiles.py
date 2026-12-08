@@ -502,9 +502,13 @@ def test_reference_review_keeps_one_pcm_identity_across_measurement_and_digest(t
     assert store.snapshot().profiles == ()
 
 
-@pytest.mark.parametrize('operation', ['voices', 'cache_identity', 'review_voice'])
+@pytest.mark.parametrize('carrier_engine,operation', [
+    ('piper', 'voices'), ('piper', 'cache_identity'), ('piper', 'review_voice'),
+    ('dordiai-voices', 'voices'), ('dordiai-voices', 'cache_identity'),
+    ('sapi4', 'voices'), ('sapi4', 'cache_identity'),
+])
 @pytest.mark.parametrize('change', ['unchanged', 'disable', 'remove', 'revision', 'engine', 'cancel'])
-def test_registered_piper_carrier_rechecks_authority_after_delegate(tmp_path, monkeypatch, operation, change):
+def test_registered_carrier_rechecks_authority_after_delegate(tmp_path, monkeypatch, carrier_engine, operation, change):
     from dataclasses import replace
     from types import SimpleNamespace
     from carr_library.audio.engines import Voice
@@ -514,12 +518,12 @@ def test_registered_piper_carrier_rechecks_authority_after_delegate(tmp_path, mo
     library = tmp_path / 'library'
     library.mkdir()
     store = EngineProfileStore(library)
-    profile = EngineProfile('1' * 32, 'Carrier', 'piper',
+    profile = EngineProfile('1' * 32, 'Carrier', carrier_engine,
                             str(tmp_path / 'manifest.json'), '2' * 64, True)
     with store._writer():
         store._save(store.snapshot(), (profile,))
     engine = _ProfileSpeechEngine(store, profile)
-    voice = Voice('piper:carrier', 'Carrier', ('uk',), 'piper')
+    voice = Voice(carrier_engine + ':carrier', 'Carrier', ('uk',), carrier_engine)
     manifest = SimpleNamespace(manifest_sha256=profile.manifest_sha256)
     identity = {'manifest_sha256': manifest.manifest_sha256}
     calls = []
@@ -534,7 +538,7 @@ def test_registered_piper_carrier_rechecks_authority_after_delegate(tmp_path, mo
             store.remove(profile.id)
         elif change in ('revision', 'engine'):
             altered = (replace(profile, manifest_sha256='3' * 64) if change == 'revision'
-                       else replace(profile, engine='sapi4'))
+                       else replace(profile, engine='piper' if carrier_engine != 'piper' else 'sapi4'))
             with store._writer():
                 store._save(store.snapshot(), (altered,))
         elif change == 'cancel':
