@@ -60,7 +60,11 @@ def main():
                 assert receipt["title"] == title and receipt["mode"] == args.mode
                 assert receipt["picker_closed"] and receipt["filename_provider"] == args.provider
                 if args.mode == "accept":
-                    assert result == wx.ID_OK and Path(chosen) == target, (result, chosen)
+                    # Shell can expand an existing directory alias (e.g. 8.3 TEMP).
+                    # Preserve exact Unicode filename and prove directory identity.
+                    selected = Path(chosen)
+                    assert result == wx.ID_OK, (result, chosen, str(target))
+                    assert selected.name == target.name and selected.parent.samefile(root), (chosen, str(target))
                     assert receipt["typed_path"] == str(target)
                     if args.provider == "uia-stage-focus":
                         assert [x["name"] for x in receipt["uia_stage_calls"]] == ["module", "object", "focus"]
@@ -76,7 +80,8 @@ def main():
                 assert not target.exists(), "A picker alone must not write a file"
                 receipts.append(dict(status="PASS", language=args.language,
                                      mode=args.mode, provider=args.provider,
-                                     wx_version=wx.version(), receipt=receipt))
+                                     wx_version=wx.version(), chosen_path=chosen,
+                                     requested_path=str(target), receipt=receipt))
             except BaseException as exc:
                 errors.append(repr(exc))
             finally:
