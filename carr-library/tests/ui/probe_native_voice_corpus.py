@@ -144,6 +144,28 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language):
             check('Tab reaches speaker input', pump(lambda: wx.Window.FindFocus() == speaker))
             check('native Shift+Tab injected', simulator.Char(wx.WXK_TAB, wx.MOD_SHIFT))
             check('Shift+Tab returns to position', pump(lambda: wx.Window.FindFocus() == position))
+            # No audio device is needed for Stop before any Listen request.
+            # Use real OS button activation and inspect both native providers.
+            stop_button = controls[names[14]]
+            stop_button.SetFocus()
+            check('Stop button receives native focus', pump(lambda: wx.Window.FindFocus() == stop_button))
+            check('native Space on Stop injected', simulator.Char(wx.WXK_SPACE))
+            expected_stop = ('Відтворення ще не запитувалося.' if language == 'uk'
+                             else 'No playback has been requested.')
+            check('Stop before Listen focuses exact localized status',
+                  pump(lambda: status.GetValue() == expected_stop and wx.Window.FindFocus() == status))
+            stop_target = dict(control=names[5], hwnd=int(status.GetHandle()), value_pattern='multiline',
+                               expected_value=expected_stop)
+            stop_rows = observe(app, [stop_target], 10)
+            assert not errors, errors
+            records.extend(stop_rows)
+            check('Stop status provider handle is exact', len(stop_rows) == 1
+                  and stop_rows[0]['hwnd'] == stop_target['hwnd'])
+            for provider in ('uia', 'msaa'):
+                value = stop_rows[0][provider].get('value_observation', {})
+                check(provider + ' complete localized Stop status',
+                      value.get('result') == 'OBSERVED' and value.get('complete') is True
+                      and value.get('value', '').replace('\r\n', '\n') == expected_stop)
             # Only the transcript fixture is injected programmatically; save and close use OS keys.
             transcript.ChangeValue(changed)
             transcript.SetFocus()
@@ -169,7 +191,7 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language):
                 dialog.EndModal(wx.ID_CANCEL)
 
     timer = wx.CallLater(120, inspect)
-    watchdog = wx.CallLater(45000, abort)
+    watchdog = wx.CallLater(60000, abort)
     try:
         ui.show_voice_corpus_review(studio, review)
         assert not errors, errors

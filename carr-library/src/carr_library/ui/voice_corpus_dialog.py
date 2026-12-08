@@ -84,6 +84,9 @@ _UK = {
     "Find next pending": "Знайти наступний неперевірений зразок",
     "Listen to candidate": "Прослухати зразок",
     "Stop playback": "Зупинити відтворення",
+    "No playback has been requested.": "Відтворення ще не запитувалося.",
+    "Playback stopped.": "Відтворення зупинено.",
+    "Playback stop was not confirmed.": "Зупинку відтворення не підтверджено.",
     "Save reviewed copy (Ctrl+S)": "Зберегти перевірену копію (Ctrl+S)",
     "Close": "Закрити",
 }
@@ -335,11 +338,27 @@ def show_voice_corpus_review(studio, review):
     def stop():
         nonlocal request, active_playback
         active_playback = None
-        if request is not None:
-            request.close()
-            request = None
-        if player is not None:
-            player.stop()
+        pending, request = request, None
+        try:
+            if pending is not None:
+                pending.close()
+        finally:
+            if player is not None:
+                player.stop()
+
+    def stop_from_user():
+        stop()
+        if player is None:
+            report(t('No playback has been requested.'))
+            return
+        snapshot = player.status()
+        if snapshot.state in ('stopped', 'completed'):
+            report(t('Playback stopped.'))
+        else:
+            message = t('Playback stop was not confirmed.')
+            if snapshot.error:
+                message += ' ' + str(snapshot.error)
+            report(message)
 
     def show_row(destination):
         nonlocal index, baseline
@@ -357,6 +376,7 @@ def show_voice_corpus_review(studio, review):
         for key, control in flags.items():
             control.SetValue(row.get('review_status') == 'excluded' if key == 'excluded' else row.get(key) is True)
         baseline = form()
+        report('', focus=False)
         position.SetFocus()
 
     def apply_current():
@@ -457,7 +477,7 @@ def show_voice_corpus_review(studio, review):
     for actions in (
         (('Previous candidate', lambda: move(-1)), ('Next candidate', lambda: move(1)),
          ('Find next pending', next_pending)),
-        (('Listen to candidate', listen), ('Stop playback', stop), ('Save reviewed copy (Ctrl+S)', save),
+        (('Listen to candidate', listen), ('Stop playback', stop_from_user), ('Save reviewed copy (Ctrl+S)', save),
          ('Close', close)),
     ):
         row = wx.BoxSizer(wx.HORIZONTAL)

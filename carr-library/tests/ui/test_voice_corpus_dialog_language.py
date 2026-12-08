@@ -435,10 +435,12 @@ def test_corpus_playback_status_owns_current_request(monkeypatch, tmp_path, lang
             assert status.value == requested and not status.focused
             assert calls[0]['alive']()
             if mode == 'stopped':
+                playback.status.return_value = SimpleNamespace(state='stopped', error=None)
                 wx.buttons[4].click()
                 assert not calls[0]['alive']()
                 calls[0]['failed'](raw_error)
-                assert status.value == requested and not status.focused
+                assert status.value == ('Відтворення зупинено.' if language == 'uk' else 'Playback stopped.')
+                assert status.focused
             elif mode == 'superseded':
                 wx.buttons[3].click()
                 assert not calls[0]['alive']() and calls[1]['alive']()
@@ -459,3 +461,93 @@ def test_corpus_playback_status_owns_current_request(monkeypatch, tmp_path, lang
     playback.close.assert_called_once()
     unregister.assert_called_once()
     assert review.source.read_bytes() == original and wx.dialog.destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('mode', ['not-started', 'stopped', 'completed', 'unconfirmed',
+                                  'backend-error', 'stop-error', 'request-close-error'])
+def test_explicit_corpus_stop_reports_only_confirmed_state(monkeypatch, tmp_path, language, mode):
+    review, row, original = real_review(tmp_path)
+    Path(row['audio_path']).write_bytes(b'synthetic; explicit player double')
+    raw_error = 'exact diagnostic {literal} & Україна'
+    playback = Mock()
+    playback.status.return_value = SimpleNamespace(
+        state={'completed': 'completed', 'unconfirmed': 'playing',
+               'backend-error': 'error'}.get(mode, 'stopped'),
+        error=raw_error if mode == 'backend-error' else None)
+    if mode == 'stop-error':
+        def fail_first_stop():
+            if playback.stop.call_count == 1:
+                raise RuntimeError(raw_error)
+        playback.stop.side_effect = fail_first_stop
+    factory = Mock(return_value=playback)
+    monkeypatch.setattr(player, 'WavePlayer', factory)
+    view = studio(language)
+    request = Mock()
+    if mode == 'request-close-error':
+        request.close.side_effect = RuntimeError(raw_error)
+    captured = {}
+    def media_action(action, **kwargs):
+        captured.update(kwargs)
+        return request
+    view.operation_progress = SimpleNamespace(register_player=Mock(return_value=Mock()),
+                                              media_action=media_action)
+    def interact(wx):
+        status = wx.texts[-1]
+        if mode != 'not-started':
+            wx.buttons[3].click()
+            assert captured['alive']()
+            assert not status.focused
+        wx.buttons[4].click()
+        if mode == 'not-started':
+            expected = ('Відтворення ще не запитувалося.' if language == 'uk'
+                        else 'No playback has been requested.')
+            factory.assert_not_called()
+        elif mode in ('stopped', 'completed'):
+            expected = 'Відтворення зупинено.' if language == 'uk' else 'Playback stopped.'
+        elif mode in ('unconfirmed', 'backend-error'):
+            expected = ('Зупинку відтворення не підтверджено.' if language == 'uk'
+                        else 'Playback stop was not confirmed.')
+            if mode == 'backend-error':
+                expected += ' ' + raw_error
+        else:
+            expected = ('Операцію з голосовим корпусом не завершено: ' if language == 'uk'
+                        else 'Voice corpus operation not completed: ') + raw_error
+        assert status.value == expected and status.focused
+        if mode != 'not-started':
+            playback.stop.assert_called_once()
+            request.close.assert_called_once()
+            assert not captured['alive']()
+            captured['failed'](RuntimeError('stale callback'))
+            assert status.value == expected
+        wx.buttons[-1].click()
+    wx = review_wx(monkeypatch, interact)
+    ui.show_voice_corpus_review(view, review)
+    assert wx.dialog.destroyed and review.source.read_bytes() == original
+    if mode != 'not-started':
+        request.close.assert_called_once()
+        assert playback.stop.call_count == 3  # user stop, modal close, final cleanup
+        playback.close.assert_called_once()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_corpus_navigation_clears_previous_status_without_focusing_it(monkeypatch, tmp_path, language):
+    review, row, original = real_review(tmp_path)
+    rows = [row, dict(row, id='take-2', session='session 2')]
+    source = review.source
+    source.write_text(json.dumps(rows, ensure_ascii=False), encoding='utf-8')
+    original = source.read_bytes()
+    review = voiceworkshop_review.VoiceWorkshopReview(source, Path(row['audio_path']).parent)
+    def interact(wx):
+        wx.buttons[0].click()  # first-candidate boundary sets status
+        status = wx.texts[-1]
+        assert status.value
+        status.focused = False
+        wx.texts[0].focused = False
+        wx.buttons[1].click()
+        assert 'session 2' in wx.texts[0].value
+        assert status.value == '' and not status.focused and wx.texts[0].focused
+        wx.buttons[-1].click()
+    wx = review_wx(monkeypatch, interact)
+    ui.show_voice_corpus_review(studio(language), review)
+    assert wx.dialog.destroyed and source.read_bytes() == original
