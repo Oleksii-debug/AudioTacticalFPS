@@ -446,3 +446,57 @@ def test_recording_reference_rejects_split_receipt_and_pcm_authority(tmp_path, m
     with pytest.raises((OSError, ValueError, RuntimeError)):
         store.inspect_recording(record['id'])
     assert store.snapshot().profiles == ()
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX parent-directory exchange; Windows payload sharing may refuse renames')
+@pytest.mark.parametrize('change', ['unchanged', 'measurement-swap', 'header-swap'])
+def test_reference_review_keeps_one_pcm_identity_across_measurement_and_digest(tmp_path, monkeypatch, change):
+    from carr_library.audio import ffmpeg, voice_profiles
+    from carr_library.audio.jobs import file_identity
+
+    library = tmp_path / 'library'
+    library.mkdir()
+    store = VoiceProfileStore(library)
+    selected, decoy, parked = (tmp_path / name for name in ('selected', 'decoy', 'parked'))
+    selected.mkdir()
+    decoy.mkdir()
+    original = wav(selected / 'reference.wav', frames=48000, sample=4096, channels=1)
+    wav(decoy / original.name, frames=24000, sample=16384, channels=2)
+    identity = file_identity(original.stat())
+    digest = sha256(original.read_bytes()).hexdigest()
+    calls = []
+
+    def exchange(call, *args, **kwargs):
+        calls.append(True)
+        selected.rename(parked)
+        try:
+            decoy.rename(selected)
+            try:
+                return call(*args, **kwargs)
+            finally:
+                selected.rename(decoy)
+        finally:
+            parked.rename(selected)
+
+    if change == 'measurement-swap':
+        actual = voice_profiles.measure_peak
+        monkeypatch.setattr(voice_profiles, 'measure_peak',
+            lambda *args, **kwargs: exchange(actual, *args, **kwargs))
+    elif change == 'header-swap':
+        actual = ffmpeg.wav_info
+        monkeypatch.setattr(ffmpeg, 'wav_info',
+            lambda *args, **kwargs: exchange(actual, *args, **kwargs))
+
+    if change == 'unchanged':
+        review = store.inspect_reference(original)
+        assert review.sha256 == digest and review.identity == identity
+        assert review.audio['channels'] == 1 and review.audio['frames'] == 48000
+        assert review.audio['peak'] == 0.125
+        assert calls == []
+    else:
+        with pytest.raises(RuntimeError, match='changed'):
+            store.inspect_reference(original)
+        assert calls == [True]
+    assert file_identity(original.stat()) == identity
+    assert sha256(original.read_bytes()).hexdigest() == digest
+    assert store.snapshot().profiles == ()
