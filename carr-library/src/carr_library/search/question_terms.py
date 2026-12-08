@@ -40,7 +40,9 @@ def question_match(query, groups_for, quote):
         return None
     words = re.findall(_WORD, value)
     folded = [word.casefold() for word in words]
-    if not folded or folded[0] not in _OPENERS or _EXCLUDE.intersection(folded):
+    if (not folded or folded[0] not in _OPENERS or _EXCLUDE.intersection(folded)
+            or any(key.endswith(("n't", "n’t")) for key in folded)):
+        # Contracted English negation is explicit too; never drop it in fallback.
         return None
     concepts = []
     seen = set()
