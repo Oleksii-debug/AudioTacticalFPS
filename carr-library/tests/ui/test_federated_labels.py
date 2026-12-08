@@ -377,3 +377,17 @@ def test_native_provider_refused_escape_remains_failed_when_watchdog_cleans_up()
     assert boundary.codes == [boundary.view.wx.ID_CANCEL]
     boundary.unwind_modal()
     assert boundary.failures  # Cleanup cannot turn refusal into acceptance.
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('prefix', ['', 'Semantic model unavailable; using lexical thematic search. '])
+def test_partial_question_match_is_visible_in_federated_details(language, prefix):
+    from carr_library.search.question_terms import QUESTION_FALLBACK_REASON
+    row = N(workspace='w', verified=True, title='Source', author='Author',
+            edition='1', page='1', quote='railway bridge', citation='Exact citation',
+            reason=prefix + QUESTION_FALLBACK_REASON)
+    details = module.result_details(N(result=row, library_name='Library'), language)
+    assert row.quote in details and row.citation in details
+    assert ('частковий збіг' if language == 'uk' else 'partial terms') in details
+    if prefix:
+        assert ('модель недоступна' if language == 'uk' else prefix) in details

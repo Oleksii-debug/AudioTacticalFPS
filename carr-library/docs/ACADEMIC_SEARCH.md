@@ -309,6 +309,17 @@ Other search modes retain their original semantics. Typing `war OR peace` in
 Exact phrase searches for those literal words; choose Advanced for the OR
 operator. Thematic and Semantic remain separate modes for discovery.
 
+For explicit, simple natural-language questions in English, Ukrainian or
+Slovak, the thematic route first tries the ordinary all-concepts query. Only
+when it returns nothing, a bounded keyword fallback can require two distinct
+concepts in one source span, or a single literal number plus a textual
+concept. The result reason identifies partial-term matching. Quoted queries,
+field prefixes, Boolean expressions, exclusions and ambiguous multiple
+numbers retain strict behavior. This is lexical discovery, not translation,
+answer verification or inferred edition selection. The real model's hybrid
+ranking is unchanged. The ordinary keyword route also serves a missing or
+capacity-limited model. No original text or source identity changes.
+
 ## Limits and cancellation
 
 Queries are limited to 500 characters, 32 term occurrences and 16 nesting
