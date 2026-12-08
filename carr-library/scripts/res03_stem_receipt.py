@@ -5,9 +5,6 @@ import wave
 
 def require_stem_support(path, rate, frames, intervals):
     """Every expected interval must contain signal; every gap must be silent."""
-    intervals = sorted(intervals)
-    if not intervals:
-        raise AssertionError('No expected signal intervals')
     with wave.open(str(path), 'rb') as audio:
         if (audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes()) != (rate, 2, 2, frames):
             raise AssertionError('Stem PCM geometry differs from master')
@@ -23,18 +20,42 @@ def require_stem_support(path, rate, frames, intervals):
                 count -= n
             return nonzero
 
-        position = 0
-        for start, end in intervals:
-            if not (position <= start < end <= frames):
-                raise AssertionError('Invalid or overlapping stem intervals')
-            if scan(start - position):
-                raise AssertionError('Signal outside assigned stem intervals')
-            if not scan(end - start):
-                raise AssertionError('Silent assigned stem interval')
-            position = end
-        if scan(frames - position):
+        return require_support(frames, intervals, scan)
+
+
+def require_support(frames, intervals, scan):
+    intervals = sorted(intervals)
+    if not intervals:
+        raise AssertionError('No expected signal intervals')
+    position = 0
+    for start, end in intervals:
+        if not (position <= start < end <= frames):
+            raise AssertionError('Invalid or overlapping stem intervals')
+        if scan(start - position):
             raise AssertionError('Signal outside assigned stem intervals')
+        if not scan(end - start):
+            raise AssertionError('Silent assigned stem interval')
+        position = end
+    if scan(frames - position):
+        raise AssertionError('Signal outside assigned stem intervals')
     return len(intervals)
+
+
+def require_pcm_support(pcm, frames, intervals):
+    """Apply the same routing oracle to already verified stereo s16 PCM."""
+    if len(pcm) != frames * 4:
+        raise AssertionError('Truncated stem PCM')
+    position = 0
+
+    def scan(count):
+        nonlocal position
+        end = position + count * 4
+        nonzero = pcm.count(0, position, end) != end - position
+        position = end
+        return nonzero
+
+    return require_support(frames, intervals, scan)
+
 
 
 def require_episode_stems(folder, receipt, timeline, rate, frames):
