@@ -83,3 +83,41 @@ def test_manual_voice_treatment(tmp_path, rate, mode):
     assert max(map(abs, processed)) < 20000
     assert hashlib.sha256(source.read_bytes()).digest() == original
     print(rate, mode, 'frames', wet_info.frames, 'gains dB', *(round(v, 2) for v in gains))
+
+
+# Numerical constant-power pan on a nonstationary mono source, no listening claim.
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+@pytest.mark.parametrize('pan', [-1., -.5, 0., .5, 1.])
+def test_constant_power_pan_pcm(tmp_path, rate, pan):
+    ffmpeg = shutil.which('ffmpeg')
+    if not ffmpeg:
+        pytest.skip('Local FFmpeg is unavailable')
+    source, output = tmp_path / 'mono.wav', tmp_path / 'pan.wav'
+    frames = rate // 10 + 37
+    values = [((i * 131) % 16001) - 8000 for i in range(frames)]
+    pcm = array('h', values)
+    if sys.byteorder != 'little':
+        pcm.byteswap()
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((1, 2, rate, frames, 'NONE', 'not compressed'))
+        stream.writeframes(pcm.tobytes())
+    original = hashlib.sha256(source.read_bytes()).digest()
+    process_voice(source, output, ffmpeg=ffmpeg, sample_rate=rate, pan=pan, gain=.5)
+    info = wav_info(output)
+    assert (info.rate, info.channels, info.frames) == (rate, 2, frames)
+    with wave.open(str(output), 'rb') as stream:
+        actual = array('h', stream.readframes(frames))
+    if sys.byteorder != 'little':
+        actual.byteswap()
+    assert len(actual) == 2 * frames
+    gains = (math.sqrt((1 - pan) / 2) * .5, math.sqrt((1 + pan) / 2) * .5)
+    input_energy = sum(v*v for v in values)
+    for channel, gain in enumerate(gains):
+        samples = actual[channel::2]
+        if gain == 0:
+            assert not any(samples)
+        else:
+            assert max(abs(v - s * gain) for v, s in zip(samples, values)) <= 2
+        assert sum(v*v for v in samples) / input_energy == pytest.approx(gain*gain, abs=.0001)
+    assert sum(v*v for v in actual) / input_energy == pytest.approx(.25, abs=.0002)
+    assert hashlib.sha256(source.read_bytes()).digest() == original
