@@ -15,6 +15,8 @@ import tempfile
 import wave
 import zipfile
 
+from res03_stem_receipt import require_pcm_support
+
 
 def require(ok, message):
     if not ok:
@@ -164,6 +166,8 @@ def build(source, destination, expected_sha, expected_commit):
             base, end = chapter['start_frame'], chapter['end_frame']
             require(previous == base < end <= frames, 'chapter geometry')
             previous = end
+            chapter_pcm = read_pcm(published(f'chapter-{number:06d}.wav'), rate, end-base)
+            require(chapter_pcm == master[base*4:end*4], 'chapter PCM identity')
             scene = scenes[chapter['id']]
             for e in scene['events']:
                 if e['kind'] != 'line':
@@ -175,6 +179,7 @@ def build(source, destination, expected_sha, expected_commit):
                 events[e['event_id']] = (number, chapter['title'], start, stop, e['delivery']['profile'])
             for clip in scene['clips']:
                 if clip['clip_id'] == 'reaction':
+                    require(clip.get('track') == 'sfx', 'reaction track identity')
                     start = base + clip['start_frame']
                     stop = start + clip['frames']
                     require(base <= start < stop <= end, 'reaction outside chapter')
@@ -204,6 +209,16 @@ def build(source, destination, expected_sha, expected_commit):
                              start_frame=start, end_frame=stop, master=mixed, isolated=isolated))
         require(seen == set(events) and len(rows) == report['lines'], 'line coverage')
         require(published('subtitles.srt') == expected_subtitles(rows, rate), 'subtitle text/timing identity')
+        # Excerpts alone cannot prove isolation: reject signal elsewhere in a
+        # role/SFX stem using the same routing oracle as the episode harness.
+        expected = {role: [(row['start_frame'], row['end_frame']) for row in rows
+                           if row['role'] == role] for role in ('Lada', 'Mykyta')}
+        expected['Clip track: sfx'] = reaction
+        for role, intervals in expected.items():
+            try:
+                require_pcm_support(roles[role], frames, intervals)
+            except AssertionError as exc:
+                raise ValueError(f'stem routing: {role}: {exc}') from exc
         outputs['reaction.wav'] = excerpt(roles['Clip track: sfx'], *reaction[0], rate)
         index_lines = ['Слухове приймання — NOT_RUN. Не є оцінкою якості.',
                        'master: фрагмент фінального міксу; isolated: доріжка ролі до майстер-обробки.',

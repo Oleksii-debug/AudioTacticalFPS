@@ -13,11 +13,12 @@ import zipfile
 from res03_make_listening_pack import build, excerpt, sha
 
 
-def wav(frames=12, sample=1, rate=24000):
+def wav(frames=12, sample=1, rate=24000, active=None):
     out = io.BytesIO()
     with wave.open(out, 'wb') as w:
         w.setparams((2, 2, rate, 0, 'NONE', 'not compressed'))
-        w.writeframes(sample.to_bytes(2, 'little', signed=True)*2*frames)
+        w.writeframes(b''.join((sample if active is None or i in active else 0)
+                               .to_bytes(2, 'little', signed=True)*2 for i in range(frames)))
     return out.getvalue()
 
 
@@ -36,9 +37,11 @@ class ListeningPackTests(unittest.TestCase):
             base = i*6
             self.timeline['chapters'].append(dict(id=cid,title=f'Chapter {i}',start_frame=base,end_frame=base+6))
             self.timeline['scenes'].append(dict(scene_id=cid, events=[dict(kind='line',event_id=eid,
-                start_frame=0,frames=4,delivery={'profile':'question'})],clips=[dict(clip_id='reaction',start_frame=1,frames=2)] if i==0 else []))
+                start_frame=0,frames=4,delivery={'profile':'question'})],clips=[dict(clip_id='reaction',start_frame=1,frames=2,track='sfx')] if i==0 else []))
             self.timeline['lines'].append(dict(event_id=eid,role=role,text=f'Line {i}',start_frame=base,end_frame=base+4))
-        self.files = {name:wav() for name in ('master.wav','a.wav','b.wav','c.wav')}
+        self.files = {'master.wav': wav(), 'a.wav': wav(active=range(4)),
+                      'b.wav': wav(active=range(6,10)), 'c.wav': wav(active=range(1,3)),
+                      'chapter-000001.wav': wav(frames=6), 'chapter-000002.wav': wav(frames=6)}
         self.files['reading-copy.txt'] = b'public fixture reading copy'
         self.files['subtitles.srt'] = (b'1\n00:00:00,000 --> 00:00:00,001\nLada: Line 0\n\n'
                                        b'2\n00:00:00,000 --> 00:00:00,001\nMykyta: Line 1\n')
@@ -289,5 +292,25 @@ class ListeningPackTests(unittest.TestCase):
             with self.subTest(old=old):
                 self.files['subtitles.srt'] = original.replace(old, new, 1)
                 self.reject('subtitle text/timing identity')
+
+    def test_chapter_signal_substitution(self):
+        self.files['chapter-000002.wav'] = wav(frames=6, sample=2)
+        self.reject('chapter PCM identity')
+
+    def test_chapter_wrong_length(self):
+        self.files['chapter-000002.wav'] = wav(frames=5)
+        self.reject('PCM geometry')
+
+    def test_dialogue_stem_crosstalk(self):
+        self.files['a.wav'] = wav(active=[0,1,2,3,7])
+        self.reject('stem routing: Lada')
+
+    def test_sfx_stem_crosstalk(self):
+        self.files['c.wav'] = wav(active=[1,2,5])
+        self.reject('stem routing: Clip track: sfx')
+
+    def test_wrong_reaction_track(self):
+        self.timeline['scenes'][0]['clips'][0]['track'] = 'other'
+        self.reject('reaction track identity')
 
 if __name__=='__main__': unittest.main()
