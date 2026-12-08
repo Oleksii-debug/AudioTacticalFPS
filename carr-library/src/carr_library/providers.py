@@ -607,10 +607,48 @@ class LocalTranslationRequest(GoogleTranslationRequest):
             raise ProviderError('Local translation text contains invalid Unicode.') from None
 
 
+# Exact alias pinned by the reviewed Hy-MT3 bridge. Other local providers
+# must never receive this optional field or route.
+HYMT_CONTEXT_MODEL = 'hy-mt3-7b-q8_0-llama-cpu-1'
+
+
+@dataclass(frozen=True)
+class LocalContextTranslationRequest(LocalTranslationRequest):
+    """Separate request identity; do not alter historical approval hashes."""
+    background: str = ''
+
+    def __post_init__(self):
+        super().__post_init__()
+        markers = ('[Background Information]', '[Source Text]')
+        if (self.operation != 'text' or (self.source, self.target) not in (('en', 'uk'), ('uk', 'en'))
+                or len(self.text.encode('utf-8')) > 16384
+                or type(self.background) is not str or not self.background.strip()
+                or any(marker in self.text or marker in self.background for marker in markers)
+                or '<|' in self.background
+                or any(ord(c) < 32 and c not in '\t\r\n' for c in self.background)):
+            raise ProviderError('Choose an explicit bounded Hy-MT3 translation background.')
+        try:
+            if len(self.background.encode('utf-8')) > 2048:
+                raise ProviderError('Translation background exceeds its UTF-8 allowance.')
+        except UnicodeError:
+            raise ProviderError('Translation background contains invalid Unicode.') from None
+
+    def fingerprint(self, profile):
+        _local_translation_wire(profile, self)
+        return _digest({'profile': profile.fingerprint, 'route': '/translate-context',
+                        'request': asdict(self)})
+
+
 def _local_translation_wire(profile, request):
     from .assistant.translation_local import request as local_request
-    if profile.provider != LOCAL_TRANSLATION_PROVIDER or type(request) is not LocalTranslationRequest:
+    if profile.provider != LOCAL_TRANSLATION_PROVIDER or type(request) not in (LocalTranslationRequest, LocalContextTranslationRequest):
         raise ProviderError('Use the exact typed request for the local translator profile.')
+    if type(request) is LocalContextTranslationRequest:
+        if profile.model != HYMT_CONTEXT_MODEL or not profile.local or profile.credential_ref:
+            raise ProviderError('Explicit background requires the exact local Hy-MT3 profile without credentials.')
+        return '/translate-context', {'q': request.text, 'source': request.source,
+                                      'target': request.target, 'format': 'text',
+                                      'background': request.background}
     payload = ({'target': 'en'} if request.operation == 'languages' else
                {'q': request.text, 'source': request.source, 'target': request.target})
     route, body, _ = local_request('translation.' + request.operation, payload)
@@ -686,10 +724,16 @@ def google_glossary(profile, value, source):
     return value
 
 
-def translation_request(profile, text='', source='auto', target='en', operation='text', *, glossary=''):
+def translation_request(profile, text='', source='auto', target='en', operation='text', *, glossary='', background=None):
     """One version-aware factory for gateway, approvals and durable checkpoints."""
     if not isinstance(profile, ProviderProfile):
         raise ProviderError('Choose a typed Google Translation profile.')
+    if background is not None:
+        if type(glossary) is not str or glossary:
+            raise ProviderError('Explicit background cannot be combined with a remote glossary.')
+        request = LocalContextTranslationRequest(text, source, target, operation, background)
+        _local_translation_wire(profile, request)
+        return request
     if profile.provider == QWEN_TRANSLATION_PROVIDER:
         if not isinstance(glossary, str) or glossary:
             raise ProviderError('The reviewed Qwen translation protocol does not accept a glossary.')
@@ -838,7 +882,7 @@ def decode_translation_response(request, raw, *, secret=None, profile=None):
                                  source=request.source, target=request.target)
         except (ValueError, TypeError, KeyError, IndexError, UnicodeError, RecursionError):
             raise ProviderError('Unsupported or incomplete Qwen translation; no result was accepted.') from None
-    if type(request) is LocalTranslationRequest:
+    if type(request) in (LocalTranslationRequest, LocalContextTranslationRequest):
         if not isinstance(profile, ProviderProfile) or secret is not None:
             raise ProviderError('Local translation response needs its exact profile and no credential.')
         _, body = _local_translation_wire(profile, request)
@@ -1125,7 +1169,11 @@ class DirectTransport:
             expected = (('/completion' if method == 'POST' else '/v1/models')
                         if profile.provider == QWEN_TRANSLATION_PROVIDER else
                         '/translate' if method == 'POST' else '/languages')
-            if (method not in ('GET', 'POST') or route != expected
+            context_route = (method == 'POST' and route == '/translate-context'
+                             and profile.provider == LOCAL_TRANSLATION_PROVIDER
+                             and profile.model == HYMT_CONTEXT_MODEL
+                             and profile.local and not profile.credential_ref)
+            if (method not in ('GET', 'POST') or (route != expected and not context_route)
                     or (method == 'GET' and payload is not None) or headers):
                 raise ProviderError('Invalid local translation route or forbidden credential header.')
         elif method != 'POST' or not re.fullmatch(r'/[a-zA-Z0-9_/-]+', route):
@@ -1314,7 +1362,7 @@ class ProviderGateway:
             raise ProviderError('This profile does not provide the requested capability.')
         if ((profile.provider == 'google-translation-v2' and type(request) is not GoogleTranslationRequest)
                 or (profile.provider == 'google-translation-v3' and type(request) is not GoogleAdvancedTranslationRequest)
-                or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) is not LocalTranslationRequest)
+                or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) not in (LocalTranslationRequest, LocalContextTranslationRequest))
                 or (profile.provider == QWEN_TRANSLATION_PROVIDER and type(request) is not QwenTranslationRequest)
                 or (profile.provider not in TRANSLATION_PROVIDERS and isinstance(request, GoogleTranslationRequest))):
             raise ProviderError('Use the typed request for the selected provider adapter.')
@@ -1338,7 +1386,7 @@ class ProviderGateway:
             raise ProviderError('Provider operation cancelled before transmission.')
         if type(request) is QwenTranslationRequest:
             route, body = _qwen_translation_wire(profile, request)
-        elif type(request) is LocalTranslationRequest:
+        elif type(request) in (LocalTranslationRequest, LocalContextTranslationRequest):
             route, body = _local_translation_wire(profile, request)
         elif isinstance(request, GoogleAdvancedTranslationRequest):
             route, body = _advanced_wire(profile, request)
@@ -1414,17 +1462,30 @@ class ProviderGateway:
             self.ledger._finish_locked(operation_id, output_sha256=sha256(output).hexdigest())
             return output
         except BaseException as exc:
-            if submitted:
-                self.ledger._finish_locked(operation_id)
-            else:
-                self.ledger._cancel_before_send_locked(operation_id)
+            settlement_failed = False
+            try:
+                if submitted:
+                    self.ledger._finish_locked(operation_id)
+                else:
+                    self.ledger._cancel_before_send_locked(operation_id)
+            except Exception:
+                # A failed or ambiguously committed SQLite settlement must not
+                # conceal dispatch state or disclose raw database/transport errors.
+                # The durable reservation is never silently released or retried.
+                settlement_failed = True
             if isinstance(exc, (KeyboardInterrupt, SystemExit)):
+                if settlement_failed:
+                    exc.add_note('Provider reservation settlement failed; review the ledger before retrying.')
                 raise
             # Transport implementations may include raw request/key material in
             # exceptions. No third-party exception is displayed or chained.
             if not submitted:
-                raise ProviderError('Provider operation stopped before transmission. No request was sent.') from None
-            raise ProviderError('Provider operation did not complete. Review its uncertain charge status before retrying.') from None
+                message = 'Provider operation stopped before transmission. No request was sent.'
+            else:
+                message = 'Provider operation did not complete. Review its uncertain charge status before retrying.'
+            if settlement_failed:
+                message += ' The local reservation could not be settled; review the ledger before retrying.'
+            raise ProviderError(message) from None
         finally:
             headers.clear()
             secret = None
