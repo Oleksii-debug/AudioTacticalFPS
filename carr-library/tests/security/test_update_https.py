@@ -600,3 +600,69 @@ def test_explicit_ascii_endpoint_remains_supported(endpoint, expected):
     from carr_library.security.update_http_worker import _endpoint
 
     assert _endpoint(endpoint) == expected
+
+
+@pytest.mark.parametrize('arguments', [
+    ['--request', 'request.json', '--sha256', '0'*64, '--unknown', 'synthetic-private-marker'],
+    ['--request', 'request.json', '--sha256', '0'*64, 'synthetic-private-marker'],
+    ['--request', 'request.json', '--sha256', '0'*64, '--synthetic-private-marker'],
+    ['--request', 'synthetic-private-marker'],
+    ['--request', 'synthetic-private-marker', '--sha256'],
+    [],
+])
+def test_invalid_update_worker_cli_is_private(arguments, monkeypatch, capsys):
+    import sys
+    from carr_library.security import update_http_worker as worker
+
+    monkeypatch.setattr(sys, 'argv', ['synthetic-private-program/worker.py'])
+    def forbidden(*args, **kwargs):
+        pytest.fail('Malformed command must not read or transfer any data')
+    monkeypatch.setattr(worker, 'read_bytes', forbidden)
+    monkeypatch.setattr(worker, 'transfer', forbidden)
+    with pytest.raises(SystemExit) as caught:
+        worker.main(arguments)
+    assert caught.value.code == 2
+    captured = capsys.readouterr()
+    assert captured.out == ''
+    assert captured.err == 'Invalid update transfer arguments. Use --help for the supported options.\n'
+
+
+def test_update_worker_help_has_fixed_program_name(monkeypatch, capsys):
+    import sys
+    from carr_library.security import update_http_worker as worker
+
+    monkeypatch.setattr(sys, 'argv', ['synthetic-private-program.py'])
+    with pytest.raises(SystemExit) as caught:
+        worker.main(['--help'])
+    assert caught.value.code == 0
+    captured = capsys.readouterr()
+    assert 'resonance-update-transfer' in captured.out
+    assert 'synthetic-private-program' not in captured.out
+    assert '--request' in captured.out and '--sha256' in captured.out
+    assert captured.err == ''
+
+
+def test_valid_worker_cli_preserves_receipt_and_digest_check(monkeypatch, capsys):
+    from carr_library.security import update_http_worker as worker
+
+    raw = b'{"schema":1}'
+    calls = []
+    def read(path, maximum):
+        assert path == Path('synthetic-request.json') and maximum == 32768
+        return raw
+    def decode(data, *, maximum):
+        assert data == raw and maximum == 32768
+        return {'schema': 1}
+    def transfer(request):
+        calls.append(request)
+        return {'schema': 1, 'status': 200, 'bytes': 8, 'start': 0}
+    monkeypatch.setattr(worker, 'read_bytes', read)
+    monkeypatch.setattr(worker, 'json_value', decode)
+    monkeypatch.setattr(worker, 'transfer', transfer)
+    assert worker.main(['--request', 'synthetic-request.json', '--sha256', sha256(raw).hexdigest()]) == 0
+    assert capsys.readouterr().out == '{"bytes": 8, "schema": 1, "start": 0, "status": 200}\n'
+    assert worker.main(['--request', 'synthetic-request.json', '--sha256', '0'*64]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == '{"schema":1,"status":"failed"}\n'
+    assert captured.err == ''
+    assert calls == [{'schema': 1}]
