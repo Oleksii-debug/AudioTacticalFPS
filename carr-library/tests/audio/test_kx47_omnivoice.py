@@ -587,3 +587,70 @@ def test_private_omnivoice_profile_rechecks_after_publication_observer(
     if mutation == 'hardlink':
         assert external.read_bytes() == b'Private exact transcript.'
         assert external.stat().st_nlink == 1
+
+
+@pytest.mark.parametrize('operation', ['voices', 'segment_limit', 'cache_identity'])
+@pytest.mark.parametrize('mutation', ['disable', 'remove'])
+def test_omnivoice_rejects_revocation_after_admission(enrolled, monkeypatch, operation, mutation):
+    registry, voice, _ = enrolled
+    engine = registry.engines[voice.split(':', 1)[0]]
+    selected = engine._selected
+    changed = []
+
+    def revoke(*args, **kwargs):
+        result = selected(*args, **kwargs)
+        if mutation == 'disable':
+            engine.store.set_enabled(engine.profile_id, False)
+        else:
+            engine.store.remove(engine.profile_id)
+        changed.append(mutation)
+        return result
+
+    monkeypatch.setattr(engine, '_selected', revoke)
+    with pytest.raises(ModelManifestError, match='registration changed'):
+        if operation == 'voices':
+            engine.voices()
+        else:
+            getattr(engine, operation)(voice)
+    assert changed == [mutation]
+
+
+@pytest.mark.parametrize('probe', [1, 2])
+@pytest.mark.parametrize('mutation', ['disable', 'remove'])
+def test_omnivoice_rechecks_revocation_inside_final_publication(
+        enrolled, tmp_path, monkeypatch, probe, mutation):
+    registry, voice, _ = enrolled
+    engine = registry.engines[voice.split(':', 1)[0]]
+    real_publish = omni.publish_noreplace
+    publishing = False
+    calls = []
+
+    def worker(command, *, output, **kwargs):
+        write_wave(output, seconds=1)
+
+    def publish(source, destination, **kwargs):
+        nonlocal publishing
+        publishing = True
+        try:
+            return real_publish(source, destination, **kwargs)
+        finally:
+            publishing = False
+
+    def cancelled():
+        if publishing:
+            calls.append(True)
+            if len(calls) == probe:
+                if mutation == 'disable':
+                    engine.store.set_enabled(engine.profile_id, False)
+                else:
+                    engine.store.remove(engine.profile_id)
+        return False
+
+    monkeypatch.setattr(omni, '_run', worker)
+    monkeypatch.setattr(omni, 'publish_noreplace', publish)
+    output = tmp_path / 'revoked.wav'
+    with pytest.raises(ModelManifestError, match='registration changed'):
+        engine.synthesize('Cześć.', output, voice=voice, language='pl', cancelled=cancelled)
+    assert len(calls) == probe
+    assert not output.exists()
+    assert not list(tmp_path.glob('.omnivoice-render-*'))
