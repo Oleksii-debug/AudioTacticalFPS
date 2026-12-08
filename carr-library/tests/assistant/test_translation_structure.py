@@ -289,7 +289,7 @@ def test_bilingual_html_marks_selected_direction_without_changing_receipts(sourc
     original = '' if source == 'auto' else source
     assert f'<details lang="en"><summary>Original</summary><pre lang="{original}">Heading</pre>' in page
     assert f'<section lang="{target}"><p>Derivative: Original &lt;tag&gt; &amp; 42' in page
-    assert '<section lang=""><pre>code\n</pre>' in page
+    assert '<section lang=""><pre><code>code\n</code></pre>' in page
     assert '<script>' not in page
     assert ' lang=' not in legacy['structured-bilingual.html']
     assert source_text(document) == value
@@ -469,7 +469,7 @@ def test_html_does_not_infer_unproven_edge_literal(literal, leading):
     ('Read `unclosed now.', True, []),
     ('Read `a\nb` now.', True, []),
     ('Read \\``x` now.', True, []),
-    ('```python\n`code`\n```\nTranslate me.', True, []),
+    ('```python\n`code`\n```\nTranslate me.', True, ['`code`\n']),
 ])
 def test_html_semantic_inline_code_is_source_bound(value, markdown, expected):
     from html.parser import HTMLParser
@@ -542,3 +542,26 @@ def test_html_semantic_inline_code_helper_honors_cancel():
 
     with pytest.raises(InterruptedError):
         inline_code_html(pieces, cancelled=cancelled)
+
+
+@pytest.mark.parametrize('value,markdown,body', [
+    ('Before.\n\n' + chr(96)*3 + 'python\nx = "<tag>&"\ny = 2\n' + chr(96)*3 + '\nAfter.', True, 'x = "<tag>&"\ny = 2\n'),
+    ('~~~text\r\nline one\r\nline two\r\n~~~~\r\n', True, 'line one\r\nline two\r\n'),
+    ('~~~text\nline\n~~~', False, None),
+    ('~~~text\nline\n', True, None),
+    ('~~~text\n~~~', True, None),
+    ('~~~text\nline\n~~~ trailing info\n', True, None),
+    ('~~~text\nline\n' + chr(96)*3 + '\n', True, None),
+    ('~~~text\nline\n~~~\n\n~~~text\nunfinished', True, 'line\n'),
+])
+def test_html_closed_fenced_block_is_source_bound(value, markdown, body):
+    from html import escape
+    from carr_library.assistant.translation_structure import _html_sections, blocks
+    rows = [dict(row, translated=row['text']) for row in blocks(value, markdown=markdown)]
+    before = deepcopy(rows)
+    rendered = list(_html_sections(rows, cancelled=lambda: False, semantic=True))
+    assert ''.join(row['text'] for row in rendered) == value
+    assert rows == before
+    markup = [row['inline_html'] for row in rendered if 'inline_html' in row]
+    assert markup == ([] if body is None else ['<code>' + escape(body) + '</code>'])
+    assert not any('inline_html' in row for row in _html_sections(rows, cancelled=lambda: False))
