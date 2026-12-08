@@ -78,6 +78,8 @@ jobs:
             tests/extract/test_manual_ocr_rotation.py \
             tests/extract/test_ocr_language_detection.py \
             tests/extract/test_ocr_languages.py \
+            tests/extract/test_res10_fingerprint_deadline.py \
+            tests/extract/test_res10_discovery_deadline.py \
             tests/extract/test_ocr_model_catalog.py \
             tests/ui/test_ocr_language_dialog.py \
             tests/ui/test_res13_ocr_selector_locale.py \
@@ -103,6 +105,14 @@ jobs:
             tests/ingest/test_import_replay_identity.py \
             tests/ingest/test_res10_checkpoint_canonical.py \
             tests/ingest/test_res10_existing_asset_inventory_bound.py \
+            tests/ingest/test_res10_scan_final_inventory.py \
+            tests/ingest/test_res10_page_final_inventory.py \
+            tests/ingest/test_res10_streamed_final_boundary.py \
+            tests/ingest/test_res10_streamed_posix_mutation.py \
+            tests/ingest/test_res10_pdf_boundary.py \
+            tests/ingest/test_res10_pdf_attempt_lifetime.py \
+            tests/ingest/test_res12_catalog_publication_recovery.py \
+            tests/ingest/test_res10_profile_duplicate_identity.py \
             tests/ingest/test_batch_scan.py \
             tests/ingest/test_scan_pagination.py \
             tests/ingest/test_res10_scan_lookup_integrity.py \
@@ -208,7 +218,7 @@ jobs:
 
   windows-reading-publication:
     name: Windows reading-text publication and actual worker handoff
-    if: startsWith(github.ref_name, 'resonance/res10-reading-publication-') || github.event_name == 'workflow_dispatch'
+    if: startsWith(github.ref_name, 'resonance/res10-reading-publication-') || startsWith(github.ref_name, 'resonance/res10-qualification-convergence-') || github.event_name == 'workflow_dispatch'
     runs-on: windows-2022
     timeout-minutes: 20
     defaults:
@@ -277,6 +287,8 @@ jobs:
             'tests/conversion/test_publication_text_identity.py',
             'tests/conversion/test_conversion.py',
             'tests/conversion/test_reading_handoff.py',
+            'tests/extract/test_res10_fingerprint_deadline.py',
+            'tests/extract/test_res10_discovery_deadline.py',
             'tests/extract/test_document_formats_text.py',
             'tests/extract/test_res10_html_admission.py',
             'tests/extract/test_res10_text_context.py',
