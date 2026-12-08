@@ -631,3 +631,24 @@ def test_corpus_invalid_transcript_error_localizes_and_retains_edit(monkeypatch,
     wx = review_wx(monkeypatch, interact, path=target)
     ui.show_voice_corpus_review(studio(language), review)
     assert wx.file_dialogs[0].destroyed and review.source.read_bytes() == original
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_corpus_save_as_rejects_current_copy_without_committing_form(monkeypatch, tmp_path, language):
+    review, row, original = real_review(tmp_path)
+    old = tmp_path / 'old-reviewed.json'
+    review.save(old)
+    old_bytes = old.read_bytes()
+    def interact(wx):
+        wx.texts[3].ChangeValue('Unsaved text')
+        wx.buttons[6].click()
+        assert wx.texts[-1].value == (
+            'Операцію з голосовим корпусом не завершено: Виберіть новий шлях для перевіреної копії.'
+            if language == 'uk' else
+            'Voice corpus operation not completed: Choose a new path for the reviewed copy.')
+        assert wx.texts[-1].focused and not review.dirty
+        assert review.row(0)['text'] == row['text']
+        assert old.read_bytes() == old_bytes and review.output == old
+    wx = review_wx(monkeypatch, interact, path=old)
+    ui.show_voice_corpus_review(studio(language), review)
+    assert wx.file_dialogs[0].destroyed and review.source.read_bytes() == original
