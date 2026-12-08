@@ -216,3 +216,39 @@ def test_question_relaxation_never_ignores_negative_markers(query, affirmative):
     passage = Passage('w', 'work', 'edition', 'r', 'p', 1, 0, len(affirmative),
                       affirmative, sha256(affirmative.encode()).hexdigest())
     assert search('w', [passage], query, question_fallback=True) == search('w', [passage], query) == []
+
+
+@pytest.mark.parametrize('word', ["didn't", "doesn't", "don't", "isn't", "aren't", "wasn't", "weren't", "won't", "wouldn't", "couldn't", "shouldn't", "mustn't", "hasn't", "haven't", "hadn't", "needn't", "ain't", "shan't"])
+@pytest.mark.parametrize('style', ['straight', 'curly', 'uppercase'])
+def test_negative_contraction_cannot_relax_to_affirmative(word, style):
+    from hashlib import sha256
+    from carr_library.search.thematic import Passage, search, _groups, _quote
+    from carr_library.search.question_terms import question_match
+    if style == 'curly':
+        word = word.replace("'", '’')
+    if style == 'uppercase':
+        word = word.upper()
+    query = f'Why {word} the railway bridge reopen?'
+    raw = 'railway bridge reopen'
+    p = Passage('w', 'work', 'edition', 'r', 'p', 1, 0, len(raw), raw, sha256(raw.encode()).hexdigest())
+    assert search('w', [p], query) == []
+    assert search('w', [p], query, question_fallback=True) == []
+    assert question_match(query, _groups, _quote) is None
+
+
+@pytest.mark.parametrize('query,raw', [
+    ("Where is O'Connor railway archive?", "O'Connor railway archive"),
+    ('Where is O’Connor railway archive?', 'O’Connor railway archive'),
+    ('Where is north-west railway archive?', 'north-west railway archive'),
+    ("Where's the railway bridge?", 'railway bridge'),
+])
+def test_non_negative_apostrophes_and_hyphens_unchanged(query, raw):
+    from hashlib import sha256
+    from carr_library.search.thematic import Passage, search
+    p = Passage('w', 'work', 'edition', 'r', 'p', 1, 0, len(raw), raw, sha256(raw.encode()).hexdigest())
+    strict = search('w', [p], query)
+    relaxed = search('w', [p], query, question_fallback=True)
+    if query.startswith("Where's"):
+        assert relaxed == strict == []
+    else:
+        assert not strict and len(relaxed) == 1 and relaxed[0]['raw_quote'] == raw
