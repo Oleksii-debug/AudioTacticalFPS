@@ -414,3 +414,41 @@ def test_short_function_words_and_decimal_control(query, positive):
     assert hit['raw_quote'] == positive
     assert hit['page_sha256'] == doc.page_sha256
     assert hit['question_fallback'] is True
+
+
+
+# Explicit scientific identifiers must remain required during partial discovery.
+@pytest.mark.parametrize('query,positive,decoy', [
+    ('What NASA mission launch?', 'NASA launch', 'ESA mission launch'),
+    ('What DNA sequencing method?', 'DNA method', 'RNA sequencing method'),
+    ('What HIV infection treatment?', 'HIV treatment', 'HPV infection treatment'),
+    ('What RNA vaccine 2021 trial?', 'RNA 2021', 'DNA vaccine 2021 trial'),
+    ('What DNA RNA sequencing method?', 'DNA RNA method', 'DNA sequencing method'),
+    ('What DNA RNA sequencing method?', 'DNA RNA method', 'RNA sequencing method'),
+    ('What AS deficiency symptoms?', 'AS symptoms', 'other deficiency symptoms'),
+    ('What nasa NASA launch mission?', 'NASA launch', 'ESA launch mission'),
+    ('Який метод секвенування ДНК?', 'метод ДНК', 'метод секвенування РНК'),
+    ('Які симптоми дефіциту АТФ?', 'дефіциту АТФ', 'симптоми дефіциту ГТФ'),
+    ('Aký spôsob analýzy DNA?', 'analýzy DNA', 'spôsob analýzy RNA'),
+    ('WHAT RAILWAY BRIDGE?', 'railway bridge', 'railway station'),
+    ('What ISO-9001 certification requirements?', 'ISO-9001 requirements', 'ISO-9002 certification requirements'),
+])
+def test_scientific_anchor_required(query, positive, decoy):
+    from carr_library.search.thematic import search
+    docs = [_compound_passage(decoy, 0), _compound_passage(positive, 1)]
+    assert search('w', docs, query) == []
+    hit, = search('w', docs, query, question_fallback=True)
+    assert hit['raw_quote'] == positive
+    assert hit['edition_id'] == docs[1].edition_id and hit['page_sha256'] == docs[1].page_sha256
+    assert hit['question_fallback'] is True
+
+
+@pytest.mark.parametrize('query,positive', [
+    ('Where is the railway bridge?', 'railway bridge'),
+    ('WHAT railway bridge?', 'railway bridge'),
+    ('What NASA mission?', 'NASA mission'),
+])
+def test_acronym_discovery_controls(query, positive):
+    from carr_library.search.thematic import search
+    hit, = search('w', [_compound_passage(positive)], query, question_fallback=True)
+    assert hit['raw_quote'] == positive
