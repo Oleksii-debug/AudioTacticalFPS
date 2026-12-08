@@ -8,7 +8,7 @@ on:
         type: boolean
         default: true
   push:
-    branches: ['resonance/res07-companion-recovery-*', 'resonance/res07-product-final-20261203', 'resonance/res07-stress-convergence-20261203-r12', 'resonance/res07-multilingual-20261203-r13', 'resonance/res07-multilingual-converge-20261203-r14', 'resonance/res07-vad-split-converge-20261203-r15', 'resonance/res07-applied-options-20261203-r16', 'resonance/res07-applied-options-converge-20261204', 'resonance/res07-final-tail-20261204-r18', 'resonance/res07-vad-runtime-receipt-20261207']
+    branches: ['resonance/res07-companion-recovery-*', 'resonance/res07-product-final-20261203', 'resonance/res07-stress-convergence-20261203-r12', 'resonance/res07-multilingual-20261203-r13', 'resonance/res07-multilingual-converge-20261203-r14', 'resonance/res07-vad-split-converge-20261203-r15', 'resonance/res07-applied-options-20261203-r16', 'resonance/res07-applied-options-converge-20261204', 'resonance/res07-final-tail-20261204-r18', 'resonance/res07-vad-runtime-receipt-20261207', 'resonance/res07-single-span-full-context-20261208']
     paths:
       - '.github/workflows/res07-public-windows-runtime.yml'
       - 'carr-library/scripts/public_windows_asr_probe.py'
@@ -130,6 +130,17 @@ jobs:
             '--vad-split'
           )
           python -B scripts/public_windows_asr_robustness.py @splitArguments
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compare original full PCM for single detected speech spans
+        if: env.PROBE_RUN_INFERENCE == 'true' && github.ref == 'refs/heads/resonance/res07-single-span-full-context-20261208'
+        run: |
+          $fullContextArguments = @(
+            '--work-dir', (Join-Path $env:RUNNER_TEMP 'res07-public-asr-work'),
+            '--evidence-dir', (Join-Path $env:RUNNER_TEMP 'res07-public-asr-evidence'),
+            '--source-commit', $env:PROBE_SOURCE_SHA,
+            '--vad-split', '--single-span-full-context'
+          )
+          python -B scripts/public_windows_asr_robustness.py @fullContextArguments
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Retain public observations and generated or attributed corpus audio only
         if: always()
