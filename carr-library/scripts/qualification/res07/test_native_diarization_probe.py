@@ -379,14 +379,49 @@ class NativeProbeContracts(unittest.TestCase):
 
     def test_firewall_rule_does_not_claim_isolation_with_disabled_profiles(self):
         exe = self.root / "nemo-speech.exe"
-        row = dict(program=str(exe), rule_active=True,
-                   profiles_enabled=[True, True, True], service_running=True)
+        row = dict(program=str(exe), rule_active=True, rule_profile="Any",
+                   profiles_enabled={"Domain": True, "Private": True, "Public": True},
+                   service_running=True)
         self.assertTrue(probe.firewall_claim(row, exe))
-        for delta in (dict(profiles_enabled=[True, False, True]), dict(rule_active="True"),
-                      dict(service_running=False), dict(program=str(self.root / "other.exe")),
-                      dict(profiles_enabled=[True]), dict(extra=True)):
+        self.assertTrue(probe.firewall_claim(dict(row, profiles_enabled={
+            "Public": True, "Domain": True, "Private": True}), exe))
+        for delta in (dict(profiles_enabled={"Domain": True, "Private": False, "Public": True}),
+                      dict(rule_active="True"), dict(service_running=False),
+                      dict(program=str(self.root / "other.exe")),
+                      dict(profiles_enabled=[True]), dict(extra=True),
+                      dict(profiles_enabled=[True, True, True]),
+                      dict(profiles_enabled={"Domain": True, "Private": True}),
+                      dict(profiles_enabled={"Domain": True, "Private": True, "Public": 1}),
+                      dict(profiles_enabled={"Domain": True, "Private": True, "Other": True}),
+                      dict(profiles_enabled={"Domain": True, "Private": True, "Public": True, "Other": True}),
+                      *[dict(rule_profile=value) for value in
+                        ("Domain", "Private", "Public", "Domain, Private", "", None, 1, True)]):
             with self.subTest(delta=delta):
                 self.assertFalse(probe.firewall_claim(dict(row, **delta), exe))
+        legacy = dict(row, profiles_enabled=[True, True, True])
+        del legacy["rule_profile"]
+        self.assertFalse(probe.firewall_claim(legacy, exe))
+
+    def test_firewall_observer_requests_rule_scope_and_named_active_profiles(self):
+        import json
+        exe = self.root / "nemo-speech.exe"
+        row = dict(program=str(exe), rule_active=True, rule_profile="Any",
+                   profiles_enabled={"Domain": True, "Private": True, "Public": True},
+                   service_running=True)
+        with mock.patch.dict(probe.os.environ, {"SystemRoot": str(self.root)}), \
+                mock.patch.object(probe, "run_process", return_value=mock.Mock(
+                    returncode=0, stdout=json.dumps(row).encode("utf-8"))) as runner:
+            result = probe.observe_firewall("RES07-Native-" + "0" * 32, exe)
+            self.assertTrue(result["enforced"])
+            command = runner.call_args.args[0][-1]
+            self.assertIn("rule_profile=[string]$r.Profile", command)
+            self.assertIn("$enabled[$name]=($profile.Enabled -eq 'True')", command)
+            self.assertIn("$enabled.ContainsKey($name)", command)
+            self.assertIn("profiles_enabled=$enabled", command)
+            self.assertEqual(result["scope"], "ADMITTED_PRIMARY_EXECUTABLE_ONLY")
+            row["rule_profile"] = "Private"
+            runner.return_value.stdout = json.dumps(row).encode("utf-8")
+            self.assertFalse(probe.observe_firewall("RES07-Native-" + "0" * 32, exe)["enforced"])
 
     def test_workflow_firewall_names_are_admitted_by_the_same_observer(self):
         import re
