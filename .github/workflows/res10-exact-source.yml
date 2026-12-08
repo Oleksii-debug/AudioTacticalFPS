@@ -110,6 +110,10 @@ jobs:
             tests/extract/test_res10_eml_effective_charset.py \
             tests/extract/test_document_formats_text.py \
             tests/extract/test_document_formats_xml.py \
+            tests/extract/test_res10_fictionbook_incomplete.py \
+            tests/extract/test_res10_orientation_raster_lifetime.py \
+            tests/extract/test_res10_page_raster_lifetime.py \
+            tests/extract/test_res10_region_crop_lifetime.py \
             tests/extract/test_res10_document_locator_uniqueness.py \
             tests/extract/test_res10_ooxml_visibility.py \
             tests/extract/test_res10_html_admission.py \
@@ -208,7 +212,7 @@ jobs:
 
   windows-reading-publication:
     name: Windows reading-text publication and actual worker handoff
-    if: startsWith(github.ref_name, 'resonance/res10-reading-publication-') || github.event_name == 'workflow_dispatch'
+    if: startsWith(github.ref_name, 'resonance/res10-reading-publication-') || startsWith(github.ref_name, 'resonance/res10-qualification-convergence-') || github.event_name == 'workflow_dispatch'
     runs-on: windows-2022
     timeout-minutes: 20
     defaults:
@@ -278,6 +282,10 @@ jobs:
             'tests/conversion/test_conversion.py',
             'tests/conversion/test_reading_handoff.py',
             'tests/extract/test_document_formats_text.py',
+            'tests/extract/test_res10_fictionbook_incomplete.py',
+            'tests/extract/test_res10_orientation_raster_lifetime.py',
+            'tests/extract/test_res10_page_raster_lifetime.py',
+            'tests/extract/test_res10_region_crop_lifetime.py',
             'tests/extract/test_res10_html_admission.py',
             'tests/extract/test_res10_text_context.py',
             'tests/extract/test_res10_mime_admission.py'
