@@ -705,3 +705,83 @@ def test_openvoice_scratch_follows_native_cleanup_owner(input_data, monkeypatch,
     assert not observed[0].exists()
     assert not list(embedding.parent.glob('.kx47-*'))
     assert not output.exists()
+
+
+@pytest.mark.parametrize('operation', ['prepare', 'synthesize'])
+@pytest.mark.parametrize('boundary', [1, 2])
+@pytest.mark.parametrize('change', ['revision', 'remove', 'unchanged'])
+def test_named_openvoice_rechecks_carrier_at_publication(input_data, monkeypatch, operation, boundary, change):
+    from carr_library.audio import engines, kx47_named_voice as named
+    from carr_library.runtime_settings import EngineProfileStore
+
+    root, recording, embedding = input_data
+    module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
+    original_paths = module._runtime_files
+    monkeypatch.setattr(module, '_runtime_files',
+                        lambda selected, python, cancelled: original_paths(selected, _reviewed_python(), cancelled))
+
+    class Carrier:
+        id = 'fixture'
+
+        def __init__(self):
+            self.revisions = {'en': 1, 'uk': 1}
+
+        def voices(self, **_):
+            return tuple(engines.Voice('fixture:' + locale, locale, (locale,), self.id)
+                         for locale in self.revisions)
+
+        def cache_identity(self, voice, **_):
+            return {'fixture': voice, 'revision': self.revisions[voice.split(':')[1]]}
+
+        def synthesize(self, text, output, **_):
+            shutil.copyfile(recording, output)
+
+    carrier = Carrier()
+    registry = engines.VoiceRegistry((carrier,))
+    destination = embedding.parent / 'named-carrier-fence'
+
+    def prepare():
+        return named.prepare_named_voice(embedding, root, destination, name='Bilingual clone',
+            registry=registry, authorized=True, carriers={'en': 'fixture:en', 'uk': 'fixture:uk'})
+
+    if operation == 'synthesize':
+        manifest = prepare()
+        library = embedding.parent / 'carrier-fence-library'
+        library.mkdir()
+        store = EngineProfileStore(library)
+        profile = store.register(manifest)
+        engine = named.NamedOpenVoiceEngine(store, profile, registry)
+        output = embedding.parent / 'carrier-fence.wav'
+        invoke = lambda: engine.synthesize('Українська репліка.', output, voice=engine.voice_id, language='uk')
+    else:
+        output = destination
+        invoke = prepare
+
+    publish = named.publish_noreplace
+    probes = []
+
+    def mutate_on_publication(source, destination, *, cancelled, **kwargs):
+        def probe():
+            probes.append(1)
+            if len(probes) == boundary:
+                if change == 'revision':
+                    carrier.revisions['uk'] += 1
+                elif change == 'remove':
+                    del carrier.revisions['uk']
+            return cancelled()
+        return publish(source, destination, cancelled=probe, **kwargs)
+
+    monkeypatch.setattr(named, 'publish_noreplace', mutate_on_publication)
+    original_recording, original_embedding = recording.read_bytes(), embedding.read_bytes()
+    if change == 'unchanged':
+        invoke()
+        assert output.exists()
+        assert len(probes) == 2
+    else:
+        with pytest.raises(engines.EngineUnavailable, match='carrier voice'):
+            invoke()
+        assert not output.exists()
+        assert len(probes) == boundary
+    assert recording.read_bytes() == original_recording
+    assert embedding.read_bytes() == original_embedding
+    assert not list(embedding.parent.glob('.kx47-*'))

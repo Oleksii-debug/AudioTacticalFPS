@@ -211,6 +211,12 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
             # Re-admit the bounded private manifest and embedding after each
             # such callback, without invoking it again inside verification.
             _stopped(cancelled)
+            # A carrier can be removed or revised by that same callback.
+            # Do not reenter it inside this final authority review.
+            for locale, row in reviewed.items():
+                _, actual = _carrier(registry, row['voice'], locale, lambda: False)
+                if actual != row['sha256']:
+                    raise EngineUnavailable('The carrier voice changed during profile preparation.')
             prepared.verify(require_complete=True, require_unlinked=True,
                             max_asset_bytes=MAX_PROFILE_BYTES)
             return False
@@ -338,6 +344,9 @@ class NamedOpenVoiceEngine:
                 # voice after the last full runtime review. Recheck the
                 # registration after each callback, including at commit.
                 _cancelled(cancelled)
+                # Re-admit the selected carrier after the external callback,
+                # then check the named registration after carrier review.
+                self._verified_carrier(carriers[selected_language], selected_language, lambda: False)
                 self._current_registration(manifest)
                 return False
 
