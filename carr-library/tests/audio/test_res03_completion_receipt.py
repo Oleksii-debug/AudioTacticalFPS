@@ -143,3 +143,92 @@ def test_invalid_encoded_loudness_range(receipt, bad):
     data['encoded_measurements']['loudness_range_lu'] = bad
     write(root, data)
     assert _verify(root) is None
+
+
+# A new production must bind its PCM measurements to the exact published bytes.
+# Old, unversioned receipts remain readable, but a present digest is mandatory
+# evidence and may not disagree with the independently verified master record.
+@pytest.mark.parametrize('damage', ['none', 'digest', 'artifact', 'type'])
+def test_retained_pcm_measurement_digest(receipt, damage):
+    root, data = receipt
+    data['measurement_sha256'] = next(
+        row['sha256'] for row in data['files'] if row['name'] == 'master.wav')
+    if damage == 'digest':
+        data['measurement_sha256'] = '0' * 64
+    elif damage == 'artifact':
+        data['measurement_artifact'] = 'master.mp3'
+    elif damage == 'type':
+        data['measurement_sha256'] = True
+    write(root, data)
+    assert _verify(root) == (data if damage == 'none' else None)
+
+
+def _fake_loudness(path, **kwargs):
+    return {'integrated_lufs': -18.0, 'true_peak_dbfs': -1.0,
+            'loudness_range_lu': 0.0, 'measurement': 'synthetic meter fixture'}
+
+
+def _change_master(path):
+    import os
+    before = path.stat()
+    payload = path.read_bytes()
+    path.write_bytes(payload[:-1] + bytes([payload[-1] ^ 1]))
+    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+
+
+def test_measure_pcm_master_and_match_collected_records(receipt, monkeypatch):
+    from carr_library.audio import production
+    root, _ = receipt
+    master = root / 'master.wav'
+    monkeypatch.setattr(production.audio, 'measure_loudness', _fake_loudness)
+    measured, snapshot = production._measure_master_snapshot(
+        master, ffmpeg=None, cancelled=lambda: False)
+    assert measured['frames'] == 8000
+    assert measured['peak'] == 1 / 32768
+    assert measured['integrated_lufs'] == -18.0
+    assert snapshot[3] == hashlib.sha256(master.read_bytes()).hexdigest()
+    files, snapshots = production._collect_output_records(root, cancelled=lambda: False)
+    production._require_measured_master(snapshot, snapshots)
+    assert next(row['sha256'] for row in files if row['name'] == master.name) == snapshot[3]
+
+
+def test_pcm_master_changed_between_meters_is_rejected(receipt, monkeypatch):
+    from carr_library.audio import production
+    root, _ = receipt
+    master = root / 'master.wav'
+    def replace_signal(path, **kwargs):
+        _change_master(path)
+        return _fake_loudness(path)
+    monkeypatch.setattr(production.audio, 'measure_loudness', replace_signal)
+    with pytest.raises(RuntimeError, match='changed'):
+        production._measure_master_snapshot(master, ffmpeg=None, cancelled=lambda: False)
+
+
+def test_pcm_master_changed_after_meters_is_rejected(receipt, monkeypatch):
+    from carr_library.audio import production
+    root, _ = receipt
+    master = root / 'master.wav'
+    monkeypatch.setattr(production.audio, 'measure_loudness', _fake_loudness)
+    _, snapshot = production._measure_master_snapshot(master, ffmpeg=None, cancelled=lambda: False)
+    _change_master(master)
+    _, snapshots = production._collect_output_records(root, cancelled=lambda: False)
+    with pytest.raises(RuntimeError, match='PCM master changed'):
+        production._require_measured_master(snapshot, snapshots)
+
+
+def test_stop_after_pcm_peak_prevents_loudness(receipt, monkeypatch):
+    from carr_library.audio import production
+    root, _ = receipt
+    master = root / 'master.wav'
+    stopped = []
+    actual = production.audio.measure_peak
+    def peak(path, **kwargs):
+        report = actual(path, **kwargs)
+        stopped.append(True)
+        return report
+    def forbidden(*args, **kwargs):
+        pytest.fail('Loudness must not run after Stop')
+    monkeypatch.setattr(production.audio, 'measure_peak', peak)
+    monkeypatch.setattr(production.audio, 'measure_loudness', forbidden)
+    with pytest.raises(RenderCancelled):
+        production._measure_master_snapshot(master, ffmpeg=None, cancelled=lambda: bool(stopped))
