@@ -68,3 +68,46 @@ def test_reject_hidden_token_continuation(separator, template, route):
 ])
 def test_preserve_delimiters_and_existing_ipa(source, expected):
     assert worker.prepare_ukrainian_piper_request(source, {}, cli='python-module') == expected
+
+
+
+def _text_inventory_fixture():
+    # Synthetic NFD inventory: the presence of the acute token and consonant
+    # tokens does not imply a valid Ukrainian stress placement.
+    import unicodedata
+    alphabet = 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя'
+    admitted = unicodedata.normalize('NFD', alphabet + alphabet.upper() + ' \u0301')
+    return {'phoneme_type': 'text', 'phoneme_id_map': {ch: [i + 1] for i, ch in enumerate(sorted(set(admitted)))}}
+
+
+@pytest.mark.parametrize('word', [
+    'г\u0301олос', 'к\u0301нига', 'Г\u0301олос', 'К\u0301нига',
+    'г\u0341олос', 'к\u0341нига', 'Г\u0341олос', 'К\u0341нига',
+    'ѓолос', 'ќнига', 'Ѓолос', 'Ќнига',
+])
+@pytest.mark.parametrize('route', ['inventory', 'parent-module', 'parent-standalone'])
+def test_text_inventory_rejects_canonical_consonant_stress(word, route):
+    config = _text_inventory_fixture()
+    with pytest.raises(ValueError, match='supported letters'):
+        if route == 'inventory':
+            worker.prepare_ukrainian_text_inventory(word, config)
+        else:
+            worker.prepare_ukrainian_piper_request(
+                word, config, cli='python-module' if route == 'parent-module' else 'standalone')
+
+
+@pytest.mark.parametrize('source,expected', [
+    ('го́лос', 'го́лос'), ('кни́га', 'кни́га'), ('Го́лос', 'Го́лос'),
+    ('Кни́га', 'Кни́га'), ('і\u0308\u0301жа', 'ї́жа'), ('ї́жа', 'ї́жа'),
+    ('го\u0341лос', 'го́лос'), ('голос книга', 'голос книга'),
+    ('за́мок замо́к', 'за́мок замо́к'), ('йо́го', 'йо́го'),
+])
+@pytest.mark.parametrize('route', ['inventory', 'parent-module', 'parent-standalone'])
+def test_text_inventory_preserves_valid_stress_and_plain_words(source, expected, route):
+    config = _text_inventory_fixture()
+    if route == 'inventory':
+        actual = worker.prepare_ukrainian_text_inventory(source, config)
+    else:
+        actual = worker.prepare_ukrainian_piper_request(
+            source, config, cli='python-module' if route == 'parent-module' else 'standalone')
+    assert actual == expected

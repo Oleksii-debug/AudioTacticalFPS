@@ -191,7 +191,11 @@ def prepare_ukrainian_text_inventory(text, config):
     # Inspect the NFD pieces; only Ukrainian ї/й may contain these marks.
     for index, char in enumerate(text):
         pieces = unicodedata.normalize('NFD', char)
+        # NFC also composes г/к plus acute into GJE/KJE. Piper subsequently
+        # decomposes these again, so the inventory alone would admit a stress
+        # token on a consonant. Reject both canonical spellings before synthesis.
         if ((char not in 'їЇйЙ' and ('\u0306' in pieces or '\u0308' in pieces))
+                or (_ACUTE in pieces[1:] and pieces[0].lower() in 'бвгґджзйклмнпрстфхцчшщь')
                 or (char == _ACUTE and (index == 0 or text[index - 1].lower() not in _LETTERS))):
             raise ValueError('Put Ukrainian combining marks only on their supported letters.')
     for word in _marked_ukrainian_words(text):
