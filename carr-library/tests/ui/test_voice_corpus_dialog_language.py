@@ -218,7 +218,7 @@ def review_wx(monkeypatch, run, *, file_result=1, message_result=4, path='review
     wx = SimpleNamespace(LEFT=1, TOP=2, ALL=4, EXPAND=8, HORIZONTAL=16, VERTICAL=32,
         DEFAULT_DIALOG_STYLE=64, RESIZE_BORDER=128, TE_READONLY=256, TE_MULTILINE=512,
         FD_SAVE=1024, YES_NO=2048, CANCEL=4096, ICON_QUESTION=8192,
-        ACCEL_CTRL=1, WXK_ESCAPE=27, ID_OK=1, ID_CLOSE=2, ID_NO=3, ID_YES=4, ID_CANCEL=5,
+        ACCEL_CTRL=1, ACCEL_SHIFT=2, WXK_ESCAPE=27, ID_OK=1, ID_CLOSE=2, ID_NO=3, ID_YES=4, ID_CANCEL=5,
         EVT_BUTTON='button', EVT_MENU='menu', EVT_CLOSE='close',
         texts=[], checks=[], buttons=[], labels=[], file_dialogs=[], prompts=[])
     class Dialog(Control):
@@ -551,3 +551,83 @@ def test_corpus_navigation_clears_previous_status_without_focusing_it(monkeypatc
     wx = review_wx(monkeypatch, interact)
     ui.show_voice_corpus_review(studio(language), review)
     assert wx.dialog.destroyed and source.read_bytes() == original
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('route', ['button', 'shortcut'])
+def test_corpus_save_as_recovers_from_external_copy_change(monkeypatch, tmp_path, language, route):
+    review, row, original = real_review(tmp_path)
+    old = tmp_path / 'old-reviewed.json'
+    new = tmp_path / 'new-reviewed.json'
+    review.save(old)
+    external = [dict(row, text='External edit must survive')]
+    old.write_text(json.dumps(external, ensure_ascii=False), encoding='utf-8')
+    external_bytes = old.read_bytes()
+    changed = 'My unsaved edit {literal} & Україна'
+    def interact(wx):
+        wx.texts[3].ChangeValue(changed)
+        wx.buttons[5].click()
+        status = wx.texts[-1]
+        assert status.focused
+        assert status.value == (
+            'Операцію з голосовим корпусом не завершено: Перевірена копія змінилася на диску. Збережіть її в новий файл.'
+            if language == 'uk' else
+            'Voice corpus operation not completed: The reviewed copy changed on disk. Save to a new file.')
+        assert old.read_bytes() == external_bytes and review.dirty
+        if route == 'button':
+            assert wx.buttons[6].name == ('Зберегти перевірену копію як (Ctrl+Shift+S)' if language == 'uk'
+                else 'Save reviewed copy as (Ctrl+Shift+S)')
+            wx.buttons[6].click()
+        else:
+            identity, = [i for flags, key, i in wx.dialog.accelerators
+                         if flags == wx.ACCEL_CTRL | wx.ACCEL_SHIFT and key == ord('S')]
+            wx.dialog.bindings[('menu', identity)](None)
+        assert str(new) in status.value and status.focused
+        assert review.output == new and not review.dirty
+        wx.buttons[-1].click()
+    wx = review_wx(monkeypatch, interact, path=new)
+    ui.show_voice_corpus_review(studio(language), review)
+    assert json.loads(new.read_text(encoding='utf-8'))[0]['text'] == changed
+    assert old.read_bytes() == external_bytes and review.source.read_bytes() == original
+    assert wx.file_dialogs[0].destroyed and wx.dialog.destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_corpus_save_as_cancel_keeps_pending_edit_and_existing_copy(monkeypatch, tmp_path, language):
+    review, row, original = real_review(tmp_path)
+    old = tmp_path / 'old-reviewed.json'
+    new = tmp_path / 'new-reviewed.json'
+    review.save(old)
+    old_bytes = old.read_bytes()
+    changed = 'Unsaved text {literal}'
+    def interact(wx):
+        wx.texts[3].ChangeValue(changed)
+        wx.buttons[6].click()
+        assert review.output == old and review.row(0)['text'] == row['text']
+        assert not review.dirty and wx.texts[3].value == changed
+        assert not new.exists() and old.read_bytes() == old_bytes
+        wx.buttons[-1].click()
+        assert wx.prompts and not wx.dialog.ended
+    wx = review_wx(monkeypatch, interact, path=new, file_result=5, message_result=5)
+    ui.show_voice_corpus_review(studio(language), review)
+    assert wx.file_dialogs[0].destroyed and wx.dialog.destroyed
+    assert review.source.read_bytes() == original and old.read_bytes() == old_bytes
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_corpus_invalid_transcript_error_localizes_and_retains_edit(monkeypatch, tmp_path, language):
+    review, row, original = real_review(tmp_path)
+    target = tmp_path / 'new-reviewed.json'
+    def interact(wx):
+        wx.texts[3].ChangeValue('')
+        wx.checks[1].SetValue(True)
+        wx.buttons[5].click()
+        assert wx.texts[-1].value == (
+            'Операцію з голосовим корпусом не завершено: Введіть дослівний текст перед затвердженням транскрипту.'
+            if language == 'uk' else
+            'Voice corpus operation not completed: Enter the verbatim words before approving the transcript.')
+        assert wx.texts[-1].focused and wx.checks[1].GetValue()
+        assert not target.exists() and review.row(0) == row
+    wx = review_wx(monkeypatch, interact, path=target)
+    ui.show_voice_corpus_review(studio(language), review)
+    assert wx.file_dialogs[0].destroyed and review.source.read_bytes() == original
