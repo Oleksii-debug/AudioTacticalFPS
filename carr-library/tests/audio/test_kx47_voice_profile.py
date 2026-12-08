@@ -519,3 +519,74 @@ def test_derived_voice_cannot_be_registered_as_openvoice_carrier(input_data, mon
     assert not destination.exists()
     assert not list(profile.parent.glob('.kx47-named-voice-*'))
     assert recording.read_bytes() == original
+
+
+@pytest.mark.parametrize('operation', ['voices', 'cache', 'publish-first', 'publish-last'])
+def test_named_voice_refuses_registration_disabled_at_final_boundary(input_data, monkeypatch, operation):
+    from carr_library.audio import engines, kx47_named_voice as named
+    from carr_library.runtime_settings import EngineProfileStore
+
+    root, recording, embedding = input_data
+    module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
+    original_paths = module._runtime_files
+    monkeypatch.setattr(module, '_runtime_files',
+                        lambda selected, python, cancelled: original_paths(selected, _reviewed_python(), cancelled))
+
+    class Carrier:
+        id = 'fixture'
+
+        def voices(self, **_):
+            return (engines.Voice('fixture:voice', 'English carrier', ('en',), self.id),)
+
+        def cache_identity(self, voice, **_):
+            return {'fixture': voice}
+
+        def synthesize(self, text, output, **_):
+            shutil.copyfile(recording, output)
+
+    registry = engines.VoiceRegistry((Carrier(),))
+    library = embedding.parent / 'library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    manifest = named.prepare_named_voice(embedding, root, embedding.parent / 'named-profile',
+        name='Test clone', registry=registry, authorized=True, carrier='fixture:voice', language='en')
+    profile = store.register(manifest)
+    engine = named.NamedOpenVoiceEngine(store, profile, registry)
+    output = embedding.parent / 'late-disabled.wav'
+    # Confirm the fixture is genuinely usable before injecting a late change.
+    assert engine.voices()[0].id == engine.voice_id
+    assert engine.cache_identity(engine.voice_id)['local_profile_id'] == profile.id
+
+    if operation in ('voices', 'cache'):
+        verify = engine._verify_runtime
+
+        def disable_after_review(*args, **kwargs):
+            verify(*args, **kwargs)
+            store.set_enabled(profile.id, False)
+
+        monkeypatch.setattr(engine, '_verify_runtime', disable_after_review)
+        invoke = (engine.voices if operation == 'voices'
+                  else lambda: engine.cache_identity(engine.voice_id))
+    else:
+        publish = named.publish_noreplace
+        probes = []
+        target = 1 if operation == 'publish-first' else 2
+
+        def disable_on_publication(source, destination, *, cancelled, **kwargs):
+            def probe():
+                probes.append(1)
+                if len(probes) == target:
+                    # This is not a Stop: the callback returns the same
+                    # cancellation result, but local authorization changed.
+                    store.set_enabled(profile.id, False)
+                return cancelled()
+            return publish(source, destination, cancelled=probe, **kwargs)
+
+        monkeypatch.setattr(named, 'publish_noreplace', disable_on_publication)
+        invoke = lambda: engine.synthesize('Words for this profile.', output, voice=engine.voice_id)
+
+    with pytest.raises(engines.EngineUnavailable, match='registration changed'):
+        invoke()
+    assert not store.snapshot().profile(profile.id).enabled
+    assert not output.exists()
+    assert not list(output.parent.glob('.kx47-voice-*'))
