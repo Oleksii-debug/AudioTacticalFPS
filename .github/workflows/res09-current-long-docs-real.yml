@@ -118,20 +118,20 @@ jobs:
             python -B -m unittest discover -s tests/packaging -p test_local_translation_setup.py -v
             if ($LASTEXITCODE -ne 0) { throw 'Runtime setup contracts failed.' }
             $preflight = @'
-            import importlib.util, pathlib, sys
-            root, controller = map(pathlib.Path,sys.argv[1:])
-            sys.path[:0] = [str(root/'src'),str(root)]
-            spec = importlib.util.spec_from_file_location('current_long_job',controller)
-            m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-            from carr_library.assistant.translation_state import profile_splitter, HYMT_NEW_CONTEXT_SCHEMA
-            split = profile_splitter('libretranslate-local',schema=HYMT_NEW_CONTEXT_SCHEMA)
-            for source,target,text,background in m.CASES:
-                parts=split(text)
-                assert ''.join(parts)==text and 6<=sum(bool(p.strip()) for p in parts)<=32
-                assert all(len(p.encode('utf-8'))<=512 for p in parts)
-                assert 3500<=len(text.encode('utf-8'))<=9000 and len(background.encode('utf-8'))<=2048
-                print(source,target,len(text.encode('utf-8')),len(parts))
-            '@
+          import importlib.util, pathlib, sys
+          root, controller = map(pathlib.Path,sys.argv[1:])
+          sys.path[:0] = [str(root/'src'),str(root)]
+          spec = importlib.util.spec_from_file_location('current_long_job',controller)
+          m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+          from carr_library.assistant.translation_state import profile_splitter, HYMT_NEW_CONTEXT_SCHEMA
+          split = profile_splitter('libretranslate-local',schema=HYMT_NEW_CONTEXT_SCHEMA)
+          for source,target,text,background in m.CASES:
+              parts=split(text)
+              assert ''.join(parts)==text and 6<=sum(bool(p.strip()) for p in parts)<=32
+              assert all(len(p.encode('utf-8'))<=512 for p in parts)
+              assert 3500<=len(text.encode('utf-8'))<=9000 and len(background.encode('utf-8'))<=2048
+              print(source,target,len(text.encode('utf-8')),len(parts))
+          '@
             $preflight | python -I -B -X utf8 - $project $controller
             if ($LASTEXITCODE -ne 0) { throw 'Current receiver corpus preflight failed.' }
           } finally { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue; Pop-Location }
