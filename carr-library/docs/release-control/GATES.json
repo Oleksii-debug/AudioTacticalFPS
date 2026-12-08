@@ -1,0 +1,549 @@
+{
+  "version": 1,
+  "total": 54,
+  "metric": "Closure Execution Units",
+  "directions": [
+    {
+      "direction": 1,
+      "plan": 1,
+      "owner": "RES-01",
+      "name": "Клонування й вимова"
+    },
+    {
+      "direction": 2,
+      "plan": 4,
+      "owner": "RES-02",
+      "name": "Читалка"
+    },
+    {
+      "direction": 3,
+      "plan": 2,
+      "owner": "RES-03",
+      "name": "Аудіокниги й постановки"
+    },
+    {
+      "direction": 4,
+      "plan": 2,
+      "owner": "RES-04",
+      "name": "Студія й запис"
+    },
+    {
+      "direction": 5,
+      "plan": 3,
+      "owner": "RES-05",
+      "name": "Музика й ефекти"
+    },
+    {
+      "direction": 6,
+      "plan": 3,
+      "owner": "RES-06",
+      "name": "Локальний аудіорежисер"
+    },
+    {
+      "direction": 7,
+      "plan": 5,
+      "owner": "RES-07",
+      "name": "Whisper і мовці"
+    },
+    {
+      "direction": 8,
+      "plan": 4,
+      "owner": "RES-08",
+      "name": "Плеєр і конвертер"
+    },
+    {
+      "direction": 9,
+      "plan": 5,
+      "owner": "RES-09",
+      "name": "Локальний переклад"
+    },
+    {
+      "direction": 10,
+      "plan": 5,
+      "owner": "RES-10",
+      "name": "OCR і документи"
+    },
+    {
+      "direction": 11,
+      "plan": 6,
+      "owner": "RES-11",
+      "name": "Колекції й бібліотеки"
+    },
+    {
+      "direction": 12,
+      "plan": 6,
+      "owner": "RES-11",
+      "name": "Пошук"
+    },
+    {
+      "direction": 13,
+      "plan": 6,
+      "owner": "RES-11",
+      "name": "Дослідження"
+    },
+    {
+      "direction": 14,
+      "plan": 7,
+      "owner": "RES-14",
+      "name": "Опційні зовнішні API"
+    },
+    {
+      "direction": 15,
+      "plan": 7,
+      "owner": "RES-12",
+      "name": "Збереження й відновлення"
+    },
+    {
+      "direction": 16,
+      "plan": 4,
+      "owner": "RES-13",
+      "name": "Доступність"
+    },
+    {
+      "direction": 17,
+      "plan": 8,
+      "owner": "RES-14",
+      "name": "Цілісність і поставка"
+    },
+    {
+      "direction": 18,
+      "plan": 1,
+      "owner": "RES-13",
+      "name": "Мовна підтримка"
+    }
+  ],
+  "gates": [
+    {
+      "id": "D01-A",
+      "direction": 1,
+      "plan": 1,
+      "owner": "RES-01",
+      "criterion": "Дозволений референс → зареєстрований локальний профіль: OmniVoice GGUF/OpenVoice, точні ABI/ваги/права, повторне відкриття, кеш і відмови; звичайний продуктовий вхід.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D01-B",
+      "direction": 1,
+      "plan": 1,
+      "owner": "RES-01",
+      "criterion": "Реальна двомовна постановка одним профілем із мовою поза референсом: репліки, вибіркова заміна, збереження, експорт, відновлення; точні записи інференсу.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D01-C",
+      "direction": 1,
+      "plan": 1,
+      "owner": "RES-01",
+      "criterion": "Незалежна професійна оцінка тембру, розбірливості, наголосів, подачі, сталості довгої сцени й дозволених мов; затверджені пороги, фактичні результати та права.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D02-A",
+      "direction": 2,
+      "plan": 4,
+      "owner": "RES-02",
+      "criterion": "Повний маршрут книги: позиція, абзаци, закладки, пауза/швидкість, незмінний текст, вимова, пакетна начитка; source та native перевірки.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D02-B",
+      "direction": 2,
+      "plan": 4,
+      "owner": "RES-02",
+      "criterion": "Реальні доступні SAPI 5/сумісні SAPI 4/Piper/локальні голоси на Windows: точні голоси, мовне маршрутування, UA/EN, відмови й відновлення.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D02-C",
+      "direction": 2,
+      "plan": 4,
+      "owner": "RES-02",
+      "criterion": "Наскрізне користування читалкою з клавіатури й NVDA на спільному кандидатові, реальна вимова на незалежних змішаних текстах, задекларовані обмеження.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D03-A",
+      "direction": 3,
+      "plan": 2,
+      "owner": "RES-03",
+      "criterion": "Повний проєкт зі сценарію: ролі, дублі, наголоси, таймлайн, глави, субтитри, редагування, серіалізація, регресії.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D03-B",
+      "direction": 3,
+      "plan": 2,
+      "owner": "RES-03",
+      "criterion": "Реальний багатоглавний епізод із дозволеними голосами, різною подачею, реакціями, музикою, WAV/MP3/stems; звірити результати й глави.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D03-C",
+      "direction": 3,
+      "plan": 2,
+      "owner": "RES-03",
+      "criterion": "На спільному кандидатові переривання, відновлення, зміна однієї репліки/дубля без перерахунку решти; фактична перевірка готового епізоду.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D04-A",
+      "direction": 4,
+      "plan": 2,
+      "owner": "RES-04",
+      "criterion": "Кліпи, доріжки, мікшер, фейди, панорама, DSP, LUFS/true peak і точна PCM-геометрія через звичайний шлях; source та actual audio перевірки.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D04-B",
+      "direction": 4,
+      "plan": 2,
+      "owner": "RES-04",
+      "criterion": "Нативний Windows-маршрут запису/відтворення на підтриманих пристроях, редагування, багатодоріжковий мікс і експорт; фактичні виміри.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D04-C",
+      "direction": 4,
+      "plan": 2,
+      "owner": "RES-04",
+      "criterion": "Реальний комплексний запис і монтаж з клавіатури/NVDA, повторне відкриття, Stop/Resume, збереження проєкту й перевірка якості/пристроїв.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D05-A",
+      "direction": 5,
+      "plan": 3,
+      "owner": "RES-05",
+      "criterion": "Процедурний і MIDI/FluidSynth маршрути на Windows, реальні WAV/MP3, тривалість, кеш, скасування, відновлення.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D05-B",
+      "direction": 5,
+      "plan": 3,
+      "owner": "RES-05",
+      "criterion": "Реальний дозволений локальний нейронний MusicGen або погоджений еквівалент: довга генерація, продовження, ресурсні межі, ідентичність моделі.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D05-C",
+      "direction": 5,
+      "plan": 3,
+      "owner": "RES-05",
+      "criterion": "Наскрізне додавання музики/ефектів до сцени, контроль якості, стабільності, прав ваг і роботи без платної/хмарної генерації.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D06-A",
+      "direction": 6,
+      "plan": 3,
+      "owner": "RES-06",
+      "criterion": "Типізований локальний план, явна згода, редагованість, спільні ручні сервіси, Stop і відновлення; source/native.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D06-B",
+      "direction": 6,
+      "plan": 3,
+      "owner": "RES-06",
+      "criterion": "Реальний локальний LLM на погодженому рушії: від сценарію до плану і виконання з локальними голосами, доказ кожної стадії.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D06-C",
+      "direction": 6,
+      "plan": 3,
+      "owner": "RES-06",
+      "criterion": "Повний редагований епізод через режисера і відповідний ручний маршрут, відновлення та доступність UA/EN; окреме приймання якості.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D07-A",
+      "direction": 7,
+      "plan": 5,
+      "owner": "RES-07",
+      "criterion": "Доступний локальний ASR-маршрут: реальні записи/відео, таймінги, TXT/SRT/VTT/JSON, скасування, відновлення й точна відповідність експорту.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D07-B",
+      "direction": 7,
+      "plan": 5,
+      "owner": "RES-07",
+      "criterion": "Незалежний дозволений корпус UA/EN/змішаний: фактичні WER/CER, DER, кількість мовців, короткі й одночасні голоси; виправлені критерійні FAIL.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D07-C",
+      "direction": 7,
+      "plan": 5,
+      "owner": "RES-07",
+      "criterion": "Наскрізна транскрипція з діаризацією на погодженому локальному Windows-комплекті, реальні результати, коректне повторне відкриття, права й доступність.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D08-A",
+      "direction": 8,
+      "plan": 4,
+      "owner": "RES-08",
+      "criterion": "Реальні багатоформатні довгі конвертації, відео/вибір потоку, точність, відмови обрізаних входів, Stop/Resume; інтегровані source/native докази.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D08-B",
+      "direction": 8,
+      "plan": 4,
+      "owner": "RES-08",
+      "criterion": "Windows-плеєр на підтриманих пристроях: позиція/швидкість, глави, закладки, клавіатура, точне відтворення, доступні повідомлення.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D08-C",
+      "direction": 8,
+      "plan": 4,
+      "owner": "RES-08",
+      "criterion": "Спільний кандидат: повний маршрут імпорт → відтворення → конвертація → повторне відкриття/відновлення, фізичний звук і NVDA.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D09-A",
+      "direction": 9,
+      "plan": 5,
+      "owner": "RES-09",
+      "criterion": "Повний структурований офлайн маршрут довгого тексту UA↔EN, незмінність оригіналу, абзаци/код/терміни, експорт, checkpoint, відсутність несанкціонованої мережі.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D09-B",
+      "direction": 9,
+      "plan": 5,
+      "owner": "RES-09",
+      "criterion": "Реальний локальний обраний рушій з точною ідентичністю й незалежним корпусом обох напрямків; вимір мовної якості за чинними порогами, усунені блокувальні FAIL.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D09-C",
+      "direction": 9,
+      "plan": 5,
+      "owner": "RES-09",
+      "criterion": "Довгий документ через реальне застосування на Windows, Stop/Resume, зміни, читання й експорт; незалежна мовна оцінка, права та доступність.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D10-A",
+      "direction": 10,
+      "plan": 5,
+      "owner": "RES-10",
+      "criterion": "Нативний імпорт і конвертація погоджених форматів, PDF/EPUB/Office, OCR змішаних сторінок, Unicode, незмінні оригінали, точні негативні маршрути.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D10-B",
+      "direction": 10,
+      "plan": 5,
+      "owner": "RES-10",
+      "criterion": "Реальний різнорідний контрольний корпус сканів UA/EN, об'єктивні CER/пороги й типографіка; актуальні проблеми розпізнавання усунено або явно не прийнято.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D10-C",
+      "direction": 10,
+      "plan": 5,
+      "owner": "RES-10",
+      "criterion": "Спільний Windows-маршрут документ → OCR/імпорт → читання/пошук/цитата, повтор і відновлення, NVDA та контроль людської якості де потрібен.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D11-A",
+      "direction": 11,
+      "plan": 6,
+      "owner": "RES-11",
+      "criterion": "Життєвий цикл незалежних бібліотек, колекцій, видань і ревізій, дедуплікація, provenance, точний оригінал та негативні сценарії.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D11-B",
+      "direction": 11,
+      "plan": 6,
+      "owner": "RES-11",
+      "criterion": "Реальна велика різноформатна публікація/імпорт, перевірка масштабу, диска/пам'яті, ізоляції, дублікатів і повторного відкриття.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D11-C",
+      "direction": 11,
+      "plan": 6,
+      "owner": "RES-11",
+      "criterion": "Повне резервування/відновлення великої бібліотеки з точними активами, пошуком і цитатами на спільному кандидатові; Windows/NVDA.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D12-A",
+      "direction": 12,
+      "plan": 6,
+      "owner": "RES-11",
+      "criterion": "Дослівний/логічний/тематичний/семантичний/міжмовний пошук із точним джерелом, фільтрами, scope, негативними тестами.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D12-B",
+      "direction": 12,
+      "plan": 6,
+      "owner": "RES-11",
+      "criterion": "Реальний погоджений MiniLM/локальний рушій на незалежному корпусі, вимір relevance/MRR/recall/precision/false positives, прийняті пороги.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D12-C",
+      "direction": 12,
+      "plan": 6,
+      "owner": "RES-11",
+      "criterion": "Масштабний наскрізний пошук у відновленій бібліотеці, відкриття точного фрагмента, Windows/NVDA, пам'ять і швидкість; повний маршрут.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D13-A",
+      "direction": 13,
+      "plan": 6,
+      "owner": "RES-11",
+      "criterion": "Точні цитати сторінок/ревізій, нотатки, бібліографія CSL/RIS/BibTeX, збереження, негативні випадки й відновлення.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D13-B",
+      "direction": 13,
+      "plan": 6,
+      "owner": "RES-11",
+      "criterion": "Реальні Word/Zotero або відповідні явно заявлені інтеграції, перевірений обмін і точні посилання на різних виданнях.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D13-C",
+      "direction": 13,
+      "plan": 6,
+      "owner": "RES-11",
+      "criterion": "Наскрізний маршрут документ → бібліотека → пошук → цитата → записник/експорт → відновлення, спільний Windows-кандидат і доступність.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D14-A",
+      "direction": 14,
+      "plan": 7,
+      "owner": "RES-14",
+      "criterion": "Точний інтегрований Plan 7 source/native gate для optional providers: згода, бюджет, settlement, відсутність подвійного списання, відмова й локальна робота.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D14-B",
+      "direction": 14,
+      "plan": 7,
+      "owner": "RES-14",
+      "criterion": "Windows Vault/ключі, мережеві межі, скасування/повтор, всі дозволені провайдери через контрольовані погоджені перевірки; жодних платних викликів без дозволу.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D14-C",
+      "direction": 14,
+      "plan": 7,
+      "owner": "RES-14",
+      "criterion": "Спільний кандидат: повний опційний маршрут і офлайн альтернатива, збереження дозволів, доказ приватності, відновлення та доступність; зовнішнє неперевірене не позначати DONE.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D15-A",
+      "direction": 15,
+      "plan": 7,
+      "owner": "RES-12",
+      "criterion": "Точний інтегрований Plan 7 source/native synthetic gate: Save All, черги, захищені архіви, fault-injection, rollback, окремі корені та відновлення; усі потрібні jobs PASS.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D15-B",
+      "direction": 15,
+      "plan": 7,
+      "owner": "RES-12",
+      "criterion": "Реальне аварійне відновлення повного графа бібліотека/аудіо/ASR/OCR/переклад/голоси/цитати без повторної роботи й втрат; Windows/Linux, exact bytes.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D15-C",
+      "direction": 15,
+      "plan": 7,
+      "owner": "RES-12",
+      "criterion": "На спільному Windows-кандидаті Ctrl+S/Save All, аварія, відновлення, повторне відкриття через звичайні UI/клавіатуру/NVDA, збереження дозволів і даних.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D16-A",
+      "direction": 16,
+      "plan": 4,
+      "owner": "RES-13",
+      "criterion": "Повний реєстр меню/команд/діалогів UA/EN, фокус, статус, прогрес, помилки та Stop; source/native контроль кожного заявленого маршруту.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D16-B",
+      "direction": 16,
+      "plan": 4,
+      "owner": "RES-13",
+      "criterion": "Фактичний Windows/NVDA зі звуком і перевіркою фокуса на погодженому кандидатові, усі основні сценарії та фізична клавіатура там, де вимагається.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D16-C",
+      "direction": 16,
+      "plan": 4,
+      "owner": "RES-13",
+      "criterion": "DAISY/синхронізований EPUB/BRF, незалежні читачі та доступні дисплеї/пристрої; доступність встановленої програми, незмінний користувацький профіль.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D17-A",
+      "direction": 17,
+      "plan": 8,
+      "owner": "RES-14",
+      "criterion": "Права/ліцензії, SBOM, точні залежності, інвентар, довіра й безпечні оновлення; повні source/native негативні та відновлювальні перевірки.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D17-B",
+      "direction": 17,
+      "plan": 8,
+      "owner": "RES-14",
+      "criterion": "Спільний інтегрований кандидат усіх обов'язкових не-delivery напрямів, обидва наскрізні маршрути, повне регресійне приймання, готовність пакета та погоджений дозвіл на збірку.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D17-C",
+      "direction": 17,
+      "plan": 8,
+      "owner": "RES-14",
+      "criterion": "Після готовності й чинного дозволу: точний підписаний фінальний Windows-артефакт, чиста інсталяція, actual NVDA, оновлення, відкат і перевірка незмінності даних/хешів.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    },
+    {
+      "id": "D18-A",
+      "direction": 18,
+      "plan": 1,
+      "owner": "RES-13",
+      "criterion": "Єдиний каталог 135 записів, незалежні виміри UI/TTS/клонування/вимови/OCR/ASR/перекладу/пошуку, фактична ідентичність рушіїв; UA/EN UI.",
+      "kind": "INTEGRATED_COMPONENT"
+    },
+    {
+      "id": "D18-B",
+      "direction": 18,
+      "plan": 1,
+      "owner": "RES-13",
+      "criterion": "Звірені реальні можливості всіх заявлених підтриманих конфігурацій за доказами RES-01/02/07/09/10/11; перевірки мов за чинним ТЗ, чесно позначені непідтримувані режими.",
+      "kind": "REAL_EXECUTION"
+    },
+    {
+      "id": "D18-C",
+      "direction": 18,
+      "plan": 1,
+      "owner": "RES-13",
+      "criterion": "Спільний кандидат: UA/EN локалізація й незалежне приймання мовних сценаріїв/вимови/змішаних матеріалів, права та доступна навігація без хибних заяв.",
+      "kind": "END_TO_END_ACCEPTANCE"
+    }
+  ]
+}
