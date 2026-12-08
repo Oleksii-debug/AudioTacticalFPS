@@ -82,7 +82,7 @@ def source_fingerprints(product, commit, files):
 
 def run(args):
     from carr_library import application, runtime_settings
-    from carr_library.audio import engines, model_manifest, sapi4
+    from carr_library.audio import engines, model_manifest, sapi4, sapi4_worker
     from carr_library.reader import live_speech, reading_desk, reading_state
     import res02_piper_reader_probe as piper_probe
 
@@ -95,7 +95,8 @@ def run(args):
                    cwd=product, check=True, timeout=30, stdout=subprocess.DEVNULL)
     modules = ((application, 'application.py'), (runtime_settings, 'runtime_settings.py'),
                (engines, 'audio/engines.py'), (model_manifest, 'audio/model_manifest.py'),
-               (sapi4, 'audio/sapi4.py'), (live_speech, 'reader/live_speech.py'),
+               (sapi4, 'audio/sapi4.py'), (sapi4_worker, 'audio/sapi4_worker.py'),
+               (live_speech, 'reader/live_speech.py'),
                (reading_desk, 'reader/reading_desk.py'), (reading_state, 'reader/reading_state.py'))
     files = [(module.__file__, 'src/carr_library/' + name) for module, name in modules]
     files.extend(((__file__, 'scripts/res02_sapi4_reader_probe.py'),
