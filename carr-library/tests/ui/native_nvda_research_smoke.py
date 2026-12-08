@@ -824,6 +824,7 @@ def main():
                 user32.GetDlgItem.argtypes = [ctypes.c_void_p, ctypes.c_int]
                 user32.GetDlgItem.restype = ctypes.c_void_p
                 user32.GetFocus.restype = ctypes.c_void_p
+                user32.IsWindow.argtypes = [ctypes.c_void_p]
                 user32.IsWindowVisible.argtypes = [ctypes.c_void_p]
                 user32.IsWindowEnabled.argtypes = [ctypes.c_void_p]
 
@@ -832,14 +833,16 @@ def main():
                     user32.GetWindowTextW(handle, buffer, len(buffer))
                     return buffer.value
 
-                def prompt_handle(studio):
+                def prompt_handle(studio_handle):
+                    if not user32.IsWindow(studio_handle):
+                        raise AssertionError("Studio closed without the required unsaved-changes decision.")
                     handle = foreground()
                     if not handle:
                         return None
                     pid = ctypes.c_ulong()
                     user32.GetWindowThreadProcessId(handle, ctypes.byref(pid))
                     if director_native_prompt_owned(handle, user32.GetWindow(handle, 4), pid.value,
-                            native_caption(handle), expected_owner=studio.GetHandle(),
+                            native_caption(handle), expected_owner=studio_handle,
                             expected_pid=os.getpid(), expected_title=label("unsaved_title")):
                         return handle
                     return None
@@ -849,10 +852,11 @@ def main():
                     stage = "director_unsaved_" + choice
                     close = named(studio, label("studio_close"))
                     yield from walk(close, stage + "_open")
+                    studio_handle = studio.GetHandle()
                     mark(stage + "_question")
                     press(wx.WXK_SPACE)
-                    yield from wait(lambda: prompt_handle(studio), "owned native save prompt " + choice)
-                    handle = prompt_handle(studio)
+                    yield from wait(lambda: prompt_handle(studio_handle), "owned native save prompt " + choice)
+                    handle = prompt_handle(studio_handle)
                     state["director_native_prompt"] = handle
                     yield from speech(stage + "_question", [label("unsaved_question")],
                                       "Studio save question " + choice)
@@ -863,7 +867,7 @@ def main():
                     check("native choice has a caption " + choice, bool(button_label))
 
                     def prompt_key(key):
-                        check("foreground remains the owned save prompt", prompt_handle(studio) == handle)
+                        check("foreground remains the owned save prompt", prompt_handle(studio_handle) == handle)
                         if not simulator.Char(key):
                             raise RuntimeError("Windows rejected the native save dialog key.")
                         actions.append({"key": key, "modifiers": wx.MOD_NONE, "native_prompt": handle})
@@ -944,7 +948,9 @@ def main():
                       and saved["plan"]["steps"][0]["tool"] == "audio.plan"
                       and saved["plan"]["steps"][0]["arguments"]["text"] == original)
                 no_render()
+                baselines = []
                 for index in (1, 2):
+                    before_projects = managed.projects()
                     yield from walk(open_button, "director_studio_open_" + str(index))
                     yield from speech("director_studio_open_" + str(index),
                                       [label("studio_open").rstrip(".")], "open Studio " + str(index))
@@ -960,11 +966,28 @@ def main():
                     yield from walk(script, "director_script_" + str(index))
                     yield from speech("director_script_" + str(index), [label("script")],
                                       "Studio editable script " + str(index))
-                    if index == 1:
-                        yield from paste(script, edited)
+                    # Existing Studio autosave creates the first managed
+                    # document after five seconds. Establish a durable clean
+                    # baseline explicitly before editing; subsequent autosave
+                    # writes recovery, not the primary saved project.
+                    press(ord("S"), wx.MOD_CONTROL)
+                    yield from wait(lambda: len(managed.projects()) == len(before_projects) + 1,
+                                    "one independently saved Studio baseline", 30)
+                    projects = managed.projects()
+                    additions = [row for row in projects if row not in before_projects]
+                    check("independent managed baseline exists", len(additions) == 1
+                          and all(row in projects for row in before_projects))
+                    _, project_path = additions[0]
+                    baseline = StudioController(private_root=library.root).open(project_path)
+                    check("baseline preserves original before new edits",
+                          baseline.draft.source_text == baseline.script == original and not baseline.dirty)
+                    baseline_bytes = project_path.read_bytes()
+                    baselines.append((project_path, baseline_bytes))
+                    yield from walk(script, "director_edit_" + str(index))
+                    expected = edited if index == 1 else retained_edit
+                    yield from paste(script, expected)
                     mark("director_plan_" + str(index))
                     press(wx.WXK_RETURN, wx.MOD_CONTROL)
-                    expected = edited if index == 1 else original
                     yield from wait(lambda: wx.Window.FindFocus() == plan and expected in plan.GetValue(),
                                     "Ctrl+Enter previews the exact detached text")
                     plan_mark = "director_plan_" + str(index)
@@ -987,36 +1010,46 @@ def main():
                         yield from wait(lambda: studio_window() == studio and script.IsEnabled(),
                                         "Cancel leaves the detached Studio open")
                         check("Cancel preserves the edited script", script.GetValue() == edited)
-                        check("Cancel publishes no managed project", managed.projects() == initial_projects)
+                        check("Cancel leaves the saved baseline unchanged",
+                              project_path.read_bytes() == baseline_bytes and managed.projects() == projects)
                         check("Cancel leaves approved job unchanged", store.load(job_id) == saved)
                         yield from close_choice(studio, "discard")
                     else:
-                        yield from walk(script, "director_retained_edit")
-                        yield from paste(script, retained_edit)
                         yield from close_choice(studio, "save")
                     yield from wait(lambda: studio_window() is None and wx.Window.FindFocus() == review,
                                     "Studio modal returned before next assistant action")
                     state["director_modal_stack"].pop()
                     check("approved job unchanged by detached Studio editing", store.load(job_id) == saved)
+                    check("closing does not publish an additional project", managed.projects() == projects)
+                    reopened = StudioController(private_root=library.root).open(project_path)
+                    check("no production audio in the managed output",
+                          reopened.output_dir is not None
+                          and not any(path.is_file() for path in reopened.output_dir.rglob("*")))
+                    data = project_path.read_bytes()
                     if index == 1:
-                        check("Discard publishes no managed project", managed.projects() == initial_projects)
+                        check("Discard leaves committed baseline byte-exact", data == baseline_bytes)
+                        check("Discard reopens original rather than uncommitted edit",
+                              reopened.draft.source_text == reopened.script == original and not reopened.dirty)
+                        evidence = output / "director-discarded-project.json"
+                        evidence.write_bytes(data)
+                        report["studio_discarded_copy"] = {"artifact": evidence.name,
+                            "sha256": sha256(data).hexdigest(), "project_id": reopened.project_id,
+                            "baseline_sha256": sha256(baseline_bytes).hexdigest(),
+                            "recovery_sidecar_present": project_path.with_name(project_path.name + ".recovery.json").is_file()}
                     else:
-                        projects = managed.projects()
-                        additions = [row for row in projects if row not in initial_projects]
-                        check("Save publishes exactly one new managed project",
-                              len(additions) == 1 and len(projects) == len(initial_projects) + 1
-                              and all(row in projects for row in initial_projects))
-                        _, project_path = additions[0]
-                        reopened = StudioController(private_root=library.root).open(project_path)
+                        check("Save commits changed bytes to the second independent baseline",
+                              data != baseline_bytes and baselines[0][0] != project_path
+                              and baselines[0][0].read_bytes() == baselines[0][1])
                         check("reopened saved copy retains original and separate edit",
                               reopened.draft.source_text == original and reopened.script == retained_edit
                               and not reopened.dirty)
                         evidence = output / "director-saved-project.json"
-                        data = project_path.read_bytes()
                         evidence.write_bytes(data)
                         report["studio_saved_copy"] = {"artifact": evidence.name,
                             "sha256": sha256(data).hexdigest(), "project_id": reopened.project_id,
                             "source_preserved": True, "edited_copy_reopened": True}
+                check("exactly two independent managed copies", len(managed.projects()) == len(initial_projects) + 2
+                      and all(row in managed.projects() for row in initial_projects))
                 yield from walk(close_button, "director_close")
                 yield from speech("director_close", [label("close")], "assistant close action")
                 press(wx.WXK_SPACE)

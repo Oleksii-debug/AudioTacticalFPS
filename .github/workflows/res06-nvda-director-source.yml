@@ -333,6 +333,12 @@ jobs:
               saved_bytes = (directory / copy["artifact"]).read_bytes()
               assert sha256(saved_bytes).hexdigest() == copy["sha256"]
               assert json.loads(saved_bytes)["project_id"] == copy["project_id"]
+              discarded = report["studio_discarded_copy"]
+              assert discarded["artifact"] == "director-discarded-project.json"
+              discarded_bytes = (directory / discarded["artifact"]).read_bytes()
+              assert sha256(discarded_bytes).hexdigest() == discarded["sha256"] == discarded["baseline_sha256"]
+              assert json.loads(discarded_bytes)["project_id"] == discarded["project_id"] != copy["project_id"]
+              assert type(discarded["recovery_sidecar_present"]) is bool
               assert report["physical_keyboard"] == report["manual_listening"] == "NOT_RUN"
               assert Path(report["source_override"]).resolve() == root
               receipt = report["owned_source_runtime"]
