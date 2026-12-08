@@ -68,7 +68,7 @@ def float_pcm(path, frames, rate):
 
 @pytest.mark.parametrize('case', ['initial', 'valid', 'wrong-hash', 'short-parent',
                                   'wrong-parent-rate', 'short-result', 'wrong-result-rate',
-                                  'cancelled', 'wrong-mode', 'missing-hash'])
+                                  'cancelled', 'wrong-mode', 'missing-hash', 'missing-attestation'])
 def test_outpaint_worker_boundary(tmp_path, monkeypatch, case):
     parent = tmp_path / 'parent.wav'
     pcm(parent, 239999 if case == 'short-parent' else 480000,
@@ -105,8 +105,10 @@ def test_outpaint_worker_boundary(tmp_path, monkeypatch, case):
         frames = round(request['duration'] * 48000) - (1 if case == 'short-result' else 0)
         rate = 24000 if case == 'wrong-result-rate' else 48000
         float_pcm(request['output'], frames, rate)
-        return json.dumps({'engine': 'ace-step', 'frames': frames,
-                           'sample_rate': rate, 'channels': 1}).encode()
+        receipt = {'engine': 'ace-step', 'frames': frames, 'sample_rate': rate, 'channels': 1}
+        if case not in ('initial', 'missing-attestation'):
+            receipt['continuation'] = 'right-outpaint-v1'
+        return json.dumps(receipt).encode()
 
     def convert(raw, output, **kwargs):
         converted.append(kwargs)
@@ -129,7 +131,7 @@ def test_outpaint_worker_boundary(tmp_path, monkeypatch, case):
         with pytest.raises(InterruptedError if case == 'cancelled' else ValueError):
             music._render_acestep_chunk(target, **options)
         assert not converted and not target.exists()
-        if case not in ('short-result', 'wrong-result-rate'):
+        if case not in ('short-result', 'wrong-result-rate', 'missing-attestation'):
             assert not observed
     assert parent.read_bytes() == original
     assert all(not path.exists() for path in staged)
