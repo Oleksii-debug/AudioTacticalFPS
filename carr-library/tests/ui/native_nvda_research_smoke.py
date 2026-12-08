@@ -241,12 +241,14 @@ def main():
                         help="Exact checkout SHA; requires --owned-source-receipt and --source.")
     parser.add_argument("--speech-output", choices=("espeak", "text"), default="espeak",
                         help="text observes actual NVDA-generated text with its bundled No speech driver; it does not qualify audio")
+    parser.add_argument("--journey", choices=("research", "director"), default="research",
+                        help="Opt-in director acceptance on owned uninstalled source and real eSpeak.")
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     requested_synth = "espeak" if args.speech_output == "espeak" else "silence"
     event_kind = "synth_speech" if args.speech_output == "espeak" else "generated_speech"
-    report = {"status": "FAIL", "ui_language": args.ui_language,
+    report = {"status": "FAIL", "journey": args.journey, "ui_language": args.ui_language,
               "nvda_ui_language": "en", "manual_listening": "NOT_RUN",
               "physical_audio": "NOT_RUN", "physical_keyboard": "NOT_RUN",
               "speech_output": args.speech_output, "requested_synth": requested_synth,
@@ -268,6 +270,8 @@ def main():
         if sys.platform != "win32":
             raise RuntimeError("This acceptance requires actual Windows.")
         owned = owned_source_options(args)
+        if args.journey == "director" and (not owned or args.mode == "installed" or args.speech_output != "espeak"):
+            raise ValueError("Director acceptance requires an owned uninstalled source and actual eSpeak.")
         if owned:
             mode = args.mode or "source"
             support = owned_source_support()
@@ -629,7 +633,177 @@ def main():
                 gui.ExitMainLoop()
                 yield from ()
 
-            driver = sequence()
+            def director_sequence():
+                from carr_library.assistant.service import AssistantService
+                store = AssistantService(library).store
+                destination = root / "director-output"
+                destination.mkdir()
+                original = "NVDA synthetic narration."
+                edited = "NVDA synthetic edited narration."
+                draft = json.dumps({"steps": [{"tool": "audio.plan",
+                    "arguments": {"text": original, "language": "en"}}]})
+                labels = {
+                    "assistant": ("Local assistant — review and run a bounded plan",
+                                  "Локальний асистент — перегляд і виконання обмеженого плану"),
+                    "output": ("Chosen output folder (required for audio, extraction or backup)",
+                               "Вибрана вихідна папка (обов’язково для аудіо, вилучення даних або резервування)"),
+                    "goal": ("Goal — guided English/Ukrainian commands or typed JSON plan",
+                             "Мета — команди англійською чи українською або типізований план JSON"),
+                    "preview": ("Preview plan", "Переглянути план"),
+                    "model": ("Propose with local model", "Запропонувати план локальною моделлю"),
+                    "run": ("Run / resume", "Запустити / продовжити"),
+                    "review": ("Plan preview and actual results", "Перегляд плану та фактичні результати"),
+                    "studio_open": ("Open result in Audio Studio...", "Відкрити результат в аудіостудії..."),
+                    "studio": ("Audio Studio — Local only", "Аудіостудія — лише локально"),
+                    "script": ("Editable narration or dialogue script", "Редагований текст начитки або діалогів"),
+                    "plan": ("Production plan; exact roles, directions and local output",
+                             "План виробництва; точні ролі, вказівки й локальний результат"),
+                    "close": ("Close", "Закрити"),
+                }
+                def label(key):
+                    return labels[key][0 if en else 1]
+
+                def walk(target, stage):
+                    # Only the initial desktop anchor may be set directly.
+                    # All subsequent focus transitions use actual OS keys.
+                    mark(stage)
+                    if wx.Window.FindFocus() == target:
+                        press(wx.WXK_TAB, wx.MOD_SHIFT)
+                        yield from wait(lambda: wx.Window.FindFocus() != target, stage + " fresh focus")
+                    for _ in range(64):
+                        if wx.Window.FindFocus() == target:
+                            break
+                        previous = wx.Window.FindFocus()
+                        press(wx.WXK_TAB)
+                        yield from wait(lambda: wx.Window.FindFocus() is not None
+                                        and wx.Window.FindFocus() != previous, stage + " Tab", 3)
+                    check(stage + " native focus", wx.Window.FindFocus() == target)
+
+                def paste(target, value):
+                    check("synthetic paste has exact native focus", wx.Window.FindFocus() == target)
+                    if not wx.TheClipboard.Open():
+                        raise RuntimeError("Cannot open isolated synthetic clipboard.")
+                    try:
+                        if not wx.TheClipboard.SetData(wx.TextDataObject(value)):
+                            raise RuntimeError("Cannot publish synthetic clipboard text.")
+                    finally:
+                        wx.TheClipboard.Close()
+                    press(ord("A"), wx.MOD_CONTROL)
+                    press(ord("V"), wx.MOD_CONTROL)
+                    yield from wait(lambda: target.GetValue() == value, "exact synthetic keyboard paste")
+
+                def studio_window():
+                    return next((w for w in wx.GetTopLevelWindows()
+                                 if isinstance(w, wx.Dialog) and w.IsShown()
+                                 and w.GetTitle().startswith(label("studio"))), None)
+
+                def no_render():
+                    check("no audio artifact published by planning", not list(destination.iterdir()))
+
+                yield from wait(lambda: not frame.working and frame.evidence is not None
+                                and frame.evidence.displayed is not None
+                                and frame.evidence.displayed.evidence_id == evidence_id, "director initial desktop")
+                frame.evidence.note.SetFocus()
+                yield from wait(lambda: wx.Window.FindFocus() == frame.evidence.note, "director initial focus")
+                check("no initial assistant jobs", not store.identities())
+                mark("director_open")
+                press(ord("J"), wx.MOD_CONTROL | wx.MOD_ALT)
+                yield from wait(lambda: modal(label("assistant")), "native assistant accelerator")
+                assistant = modal(label("assistant"))
+                check("actual assistant modal", assistant.IsModal())
+                output_field, goal, preview_button, model_button, run_button, review, open_button, close_button = (
+                    named(assistant, label(key)) for key in
+                    ("output", "goal", "preview", "model", "run", "review", "studio_open", "close"))
+                check("review and explicit run boundaries", not review.IsEditable()
+                      and not run_button.IsEnabled() and not open_button.IsEnabled())
+                yield from walk(output_field, "director_output")
+                yield from speech("director_output", [label("output").split(" (")[0]], "assistant output folder")
+                yield from paste(output_field, str(destination))
+                yield from walk(goal, "director_goal")
+                yield from speech("director_goal", [label("goal").split(" — ")[0]], "assistant goal")
+                yield from paste(goal, draft)
+                yield from walk(preview_button, "director_preview")
+                yield from speech("director_preview", [label("preview")], "assistant preview action")
+                mark("director_model")
+                press(wx.WXK_TAB)
+                yield from wait(lambda: wx.Window.FindFocus() == model_button, "Tab reaches optional local model")
+                yield from speech("director_model", [label("model")], "optional local model action")
+                press(wx.WXK_TAB, wx.MOD_SHIFT)
+                yield from wait(lambda: wx.Window.FindFocus() == preview_button, "Shift+Tab returns to preview")
+                mark("director_review")
+                press(wx.WXK_SPACE)
+                yield from wait(lambda: run_button.IsEnabled() and wx.Window.FindFocus() == review,
+                                "typed plan reviewed without submission", 30)
+                yield from speech("director_review", [label("review")], "assistant review")
+                check("preview contains typed planning operation", "audio.plan" in review.GetValue())
+                check("review does not submit", not store.identities() and not open_button.IsEnabled())
+                no_render()
+                yield from walk(run_button, "director_run")
+                yield from speech("director_run", [label("run").split(" /")[0]], "explicit run action")
+                press(wx.WXK_SPACE)
+                yield from wait(lambda: open_button.IsEnabled() and wx.Window.FindFocus() == review
+                                and len(store.identities()) == 1, "approved planning job", 30)
+                job_id, = store.identities()
+                saved = store.load(job_id)
+                check("one completed planning-only job", saved["status"] == "complete"
+                      and saved["plan"]["steps"][0]["tool"] == "audio.plan"
+                      and saved["plan"]["steps"][0]["arguments"]["text"] == original)
+                no_render()
+                for index in (1, 2):
+                    yield from walk(open_button, "director_studio_open_" + str(index))
+                    yield from speech("director_studio_open_" + str(index),
+                                      [label("studio_open").rstrip(".")], "open Studio " + str(index))
+                    press(wx.WXK_SPACE)
+                    yield from wait(studio_window, "actual Studio modal " + str(index), 30)
+                    studio = studio_window()
+                    script = named(studio, label("script"))
+                    plan = named(studio, label("plan"))
+                    check("actual editable detached script", studio.IsModal() and script.IsEditable()
+                          and script.GetValue() == original and not plan.IsEditable())
+                    yield from wait(script.IsEnabled, "Studio voice discovery settled", 30)
+                    yield from walk(script, "director_script_" + str(index))
+                    yield from speech("director_script_" + str(index), [label("script")],
+                                      "Studio editable script " + str(index))
+                    if index == 1:
+                        yield from paste(script, edited)
+                    mark("director_plan_" + str(index))
+                    press(wx.WXK_RETURN, wx.MOD_CONTROL)
+                    expected = edited if index == 1 else original
+                    yield from wait(lambda: wx.Window.FindFocus() == plan and expected in plan.GetValue(),
+                                    "Ctrl+Enter previews the exact detached text")
+                    yield from speech("director_plan_" + str(index), [label("plan").split(";")[0]],
+                                      "Studio read-only plan " + str(index))
+                    no_render()
+                    # Controlled fixture discard, not a claim about the user-facing
+                    # Save/Discard/Cancel prompt or physical keyboard close.
+                    studio.EndModal(wx.ID_CANCEL)
+                    yield from wait(lambda: studio_window() is None and wx.Window.FindFocus() == review,
+                                    "Studio modal returned before next assistant action")
+                    check("approved job unchanged by detached Studio editing", store.load(job_id) == saved)
+                yield from walk(close_button, "director_close")
+                yield from speech("director_close", [label("close")], "assistant close action")
+                press(wx.WXK_SPACE)
+                yield from wait(lambda: modal(label("assistant")) is None, "assistant closes by keyboard")
+                check("original research source and evidence unchanged",
+                      library.assets.resolve(imported["asset"]).read_bytes() == before_source
+                      and library.evidence(workspace, topic) == before_evidence)
+                check("final durable planning job unchanged", store.load(job_id) == saved)
+                no_render()
+                captured = event_reader(events_path)
+                check("actual requested NVDA synthesizer identity",
+                      any(row["kind"] == event_kind for row in captured)
+                      and all(row["pid"] == identity["pid"] and row["synth"] == requested_synth
+                              for row in captured if row["kind"] == event_kind))
+                check("actual native focus observed",
+                      any(row["kind"] == "focus" and row.get("process_id") == os.getpid()
+                          for row in captured))
+                report.update(status="PASS", director_plan_only=True, model_inference="NOT_RUN",
+                              production_synthesis="NOT_RUN", studio_close_method="fixture_discard",
+                              studio_save_prompt="NOT_RUN")
+                gui.ExitMainLoop()
+                yield from ()
+
+            driver = director_sequence() if args.journey == "director" else sequence()
             pending = [None]
 
             def step():
@@ -654,7 +828,8 @@ def main():
                     fail(traceback.format_exc())
 
             timers.append(wx.CallLater(300, step))
-            timers.append(wx.CallLater(180000, fail, "NVDA keyboard acceptance exceeded 180 seconds."))
+            limit = 300 if args.journey == "director" else 180
+            timers.append(wx.CallLater(limit * 1000, fail, f"NVDA keyboard acceptance exceeded {limit} seconds."))
             try:
                 gui.MainLoop()
             finally:
@@ -677,10 +852,12 @@ def main():
                 frame = None
                 gui.Yield()
             if support is not None:
-                report["product_module_sha256"] = support.module_origins(
-                    mode, required_modules=("bootstrap", "carr_library.application",
-                                                "carr_library.ui.desktop_app",
-                                                "carr_library.ui.federated_search"))
+                required_modules = ("bootstrap", "carr_library.application",
+                                    "carr_library.ui.desktop_app", "carr_library.ui.federated_search")
+                if args.journey == "director":
+                    required_modules += ("carr_library.ui.assistant_dialog", "carr_library.ui.audio_studio",
+                                         "carr_library.assistant.service", "carr_library.assistant.production")
+                report["product_module_sha256"] = support.module_origins(mode, required_modules=required_modules)
     except BaseException:
         report["failures"].append(traceback.format_exc())
     finally:
