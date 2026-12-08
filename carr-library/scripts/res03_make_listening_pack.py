@@ -10,6 +10,7 @@ import hashlib
 from fractions import Fraction
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
 import wave
@@ -241,12 +242,19 @@ def build(source, destination, expected_sha, expected_commit):
                         lines=rows, reaction_frames=reaction[0],
                         files={name: sha(data) for name, data in sorted(outputs.items())})
         outputs['manifest.json'] = (json.dumps(manifest, ensure_ascii=False, indent=2)+'\n').encode()
-    with zipfile.ZipFile(destination, 'x', compression=zipfile.ZIP_DEFLATED) as out:
-        for name, data in sorted(outputs.items()):
-            out.writestr(name, data)
-    with zipfile.ZipFile(destination) as out:
-        require(out.testzip() is None and set(out.namelist()) == set(outputs), 'output inventory')
-        require(all(sha(out.read(name)) == sha(data) for name, data in outputs.items()), 'output digest')
+    # Stage and verify beside the destination, then publish without overwriting
+    # any concurrent writer. Hard-link publication is atomic on supporting
+    # filesystems; on unsupported filesystems fail closed rather than expose
+    # a partially written or unverified archive.
+    with tempfile.TemporaryDirectory(prefix='.res03-pack-', dir=destination.parent) as temp:
+        staged = Path(temp) / 'verified.zip'
+        with zipfile.ZipFile(staged, 'x', compression=zipfile.ZIP_DEFLATED) as out:
+            for name, data in sorted(outputs.items()):
+                out.writestr(name, data)
+        with zipfile.ZipFile(staged) as out:
+            require(out.testzip() is None and set(out.namelist()) == set(outputs), 'output inventory')
+            require(all(sha(out.read(name)) == sha(data) for name, data in outputs.items()), 'output digest')
+        os.link(staged, destination)
     return {'lines': len(rows), 'audio_files': 2*len(rows)+1, 'status': 'INPUTS_VERIFIED'}
 
 
