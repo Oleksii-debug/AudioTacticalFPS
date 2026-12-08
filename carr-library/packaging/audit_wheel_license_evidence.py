@@ -30,6 +30,10 @@ MAX_LICENSE_TOTAL = 32 * 1024 * 1024
 MAX_AUDIT_WHEEL_BYTES = 1024 * 1024 * 1024
 MAX_AUDIT_WHEEL_MEMBERS = 100_000
 MAX_AUDIT_WHEEL_DIRECTORY_BYTES = 32 * 1024 * 1024
+# A local audit admission policy, not a claim that other ZIP methods are invalid.
+# CPython 3.11's BZIP2/LZMA ZIP readers can decompress beyond the requested
+# output length before slicing it to the declared size.
+AUDIT_COMPRESSION = (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
 
 # A reviewed text encoding is not legal clearance. Bind the exception to the
 # exact selected wheel, member path, original bytes and upstream UTF-8 bytes.
@@ -229,6 +233,8 @@ def _license_members(path, metadata):
             total += info.file_size
             if total > MAX_LICENSE_TOTAL:
                 raise ValueError("license inventory exceeds total byte budget")
+            if info.compress_type not in AUDIT_COMPRESSION:
+                raise ValueError("unsupported license member compression for bounded audit")
             with archive.open(info) as stream:
                 raw = stream.read(info.file_size + 1)
             if len(raw) != info.file_size:
@@ -670,7 +676,8 @@ def audit(lock, sbom, wheelhouse, notices=None):
             # count is not proof of the number of parsed entries.
             _bound_wheel_directory(snapshot)
             actual_name, actual_version, metadata = bundle.wheel_metadata(
-                snapshot, max_members=MAX_AUDIT_WHEEL_MEMBERS)
+                snapshot, max_members=MAX_AUDIT_WHEEL_MEMBERS,
+                allowed_compression=AUDIT_COMPRESSION)
             if actual_name != name or actual_version != version:
                 raise ValueError('wheel metadata differs from admitted identity')
             license_details[name] = (size, *_license_members(snapshot, metadata))
