@@ -100,3 +100,53 @@ def test_overflowed_json_number_rejected(number, label):
 @pytest.mark.parametrize("number", ["1.5", "0.0", "-1e-200", "1e308", "1e-400"])
 def test_finite_json_number_accepted(number):
     assert bundle.load_runtime_sbom((f'{{"value": {number}}}').encode())["value"] == float(number)
+
+@pytest.mark.parametrize("limit,allowed", [(1, False), (2, True), (None, True)])
+@pytest.mark.parametrize("snapshot", [False, True])
+def test_actual_member_budget_precedes_alias_scan(tmp_path, monkeypatch, limit, allowed, snapshot):
+    raw = wheel_bytes(extras=("ordinary",))
+    path = tmp_path / WHEEL
+    path.write_bytes(raw)
+    if not allowed:
+        def unexpected(*args, **kwargs):
+            pytest.fail("alias scan ran before member budget")
+        monkeypatch.setattr(bundle, "reject_archive_aliases", unexpected)
+        with pytest.raises(ValueError, match="archive-member budget"):
+            bundle.wheel_metadata(path, raw=raw if snapshot else None, max_members=limit)
+    else:
+        name, version, metadata = bundle.wheel_metadata(
+            path, raw=raw if snapshot else None, max_members=limit)
+        assert (name, str(version), metadata["License-Expression"]) == ("fixture", "1.0", "MIT")
+    assert path.read_bytes() == raw
+
+
+def test_deep_unrelated_path_only_slices_selected_prefix_lengths(monkeypatch):
+    extra = "/".join(["deep"] * 4096)
+    raw = wheel_bytes(extras=(extra,))
+    original = bundle._archive_path_keys
+    lengths = []
+
+    class CountingTuple(tuple):
+        def __getitem__(self, index):
+            if isinstance(index, slice):
+                lengths.append(index.stop)
+            return super().__getitem__(index)
+
+    def counted(name):
+        keys = original(name)
+        return {CountingTuple(key) for key in keys} if name == extra else keys
+
+    monkeypatch.setattr(bundle, "_archive_path_keys", counted)
+    name, version, metadata = bundle.wheel_metadata(WHEEL, raw=raw)
+    assert (name, str(version), metadata["License-Expression"]) == ("fixture", "1.0", "MIT")
+    # Previously 4095 slices, totalling 8,386,560 tuple elements.
+    assert lengths == [2]
+
+
+@pytest.mark.parametrize("ancestor", [METADATA, ROOT + "/licenses/LICENSE"])
+def test_deep_descendant_of_selected_member_still_rejected(ancestor):
+    selected = [METADATA, ROOT + "/licenses/LICENSE"]
+    raw = wheel_bytes(extras=(selected[1], ancestor + "/" + "x/" * 4096 + "leaf"))
+    with ZipFile(BytesIO(raw)) as archive:
+        with pytest.raises(ValueError, match="ambiguous"):
+            bundle.reject_archive_aliases(archive, selected, label="selected")
