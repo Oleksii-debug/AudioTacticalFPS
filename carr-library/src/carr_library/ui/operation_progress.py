@@ -16,7 +16,7 @@ from ..progress import (ProgressHub, ProgressPreferences, display_message,
                         finish_result, load_preferences, save_preferences)
 from ..progress_audio import (NotificationWorker, configured_registry,
                               voice_fingerprint)
-from .progress_labels import caption, elapsed_text, progress_text
+from .progress_labels import caption, elapsed_text, notification_error, progress_text
 
 _UNSET = object()
 _IDLE = 'No operation is running.'
@@ -514,8 +514,9 @@ class OperationProgress:
         text = progress_text(value, language)
         if self._started is not None and value is not None and not value.terminal:
             text += elapsed_text(language, max(0, int(self.clock() - self._started)))
-        if self.notifications.error:
-            text += ' ' + self.notifications.error
+        error = self.notifications.error
+        if error:
+            text += ' ' + notification_error(language, error)
         self.frame.report(text)  # Explicit user query may move focus to the status text.
 
     def close(self):

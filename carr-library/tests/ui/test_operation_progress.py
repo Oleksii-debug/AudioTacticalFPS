@@ -121,6 +121,27 @@ class PresenterTests(unittest.TestCase):
         self.presenter.read_status()
         self.assertIn('total unknown', self.frame.messages[-1])
 
+    def test_audio_diagnostic_visible_and_keyboard_status_follow_current_locale(self):
+        raw = 'Progress audio unavailable: The local audio device could not play a progress notification.'
+        expected = 'Звукові повідомлення про перебіг недоступні: Локальний аудіопристрій не зміг відтворити повідомлення про перебіг.'
+        self.audio.error = raw
+        self.presenter.start('Import', total=4, unit='files')
+        self.now[0] = 3
+        self.presenter.update(2)
+        for language, detail, elapsed in (('uk', expected, 'Минуло секунд: 3.'),
+                                           ('en', raw, 'Elapsed 3 seconds.'),
+                                           ('uk', expected, 'Минуло секунд: 3.')):
+            with self.subTest(language=language):
+                self.frame.ui_language = language
+                self.presenter.tick()
+                self.assertTrue(self.label.label.endswith(detail))
+                self.assertEqual(self.gauge.value, 50)
+                self.presenter.read_status()
+                self.assertTrue(self.frame.messages[-1].endswith(elapsed + ' ' + detail))
+                self.assertEqual(self.frame.messages[-1].count(detail), 1)
+        self.assertEqual(self.audio.error, raw)
+        self.assertEqual(self.presenter.event.state, 'running')
+
     def test_known_gauge_never_reaches_100_before_actual_completion(self):
         event = self.presenter.start('Import', total=4, unit='files')
         self.presenter.update(2, token=event.token)
