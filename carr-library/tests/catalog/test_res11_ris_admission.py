@@ -252,3 +252,79 @@ def test_ris_and_csl_preview_agree_on_supported_metadata():
     assert a.batch_sha256 != b.batch_sha256 and not a.metadata_verified and not b.metadata_verified
     assert 'L1' in a.unsupported_fields and 'URL' in b.unsupported_fields
     assert 'invalid.example' not in repr(b) and 'foreign-id' not in repr(b)
+
+
+@pytest.mark.parametrize('character', ['\x7f', '\x80', '\x85', '\x9f'])
+@pytest.mark.parametrize('component', ['leaf', 'ancestor'])
+def test_local_metadata_path_rejects_c1_before_io(tmp_path, character, component, monkeypatch):
+    from carr_library.research import bibliography_file
+    path = (tmp_path / ('ref' + character + '.ris') if component == 'leaf'
+            else tmp_path / ('dir' + character) / 'ref.ris')
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('An ambiguous filename reached filesystem admission')
+
+    monkeypatch.setattr(Path, 'lstat', forbidden)
+    monkeypatch.setattr(os, 'open', forbidden)
+    with pytest.raises(ValueError, match=r'Windows devices(?: or|,) alternate streams'):
+        bibliography_file._local_path(path, 'RIS')
+
+
+@pytest.mark.parametrize('component', ['leaf', 'ancestor'])
+def test_native_backslash_component_is_not_a_portable_alias(tmp_path, component, monkeypatch):
+    from carr_library.research import bibliography_file
+    if os.name == 'nt':
+        # The separator is ordinary native syntax, not a literal name.
+        folder = tmp_path / 'a'
+        folder.mkdir()
+        path = folder / 'ref.ris'
+        assert bibliography_file._local_path(path, 'RIS') == path
+        return
+    path = (tmp_path / 'a\\ref.ris' if component == 'leaf'
+            else tmp_path / 'a\\b' / 'ref.ris')
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('An ambiguous filename reached filesystem admission')
+
+    monkeypatch.setattr(Path, 'lstat', forbidden)
+    monkeypatch.setattr(os, 'open', forbidden)
+    with pytest.raises(ValueError, match=r'Windows devices(?: or|,) alternate streams'):
+        bibliography_file._local_path(path, 'RIS')
+
+
+@pytest.mark.parametrize('raw', [r'\Users\study.ris', '/Users/study.ris'])
+def test_windows_root_without_drive_refused_before_native_call(raw, monkeypatch):
+    from types import SimpleNamespace
+    from carr_library.research import bibliography_file
+    # Simulate the Windows admission policy without mutating global os.name.
+    monkeypatch.setattr(bibliography_file, 'os', SimpleNamespace(name='nt', fspath=os.fspath))
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('A drive-relative path reached filesystem admission')
+
+    monkeypatch.setattr(Path, 'lstat', forbidden)
+    with pytest.raises(ValueError, match=r'Windows devices(?: or|,) alternate streams'):
+        bibliography_file._local_path(raw, 'RIS')
+
+
+@pytest.mark.parametrize('raw', [r'\\server\share\study.ris',
+                                r'/\server/share/study.ris',
+                                r'\/server/share/study.ris',
+                                r'\??\C:\study.ris'])
+def test_network_and_device_spellings_refused_before_io(raw, monkeypatch):
+    from carr_library.research import bibliography_file
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('A network path reached filesystem admission')
+
+    monkeypatch.setattr(Path, 'lstat', forbidden)
+    monkeypatch.setattr(os, 'open', forbidden)
+    with pytest.raises(ValueError, match=r'network or device path|Windows devices(?: or|,) alternate streams'):
+        bibliography_file._local_path(raw, 'RIS')
+
+
+@pytest.mark.parametrize('name', ['Бібліографія Žilina.ris', 'Café.ris', '研究.ris', 'study (2).ris'])
+def test_local_metadata_valid_unicode_names_remain_admitted(tmp_path, name):
+    from carr_library.research import bibliography_file
+    path = tmp_path / name
+    assert bibliography_file._local_path(path, 'RIS') == path
