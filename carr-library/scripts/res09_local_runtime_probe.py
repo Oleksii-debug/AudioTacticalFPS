@@ -431,7 +431,7 @@ def _html_heading_group(sections, start, end, level):
         return False
 
 
-def _current_expected_html_groups(sections, *, semantic_code=True):
+def _current_expected_html_groups(sections, *, semantic_fences=True):
     """Derive exact display boundaries from source capture, never HTML output."""
     from carr_library.assistant.translation_structure import _blocks, _heading_body
     require(sections and all('origin' in row for row in sections),
@@ -510,7 +510,7 @@ def _current_expected_html_groups(sections, *, semantic_code=True):
             stop += 1
         if stop > start and size == len(body):
             result[start] = (stop, 'h' + str(level))
-    if semantic_code:
+    if semantic_fences:
         result.update({start: (end, 'pre') for start, end in set.intersection(*fence_candidates)})
     return result
 
@@ -589,7 +589,7 @@ def _expected_inline_code_markup(rows, translated):
     return ''.join(rendered)
 
 
-def _verify_current_export_html(folder, job, payload, *, semantic_code=True):
+def _verify_current_export_html(folder, job, payload, *, semantic_code=True, semantic_fences=True):
     """Read strict markup and bind each displayed group to saved source spans.
 
     This does not call export_structure, _html_sections, or any HTML grouping
@@ -615,7 +615,7 @@ def _verify_current_export_html(folder, job, payload, *, semantic_code=True):
         cursor += len(heading)
         sections = source['sections']
         require(len(item['sections']) == len(sections), 'Current structured HTML section inventory changed.')
-        groups = _current_expected_html_groups(sections, semantic_code=semantic_code)
+        groups = _current_expected_html_groups(sections, semantic_fences=semantic_fences)
         start = 0
         while start < len(sections):
             match = section_pattern.match(value, cursor)
@@ -633,7 +633,7 @@ def _verify_current_export_html(folder, job, payload, *, semantic_code=True):
             tag = match['tag']
             require(groups[start] == (end, tag),
                     'Current structured HTML changed a proven source group boundary.')
-            fenced = semantic_code and tag == 'pre' and len(rows) > 2
+            fenced = semantic_fences and tag == 'pre' and len(rows) > 2
             expected_markup = ('<code>' + escape(''.join(row['text'] for row in rows[1:-1])) + '</code>'
                                if fenced else _expected_inline_code_markup(rows, translated)
                                if semantic_code and tag != 'pre' else escape(''.join(translated)))
@@ -669,7 +669,8 @@ def verify_export_details(folder, job, parts, section_parts, *, html_profile='cu
     Historical untagged and pre-semantic grouped evidence must opt in to
     explicit historical profiles. Current exports never silently fall back.
     """
-    require(html_profile in ('current', 'legacy', 'grouped-escaped'), 'Unsupported structured HTML verification profile.')
+    require(html_profile in ('current', 'legacy', 'grouped-escaped', 'inline-code'),
+            'Unsupported structured HTML verification profile.')
     from html import escape
     original = job['source_text']
     receipts = job['receipts']
@@ -721,7 +722,9 @@ def verify_export_details(folder, job, parts, section_parts, *, html_profile='cu
         require((folder / 'structured-bilingual.html').read_bytes() == '\n'.join(lines).encode(),
                 'Structured HTML derivative changed.')
     else:
-        _verify_current_export_html(folder, job, payload, semantic_code=html_profile == 'current')
+        _verify_current_export_html(folder, job, payload,
+                                    semantic_code=html_profile in ('current', 'inline-code'),
+                                    semantic_fences=html_profile == 'current')
 
 
 def run(origin_url, model_label, output, *, quality_review=False):
