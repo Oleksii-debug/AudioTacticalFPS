@@ -117,7 +117,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          python -B scripts/res15_check_junit.py --pytest -ra -q tests/packaging/test_res14_notice_admission.py::test_final_bundle_notice_authority tests/packaging/test_res14_notice_version_binding.py::test_audit_uses_admitted_supplemental_records tests/packaging/test_res14_spelling_sbom_composition.py tests/packaging/test_windows_bundle.py -k 'test_final_bundle_notice_authority or test_audit_uses_admitted_supplemental_records or test_optional_rejects or test_encoded_local_version_is_valid or test_exact_optional_records_are_preserved or test_combined_inventory_must_retain_single_authority or test_combined_valid_inventory_preserves_base or test_late_unapproved_wheel_notice_cannot_enter_final_bundle' --junitxml=res14-license-results/restored.xml
+          python -B scripts/res15_check_junit.py --pytest -ra -q tests/packaging/test_res14_notice_admission.py::test_final_bundle_notice_authority tests/packaging/test_res14_notice_version_binding.py::test_audit_uses_admitted_supplemental_records tests/packaging/test_res14_spelling_sbom_composition.py tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_late_unapproved_wheel_notice_cannot_enter_final_bundle --junitxml=res14-license-results/restored.xml
           python -B scripts/res15_check_junit.py res14-license-results/restored.xml
           python - <<'PY'
           from collections import Counter
