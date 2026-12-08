@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 531d46bd74c91fed6bebbc3aa6afa2989ee40dd2
+          ref: 84a84d38f2085d66c0f7e2dd6a834a8c014f1d57
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -45,9 +45,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res11-word-results
-          test "$(git rev-parse HEAD)" = "531d46bd74c91fed6bebbc3aa6afa2989ee40dd2"
-          test "$(git hash-object src/carr_library/citations/word_transport.py)" = "386a6fdf6d2166f1fe81292540d07435a6664f58"
+          test "$(git rev-parse HEAD)" = "84a84d38f2085d66c0f7e2dd6a834a8c014f1d57"
+          test "$(git hash-object src/carr_library/citations/word_transport.py)" = "ec6b32d1e77eabde8fa1fbd6a7fce33f15606173"
           test "$(git hash-object tests/citations/test_res11_word_markup.py)" = "843fd4b713b322410dbefa4c523a32e1686af1d7"
+          test "$(git hash-object tests/citations/test_res11_word_rawtext.py)" = "62cbdbbf1d722f5b1325a2348dd85be3a6693d90"
+          python -c "import sys, html.parser; print(sys.version); print(html.parser.HTMLParser.CDATA_CONTENT_ELEMENTS)"
           git rev-parse HEAD | tee res11-word-results/commit.txt
           git rev-parse HEAD^{tree} | tee res11-word-results/tree.txt
           python - <<'PY'
@@ -66,17 +68,17 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res11-word-results/dependencies.json
-      - name: Exact twenty Word markup cases
+      - name: Exact twenty-four Word markup cases
         run: |
           set -euo pipefail
-          python -m pytest -ra -q tests/citations/test_res11_word_markup.py --junitxml=res11-word-results/path.xml 2>&1 | tee res11-word-results/path.txt
+          python -m pytest -ra -q tests/citations/test_res11_word_markup.py tests/citations/test_res11_word_rawtext.py --junitxml=res11-word-results/path.xml 2>&1 | tee res11-word-results/path.txt
           python - <<'PY'
           import xml.etree.ElementTree as ET
           cases = list(ET.parse('res11-word-results/path.xml').getroot().iter('testcase'))
           names = [c.get('name', '') for c in cases]
-          assert len(names) == len(set(names)) == 20
+          assert len(names) == len(set(names)) == 24
           assert not any(c.find(t) is not None for c in cases for t in ('failure', 'error', 'skipped'))
-          print('20 actual source cases PASS, 0 failures/skips.')
+          print('24 actual source cases PASS, 0 failures/skips.')
           PY
       - name: Strict related Word citation source tests
         run: |
@@ -95,7 +97,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res11-word-${{ matrix.os }}-531d46bd74c91fed6bebbc3aa6afa2989ee40dd2
+          name: res11-word-${{ matrix.os }}-84a84d38f2085d66c0f7e2dd6a834a8c014f1d57
           path: carr-library/res11-word-results/
           if-no-files-found: error
           retention-days: 7
