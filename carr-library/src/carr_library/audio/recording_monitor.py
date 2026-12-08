@@ -129,8 +129,6 @@ def _capture_header(stream, sample_rate, channels):
             if size != 0xffffffff and size % (channels * 2):
                 raise AudioError('The monitoring capture declares an incomplete PCM frame.')
             return offset, size
-        if size == 0xffffffff:
-            return None  # Our writer has not yet finalized this non-data header.
         # A non-data chunk must leave room for the next eight-byte header.
         # Otherwise even a growing capture can never expose its data header.
         if offset + size + (size & 1) + 8 > _MAX_HEADER_BYTES:
