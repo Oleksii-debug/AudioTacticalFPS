@@ -1,11 +1,10 @@
 """Assistant admission of effective dialogue languages; no model inference."""
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
 from carr_library.assistant import production as p
-from carr_library.audio.engines import VoiceRegistry
+from carr_library.audio.engines import Voice, VoiceRegistry
 from carr_library.audio.production import parse_script
 
 MIB = 1024 ** 2
@@ -21,10 +20,10 @@ class Catalogue:
 
     def voices(self, *, cancelled=lambda: False):
         self.reads += 1
-        return (SimpleNamespace(id=VOICE, languages=self.languages, available=True),)
+        return (Voice(VOICE, 'Fixture voice', self.languages, self.id),)
 
 
-def setup(tmp_path, monkeypatch, languages):
+def setup(tmp_path, monkeypatch, languages, *, strict_registry=True):
     root = tmp_path / 'private'
     root.mkdir()
     output = tmp_path / 'output'
@@ -32,7 +31,8 @@ def setup(tmp_path, monkeypatch, languages):
     engine = Catalogue(languages)
     def forbidden(*args, **kwargs):
         pytest.fail('A rejected or reviewed operation must not invoke the renderer.')
-    adapter = p.LocalProduction(root, registry=VoiceRegistry([engine]), renderer=forbidden)
+    registry = VoiceRegistry([engine]) if strict_registry else engine
+    adapter = p.LocalProduction(root, registry=registry, renderer=forbidden)
     monkeypatch.setattr(p, 'resolve_ffmpeg', lambda _: Path('fixture-ffmpeg'))
     return adapter, engine, output
 
@@ -56,10 +56,15 @@ def test_review_rejects_unadvertised_effective_language(tmp_path, monkeypatch, a
 
 
 @pytest.mark.parametrize('languages', [(), None, 'uk', ('en', None)])
-def test_review_rejects_missing_or_malformed_language_inventory(tmp_path, monkeypatch, languages):
-    adapter, _, _ = setup(tmp_path, monkeypatch, languages)
-    with pytest.raises(ValueError, match='advertise.*language'):
+@pytest.mark.parametrize('strict_registry', [True, False])
+def test_review_rejects_missing_or_malformed_language_inventory(tmp_path, monkeypatch, languages, strict_registry):
+    adapter, _, output = setup(tmp_path, monkeypatch, languages, strict_registry=strict_registry)
+    error = 'available, unambiguous local voice' if strict_registry else 'advertise.*language'
+    with pytest.raises(ValueError, match=error):
         adapter.review_audio_choices(args_for('Текст.'), max_bytes=2 * MIB, render=True)
+    if strict_registry:
+        assert adapter.registry.notices[0]['available'] is False
+    assert not list(output.iterdir())
 
 
 def test_dispatch_rechecks_removed_language_after_review(tmp_path, monkeypatch):

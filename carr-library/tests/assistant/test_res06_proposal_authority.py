@@ -144,7 +144,8 @@ def test_compatible_response_remains_review_only(endpoint, include_model):
     assert plan.scope == e.scope
     assert plan.steps[0].tool == 'audio.plan'
     assert e.service.validated == [plan.digest]
-    assert e.store.reads == 3
+    # Two pre-wire, one post-wire and two final review authority checks.
+    assert e.store.reads == 5
 
 
 def test_cancelled_before_profile_read(endpoint):
@@ -218,7 +219,7 @@ def test_stop_after_boundary_skips_next_review_work(endpoint, monkeypatch, bound
     with pytest.raises(InterruptedError, match='no assistant plan was approved'):
         e.request()
     assert_received(e)
-    assert e.store.reads == (1 if boundary == 'wire' else 2)
+    assert e.store.reads == (2 if boundary == 'wire' else 3)
     assert len(e.service.validated) == (1 if boundary == 'validation' else 0)
 
 
@@ -234,3 +235,26 @@ def test_changed_profile_after_response_never_reaches_validation(endpoint, monke
         e.request()
     assert_received(e)
     assert e.service.validated == []
+
+
+@pytest.mark.parametrize('checkpoint, wire_calls, reviews', [
+    (1, 0, 0), (2, 0, 0), (3, 1, 0), (4, 1, 1), (5, 1, 1),
+])
+def test_profile_drift_at_each_authority_checkpoint(endpoint, checkpoint, wire_calls, reviews):
+    """No proposal escapes if the saved model changes at any recheck."""
+    e = endpoint
+
+    def change():
+        if e.store.reads == checkpoint:
+            e.store.profile = replace(e.profile, model='changed-model')
+
+    e.store.on_read = change
+    with pytest.raises(PermissionError, match='profile changed'):
+        e.request()
+    assert e.store.reads == checkpoint
+    assert len(e.calls) == wire_calls
+    assert len(e.service.validated) == reviews
+    if wire_calls:
+        assert_received(e)
+    else:
+        assert not e.ledger.report('review')

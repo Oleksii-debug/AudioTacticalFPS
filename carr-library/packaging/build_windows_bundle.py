@@ -148,7 +148,7 @@ def reject_archive_aliases(archive, names, *, label):
                 raise ValueError(f"ambiguous {label} archive member")
 
 
-def wheel_metadata(path, *, raw=None, max_members=None):
+def wheel_metadata(path, *, raw=None, max_members=None, allowed_compression=None):
     name, version, _build, tags = parse_wheel_filename(path.name)
     if not tags.intersection(TAGS):
         raise ValueError(f"wheel does not target {TARGET}: {path.name}")
@@ -171,7 +171,16 @@ def wheel_metadata(path, *, raw=None, max_members=None):
                 or (info.create_system == 3 and stat.S_IFMT(info.external_attr >> 16)
                     not in (0, stat.S_IFREG))):
             raise ValueError("expected ordinary wheel metadata")
-        parsed = BytesParser().parsebytes(archive.read(info))
+        # ZipFile.read delegates to ZipExtFile.read(-1). Cap the read before
+        # parsing; audit callers also restrict codecs whose decompression API
+        # does not honor the requested output length in CPython 3.11.
+        if allowed_compression is not None and info.compress_type not in allowed_compression:
+            raise ValueError("unsupported wheel metadata compression for bounded audit")
+        with archive.open(info) as stream:
+            raw_metadata = stream.read(info.file_size + 1)
+        if len(raw_metadata) != info.file_size:
+            raise ValueError("wheel metadata length differs from its ZIP record")
+        parsed = BytesParser().parsebytes(raw_metadata)
     if parsed.defects or any(len(parsed.get_all(field, [])) > 1 for field in (
             "Name", "Version", "Metadata-Version", "Requires-Python", "License",
             "License-Expression")):
