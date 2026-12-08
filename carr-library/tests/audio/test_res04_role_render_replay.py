@@ -34,7 +34,7 @@ def rms(path):
     return math.sqrt(sum(v*v for v in samples) / len(samples))
 
 
-@pytest.mark.parametrize('rate', [8000, 48000])
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
 def test_role_gain_edit_bypass_remove_reopen_and_undo_real_scene(tmp_path, rate):
     ffmpeg = Path(os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg') or '/missing-ffmpeg')
     assert ffmpeg.is_file(), 'This qualification requires actual FFmpeg'
@@ -126,7 +126,7 @@ def test_role_gain_edit_bypass_remove_reopen_and_undo_real_scene(tmp_path, rate)
             for p in assets.iterdir()} == asset_hashes
 
 
-@pytest.mark.parametrize('rate', [8000, 48000])
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
 @pytest.mark.parametrize('format', ['wav', 'mp3'])
 def test_saved_scene_published_master_and_stems_play_exact_pcm(tmp_path, rate, format):
     """Controller render -> saved project -> cached render -> actual shared PCM player.
