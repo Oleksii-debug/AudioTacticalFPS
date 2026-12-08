@@ -1,0 +1,179 @@
+"""Actual NVDA/eSpeak on disposable VoiceWorkshop corpus review; diagnostic only.
+
+Reuses the signed owned source runtime, isolated profile, native corpus probe,
+audio capture, session observer and cleanup from the existing reader/research routes.
+No installed product, physical keyboard, microphone, candidate playback or hearing claim.
+"""
+from argparse import ArgumentParser
+from contextlib import ExitStack
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import traceback
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import native_nvda_research_smoke as research
+
+
+class SpeechObserver:
+    def __init__(self, support, path, pid, report):
+        self.support, self.path, self.pid, self.report = support, path, pid, report
+
+    def mark(self):
+        return len(self.support.read_events(self.path))
+
+    def require(self, marker, hwnd, name, phrases, pump):
+        evidence = {}
+        def same_focus(obj):
+            return (obj.get("process_id") == os.getpid()
+                    and obj.get("window_handle") == hwnd and obj.get("name") == name)
+        def norm(value):
+            return " ".join(value.casefold().split())
+        def ready():
+            rows = self.support.read_events(self.path)[marker:]
+            focused = [r for r in rows if r.get("kind") == "focus"
+                       and r.get("pid") == self.pid and same_focus(r)]
+            speech = [r for r in rows if r.get("kind") == "synth_speech"
+                      and r.get("pid") == self.pid and r.get("synth") == "espeak"
+                      and same_focus(r.get("focus", {}))]
+            if not focused or not speech:
+                return False
+            joined = norm(" ".join(r["text"] for r in speech))
+            if not all(norm(phrase) in joined for phrase in phrases):
+                return False
+            done = [r for r in rows if r.get("kind") == "synth_done"
+                    and r.get("pid") == self.pid and r.get("synth") == "espeak"
+                    and r["sequence"] > speech[-1]["sequence"]]
+            if not done:
+                return False
+            evidence.update(marker=marker, hwnd=hwnd, name=name, phrases=phrases,
+                            focus_sequences=[r["sequence"] for r in focused],
+                            speech_sequences=[r["sequence"] for r in speech],
+                            synth_done_sequence=done[0]["sequence"])
+            return True
+        if not pump(ready, 20):
+            raise AssertionError("No fresh owned NVDA/eSpeak completion for " + repr(phrases))
+        self.report["speech_checks"].append(evidence)
+        print("PASS actual NVDA speech: " + repr(phrases), flush=True)
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--receipt", type=Path, required=True)
+    parser.add_argument("--source-commit", required=True)
+    parser.add_argument("--language", choices=("en", "uk"), required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    output = args.output.resolve()
+    output.mkdir(parents=True, exist_ok=False)
+    report = dict(status="FAIL", source_commit=args.source_commit, language=args.language,
+                  physical_keyboard="NOT_RUN", manual_listening="NOT_RUN",
+                  tactile_braille="NOT_RUN", candidate_audio="NOT_RUN",
+                  native_file_picker="NOT_RUN", application_install="NOT_RUN",
+                  application_build="NOT_RUN", speech_checks=[], failures=[])
+    resources = ExitStack()
+    support = research.owned_source_support()
+    process = native = capture = sampler = events = endpoint = None
+    capture_started = False
+
+    def failed():
+        report["failures"].append(traceback.format_exc())
+
+    try:
+        receipt, runner_temp, executable = support.admit_owned_runtime(
+            args.receipt, args.source_commit)
+        endpoint = support.selected_render_endpoint(receipt)
+        report.update(support.application_identity("source", require_uninstalled=True))
+        private = Path(resources.enter_context(
+            TemporaryDirectory(prefix="resonance-nvda-corpus-", dir=runner_temp)))
+        resources.enter_context(support.isolated_product_locations(private))
+        native = support.native_functions()
+        support.require_no_nvda(native)
+        report["initial_product_modules"] = research.bind_owned_imports(support, "source")
+        report.update(runtime_receipt=receipt, selected_render_endpoint=endpoint,
+                      product_pid=os.getpid(), probe_sha256=sha256(Path(__file__).read_bytes()).hexdigest())
+        from probe_native_voice_corpus import test_native_corpus_review_provider_and_keys
+        process, events, identity = research.start_nvda(
+            executable.parent, output / "profile", output / "nvda.log", "espeak",
+            event_reader=support.read_events, output_device=endpoint["endpoint_id"],
+            ui_language=args.language)
+        report["nvda"] = identity
+        report["profile_sha256"] = sha256((output / "profile" / "nvda.ini").read_bytes()).hexdigest()
+        capture = support.create_render_capture(receipt, output / "corpus-nvda.wav")
+        capture.__enter__()
+        capture_started = True
+        support.record_capture_boundary(report, "start")
+        sampler = support.start_audio_sampler(process, endpoint["endpoint_id"], private, output, report)
+        fixture = private / "synthetic-corpus"
+        fixture.mkdir()
+        observer = SpeechObserver(support, events, process.pid, report)
+        test_native_corpus_review_provider_and_keys(fixture, args.language, speech_observer=observer)
+        support.require(len(report["speech_checks"]) == 3, "All three fresh native status utterances required.")
+        report["product_modules"] = support.module_origins(
+            "source", required_modules=("bootstrap", "carr_library.audio.voiceworkshop_review",
+                                        "carr_library.ui.voice_corpus_dialog"))
+        report["native_corpus_route"] = "PASS"
+    except BaseException:
+        failed()
+    finally:
+        if capture is not None:
+            try:
+                if capture_started:
+                    support.record_capture_boundary(report, "end")
+                    capture.__exit__(None, None, None)
+                report["loopback_render_audio"] = capture.evidence()
+                support.require(capture_started and capture.error is None
+                                and capture.packet_count >= 10 and capture.nonzero_packets >= 10
+                                and capture.path.is_file(), "No qualified non-silent loopback PCM.")
+            except BaseException:
+                failed()
+        if sampler is not None:
+            try:
+                sampler.collect()
+            except BaseException:
+                failed()
+        if process is not None:
+            try:
+                report["nvda_shutdown"] = {}
+                support.shutdown_owned_nvda(process, native, report["nvda_shutdown"])
+            except BaseException:
+                failed()
+            finally:
+                try:
+                    from carr_library.audio.capture_process import stop_owned_process
+                    stop_owned_process(process)
+                except BaseException:
+                    failed()
+        if events is not None:
+            try:
+                rows = support.read_events(events, complete=True)
+                support.require(rows and rows[-1].get("kind") == "observer_stopped"
+                                and all(row.get("pid") == process.pid for row in rows),
+                                "Incomplete or foreign NVDA transcript.")
+                support.require(rows[-1].get("configured_output_device") == endpoint["endpoint_id"],
+                                "The selected endpoint changed.")
+                support.validate_voice(rows[-1], args.language)
+                report.update(transcript_sha256=sha256(events.read_bytes()).hexdigest(),
+                              transcript_records=len(rows))
+                support.application_identity("source", require_uninstalled=True)
+            except BaseException:
+                failed()
+        try:
+            resources.close()
+        except BaseException:
+            failed()
+        if not report["failures"] and report.get("native_corpus_route") == "PASS":
+            report["status"] = "PASS"
+        (output / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+                                            encoding="utf-8")
+        print(json.dumps({"status": report["status"], "language": args.language,
+                          "speech_checks": len(report["speech_checks"]),
+                          "failures": report["failures"]}, ensure_ascii=False), flush=True)
+    return 0 if report["status"] == "PASS" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
