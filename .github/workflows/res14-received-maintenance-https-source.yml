@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 3d2252bd165a505acdb61560cc39ce76ee11c11f
+          ref: 40e28d59b8bafbf8db2d36b1a681dbb5b66599eb
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -39,9 +39,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res14-cli-results
-          test "$(git rev-parse HEAD)" = "3d2252bd165a505acdb61560cc39ce76ee11c11f"
+          test "$(git rev-parse HEAD)" = "40e28d59b8bafbf8db2d36b1a681dbb5b66599eb"
           git rev-parse HEAD | tee res14-cli-results/tested-commit.txt
-          test "$(git rev-parse HEAD^{tree})" = "1fb8989ee18f1ae004183624b53fabb9a15d8a0e"
+          test "$(git rev-parse HEAD^{tree})" = "cc13febfd1f92e6c5060ca0e0729f95d21ea8f7d"
           git rev-parse HEAD^{tree} | tee res14-cli-results/tested-tree.txt
           python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
           python - <<'PY'
@@ -231,7 +231,7 @@ jobs:
           import xml.etree.ElementTree as ET
           cases = list(ET.parse('res14-cli-results/transition.xml').getroot().iter('testcase'))
           counts = Counter(case.get('classname', '').split('.')[-1] for case in cases)
-          required = {'test_res14_received_snapshot_guards': 10, 'test_res14_snapshot_final_check': 11,
+          required = {'test_res14_received_snapshot_guards': 19, 'test_res14_snapshot_final_check': 11,
                       'test_res14_transition_root_separation': 10}
           existing = {'test_schema_transition_snapshot_mutex', 'test_schema_transition_admission_snapshot',
                       'test_schema_transition_health', 'test_managed_academic_migration',
@@ -246,14 +246,14 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "3d2252bd165a505acdb61560cc39ce76ee11c11f"
-          test "$(git rev-parse HEAD^{tree})" = "1fb8989ee18f1ae004183624b53fabb9a15d8a0e"
+          test "$(git rev-parse HEAD)" = "40e28d59b8bafbf8db2d36b1a681dbb5b66599eb"
+          test "$(git rev-parse HEAD^{tree})" = "cc13febfd1f92e6c5060ca0e0729f95d21ea8f7d"
           git diff --exit-code HEAD --
           python -c "import importlib.metadata as m; assert not any(d.metadata.get('Name','').lower() == 'universal-research-library' for d in m.distributions())"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res14-received-maintenance-https-${{ matrix.os }}-3d2252bd165a505acdb61560cc39ce76ee11c11f
+          name: res14-received-maintenance-https-${{ matrix.os }}-40e28d59b8bafbf8db2d36b1a681dbb5b66599eb
           path: carr-library/res14-cli-results/
           if-no-files-found: error
           retention-days: 7
