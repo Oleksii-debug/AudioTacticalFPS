@@ -3,6 +3,29 @@ from .menu_localization import _ACTION_UK, UI_LANGUAGES
 from .builtin_keyboard_commands import plain_caption
 
 _TEXT_UK = {
+    "Command ID must be a stable lowercase command identifier.": "Ідентифікатор команди має бути сталим і містити малі латинські літери.",
+    "Context must be a stable lowercase command identifier.": "Ідентифікатор контексту має бути сталим і містити малі латинські літери.",
+    "A command needs a nonempty single-line label.": "Команда потребує непорожньої однорядкової назви.",
+    "Register a CommandSpec.": "Зареєструйте опис команди CommandSpec.",
+    "The command registry is full.": "Реєстр команд заповнено.",
+    "Shortcut bindings must be a bounded command-to-shortcut object.": "Прив’язки клавіш мають бути об’єктом відповідності команд і скорочень обмеженого розміру.",
+    "Keyboard settings and their folders must not be symbolic links.": "Налаштування клавіатури та їхні папки не можуть бути символічними посиланнями.",
+    "The keyboard settings folder is invalid.": "Папка налаштувань клавіатури некоректна.",
+    "The keyboard settings path must be a regular file.": "Шлях налаштувань клавіатури має вказувати на звичайний файл.",
+    "The keyboard settings file must not have hard links.": "Файл налаштувань клавіатури не може мати жорстких посилань.",
+    "The keyboard settings file is invalid or exceeds 64 KiB.": "Файл налаштувань клавіатури некоректний або перевищує 64 КіБ.",
+    "Keyboard settings changed while opening them. Try again.": "Налаштування клавіатури змінилися під час відкриття. Спробуйте ще раз.",
+    "Keyboard settings changed while reading them. Try again.": "Налаштування клавіатури змінилися під час читання. Спробуйте ще раз.",
+    "The keyboard settings file exceeds 64 KiB.": "Файл налаштувань клавіатури перевищує 64 КіБ.",
+    "The keyboard settings must contain at most 512 command bindings.": "Налаштування клавіатури можуть містити не більше 512 прив’язок команд.",
+    "Keyboard settings validation requires immutable bytes.": "Для перевірки налаштувань клавіатури потрібна незмінна послідовність байтів.",
+    "The keyboard settings exceed 64 KiB.": "Налаштування клавіатури перевищують 64 КіБ.",
+    "Keyboard settings changed in another window. Reload them before saving your changes.": "Налаштування клавіатури змінено в іншому вікні. Завантажте їх повторно перед збереженням змін.",
+    "Keyboard settings changed before saving. Reload them before saving your changes.": "Налаштування клавіатури змінилися перед збереженням. Завантажте їх повторно перед збереженням змін.",
+    "Keyboard settings are being saved by another window. Try again.": "Налаштування клавіатури зберігаються в іншому вікні. Спробуйте ще раз.",
+    "A main-window menu command must use the main context.": "Команда меню головного вікна має використовувати контекст main.",
+    "The command is already registered with different metadata.": "Команду вже зареєстровано з іншими метаданими.",
+    "The command is not attached to the current menu bar.": "Команду не приєднано до поточного рядка меню.",
     "A shortcut must be text of at most 64 characters.": "Скорочення має бути текстом завдовжки не більше 64 символів.",
     "A shortcut cannot contain control characters.": "Скорочення не може містити керівних символів.",
     "Use a shortcut such as Ctrl+Shift+K, or leave it empty.": "Введіть скорочення, наприклад Ctrl+Shift+K, або залиште поле порожнім.",
@@ -79,8 +102,26 @@ def interface_language(manager):
     return language if language in UI_LANGUAGES else 'en'
 
 
+# Translate only application-owned diagnostic prefixes, keeping their data intact.
+_DIAGNOSTIC_PREFIX_UK = {
+    "Keyboard settings could not be read: ": "Не вдалося прочитати налаштування клавіатури: ",
+    "Keyboard settings could not be saved: ": "Не вдалося зберегти налаштування клавіатури: ",
+    "This keyboard combination is unavailable: ": "Ця комбінація клавіш недоступна: ",
+    "Unknown command: ": "Невідома команда: ",
+    "Command ID is already registered: ": "Ідентифікатор команди вже зареєстровано: ",
+    "Duplicate native command: ": "Повторювана системна команда: ",
+}
+
+
 def dialog_text(language, message):
-    return _TEXT_UK.get(message, message) if language == 'uk' else message
+    if language != 'uk':
+        return message
+    if message in _TEXT_UK:
+        return _TEXT_UK[message]
+    for prefix, translated in _DIAGNOSTIC_PREFIX_UK.items():
+        if message.startswith(prefix) and len(message) > len(prefix):
+            return translated + message[len(prefix):]
+    return message
 
 
 def command_label(language, command):
@@ -110,5 +151,5 @@ def localize_load_notice(language, notice):
     if language == 'uk':
         for prefix, translated in _NOTICE_UK.items():
             if notice.startswith(prefix):
-                return translated + notice[len(prefix):]
+                return translated + dialog_text(language, notice[len(prefix):])
     return notice
