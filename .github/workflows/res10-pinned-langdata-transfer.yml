@@ -1,0 +1,43 @@
+name: RES-10 pinned upstream langdata transfer (diagnostic only)
+on:
+  push:
+    branches: [res10/ci-pinned-langdata-5729ac9]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      LANGDATA_REF: 07930fd9f246622c26eb5de794d9212ceac432d3
+    steps:
+      - name: Fetch and verify exact upstream blobs (same pins as #1944)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/langdata-src" langdata-receipt
+          git -C "$RUNNER_TEMP/langdata-src" init -q
+          git -C "$RUNNER_TEMP/langdata-src" remote add origin https://github.com/tesseract-ocr/langdata_lstm.git
+          git -C "$RUNNER_TEMP/langdata-src" -c protocol.version=2 fetch --depth=1 --filter=blob:none origin "$LANGDATA_REF"
+          test "$(git -C "$RUNNER_TEMP/langdata-src" rev-parse FETCH_HEAD)" = "$LANGDATA_REF"
+          printf '%s\n' "$LANGDATA_REF" > langdata-receipt/upstream-commit.txt
+          printf '%s\n' "$GITHUB_SHA" > langdata-receipt/qualification-source.txt
+          while read -r expected item; do
+            test "$(git -C "$RUNNER_TEMP/langdata-src" rev-parse "$LANGDATA_REF:$item")" = "$expected"
+            git -C "$RUNNER_TEMP/langdata-src" show "$LANGDATA_REF:$item" > "langdata-receipt/$item"
+            test "$(git hash-object "langdata-receipt/$item")" = "$expected"
+            printf '%s  %s\n' "$expected" "$item" >> langdata-receipt/git-blobs.txt
+          done <<'PINS'
+          37fe03ba6f9f3f0c3975276491abd20a603630c3 Latin.unicharset
+          dfd85bd076f801b9ccfd47a251535c2450f18db2 Cyrillic.unicharset
+          776fd932d8526c5abebea5dc6116442f97da695e radical-stroke.txt
+          d645695673349e3947e8e5ae42332d0ac3164cd7 LICENSE
+          PINS
+          (cd langdata-receipt && sha256sum Latin.unicharset Cyrillic.unicharset radical-stroke.txt LICENSE > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-pinned-langdata-07930fd
+          path: langdata-receipt/
+          if-no-files-found: error
+          retention-days: 7
