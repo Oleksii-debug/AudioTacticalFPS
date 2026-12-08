@@ -89,6 +89,7 @@ _UK = {
     "Playback stop was not confirmed.": "Зупинку відтворення не підтверджено.",
     "Save reviewed copy (Ctrl+S)": "Зберегти перевірену копію (Ctrl+S)",
     "Save reviewed copy as (Ctrl+Shift+S)": "Зберегти перевірену копію як (Ctrl+Shift+S)",
+    "Choose a new path for the reviewed copy.": "Виберіть новий шлях для перевіреної копії.",
     "The reviewed copy changed on disk. Save to a new file.": "Перевірена копія змінилася на диску. Збережіть її в новий файл.",
     "Keep the candidate manifest unchanged. Choose a different file.": "Залиште початковий список зразків без змін. Виберіть інший файл.",
     "Enter the verbatim words before approving the transcript.": "Введіть дослівний текст перед затвердженням транскрипту.",
@@ -448,8 +449,11 @@ def show_voice_corpus_review(studio, review):
             try:
                 if chooser.ShowModal() != wx.ID_OK:
                     return False
+                target = Path(chooser.GetPath())
+                if as_new and review.output is not None and target.resolve() == review.output:
+                    raise ValueError('Choose a new path for the reviewed copy.')
                 apply_current()
-                review.save(chooser.GetPath())
+                review.save(target)
             finally:
                 chooser.Destroy()
         else:
@@ -483,8 +487,7 @@ def show_voice_corpus_review(studio, review):
     for actions in (
         (('Previous candidate', lambda: move(-1)), ('Next candidate', lambda: move(1)),
          ('Find next pending', next_pending)),
-        (('Listen to candidate', listen), ('Stop playback', stop_from_user), ('Save reviewed copy (Ctrl+S)', save),
-        ),
+        (('Listen to candidate', listen), ('Stop playback', stop_from_user), ('Save reviewed copy (Ctrl+S)', save)),
         (('Save reviewed copy as (Ctrl+Shift+S)', lambda: save(as_new=True)), ('Close', close)),
     ):
         row = wx.BoxSizer(wx.HORIZONTAL)
