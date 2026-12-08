@@ -401,25 +401,45 @@ class _ProfileSpeechEngine:
         return replace(voice, id=self.id + ':' + voice.id.split(':', 1)[1], engine=self.id,
                        name=profile.name + ' — ' + voice.name)
 
+    def _current_registration(self, manifest_sha256, cancelled):
+        # The underlying operation may take time (including model hashing).
+        # Recheck the small registration after it returns, without hashing
+        # the same assets again. In particular these voices can be carriers
+        # for a named OpenVoice profile.
+        _cancel(cancelled)
+        try:
+            profile = self.store.snapshot().profile(self.profile_id)
+        except ValueError as exc:
+            raise ModelManifestError('The local speech profile changed during its voice review.') from exc
+        if (not profile.enabled or profile.engine != self.engine
+                or profile.manifest_sha256 != manifest_sha256):
+            raise ModelManifestError('The local speech profile changed during its voice review.')
+        return profile
+
     def voices(self, *, cancelled=lambda: False):
         adapter = self._admit(cancelled)
-        profile = self.store.snapshot().profile(self.profile_id)
-        return tuple(self._describe(row, profile) for row in adapter.voices(cancelled=cancelled))
+        manifest_sha256 = adapter.manifest.manifest_sha256
+        rows = adapter.voices(cancelled=cancelled)
+        profile = self._current_registration(manifest_sha256, cancelled)
+        return tuple(self._describe(row, profile) for row in rows)
 
     def review_voice(self, voice, *, cancelled=lambda: False):
         if self.engine != 'piper':
             return None
         adapter = self._admit(cancelled)
+        manifest_sha256 = adapter.manifest.manifest_sha256
         reviewed, identity = adapter.review_voice(self._original_voice(voice), cancelled=cancelled)
-        profile = self.store.snapshot().profile(self.profile_id)
-        if not profile.enabled or profile.manifest_sha256 != identity['manifest_sha256']:
+        if identity['manifest_sha256'] != manifest_sha256:
             raise ModelManifestError('The local speech profile changed during its voice review.')
+        profile = self._current_registration(manifest_sha256, cancelled)
         return self._describe(reviewed, profile), {**identity, 'local_profile_id': self.profile_id}
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         adapter = self._admit(cancelled)
-        return {**adapter.cache_identity(self._original_voice(voice), cancelled=cancelled),
-                'local_profile_id': self.profile_id}
+        manifest_sha256 = adapter.manifest.manifest_sha256
+        identity = adapter.cache_identity(self._original_voice(voice), cancelled=cancelled)
+        self._current_registration(manifest_sha256, cancelled)
+        return {**identity, 'local_profile_id': self.profile_id}
 
     def synthesize(self, text, output, *, voice, cancelled=lambda: False, **settings):
         adapter = self._admit(cancelled)
