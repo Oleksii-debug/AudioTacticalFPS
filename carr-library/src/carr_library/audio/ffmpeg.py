@@ -595,7 +595,7 @@ def concatenate(inputs, output, *, cancelled=lambda: False, on_status=lambda mes
         path = Path(raw)
         identity = file_identity(regular_file(path))
         check_cancelled(cancelled)
-        info = wav_info(path)
+        info = wav_info(path, expected_identity=identity)
         check_cancelled(cancelled)
         if entries:
             if (info.rate, info.channels) != (rate, channels):
