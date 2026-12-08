@@ -1,4 +1,4 @@
-name: RES-05 actual two-window ACE-Step Turbo outpainting
+name: RES-05 actual bounded multi-window ACE-Step Turbo outpainting
 on:
   pull_request:
     branches: ['resonance/cloud-handoff']
@@ -6,6 +6,7 @@ on:
       - '.github/workflows/res05-acestep-turbo-outpaint.yml'
       - 'carr-library/scripts/acestep_turbo_outpaint_qualification.py'
       - 'carr-library/scripts/test_acestep_checkpoint_staging.py'
+      - 'carr-library/scripts/test_acestep_outpaint_plan.py'
   workflow_dispatch:
 
 permissions:
@@ -13,7 +14,7 @@ permissions:
 
 jobs:
   actual-outpaint-turbo-cpu:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'res05/ace-outpaint-opt-in-20261208' || github.head_ref == 'res05/outpaint-reconcile-f9bb99e'))
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'res05/ace-outpaint-opt-in-20261208' || github.head_ref == 'res05/outpaint-reconcile-f9bb99e' || github.head_ref == 'res05/outpaint-six-window-20261208'))
     runs-on: ubuntu-24.04
     timeout-minutes: 85
     env:
@@ -35,6 +36,7 @@ jobs:
           mkdir -p res05-ace-outpaint-results
           python -B -c 'import ast; from pathlib import Path; ast.parse(Path("carr-library/scripts/acestep_turbo_outpaint_qualification.py").read_text())'
           python -B carr-library/scripts/test_acestep_checkpoint_staging.py 2>&1 | tee res05-ace-outpaint-results/staging-tests.log
+          python -B carr-library/scripts/test_acestep_outpaint_plan.py 2>&1 | tee res05-ace-outpaint-results/window-plan-tests.log
       - name: Acquire pinned CPU framework and candidate inference dependencies
         run: |
           set -euo pipefail
@@ -68,12 +70,15 @@ jobs:
           set -euo pipefail
           PY="$RUNNER_TEMP/ace-runtime/bin/python"
           "$PY" -B carr-library/scripts/acestep_turbo_inference_qualification.py prepare --source-root "$PWD/carr-library" --root "$RUNNER_TEMP/ace-runtime" --results "$PWD/res05-ace-outpaint-results" --work "$RUNNER_TEMP/ace-outpaint-work" --tested-sha "$RES05_TESTED_SHA" 2>&1 | tee res05-ace-outpaint-results/preparation.log
-      - name: Generate, reject invalid resume requests and resume two actual ACE-Step windows offline
+      - name: Generate, reject invalid resume requests and resume actual ACE-Step windows offline
+        env:
+          RES05_WINDOW_COUNT: ${{ github.head_ref == 'res05/outpaint-six-window-20261208' && '6' || '2' }}
+          RES05_STOP_AFTER: ${{ github.head_ref == 'res05/outpaint-six-window-20261208' && '3' || '1' }}
         run: |
           set -euo pipefail
           parent_ns="$(readlink /proc/self/ns/net)"
           PY="$RUNNER_TEMP/ace-runtime/bin/python"
-          sudo unshare --net -- runuser -u "$(id -un)" -- env PATH="$PATH" HOME="$HOME" PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TORCH_FORCE_WEIGHTS_ONLY_LOAD=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 "$PY" -B carr-library/scripts/acestep_turbo_outpaint_qualification.py --source-root "$PWD/carr-library" --root "$RUNNER_TEMP/ace-runtime" --results "$PWD/res05-ace-outpaint-results" --work "$RUNNER_TEMP/ace-outpaint-work" --parent-netns "$parent_ns" --tested-sha "$RES05_TESTED_SHA" 2>&1 | tee res05-ace-outpaint-results/render.log
+          sudo unshare --net -- runuser -u "$(id -un)" -- env PATH="$PATH" HOME="$HOME" PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TORCH_FORCE_WEIGHTS_ONLY_LOAD=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 "$PY" -B carr-library/scripts/acestep_turbo_outpaint_qualification.py --source-root "$PWD/carr-library" --root "$RUNNER_TEMP/ace-runtime" --results "$PWD/res05-ace-outpaint-results" --work "$RUNNER_TEMP/ace-outpaint-work" --parent-netns "$parent_ns" --tested-sha "$RES05_TESTED_SHA" --windows "$RES05_WINDOW_COUNT" --stop-after "$RES05_STOP_AFTER" 2>&1 | tee res05-ace-outpaint-results/render.log
       - name: Preserve only text evidence (no model, audio or production manifest)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
