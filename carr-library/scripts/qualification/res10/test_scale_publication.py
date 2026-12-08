@@ -21,8 +21,8 @@ from scripts.qualification.res10.test_process_death_corpus import (
 
 BATCH_SIZE = 128
 PER_FORMAT = int(os.environ.get('RES10_PUBLICATION_PER_FORMAT', '1248'))
-if PER_FORMAT not in (12, 1248):
-    raise ValueError('Choose the 12-per-format smoke or the 1248-per-format qualification.')
+if PER_FORMAT not in (12, 256, 1248):
+    raise ValueError('Choose the 12-per-format smoke, 256-per-format boundary, or 1248-per-format qualification.')
 
 
 def partition(root, originals):
@@ -138,16 +138,23 @@ def test_five_thousand_publication(tmp_path):
             _receipt(report, 'progress.json')
             app = LibraryApp(app.root)
         assert counts['complete'] == len(expected[i])
-        # Keep the production 500-edition safety limit intact and prove it
-        # explicitly on the full profile. Then verify every source by stable ID.
-        marker = next(iter(expected[i].values()))[1]
-        if len(expected[i]) > 500:
-            with pytest.raises(ValueError, match='Narrow the search to at most 500 editions'):
-                app.search(scope, marker, collection=collections[0])
-            workspace['unbounded_search_guard'] = 'PASS'
-        else:
-            hit, = app.search(scope, marker, collection=collections[0])
-            assert hit.quote == marker
+        # Search beyond the old 500-edition cutoff (#2374, #2455).
+        # The lexically last published edition cannot be in a truncated
+        # first-500 selection. Compare to the independently bound row.
+        target = max((row for row in rows if row['state'] == 'complete'),
+                     key=lambda row: row['edition_id'])
+        marker = expected[i][target['manifest']['sha256']][1]
+        wanted = (target['edition_id'], target['result']['id'], marker)
+        for collection in collections:
+            hit, = app.search(scope, marker, collection=collection)
+            assert (hit.edition_id, hit.revision, hit.quote) == wanted
+        hit, = app.search(scope, marker)
+        assert (hit.edition_id, hit.revision, hit.quote) == wanted
+        assert app.search(other, marker) == ()
+        workspace.update(whole_collection_search='PASS', whole_workspace_search='PASS',
+                         foreign_workspace_search='PASS',
+                         whole_collection_search_editions=len(expected[i]),
+                         whole_collection_search_collections=len(collections))
         ids = verify_scope(app, scope, collections, {'rows': rows}, expected[i], edition_scoped=True)
         identities.append(ids)
         if i == 0:
