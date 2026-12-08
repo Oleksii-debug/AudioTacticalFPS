@@ -351,3 +351,77 @@ def test_text_model_retains_valid_highest_and_multiple_ids(ids):
 def test_text_model_map_only_fixture_stays_compatible():
     config = {'phoneme_type': 'text', 'phoneme_id_map': {'\u0301': [45]}}
     assert worker.prepare_ukrainian_stress('за́мок', config, _no_text_phonemizer) == 'за́мок'
+
+
+def _structural_config(kind):
+    symbols = '_^$' + ('замок\u0301' if kind == 'text' else 'zamokˈ')
+    return {'phoneme_type': kind, 'num_symbols': 32,
+            'phoneme_id_map': {ch: [i] for i, ch in enumerate(symbols)}}
+
+
+def _structural_no_phonemizer(*args):
+    pytest.fail('Invalid model reached the phonemizer')
+
+
+@pytest.mark.parametrize('control', list('_^$'))
+@pytest.mark.parametrize('route', ['worker', 'inventory', 'python-module', 'standalone'])
+def test_declared_text_model_requires_every_structural_control(control, route):
+    config = _structural_config('text')
+    del config['phoneme_id_map'][control]
+    with pytest.raises(ValueError, match='sequence control IDs'):
+        if route == 'worker':
+            worker.prepare_ukrainian_stress('за́мок', config, _structural_no_phonemizer)
+        elif route == 'inventory':
+            worker.prepare_ukrainian_text_inventory('замок', config)
+        else:
+            worker.prepare_ukrainian_piper_request('за́мок', config, cli=route)
+
+
+@pytest.mark.parametrize('control', list('_^$'))
+@pytest.mark.parametrize('route', ['worker', 'parent'])
+def test_declared_espeak_model_requires_every_structural_control(control, route):
+    config = _structural_config('espeak')
+    del config['phoneme_id_map'][control]
+    with pytest.raises(ValueError, match='sequence control IDs'):
+        if route == 'worker':
+            worker.prepare_ukrainian_stress('за́мок', config, _structural_no_phonemizer)
+        else:
+            worker.prepare_ukrainian_piper_request('за́мок', config, cli='python-module')
+
+
+@pytest.mark.parametrize('control_ids', [[], None, [True], [-1], [32], ['1']])
+def test_espeak_parent_rejects_malformed_declared_controls(control_ids):
+    config = _structural_config('espeak')
+    config['phoneme_id_map']['^'] = control_ids
+    with pytest.raises(ValueError, match='sequence control IDs'):
+        worker.prepare_ukrainian_piper_request('за́мок', config, cli='python-module')
+
+
+@pytest.mark.parametrize('route', ['worker', 'parent'])
+def test_declared_espeak_model_requires_inventory(route):
+    config = _structural_config('espeak')
+    del config['phoneme_id_map']
+    with pytest.raises(ValueError, match='invalid phoneme inventory'):
+        if route == 'worker':
+            worker.prepare_ukrainian_stress('за́мок', config, _structural_no_phonemizer)
+        else:
+            worker.prepare_ukrainian_piper_request('за́мок', config, cli='python-module')
+
+
+@pytest.mark.parametrize('kind', ['text', 'espeak'])
+def test_structural_model_valid_and_legacy_helper_remain_supported(kind):
+    config = _structural_config(kind)
+    expected = 'за́мок' if kind == 'text' else '[[zˈamok]]'
+    for legacy in (False, True):
+        if legacy:
+            del config['num_symbols']
+            for control in '_^$':
+                del config['phoneme_id_map'][control]
+        assert worker.prepare_ukrainian_piper_request('за́мок', config, cli='python-module') == 'за́мок'
+        assert worker.prepare_ukrainian_stress('за́мок', config, lambda *_: [list('zamok')]) == expected
+
+
+def test_espeak_parent_does_not_change_unmarked_text():
+    config = _structural_config('espeak')
+    del config['phoneme_id_map']['^']
+    assert worker.prepare_ukrainian_piper_request('Україна, 42.', config, cli='python-module') == 'Україна, 42.'
