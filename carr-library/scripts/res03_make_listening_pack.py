@@ -7,6 +7,7 @@ import argparse
 import csv
 from contextlib import contextmanager
 import hashlib
+from fractions import Fraction
 import io
 import json
 from pathlib import Path
@@ -74,6 +75,28 @@ def verified_archive(source, expected_sha):
             yield z, archive_sha
 
 
+def subtitle_clock(ms):
+    hours, ms = divmod(ms, 3600000)
+    minutes, ms = divmod(ms, 60000)
+    seconds, ms = divmod(ms, 1000)
+    return f'{hours:02}:{minutes:02}:{seconds:02},{ms:03}'
+
+
+def expected_subtitles(rows, rate):
+    # Independent verifier of the measured frame-to-SRT display contract.
+    # Fraction retains exact ties-to-even without floating-point drift.
+    result = []
+    for row in rows:
+        start, end = (Fraction(row[key] * 1000, rate)
+                      for key in ('start_frame', 'end_frame'))
+        a, b = round(start), round(end)
+        if a == b:
+            a, b = start.numerator // start.denominator, -(-end.numerator // end.denominator)
+        payload = ' '.join((row['role'] + ': ' + row['text']).splitlines())
+        result.extend([str(row['index']), f'{subtitle_clock(a)} --> {subtitle_clock(b)}', payload, ''])
+    return '\n'.join(result).encode('utf-8')
+
+
 def build(source, destination, expected_sha, expected_commit):
     source, destination = Path(source), Path(destination)
     outputs = {}
@@ -98,19 +121,36 @@ def build(source, destination, expected_sha, expected_commit):
             require(sha(data) == report['delivery_sha256'][name], 'delivery digest: ' + name)
             return data
         receipt = unique_json(read('complete.json'))
+        records = receipt['files']
+        require(type(records) is list and all(type(item) is dict and type(item.get('name')) is str
+                for item in records), 'publication file inventory')
+        by_name = {item['name']: item for item in records}
+        require(len(by_name) == len(records), 'duplicate publication file')
+
+        def published(name):
+            data = read(name)
+            item = by_name.get(name, {})
+            require(item.get('sha256') == sha(data) and type(item.get('size')) is int
+                    and item['size'] == len(data), 'publication file identity: ' + name)
+            return data
         require(receipt['status'] == 'complete', 'publication status')
-        timeline = unique_json(read('timeline.json'))
+        timeline = unique_json(published('timeline.json'))
+        require(receipt['source_sha256'] == timeline['source_sha256'] == sha(read('reading-copy.txt')),
+                'reading source identity')
+        require(receipt['chapters'] == timeline['chapters'], 'publication chapter identity')
+        require(type(receipt['stem_names']) is list and len(receipt['stem_names']) == len(receipt['stem_labels'])
+                and set(receipt['stem_names']) == set(receipt['stem_labels']), 'publication stem inventory')
         rate, frames = receipt['sample_rate'], receipt['frames']
         require(rate == timeline['sample_rate'] == report['sample_rate'] == 24000
                 and frames == report['frames'], 'report geometry')
-        master = read_pcm(read('master.wav'), rate, frames)
+        master = read_pcm(published('master.wav'), rate, frames)
         roles = {}
         stem_hashes = {}
         for name, label in receipt['stem_labels'].items():
             if label.endswith(' (pre-master)'):
                 role = label.removesuffix(' (pre-master)')
                 require(role not in roles, 'duplicate stem label')
-                roles[role] = read_pcm(read(name), rate, frames)
+                roles[role] = read_pcm(published(name), rate, frames)
                 stem_hashes[role] = report['delivery_sha256'][name]
         chapters = timeline['chapters']
         scenes = {s['scene_id']: s for s in timeline['scenes']}
@@ -163,6 +203,7 @@ def build(source, destination, expected_sha, expected_commit):
                              profile=profile, text=line['text'], event_id=event_id,
                              start_frame=start, end_frame=stop, master=mixed, isolated=isolated))
         require(seen == set(events) and len(rows) == report['lines'], 'line coverage')
+        require(published('subtitles.srt') == expected_subtitles(rows, rate), 'subtitle text/timing identity')
         outputs['reaction.wav'] = excerpt(roles['Clip track: sfx'], *reaction[0], rate)
         index_lines = ['Слухове приймання — NOT_RUN. Не є оцінкою якості.',
                        'master: фрагмент фінального міксу; isolated: доріжка ролі до майстер-обробки.',

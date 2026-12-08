@@ -320,6 +320,7 @@ def show_voice_corpus_review(studio, review):
     observer = studio.operation_progress
     player = request = unregister = None
     index, alive = 0, True
+    command_active, closing = False, False
     active_playback = None
     baseline = None
 
@@ -497,6 +498,7 @@ def show_voice_corpus_review(studio, review):
         return True
 
     def close():
+        nonlocal closing
         if review.dirty or form() != baseline:
             chooser = wx.MessageDialog(dialog, t('Save the reviewed copy before closing?'),
                                        t('Unsaved corpus review'), wx.YES_NO | wx.CANCEL | wx.ICON_QUESTION)
@@ -508,14 +510,27 @@ def show_voice_corpus_review(studio, review):
             if result != wx.ID_NO and (result != wx.ID_YES or not save()):
                 return
         stop()
-        dialog.EndModal(wx.ID_CLOSE)
+        closing = True
+        try:
+            dialog.EndModal(wx.ID_CLOSE)
+        except BaseException:
+            closing = False
+            raise
 
     def invoke(action):
         def clicked(_event):
+            nonlocal command_active
+            # A native child modal can dispatch posted commands to the parent.
+            # Never let a nested or stale command settle a different user intent.
+            if not alive or closing or command_active:
+                return
+            command_active = True
             try:
                 action()
             except (OSError, RuntimeError, ValueError) as exc:
                 report(t('Voice corpus operation not completed: {error}', error=t(str(exc))))
+            finally:
+                command_active = False
         return clicked
 
     for actions in (

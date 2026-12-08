@@ -158,3 +158,39 @@ def test_espeak_reject_malformed_acute_alias(word, route):
 def test_standalone_espeak_refuses_alias_instead_of_silent_fallback():
     with pytest.raises(ValueError, match='reviewed Python-module'):
         worker.prepare_ukrainian_piper_request('за\u0341мок', {}, cli='standalone')
+
+
+@pytest.mark.parametrize('missing', ['ˈ', 'z', 'a', 'm', 'o', 'k'])
+def test_espeak_generated_ipa_requires_every_model_phone(missing):
+    inventory = {phone: [i + 3] for i, phone in enumerate('zamokˈ') if phone != missing}
+    with pytest.raises(ValueError, match='cannot represent'):
+        worker.prepare_ukrainian_stress('за́мок',
+            {'phoneme_type': 'espeak', 'phoneme_id_map': inventory},
+            lambda *_: [list('zamok')])
+
+
+@pytest.mark.parametrize('invalid', [[], None, [True], [-1], ['9'], 9])
+def test_espeak_rejects_invalid_generated_stress_ids(invalid):
+    inventory = {phone: [i + 3] for i, phone in enumerate('zamokˈ')}
+    inventory['ˈ'] = invalid
+    with pytest.raises(ValueError, match='cannot represent'):
+        worker.prepare_ukrainian_stress('замо́к',
+            {'phoneme_type': 'espeak', 'phoneme_id_map': inventory},
+            lambda *_: [list('zamok')])
+
+
+@pytest.mark.parametrize('inventory', [None, [], 'invalid'])
+def test_espeak_rejects_invalid_inventory(inventory):
+    with pytest.raises(ValueError, match='invalid phoneme inventory'):
+        worker.prepare_ukrainian_stress('за́мок',
+            {'phoneme_type': 'espeak', 'phoneme_id_map': inventory},
+            lambda *_: pytest.fail('Invalid inventory reached the phonemizer'))
+
+
+def test_espeak_complete_inventory_preserves_generated_stress_and_other_text():
+    inventory = {phone: [i + 3] for i, phone in enumerate('zamokˈ')}
+    config = {'phoneme_type': 'espeak', 'phoneme_id_map': inventory}
+    text = 'Café, за́мок замо́к. [[raw]]'
+    assert worker.prepare_ukrainian_stress(text, config, lambda *_: [list('zˈamok')]) == (
+        'Café, [[zˈamok]] [[zamˈok]]. [[raw]]')
+    assert worker.prepare_ukrainian_stress('Unmarked', config, lambda *_: pytest.fail('Unmarked')) == 'Unmarked'
