@@ -113,7 +113,6 @@ def test_text_inventory_preserves_valid_stress_and_plain_words(source, expected,
     assert actual == expected
 
 
-
 @pytest.mark.parametrize('source,expected', [
     ('за\u0341мок', 'за́мок'), ('замо\u0341к', 'замо́к'),
     ('і\u0308\u0341жа', 'ї́жа'), ('п’Я\u0341ть', 'п’Я́ть'),
