@@ -580,3 +580,80 @@ def test_registered_carrier_rechecks_authority_after_delegate(tmp_path, monkeypa
         with pytest.raises(ModelManifestError, match='changed'):
             invoke()
     assert calls == [operation]
+
+
+@pytest.mark.parametrize('operation', ['voices', 'cache', 'limit', 'publish'])
+@pytest.mark.parametrize('change', ['unchanged', 'revision', 'removed', 'stop'])
+def test_managed_voice_rechecks_installed_carrier_after_initial_admission(
+        tmp_path, monkeypatch, operation, change):
+    store, original, saved = prepared(tmp_path)
+    engine, base, registry, voice = bound(store, saved)
+    managed = registry.engines['managed-profile']
+    native_identity = base.cache_identity
+    calls = []
+    stopped = [False]
+    output = tmp_path / 'managed-carrier.wav'
+    before = original.read_bytes()
+
+    def change_after_identity(*args, **kwargs):
+        result = native_identity(*args, **kwargs)
+        calls.append(True)
+        if len(calls) == 1:
+            if change == 'revision':
+                engine.revision = 'fixture-v2'
+            elif change == 'removed':
+                del base.engines['fixture']
+            elif change == 'stop':
+                stopped[0] = True
+        return result
+
+    monkeypatch.setattr(base, 'cache_identity', change_after_identity)
+
+    def invoke():
+        cancelled = lambda: stopped[0]
+        if operation == 'voices':
+            return managed.voices(cancelled=cancelled)
+        if operation == 'cache':
+            return managed.cache_identity(voice, cancelled=cancelled)
+        if operation == 'limit':
+            return managed.segment_limit(voice, cancelled=cancelled)
+        return managed.synthesize('Reviewed carrier.', output, voice=voice,
+                                  language='en', cancelled=cancelled)
+
+    if change == 'stop':
+        with pytest.raises(InterruptedError):
+            invoke()
+    elif change == 'unchanged':
+        result = invoke()
+        if operation == 'voices':
+            assert tuple(row.id for row in result) == (voice,)
+        elif operation == 'cache':
+            assert result['installed_voice']['revision'] == 'fixture-v1'
+        elif operation == 'limit':
+            assert result is None
+        else:
+            assert output.read_bytes() == before
+        assert len(calls) == 2
+    elif operation == 'voices':
+        assert invoke() == ()
+    else:
+        with pytest.raises(EngineUnavailable):
+            invoke()
+    assert calls and original.read_bytes() == before
+    if operation != 'publish' or change != 'unchanged':
+        assert not output.exists()
+
+
+def test_managed_voice_segment_limit_refuses_carrier_changed_by_delegate(tmp_path, monkeypatch):
+    store, original, saved = prepared(tmp_path)
+    engine, base, registry, voice = bound(store, saved)
+    before = original.read_bytes()
+
+    def change_during_limit(*args, **kwargs):
+        engine.revision = 'fixture-v2'
+        return 400
+
+    monkeypatch.setattr(base, 'segment_limit', change_during_limit)
+    with pytest.raises(EngineUnavailable, match='changed during use'):
+        registry.segment_limit(voice)
+    assert original.read_bytes() == before
