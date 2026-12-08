@@ -76,6 +76,7 @@ def retain(root, baseline, destination, source, provenance):
     receipts = json.loads(receipt_path.read_text(encoding='utf-8'))
     require(len(receipts) == len(samples) and {r['sample']: r['sha256'] for r in receipts} == samples,
             'sample receipt mismatch')
+    require([r['sample'] for r in receipts] == names, 'training list order differs from sample receipts')
     files = {'baseline/' + baseline.name: baseline,
              'training/report.json': report_path,
              'training/adapt_checkpoint': checkpoint,

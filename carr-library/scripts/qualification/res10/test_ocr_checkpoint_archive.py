@@ -95,6 +95,14 @@ class RetentionTests(unittest.TestCase):
     def test_duplicate_training_list(self):
         self.list([self.names[0]]*2);self.rejected()
 
+    def test_reordered_training_list(self):
+        self.list(list(reversed(self.names)));self.rejected()
+
+    def test_reordered_sample_receipts(self):
+        path=self.root/'sample-receipts.json'
+        path.write_text(json.dumps(list(reversed(json.loads(path.read_text())))))
+        self.rejected()
+
     def test_foreign_training_path(self):
         self.list([Path('..')/self.names[0],self.names[1]]);self.rejected()
 
