@@ -1,8 +1,8 @@
 """Source-only native Windows assistant controls -> ordinary StudioController.
 
 The model response is synthetic; button command events are programmatic.
-The Studio factory observes the actual detached controller instead of displaying
-the Studio window. No neural speech, physical keyboard, NVDA or installed build
+The first six cases observe the detached controller; two additional cases open
+the actual Studio dialog and edit through native controls. No neural speech, physical keyboard, NVDA or installed build
 claim follows from this probe.
 """
 import json
@@ -16,14 +16,14 @@ from tests.assistant.test_res06_registered_profile_handoff import VOICE
 
 
 @pytest.mark.parametrize('scenario', ['approve', 'decline', 'invalid-json', 'missing-source',
-    'unknown-voice-draft', 'unknown-voice-render'])
+    'unknown-voice-draft', 'unknown-voice-render', 'full-studio-uk', 'full-studio-en'])
 def test_native_assistant_review_handoff(case, monkeypatch, scenario):
     assert sys.platform == 'win32', 'Run this explicit native probe on Windows.'
     import wx
     from carr_library.assistant.proposal_review import format_model_proposal_review
     from carr_library.providers import DirectTransport
     from carr_library.ui.assistant_dialog import show_assistant
-    from carr_library.ui.audio_studio import AudioStudioActions
+    from carr_library.ui.audio_studio import AudioStudioActions, AudioStudioDialog, _studio_text
 
     probe, service, scope, profile, engine = case
     script = probe.script_for(VOICE)
@@ -57,12 +57,70 @@ def test_native_assistant_review_handoff(case, monkeypatch, scenario):
     frame = wx.Frame(None, title='RES-06 isolated native source probe')
     frame.library = service.app
     frame.active = ()
-    frame.ui_language = 'uk'
+    frame.ui_language = 'en' if scenario == 'full-studio-en' else 'uk'
     frame.Show()
     failures, observations = [], []
     phase = 'start'
     controls = {}
     deadline = time.monotonic() + 90
+
+    full_studio = scenario.startswith('full-studio-')
+    approvals = ('approve', 'full-studio-uk', 'full-studio-en')
+    native_observations = []
+
+    def native_studio(controller, *, first):
+        # The existing synthetic registry is the only voice authority in this probe.
+        controller.registry = service.production._registry()
+        studio = AudioStudioDialog(frame, controller)
+        state = []
+        errors = []
+        until = time.monotonic() + 30
+
+        def normalize(value):
+            return value.replace('\r\n', '\n')
+
+        def inspect():
+            try:
+                assert time.monotonic() < until, 'Studio voice discovery timed out'
+                if studio.busy:
+                    wx.CallLater(30, inspect)
+                    return
+                assert studio.dialog.IsModal() and studio.dialog.IsShown()
+                assert studio.notebook.GetPageCount() == 4
+                assert isinstance(studio.script, wx.TextCtrl) and studio.script.IsEditable()
+                assert isinstance(studio.plan_text, wx.TextCtrl) and not studio.plan_text.IsEditable()
+                assert studio.script.GetName() and studio.plan_text.GetName()
+                assert normalize(studio.script.GetValue()) == normalize(script)
+                assert controller.script == script
+                if first:
+                    studio.script.SetValue(probe.script_for(VOICE, edited=True))
+                button = next(control for control in studio.controls
+                    if isinstance(control, wx.Button) and control.GetName() == _studio_text(studio, 'Preview plan'))
+                assert button.IsEnabled()
+                event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+                event.SetEventObject(button)
+                assert button.GetEventHandler().ProcessEvent(event)
+                expected = probe.script_for(VOICE, edited=True) if first else script
+                assert controller.script == expected
+                probe.check_plan(controller.plan(), expected, VOICE, edited=first)
+                assert studio.notebook.GetSelection() == 2
+                assert normalize(studio.plan_text.GetValue()) == normalize(controller.preview())
+                assert controller.project_path is None and not engine.calls
+                state.append(True)
+            except BaseException as exc:
+                errors.append(exc)
+            finally:
+                if state or errors:
+                    # Test-only discard: do not exercise Save or authorize rendering.
+                    if studio.dialog.IsModal():
+                        studio.dialog.EndModal(wx.ID_CANCEL)
+
+        wx.CallLater(30, inspect)
+        studio.show()
+        if errors:
+            raise errors[0]
+        assert state == [True]
+        native_observations.append(first)
 
     class CapturedStudio:
         def __init__(self, parent, controller):
@@ -73,7 +131,9 @@ def test_native_assistant_review_handoff(case, monkeypatch, scenario):
             # Real AudioStudioActions.open_plan reconstructed this controller.
             probe.check_plan(self.controller.plan(), script, VOICE)
             observations.append(self.controller)
-            if len(observations) == 1:
+            if full_studio:
+                native_studio(self.controller, first=len(observations) == 1)
+            elif len(observations) == 1:
                 assert self.controller.edit_script(probe.script_for(VOICE, edited=True))
                 probe.check_plan(self.controller.plan(), probe.script_for(VOICE, edited=True),
                                  VOICE, edited=True)
@@ -165,8 +225,10 @@ def test_native_assistant_review_handoff(case, monkeypatch, scenario):
         assert phase == 'done'
         assert len(model_calls) == 1
         assert not engine.calls and not list(scope.output_root.iterdir())
-        if scenario == 'approve':
+        if scenario in approvals:
             assert len(observations) == 2 and len(service.store.identities()) == 1
+            if full_studio:
+                assert native_observations == [True, False]
         else:
             assert not observations
             no_dispatch()
