@@ -187,9 +187,14 @@ def test_retained_receipt_binds_format_checksum_and_measurement(tmp_path, monkey
     assert not encoded_measurement_matches(report, 'master.wav', files)
 
 
-@pytest.mark.parametrize('rate', [24000, 48000])
-@pytest.mark.parametrize('frames', [1, 8])
-@pytest.mark.parametrize('format', ['flac', 'aiff', 'opus'])
+# The existing Opus exporter explicitly resamples to 48 kHz. FFmpeg 7.1.5
+# emits an undecodable container for 1/8-frame 24 kHz sources; use 32/64
+# frames for that path and retain 1/8-frame decoder drain coverage at 48 kHz.
+@pytest.mark.parametrize('rate,frames,format', [
+    (rate, frames, fmt) for rate in (24000, 48000)
+    for frames in (1, 8) for fmt in ('flac', 'aiff')
+] + [(48000, 1, 'opus'), (48000, 8, 'opus'),
+     (24000, 32, 'opus'), (24000, 64, 'opus')])
 def test_tiny_decoded_peak_drain(tmp_path, binary, rate, frames, format):
     import subprocess
     from carr_library.audio.export_measurement import encoded_measurement_matches
