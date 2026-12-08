@@ -1042,3 +1042,54 @@ def test_corpus_late_parent_command_cannot_write_after_close(monkeypatch, tmp_pa
     if phase == 'destroyed':
         stale(wx)
     assert review.source.read_bytes() == original and wx.dialog.destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('failure_count', [1, 2, 3])
+def test_corpus_player_registration_failure_never_admits_untracked_playback(
+        monkeypatch, tmp_path, language, failure_count):
+    review, row, original = real_review(tmp_path)
+    source = Path(row['audio_path'])
+    source.write_bytes(b'synthetic; explicit player double')
+    playback, remove = Mock(), Mock()
+    factory = Mock(return_value=playback)
+    monkeypatch.setattr(player, 'WavePlayer', factory)
+    failure = RuntimeError('Registration failed {exact diagnostic} & Україна')
+    register = Mock(side_effect=[failure] * failure_count + [remove])
+    requests = []
+
+    def media_action(action, **kwargs):
+        assert kwargs['alive']()
+        action()
+        request = Mock()
+        requests.append(request)
+        return request
+
+    handoff = Mock(side_effect=media_action)
+    view = studio(language)
+    view.operation_progress = SimpleNamespace(register_player=register, media_action=handoff)
+    prefix = ('Операцію з голосовим корпусом не завершено: ' if language == 'uk'
+              else 'Voice corpus operation not completed: ')
+
+    def interact(wx):
+        for _ in range(failure_count):
+            wx.buttons[3].click()
+            assert wx.texts[-1].GetValue() == prefix + str(failure)
+            assert wx.texts[-1].focused
+            playback.play.assert_not_called()
+            handoff.assert_not_called()
+        wx.buttons[3].click()
+        wx.buttons[3].click()
+        assert register.call_count == failure_count + 1
+        assert playback.play.call_count == 2
+        playback.play.assert_called_with(source)
+        assert handoff.call_count == 2
+        wx.buttons[-1].click()
+
+    wx = review_wx(monkeypatch, interact)
+    ui.show_voice_corpus_review(view, review)
+    factory.assert_called_once()
+    playback.close.assert_called_once()
+    remove.assert_called_once()
+    assert all(request.close.call_count == 1 for request in requests)
+    assert review.source.read_bytes() == original and wx.dialog.destroyed
