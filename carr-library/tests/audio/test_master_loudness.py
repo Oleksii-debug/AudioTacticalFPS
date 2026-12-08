@@ -221,3 +221,43 @@ def test_subsecond_pcm_peak_drain_preserves_original_loudness(tmp_path, binary, 
         assert report['true_peak_dbfs'] is not None
         if frames == 8:
             assert report['true_peak_dbfs'] > 0
+
+
+@pytest.mark.parametrize('rate', [8000, 22050, 32000, 44100])
+@pytest.mark.parametrize('channels', [1, 2])
+@pytest.mark.parametrize('frames_kind', ['one', 'eight', 'tenth_second'])
+def test_subsecond_peak_drain_additional_rates_and_unbalanced_channels(
+        tmp_path, binary, rate, channels, frames_kind):
+    frames = {'one': 1, 'eight': 8, 'tenth_second': rate // 10}[frames_kind]
+    source = tmp_path / 'short-unbalanced.wav'
+    values = array('h')
+    for i in range(frames):
+        value = (30000, -30000, -30000, 30000)[i % 4]
+        values.extend((value,) if channels == 1 else (value // 16, value))
+    if sys.byteorder != 'little':
+        values.byteswap()
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((channels, 2, rate, 0, 'NONE', ''))
+        stream.writeframes(values.tobytes())
+    original = source.read_bytes()
+    meter = 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json'
+
+    def direct(filters):
+        log = audio.run_ffmpeg(binary, ['-protocol_whitelist', 'file', '-f', 'wav',
+                               '-i', str(source), '-af', filters, '-f', 'null', '-'],
+                               cancelled=lambda: False, loglevel='info')
+        return audio.parse_loudnorm_input(log)
+
+    before = direct(meter)
+    expected = before['true_peak_dbfs']
+    if expected is None:
+        expected = direct(f'apad=whole_len={rate},' + meter)['true_peak_dbfs']
+    report = audio.measure_loudness(source, ffmpeg=binary)
+    assert expected is not None
+    assert report['true_peak_dbfs'] == expected
+    assert report['integrated_lufs'] == before['integrated_lufs']
+    assert report['loudness_range_lu'] == before['loudness_range_lu']
+    assert source.read_bytes() == original
+    info = audio.wav_info(source)
+    assert (info.frames, info.rate, info.channels) == (frames, rate, channels)
+    assert not audio.measure_peak(source)['clipped']

@@ -64,7 +64,7 @@ def denoise_cache_identity(effects):
 
 def mp3_gapless_cache_identity(format, sample_rate):
     """Revisit affected completed exports while retaining all synthesis chunks."""
-    return {'mp3_gapless_revision': 1} if format == 'mp3' and sample_rate < 32000 else {}
+    return {'mp3_gapless_revision': 2} if format == 'mp3' and sample_rate < 32000 else {}
 
 
 @dataclass(frozen=True)
@@ -790,7 +790,7 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, can
             if format == 'mp3':
                 correct_ffmpeg_mp3_delay(target, expected_rate=info.rate,
                     expected_channels=info.channels, expected_frames=info.frames,
-                    check=lambda: check_cancelled(cancelled))
+                    exact_long_tail=True, check=lambda: check_cancelled(cancelled))
             check_cancelled(cancelled)
         check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
