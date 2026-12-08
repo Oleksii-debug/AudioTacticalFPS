@@ -80,7 +80,8 @@ def file_snapshot(path, maximum, check):
             remaining -= len(block)
         if stream.read(1):
             raise TrustError('A staged file grew while hashing.')
-    check()
+        # Seal the descriptor and path after the final caller checkpoint.
+        check()
     return {'bytes': before.st_size, 'sha256': checksum.hexdigest()}
 
 
@@ -95,7 +96,10 @@ def payload_snapshot(root, check, *, capacity_profile=None):
         limits['assets'] + limits['pending'] + 129 * 1024**3)
     root = directory(root)
     checksum, files, directories, total = sha256(), 0, 0, 0
-    for folder, child_directories, names in os.walk(root, followlinks=False):
+    def fail_scan(error):
+        raise TrustError('The staged data tree could not be enumerated completely.') from error
+
+    for folder, child_directories, names in os.walk(root, followlinks=False, onerror=fail_scan):
         check()
         folder = directory(folder)
         child_directories.sort()
@@ -124,8 +128,9 @@ def payload_snapshot(root, check, *, capacity_profile=None):
                 before = file_info(child)
                 if before.st_size == 0:
                     with snapshot_reader(child, before):
+                        # No byte read from a held Windows mutex, and no caller
+                        # callback after the descriptor/path identity seal.
                         check()
-                    check()
                     continue
             # Nonempty mutex names and every other sidecar remain full payload.
             identity = file_snapshot(child, maximum_bytes - total, check)
