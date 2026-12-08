@@ -231,10 +231,79 @@ def test_native_save_as_modal(tmp_path, language, mode):
         if dialog:
             dialog.EndModal(wx.ID_CANCEL)
 
-    def inspect():
-        dialog = modal()
-        proc = None
+    # Do not dispatch the Save As command from inside a nested app.Yield().
+    # The independent picker process runs while the ordinary modal event loop
+    # dispatches the keyboard event. Poll only through scheduled callbacks.
+    proc = poll_timer = dialog = transcript = status = receipt = None
+    deadline = None
+    phase = 'picker'
+
+    def fail(exc):
+        errors.append(repr(exc))
+        if dialog is not None and dialog.IsModal():
+            dialog.EndModal(wx.ID_CANCEL)
+
+    def schedule_poll():
+        nonlocal poll_timer
+        assert time.monotonic() < deadline, 'picker or focus deadline'
+        poll_timer = wx.CallLater(25, poll)
+
+    def poll():
+        nonlocal receipt, phase
         try:
+            if phase == 'picker':
+                if proc.poll() is None:
+                    schedule_poll()
+                    return
+                if receipt is None:
+                    out, err = proc.communicate(timeout=3)
+                    assert proc.returncode == 0, (out, err)
+                    receipt = json.loads(out)
+                    assert receipt['picker_closed'] and receipt['mode'] == mode
+                    records.append(receipt)
+                if mode == 'accept':
+                    if not (target.exists() and wx.Window.FindFocus() == status):
+                        schedule_poll()
+                        return
+                    assert receipt['typed_path'] == str(target)
+                    assert review.output == target and not review.dirty
+                    assert json.loads(target.read_text(encoding='utf-8'))[0]['text'] == changed
+                    assert str(target) in status.GetValue()
+                    # Independently confirm the complete saved-path status.
+                    from probe_literature_matrix_providers import observe
+                    targets = [dict(control=names[5], hwnd=int(status.GetHandle()),
+                                    value_pattern='multiline', expected_value=status.GetValue())]
+                    observed, = observe(app, targets, 10)
+                    for provider in ('uia', 'msaa'):
+                        value = observed[provider]['value_observation']
+                        assert value['result'] == 'OBSERVED' and value['complete'] is True
+                        assert value['value'].replace('\r\n', '\n') == status.GetValue()
+                    records.append(observed)
+                    assert simulator.Char(wx.WXK_ESCAPE)
+                    return
+                if wx.Window.FindFocus() != transcript:
+                    schedule_poll()
+                    return
+                assert transcript.GetValue() == changed and review.row(0) == row
+                assert not review.dirty and review.output == old and not target.exists()
+                # Only a separate explicit Ctrl+S may commit the remaining edit.
+                phase = 'saved-old'
+                assert simulator.Char(ord('S'), wx.MOD_CONTROL)
+                schedule_poll()
+                return
+            assert phase == 'saved-old'
+            if not (wx.Window.FindFocus() == status
+                    and json.loads(old.read_text(encoding='utf-8'))[0]['text'] == changed):
+                schedule_poll()
+                return
+            assert simulator.Char(wx.WXK_ESCAPE)
+        except BaseException as exc:
+            fail(exc)
+
+    def inspect():
+        nonlocal proc, dialog, transcript, status, deadline
+        try:
+            dialog = modal()
             assert dialog is not None
             controls = {w.GetName(): w for w in dialog.GetChildren()
                         if isinstance(w, wx.TextCtrl)}
@@ -245,47 +314,11 @@ def test_native_save_as_modal(tmp_path, language, mode):
             proc = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', str(Path(__file__).resolve()),
                 '--picker-client', str(os.getpid()), str(int(dialog.GetHandle())), title, mode, str(target)],
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding='utf-8')
+            deadline = time.monotonic() + 45
             assert simulator.Char(ord('S'), wx.MOD_CONTROL | wx.MOD_SHIFT)
-            assert pump(lambda: proc.poll() is not None, 45), 'picker client deadline'
-            out, err = proc.communicate(timeout=3)
-            assert proc.returncode == 0, (out, err)
-            receipt = json.loads(out)
-            assert receipt['picker_closed'] and receipt['mode'] == mode
-            records.append(receipt)
-            if mode == 'accept':
-                assert pump(lambda: target.exists() and wx.Window.FindFocus() == status)
-                assert receipt['typed_path'] == str(target)
-                assert review.output == target and not review.dirty
-                assert json.loads(target.read_text(encoding='utf-8'))[0]['text'] == changed
-                assert str(target) in status.GetValue()
-                # Independently confirm the complete saved-path status.
-                from probe_literature_matrix_providers import observe
-                targets = [dict(control=names[5], hwnd=int(status.GetHandle()),
-                                value_pattern='multiline', expected_value=status.GetValue())]
-                observed, = observe(app, targets, 10)
-                for provider in ('uia', 'msaa'):
-                    value = observed[provider]['value_observation']
-                    assert value['result'] == 'OBSERVED' and value['complete'] is True
-                    assert value['value'].replace('\r\n', '\n') == status.GetValue()
-                records.append(observed)
-                assert simulator.Char(wx.WXK_ESCAPE)
-            else:
-                assert pump(lambda: wx.Window.FindFocus() == transcript)
-                assert transcript.GetValue() == changed and review.row(0) == row
-                assert not review.dirty and review.output == old and not target.exists()
-                # The remaining edit is committed to the existing copy only by explicit Ctrl+S.
-                assert simulator.Char(ord('S'), wx.MOD_CONTROL)
-                assert pump(lambda: wx.Window.FindFocus() == status
-                            and json.loads(old.read_text(encoding='utf-8'))[0]['text'] == changed)
-                assert simulator.Char(wx.WXK_ESCAPE)
+            schedule_poll()
         except BaseException as exc:
-            errors.append(repr(exc))
-            if dialog is not None and dialog.IsModal():
-                dialog.EndModal(wx.ID_CANCEL)
-        finally:
-            if proc is not None and proc.poll() is None:
-                proc.kill()
-                proc.wait(timeout=5)
+            fail(exc)
 
     timer = wx.CallLater(120, inspect)
     watchdog = wx.CallLater(90000, abort)
@@ -307,6 +340,11 @@ def test_native_save_as_modal(tmp_path, language, mode):
     finally:
         timer.Stop()
         watchdog.Stop()
+        if poll_timer is not None:
+            poll_timer.Stop()
+        if proc is not None and proc.poll() is None:
+            proc.kill()
+            proc.wait(timeout=5)
         frame.Destroy()
         app.Yield()
         del activation
