@@ -652,3 +652,77 @@ def test_corpus_save_as_rejects_current_copy_without_committing_form(monkeypatch
     wx = review_wx(monkeypatch, interact, path=old)
     ui.show_voice_corpus_review(studio(language), review)
     assert wx.file_dialogs[0].destroyed and review.source.read_bytes() == original
+
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('existing_copy', [False, True])
+def test_corpus_save_collision_is_localized_and_never_overwrites(monkeypatch, tmp_path, language, existing_copy):
+    review, row, original = real_review(tmp_path)
+    old = tmp_path / 'old-reviewed.json'
+    if existing_copy:
+        review.save(old)
+        old_bytes = old.read_bytes()
+    target = tmp_path / 'occupied.json'
+    target.write_bytes(b'Independent file must not be overwritten.')
+    occupied = target.read_bytes()
+    recovered = tmp_path / 'recovered.json'
+    changed = 'My unsaved edit & Україна'
+    def interact(wx):
+        wx.texts[3].ChangeValue(changed)
+        wx.buttons[6 if existing_copy else 5].click()
+        status = wx.texts[-1]
+        assert status.focused and status.value == (
+            'Операцію з голосовим корпусом не завершено: За вибраним шляхом уже існує файл. Виберіть новий файл.'
+            if language == 'uk' else
+            'Voice corpus operation not completed: A reviewed copy already exists at the selected path. Choose a new file.')
+        assert review.dirty and review.row(0)['text'] == changed
+        assert target.read_bytes() == occupied
+        assert review.output == (old if existing_copy else None)
+        picker = wx.FileDialog
+        def choose_recovery(*args, **kwargs):
+            result = picker(*args, **kwargs)
+            result.GetPath = lambda: str(recovered)
+            return result
+        wx.FileDialog = choose_recovery
+        wx.buttons[6].click()
+        assert review.output == recovered and not review.dirty
+        assert status.focused and str(recovered) in status.value
+        wx.buttons[-1].click()
+    wx = review_wx(monkeypatch, interact, path=target)
+    ui.show_voice_corpus_review(studio(language), review)
+    assert json.loads(recovered.read_text(encoding='utf-8'))[0]['text'] == changed
+    assert target.read_bytes() == occupied and review.source.read_bytes() == original
+    if existing_copy:
+        assert old.read_bytes() == old_bytes
+    assert all(p.destroyed for p in wx.file_dialogs)
+    assert wx.dialog.destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_corpus_missing_saved_copy_recovers_through_save_as(monkeypatch, tmp_path, language):
+    review, row, original = real_review(tmp_path)
+    old = tmp_path / 'old-reviewed.json'
+    review.save(old)
+    old.unlink()
+    recovered = tmp_path / 'recovered.json'
+    changed = 'Recover this text & Україна'
+    def interact(wx):
+        wx.texts[3].ChangeValue(changed)
+        wx.buttons[5].click()
+        status = wx.texts[-1]
+        assert status.focused and status.value == (
+            'Операцію з голосовим корпусом не завершено: Перевірену копію не знайдено. Збережіть її в новий файл.'
+            if language == 'uk' else
+            'Voice corpus operation not completed: The reviewed copy is missing. Save to a new file.')
+        assert review.output == old and review.dirty
+        assert review.row(0)['text'] == changed and not old.exists()
+        wx.buttons[6].click()
+        assert review.output == recovered and not review.dirty
+        assert status.focused and str(recovered) in status.value
+        wx.buttons[-1].click()
+    wx = review_wx(monkeypatch, interact, path=recovered)
+    ui.show_voice_corpus_review(studio(language), review)
+    assert json.loads(recovered.read_text(encoding='utf-8'))[0]['text'] == changed
+    assert not old.exists() and review.source.read_bytes() == original
+    assert wx.dialog.destroyed
