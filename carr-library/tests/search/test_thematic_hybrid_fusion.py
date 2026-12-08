@@ -252,3 +252,44 @@ def test_non_negative_apostrophes_and_hyphens_unchanged(query, raw):
         assert relaxed == strict == []
     else:
         assert not strict and len(relaxed) == 1 and relaxed[0]['raw_quote'] == raw
+
+
+@pytest.mark.parametrize('query,decoy', [
+    ("What O’Neill O'Neill?", "O'Neill"),
+    ("What d'Artagnan d-Artagnan?", "d'Artagnan"),
+    ("Who Jean-Luc Jean'Luc?", "Jean-Luc"),
+    ("Де п’ять п'ять?", "п’ять"),
+    ("Який об’єкт об'єкт?", "об’єкт"),
+    ("Kde O’Neill O-Neill?", "O-Neill"),
+    ("Kto Anna-Mária Anna’Mária?", "Anna-Mária"),
+    ("What O’NEILL o'neill?", "O'Neill"),
+])
+def test_fts_equivalent_spellings_are_not_two_concepts(query, decoy):
+    from hashlib import sha256
+    from carr_library.search.thematic import Passage, search, _groups, _quote
+    from carr_library.search.question_terms import question_match
+    p = Passage('w', 'work', 'edition', 'r', 'p', 1, 0, len(decoy),
+                decoy, sha256(decoy.encode()).hexdigest())
+    assert search('w', [p], query) == []
+    assert question_match(query, _groups, _quote) is None
+    assert search('w', [p], query, question_fallback=True) == []
+
+
+@pytest.mark.parametrize('query,positive,decoy', [
+    ("What O’Neill O'Neill letters?", "O'Neill letters", "O’Neill"),
+    ("Де об’єкт об'єкт архіву?", "об’єкт архіву", "об'єкт"),
+    ("Kde Anna-Mária Anna’Mária most?", "Anna-Mária most", "Anna’Mária"),
+    ("What Jean-Luc letters?", "Jean-Luc letters", "Jean-Luc"),
+    ("What rail-road railway?", "rail-road railway", "rail-road"),
+    ("What O’Neill 1907?", "O'Neill 1907", "O'Neill"),
+])
+def test_real_distinct_question_concept_survives(query, positive, decoy):
+    from hashlib import sha256
+    from carr_library.search.thematic import Passage, search
+    docs = [Passage('w', str(i), str(i), 'r', str(i), 1, 0, len(raw),
+                    raw, sha256(raw.encode()).hexdigest())
+            for i, raw in enumerate([positive, decoy])]
+    hits = search('w', docs, query, question_fallback=True)
+    assert [h['raw_quote'] for h in hits] == [positive]
+    assert hits[0]['question_fallback'] is True
+    assert hits[0]['page_sha256'] == docs[0].page_sha256

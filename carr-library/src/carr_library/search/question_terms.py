@@ -47,9 +47,13 @@ def question_match(query, groups_for, quote):
     concepts = []
     seen = set()
     for word, key in zip(words, folded):
-        if key in _STOP or key in seen:
+        # unicode61 treats apostrophes and hyphens as token separators.
+        # Do not let two spellings of the same token sequence satisfy the
+        # two-concept fallback with a single occurrence in the source.
+        token_key = re.sub(r"['’\-]", ' ', key)
+        if key in _STOP or token_key in seen:
             continue
-        seen.add(key)
+        seen.add(token_key)
         # A compound made of digits/punctuation is not a disposable term.
         if any(c.isdecimal() for c in word) and not word.isdecimal() and not any(c.isalpha() for c in word):
             return None
