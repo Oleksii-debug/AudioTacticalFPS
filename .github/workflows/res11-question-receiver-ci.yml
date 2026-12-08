@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: c25dbea0c594ccfbf1cbe25d233dc4f6b248e44d
+          ref: 45b291213715d1b765f08929395c00c43e39f691
           path: candidate
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res11-question-results
-          test "$(git rev-parse HEAD)" = "c25dbea0c594ccfbf1cbe25d233dc4f6b248e44d"
+          test "$(git rev-parse HEAD)" = "45b291213715d1b765f08929395c00c43e39f691"
           test "$(git -C ../../baseline rev-parse HEAD)" = "4084fa5af52eae11ded4ca9723670a89edde0615"
           git rev-parse HEAD | tee res11-question-results/candidate-commit.txt
           git -C ../../baseline rev-parse HEAD | tee res11-question-results/baseline-commit.txt
