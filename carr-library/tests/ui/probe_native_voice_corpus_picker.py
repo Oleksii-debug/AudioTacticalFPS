@@ -3,6 +3,7 @@
 Synthetic files, independent client, no product install or physical/NVDA claim.
 """
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -16,6 +17,9 @@ def picker_client(pid, owner, title, mode, target):
     provider = os.environ.get('RES13_PICKER_FILENAME_PROVIDER', 'uia')
     if provider not in ('uia', 'win32'):
         raise ValueError('Unknown independent filename provider')
+    if provider == 'uia':
+        import comtypes.client
+        from comtypes import GUID
 
     u = c.WinDLL('user32', use_last_error=True)
     u.GetForegroundWindow.restype = w.HWND
@@ -162,8 +166,6 @@ def picker_client(pid, owner, title, mode, target):
     records['filename_provider'] = provider
     try:
         if mode == 'accept' and provider == 'uia':
-            import comtypes.client
-            from comtypes import GUID
             library = comtypes.client.GetModule('UIAutomationCore.dll')
             automation = comtypes.client.CreateObject(
                 GUID('{ff48dba4-60ef-4201-aa87-54103eef594e}'),
@@ -240,7 +242,6 @@ if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == '--picker-cli
     raise SystemExit(picker_client(int(sys.argv[2]), int(sys.argv[3]), *sys.argv[4:]))
 
 
-import os
 import pytest
 
 
