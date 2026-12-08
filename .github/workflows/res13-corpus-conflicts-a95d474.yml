@@ -1,0 +1,44 @@
+name: RES-13 exact corpus save conflicts a95d474
+on:
+  push:
+    branches: ['verification/res13-corpus-conflicts-a95d474']
+    paths: ['.github/workflows/res13-corpus-conflicts-a95d474.yml']
+permissions:
+  contents: read
+jobs:
+  source-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TESTED_SHA: a95d47430b215ca9c181a5c7a89149c218b0d6d6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a95d47430b215ca9c181a5c7a89149c218b0d6d6
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:TESTED_SHA) { throw 'Wrong checkout' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+      - name: Corpus review regression and native provider gate
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_voice_corpus_dialog_language.py tests/audio/test_voiceworkshop_review.py tests/audio/test_voiceworkshop_export_contract.py tests/audio/test_voiceworkshop_duplicate_labels.py tests/ui/test_res13_studio_action_locale.py tests/ui/test_studio_control_language.py
+          if ($LASTEXITCODE -ne 0) { throw 'Source regression gate failed' }
+          python -B scripts/ci_check.py --jobs 1 tests/ui/probe_native_voice_corpus.py
+          if ($LASTEXITCODE -ne 0) { throw 'Native gate failed' }
