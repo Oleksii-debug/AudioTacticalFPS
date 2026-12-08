@@ -128,8 +128,8 @@ jobs:
           python -B carr-library/scripts/test_acestep_checkpoint_staging.py 2>&1 | Tee-Object res05-ace-windows-results/staging-tests.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B carr-library/scripts/test_acestep_outpaint_plan.py 2>&1 | Tee-Object res05-ace-windows-results/window-plan-tests.log
-          python -B carr-library/scripts/test_acestep_seam_metrics.py 2>&1 | Tee-Object res05-ace-windows-results/seam-tests.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B carr-library/scripts/test_acestep_seam_metrics.py 2>&1 | Tee-Object res05-ace-windows-results/seam-tests.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the separately pinned FFmpeg runtime
         run: |
