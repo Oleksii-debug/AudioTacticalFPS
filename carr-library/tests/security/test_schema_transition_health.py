@@ -631,3 +631,47 @@ def test_cli_success_preserves_machine_readable_receipt(monkeypatch, capsys):
     assert code == 0
     assert captured.out == json_bytes(result).decode('utf-8')
     assert captured.err == ''
+
+
+_HEALTH_CLI_ARGS = ['--program-root', 'synthetic-program',
+                    '--pairing', 'synthetic-pairing',
+                    '--pairing-sha256', 'a' * 64,
+                    '--lease-pid', '1', '--lease-handle', '2']
+_HEALTH_PRIVATE_ARG = 'SYNTHETIC_PRIVATE_ARGUMENT'
+_HEALTH_PRIVATE_PROG = 'SYNTHETIC_PRIVATE_PROGRAM'
+
+
+@pytest.mark.parametrize('arguments', [
+    _HEALTH_CLI_ARGS + ['--unknown', _HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + [_HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + ['--lease-pid', _HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + ['--lease-handle', _HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + ['--timeout', _HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + ['--timeout=' + _HEALTH_PRIVATE_ARG],
+    ['--' + _HEALTH_PRIVATE_ARG],
+])
+def test_cli_parse_error_never_echoes_private_arguments(monkeypatch, capsys, arguments):
+    monkeypatch.setattr(subject.sys, 'argv', [_HEALTH_PRIVATE_PROG + '.py'])
+    monkeypatch.setattr(subject, 'run_staged_health', lambda *a, **k: pytest.fail(
+        'Malformed command must not invoke staged health'))
+    with pytest.raises(SystemExit) as error:
+        subject.main(arguments)
+    captured = capsys.readouterr()
+    assert error.value.code == 2
+    assert captured.out == ''
+    assert _HEALTH_PRIVATE_ARG not in captured.err
+    assert _HEALTH_PRIVATE_PROG not in captured.err
+    assert 'invalid arguments; use --help' in captured.err
+
+
+def test_cli_help_never_echoes_ambient_program_name(monkeypatch, capsys):
+    monkeypatch.setattr(subject.sys, 'argv', [_HEALTH_PRIVATE_PROG + '.py'])
+    monkeypatch.setattr(subject, 'run_staged_health', lambda *a, **k: pytest.fail(
+        'Help must not invoke staged health'))
+    with pytest.raises(SystemExit) as error:
+        subject.main(['--help'])
+    captured = capsys.readouterr()
+    assert error.value.code == 0
+    assert _HEALTH_PRIVATE_PROG not in captured.out
+    assert '--lease-handle' in captured.out
+    assert captured.err == ''
