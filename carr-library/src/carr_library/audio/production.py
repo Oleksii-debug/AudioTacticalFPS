@@ -847,6 +847,27 @@ def _fluid_midi_publication_names(plan, cancelled):
     return names
 
 
+def _measure_master_snapshot(master, *, ffmpeg, cancelled):
+    """Retain one master identity across both meters and the sealed hash."""
+    check_cancelled(cancelled)
+    with verified_reader(master) as stream:
+        identity = file_identity(os.fstat(stream.fileno()))
+        native_time = stream_change_time(stream)
+        measurements = audio.measure_peak(master, cancelled=cancelled)
+        check_cancelled(cancelled)
+        measurements.update(audio.measure_loudness(master, ffmpeg=ffmpeg, cancelled=cancelled))
+        check_cancelled(cancelled)
+        checksum = sha256_file(master, cancelled=cancelled, expected_identity=identity,
+                               expected_change_time=native_time)
+        check_cancelled(cancelled)
+    return measurements, (master, identity, native_time, checksum)
+
+
+def _require_measured_master(snapshot, output_snapshots):
+    if snapshot not in output_snapshots:
+        raise RuntimeError('The PCM master changed after its audio measurements.')
+
+
 def _collect_output_records(directory, *, cancelled):
     files, snapshots = [], []
     for path in sorted(directory.iterdir()):
@@ -1009,6 +1030,13 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
                         path, cancelled=cancelled, expected_identity=identity) != record['sha256']):
                     return None
                 snapshots.append((path, identity, native_time))
+        # Historical completions predate the master measurement digest. When
+        # present, it must agree with the exact master bytes verified above.
+        if 'measurement_sha256' in result and (
+                result.get('measurement_artifact') != 'master.wav'
+                or result['measurement_sha256'] != next(
+                    row['sha256'] for row in records if row['name'] == 'master.wav')):
+            return None
         if expected_output != 'master.wav' and (
                 result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
                     result.get('encoded_measurements'), expected_output, records)
@@ -1974,8 +2002,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     'stems': 'pre-master processing'}
             else:
                 audio.concatenate([p for p, _ in scene_audio], master, cancelled=cancelled, on_status=on_status)
-            measurements = audio.measure_peak(master, cancelled=cancelled)
-            measurements.update(audio.measure_loudness(master, ffmpeg=ffmpeg, cancelled=cancelled))
+            measurements, master_snapshot = _measure_master_snapshot(
+                master, ffmpeg=ffmpeg, cancelled=cancelled)
             if master_report is not None:
                 from .master_loudness import master_loudness_report
                 target_report = master_loudness_report(plan.master_effects, plan.master_mix, measurements)
@@ -2026,6 +2054,10 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 elif encoded_peak_guard['status'] == 'corrected':
                     on_status(f"Listening-copy peak corrected with {encoded_peak_guard['gain_db']:.2f} dB gain; PCM master unchanged.")
             files, output_snapshots = _collect_output_records(staged_output, cancelled=cancelled)
+            check_cancelled(cancelled)
+            _require_measured_master(master_snapshot, output_snapshots)
+            if master_report is not None and master_report['output_sha256'] != master_snapshot[3]:
+                raise RuntimeError('The PCM master differs from the accepted mastering output.')
             if encoded_measurements is not None and (not encoded_measurement_matches(
                     encoded_measurements, output_name, files) or not peak_guard_matches(
                         encoded_peak_guard, encoded_measurements)):
@@ -2037,6 +2069,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                       'duration_seconds': position / plan.sample_rate, 'sample_rate': plan.sample_rate,
                       'frames': position, 'chapters': chapters, 'stem_names': stem_names, 'stem_labels': stem_labels,
                       'measurements': measurements, 'measurement_artifact': 'master.wav',
+                      'measurement_sha256': master_snapshot[3],
                       'files': files, 'engines': identities, 'processor': processor,
                       'mix_revision': audio.MIX_REVISION,
                       'music_models': music_identities,
