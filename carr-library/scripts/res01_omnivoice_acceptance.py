@@ -56,6 +56,16 @@ def clean_source(repo):
     return git('rev-parse', 'HEAD')
 
 
+# Diagnostic-only diverse Ukrainian fixture; no numbers or repeated sentences.
+DIVERSE_UK = "За вікном шелестить листя, а на столі лежить відкрита книжка. Мандрівник зупинився біля старого мосту й уважно прислухався до води. Дівчина принесла чай і запитала, чи варто відчинити двері. Вечірнє повітря пахне свіжою травою після дощу. Незабаром на площі зазвучить музика, і люди почнуть збиратися. У маленькій майстерні працює годинникар, який лагодить складний механізм. Він обережно відкладає інструменти, щоб не пошкодити тонкі деталі. Коли сонце сховається за пагорбом, друзі вирушать додому. Між деревами вже мерехтять ліхтарі, але дорога ще добре помітна. Завтра ми знову зустрінемося й обговоримо прочитану історію."
+
+
+def extended_text(language):
+    if language == 'uk':
+        return DIVERSE_UK
+    return ' '.join(f'{i}. {CASES[language][0]}' for i in range(1, 41))
+
+
 def script_for(voice, languages, *, edited=False, extended=False):
     a, b = languages
     text = CASES[b][int(edited)]
@@ -66,9 +76,8 @@ def script_for(voice, languages, *, edited=False, extended=False):
               '# Second chapter\n'
               f'[language {b}]\nNarrator: {text}\n')
     if extended:
-        # A genuinely long text line, not a looped audio file. Each sentence is
-        # distinguishable by its numeral; the product must segment the line.
-        text = ' '.join(f'{i}. {CASES[b][0]}' for i in range(1, 41))
+        # A genuinely long line of distinct sentences for Ukrainian.
+        text = extended_text(b)
         require(len(text) > 400, 'Extended fixture is too short.')
         result += f'[language {b}]\nNarrator: {text}\n'
     return result
@@ -788,7 +797,7 @@ def run(args):
     registry = open_registry()
     expected = [CASES[languages[0]][0], CASES[languages[1]][0]]
     if args.extended:
-        expected.append(' '.join(f'{i}. {CASES[languages[1]][0]}' for i in range(1, 41)))
+        expected.append(extended_text(languages[1]))
     first = render()
     old = verify_scene_render(first, expected, studio.plan(), ffmpeg, project)
     pieces = [expected[1]]
