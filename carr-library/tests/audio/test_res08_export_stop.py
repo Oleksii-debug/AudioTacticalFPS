@@ -48,11 +48,12 @@ def test_export_stop_boundaries(tmp_path, monkeypatch, point, count):
         return job
 
     service = SimpleNamespace(library_root=root, _job=get_job, _current=current)
-    monkeypatch.setattr(media, 'local_path', Path)
+    monkeypatch.setattr(media, 'local_path', lambda p, **kwargs: Path(p))
     monkeypatch.setattr(media, 'checked_directory', lambda p: p)
     monkeypatch.setattr(media, 'optional_present', Path.exists)
     def regular(p, **kwargs):
-        hit('parent_recheck' if 'parent' in events else 'parent')
+        if p == tmp_path:
+            hit('parent_recheck' if 'parent' in events else 'parent')
         return p.stat()
     monkeypatch.setattr(media, 'regular', regular)
     @contextmanager
@@ -77,8 +78,8 @@ def test_export_stop_boundaries(tmp_path, monkeypatch, point, count):
         hit('copy')
         shutil.copyfile(src, target)
     monkeypatch.setattr(media, 'publish_new', copy)
-    def hash_output(*args, **kwargs):
-        if events.count('copy') == count:
+    def hash_output(path, *args, **kwargs):
+        if path.name != 'media-export.json' and events.count('copy') == count:
             hit('last_hash')
     monkeypatch.setattr(media, '_hash', hash_output)
     monkeypatch.setattr(media, 'digest', lambda _: 'digest')
@@ -86,7 +87,8 @@ def test_export_stop_boundaries(tmp_path, monkeypatch, point, count):
         hit('manifest')
         path.write_text('{}')
     monkeypatch.setattr(media, 'atomic_json', manifest)
-    def publish(stage, target, *, cancelled):
+    def publish(stage, target, *, cancelled, expected_parent_identity=None):
+        assert expected_parent_identity == (tmp_path.stat().st_dev, tmp_path.stat().st_ino)
         media.media_worker.check(cancelled)
         hit('publish')
         stage.rename(target)
