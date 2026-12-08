@@ -1,0 +1,193 @@
+name: RES-14 bounded diagnosis of missing seal receipts
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res14-bounded-seal-diagnosis.yml'
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.event.pull_request.head.ref == 'res14/diagnose-seal-cancellation-bounded-20261208'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            target: receiver
+            sha: 40e28d59b8bafbf8db2d36b1a681dbb5b66599eb
+            tree: cc13febfd1f92e6c5060ca0e0729f95d21ea8f7d
+            scope: final-check
+            module: test_res14_snapshot_final_check
+            count: 11
+          - os: windows-2022
+            target: receiver
+            sha: 40e28d59b8bafbf8db2d36b1a681dbb5b66599eb
+            tree: cc13febfd1f92e6c5060ca0e0729f95d21ea8f7d
+            scope: root-separation
+            module: test_res14_transition_root_separation
+            count: 10
+          - os: windows-2022
+            target: handoff
+            sha: dad65a1d5b17d8e1a8d478ee779cf4a99775cde4
+            tree: 1b2c1ffb2cf73b006c4ce8399036f85f5b30c46c
+            scope: final-check
+            module: test_res14_snapshot_final_check
+            count: 11
+          - os: windows-2022
+            target: handoff
+            sha: dad65a1d5b17d8e1a8d478ee779cf4a99775cde4
+            tree: 1b2c1ffb2cf73b006c4ce8399036f85f5b30c46c
+            scope: root-separation
+            module: test_res14_transition_root_separation
+            count: 10
+          - os: ubuntu-24.04
+            target: handoff
+            sha: dad65a1d5b17d8e1a8d478ee779cf4a99775cde4
+            tree: 1b2c1ffb2cf73b006c4ce8399036f85f5b30c46c
+            scope: final-check
+            module: test_res14_snapshot_final_check
+            count: 11
+          - os: ubuntu-24.04
+            target: handoff
+            sha: dad65a1d5b17d8e1a8d478ee779cf4a99775cde4
+            tree: 1b2c1ffb2cf73b006c4ce8399036f85f5b30c46c
+            scope: root-separation
+            module: test_res14_transition_root_separation
+            count: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      RES14_SHA: ${{ matrix.sha }}
+      RES14_TREE: ${{ matrix.tree }}
+      RES14_MODULE: ${{ matrix.module }}
+      RES14_COUNT: ${{ matrix.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact source and acquire test dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res14-seal-results
+          test "$(git rev-parse HEAD)" = "$RES14_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$RES14_TREE"
+          git rev-parse HEAD | tee res14-seal-results/tested-commit.txt
+          git rev-parse HEAD^{tree} | tee res14-seal-results/tested-tree.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *project['dependencies'], *project['optional-dependencies']['test']])
+          for spec in project['optional-dependencies']['trusted-client']:
+              name, version = spec.split('==')
+              assert m.version(name) == version
+          try:
+              m.distribution(project['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source-only gate must not install the application.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res14-seal-results/dependencies.json
+      - name: Collect exact module and execute each node in a bounded fresh process
+        run: |
+          set -euo pipefail
+          python -u - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import xml.etree.ElementTree as ET
+          output = Path('res14-seal-results')
+          module = 'tests/security/' + os.environ['RES14_MODULE'] + '.py'
+          expected = int(os.environ['RES14_COUNT'])
+          base = [sys.executable, '-u', '-m', 'pytest', '-o', 'faulthandler_timeout=15']
+          # Persist partial evidence before starting each subprocess. Never
+          # translate a timeout, missing XML or cancelled process into PASS.
+          def event(**value):
+              with (output / 'events.jsonl').open('a', encoding='utf-8') as stream:
+                  stream.write(json.dumps(value, ensure_ascii=True) + '\n')
+                  stream.flush()
+                  os.fsync(stream.fileno())
+              print(json.dumps(value, ensure_ascii=True), flush=True)
+          event(stage='collect', module=module, expected=expected)
+          with (output / 'collect.txt').open('wb') as stream:
+              try:
+                  collection = subprocess.run(base + ['--collect-only', '-q', module],
+                                              stdout=stream, stderr=subprocess.STDOUT, timeout=45)
+              except subprocess.TimeoutExpired:
+                  event(stage='collect', status='TIMEOUT')
+                  raise
+          collected = (output / 'collect.txt').read_text(encoding='utf-8', errors='replace')
+          print(collected, flush=True)
+          nodes = [line.strip().replace('\\', '/') for line in collected.splitlines()
+                   if line.strip().replace('\\', '/').startswith(module + '::')]
+          assert collection.returncode == 0, collection.returncode
+          assert len(nodes) == len(set(nodes)) == expected, nodes
+          (output / 'nodes.json').write_text(json.dumps(nodes, indent=2), encoding='utf-8')
+          passed = 0
+          for index, node in enumerate(nodes, 1):
+              log = output / f'case-{index:02}.txt'
+              xml = output / f'case-{index:02}.xml'
+              event(stage='case-start', index=index, node=node)
+              status = 'FAIL'
+              with log.open('wb') as stream:
+                  try:
+                      result = subprocess.run(base + ['-ra', '-vv', node, '--junitxml=' + str(xml)],
+                                              stdout=stream, stderr=subprocess.STDOUT, timeout=45)
+                  except subprocess.TimeoutExpired:
+                      status = 'TIMEOUT'
+                  else:
+                      if result.returncode == 0 and xml.is_file():
+                          cases = list(ET.parse(xml).getroot().iter('testcase'))
+                          if (len(cases) == 1
+                                  and cases[0].get('name') == node.split('::')[-1]
+                                  and cases[0].get('classname', '').split('.')[-1] == os.environ['RES14_MODULE']
+                                  and not any(cases[0].find(tag) is not None
+                                              for tag in ('failure', 'error', 'skipped'))):
+                              status = 'PASS'
+              print(log.read_text(encoding='utf-8', errors='replace'), flush=True)
+              event(stage='case-end', index=index, node=node, status=status)
+              passed += status == 'PASS'
+          event(stage='summary', passed=passed, expected=expected)
+          assert passed == expected, (passed, expected)
+          PY
+      - name: Verify source tree remains untouched and application not installed
+        if: ${{ !cancelled( }})
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RES14_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$RES14_TREE"
+          git diff --exit-code HEAD --
+          python -c "import importlib.metadata as m; assert not any(d.metadata.get('Name','').lower() == 'universal-research-library' for d in m.distributions())"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-bounded-seal-${{ matrix.target }}-${{ matrix.os }}-${{ matrix.scope }}
+          path: carr-library/res14-seal-results/
+          if-no-files-found: error
+          retention-days: 7
