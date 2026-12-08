@@ -1,0 +1,42 @@
+name: RES-13 native VoiceWorkshop corpus providers and keys
+on:
+  push:
+    branches: ['verification/res13-native-voice-corpus-edbd970']
+    paths: ['.github/workflows/res13-native-voice-corpus-edbd970.yml']
+permissions:
+  contents: read
+jobs:
+  source-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TESTED_SHA: d6b2ebc884c6ea4c3dbcd3b1721c75a94bfa46c3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d6b2ebc884c6ea4c3dbcd3b1721c75a94bfa46c3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:TESTED_SHA) { throw 'Wrong checkout' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+      - name: Actual Windows native corpus provider and keyboard gate
+        run: |
+          python -B scripts/ci_check.py --jobs 1 tests/ui/probe_native_voice_corpus.py
+          if ($LASTEXITCODE -ne 0) { throw 'Source regression gate failed' }
