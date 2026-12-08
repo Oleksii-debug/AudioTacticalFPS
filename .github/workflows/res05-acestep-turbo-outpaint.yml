@@ -72,9 +72,9 @@ jobs:
           "$PY" -B carr-library/scripts/acestep_turbo_inference_qualification.py prepare --source-root "$PWD/carr-library" --root "$RUNNER_TEMP/ace-runtime" --results "$PWD/res05-ace-outpaint-results" --work "$RUNNER_TEMP/ace-outpaint-work" --tested-sha "$RES05_TESTED_SHA" 2>&1 | tee res05-ace-outpaint-results/preparation.log
       - name: Generate, reject invalid resume requests and resume actual ACE-Step windows offline
         env:
-          RES05_WINDOW_COUNT: ${{ github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b' && '12' || github.head_ref == 'res05/outpaint-six-window-20261208' && '6' || '2' }}
-          RES05_STOP_AFTER: ${{ github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b' && '4' || github.head_ref == 'res05/outpaint-six-window-20261208' && '3' || '1' }}
-          RES05_SECOND_STOP_AFTER: ${{ github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b' && '8' || '' }}
+          RES05_WINDOW_COUNT: ${{ (github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b') && '12' || github.head_ref == 'res05/outpaint-six-window-20261208' && '6' || '2' }}
+          RES05_STOP_AFTER: ${{ (github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b') && '4' || github.head_ref == 'res05/outpaint-six-window-20261208' && '3' || '1' }}
+          RES05_SECOND_STOP_AFTER: ${{ (github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b') && '8' || '' }}
         run: |
           set -euo pipefail
           parent_ns="$(readlink /proc/self/ns/net)"
