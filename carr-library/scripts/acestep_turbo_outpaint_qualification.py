@@ -23,11 +23,14 @@ RATE = 48000
 CHUNK = 10
 
 
-def window_plan(windows, stop_after):
+def window_plan(windows, stop_after, second_stop_after=None):
     if type(windows) is not int or not 2 <= windows <= 12:
         raise ValueError("Expected 2 to 12 qualification windows")
     if type(stop_after) is not int or not 1 <= stop_after < windows:
         raise ValueError("Cancellation must leave at least one window to resume")
+    if second_stop_after is not None and (type(second_stop_after) is not int
+            or not stop_after < second_stop_after < windows):
+        raise ValueError("Second cancellation must follow the first and leave a window to resume")
     return windows * CHUNK, windows, stop_after
 
 
@@ -86,7 +89,8 @@ def run(a):
         raise RuntimeError("Distinct OS network namespace required")
     if os.environ.get("TORCH_FORCE_WEIGHTS_ONLY_LOAD") != "1":
         raise RuntimeError("Explicit safe Torch load policy required")
-    seconds, count, stop_after = window_plan(a.windows, a.stop_after)
+    seconds, count, stop_after = window_plan(a.windows, a.stop_after, a.second_stop_after)
+    initial_stop_after = stop_after
     a.work.mkdir()
     target = a.work / "long.wav"
     work = a.work / "long.music-work"
@@ -176,16 +180,46 @@ def run(a):
         tensor_restored=True, prefix_unchanged=True))
 
     options["manifest"] = LocalModelManifest.load(manifest_path, engine="ace-step")
-    credit, admitted = music.neural_resume_admission(
-        target, engine="ace-step", manifest=options["manifest"], duration=seconds,
-        mood=options["mood"], tempo=options["tempo"], seed=options["seed"],
-        gain=options["gain"], description=options["description"])
-    if credit != stop_after * CHUNK * RATE * 2 or len(admitted) != stop_after:
-        raise ValueError("Incorrect actual resume credit")
+    def admission(prefix_count):
+        credit, admitted = music.neural_resume_admission(
+            target, engine="ace-step", manifest=options["manifest"], duration=seconds,
+            mood=options["mood"], tempo=options["tempo"], seed=options["seed"],
+            gain=options["gain"], description=options["description"])
+        if credit != prefix_count * CHUNK * RATE * 2 or len(admitted) != prefix_count:
+            raise ValueError("Incorrect actual resume credit")
+        return admitted
+
+    admitted = admission(stop_after)
+    second_elapsed = 0.0
+    if a.second_stop_after is not None:
+        stop_after = a.second_stop_after
+        stopped = False
+        start = time.monotonic()
+        try:
+            music.render_music(target, **options, resume_chunks=admitted,
+                               cancelled=lambda: stopped, on_status=stop_status)
+        except InterruptedError:
+            if not stopped or target.exists() or target.with_suffix(".music.json").exists():
+                raise
+        else:
+            raise RuntimeError("Expected second cancellation after accepted prefix")
+        second_elapsed = time.monotonic() - start
+        second_prefix = verify_prefix(work, stop_after, seconds)
+        if second_prefix[:initial_stop_after] != prefix:
+            raise ValueError("Second cancellation changed the first accepted prefix")
+        dump(a.results / "long-second-prefix.json", dict(
+            status="PASS", tested_sha=a.tested_sha, elapsed_seconds=second_elapsed,
+            initial_reused_windows=initial_stop_after, chunks=second_prefix,
+            prefix_unchanged=True, network_isolated=True))
+        prefix = second_prefix
+        # Re-open the exact profile before the second independent admission.
+        options["manifest"] = LocalModelManifest.load(manifest_path, engine="ace-step")
+        admitted = admission(stop_after)
+
     start = time.monotonic()
     result = music.render_music(target, **options, resume_chunks=admitted,
                                 on_status=lambda s: print(s, flush=True))
-    resume_elapsed = time.monotonic() - start
+    resume_elapsed = second_elapsed + time.monotonic() - start
     chunks = verify_prefix(work, count, seconds)
     p = result["provenance"]
     if (chunks[:stop_after] != prefix or p["chunks"] != count
@@ -238,6 +272,10 @@ def run(a):
         maximum_pcm_quantization_error=max_pcm_error,
         cancellation="PASS", resume="PASS", rejected_requests=negative,
         duration_seconds=seconds, windows=count, reused_windows=stop_after,
+        initial_reused_windows=initial_stop_after,
+        cancellation_boundaries=([initial_stop_after, stop_after] if a.second_stop_after is not None
+                                 else [initial_stop_after]),
+        elapsed_second_prefix_seconds=second_elapsed,
         chunks=chunks, final_sha256=final_digest, pcm=pcm,
         join_sample_deltas=joins, integrated_lufs=lufs, true_peak_dbtp=peak,
         elapsed_prefix_seconds=prefix_elapsed, elapsed_resume_seconds=resume_elapsed,
@@ -259,9 +297,10 @@ def main():
     parser.add_argument("--tested-sha", required=True)
     parser.add_argument("--windows", type=int, default=2)
     parser.add_argument("--stop-after", type=int, default=1)
+    parser.add_argument("--second-stop-after", type=int)
     a = parser.parse_args()
     try:
-        window_plan(a.windows, a.stop_after)
+        window_plan(a.windows, a.stop_after, a.second_stop_after)
     except ValueError as exc:
         parser.error(str(exc))
     for name in ("source_root", "root", "results", "work"):
