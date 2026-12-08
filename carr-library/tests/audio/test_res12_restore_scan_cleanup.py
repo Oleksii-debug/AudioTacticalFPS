@@ -397,3 +397,79 @@ def test_operation_inventory_pre_cancel_does_not_open_directory(tmp_path, monkey
                         else real_scan(path))
     with pytest.raises(expected):
         run()
+
+
+@pytest.mark.parametrize('failure', ['read', 'cancel', 'foreign', 'missing', 'duplicate',
+                                     'close-only', 'normal', 'empty', 'pre-cancel'])
+def test_exact_backup_namespace_is_bounded_and_preserves_primary(tmp_path, monkeypatch, failure):
+    from carr_library import library_backup as library
+
+    root = tmp_path / 'backup'
+    root.mkdir()
+    expected = set() if failure == 'empty' else {'Голос.txt', 'second.txt'}
+    for name in sorted(expected):
+        (root / name).write_bytes(b'unchanged')
+    before = {p.name: p.read_bytes() for p in root.iterdir()}
+    real_scan = library.os.scandir
+    seen, closed = [], []
+
+    class Scan:
+        def __init__(self):
+            self.inner = real_scan(root)
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if failure == 'read' and not seen:
+                seen.append('read')
+                raise OSError(errno.ENOSPC, 'synthetic iteration failure')
+            if failure == 'foreign' and not seen:
+                seen.append('foreign')
+                return SimpleNamespace(name='foreign')
+            if failure == 'missing':
+                raise StopIteration
+            if failure == 'duplicate' and len(seen) == 1:
+                return SimpleNamespace(name=seen[0])
+            entry = next(self.inner)
+            seen.append(entry.name)
+            return entry
+
+        def close(self):
+            closed.append(True)
+            self.inner.close()
+            if failure not in ('normal', 'empty'):
+                raise OSError(errno.EIO, 'synthetic close failure')
+
+    def scan(path):
+        if Path(path) != root:
+            return real_scan(path)
+        if failure == 'pre-cancel':
+            pytest.fail('opened after Stop')
+        return Scan()
+
+    monkeypatch.setattr(library.os, 'scandir', scan)
+    def run():
+        return library._require_directory_names(root, expected, 'namespace mismatch',
+            cancelled=lambda: failure == 'pre-cancel' or (failure == 'cancel' and bool(seen)))
+
+    if failure in ('normal', 'empty'):
+        assert run() is None
+    else:
+        error = (InterruptedError if failure in ('cancel', 'pre-cancel') else
+                 library.RestoreError if failure in ('foreign', 'missing', 'duplicate') else OSError)
+        with pytest.raises(error) as caught:
+            run()
+        if failure in ('read', 'close-only'):
+            assert caught.value.errno == (errno.ENOSPC if failure == 'read' else errno.EIO)
+        if failure in ('foreign', 'missing', 'duplicate'):
+            assert str(caught.value) == 'namespace mismatch'
+        if failure not in ('close-only', 'pre-cancel'):
+            assert any('Library exact namespace close also failed' in note
+                       for note in caught.value.__notes__)
+    assert closed == ([] if failure == 'pre-cancel' else [True])
+    if failure in ('read', 'cancel', 'foreign', 'duplicate'):
+        assert len(seen) == 1
+    assert expected == (set() if failure == 'empty' else {'Голос.txt', 'second.txt'})
+    monkeypatch.undo()
+    assert {p.name: p.read_bytes() for p in root.iterdir()} == before
