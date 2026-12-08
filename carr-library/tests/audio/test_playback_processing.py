@@ -235,6 +235,74 @@ def test_delayed_play_checks_pinned_pcm_before_a_native_action(tmp_path, ffmpeg)
         value.close()
 
 
+
+@pytest.mark.parametrize('phase', ['late-hash', 'last-progress'])
+def test_prepared_pcm_admission_rejects_late_native_change(tmp_path, ffmpeg, monkeypatch, phase):
+    source = tone(tmp_path / 'Аудіо – č.wav')
+    root, scratch = tmp_path / 'library', tmp_path / 'scratch'
+    root.mkdir()
+    scratch.mkdir()
+    # Model the native ChangeTime changing at the exact admission boundary.
+    # The real verified reader and FFmpeg still run; only this module's
+    # observation is injected, so this is not physical device acceptance.
+    original_change = module.stream_change_time
+    changed = False
+    observed = []
+
+    def stamp(stream):
+        nonlocal changed
+        observed.append(stream)
+        if phase == 'late-hash' and len(observed) == 2:
+            changed = True
+        value = original_change(stream)
+        return ('changed', value) if changed else value
+
+    def progress(message):
+        nonlocal changed
+        if phase == 'last-progress' and message.startswith('Playback controls prepared.'):
+            changed = True
+
+    monkeypatch.setattr(module, 'stream_change_time', stamp)
+    with pytest.raises(ValueError, match='Prepared playback PCM changed'):
+        module.prepare_playback(source, module.PlaybackControls(speed=1.5),
+            library_root=root, ffmpeg=ffmpeg, temporary_parent=scratch,
+            budget=AudioBudget(threads=1, reserve_disk_bytes=0), progress=progress)
+    assert changed and observed and all(stream.closed for stream in observed)
+    assert not list(scratch.iterdir())
+
+
+if os.name != 'nt':
+    def test_pin_refuses_same_size_pcm_rewrite_after_hash(tmp_path):
+        from hashlib import sha256
+        from tempfile import TemporaryDirectory
+        temporary = TemporaryDirectory(dir=tmp_path)
+        path = tone(Path(temporary.name) / 'Аудіо.wav', frames=17)
+        identity = module.file_identity(module.regular_file(path))
+        digest = sha256(path.read_bytes()).hexdigest()
+        value = module.PreparedPlayback(path, identity, digest, 17, 8000,
+            module.PlaybackControls(), path, identity, digest, 17, {}, temporary)
+        calls = 0
+
+        def cancelled():
+            nonlocal calls
+            calls += 1
+            if calls == 3:
+                with path.open('r+b') as stream:
+                    stream.seek(-2, os.SEEK_END)
+                    sample = stream.read(2)
+                    stream.seek(-2, os.SEEK_END)
+                    stream.write(bytes([sample[0] ^ 1, sample[1]]))
+            return False
+
+        try:
+            with pytest.raises((ValueError, RuntimeError), match='changed'):
+                value.pin(cancelled=cancelled)
+            assert calls == 3 and value._reader is None and value._stream is None
+        finally:
+            value.release()
+            value.close()
+        assert not path.exists()
+
 def test_final_original_refusal_finishes_before_a_prepared_result_can_escape(tmp_path, ffmpeg, monkeypatch):
     source = tone(tmp_path / 'source.wav')
     root, scratch = tmp_path / 'library', tmp_path / 'scratch'
