@@ -215,6 +215,7 @@ class MediaConversionService:
 
     def prepare(self, choices, *, allowance=None, title='Media conversion', cancelled=lambda: False,
                 progress=None):
+        media_worker.check(cancelled)
         if type(choices) not in (tuple, list) or not 1 <= len(choices) <= MAX_ITEMS:
             raise ValueError('Inspect and explicitly select a stream for every media input.')
         choices = tuple(choices)
@@ -231,18 +232,25 @@ class MediaConversionService:
         if len({row.source.processor for row in choices}) != 1:
             raise ValueError('Inspect all selected media with the same installed processor.')
         job_id = uuid4().hex
+        media_worker.check(cancelled)
         with exclusive_writer(self.library_root):
+            media_worker.check(cancelled)
             self._ensure()
+            media_worker.check(cancelled)
             with project_lock(self.root, lock_name='.state.lock'):
-                if len(self.jobs()) >= MAX_JOBS:
+                media_worker.check(cancelled)
+                if len(self.jobs(cancelled=cancelled)) >= MAX_JOBS:
                     raise ValueError('The saved media job count is full.')
+                media_worker.check(cancelled)
                 with self._admission('media:' + job_id, cancelled=cancelled, disk=total,
                                      disk_path=self.root) as lease:
                     def check():
                         self._current()
                         lease.checkpoint()
                         return cancelled()
+                    media_worker.check(check)
                     media_worker.preflight_vorbis_choices(choices, self.ffmpeg, cancelled=check)
+                    media_worker.check(check)
                     stage = Path(tempfile.mkdtemp(prefix='.prepare-', dir=self.root))
                     try:
                         (stage / 'inputs').mkdir()
@@ -356,12 +364,32 @@ class MediaConversionService:
                 return False
             try:
                 remaining = allowance.disk_bytes - sum(row['bytes'] for row in definition['inputs']) - metadata_reserve(definition)
+                # Retained outputs already occupy the selected disk. Verify the
+                # prefix under a read-only resource lease before discounting it.
+                # A crash can publish a receipt before updating the job counter.
+                reviewed = None
+                with os.scandir(job / 'results') as entries:
+                    has_results = next(entries, None) is not None
+                if has_results or state['completed']:
+                    with self._admission('media:' + job_id, cancelled=stopped,
+                                         cpu=allowance.threads) as review_lease:
+                        def review_check():
+                            review_lease.checkpoint()
+                            return stopped()
+                        reviewed = verified_results(job, definition, cancelled=review_check)
+                        if len(reviewed) < state['completed']:
+                            raise ValueError('A previously acknowledged media output is missing.')
+                    remaining -= sum(row['output']['bytes'] for row in reviewed)
+                    if len(reviewed) == len(definition['inputs']):
+                        remaining = 0  # No new audio allocation is needed.
                 with self._admission('media:' + job_id, cancelled=stopped, cpu=allowance.threads,
-                                     disk=remaining, disk_path=job) as lease:
+                                     disk=remaining, disk_path=job if remaining else None) as lease:
                     def check():
                         lease.checkpoint()
                         return stopped()
                     completed = verified_results(job, definition, cancelled=check)
+                    if reviewed is not None and completed != reviewed:
+                        raise ValueError('The verified media result inventory changed.')
                     if len(completed) < state['completed']:
                         raise ValueError('A previously acknowledged media output is missing.')
                     count = len(completed)
