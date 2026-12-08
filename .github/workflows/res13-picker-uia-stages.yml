@@ -1,0 +1,86 @@
+name: RES-13 controlled native picker cumulative UIA call isolation
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-picker-uia-stages.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  source:
+    if: github.head_ref == 'res13/picker-uia-call-isolation-c97dd56'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TESTED_SHA: dde0a0dc13e62792a8a9f3c4019a8f3c73976b6c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        run: |
+          New-Item -ItemType Directory -Force res13-picker-uia-stages-results | Out-Null
+          $actual = git rev-parse HEAD:carr-library
+          $expected = git rev-parse "$($env:TESTED_SHA):carr-library"
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) { throw 'Product tree differs' }
+          @($env:TESTED_SHA,$actual) | Set-Content res13-picker-uia-stages-results/source-identity.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+          python -m pip list --format=json | Set-Content res13-picker-uia-stages-results/dependencies.json
+      - name: Compare cumulative single-call UIA prefixes with retained controls
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $env:PYTHONPATH = (Join-Path $PWD 'src') + [IO.Path]::PathSeparator + $PWD.Path + [IO.Path]::PathSeparator + (Join-Path $PWD 'bootstrap')
+          $trials = @()
+          $failed = $false
+          foreach ($provider in @('win32','uia-stage-module','uia-stage-object','uia-stage-focus','uia-stage-pid','uia-stage-type','uia-stage-focus-state','uia-stage-id','uia-stage-name','uia-stage-pattern','uia-stage-query','uia-stage-value','uia')) {
+            foreach ($repeat in @(1,2)) {
+              $name = "$provider-$repeat"
+              $dir = Join-Path $PWD "res13-picker-uia-stages-results/receipt-$name"
+              New-Item -ItemType Directory -Force $dir | Out-Null
+              $env:RES13_PICKER_FILENAME_PROVIDER = $provider
+              $env:RES13_PICKER_RECEIPT_DIR = $dir
+              $log = "res13-picker-uia-stages-results/native-$name.log"
+              python -B scripts/ci_check.py --jobs 1 tests/ui/probe_native_voice_corpus_picker.py 2>&1 | Tee-Object $log
+              $exit = $LASTEXITCODE
+              $fatal = @(Select-String -Path $log -Pattern 'Windows fatal exception|0x8001010d')
+              $receipts = @(Get-ChildItem -LiteralPath $dir -File -Filter '*.json')
+              $passLine = @(Select-String -Path $log -Pattern 'junit_passed=4, failed=0, skipped=0, pytest_exit=0')
+              $functional = ($exit -eq 0 -and $receipts.Count -eq 4 -and $passLine.Count -eq 1)
+              $clean = ($fatal.Count -eq 0)
+              $trials += [ordered]@{provider=$provider; repetition=$repeat; exit=$exit; receipt_count=$receipts.Count; functional=$functional; clean=$clean; fatal_lines=$fatal.Count}
+              $trials | ConvertTo-Json -Depth 5 | Set-Content res13-picker-uia-stages-results/trials.json
+              if (-not $functional -or -not $clean) { $failed = $true }
+            }
+          }
+          Remove-Item Env:RES13_PICKER_FILENAME_PROVIDER,Env:RES13_PICKER_RECEIPT_DIR -ErrorAction SilentlyContinue
+          if ((git rev-parse HEAD:carr-library) -ne (git rev-parse "$($env:TESTED_SHA):carr-library")) { throw 'Product tree differs' }
+          if ($failed) { throw 'Functional or clean UIA stage comparison failed; retain all evidence' }
+      - name: Retain evidence including failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-picker-uia-stages-dde0a0d
+          path: carr-library/res13-picker-uia-stages-results/
+          if-no-files-found: warn
