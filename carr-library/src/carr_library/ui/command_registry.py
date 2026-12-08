@@ -30,6 +30,23 @@ class ShortcutError(ValueError):
     """An invalid, conflicting or reserved application shortcut."""
 
 
+class ShortcutConflictError(ShortcutError):
+    """Keep arbitrary command labels separate from translatable diagnostics."""
+
+    def __init__(self, shortcut, first_label, second_label=None, context=None):
+        self.shortcut = shortcut
+        self.first_label = first_label
+        self.second_label = second_label
+        self.context = context
+        if second_label is None:
+            message = (f'{shortcut} is used by {first_label}. '
+                       'Choose a different shortcut.')
+        else:
+            message = (f'{shortcut} is assigned to both "{first_label}" and "{second_label}" '
+                       f'in the {context} context. Clear or change one assignment.')
+        super().__init__(message)
+
+
 def _identifier(value, field):
     if (not isinstance(value, str) or len(value) > 100
             or _IDENTIFIER.fullmatch(value) is None):
@@ -147,7 +164,7 @@ class CommandRegistry:
         for existing in self._specs.values():
             if (spec.default_shortcut and existing.context == spec.context
                     and existing.default_shortcut == spec.default_shortcut):
-                raise ShortcutError(self._conflict(spec.default_shortcut, spec, existing))
+                raise self._conflict(spec.default_shortcut, spec, existing)
         self._specs[spec.command_id] = spec
         return spec
 
@@ -157,8 +174,7 @@ class CommandRegistry:
 
     @staticmethod
     def _conflict(shortcut, first, second):
-        return (f'{shortcut} is assigned to both "{first.label}" and "{second.label}" '
-                f'in the {first.context} context. Clear or change one assignment.')
+        return ShortcutConflictError(shortcut, first.label, second.label, first.context)
 
     def validate(self, overrides):
         if not isinstance(overrides, dict) or len(overrides) > MAX_COMMANDS:
@@ -173,7 +189,7 @@ class CommandRegistry:
             if shortcut:
                 scope_key = spec.context, shortcut
                 if scope_key in occupied:
-                    raise ShortcutError(self._conflict(shortcut, spec, occupied[scope_key]))
+                    raise self._conflict(shortcut, spec, occupied[scope_key])
                 occupied[scope_key] = spec
         return normalized
 

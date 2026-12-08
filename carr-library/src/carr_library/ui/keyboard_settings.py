@@ -16,8 +16,9 @@ from ..research.export_file import write_export
 from .export_destination import approve_export_destination
 from .builtin_keyboard_commands import (MAIN_COMMANDS, LEGACY_MAIN_COMMAND_PATHS,
                                         builtin_commands, plain_caption)
-from .command_registry import CommandRegistry, normalize_shortcut
-from .keyboard_labels import command_label, dialog_text, interface_language, matches_command, localize_load_notice
+from .command_registry import CommandRegistry, ShortcutConflictError, normalize_shortcut
+from .keyboard_labels import (command_label, diagnostic_argument, dialog_text, interface_language,
+                              matches_command, localize_load_notice, notice_with_detail)
 
 
 CONTEXT_NAMES = {'main': 'Main window', 'reader': 'Reading Desk'}
@@ -82,9 +83,9 @@ class KeyboardManager:
                 self.overrides = self.registry.validate(loaded)
                 self._pending_saved = None
             except (ValueError, OSError) as exc:
-                self.load_notice = ('Keyboard settings could not be loaded. Default shortcuts are active. '
-                                    'The existing file was kept. Open Options, Keyboard shortcuts to repair it. '
-                                    + str(exc))
+                self.load_notice = notice_with_detail(
+                    'Keyboard settings could not be loaded. Default shortcuts are active. '
+                    'The existing file was kept. Open Options, Keyboard shortcuts to repair it. ', exc)
 
     def change_root(self, root):
         self.store = KeymapStore(Path(root) / 'keyboard-shortcuts.json')
@@ -205,8 +206,7 @@ class KeyboardManager:
         for command in self.registry.commands('main'):
             shortcut = effective[command.command_id]
             if shortcut and shortcut in self._unmanaged:
-                raise ValueError(f'{shortcut} is used by {self._unmanaged[shortcut]}. '
-                                 'Choose a different shortcut.')
+                raise ShortcutConflictError(shortcut, self._unmanaged[shortcut])
         return normalized
 
     def refresh(self):
@@ -234,9 +234,10 @@ class KeyboardManager:
                 if defaults[command.command_id] in self._unmanaged:
                     self.overrides[command.command_id] = ''
             self.refresh()
-            self.load_notice = ('Some keyboard settings conflict with newly installed commands. '
-                                'Safe defaults are active; conflicting defaults are unassigned. '
-                                'The saved file was kept. Review Options, Keyboard shortcuts. ' + str(exc))
+            self.load_notice = notice_with_detail(
+                'Some keyboard settings conflict with newly installed commands. '
+                'Safe defaults are active; conflicting defaults are unassigned. '
+                'The saved file was kept. Review Options, Keyboard shortcuts. ', exc)
 
     def apply_overrides(self, overrides, *, source_guard=None):
         normalized = self.validate(overrides)
@@ -474,7 +475,7 @@ class KeyboardSettingsDialog:
             self.rebuild(selected=command.command_id)
             self._message('Shortcut assigned in this draft. Choose Save to apply the changes.')
         except (ValueError, OSError) as exc:
-            self._message(self.tr('Keyboard settings error: ') + self.tr(str(exc)))
+            self._message(self.tr('Keyboard settings error: ') + self.tr(diagnostic_argument(exc)))
 
     def reset_selected(self, event=None):
         if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
@@ -488,7 +489,7 @@ class KeyboardSettingsDialog:
             self.rebuild(selected=command.command_id)
             self._message('Default restored for this command in the draft. Choose Save to apply.')
         except (ValueError, OSError) as exc:
-            self._message(self.tr('Keyboard settings error: ') + self.tr(str(exc)))
+            self._message(self.tr('Keyboard settings error: ') + self.tr(diagnostic_argument(exc)))
 
     def reset_all(self, event=None):
         if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
@@ -499,7 +500,7 @@ class KeyboardSettingsDialog:
             self.rebuild()
             self._message('All default shortcuts are selected in this draft. Choose Save to apply.')
         except ValueError as exc:
-            self._message(self.tr('Keyboard settings error: ') + self.tr(str(exc)))
+            self._message(self.tr('Keyboard settings error: ') + self.tr(diagnostic_argument(exc)))
 
     def _nested_current(self, draft):
         """Refuse a stale nested-dialog result before reading or publishing."""
@@ -552,7 +553,7 @@ class KeyboardSettingsDialog:
                 self._message('Keymap imported into the draft. Review it and choose Save to apply.')
         except (ValueError, OSError, RuntimeError) as exc:
             if not getattr(self, '_settled', False):
-                self._message(self.tr('Keymap not imported; the current draft was kept. ') + self.tr(str(exc)))
+                self._message(self.tr('Keymap not imported; the current draft was kept. ') + self.tr(diagnostic_argument(exc)))
         finally:
             self._nested = False
 
@@ -587,7 +588,7 @@ class KeyboardSettingsDialog:
                 self._message('The draft keymap was exported. Application shortcuts change only after Save.')
         except (ValueError, OSError, RuntimeError, AttributeError) as exc:
             if not getattr(self, '_settled', False):
-                self._message(self.tr('Keymap not exported. ') + self.tr(str(exc)))
+                self._message(self.tr('Keymap not exported. ') + self.tr(diagnostic_argument(exc)))
         finally:
             self._nested = False
 
@@ -616,7 +617,7 @@ class KeyboardSettingsDialog:
                     self.draft = self.manager.validate(proposed)
                 self.manager.apply_overrides(self.draft)
             except (ValueError, OSError) as exc:
-                self._message(self.tr('Shortcuts were not saved. ') + self.tr(str(exc)))
+                self._message(self.tr('Shortcuts were not saved. ') + self.tr(diagnostic_argument(exc)))
                 return
             self._settled = True
             self.dialog.EndModal(self.wx.ID_OK)
@@ -806,8 +807,9 @@ def migrate_legacy_keymap(manager, legacy_ids):
         try:
             return migrate_shortcuts(manager)
         except (ValueError, OSError, RuntimeError) as exc:
-            manager.load_notice = ('The canonical keyboard preferences were kept unchanged. '
-                'Review Options, Keyboard shortcuts before using them. ' + str(exc))
+            manager.load_notice = notice_with_detail(
+                'The canonical keyboard preferences were kept unchanged. '
+                'Review Options, Keyboard shortcuts before using them. ', exc)
             return False
     if not (manager.store.path.parent / FILENAME).exists():
         return False
@@ -822,8 +824,9 @@ def migrate_legacy_keymap(manager, legacy_ids):
             raise ValueError('Several older shortcuts refer to the same command.')
         manager.apply_overrides(translated)
     except (ValueError, OSError) as exc:
-        manager.load_notice = ('The older keyboard preferences were kept unchanged. '
-            'Review Options, Keyboard shortcuts before using them. ' + str(exc))
+        manager.load_notice = notice_with_detail(
+            'The older keyboard preferences were kept unchanged. '
+            'Review Options, Keyboard shortcuts before using them. ', exc)
         return False
     return True
 
