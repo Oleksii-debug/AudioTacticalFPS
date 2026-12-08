@@ -142,16 +142,23 @@ def _clusters(values, records, *, note_style):
 
 
 class _SafeHTML(HTMLParser):
+    # This is a conservative passive-text projection, not a browser. Keep
+    # iframe contents in the suppression stack even on Python releases that
+    # classify iframe as RAWTEXT; otherwise a nested closing tag can expose
+    # the remaining hidden content. Preserve the other parser defaults.
+    CDATA_CONTENT_ELEMENTS = tuple(
+        tag for tag in HTMLParser.CDATA_CONTENT_ELEMENTS if tag != 'iframe')
+
     _allowed = frozenset(('i', 'em', 'b', 'strong', 'u', 'sup', 'sub'))
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts, self.plain, self.stack = [], [], []
-        self.blocked = 0
+        self.blocked = []
 
     def handle_starttag(self, tag, attrs):
         if tag in ('script', 'style', 'iframe', 'object'):
-            self.blocked += 1
+            self.blocked.append(tag)
         if self.blocked:
             return
         if tag in self._allowed:
@@ -175,10 +182,11 @@ class _SafeHTML(HTMLParser):
                 self.plain.append(' ')
 
     def handle_endtag(self, tag):
-        if tag in ('script', 'style', 'iframe', 'object') and self.blocked:
-            self.blocked -= 1
-            return
         if self.blocked:
+            # Only the matching innermost active element ends suppression.
+            # A stray closing tag must not expose hidden citation content.
+            if tag == self.blocked[-1]:
+                self.blocked.pop()
             return
         if self.stack and tag == self.stack[-1][0]:
             _, rendered = self.stack.pop()
