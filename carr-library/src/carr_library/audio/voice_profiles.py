@@ -359,8 +359,12 @@ class VoiceProfileStore:
         if not 0 < info.st_size <= MAX_REFERENCE_BYTES:
             raise ValueError('Reference PCM exceeds its byte allowance.')
         identity = file_identity(info)
-        audio = _audio(measure_peak(path, cancelled=cancelled))
-        digest = sha256_file(path, cancelled=cancelled, expected_identity=identity)
+        with verified_reader(path, expected_identity=identity):
+            audio = _audio(measure_peak(path, cancelled=cancelled, expected_identity=identity))
+            digest = sha256_file(path, cancelled=cancelled, expected_identity=identity)
+            if file_identity(_regular(path)) != identity:
+                raise RuntimeError('The reference changed during voice review.')
+        _cancel(cancelled)
         return ReferenceReview(path, identity, digest, info.st_size, audio,
             dict(kind='file', name=_text(path.name, 255)))
 
