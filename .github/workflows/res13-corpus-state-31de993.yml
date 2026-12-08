@@ -147,6 +147,9 @@ jobs:
             Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
             Pop-Location
           }
+          # The validated negative control deliberately returns pytest exit 1.
+          # Do not let the runner propagate that expected LASTEXITCODE as a step failure.
+          exit 0
       - name: Verify unchanged candidate source
         run: |
           git diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml
