@@ -101,8 +101,10 @@ def test_worker_keeps_existing_invalid_pcm_rejection(tmp_path, language, express
 
 def test_old_admission_cache_identity_is_not_reused(monkeypatch):
     # No manifest format change: only the adapter admission revision changes.
-    profile = SimpleNamespace(id='synthetic', name='Synthetic')
-    engine = omni.OmniVoiceEngine(None, profile)
+    profile = SimpleNamespace(id='synthetic', name='Synthetic', enabled=True,
+                              engine=omni.ENGINE, manifest_sha256='2'*64)
+    store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda profile_id: profile))
+    engine = omni.OmniVoiceEngine(store, profile)
     manifest = SimpleNamespace(settings={'toolkit_root':'synthetic', 'interpreter_sha256':'0'*64,
                                          'device':'CPU', 'runtime':omni.digest(omni._ASSETS)},
                                revision='1'*64, manifest_sha256='2'*64)
