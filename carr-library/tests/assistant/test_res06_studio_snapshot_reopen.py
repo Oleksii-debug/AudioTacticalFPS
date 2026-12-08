@@ -82,3 +82,4 @@ def test_manual_edit_then_reopen_does_not_change_persisted_scene(selected):
     editable['production_plan']['scenes'].append({'lines': []})
     assert current_studio_result(service, captured, selected) == expected
     assert studio_results(saved) == captured
+    assert service.reads == [saved.id]*4
