@@ -319,3 +319,58 @@ def test_wrapped_terminal_scan_is_cooperatively_cancellable():
     with pytest.raises(InterruptedError):
         literals.inline_parts('Read «QX-17' + '!' * 5000 + '» Next.', markdown=False,
                               cancelled=stop)
+
+
+# Outer punctuation after a balanced identifier with an inner terminal mark.
+# This is a synthetic punctuation-loss probe, not model inference.
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('left,right', [('"','"'), ("'","'"), ('«','»'),
+    ('“','”'), ('‘','’'), ('(',')'), ('[',']'), ('{','}')])
+@pytest.mark.parametrize('outer', [',', ';', ':', '.', '!', '?'])
+@pytest.mark.parametrize('before,identifier,after', [
+    ('Read', 'QX-17', 'Next record.'), ('Прочитайте', 'A_B-09', 'Наступний запис.')])
+def test_wrapped_outer_punctuation_is_literal(markdown, left, right, outer,
+                                              before, identifier, after):
+    core = left + identifier + '?!' + right + outer
+    source = before + ' ' + core + ' ' + after
+    doc = capture_text(source, markdown=markdown)
+    parts, mask = parts_and_mask(source, doc)
+    assert source_text(doc) == ''.join(parts) == source
+    assert (False, ' ' + core + ' ') in tuple(zip(mask, parts))
+    assert tuple(part for part, remote in zip(parts, mask) if remote) == (before, after)
+
+
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('suffix', ['.txt', ',suffix', ';x', ':80', '?query',
+                                    '!important', '..', '?!', '/path', '(target)'])
+def test_wrapped_outer_punctuation_does_not_extend_compounds(markdown, suffix):
+    source = 'Read «QX-17?!»' + suffix + ' now.'
+    assert literals.inline_parts(source, markdown=markdown) == literals.inline_parts(
+        source, markdown=markdown, identifier_wrapped_suffix=False)
+
+
+@pytest.mark.parametrize('markdown', [False, True])
+@pytest.mark.parametrize('suffix', [False, True])
+@pytest.mark.parametrize('with_origin', [False, True])
+def test_html_replays_outer_punctuation_policy(markdown, suffix, with_origin):
+    from copy import deepcopy
+    from carr_library.assistant.translation_structure import _blocks, _html_sections
+    # Starts with an inline literal so the pre-origin physical-line replay
+    # also has an unambiguous edge.
+    source = '«QX-17?!», Next record.'
+    rows, _ = _blocks(source, markdown=markdown, identifier_wrapped_suffix=suffix)
+    for row in rows:
+        row['translated'] = row['text'] if row['kind'] == 'literal' else 'Derivative: ' + row['text']
+        if not with_origin:
+            row.pop('origin', None)
+    original = deepcopy(rows)
+    assert any(row['kind'] == 'literal' and '«QX-17?!», ' in row['text']
+               for row in rows) == suffix
+    result = list(_html_sections(rows, cancelled=lambda: False))
+    assert rows == original
+    assert ''.join(row['text'] for row in result) == source
+    assert ''.join(row['translated'] for row in result) == ''.join(row['translated'] for row in rows)
+    # The complete historical layout is reconstructed for source-bound rows.
+    # Older pre-origin layouts may use the conservative fallback.
+    if with_origin:
+        assert len(result) == 1 and result[0]['kind'] == 'paragraph'
