@@ -1198,3 +1198,20 @@ def test_reprepare_converted_batch_preserves_receipts_after_converter_removal(
     assert current['inputs'] == previous['inputs']
     assert current['source_provenance'] == previous['source_provenance']
     assert app.definition(original) == previous
+
+
+@pytest.mark.parametrize('frames', [161, 182, 2**63 - 1])
+def test_converted_provenance_rejects_impossible_pcm_frame_extent_without_io(
+        prepared_environment, tmp_path, frames):
+    app, manifest, _, settings = prepared_environment()
+    job_id, _ = _converted_batch_fixture(app, tmp_path, count=1)
+    identity = app.prepare_media_batch(app.review_media_batch(job_id), manifest, settings)
+    value = app.definition(identity)
+    receipt = value['source_provenance'][0]['media_conversion']
+    assert receipt['output']['decoded_frames'] == 160
+    assert receipt['output']['bytes'] == 364
+    validate_definition(value)
+    receipt['output']['decoded_frames'] = frames
+    # Metadata-only admission must reject an impossible claim even before PCM read.
+    with pytest.raises(ValueError, match='cannot fit in the retained WAV byte count'):
+        validate_definition(value)
