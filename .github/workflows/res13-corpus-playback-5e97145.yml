@@ -1,0 +1,67 @@
+name: RES-13 corpus playback feedback 5e97145
+on:
+  push:
+    branches: ['verification/res13-corpus-playback-5e97145']
+    paths: ['.github/workflows/res13-corpus-playback-5e97145.yml']
+permissions:
+  contents: read
+jobs:
+  source-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TESTED_SHA: 5e971453971124f3f893527ac3f37193d3ce7356
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5e971453971124f3f893527ac3f37193d3ce7356
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:TESTED_SHA) { throw 'Wrong checkout' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+      - name: Negative control on original playback implementation
+        run: |
+          $path = 'src/carr_library/ui/voice_corpus_dialog.py'
+          git restore --source=f17306d20d96f73027bed3bbc5d5583dd28d004b -- $path
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline restore failed' }
+          try {
+            $env:PYTHONPATH = (Join-Path (Get-Location) 'src')
+            python -B -m pytest -q tests/ui/test_voice_corpus_dialog_language.py -k test_corpus_playback_status_owns_current_request --junitxml=res13-baseline.xml
+            if ($LASTEXITCODE -ne 1) { throw 'Expected regression failures on baseline' }
+            [xml]$result = Get-Content -Raw res13-baseline.xml
+            $suite = $result.testsuites.testsuite
+            if ($suite.tests -ne 12 -or $suite.failures -ne 12 -or $suite.errors -ne 0 -or $suite.skipped -ne 0) { throw 'Negative control mismatch' }
+            Write-Output 'BASELINE: 12 expected regression failures, no errors or skips.'
+          } finally {
+            git restore --source=HEAD -- $path
+            if ($LASTEXITCODE -ne 0) { throw 'Candidate restore failed' }
+            Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
+          }
+          git diff --exit-code HEAD -- $path
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate identity mismatch' }
+      - name: Exact bilingual review and corpus regressions
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_voice_corpus_dialog_language.py tests/audio/test_voiceworkshop_review.py tests/audio/test_voiceworkshop_export_contract.py tests/audio/test_voiceworkshop_duplicate_labels.py tests/ui/test_res13_studio_action_locale.py tests/ui/test_studio_control_language.py
+          if ($LASTEXITCODE -ne 0) { throw 'Source regression gate failed' }
+      - name: Actual integrated native provider and keyboard gate
+        run: |
+          python -B scripts/ci_check.py --jobs 1 tests/ui/probe_native_voice_corpus.py
+          if ($LASTEXITCODE -ne 0) { throw 'Native gate failed' }
