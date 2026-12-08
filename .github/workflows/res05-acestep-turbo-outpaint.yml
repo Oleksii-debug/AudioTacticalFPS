@@ -6,6 +6,8 @@ on:
       - '.github/workflows/res05-acestep-turbo-outpaint.yml'
       - 'carr-library/scripts/acestep_turbo_outpaint_qualification.py'
       - 'carr-library/scripts/test_acestep_checkpoint_staging.py'
+      - 'carr-library/scripts/acestep_dependency_lock.py'
+      - 'carr-library/scripts/test_acestep_dependency_lock.py'
       - 'carr-library/scripts/test_acestep_outpaint_plan.py'
   workflow_dispatch:
 
@@ -14,7 +16,7 @@ permissions:
 
 jobs:
   actual-outpaint-turbo-cpu:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'res05/receive-stage-apt-f667eba' || github.head_ref == 'res05/ace-outpaint-opt-in-20261208' || github.head_ref == 'res05/outpaint-reconcile-f9bb99e' || github.head_ref == 'res05/outpaint-six-window-20261208' || github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b'))
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'res05/ace-dependency-lock-3826bbd' || github.head_ref == 'res05/receive-stage-apt-f667eba' || github.head_ref == 'res05/ace-outpaint-opt-in-20261208' || github.head_ref == 'res05/outpaint-reconcile-f9bb99e' || github.head_ref == 'res05/outpaint-six-window-20261208' || github.head_ref == 'res05/stage-race-twelve-efeadcc' || github.head_ref == 'res05/stage-directory-contract-5c46e0b'))
     runs-on: ubuntu-24.04
     timeout-minutes: 110
     env:
@@ -47,10 +49,14 @@ jobs:
           bash carr-library/scripts/res05_ci_apt.sh /etc/apt ffmpeg libsndfile1
           python -m venv --copies "$RUNNER_TEMP/ace-runtime"
           PY="$RUNNER_TEMP/ace-runtime/bin/python"
+          python -B carr-library/scripts/test_acestep_dependency_lock.py
+          export PIP_CONSTRAINT="$RUNNER_TEMP/ace-constraints-linux.txt"
+          python -B carr-library/scripts/acestep_dependency_lock.py constraints linux "$PIP_CONSTRAINT"
           "$PY" -m pip install --only-binary=:all: --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.10.0+cpu torchaudio==2.10.0+cpu torchvision==0.25.0+cpu
           "$PY" -m pip install --only-binary=:all: --no-cache-dir transformers==4.57.1 tokenizers==0.22.1 diffusers==0.37.0 accelerate==1.12.0 loguru==0.7.3 einops==0.8.1 soundfile==0.13.1 scipy==1.15.3 numpy==2.2.6 peft==0.18.0 numba==0.63.1 vector-quantize-pytorch==1.27.15 pytorch-wavelets==1.3.0 pywavelets==1.9.0 torchao==0.16.0 torchcodec==0.9.1 toml==0.10.2 setuptools==71.1.0
           "$PY" -m pip check
           "$PY" -m pip list --format=json > res05-ace-outpaint-results/dependencies.json
+          python -B carr-library/scripts/acestep_dependency_lock.py verify linux res05-ace-outpaint-results/dependencies.json
       - name: Acquire the exact upstream source before explicit model preparation
         run: |
           set -euo pipefail
