@@ -585,3 +585,108 @@ def test_held_receipt_keeps_strict_json_and_size_admission(completed, damage, ma
     with pytest.raises(ValueError, match=match):
         service.verify(job.name)
     assert (job / 'job.json').read_bytes() == before
+
+
+@pytest.mark.parametrize('damage', ['audio', 'manifest', 'foreign-file'])
+def test_export_rechecks_complete_stage_after_last_observer(completed, tmp_path, damage):
+    service, job, _, hashed, _ = completed
+    destination = tmp_path / 'експорт'
+    before = {path: path.read_bytes() for path in job.rglob('*') if path.is_file()}
+    changed = []
+
+    def cancelled():
+        if changed:
+            return False
+        stage = next(iter(tmp_path.glob('.media-export-*')), None)
+        if stage is None:
+            return False
+        audio = next((p for p in hashed if p.parent == stage
+                      and p.name != 'media-export.json'), None)
+        if damage == 'manifest':
+            path = stage / 'media-export.json'
+            if not path.exists():
+                return False
+        elif audio is None:
+            return False
+        elif damage == 'foreign-file':
+            path = stage / 'unregistered.txt'
+            path.write_bytes(b'foreign')
+            changed.append(path)
+            return False
+        else:
+            path = audio
+        raw = path.read_bytes()
+        path.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+        changed.append(path)
+        return False
+
+    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+        service.export(job.name, destination, cancelled=cancelled)
+    assert len(changed) == 1
+    assert not destination.exists()
+    assert not list(tmp_path.glob('.media-export-*'))
+    assert {path: path.read_bytes() for path in before} == before
+
+
+def test_export_stage_replacement_is_not_deleted(completed, tmp_path):
+    service, job, _, hashed, _ = completed
+    destination = tmp_path / 'export'
+    moved = tmp_path / 'displaced'
+    replacement = []
+
+    def cancelled():
+        if replacement:
+            return False
+        stage = next(iter(tmp_path.glob('.media-export-*')), None)
+        if stage is not None and (stage / 'media-export.json').exists():
+            stage.rename(moved)
+            stage.mkdir()
+            marker = stage / 'foreign.txt'
+            marker.write_bytes(b'preserve')
+            replacement.append(marker)
+        return False
+
+    with pytest.raises((ValueError, RuntimeError), match='changed|differs'):
+        service.export(job.name, destination, cancelled=cancelled)
+    assert len(replacement) == 1 and replacement[0].read_bytes() == b'preserve'
+    assert moved.is_dir() and not destination.exists()
+
+
+@pytest.mark.parametrize('stop_at_fence', [False, True])
+def test_export_uses_pure_stop_after_final_observer(completed, tmp_path, monkeypatch, stop_at_fence):
+    service, job, _, _, _ = completed
+    destination = tmp_path / 'export'
+    stop = Event()
+    fence = []
+    original = conversion._recheck_results
+
+    def observer():
+        assert not fence, 'Mutation-capable observer called after export byte fence'
+        return False
+
+    def sweep(files, directories, **options):
+        if any(path.name.startswith('.media-export-') for path in directories):
+            fence.append(True)
+            if stop_at_fence:
+                stop.set()
+        return original(files, directories, **options)
+
+    monkeypatch.setattr(conversion, '_recheck_results', sweep)
+    if stop_at_fence:
+        with pytest.raises(InterruptedError):
+            service.export(job.name, destination, cancelled=observer, content_cancelled=stop.is_set)
+        assert not destination.exists()
+    else:
+        assert service.export(job.name, destination, cancelled=observer,
+                              content_cancelled=stop.is_set) == destination
+        manifest = json.loads((destination / 'media-export.json').read_text(encoding='utf-8'))
+        assert len(manifest['outputs']) == 3
+        assert {p.name for p in destination.iterdir()} == {
+            'media-export.json', *(row['output']['path'] for row in manifest['outputs'])}
+        for row in manifest['outputs']:
+            output = row['output']
+            raw = (destination / output['path']).read_bytes()
+            assert len(raw) == output['bytes']
+            assert sha256(raw).hexdigest() == output['sha256']
+    assert fence == [True]
+    assert not list(tmp_path.glob('.media-export-*'))
