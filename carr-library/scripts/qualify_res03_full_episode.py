@@ -21,6 +21,7 @@ from qualify_piper_studio import ObservedRegistry, sha, write
 from res03_import_probe import probe_imports
 from res03_clone_inputs import admit_pair, private_paths, select_pair
 from res03_mp3_receipt import require_exact_mp3_geometry
+from res03_stem_receipt import require_episode_stems
 
 RATE = 24000
 PROFILES = ('question', 'statement', 'dry', 'exclamation', 'ironic', 'statement')
@@ -348,6 +349,8 @@ def main():
             for path in result['stems']:
                 item = wav_info(path)
                 assert (item.rate, item.channels, item.frames) == (RATE, 2, master.frames)
+            routing = require_episode_stems(folder, receipt, timeline, RATE, master.frames)
+            report.setdefault('stem_routing', []).append(dict(stage=stage, run_key=result['run_key'], intervals=routing))
             decoded = root / 'verify-decoded.wav'
             subprocess.run([str(args.ffmpeg), '-nostdin', '-v', 'error', '-xerror',
                             '-protocol_whitelist', 'file', '-f', 'mp3', '-i', result['output'],
