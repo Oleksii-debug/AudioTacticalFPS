@@ -23,7 +23,7 @@ import sys
 from zipfile import ZipFile
 from email.parser import BytesParser
 from io import BytesIO
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
@@ -337,7 +337,15 @@ def spellcheck_snapshot(wheel):
             raise ValueError("the optional spelling source checksum changed")
         notice = archive.read(prefix + "LICENSE")
     component_raw = _component_bytes(HERE / "spellcheck-sbom.json")
-    component_bom = json.loads(component_raw)
+    component, dependency = _load_spellcheck_sbom(component_raw)
+    return dict(wheel=wheel, version=version, metadata=metadata, manifest=manifest_raw,
+                sbom=component_raw, component=component, dependency=dependency, notice=notice)
+
+
+
+def _load_spellcheck_sbom(component_raw):
+    component_bom = load_runtime_sbom(component_raw, label="optional spelling SBOM")
+    validate_runtime_sbom(component_bom, {"spylls": ("0.1.7+carr.1", {SPELLCHECK_SHA256})})
     components, dependencies = component_bom.get("components"), component_bom.get("dependencies")
     if (component_bom.get("bomFormat") != "CycloneDX" or component_bom.get("specVersion") != "1.5"
             or type(components) is not list or len(components) != 1
@@ -350,12 +358,10 @@ def spellcheck_snapshot(wheel):
             or component.get("bom-ref") != "pypi:spylls@0.1.7+carr.1"
             or dependency != {"ref": component["bom-ref"], "dependsOn": []}):
         raise ValueError("the optional spelling SBOM differs from its exact code pin")
-    return dict(wheel=wheel, version=version, metadata=metadata, manifest=manifest_raw,
-                sbom=component_raw, component=component, dependency=dependency, notice=notice)
+    return component, dependency
 
 
-
-def spellcheck_sbom_bytes(bom, spelling):
+def spellcheck_sbom_bytes(bom, spelling, pins):
     """Extend a validated base inventory without editing its source objects."""
     reference = spelling["component"]["bom-ref"]
     components, dependencies = bom["components"], bom.get("dependencies", [])
@@ -366,6 +372,7 @@ def spellcheck_sbom_bytes(bom, spelling):
         raise ValueError("the runtime SBOM already has an ambiguous spelling reference")
     result = dict(bom, components=components + [spelling["component"]],
                   dependencies=dependencies + [spelling["dependency"]])
+    validate_runtime_sbom(result, dict(pins, spylls=("0.1.7+carr.1", {SPELLCHECK_SHA256})))
     return (json.dumps(result, sort_keys=True, indent=2) + "\n").encode("utf-8")
 
 
@@ -398,7 +405,8 @@ def validate_runtime_sbom(bom, pins):
             raise ValueError("runtime SBOM does not match the dependency lock")
         # The selected Python wheel identity must also match any supplied PURL.
         # The supported flat inventory uses canonical PyPI URLs without qualifiers.
-        if "purl" in item and item["purl"] != f"pkg:pypi/{name}@{item['version']}":
+        encoded_version = quote(item["version"], safe="")
+        if "purl" in item and item["purl"] != f"pkg:pypi/{name}@{encoded_version}":
             raise ValueError("runtime SBOM package URL does not match the dependency lock")
         if "bom-ref" in item:
             ref = item["bom-ref"]
@@ -639,8 +647,9 @@ def publish_bundle(stage, output):
     publication.publish_directory_no_replace(stage, output)
 
 
-def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=None, omit_manifest=False):
-    """Seal regular staged files and retain the original wheel/lock authority."""
+def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=None,
+                              omit_manifest=False, notice_inventory=None):
+    """Seal regular staged files and retain the original wheel/lock/notice authority."""
     files = {}
     for path in sorted(staged.rglob("*")):
         info = path.lstat()
@@ -665,6 +674,15 @@ def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=No
     expected_sbom = None if sbom_bytes is None else hashlib.sha256(sbom_bytes).hexdigest()
     if files.get("runtime-sbom.cdx.json") != expected_sbom:
         raise ValueError("staged runtime SBOM differs from admission")
+    if notice_inventory is not None:
+        # Match Windows-equivalent paths, but compare the original names.
+        # An alternate spelling must not introduce an unapproved notice.
+        actual_notices = {
+            name: digest for name, digest in files.items()
+            if any(key[:2] == ("notices", "wheels") for key in _archive_path_keys(name))
+        }
+        if actual_notices != notice_inventory:
+            raise ValueError("staged wheel notice inventory differs from admission")
     return files
 
 
@@ -701,7 +719,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         bom = load_runtime_sbom(sbom_bytes)
         validate_runtime_sbom(bom, pins)
         if spelling is not None:
-            sbom_bytes = spellcheck_sbom_bytes(bom, spelling)
+            sbom_bytes = spellcheck_sbom_bytes(bom, spelling, pins)
     selected = {}
     inventory = {}
     for path in sorted(wheelhouse.iterdir()):
@@ -867,8 +885,9 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(model_manifest, manifest_path)
             verify_model_bundle(destination, manifest_path)
             shutil.copyfile(HERE / "MODEL_LICENSE.txt", destination.parent / "MODEL_LICENSE.txt")
-        copy_wheel_notices(HERE / "wheel-notices",
-                           {name: str(version) for name, (_, version, _) in selected.items()}, staged)
+        _, notice_inventory = copy_wheel_notices(
+            HERE / "wheel-notices",
+            {name: str(version) for name, (_, version, _) in selected.items()}, staged)
         if ocr_dir is not None:
             # The runtime verifier validates every payload file and rejects
             # links and unlisted additions. Copy only its admitted inventory.
@@ -999,7 +1018,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             # sealed payload. Use deterministic LF bytes on either build host.
             (staged / "application-source.json").write_bytes(
                 (json.dumps(source_evidence, indent=2, sort_keys=True) + "\n").encode("utf-8"))
-        files = admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes)
+        files = admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes,
+                                          notice_inventory=notice_inventory)
         manifest = {"schema": 1, "target": TARGET, "bundled_python": python_archive is not None,
                     "bundled_launcher": launcher_snapshot is not None,
                     "bundled_model": model_dir is not None,
@@ -1013,7 +1033,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         manifest_path = staged / "bundle-manifest.json"
         manifest_path.write_bytes(manifest_bytes)
         manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
-        if admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes, omit_manifest=True) != files:
+        if admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes,
+                                     omit_manifest=True, notice_inventory=notice_inventory) != files:
             raise ValueError("staged bundle changed after manifest preparation")
         if sha256(regular(manifest_path)) != manifest_sha256:
             raise ValueError("staged manifest differs from prepared bytes")
