@@ -442,9 +442,44 @@ class _ProfileSpeechEngine:
         return {**identity, 'local_profile_id': self.profile_id}
 
     def synthesize(self, text, output, *, voice, cancelled=lambda: False, **settings):
+        from tempfile import TemporaryDirectory
+        from .audio.cleanup import AudioCleanupPending
+        from .audio.engines import _output, _wave_info
+        from .audio.jobs import _replacement_identity, publish_noreplace
+
         adapter = self._admit(cancelled)
-        return adapter.synthesize(text, output, voice=self._original_voice(voice),
-                                  cancelled=cancelled, **settings)
+        original = self._original_voice(voice)
+        manifest_sha256 = adapter.manifest.manifest_sha256
+        self._current_registration(manifest_sha256, cancelled)
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        stage = TemporaryDirectory(prefix='.registered-speech-', dir=output.parent)
+        retained = False
+        try:
+            ready = Path(stage.name) / 'speech.wav'
+            adapter.synthesize(text, ready, voice=original, cancelled=cancelled, **settings)
+            info = regular_file(ready)
+            with verified_reader(ready, expected_identity=file_identity(info)):
+                _wave_info(ready, cancelled=cancelled)
+                identity = _replacement_identity(info)
+
+            def publication_cancelled():
+                # Stop callbacks may revoke a registered carrier even after
+                # inference or while the shared publisher flushes the take.
+                self._current_registration(manifest_sha256, cancelled)
+                return False
+
+            publish_noreplace(ready, output, cancelled=publication_cancelled,
+                              expected_stage_identity=identity,
+                              expected_parent_identity=(parent.st_dev, parent.st_ino))
+            return output
+        except AudioCleanupPending as exc:
+            retained = True
+            exc.cleanup_owner.add_quiescent_callback(stage.cleanup)
+            raise
+        finally:
+            if not retained:
+                stage.cleanup()
 
 
 def configured_voice_registry(library_root, *, ffmpeg=None):
