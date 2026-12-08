@@ -252,3 +252,47 @@ def test_valid_lazy_overlap_and_overrun_remain_visible():
     assert result['chunk_boundary_check'] == 'FAIL'
     assert result['segments'] == [dict(start=1.1,end=1.8,text='first'),
                                   dict(start=1.5,end=2.1,text='second')]
+
+
+@pytest.mark.parametrize('raw,frames', [([{'start':100,'end':1000}],4000),
+    ([{'start':9152,'end':104000}],110000), ([{'start':0,'end':16000}],16000)])
+def test_single_span_full_context_uses_original_pcm(raw, frames):
+    from copy import deepcopy
+    original = deepcopy(raw)
+    assert S.extend_span_tails(raw, frames, single_span_full_context=True) == [{'start':0,'end':frames}]
+    assert raw == original
+
+
+@pytest.mark.parametrize('raw,frames', [([],32000),
+    ([{'start':100,'end':1000},{'start':4000,'end':5000}],10000),
+    ([{'start':0,'end':1000},{'start':1000,'end':2000}],2000)])
+def test_full_context_leaves_silence_and_multispan_unchanged(raw, frames):
+    assert S.extend_span_tails(raw, frames, single_span_full_context=True) == S.extend_span_tails(raw, frames)
+
+
+@pytest.mark.parametrize('value', [1, 'true', None])
+def test_full_context_rejects_nonboolean_mode(value):
+    with pytest.raises(ValueError, match='boolean'):
+        S.extend_span_tails([{'start':100,'end':1000}],4000,single_span_full_context=value)
+
+
+@pytest.mark.parametrize('raw', [[{'start':False,'end':10}], [{'start':1,'end':4001}]])
+def test_full_context_validates_original_vad_geometry(raw):
+    with pytest.raises(ValueError, match='VAD spans'):
+        S.extend_span_tails(raw,4000,single_span_full_context=True)
+
+
+def test_full_context_decoder_receives_every_original_frame_once():
+    pcm = list(range(32000))
+    seen = []
+    def transcribe(audio, **options):
+        seen.append((audio, options))
+        return iter([SimpleNamespace(start=.1,end=1.5,text='Привіт world')]), SimpleNamespace(
+            duration=2., duration_after_vad=2., vad_options=None, language='uk', language_probability=.9,
+            transcription_options=SimpleNamespace(multilingual=False,condition_on_previous_text=False,beam_size=5))
+    spans = S.extend_span_tails([{'start':1000,'end':21000}],len(pcm),single_span_full_context=True)
+    out = S.summarize_spans(S.decode_spans(pcm,spans,transcribe,beam_size=5),len(pcm))
+    assert seen == [(pcm,dict(language=None,task='transcribe',beam_size=5,vad_filter=False,
+                              multilingual=False,condition_on_previous_text=False))]
+    assert out['segments'] == [dict(start=.1,end=1.5,text='Привіт world')]
+    assert out['decoder_calls'] == 1 and out['chunk_boundary_check'] == 'PASS'
