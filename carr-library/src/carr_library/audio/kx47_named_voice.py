@@ -271,6 +271,10 @@ class NamedOpenVoiceEngine:
         controls = set.intersection(*(set(self._verified_carrier(row, locale, cancelled).controls)
                                       for locale, row in carriers.items()))
         self._verify_runtime(manifest, toolkit, cancelled)
+        # Runtime hashing can outlast the first carrier review. Refresh the
+        # carrier authority and advertised controls before returning metadata.
+        controls = set.intersection(*(set(self._verified_carrier(row, locale, cancelled).controls)
+                                      for locale, row in carriers.items()))
         profile = self._current_registration(manifest)
         return (Voice(self.voice_id, profile.name, tuple(carriers), self.id, controls=tuple(sorted(controls)),
                       license=manifest.license, revision=manifest.revision),)
@@ -280,6 +284,8 @@ class NamedOpenVoiceEngine:
         for locale, row in carriers.items():
             self._verified_carrier(row, locale, cancelled)
         self._verify_runtime(manifest, toolkit, cancelled)
+        for locale, row in carriers.items():
+            self._verified_carrier(row, locale, cancelled)
         self._current_registration(manifest)
         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
                 'adapter': 'kx47-registered-voice-5'}
