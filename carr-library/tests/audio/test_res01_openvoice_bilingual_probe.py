@@ -112,7 +112,7 @@ def preflight(tmp_path, monkeypatch):
            openvoice_transfer_identity=lambda _: runtime, _copy_input=copy)
     module('carr_library.audio.model_manifest', local_path=local_path,
            LocalModelManifest=SimpleNamespace(load=lambda path, **_: manifests[path]))
-    module('carr_library.audio.production', render_project=fail)
+    module('carr_library.audio.production', render_project=fail, speech_segments=fail)
     module('carr_library.operations', ResourceBroker=fail)
     module('carr_library.runtime_settings', EngineProfileStore=Store,
            configured_voice_registry=lambda *a, **k: SimpleNamespace(voices=rows, cache_identity=lambda id: {'id': id}))
@@ -172,5 +172,13 @@ def test_output_cannot_be_inside_reference_directory(preflight):
     probe, args, _, calls = preflight
     args.output = args.reference.parent/'new'
     with pytest.raises(ValueError, match='separate from checkout'):
+        probe.run(args)
+    assert not args.output.exists() and not calls
+
+
+def test_invalid_reference_language_refused(preflight):
+    probe, args, _, calls = preflight
+    args.reference_language = 'fr'
+    with pytest.raises(ValueError, match='Choose en or uk'):
         probe.run(args)
     assert not args.output.exists() and not calls
