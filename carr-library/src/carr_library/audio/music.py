@@ -574,16 +574,16 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
         request = {'root': str(manifest.root), 'device': device, 'seed': _neural_worker_seed(seed),
                    'duration': frame_count / sample_rate, 'previous': None,
                    'prompt': prompt, 'output': str(raw)}
-        check = lambda: _stage_budget(stage, cancelled)
+        check = lambda: _stage_budget(stage, cancelled, live=True)
         with _musicgen_context(previous, stage, cancelled, expected_sha256=previous_sha256) as context:
             request['previous'] = str(context) if context is not None else None
-            if check():
+            if _stage_budget(stage, cancelled):
                 raise InterruptedError('Music generation cancelled before worker launch.')
             result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
                           data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
                           timeout=options.get('timeout_seconds', 3600), cancelled=check,
                           env=environment, cwd=manifest.root, output=raw)
-            if check():
+            if _stage_budget(stage, cancelled):
                 raise InterruptedError('Music generation cancelled before chunk validation.')
         from .model_manifest import _unique_object
         error = 'MusicGen worker receipt does not match its actual PCM output.'
@@ -1142,42 +1142,80 @@ def _convert_music_chunk(raw, output, *, frame_count, sample_rate, gain, ffmpeg,
         raise EngineUnavailable('Local music chunk conversion reported an error.')
 
 
-def _stage_budget(stage, cancelled, *, maximum=256 * 1024**2):
-    """Bound the worker inventory; fail closed on unreadable or special entries."""
+def _stage_budget(stage, cancelled, *, maximum=256 * 1024**2, live=False):
+    """Bound inventory; tolerate vanished scratch entries only during worker polling."""
     import stat
 
     if cancelled():
         return True
+    root = local_path(stage)
+    root_info = root.lstat()
+    if not stat.S_ISDIR(root_info.st_mode):
+        raise NotADirectoryError('Expected a music worker staging directory.')
+
+    def vanished(candidate):
+        # A worker may unlink its own scratch file between scandir and stat.
+        # Never ignore a missing root, a replacement, a link or a permission error.
+        if not live or candidate == root:
+            return False
+        local_path(root)
+        try:
+            local_path(candidate, must_exist=False)
+            candidate.lstat()
+        except FileNotFoundError:
+            return True
+        return False
+
     total = count = 0
-    directories = [local_path(stage)]
+    directories = [root]
     while directories:
         if cancelled():
             return True
+        directory = directories.pop()
         # scandir streams entries and propagates traversal errors. In contrast,
         # Path.rglob may suppress OSError (including PermissionError).
-        with os.scandir(local_path(directories.pop())) as entries:
+        try:
+            entries = os.scandir(local_path(directory))
+        except FileNotFoundError:
+            if vanished(directory):
+                continue
+            raise
+        with entries:
             for entry in entries:
                 if cancelled():
                     return True
                 count += 1
                 if count > 4096:
                     raise ValueError('The music worker exceeded its generated file budget.')
-                path = local_path(entry.path)
-                info = path.lstat()
-                if stat.S_ISDIR(info.st_mode):
-                    directories.append(path)
-                elif stat.S_ISREG(info.st_mode):
-                    current = regular_file(path)
-                    # A generated file must be owned by this private staging
-                    # directory, not an alias of a model or another user file.
-                    if (info.st_nlink != 1 or current.st_nlink != 1
-                            or not os.path.samestat(info, current)):
-                        raise ValueError('The music worker generated a linked or replaced file.')
-                    total += current.st_size
-                else:
-                    raise ValueError('The music worker generated a nonregular filesystem entry.')
+                try:
+                    path = local_path(entry.path)
+                    info = path.lstat()
+                    if stat.S_ISDIR(info.st_mode):
+                        directories.append(path)
+                    elif stat.S_ISREG(info.st_mode):
+                        current = regular_file(path)
+                        # A generated file must be owned by this private staging
+                        # directory, not an alias of a model or another user file.
+                        # A concurrent unlink can leave a stat snapshot with
+                        # zero links on the same inode. Only confirmed absence
+                        # during polling is benign, never a shared/replaced inode.
+                        if (info.st_nlink in (0, 1) and current.st_nlink == 0
+                                and os.path.samestat(info, current) and vanished(path)):
+                            continue
+                        if (info.st_nlink != 1 or current.st_nlink != 1
+                                or not os.path.samestat(info, current)):
+                            raise ValueError('The music worker generated a linked or replaced file.')
+                        total += current.st_size
+                    else:
+                        raise ValueError('The music worker generated a nonregular filesystem entry.')
+                except FileNotFoundError:
+                    if vanished(Path(entry.path)):
+                        continue
+                    raise
                 if total > maximum:
                     raise ValueError('The music worker exceeded its generated byte budget.')
+    if not os.path.samestat(root_info, local_path(root).lstat()):
+        raise ValueError('The music worker staging directory was replaced.')
     return bool(cancelled())
 
 
@@ -1268,7 +1306,7 @@ def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sampl
         _write_midi(midi, frames=frame_count + preroll, sample_rate=sample_rate, mood=mood,
                     tempo=tempo, seed=seed, first_bar=score_first, start_frame=score_start, cancelled=cancelled,
                     **_direction_options(direction))
-        check = lambda: _stage_budget(stage, cancelled)
+        check = lambda: _stage_budget(stage, cancelled, live=True)
         soundfont = manifest.asset(options['soundfont'])
         if options.get('backend', 'cli') == 'cli':
             _validate_fluidsynth_cli_config_version(options['runtime_version'])
@@ -1283,7 +1321,7 @@ def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sampl
                   '-T', 'wav', '-O', 's16', soundfont, midi],
                  timeout=options.get('timeout_seconds', 3600), cancelled=check,
                  env=offline_environment(), cwd=stage)
-            if check():
+            if _stage_budget(stage, cancelled):
                 raise InterruptedError('Music generation cancelled before chunk validation.')
             _validate_fluidsynth_cli_output(raw, frames=frame_count + preroll, sample_rate=sample_rate)
         else:
@@ -1300,7 +1338,7 @@ def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sampl
                 raise InterruptedError('Music generation cancelled before chunk validation.')
             _validate_fluidsynth_output(result, raw, runtime_version=options['runtime_version'],
                                         frames=request['frames'], sample_rate=sample_rate)
-        if check():
+        if _stage_budget(stage, cancelled):
             raise InterruptedError('Music generation cancelled before chunk conversion.')
         _convert_music_chunk(raw, path, frame_count=frame_count, sample_rate=sample_rate,
                              gain=gain, ffmpeg=ffmpeg, cancelled=cancelled, skip_frames=preroll)
@@ -1524,7 +1562,7 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
         environment.update(ACESTEP_CHECKPOINTS_DIR=str(manifest.root / 'checkpoints'),
             ACESTEP_DISABLE_TQDM='1', TORCH_HOME=str(stage / 'torch-cache'),
             TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage))
-        check = lambda: _stage_budget(stage, cancelled)
+        check = lambda: _stage_budget(stage, cancelled, live=True)
         with _musicgen_context(previous, stage, cancelled, expected_sha256=previous_sha256,
                                max_parent_bytes=16 * 1024**2, require_full_context=True) as context:
             if context is not None:
@@ -1536,12 +1574,12 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
                     'repainting_start': 5.0, 'repainting_end': end,
                     'chunk_mask_mode': 'explicit', 'repaint_wav_crossfade_sec': 0.0,
                 }
-            if check():
+            if _stage_budget(stage, cancelled):
                 raise InterruptedError('Music generation cancelled before worker launch.')
             result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],
                           data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
                           timeout=options.get('timeout_seconds', 3600), cancelled=check, env=environment, cwd=stage)
-            if check():
+            if _stage_budget(stage, cancelled):
                 raise InterruptedError('Music generation cancelled before chunk validation.')
         # A worker receipt is a small, unambiguous JSON object, not a log.
         from .model_manifest import _unique_object
