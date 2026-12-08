@@ -216,3 +216,28 @@ def test_stage_live_keeps_safety_guards(tmp_path, kind):
         scratch.write_bytes(b'abc')
     with pytest.raises(ValueError):
         music._stage_budget(stage, lambda: False, maximum=2, live=True)
+
+
+@pytest.mark.parametrize('live,remove,replace_inode', [
+    (True, True, False), (False, True, False),
+    (True, False, False), (True, True, True),
+])
+def test_stage_zero_link_stat_race(tmp_path, monkeypatch, live, remove, replace_inode):
+    scratch = tmp_path / 'scratch'
+    scratch.write_bytes(b'abc')
+    real = music.regular_file
+    def unlink_snapshot(path):
+        info = real(path)
+        values = list(info)
+        values[3] = 0  # st_nlink: a stat snapshot taken during unlink.
+        if replace_inode:
+            values[1] += 1
+        if remove:
+            scratch.unlink()
+        return os.stat_result(values)
+    monkeypatch.setattr(music, 'regular_file', unlink_snapshot)
+    if live and remove and not replace_inode:
+        assert music._stage_budget(tmp_path, lambda: False, live=True) is False
+    else:
+        with pytest.raises(ValueError, match='linked or replaced'):
+            music._stage_budget(tmp_path, lambda: False, live=live)
