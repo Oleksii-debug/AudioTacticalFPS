@@ -26,6 +26,13 @@ MOV_OPTIONS = ('-protocol_whitelist', 'file', '-f', 'mov',
                '-enable_drefs', '0', '-use_absolute_path', '0')
 
 
+def _validate_stream_indices(streams):
+    indices = [stream.get('index') for stream in streams]
+    if (any(type(index) is not int or not 0 <= index <= 65535 for index in indices)
+            or len(set(indices)) != len(indices)):
+        raise ValueError('Invalid or ambiguous stream indices.')
+
+
 def timeline(probe, *, audio_stream_index=None):
     if type(probe) is not dict or type(probe.get('streams')) is not list:
         raise ValueError('Expected a probe object with a stream list.')
@@ -41,10 +48,7 @@ def timeline(probe, *, audio_stream_index=None):
     else:
         if type(audio_stream_index) is not int or not 0 <= audio_stream_index <= 65535:
             raise ValueError('Invalid selected audio stream index.')
-        indices = [stream.get('index') for stream in streams]
-        if (any(type(index) is not int or not 0 <= index <= 65535 for index in indices)
-                or len(set(indices)) != len(indices)):
-            raise ValueError('Invalid or ambiguous stream indices.')
+        _validate_stream_indices(streams)
         selected = [stream for stream in audio if stream['index'] == audio_stream_index]
         if len(video) != 1 or len(selected) != 1:
             raise ValueError('Selected audio stream is absent or not audio, or video is ambiguous.')
@@ -61,6 +65,8 @@ def timeline(probe, *, audio_stream_index=None):
     video_index = video[0].get('index')
     if type(video_index) is not int or not 0 <= video_index <= 65535 or video_index == index:
         raise ValueError('Invalid or ambiguous video stream index.')
+    if audio_stream_index is None:
+        _validate_stream_indices(streams)
     codec = a.get('codec_name')
     if type(codec) is not str or re.fullmatch(r'[A-Za-z0-9_]{1,128}', codec) is None:
         raise ValueError('Invalid audio codec name.')
