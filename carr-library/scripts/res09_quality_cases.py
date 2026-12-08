@@ -155,7 +155,12 @@ def collect_review(sections, language, *, expected_prefix=''):
                             derivative_paragraphs=derivative_paragraphs,
                             paragraph_count_matches_source=derivative_paragraphs == len(spans),
                             nonempty_derivative_paragraphs=sum(all(flags) for flags in populated),
-                            exact_tokens={token: occurrences(translated, token) == occurrences(source, token) for token in tokens},
+                            exact_tokens={token: (occurrences(translated, token) == occurrences(source, token)
+                                                  # A correct standalone copy must not hide an extra
+                                                  # corrupted or case-aliased copy elsewhere in the output.
+                                                  and translated.casefold().count(token.casefold())
+                                                  == source.casefold().count(token.casefold()))
+                                          for token in tokens},
                             checklist=checklist, semantic_review='NOT_RUN', fluency_review='NOT_RUN'))
     return dict(schema='res09-quality-review/1', direction=language + '-' + ('uk' if language == 'en' else 'en'),
                 linguistic_quality='NOT_RUN', cases=results)
