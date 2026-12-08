@@ -23,13 +23,14 @@ def run(args):
     from carr_library.audio import kx47_named_voice as named
     from carr_library.audio import kx47_voice_profile as direct
     from carr_library.audio.model_manifest import LocalModelManifest, local_path
-    from carr_library.audio.production import render_project
+    from carr_library.audio.production import render_project, speech_segments
     from carr_library.operations import ResourceBroker
     from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
     from carr_library.ui.audio_studio import StudioController
 
     require(args.authorized and args.reference_is_monolingual and args.personal_noncommercial,
             'Explicit reference consent, source language and model terms are required.')
+    require(args.reference_language in ('en', 'uk'), 'Choose en or uk as the monolingual reference language.')
     languages = ('en', 'uk') if args.reference_language == 'en' else ('uk', 'en')
     repo = Path(__file__).resolve().parents[2]
     require(Path(named.__file__).resolve().is_relative_to(repo / 'carr-library' / 'src'),
@@ -117,10 +118,10 @@ def run(args):
         expected.append(' '.join(f'{i}. {CASES[languages[1]][0]}' for i in range(1, 41)))
     first = render()
     old = verify_scene_render(first, expected, studio.plan(), ffmpeg, project)
-    require(registry.calls[:2] == [(voice, lang, CASES[lang][0]) for lang in languages],
-            'Both first-language and cross-language text must reach the same named voice.')
-    require(all(call[0] == voice and call[1] in languages for call in registry.calls),
-            'Unexpected voice or language in render.')
+    calls = [(voice, lang, CASES[lang][0]) for lang in languages]
+    if args.extended:
+        calls.extend((voice, languages[1], piece) for piece in speech_segments(expected[2], registry.segment_limit(voice)))
+    require(registry.calls == calls, 'Unexpected voice, language or exact segment text in render.')
     first_calls = len(registry.calls)
     studio = StudioController(private_root=library, ffmpeg=ffmpeg)
     studio.open(saved)
