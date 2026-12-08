@@ -396,7 +396,9 @@ print(json.dumps({'frames': samples.shape[1], 'sample_rate': model.sample_rate,
 @contextmanager
 def _musicgen_context(previous, directory, cancelled, *, expected_sha256=None,
                       max_parent_bytes=8 * 1024**2, require_full_context=False):
-    """Give older isolated Python workers a bounded canonical PCM16 context."""
+    """Give isolated neural workers a bounded canonical PCM16 context."""
+    if previous is not None and require_full_context and not expected_sha256:
+        raise ValueError('ACE-Step continuation requires an accepted parent hash.')
     if previous is None:
         yield None
         return
@@ -413,10 +415,11 @@ def _musicgen_context(previous, directory, cancelled, *, expected_sha256=None,
         identity = file_identity(regular_file(previous))
         if expected_sha256 is not None:
             # Bind the actual context bytes to the accepted checkpoint hash.
-            # A generated parent is at most 25 seconds of mono PCM16 at 96 kHz.
+            # MusicGen uses at most 25 seconds; the explicit ACE-Step mode
+            # allows up to 115 seconds at 48 kHz under its larger byte budget.
             # Copy and hash the same descriptor, then parse only the private copy.
             if identity[2] > max_parent_bytes:
-                raise ValueError('MusicGen continuation checkpoint exceeds its byte budget.')
+                raise ValueError(('ACE-Step' if require_full_context else 'MusicGen') + ' continuation checkpoint exceeds its byte budget.')
             snapshot = Path(temporary) / 'checkpoint.wav'
             digest = hashlib.sha256()
             with verified_reader(previous, expected_identity=identity) as source, snapshot.open('xb') as target:
@@ -431,7 +434,7 @@ def _musicgen_context(previous, directory, cancelled, *, expected_sha256=None,
                     remaining -= len(block)
             check()
             if digest.hexdigest() != expected_sha256:
-                raise ValueError('MusicGen continuation checkpoint does not match the accepted parent hash.')
+                raise ValueError(('ACE-Step' if require_full_context else 'MusicGen') + ' continuation checkpoint does not match the accepted parent hash.')
             previous = snapshot
             identity = file_identity(regular_file(previous))
         # Bind the header and copy to the same admitted file, not just its name.
@@ -1388,6 +1391,35 @@ with contextlib.redirect_stdout(sys.stderr):
         raise RuntimeError('ACE-Step checkpoint code differs from the reviewed installed code')
     torch.manual_seed(job['seed']); torch.set_num_threads(job['threads'])
     class OfflineAceStepHandler(AceStepHandler):
+        _res05_padding_seen = False
+        _res05_mask_seen = False
+
+        def prepare_padding_info(self, *args, **kwargs):
+            result = super().prepare_padding_info(*args, **kwargs)
+            if job.get('continuation'):
+                starts, ends, target = result
+                end = job['continuation']['repainting_end']
+                expected_frames = round(end * 48000)
+                if (starts != [5.0] or ends != [end] or
+                        tuple(target.shape) != (1, 2, expected_frames)):
+                    raise RuntimeError('ACE-Step outpainting padding did not preserve the reviewed window geometry')
+                self._res05_padding_seen = True
+            return result
+
+        def _build_chunk_masks_and_src_latents(self, *args, **kwargs):
+            result = super()._build_chunk_masks_and_src_latents(*args, **kwargs)
+            if job.get('continuation'):
+                masks, spans, covers, _, repaint_mask = result
+                cells = round(job['continuation']['repainting_end'] * 25)
+                if (spans != [('repainting', 125, cells)] or bool(covers.any().item()) or
+                        repaint_mask is None or masks.shape[-1] < cells or
+                        not torch.equal(masks, repaint_mask) or
+                        bool(masks[0, :125].any().item()) or
+                        not bool(masks[0, 125:cells].all().item())):
+                    raise RuntimeError('ACE-Step outpainting did not apply the reviewed explicit mask')
+                self._res05_mask_seen = True
+            return result
+
         # The pinned upstream resolver normally falls back from unavailable CUDA
         # to MPS, XPU or CPU. Reject that before loading any model: the Studio
         # resource lease and the recipe identify the explicitly selected device.
@@ -1424,6 +1456,8 @@ with contextlib.redirect_stdout(sys.stderr):
     result = generate_music(handler, None, params, config, save_dir=str(stage))
     if result.success is not True or len(result.audios) != 1:
         raise RuntimeError('ACE-Step did not return one successful audio result')
+    if job.get('continuation') and not (handler._res05_padding_seen and handler._res05_mask_seen):
+        raise RuntimeError('ACE-Step returned audio without executing the reviewed outpainting path')
     raw_path = pathlib.Path(result.audios[0]['path'])
     if raw_path.is_symlink() or not raw_path.is_file():
         raise RuntimeError('ACE-Step returned an invalid output file')
@@ -1446,6 +1480,8 @@ with contextlib.redirect_stdout(sys.stderr):
         raise RuntimeError('ACE-Step wav32 output must be IEEE float32 mono or stereo; integer fallback is disabled')
     receipt = {'engine': 'ace-step', 'frames': info.frames,
                'sample_rate': info.samplerate, 'channels': info.channels}
+    if job.get('continuation'):
+        receipt['continuation'] = 'right-outpaint-v1'
     # Preserve the raw float samples until the parent applies source gain.
     # The parent validates the entire container and rejects non-finite floats.
     shutil.copyfile(candidate, job['output'])
@@ -1529,6 +1565,8 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
                 raise ValueError('ACE-Step worker must return IEEE float32 WAV; integer fallback is disabled.')
             expected = {'engine': 'ace-step', 'frames': info.frames,
                         'sample_rate': info.rate, 'channels': info.channels}
+            if skip_frames:
+                expected['continuation'] = 'right-outpaint-v1'
             if (not isinstance(receipt, dict) or receipt != expected or
                     any(type(receipt[key]) is not int for key in ('frames', 'sample_rate', 'channels'))):
                 raise ValueError(error)
@@ -1651,7 +1689,7 @@ def fluidsynth_resume_admission(output, *, manifest, duration, mood='calm', temp
 
 def neural_resume_admission(output, *, engine, manifest, duration, mood='calm', tempo=90,
                            seed=0, gain=.18, direction=None, description='', cancelled=lambda: False):
-    """Credit a verified prefix only; MusicGen continuation is parent-dependent."""
+    """Credit a verified prefix; audio-context continuation is parent-dependent."""
     if engine not in ('musicgen', 'ace-step'):
         raise ValueError('Choose a local neural music engine for resume credit.')
     return _independent_resume_admission(output, duration=duration, mood=mood, tempo=tempo,
