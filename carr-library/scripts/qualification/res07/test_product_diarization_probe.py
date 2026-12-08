@@ -454,6 +454,63 @@ class ParityContracts(unittest.TestCase):
             row['metrics']['der']['result'] = {'der': .25}
         self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
 
+    def test_matching_physically_impossible_core_der_is_not_parity(self):
+        # Even two identical receipts must respect the integer-ms scorer's
+        # active speaker counts, overlap capacity and positive assignment.
+        cases = (
+            (2, 0, 1, 0, 0, 0, 0, {}),
+            (0, 2, 0, 1, 0, 0, 0, {}),
+            (1, 1, 0, 0, 0, 0, 0, {}),
+            (1, 1, 8, 8, 1, 8, 0, {'H': 'R'}),
+            (2, 2, 15, 15, 0, 15, 0, {'H': 'R', 'I': 'S'}),
+            (1, 1, 5, 5, 0, 5, 0, {}),
+            (1, 1, 5, 5, 0, 0, 0, {'H': 'R'}),
+            (2, 2, 4, 4, 0, 1, 0, {'H': 'R', 'I': 'S'}),
+            (2, 2, 15, 15, 5, 15, 0, {'H': 'R'}),
+            (1, 1, 5, 5, 0, 0, 5, {}),
+        )
+        for nr, nh, ref, hyp, overlap, correct, confusion, mapping in cases:
+            with self.subTest(case=(nr, nh, ref, hyp, overlap, correct, confusion, mapping)):
+                native, score, case, args = self.inputs()
+                args['fixture']['duration_ms'] = 10
+                for row in (native, score, case):
+                    row['duration_ms'] = 10
+                missed, false_alarm = ref - correct - confusion, hyp - correct - confusion
+                error = missed + false_alarm + confusion
+                for row in (native, score):
+                    row['metrics']['der']['result'].update(
+                        duration_ms=10, reference_speakers=nr, hypothesis_speakers=nh,
+                        reference_speaker_ms=ref, hypothesis_speaker_ms=hyp,
+                        reference_overlap_ms=overlap, correct_speaker_ms=correct,
+                        confusion_speaker_ms=confusion, missed_speaker_ms=missed,
+                        false_alarm_speaker_ms=false_alarm, error_speaker_ms=error,
+                        der=error / ref if ref else None, hypothesis_to_reference=mapping)
+                self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
+
+    def test_real_scorer_small_timelines_satisfy_core_and_diagnostic_bounds(self):
+        from itertools import product
+        from carr_library.transcription_timing import review_speaker_timing
+
+        def intervals(pattern, prefix):
+            return [dict(speaker=f'{prefix}{speaker}', start_ms=ms, end_ms=ms + 1)
+                    for ms, mask in enumerate(pattern) for speaker in range(2)
+                    if mask & (1 << speaker)]
+
+        patterns = list(product(range(4), repeat=2))
+        for first, second in product(patterns, repeat=2):
+            for diagnostics in (False, True):
+                with self.subTest(first=first, second=second, diagnostics=diagnostics):
+                    result = review_speaker_timing(
+                        intervals(first, 'R'), intervals(second, 'H'),
+                        duration_ms=2, include_diagnostics=diagnostics)
+                    native, score, case, args = self.inputs()
+                    args['fixture']['duration_ms'] = 2
+                    for row in (native, score, case):
+                        row['duration_ms'] = 2
+                    for row in (native, score):
+                        row['metrics']['der']['result'] = deepcopy(result)
+                    self.assertTrue(compare(native, score, case, **args)['checks']['der_components'])
+
     def test_python_equal_but_differently_typed_nested_diagnostics(self):
         native, score, case, args = self.inputs()
         native['metrics']['der']['result']['diagnostics'] = {'flag': True}

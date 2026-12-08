@@ -94,15 +94,21 @@ def _same_der_result(left, right, duration):
     error, der = left['error_speaker_ms'], left['der']
     nr, nh = left['reference_speakers'], left['hypothesis_speakers']
     mapping = left['hypothesis_to_reference']
-    if (nr > 12 or nh > 12 or ref > nr * duration or hyp > nh * duration
-            or left['reference_overlap_ms'] > min(duration, ref // 2)
+    overlap = left['reference_overlap_ms']
+    if (nr > 12 or nh > 12 or not nr <= ref <= nr * duration
+            or not nh <= hyp <= nh * duration
+            or overlap > min(duration, ref // 2)
+            or (nr < 2 and overlap != 0)
+            or ref > duration + max(nr - 1, 0) * overlap
             or ref != missed + confusion + correct
             or hyp != false_alarm + confusion + correct
             or error != missed + false_alarm + confusion
             or type(mapping) is not dict or len(mapping) > min(nr, nh)
             or any(type(k) is not str or not k or type(v) is not str or not v
                    for k, v in mapping.items())
-            or len(set(mapping.values())) != len(mapping)):
+            or len(set(mapping.values())) != len(mapping)
+            or not len(mapping) <= correct <= len(mapping) * duration
+            or (not mapping and confusion != 0)):
         return False
     # DER is undefined on reference silence and may legitimately exceed 1.
     return (der is None if not ref else type(der) is float and der == error / ref) \
