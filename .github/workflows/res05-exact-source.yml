@@ -161,6 +161,7 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res05-linux-results/dependencies.json
+          python -B scripts/test_ci_apt.py
           if ! command -v ffmpeg; then
             bash scripts/res05_ci_apt.sh /etc/apt ffmpeg
           fi
@@ -243,6 +244,7 @@ jobs:
           p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
           subprocess.check_call([sys.executable, '-m', 'pip', 'install', *p['dependencies'], *p['optional-dependencies']['test'], *p['optional-dependencies']['sync']])
           PY
+          python -B scripts/test_ci_apt.py
           bash scripts/res05_ci_apt.sh /etc/apt fluidsynth timgm6mb-soundfont ffmpeg
           dpkg-query -W fluidsynth libfluidsynth3 timgm6mb-soundfont ffmpeg > res05-native-results/packages.txt
           fluidsynth --version > res05-native-results/fluidsynth-version.txt 2>&1
