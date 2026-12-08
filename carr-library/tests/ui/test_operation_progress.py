@@ -5,7 +5,7 @@ from pathlib import Path
 import threading
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 from tempfile import TemporaryDirectory
 
 from carr_library.progress import (ProgressHub, ProgressPreferences, decode_preferences,
@@ -252,6 +252,92 @@ class PresenterTests(unittest.TestCase):
         self.presenter.close()
         self.presenter.tick()
         self.assertTrue(self.audio.closed)
+
+    def _deferred_fault(self, fault):
+        self.audio.quiescent = False
+        played, failures, releases = [], [], []
+        error = RuntimeError('Synthetic native lifetime error')
+        request = self.presenter.media_action(lambda: played.append(True),
+            failed=failures.append, on_close=lambda: releases.append(True))
+        timer = self.wx.later[-1]
+        if fault == 'alive':
+            injected = patch.object(request, 'alive', side_effect=error)
+        elif fault == 'ready':
+            injected = patch.object(type(request.hold), 'ready', new_callable=PropertyMock,
+                                    side_effect=error)
+        elif fault == 'clock':
+            injected = patch.object(self.presenter, 'clock', side_effect=error)
+        else:
+            injected = patch.object(self.wx, 'CallLater', side_effect=error)
+        with injected:
+            timer.run()
+        self.assertTrue(request.closed)
+        self.assertIsNone(request.timer)
+        self.assertFalse(self.presenter._requests)
+        self.assertFalse(self.presenter._holds)
+        self.assertFalse(self.audio.preferences.quiet)
+        self.assertEqual(failures, [error])
+        self.assertEqual(releases, [True])
+        self.assertEqual(played, [])
+        timer.action()
+        self.assertEqual(failures, [error])
+        self.assertEqual(releases, [True])
+        hold = self.presenter.hold_audio(recording=True)
+        hold.close()
+        self.audio.quiescent = True
+        self.presenter.media_action(lambda: played.append(True))
+        self.assertEqual(played, [True])
+
+    def test_deferred_destroyed_owner_releases_media_admission(self):
+        self._deferred_fault('alive')
+
+    def test_deferred_device_status_error_releases_media_admission(self):
+        self._deferred_fault('ready')
+
+    def test_deferred_clock_error_releases_media_admission(self):
+        self._deferred_fault('clock')
+
+    def test_deferred_timer_rejection_releases_media_admission(self):
+        self._deferred_fault('schedule')
+
+    def test_deferred_report_failure_does_not_retain_admission(self):
+        self.audio.quiescent = False
+        errors, releases = [], []
+        error = RuntimeError('Destroyed owner')
+        def failed(exc):
+            errors.append(exc)
+            raise ValueError('Reporting failed')
+        request = self.presenter.media_action(lambda: self.fail('unexpected playback'),
+            failed=failed, on_close=lambda: releases.append(True))
+        timer = self.wx.later[-1]
+        with patch.object(request, 'alive', side_effect=error):
+            with self.assertRaisesRegex(ValueError, 'Reporting failed'):
+                timer.run()
+        self.assertTrue(request.closed)
+        self.assertFalse(self.presenter._requests)
+        self.assertFalse(self.presenter._holds)
+        self.assertEqual(errors, [error])
+        self.assertEqual(releases, [True])
+
+    def test_deferred_action_failure_reported_only_once(self):
+        self.audio.quiescent = False
+        errors, releases = [], []
+        error = RuntimeError('Playback failed')
+        def action():
+            raise error
+        def failed(exc):
+            errors.append(exc)
+            raise ValueError('Reporting failed')
+        request = self.presenter.media_action(action, failed=failed,
+            on_close=lambda: releases.append(True))
+        self.audio.quiescent = True
+        with self.assertRaisesRegex(ValueError, 'Reporting failed'):
+            self.wx.later[-1].run()
+        self.assertTrue(request.closed)
+        self.assertFalse(self.presenter._requests)
+        self.assertFalse(self.presenter._holds)
+        self.assertEqual(errors, [error])
+        self.assertEqual(releases, [True])
 
     def test_observed_player_state_suppresses_media_and_paused_is_not_playing(self):
         class Player:
