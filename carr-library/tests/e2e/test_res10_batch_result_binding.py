@@ -70,7 +70,7 @@ def test_corrupt_completed_result_is_never_reported_complete(imported, bad):
         app.import_batches(scope)
     assert path.read_bytes() == corrupted
     assert original.read_bytes() == data
-    assert app.assets.resolve(row['manifest']['sha256']).read_bytes() == data
+    assert app.assets.resolve(sha256(data).hexdigest()).read_bytes() == data
     with app.read(scope) as db:
         assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
         assert db.execute('PRAGMA foreign_key_check').fetchall() == []
