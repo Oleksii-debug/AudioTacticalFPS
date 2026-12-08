@@ -1,5 +1,5 @@
 """Facade-only seek admission: no native audio device is opened."""
-from pathlib import Path
+import wave
 from types import SimpleNamespace
 
 import pytest
@@ -7,9 +7,13 @@ from carr_library.audio.player import WavePlayer
 
 
 @pytest.fixture
-def selected(monkeypatch):
+def selected(monkeypatch, tmp_path):
     player = WavePlayer.__new__(WavePlayer)
-    player._path = Path('synthetic.wav')
+    # The repeat geometry is derived from real PCM metadata, not a fictional path.
+    player._path = tmp_path / 'synthetic.wav'
+    with wave.open(str(player._path), 'wb') as stream:
+        stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(b'\0\0' * 8000)
     player._duration = 1.0
     player._end_seconds = .6
     player._selection_cleared = False
@@ -40,7 +44,7 @@ def test_one_shot_seek_past_end_does_not_interrupt(selected, position):
     assert calls == []
 
 
-@pytest.mark.parametrize('position', [0, .19999, .70001, 1])
+@pytest.mark.parametrize('position', [0, 1599 / 8000, 5601 / 8000, 1])
 def test_repeat_seek_outside_range_requires_explicit_clear(selected, position):
     player, calls, _ = selected
     player._ab = (.2, .7)
@@ -56,6 +60,16 @@ def test_repeat_seek_preserves_end_and_pause(selected, position):
     mode['state'] = 'paused'
     player.seek(position)
     assert calls == [('check',), ('start', player.path, {'start_seconds': position, 'end_seconds': .7, 'start_paused': True})]
+
+
+@pytest.mark.parametrize(('position', 'expected'), [(.19999, .2), (.70001, .7)])
+def test_repeat_seek_subframe_rounds_to_same_boundary(selected, position, expected):
+    player, calls, mode = selected
+    player._ab = (.2, .7)
+    mode['state'] = 'paused'
+    player.seek(position)
+    assert calls == [('check',), ('start', player.path, {'start_seconds': expected, 'end_seconds': .7, 'start_paused': True})]
+    assert player._ab == (.2, .7)
 
 
 def test_restored_selection_does_not_inherit_borrowed_endpoint(selected):
