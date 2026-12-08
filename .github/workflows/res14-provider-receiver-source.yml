@@ -14,6 +14,7 @@ on:
       - 'carr-library/tests/e2e/test_google_translation*.py'
       - 'carr-library/tests/assistant/test_res06_local*.py'
       - 'carr-library/tests/security/test_*vault*.py'
+      - 'carr-library/tests/security/test_res14_oauth_record_type.py'
       - 'carr-library/scripts/res15_check_junit.py'
       - 'carr-library/src/carr_library/security/anchors.py'
       - 'carr-library/src/carr_library/security/credentials.py'
@@ -120,6 +121,30 @@ jobs:
           set -euo pipefail
           python -B scripts/res15_check_junit.py --pytest --noconftest -ra -q tests/security/test_res14_vault_blob_admission.py --junitxml=res14-provider-results/vault.xml 2>&1 | tee res14-provider-results/vault.txt
           python -B scripts/res15_check_junit.py res14-provider-results/vault.xml
+      - name: Exact OAuth vault-record admission receipt
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -B scripts/res15_check_junit.py --pytest --noconftest -ra -q tests/security/test_res14_oauth_record_type.py --junitxml=res14-provider-results/oauth-record.xml 2>&1 | tee res14-provider-results/oauth-record.txt
+          python -B scripts/res15_check_junit.py res14-provider-results/oauth-record.xml
+          python - <<'PY'
+          from collections import Counter
+          import xml.etree.ElementTree as ET
+          root = ET.parse('res14-provider-results/oauth-record.xml').getroot()
+          cases = list(root.iter('testcase'))
+          counts = Counter()
+          for case in cases:
+              assert case.get('classname', '').split('.')[-1] == 'test_res14_oauth_record_type'
+              counts[case.get('name', '').split('[', 1)[0]] += 1
+          assert counts == {
+              'test_issuer_input_becomes_numeric_vault_record': 3,
+              'test_rejects_noncanonical_or_out_of_window_vault_expiry': 10,
+              'test_rejects_duplicate_expiry_and_other_endpoint': 1,
+          }, counts
+          assert all(int(suite.get('tests', '-1')) == len(suite.findall('testcase'))
+                     for suite in root.iter('testsuite'))
+          print(f'OAuth vault record: {len(cases)} PASS, 0 FAIL/SKIP.')
+          PY
       - name: Native Windows credential manager roundtrip
         if: ${{ runner.os == 'Windows' && !cancelled() }}
         run: |
