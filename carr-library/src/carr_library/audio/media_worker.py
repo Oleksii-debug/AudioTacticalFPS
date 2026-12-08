@@ -709,6 +709,12 @@ def _mp3_frame_size(value):
     return (144000 if version == 3 else 72000) * kbps // rate + ((value >> 9) & 1)
 
 
+# Poll the full resource/identity/Stop callback at bounded frame intervals.
+# Retain eager checks for the first block, including short scans; each header
+# is still validated. The callback may perform filesystem I/O.
+_MP3_CHECKPOINT_FRAMES = 32
+
+
 def _mp3_id3v1_boundary(stream, start, end, *, cancelled):
     """Confirm TAG starts at a frame boundary; payload bytes may spell TAG.
 
@@ -717,16 +723,21 @@ def _mp3_id3v1_boundary(stream, start, end, *, cancelled):
     not sufficient proof to subtract bytes from the physical size.
     """
     offset = start
+    scanned = 0
     while offset < end:
-        check(cancelled)
+        if scanned < _MP3_CHECKPOINT_FRAMES or scanned % _MP3_CHECKPOINT_FRAMES == 0:
+            check(cancelled)
         stream.seek(offset)
         head = stream.read(4)
         if len(head) != 4:
+            check(cancelled)
             return False
         size = _mp3_frame_size(int.from_bytes(head, 'big'))
         if size is None or size > end - offset:
+            check(cancelled)
             return False
         offset += size
+        scanned += 1
     check(cancelled)
     return offset == end and end > start
 
@@ -739,28 +750,36 @@ def _mp3_check_frame_count(stream, start, end, count, *, cancelled):
     framing and unknown trailers remain decoder-validated. Seek over payloads.
     """
     offset = start
+    scanned = 0
     error = ('Local audio worker failed: declared MP3 frame extent is truncated.'
              if count is None else 'Local audio worker failed: declared MP3 frame count is truncated.')
     while count is None or count:
-        check(cancelled)
+        if scanned < _MP3_CHECKPOINT_FRAMES or scanned % _MP3_CHECKPOINT_FRAMES == 0:
+            check(cancelled)
         if offset == end:
+            check(cancelled)
             if count is None:
                 return
             raise AudioError(error)
         stream.seek(offset)
         head = stream.read(4)
         if end - offset == 128 and head[:3] == b'TAG':
+            check(cancelled)
             if count is None:
                 return
             raise AudioError(error)
         if len(head) != 4:
+            check(cancelled)
             return  # Unrecognized tail; no exact frame-count conclusion.
         size = _mp3_frame_size(int.from_bytes(head, 'big'))
         if size is None:
+            check(cancelled)
             return
         if size > end - offset:
+            check(cancelled)
             raise AudioError(error)
         offset += size
+        scanned += 1
         if count is not None:
             count -= 1
     check(cancelled)
