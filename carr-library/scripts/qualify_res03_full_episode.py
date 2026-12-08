@@ -21,6 +21,7 @@ from qualify_piper_studio import ObservedRegistry, sha, write
 from res03_import_probe import probe_imports
 from res03_clone_inputs import admit_pair, private_paths, select_pair
 from res03_mp3_receipt import require_exact_mp3_geometry
+from res03_stem_receipt import require_episode_stems
 
 RATE = 24000
 PROFILES = ('question', 'statement', 'dry', 'exclamation', 'ironic', 'statement')
@@ -348,6 +349,8 @@ def main():
             for path in result['stems']:
                 item = wav_info(path)
                 assert (item.rate, item.channels, item.frames) == (RATE, 2, master.frames)
+            routing = require_episode_stems(folder, receipt, timeline, RATE, master.frames)
+            report.setdefault('stem_routing', []).append(dict(stage=stage, run_key=result['run_key'], intervals=routing))
             decoded = root / 'verify-decoded.wav'
             subprocess.run([str(args.ffmpeg), '-nostdin', '-v', 'error', '-xerror',
                             '-protocol_whitelist', 'file', '-f', 'mp3', '-i', result['output'],
@@ -504,7 +507,8 @@ def main():
                       delivery_sha256={p.name: sha(p) for p in sorted(delivery.iterdir())})
         report['independent_non_mp3_checks'] = 'PASS'
         report['mp3_exact'] = 'FAIL'
-        require_exact_mp3_geometry(report['mp3_geometry'], [row['stage'] for row in stages[1:]])
+        require_exact_mp3_geometry(report['mp3_geometry'], [row['stage'] for row in stages[1:]],
+                                   expected_run_keys=[row['run_key'] for row in stages[1:]])
         report.update(status='PASS', mp3_exact='PASS')
     except Exception as error:
         report.update(status='FAIL', error_type=type(error).__name__, error=str(error))
