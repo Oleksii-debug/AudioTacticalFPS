@@ -288,6 +288,22 @@ jobs:
           cases = list(suite.iter('testcase'))
           assert len(cases) == 8 and all(not any(c.find(x) is not None for x in ('failure', 'error', 'skipped')) for c in cases)
           PY
+      - name: Qualify native OS-injected keyboard navigation (isolated desktop only)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && runner.os == 'Windows' && startsWith(github.ref_name, 'resonance/res06-source-qualification-keyboard-') }}
+        timeout-minutes: 8
+        env:
+          RES06_NATIVE_KEYBOARD: '1'
+        run: |
+          set -euo pipefail
+          python -B -m pytest -vv -s -k keyboard tests/ui/probe_res06_native_assistant_handoff.py \
+            --junitxml=res06-source-results/native-keyboard.xml \
+            2>&1 | tee res06-source-results/native-keyboard.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res06-source-results/native-keyboard.xml').getroot().iter('testcase'))
+          assert len(cases) == 2
+          assert all('keyboard-full-studio-' in c.attrib['name'] and not any(c.find(x) is not None for x in ('failure', 'error', 'skipped')) for c in cases)
+          PY
       - name: Retain source receipts including failures
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
