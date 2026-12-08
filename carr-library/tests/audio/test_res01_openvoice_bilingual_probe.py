@@ -1,0 +1,184 @@
+"""The bilingual probe must not silently choose another carrier."""
+import importlib.util
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+spec = importlib.util.spec_from_file_location(
+    'res01_openvoice_bilingual', Path(__file__).resolve().parents[2] / 'scripts/res01_openvoice_bilingual.py')
+probe = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(probe)
+
+
+def voice(identity='local-x:voice', engine='local-x', available=True, languages=('en-US',)):
+    return SimpleNamespace(id=identity, engine=engine, available=available, languages=languages)
+
+
+@pytest.mark.parametrize('lang,code', [('en', 'en-US'), ('uk', 'uk-UA'), ('uk', 'UK_ua'), ('en', 'en')])
+def test_exact_carrier(lang, code):
+    row = voice(languages=(code,))
+    assert probe.choose_carrier([voice(identity='local-y:voice', engine='local-y'), row], 'x', lang) == row.id
+
+
+@pytest.mark.parametrize('rows', [
+    [], [voice(available=False)], [voice(engine='system')], [voice(identity='system:voice')],
+    [voice(languages=('uk',))], [voice(), voice(identity='local-x:other')],
+])
+def test_refuses_absent_ambiguous_or_unreviewed_carriers(rows):
+    with pytest.raises(ValueError, match='single-voice Piper pack'):
+        probe.choose_carrier(rows, 'x', 'en')
+
+
+@pytest.fixture
+def preflight(tmp_path, monkeypatch):
+    import hashlib
+    import sys
+    import shutil
+    from types import ModuleType
+
+    def module(name, package=False, **attrs):
+        obj = ModuleType(name)
+        if package:
+            obj.__path__ = []
+        vars(obj).update(attrs)
+        monkeypatch.setitem(sys.modules, name, obj)
+        if '.' in name:
+            parent, child = name.rsplit('.', 1)
+            setattr(sys.modules[parent], child, obj)
+        return obj
+
+    def require(ok, message):
+        if not ok:
+            raise ValueError(message)
+
+    def sha(path):
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+    def fail(*args, **kwargs):
+        pytest.fail('A preflight must not dispatch the neural worker or renderer')
+
+    def local_path(path, *, must_exist=True):
+        return Path(path).resolve(strict=must_exist)
+
+    roots = {name: tmp_path / name for name in ('toolkit', 'refs', 'ffmpeg', 'piper_en', 'piper_uk', 'outputs')}
+    for path in roots.values():
+        path.mkdir()
+    reference = roots['refs'] / 'en.wav'
+    reference.write_bytes(b'synthetic reference bytes; not an actual WAV')
+    ffmpeg = roots['ffmpeg'] / 'ffmpeg.exe'
+    ffmpeg.write_bytes(b'not executed')
+    manifests = {}
+    for lang in ('en', 'uk'):
+        path = roots['piper_' + lang] / 'manifest.json'
+        path.write_text(lang, encoding='utf-8')
+        manifests[path] = SimpleNamespace(root=path.parent, manifest_sha256=sha(path), lang=lang)
+    runtime = {'weights': {'fixture': 'a' * 64}}
+    calls = []
+    state = SimpleNamespace(bad_copy=False, ambiguous=False)
+
+    def copy(source, destination, *, maximum, cancelled):
+        calls.append('copy')
+        shutil.copyfile(source, destination)
+        if state.bad_copy:
+            destination.write_bytes(b'substituted')
+        return destination.stat().st_size, sha(destination)
+
+    class Store:
+        def __init__(self, path):
+            self.path = path
+
+        def register(self, path, *, name, expected_sha256):
+            calls.append('register')
+            manifest = manifests[path]
+            assert expected_sha256 == manifest.manifest_sha256
+            return SimpleNamespace(id=manifest.lang)
+
+    def rows():
+        result = [voice(identity='local-' + lang + ':voice', engine='local-' + lang,
+                        languages=(lang,)) for lang in ('en', 'uk')]
+        if state.ambiguous:
+            result.append(voice(identity='local-en:other', engine='local-en'))
+        return result
+
+    module('res01_omnivoice_acceptance', CASES={}, CountingRegistry=None, clean_source=lambda _: 'c' * 40,
+           measure_scene_signal=fail, require=require, script_for=fail, sha=sha, verify_scene_render=fail)
+    module('carr_library', package=True)
+    module('carr_library.audio', package=True)
+    module('carr_library.ui', package=True)
+    module('carr_library.audio.kx47_named_voice', ENGINE='kx47-openvoice', prepare_named_voice=fail,
+           __file__=str(Path(probe.__file__).resolve().parents[2] / 'carr-library/src/named.py'))
+    module('carr_library.audio.kx47_voice_profile', _read_wav=lambda *a, **k: (24000, 1, 2, 72000, 'pcm'),
+           openvoice_transfer_identity=lambda _: runtime, _copy_input=copy)
+    module('carr_library.audio.model_manifest', local_path=local_path,
+           LocalModelManifest=SimpleNamespace(load=lambda path, **_: manifests[path]))
+    module('carr_library.audio.production', render_project=fail, speech_segments=fail)
+    module('carr_library.operations', ResourceBroker=fail)
+    module('carr_library.runtime_settings', EngineProfileStore=Store,
+           configured_voice_registry=lambda *a, **k: SimpleNamespace(voices=rows, cache_identity=lambda id: {'id': id}))
+    module('carr_library.ui.audio_studio', StudioController=fail)
+    args = SimpleNamespace(authorized=True, reference_is_monolingual=True, personal_noncommercial=True,
+                           reference_language='en', toolkit=roots['toolkit'], reference=reference, ffmpeg=ffmpeg,
+                           piper_en=roots['piper_en']/'manifest.json', piper_uk=roots['piper_uk']/'manifest.json',
+                           output=roots['outputs']/'new', preflight_only=True, extended=False)
+    fake_script = tmp_path / 'repo' / 'carr-library' / 'scripts' / 'probe.py'
+    monkeypatch.setattr(probe, '__file__', str(fake_script))
+    sys.modules['carr_library.audio.kx47_named_voice'].__file__ = str(tmp_path/'repo'/'carr-library'/'src'/'named.py')
+    return probe, args, state, calls
+
+
+@pytest.mark.parametrize('lang', ['en', 'uk'])
+def test_preflight_separates_declared_and_executed(preflight, lang):
+    import json
+    probe, args, _, calls = preflight
+    args.reference_language = lang
+    probe.run(args)
+    receipt = json.loads((args.output/'preflight.json').read_text(encoding='utf-8'))
+    assert receipt['declared_languages'] == [lang, 'uk' if lang == 'en' else 'en']
+    assert receipt['rendered_languages'] == [] and receipt['inference'] == 'NOT_RUN'
+    assert receipt['status'] == 'PREFLIGHT_PASS'
+    assert (args.output/'reference.wav').read_bytes() == args.reference.read_bytes()
+    assert not (args.output/'acceptance.json').exists()
+    assert calls == ['copy', 'register', 'register']
+
+
+@pytest.mark.parametrize('field', ['authorized', 'reference_is_monolingual', 'personal_noncommercial'])
+def test_consent_required_before_outputs(preflight, field):
+    probe, args, _, calls = preflight
+    setattr(args, field, False)
+    with pytest.raises(ValueError, match='Explicit reference consent'):
+        probe.run(args)
+    assert not args.output.exists() and not calls
+
+
+def test_reference_copy_mismatch_blocks_receipt(preflight):
+    probe, args, state, calls = preflight
+    state.bad_copy = True
+    with pytest.raises(ValueError, match='Private reference snapshot differs'):
+        probe.run(args)
+    assert calls == ['copy']
+    assert not (args.output/'preflight.json').exists()
+
+
+def test_ambiguous_carrier_blocks_receipt(preflight):
+    probe, args, state, calls = preflight
+    state.ambiguous = True
+    with pytest.raises(ValueError, match='single-voice Piper pack'):
+        probe.run(args)
+    assert not (args.output/'preflight.json').exists()
+
+
+def test_output_cannot_be_inside_reference_directory(preflight):
+    probe, args, _, calls = preflight
+    args.output = args.reference.parent/'new'
+    with pytest.raises(ValueError, match='separate from checkout'):
+        probe.run(args)
+    assert not args.output.exists() and not calls
+
+
+def test_invalid_reference_language_refused(preflight):
+    probe, args, _, calls = preflight
+    args.reference_language = 'fr'
+    with pytest.raises(ValueError, match='Choose en or uk'):
+        probe.run(args)
+    assert not args.output.exists() and not calls
