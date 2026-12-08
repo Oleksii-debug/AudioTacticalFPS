@@ -303,7 +303,11 @@ class OperationProgress:
     def register_player(self, player):
         key = object()
         self._players[key] = weakref.ref(player)
-        self._environment()
+        try:
+            self._environment()
+        except BaseException:
+            self._players.pop(key, None)
+            raise
         def remove():
             self._players.pop(key, None)
             self._environment()
