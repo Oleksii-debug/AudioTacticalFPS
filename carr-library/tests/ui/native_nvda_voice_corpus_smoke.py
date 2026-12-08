@@ -60,13 +60,17 @@ class SpeechObserver:
                     if row.get("pid") != self.pid:
                         break
                     kind = row.get("kind")
-                    if kind == "focus" and not same_focus(row):
+                    if kind in ("focus", "observer_stopped"):
                         break
                     if kind == "synth_speech":
                         if row.get("synth") != "espeak" or not same_focus(row.get("focus", {})):
                             break
                         speech.append(row)
-                    if kind == "synth_done" and row.get("synth") == "espeak" and speech:
+                    if kind == "synth_done":
+                        if row.get("synth") != "espeak":
+                            break
+                        if not speech:
+                            continue
                         joined = norm(" ".join(item["text"] for item in speech))
                         if all(norm(phrase) in joined for phrase in phrases):
                             evidence.update(marker=marker, hwnd=hwnd, name=name, phrases=phrases,
@@ -74,6 +78,9 @@ class SpeechObserver:
                                             speech_sequences=[item["sequence"] for item in speech],
                                             synth_done_sequence=row["sequence"])
                             return True
+                        # A completed but nonmatching batch cannot contribute
+                        # words to a later completion in the same focus visit.
+                        speech.clear()
             return False
         if not pump(ready, 20):
             raise AssertionError("No fresh owned NVDA/eSpeak completion for " + repr(phrases))
