@@ -785,3 +785,65 @@ def test_named_openvoice_rechecks_carrier_at_publication(input_data, monkeypatch
     assert recording.read_bytes() == original_recording
     assert embedding.read_bytes() == original_embedding
     assert not list(embedding.parent.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('operation', ['voices', 'cache'])
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('change', ['revision', 'remove', 'unchanged'])
+def test_named_openvoice_metadata_rechecks_carriers_after_runtime(input_data, monkeypatch, operation, locale, change):
+    from carr_library.audio import engines, kx47_named_voice as named
+    from carr_library.runtime_settings import EngineProfileStore
+
+    root, recording, embedding = input_data
+    module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
+    original_paths = module._runtime_files
+    monkeypatch.setattr(module, '_runtime_files',
+                        lambda selected, python, cancelled: original_paths(selected, _reviewed_python(), cancelled))
+
+    class Carrier:
+        id = 'fixture'
+
+        def __init__(self):
+            self.revisions = {'en': 1, 'uk': 1}
+
+        def voices(self, **_):
+            return tuple(engines.Voice('fixture:' + code, code, (code,), self.id)
+                         for code in self.revisions)
+
+        def cache_identity(self, voice, **_):
+            return {'fixture': voice, 'revision': self.revisions[voice.split(':')[1]]}
+
+    carrier = Carrier()
+    registry = engines.VoiceRegistry((carrier,))
+    manifest = named.prepare_named_voice(embedding, root, embedding.parent / 'metadata-profile',
+        name='Bilingual clone', registry=registry, authorized=True,
+        carriers={'en': 'fixture:en', 'uk': 'fixture:uk'})
+    library = embedding.parent / 'metadata-library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    engine = named.NamedOpenVoiceEngine(store, store.register(manifest), registry)
+    expected_voices = engine.voices()
+    expected_cache = engine.cache_identity(engine.voice_id)
+    assert expected_voices[0].languages == ('en', 'uk')
+    original = recording.read_bytes(), embedding.read_bytes(), manifest.read_bytes()
+    verify = engine._verify_runtime
+    reviews = []
+
+    def mutate_after_review(*args, **kwargs):
+        verify(*args, **kwargs)
+        reviews.append(1)
+        if change == 'revision':
+            carrier.revisions[locale] += 1
+        elif change == 'remove':
+            del carrier.revisions[locale]
+
+    monkeypatch.setattr(engine, '_verify_runtime', mutate_after_review)
+    invoke = engine.voices if operation == 'voices' else lambda: engine.cache_identity(engine.voice_id)
+    if change == 'unchanged':
+        assert invoke() == (expected_voices if operation == 'voices' else expected_cache)
+    else:
+        with pytest.raises(engines.EngineUnavailable, match='carrier voice'):
+            invoke()
+    assert len(reviews) == 1
+    assert (recording.read_bytes(), embedding.read_bytes(), manifest.read_bytes()) == original
+    assert not list(embedding.parent.glob('.kx47-*'))
