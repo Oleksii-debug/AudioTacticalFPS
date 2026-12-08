@@ -143,11 +143,15 @@ def _clusters(values, records, *, note_style):
 
 class _SafeHTML(HTMLParser):
     # This is a conservative passive-text projection, not a browser. Keep
-    # iframe contents in the suppression stack even on Python releases that
-    # classify iframe as RAWTEXT; otherwise a nested closing tag can expose
-    # the remaining hidden content. Preserve the other parser defaults.
+    # non-citation containers in the suppression stack even when a Python
+    # release classifies them as RAWTEXT. Script/style remain raw text; their
+    # contents are not parsed as nested HTML. Preserve other parser defaults.
+    _suppressed = frozenset(('script', 'style', 'iframe', 'object', 'head',
+                             'title', 'template', 'noembed', 'noframes', 'noscript'))
     CDATA_CONTENT_ELEMENTS = tuple(
-        tag for tag in HTMLParser.CDATA_CONTENT_ELEMENTS if tag != 'iframe')
+        tag for tag in HTMLParser.CDATA_CONTENT_ELEMENTS
+        if tag not in ('iframe', 'object', 'head', 'title', 'template',
+                       'noembed', 'noframes', 'noscript'))
 
     _allowed = frozenset(('i', 'em', 'b', 'strong', 'u', 'sup', 'sub'))
 
@@ -157,7 +161,7 @@ class _SafeHTML(HTMLParser):
         self.blocked = []
 
     def handle_starttag(self, tag, attrs):
-        if tag in ('script', 'style', 'iframe', 'object'):
+        if tag in self._suppressed:
             self.blocked.append(tag)
         if self.blocked:
             return
