@@ -62,7 +62,7 @@ def test_kx47_chooser_uses_owning_language_and_preserves_cancel(language, accept
     wx = SimpleNamespace(DirDialog=create, DD_DIR_MUST_EXIST=2, ID_OK=1)
     assert speech_preparation.choose_kx47_installation(parent(language), wx) == (
         Path(exact) if accepted else None)
-    assert create.call_args.args[1] == ('Виберіть наявне локальне встановлення KX-47'
+    assert create.call_args.args[1] == ('Виберіть наявну локальну інсталяцію KX-47'
         if language == 'uk' else 'Choose the existing local KX-47 installation')
     assert create.call_args.kwargs == {'style': 2}
     assert picker.GetPath.call_count == int(accepted)
