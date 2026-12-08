@@ -19,16 +19,25 @@
     },
     {
       "id": "D11-B",
-      "status": "UNRECONCILED",
-      "candidate_sha": null,
-      "evidence_urls": [],
-      "known_evidence": [],
-      "verified_scope": null,
-      "pending_pr": null,
-      "pending_run": null,
+      "status": "IN_PROGRESS",
+      "candidate_sha": "8522aaa04e69f183f8f4c2814b513611e74783a9",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3302#issuecomment-7516652654",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48038795112",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2500",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47547446789",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3495"
+      ],
+      "known_evidence": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3302",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2500"
+      ],
+      "verified_scope": "Historical exact Linux full publication: #3302 4faea0e, three profile jobs SUCCESS, 5000 inputs/4994 actual publications in two separate libraries (2497 each), exact full collection/workspace search, foreign isolation, crash/reopen/replay, hashes and dedup. #2500 retains separate historic 9988 publications and sampled tree RSS 470.148 MiB; historical whole-collection search FAIL retained. New 8522aaa candidate adds only disk/resource acceptance receipts (6 isolated helper checks PASS, full application NOT_RUN locally). No transfer of historical PASS to new candidate.",
+      "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3495",
+      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48190904183",
       "blocker": null,
-      "next_action": "Звірити наявні первинні докази з повним критерієм; зарахувати відповідні без повтору або зафіксувати точний незакритий критерій і candidate.",
-      "updated_utc": "2026-12-08T23:27:41Z"
+      "next_action": "Wait for exact 8522aaa existing 56/1032/5000 profile run while other work continues; validate all jobs, actual disk and RSS receipts, original bytes and independent review. Resolve merge readiness without duplicating existing imports; promote D11-B only after criterion evidence. No final installation; D11-C shared candidate/NVDA separate.",
+      "updated_utc": "2026-12-08T23:53:20Z"
     },
     {
       "id": "D11-C",
