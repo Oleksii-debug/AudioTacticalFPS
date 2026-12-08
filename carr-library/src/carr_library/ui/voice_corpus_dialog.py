@@ -368,21 +368,27 @@ def show_voice_corpus_review(studio, review):
                 message += ' ' + str(snapshot.error)
             report(message)
 
-    def show_row(destination):
-        nonlocal index, baseline
-        stop()
-        index = destination
-        row = review.row(index)
+    def update_position(row):
         state = str(row.get('review_status', 'pending'))
         state_caption = t(state) if state in ('pending', 'approved', 'excluded') else state
         position.ChangeValue(t('{number} of {count}; session {session}; {state}',
                                number=index + 1, count=len(review),
                                session=row.get('session', ''), state=state_caption))
+
+    def update_flags(row):
+        for key, control in flags.items():
+            control.SetValue(row.get('review_status') == 'excluded' if key == 'excluded' else row.get(key) is True)
+
+    def show_row(destination):
+        nonlocal index, baseline
+        stop()
+        index = destination
+        row = review.row(index)
+        update_position(row)
         speaker.ChangeValue(str(row.get('speaker') or ''))
         language.ChangeValue(str(row.get('language_id', 'uk') or ''))
         transcript.ChangeValue(str(row.get('text') or ''))
-        for key, control in flags.items():
-            control.SetValue(row.get('review_status') == 'excluded' if key == 'excluded' else row.get(key) is True)
+        update_flags(row)
         baseline = form()
         report('', focus=False)
         position.SetFocus()
@@ -391,6 +397,11 @@ def show_voice_corpus_review(studio, review):
         nonlocal baseline
         if form() != baseline:
             review.update(index, **form())
+            row = review.row(index)
+            # Reflect the validated state, including approvals cleared by exclusion.
+            # Do not move focus or erase the operation's status message.
+            update_position(row)
+            update_flags(row)
             baseline = form()
 
     def move(step):
