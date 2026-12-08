@@ -381,3 +381,96 @@ def test_cancel_after_final_observation_identity_check(case, monkeypatch):
     with pytest.raises(InterruptedError):
         run(cancelled=lambda: cancelled)
     assert calls == 2
+
+
+def test_real_video_repeatability_selected_audio(tmp_path):
+    """Two equal-duration tracks must never share observation authority."""
+    import shutil
+    import subprocess
+    from score_observation import SELECTED_SCHEMA, SELECTED_AUDIO_FIELDS
+    ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
+    if not ffmpeg or not ffprobe:
+        pytest.skip('Independent local decoder required')
+    media = tmp_path / 'two-tracks.mov'
+    subprocess.run([ffmpeg, '-nostdin', '-v', 'error',
+                    '-f', 'lavfi', '-i', 'color=c=black:s=32x32:r=25:d=1',
+                    '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=16000:duration=1',
+                    '-f', 'lavfi', '-i', 'sine=frequency=880:sample_rate=16000:duration=1',
+                    '-map', '0:v:0', '-map', '1:a:0', '-map', '2:a:0',
+                    '-c:v', 'mpeg4', '-c:a', 'pcm_s16le', str(media)],
+                   check=True, timeout=20)
+    media_hash = digest(media)
+    bindings = []
+    for index in (1, 2):
+        pcm = subprocess.check_output([ffmpeg, '-nostdin', '-v', 'error',
+                                       '-i', str(media), '-map', '0:' + str(index),
+                                       '-c:a', 'pcm_s16le', '-f', 's16le', '-'],
+                                      timeout=20)
+        assert len(pcm) == 32000
+        bindings.append(dict(audio_stream_index=index,
+                             decoded_pcm_s16le_sha256=hashlib.sha256(pcm).hexdigest(),
+                             decoded_sample_rate_hz=16000, decoded_channels=1,
+                             decoded_pcm_frames=16000))
+    assert bindings[0]['decoded_pcm_s16le_sha256'] != bindings[1]['decoded_pcm_s16le_sha256']
+    assert set(bindings[0]) == set(SELECTED_AUDIO_FIELDS)
+    first, second = tmp_path / 'first.json', tmp_path / 'second.json'
+    def write(path, binding, labels='AB', **changes):
+        item = dict(schema=SELECTED_SCHEMA, role='hypothesis', origin='synthetic_control',
+                    media_sha256=media_hash, duration_ms=1000, text=None, cues=None,
+                    speakers=[row(labels[0], 0, 800), row(labels[1], 400, 1000)],
+                    selected_audio=binding)
+        item.update(changes)
+        path.write_text(json.dumps(item), encoding='utf-8')
+    def run(index, **changes):
+        options = dict(expected_media_sha256=media_hash,
+                       expected_first_sha256=digest(first), expected_second_sha256=digest(second),
+                       ffprobe=ffprobe, ffmpeg=ffmpeg, audio_stream_index=index)
+        options.update(changes)
+        return score_repeatability(media, first, second, **options)
+    for binding in bindings:
+        write(first, binding)
+        write(second, binding, 'XY')
+        result = run(binding['audio_stream_index'])
+        assert result['selected_audio'] == binding
+        assert result['video_verification']['annotation_binding'] == 'MATCHED_DECLARED_IDENTITY'
+        assert result['comparison']['aligned_disagreement'] == 0
+        assert result['comparison']['literal_disagreement'] == 1
+        assert result['comparison']['first_speaker_ms'] == 1400
+        assert result['independent_runs'] == 'NOT_VERIFIED'
+        assert result['accuracy'] == 'NOT_MEASURED'
+    write(first, bindings[0])
+    write(second, bindings[1])
+    for index in (1, 2):
+        with pytest.raises(ValueError, match='selected audio'):
+            run(index)
+    for key, wrong in [('audio_stream_index', 2),
+                       ('decoded_pcm_s16le_sha256', '0' * 64),
+                       ('decoded_sample_rate_hz', 8000), ('decoded_channels', True),
+                       ('decoded_pcm_frames', 15999)]:
+        write(second, dict(bindings[0], **{key: wrong}))
+        with pytest.raises(ValueError, match='selected audio'):
+            run(1)
+    write(second, bindings[0])
+    with pytest.raises(ValueError, match='schema'):
+        run(None)
+    with pytest.raises(ValueError, match='digest'):
+        run(1, expected_second_sha256='0' * 64)
+    with pytest.raises(ValueError, match='Selected audio stream'):
+        run(0)
+
+
+@pytest.mark.parametrize('index', [False, True, -1, 65536, 1.0, '1'])
+def test_invalid_repeatability_selected_stream_index(case, index):
+    media, a, b, _, _ = case
+    video = media.with_suffix('.mov')
+    media.rename(video)
+    with pytest.raises(ValueError, match='absolute stream index'):
+        score_repeatability(video, a, b, expected_media_sha256=digest(video),
+                            expected_first_sha256=digest(a), expected_second_sha256=digest(b),
+                            ffprobe='unused', ffmpeg='unused', audio_stream_index=index)
+
+
+def test_repeatability_selected_audio_rejects_wav(case):
+    *_, run = case
+    with pytest.raises(ValueError, match='MOV/MP4'):
+        run(audio_stream_index=1)
