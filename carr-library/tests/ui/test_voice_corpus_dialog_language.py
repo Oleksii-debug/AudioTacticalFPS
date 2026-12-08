@@ -844,3 +844,99 @@ def test_corpus_invalid_language_retains_uncommitted_inputs(monkeypatch, tmp_pat
     review_wx(monkeypatch, interact)
     ui.show_voice_corpus_review(studio(language), review)
     assert review.source.read_bytes() == original
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('raw, ukrainian', [
+    ('The approved WAV changed. Clear an approval, then review the current recording.',
+     'Затверджений WAV змінився. Скиньте підтвердження, а потім перевірте поточний запис.'),
+    ('The reviewed corpus exceeds the JSON budget.',
+     'Перевірений корпус перевищує допустимий розмір JSON.'),
+    ('Choose a new destination for the VoiceWorkshop output.',
+     'Виберіть нове місце для результатів VoiceWorkshop.'),
+    ('Voice corpus export cancelled.', 'Експорт голосового корпусу скасовано.'),
+    ('Choose two different voice recordings for comparison.',
+     'Виберіть два різні голосові записи для порівняння.'),
+    ('Private {literal} & Україна', 'Private {literal} & Україна'),
+])
+def test_corpus_worker_known_diagnostics_localize_without_rewriting_external_text(language, raw, ukrainian):
+    view = studio(language)
+    t = dialog_translator(view.dialog, ui._UK)
+    error = ValueError(raw)
+    ui._report_error(view, error, t)
+    prefix = ('Операцію з голосовим корпусом не завершено: ' if language == 'uk'
+              else 'Voice corpus operation not completed: ')
+    view._message.assert_called_once_with(prefix + (ukrainian if language == 'uk' else raw), focus=True)
+    assert str(error) == raw
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_corpus_dialog_destroyed_even_if_unregister_fails(monkeypatch, tmp_path, language):
+    review, row, _ = real_review(tmp_path)
+    Path(row['audio_path']).write_bytes(b'synthetic; player is a double')
+    playback, request = Mock(), Mock()
+    monkeypatch.setattr(player, 'WavePlayer', Mock(return_value=playback))
+    unregister = Mock(side_effect=RuntimeError('synthetic unregister failure'))
+    callbacks = {}
+    def media_action(action, **kwargs):
+        callbacks.update(kwargs)
+        action()
+        return request
+    view = studio(language)
+    view.operation_progress = SimpleNamespace(register_player=Mock(return_value=unregister),
+                                             media_action=media_action)
+    def interact(wx):
+        wx.buttons[3].click()
+        wx.buttons[-1].click()
+    wx = review_wx(monkeypatch, interact)
+    with pytest.raises(RuntimeError, match='synthetic unregister failure'):
+        ui.show_voice_corpus_review(view, review)
+    playback.close.assert_called_once()
+    request.close.assert_called_once()
+    unregister.assert_called_once()
+    assert not callbacks['alive']()
+    assert wx.dialog.destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_corpus_playback_known_error_localizes_in_failure_callback(monkeypatch, tmp_path, language):
+    review, row, _ = real_review(tmp_path)
+    Path(row['audio_path']).write_bytes(b'synthetic; player is a double')
+    playback, request = Mock(), Mock()
+    monkeypatch.setattr(player, 'WavePlayer', Mock(return_value=playback))
+    raw = 'The selected WAV is outside the selected directory.'
+    def media_action(action, **kwargs):
+        kwargs['failed'](ValueError(raw))
+        return request
+    view = studio(language)
+    view.operation_progress = SimpleNamespace(register_player=Mock(return_value=Mock()),
+                                             media_action=media_action)
+    def interact(wx):
+        wx.buttons[3].click()
+        expected = ('Не вдалося відтворити зразок. Вибраний WAV розташований поза вибраною папкою.'
+                    if language == 'uk' else 'Could not play the candidate. ' + raw)
+        assert wx.texts[-1].value == expected
+        wx.buttons[-1].click()
+    review_wx(monkeypatch, interact)
+    ui.show_voice_corpus_review(view, review)
+    request.close.assert_called_once()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_corpus_stop_known_error_localizes_without_claiming_success(monkeypatch, tmp_path, language):
+    review, row, _ = real_review(tmp_path)
+    Path(row['audio_path']).write_bytes(b'synthetic; player is a double')
+    playback = Mock()
+    raw = 'The selected WAV is outside the selected directory.'
+    playback.status.return_value = SimpleNamespace(state='error', error=raw)
+    monkeypatch.setattr(player, 'WavePlayer', Mock(return_value=playback))
+    view = studio(language)
+    def interact(wx):
+        wx.buttons[3].click()
+        wx.buttons[4].click()
+        expected = ('Зупинку відтворення не підтверджено. Вибраний WAV розташований поза вибраною папкою.'
+                    if language == 'uk' else 'Playback stop was not confirmed. ' + raw)
+        assert wx.texts[-1].value == expected
+        wx.buttons[-1].click()
+    review_wx(monkeypatch, interact)
+    ui.show_voice_corpus_review(view, review)

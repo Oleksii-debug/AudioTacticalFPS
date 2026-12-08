@@ -96,6 +96,23 @@ _UK = {
     "Keep the candidate manifest unchanged. Choose a different file.": "Залиште початковий список зразків без змін. Виберіть інший файл.",
     "Enter the verbatim words before approving the transcript.": "Введіть дослівний текст перед затвердженням транскрипту.",
     "Enter the transcript language as a code such as uk, en or sk.": "Введіть код мови транскрипту, наприклад uk, en або sk.",
+    "Choose explicit review decisions.": "Виберіть явні рішення щодо перевірки.",
+    "Use a speaker label of at most 256 characters.": "Використовуйте мітку мовця завдовжки не більше 256 символів.",
+    "Use a bounded verbatim transcript.": "Використовуйте дослівний транскрипт допустимої довжини.",
+    "A candidate WAV for approval must be at most 64 MiB.": "Файл WAV для затвердження не повинен перевищувати 64 МіБ.",
+    "The approved WAV changed. Clear an approval, then review the current recording.": "Затверджений WAV змінився. Скиньте підтвердження, а потім перевірте поточний запис.",
+    "Choose a separate reviewed copy.": "Виберіть окрему перевірену копію.",
+    "The reviewed corpus exceeds the JSON budget.": "Перевірений корпус перевищує допустимий розмір JSON.",
+    "Choose a local WAV clip from the selected corpus folder.": "Виберіть локальний фрагмент WAV із вибраної папки корпусу.",
+    "The selected WAV is outside the selected directory.": "Вибраний WAV розташований поза вибраною папкою.",
+    "Choose a nonempty VoiceWorkshop review with at most 24,000 rows.": "Виберіть непорожній список перевірки VoiceWorkshop із не більше ніж 24 000 рядків.",
+    "A candidate clip ID appears more than once.": "Ідентифікатор зразка повторюється.",
+    "At least two independent recording sessions with reviewed clips are required.": "Потрібні принаймні дві незалежні сесії запису з перевіреними фрагментами.",
+    "Choose a new destination for the VoiceWorkshop output.": "Виберіть нове місце для результатів VoiceWorkshop.",
+    "Choose two different voice recordings for comparison.": "Виберіть два різні голосові записи для порівняння.",
+    "Voice corpus verification cancelled.": "Перевірку голосового корпусу скасовано.",
+    "Voice corpus export cancelled.": "Експорт голосового корпусу скасовано.",
+    "VoiceWorkshop measurement cancelled.": "Вимірювання VoiceWorkshop скасовано.",
     "Close": "Закрити",
 }
 
@@ -124,7 +141,7 @@ def _report_error(studio, error, translate):
             return
     except (RuntimeError, ReferenceError):
         return
-    studio._message(translate('Voice corpus operation not completed: {error}', error=str(error)), focus=True)
+    studio._message(translate('Voice corpus operation not completed: {error}', error=translate(str(error))), focus=True)
 
 
 def show_voice_corpus(studio):
@@ -365,7 +382,7 @@ def show_voice_corpus_review(studio, review):
         else:
             message = t('Playback stop was not confirmed.')
             if snapshot.error:
-                message += ' ' + str(snapshot.error)
+                message += ' ' + t(str(snapshot.error))
             report(message)
 
     def update_position(row):
@@ -445,7 +462,7 @@ def show_voice_corpus_review(studio, review):
                 nonlocal playback_failed
                 if current():
                     playback_failed = True
-                    report(t('Could not play the candidate. {error}', error=str(error)))
+                    report(t('Could not play the candidate. {error}', error=t(str(error))))
 
             request = observer.media_action(lambda: player.play(source), alive=current, failed=failed)
             # media_action may fail synchronously (including a recording hold)
@@ -537,6 +554,8 @@ def show_voice_corpus_review(studio, review):
                 if player is not None:
                     player.close()
             finally:
-                if unregister is not None:
-                    unregister()
-                dialog.Destroy()
+                try:
+                    if unregister is not None:
+                        unregister()
+                finally:
+                    dialog.Destroy()
