@@ -37,7 +37,7 @@ def admit_pair(manifests, load):
                 or manifest.settings.get('owner_authorized') is not True
                 or LANGUAGE not in manifest.settings.get('languages', ())):
             raise ValueError('Each profile needs consent, personal terms and Ukrainian support.')
-        reference = manifest.files.get('sample.wav')
+        reference = dict(manifest.files).get('sample.wav')
         if not reference:
             raise ValueError('Missing approved reference audio identity.')
         references.append(reference)
