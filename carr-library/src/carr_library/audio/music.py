@@ -1157,7 +1157,8 @@ def _stage_budget(stage, cancelled, *, maximum=256 * 1024**2, live=False):
             return False
         local_path(root)
         try:
-            local_path(candidate, must_exist=False).lstat()
+            local_path(candidate, must_exist=False)
+            candidate.lstat()
         except FileNotFoundError:
             return True
         return False
@@ -1192,6 +1193,12 @@ def _stage_budget(stage, cancelled, *, maximum=256 * 1024**2, live=False):
                         current = regular_file(path)
                         # A generated file must be owned by this private staging
                         # directory, not an alias of a model or another user file.
+                        # A concurrent unlink can leave a stat snapshot with
+                        # zero links on the same inode. Only confirmed absence
+                        # during polling is benign, never a shared/replaced inode.
+                        if (info.st_nlink in (0, 1) and current.st_nlink == 0
+                                and os.path.samestat(info, current) and vanished(path)):
+                            continue
                         if (info.st_nlink != 1 or current.st_nlink != 1
                                 or not os.path.samestat(info, current)):
                             raise ValueError('The music worker generated a linked or replaced file.')
