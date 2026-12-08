@@ -43,6 +43,60 @@ def test_invalid_unused_json_metadata_is_not_admitted(bad, operation):
         qwen.response(raw, **kwargs)
 
 
+def _depth_extension(depth, kind):
+    if kind == 'array':
+        return b'[' * depth + b'0' + b']' * depth
+    if kind == 'object':
+        return b'{"x":' * depth + b'0' + b'}' * depth
+    prefix = [b'[' if index % 2 else b'{"x":' for index in range(depth)]
+    suffix = [b']' if index % 2 else b'}' for index in range(depth)]
+    return b''.join(prefix) + b'0' + b''.join(reversed(suffix))
+
+
+def _depth_fixture(operation):
+    if operation == 'languages':
+        value = discovery()
+        value['data'][0]['meta']['extension'] = 'BAD_MARKER'
+        return value, {'operation': operation}, 4, {'languages': qwen.languages()}
+    source, target = ('en', 'uk') if operation == 'en-uk' else ('uk', 'en')
+    original, translated = ('Keep QX-17.', 'Збережіть QX-17.') if source == 'en' else (
+        'Збережіть QX-17.', 'Keep QX-17.')
+    value = completion(source, target, original, translated)
+    value['generation_settings']['extension'] = 'BAD_MARKER'
+    return value, {'operation': 'text', 'text': original, 'source': source, 'target': target}, 2, {
+        'text': translated, 'detected_source': None}
+
+
+@pytest.mark.parametrize('operation', ['languages', 'en-uk', 'uk-en'])
+@pytest.mark.parametrize('kind', ['array', 'object', 'mixed'])
+@pytest.mark.parametrize('over', [1, 2, 2000])
+def test_deep_valid_json_extension_refused_before_admission(operation, kind, over):
+    value, kwargs, parent_depth, _ = _depth_fixture(operation)
+    raw = encoded(value).replace(b'"BAD_MARKER"',
+        _depth_extension(64 - parent_depth + over, kind))
+    with pytest.raises(ValueError, match='JSON nesting allowance'):
+        qwen.response(raw, **kwargs)
+
+
+@pytest.mark.parametrize('operation', ['languages', 'en-uk', 'uk-en'])
+@pytest.mark.parametrize('kind', ['array', 'object', 'mixed'])
+@pytest.mark.parametrize('under', [0, 1])
+def test_json_depth_boundary_preserves_valid_extensions(operation, kind, under):
+    value, kwargs, parent_depth, expected = _depth_fixture(operation)
+    raw = encoded(value).replace(b'"BAD_MARKER"',
+        _depth_extension(64 - parent_depth - under, kind))
+    assert qwen.response(raw, **kwargs) == expected
+
+
+@pytest.mark.parametrize('operation', ['languages', 'en-uk', 'uk-en'])
+@pytest.mark.parametrize('literal', ['[' * 2000, '}' * 2000, '{[\\"' * 200,
+    '\\' * 100 + '[' * 200, 'Ґ🙂[]{}', '"' + '[' * 100, '\\u005b' * 100])
+def test_json_quoted_brackets_do_not_count_toward_depth(operation, literal):
+    value, kwargs, _, expected = _depth_fixture(operation)
+    raw = encoded(value).replace(b'"BAD_MARKER"', encoded(literal))
+    assert qwen.response(raw, **kwargs) == expected
+
+
 @pytest.mark.parametrize('vocab_type', [b'2.0', b'2e0'])
 def test_tokenizer_enum_must_be_an_integer(vocab_type):
     value = discovery()
@@ -318,7 +372,8 @@ def test_sentence_terminator_preserves_equal_and_ambiguous_scalar(source, target
 @pytest.mark.parametrize('original,translated', [
     ('42', '1,000'), ('1.000', '42'), ('1,000', '2,000'),
     ('−1,250', '1.250'), ('1.234?', '1.235!'), ('0.001', '2'),
-    ('0.000', '1'), ('1.2', '1,300'), ('999999999999999999999999', '1,000'),
+    # Historical 0.001 -> 1 acceptance was a thousandfold false positive.
+    ('0.001', '1'), ('0.000', '1'), ('1.2', '1,300'), ('999999999999999999999999', '1,000'),
     ('42.', '-42,000!'), ('12,345', '12.346'), ('1,010', '1.011'),
 ])
 def test_disjoint_numeric_interpretations_rejected(source, target, original, translated):
@@ -330,7 +385,7 @@ def test_disjoint_numeric_interpretations_rejected(source, target, original, tra
 @pytest.mark.parametrize('original,translated', [
     ('1,000', '1000'), ('1000', '1.000'), ('1,000', '1'), ('1.000', '1,0'),
     ('−1,250', '-1.25'), ('-1,250', '−1250'), ('1.234?', '1,234!'),
-    ('0.000', '-0'), ('0.001', '1'), ('1,000', '1000.000'),
+    ('0.000', '-0'), ('1,000', '1000.000'),
     ('1234.567', '1234567'), ('0012', '12'), ('1 000', '1,000'),
     ('1,000', 'one thousand'), ('1,000', 'тисяча'), ('1.250', '1,25'),
     ('42', '+42.0'), ('-0', '0.00'), ('0.5', '0,50'), ('42.', '42!'),
@@ -436,3 +491,32 @@ def test_grouped_numeric_values_keep_exact_localization(source, target, original
 def test_grouped_numeric_guard_does_not_infer_malformed_formats(source, target, original):
     assert admit(source, target, original, '42') == {
         'text': '42', 'detected_source': None}
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('0.001', '1'), ('0,123', '123'), ('0.999', '999'), ('0,010', '10'),
+    ('−0.123', '-123'), ('+0,250', '+250'), ('-0,001', '−1'),
+    ('0.001?', '1.000!'), ('0.123', '123.000'), ('0.100', '100'),
+])
+@pytest.mark.parametrize('reverse', [False, True])
+def test_zero_integer_part_cannot_be_a_thousands_group(source, target, original, translated, reverse):
+    if reverse:
+        original, translated = translated, original
+    with pytest.raises(ValueError, match='changed an unambiguous numeric value'):
+        admit(source, target, original, translated)
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('original,translated', [
+    ('0.001', '0,001'), ('0,123', '0.1230'), ('0.000', '0'),
+    ('−0.123', '-0,1230'), ('+0,250', '0.25'), ('-0,001', '−0.001'),
+    ('0.001?', '0,001!'), ('1,000', '1000'), ('1.000', '1'),
+    ('1234.567', '1234567'), ('1,234.000', '1234'), ('1 000', '1000'),
+])
+@pytest.mark.parametrize('reverse', [False, True])
+def test_zero_fraction_preserves_equal_values_and_nonzero_ambiguity(source, target, original, translated, reverse):
+    if reverse:
+        original, translated = translated, original
+    assert admit(source, target, original, translated) == {
+        'text': translated, 'detected_source': None}
