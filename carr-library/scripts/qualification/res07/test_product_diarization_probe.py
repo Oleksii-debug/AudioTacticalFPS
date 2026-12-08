@@ -487,6 +487,30 @@ class ParityContracts(unittest.TestCase):
                         der=error / ref if ref else None, hypothesis_to_reference=mapping)
                 self.assertFalse(compare(native, score, case, **args)['checks']['der_components'])
 
+    def test_real_scorer_small_timelines_satisfy_core_and_diagnostic_bounds(self):
+        from itertools import product
+        from carr_library.transcription_timing import review_speaker_timing
+
+        def intervals(pattern, prefix):
+            return [dict(speaker=f'{prefix}{speaker}', start_ms=ms, end_ms=ms + 1)
+                    for ms, mask in enumerate(pattern) for speaker in range(2)
+                    if mask & (1 << speaker)]
+
+        patterns = list(product(range(4), repeat=2))
+        for first, second in product(patterns, repeat=2):
+            for diagnostics in (False, True):
+                with self.subTest(first=first, second=second, diagnostics=diagnostics):
+                    result = review_speaker_timing(
+                        intervals(first, 'R'), intervals(second, 'H'),
+                        duration_ms=2, include_diagnostics=diagnostics)
+                    native, score, case, args = self.inputs()
+                    args['fixture']['duration_ms'] = 2
+                    for row in (native, score, case):
+                        row['duration_ms'] = 2
+                    for row in (native, score):
+                        row['metrics']['der']['result'] = deepcopy(result)
+                    self.assertTrue(compare(native, score, case, **args)['checks']['der_components'])
+
     def test_python_equal_but_differently_typed_nested_diagnostics(self):
         native, score, case, args = self.inputs()
         native['metrics']['der']['result']['diagnostics'] = {'flag': True}
