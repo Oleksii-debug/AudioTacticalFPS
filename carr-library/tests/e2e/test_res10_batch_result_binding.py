@@ -29,7 +29,8 @@ def imported(tmp_path):
 
 
 @pytest.mark.parametrize('bad', ('none', 'empty', 'state', 'edition', 'workspace', 'asset', 'id',
-                                 'nonexistent_revision', 'foreign_request', 'row_request'))
+                                 'nonexistent_revision', 'foreign_request', 'row_request',
+                                 'legacy_edition', 'legacy_asset', 'legacy_request'))
 def test_corrupt_completed_result_is_never_reported_complete(imported, bad):
     app, scope, store, path, final, original, data = imported
     record = deepcopy(final)
@@ -42,6 +43,14 @@ def test_corrupt_completed_result_is_never_reported_complete(imported, bad):
         row['result']['id'] = '0' * 64
     elif bad == 'foreign_request':
         row['result']['request_id'] = uuid4().hex
+    elif bad.startswith('legacy_'):
+        row['result'] = {'state': 'complete', 'edition': row['edition_id']}
+        if bad == 'legacy_edition':
+            row['edition_id'] = row['result']['edition'] = uuid4().hex
+        elif bad == 'legacy_asset':
+            row['manifest']['sha256'] = '0' * 64
+        else:
+            row['request_id'] = uuid4().hex
     elif bad == 'row_request':
         replacement = uuid4().hex
         row['request_id'] = replacement
@@ -61,7 +70,7 @@ def test_corrupt_completed_result_is_never_reported_complete(imported, bad):
         app.import_batches(scope)
     assert path.read_bytes() == corrupted
     assert original.read_bytes() == data
-    assert app.assets.resolve(row['manifest']['sha256']).read_bytes() == data
+    assert app.assets.resolve(sha256(data).hexdigest()).read_bytes() == data
     with app.read(scope) as db:
         assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
         assert db.execute('PRAGMA foreign_key_check').fetchall() == []
@@ -113,3 +122,29 @@ def test_existing_revision_cannot_be_substituted_for_completed_result(imported, 
     path.write_bytes(valid_journal)
     assert app.run_import_batch(scope, final['batch_id'])['rows'] == final['rows']
     assert app.run_import_batch(other, other_plan['batch_id'])['rows'] == other_final['rows']
+
+
+def test_minimal_completed_row_without_publication_is_rejected(tmp_path):
+    original = tmp_path / 'Ґрунт.txt'
+    data = 'Ґрунт. Unpublished source.'.encode('utf-8')
+    original.write_bytes(data)
+    app = LibraryApp(tmp_path / 'Бібліотека')
+    scope = app.create_workspace('Перша бібліотека')
+    record = app.plan_import_batch(scope, [original])
+    row, = record['rows']
+    assert row['state'] == 'queued'
+    row.update(state='complete', result={'state': 'complete', 'edition': row['edition_id']})
+    store = ImportBatchStore(app)
+    path = store._path(record['batch_id'])
+    store._store(record)
+    before = path.read_bytes()
+    for action in (lambda: app.import_batch(scope, record['batch_id']),
+                   lambda: app.run_import_batch(scope, record['batch_id']),
+                   lambda: app.import_batches(scope)):
+        with pytest.raises(ValueError, match='Completed import batch result'):
+            action()
+    assert path.read_bytes() == before
+    assert original.read_bytes() == data
+    with app.read(scope) as db:
+        assert db.execute('SELECT count(*) FROM revision WHERE workspace=?', (scope,)).fetchone()[0] == 0
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
