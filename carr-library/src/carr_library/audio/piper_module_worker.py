@@ -51,10 +51,19 @@ def _canonical_ukrainian_stress_spelling(text):
             if _ACUTE not in match.group():
                 continue
             start, end = match.span()
-            neighbors = (part[start - 1:start] if start else '', part[end:end + 1])
-            if any(char and char not in "’ʼ'" and
-                   (char.isalnum() or char == '_' or unicodedata.category(char).startswith('M'))
-                   for char in neighbors):
+            def continues_word(position, step):
+                # Apostrophes may delimit a quotation, but must not hide a
+                # mixed-script token. Skip them to inspect the adjoining text.
+                while 0 <= position < len(part) and part[position] in "’ʼ'":
+                    position += step
+                if not 0 <= position < len(part):
+                    return False
+                char = part[position]
+                category = unicodedata.category(char)
+                return (char.isalnum() or category == 'Pc' or category.startswith('M')
+                        or char in '\u00ad\u200c\u200d')
+
+            if continues_word(start - 1, -1) or continues_word(end, 1):
                 raise ValueError('Explicit stress requires a complete Ukrainian word.')
     return ''.join(parts)
 

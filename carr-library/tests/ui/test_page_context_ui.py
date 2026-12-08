@@ -34,10 +34,18 @@ class Control:
     def SetName(self, value): self.name = value
     def ChangeValue(self, value):
         assert not self.parent.destroyed
+        self.parent.mutations.append(('value', self, value))
         self.value = value
-    def Enable(self, value=True): self.enabled = value
-    def SetInsertionPoint(self, value): self.position = value
-    def SetFocus(self): self.parent.focus = self
+    def Enable(self, value=True):
+        self.parent.mutations.append(('enabled', self, value))
+        self.enabled = value
+    def IsEnabled(self): return self.enabled
+    def SetInsertionPoint(self, value):
+        self.parent.mutations.append(('position', self, value))
+        self.position = value
+    def SetFocus(self):
+        self.parent.mutations.append(('focus', self))
+        self.parent.focus = self
     def Bind(self, event, callback): self.callback = callback
     def click(self):
         assert self.enabled
@@ -52,18 +60,27 @@ class Sizer:
 @pytest.fixture
 def exercise(monkeypatch):
     def run(script, *, language='en', initial=CONTEXT, dispatch='queue'):
-        state = SimpleNamespace(selection=IDENTITY, jobs=[], reads=0, dialog=None)
+        state = SimpleNamespace(selection=IDENTITY, jobs=[], reads=0, dialog=None,
+                                selection_hook=None, load_hook=None)
         class Dialog:
             def __init__(self, parent, title, size):
                 self.title, self.controls, self.focus = title, [], None
                 self.escape, self.destroyed = None, False
+                self.shown, self.modal = False, False
+                self.mutations = []
                 state.dialog = self
             def SetSizer(self, layout): pass
             def SetEscapeId(self, value): self.escape = value
+            def IsModal(self): return self.modal
+            def IsShown(self): return self.shown
             def ShowModal(self):
+                self.shown, self.modal = True, True
                 state.status, state.reader = self.controls[1], self.controls[3]
                 state.previous, state.following, state.back = self.controls[4:7]
-                script(state)
+                try:
+                    script(state)
+                finally:
+                    self.shown, self.modal = False, False
             def Destroy(self): self.destroyed = True
         wx = SimpleNamespace(Dialog=Dialog, BoxSizer=Sizer, StaticText=Control,
                              TextCtrl=Control, Button=Control)
@@ -72,9 +89,15 @@ def exercise(monkeypatch):
             setattr(wx, name, 1)
         monkeypatch.setitem(sys.modules, 'wx', wx)
         parent = SimpleNamespace(GetParent=lambda: SimpleNamespace(ui_language=language))
+        def current_selection():
+            if state.selection_hook is not None:
+                state.selection_hook()
+            return state.selection
         def load(*selection):
             assert selection == IDENTITY
             state.reads += 1
+            if state.load_hook is not None:
+                state.load_hook()
             return CONTEXT
         def run_job(title, work, done, failed):
             state.jobs.append(SimpleNamespace(title=title, work=work, done=done, failed=failed))
@@ -87,7 +110,7 @@ def exercise(monkeypatch):
                 done(work())
                 return None
             return object()
-        show_page_context(parent, IDENTITY, lambda: state.selection, load,
+        show_page_context(parent, IDENTITY, current_selection, load,
                           initial_context=initial, run_job=None if dispatch == 'direct' else run_job)
         return state
     return run
@@ -249,3 +272,86 @@ def test_changed_anchor_rejects_late_result(exercise):
         s.jobs[-1].done(Context(CONTEXT.pages[1:]))
         assert s.reader.value == '' and s.status.value.startswith('Context unavailable')
     exercise(check)
+
+
+def _no_native_mutation(state, action):
+    before = list(state.dialog.mutations), len(state.jobs)
+    action()
+    assert (state.dialog.mutations, len(state.jobs)) == before
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('outcome', ['success', 'failure'])
+def test_hidden_modal_ignores_pending_completion(exercise, language, outcome):
+    def check(s):
+        s.following.click()
+        job = s.jobs[-1]
+        # MSW can hide on EndModal before IsModal becomes false.
+        s.dialog.shown = False
+        assert s.dialog.modal
+        action = (lambda: job.done(CONTEXT)) if outcome == 'success' else (
+            lambda: job.failed(RuntimeError('late failure')))
+        _no_native_mutation(s, action)
+    exercise(check, language=language)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('state', ['hidden', 'nonmodal'])
+def test_queued_navigation_after_dismissal_cannot_dispatch(exercise, language, state):
+    def check(s):
+        if state == 'hidden':
+            s.dialog.shown = False
+        else:
+            s.dialog.modal = False
+        _no_native_mutation(s, lambda: s.following.callback(None))
+    exercise(check, language=language)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('boundary', ['first', 'last', 'terminal'])
+def test_queued_disabled_navigation_cannot_dispatch(exercise, language, boundary):
+    def check(s):
+        if boundary == 'first':
+            button = s.previous
+        elif boundary == 'last':
+            for _ in range(2):
+                s.following.click()
+                s.jobs[-1].done(CONTEXT)
+            button = s.following
+        else:
+            s.following.click()
+            s.jobs[-1].failed(RuntimeError('verification failed'))
+            button = s.following
+        assert not button.enabled
+        _no_native_mutation(s, lambda: button.callback(None))
+    exercise(check, language=language)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_selection_reentry_hiding_modal_cannot_dispatch(exercise, language):
+    def check(s):
+        s.selection_hook = lambda: setattr(s.dialog, 'shown', False)
+        _no_native_mutation(s, lambda: s.following.click())
+    exercise(check, language=language)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_direct_loader_reentry_hiding_modal_cannot_publish(exercise, language):
+    def check(s):
+        s.load_hook = lambda: setattr(s.dialog, 'shown', False)
+        _no_native_mutation(s, lambda: s.following.click())
+    exercise(check, language=language, dispatch='direct')
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('dispatch', ['direct', 'sync_success', 'sync_failure', 'refuse'])
+def test_initial_pre_modal_settlement_retained(exercise, language, dispatch):
+    def check(s):
+        if dispatch in ('direct', 'sync_success'):
+            assert s.reader.value == RAW[0]
+            assert s.following.enabled
+        else:
+            assert s.reader.value == ''
+            assert not s.following.enabled
+        assert s.dialog.focus is s.status
+    exercise(check, language=language, initial=None, dispatch=dispatch)

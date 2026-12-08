@@ -45,6 +45,11 @@ INSTRUMENT_PROGRAMS = {'piano': (0, 0), 'strings': (48, 48), 'organ': (19, 16),
                        'synth': (80, 89)}
 
 
+def _neural_worker_seed(seed):
+    """Preserve the pinned adapters' 31-bit seed mapping, not a 63-bit promise."""
+    return seed % (2**31)
+
+
 def _direction_options(direction):
     if direction is None:
         return {}
@@ -531,7 +536,7 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
     with tempfile.TemporaryDirectory(prefix='.musicgen-', dir=Path(path).parent) as temporary:
         stage = Path(temporary)
         raw = stage / 'raw.wav'
-        request = {'root': str(manifest.root), 'device': device, 'seed': seed % (2**31),
+        request = {'root': str(manifest.root), 'device': device, 'seed': _neural_worker_seed(seed),
                    'duration': frame_count / sample_rate, 'previous': None,
                    'prompt': prompt, 'output': str(raw)}
         check = lambda: _stage_budget(stage, cancelled)
@@ -1409,7 +1414,7 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
         request = {'root': str(manifest.root), 'stage': str(stage), 'output': str(raw),
                    'package_dir': str(manifest.directory(options['package_dir'])),
                    'model_name': options['model_name'], 'device': options.get('device', 'cpu'),
-                   'duration': max(10, frame_count / sample_rate), 'seed': seed % (2**31),
+                   'duration': max(10, frame_count / sample_rate), 'seed': _neural_worker_seed(seed),
                    'threads': options.get('threads', 2), 'tempo': tempo,
                    'inference_steps': options.get('inference_steps', 8 if options['model_name'].endswith('turbo') else 32),
                    'keyscale': 'A minor' if mood in ('suspense', 'sad', 'dark') else 'C major',
