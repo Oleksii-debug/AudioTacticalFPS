@@ -177,7 +177,7 @@ jobs:
           assert passed == expected, (passed, expected)
           PY
       - name: Verify source tree remains untouched and application not installed
-        if: ${{ !cancelled( }})
+        if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$RES14_SHA"
