@@ -542,13 +542,18 @@ class ClipEditor:
         value = consolidate_clips(self.root, first, second, ffmpeg=ffmpeg,
             sample_rate=self.plan.sample_rate, disk_budget_bytes=self.plan.disk_budget_bytes,
             cancelled=cancelled, broker=broker, operation_id=operation_id)
+        check_cancelled(cancelled)
         combined = value['clip']
         removed = second if combined.id == first.id else first
-        first_line, second_line = self._clip_line(combined.id), self._clip_line(removed.id)
+        first_line = self._clip_line(combined.id)
+        check_cancelled(cancelled)
+        second_line = self._clip_line(removed.id)
+        check_cancelled(cancelled)
         ending = _line_ending(self.lines[first_line])
         updated = self._replace([
             (first_line, first_line + 1, [clip_directive(combined) + ending]),
             (second_line, second_line + 1, [])])
+        check_cancelled(cancelled)
         return {'script': updated, 'fingerprint': self.fingerprint, 'clip_id': combined.id,
                 'consolidation_receipt': value['receipt']}
 
