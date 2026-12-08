@@ -5,6 +5,9 @@ from pathlib import Path
 import time
 
 
+PROGRAMME_TITLE = 'OpenVoice bilingual probe'
+
+
 def choose_carrier(rows, profile_id, language):
     """Use exactly one available voice from the explicitly registered Piper pack."""
     engine = 'local-' + profile_id
@@ -105,7 +108,7 @@ def run(args):
     registry = reopened()
     studio = StudioController(private_root=library, ffmpeg=ffmpeg)
     script = script_for(voice, languages, extended=args.extended)
-    studio.new(script, title='OpenVoice bilingual probe', input_kind='script')
+    studio.new(script, title=PROGRAMME_TITLE, input_kind='script')
     saved = studio.save(project / 'project.json')
     studio.open(saved)
     broker = ResourceBroker.for_app(library)
@@ -117,7 +120,7 @@ def run(args):
     if args.extended:
         expected.append(' '.join(f'{i}. {CASES[languages[1]][0]}' for i in range(1, 41)))
     first = render()
-    old = verify_scene_render(first, expected, studio.plan(), ffmpeg, project)
+    old = verify_scene_render(first, expected, studio.plan(), ffmpeg, project, expected_title=PROGRAMME_TITLE)
     calls = [(voice, lang, CASES[lang][0]) for lang in languages]
     if args.extended:
         calls.extend((voice, languages[1], piece) for piece in speech_segments(expected[2], registry.segment_limit(voice)))
@@ -130,12 +133,12 @@ def run(args):
     studio.save(); studio.open(saved)
     expected[1] = CASES[languages[1]][1]
     second = render()
-    new = verify_scene_render(second, expected, studio.plan(), ffmpeg, project)
+    new = verify_scene_render(second, expected, studio.plan(), ffmpeg, project, expected_title=PROGRAMME_TITLE)
     require(registry.calls == [(voice, languages[1], expected[1])], 'Edit must synthesize exactly the edited line.')
     require(old[1] != new[1] and all(a == b for i, (a, b) in enumerate(zip(old, new)) if i != 1),
             'Selective PCM reuse failed.')
     replay = render()
-    require(verify_scene_render(replay, expected, studio.plan(), ffmpeg, project) == new
+    require(verify_scene_render(replay, expected, studio.plan(), ffmpeg, project, expected_title=PROGRAMME_TITLE) == new
             and replay['run_key'] == second['run_key'] and len(registry.calls) == 1,
             'Exact replay did not use the verified completed render.')
     require(studio.draft.source_text == script and clean_source(repo) == source_sha
