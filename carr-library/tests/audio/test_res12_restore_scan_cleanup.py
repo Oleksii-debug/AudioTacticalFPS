@@ -186,3 +186,102 @@ def test_audio_input_required_non_wav_and_combined_budget(tmp_path):
     with pytest.raises(ValueError, match='budget'):
         backup._scan_asset_names(tmp_path, {'missing.wav', 'missing2.wav'}, strict=False, file_budget=2,
                                  cancelled=lambda: False)
+
+
+@pytest.mark.parametrize('location', ['root', 'cache', 'render'])
+@pytest.mark.parametrize('failure', ['read', 'cancel', 'limit', 'close-only', 'normal'])
+def test_project_inventory_streams_and_preserves_primary(tmp_path, monkeypatch, location, failure):
+    root = tmp_path / 'audio'
+    root.mkdir()
+    project = tmp_path / 'project.json'
+    project.write_bytes(b'project')
+    if location == 'root':
+        target = root
+        names = ['render-journal.json', 'playback-queue.json', 'legacy-playback-queue.json']
+    elif location == 'cache':
+        target = root / 'cache'
+        names = [str(i) * 64 + '.wav' for i in range(3)]
+    else:
+        target = root / 'renders' / ('a' * 64)
+        names = ['one.wav', 'two.mp3', 'three.json']
+    target.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        (target / name).write_bytes(b'unchanged')
+    monkeypatch.setattr(backup, 'input_assets', lambda *args, **kwargs: {})
+    real_scan = backup.os.scandir
+    seen, closed = [], []
+
+    class Scan:
+        def __init__(self):
+            self.inner = real_scan(target)
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if failure == 'read' and not seen:
+                seen.append('read')
+                raise OSError(errno.ENOSPC, 'synthetic read failure')
+            entry = next(self.inner)
+            seen.append(entry.name)
+            return entry
+
+        def close(self):
+            closed.append(True)
+            self.inner.close()
+            if failure != 'normal':
+                raise OSError(errno.EIO, 'synthetic close failure')
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.close()
+
+    monkeypatch.setattr(backup.os, 'scandir', lambda path: Scan() if Path(path) == target else real_scan(path))
+
+    def run():
+        return backup._inventory(project, root, include_cache=True, include_audio=True,
+                                 file_budget=1 if failure == 'limit' else 10,
+                                 cancelled=lambda: failure == 'cancel' and bool(seen))
+
+    if failure == 'normal':
+        expected = {'studio/project.json': project}
+        expected.update({'audio/' + (target / name).relative_to(root).as_posix(): target / name for name in names})
+        assert run() == expected
+    else:
+        expected = RenderCancelled if failure == 'cancel' else ValueError if failure == 'limit' else OSError
+        with pytest.raises(expected) as caught:
+            run()
+        if failure in ('read', 'close-only'):
+            assert caught.value.errno == (errno.ENOSPC if failure == 'read' else errno.EIO)
+        if failure != 'close-only':
+            assert any('Audio project inventory close also failed' in note for note in caught.value.__notes__)
+    assert closed == [True]
+    if failure in ('read', 'cancel', 'limit'):
+        assert len(seen) == 1
+    monkeypatch.undo()
+    assert {p.name: p.read_bytes() for p in target.iterdir()} == {name: b'unchanged' for name in names}
+    assert project.read_bytes() == b'project'
+
+
+@pytest.mark.parametrize('include_cache,include_audio', [(False, False), (True, False), (False, True), (True, True)])
+def test_project_inventory_keeps_exact_allowed_tree(tmp_path, monkeypatch, include_cache, include_audio):
+    root = tmp_path / 'audio'
+    project = tmp_path / 'project.json'
+    project.write_bytes(b'project')
+    cache = 'cache/' + 'a' * 64 + '.wav'
+    render = 'renders/' + 'b' * 64 + '/master.mp3'
+    for name in ('render-journal.json', cache, render, 'assets/ignored.wav',
+                 'cache/quarantine/' + 'a' * 64 + '.wav', 'renders/not-a-hash/master.wav',
+                 'renders/' + 'b' * 64 + '/nested/master.wav', 'foreign.txt'):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'unchanged')
+    monkeypatch.setattr(backup, 'input_assets', lambda *args, **kwargs: {})
+    expected = {'studio/project.json', 'audio/render-journal.json'}
+    if include_cache:
+        expected.add('audio/' + cache)
+    if include_audio:
+        expected.add('audio/' + render)
+    assert set(backup._inventory(project, root, include_cache=include_cache, include_audio=include_audio)) == expected
