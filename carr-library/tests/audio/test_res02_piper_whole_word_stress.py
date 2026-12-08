@@ -1,4 +1,5 @@
 """Whole-word Ukrainian stress admission; synthetic phonemizer, not inference."""
+import unicodedata
 import pytest
 from carr_library.audio import piper_module_worker as worker
 
@@ -260,3 +261,93 @@ def test_unmarked_text_is_not_changed_by_stress_specific_validation():
     config['num_symbols'] = 0
     assert worker.prepare_ukrainian_stress('Україна, 42. [[raw]]', config,
         lambda *_: pytest.fail('unmarked text reached phonemizer')) == 'Україна, 42. [[raw]]'
+
+
+def _text_id_inventory():
+    tokens = '_^$' + ''.join(sorted(set(unicodedata.normalize('NFD', "за́мок їйп'ять"))))
+    return {'phoneme_type': 'text', 'num_symbols': 64,
+            'phoneme_id_map': {ch: [i] for i, ch in enumerate(tokens)}}
+
+
+def _no_text_phonemizer(*args):
+    pytest.fail('A TEXT voice must not initialize eSpeak')
+
+
+@pytest.mark.parametrize('bad_ids', [[64], [1000000], [63, 64], [0], [1], [2], [63, 2]])
+@pytest.mark.parametrize('route', ['worker', 'python-module', 'standalone'])
+def test_text_stress_ids_must_fit_model_and_avoid_controls(bad_ids, route):
+    config = _text_id_inventory()
+    config['phoneme_id_map']['\u0301'] = bad_ids
+    with pytest.raises(ValueError):
+        if route == 'worker':
+            worker.prepare_ukrainian_stress('за́мок', config, _no_text_phonemizer)
+        else:
+            worker.prepare_ukrainian_piper_request('за́мок', config, cli=route)
+
+
+@pytest.mark.parametrize('bad_count', [None, False, 0, -1, 2.5, '64'])
+@pytest.mark.parametrize('route', ['worker', 'inventory'])
+def test_text_model_rejects_malformed_declared_symbol_count(bad_count, route):
+    config = _text_id_inventory()
+    config['num_symbols'] = bad_count
+    with pytest.raises(ValueError, match='symbol count'):
+        if route == 'worker':
+            worker.prepare_ukrainian_stress('за́мок', config, _no_text_phonemizer)
+        else:
+            worker.prepare_ukrainian_text_inventory('замок', config)
+
+
+@pytest.mark.parametrize('bad_control', [[], None, [True], [-1], [64], ['1']])
+@pytest.mark.parametrize('route', ['worker', 'inventory'])
+def test_text_model_rejects_malformed_sequence_controls(bad_control, route):
+    config = _text_id_inventory()
+    config['phoneme_id_map']['^'] = bad_control
+    with pytest.raises(ValueError, match='sequence control IDs'):
+        if route == 'worker':
+            worker.prepare_ukrainian_stress('за́мок', config, _no_text_phonemizer)
+        else:
+            worker.prepare_ukrainian_text_inventory('замок', config)
+
+
+@pytest.mark.parametrize('token,source', [('з', 'замок'), ('\u0308', 'ї'), ('\u0306', 'й'), (' ', 'замок\tзамок')])
+@pytest.mark.parametrize('ids', [[64], [2]])
+def test_text_model_checks_every_emitted_nfd_token(token, source, ids):
+    config = _text_id_inventory()
+    config['phoneme_id_map'][token] = ids
+    with pytest.raises(ValueError, match='invalid phoneme IDs'):
+        worker.prepare_ukrainian_text_inventory(source, config)
+
+
+def test_text_model_does_not_hide_corrupt_declared_uppercase_or_apostrophe():
+    config = _text_id_inventory()
+    config['phoneme_id_map']['З'] = [64]
+    config['phoneme_id_map']['’'] = [2]
+    for source in ('Замок', 'п’ять'):
+        with pytest.raises(ValueError, match='invalid phoneme IDs'):
+            worker.prepare_ukrainian_text_inventory(source, config)
+
+
+def test_text_model_honors_nonstandard_reserved_ids():
+    config = _text_id_inventory()
+    config['phoneme_id_map']['$'] = [61, 62]
+    config['phoneme_id_map']['\u0301'] = [62]
+    with pytest.raises(ValueError):
+        worker.prepare_ukrainian_stress('за́мок', config, _no_text_phonemizer)
+    with pytest.raises(ValueError):
+        worker.prepare_ukrainian_piper_request('за́мок', config, cli='python-module')
+
+
+@pytest.mark.parametrize('ids', [[63], [45, 63]])
+def test_text_model_retains_valid_highest_and_multiple_ids(ids):
+    config = _text_id_inventory()
+    config['phoneme_id_map']['\u0301'] = ids
+    source = 'За́мок замо́к ЇЙ п’ять'
+    expected = "за́мок замо́к їй п'ять"
+    for cli in ('standalone', 'python-module'):
+        assert worker.prepare_ukrainian_piper_request(source, config, cli=cli) == expected
+    assert worker.prepare_ukrainian_stress(expected, config, _no_text_phonemizer) == expected
+
+
+def test_text_model_map_only_fixture_stays_compatible():
+    config = {'phoneme_type': 'text', 'phoneme_id_map': {'\u0301': [45]}}
+    assert worker.prepare_ukrainian_stress('за́мок', config, _no_text_phonemizer) == 'за́мок'

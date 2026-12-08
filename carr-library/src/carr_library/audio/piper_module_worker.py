@@ -189,6 +189,27 @@ def _read_stress_config(arguments):
     return config
 
 
+def _valid_text_phone_ids(ids, num_symbols, reserved_ids):
+    return (isinstance(ids, list) and bool(ids)
+            and all(type(value) is int and value >= 0 and value not in reserved_ids
+                    and (num_symbols is None or value < num_symbols) for value in ids))
+
+
+def _text_model_limits(config, phones):
+    num_symbols = config.get('num_symbols')
+    if 'num_symbols' in config and (type(num_symbols) is not int or num_symbols <= 0):
+        raise ValueError('The selected Piper text model has an invalid symbol count.')
+    reserved_ids = set()
+    for control in '_^$':
+        if control not in phones:
+            continue
+        ids = phones[control]
+        if not _valid_text_phone_ids(ids, num_symbols, ()):
+            raise ValueError('The selected Piper text model has invalid sequence control IDs.')
+        reserved_ids.update(ids)
+    return num_symbols, reserved_ids
+
+
 def prepare_ukrainian_stress(text, config, phonemize):
     """Use the selected model's text or eSpeak front end, never substitute IPA for text."""
     text = _canonical_ukrainian_stress_spelling(text)
@@ -202,9 +223,10 @@ def prepare_ukrainian_stress(text, config, phonemize):
         # Text models consume Unicode codepoints; converting to Latin IPA
         # discards Ukrainian letters and the combining acute token.
         phone_ids = config.get('phoneme_id_map')
-        acute_ids = phone_ids.get(_ACUTE) if isinstance(phone_ids, dict) else None
-        if (not isinstance(acute_ids, list) or not acute_ids
-                or any(type(value) is not int or value < 0 for value in acute_ids)):
+        if not isinstance(phone_ids, dict):
+            raise ValueError('The selected Piper text model has no valid Ukrainian stress token.')
+        num_symbols, reserved_ids = _text_model_limits(config, phone_ids)
+        if not _valid_text_phone_ids(phone_ids.get(_ACUTE), num_symbols, reserved_ids):
             raise ValueError('The selected Piper text model has no valid Ukrainian stress token.')
         return text
     if kind == 'espeak':
@@ -234,12 +256,15 @@ def prepare_ukrainian_text_inventory(text, config):
     if not isinstance(phones, dict) or not phones:
         raise ValueError('The selected Piper text model has no phoneme inventory.')
 
+    num_symbols, reserved_ids = _text_model_limits(config, phones)
+
     def supported(value):
         for char in unicodedata.normalize('NFD', value):
-            ids = phones.get(char)
-            if (not isinstance(ids, list) or not ids
-                    or any(type(i) is not int or i < 0 for i in ids)):
+            if char not in phones:
                 return False
+            if not _valid_text_phone_ids(phones[char], num_symbols, reserved_ids):
+                raise ValueError('The selected Piper text model has invalid phoneme IDs. '
+                                 'Choose a compatible voice.')
         return True
 
     text = unicodedata.normalize('NFC', text)
