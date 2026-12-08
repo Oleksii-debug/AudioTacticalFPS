@@ -3,6 +3,7 @@
 Synthetic files, independent client, no product install or physical/NVDA claim.
 """
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -10,11 +11,39 @@ import time
 from types import SimpleNamespace
 
 
+# Cumulative one-shot UIA calls on the independently verified focused Edit.
+# The historical repeated UIA route remains an unmodified positive comparator.
+_UIA_STAGES = ('module', 'object', 'focus', 'pid', 'type', 'focus-state',
+               'id', 'name', 'pattern', 'query', 'value')
+
+
 def picker_client(pid, owner, title, mode, target):
     import ctypes as c
     from ctypes import wintypes as w
-    import comtypes.client
-    from comtypes import GUID
+    provider = os.environ.get('RES13_PICKER_FILENAME_PROVIDER', 'uia')
+    stage = provider.removeprefix('uia-stage-') if provider.startswith('uia-stage-') else None
+    if provider not in ('uia', 'uia-mta', 'win32') and stage not in _UIA_STAGES:
+        raise ValueError('Unknown independent filename provider')
+    apartment = None
+    if provider in ('uia', 'uia-mta') or stage:
+        # The independent client owns no UI. Measure the actual apartment,
+        # not just the requested comtypes initialization flag.
+        if 'comtypes' in sys.modules:
+            raise RuntimeError('COM was imported before selecting the apartment')
+        sys.coinit_flags = 0 if provider == 'uia-mta' else 2
+        import comtypes.client
+        from comtypes import GUID
+
+        ole = c.WinDLL('ole32')
+        ole.CoGetApartmentType.argtypes = [c.POINTER(c.c_int), c.POINTER(c.c_int)]
+        ole.CoGetApartmentType.restype = c.c_long
+        kind, qualifier = c.c_int(-1), c.c_int(-1)
+        hr = ole.CoGetApartmentType(c.byref(kind), c.byref(qualifier))
+        assert hr == 0, ('CoGetApartmentType failed', hr)
+        expected = (1,) if provider == 'uia-mta' else (0, 3)
+        assert kind.value in expected, ('Unexpected COM apartment', kind.value)
+        apartment = dict(type=kind.value, qualifier=qualifier.value,
+                         requested_flag=sys.coinit_flags)
 
     u = c.WinDLL('user32', use_last_error=True)
     u.GetForegroundWindow.restype = w.HWND
@@ -99,8 +128,123 @@ def picker_client(pid, owner, title, mode, target):
     def press(key):
         send([(key, 0, 0), (key, 0, 2)])
 
+    def win32_filename_reader():
+        # Diagnostic comparison: no COM/UIA call into the picker while it is modal.
+        class GUIThreadInfo(c.Structure):
+            _fields_ = [('cbSize', w.DWORD), ('flags', w.DWORD),
+                        ('hwndActive', w.HWND), ('hwndFocus', w.HWND),
+                        ('hwndCapture', w.HWND), ('hwndMenuOwner', w.HWND),
+                        ('hwndMoveSize', w.HWND), ('hwndCaret', w.HWND),
+                        ('rcCaret', w.RECT)]
+
+        u.GetGUIThreadInfo.argtypes = [w.DWORD, c.POINTER(GUIThreadInfo)]
+        u.GetGUIThreadInfo.restype = w.BOOL
+        u.GetWindowThreadProcessId.restype = w.DWORD
+        u.IsChild.argtypes = [w.HWND, w.HWND]
+        u.IsChild.restype = w.BOOL
+        u.GetClassNameW.argtypes = [w.HWND, w.LPWSTR, c.c_int]
+        u.GetClassNameW.restype = c.c_int
+        u.GetDlgCtrlID.argtypes = [w.HWND]
+        u.GetDlgCtrlID.restype = c.c_int
+        u.SendMessageTimeoutW.argtypes = [w.HWND, w.UINT, w.WPARAM, w.LPARAM,
+                                         w.UINT, w.UINT, c.POINTER(c.c_size_t)]
+        u.SendMessageTimeoutW.restype = c.c_ssize_t
+        thread = u.GetWindowThreadProcessId(hwnd, None)
+        assert thread, 'Owned picker thread missing'
+
+        def focused_edit():
+            if foreground() != hwnd:
+                return None
+            info = GUIThreadInfo()
+            info.cbSize = c.sizeof(info)
+            if not u.GetGUIThreadInfo(thread, c.byref(info)):
+                return None
+            edit = info.hwndFocus
+            actual = w.DWORD()
+            if not edit or not u.IsChild(hwnd, edit):
+                return None
+            if not u.GetWindowThreadProcessId(edit, c.byref(actual)) or actual.value != pid:
+                return None
+            name = c.create_unicode_buffer(128)
+            if not u.GetClassNameW(edit, name, len(name)) or name.value.casefold() != 'edit':
+                return None
+            if u.GetDlgCtrlID(edit) != 1001:
+                return None
+            return edit
+
+        def exact_path():
+            edit = focused_edit()
+            if not edit:
+                return False
+            buf = c.create_unicode_buffer(32768)
+            result = c.c_size_t()
+            # WM_GETTEXT is a system-marshalled message; bounded, no input mutation.
+            if not u.SendMessageTimeoutW(edit, 0x000D, len(buf), c.addressof(buf),
+                                         0x0002, 500, c.byref(result)):
+                return False
+            return (result.value == len(target.encode('utf-16-le')) // 2 and
+                    buf.value == target and focused_edit() == edit)
+
+        return focused_edit, exact_path
+
+    records['filename_provider'] = provider
+    records['com_apartment'] = apartment
+    records['uia_stage_calls'] = []
+    records['uia_stage_values'] = {}
+
+    def staged_uia():
+        # A Win32 read has already established the exact UTF-16 value and
+        # ownership. Every stage is a single prefix of the same COM sequence.
+        # Do not retry COM calls or suppress exceptions: the parent log is
+        # independently checked for 0x8001010d even if pytest exits zero.
+        assert stage in _UIA_STAGES and exact_path()
+        limit = _UIA_STAGES.index(stage) + 1
+        calls, values = records['uia_stage_calls'], records['uia_stage_values']
+
+        def call(name, operation):
+            assert name == _UIA_STAGES[len(calls)]
+            start = time.monotonic_ns()
+            result = operation()
+            calls.append(dict(name=name, elapsed_ns=time.monotonic_ns() - start))
+            return result
+
+        library = call('module', lambda: comtypes.client.GetModule('UIAutomationCore.dll'))
+        if limit >= 2:
+            automation = call('object', lambda: comtypes.client.CreateObject(
+                GUID('{ff48dba4-60ef-4201-aa87-54103eef594e}'), interface=library.IUIAutomation))
+            assert automation
+        if limit >= 3:
+            element = call('focus', automation.GetFocusedElement)
+            assert element
+        if limit >= 4:
+            values['pid'] = int(call('pid', lambda: element.CurrentProcessId))
+            assert values['pid'] == pid
+        if limit >= 5:
+            values['type'] = int(call('type', lambda: element.CurrentControlType))
+            assert values['type'] == 50004
+        if limit >= 6:
+            values['focus-state'] = bool(call('focus-state', lambda: element.CurrentHasKeyboardFocus))
+            assert values['focus-state']
+        if limit >= 7:
+            values['id'] = str(call('id', lambda: element.CurrentAutomationId))
+            assert values['id'] == '1001'
+        if limit >= 8:
+            values['name'] = str(call('name', lambda: element.CurrentName))
+            assert values['name'].strip().rstrip(':').casefold() == 'file name'
+        if limit >= 9:
+            pattern = call('pattern', lambda: element.GetCurrentPattern(10002))
+            assert pattern
+        if limit >= 10:
+            value_pattern = call('query', lambda: pattern.QueryInterface(library.IUIAutomationValuePattern))
+            assert value_pattern
+        if limit >= 11:
+            values['value'] = str(call('value', lambda: value_pattern.CurrentValue))
+            assert values['value'] == target
+        assert exact_path(), 'UIA stage changed the focused filename'
+        assert [x['name'] for x in calls] == list(_UIA_STAGES[:limit])
+
     try:
-        if mode == 'accept':
+        if mode == 'accept' and provider in ('uia', 'uia-mta'):
             library = comtypes.client.GetModule('UIAutomationCore.dll')
             automation = comtypes.client.CreateObject(
                 GUID('{ff48dba4-60ef-4201-aa87-54103eef594e}'),
@@ -125,6 +269,14 @@ def picker_client(pid, owner, title, mode, target):
             edit = wait(filename)
             records['filename_name'] = edit.CurrentName
             records['filename_automation_id'] = edit.CurrentAutomationId
+        elif mode == 'accept':
+            filename, exact_path = win32_filename_reader()
+            chord(0x12, ord('N'))
+            edit = wait(filename)
+            records['filename_hwnd'] = int(edit)
+            records['filename_control_id'] = 1001
+
+        if mode == 'accept':
             chord(0x11, ord('A'))
             units = target.encode('utf-16-le')
             keys = []
@@ -133,17 +285,20 @@ def picker_client(pid, owner, title, mode, target):
                 keys.extend(((0, unit, 4), (0, unit, 6)))
             send(keys)
 
-            def exact_path():
-                element = filename()
-                if element is None:
-                    return False
-                pattern = element.GetCurrentPattern(10002)
-                if not pattern:
-                    return False
-                value = pattern.QueryInterface(library.IUIAutomationValuePattern).CurrentValue
-                return value == target
+            if provider in ('uia', 'uia-mta'):
+                def exact_path():
+                    element = filename()
+                    if element is None:
+                        return False
+                    pattern = element.GetCurrentPattern(10002)
+                    if not pattern:
+                        return False
+                    value = pattern.QueryInterface(library.IUIAutomationValuePattern).CurrentValue
+                    return value == target
 
             wait(exact_path)
+            if stage:
+                staged_uia()
             records['typed_path'] = target
             press(0x0D)
         elif mode == 'cancel':
@@ -168,7 +323,6 @@ if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == '--picker-cli
     raise SystemExit(picker_client(int(sys.argv[2]), int(sys.argv[3]), *sys.argv[4:]))
 
 
-import os
 import pytest
 
 
@@ -231,10 +385,95 @@ def test_native_save_as_modal(tmp_path, language, mode):
         if dialog:
             dialog.EndModal(wx.ID_CANCEL)
 
-    def inspect():
-        dialog = modal()
-        proc = None
+    # Do not dispatch the Save As command from inside a nested app.Yield().
+    # The independent picker process runs while the ordinary modal event loop
+    # dispatches the keyboard event. Poll only through scheduled callbacks.
+    proc = poll_timer = dialog = transcript = status = receipt = None
+    deadline = None
+    phase = 'picker'
+
+    def fail(exc):
+        errors.append(repr(exc))
+        if dialog is not None and dialog.IsModal():
+            dialog.EndModal(wx.ID_CANCEL)
+
+    def schedule_poll():
+        nonlocal poll_timer
+        assert time.monotonic() < deadline, 'picker or focus deadline'
+        poll_timer = wx.CallLater(25, poll)
+
+    def poll():
+        nonlocal receipt, phase
         try:
+            if phase == 'picker':
+                if proc.poll() is None:
+                    schedule_poll()
+                    return
+                if receipt is None:
+                    out, err = proc.communicate(timeout=3)
+                    assert proc.returncode == 0, (out, err)
+                    receipt = json.loads(out)
+                    assert receipt['picker_closed'] and receipt['mode'] == mode
+                    assert receipt['filename_provider'] == os.environ.get('RES13_PICKER_FILENAME_PROVIDER', 'uia')
+                    provider = receipt['filename_provider']
+                    apartment = receipt['com_apartment']
+                    if provider == 'uia-mta':
+                        assert apartment['type'] == 1 and apartment['requested_flag'] == 0
+                    elif provider == 'uia' or provider.startswith('uia-stage-'):
+                        assert apartment['type'] in (0, 3) and apartment['requested_flag'] == 2
+                    else:
+                        assert apartment is None
+                    calls = receipt['uia_stage_calls']
+                    if provider.startswith('uia-stage-') and mode == 'accept':
+                        stage = provider.removeprefix('uia-stage-')
+                        assert [x['name'] for x in calls] == list(_UIA_STAGES[:_UIA_STAGES.index(stage) + 1])
+                        assert all(type(x['elapsed_ns']) is int and x['elapsed_ns'] >= 0 for x in calls)
+                    else:
+                        assert calls == []
+                    records.append(receipt)
+                if mode == 'accept':
+                    if not (target.exists() and wx.Window.FindFocus() == status):
+                        schedule_poll()
+                        return
+                    assert receipt['typed_path'] == str(target)
+                    assert review.output == target and not review.dirty
+                    assert json.loads(target.read_text(encoding='utf-8'))[0]['text'] == changed
+                    assert str(target) in status.GetValue()
+                    # Independently confirm the complete saved-path status.
+                    from probe_literature_matrix_providers import observe
+                    targets = [dict(control=names[5], hwnd=int(status.GetHandle()),
+                                    value_pattern='multiline', expected_value=status.GetValue())]
+                    observed, = observe(app, targets, 10)
+                    for provider in ('uia', 'msaa'):
+                        value = observed[provider]['value_observation']
+                        assert value['result'] == 'OBSERVED' and value['complete'] is True
+                        assert value['value'].replace('\r\n', '\n') == status.GetValue()
+                    records.append(observed)
+                    assert simulator.Char(wx.WXK_ESCAPE)
+                    return
+                if wx.Window.FindFocus() != transcript:
+                    schedule_poll()
+                    return
+                assert transcript.GetValue() == changed and review.row(0) == row
+                assert not review.dirty and review.output == old and not target.exists()
+                # Only a separate explicit Ctrl+S may commit the remaining edit.
+                phase = 'saved-old'
+                assert simulator.Char(ord('S'), wx.MOD_CONTROL)
+                schedule_poll()
+                return
+            assert phase == 'saved-old'
+            if not (wx.Window.FindFocus() == status
+                    and json.loads(old.read_text(encoding='utf-8'))[0]['text'] == changed):
+                schedule_poll()
+                return
+            assert simulator.Char(wx.WXK_ESCAPE)
+        except BaseException as exc:
+            fail(exc)
+
+    def inspect():
+        nonlocal proc, dialog, transcript, status, deadline
+        try:
+            dialog = modal()
             assert dialog is not None
             controls = {w.GetName(): w for w in dialog.GetChildren()
                         if isinstance(w, wx.TextCtrl)}
@@ -245,47 +484,11 @@ def test_native_save_as_modal(tmp_path, language, mode):
             proc = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', str(Path(__file__).resolve()),
                 '--picker-client', str(os.getpid()), str(int(dialog.GetHandle())), title, mode, str(target)],
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding='utf-8')
+            deadline = time.monotonic() + 45
             assert simulator.Char(ord('S'), wx.MOD_CONTROL | wx.MOD_SHIFT)
-            assert pump(lambda: proc.poll() is not None, 45), 'picker client deadline'
-            out, err = proc.communicate(timeout=3)
-            assert proc.returncode == 0, (out, err)
-            receipt = json.loads(out)
-            assert receipt['picker_closed'] and receipt['mode'] == mode
-            records.append(receipt)
-            if mode == 'accept':
-                assert pump(lambda: target.exists() and wx.Window.FindFocus() == status)
-                assert receipt['typed_path'] == str(target)
-                assert review.output == target and not review.dirty
-                assert json.loads(target.read_text(encoding='utf-8'))[0]['text'] == changed
-                assert str(target) in status.GetValue()
-                # Independently confirm the complete saved-path status.
-                from probe_literature_matrix_providers import observe
-                targets = [dict(control=names[5], hwnd=int(status.GetHandle()),
-                                value_pattern='multiline', expected_value=status.GetValue())]
-                observed, = observe(app, targets, 10)
-                for provider in ('uia', 'msaa'):
-                    value = observed[provider]['value_observation']
-                    assert value['result'] == 'OBSERVED' and value['complete'] is True
-                    assert value['value'].replace('\r\n', '\n') == status.GetValue()
-                records.append(observed)
-                assert simulator.Char(wx.WXK_ESCAPE)
-            else:
-                assert pump(lambda: wx.Window.FindFocus() == transcript)
-                assert transcript.GetValue() == changed and review.row(0) == row
-                assert not review.dirty and review.output == old and not target.exists()
-                # The remaining edit is committed to the existing copy only by explicit Ctrl+S.
-                assert simulator.Char(ord('S'), wx.MOD_CONTROL)
-                assert pump(lambda: wx.Window.FindFocus() == status
-                            and json.loads(old.read_text(encoding='utf-8'))[0]['text'] == changed)
-                assert simulator.Char(wx.WXK_ESCAPE)
+            schedule_poll()
         except BaseException as exc:
-            errors.append(repr(exc))
-            if dialog is not None and dialog.IsModal():
-                dialog.EndModal(wx.ID_CANCEL)
-        finally:
-            if proc is not None and proc.poll() is None:
-                proc.kill()
-                proc.wait(timeout=5)
+            fail(exc)
 
     timer = wx.CallLater(120, inspect)
     watchdog = wx.CallLater(90000, abort)
@@ -301,12 +504,23 @@ def test_native_save_as_modal(tmp_path, language, mode):
             reopened = VoiceWorkshopReview(old, audio, continue_copy=True)
         assert reopened.row(0)['text'] == changed
         assert pump(lambda: modal() is None)
-        print(json.dumps(dict(language=language, mode=mode, observations=records,
-              physical_keyboard='NOT_RUN', actual_nvda='NOT_RUN',
-              installed_application='NOT_RUN'), ensure_ascii=True))
+        evidence = dict(language=language, mode=mode, observations=records,
+                        physical_keyboard='NOT_RUN', actual_nvda='NOT_RUN',
+                        installed_application='NOT_RUN')
+        receipt_dir = os.environ.get('RES13_PICKER_RECEIPT_DIR')
+        if receipt_dir:
+            destination = Path(receipt_dir) / f'{language}-{mode}.json'
+            with destination.open('x', encoding='utf-8') as stream:
+                json.dump(evidence, stream, ensure_ascii=True, indent=2)
+        print(json.dumps(evidence, ensure_ascii=True))
     finally:
         timer.Stop()
         watchdog.Stop()
+        if poll_timer is not None:
+            poll_timer.Stop()
+        if proc is not None and proc.poll() is None:
+            proc.kill()
+            proc.wait(timeout=5)
         frame.Destroy()
         app.Yield()
         del activation
