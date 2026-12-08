@@ -43,7 +43,10 @@ def voice(tmp_path, monkeypatch):
                'sample.txt': sha256(transcript.read_bytes()).hexdigest()},
         asset=lambda name: {'sample.wav': recording, 'sample.txt': transcript}[name],
         manifest_sha256='a' * 64)
-    engine = omni.OmniVoiceEngine(None, SimpleNamespace(id='fixture', name='Synthetic'))
+    profile = SimpleNamespace(id='fixture', name='Synthetic', enabled=True,
+                              engine=omni.ENGINE, manifest_sha256=manifest.manifest_sha256)
+    store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda profile_id: profile))
+    engine = omni.OmniVoiceEngine(store, profile)
     monkeypatch.setattr(engine, '_selected', lambda *args: (manifest, ('pl', 'ja')))
     monkeypatch.setattr(omni, '_run', lambda *args, output, **kwargs: _wav(output, 24000))
     return engine, root, recording
