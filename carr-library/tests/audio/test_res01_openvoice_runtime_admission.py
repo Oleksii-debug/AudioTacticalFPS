@@ -34,8 +34,10 @@ def selected_voice(tmp_path, monkeypatch):
     reviews.clear()
     monkeypatch.setattr(named, 'openvoice_transfer_identity', identity)
     manifest = SimpleNamespace(settings={'runtime': pinned}, license='synthetic',
-                               revision='test', cache_identity=lambda: {'test': 'revision'})
-    profile = SimpleNamespace(id='p', name='Approved voice')
+                               revision='test', cache_identity=lambda: {'test': 'revision'},
+                               manifest_sha256='b' * 64)
+    profile = SimpleNamespace(id='p', name='Approved voice', enabled=True, engine=named.ENGINE,
+                              manifest_sha256=manifest.manifest_sha256)
     store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda _: profile))
     engine = named.NamedOpenVoiceEngine(store, profile, None)
     carriers = {'uk': ('base:uk', 'a'), 'en': ('base:en', 'b')}

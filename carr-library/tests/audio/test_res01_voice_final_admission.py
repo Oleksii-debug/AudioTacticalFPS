@@ -103,6 +103,9 @@ def test_named_final_boundary(tmp_path, monkeypatch, fault, volume):
     monkeypatch.setattr(named,'_publish',publish,raising=False)
     # Exercise the actual adapter, including its initial runtime review.
     owner = object.__new__(named.NamedOpenVoiceEngine)
+    owner.profile_id = 'fixture'
+    registration = SimpleNamespace(enabled=True, engine=named.ENGINE, manifest_sha256=manifest.manifest_sha256)
+    owner.store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda _: registration))
     owner._selected = select
     owner._verified_carrier = carrier
     owner.carriers = SimpleNamespace(synthesize=carrier_synthesize)
