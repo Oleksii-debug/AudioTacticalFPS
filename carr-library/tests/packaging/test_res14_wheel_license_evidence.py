@@ -1597,3 +1597,212 @@ def test_audit_binds_final_check_to_original_wheel_size_and_digest(fixture, monk
     monkeypatch.setattr(audit, "_verify_selected_wheel", spy)
     audit.audit(lock, sbom, wheels)
     assert checks == [(wheel, len(data), sha256(data).hexdigest())]
+
+
+@pytest.mark.parametrize("length", [0, 1, 7, 8])
+def test_res14_wheel_snapshot_byte_budget(tmp_path, monkeypatch, length):
+    monkeypatch.setattr(audit, "MAX_AUDIT_WHEEL_BYTES", 7)
+    wheel = tmp_path / "input.whl"
+    snapshot = tmp_path / "snapshot.whl"
+    raw = b"x" * length
+    wheel.write_bytes(raw)
+    if 0 < length <= 7:
+        assert audit._copy_wheel_snapshot(wheel, snapshot) == (sha256(raw).hexdigest(), length)
+        assert snapshot.read_bytes() == raw
+    else:
+        with pytest.raises(ValueError, match="audit byte budget"):
+            audit._copy_wheel_snapshot(wheel, snapshot)
+        assert not snapshot.exists()
+    assert wheel.read_bytes() == raw
+
+
+@pytest.mark.parametrize("final", [False, True])
+@pytest.mark.parametrize("count", [1, 2, 3])
+def test_res14_wheelhouse_enumeration_is_bounded(tmp_path, monkeypatch, final, count):
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+    calls = []
+
+    @contextmanager
+    def scandir(path):
+        assert path == tmp_path
+        def entries():
+            for n in range(count):
+                calls.append(n)
+                yield SimpleNamespace(path=str(tmp_path / str(n)))
+            if count > 2:
+                pytest.fail("unbounded directory enumeration")
+        yield entries()
+
+    monkeypatch.setattr(audit.os, "scandir", scandir)
+    if count == 2:
+        assert audit._wheelhouse_entries(tmp_path, 2, final=final) == [
+            tmp_path / "0", tmp_path / "1"]
+    else:
+        message = "changed during the evidence audit" if final else "inventory is incomplete or excessive"
+        with pytest.raises(ValueError, match=message):
+            audit._wheelhouse_entries(tmp_path, 2, final=final)
+    assert len(calls) == count
+
+
+@pytest.mark.parametrize("maximum", [1, 2, 3])
+def test_res14_notice_scan_bounds_all_archive_members(fixture, monkeypatch, maximum):
+    from email.parser import BytesParser
+    _, _, _, wheel = fixture
+    monkeypatch.setattr(audit, "MAX_AUDIT_WHEEL_MEMBERS", maximum)
+    if maximum == 1:
+        with pytest.raises(ValueError, match="archive-member budget"):
+            audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+    else:
+        _, _, rows = audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+        assert len(rows) == 1
+
+
+@pytest.mark.parametrize("length", [0, 7, 8])
+def test_res14_final_wheel_check_byte_budget(tmp_path, monkeypatch, length):
+    monkeypatch.setattr(audit, "MAX_AUDIT_WHEEL_BYTES", 7)
+    wheel = tmp_path / "input.whl"
+    raw = b"x" * length
+    wheel.write_bytes(raw)
+    if length == 7:
+        audit._verify_selected_wheel(wheel, length, sha256(raw).hexdigest())
+    else:
+        with pytest.raises(ValueError, match="audit byte budget"):
+            audit._verify_selected_wheel(wheel, length, sha256(raw).hexdigest())
+
+
+@pytest.mark.parametrize("mutation", ["extra", "rename"])
+def test_res14_final_wheelhouse_inventory_mutation(fixture, monkeypatch, mutation):
+    lock, sbom, wheels, wheel = fixture
+    original = audit._verify_selected_wheel
+
+    def mutate(*args):
+        original(*args)
+        if mutation == "extra":
+            (wheels / "extra.txt").write_bytes(b"synthetic")
+        else:
+            wheel.rename(wheels / "other-1.0-py3-none-any.whl")
+
+    monkeypatch.setattr(audit, "_verify_selected_wheel", mutate)
+    with pytest.raises(ValueError, match="changed during the evidence audit"):
+        audit.audit(lock, sbom, wheels)
+
+
+@pytest.mark.parametrize("kind", ["plain", "comment", "zip64", "invalid", "size",
+                                  "count", "size-bound", "count-bound"])
+def test_res14_wheel_directory_preflight(tmp_path, monkeypatch, kind):
+    import struct
+    import zipfile
+    path = tmp_path / "wheel.whl"
+    if kind == "zip64":
+        monkeypatch.setattr(zipfile, "ZIP_FILECOUNT_LIMIT", 1)
+    with ZipFile(path, "w") as archive:
+        archive.writestr("metadata", "hello")
+        archive.writestr("license", "world")
+        if kind == "comment":
+            archive.comment = b"comment"
+    raw = bytearray(path.read_bytes())
+    end = raw.rfind(b"PK\x05\x06")
+    if kind == "invalid":
+        path.write_bytes(b"not a zip")
+    if kind == "size":
+        struct.pack_into("<I", raw, end + 12, 32 * 1024 * 1024 + 1)
+        path.write_bytes(raw)
+    if kind == "count":
+        monkeypatch.setattr(audit, "MAX_AUDIT_WHEEL_MEMBERS", 1)
+    if kind == "size-bound":
+        monkeypatch.setattr(audit, "MAX_AUDIT_WHEEL_DIRECTORY_BYTES",
+                            struct.unpack_from("<I", raw, end + 12)[0])
+    if kind == "count-bound":
+        monkeypatch.setattr(audit, "MAX_AUDIT_WHEEL_MEMBERS", 2)
+    before = path.read_bytes()
+    if kind in ("invalid", "size", "count"):
+        messages = {"invalid": "invalid wheel central directory",
+                    "size": "central-directory byte budget",
+                    "count": "archive-member budget"}
+        with pytest.raises(ValueError, match=messages[kind]):
+            audit._bound_wheel_directory(path)
+    else:
+        audit._bound_wheel_directory(path)
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("limit,match", [
+    ("MAX_AUDIT_WHEEL_DIRECTORY_BYTES", "central-directory byte budget"),
+    ("MAX_AUDIT_WHEEL_MEMBERS", "archive-member budget"),
+])
+def test_res14_directory_budget_precedes_metadata_parser(fixture, monkeypatch, limit, match):
+    lock, sbom, wheels, wheel = fixture
+    before = wheel.read_bytes()
+    monkeypatch.setattr(audit, limit, 1)
+    def unexpected(*args, **kwargs):
+        pytest.fail("metadata parser ran before directory admission")
+    monkeypatch.setattr(audit.bundle, "wheel_metadata", unexpected)
+    with pytest.raises(ValueError, match=match):
+        audit.audit(lock, sbom, wheels)
+    assert wheel.read_bytes() == before
+
+
+def test_res14_forged_low_count_does_not_replace_actual_count(fixture, monkeypatch):
+    import struct
+    lock, sbom, wheels, wheel = fixture
+    raw = bytearray(wheel.read_bytes())
+    end = raw.rfind(b"PK\x05\x06")
+    struct.pack_into("<HH", raw, end + 8, 1, 1)
+    wheel.write_bytes(raw)
+    digest = sha256(raw).hexdigest()
+    lock.write_text("example-fixture==1.0 --hash=sha256:" + digest + "\n")
+    data = json.loads(sbom.read_text())
+    data["components"][0]["hashes"][0]["content"] = digest
+    sbom.write_text(json.dumps(data))
+    monkeypatch.setattr(audit, "MAX_AUDIT_WHEEL_MEMBERS", 1)
+    audit._bound_wheel_directory(wheel)
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("over-budget archive reached alias or license scanning")
+
+    monkeypatch.setattr(audit.bundle, "reject_archive_aliases", unexpected)
+    monkeypatch.setattr(audit, "_license_members", unexpected)
+    with pytest.raises(ValueError, match="archive-member budget"):
+        audit.audit(lock, sbom, wheels)
+    assert wheel.read_bytes() == raw
+
+
+
+@pytest.mark.parametrize("method", [0, 8, 12, 14])
+@pytest.mark.parametrize("selected", ["metadata", "license"])
+def test_audit_codec_policy_on_exact_locked_wheel(fixture, monkeypatch, method, selected):
+    from zipfile import ZipExtFile, ZIP_STORED, ZIP_DEFLATED
+    lock, sbom, wheels, wheel = fixture
+    with ZipFile(wheel) as archive:
+        entries = [(info.filename, archive.read(info)) for info in archive.infolist()]
+    with ZipFile(wheel, "w") as archive:
+        for name, body in entries:
+            is_selected = name.endswith("/METADATA") if selected == "metadata" else name.endswith("/LICENSE")
+            archive.writestr(name, body, compress_type=method if is_selected else ZIP_STORED)
+    raw = wheel.read_bytes()
+    digest = sha256(raw).hexdigest()
+    lock.write_text("example-fixture==1.0 --hash=sha256:" + digest + "\n")
+    data = json.loads(sbom.read_text())
+    data["components"][0]["hashes"][0]["content"] = digest
+    sbom.write_text(json.dumps(data))
+    original = ZipExtFile.read
+    calls = []
+
+    def tracked(stream, n=-1):
+        calls.append((stream.name, n))
+        return original(stream, n)
+
+    monkeypatch.setattr(ZipExtFile, "read", tracked)
+    if method in (ZIP_STORED, ZIP_DEFLATED):
+        result = audit.audit(lock, sbom, wheels)
+        row, = result["components"]
+        assert row["sha256"] == digest
+        assert row["license_members"][0]["sha256"] == sha256(entries[1][1]).hexdigest()
+        assert result["redistribution_clearance"] == "NOT_ESTABLISHED"
+        assert calls == [(name, len(body) + 1) for name, body in entries]
+    else:
+        with pytest.raises(ValueError, match=selected + ".*compression"):
+            audit.audit(lock, sbom, wheels)
+        assert calls == ([] if selected == "metadata" else [(entries[0][0], len(entries[0][1]) + 1)])
+    assert wheel.read_bytes() == raw

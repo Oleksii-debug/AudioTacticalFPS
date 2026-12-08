@@ -126,6 +126,9 @@ def reject_archive_aliases(archive, names, *, label):
         if len(variants) != 1 or variants & keys:
             raise ValueError(f"ambiguous {label} archive member")
         keys.update(variants)
+    # Only lengths of selected paths can match a proper ancestor. Avoid
+    # quadratic tuple slicing for unrelated deeply nested ZIP entries.
+    key_lengths = sorted({len(key) for key in keys if key})
     seen = set()
     for info in archive.infolist():
         variants = _archive_path_keys(info.filename)
@@ -137,7 +140,7 @@ def reject_archive_aliases(archive, names, *, label):
         ordinary_directory = info.is_dir() and (info.create_system != 3
             or stat.S_IFMT(info.external_attr >> 16) in (0, stat.S_IFDIR))
         for key in variants:
-            if any(key[:length] in keys for length in range(1, len(key))):
+            if any(key[:length] in keys for length in key_lengths if length < len(key)):
                 raise ValueError(f"ambiguous {label} archive member")
             # Directory spelling alone is not sufficient for a parent member.
             if not ordinary_directory and any(len(member) > len(key) and member[:len(key)] == key
@@ -145,12 +148,16 @@ def reject_archive_aliases(archive, names, *, label):
                 raise ValueError(f"ambiguous {label} archive member")
 
 
-def wheel_metadata(path, *, raw=None):
+def wheel_metadata(path, *, raw=None, max_members=None, allowed_compression=None):
     name, version, _build, tags = parse_wheel_filename(path.name)
     if not tags.intersection(TAGS):
         raise ValueError(f"wheel does not target {TARGET}: {path.name}")
     expected = "-".join(path.name.split("-")[:2]) + ".dist-info/METADATA"
     with ZipFile(BytesIO(raw) if raw is not None else path) as archive:
+        # The audit's preflight count is untrusted. Enforce the parsed count
+        # before metadata enumeration, alias normalization or decompression.
+        if max_members is not None and len(archive.infolist()) > max_members:
+            raise ValueError("wheel license scan exceeds archive-member budget")
         # The wheel's distribution identity lives directly below its root.
         # Vendored packages may retain nested metadata as ordinary payload.
         metadata = [n for n in archive.namelist()
@@ -164,7 +171,16 @@ def wheel_metadata(path, *, raw=None):
                 or (info.create_system == 3 and stat.S_IFMT(info.external_attr >> 16)
                     not in (0, stat.S_IFREG))):
             raise ValueError("expected ordinary wheel metadata")
-        parsed = BytesParser().parsebytes(archive.read(info))
+        # ZipFile.read delegates to ZipExtFile.read(-1). Cap the read before
+        # parsing; audit callers also restrict codecs whose decompression API
+        # does not honor the requested output length in CPython 3.11.
+        if allowed_compression is not None and info.compress_type not in allowed_compression:
+            raise ValueError("unsupported wheel metadata compression for bounded audit")
+        with archive.open(info) as stream:
+            raw_metadata = stream.read(info.file_size + 1)
+        if len(raw_metadata) != info.file_size:
+            raise ValueError("wheel metadata length differs from its ZIP record")
+        parsed = BytesParser().parsebytes(raw_metadata)
     if parsed.defects or any(len(parsed.get_all(field, [])) > 1 for field in (
             "Name", "Version", "Metadata-Version", "Requires-Python", "License",
             "License-Expression")):
@@ -533,7 +549,7 @@ def _canonical_notice_version(value):
 
 
 def copy_wheel_notices(notices_root, selected_versions, staged):
-    """Seal bounded notices for the exact selected wheel versions."""
+    """Seal notices and return the admitted records and exact staged file hashes."""
     if (not isinstance(selected_versions, Mapping)
             or any(not _canonical_notice_version(version) for version in selected_versions.values())):
         raise ValueError("invalid selected wheel notice version")
@@ -585,6 +601,7 @@ def copy_wheel_notices(notices_root, selected_versions, staged):
         if not notice_text_candidate(text):
             raise ValueError("wheel notice is blank or not an ordinary text document")
         snapshots.append((record, body))
+    approved = {}
     if snapshots:
         notices_destination = staged / "notices" / "wheels"
         notices_destination.mkdir(parents=True, exist_ok=True)
@@ -607,6 +624,10 @@ def copy_wheel_notices(notices_root, selected_versions, staged):
         with regular(manifest).open("rb") as stream:
             if stream.read(len(expected) + 1) != expected:
                 raise OSError("wheel notice inventory differs from approved records")
+        approved = {f"notices/wheels/{record['file']}": record["sha256"]
+                    for record in included}
+        approved["notices/wheels/SOURCES.json"] = hashlib.sha256(expected).hexdigest()
+    return included, approved
 
 
 def publish_bundle(stage, output):
