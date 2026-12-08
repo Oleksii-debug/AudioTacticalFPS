@@ -1,8 +1,40 @@
 """Presentation-only translations for the existing keyboard command registry."""
+from dataclasses import dataclass
+
+from .command_registry import ShortcutConflictError
 from .menu_localization import _ACTION_UK, UI_LANGUAGES
 from .builtin_keyboard_commands import plain_caption
 
 _TEXT_UK = {
+    "Native main-window menus require the main context.": "Системні меню головного вікна потребують контексту main.",
+    "This command is already waiting for keyboard registration.": "Ця команда вже очікує реєстрації клавіатурного скорочення.",
+    "A historical command path has no unique live command.": "Історичному шляху команди не відповідає єдина чинна команда.",
+    "An older shortcut refers to a command unavailable in this version.": "Попереднє скорочення посилається на команду, недоступну в цій версії.",
+    "Several older shortcuts refer to the same command.": "Кілька попередніх скорочень посилаються на одну команду.",
+    "Duplicate canonical preference field.": "Повторюване поле канонічних налаштувань.",
+    "Canonical preferences are empty or exceed their size limit.": "Канонічні налаштування порожні або перевищують допустимий розмір.",
+    "Non-finite canonical preference value.": "Нескінченне або невизначене значення канонічних налаштувань.",
+    "Canonical preferences must be bounded UTF-8 JSON.": "Канонічні налаштування мають бути JSON у кодуванні UTF-8 обмеженого розміру.",
+    "Invalid canonical shortcut.": "Некоректне канонічне скорочення.",
+    "Invalid canonical shortcut modifiers.": "Некоректні модифікатори канонічного скорочення.",
+    "Unsupported canonical shortcut key.": "Непідтримувана клавіша канонічного скорочення.",
+    "Canonical letter shortcuts require Ctrl.": "Канонічні скорочення з літерами потребують Ctrl.",
+    "Unsupported canonical shortcut schema.": "Непідтримувана схема канонічних скорочень.",
+    "Invalid canonical menu action path.": "Некоректний канонічний шлях команди меню.",
+    "Canonical shortcut overrides cannot claim a reserved key.": "Канонічні перевизначення скорочень не можуть використовувати зарезервовану клавішу.",
+    "Canonical shortcut overrides conflict.": "Канонічні перевизначення скорочень конфліктують.",
+    "Canonical preferences exceed their size limit.": "Канонічні налаштування перевищують допустимий розмір.",
+    "Canonical preferences changed while opening.": "Канонічні налаштування змінилися під час відкриття.",
+    "Canonical preferences changed while reading.": "Канонічні налаштування змінилися під час читання.",
+    "Canonical UI preferences are being saved. Retry when idle.": "Канонічні налаштування інтерфейсу зберігаються. Повторіть спробу після завершення.",
+    "Canonical UI preferences changed after migration was reviewed.": "Канонічні налаштування інтерфейсу змінилися після перевірки перенесення.",
+    "Open the native keyboard settings before importing menu shortcuts.": "Відкрийте системні налаштування клавіатури програми перед імпортом скорочень меню.",
+    "The current native menu has an ambiguous command path.": "Поточне системне меню має неоднозначний шлях команди.",
+    "The current native menu has duplicate command paths.": "Поточне системне меню має повторювані шляхи команд.",
+    "The current native menu has an ambiguous root path.": "Поточне системне меню має неоднозначний кореневий шлях.",
+    "Two older shortcut formats are present. Review their assignments before saving a current map.": "Виявлено два попередні формати скорочень. Перевірте їхні призначення перед збереженням поточних скорочень.",
+    "Several canonical shortcuts would retarget the same command.": "Кілька канонічних скорочень було б перенесено на одну команду.",
+    "Previous native-menu shortcuts imported; the original file was kept.": "Попередні скорочення системного меню імпортовано; оригінальний файл збережено.",
     "Command ID must be a stable lowercase command identifier.": "Ідентифікатор команди має бути сталим і містити малі латинські літери.",
     "Context must be a stable lowercase command identifier.": "Ідентифікатор контексту має бути сталим і містити малі латинські літери.",
     "A command needs a nonempty single-line label.": "Команда потребує непорожньої однорядкової назви.",
@@ -110,14 +142,48 @@ _DIAGNOSTIC_PREFIX_UK = {
     "Unknown command: ": "Невідома команда: ",
     "Command ID is already registered: ": "Ідентифікатор команди вже зареєстровано: ",
     "Duplicate native command: ": "Повторювана системна команда: ",
+    "An older shortcut command is unavailable: ": "Попередня команда скорочення недоступна: ",
 }
 
 
+def diagnostic_argument(error):
+    """Keep owned structured errors intact; stringify unknown providers."""
+    return error if isinstance(error, ShortcutConflictError) else str(error)
+
+
+@dataclass(frozen=True)
+class _LoadDiagnostic:
+    prefix: str
+    detail: ShortcutConflictError
+
+
+def notice_with_detail(prefix, error):
+    if isinstance(error, ShortcutConflictError):
+        return _LoadDiagnostic(prefix, error)
+    return prefix + str(error)
+
+
 def dialog_text(language, message):
+    if isinstance(message, ShortcutConflictError):
+        if language != 'uk':
+            return str(message)
+        if message.second_label is None:
+            return (f'{message.shortcut} використовується командою {message.first_label}. '
+                    'Виберіть інше скорочення.')
+        context = {'main': 'Головне вікно', 'reader': 'Читальний стіл'}.get(
+            message.context, message.context)
+        return (f'{message.shortcut} призначено двом командам: "{message.first_label}" і '
+                f'"{message.second_label}" у контексті {context}. '
+                'Вилучіть або змініть одне призначення.')
     if language != 'uk':
         return message
     if message in _TEXT_UK:
         return _TEXT_UK[message]
+    prefix = 'The original shortcut changed for '
+    suffix = '. Review it before assigning a new key.'
+    if message.startswith(prefix) and message.endswith(suffix) and len(message) > len(prefix) + len(suffix):
+        return ('Початкове скорочення змінилося для ' + message[len(prefix):-len(suffix)]
+                + '. Перевірте його перед призначенням нової клавіші.')
     for prefix, translated in _DIAGNOSTIC_PREFIX_UK.items():
         if message.startswith(prefix) and len(message) > len(prefix):
             return translated + message[len(prefix):]
@@ -148,8 +214,11 @@ _NOTICE_UK = {
 
 
 def localize_load_notice(language, notice):
+    if isinstance(notice, _LoadDiagnostic):
+        prefix = _NOTICE_UK.get(notice.prefix, notice.prefix) if language == 'uk' else notice.prefix
+        return prefix + dialog_text(language, notice.detail)
     if language == 'uk':
         for prefix, translated in _NOTICE_UK.items():
             if notice.startswith(prefix):
                 return translated + dialog_text(language, notice[len(prefix):])
-    return notice
+    return dialog_text(language, notice)
