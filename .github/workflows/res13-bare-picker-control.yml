@@ -1,0 +1,94 @@
+name: RES-13 bare wx FileDialog control
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-bare-picker-control.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  control:
+    if: github.head_ref == 'res13/bare-wx-picker-control-054ff2d'
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      TESTED_SHA: '054ff2dc8c0a67a56dade786f63b6df920b75056'
+      CLIENT_SHA: 'bb1fc4da054bb243767f5134fc84338f0eb48ce0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and client identity
+        run: |
+          New-Item -ItemType Directory -Force res13-bare-picker-results | Out-Null
+          $actual = git rev-parse HEAD:carr-library
+          $expected = git rev-parse "$($env:TESTED_SHA):carr-library"
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) { throw 'Product tree differs' }
+          $clientSpec = "$($env:CLIENT_SHA):carr-library/tests/ui/probe_native_voice_corpus_picker.py"
+          cmd /d /c "git show $clientSpec > res13-bare-picker-results\client.py"
+          if ($LASTEXITCODE -ne 0) { throw 'Historical client unavailable' }
+          $blob = git hash-object --no-filters res13-bare-picker-results/client.py
+          if ($LASTEXITCODE -ne 0 -or $blob -ne (git rev-parse $clientSpec)) { throw 'Historical client blob differs' }
+          @($env:TESTED_SHA,$actual,$env:CLIENT_SHA,$blob) | Set-Content res13-bare-picker-results/source-identity.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+          python -m pip list --format=json | Set-Content res13-bare-picker-results/dependencies.json
+      - name: Bare dialog comparison, preserve functional and exception verdicts
+        run: |
+          $trials = @()
+          $failed = $false
+          $python = (Get-Command python).Source
+          foreach ($provider in @('win32','uia-stage-focus','uia-hwnd')) {
+            foreach ($repeat in @(1,2)) {
+              foreach ($language in @('en','uk')) {
+                foreach ($mode in @('accept','cancel')) {
+                  $name = "$provider-$repeat-$language-$mode"
+                  $out = "res13-bare-picker-results/$name.stdout"
+                  $err = "res13-bare-picker-results/$name.stderr"
+                  $arguments = @('-X','utf8','-B','../review/res13-bare-picker-control-20261208/probe.py','--client','res13-bare-picker-results/client.py','--provider',$provider,'--language',$language,'--mode',$mode)
+                  $proc = Start-Process -FilePath $python -ArgumentList $arguments -NoNewWindow -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+                  $timeout = -not $proc.WaitForExit(60000)
+                  if ($timeout) { $proc.Kill($true); $proc.WaitForExit() }
+                  $exit = $proc.ExitCode
+                  $proc.Dispose()
+                  $fatal = @(Select-String -Path $out,$err -Pattern 'Windows fatal exception|0x8001010d')
+                  $receipt = $null
+                  try { $receipt = Get-Content $out -Tail 1 | ConvertFrom-Json -ErrorAction Stop } catch { }
+                  $functional = (-not $timeout -and $exit -eq 0 -and $null -ne $receipt -and $receipt.status -eq 'PASS' -and $receipt.provider -eq $provider -and $receipt.language -eq $language -and $receipt.mode -eq $mode)
+                  $clean = ($fatal.Count -eq 0)
+                  $trials += [ordered]@{provider=$provider; repetition=$repeat; language=$language; mode=$mode; exit=$exit; timeout=$timeout; functional=$functional; clean=$clean; fatal_lines=$fatal.Count}
+                  $trials | ConvertTo-Json -Depth 5 | Set-Content res13-bare-picker-results/trials.json
+                  Write-Host "$name exit=$exit functional=$functional clean=$clean fatal=$($fatal.Count)"
+                  if (-not $functional -or -not $clean) { $failed = $true }
+                }
+              }
+            }
+          }
+          if ($trials.Count -ne 24) { throw 'Trial count differs' }
+          if ((git rev-parse HEAD:carr-library) -ne (git rev-parse "$($env:TESTED_SHA):carr-library")) { throw 'Product tree differs' }
+          if ($failed) { throw 'Functional or clean bare dialog comparison failed; retain all evidence' }
+      - name: Retain evidence including failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-bare-picker-control-054ff2d
+          path: carr-library/res13-bare-picker-results/
+          if-no-files-found: warn
