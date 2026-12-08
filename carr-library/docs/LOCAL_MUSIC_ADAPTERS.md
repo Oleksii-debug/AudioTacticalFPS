@@ -730,3 +730,30 @@ published material. The new native/ACE evidence does not close this gate.
 The receive branch reuses the five exact donor test/workflow blobs;
 this is not a new inference at the combined revision. Repeat source acceptance
 on the integrated tree before whole-tree certification.
+
+## Experimental ACE-Step right-outpainting source route (2026-12-08)
+
+Candidate only: explicit manifest setting `continuation_mode: "right-outpaint-v1"`,
+with integer `chunk_seconds` 10–115 and the existing 48 kHz Studio path. Omission
+(or `"independent"`) retains the prior behavior and cache identity. This is not
+a qualified new release profile. The existing pinned ACE-Step 1.5 worker uses
+the original first-window text-to-music path; subsequent windows use a privately
+staged, SHA256-bound final five seconds of the accepted parent PCM, right repaint
+with explicit mask, and an aligned 10–120 s window (40 ms latent cells). The
+worker must attest actual padding/mask execution; the parent rejects incomplete
+or non-float PCM and discards the generated context prefix before existing
+peak-safe conversion. Already accepted parent PCM is not rewritten. Checkpoint
+records bind descendants to the preceding accepted digest. Changing profile
+requires a new destination rather than silently reusing independent windows.
+The default chooser is unchanged pending qualification.
+
+Source contract and synthetic DSP only: the new source helper excerpt (1472
+ASCII characters, FNV32 6a35dd9c) was checked locally against 2751 aligned and
+5501 neighboring frame boundaries, 13 rejection and 4 accepted-profile cases.
+Seven native FFmpeg 7.1.5 synthetic crops at 48 kHz were bit-exact and preserved
+input bytes. No model was loaded. The dedicated tests
+`tests/audio/test_res05_acestep_outpaint.py` cover geometry, fake-worker
+attestation, parent context validation, cancellation, and resume chain
+invalidation. Exact package CI and real two-window offline inference, subjective
+musical continuity, native accessibility, and license clearance remain NOT_RUN
+at candidate creation. The source change is intentionally not a release claim.
