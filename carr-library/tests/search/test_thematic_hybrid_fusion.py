@@ -372,3 +372,45 @@ def test_positive_controls_keep_partial_discovery(query, positive, decoy):
     hit, = search('w', docs, query, question_fallback=True)
     assert hit['raw_quote'] == positive
     assert hit['page_sha256'] == docs[0].page_sha256
+
+
+# Direct native FTS5 tests for short scientific identifiers.
+@pytest.mark.parametrize('query, decoy', [
+    ('What vitamin C deficiency symptoms?', 'vitamin D deficiency symptoms'),
+    ('What vitamin A deficiency symptoms?', 'vitamin B deficiency symptoms'),
+    ('What vitamin B deficiency symptoms?', 'vitamin C deficiency symptoms'),
+    ('What chromosome X disorder symptoms?', 'chromosome Y disorder symptoms'),
+    ('What chromosome Y disorder symptoms?', 'chromosome X disorder symptoms'),
+    ('What blood group O transfusion?', 'blood group B transfusion'),
+    ('What protein p activation mechanism?', 'protein q activation mechanism'),
+    ('Які симптоми дефіциту вітаміну А?', 'симптоми дефіциту вітаміну Б'),
+    ('Які симптоми дефіциту вітаміну C?', 'симптоми дефіциту вітаміну D'),
+    ('Aké príznaky nedostatku vitamínu A?', 'príznaky nedostatku vitamínu B'),
+    ('Aké príznaky nedostatku vitamínu D?', 'príznaky nedostatku vitamínu C'),
+    ('What isotope ² hydrogen spectrum?', 'isotope ³ hydrogen spectrum'),
+    ('What phase Ⅲ clinical trial?', 'phase Ⅱ clinical trial'),
+    ('What fraction ½ solution concentration?', 'fraction ¼ solution concentration'),
+    ('What H₂O molecular structure?', 'CO₂ molecular structure'),
+])
+def test_short_or_unsupported_numeric_concept_never_discarded(query, decoy):
+    from carr_library.search.thematic import search, _groups, _quote
+    from carr_library.search.question_terms import question_match
+    docs = [_compound_passage(decoy)]
+    assert search('w', docs, query) == []
+    assert search('w', docs, query, question_fallback=True) == []
+    assert question_match(query, _groups, _quote) is None
+
+
+@pytest.mark.parametrize('query, positive', [
+    ('Where is a railway bridge?', 'railway bridge'),
+    ('Де міст у долині?', 'міст долині'),
+    ('Kde je most v doline?', 'most doline'),
+    ('What railway bridge 1907 archive?', 'bridge 1907'),
+])
+def test_short_function_words_and_decimal_control(query, positive):
+    from carr_library.search.thematic import search
+    doc = _compound_passage(positive)
+    hit, = search('w', [doc], query, question_fallback=True)
+    assert hit['raw_quote'] == positive
+    assert hit['page_sha256'] == doc.page_sha256
+    assert hit['question_fallback'] is True
