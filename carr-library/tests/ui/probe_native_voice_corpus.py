@@ -34,7 +34,7 @@ NAMES = {
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
-def test_native_corpus_review_provider_and_keys(tmp_path, language):
+def test_native_corpus_review_provider_and_keys(tmp_path, language, speech_observer=None):
     assert sys.platform == 'win32', 'Actual Windows is required'
     import wx
     from carr_library.audio.voiceworkshop_review import VoiceWorkshopReview
@@ -91,6 +91,24 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language):
             d.EndModal(wx.ID_CANCEL)
 
     changed = 'Changed {literal} & Україна'
+    recovered_text = 'Recovered {literal} & Україна'
+
+    def mark():
+        return speech_observer.mark() if speech_observer is not None else None
+
+    def action_focus(control, description):
+        before = mark()
+        control.SetFocus()
+        check(description, pump(lambda: wx.Window.FindFocus() == control))
+        if speech_observer is not None:
+            speech_observer.await_focus(before, int(control.GetHandle()), control.GetName(), pump)
+            check(description + ' remains current after NVDA focus',
+                  wx.Window.FindFocus() == control)
+
+    def spoken(marker, control, phrases):
+        if speech_observer is not None:
+            speech_observer.require(marker, int(control.GetHandle()), control.GetName(), phrases, pump)
+            checks.append('fresh actual NVDA speech: ' + control.GetName())
 
     def inspect():
         dialog = modal()
@@ -147,13 +165,14 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language):
             # No audio device is needed for Stop before any Listen request.
             # Use real OS button activation and inspect both native providers.
             stop_button = controls[names[14]]
-            stop_button.SetFocus()
-            check('Stop button receives native focus', pump(lambda: wx.Window.FindFocus() == stop_button))
+            action_focus(stop_button, 'Stop button receives native focus')
+            stop_mark = mark()
             check('native Space on Stop injected', simulator.Char(wx.WXK_SPACE))
             expected_stop = ('Відтворення ще не запитувалося.' if language == 'uk'
                              else 'No playback has been requested.')
             check('Stop before Listen focuses exact localized status',
                   pump(lambda: status.GetValue() == expected_stop and wx.Window.FindFocus() == status))
+            spoken(stop_mark, status, [expected_stop.rstrip('.')])
             stop_target = dict(control=names[5], hwnd=int(status.GetHandle()), value_pattern='multiline',
                                expected_value=expected_stop)
             stop_rows = observe(app, [stop_target], 10)
@@ -168,11 +187,13 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language):
                       and value.get('value', '').replace('\r\n', '\n') == expected_stop)
             # Only the transcript fixture is injected programmatically; save and close use OS keys.
             transcript.ChangeValue(changed)
-            transcript.SetFocus()
+            action_focus(transcript, 'transcript focused before save')
+            save_mark = mark()
             check('native Ctrl+S injected', simulator.Char(ord('S'), wx.MOD_CONTROL))
             check('Ctrl+S saved the actual reviewed copy and focused status',
                   pump(lambda: json.loads(target.read_text(encoding='utf-8'))[0]['text'] == changed
                        and wx.Window.FindFocus() == status))
+            spoken(save_mark, status, ['Перевірену копію збережено' if language == 'uk' else 'Reviewed copy saved'])
             saved_target = dict(control=names[5], hwnd=int(status.GetHandle()), value_pattern='multiline',
                                 expected_value=status.GetValue())
             saved_rows = observe(app, [saved_target], 10)
@@ -184,6 +205,41 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language):
                 check(provider + ' complete saved-copy status',
                       value.get('result') == 'OBSERVED' and value.get('complete') is True
                       and value.get('value', '').replace('\r\n', '\n') == status.GetValue())
+            # Real filesystem deletion, native Ctrl+S and exact status through both providers.
+            # Restore the identical previous bytes externally, then retry. Save As is a separate route.
+            saved_bytes = target.read_bytes()
+            target.unlink()
+            transcript.ChangeValue(recovered_text)
+            action_focus(transcript, 'transcript focused before missing-copy save')
+            missing_mark = mark()
+            check('native Ctrl+S on missing copy injected', simulator.Char(ord('S'), wx.MOD_CONTROL))
+            missing = ('Операцію з голосовим корпусом не завершено: Перевірену копію не знайдено. Збережіть її в новий файл.'
+                       if language == 'uk' else
+                       'Voice corpus operation not completed: The reviewed copy is missing. Save to a new file.')
+            check('missing copy error focuses exact localized status',
+                  pump(lambda: status.GetValue() == missing and wx.Window.FindFocus() == status))
+            spoken(missing_mark, status, ['Перевірену копію не знайдено', 'Збережіть її в новий файл']
+                   if language == 'uk' else ['The reviewed copy is missing', 'Save to a new file'])
+            check('missing copy is not silently recreated and pending edits survive',
+                  not target.exists() and review.dirty and review.row(0)['text'] == recovered_text)
+            missing_rows = observe(app, [dict(control=names[5], hwnd=int(status.GetHandle()),
+                                              value_pattern='multiline', expected_value=missing)], 10)
+            assert not errors, errors
+            records.extend(missing_rows)
+            check('missing status exact provider handle', len(missing_rows) == 1
+                  and missing_rows[0]['hwnd'] == int(status.GetHandle()))
+            for provider in ('uia', 'msaa'):
+                value = missing_rows[0][provider].get('value_observation', {})
+                check(provider + ' complete missing copy status',
+                      value.get('result') == 'OBSERVED' and value.get('complete') is True
+                      and value.get('value', '').replace('\r\n', '\n') == missing)
+            target.write_bytes(saved_bytes)
+            transcript.SetFocus()
+            check('transcript focused before retry', pump(lambda: wx.Window.FindFocus() == transcript))
+            check('native Ctrl+S recovery injected', simulator.Char(ord('S'), wx.MOD_CONTROL))
+            check('retry saves pending edit and focuses status',
+                  pump(lambda: json.loads(target.read_text(encoding='utf-8'))[0]['text'] == recovered_text
+                       and not review.dirty and wx.Window.FindFocus() == status))
             check('native Escape injected', simulator.Char(wx.WXK_ESCAPE))
         except BaseException as exc:
             errors.append(repr(exc))
@@ -191,19 +247,19 @@ def test_native_corpus_review_provider_and_keys(tmp_path, language):
                 dialog.EndModal(wx.ID_CANCEL)
 
     timer = wx.CallLater(120, inspect)
-    watchdog = wx.CallLater(60000, abort)
+    watchdog = wx.CallLater(120000 if speech_observer is not None else 60000, abort)
     try:
         ui.show_voice_corpus_review(studio, review)
         assert not errors, errors
         assert original.read_bytes() == raw
         reopened = VoiceWorkshopReview(target, audio, continue_copy=True)
-        assert reopened.row(0)['text'] == changed
+        assert reopened.row(0)['text'] == recovered_text
         assert reopened.row(0)['speaker'] == row['speaker']
         assert reopened.row(0)['review_status'] == 'pending'
         assert not review.dirty
         assert pump(lambda: modal() is None)
         print(json.dumps(dict(language=language, checks=checks, providers=records,
-              physical_keyboard='NOT_RUN', actual_nvda='NOT_RUN',
+              physical_keyboard='NOT_RUN', actual_nvda=('SPEECH_OBSERVED' if speech_observer is not None else 'NOT_RUN'),
               audio_playback='NOT_RUN', native_file_picker='NOT_RUN'), ensure_ascii=True))
     finally:
         timer.Stop()
