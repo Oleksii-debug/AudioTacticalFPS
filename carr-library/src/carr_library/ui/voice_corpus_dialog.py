@@ -402,6 +402,10 @@ def show_voice_corpus_review(studio, review):
             # Do not move focus or erase the operation's status message.
             update_position(row)
             update_flags(row)
+            # The model trims speaker labels and canonicalizes language tags.
+            # Leave the verbatim transcript and current focus untouched.
+            speaker.ChangeValue(str(row.get('speaker') or ''))
+            language.ChangeValue(str(row.get('language_id', 'uk') or ''))
             baseline = form()
 
     def move(step):
