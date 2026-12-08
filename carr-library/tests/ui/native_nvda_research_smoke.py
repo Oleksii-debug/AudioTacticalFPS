@@ -70,6 +70,12 @@ def director_plan_speech(rows, handle, label):
             and normalized(row.get("text")).startswith(prefix)]
 
 
+def director_native_prompt_owned(handle, owner, pid, title, *, expected_owner, expected_pid, expected_title):
+    """Only direct input to the expected native child of the owned Studio."""
+    return (type(handle) is int and handle > 0 and handle != expected_owner
+            and owner == expected_owner and pid == expected_pid and title == expected_title)
+
+
 def director_unwind_step(previous, handle, limit=40):
     """Never re-enter EndModal on a child whose modal loop has not returned."""
     previous_handle, polls = previous
@@ -393,6 +399,18 @@ def main():
 
         def unwind_director():
             try:
+                native = state.get("director_native_prompt")
+                if native and foreground() == native:
+                    pending, action = director_unwind_step(
+                        state.get("director_native_unwind_pending", (None, 0)), native)
+                    state["director_native_unwind_pending"] = pending
+                    if action == "stop":
+                        failures.append("Native save prompt did not return after bounded cleanup.")
+                        return
+                    if action == "close":
+                        simulator.Char(wx.WXK_ESCAPE)
+                    wx.CallLater(100, unwind_director)
+                    return
                 modals = [w for w in wx.GetTopLevelWindows()
                           if isinstance(w, wx.Dialog) and w.IsModal()]
                 window = director_modal_to_close(
@@ -717,11 +735,16 @@ def main():
 
             def director_sequence():
                 from carr_library.assistant.service import AssistantService
+                from carr_library.audio.managed import ManagedProjects
+                from carr_library.ui.audio_studio import StudioController
                 store = AssistantService(library).store
+                managed = ManagedProjects(library.root)
+                initial_projects = managed.projects()
                 destination = root / "director-output"
                 destination.mkdir()
                 original = "NVDA synthetic narration."
                 edited = "NVDA synthetic edited narration."
+                retained_edit = "NVDA synthetic retained narration."
                 draft = json.dumps({"steps": [{"tool": "audio.plan",
                     "arguments": {"text": original, "language": "en"}}]})
                 labels = {
@@ -741,6 +764,9 @@ def main():
                     "plan": ("Production plan; exact roles, directions and local output",
                              "План виробництва; точні ролі, вказівки й локальний результат"),
                     "close": ("Close", "Закрити"),
+                    "studio_close": ("Close Audio Studio", "Закрити аудіостудію"),
+                    "unsaved_title": ("Unsaved Audio Studio changes", "Незбережені зміни аудіостудії"),
+                    "unsaved_question": ("Save this project before continuing", "Зберегти цей проєкт перед продовженням"),
                 }
                 def label(key):
                     return labels[key][0 if en else 1]
@@ -783,6 +809,117 @@ def main():
                     return next((w for w in wx.GetTopLevelWindows()
                                  if isinstance(w, wx.Dialog) and w.IsShown()
                                  and w.GetTitle().startswith(label("studio"))), None)
+
+                # A native Windows MessageDialog need not have a wx child
+                # object. Identify it by its foreground HWND, process, owner
+                # and exact localized caption; never send keys to an unrelated
+                # window or invoke the application's save handler directly.
+                user32 = ctypes.windll.user32
+                user32.GetWindow.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+                user32.GetWindow.restype = ctypes.c_void_p
+                user32.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
+                user32.GetWindowThreadProcessId.restype = ctypes.c_ulong
+                user32.GetWindowTextW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
+                user32.GetWindowTextW.restype = ctypes.c_int
+                user32.GetDlgCtrlID.argtypes = [ctypes.c_void_p]
+                user32.GetDlgCtrlID.restype = ctypes.c_int
+                user32.GetClassNameW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
+                user32.GetClassNameW.restype = ctypes.c_int
+                enum_child_callback = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_ssize_t)
+                user32.EnumChildWindows.argtypes = [ctypes.c_void_p, enum_child_callback, ctypes.c_ssize_t]
+                user32.EnumChildWindows.restype = ctypes.c_int
+                user32.GetFocus.restype = ctypes.c_void_p
+                user32.IsWindow.argtypes = [ctypes.c_void_p]
+                user32.IsWindowVisible.argtypes = [ctypes.c_void_p]
+                user32.IsWindowEnabled.argtypes = [ctypes.c_void_p]
+
+                def native_caption(handle):
+                    buffer = ctypes.create_unicode_buffer(512)
+                    user32.GetWindowTextW(handle, buffer, len(buffer))
+                    return buffer.value
+
+                def prompt_handle(studio_handle):
+                    if not user32.IsWindow(studio_handle):
+                        raise AssertionError("Studio closed without the required unsaved-changes decision.")
+                    handle = foreground()
+                    if not handle:
+                        return None
+                    pid = ctypes.c_ulong()
+                    user32.GetWindowThreadProcessId(handle, ctypes.byref(pid))
+                    if director_native_prompt_owned(handle, user32.GetWindow(handle, 4), pid.value,
+                            native_caption(handle), expected_owner=studio_handle,
+                            expected_pid=os.getpid(), expected_title=label("unsaved_title")):
+                        return handle
+                    return None
+
+                def close_choice(studio, choice):
+                    # Standard Win32 dialog IDs: IDCANCEL=2, IDYES=6, IDNO=7.
+                    stage = "director_unsaved_" + choice
+                    close = named(studio, label("studio_close"))
+                    yield from walk(close, stage + "_open")
+                    studio_handle = studio.GetHandle()
+                    mark(stage + "_question")
+                    press(wx.WXK_SPACE)
+                    yield from wait(lambda: prompt_handle(studio_handle), "owned native save prompt " + choice)
+                    handle = prompt_handle(studio_handle)
+                    state["director_native_prompt"] = handle
+                    yield from speech(stage + "_question", [label("unsaved_question")],
+                                      "Studio save question " + choice)
+                    # wx may implement MessageDialog with nested/native children
+                    # and toolkit IDs instead of the standard Win32 direct IDs.
+                    # Enumerate only descendants of the verified owned HWND.
+                    # Resolve a unique enabled visible button by semantic ID,
+                    # never by its position, and retain the actual caption.
+                    native_ids = {"cancel": 2, "save": 6, "discard": 7}
+                    toolkit_ids = {"cancel": wx.ID_CANCEL, "save": wx.ID_YES, "discard": wx.ID_NO}
+                    children = []
+
+                    @enum_child_callback
+                    def collect(child, _):
+                        class_buffer = ctypes.create_unicode_buffer(256)
+                        user32.GetClassNameW(child, class_buffer, len(class_buffer))
+                        if class_buffer.value.casefold() == "button" and user32.IsWindowVisible(child):
+                            children.append((child, user32.GetDlgCtrlID(child), native_caption(child)))
+                        return 1
+
+                    user32.EnumChildWindows(handle, collect, 0)
+                    print("DIRECTOR: owned native buttons", [(cid, caption) for _, cid, caption in children], flush=True)
+                    matches = [child for child, cid, _ in children
+                               if cid in {native_ids[choice], toolkit_ids[choice]}
+                               and user32.IsWindowEnabled(child)]
+                    check("unique owned native choice exists " + choice, len(matches) == 1)
+                    target = matches[0]
+                    button_label = native_caption(target).replace("&", "").strip()
+                    check("native choice has a caption " + choice, bool(button_label))
+
+                    def prompt_key(key):
+                        check("foreground remains the owned save prompt", prompt_handle(studio_handle) == handle)
+                        if not simulator.Char(key):
+                            raise RuntimeError("Windows rejected the native save dialog key.")
+                        actions.append({"key": key, "modifiers": wx.MOD_NONE, "native_prompt": handle})
+
+                    mark(stage + "_button")
+                    # Always obtain fresh focus speech for this choice, even
+                    # when Cancel was already focused by the safe default.
+                    if user32.GetFocus() == target:
+                        prompt_key(wx.WXK_TAB)
+                        yield from wait(lambda: user32.GetFocus() != target, "leave initial choice")
+                    for _ in range(8):
+                        if user32.GetFocus() == target:
+                            break
+                        previous = user32.GetFocus()
+                        prompt_key(wx.WXK_TAB)
+                        yield from wait(lambda: user32.GetFocus() != previous, "native prompt Tab", 3)
+                    check("keyboard reached exact native choice " + choice, user32.GetFocus() == target)
+                    yield from speech(stage + "_button", [button_label], "Studio save button " + choice)
+                    check("exact native choice still focused " + choice, user32.GetFocus() == target)
+                    prompt_key(wx.WXK_SPACE)
+                    yield from wait(lambda: foreground() != handle, "native choice returned " + choice, 30)
+                    state.pop("director_native_prompt", None)
+                    report.setdefault("studio_close_choices", []).append({
+                        "choice": choice, "dialog_handle": handle, "button_handle": target,
+                        "button_caption": button_label,
+                    })
 
                 def no_render():
                     check("no audio artifact published by planning", not list(destination.iterdir()))
@@ -837,7 +974,9 @@ def main():
                       and saved["plan"]["steps"][0]["tool"] == "audio.plan"
                       and saved["plan"]["steps"][0]["arguments"]["text"] == original)
                 no_render()
+                baselines = []
                 for index in (1, 2):
+                    before_projects = managed.projects()
                     yield from walk(open_button, "director_studio_open_" + str(index))
                     yield from speech("director_studio_open_" + str(index),
                                       [label("studio_open").rstrip(".")], "open Studio " + str(index))
@@ -853,11 +992,28 @@ def main():
                     yield from walk(script, "director_script_" + str(index))
                     yield from speech("director_script_" + str(index), [label("script")],
                                       "Studio editable script " + str(index))
-                    if index == 1:
-                        yield from paste(script, edited)
+                    # Existing Studio autosave creates the first managed
+                    # document after five seconds. Establish a durable clean
+                    # baseline explicitly before editing; subsequent autosave
+                    # writes recovery, not the primary saved project.
+                    press(ord("S"), wx.MOD_CONTROL)
+                    yield from wait(lambda: len(managed.projects()) == len(before_projects) + 1,
+                                    "one independently saved Studio baseline", 30)
+                    projects = managed.projects()
+                    additions = [row for row in projects if row not in before_projects]
+                    check("independent managed baseline exists", len(additions) == 1
+                          and all(row in projects for row in before_projects))
+                    _, project_path = additions[0]
+                    baseline = StudioController(private_root=library.root).open(project_path)
+                    check("baseline preserves original before new edits",
+                          baseline.draft.source_text == baseline.script == original and not baseline.dirty)
+                    baseline_bytes = project_path.read_bytes()
+                    baselines.append((project_path, baseline_bytes))
+                    yield from walk(script, "director_edit_" + str(index))
+                    expected = edited if index == 1 else retained_edit
+                    yield from paste(script, expected)
                     mark("director_plan_" + str(index))
                     press(wx.WXK_RETURN, wx.MOD_CONTROL)
-                    expected = edited if index == 1 else original
                     yield from wait(lambda: wx.Window.FindFocus() == plan and expected in plan.GetValue(),
                                     "Ctrl+Enter previews the exact detached text")
                     plan_mark = "director_plan_" + str(index)
@@ -875,13 +1031,51 @@ def main():
                         "focus_name": label("plan"),
                     })
                     no_render()
-                    # Controlled fixture discard, not a claim about the user-facing
-                    # Save/Discard/Cancel prompt or physical keyboard close.
-                    studio.EndModal(wx.ID_CANCEL)
+                    if index == 1:
+                        yield from close_choice(studio, "cancel")
+                        yield from wait(lambda: studio_window() == studio and script.IsEnabled(),
+                                        "Cancel leaves the detached Studio open")
+                        check("Cancel preserves the edited script", script.GetValue() == edited)
+                        check("Cancel leaves the saved baseline unchanged",
+                              project_path.read_bytes() == baseline_bytes and managed.projects() == projects)
+                        check("Cancel leaves approved job unchanged", store.load(job_id) == saved)
+                        yield from close_choice(studio, "discard")
+                    else:
+                        yield from close_choice(studio, "save")
                     yield from wait(lambda: studio_window() is None and wx.Window.FindFocus() == review,
                                     "Studio modal returned before next assistant action")
                     state["director_modal_stack"].pop()
                     check("approved job unchanged by detached Studio editing", store.load(job_id) == saved)
+                    check("closing does not publish an additional project", managed.projects() == projects)
+                    reopened = StudioController(private_root=library.root).open(project_path)
+                    check("no production audio in the managed output",
+                          reopened.output_dir is not None
+                          and not any(path.is_file() for path in reopened.output_dir.rglob("*")))
+                    data = project_path.read_bytes()
+                    if index == 1:
+                        check("Discard leaves committed baseline byte-exact", data == baseline_bytes)
+                        check("Discard reopens original rather than uncommitted edit",
+                              reopened.draft.source_text == reopened.script == original and not reopened.dirty)
+                        evidence = output / "director-discarded-project.json"
+                        evidence.write_bytes(data)
+                        report["studio_discarded_copy"] = {"artifact": evidence.name,
+                            "sha256": sha256(data).hexdigest(), "project_id": reopened.project_id,
+                            "baseline_sha256": sha256(baseline_bytes).hexdigest(),
+                            "recovery_sidecar_present": project_path.with_name(project_path.name + ".recovery.json").is_file()}
+                    else:
+                        check("Save commits changed bytes to the second independent baseline",
+                              data != baseline_bytes and baselines[0][0] != project_path
+                              and baselines[0][0].read_bytes() == baselines[0][1])
+                        check("reopened saved copy retains original and separate edit",
+                              reopened.draft.source_text == original and reopened.script == retained_edit
+                              and not reopened.dirty)
+                        evidence = output / "director-saved-project.json"
+                        evidence.write_bytes(data)
+                        report["studio_saved_copy"] = {"artifact": evidence.name,
+                            "sha256": sha256(data).hexdigest(), "project_id": reopened.project_id,
+                            "source_preserved": True, "edited_copy_reopened": True}
+                check("exactly two independent managed copies", len(managed.projects()) == len(initial_projects) + 2
+                      and all(row in managed.projects() for row in initial_projects))
                 yield from walk(close_button, "director_close")
                 yield from speech("director_close", [label("close")], "assistant close action")
                 press(wx.WXK_SPACE)
@@ -900,8 +1094,8 @@ def main():
                       any(row["kind"] == "focus" and row.get("process_id") == os.getpid()
                           for row in captured))
                 report.update(status="PASS", director_plan_only=True, model_inference="NOT_RUN",
-                              production_synthesis="NOT_RUN", studio_close_method="fixture_discard",
-                              studio_save_prompt="NOT_RUN")
+                              production_synthesis="NOT_RUN", studio_close_method="native_save_discard_cancel",
+                              studio_save_prompt="PASS")
                 gui.ExitMainLoop()
                 yield from ()
 
