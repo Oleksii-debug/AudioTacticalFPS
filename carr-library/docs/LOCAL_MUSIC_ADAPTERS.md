@@ -48,6 +48,33 @@ execution remains bound to its own tested commit.
   CC-BY-NC-4.0, and the ACE-Step preflight declares test-only rights review;
   neither runtime qualification establishes unrestricted distribution.
 
+## Neural seed and repeatability contract
+
+The public cue accepts a nonnegative 63-bit seed. Both pinned neural workers
+receive `(seed + chunk_index) mod 2**31` (the existing outer 63-bit wrap does
+not change this result). Seeds separated by 2**31 therefore alias at the
+worker boundary; different requested seeds do not guarantee distinct audio.
+The original requested seed remains in the recipe and cache identity, and
+retained chunk identities are not changed. The mapping is not evidence of
+bit-identical output across hardware, runtimes or independent inference.
+The manual neural seed label distinguishes this from procedural composition.
+
+DONE — manual engine chooser labels (PR [#3147](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3147),
+source `e6f72e8e67f1882c913e33a52a418e501b2199ee`,
+[run 47922092814](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47922092814)):
+Linux 1230 + 1092 + 18, Windows 1229 + 1073 + 18, native FluidSynth 41,
+physical ENOSPC 3 = 4704 passing test executions, 39 skipped, zero failures.
+Integrated as `f74c5d7ee8839070280795324429f0208bdd2ec1`. This is source
+chooser acceptance plus existing native regressions, not NVDA speech or new
+neural inference.
+
+
+## Source acceptance — seed mapping and subsecond true peak (2026-12-07)
+
+DONE — seed mapping and localized settings, exact candidate `4686425f27b3757ebae1ca1af51bfb005ce577cd`, [PR #3156](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3156), [run 47932470992](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47932470992): Linux 1240 + 1098 + 18, Windows 1239 + 1079 + 18, native FluidSynth 41 and physical ENOSPC 3 = 4736 passing executions, 39 skipped, zero failures.
+
+DONE — subsecond PCM analysis-only zero-padding fallback, exact candidate `7ac3002b7f424199e169281b4ecb053a459a15ca`, [PR #3158](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3158), [run 47933008608](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47933008608): Linux 1230 + 1104 + 18, Windows 1229 + 1085 + 18, native FluidSynth 41 and physical ENOSPC 3 = 4728 passing executions, 39 skipped, zero failures. Original PCM, duration and LUFS are preserved. This fixes analysis, not final mix gain or mastering. The two suite totals overlap and must not be added as unique tests. Combined tree acceptance, new inference, physical NVDA and listening remain NOT_RUN at integration candidate creation.
+
 ## Initial Linux acceptance snapshot (historical)
 
 The FluidSynth shared-library backend actually rendered a 1.25-second mono

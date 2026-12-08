@@ -595,3 +595,10 @@ def test_res05_two_hour_stream_copy_assembly(tmp_path, ffmpeg):
             actual.update(block)
     assert actual.digest() == expected.digest()
     assert not list(tmp_path.glob('.music-*.concat'))
+
+
+@pytest.mark.parametrize('seed,expected', [(0, 0), (1, 1), (2**31 - 1, 2**31 - 1),
+    (2**31, 0), (2**31 + 1, 1), (2**63 - 1, 2**31 - 1)])
+def test_neural_worker_seed_preserves_existing_mapping(seed, expected):
+    from carr_library.audio.music import _neural_worker_seed
+    assert _neural_worker_seed(seed) == expected

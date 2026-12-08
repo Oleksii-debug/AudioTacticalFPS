@@ -413,6 +413,7 @@ _UK = {
     'Sound cue settings': 'Налаштування звукового ефекту',
     'Duration in seconds': 'Тривалість у секундах',
     'Seed for reproducible generation': 'Початкове число для відтворюваної генерації (seed)',
+    'Neural seed (31-bit worker mapping; repeatability varies)': 'Початкове число нейромоделі (31-бітове перетворення; повторюваність залежить від середовища)',
     'Local music engine': 'Локальний музичний рушій',
     'Choose an installed local engine.': 'Виберіть установлений локальний рушій.',
     'Procedural score and MIDI': 'Процедурна партитура й MIDI',
