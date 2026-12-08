@@ -34,26 +34,32 @@ class SpeechObserver:
             return " ".join(value.casefold().split())
         def ready():
             rows = self.support.read_events(self.path)[marker:]
-            focused = [r for r in rows if r.get("kind") == "focus"
-                       and r.get("pid") == self.pid and same_focus(r)]
-            speech = [r for r in rows if r.get("kind") == "synth_speech"
-                      and r.get("pid") == self.pid and r.get("synth") == "espeak"
-                      and same_focus(r.get("focus", {}))]
-            if not focused or not speech:
-                return False
-            joined = norm(" ".join(r["text"] for r in speech))
-            if not all(norm(phrase) in joined for phrase in phrases):
-                return False
-            done = [r for r in rows if r.get("kind") == "synth_done"
-                    and r.get("pid") == self.pid and r.get("synth") == "espeak"
-                    and r["sequence"] > speech[-1]["sequence"]]
-            if not done:
-                return False
-            evidence.update(marker=marker, hwnd=hwnd, name=name, phrases=phrases,
-                            focus_sequences=[r["sequence"] for r in focused],
-                            speech_sequences=[r["sequence"] for r in speech],
-                            synth_done_sequence=done[0]["sequence"])
-            return True
+            for index, focus in enumerate(rows):
+                if (focus.get("kind") != "focus" or focus.get("pid") != self.pid
+                        or not same_focus(focus)):
+                    continue
+                speech = []
+                # Never assemble an utterance across a different focus visit or
+                # credit another action's synthesis completion.
+                for row in rows[index + 1:]:
+                    if row.get("pid") != self.pid:
+                        break
+                    kind = row.get("kind")
+                    if kind == "focus" and not same_focus(row):
+                        break
+                    if kind == "synth_speech":
+                        if row.get("synth") != "espeak" or not same_focus(row.get("focus", {})):
+                            break
+                        speech.append(row)
+                    if kind == "synth_done" and row.get("synth") == "espeak" and speech:
+                        joined = norm(" ".join(item["text"] for item in speech))
+                        if all(norm(phrase) in joined for phrase in phrases):
+                            evidence.update(marker=marker, hwnd=hwnd, name=name, phrases=phrases,
+                                            focus_sequences=[focus["sequence"]],
+                                            speech_sequences=[item["sequence"] for item in speech],
+                                            synth_done_sequence=row["sequence"])
+                            return True
+            return False
         if not pump(ready, 20):
             raise AssertionError("No fresh owned NVDA/eSpeak completion for " + repr(phrases))
         self.report["speech_checks"].append(evidence)
