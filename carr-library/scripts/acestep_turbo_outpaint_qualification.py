@@ -17,6 +17,7 @@ import time
 import wave
 
 from acestep_turbo_inference_qualification import dump, sha, PIN, REVISION, PINNED
+from acestep_seam_metrics import measure_joins
 
 RATE = 48000
 CHUNK = 10
@@ -290,6 +291,7 @@ def render(a, network):
                             raise ValueError("Published PCM differs from uniformly guarded parts")
         if final.readframes(1):
             raise ValueError("Unexpected trailing published PCM")
+    final_join_diagnostics = measure_joins(target, rate=RATE, chunk_frames=CHUNK*RATE, count=count)
     final_digest = sha(target)
     if final_digest != p["sha256"]:
         raise ValueError("Published PCM hash mismatch")
@@ -312,7 +314,8 @@ def render(a, network):
                                  else [initial_stop_after]),
         elapsed_second_prefix_seconds=second_elapsed,
         chunks=chunks, final_sha256=final_digest, pcm=pcm,
-        join_sample_deltas=joins, integrated_lufs=lufs, true_peak_dbtp=peak,
+        join_sample_deltas=joins, join_sample_deltas_scope="pre-guard accepted checkpoint PCM",
+        final_join_diagnostics=final_join_diagnostics, integrated_lufs=lufs, true_peak_dbtp=peak,
         elapsed_prefix_seconds=prefix_elapsed, elapsed_resume_seconds=resume_elapsed,
         realtime_factor_excluding_negative_probes=(prefix_elapsed+resume_elapsed)/seconds,
         manifest_sha256=options["manifest"].manifest_sha256, model_revision=REVISION,
