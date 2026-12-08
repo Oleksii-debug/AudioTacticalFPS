@@ -150,6 +150,30 @@ def verify_unsplit_runtime(info, *, selected, vad_filter, multilingual):
         raise ValueError('The runtime did not apply the requested unsplit decoding options.')
 
 
+def decode_unsplit(transcribe, pcm, *, frames, selected, vad_filter, multilingual):
+    """Validate the unsplit runtime receipt before consuming lazy segments."""
+    generated, info = transcribe(pcm, language=None if selected == 'auto' else selected,
+        task='transcribe', beam_size=BEAM, vad_filter=vad_filter, multilingual=multilingual,
+        condition_on_previous_text=False)
+    verify_unsplit_runtime(info, selected=selected, vad_filter=vad_filter, multilingual=multilingual)
+    if (abs(info.duration - frames / RATE) > 0.020000001
+            or type(info.language) is not str or not info.language
+            or not finite_number(getattr(info, 'language_probability', None))
+            or not 0 <= info.language_probability <= 1):
+        raise ValueError('Invalid unsplit inference metadata.')
+    segments = []
+    previous = 0.
+    for item in generated:
+        segment = {name: getattr(item, name, None) for name in ('start', 'end', 'text')}
+        if (not finite_number(segment['start']) or not finite_number(segment['end'])
+                or not previous <= segment['start'] <= segment['end'] or type(segment['text']) is not str):
+            raise ValueError('Invalid unsplit segment metadata.')
+        previous = segment['start']
+        segments.append(segment)
+    return {'segments': segments, 'duration': info.duration, 'detected_language': info.language,
+            'language_probability': info.language_probability, 'inference_completed': True, 'decoder_calls': 1}
+
+
 def split_helper():
     return load('vad_split_decode', ROOT / 'scripts/qualification/res07/vad_split_decode.py')
 
@@ -331,13 +355,8 @@ def target(base, args):
                     observed = {**helper.summarize_spans(receipt, len(decoded)), 'speech_spans': receipt,
                                 'raw_vad_spans': spans}
                 else:
-                    generated, info = model.transcribe(pcm, language=None if selected == 'auto' else selected,
-                        task='transcribe', beam_size=BEAM, vad_filter=args.vad, multilingual=per_window,
-                        condition_on_previous_text=False)
-                    segments = [{'start': s.start, 'end': s.end, 'text': s.text} for s in generated]
-                    verify_unsplit_runtime(info, selected=selected, vad_filter=args.vad, multilingual=per_window)
-                    observed = {'segments': segments, 'duration': info.duration, 'detected_language': info.language,
-                        'language_probability': info.language_probability, 'inference_completed': True, 'decoder_calls': 1}
+                    observed = decode_unsplit(model.transcribe, pcm, frames=metadata[name]['frames'],
+                        selected=selected, vad_filter=args.vad, multilingual=per_window)
                 report['observations'].append({'case': name, 'selected_language': selected, 'beam_size': BEAM,
                     'vad_filter': args.vad, 'multilingual': per_window, 'vad_split': split, 'condition_on_previous_text': False,
                     'audio_sha256': metadata[name]['sha256'], 'reference': metadata[name]['reference'], **observed,
