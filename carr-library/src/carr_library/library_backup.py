@@ -487,11 +487,12 @@ def _children(path, limit, *, cancelled=lambda: False):
     _plain(path, directory=True)
     _check_backup_stop(cancelled)
     children = []
-    for child in path.iterdir():
-        _check_backup_stop(cancelled)
-        if len(children) >= limit:
-            raise RestoreError('audio-project directory exceeds entry limit')
-        children.append(child)
+    with file_jobs._close_stage_resource(os.scandir(path), label='Library sidecar directory') as entries:
+        for entry in entries:
+            _check_backup_stop(cancelled)
+            if len(children) >= limit:
+                raise RestoreError('audio-project directory exceeds entry limit')
+            children.append(path / entry.name)
     children = tuple(sorted(children))
     _check_backup_stop(cancelled)
     return children
