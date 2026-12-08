@@ -1,6 +1,6 @@
 """Local OpenVoice enrollment and timbre transfer using the reviewed KX-47 toolkit."""
 
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -9,10 +9,27 @@ import wave
 from zipfile import BadZipFile, ZipFile, ZIP_STORED, ZIP_DEFLATED
 from zlib import error as ZlibError
 
+from .cleanup import AudioCleanupPending
 from .engines import _run as run_engine
 from .jobs import (RenderCancelled, _replacement_identity, checked_directory, file_identity,
                    publish_noreplace, regular_file, verified_reader)
 from .model_manifest import _digest_snapshot, digest_file, local_path
+
+
+@contextmanager
+def _retained_stage(*, prefix, directory):
+    """Keep private scratch until its existing native owner confirms shutdown."""
+    stage = TemporaryDirectory(prefix=prefix, dir=directory)
+    retained = False
+    try:
+        yield stage.name
+    except AudioCleanupPending as exc:
+        retained = True
+        exc.cleanup_owner.add_quiescent_callback(stage.cleanup)
+        raise
+    finally:
+        if not retained:
+            stage.cleanup()
 
 
 SCRIPT_SHA256 = '5361c999a885995d56ac49725a7ae3f81a8785ead0e4a65db0821c0ded96fd55'
@@ -281,7 +298,7 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
     if os.path.lexists(output):
         raise FileExistsError('The voice output already exists. Choose a new name.')
     parent = output.parent.stat()
-    with TemporaryDirectory(prefix='.kx47-', dir=output.parent) as temp:
+    with _retained_stage(prefix='.kx47-', directory=output.parent) as temp:
         stage = Path(temp)
         ready, identities, size = [], [], 0
         pcm_identities = set()
