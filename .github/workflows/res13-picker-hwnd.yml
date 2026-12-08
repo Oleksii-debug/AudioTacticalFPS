@@ -23,7 +23,7 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
       ORT_DISABLE_TELEMETRY: '1'
-      TESTED_SHA: 3bb6eefbc63600d76678e862ca626549f5a5129f
+      TESTED_SHA: bb1fc4da054bb243767f5134fc84338f0eb48ce0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -81,6 +81,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-picker-hwnd-3bb6eef
+          name: res13-picker-hwnd-bb1fc4d
           path: carr-library/res13-picker-hwnd-results/
           if-no-files-found: warn
