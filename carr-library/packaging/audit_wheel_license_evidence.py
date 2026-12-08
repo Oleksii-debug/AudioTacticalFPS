@@ -669,7 +669,8 @@ def audit(lock, sbom, wheelhouse, notices=None):
             # Keep the actual member-count check in _license_members: a declared
             # count is not proof of the number of parsed entries.
             _bound_wheel_directory(snapshot)
-            actual_name, actual_version, metadata = bundle.wheel_metadata(snapshot)
+            actual_name, actual_version, metadata = bundle.wheel_metadata(
+                snapshot, max_members=MAX_AUDIT_WHEEL_MEMBERS)
             if actual_name != name or actual_version != version:
                 raise ValueError('wheel metadata differs from admitted identity')
             license_details[name] = (size, *_license_members(snapshot, metadata))

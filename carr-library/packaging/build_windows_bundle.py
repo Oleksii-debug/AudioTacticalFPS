@@ -126,6 +126,9 @@ def reject_archive_aliases(archive, names, *, label):
         if len(variants) != 1 or variants & keys:
             raise ValueError(f"ambiguous {label} archive member")
         keys.update(variants)
+    # Only lengths of selected paths can match a proper ancestor. Avoid
+    # quadratic tuple slicing for unrelated deeply nested ZIP entries.
+    key_lengths = sorted({len(key) for key in keys if key})
     seen = set()
     for info in archive.infolist():
         variants = _archive_path_keys(info.filename)
@@ -137,7 +140,7 @@ def reject_archive_aliases(archive, names, *, label):
         ordinary_directory = info.is_dir() and (info.create_system != 3
             or stat.S_IFMT(info.external_attr >> 16) in (0, stat.S_IFDIR))
         for key in variants:
-            if any(key[:length] in keys for length in range(1, len(key))):
+            if any(key[:length] in keys for length in key_lengths if length < len(key)):
                 raise ValueError(f"ambiguous {label} archive member")
             # Directory spelling alone is not sufficient for a parent member.
             if not ordinary_directory and any(len(member) > len(key) and member[:len(key)] == key
@@ -145,12 +148,16 @@ def reject_archive_aliases(archive, names, *, label):
                 raise ValueError(f"ambiguous {label} archive member")
 
 
-def wheel_metadata(path, *, raw=None):
+def wheel_metadata(path, *, raw=None, max_members=None):
     name, version, _build, tags = parse_wheel_filename(path.name)
     if not tags.intersection(TAGS):
         raise ValueError(f"wheel does not target {TARGET}: {path.name}")
     expected = "-".join(path.name.split("-")[:2]) + ".dist-info/METADATA"
     with ZipFile(BytesIO(raw) if raw is not None else path) as archive:
+        # The audit's preflight count is untrusted. Enforce the parsed count
+        # before metadata enumeration, alias normalization or decompression.
+        if max_members is not None and len(archive.infolist()) > max_members:
+            raise ValueError("wheel license scan exceeds archive-member budget")
         # The wheel's distribution identity lives directly below its root.
         # Vendored packages may retain nested metadata as ordinary payload.
         metadata = [n for n in archive.namelist()

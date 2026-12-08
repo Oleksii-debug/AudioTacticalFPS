@@ -1757,6 +1757,12 @@ def test_res14_forged_low_count_does_not_replace_actual_count(fixture, monkeypat
     sbom.write_text(json.dumps(data))
     monkeypatch.setattr(audit, "MAX_AUDIT_WHEEL_MEMBERS", 1)
     audit._bound_wheel_directory(wheel)
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("over-budget archive reached alias or license scanning")
+
+    monkeypatch.setattr(audit.bundle, "reject_archive_aliases", unexpected)
+    monkeypatch.setattr(audit, "_license_members", unexpected)
     with pytest.raises(ValueError, match="archive-member budget"):
         audit.audit(lock, sbom, wheels)
     assert wheel.read_bytes() == raw
