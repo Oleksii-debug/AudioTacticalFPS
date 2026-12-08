@@ -151,8 +151,7 @@ def test_invalid_encoded_loudness_range(receipt, bad):
 @pytest.mark.parametrize('damage', ['none', 'digest', 'artifact', 'type'])
 def test_retained_pcm_measurement_digest(receipt, damage):
     root, data = receipt
-    data['measurement_sha256'] = next(
-        row['sha256'] for row in data['files'] if row['name'] == 'master.wav')
+    _bind_pcm_measurement(data)
     if damage == 'digest':
         data['measurement_sha256'] = '0' * 64
     elif damage == 'artifact':
@@ -232,3 +231,95 @@ def test_stop_after_pcm_peak_prevents_loudness(receipt, monkeypatch):
     monkeypatch.setattr(production.audio, 'measure_loudness', forbidden)
     with pytest.raises(RenderCancelled):
         production._measure_master_snapshot(master, ffmpeg=None, cancelled=lambda: bool(stopped))
+
+
+def _bind_pcm_measurement(data):
+    data['measurement_sha256'] = next(
+        row['sha256'] for row in data['files'] if row['name'] == 'master.wav')
+    data['measurements'] = {
+        'peak': 1 / 32768, 'clipped': False, 'frames': data['frames'],
+        'sample_rate': data['sample_rate'], 'channels': 2,
+        'duration_seconds': data['duration_seconds'],
+        'integrated_lufs': -18.0, 'true_peak_dbfs': -1.0,
+        'loudness_range_lu': 0.0, 'measurement': 'FFmpeg loudnorm input measurements',
+    }
+
+
+@pytest.mark.parametrize('field,value', [
+    ('frames', 7999), ('frames', 8000.0), ('sample_rate', 16000),
+    ('sample_rate', 8000.0), ('channels', 1), ('channels', 2.0),
+    ('duration_seconds', True), ('duration_seconds', 2.0),
+    ('peak', True), ('peak', -1.0), ('peak', 2.0), ('peak', 0.1),
+    ('peak', float('nan')), ('peak', float('inf')), ('peak', 10**400),
+    ('clipped', 0), ('clipped', True),
+    ('integrated_lufs', True), ('integrated_lufs', '-18'),
+    ('integrated_lufs', float('inf')), ('true_peak_dbfs', False),
+    ('true_peak_dbfs', float('nan')), ('loudness_range_lu', None),
+    ('loudness_range_lu', -1), ('loudness_range_lu', float('inf')),
+    ('measurement', 'invented measurement'),
+    ('measurement', 'FFmpeg loudnorm input measurements; true peak only uses zero padding to one second'),
+])
+def test_hash_bound_pcm_measurement_rejects_bad_fields(receipt, field, value):
+    root, data = receipt
+    _bind_pcm_measurement(data)
+    data['measurements'][field] = value
+    write(root, data)
+    assert _verify(root) is None
+
+
+@pytest.mark.parametrize('field', [
+    'peak', 'clipped', 'frames', 'sample_rate', 'channels', 'duration_seconds',
+    'integrated_lufs', 'true_peak_dbfs', 'loudness_range_lu', 'measurement',
+])
+def test_hash_bound_pcm_measurement_rejects_missing_fields(receipt, field):
+    root, data = receipt
+    _bind_pcm_measurement(data)
+    del data['measurements'][field]
+    write(root, data)
+    assert _verify(root) is None
+
+
+@pytest.mark.parametrize('value', [None, [], 'report', True])
+def test_hash_bound_pcm_measurement_rejects_invalid_report(receipt, value):
+    root, data = receipt
+    _bind_pcm_measurement(data)
+    data['measurements'] = value
+    write(root, data)
+    assert _verify(root) is None
+
+
+def test_hash_bound_pcm_measurement_rejects_missing_report(receipt):
+    root, data = receipt
+    _bind_pcm_measurement(data)
+    del data['measurements']
+    write(root, data)
+    assert _verify(root) is None
+
+
+def test_hash_bound_pcm_measurement_rejects_clipped_master(receipt):
+    root, data = receipt
+    _bind_pcm_measurement(data)
+    data['measurements'].update(peak=32767 / 32768, clipped=True)
+    write(root, data)
+    assert _verify(root) is None
+
+
+def test_hash_bound_pcm_measurement_allows_undefined_level(receipt):
+    root, data = receipt
+    _bind_pcm_measurement(data)
+    data['measurements'].update(integrated_lufs=None, true_peak_dbfs=None)
+    write(root, data)
+    assert _verify(root) == data
+
+
+def test_master_measurement_short_padding_contract():
+    from carr_library.audio.production import _master_measurements_match
+    report = {
+        'frames': 16, 'sample_rate': 8000, 'channels': 2,
+        'duration_seconds': 16 / 8000, 'peak': 1 / 32768, 'clipped': False,
+        'integrated_lufs': None, 'true_peak_dbfs': -90.3, 'loudness_range_lu': 0.0,
+        'measurement': 'FFmpeg loudnorm input measurements; true peak only uses zero padding to one second',
+    }
+    assert _master_measurements_match(report, 16, 8000)
+    report['true_peak_dbfs'] = None
+    assert not _master_measurements_match(report, 16, 8000)
