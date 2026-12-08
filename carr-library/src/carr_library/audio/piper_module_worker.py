@@ -106,7 +106,7 @@ def _marked_word_parts(word):
     return before, after
 
 
-def apply_ukrainian_stress(text, phonemize):
+def apply_ukrainian_stress(text, phonemize, *, phoneme_id_map=None):
     """Feed explicit stress to Piper as IPA while preserving the other phones."""
     text = _canonical_ukrainian_stress_spelling(text)
     def marked_word(match):
@@ -132,6 +132,16 @@ def apply_ukrainian_stress(text, phonemize):
             raise ValueError('The local phonemizer could not map the marked Ukrainian vowel.')
         index = sum(char.lower() in _LETTERS for char in before) - 1
         unmarked.insert(positions[index], 'ˈ')
+        if phoneme_id_map is not None:
+            # Piper may omit phones absent from the model's inventory. Never
+            # publish a rewritten marked word after silently losing its stress
+            # or any of its generated phones.
+            for phone in unmarked:
+                ids = phoneme_id_map.get(phone)
+                if (not isinstance(ids, list) or not ids
+                        or any(type(value) is not int or value < 0 for value in ids)):
+                    raise ValueError('The selected Piper eSpeak model cannot represent the marked Ukrainian word. '
+                                     'Choose a compatible voice.')
         return '[[' + ''.join(unmarked) + ']]'
 
     parts = _PHONEME_BLOCK.split(text)
@@ -186,7 +196,12 @@ def prepare_ukrainian_stress(text, config, phonemize):
             raise ValueError('The selected Piper text model has no valid Ukrainian stress token.')
         return text
     if kind == 'espeak':
-        return apply_ukrainian_stress(text, phonemize)
+        # The loaded production model declares phoneme_id_map. Keep the
+        # map-free helper usable for isolated phonemizer contract tests.
+        phone_ids = config.get('phoneme_id_map')
+        if 'phoneme_id_map' in config and not isinstance(phone_ids, dict):
+            raise ValueError('The selected Piper eSpeak model has an invalid phoneme inventory.')
+        return apply_ukrainian_stress(text, phonemize, phoneme_id_map=phone_ids)
     raise ValueError('The selected Piper phoneme type does not support explicit Ukrainian stress.')
 
 
