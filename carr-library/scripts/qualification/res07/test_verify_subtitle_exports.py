@@ -395,3 +395,63 @@ def test_cancel_after_final_export_snapshot(exports, monkeypatch, stop_at):
     with pytest.raises(InterruptedError, match='cancelled'):
         verify(exports, cancelled=lambda: stopped)
     assert seen == keys + keys[:keys.index(stop_at) + 1]
+
+
+def _make_silence_exports(files):
+    files['json'].write_text(json.dumps(dict(duration=2, text='', segments=[])), encoding='utf-8')
+    files['txt'].write_bytes(b'')
+    files['srt'].write_bytes(b'')
+    files['vtt'].write_bytes(b'WEBVTT\n\n')
+
+
+@pytest.mark.parametrize('alias', ['same_path', 'hardlink'])
+def test_silence_export_roles_require_distinct_files(exports, alias):
+    import os
+    files = exports[1]
+    _make_silence_exports(files)
+    if alias == 'same_path':
+        files['srt'] = files['txt']
+    else:
+        files['srt'].unlink()
+        os.link(files['txt'], files['srt'])
+    assert files['srt'].samefile(files['txt'])
+    with pytest.raises(ValueError, match='separate media and export files'):
+        verify(exports)
+
+
+def test_unchanged_distinct_silence_and_unrelated_hardlink(exports):
+    import os
+    files = exports[1]
+    _make_silence_exports(files)
+    os.link(files['txt'], files['txt'].with_suffix('.other'))
+    assert not files['srt'].samefile(files['txt'])
+    report = verify(exports)
+    assert report['formats']['srt']['cues'] == report['formats']['vtt']['cues'] == 0
+    assert report['formats']['txt']['status'] == 'MATCH'
+
+
+@pytest.mark.parametrize('stop_at', ['media', 'txt', 'srt', 'vtt', 'json'])
+def test_cancel_during_initial_export_snapshot(exports, monkeypatch, stop_at):
+    import verify_subtitle_exports as module
+    media, files = exports
+    keys = ['media', 'txt', 'srt', 'vtt', 'json']
+    labels = {path: key for key, path in [('media', media), *files.items()]}
+    original = module._export_snapshot
+    seen = []
+    stopped = False
+
+    def observed(path):
+        nonlocal stopped
+        result = original(path)
+        seen.append(labels[path])
+        stopped = labels[path] == stop_at
+        return result
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Cancelled snapshot admission reached JSON reading')
+
+    monkeypatch.setattr(module, '_export_snapshot', observed)
+    monkeypatch.setattr(module, '_read_json', forbidden)
+    with pytest.raises(InterruptedError, match='cancelled'):
+        verify(exports, cancelled=lambda: stopped)
+    assert seen == keys[:keys.index(stop_at) + 1]
