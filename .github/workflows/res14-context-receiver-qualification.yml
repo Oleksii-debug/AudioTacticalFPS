@@ -1,0 +1,107 @@
+name: RES-14 exact receiver context gateway source
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res14-context-receiver-qualification.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: receiver/carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'baab8843a0db6b52371755c1e8813abbb7ef4656'
+          path: receiver
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: '2f94dc4b7782074e1b3d1b5267210029edaccf81'
+          path: donor
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Exact source and declared dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 'baab8843a0db6b52371755c1e8813abbb7ef4656'
+          test "$(git rev-parse HEAD^{tree})" = '8560c04c7d445b19ad858fccdf9033e0faa63c8d'
+          test "$(git hash-object src/carr_library/providers.py)" = 'eeb979b73a95615f9c800aa817acbf2c5d058b5b'
+          test "$(git hash-object tests/security/test_res14_oauth_record_type.py)" = '4e43a326189e111fc94c1a3285796e864588c822'
+          test "$(git hash-object tests/security/test_res14_managed_cli_privacy.py)" = '0ae15238ccd1f0340783138ef71a44b4c38e28a7'
+          mkdir -p res14-context-results
+          git rev-parse HEAD HEAD^{tree} | tee res14-context-results/revision.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'], *project['optional-dependencies']['test']])
+          for spec in project['optional-dependencies']['trusted-client']:
+              name, version = spec.split('==')
+              assert m.version(name) == version
+          try:
+              m.distribution(project['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application must remain uninstalled.')
+          PY
+          python -m pip check
+      - name: Exact context gateway contract, synthetic numeric loopback
+        run: |
+          set -euo pipefail
+          test "$(git -C ../../donor rev-parse HEAD)" = '2f94dc4b7782074e1b3d1b5267210029edaccf81'
+          test "$(git hash-object ../../donor/carr-library/tests/loopback/test_res09_context_gateway.py)" = '776f4485b8b6232ae5ce9199e63e0dc320203c3f'
+          # Donor tests run against receiver source, not donor source.
+          mkdir -p res14-context-results/probe
+          cp ../../donor/carr-library/tests/loopback/test_res09_context_gateway.py res14-context-results/probe/test_res09_context_gateway.py
+          T=res14-context-results/probe/test_res09_context_gateway.py::ContextGatewayTest
+          python -B scripts/res15_check_junit.py --pytest --noconftest -ra -q "$T::test_legacy_identity" "$T::test_exact_context_and_hash" "$T::test_reject_context_before_wire" "$T::test_actual_gateway" --junitxml=res14-context-results/context.xml 2>&1 | tee res14-context-results/context.txt
+          python -B scripts/res15_check_junit.py res14-context-results/context.xml
+      - name: Missing privacy suites, exact 31 cases
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -B scripts/res15_check_junit.py --pytest --noconftest -ra -q tests/security/test_res14_oauth_record_type.py tests/security/test_res14_managed_cli_privacy.py --junitxml=res14-context-results/privacy.xml 2>&1 | tee res14-context-results/privacy.txt
+          python -B scripts/res15_check_junit.py res14-context-results/privacy.xml
+          python - <<'PY'
+          from collections import Counter
+          import xml.etree.ElementTree as ET
+          root = ET.parse('res14-context-results/privacy.xml').getroot()
+          assert Counter(c.get('classname','').split('.')[-1] for c in root.iter('testcase')) == {'test_res14_oauth_record_type':14, 'test_res14_managed_cli_privacy':17}
+          assert all(int(s.get('tests','-1')) == len(s.findall('testcase')) for s in root.iter('testsuite'))
+          PY
+      - name: Full provider regressions
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 3 tests/e2e/test_google_translation_v3.py tests/e2e/test_google_translation_gateway.py tests/e2e/test_provider_budget_transitions.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_res14_active_provider_reservation.py tests/e2e/test_res14_provider_composition.py tests/e2e/test_res14_direct_profile_validation.py tests/e2e/test_res14_http_response_framing.py 2>&1 | tee res14-context-results/provider.txt
+          git diff --exit-code
+          git diff --cached --exit-code
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-context-receiver-${{ matrix.os }}
+          path: receiver/carr-library/res14-context-results/
+          if-no-files-found: error
+          retention-days: 7
