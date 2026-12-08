@@ -80,7 +80,7 @@ def test_true_peak_is_not_pcm_sample_peak(tmp_path, binary, rate):
     print(rate, sample_peak, measured)
 
 
-@pytest.mark.parametrize('rate', [8000, 22050, 48000, 96000])
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
 @pytest.mark.parametrize('ratio', [2, 4])
 @pytest.mark.parametrize('channels', [1, 2])
 def test_calibrated_nonzero_loudness_range(tmp_path, binary, rate, ratio, channels):
@@ -113,7 +113,7 @@ def test_calibrated_nonzero_loudness_range(tmp_path, binary, rate, ratio, channe
     print(rate, ratio, channels, measured)
 
 
-@pytest.mark.parametrize('rate', [8000, 22050, 48000, 96000])
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
 @pytest.mark.parametrize('channels', [1, 2])
 def test_absolute_loudness_gate_retains_finite_peak(tmp_path, binary, rate, channels):
     # The low-level tone is below the -70 LUFS absolute gate even in stereo.
@@ -134,7 +134,7 @@ def test_absolute_loudness_gate_retains_finite_peak(tmp_path, binary, rate, chan
         print(rate, channels, amplitude, measured)
 
 
-@pytest.mark.parametrize('rate', [8000, 22050, 48000, 96000])
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
 @pytest.mark.parametrize('channels', [1, 2])
 def test_relative_loudness_gate_excludes_quiet_sections(tmp_path, binary, rate, channels):
     # A quiet plateau is above the absolute gate but 30 dB below the main tone.
@@ -168,3 +168,18 @@ def test_relative_loudness_gate_excludes_quiet_sections(tmp_path, binary, rate, 
         # but not a spurious 30 dB range from the excluded plateau.
         assert measured['loudness_range_lu'] < 3.0
         print(rate, channels, name, measured)
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+def test_positive_true_peak_with_unclipped_pcm(tmp_path, binary, rate):
+    # Fs/4 with phase pi/4: all stored samples are within int16, while the
+    # reconstructed waveform exceeds full scale. A sample-peak check alone
+    # must not be mistaken for true-peak headroom.
+    frames, amplitude = rate * 2, 36000
+    values = array('h', (round(amplitude * math.sin(math.pi * i / 2 + math.pi / 4)
+        * min(1, i / (rate * .05), (frames - 1 - i) / (rate * .05))) for i in range(frames)))
+    measured, sample_peak = _measure(tmp_path / 'overload.wav', binary, rate, frames, 1, values)
+    assert sample_peak < -2
+    assert measured['true_peak_dbfs'] == pytest.approx(20 * math.log10(amplitude / 32768), abs=.35)
+    assert measured['true_peak_dbfs'] > .4
+    assert measured['integrated_lufs'] is not None
