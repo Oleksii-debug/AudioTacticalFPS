@@ -31,18 +31,21 @@ _EXCLUDE = frozenset('''and or nor not near without except excluding
 def question_match(query, groups_for, quote):
     """Return (groups, FTS expression), or None for strict-only input.
 
-    At least two distinct concepts must match in one source span; if a literal
-    decimal number occurs, require it AND a textual concept. Multiple distinct
-    numbers are ambiguous and keep strict behavior. Bound expression size.
+    At least two distinct concepts must match in one source span; if a decimal number
+    or digit-bearing identifier occurs, require it AND a textual concept. Multiple
+    distinct numeric concepts are ambiguous and keep strict behavior. Bound expression size.
     """
     value = normalize('NFC', query).strip()
     if not _QUESTION.fullmatch(value):
         return None
     words = re.findall(_WORD, value)
     folded = [word.casefold() for word in words]
-    if (not folded or folded[0] not in _OPENERS or _EXCLUDE.intersection(folded)
-            or any(key.endswith(("n't", "n’t")) for key in folded)):
-        # Contracted English negation is explicit too; never drop it in fallback.
+    # Hyphenated logical markers are explicit too (e.g. no-access, and-or).
+    # Keep ordinary compounds and names eligible, but never drop a negation.
+    logical_parts = [part for key in folded for part in key.split('-')]
+    if (not folded or folded[0] not in _OPENERS or _EXCLUDE.intersection(logical_parts)
+            or any(part.endswith(("n't", "n’t")) for part in logical_parts)
+            or any(key.startswith('non-') for key in folded)):
         return None
     concepts = []
     seen = set()
@@ -66,7 +69,7 @@ def question_match(query, groups_for, quote):
     groups = groups_for(' '.join(concepts))
     if len(groups) < 2:
         return None
-    numbers = [g for g in groups if all(v.isdecimal() for v in g)]
+    numbers = [g for g in groups if any(c.isdecimal() for v in g for c in v)]
     words = [g for g in groups if g not in numbers]
     if len(numbers) > 1 or not words:
         return None
