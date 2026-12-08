@@ -18,7 +18,8 @@ from ..backup_capacity import capacity, manifest_capacity
 from ..storage import revisions
 from ..storage.schema_identity import expected_schema_fingerprint, schema_fingerprint
 from ._files import (
-    TrustError, directory, file_info, json_bytes, json_value, read_bytes, snapshot_reader)
+    TrustError, _publication_stamp, directory, file_info, json_bytes, json_value,
+    read_bytes, snapshot_reader)
 
 
 SOURCE_FINGERPRINT = 'c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220'
@@ -80,8 +81,7 @@ def file_snapshot(path, maximum, check):
             remaining -= len(block)
         if stream.read(1):
             raise TrustError('A staged file grew while hashing.')
-        # The final cooperative checkpoint must precede snapshot_reader's
-        # exit-time descriptor and path seal, including for an empty file.
+        # Seal the descriptor and path after the final caller checkpoint.
         check()
     return {'bytes': before.st_size, 'sha256': checksum.hexdigest()}
 
@@ -97,7 +97,6 @@ def payload_snapshot(root, check, *, capacity_profile=None):
         limits['assets'] + limits['pending'] + 129 * 1024**3)
     root = directory(root)
     checksum, files, directories, total = sha256(), 0, 0, 0
-
     def fail_scan(error):
         raise TrustError('The staged data tree could not be enumerated completely.') from error
 
@@ -119,11 +118,32 @@ def payload_snapshot(root, check, *, capacity_profile=None):
             relative = child.relative_to(root).as_posix()
             if relative == 'library.sqlite':
                 continue
+            # A Windows native byte-range lock covers byte zero even when
+            # its file is empty, so reading EOF from that byte is forbidden.
+            # The paired transition retains both the root writer and the
+            # ResourceBroker maintenance admission owner while observing live
+            # data. Observe only these exact established empty mutex paths
+            # without a byte read, retaining all file/open identity checks.
+            if relative in ('.carr-ingest-writer.lock', 'keyboard-shortcuts.json.lock',
+                            'runtime/resources/.admission.lock'):
+                before = file_info(child)
+                if before.st_size == 0:
+                    with snapshot_reader(child, before):
+                        # No byte read from a held Windows mutex.
+                        check()
+                    # Preserve cancellation after the reader exits, then seal
+                    # the admitted path again without touching the locked byte.
+                    check()
+                    try:
+                        unchanged = (_publication_stamp(file_info(child))
+                                     == _publication_stamp(before))
+                    except FileNotFoundError:
+                        unchanged = False
+                    if not unchanged:
+                        raise TrustError('Local file changed while reading.')
+                    continue
+            # Nonempty mutex names and every other sidecar remain full payload.
             identity = file_snapshot(child, maximum_bytes - total, check)
-            # Established writer/shortcut guards may establish/remove these
-            # exact empty mutex files. No other sidecar is omitted.
-            if relative in ('.carr-ingest-writer.lock', 'keyboard-shortcuts.json.lock') and identity['bytes'] == 0:
-                continue
             files += 1
             total += identity['bytes']
             if files > maximum_files or directories + files > 2 * maximum_files:
