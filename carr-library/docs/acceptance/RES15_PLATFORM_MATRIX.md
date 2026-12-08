@@ -1,6 +1,6 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 
-### Незалежна звірка 08.12.2026 — аварійна транскрипція квитанцій перекладу, точний PCM та нативна клавіатура
+### Незалежна звірка 08.12.2026 — аварійне відновлення квитанцій перекладу, точний PCM та нативна клавіатура
 
 Frozen receiver `83475dbf459a4e7707adb2d19967df59eb49b693`. П'ять комплексних одиниць, дев'ять точних donor/receiver Git blob comparisons, сім первинних job logs. Receiver is 27 commits ahead of 2916424a5b41ff8797ce5687b6e6991a33eee84b; 22 changed paths, no matrix conflict at freeze. Active #3349/#3355, #3352, #3354 retained independently; no duplicate implementation.
 
