@@ -70,7 +70,12 @@ jobs:
             $code = $LASTEXITCODE
             [xml]$xml = Get-Content "$result/baseline.xml" -Raw
             $s = $xml.testsuites.testsuite
-            if ($code -ne 1 -or [int]$s.tests -ne 7 -or [int]$s.failures -ne 7 -or [int]$s.errors -ne 0 -or [int]$s.skipped -ne 0) { throw 'Unexpected negative control' }
+            # pytest 9 reports four unittest subtest failures plus six pytest cases.
+            # Seven testcase elements; ten failure elements; parent counted separately.
+            $cases = @($s.testcase)
+            $rollback = @($cases | Where-Object { $_.name -ceq 'test_registration_failure_rolls_back_only_new_weak_reference' })
+            $dialogs = @($cases | Where-Object { $_.name -like 'test_corpus_player_registration_failure_never_admits_untracked_playback*' })
+            if ($code -ne 1 -or [int]$s.tests -ne 11 -or [int]$s.failures -ne 10 -or [int]$s.errors -ne 0 -or [int]$s.skipped -ne 0 -or $cases.Count -ne 7 -or $rollback.Count -ne 1 -or @($rollback[0].failure).Count -ne 4 -or $dialogs.Count -ne 6 -or @($dialogs | Where-Object { @($_.failure).Count -ne 1 }).Count -ne 0) { throw 'Unexpected negative control' }
           } finally {
             Pop-Location
             git -C $root worktree remove --force $baseline
