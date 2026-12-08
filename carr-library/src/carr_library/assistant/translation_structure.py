@@ -139,7 +139,7 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
 
 
 def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lambda: False,
-            initial_fence=None, paragraph_ranges=None):
+            initial_fence=None, paragraph_ranges=None, identifier_sentence_period=True):
     """Return page-local source spans and the outgoing Markdown fence state."""
     text(value, 'selected translation text', maximum=MAX_CHARACTERS, empty=True)
     if not value:
@@ -158,7 +158,8 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
             return
         if kind in ('paragraph', 'heading'):
             from .translation_literals import inline_parts
-            pieces = inline_parts(fragment, cancelled=cancelled, markdown=markdown)
+            pieces = inline_parts(fragment, cancelled=cancelled, markdown=markdown,
+                                  identifier_sentence_period=identifier_sentence_period)
             if any(literal for literal, _ in pieces):
                 for literal, part in pieces:
                     emit_raw('literal' if literal else kind, part, start, 0 if literal else level)
@@ -500,17 +501,19 @@ def _html_edge_paragraph(sections, start, *, cancelled):
         return None
     expected = tuple((item['kind'] == 'literal', item['text']) for item in pieces)
     source = ''.join(item['text'] for item in pieces)
-    for markdown in (False, True):
-        try:
-            actual = inline_parts(source, cancelled=cancelled, markdown=markdown)
-        except ValueError:
-            # Historical receipts can exceed a newer scanner allowance.
-            # Keep their original export layout rather than reject the export.
-            continue
-        if actual == expected:
-            _structure_stop(cancelled)
-            return end, {'kind': 'paragraph', 'level': 0, 'text': source,
-                         'translated': ''.join(item['translated'] for item in pieces)}
+    for period in (True, False):
+        for markdown in (False, True):
+            try:
+                actual = inline_parts(source, cancelled=cancelled, markdown=markdown,
+                                      identifier_sentence_period=period)
+            except ValueError:
+                # Historical receipts can exceed a newer scanner allowance.
+                # Keep their original export layout rather than reject the export.
+                continue
+            if actual == expected:
+                _structure_stop(cancelled)
+                return end, {'kind': 'paragraph', 'level': 0, 'text': source,
+                             'translated': ''.join(item['translated'] for item in pieces)}
     return None
 
 
@@ -521,7 +524,8 @@ def _html_paragraph_ranges(sections, *, cancelled):
     separately, with the original Markdown fence carry; page separators and
     terminal line endings never become paragraph content. Saved structures
     from another capture grammar keep the conservative historical renderer.
-    The two bounded passes also avoid rescanning every suffix of a code block.
+    Current and historical period-policy replays are bounded passes, avoiding
+    rescanning every suffix of a code block.
     """
     if not sections or any('origin' not in row for row in sections):
         return {}
@@ -563,29 +567,31 @@ def _html_paragraph_ranges(sections, *, cancelled):
 
     proven = []
     for markdown in (False, True):
-        ranges = set()
-        fence = None
-        for first, last in pages:
-            _structure_stop(cancelled)
-            pieces = sections[first:last]
-            source = ''.join(row['text'] for row in pieces)
-            captured_ranges = []
-            try:
-                replay, fence = _blocks(source, markdown=markdown, cancelled=cancelled,
-                    initial_fence=fence, paragraph_ranges=captured_ranges)
-            except ValueError:
-                # A newer capture allowance must not invalidate old receipts.
-                break
-            if [(row['kind'], row['level'], row['text']) for row in replay] != [
-                    (row['kind'], row['level'], row['text']) for row in pieces]:
-                break
-            for start, end in captured_ranges:
+        for period in (True, False):
+            ranges = set()
+            fence = None
+            for first, last in pages:
                 _structure_stop(cancelled)
-                kinds = {row['kind'] for row in replay[start:end]}
-                if end > start + 1 and kinds == {'paragraph', 'literal'}:
-                    ranges.add((first + start, first + end))
-        else:
-            proven.append(ranges)
+                pieces = sections[first:last]
+                source = ''.join(row['text'] for row in pieces)
+                captured_ranges = []
+                try:
+                    replay, fence = _blocks(source, markdown=markdown, cancelled=cancelled,
+                        initial_fence=fence, paragraph_ranges=captured_ranges,
+                        identifier_sentence_period=period)
+                except ValueError:
+                    # A newer capture allowance must not invalidate old receipts.
+                    break
+                if [(row['kind'], row['level'], row['text']) for row in replay] != [
+                        (row['kind'], row['level'], row['text']) for row in pieces]:
+                    break
+                for start, end in captured_ranges:
+                    _structure_stop(cancelled)
+                    kinds = {row['kind'] for row in replay[start:end]}
+                    if end > start + 1 and kinds == {'paragraph', 'literal'}:
+                        ranges.add((first + start, first + end))
+            else:
+                proven.append(ranges)
     _structure_stop(cancelled)
     if not proven:
         return {}

@@ -109,14 +109,16 @@ def backtick_run_links(value, *, check, run_limit, single_line=False,
         next_start = start
     return runs, following
 
-def inline_parts(value, *, cancelled=lambda: False, markdown=True):
+def inline_parts(value, *, cancelled=lambda: False, markdown=True,
+                 identifier_sentence_period=True):
     """Return ordered (literal, text) slices, retaining all original characters.
 
     Outside a code span an odd backslash prefix escapes only the first tick;
     inside a span closing runs use their raw width. Retain the entire escape
     prefix with a matched span. Unmatched runs remain ordinary text. No
     placeholder is transmitted to the translation engine. With markdown=False
-    only the existing narrow identifier grammar is active.
+    only the existing narrow identifier grammar is active. The old period
+    boundary is available for exact historical HTML capture replay.
     """
     def check():
         if cancelled():
@@ -159,6 +161,14 @@ def inline_parts(value, *, cancelled=lambda: False, markdown=True):
             continue
         if len(extra) >= MAX_IDENTIFIER_SPANS:
             raise ValueError('Choose a smaller Markdown paragraph within the identifier allowance.')
+        # A standalone identifier ending a sentence must retain its period
+        # and following spacing. Actual EN/UK Hy-MT3 document responses
+        # dropped the leading period of the next prose fragment, joining
+        # QX-17 directly to the next sentence. Do not extend compound tokens:
+        # the narrow identifier grammar has already admitted this boundary.
+        if (identifier_sentence_period and value[end:end + 1] == '.'
+                and (end + 1 == len(value) or value[end + 1].isspace())):
+            end += 1
         start, end = _expand_whitespace(value, start, end, check)
         extra.append((start, end))
     # Narrow Markdown autolinks: explicit angle-delimited HTTP(S)/mailto

@@ -443,26 +443,34 @@ def test_versioned_qwen_checkpoint_keeps_legacy_receipts_and_new_identifier_boun
 ])
 @pytest.mark.parametrize('gap_length', [200000, 200001])
 @pytest.mark.parametrize('pause_after', [1, 2])
+@pytest.mark.parametrize('legacy_period', [False, True])
 def test_long_exact_whitespace_receipt_survives_reopen_and_export(
-        local, tmp_path, source, target, left, right, gap_length, pause_after):
+        local, tmp_path, source, target, left, right, gap_length, pause_after, legacy_period):
     from carr_library.assistant.translation_state import text_hash
     from carr_library.assistant.translation_structure import section_results
 
     gap = ' ' * (gap_length - 1) + '\t'
     original = left + gap + right
     document = capture_text(original, markdown=False)
+    if legacy_period:
+        # Exact pre-fix selected-text capture: the final period was a
+        # separate literal receipt. Never recapture or renumber a saved job.
+        sections = document['documents'][0]['sections']
+        last = sections[-1]
+        assert last == dict(kind='literal', level=0, text=' QX-17.', origin=None)
+        sections[-1:] = [dict(last, text=' QX-17'), dict(last, text='.')]
     permit = translation_approval(local.profile, original, source, target, 0,
                                   structure=document)
     identity = local.service.submit(local.profile, original, source, target,
                                     approval=permit, structure=document)
     queued = local.service.jobs.load(identity)
-    # Plain capture also protects the exact identifier and adjacent punctuation;
-    # only the two prose chunks may admit provider requests.
-    assert job_parts(queued) == (
-        (left, gap, right.removesuffix(' QX-17.'), ' QX-17', '.'),
-        (True, False, True, False, False))
+    # Both capture policies admit exactly two provider requests.
+    expected_tail = (' QX-17', '.') if legacy_period else (' QX-17.',)
+    expected_parts = (left, gap, right.removesuffix(' QX-17.')) + expected_tail
+    expected_mask = (True, False, True) + (False,) * len(expected_tail)
+    assert job_parts(queued) == (expected_parts, expected_mask)
     assert queued['approval']['max_calls'] == 2
-    assert queued['allocations'] == [0, None, 0, None, None]
+    assert queued['allocations'] == [0, None, 0] + [None] * len(expected_tail)
 
     stopped = Event()
     assert local.service.resume(identity, cancelled=stopped.is_set,
@@ -477,6 +485,10 @@ def test_long_exact_whitespace_receipt_survives_reopen_and_export(
     assert reopened.resume(identity)['status'] == 'complete'
     complete = reopened.jobs.load(identity)
     assert complete['receipts'][:pause_after] == accepted
+    assert complete['approval'] == queued['approval']
+    assert complete['structure'] == document
+    assert job_parts(complete) == (expected_parts, expected_mask)
+    assert tuple(row['text'] for row in complete['receipts'][-len(expected_tail):]) == expected_tail
     assert complete['receipts'][1]['text'] == gap
     assert complete['receipts'][1]['operation_id'] is None
     assert complete['receipts'][1]['request_hash'] is None
