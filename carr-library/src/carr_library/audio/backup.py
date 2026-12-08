@@ -244,6 +244,25 @@ def _validate_recovery(value, project):
     return value
 
 
+def _scan_asset_names(directory, required, *, strict, file_budget, cancelled):
+    """Bound input enumeration before retaining names and preserve Stop on cleanup."""
+    check_cancelled(cancelled)
+    names = set(required)
+    with _close_stage_resource(os.scandir(directory), label='Audio input inventory') as entries:
+        for count, entry in enumerate(entries, 1):
+            check_cancelled(cancelled)
+            if count > file_budget:
+                raise ValueError('Sound inputs exceed the snapshot file budget.')
+            if entry.name.lower().endswith('.wav'):
+                names.add(entry.name)
+            elif strict and entry.name not in required:
+                raise ValueError('An archived asset is not a referenced sound input.')
+        check_cancelled(cancelled)
+        if len(names) > file_budget:
+            raise ValueError('Sound inputs exceed the snapshot file budget.')
+    return names
+
+
 def _input_assets_from_projects(project, recovery, project_dir, *, strict, file_budget, cancelled):
     """Use exactly the admitted saved/recovery payloads for all asset checks."""
     check_cancelled(cancelled)
@@ -296,17 +315,8 @@ def _input_assets_from_projects(project, recovery, project_dir, *, strict, file_
         check_cancelled(cancelled)
         return {'audio/' + name: path for name, path in original_queue.items()}
     _safe(directory, directory=True)
-    names = set(required)
-    for count, path in enumerate(directory.iterdir(), 1):
-        check_cancelled(cancelled)
-        if count > file_budget:
-            raise ValueError('Sound inputs exceed the snapshot file budget.')
-        if path.name.lower().endswith('.wav'):
-            names.add(path.name)
-        elif strict and path.name not in required:
-            raise ValueError('An archived asset is not a referenced sound input.')
-    if len(names) > file_budget:
-        raise ValueError('Sound inputs exceed the snapshot file budget.')
+    names = _scan_asset_names(directory, required, strict=strict,
+                              file_budget=file_budget, cancelled=cancelled)
     from .ffmpeg import wav_info
     files, folded = {}, set()
     for name in sorted(names):
