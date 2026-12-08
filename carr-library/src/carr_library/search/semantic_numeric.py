@@ -40,19 +40,28 @@ def prefer_numeric_evidence(query, hits, *, cutoff, check=lambda: None):
     number = numbers.pop()
     editions = set()
     matching = {}
+    promotion_end = len(hits) - 1
     for index, hit in enumerate(hits):
         check()
         edition = hit['edition_id']
-        editions.add(edition)
+        if edition not in editions:
+            if len(editions) == cutoff:
+                continue
+            editions.add(edition)
+            if len(editions) == cutoff:
+                promotion_end = index
+        # Later windows of an admitted edition can invalidate apparent
+        # uniqueness. Never admit a new edition beyond the original prefix.
         if number in _standalone_numbers(hit['raw_quote']):
             matching.setdefault(edition, index)
-        if len(editions) == cutoff:
-            break
     check()
     if len(matching) != 1:
         return hits
     edition, index = next(iter(matching.items()))
-    if edition == hits[0]['edition_id'] or hits[index]['work_id'] != hits[0]['work_id']:
+    # Moving a later window into first place could displace an edition
+    # from the original prefix. Only an in-prefix hit may be promoted.
+    if (index > promotion_end or edition == hits[0]['edition_id']
+            or hits[index]['work_id'] != hits[0]['work_id']):
         return hits
     reordered = list(hits)
     reordered[0], reordered[index] = reordered[index], reordered[0]
