@@ -568,6 +568,10 @@ def _mail(data, budget):
 
         def set_raw(self, name, value):
             budget.check()
+            # Binary transfer encodings are supported in the body, not in
+            # envelope headers. Enforce this for every nested MIME part.
+            if '\x00' in name or '\x00' in value:
+                raise ValueError('Email structural headers are malformed.')
             self._carr_header_chars += len(name) + len(value)
             self._carr_header_count += 1
             if (self._carr_header_count > _MAX_MAIL_HEADERS
