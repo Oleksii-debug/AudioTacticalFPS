@@ -154,16 +154,26 @@ class _SafeHTML(HTMLParser):
                        'noembed', 'noframes', 'noscript'))
 
     _allowed = frozenset(('i', 'em', 'b', 'strong', 'u', 'sup', 'sub'))
+    _void = frozenset(('area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+                       'link', 'meta', 'param', 'source', 'track', 'wbr'))
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts, self.plain, self.stack = [], [], []
         self.blocked = []
+        self.blocked_counts = {}
 
     def handle_starttag(self, tag, attrs):
-        if tag in self._suppressed:
+        # The HTML hidden attribute suppresses the entire element regardless
+        # of its value. Do not equate aria-hidden (accessibility metadata)
+        # with visual hiding. A void element cannot open a suppression scope.
+        hidden = any(k == 'hidden' for k, _ in attrs)
+        if tag not in self._void and (tag in self._suppressed or hidden or tag in self.blocked_counts):
+            # Track same-tag descendants even when only their ancestor is
+            # hidden; their closing tags must not expose the remaining text.
             self.blocked.append(tag)
-        if self.blocked:
+            self.blocked_counts[tag] = self.blocked_counts.get(tag, 0) + 1
+        if self.blocked or hidden:
             return
         if tag in self._allowed:
             self.parts.append('<' + tag + '>')
@@ -191,6 +201,9 @@ class _SafeHTML(HTMLParser):
             # A stray closing tag must not expose hidden citation content.
             if tag == self.blocked[-1]:
                 self.blocked.pop()
+                self.blocked_counts[tag] -= 1
+                if not self.blocked_counts[tag]:
+                    del self.blocked_counts[tag]
             return
         if self.stack and tag == self.stack[-1][0]:
             _, rendered = self.stack.pop()
