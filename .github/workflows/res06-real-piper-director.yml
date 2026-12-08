@@ -42,6 +42,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
@@ -51,6 +52,10 @@ jobs:
           set -euo pipefail
           mkdir res06-piper-results
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          test "$(git rev-parse HEAD^)" = f136a3cc6d290d2b314476822efd29a1158bc0db
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
+          git rev-parse HEAD^ > res06-piper-results/product-parent.txt
+          test "$(git rev-parse HEAD:carr-library/scripts/qualify_local_director_piper.py)" = 394ac23a7d4af0075fae6e1ff87fa891e2c65593
           test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = e7a5da286fb1e5ba07b8cf6472544b4ddf193db3
           test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 0eb8870fec4163b0a4e50228afb8fe3e1822d427
           git rev-parse HEAD > res06-piper-results/source-commit.txt
@@ -94,7 +99,11 @@ jobs:
             tests/assistant/test_res06_bound_parser_language.py \
             tests/assistant/test_res06_editable_source_authority.py \
             tests/assistant/test_res06_review_voice_binding.py \
-            tests/audio/test_project_backup.py 2>&1 | tee res06-piper-results/source-tests.txt
+            tests/audio/test_project_backup.py \
+            tests/assistant/test_res06_manual_agent_pcm_parity.py \
+            tests/audio/test_voice_profiles.py \
+            tests/audio/test_res12_restore_tree_integrity.py \
+            tests/audio/test_res04_voice_distance_native.py 2>&1 | tee res06-piper-results/source-tests.txt
       - name: Provision exact previously reviewed public Qwen and Piper inputs
         timeout-minutes: 15
         run: |
