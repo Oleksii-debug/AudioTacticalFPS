@@ -381,7 +381,9 @@ class NativeProbeContracts(unittest.TestCase):
         exe = self.root / "nemo-speech.exe"
         row = dict(program=str(exe), rule_active=True, rule_profile="Any",
                    profiles_enabled={"Domain": True, "Private": True, "Public": True},
-                   service_running=True)
+                   service_running=True, filters=dict(local_address=["Any"],
+                       remote_address=["Any"], protocol="Any", local_port=["Any"],
+                       remote_port=["Any"], interface_alias=["Any"], interface_type="Any"))
         self.assertTrue(probe.firewall_claim(row, exe))
         self.assertTrue(probe.firewall_claim(dict(row, profiles_enabled={
             "Public": True, "Domain": True, "Private": True}), exe))
@@ -401,13 +403,28 @@ class NativeProbeContracts(unittest.TestCase):
         legacy = dict(row, profiles_enabled=[True, True, True])
         del legacy["rule_profile"]
         self.assertFalse(probe.firewall_claim(legacy, exe))
+        legacy = dict(row)
+        del legacy["filters"]
+        self.assertFalse(probe.firewall_claim(legacy, exe))
+        for key, value in (
+                ("local_address", ["127.0.0.1"]), ("remote_address", ["LocalSubnet"]),
+                ("protocol", "TCP"), ("local_port", ["123"]), ("remote_port", ["443"]),
+                ("interface_alias", ["Ethernet"]), ("interface_type", "Wireless"),
+                ("remote_address", []), ("local_port", "Any"),
+                ("interface_alias", ["Any", "Ethernet"]), ("remote_port", None),
+                ("protocol", None), ("interface_type", 1)):
+            with self.subTest(key=key, value=value):
+                restricted = dict(row, filters=dict(row["filters"], **{key: value}))
+                self.assertFalse(probe.firewall_claim(restricted, exe))
 
     def test_firewall_observer_requests_rule_scope_and_named_active_profiles(self):
         import json
         exe = self.root / "nemo-speech.exe"
         row = dict(program=str(exe), rule_active=True, rule_profile="Any",
                    profiles_enabled={"Domain": True, "Private": True, "Public": True},
-                   service_running=True)
+                   service_running=True, filters=dict(local_address=["Any"],
+                       remote_address=["Any"], protocol="Any", local_port=["Any"],
+                       remote_port=["Any"], interface_alias=["Any"], interface_type="Any"))
         with mock.patch.dict(probe.os.environ, {"SystemRoot": str(self.root)}), \
                 mock.patch.object(probe, "run_process", return_value=mock.Mock(
                     returncode=0, stdout=json.dumps(row).encode("utf-8"))) as runner:
@@ -418,6 +435,16 @@ class NativeProbeContracts(unittest.TestCase):
             self.assertIn("$enabled[$name]=($profile.Enabled -eq 'True')", command)
             self.assertIn("$enabled.ContainsKey($name)", command)
             self.assertIn("profiles_enabled=$enabled", command)
+            for name in ("Get-NetFirewallAddressFilter", "Get-NetFirewallPortFilter",
+                         "Get-NetFirewallInterfaceFilter", "Get-NetFirewallInterfaceTypeFilter"):
+                self.assertIn(name, command)
+            self.assertIn("$rules.Count -ne 1", command)
+            self.assertIn("$kind.Count -ne 1", command)
+            self.assertIn("ConvertTo-Json -Depth 5", command)
+            row["filters"]["remote_port"] = ["443"]
+            runner.return_value.stdout = json.dumps(row).encode("utf-8")
+            self.assertFalse(probe.observe_firewall("RES07-Native-" + "0" * 32, exe)["enforced"])
+            row["filters"]["remote_port"] = ["Any"]
             self.assertEqual(result["scope"], "ADMITTED_PRIMARY_EXECUTABLE_ONLY")
             row["rule_profile"] = "Private"
             runner.return_value.stdout = json.dumps(row).encode("utf-8")
