@@ -54,12 +54,18 @@ def build(source, destination, expected_sha, expected_commit):
     with zipfile.ZipFile(source) as z:
         names = z.namelist()
         require(len(names) == len(set(names)), 'duplicate archive member')
-        require(z.testzip() is None, 'archive CRC')
         report_names = [n for n in ('result.json', 'piper-result.json') if n in names]
         require(len(report_names) == 1, 'unique run report')
         report = json.loads(z.read(report_names[0]))
         require(report['status'] == 'PASS' and report['source_commit'] == expected_commit,
                 'source/run identity')
+        # Private clone reports may have the same valid delivery geometry.
+        # Reject them before reading any delivery member or creating an output.
+        require(report.get('engine_route') == 'public_piper'
+                and report.get('private_artifacts') is False
+                and report.get('voice_cloning') == 'NOT_RUN'
+                and 'private_manifest_sha256' not in report, 'public Piper provenance')
+        require(z.testzip() is None, 'archive CRC')
         def read(name):
             require(name in report['delivery_sha256'], 'unlisted delivery file')
             data = z.read('delivery/' + name)
