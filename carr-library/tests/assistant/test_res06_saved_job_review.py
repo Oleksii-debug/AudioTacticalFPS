@@ -36,6 +36,7 @@ def handler():
     code = compile(ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[])), '<jobs>', 'exec')
     e = dict(job_id='old', plan='old', approved_inputs='old', studio_results=('old',),
              busy=False, alive=True, current=True, dialog=object(), json=json,
+             _=lambda message: message, model_goal='old model proposal',
              frame=SimpleNamespace(library=SimpleNamespace(root='root')),
              buttons={key: Control() for key in ('run', 'schedule', 'studio')},
              review=Control(), instruction=Control(), events=[], reports=[])
@@ -141,9 +142,12 @@ def test_valid_reopen_and_cancelled_selection_remain_available():
     e = handler()
     e['jobs']()
     assert e['job_id'] == 'saved' and e['buttons']['run'].enabled and e['buttons']['studio'].enabled
+    assert e['model_goal'] is None
+    e['model_goal'] = 'another draft'
     e['answer'] = 0
     e['jobs']()
     assert e['job_id'] == 'saved' and e['buttons']['studio'].enabled
+    assert e['model_goal'] == 'another draft'
 
 
 def test_restored_job_is_only_an_unapproved_draft():
@@ -152,6 +156,7 @@ def test_restored_job_is_only_an_unapproved_draft():
     e['jobs']()
     no_authority(e)
     assert e['instruction'].value == '{}'
+    assert e['model_goal'] is None
 
 
 def test_scheduled_run_started_in_modal_keeps_active_authority():
@@ -160,3 +165,4 @@ def test_scheduled_run_started_in_modal_keeps_active_authority():
     e['jobs']()
     assert e['events'] == ['list', 'destroy']
     assert e['job_id'] == 'old' and e['studio_results'] == ('old',)
+    assert e['model_goal'] == 'old model proposal'
