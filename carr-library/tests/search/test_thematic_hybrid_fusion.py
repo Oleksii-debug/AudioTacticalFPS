@@ -293,3 +293,82 @@ def test_real_distinct_question_concept_survives(query, positive, decoy):
     assert [h['raw_quote'] for h in hits] == [positive]
     assert hits[0]['question_fallback'] is True
     assert hits[0]['page_sha256'] == docs[0].page_sha256
+
+
+# Direct native FTS5 regressions for compound logical and numeric concepts.
+def _compound_passage(raw, i=0):
+    from hashlib import sha256
+    from carr_library.search.thematic import Passage
+    return Passage('w', f'w{i}', f'e{i}', f'r{i}', f'p{i}', 1, 0, len(raw),
+                   raw, sha256(raw.encode()).hexdigest())
+
+
+@pytest.mark.parametrize('query, decoy', [
+    ('Which no-longer operating railway bridge?', 'operating railway bridge'),
+    ('What non-smoking railway station?', 'smoking railway station'),
+    ('What railway bridge with no-access?', 'railway bridge'),
+    ('What railway bridge with no-entry?', 'railway bridge'),
+    ('What railway bridge without-access?', 'railway bridge'),
+    ('What railway bridge isn’t-open?', 'railway bridge open'),
+    ("What railway bridge isn't-open?", 'railway bridge open'),
+    ('What railway bridge and-or station?', 'railway bridge'),
+    ('What railway bridge NOT-open?', 'railway bridge open'),
+    ('Де не-діючий залізничний міст?', 'діючий залізничний міст'),
+    ('Де міст без-доступу до залізниці?', 'міст до залізниці'),
+    ('Де міст або-вокзал біля річки?', 'міст біля річки'),
+    ('Kde je nie-prístupný železničný most?', 'prístupný železničný most'),
+    ('Kde je most bez-prístupu k železnici?', 'most k železnici'),
+    ('Kde je most alebo-stanica pri rieke?', 'most pri rieke'),
+])
+def test_compound_logical_marker_keeps_strict(query, decoy):
+    from carr_library.search.thematic import search, _groups, _quote
+    from carr_library.search.question_terms import question_match
+    docs = [_compound_passage(decoy)]
+    assert search('w', docs, query) == []
+    assert search('w', docs, query, question_fallback=True) == []
+    assert question_match(query, _groups, _quote) is None
+
+
+@pytest.mark.parametrize('query, positive, decoy', [
+    ('What happened at bridge A1907 archive?', 'bridge A1907', 'bridge A1908 archive'),
+    ('What railway bridge 1907-a opened?', 'bridge 1907-a', 'railway bridge 1907-b opened'),
+    ('What railway bridge ISO-9001 archive?', 'bridge ISO-9001', 'railway bridge ISO-9002 archive'),
+    ('Де міст A1907 біля архіву?', 'міст A1907', 'міст A1908 біля архіву'),
+    ('Kde je most A1907 pri archíve?', 'most A1907', 'most A1908 pri archíve'),
+    ('What railway bridge B52 archive?', 'B52 bridge', 'B53 railway bridge archive'),
+])
+def test_numeric_identifier_is_required(query, positive, decoy):
+    from carr_library.search.thematic import search
+    docs = [_compound_passage(positive), _compound_passage(decoy, 1)]
+    assert search('w', docs, query) == []
+    hit, = search('w', docs, query, question_fallback=True)
+    assert hit['raw_quote'] == positive
+    assert hit['page_sha256'] == docs[0].page_sha256
+    assert hit['edition_id'] == docs[0].edition_id
+    assert hit['question_fallback'] is True
+
+
+@pytest.mark.parametrize('query,decoy', [
+    ('What railway bridge A1907 B1908 archive?', 'railway bridge A1907 archive'),
+    ('What railway bridge 1907 A1908 archive?', 'railway bridge 1907 archive'),
+    ('What railway bridge ISO-9001 ISO-9002 archive?', 'railway bridge ISO-9001 archive'),
+])
+def test_multiple_numeric_identifiers_keep_strict(query, decoy):
+    from carr_library.search.thematic import search, _groups, _quote
+    from carr_library.search.question_terms import question_match
+    assert search('w', [_compound_passage(decoy)], query, question_fallback=True) == []
+    assert question_match(query, _groups, _quote) is None
+
+
+@pytest.mark.parametrize('query,positive,decoy', [
+    ('Where is north-west railway archive?', 'north-west railway', 'unrelated'),
+    ("What O'Neill railway archive?", "O'Neill railway", 'unrelated'),
+    ('Kde je Anna-Mária most?', 'Anna-Mária most', 'Anna-Mária'),
+    ('What railway bridge 1907 archive?', 'bridge 1907', 'bridge 1908 archive'),
+])
+def test_positive_controls_keep_partial_discovery(query, positive, decoy):
+    from carr_library.search.thematic import search
+    docs = [_compound_passage(positive), _compound_passage(decoy, 1)]
+    hit, = search('w', docs, query, question_fallback=True)
+    assert hit['raw_quote'] == positive
+    assert hit['page_sha256'] == docs[0].page_sha256
