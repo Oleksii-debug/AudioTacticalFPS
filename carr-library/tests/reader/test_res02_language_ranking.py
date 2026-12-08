@@ -193,3 +193,87 @@ def test_mixed_prefix_merges_same_script_clauses_and_rechecks_later_group(monkey
     remainder = source[end:].lstrip()
     end, code = routing.mixed_language_prefix(remainder)
     assert code == 'en' and remainder[:end] == EN_CLAUSE + ';'
+
+
+# U+02BC is categorized as a letter, unlike the two other commonly used
+# apostrophes. The classifier must still see the exact original spelling.
+@pytest.mark.parametrize('apostrophe', ["'", '\u2019', '\u02bc'])
+@pytest.mark.parametrize('separator', ['; ', ': ', ' — ', ' – '])
+@pytest.mark.parametrize('reverse', [False, True])
+def test_mixed_clause_apostrophe_preserves_exact_source(monkeypatch, apostrophe, separator, reverse):
+    uk = "Мар'яна пам'ятає п'ять українських слів".replace("'", apostrophe)
+    en = "The reader's English voice reads O'Connor aloud".replace("'", apostrophe)
+    first, second = (en, uk) if reverse else (uk, en)
+    first_code, second_code = ('en', 'uk') if reverse else ('uk', 'en')
+    prefix = (first + separator).rstrip()
+    suffix = second + '.'
+    source = first + separator + suffix
+    expected_calls = [prefix, suffix]
+    calls = []
+
+    def rank(text):
+        calls.append(text)
+        assert text in expected_calls
+        code = first_code if text == prefix else second_code
+        return [(code, -10.), ('de', -30.)]
+
+    monkeypatch.setattr(routing, '_ranker', lambda: rank)
+    assert routing.mixed_language_prefix(source) == (len(prefix), first_code)
+    assert source[:len(prefix)] == prefix
+    assert source[len(prefix):].lstrip() == suffix
+    assert calls == expected_calls
+    # Do not let a confident mixed prefix silently use a different voice.
+    assert routing.resolve_detected_language(first_code, second_code, {first_code: object()}) == first_code
+    with pytest.raises(ValueError, match='No automatic reading voice'):
+        routing.resolve_detected_language(first_code, second_code, {})
+
+
+@pytest.mark.parametrize('second_ranking', [
+    [('en', -10.), ('de', -19.99)],
+    [('de', -10.), ('en', -30.)],
+])
+def test_modifier_apostrophe_does_not_replace_classifier_confidence(monkeypatch, second_ranking):
+    uk = 'Марʼяна памʼятає пʼять українських слів'
+    en = EN_CLAUSE
+    calls = []
+
+    def rank(text):
+        calls.append(text)
+        return [('uk', -10.), ('ru', -30.)] if text == uk + ';' else second_ranking
+
+    monkeypatch.setattr(routing, '_ranker', lambda: rank)
+    assert routing.mixed_language_prefix(uk + '; ' + en) is None
+    assert calls == [uk + ';', en]
+
+
+@pytest.mark.parametrize('clause', [
+    'а' * 10 + 'ʼ' + 'а' * 9,  # 19 letters, not 20
+    'ʼ' * 20,                 # punctuation alone is not a script
+    UK_CLAUSE + 'ʼLatin',     # genuinely mixed script
+    UK_CLAUSE + 'ʻ',          # U+02BB is not the selected apostrophe
+    UK_CLAUSE + 'ʰ',          # other modifier letters are not ignored
+])
+def test_modifier_apostrophe_does_not_expand_unsupported_shapes(monkeypatch, clause):
+    monkeypatch.setattr(routing, '_ranker', lambda: pytest.fail('unexpected classifier'))
+    assert routing.mixed_language_prefix(clause + '; ' + EN_CLAUSE) is None
+
+
+def test_modifier_apostrophe_keeps_group_merge_and_resume_offsets(monkeypatch):
+    uk = 'Марʼяна памʼятає пʼять українських слів'
+    en = 'The readerʼs English voice reads the whole paragraph'
+    source = uk + '; ' + UK_CLAUSE + ' — ' + en + '; ' + uk
+    first = uk + '; ' + UK_CLAUSE + ' —'
+    calls = []
+    def rank(text):
+        calls.append(text)
+        if text in (first, uk):
+            return [('uk', -10.), ('ru', -30.)]
+        assert text == en + ';'
+        return [('en', -10.), ('de', -30.)]
+    monkeypatch.setattr(routing, '_ranker', lambda: rank)
+    end, code = routing.mixed_language_prefix(source)
+    assert code == 'uk' and source[:end] == first
+    remainder = source[end:].lstrip()
+    end, code = routing.mixed_language_prefix(remainder)
+    assert code == 'en' and remainder[:end] == en + ';'
+    assert calls == [first, en + ';', uk, en + ';', uk]
