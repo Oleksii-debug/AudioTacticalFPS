@@ -262,3 +262,22 @@ def test_equal_paragraph_count_does_not_hide_a_missing_source_slot(language):
     assert item['paragraph_count_matches_source'] is True
     assert item['nonempty_derivative_paragraphs'] == 1
     assert item['semantic_review'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('language', ('en', 'uk'))
+@pytest.mark.parametrize('case_id,token', [('Q023', 'QX-17'), ('Q024', 'A_B-09')])
+@pytest.mark.parametrize('frame', (
+    '{}.txt', '/folder/{}', '{}0', 'X{}', '{}\u200d', '{}\u0301',
+    '{}:suffix', '{}\\file', '{}.other', '{}@example.invalid', '{}+suffix',
+    'lowercase',
+))
+def test_exact_identifier_rejects_extra_corrupted_copy(language, case_id, token, frame):
+    rows = sections(language)
+    paragraph = first_paragraph(rows, case_id)
+    extra = token.lower() if frame == 'lowercase' else frame.format(token)
+    paragraph['translated'] += ' ' + extra
+    report = quality.collect_review(rows, language)
+    item = next(row for row in report['cases'] if row['id'] == case_id)
+    assert item['output_present']
+    assert item['exact_tokens'] == {token: False}
+    assert item['semantic_review'] == report['linguistic_quality'] == 'NOT_RUN'
