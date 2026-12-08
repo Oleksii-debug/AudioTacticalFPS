@@ -31,6 +31,11 @@ def _endpoint(value):
         raise TrustError('Invalid configured HTTPS repository.')
     try:
         parsed = urlsplit(value)
+        # urlsplit is not an authority validator: empty ports and bracketed
+        # IPvFuture spellings can parse as ordinary DNS names. Require the
+        # supported DNS/IPv4 authority spelling before using parsed fields.
+        if not re.fullmatch(r'[A-Za-z0-9.-]+(?::[0-9]+)?', parsed.netloc):
+            raise ValueError()
         host = parsed.hostname
         port = 443 if parsed.port is None else parsed.port
         if (parsed.scheme != 'https' or not host or parsed.username is not None

@@ -303,6 +303,44 @@ def test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authorit
             HttpsRepositoryClient(tmp_path / 'cache', repository.policy(), endpoint=bad)
 
 
+
+@pytest.mark.parametrize('bad', [
+    'https://name.invalid:/',
+    'https://name.invalid:/updates/',
+    'https://[v1.example]/',
+    'https://[v1.example]:443/updates/',
+    'https://[v1.example]ignored/',
+    'https://[v1.example]ignored:443/',
+    'https://[::1]/',
+    'https://name.invalid:0/',
+    'https://name.invalid:65536/',
+    'https://name.invalid:abc/',
+])
+def test_raw_update_authority_rejected_before_client_setup(tmp_path, bad):
+    from carr_library.security.update_http_worker import _endpoint
+
+    repository = Repository(tmp_path / 'repo')
+    with pytest.raises(TrustError, match=r'^Invalid configured HTTPS repository\.$'):
+        _endpoint(bad)
+    with pytest.raises(TrustError, match=r'^Invalid configured HTTPS repository\.$'):
+        HttpsRepositoryClient(tmp_path / 'cache', repository.policy(), endpoint=bad)
+    assert not (tmp_path / 'cache').exists()
+
+
+@pytest.mark.parametrize('url,expected', [
+    ('https://name.invalid/', ('name.invalid', 443, '/')),
+    ('https://NAME.invalid:443/updates/', ('name.invalid', 443, '/updates/')),
+    ('https://127.0.0.1:8443/updates/', ('127.0.0.1', 8443, '/updates/')),
+    ('https://localhost:65535/', ('localhost', 65535, '/')),
+    ('https://xn--e1afmkfd.invalid/', ('xn--e1afmkfd.invalid', 443, '/')),
+    ('https://name.invalid:0443/', ('name.invalid', 443, '/')),
+])
+def test_raw_update_authority_preserves_supported_endpoint(url, expected):
+    from carr_library.security.update_http_worker import _endpoint
+
+    assert _endpoint(url) == expected
+
+
 def test_returning_cancellation_observer_cannot_modify_the_final_verified_candidate(tmp_path, monkeypatch):
     """Reuse the current final-publication integrity admission for HTTPS."""
     from carr_library.security import updates
