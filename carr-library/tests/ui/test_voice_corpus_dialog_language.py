@@ -389,3 +389,73 @@ def test_late_error_presentation_does_not_access_a_destroyed_dialog(state):
     ui._report_error(view, error, translate)
     view._message.assert_not_called()
     assert str(error) == 'exact worker diagnostic'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('mode', ['immediate-failure', 'recording-hold', 'closed-host',
+                                  'stopped', 'superseded', 'closed-dialog'])
+def test_corpus_playback_status_owns_current_request(monkeypatch, tmp_path, language, mode):
+    review, row, original = real_review(tmp_path)
+    Path(row['audio_path']).write_bytes(b'synthetic; explicit player double')
+    playback = Mock()
+    monkeypatch.setattr(player, 'WavePlayer', Mock(return_value=playback))
+    view = studio(language)
+    calls, requests = [], []
+    raw_error = RuntimeError('exact diagnostic {literal} & Україна')
+    failure = ('Не вдалося відтворити зразок. ' if language == 'uk'
+               else 'Could not play the candidate. ') + str(raw_error)
+    requested = ('Запитано відтворення зразка 1.' if language == 'uk'
+                 else 'Playback requested for candidate 1.')
+    unavailable = ('Відтворення не розпочато, оскільки механізм прогресу більше не активний.'
+                   if language == 'uk' else
+                   'Playback was not started because the progress host is no longer active.')
+
+    def media_action(action, **kwargs):
+        calls.append(kwargs)
+        if mode in ('immediate-failure', 'recording-hold'):
+            kwargs['failed'](raw_error)
+        if mode in ('recording-hold', 'closed-host'):
+            return None
+        request = Mock()
+        requests.append(request)
+        return request
+
+    unregister = Mock()
+    view.operation_progress = SimpleNamespace(register_player=Mock(return_value=unregister),
+                                              media_action=media_action)
+    def interact(wx):
+        status = wx.texts[-1]
+        wx.buttons[3].click()
+        if mode in ('immediate-failure', 'recording-hold'):
+            assert status.value == failure and status.focused
+        elif mode == 'closed-host':
+            assert status.value == unavailable and status.focused
+            assert not calls[0]['alive']()
+        else:
+            assert status.value == requested and not status.focused
+            assert calls[0]['alive']()
+            if mode == 'stopped':
+                wx.buttons[4].click()
+                assert not calls[0]['alive']()
+                calls[0]['failed'](raw_error)
+                assert status.value == requested and not status.focused
+            elif mode == 'superseded':
+                wx.buttons[3].click()
+                assert not calls[0]['alive']() and calls[1]['alive']()
+                calls[0]['failed'](raw_error)
+                assert status.value == requested and not status.focused
+                calls[1]['failed'](raw_error)
+                assert status.value == failure and status.focused
+        wx.buttons[-1].click()
+
+    wx = review_wx(monkeypatch, interact)
+    ui.show_voice_corpus_review(view, review)
+    assert all(not call['alive']() for call in calls)
+    final_status = wx.texts[-1].value
+    for call in calls:
+        call['failed'](raw_error)
+    assert wx.texts[-1].value == final_status
+    assert all(request.close.call_count == 1 for request in requests)
+    playback.close.assert_called_once()
+    unregister.assert_called_once()
+    assert review.source.read_bytes() == original and wx.dialog.destroyed
