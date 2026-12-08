@@ -1,0 +1,214 @@
+name: RES-13 actual bilingual corpus NVDA state e01df5d
+
+on:
+  push:
+    branches: ['verification/res13-corpus-state-nvda-b76718f']
+    paths: ['.github/workflows/res13-corpus-state-nvda-b76718f.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res13-corpus-state-nvda-b76718f-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-nvda-source:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE: e01df5d5a4743596bc669c0c357d0c2b27e7d453
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e01df5d5a4743596bc669c0c357d0c2b27e7d453
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Identify exact source and absent owned directories
+        id: identity
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force nvda-source-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout.' }
+          $sha | Set-Content nvda-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | Set-Content nvda-source-results/source-tree.txt
+          $productTree = (git rev-parse HEAD:carr-library/src).Trim()
+          $originalTree = (git rev-parse "b76718f2cc02e9d3a2f9d84ecb576d7903d895b4:carr-library/src").Trim()
+          if ($LASTEXITCODE -ne 0 -or $productTree -cne $originalTree) { throw 'Source tree differs from receiver.' }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $suffix = $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT
+          $work = Join-Path $env:RUNNER_TEMP ('res02-nvda-source-' + $suffix)
+          $venv = Join-Path $env:RUNNER_TEMP ('res02-source-python-' + $suffix)
+          if ((Test-Path -LiteralPath $work) -or (Test-Path -LiteralPath $venv)) {
+            throw 'Both owned runtime directories must be absent.'
+          }
+          "NVDA_SOURCE_WORK=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "NVDA_SOURCE_VENV=$venv" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare pinned third party dependencies without building or installing the application
+        id: dependencies
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 -m venv $env:NVDA_SOURCE_VENV
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $env:NVDA_SOURCE_VENV 'Scripts/python.exe'
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Exact declared PDF-fixture dependency; Pillow is in the runtime lock.
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check | Tee-Object nvda-source-results/pip-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import importlib.metadata as metadata
+          import json
+          from pathlib import Path
+          import platform
+          import sys
+          root = Path(".").resolve(strict=True)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          # -I ignores PYTHONUTF8; the command-line mode must survive isolation.
+          assert sys.flags.utf8_mode == 1 and sys.stdout.encoding.lower().replace('-', '') == 'utf8'
+          assert metadata.version('reportlab') == '4.4.9'
+          assert metadata.version('charset-normalizer') == '3.5.3'
+          from reportlab.pdfgen.canvas import Canvas
+          assert not list(metadata.distributions(name="universal-research-library"))
+          sys.path[:0] = [str(root / "src"), str(root)]
+          import carr_library
+          import bootstrap
+          import wx
+          assert Path(carr_library.__file__).resolve() == root / "src/carr_library/__init__.py"
+          assert Path(bootstrap.__file__).resolve() == root / "bootstrap/__init__.py"
+          print(json.dumps(dict(python=sys.version, windows=platform.platform(), wx=wx.version(),
+                                application_build="NOT_RUN", application_installed=False,
+                                source=str(root), manual_nvda="NOT_RUN")))
+          '@ | & $python -I -B -X utf8 - | Tee-Object nvda-source-results/source-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip list --format=json | Set-Content nvda-source-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "NVDA_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Exact source and native provider regressions
+        id: contracts
+        timeout-minutes: 8
+        run: |
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_voice_corpus_dialog_language.py tests/audio/test_voiceworkshop_review.py tests/audio/test_voiceworkshop_export_contract.py tests/audio/test_voiceworkshop_duplicate_labels.py tests/ui/test_res13_studio_action_locale.py tests/ui/test_studio_control_language.py tests/ui/test_native_nvda_voice_corpus_observer.py tests/ui/test_operation_progress.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/ui/probe_native_voice_corpus.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Qualify the actual installed signed WDK tool and held copy
+        id: native_contracts
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          pwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory nvda-source-results 2>&1 | Tee-Object nvda-source-results/devcon-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare owned signed audio and official portable NVDA
+        id: prepare
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' && steps.native_contracts.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -PythonExecutable $env:NVDA_SOURCE_PYTHON -SourceCommit $env:EXPECTED_SOURCE 2>&1 | Tee-Object nvda-source-results/preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual owned NVDA corpus status speech in both locales
+        id: corpus
+        if: ${{ always() && steps.prepare.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $outcomes = @()
+          foreach ($language in @('en','uk')) {
+            $code = 1
+            $exception = $null
+            $log = "nvda-source-results/corpus-$language-console.txt"
+            try {
+              & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_nvda_voice_corpus_smoke.py --receipt nvda-source-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --language $language --output "nvda-source-results/corpus-$language" 2>&1 | Tee-Object $log
+              $code = $LASTEXITCODE
+            } catch {
+              $exception = $_.Exception.ToString()
+              $exception | Tee-Object -FilePath $log -Append
+            }
+            $outcomes += [ordered]@{language=$language; exit_code=$code; exception=$exception}
+          }
+          $outcomes | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 nvda-source-results/corpus-outcomes.json
+          if ($outcomes.Count -ne 2 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) { throw 'At least one actual corpus locale failed; both outcomes retained.' }
+
+      - name: Remove only the temporary audio endpoint owned by this runner attempt
+        id: cleanup
+        if: ${{ always() && steps.identity.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $code = 1
+          try {
+            pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -CleanupAudio 2>&1 | Tee-Object nvda-source-results/cleanup.txt
+            $code = $LASTEXITCODE
+          } finally {
+            foreach ($leaf in @('audio-install.log', 'audio-install.log.stderr', 'audio-remove.log', 'audio-remove.log.stderr')) {
+              $path = Join-Path $env:NVDA_SOURCE_WORK $leaf
+              if (Test-Path -LiteralPath $path -PathType Leaf) {
+                Copy-Item -LiteralPath $path -Destination (Join-Path 'nvda-source-results' $leaf)
+              }
+            }
+          }
+          if ($code -ne 0) { exit $code }
+      - name: Require exact outcome and owned cleanup
+        if: always()
+        env:
+          IDENTITY: ${{ steps.identity.outcome }}
+          DEPS: ${{ steps.dependencies.outcome }}
+          CONTRACTS: ${{ steps.contracts.outcome }}
+          NATIVE: ${{ steps.native_contracts.outcome }}
+          PREPARE: ${{ steps.prepare.outcome }}
+          CORPUS: ${{ steps.corpus.outcome }}
+          CLEANUP: ${{ steps.cleanup.outcome }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force nvda-source-results | Out-Null
+          [ordered]@{source_commit=$env:EXPECTED_SOURCE; identity=$env:IDENTITY; dependencies=$env:DEPS; contracts=$env:CONTRACTS; native=$env:NATIVE; prepare=$env:PREPARE; corpus=$env:CORPUS; cleanup=$env:CLEANUP; physical_keyboard='NOT_RUN'; manual_listening='NOT_RUN'; tactile_braille='NOT_RUN'; installed_application='NOT_RUN'} | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 nvda-source-results/outcomes.json
+          foreach ($status in @($env:IDENTITY,$env:DEPS,$env:CONTRACTS,$env:NATIVE,$env:PREPARE,$env:CORPUS,$env:CLEANUP)) {
+            if ($status -cne 'success') { throw 'Required corpus source/actual NVDA/cleanup gate did not pass.' }
+          }
+          $audio = Get-Content -LiteralPath nvda-source-results/nvda-audio.json -Raw | ConvertFrom-Json
+          if ($audio.status -cne 'PASS' -or $audio.cleanup -cne 'PASS') { throw 'Owned audio preparation/cleanup not verified.' }
+          foreach ($language in @('en','uk')) {
+            $report = Get-Content -LiteralPath "nvda-source-results/corpus-$language/result.json" -Raw | ConvertFrom-Json
+            if ($report.status -cne 'PASS' -or $report.source_commit -cne $env:EXPECTED_SOURCE -or $report.language -cne $language -or $report.speech_checks.Count -ne 5) { throw "Incorrect actual NVDA report for $language" }
+          }
+          git diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml ../.github/scripts/windows_nvda_audio_sessions.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Retain exact source synthetic speech and render evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-corpus-state-nvda-b76718f-${{ github.run_attempt }}
+          path: carr-library/nvda-source-results/
+          if-no-files-found: error
+          retention-days: 7
