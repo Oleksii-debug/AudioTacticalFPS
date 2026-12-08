@@ -1,6 +1,8 @@
 """Research Search Center captions; no translation of source material or IDs."""
 
 _UK = {
+    'No thematic excerpts matched the search concepts. Try fewer keywords or semantic search; a keyword match does not establish an answer.':
+        'Не знайдено тематичних уривків за поняттями запиту. Спробуйте менше ключових слів або семантичний пошук; збіг слів не підтверджує відповідь.',
     'Thematic search requires all search concepts in one source span. Try fewer keywords, or semantic search for a full question.':
         'Тематичний пошук вимагає всіх пошукових понять в одному фрагменті джерела. Спробуйте менше ключових слів або семантичний пошук для повного запитання.',
     'No semantic excerpts were returned on this search page. This does not prove that the answer is absent. Try another wording or exact keywords.':
