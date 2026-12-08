@@ -194,3 +194,69 @@ def test_espeak_complete_inventory_preserves_generated_stress_and_other_text():
     assert worker.prepare_ukrainian_stress(text, config, lambda *_: [list('zˈamok')]) == (
         'Café, [[zˈamok]] [[zamˈok]]. [[raw]]')
     assert worker.prepare_ukrainian_stress('Unmarked', config, lambda *_: pytest.fail('Unmarked')) == 'Unmarked'
+
+
+def inventory():
+    return {'phoneme_type': 'espeak', 'num_symbols': 32,
+            'phoneme_id_map': dict(zip('_^$zamokˈ', ([i] for i in range(9))))}
+
+
+@pytest.mark.parametrize('bad_ids', [[32], [1000000], [8, 32], [0], [1], [2], [8, 0]])
+def test_generated_stress_ids_must_not_alias_controls_or_exceed_model(bad_ids):
+    config = inventory()
+    config['phoneme_id_map']['ˈ'] = bad_ids
+    with pytest.raises(ValueError, match='cannot represent'):
+        worker.prepare_ukrainian_stress('за́мок', config, lambda *_: [list('zamok')])
+
+
+@pytest.mark.parametrize('bad_size', [None, False, 0, -1, 2.5, '32'])
+def test_invalid_declared_symbol_count_fails_before_phonemization(bad_size):
+    config = inventory()
+    config['num_symbols'] = bad_size
+    with pytest.raises(ValueError, match='symbol count'):
+        worker.prepare_ukrainian_stress('за́мок', config, lambda *_: pytest.fail('invalid size reached phonemizer'))
+
+
+@pytest.mark.parametrize('phone', ['z', 'a', 'm', 'o', 'k'])
+def test_every_generated_phone_must_fit_declared_model(phone):
+    config = inventory()
+    config['phoneme_id_map'][phone] = [32]
+    with pytest.raises(ValueError, match='cannot represent'):
+        worker.prepare_ukrainian_stress('замо́к', config, lambda *_: [list('zamok')])
+
+
+@pytest.mark.parametrize('ids', [[31], [8, 31]])
+def test_valid_highest_id_and_multiple_ids(ids):
+    config = inventory()
+    config['phoneme_id_map']['ˈ'] = ids
+    assert worker.prepare_ukrainian_stress('за́мок замо́к. [[raw]]', config,
+        lambda *_: [list('zamok')]) == '[[zˈamok]] [[zamˈok]]. [[raw]]'
+
+
+def test_existing_map_only_helper_stays_compatible():
+    config = inventory()
+    del config['num_symbols']
+    assert worker.prepare_ukrainian_stress('за́мок', config, lambda *_: [list('zamok')]) == '[[zˈamok]]'
+
+
+@pytest.mark.parametrize('bad_control', [[], None, [True], [-1], [32], ['1']])
+def test_invalid_control_ids_fail_before_phonemization(bad_control):
+    config = inventory()
+    config['phoneme_id_map']['^'] = bad_control
+    with pytest.raises(ValueError, match='sequence control IDs'):
+        worker.prepare_ukrainian_stress('за́мок', config, lambda *_: pytest.fail('invalid control reached phonemizer'))
+
+
+def test_nonstandard_declared_control_id_is_reserved():
+    config = inventory()
+    config['phoneme_id_map']['$'] = [29]
+    config['phoneme_id_map']['ˈ'] = [29]
+    with pytest.raises(ValueError, match='cannot represent'):
+        worker.prepare_ukrainian_stress('замо́к', config, lambda *_: [list('zamok')])
+
+
+def test_unmarked_text_is_not_changed_by_stress_specific_validation():
+    config = inventory()
+    config['num_symbols'] = 0
+    assert worker.prepare_ukrainian_stress('Україна, 42. [[raw]]', config,
+        lambda *_: pytest.fail('unmarked text reached phonemizer')) == 'Україна, 42. [[raw]]'
