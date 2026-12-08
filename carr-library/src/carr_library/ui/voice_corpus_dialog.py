@@ -448,8 +448,9 @@ def show_voice_corpus_review(studio, review):
         source = review.audio_path(index)
         if player is None:
             player = WavePlayer()
-            if observer is not None:
-                unregister = observer.register_player(player)
+        # A failed registration is not permission to start untracked playback.
+        if observer is not None and unregister is None:
+            unregister = observer.register_player(player)
         if observer is None:
             player.play(source)
         else:
