@@ -108,6 +108,46 @@ class NativeProbeContracts(unittest.TestCase):
         with self.assertRaises(ValueError):
             probe.extract_runtime(linked, self.root / "linked")
 
+    def test_relative_path_rejects_extended_windows_device_aliases(self):
+        for name in ("CONIN$", "CONOUT$.txt", "a/COM¹", "a/lpt².dll",
+                     "COM³.log", "NUL .txt", "LPT1 .dll", "aux .txt"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                probe._relative(name)
+
+    def test_zip_rejects_ambiguous_path_prefixes_before_extraction(self):
+        cases = [
+            ("A/x.dll", "a/y.dll"), ("release/B/x", "release/b/y"),
+            ("A/", "a/x"), ("A/x", "a/"), ("a", "a/x"),
+            ("a/x", "a"), ("a/b", "a/b/"), ("a/b/", "a/b"),
+        ]
+        for number, names in enumerate(cases):
+            archive = self.root / ("prefix" + str(number) + ".zip")
+            destination = self.root / ("prefix-extract" + str(number))
+            with zipfile.ZipFile(archive, "w") as target:
+                for name in names:
+                    target.writestr(name, b"" if name.endswith("/") else b"x")
+            with self.subTest(names=names):
+                with self.assertRaises(ValueError):
+                    probe.extract_runtime(archive, destination)
+                self.assertFalse(destination.exists())
+
+    def test_zip_accepts_consistent_implicit_and_explicit_directories(self):
+        cases = [
+            ("a/x", "a/y"), ("a/", "a/x"), ("a/x", "a/"),
+            ("a/b/x", "a/b/", "a/"), ("a/b/x", "a/c/y"),
+        ]
+        for number, names in enumerate(cases):
+            archive = self.root / ("valid-prefix" + str(number) + ".zip")
+            destination = self.root / ("valid-extract" + str(number))
+            with zipfile.ZipFile(archive, "w") as target:
+                for name in names:
+                    target.writestr(name, b"" if name.endswith("/") else b"x")
+            with self.subTest(names=names):
+                probe.extract_runtime(archive, destination)
+                for name in names:
+                    if not name.endswith("/"):
+                        self.assertEqual((destination / name).read_bytes(), b"x")
+
     def test_zip_preserves_plain_native_layout(self):
         archive = self.root / "good.zip"
         with zipfile.ZipFile(archive, "w") as target:
