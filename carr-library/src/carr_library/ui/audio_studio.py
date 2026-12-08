@@ -1388,6 +1388,9 @@ class AudioStudioDialog:
                                   _studio_text(self, 'Unsaved Audio Studio changes'),
                                   wx.YES_NO | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_QUESTION)
         try:
+            prompt.SetYesNoCancelLabels(_studio_text(self, 'Save changes'),
+                                        _studio_text(self, 'Discard changes'),
+                                        _studio_text(self, 'Cancel'))
             choice = prompt.ShowModal()
         finally:
             prompt.Destroy()
