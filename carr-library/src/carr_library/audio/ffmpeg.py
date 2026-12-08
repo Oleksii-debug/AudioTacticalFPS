@@ -5,7 +5,6 @@ concatenation only writes a standard RIFF/RF64 container; DSP stays in FFmpeg.
 """
 from __future__ import annotations
 
-from array import array
 from contextlib import ExitStack
 from dataclasses import dataclass
 import math
@@ -13,7 +12,6 @@ import os
 from pathlib import Path
 import struct
 import subprocess
-import sys
 import tempfile
 import time
 
@@ -23,6 +21,7 @@ from .loudness_measurement import parse_loudnorm_input
 from .models import Effect, EFFECT_CONTROLS, FORMATS, SAMPLE_RATES, number
 from .mp3_gapless import correct_ffmpeg_mp3_delay
 from .paths import filename_component
+from .pcm_peak import pcm16_peak
 from .capture_process import native_audio_environment, start_owned_process, stop_owned_process
 
 
@@ -723,11 +722,7 @@ def measure_peak(path, *, cancelled=lambda: False, expected_identity=None):
             block = source.read(min(1024 * 1024, remaining))
             if not block:
                 raise ValueError('Truncated audio while measuring peak.')
-            values = array('h')
-            values.frombytes(block)
-            if sys.byteorder != 'little':
-                values.byteswap()
-            peak = max(peak, abs(min(values)), abs(max(values)))
+            peak = max(peak, pcm16_peak(block))
             remaining -= len(block)
     check_cancelled(cancelled)
     return {'peak': peak / 32768, 'clipped': peak >= 32767,
