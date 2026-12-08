@@ -609,8 +609,17 @@ def _html_paragraph_ranges(sections, *, cancelled):
     return dict(set.intersection(*proven))
 
 
-def _html_sections(sections, *, cancelled):
+def _html_sections(sections, *, cancelled, semantic=False):
     """Rejoin proven inline prose and ATX heading slices for HTML only."""
+    from .translation_html import inline_code_html
+
+    def decorate(combined, pieces):
+        if semantic:
+            markup = inline_code_html(pieces, cancelled=cancelled)
+            if markup is not None:
+                combined['inline_html'] = markup
+        return combined
+
     paragraphs = _html_paragraph_ranges(sections, cancelled=cancelled)
     cursor = 0
     while cursor < len(sections):
@@ -619,15 +628,16 @@ def _html_sections(sections, *, cancelled):
         end = paragraphs.get(cursor)
         if end is not None:
             pieces = sections[cursor:end]
-            yield {'kind': 'paragraph', 'level': 0,
-                   'text': ''.join(item['text'] for item in pieces),
-                   'translated': ''.join(item['translated'] for item in pieces)}
+            yield decorate({'kind': 'paragraph', 'level': 0,
+                            'text': ''.join(item['text'] for item in pieces),
+                            'translated': ''.join(item['translated'] for item in pieces)}, pieces)
             cursor = end
             continue
         edge = _html_edge_paragraph(sections, cursor, cancelled=cancelled)
         if edge is not None:
-            cursor, combined = edge
-            yield combined
+            end, combined = edge
+            yield decorate(combined, sections[cursor:end])
+            cursor = end
             continue
         # An exact literal protected inside one paragraph is not a block.
         # Rejoin internal literal runs bracketed by prose on the same
@@ -690,8 +700,8 @@ def _html_sections(sections, *, cancelled):
         if boundary == cursor + 1 and sections[cursor]['kind'] == 'heading':
             continue
         pieces = sections[cursor:boundary]
-        yield {'kind': 'heading', 'level': level, 'text': body,
-               'translated': ''.join(item['translated'] for item in pieces)}
+        yield decorate({'kind': 'heading', 'level': level, 'text': body,
+                        'translated': ''.join(item['translated'] for item in pieces)}, pieces)
         cursor = boundary
 
 
@@ -717,7 +727,7 @@ def export_structure(document, receipts, *, cancelled=lambda: False, splitter=No
     for item in result:
         _structure_stop(cancelled)
         lines.append('<article><h1' + lang_attr('') + '>' + html.escape(item['title']) + '</h1>')
-        for section in _html_sections(item['sections'], cancelled=cancelled):
+        for section in _html_sections(item['sections'], cancelled=cancelled, semantic=True):
             _structure_stop(cancelled)
             if section['kind'] == 'literal':
                 # Literal Markdown markers and blank lines are retained exactly
@@ -729,7 +739,8 @@ def export_structure(document, receipts, *, cancelled=lambda: False, splitter=No
             translated_lang = '' if literal else target_language
             original_lang = '' if literal or source_language == 'auto' else source_language
             lines.append('<section' + lang_attr(translated_lang) + '><' + tag + '>'
-                         + html.escape(section['translated']) + '</' + tag + '><details'
+                         + (section['inline_html'] if 'inline_html' in section else html.escape(section['translated']))
+                         + '</' + tag + '><details'
                          + lang_attr('en') + '><summary>Original</summary><pre'
                          + lang_attr(original_lang) + '>' + html.escape(section['text'])
                          + '</pre></details></section>')

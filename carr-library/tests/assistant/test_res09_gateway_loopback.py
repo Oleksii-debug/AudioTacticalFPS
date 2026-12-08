@@ -395,5 +395,6 @@ def test_multiline_paragraph_resume_and_offline_export(tmp_path, source, target,
             for section in sections] == before_structure['documents'][0]['sections']
     page = (destination / 'structured-bilingual.html').read_bytes().decode('utf-8')
     assert page.count(f'<section lang="{target}"><p>') == 2
-    assert '<p>' + escape(expected_first) + '</p>' in page
+    expected_html = escape(expected_first).replace(code, '<code>keep_this(12)</code>')
+    assert '<p>' + expected_html + '</p>' in page
     assert '<p>T: ' + escape(last) + '</p>' in page
