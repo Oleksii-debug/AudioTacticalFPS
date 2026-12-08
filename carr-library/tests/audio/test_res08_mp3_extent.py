@@ -80,3 +80,77 @@ def test_cancellation_restores_position(tmp_path):
         raise TimeoutError('cancelled')
     with pytest.raises(TimeoutError):
         validate(path, cancelled=cancelled)
+
+
+# MPEG-2 Layer III, mono, 24 kHz / 64 kbit/s: independently known 192-byte frame.
+_FRAME_BYTES = 192
+_FRAME = bytes.fromhex('fff384c0') + bytes(_FRAME_BYTES - 4)
+_LONG_FRAMES = 4096
+
+
+@pytest.mark.parametrize('indexed', [False, True])
+@pytest.mark.parametrize('mode', ['exact', 'partial', 'missing', 'cancel'])
+def test_long_mp3_scan_bounded_checkpoints(tmp_path, indexed, mode):
+    path = tmp_path / 'довгий потік.mp3'
+    data = _FRAME * _LONG_FRAMES
+    if indexed:
+        # Mono MPEG-2 unprotected header: Xing starts at byte 13.
+        info = bytearray(_FRAME)
+        info[13:25] = b'Info' + (1).to_bytes(4, 'big') + _LONG_FRAMES.to_bytes(4, 'big')
+        data = bytes(info) + data
+    if mode == 'partial':
+        data = data[:-1]
+    elif mode == 'missing':
+        data = data[:-_FRAME_BYTES]
+    path.write_bytes(data)
+    offsets = []
+    with path.open('rb') as stream:
+        stream.seek(2)
+
+        def cancelled():
+            offsets.append(stream.tell())
+            return mode == 'cancel' and len(offsets) == 36
+
+        if mode == 'cancel':
+            with pytest.raises(InterruptedError):
+                check_mp3_extent(stream, cancelled=cancelled)
+            assert len(offsets) == 36
+            assert 32 * _FRAME_BYTES < offsets[-1] <= 4 * 32 * _FRAME_BYTES + _FRAME_BYTES
+        elif mode == 'partial' or (mode == 'missing' and indexed):
+            with pytest.raises(AudioError, match='declared MP3'):
+                check_mp3_extent(stream, cancelled=cancelled)
+        else:
+            check_mp3_extent(stream, cancelled=cancelled)
+        assert stream.tell() == 2
+    if mode != 'cancel':
+        # Eager first-block checks preserve short-scan Stop behavior; later
+        # full checks are bounded to one per 32 frames, including final checks.
+        assert 159 <= len(offsets) <= 166
+    assert all(b - a <= 32 * _FRAME_BYTES for a, b in zip(offsets, offsets[1:]))
+    assert path.read_bytes() == data
+
+
+@pytest.mark.parametrize('mode', ['exact', 'partial', 'cancel'])
+def test_long_mp3_id3_boundary_bounded_checkpoints(mode):
+    from io import BytesIO
+    from carr_library.audio.media_worker import _mp3_id3v1_boundary
+
+    data = _FRAME * _LONG_FRAMES
+    if mode == 'partial':
+        data = data[:-1]
+    stream = BytesIO(data + b'TAG' + bytes(125))
+    offsets = []
+
+    def cancelled():
+        offsets.append(stream.tell())
+        return mode == 'cancel' and len(offsets) == 35
+
+    if mode == 'cancel':
+        with pytest.raises(InterruptedError):
+            _mp3_id3v1_boundary(stream, 0, len(data), cancelled=cancelled)
+        assert len(offsets) == 35
+        assert 32 * _FRAME_BYTES < offsets[-1] <= 3 * 32 * _FRAME_BYTES
+    else:
+        assert _mp3_id3v1_boundary(stream, 0, len(data), cancelled=cancelled) is (mode == 'exact')
+        assert 159 <= len(offsets) <= 162
+    assert all(b - a <= 32 * _FRAME_BYTES for a, b in zip(offsets, offsets[1:]))
