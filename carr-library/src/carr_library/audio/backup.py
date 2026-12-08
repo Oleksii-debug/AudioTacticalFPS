@@ -369,35 +369,34 @@ def _inventory(project_file, project_dir, *, include_cache, include_audio,
         raise ValueError('The project exceeds the configured snapshot file budget.')
     if project_dir is None:
         return files
-    def scan_error(error):
-        raise error
+    # os.walk materializes every immediate entry before exposing a directory.
+    # The permitted tree is at most two directories deep, so scan it directly
+    # with at most three open iterators and cancellation before each entry.
+    permitted = ({'cache'} if include_cache else set()) | ({'renders'} if include_audio else set())
 
-    for base, directories, names in os.walk(project_dir, followlinks=False, onerror=scan_error):
+    def scan(directory, relative):
         check_cancelled(cancelled)
-        directory = Path(base)
-        relative = directory.relative_to(project_dir)
-        if relative == Path('.'):
-            permitted = ({'cache'} if include_cache else set()) | ({'renders'} if include_audio else set())
-            directories[:] = [name for name in directories if name in permitted]
-        elif relative.parts[0] == 'cache':
-            directories[:] = []  # Corrupt/quarantined chunks are never resumed.
-        elif relative.parts[0] == 'renders' and len(relative.parts) == 1:
-            directories[:] = [name for name in directories if re.fullmatch(_HEX, name)]
-        else:
-            directories[:] = []
-        for child in directories:
+        with _close_stage_resource(os.scandir(directory), label='Audio project inventory') as entries:
+            for entry in entries:
+                check_cancelled(cancelled)
+                path = directory / entry.name
+                child = relative / entry.name
+                if entry.is_dir():
+                    if (not relative.parts and entry.name in permitted
+                            or relative.parts == ('renders',) and re.fullmatch(_HEX, entry.name)):
+                        _safe(path, directory=True)
+                        scan(path, child)
+                    continue
+                member = 'audio/' + child.as_posix()
+                if _allowed(member):
+                    if member not in files and len(files) >= file_budget:
+                        raise ValueError('The project exceeds the configured snapshot file budget.')
+                    _member(member)
+                    _safe(path)
+                    files[member] = path
             check_cancelled(cancelled)
-            _safe(directory / child, directory=True)
-        for name in sorted(names):
-            check_cancelled(cancelled)
-            path = directory / name
-            member = 'audio/' + path.relative_to(project_dir).as_posix()
-            if _allowed(member):
-                if member not in files and len(files) >= file_budget:
-                    raise ValueError('The project exceeds the configured snapshot file budget.')
-                _member(member)
-                _safe(path)
-                files[member] = path
+
+    scan(project_dir, Path('.'))
     check_cancelled(cancelled)
     return files
 
