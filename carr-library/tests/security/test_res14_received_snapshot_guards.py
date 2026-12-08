@@ -79,3 +79,41 @@ def test_walk_error_cannot_return_partial_inventory(tmp_path, monkeypatch):
     monkeypatch.setattr(os, 'scandir', fail_nested)
     with pytest.raises(TrustError, match='could not be enumerated completely'):
         snapshots.payload_snapshot(tmp_path, lambda: None)
+
+
+@pytest.mark.parametrize('relative', GUARDS)
+@pytest.mark.parametrize('damage', ['grow', 'remove', 'replace'])
+def test_empty_mutex_post_close_checkpoint_is_sealed(tmp_path, monkeypatch, relative, damage):
+    path = tmp_path / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.touch()
+    actual = snapshots.snapshot_reader
+    closed = False
+    changed = False
+
+    @contextmanager
+    def mark_closed(candidate, info):
+        nonlocal closed
+        with actual(candidate, info) as stream:
+            yield stream
+        if candidate == path:
+            closed = True
+
+    def check():
+        nonlocal changed
+        if not closed or changed:
+            return
+        changed = True
+        if damage == 'grow':
+            path.write_bytes(b'changed')
+        elif damage == 'remove':
+            path.unlink()
+        else:
+            replacement = path.with_suffix('.replacement')
+            replacement.touch()
+            os.replace(replacement, path)
+
+    monkeypatch.setattr(snapshots, 'snapshot_reader', mark_closed)
+    with pytest.raises(TrustError, match='changed while reading'):
+        snapshots.payload_snapshot(tmp_path, check)
+    assert closed and changed
