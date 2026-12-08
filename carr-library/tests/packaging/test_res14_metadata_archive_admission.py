@@ -150,3 +150,37 @@ def test_deep_descendant_of_selected_member_still_rejected(ancestor):
     with ZipFile(BytesIO(raw)) as archive:
         with pytest.raises(ValueError, match="ambiguous"):
             bundle.reject_archive_aliases(archive, selected, label="selected")
+
+
+
+@pytest.mark.parametrize("method", [0, 8, 12, 14])
+@pytest.mark.parametrize("snapshot", [False, True])
+def test_bounded_metadata_read_and_audit_compression_policy(tmp_path, monkeypatch, method, snapshot):
+    from zipfile import ZipExtFile, ZIP_STORED, ZIP_DEFLATED
+    allowed = (ZIP_STORED, ZIP_DEFLATED)
+    out = BytesIO()
+    with ZipFile(out, "w", compression=method) as archive:
+        archive.writestr(METADATA, BODY)
+    raw = out.getvalue()
+    path = tmp_path / WHEEL
+    path.write_bytes(raw)
+    calls = []
+    original = ZipExtFile.read
+
+    def tracked(stream, n=-1):
+        calls.append(n)
+        return original(stream, n)
+
+    monkeypatch.setattr(ZipExtFile, "read", tracked)
+    if method not in allowed:
+        with pytest.raises(ValueError, match="metadata compression"):
+            bundle.wheel_metadata(path, raw=raw if snapshot else None,
+                                  allowed_compression=allowed)
+        assert not calls
+        # The additional codec policy is explicitly opt-in for the auditor.
+        assert bundle.wheel_metadata(path, raw=raw if snapshot else None)[2]["Name"] == "fixture"
+    else:
+        assert bundle.wheel_metadata(path, raw=raw if snapshot else None,
+                                     allowed_compression=allowed)[2]["Name"] == "fixture"
+    assert calls == [len(BODY) + 1]
+    assert path.read_bytes() == raw
