@@ -21,7 +21,7 @@ from ..operations.broker import ResourceBroker
 from ..operations.models import ResourceCancelled, ResourceRequest, ResourceStateError
 from .capture_types import AudioBudget, AudioCancelled
 from .jobs import (RenderCancelled, atomic_json, checked_directory, decode_json_bytes, file_identity, project_lock,
-                   publish_new, publish_noreplace, read_json, verified_reader, _sync_directory)
+                   publish_new, publish_noreplace, read_json, verified_reader, _json_bytes, _sync_directory)
 from . import media_worker
 from .media_types import (ConversionAllowance, ConversionPreset, DIRECTORY, MAX_ITEMS, MAX_JOBS,
     MAX_METADATA_BYTES, MAX_RECEIPT_BYTES, MediaChoice, digest, identity, metadata_reserve, output_name, output_names, text, validate_control,
@@ -590,25 +590,40 @@ class MediaConversionService:
             if len(results) != len(definition['inputs']):
                 raise ValueError('Finish the media batch before exporting its complete results.')
             stage = Path(tempfile.mkdtemp(prefix='.media-export-', dir=parent))
+            stage_info = regular(stage, directory=True)
+            stage_owner = (stage_info.st_dev, stage_info.st_ino)
             try:
+                observed, names = [], {'media-export.json'}
                 for row, receipt in zip(definition['inputs'], results):
                     media_worker.check(cancelled)
                     source = job / 'results' / f"{row['index']:06d}" / receipt['output']['path']
                     target = stage / source.name
                     publish_new(source, target, cancelled=cancelled)
-                    _hash(target, receipt['output'], cancelled)
+                    _hash(target, receipt['output'], cancelled, observed=observed)
+                    names.add(target.name)
                     media_worker.check(cancelled)
                 # Original absolute source paths stay private in definition.json.
-                atomic_json(stage / 'media-export.json', dict(schema='carr-media-export/1', job=job_id,
-                    definition_sha256=digest(definition), outputs=list(results)))
+                manifest = dict(schema='carr-media-export/1', job=job_id,
+                    definition_sha256=digest(definition), outputs=list(results))
+                manifest_path = stage / 'media-export.json'
+                atomic_json(manifest_path, manifest)
+                raw = _json_bytes(manifest)
+                _hash(manifest_path, {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()},
+                      content_cancelled, observed=observed)
                 media_worker.check(cancelled)
                 after = regular(parent, directory=True)
                 if (after.st_dev, after.st_ino) != (before.st_dev, before.st_ino):
                     raise ValueError('The selected export parent changed; choose it again.')
                 self._current()
                 media_worker.check(cancelled)
-                publish_noreplace(stage, destination, cancelled=cancelled)
+                # No mutation-capable observer may follow the final byte fence.
+                _recheck_results(observed, {stage: (stage_owner, names)},
+                                 content_cancelled=content_cancelled)
+                publish_noreplace(stage, destination, cancelled=content_cancelled,
+                                  expected_parent_identity=(before.st_dev, before.st_ino))
             finally:
                 if optional_present(stage):
-                    shutil.rmtree(stage)
+                    info = stage.lstat()
+                    if (info.st_dev, info.st_ino) == stage_owner:
+                        shutil.rmtree(stage)
         return destination
