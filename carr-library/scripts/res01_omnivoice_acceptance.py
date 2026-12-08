@@ -345,7 +345,7 @@ def verify_requested_timeline(result, plan):
             'Unexpected unassigned programme audio or dialogue.')
 
 
-def verify_chapter_metadata(result, plan):
+def verify_chapter_metadata(result, plan, *, expected_title='Local OmniVoice acceptance'):
     """Independently verify the fixed probe's chapter navigation receipt (#699)."""
     folder = Path(result['output']).parent
     path = folder / 'chapters.ffmeta'
@@ -354,8 +354,8 @@ def verify_chapter_metadata(result, plan):
     chapters = read_json(folder / 'timeline.json').get('chapters')
     require(isinstance(chapters, list) and len(chapters) == len(plan.scenes) == 2,
             'Unexpected planned chapter count.')
-    require(plan.title == 'Local OmniVoice acceptance', 'Unexpected probe programme title.')
-    metadata = [';FFMETADATA1', 'title=Local OmniVoice acceptance']
+    require(plan.title == expected_title, 'Unexpected probe programme title.')
+    metadata = [';FFMETADATA1', 'title=' + expected_title]
     for chapter, scene, title in zip(chapters, plan.scenes, ('First chapter', 'Second chapter')):
         require(chapter.get('id') == scene.id and chapter.get('title') == scene.title == title
                 and chapter.get('sample_rate') == 24000,
@@ -366,7 +366,7 @@ def verify_chapter_metadata(result, plan):
             'FFmetadata does not describe the requested chapters.')
 
 
-def verify_embedded_chapters(result, ffmpeg):
+def verify_embedded_chapters(result, ffmpeg, *, expected_title='Local OmniVoice acceptance'):
     """Verify native MP3 chapter navigation, not just its sidecar receipt."""
     folder = Path(result['output']).parent
     chapters = read_json(folder / 'timeline.json').get('chapters')
@@ -395,7 +395,7 @@ def verify_embedded_chapters(result, ffmpeg):
     header = parts[0].splitlines()
     require(header[:1] == [';FFMETADATA1']
             and [line for line in header[1:] if line.startswith('title=')]
-            == ['title=Local OmniVoice acceptance'], 'MP3 programme title differs from request.')
+            == ['title=' + expected_title], 'MP3 programme title differs from request.')
     require([part.rstrip('\n') for part in parts[1:]] == expected,
             'Embedded MP3 chapters differ from the requested timeline.')
 
@@ -549,7 +549,7 @@ def verify_dry_stem(result, ffmpeg, project, *, pre_master=False):
                     remaining -= count
 
 
-def verify_scene_render(result, expected, plan, ffmpeg, project):
+def verify_scene_render(result, expected, plan, ffmpeg, project, *, expected_title='Local OmniVoice acceptance'):
     """Use the requested schema, never an untrusted label, to select the verifier."""
     pre_master = plan.render_schema_version >= 3
     require(not plan.master_effects and plan.master_mix == 1,
@@ -557,8 +557,8 @@ def verify_scene_render(result, expected, plan, ffmpeg, project):
     label = 'Narrator (pre-master)' if pre_master else 'Narrator'
     events = verify_render(result, expected, stem_label=label)
     verify_requested_timeline(result, plan)
-    verify_chapter_metadata(result, plan)
-    verify_embedded_chapters(result, ffmpeg)
+    verify_chapter_metadata(result, plan, expected_title=expected_title)
+    verify_embedded_chapters(result, ffmpeg, expected_title=expected_title)
     verify_dry_stem(result, ffmpeg, project, pre_master=pre_master)
     verify_listening_copy(result, ffmpeg, project)
     return events

@@ -182,3 +182,75 @@ def test_invalid_reference_language_refused(preflight):
     with pytest.raises(ValueError, match='Choose en or uk'):
         probe.run(args)
     assert not args.output.exists() and not calls
+
+
+@pytest.fixture
+def shared_probe():
+    helper_spec = importlib.util.spec_from_file_location(
+        'res01_shared_chapter_probe', Path(__file__).resolve().parents[2] / 'scripts/res01_omnivoice_acceptance.py')
+    helper = importlib.util.module_from_spec(helper_spec)
+    helper_spec.loader.exec_module(helper)
+    return helper
+
+
+@pytest.mark.parametrize('title', ['Local OmniVoice acceptance', 'OpenVoice bilingual probe'])
+@pytest.mark.parametrize('wrong_title', [False, True])
+def test_shared_chapter_title_contract(shared_probe, tmp_path, monkeypatch, title, wrong_title):
+    import json
+
+    other = ('Local OmniVoice acceptance' if title == 'OpenVoice bilingual probe'
+             else 'OpenVoice bilingual probe')
+    actual = other if wrong_title else title
+    scenes = [SimpleNamespace(id='a', title='First chapter'), SimpleNamespace(id='b', title='Second chapter')]
+    chapters = [dict(id=scene.id, title=scene.title, sample_rate=24000,
+                     start_frame=i*24000, end_frame=(i+1)*24000) for i, scene in enumerate(scenes)]
+    plan = SimpleNamespace(title=title, scenes=scenes)
+    result = {'output': str(tmp_path/'master.mp3'), 'frames': 48000}
+    (tmp_path/'timeline.json').write_text(json.dumps({'chapters': chapters}), encoding='utf-8')
+
+    def metadata(rate, unit):
+        lines = [';FFMETADATA1', 'title=' + actual]
+        for i, scene in enumerate(scenes):
+            lines.extend(['[CHAPTER]', f'TIMEBASE=1/{rate}', f'START={i*unit}',
+                          f'END={(i+1)*unit}', 'title=' + scene.title])
+        return ('\n'.join(lines) + '\n').encode('utf-8')
+
+    (tmp_path/'chapters.ffmeta').write_bytes(metadata(24000, 24000))
+    monkeypatch.setattr(shared_probe.subprocess, 'run',
+                        lambda *a, **k: SimpleNamespace(stdout=metadata(1000, 1000)))
+    # Keep exercising the original default for OmniVoice.
+    kwargs = {} if title == 'Local OmniVoice acceptance' else {'expected_title': title}
+    if wrong_title:
+        with pytest.raises(ValueError, match='FFmetadata'):
+            shared_probe.verify_chapter_metadata(result, plan, **kwargs)
+        with pytest.raises(ValueError, match='MP3 programme title'):
+            shared_probe.verify_embedded_chapters(result, 'ffmpeg', **kwargs)
+    else:
+        shared_probe.verify_chapter_metadata(result, plan, **kwargs)
+        shared_probe.verify_embedded_chapters(result, 'ffmpeg', **kwargs)
+
+
+def test_wrong_programme_plan_title_is_not_accepted(shared_probe, tmp_path):
+    import json
+
+    (tmp_path/'timeline.json').write_text(json.dumps({'chapters': [{}, {}]}), encoding='utf-8')
+    (tmp_path/'chapters.ffmeta').write_text('', encoding='utf-8')
+    plan = SimpleNamespace(title='Unreviewed title', scenes=[None, None])
+    with pytest.raises(ValueError, match='Unexpected probe programme title'):
+        shared_probe.verify_chapter_metadata({'output': str(tmp_path/'master.mp3')}, plan,
+                                             expected_title='OpenVoice bilingual probe')
+
+
+def test_shared_scene_verifier_passes_explicit_title(shared_probe, monkeypatch):
+    seen = []
+    for name in ('verify_requested_timeline', 'verify_dry_stem', 'verify_listening_copy'):
+        monkeypatch.setattr(shared_probe, name, lambda *a, **k: None)
+    monkeypatch.setattr(shared_probe, 'verify_render', lambda *a, **k: ['event'])
+    monkeypatch.setattr(shared_probe, 'verify_chapter_metadata',
+                        lambda *a, **k: seen.append(k['expected_title']))
+    monkeypatch.setattr(shared_probe, 'verify_embedded_chapters',
+                        lambda *a, **k: seen.append(k['expected_title']))
+    plan = SimpleNamespace(render_schema_version=3, master_effects=[], master_mix=1)
+    assert shared_probe.verify_scene_render({}, [], plan, 'ffmpeg', None,
+                                           expected_title=probe.PROGRAMME_TITLE) == ['event']
+    assert seen == [probe.PROGRAMME_TITLE, probe.PROGRAMME_TITLE]
