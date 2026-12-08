@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: c81c39e1fb2eec4b600a24a0e6a3966a522cbeef
+          ref: 3d2252bd165a505acdb61560cc39ce76ee11c11f
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -39,9 +39,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res14-cli-results
-          test "$(git rev-parse HEAD)" = "c81c39e1fb2eec4b600a24a0e6a3966a522cbeef"
+          test "$(git rev-parse HEAD)" = "3d2252bd165a505acdb61560cc39ce76ee11c11f"
           git rev-parse HEAD | tee res14-cli-results/tested-commit.txt
-          test "$(git rev-parse HEAD^{tree})" = "aef9e88a1b3c9581bbdf72a234829b5869ea22cd"
+          test "$(git rev-parse HEAD^{tree})" = "1fb8989ee18f1ae004183624b53fabb9a15d8a0e"
           git rev-parse HEAD^{tree} | tee res14-cli-results/tested-tree.txt
           python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
           python - <<'PY'
@@ -221,18 +221,39 @@ jobs:
           assert rows == ['84'], rows
           print('Exact received HTTPS: 84 passed, 0 failed, 0 skipped.')
           PY
+      - name: Transition snapshot and migration preservation
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/security/test_res14_received_snapshot_guards.py tests/security/test_res14_snapshot_final_check.py tests/security/test_res14_transition_root_separation.py tests/security/test_schema_transition_snapshot_mutex.py tests/security/test_schema_transition_admission_snapshot.py tests/security/test_schema_transition_health.py tests/security/test_managed_academic_migration.py tests/security/test_academic_managed_migration.py --junitxml=res14-cli-results/transition.xml 2>&1 | tee res14-cli-results/transition.txt
+          python - <<'PY'
+          from collections import Counter
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res14-cli-results/transition.xml').getroot().iter('testcase'))
+          counts = Counter(case.get('classname', '').split('.')[-1] for case in cases)
+          required = {'test_res14_received_snapshot_guards': 10, 'test_res14_snapshot_final_check': 11,
+                      'test_res14_transition_root_separation': 10}
+          existing = {'test_schema_transition_snapshot_mutex', 'test_schema_transition_admission_snapshot',
+                      'test_schema_transition_health', 'test_managed_academic_migration',
+                      'test_academic_managed_migration'}
+          assert set(counts) == set(required) | existing and all(counts[k] == v for k,v in required.items()), counts
+          assert all(counts[k] > 0 for k in existing), counts
+          assert len({(c.get('classname'), c.get('name')) for c in cases}) == len(cases)
+          assert not any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped'))
+          print(f'Transition preservation: {len(cases)} passed, 0 failed, 0 skipped; {dict(counts)}.')
+          PY
       - name: Verify source tree remains untouched and application not installed
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "c81c39e1fb2eec4b600a24a0e6a3966a522cbeef"
-          test "$(git rev-parse HEAD^{tree})" = "aef9e88a1b3c9581bbdf72a234829b5869ea22cd"
+          test "$(git rev-parse HEAD)" = "3d2252bd165a505acdb61560cc39ce76ee11c11f"
+          test "$(git rev-parse HEAD^{tree})" = "1fb8989ee18f1ae004183624b53fabb9a15d8a0e"
           git diff --exit-code HEAD --
           python -c "import importlib.metadata as m; assert not any(d.metadata.get('Name','').lower() == 'universal-research-library' for d in m.distributions())"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res14-received-maintenance-https-${{ matrix.os }}-c81c39e1fb2eec4b600a24a0e6a3966a522cbeef
+          name: res14-received-maintenance-https-${{ matrix.os }}-3d2252bd165a505acdb61560cc39ce76ee11c11f
           path: carr-library/res14-cli-results/
           if-no-files-found: error
           retention-days: 7
