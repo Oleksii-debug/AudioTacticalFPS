@@ -88,6 +88,12 @@ _UK = {
     "Playback stopped.": "Відтворення зупинено.",
     "Playback stop was not confirmed.": "Зупинку відтворення не підтверджено.",
     "Save reviewed copy (Ctrl+S)": "Зберегти перевірену копію (Ctrl+S)",
+    "Save reviewed copy as (Ctrl+Shift+S)": "Зберегти перевірену копію як (Ctrl+Shift+S)",
+    "Choose a new path for the reviewed copy.": "Виберіть новий шлях для перевіреної копії.",
+    "The reviewed copy changed on disk. Save to a new file.": "Перевірена копія змінилася на диску. Збережіть її в новий файл.",
+    "Keep the candidate manifest unchanged. Choose a different file.": "Залиште початковий список зразків без змін. Виберіть інший файл.",
+    "Enter the verbatim words before approving the transcript.": "Введіть дослівний текст перед затвердженням транскрипту.",
+    "Enter the transcript language as a code such as uk, en or sk.": "Введіть код мови транскрипту, наприклад uk, en або sk.",
     "Close": "Закрити",
 }
 
@@ -435,19 +441,23 @@ def show_voice_corpus_review(studio, review):
                 return
         report(t('Playback requested for candidate {number}.', number=index + 1), focus=False)
 
-    def save():
-        apply_current()
-        if review.output is None:
+    def save(*, as_new=False):
+        if as_new or review.output is None:
             chooser = wx.FileDialog(dialog, t('Save a new reviewed VoiceWorkshop copy'),
                                     defaultDir=str(review.source.parent), defaultFile='reviewed-corpus.json',
                                     wildcard=t('JSON files (*.json)|*.json'), style=wx.FD_SAVE)
             try:
                 if chooser.ShowModal() != wx.ID_OK:
                     return False
-                review.save(chooser.GetPath())
+                target = Path(chooser.GetPath())
+                if as_new and review.output is not None and target.resolve() == review.output:
+                    raise ValueError('Choose a new path for the reviewed copy.')
+                apply_current()
+                review.save(target)
             finally:
                 chooser.Destroy()
         else:
+            apply_current()
             review.save()
         report(t('Reviewed copy saved. {path}', path=review.output))
         return True
@@ -471,14 +481,14 @@ def show_voice_corpus_review(studio, review):
             try:
                 action()
             except (OSError, RuntimeError, ValueError) as exc:
-                report(t('Voice corpus operation not completed: {error}', error=str(exc)))
+                report(t('Voice corpus operation not completed: {error}', error=t(str(exc))))
         return clicked
 
     for actions in (
         (('Previous candidate', lambda: move(-1)), ('Next candidate', lambda: move(1)),
          ('Find next pending', next_pending)),
-        (('Listen to candidate', listen), ('Stop playback', stop_from_user), ('Save reviewed copy (Ctrl+S)', save),
-         ('Close', close)),
+        (('Listen to candidate', listen), ('Stop playback', stop_from_user), ('Save reviewed copy (Ctrl+S)', save)),
+        (('Save reviewed copy as (Ctrl+Shift+S)', lambda: save(as_new=True)), ('Close', close)),
     ):
         row = wx.BoxSizer(wx.HORIZONTAL)
         for label, action in actions:
@@ -489,7 +499,9 @@ def show_voice_corpus_review(studio, review):
             row.Add(button, 0, wx.ALL, 4)
         layout.Add(row, 0, wx.EXPAND)
     bindings = []
-    for modifiers, key, action in ((wx.ACCEL_CTRL, ord('S'), save), (0, wx.WXK_ESCAPE, close)):
+    for modifiers, key, action in ((wx.ACCEL_CTRL, ord('S'), save),
+                                   (wx.ACCEL_CTRL | wx.ACCEL_SHIFT, ord('S'), lambda: save(as_new=True)),
+                                   (0, wx.WXK_ESCAPE, close)):
         identity = int(wx.NewIdRef())
         dialog.Bind(wx.EVT_MENU, invoke(action), id=identity)
         bindings.append((modifiers, key, identity))
