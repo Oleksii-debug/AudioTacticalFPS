@@ -27,6 +27,8 @@ def local_voice(tmp_path, monkeypatch):
                                files={named._PROFILE: 'a' * 64},
                                manifest_sha256='b' * 64,
                                cache_identity=lambda: {})
+    registration = SimpleNamespace(enabled=True, engine=named.ENGINE, manifest_sha256=manifest.manifest_sha256)
+    engine.store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda _: registration))
     carrier = SimpleNamespace(id='carrier:fixture')
     carriers = {'uk': (carrier.id, 'c' * 64)}
     engine.carriers = SimpleNamespace(synthesize=lambda text, output, **kw: write_pcm(output))
