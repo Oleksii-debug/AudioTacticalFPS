@@ -425,3 +425,30 @@ def test_selected_voice_and_quiet_preferences_survive_complete_backup(tmp_path):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PlayerRegistrationRollbackTests(unittest.TestCase):
+    def test_registration_failure_rolls_back_only_new_weak_reference(self):
+        import weakref
+
+        class Player:
+            pass
+
+        for existing in (False, True):
+            for error in (RuntimeError, KeyboardInterrupt):
+                with self.subTest(existing=existing, error=error.__name__):
+                    p = OperationProgress.__new__(OperationProgress)
+                    old, candidate = Player(), Player()
+                    p._players = {object(): weakref.ref(old)} if existing else {}
+                    previous = p._players.copy()
+                    failure = error('exact environment failure')
+                    with patch.object(p, '_environment', side_effect=failure):
+                        with self.assertRaises(error) as raised:
+                            p.register_player(candidate)
+                    self.assertIs(raised.exception, failure)
+                    self.assertEqual(p._players, previous)
+                    with patch.object(p, '_environment'):
+                        remove = p.register_player(candidate)
+                        self.assertEqual(sum(ref() is candidate for ref in p._players.values()), 1)
+                        remove()
+                    self.assertEqual(p._players, previous)
