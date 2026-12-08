@@ -54,15 +54,22 @@ def question_match(query, groups_for, quote):
         # Do not let two spellings of the same token sequence satisfy the
         # two-concept fallback with a single occurrence in the source.
         token_key = re.sub(r"['’\-]", ' ', key)
+        # A capital letter may be an identifier even when its lowercase form
+        # is a function word (vitamin A, group O). Unsupported numeric forms
+        # must not become optional text or disappear from the relaxed query.
+        if ((len(word) == 1 and word.isupper())
+                or any(c.isnumeric() and not c.isdecimal() for c in word)):
+            return None
         if key in _STOP or token_key in seen:
             continue
         seen.add(token_key)
         # A compound made of digits/punctuation is not a disposable term.
         if any(c.isdecimal() for c in word) and not word.isdecimal() and not any(c.isalpha() for c in word):
             return None
-        # Do not let a single letter become the second evidence concept.
+        # A non-function single letter may identify a chromosome, protein or
+        # variable. Do not silently drop it to admit an unrelated result.
         if not word.isdecimal() and (len(word) < 2 or not any(c.isalpha() for c in word)):
-            continue
+            return None
         concepts.append(word)
     if not 2 <= len(concepts) <= 12:
         return None
