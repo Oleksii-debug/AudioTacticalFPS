@@ -448,3 +448,56 @@ def test_unsplit_retains_overlap_and_overrun_for_independent_scoring():
     result = S.decode_unsplit(transcribe, pcm, frames=32000, selected='uk', vad_filter=False, multilingual=False)
     assert result['segments'] == original
     assert result['decoder_calls'] == 1 and result['inference_completed'] is True
+
+
+def full_context_pair():
+    cases,baseline,candidate,quality=split_pair()
+    for row in candidate:
+        row['single_span_full_context']=row['vad_split']
+        if row['vad_split'] and row['speech_spans']:
+            span=row['speech_spans'][0]
+            span.update(start=0,end=32000,duration=2.)
+            row.update(S.split_helper().summarize_spans(row['speech_spans'],32000))
+    return cases,baseline,candidate,quality
+
+
+def test_full_context_receipt_and_matched_comparison():
+    cases,baseline,candidate,quality=full_context_pair()
+    rows=S.compare_modes(cases,cases,baseline,candidate,quality,vad_split=True,single_span_full_context=True)
+    assert len(rows)==9 and all(r['delta_errors']==0 for r in rows)
+    assert next(r for r in rows if r['case']=='silence')['decoder_calls']==0
+    assert all(r['chunk_boundary_check'] is None for r in rows if r['selected_language']!='auto')
+
+
+@pytest.mark.parametrize('value',[False,1,None])
+def test_full_context_requires_truthful_requested_marker(value):
+    cases,_,candidate,_=full_context_pair()
+    candidate[0]['single_span_full_context']=value
+    with pytest.raises(ValueError,match='full context mode'):
+        S.check_observations(cases,candidate,vad_split=True,single_span_full_context=True)
+
+
+def test_full_context_rejects_trimmed_geometry():
+    cases,_,candidate,_=split_pair()
+    for row in candidate:row['single_span_full_context']=row['vad_split']
+    with pytest.raises(ValueError,match='bounded PCM context'):
+        S.check_observations(cases,candidate,vad_split=True,single_span_full_context=True)
+
+
+def test_full_context_rejects_manual_marker():
+    cases,_,candidate,_=full_context_pair()
+    next(r for r in candidate if r['selected_language']=='uk')['single_span_full_context']=True
+    with pytest.raises(ValueError,match='full context mode'):
+        S.check_observations(cases,candidate,vad_split=True,single_span_full_context=True)
+
+
+@pytest.mark.parametrize('value',[True,1,None])
+def test_full_context_requires_split_mode(value):
+    cases,baseline,_,_=split_pair()
+    with pytest.raises(ValueError,match='requires the VAD split'):
+        S.check_observations(cases,baseline,single_span_full_context=value)
+
+
+def test_default_split_is_unchanged_by_full_context_option():
+    cases,baseline,candidate,quality=split_pair()
+    assert len(S.compare_modes(cases,cases,baseline,candidate,quality,vad_split=True))==9
