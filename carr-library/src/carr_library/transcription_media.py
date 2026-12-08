@@ -59,6 +59,11 @@ def validate_media_provenance(receipt, row):
     if output['codec'] != 'pcm_s%dle' % preset.pcm_bits:
         raise ValueError('Converted WAV codec differs from its reviewed preset.')
     integer(output['decoded_frames'], 'Converted PCM frames', 1, 2**63 - 1)
+    # Even the smallest supported PCM RIFF container needs 44 header bytes.
+    # Extra metadata/RF64 overhead is permitted; exact PCM is verified on read.
+    pcm_bytes = output['decoded_frames'] * output['channels'] * (output['pcm_bits'] // 8)
+    if pcm_bytes > output['bytes'] - 44:
+        raise ValueError('Converted PCM frames cannot fit in the retained WAV byte count.')
     if len(canonical(receipt).encode('utf-8')) > mt.MAX_RECEIPT_BYTES:
         raise ValueError('Converted-audio provenance exceeds its receipt allowance.')
     return receipt
