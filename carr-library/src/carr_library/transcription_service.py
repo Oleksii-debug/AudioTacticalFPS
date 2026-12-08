@@ -403,17 +403,58 @@ class TranscriptionService:
             error.add_note('Could not persist the terminal transcription state: ' + type(state_error).__name__)
 
     def _archive_execution(self, job):
-        """Retain old absolute bindings as history, including after a restore."""
+        """Retain old bindings, rolling back owned moves on a controlled error."""
         names = ('job_config.json', 'job_status.json', 'execution.json', 'settings_live.json', 'logs/completion-v1.json')
         paths = [(name, job / name) for name in names if os.path.lexists(job / name)]
         if not paths:
             return
-        for _, path in paths:
-            if regular(path).st_size > MAX_JSON_BYTES:
-                raise ValueError('A previous execution record exceeds its archival budget.')
-        target = checked_directory(job / 'history' / uuid4().hex, create=True)
+        def owner(path):
+            info = checked_directory(path).lstat()
+            return info.st_dev, info.st_ino
+        admitted = []
         for name, path in paths:
-            publish_noreplace(path, target / Path(name).name)
+            info = regular(path)
+            if info.st_size > MAX_JSON_BYTES:
+                raise ValueError('A previous execution record exceeds its archival budget.')
+            checksum = digest_file(path, max_bytes=MAX_JSON_BYTES)
+            if file_identity(regular(path)) != file_identity(info):
+                raise ValueError('A previous execution record changed before archival.')
+            admitted.append((name, path, info, checksum, owner(path.parent)))
+        target = checked_directory(job / 'history' / uuid4().hex, create=True)
+        target_owner = owner(target)
+        attempted = []
+        try:
+            for name, path, info, checksum, parent_owner in admitted:
+                archived = target / Path(name).name
+                attempted.append((path, archived, info, checksum, parent_owner))
+                publish_noreplace(path, archived,
+                                  expected_stage_identity=(*file_identity(info), info.st_mode, info.st_nlink),
+                                  expected_parent_identity=target_owner)
+        except BaseException as error:
+            for path, archived, info, checksum, parent_owner in reversed(attempted):
+                try:
+                    if owner(target) != target_owner:
+                        raise ValueError('Transcription history directory changed during archival.')
+                    if not os.path.lexists(archived):
+                        continue
+                    if os.path.lexists(path):
+                        raise FileExistsError('A live transcription record already exists; archival copy retained.')
+                    current = regular(archived)
+                    if (current.st_dev, current.st_ino) != (info.st_dev, info.st_ino):
+                        raise ValueError('Transcription archival ownership changed.')
+                    if digest_file(archived, max_bytes=MAX_JSON_BYTES) != checksum:
+                        raise ValueError('Transcription archival bytes changed.')
+                    publish_noreplace(archived, path,
+                                      expected_stage_identity=(*file_identity(current), current.st_mode, current.st_nlink),
+                                      expected_parent_identity=parent_owner)
+                except BaseException as rollback_error:
+                    error.add_note('Transcription archival rollback also failed: ' + type(rollback_error).__name__)
+            try:
+                if owner(target) == target_owner:
+                    target.rmdir()
+            except BaseException as cleanup_error:
+                error.add_note('Transcription history retained after archival failure: ' + type(cleanup_error).__name__)
+            raise
 
     def run(self, identity, runtime_manifest, *, cancelled=lambda: False, progress=None, timeout=24 * 3600,
             expected_definition_sha256=None):
