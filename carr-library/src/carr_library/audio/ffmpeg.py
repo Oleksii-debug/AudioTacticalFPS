@@ -550,9 +550,12 @@ def _write_header(stream, frames, rate, channels):
 
 
 def silence(output, frames, *, sample_rate=48000, channels=2, cancelled=lambda: False):
-    output = _destination(output)
-    if type(frames) is not int or frames < 1 or sample_rate not in SAMPLE_RATES or channels not in (1, 2):
+    check_cancelled(cancelled)
+    if (type(frames) is not int or frames < 1 or type(sample_rate) is not int
+            or sample_rate not in SAMPLE_RATES or type(channels) is not int or channels not in (1, 2)):
         raise ValueError('Invalid silence format or duration.')
+    output = _destination(output)
+    check_cancelled(cancelled)
     with tempfile.TemporaryDirectory(prefix='.silence-', dir=output.parent) as temp:
         target = Path(temp) / 'silence.wav'
         with target.open('wb') as stream:
@@ -563,6 +566,7 @@ def silence(output, frames, *, sample_rate=48000, channels=2, cancelled=lambda: 
                 size = min(remaining, len(zero))
                 stream.write(zero[:size])
                 remaining -= size
+            check_cancelled(cancelled)
             stream.flush()
             os.fsync(stream.fileno())
         check_cancelled(cancelled)
@@ -576,24 +580,45 @@ def concatenate(inputs, output, *, cancelled=lambda: False, on_status=lambda mes
     Inputs must already share rate/channels. No ceiling on final duration;
     callers enforce their user-selected storage budget before starting.
     """
-    output = _destination(output)
-    inputs = tuple(Path(p) for p in inputs)
-    if not inputs:
+    check_cancelled(cancelled)
+    iterator = iter(inputs)
+    entries, frames = [], 0
+    # A long queue must stop during enumeration and header preflight, not
+    # only when PCM copying starts. Do not create the output directory yet.
+    while True:
+        check_cancelled(cancelled)
+        try:
+            raw = next(iterator)
+        except StopIteration:
+            break
+        check_cancelled(cancelled)
+        path = Path(raw)
+        identity = file_identity(regular_file(path))
+        check_cancelled(cancelled)
+        info = wav_info(path)
+        check_cancelled(cancelled)
+        if entries:
+            if (info.rate, info.channels) != (rate, channels):
+                raise ValueError('Audio segments have different formats; convert them first.')
+        else:
+            rate, channels = info.rate, info.channels
+        entries.append((path, info, identity))
+        frames += info.frames
+    check_cancelled(cancelled)
+    if not entries:
         raise ValueError('Choose at least one audio segment.')
-    identities = [file_identity(regular_file(p)) for p in inputs]
-    descriptions = [wav_info(p) for p in inputs]
-    rate, channels = descriptions[0].rate, descriptions[0].channels
-    if any((i.rate, i.channels) != (rate, channels) for i in descriptions):
-        raise ValueError('Audio segments have different formats; convert them first.')
-    frames = sum(i.frames for i in descriptions)
+    output = _destination(output)
+    check_cancelled(cancelled)
     with tempfile.TemporaryDirectory(prefix='.assemble-', dir=output.parent) as temp:
         target = Path(temp) / 'assembled.wav'
         with target.open('wb') as dest:
             _write_header(dest, frames, rate, channels)
-            for index, (path, info, identity) in enumerate(zip(inputs, descriptions, identities)):
+            for index, (path, info, identity) in enumerate(entries):
                 check_cancelled(cancelled)
-                on_status(f'Assembling segment {index + 1} of {len(inputs)}')
+                on_status(f'Assembling segment {index + 1} of {len(entries)}')
+                check_cancelled(cancelled)
                 with verified_reader(path, expected_identity=identity) as source:
+                    check_cancelled(cancelled)
                     source.seek(info.data_offset)
                     remaining = info.data_size
                     while remaining:
@@ -603,10 +628,14 @@ def concatenate(inputs, output, *, cancelled=lambda: False, on_status=lambda mes
                             raise ValueError('An audio segment was truncated during assembly.')
                         dest.write(block)
                         remaining -= len(block)
+            check_cancelled(cancelled)
             dest.flush()
             os.fsync(dest.fileno())
-        if wav_info(target).frames != frames:
-            raise RuntimeError('The assembled duration is incorrect.')
+        check_cancelled(cancelled)
+        result = wav_info(target)
+        check_cancelled(cancelled)
+        if (result.frames, result.rate, result.channels) != (frames, rate, channels):
+            raise RuntimeError('The assembled duration or format is incorrect.')
         check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
     return output
