@@ -1,4 +1,4 @@
-name: RES-11 frozen joint-query development calibration
+name: RES-11 frozen selected-query original-five qualification
 on:
   push:
     branches: ['res11/semantic-admission-20261209']
@@ -69,7 +69,7 @@ jobs:
     - name: Strict diagnostic and original source contracts without inference
       timeout-minutes: 10
       run: |
-        & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/search/test_joint_query_admission_calibration.py tests/search/test_query_cascade_qualification.py tests/search/test_query_relevance_cascade_diagnostic.py tests/search/test_retrieval_cascade_diagnostic.py tests/search/test_retrieval_evaluation.py tests/search/test_thematic_semantic_windows.py 2>&1 | Tee-Object res11-query-cascade-results/strict-source.txt
+        & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/search/test_selected_query_cascade.py tests/search/test_selected_query_qualification.py tests/search/test_joint_query_admission_calibration.py tests/search/test_query_cascade_qualification.py tests/search/test_query_relevance_cascade_diagnostic.py tests/search/test_retrieval_cascade_diagnostic.py tests/search/test_retrieval_evaluation.py tests/search/test_thematic_semantic_windows.py 2>&1 | Tee-Object res11-query-cascade-results/strict-source.txt
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Acquire both exact public revisions and verify pinned publisher identities
       timeout-minutes: 12
@@ -99,13 +99,24 @@ jobs:
         "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
         "CARR_QUERY_RERANKER_DIR=$reranker" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-    - name: Preserve the pre-scoring development protocol
+    - name: Preserve the selected development profile and qualification protocol
       run: |
         Copy-Item docs/evidence/res11-relevance-cascade-20261209/joint-query-calibration/PROTOCOL.md res11-query-cascade-results/joint-calibration-protocol.md
+        Copy-Item docs/evidence/res11-relevance-cascade-20261209/joint-query-calibration/SELECTED_PROFILE.json res11-query-cascade-results/selected-profile.json
+        Copy-Item docs/evidence/res11-relevance-cascade-20261209/joint-query-calibration/QUALIFICATION.md res11-query-cascade-results/qualification-protocol.md
+
+    - name: Project both unchanged original intent axes without inference
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force res11-query-cascade-results/fixtures | Out-Null
+        foreach ($axis in @('topic', 'answer')) {
+          & $env:CARR_SOURCE_PYTHON -B scripts/project_retrieval_intents.py --fixture tests/search/fixtures/res11_uk_morphology_revision_holdout_20261205.json --axis $axis --output "res11-query-cascade-results/fixtures/holdout-$axis.json" | Tee-Object "res11-query-cascade-results/projection-$axis.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
 
     - name: Bind unchanged source and fixtures to the checked-out commit before inference
       run: |
-        git diff --exit-code HEAD -- src bootstrap tests scripts packaging docs/evidence/res11-relevance-cascade-20261209/joint-query-calibration/PROTOCOL.md pyproject.toml .gitattributes ../.github/workflows/res11-query-cascade-diagnostic.yml
+        git diff --exit-code HEAD -- src bootstrap tests scripts packaging docs/evidence/res11-relevance-cascade-20261209/joint-query-calibration pyproject.toml .gitattributes ../.github/workflows/res11-query-cascade-diagnostic.yml
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     - name: Enforce process-scoped native outbound isolation for actual evaluation
@@ -134,41 +145,52 @@ jobs:
         $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
         if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
         @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
-    - name: Score only the fixed 24-query development corpus once
+    - name: Execute the five original receipts with the frozen selected query rule
+      id: original_five
       timeout-minutes: 20
       run: |
         $ErrorActionPreference = 'Stop'
         $PSNativeCommandUseErrorActionPreference = $false
-        $fixture = 'tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json'
-        $scores = 'res11-query-cascade-results/joint-calibration-scores.json'
-        $timer = [System.Diagnostics.Stopwatch]::StartNew()
-        & $env:CARR_SOURCE_PYTHON -B scripts/calibrate_joint_query_admission.py score --fixture $fixture --model-dir $env:CARR_TEST_MODEL_DIR --reranker-dir $env:CARR_QUERY_RERANKER_DIR --output $scores 2> res11-query-cascade-results/joint-calibration-stderr.txt | Tee-Object res11-query-cascade-results/joint-calibration-collection.json
-        $exitCode = $LASTEXITCODE
-        $timer.Stop()
-        $scoreHash = $null
-        $scoreBytes = 0
-        if (Test-Path -LiteralPath $scores) {
-          $scoreHash = (Get-FileHash -LiteralPath $scores -Algorithm SHA256).Hash.ToLowerInvariant()
-          $scoreBytes = (Get-Item -LiteralPath $scores).Length
+        $cases = @(
+          @{axis='gold'; fixture='tests/search/fixtures/res11_retrieval_gold_v1.json'},
+          @{axis='holdout-topic'; fixture='res11-query-cascade-results/fixtures/holdout-topic.json'},
+          @{axis='holdout-answer'; fixture='res11-query-cascade-results/fixtures/holdout-answer.json'},
+          @{axis='frozen-topic'; fixture='tests/search/fixtures/retrieval_edition_unseen_topic_uk_en_sk.json'},
+          @{axis='frozen-answer'; fixture='tests/search/fixtures/retrieval_edition_unseen_answer_uk_en_sk.json'}
+        )
+        $profileHash = (Get-FileHash -LiteralPath 'res11-query-cascade-results/selected-profile.json' -Algorithm SHA256).Hash.ToLowerInvariant()
+        $receipts = @()
+        foreach ($case in $cases) {
+          $axis = $case.axis
+          $fixture = $case.fixture
+          $report = "res11-query-cascade-results/retrieval-$axis.json"
+          $timer = [System.Diagnostics.Stopwatch]::StartNew()
+          & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_selected_query_cascade.py --fixture $fixture --model-dir $env:CARR_TEST_MODEL_DIR --reranker-dir $env:CARR_QUERY_RERANKER_DIR --output $report 2> "res11-query-cascade-results/retrieval-$axis-stderr.txt" | Tee-Object "res11-query-cascade-results/retrieval-$axis-log.json"
+          $exitCode = $LASTEXITCODE
+          $timer.Stop()
+          $reportHash = $null
+          $reportBytes = 0
+          if (Test-Path -LiteralPath $report) {
+            $reportHash = (Get-FileHash -LiteralPath $report -Algorithm SHA256).Hash.ToLowerInvariant()
+            $reportBytes = (Get-Item -LiteralPath $report).Length
+          }
+          $receipts += [ordered]@{
+            axis = $axis
+            source_commit = $env:EXPECTED_SOURCE
+            fixture_sha256 = (Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash.ToLowerInvariant()
+            report_sha256 = $reportHash
+            report_bytes = $reportBytes
+            profile_sha256 = $profileHash
+            exit_code = $exitCode
+            elapsed_seconds = $timer.Elapsed.TotalSeconds
+            stage = 'FROZEN_ORIGINAL_FIVE_QUALIFICATION'
+            fresh_acceptance = 'NOT_RUN'
+            production_activation = $false
+          }
+          $receipts | ConvertTo-Json -Depth 8 | Set-Content res11-query-cascade-results/evaluation-run-receipts.json
         }
-        [ordered]@{
-          source_commit = $env:EXPECTED_SOURCE
-          fixture_sha256 = (Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash.ToLowerInvariant()
-          scores_sha256 = $scoreHash
-          scores_bytes = $scoreBytes
-          exit_code = $exitCode
-          elapsed_seconds = $timer.Elapsed.TotalSeconds
-          stage = 'DEVELOPMENT_COLLECTION_ONLY'
-          qualification = 'NOT_DECIDED'
-          fresh_acceptance = 'NOT_RUN'
-          production_activation = $false
-        } | ConvertTo-Json -Depth 8 | Set-Content res11-query-cascade-results/evaluation-run-receipt.json
-        if ($exitCode -ne 0) { exit $exitCode }
-    - name: Apply the predeclared joint selector without further inference
-      timeout-minutes: 3
-      run: |
-        & $env:CARR_SOURCE_PYTHON -B scripts/calibrate_joint_query_admission.py select --fixture tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json --scores res11-query-cascade-results/joint-calibration-scores.json --output res11-query-cascade-results/joint-calibration-selection.json | Tee-Object res11-query-cascade-results/joint-calibration-selection-log.json
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        # Preserve every attempted axis. The offline gate rejects any missing,
+        # changed, or nonzero execution after native-boundary cleanup.
 
     - name: Verify native outbound rules remained active through actual evaluation
       if: always() && steps.firewall.outcome == 'success'
@@ -183,7 +205,7 @@ jobs:
         $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
         if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
         @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
-        git diff --exit-code HEAD -- src bootstrap tests scripts packaging docs/evidence/res11-relevance-cascade-20261209/joint-query-calibration/PROTOCOL.md pyproject.toml .gitattributes ../.github/workflows/res11-query-cascade-diagnostic.yml
+        git diff --exit-code HEAD -- src bootstrap tests scripts packaging docs/evidence/res11-relevance-cascade-20261209/joint-query-calibration pyproject.toml .gitattributes ../.github/workflows/res11-query-cascade-diagnostic.yml
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Restore only owned native firewall state
       if: always()
@@ -205,49 +227,17 @@ jobs:
         foreach ($profile in $profiles) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled }
         if (@(Compare-Object ($profiles | Sort-Object Name) (@(Get-NetFirewallProfile | Select-Object Name,Enabled) | Sort-Object Name) -Property Name,Enabled).Count -ne 0) { throw 'Firewall profile restoration failed' }
         @{status='PASS'} | ConvertTo-Json | Tee-Object -FilePath (Join-Path $e 'firewall-cleanup.json')
-    - name: Audit exact calibration identities and replay the selector without inference
+    - name: Apply the unchanged original numeric gates and all paired source checks
       timeout-minutes: 3
       run: |
-        $identity = @'
-        import hashlib, json, os, pathlib, subprocess, sys
-        sys.path.insert(0, 'scripts')
-        import calibrate_joint_query_admission as joint
-        root = pathlib.Path('.')
-        out = root / 'res11-query-cascade-results'
-        source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-        assert source == os.environ['EXPECTED_SOURCE']
-        raw = (root / 'tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json').read_bytes()
-        score_raw = (out / 'joint-calibration-scores.json').read_bytes()
-        scores = json.loads(score_raw)
-        selection = json.loads((out / 'joint-calibration-selection.json').read_bytes())
-        assert scores['source_commit'] == selection['source_commit'] == source
-        assert selection['scores_sha256'] == hashlib.sha256(score_raw).hexdigest()
-        assert selection['fixture_sha256'] == joint.CALIBRATION_SHA256
-        assert selection['profile'] == joint.PROFILE
-        assert scores['source_sha256'] == selection['source_sha256'] == joint.source_identity()
-        assert hashlib.sha256((out / 'joint-calibration-protocol.md').read_bytes()).hexdigest() == scores['source_sha256']['protocol']
-        replay = joint.select(joint.features(raw, scores))
-        assert all(selection[key] == value for key, value in replay.items())
-        assert type(scores['resources']['process_peak_rss_bytes']) is int and scores['resources']['process_peak_rss_bytes'] > 0
-        for phase in ('before', 'after', 'cleanup'):
-            evidence = json.loads((out / ('firewall-' + phase + '.json')).read_text(encoding='utf-8-sig'))
-            assert evidence['status'] == 'PASS'
-            if phase != 'cleanup':
-                assert evidence['attempt_measurement'] == 'NOT_MEASURED'
-        print(json.dumps({'source_commit': source, 'score_identity': 'MATCH', 'selector_replay': 'MATCH',
-                          'selected_development_candidate': selection['selected'],
-                          'native_outbound_policy': 'ACTIVE_BEFORE_AND_AFTER_INFERENCE',
-                          'native_connection_attempts': 'NOT_MEASURED', 'quality_qualification': 'NOT_DECIDED',
-                          'fresh_acceptance': 'NOT_RUN', 'production_activation': False}, sort_keys=True))
-        '@
-        $identity | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-query-cascade-results/report-identity-audit.json
+        & $env:CARR_SOURCE_PYTHON -B scripts/qualify_selected_query_cascade.py --reports res11-query-cascade-results --output res11-query-cascade-results/legacy-gate.json | Tee-Object res11-query-cascade-results/legacy-gate-log.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     - name: Preserve textual evaluation evidence
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       with:
-        name: res11-joint-query-calibration-${{ github.sha }}
+        name: res11-selected-query-qualification-${{ github.sha }}
         path: carr-library/res11-query-cascade-results/
         if-no-files-found: error
         retention-days: 14

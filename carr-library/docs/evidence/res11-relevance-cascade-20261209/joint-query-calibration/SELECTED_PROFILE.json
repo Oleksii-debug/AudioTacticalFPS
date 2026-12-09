@@ -1,0 +1,202 @@
+{
+  "development": {
+    "artifact": 16297832912,
+    "artifact_bytes": 33124,
+    "artifact_sha256": "f8e7c83334879c8fc6fcfa01db0ee28a8b4c2c3bbf127e52d5e0a5d5682cbe21",
+    "candidate_combinations": 138,
+    "feasible_combinations": 60,
+    "fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+    "interpretation": "development selection only; no legacy, independent, product, or factual-answer acceptance",
+    "scores_sha256": "4dfdf9824144d69ca3b93e8f19428e79a3b6374ca57db2d4e0e2614e8aee9b43",
+    "selected": {
+      "bge_floor": -5.68773078918457,
+      "counts": {
+        "en": {
+          "admitted_negatives": 0,
+          "negatives": 4,
+          "positives": 4,
+          "retained_positives": 4
+        },
+        "overall": {
+          "admitted_negatives": 1,
+          "negatives": 12,
+          "positives": 12,
+          "retained_positives": 12
+        },
+        "sk": {
+          "admitted_negatives": 0,
+          "negatives": 4,
+          "positives": 4,
+          "retained_positives": 4
+        },
+        "uk": {
+          "admitted_negatives": 1,
+          "negatives": 4,
+          "positives": 4,
+          "retained_positives": 4
+        }
+      },
+      "feasible": true,
+      "minilm_floor": null
+    },
+    "selection_protocol": {
+      "batch_size": 1,
+      "bge_candidates": "distinct observed finite query maxima plus disabled",
+      "collection": "all eligible pairs exactly once; no early stop",
+      "decision": "eligible_nonempty AND (max eligible BGE >= t OR max eligible MiniLM >= u)",
+      "disabled_channel": null,
+      "id": "minilm-bge-whole-query-or-calibration-v1",
+      "maximum_pair_tokens": 512,
+      "minilm_fallback_candidates": [
+        0.45,
+        0.5,
+        0.55,
+        0.6,
+        0.65,
+        null
+      ],
+      "minimum_positive_retention": 1.0,
+      "minimum_similarity": 0.25,
+      "objective": "minimum negative query count; highest u; highest t; disabled sorts highest",
+      "production_activation": false,
+      "provider": "CPUExecutionProvider",
+      "ranking": "preserve the complete original MiniLM .25 order",
+      "retention_scope": [
+        "overall",
+        "uk",
+        "en",
+        "sk"
+      ],
+      "threads": 2
+    },
+    "selection_sha256": "b32dacd506c31fa338d31a1a0258b24552ed12463c2faed25c42fb1be59f5ef0",
+    "source_commit": "f02e23c8958d6eddcda833c671252ad091bc14e2",
+    "source_sha256": {
+      "packaging/windows-semantic-cp311.lock": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7",
+      "protocol": "12d032dd9446db9b277425b778d716ce2035ae3db4ed8f52f5c894ffb58b0b40",
+      "scripts/calibrate_joint_query_admission.py": "0f7de285575900657601b0fb8b45833d7d8cdcb428ad621c5f144040a99ee7eb",
+      "scripts/evaluate_retrieval.py": "8efea9f5e9eab85b9cc46f16fada2296c1fe476f9c2a2f85632c347f3d19c2f3",
+      "scripts/evaluate_retrieval_cascade.py": "5751e08ba53845b43cd403dfed072f32b7c3ab545f3683aa418884ff12e1527e",
+      "scripts/verify_retrieval_receipt.py": "1e728a2a939454fec71b89e472e88b72d3cd886b86aac466a1a2af11f145a8b3",
+      "src/carr_library/semantic.py": "10e42f2f2a41e7365d0109f830a130225178b4b6fae60b7fdeb51200f1c6967a"
+    },
+    "source_tree": "ac9c6b3072ca2591e3cbc09b27ab8b0991b17467",
+    "workflow_job": 148393316739,
+    "workflow_run": 48329388292
+  },
+  "factual_answer_support": "NOT_ASSESSED",
+  "harness_sha256": "8efea9f5e9eab85b9cc46f16fada2296c1fe476f9c2a2f85632c347f3d19c2f3",
+  "independent_cohort": "NOT_RUN",
+  "legacy": {
+    "fixtures": {
+      "frozen-answer": "41ff5e28c7684e63d18f1238da0a32b2a7431b0619366837f9cbfed37f0e0ebc",
+      "frozen-topic": "6c00f0189df8bf0365fcfb952b573461800510d72a54b236bef1bf5f95994101",
+      "gold": "fcec3da96b0c744a10ca81f49f6737b077a4e1567e405037330e5a64c9389217",
+      "holdout-answer": "c3f17c96ebe76780e11d301d6a96109fc4cbe209bd2f295c7862856196571e2f",
+      "holdout-topic": "38105e6d93062767fea9efd87e5668a0c7f3055ddb2963bfc1846f6ea791b287"
+    },
+    "interpretation": "all five receipts and paired identity required; only original three topic axes decide this prerequisite",
+    "limits": {
+      "maximum_individual_topic_fpr": 0.25,
+      "maximum_pooled_topic_fpr": 0.1,
+      "maximum_recall_mrr_loss": 0.05
+    },
+    "numeric_gate_origin_commit": "163c596a995579f10658dbf4dd8615a18c66ce6c",
+    "numeric_gate_origin_path": "carr-library/scripts/qualify_legacy_retrieval.py",
+    "numeric_gate_sha256": "962fcda0c8724fac484770041421b21529efe419fe1bf41fb7bfccebc7a64491",
+    "policy_id": "plan6-source-discovery-20261209-v1",
+    "reference_sha256": "444468db431c8654cf95dbf482860ead676c89bc883426f6c725c94954af9ece",
+    "reference_source_commit": "1b47041eba2482b74e3c1b48f88f49530ecb97cc",
+    "reference_workflow_run": 48290860519
+  },
+  "minilm": {
+    "hashes": {
+      ".gitattributes": "f7dedb2d755f02ca56e95bd4eaa8bc5588742f97d8537dc5294aa995bade538f",
+      "README.md": "c96c17d91a9e83ec840da5a517277f5164315bd765e21da4216a568008c4f74e",
+      "config.json": "c8ec081fdad2df991bf5abbf18418fec7a5cdaa421f60ffb060a30040b8c376f",
+      "model_optimized.onnx": "634d0f66c29dc934c8fa72b8a4fe91dd4d420a22f1d82a241058d4316e659a99",
+      "ort_config.json": "99881c45e073696289224931dd48694398bc6bcd1fe7cb7018bca1e0cc00e1fc",
+      "special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+      "tokenizer.json": "fa685fc160bbdbab64058d4fc91b60e62d207e8dc60b9af5c002c5ab946ded00",
+      "tokenizer_config.json": "0666eebf692422757e1dddf3c9fb1ded73ba3dc726c5828671fc89e45bf3609f",
+      "unigram.json": "da145b5e7700ae40f16691ec32a0b1fdc1ee3298db22a31ea55f57a966c4a65d"
+    },
+    "license": "Apache-2.0",
+    "repo": "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+    "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0"
+  },
+  "minilm_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+  "production_activation": false,
+  "profile": {
+    "admission": "nonempty original MiniLM .25 list AND any complete eligible BGE pair reaches the frozen floor",
+    "batch_size": 1,
+    "early_stop": "first admitted complete pair; all supplied candidates already validated by MiniLM",
+    "id": "minilm25-bge-dev24-whole-query-v1",
+    "maximum_candidates": 500,
+    "maximum_pair_tokens": 512,
+    "minimum_fallback_similarity": null,
+    "minimum_logit": -5.68773078918457,
+    "minimum_similarity": 0.25,
+    "ordering": "return every original MiniLM eligible key in unchanged order when the query is admitted",
+    "production_activation": false,
+    "provider": "CPUExecutionProvider",
+    "threads": 2
+  },
+  "quality_qualification": "NOT_DECIDED",
+  "reranker": {
+    "base_model_card_sha256": "c887aa6dd2598f908bf0582ca7068cc816585c7a1b6a07df305b631ede0cb174",
+    "base_repo": "BAAI/bge-reranker-v2-m3",
+    "base_revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "hashes": {
+      "README.md": "8540f1da639aec1141c936552f63b6860ba8a30fb99f27878ef80d46ed07e81e",
+      "config.json": "122e922dcfed6503c8721e6fe1daf090340c3d95ca7f3aa3a72730b321a51cfd",
+      "onnx/model_int8.onnx": "912fc1215c2dbff6499700534bd8d31253af01573861abbfc43afd1fab6cce5d",
+      "special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+      "tokenizer.json": "8bf8afbfd11306bd872018c53bfdf2e160a56f8edbcf49933324404791c148d3",
+      "tokenizer_config.json": "b87c8703482b0300d3da30e201519aa641f6a450f5eb5bf1e624afbf70c74d80"
+    },
+    "license_declaration": "Apache-2.0",
+    "model": "BAAI/bge-reranker-v2-m3-int8",
+    "repo": "onnx-community/bge-reranker-v2-m3-ONNX",
+    "revision": "6f5ff65298512715a1e669753bc754d2bc8f367b"
+  },
+  "runtime_module_sha256": {
+    "carr_library.application": "19d235d67d4e1b670bddfcfa2e589952a6760fe17b268fec8a194a5f47a41c13",
+    "carr_library.search.semantic_numeric": "6b1cbf0889ff067b8c5f0197c48904ea74c43be96a75d28117dee2587f90dd12",
+    "carr_library.search.semantic_prominence": "074376f45a1d064f6692410cf88d5ae6b2e7dd5e352946f95061ce01b701f642",
+    "carr_library.search.semantic_windows": "6c82c8b729cf762f2bdffa6c7486e9b724e7461bdb3fa4b94e7eedc164ce868d",
+    "carr_library.search.thematic": "7adb0a3ea02af41caa5c252325760c43c511f2d349103da03ecb37a3e193ae94",
+    "carr_library.semantic": "10e42f2f2a41e7365d0109f830a130225178b4b6fae60b7fdeb51200f1c6967a",
+    "carr_library.semantic_cache": "79939044d8d8c35fb127ad89eb077f789918d348c9a6104e16a1540334e38e86"
+  },
+  "runtime_versions": {
+    "fastembed": "0.9.1",
+    "numpy": "2.3.5",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3"
+  },
+  "schema": "carr-selected-query-cascade-profile/1",
+  "unchanged_source_sha256": {
+    "docs/evidence/res11-relevance-cascade-20261209/joint-query-calibration/PROTOCOL.md": "12d032dd9446db9b277425b778d716ce2035ae3db4ed8f52f5c894ffb58b0b40",
+    "packaging/windows-semantic-cp311.lock": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7",
+    "scripts/acquire_query_cascade_diagnostic.py": "bf3f76ce4009346127001a1a1a47665841af52876f1fe39f3760eb67c7340208",
+    "scripts/benchmark_semantic_cache.py": "c842c46f01e116a65f956f70381c4d73aaeabb2babc7903bda10e48f29c2c42c",
+    "scripts/calibrate_joint_query_admission.py": "0f7de285575900657601b0fb8b45833d7d8cdcb428ad621c5f144040a99ee7eb",
+    "scripts/evaluate_calibrated_retrieval_cascade.py": "be322e26a9e6b391e4afe7e64cfb225c8826c23d48fc72e791b2a59a668faeb8",
+    "scripts/evaluate_query_relevance_cascade.py": "2508d71bf0225540c3406cab8d5111b2b538171ff026669c28d1324bcfd04419",
+    "scripts/evaluate_retrieval.py": "8efea9f5e9eab85b9cc46f16fada2296c1fe476f9c2a2f85632c347f3d19c2f3",
+    "scripts/evaluate_retrieval_cascade.py": "5751e08ba53845b43cd403dfed072f32b7c3ab545f3683aa418884ff12e1527e",
+    "scripts/project_retrieval_intents.py": "3dcee52b88c77c0eca283d14597307c415ae02deeb0bbbb302cee8cbff4e065e",
+    "scripts/qualify_legacy_retrieval.py": "962fcda0c8724fac484770041421b21529efe419fe1bf41fb7bfccebc7a64491",
+    "scripts/qualify_query_cascade_case.py": "0d18c70766f5783297cd5d97cd0ae9b80c885e3a08a81004caf388e71cb31c6f",
+    "scripts/verify_retrieval_receipt.py": "1e728a2a939454fec71b89e472e88b72d3cd886b86aac466a1a2af11f145a8b3",
+    "src/carr_library/application.py": "19d235d67d4e1b670bddfcfa2e589952a6760fe17b268fec8a194a5f47a41c13",
+    "src/carr_library/search/semantic_numeric.py": "6b1cbf0889ff067b8c5f0197c48904ea74c43be96a75d28117dee2587f90dd12",
+    "src/carr_library/search/semantic_prominence.py": "074376f45a1d064f6692410cf88d5ae6b2e7dd5e352946f95061ce01b701f642",
+    "src/carr_library/search/semantic_windows.py": "6c82c8b729cf762f2bdffa6c7486e9b724e7461bdb3fa4b94e7eedc164ce868d",
+    "src/carr_library/search/thematic.py": "7adb0a3ea02af41caa5c252325760c43c511f2d349103da03ecb37a3e193ae94",
+    "src/carr_library/semantic.py": "10e42f2f2a41e7365d0109f830a130225178b4b6fae60b7fdeb51200f1c6967a",
+    "src/carr_library/semantic_cache.py": "79939044d8d8c35fb127ad89eb077f789918d348c9a6104e16a1540334e38e86",
+    "tests/search/fixtures/res11_qualified_3606_reference.json": "444468db431c8654cf95dbf482860ead676c89bc883426f6c725c94954af9ece"
+  }
+}
