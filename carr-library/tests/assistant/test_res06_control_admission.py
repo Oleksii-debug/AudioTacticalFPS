@@ -90,6 +90,8 @@ def test_detached_plan_preserves_unavailable_native_control(tmp_path, monkeypatc
 
 @pytest.mark.parametrize('controls', ['volume', ('volume', None), 123])
 def test_malformed_control_inventory_is_rejected(tmp_path, monkeypatch, controls):
-    adapter, _, _ = setup(tmp_path, monkeypatch, controls)
-    with pytest.raises(ValueError, match='valid native control inventory'):
+    adapter, engine, output = setup(tmp_path, monkeypatch, controls)
+    # The current registry rejects malformed inventory before the review adapter sees it.
+    with pytest.raises(ValueError, match='Choose a currently available, unambiguous local voice: fixture:voice'):
         adapter.review_audio_choices(args_for('volume=0.5'), max_bytes=BUDGET, render=True)
+    assert engine.reads == 1 and not list(output.iterdir())
