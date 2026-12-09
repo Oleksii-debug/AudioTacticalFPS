@@ -369,6 +369,15 @@ jobs:
                      and row['actual_translation_calls'] >= 3 and row['actual_piper_calls'] == 2
                      and row['source_os'] == 'Windows' and row['original_absent'] for row in captures)
           (folder / 'verified-portable-captures.json').write_text(json.dumps(captures,indent=2)+'\n',encoding='utf-8')
+          replays = [json.loads(line.split('PORTABLE_GRAPH_REPLAY: ',1)[1])
+                     for line in (folder / 'piper-graph.txt').read_text(encoding='utf-8-sig').splitlines()
+                     if 'PORTABLE_GRAPH_REPLAY: ' in line]
+          assert len(replays) == 4 and {row['case'] for row in replays} == {'v1-direct','v1-protected','v2-direct','v2-protected'}
+          assert all(row['status'] == 'PASS' and row['source_os'] == row['restored_os'] == 'Windows'
+                     and row['saved_asr_outputs'] == 88 and row['original_absent']
+                     and row['restored_asr_calls'] == row['restored_translation_calls'] == row['restored_synthesis_calls'] == row['restored_ocr_calls'] == 0
+                     for row in replays)
+          (folder / 'verified-windows-data-replays.json').write_text(json.dumps(replays,indent=2)+'\n',encoding='utf-8')
           print('Four complete actual ASR/Hy-MT3/Piper/OCR graph captures: PASS')
           PY
           test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"

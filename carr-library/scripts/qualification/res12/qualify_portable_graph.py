@@ -201,8 +201,14 @@ def test_produce_complete_actual_portable_graph(combined, tmp_path, monkeypatch,
         patch.setattr(TranscriptionService, 'run', lambda *args, **kwargs: pytest.fail('ASR repeated inference'))
         assert verify_received_jobs(tmp_path / 'new-library', asr, tmp_path / 'asr-after',
             permitted_profile_ids=(evidence['audio_ocr']['readmitted_profile_id'],)) == exports
-    capture_bundle(tmp_path, app.root, route, evidence, asr, exports,
-                   Path(os.environ['CARR_RES12_PORTABLE_OUTPUT']).resolve())
+    bundle = capture_bundle(tmp_path, app.root, route, evidence, asr, exports,
+                            Path(os.environ['CARR_RES12_PORTABLE_OUTPUT']).resolve())
+    # Repeat ordinary restoration from the captured artifact after the old root
+    # has been detached, now also on the producing operating system. This uses
+    # the exact same model-free service assertions as the later Linux job.
+    independent = tmp_path / 'independent-data-replay'
+    independent.mkdir()
+    replay_bundle(bundle, independent, monkeypatch, require_windows_source=False)
 
 
 @pytest.mark.parametrize('case', CASES)
