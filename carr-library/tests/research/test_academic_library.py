@@ -2,6 +2,7 @@
 import csv
 import io
 import json
+from pathlib import Path
 import sqlite3
 
 import pytest
@@ -290,6 +291,36 @@ def test_csl_selected_import_is_explicit_and_rechecks_duplicates(library):
     assert result.duplicate_ids == (first.id,)
     assert library.get(result.imported_ids[0]).title == 'Two'
     assert len(library.list()) == 2
+
+
+def test_actual_zotero_csl_export_preserves_separate_editions(library):
+    # Unmodified output of Zotero 7.0.15's bundled CSL JSON translator, produced
+    # by qualify_zotero_interchange.py using synthetic references only.
+    data = (Path(__file__).parent / 'fixtures' / 'zotero-7.0.15-two-editions.json').read_bytes()
+    preview = library.import_preview(data, format='csl-json')
+    receipt = library.import_selected(preview, (0, 1))
+    records = sorted((library.get(key) for key in receipt.imported_ids), key=lambda row: row.edition)
+    assert [(row.edition, row.year) for row in records] == [('1', '2024'), ('2', '2026')]
+    assert all(row.title == 'Synthetic archive — Архів'
+               and row.authors == ('Koval, Olena',)
+               and row.edition_id is None and not row.notes for row in records)
+    assert not receipt.skipped_indices
+
+
+@pytest.mark.parametrize('bad_part', [2024.5, '2024.0', '2024 CE', '2e3', '２０２４', '2' * 33])
+def test_csl_date_strings_do_not_guess_a_precise_year(library, bad_part):
+    data = json.dumps([{'title': 'Valid first entry'},
+                       {'title': 'Invalid date', 'issued': {'date-parts': [[bad_part]]}}]).encode()
+    with pytest.raises(ValueError, match='Invalid CSL date-parts'):
+        library.import_preview(data, format='csl-json')
+    assert library.list() == ()
+
+
+def test_csl_string_date_range_retains_first_year_with_existing_warning(library):
+    data = b'[{"title":"Interval","issued":{"date-parts":[["2024","05","03"],[2025,6,1]]}}]'
+    [entry] = library.import_preview(data, format='csl-json').entries
+    assert entry.fields['year'] == '2024'
+    assert 'The publication date is imported as the first year only.' in entry.warnings
 
 
 def test_import_selection_is_not_implicitly_authorized_for_another_library(db, library):

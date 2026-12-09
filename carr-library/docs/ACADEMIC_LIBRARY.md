@@ -105,7 +105,9 @@ authors and structured family/given names, date-parts or a literal publication
 date, identifiers and common bibliographic fields. Structured names become
 display names with a preview warning; export represents them as literal names
 without guessing name components. More precise publication dates are imported
-as their year, with a warning. Unsupported item types become `other` with an
+as their year, with a warning. Numeric date parts may be integers or bounded
+integer strings, including the string years in Zotero's CSL JSON exports.
+Unsupported item types become `other` with an
 explicit warning. BibTeX import supports edition metadata and the existing
 cross-reference rules; explicit child values retain precedence.
 
@@ -113,6 +115,12 @@ The separate bibliography workbench uses the existing local CSL processor and
 can prepare a Word DOCX export. Native Word and Zotero integration have their
 own runtime acceptance requirements; producing an interchange file does not
 establish that those applications have been exercised.
+
+The isolated [actual Zotero qualification](../scripts/zotero_qualification/README.md)
+runs the native application's bundled translators and citation processor,
+persists two distinct editions, restarts Zotero and imports its files back into
+the source library. Its dated receipts identify the exact platform and revision;
+Word COM and physical keyboard/NVDA remain separate acceptance scopes.
 
 ## Persistence and service contract
 

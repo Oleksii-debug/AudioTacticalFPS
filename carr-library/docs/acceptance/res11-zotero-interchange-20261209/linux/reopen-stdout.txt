@@ -1,0 +1,834 @@
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: glxtest: cannot access /sys/bus/pci (t=0.108903) [GFX1-]: glxtest: cannot access /sys/bus/pci
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: glxtest: cannot access /sys/bus/pci (t=0.108903) |[1][GFX1-]: glxtest: Unable to open a connection to the X server (t=0.108956) [GFX1-]: glxtest: Unable to open a connection to the X server
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: glxtest: cannot access /sys/bus/pci (t=0.108903) |[1][GFX1-]: glxtest: Unable to open a connection to the X server (t=0.108956) |[2][GFX1-]: No GPUs detected via PCI
+ (t=0.108964) [GFX1-]: No GPUs detected via PCI
+
+zotero(3)(+0000000): Using data directory /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data
+
+zotero(3)(+0000010): Asynchronously opening database 'zotero'
+
+zotero(3)(+0000000): /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/zotero.sqlite
+
+zotero(4)(+0000029): PRAGMA main.locking_mode=EXCLUSIVE
+
+zotero(4)(+0000086): Registering notifier observer 'paneHeader_Je' for [item]
+
+zotero(4)(+0000006): Registering notifier observer 'itemBox_UQ' for [item,infobox]
+
+zotero(4)(+0000015): Registering notifier observer 'abstractBox_ez' for [item]
+
+zotero(4)(+0000003): Registering notifier observer 'attachmentsBox_qc' for [item]
+
+zotero(4)(+0000001): Registering notifier observer 'notesBox_Ra' for [item]
+
+zotero(4)(+0000011): Registering notifier observer 'tagsBox_r5' for [item-tag,setting] with priority 101
+
+zotero(4)(+0000001): Registering notifier observer 'relatedbox_Cc' for [item]
+
+zotero(4)(+0000000): Registering notifier observer 'noteEditor_u0' for [item,file]
+
+zotero(4)(+0000000): Registering notifier observer 'attachmentbox_E2' for [item]
+
+zotero(4)(+0000002): Registering notifier observer 'attachmentAnnotationsBox_zj' for [item]
+
+zotero(4)(+0000002): Registering notifier observer 'librariesCollectionsBox_Wp' for [item,collection]
+
+zotero(4)(+0000003): Registering notifier observer 'tagsBox_iG' for [item-tag,setting] with priority 101
+
+zotero(4)(+0000001): Registering notifier observer 'relatedbox_20' for [item]
+
+zotero(4)(+0000001): Registering notifier observer 'ItemDetails_UN' for [item,itempane,tab]
+
+zotero(4)(+0000006): Registering notifier observer 'tagsBox_Mb' for [item-tag,setting] with priority 101
+
+zotero(4)(+0000001): Registering notifier observer 'relatedbox_SE' for [item]
+
+zotero(4)(+0000000): Registering notifier observer 'noteEditor_BH' for [item,file]
+
+zotero(4)(+0000006): Registering notifier observer 'itemBox_y8' for [item,infobox]
+
+zotero(4)(+0000004): Registering notifier observer 'Oc' for [item]
+
+zotero(4)(+0000002): Registering notifier observer 'contextPane_E6' for [item,tab]
+
+zotero(4)(+0000002): PRAGMA page_size
+
+zotero(4)(+0000014): PRAGMA cache_size=2000
+
+zotero(4)(+0000019): PRAGMA foreign_keys=true
+
+zotero(4)(+0000011): SELECT version FROM version WHERE schema='system'
+
+zotero(4)(+0000002): SELECT version FROM version WHERE schema='userdata'
+
+zotero(4)(+0000000): SELECT version FROM version WHERE schema='compatibility'
+
+zotero(4)(+0000001): SELECT value FROM settings WHERE setting='db' AND key='integrityCheck'
+
+zotero(3)(+0000000): HTTP GET resource://zotero/schema/global/schema.json
+
+zotero(3)(+0000003): HTTP GET resource://zotero/schema/global/schema.json succeeded with 200
+
+zotero(4)(+0000001): SELECT version FROM version WHERE schema='globalSchema'
+
+zotero(3)(+0000001): Database is up to date with global schema version 32 -- skipping update
+
+zotero(3)(+0000000): HTTP GET resource://zotero/schema/userdata.sql
+
+zotero(3)(+0000001): HTTP GET resource://zotero/schema/userdata.sql succeeded with 200
+
+zotero(4)(+0000000): PRAGMA foreign_keys = false
+
+zotero(3)(+0000001): HTTP GET resource://zotero/schema/userdata.sql
+
+zotero(3)(+0000053): Refreshing item box
+
+zotero(2)(+0000000): No item to refresh
+
+zotero(3)(+0000000): HTTP GET resource://zotero/schema/userdata.sql succeeded with 200
+
+zotero(4)(+0000000): SELECT 1 FROM itemDataValues WHERE value=0 LIMIT 1
+
+zotero(4)(+0000014): Beginning DB transaction SjVrhiDh
+
+zotero(3)(+0000007): HTTP GET resource://zotero/schema/system.sql
+
+zotero(3)(+0000003): HTTP GET resource://zotero/schema/system.sql succeeded with 200
+
+zotero(3)(+0000000): Updating custom tables
+
+zotero(4)(+0000000): PRAGMA foreign_keys
+
+zotero(4)(+0000001): SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND tbl_name=? ['customItemTypes']
+
+zotero(4)(+0000008): DELETE FROM itemTypesCombined
+
+zotero(4)(+0000004): DELETE FROM fieldsCombined
+
+zotero(4)(+0000004): DELETE FROM itemTypeFieldsCombined
+
+zotero(4)(+0000001): DELETE FROM baseFieldMappingsCombined
+
+zotero(4)(+0000001): INSERT INTO itemTypesCombined SELECT itemTypeID, typeName, display, 0 AS custom FROM itemTypes UNION SELECT customItemTypeID + 10000 AS itemTypeID, typeName, display, 1 AS custom FROM customItemTypes
+
+zotero(4)(+0000000): INSERT INTO fieldsCombined SELECT fieldID, fieldName, NULL AS label, fieldFormatID, 0 AS custom FROM fields UNION SELECT customFieldID + 10000 AS fieldID, fieldName, label, NULL, 1 AS custom FROM customFields
+
+zotero(4)(+0000011): INSERT INTO itemTypeFieldsCombined SELECT itemTypeID, fieldID, hide, orderIndex FROM itemTypeFields UNION SELECT customItemTypeID + 10000 AS itemTypeID, COALESCE(fieldID, customFieldID + 10000) AS fieldID, hide, orderIndex FROM customItemTypeFields
+
+zotero(4)(+0000036): INSERT INTO baseFieldMappingsCombined SELECT itemTypeID, baseFieldID, fieldID FROM baseFieldMappings UNION SELECT customItemTypeID + 10000 AS itemTypeID, baseFieldID, customFieldID + 10000 AS fieldID FROM customBaseFieldMappings
+
+zotero(3)(+0000023): HTTP GET resource://zotero/schema/userdata.sql
+
+zotero(3)(+0000007): HTTP GET resource://zotero/schema/userdata.sql succeeded with 200
+
+zotero(4)(+0000000): SELECT version FROM version WHERE schema='triggers'
+
+zotero(3)(+0000000): HTTP GET resource://zotero/schema/triggers.sql
+
+zotero(3)(+0000002): HTTP GET resource://zotero/schema/triggers.sql succeeded with 200
+
+zotero(3)(+0000000): Updating custom tables
+
+zotero(4)(+0000000): PRAGMA foreign_keys
+
+zotero(4)(+0000001): DELETE FROM itemTypesCombined
+
+zotero(4)(+0000000): DELETE FROM fieldsCombined
+
+zotero(4)(+0000000): DELETE FROM itemTypeFieldsCombined
+
+zotero(4)(+0000000): DELETE FROM baseFieldMappingsCombined
+
+zotero(4)(+0000000): INSERT INTO itemTypesCombined SELECT itemTypeID, typeName, display, 0 AS custom FROM itemTypes UNION SELECT customItemTypeID + 10000 AS itemTypeID, typeName, display, 1 AS custom FROM customItemTypes
+
+zotero(4)(+0000001): INSERT INTO fieldsCombined SELECT fieldID, fieldName, NULL AS label, fieldFormatID, 0 AS custom FROM fields UNION SELECT customFieldID + 10000 AS fieldID, fieldName, label, NULL, 1 AS custom FROM customFields
+
+zotero(4)(+0000000): INSERT INTO itemTypeFieldsCombined SELECT itemTypeID, fieldID, hide, orderIndex FROM itemTypeFields UNION SELECT customItemTypeID + 10000 AS itemTypeID, COALESCE(fieldID, customFieldID + 10000) AS fieldID, hide, orderIndex FROM customItemTypeFields
+
+zotero(4)(+0000001): INSERT INTO baseFieldMappingsCombined SELECT itemTypeID, baseFieldID, fieldID FROM baseFieldMappings UNION SELECT customItemTypeID + 10000 AS itemTypeID, baseFieldID, customFieldID + 10000 AS fieldID FROM customBaseFieldMappings
+
+zotero(4)(+0000018): Committed DB transaction SjVrhiDh
+
+zotero(4)(+0000002): PRAGMA foreign_keys = true
+
+zotero(4)(+0000001): Beginning DB transaction bHcxG6Lx
+
+zotero(4)(+0000000): SELECT value FROM settings WHERE setting='client' AND key='lastVersion'
+
+zotero(4)(+0000001): Committed DB transaction bHcxG6Lx
+
+zotero(4)(+0000005): SELECT key, value FROM settings WHERE setting='account'
+
+zotero(4)(+0000047): SELECT userID, name FROM users
+
+zotero(4)(+0000051): SELECT L.libraryID, L.type AS _libraryType, L.editable AS _libraryEditable, L.filesEditable AS _libraryFilesEditable, L.version AS _libraryVersion, L.storageVersion AS _libraryStorageVersion, L.lastSync AS _libraryLastSync, L.archived AS _libraryArchived, (SELECT COUNT(*)>0 FROM collections C WHERE C.libraryID=L.libraryID) AS hasCollections, (SELECT COUNT(*)>0 FROM savedSearches S WHERE S.libraryID=L.libraryID) AS hasSearches FROM libraries L WHERE type NOT IN (?,?) ['feed', 'group']
+
+zotero(4)(+0000003): Registering notifier observer 'tab_4K' for [tab]
+
+zotero(4)(+0000043): SELECT L.libraryID, L.type AS _libraryType, L.editable AS _libraryEditable, L.filesEditable AS _libraryFilesEditable, L.version AS _libraryVersion, L.storageVersion AS _libraryStorageVersion, L.lastSync AS _libraryLastSync, L.archived AS _libraryArchived, (SELECT COUNT(*)>0 FROM collections C WHERE C.libraryID=L.libraryID) AS hasCollections, (SELECT COUNT(*)>0 FROM savedSearches S WHERE S.libraryID=L.libraryID) AS hasSearches, F.name AS _feedName, F.url AS _feedUrl, F.lastUpdate AS _feedLastUpdate, F.lastCheck AS _feedLastCheck, F.lastCheckError AS _feedLastCheckError, F.cleanupUnreadAfter AS _feedCleanupUnreadAfter, F.cleanupReadAfter AS _feedCleanupReadAfter, F.refreshInterval AS _feedRefreshInterval, (SELECT COUNT(*) FROM items I JOIN feedItems FI USING (itemID) WHERE I.libraryID=F.libraryID AND FI.readTime IS NULL) AS _feedUnreadCount FROM feeds F JOIN libraries L USING (libraryID)
+
+zotero(4)(+0000001): SELECT L.libraryID, L.type AS _libraryType, L.editable AS _libraryEditable, L.filesEditable AS _libraryFilesEditable, L.version AS _libraryVersion, L.storageVersion AS _libraryStorageVersion, L.lastSync AS _libraryLastSync, L.archived AS _libraryArchived, (SELECT COUNT(*)>0 FROM collections C WHERE C.libraryID=L.libraryID) AS hasCollections, (SELECT COUNT(*)>0 FROM savedSearches S WHERE S.libraryID=L.libraryID) AS hasSearches, G.groupID, G.name AS _groupName, G.description AS _groupDescription, G.version AS _groupVersion FROM groups G JOIN libraries L USING (libraryID)
+
+zotero(4)(+0000001): SELECT COALESCE(MAX(collectionID) + 1, 1) FROM collections
+
+zotero(4)(+0000000): SELECT COALESCE(MAX(creatorID) + 1, 1) FROM creators
+
+zotero(4)(+0000003): SELECT COALESCE(MAX(creatorTypeID) + 1, 1) FROM creatorTypes
+
+zotero(4)(+0000000): SELECT COALESCE(MAX(customFieldID) + 1, 1) FROM customFields
+
+zotero(4)(+0000000): SELECT COALESCE(MAX(customItemTypeID) + 1, 1) FROM customItemTypes
+
+zotero(4)(+0000001): SELECT COALESCE(MAX(fieldID) + 1, 1) FROM fields
+
+zotero(4)(+0000000): SELECT COALESCE(MAX(valueID) + 1, 1) FROM itemDataValues
+
+zotero(4)(+0000000): SELECT COALESCE(MAX(itemTypeID) + 1, 1) FROM itemTypes
+
+zotero(4)(+0000001): SELECT COALESCE(MAX(itemID) + 1, 1) FROM items
+
+zotero(4)(+0000000): SELECT COALESCE(MAX(libraryID) + 1, 1) FROM libraries
+
+zotero(4)(+0000001): SELECT COALESCE(MAX(proxyID) + 1, 1) FROM proxies
+
+zotero(4)(+0000000): SELECT COALESCE(MAX(savedSearchID) + 1, 1) FROM savedSearches
+
+zotero(4)(+0000001): SELECT COALESCE(MAX(tagID) + 1, 1) FROM tags
+
+zotero(4)(+0000000): SELECT itemTypeID AS id, typeName AS name, custom FROM itemTypesCombined
+
+zotero(4)(+0000001): SELECT itemTypeID AS id, typeName AS name, custom FROM itemTypesCombined WHERE typeName IN ('webpage', 'attachment', 'note', 'annotation')
+
+zotero(4)(+0000001): SELECT customItemTypeID AS id, label, icon FROM customItemTypes
+
+zotero(4)(+0000000): SELECT * FROM fieldFormats
+
+zotero(4)(+0000000): SELECT * FROM fieldsCombined
+
+zotero(4)(+0000001): SELECT fieldID, itemTypeID FROM itemTypeFieldsCombined
+
+Crash Annotation GraphicsCriticalError: |[0][GFX1-]: glxtest: cannot access /sys/bus/pci (t=0.108903) |[1][GFX1-]: glxtest: Unable to open a connection to the X server (t=0.108956) |[2][GFX1-]: No GPUs detected via PCI
+ (t=0.108964) |[3][GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt (t=1.17996) [GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt
+zotero(4)(+0000005): SELECT DISTINCT baseFieldID FROM baseFieldMappingsCombined
+
+zotero(4)(+0000003): SELECT IT.itemTypeID, F.fieldID AS baseFieldID, BFM.fieldID FROM itemTypesCombined IT LEFT JOIN fieldsCombined F LEFT JOIN baseFieldMappingsCombined BFM ON (IT.itemTypeID=BFM.itemTypeID AND F.fieldID=BFM.baseFieldID)
+
+zotero(4)(+0000014): SELECT DISTINCT baseFieldID FROM baseFieldMappingsCombined
+
+zotero(4)(+0000029): SELECT itemTypeID, baseFieldID, fieldID, fieldName FROM baseFieldMappingsCombined JOIN fieldsCombined USING (fieldID)
+
+zotero(4)(+0000002): SELECT DISTINCT fieldID FROM baseFieldMappingsCombined
+
+zotero(4)(+0000000): SELECT itemTypeID, fieldID FROM itemTypeFieldsCombined ORDER BY orderIndex
+
+zotero(4)(+0000004): SELECT creatorTypeID AS id, creatorType AS name FROM creatorTypes
+
+zotero(4)(+0000001): SELECT itemTypeID, creatorTypeID AS id, creatorType AS name, primaryField FROM itemTypeCreatorTypes NATURAL JOIN creatorTypes
+
+zotero(4)(+0000003): SELECT itemTypeID, creatorTypeID FROM itemTypeCreatorTypes WHERE primaryField=1
+
+zotero(4)(+0000002): SELECT fileTypeID AS id, fileType AS name FROM fileTypes
+
+zotero(4)(+0000006): SELECT charsetID AS id, charset AS name FROM charsets
+
+zotero(4)(+0000002): SELECT predicateID AS id, predicate AS name FROM relationPredicates
+
+zotero(3)(+0000000): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/profile/session.json
+
+zotero(3)(+0000000): Running unlock callbacks
+
+zotero(4)(+0000001): ATTACH ':memory:' AS 'indexing'
+
+zotero(4)(+0000000): CREATE TABLE indexing.fulltextWords (word NOT NULL)
+
+zotero(4)(+0000000): Registering notifier observer 'tags_Km' for [setting]
+
+zotero(4)(+0000001): SELECT version FROM version WHERE schema='lastsync'
+
+zotero(4)(+0000000): SELECT version FROM version WHERE schema='lastlocalsync'
+
+zotero(4)(+0000000): SELECT name, syncObjectTypeID AS id FROM syncObjectTypes
+
+zotero(4)(+0000000): Registering notifier observer 'storageLocal_VY' for [group]
+
+zotero(4)(+0000001): Registering notifier observer 'deleteLog_Wr' for [collection,item,search,setting]
+
+zotero(4)(+0000000): Registering notifier observer 'storageFileOpen_FR' for [file]
+
+zotero(4)(+0000000): Registering notifier observer 'streamer_Od' for [api-key]
+
+zotero(3)(+0000000): Registering nsIObserver
+
+zotero(4)(+0000000): SELECT * FROM proxies
+
+zotero(4)(+0000002): SELECT ROWID AS id, libraryID, key FROM collections
+
+zotero(3)(+0000001): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/locate/engines.json
+
+zotero(4)(+0000000): SELECT ROWID AS id, libraryID, key FROM items
+
+zotero(4)(+0000001): SELECT ROWID AS id, libraryID, key FROM savedSearches
+
+zotero(4)(+0000000): SELECT fieldName FROM fieldsCombined WHERE fieldName NOT IN ('accessDate', 'date', 'pages', 'section','seriesNumber','issue')
+
+zotero(1)(+0000001): Unknown item type 'nsfReviewer'
+
+zotero(1)(+0000000): Unknown item type 'nsfReviewer'
+
+zotero(4)(+0000003): SELECT tagID, name FROM tags
+
+zotero(4)(+0000001): SELECT * FROM creators
+
+zotero(3)(+0000001): Loading collection relations
+
+zotero(4)(+0000000): SELECT * FROM collectionRelations JOIN relationPredicates USING (predicateID)
+
+zotero(3)(+0000000): Loaded collection relations in 1 ms
+
+zotero(3)(+0000000): Loading item relations
+
+zotero(4)(+0000000): SELECT * FROM itemRelations JOIN relationPredicates USING (predicateID)
+
+zotero(3)(+0000000): Loaded item relations in 0 ms
+
+zotero(3)(+0000001): Loading synced settings for library 1
+
+zotero(4)(+0000000): SELECT setting, value, synced, version FROM syncedSettings WHERE libraryID=? [1]
+
+zotero(3)(+0000000): Loading all collections in My Library
+
+zotero(3)(+0000000): Loading primaryData for collections in My Library
+
+zotero(4)(+0000001): SELECT O.collectionID, O.collectionName AS name, O.libraryID, O.key, O.version, O.synced, DC.collectionID IS NOT NULL AS deleted, O.parentCollectionID AS parentID, CP.key AS parentKey, (SELECT COUNT(*) FROM collections WHERE parentCollectionID=O.collectionID) != 0 AS hasChildCollections, (SELECT COUNT(*) FROM collectionItems WHERE collectionID=O.collectionID) != 0 AS hasChildItems FROM collections O LEFT JOIN deletedCollections DC ON (O.collectionID=DC.collectionID)LEFT JOIN collections CP ON (O.parentCollectionID=CP.collectionID)  WHERE 1 AND O.libraryID=? [1]
+
+zotero(3)(+0000000): Loaded primaryData in My Library in 1 ms
+
+zotero(3)(+0000000): Loading childCollections for collections in My Library
+
+zotero(4)(+0000000): SELECT C1.collectionID, C2.collectionID AS childCollectionID FROM collections C1 LEFT JOIN collections C2 ON (C1.collectionID=C2.parentCollectionID) WHERE C1.libraryID=? [1]
+
+zotero(3)(+0000001): Loaded childCollections in My Library in 1 ms
+
+zotero(3)(+0000001): Loading childItems for collections in My Library
+
+zotero(4)(+0000000): SELECT collectionID, itemID FROM collections LEFT JOIN collectionItems USING (collectionID) WHERE libraryID=? [1]
+
+zotero(3)(+0000000): Loaded childItems in My Library in 1 ms
+
+zotero(3)(+0000000): Loading relations for collections in My Library
+
+zotero(4)(+0000000): SELECT collectionID, predicate, object FROM collections LEFT JOIN collectionRelations USING (collectionID) LEFT JOIN relationPredicates USING (predicateID) WHERE libraryID=? [1]
+
+zotero(3)(+0000000): Loaded relations in My Library in 0 ms
+
+zotero(3)(+0000001): Loaded collections in My Library in 4 ms
+
+zotero(3)(+0000000): Loading all searches in My Library
+
+zotero(3)(+0000000): Loading primaryData for searches in My Library
+
+zotero(4)(+0000000): SELECT O.savedSearchID, O.savedSearchName AS name, O.libraryID, O.key, O.version, O.synced, DS.savedSearchID IS NOT NULL AS deleted FROM savedSearches O LEFT JOIN deletedSearches DS ON (O.savedSearchID=DS.savedSearchID) WHERE 1 AND O.libraryID=? [1]
+
+zotero(3)(+0000000): Loaded primaryData in My Library in 0 ms
+
+zotero(3)(+0000000): Loading conditions for searches in My Library
+
+zotero(4)(+0000000): SELECT savedSearchID, searchConditionID, condition, operator, value, required FROM savedSearches LEFT JOIN savedSearchConditions USING (savedSearchID) WHERE libraryID=?ORDER BY savedSearchID, searchConditionID [1]
+
+zotero(3)(+0000000): Loaded conditions in My Library in 0 ms
+
+zotero(3)(+0000000): Loaded searches in My Library in 0 ms
+
+zotero(4)(+0000001): SELECT COUNT(*) FROM settings WHERE setting='globalSchema' AND key='migrateExtra'
+
+zotero(3)(+0000000): Initializing Quick Copy
+
+zotero(4)(+0000000): Registering notifier observer 'feedsUpdate_1c' for [sync]
+
+zotero(3)(+0000000): Running initialization callbacks
+
+zotero(3)(+0000000): Triggering "zotero-loaded" event
+
+zotero(3)(+0000000): Initializing Word Processor plugins
+
+zotero(3)(+0000003): PluginInstaller LibreOffice: Fetching addon info
+
+zotero(3)(+0000001): HTTP GET resource://zotero-libreoffice-integration/version.txt
+
+zotero(3)(+0000010): Initializing Zotero pane
+
+zotero(3)(+0000030): Initializing React CollectionTree
+
+zotero(3)(+0000008): LibreOfficePlugin: Communication server listening on 127.0.0.1:23116
+
+zotero(3)(+0000000): LibreOfficePlugin: Registering shutdown listener
+
+zotero(4)(+0000007): Registering notifier observer 'collectionTree_vb' for [collection,search,feed,share,group,trash,bucket] with priority 25
+
+zotero(3)(+0000004): Refreshing collections pane
+
+zotero(4)(+0000000): SELECT savedSearchID FROM savedSearches WHERE libraryID=? [1]
+
+zotero(3)(+0000001): React CollectionTree initialized
+
+zotero(3)(+0000008): Initializing React ItemTree main
+
+zotero(3)(+0000003): HTTP GET resource://zotero-libreoffice-integration/version.txt succeeded with 200
+
+zotero(3)(+0000000): PluginInstaller LibreOffice: Addon info fetched. version: 7.0.1.SOURCE, file version: 7.0.1pre, installed version: attempted: 7.0.1.SOURCE
+
+zotero(3)(+0000000): PluginInstaller LibreOffice: New version since last successful install. Attempting to install silently.
+
+zotero(4)(+0000001): Registering notifier observer 'tagSelector_5j' for [collection-item,item,item-tag,tag,setting]
+
+zotero(3)(+0000001): Rendering tag selector
+
+zotero(3)(+0000000): Rendering tag list
+
+zotero(4)(+0000007): SELECT itemID FROM items JOIN deletedItems USING (itemID) WHERE libraryID=? [1]
+
+zotero(4)(+0000001): Registering notifier observer 'itemTreeView_qG' for [item,collection-item,item-tag,share-items,bucket,feedItem,search,itemtree,collection] with priority 50
+
+zotero(3)(+0000000): itemTree.render(). Displaying Item Pane Message
+
+zotero(3)(+0000000): React ItemTree main initialized
+
+zotero(3)(+0000000): User interface ready in 1128 ms
+
+zotero(4)(+0000001): SELECT collectionID FROM collections JOIN deletedCollections USING (collectionID) WHERE libraryID=? [1]
+
+zotero(3)(+0000002): itemTree.render(). Displaying Item Pane Message
+
+zotero(4)(+0000003): Registering notifier observer '63' for [api-key]
+
+zotero(4)(+0000005): Registering notifier observer 'syncReminder_2R' for [item]
+
+zotero(4)(+0000003): SELECT savedSearchID FROM savedSearches JOIN deletedSearches USING (savedSearchID) WHERE libraryID=? [1]
+
+zotero(3)(+0000008): CollectionTree.selectWait(): selectEventsSuppressed. Not waiting to select row 1
+
+zotero(3)(+0000001): Waiting for items to load for library 1
+
+zotero(3)(+0000000): Loading all items in My Library
+
+zotero(3)(+0000000): Loading primaryData for items in My Library
+
+zotero(4)(+0000001): SELECT O.itemID, O.itemTypeID, O.dateAdded, O.dateModified, O.libraryID, O.key, O.version, O.synced, createdByUserID, lastModifiedByUserID, COALESCE(CASE (SELECT COUNT(*) FROM itemCreators IC LEFT JOIN itemTypeCreatorTypes ITCT ON (IC.creatorTypeID=ITCT.creatorTypeID AND ITCT.itemTypeID=O.itemTypeID) WHERE itemID=O.itemID AND primaryField=1) WHEN 0 THEN NULL WHEN 1 THEN (SELECT lastName FROM itemCreators IC NATURAL JOIN creators LEFT JOIN itemTypeCreatorTypes ITCT ON (IC.creatorTypeID=ITCT.creatorTypeID AND ITCT.itemTypeID=O.itemTypeID) WHERE itemID=O.itemID AND primaryField=1) WHEN 2 THEN (SELECT PRINTF('%s and %s', (SELECT '⁨' || lastName || '⁩' FROM itemCreators IC NATURAL JOIN creators LEFT JOIN itemTypeCreatorTypes ITCT ON (IC.creatorTypeID=ITCT.creatorTypeID AND ITCT.itemTypeID=O.itemTypeID) WHERE itemID=O.itemID AND primaryField=1 ORDER BY orderIndex LIMIT 1), (SELECT '⁨' || lastName || '⁩' FROM itemCreators IC NATURAL JOIN creators LEFT JOIN itemTypeCreatorTypes ITCT ON (IC.creatorTypeID=ITCT.creatorTypeID AND ITCT.itemTypeID=O.itemTypeID) WHERE itemID=O.itemID AND primaryField=1 ORDER BY orderIndex LIMIT 1,1))) ELSE (SELECT (SELECT lastName FROM itemCreators IC NATURAL JOIN creators LEFT JOIN itemTypeCreatorTypes ITCT ON (IC.creatorTypeID=ITCT.creatorTypeID AND ITCT.itemTypeID=O.itemTypeID) WHERE itemID=O.itemID AND primaryField=1 ORDER BY orderIndex LIMIT 1) || ' et al.' ) END, CASE (SELECT COUNT(*) FROM itemCreators WHERE itemID=O.itemID AND creatorTypeID=10) WHEN 0 THEN NULL WHEN 1 THEN (SELECT lastName FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=10) WHEN 2 THEN (SELECT PRINTF('%s and %s', (SELECT '⁨' || lastName || '⁩' FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=10 ORDER BY orderIndex LIMIT 1), (SELECT '⁨' || lastName || '⁩' FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=10 ORDER BY orderIndex LIMIT 1,1) )) ELSE (SELECT (SELECT lastName FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=10 ORDER BY orderIndex LIMIT 1) || ' et al.' ) END, CASE (SELECT COUNT(*) FROM itemCreators WHERE itemID=O.itemID AND creatorTypeID=2) WHEN 0 THEN NULL WHEN 1 THEN (SELECT lastName FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=2) WHEN 2 THEN (SELECT PRINTF('%s and %s', (SELECT '⁨' || lastName || '⁩' FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=2 ORDER BY orderIndex LIMIT 1), (SELECT '⁨' || lastName || '⁩' FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=2 ORDER BY orderIndex LIMIT 1,1) )) ELSE (SELECT (SELECT lastName FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=2 ORDER BY orderIndex LIMIT 1) || ' et al.' ) END) AS firstCreator, COALESCE(CASE (SELECT COUNT(*) FROM itemCreators IC LEFT JOIN itemTypeCreatorTypes ITCT ON (IC.creatorTypeID=ITCT.creatorTypeID AND ITCT.itemTypeID=O.itemTypeID) WHERE itemID=O.itemID AND primaryField=1) WHEN 0 THEN NULL WHEN 1 THEN (SELECT lastName || ' ' || firstName FROM itemCreators IC NATURAL JOIN creators LEFT JOIN itemTypeCreatorTypes ITCT ON (IC.creatorTypeID=ITCT.creatorTypeID AND ITCT.itemTypeID=O.itemTypeID) WHERE itemID=O.itemID AND primaryField=1) WHEN 2 THEN (SELECT (SELECT lastName || ' ' || firstName  FROM itemCreators IC NATURAL JOIN creators LEFT JOIN itemTypeCreatorTypes ITCT ON (IC.creatorTypeID=ITCT.creatorTypeID AND ITCT.itemTypeID=O.itemTypeID) WHERE itemID=O.itemID AND primaryField=1 ORDER BY orderIndex LIMIT 1) || ' ' || (SELECT lastName || ' ' || firstName  FROM itemCreators IC NATURAL JOIN creators LEFT JOIN itemTypeCreatorTypes ITCT ON (IC.creatorTypeID=ITCT.creatorTypeID AND ITCT.itemTypeID=O.itemTypeID) WHERE itemID=O.itemID AND primaryField=1 ORDER BY orderIndex LIMIT 1,1)) ELSE (SELECT (SELECT lastName || ' ' || firstName  FROM itemCreators IC NATURAL JOIN creators LEFT JOIN itemTypeCreatorTypes ITCT ON (IC.creatorTypeID=ITCT.creatorTypeID AND ITCT.itemTypeID=O.itemTypeID) WHERE itemID=O.itemID AND primaryField=1 ORDER BY orderIndex LIMIT 1) || ' ' || (SELECT lastName || ' ' || firstName  FROM itemCreators IC NATURAL JOIN creators LEFT JOIN itemTypeCreatorTypes ITCT ON (IC.creatorTypeID=ITCT.creatorTypeID AND ITCT.itemTypeID=O.itemTypeID) WHERE itemID=O.itemID AND primaryField=1 ORDER BY orderIndex LIMIT 1,1) || ' ' || (SELECT lastName || ' ' || firstName  FROM itemCreators IC NATURAL JOIN creators LEFT JOIN itemTypeCreatorTypes ITCT ON (IC.creatorTypeID=ITCT.creatorTypeID AND ITCT.itemTypeID=O.itemTypeID) WHERE itemID=O.itemID AND primaryField=1 ORDER BY orderIndex LIMIT 2,1)) END, CASE (SELECT COUNT(*) FROM itemCreators WHERE itemID=O.itemID AND creatorTypeID=10) WHEN 0 THEN NULL WHEN 1 THEN (SELECT lastName || ' ' || firstName  FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=10) WHEN 2 THEN (SELECT (SELECT lastName || ' ' || firstName  FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=10 ORDER BY orderIndex LIMIT 1) || ' ' || (SELECT lastName || ' ' || firstName  FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=10 ORDER BY orderIndex LIMIT 1,1) ) ELSE (SELECT (SELECT lastName || ' ' || firstName  FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=10 ORDER BY orderIndex LIMIT 1) || ' ' || (SELECT lastName || ' ' || firstName  FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=10 ORDER BY orderIndex LIMIT 1,1) || ' ' || (SELECT lastName || ' ' || firstName  FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=10 ORDER BY orderIndex LIMIT 2,1)) END, CASE (SELECT COUNT(*) FROM itemCreators WHERE itemID=O.itemID AND creatorTypeID=2) WHEN 0 THEN NULL WHEN 1 THEN (SELECT lastName || ' ' || firstName  FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=2) WHEN 2 THEN (SELECT (SELECT lastName || ' ' || firstName  FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=2 ORDER BY orderIndex LIMIT 1) || ' ' || (SELECT lastName || ' ' || firstName  FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=2 ORDER BY orderIndex LIMIT 1,1) ) ELSE (SELECT (SELECT lastName || ' ' || firstName  FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=2 ORDER BY orderIndex LIMIT 1) || ' ' || (SELECT lastName || ' ' || firstName  FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=2 ORDER BY orderIndex LIMIT 1,1) || ' ' || (SELECT lastName || ' ' || firstName  FROM itemCreators NATURAL JOIN creators WHERE itemID=O.itemID AND creatorTypeID=2 ORDER BY orderIndex LIMIT 2,1)) END) AS sortCreator, DI.itemID IS NOT NULL AS deleted, PI.itemID IS NOT NULL AS inPublications, (CASE O.itemTypeID WHEN 3 THEN IAP.itemID WHEN 28 THEN INoP.itemID WHEN 1 THEN IAnP.itemID END) AS parentID, (CASE O.itemTypeID WHEN 3 THEN IAP.key WHEN 28 THEN INoP.key WHEN 1 THEN IAnP.key END) AS parentKey, CS.charset AS attachmentCharset, IA.linkMode AS attachmentLinkMode, IA.contentType AS attachmentContentType, IA.path AS attachmentPath, IA.syncState AS attachmentSyncState, IA.storageModTime AS attachmentSyncedModificationTime, IA.storageHash AS attachmentSyncedHash, IA.lastProcessedModificationTime AS attachmentLastProcessedModificationTime, FI.guid AS feedItemGUID, FI.readTime AS feedItemReadTime, FI.translatedTime AS feedItemTranslatedTime FROM items O LEFT JOIN itemAttachments IA USING (itemID) LEFT JOIN items IAP ON (IA.parentItemID=IAP.itemID) LEFT JOIN itemNotes INo ON (O.itemID=INo.itemID) LEFT JOIN items INoP ON (INo.parentItemID=INoP.itemID) LEFT JOIN itemAnnotations IAn ON (O.itemID=IAn.itemID) LEFT JOIN items IAnP ON (IAn.parentItemID=IAnP.itemID) LEFT JOIN deletedItems DI ON (O.itemID=DI.itemID) LEFT JOIN publicationsItems PI ON (O.itemID=PI.itemID) LEFT JOIN charsets CS ON (IA.charsetID=CS.charsetID)LEFT JOIN groupItems GI ON (O.itemID=GI.itemID) LEFT JOIN feedItems FI ON (FI.itemID=O.itemID) WHERE 1 AND O.libraryID=? [1]
+
+zotero(3)(+0000010): Loaded primaryData in My Library in 11 ms
+
+zotero(3)(+0000000): Loading creators for items in My Library
+
+zotero(4)(+0000000): SELECT itemID, creatorID, creatorTypeID, orderIndex FROM items LEFT JOIN itemCreators USING (itemID) WHERE libraryID=? ORDER BY itemID, orderIndex [1]
+
+zotero(3)(+0000011): Loaded creators in My Library in 11 ms
+
+zotero(3)(+0000000): Loading itemData for items in My Library
+
+zotero(4)(+0000001): SELECT itemID, fieldID, value FROM items JOIN itemData USING (itemID) JOIN itemDataValues USING (valueID) WHERE libraryID=? AND itemTypeID!=? [1, 28]
+
+zotero(4)(+0000004): SELECT itemID FROM items WHERE libraryID=? [1]
+
+zotero(4)(+0000001): SELECT itemID, title FROM items JOIN itemNotes USING (itemID) WHERE libraryID=? AND itemID NOT IN (SELECT itemID FROM itemAttachments) [1]
+
+zotero(3)(+0000001): Loaded itemData in My Library in 7 ms
+
+zotero(3)(+0000000): Loading note for items in My Library
+
+zotero(4)(+0000000): SELECT itemID, note FROM items JOIN itemNotes USING (itemID) WHERE libraryID=? [1]
+
+zotero(4)(+0000000): SELECT itemID FROM items WHERE libraryID=? AND itemTypeID IN (?, ?) AND itemID NOT IN (SELECT itemID FROM itemNotes) [1, 28, 3]
+
+zotero(3)(+0000000): Loaded note in My Library in 0 ms
+
+zotero(3)(+0000000): Loading annotation for items in My Library
+
+zotero(4)(+0000000): SELECT itemID, IA.parentItemID, IA.type, IA.authorName, IA.text, IA.comment, IA.color, IA.sortIndex, IA.isExternal FROM items JOIN itemAnnotations IA USING (itemID) WHERE libraryID=? [1]
+
+zotero(3)(+0000001): Loaded annotation in My Library in 1 ms
+
+zotero(3)(+0000000): Loading annotationDeferred for items in My Library
+
+zotero(4)(+0000000): SELECT itemID, IA.position, IA.pageLabel FROM items JOIN itemAnnotations IA USING (itemID) WHERE libraryID=? [1]
+
+zotero(3)(+0000002): Loaded annotationDeferred in My Library in 2 ms
+
+zotero(3)(+0000001): Loading childItems for items in My Library
+
+zotero(4)(+0000000): SELECT parentItemID, A.itemID, value AS title, CASE WHEN DI.itemID IS NULL THEN 0 ELSE 1 END AS trashed FROM itemAttachments A JOIN items I ON (A.parentItemID=I.itemID) LEFT JOIN itemData ID ON (fieldID=1 AND A.itemID=ID.itemID) LEFT JOIN itemDataValues IDV USING (valueID) LEFT JOIN deletedItems DI USING (itemID) WHERE libraryID=? ORDER BY parentItemID [1]
+
+zotero(4)(+0000000): SELECT parentItemID, N.itemID, title, CASE WHEN DI.itemID IS NULL THEN 0 ELSE 1 END AS trashed FROM itemNotes N JOIN items I ON (N.parentItemID=I.itemID) LEFT JOIN deletedItems DI USING (itemID) WHERE libraryID=? ORDER BY parentItemID [1]
+
+zotero(4)(+0000001): SELECT parentItemID, IAn.itemID, text || ' - ' || comment AS title, CASE WHEN DI.itemID IS NULL THEN 0 ELSE 1 END AS trashed FROM itemAnnotations IAn JOIN items I ON (IAn.parentItemID=I.itemID) LEFT JOIN deletedItems DI USING (itemID) WHERE libraryID=? ORDER BY parentItemID, sortIndex [1]
+
+zotero(4)(+0000000): SELECT itemID FROM items I WHERE libraryID=? [1]
+
+zotero(3)(+0000000): Loaded childItems in My Library in 1 ms
+
+zotero(3)(+0000001): Loading tags for items in My Library
+
+zotero(4)(+0000000): SELECT itemID, name, type FROM items LEFT JOIN itemTags USING (itemID) LEFT JOIN tags USING (tagID) WHERE libraryID=? [1]
+
+zotero(3)(+0000000): Loaded tags in My Library in 0 ms
+
+zotero(3)(+0000000): Loading collections for items in My Library
+
+zotero(4)(+0000000): SELECT itemID, collectionID FROM items LEFT JOIN collectionItems USING (itemID) WHERE libraryID=? [1]
+
+zotero(3)(+0000001): Loaded collections in My Library in 1 ms
+
+zotero(3)(+0000000): Loading relations for items in My Library
+
+zotero(4)(+0000000): SELECT itemID, predicate, object FROM items LEFT JOIN itemRelations USING (itemID) LEFT JOIN relationPredicates USING (predicateID) WHERE libraryID=? [1]
+
+zotero(3)(+0000000): Loaded relations in My Library in 0 ms
+
+zotero(3)(+0000001): Loaded items in My Library in 37 ms
+
+zotero(3)(+0000000): itemTree.changeCollectionTreeRow(): C2
+
+zotero(3)(+0000000): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/profile/treePrefs.json
+
+zotero(3)(+0000000): React CollectionTree loaded
+
+zotero(3)(+0000001): Writing column prefs of length 2137 to file /workspace/scratch/37269e3e0ee9/zotero-native-complete7/profile/treePrefs.json
+
+zotero(3)(+0000000): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/profile/treePrefs.json
+
+zotero(3)(+0000002): Refreshing items list for item-tree-main-default
+
+zotero(4)(+0000001): CREATE TEMPORARY TABLE tmpSearchResults_2jSIRDNF AS SELECT COALESCE(IA.parentItemID, itemID) AS itemID FROM items LEFT JOIN itemAnnotations IA USING (itemID) WHERE (itemID NOT  IN (SELECT itemID FROM deletedItems UNION SELECT itemID FROM itemNotes WHERE parentItemID IS NOT NULL AND parentItemID IN (SELECT itemID FROM deletedItems) UNION SELECT itemID FROM itemAttachments WHERE parentItemID IS NOT NULL AND parentItemID IN (SELECT itemID FROM deletedItems)UNION SELECT itemID FROM itemAnnotations WHERE parentItemID IN (SELECT itemID FROM deletedItems)UNION SELECT itemID FROM itemAnnotations WHERE parentItemID IN (SELECT itemID FROM itemAttachments WHERE parentItemID IN (SELECT itemID FROM deletedItems)))) AND (itemID NOT IN (SELECT itemID FROM itemNotes WHERE parentItemID IS NOT NULL) AND itemID NOT IN (SELECT itemID FROM itemAttachments WHERE parentItemID IS NOT NULL) AND itemID NOT IN (SELECT itemID FROM itemAnnotations WHERE parentItemID IS NOT NULL)) AND (itemID IN (SELECT itemID FROM items WHERE libraryID=?)) AND itemID IN (SELECT itemID FROM collectionItems WHERE (collectionID IN (2))) [1]
+
+zotero(4)(+0000001): CREATE INDEX tmpSearchResults_2jSIRDNF_itemID ON tmpSearchResults_2jSIRDNF(itemID)
+
+zotero(4)(+0000005): SELECT GROUP_CONCAT(itemID) FROM items WHERE itemID IN (SELECT COALESCE(IA.parentItemID, itemID) AS itemID FROM items LEFT JOIN itemAnnotations IA USING (itemID) WHERE (itemID NOT  IN (SELECT itemID FROM deletedItems UNION SELECT itemID FROM itemNotes WHERE parentItemID IS NOT NULL AND parentItemID IN (SELECT itemID FROM deletedItems) UNION SELECT itemID FROM itemAttachments WHERE parentItemID IS NOT NULL AND parentItemID IN (SELECT itemID FROM deletedItems)UNION SELECT itemID FROM itemAnnotations WHERE parentItemID IN (SELECT itemID FROM deletedItems)UNION SELECT itemID FROM itemAnnotations WHERE parentItemID IN (SELECT itemID FROM itemAttachments WHERE parentItemID IN (SELECT itemID FROM deletedItems)))) AND (itemID IN (SELECT itemID FROM items WHERE libraryID=?))) AND (itemID IN (SELECT itemID FROM tmpSearchResults_2jSIRDNF) OR itemID IN (SELECT itemID FROM itemAttachments WHERE parentItemID IN (SELECT itemID FROM tmpSearchResults_2jSIRDNF)) OR itemID IN (SELECT itemID FROM itemNotes WHERE parentItemID IN (SELECT itemID FROM tmpSearchResults_2jSIRDNF))) [1]
+
+zotero(3)(+0000001): Calling bootstrap method 'startup' for plugin resonance-qualification@sceneria.invalid version 1.0 with reason APP_STARTUP
+
+zotero(4)(+0000000): DROP TABLE IF EXISTS tmpSearchResults_2jSIRDNF
+
+zotero(3)(+0000001): Rendering tag selector
+
+zotero(3)(+0000001): Rendering tag list
+
+zotero(3)(+0000001): Tag selector updated
+
+zotero(3)(+0000001): Sorting items list by title, firstCreator, date, dateAdded ascending for 2 items
+
+zotero(3)(+0000001): Sorted 2 items in 1 ms
+
+zotero(3)(+0000000): Refreshed open parents in 0 ms
+
+zotero(3)(+0000000): Updating tag selector from current view
+
+zotero(3)(+0000001): Creating tmpSearchResults_MhFsvYOw with 2 items
+
+zotero(3)(+0000001): Rendering tag selector
+
+zotero(3)(+0000000): Rendering tag list
+
+zotero(3)(+0000001): Tag selector updated
+
+zotero(3)(+0000000): itemTree.render(). Displaying Item Tree
+
+zotero(2)(+0000003): Storing itemTree item-tree-main-default column prefs
+
+zotero(3)(+0000000): Columns title width 574.6666666666666
+
+zotero(3)(+0000000): Columns firstCreator width 131.66666666666666
+
+zotero(4)(+0000083): CREATE UNIQUE INDEX tmpSearchResults_MhFsvYOw_itemID ON tmpSearchResults_MhFsvYOw(itemID)
+
+zotero(4)(+0000007): SELECT DISTINCT tagID || ':' || type FROM itemTags JOIN tags USING (tagID) WHERE 1 AND itemID IN (SELECT itemID FROM tmpSearchResults_MhFsvYOw UNION SELECT itemID FROM itemAnnotations WHERE parentItemID IN (SELECT itemID FROM tmpSearchResults_MhFsvYOw)) ORDER BY name COLLATE NOCASE
+
+zotero(3)(+0000001): Tags haven't changed
+
+zotero(3)(+0000000): Rendering tag selector
+
+zotero(3)(+0000001): Rendering tag list
+
+zotero(3)(+0000000): Tag selector updated
+
+zotero(3)([31;40m+0001828[0m): Updating bundled files
+
+zotero(3)(+0000000): Initializing translators
+
+zotero(4)(+0000000): SELECT rowid, fileName, metadataJSON, lastModifiedTime FROM translatorCache
+
+zotero(3)([31;40m+0000253[0m): Cached 726 translators in 253 ms
+
+zotero(3)(+0000000): HTTP GET resource://zotero/schema/repotime.txt
+
+zotero(3)(+0000003): HTTP GET resource://zotero/schema/repotime.txt succeeded with 200
+
+zotero(4)(+0000002): SELECT version FROM version WHERE schema='delete'
+
+zotero(3)(+0000001): Getting contents of input stream
+
+zotero(4)(+0000001): SELECT version FROM version WHERE schema=? ['translators']
+
+zotero(3)(+0000004): Installed translators are up-to-date with XPI
+
+zotero(3)(+0000000): Initializing styles
+
+zotero(3)(+0000002): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/chicago-note-bibliography.csl
+
+zotero(3)(+0000011): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/modern-language-association.csl
+
+zotero(3)(+0000003): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/nature.csl
+
+zotero(3)(+0000001): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/american-chemical-society.csl
+
+zotero(3)(+0000002): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/chicago-author-date.csl
+
+zotero(3)(+0000002): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/american-political-science-association.csl
+
+zotero(3)(+0000001): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/modern-humanities-research-association.csl
+
+zotero(3)(+0000002): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/vancouver.csl
+
+zotero(3)(+0000001): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/elsevier-harvard.csl
+
+zotero(3)(+0000002): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/american-sociological-association.csl
+
+zotero(3)(+0000005): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/harvard-cite-them-right.csl
+
+zotero(3)(+0000019): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/apa.csl
+
+zotero(3)(+0000007): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/ieee.csl
+
+zotero(3)(+0000002): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/american-medical-association.csl
+
+zotero(3)(+0000001): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/styles/chicago-fullnote-bibliography.csl
+
+zotero(3)(+0000005): Cached 15 styles in 66 ms
+
+zotero(3)(+0000001): HTTP GET chrome://zotero/content/locale/csl/locales.json
+
+zotero(3)(+0000000): HTTP GET chrome://zotero/content/locale/csl/locales.json succeeded with 200
+
+zotero(3)(+0000001): HTTP GET resource://zotero/schema/renamed-styles.json
+
+zotero(3)(+0000001): HTTP GET resource://zotero/schema/renamed-styles.json succeeded with 200
+
+zotero(3)(+0000002): HTTP GET resource://zotero/schema/repotime.txt
+
+zotero(3)(+0000001): HTTP GET resource://zotero/schema/repotime.txt succeeded with 200
+
+zotero(4)(+0000002): SELECT version FROM version WHERE schema='delete'
+
+zotero(3)(+0000000): Getting contents of input stream
+
+zotero(4)(+0000001): SELECT version FROM version WHERE schema=? ['styles']
+
+zotero(3)(+0000000): Installed styles are up-to-date with XPI
+
+zotero(3)(+0000000): Initializing DB backup idle observer
+
+zotero(4)(+0000004): Beginning DB transaction jgWsQ5Jg
+
+zotero(3)(+0000001): Preloading 1412e9e2-51e1-42ec-aa35-e036a895534b for Quick Copy
+
+zotero(3)(+0000000): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/translators/Note Markdown.js
+
+zotero(3)(+0000001): Preloading 897a81c2-9f60-4bec-ae6b-85a5030b8be5 for Quick Copy
+
+zotero(3)(+0000001): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/translators/Note HTML.js
+
+zotero(4)(+0000003): Committed DB transaction jgWsQ5Jg
+
+zotero(4)(+0000000): Beginning DB transaction D4SjS4Bu
+
+zotero(4)(+0000001): SELECT key AS domainPath, value AS format FROM settings WHERE setting='quickCopySite'
+
+zotero(4)(+0000002): Committed DB transaction D4SjS4Bu
+
+zotero(3)(+0000000): Purged data tables in 9 ms
+
+zotero(4)(+0000002): Translate: Binding sandbox to http://www.example.com/
+
+zotero(3)(+0000002): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/translators/RIS.js
+
+zotero(4)(+0000000): Translate: Parsing code for RIS (32d59d2d-b65a-4da4-b0a3-bdd3cfb979e7, 2023-07-28 09:46:04)
+
+zotero(3)(+0000010): Translate: Beginning translation with RIS
+
+zotero(3)(+0000005): Translate: Translation successful
+
+zotero(5)(+0000000): Translate: Running handler 0 for done
+
+zotero(4)(+0000002): Translate: Binding sandbox to http://www.example.com/
+
+zotero(3)(+0000000): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/translators/CSL JSON.js
+
+zotero(4)(+0000002): Translate: Parsing code for CSL JSON (bc03b4fe-436d-4a1f-ba59-de4d2d7a63f7, 2022-09-20 13:32:25)
+
+zotero(3)(+0000002): Translate: Beginning translation with CSL JSON
+
+zotero(3)(+0000003): Translate: Translation successful
+
+zotero(5)(+0000000): Translate: Running handler 0 for done
+
+zotero(4)([31;40m+0000932[0m): Translate: Binding sandbox to http://www.example.com/
+
+zotero(3)(+0000001): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/translators/RIS.js
+
+zotero(4)(+0000001): Translate: Parsing code for RIS (32d59d2d-b65a-4da4-b0a3-bdd3cfb979e7, 2023-07-28 09:46:04)
+
+zotero(3)(+0000007): Translate: Beginning translation with RIS
+
+zotero(3)(+0000003): Translate: Translation successful
+
+zotero(5)(+0000000): Translate: Running handler 0 for done
+
+zotero(4)(+0000000): Translate: Binding sandbox to http://www.example.com/
+
+zotero(3)(+0000001): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/data/translators/CSL JSON.js
+
+zotero(4)(+0000000): Translate: Parsing code for CSL JSON (bc03b4fe-436d-4a1f-ba59-de4d2d7a63f7, 2022-09-20 13:32:25)
+
+zotero(3)(+0000001): Translate: Beginning translation with CSL JSON
+
+zotero(3)(+0000001): Translate: Translation successful
+
+zotero(5)(+0000000): Translate: Running handler 0 for done
+
+zotero(4)([31;40m+0000695[0m): SELECT A.itemID FROM items A WHERE 1 AND A.itemID NOT IN (SELECT itemID FROM deletedItems) AND libraryID=? [1]
+
+zotero(3)(+0000009): Calling bootstrap method 'onMainWindowUnload' for plugin resonance-qualification@sceneria.invalid version 1.0 with reason MAIN_WINDOW_LOAD
+
+zotero(2)(+0000001): Plugin resonance-qualification@sceneria.invalid is missing bootstrap method 'onMainWindowUnload'
+
+this.warn@chrome://zotero/content/xpcom/zotero.js:1294:71
+_callMethod@chrome://zotero/content/xpcom/plugins.js:216:16
+onCloseWindow@chrome://zotero/content/xpcom/plugins.js:111:17
+
+
+zotero(4)(+0000011): Unregistering notifier observer in notifier with id 'tab_4K'
+
+zotero(4)(+0000002): Unregistering notifier observer in notifier with id 'collectionTree_vb'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'itemTreeView_qG'
+
+zotero(3)(+0000001): Getting contents of /workspace/scratch/37269e3e0ee9/zotero-native-complete7/profile/treePrefs.json
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'syncReminder_2R'
+
+zotero(4)(+0000003): Unregistering notifier observer in notifier with id 'tagSelector_5j'
+
+zotero(3)(+0000002): Notifier.trigger('close', 'tab', [], true) called [observers: 3]
+
+zotero(4)(+0000006): Unregistering notifier observer in notifier with id 'paneHeader_Je'
+
+zotero(3)(+0000001): No pref observer registered for given symbol
+
+zotero(4)(+0000001): Unregistering notifier observer in notifier with id 'itemBox_UQ'
+
+zotero(3)(+0000001): No pref observer registered for given symbol
+
+zotero(4)(+0000001): Unregistering notifier observer in notifier with id 'abstractBox_ez'
+
+zotero(3)(+0000000): No pref observer registered for given symbol
+
+zotero(4)(+0000001): Unregistering notifier observer in notifier with id 'attachmentsBox_qc'
+
+zotero(3)(+0000000): No pref observer registered for given symbol
+
+zotero(4)(+0000001): Unregistering notifier observer in notifier with id 'notesBox_Ra'
+
+zotero(4)(+0000002): Unregistering notifier observer in notifier with id 'noteEditor_u0'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'tagsBox_r5'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'relatedbox_Cc'
+
+zotero(3)(+0000000): No pref observer registered for given symbol
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'attachmentbox_E2'
+
+zotero(3)(+0000000): No pref observer registered for given symbol
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'attachmentAnnotationsBox_zj'
+
+zotero(3)(+0000001): No pref observer registered for given symbol
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'librariesCollectionsBox_Wp'
+
+zotero(3)(+0000001): No pref observer registered for given symbol
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'tagsBox_iG'
+
+zotero(3)(+0000000): No pref observer registered for given symbol
+
+zotero(4)(+0000001): Unregistering notifier observer in notifier with id 'relatedbox_20'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'paneHeader_Je'
+
+zotero(3)(+0000001): No pref observer registered for given symbol
+
+zotero(3)(+0000000): No pref observer registered for given symbol
+
+zotero(3)(+0000000): No pref observer registered for given symbol
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'itemBox_UQ'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'abstractBox_ez'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'attachmentsBox_qc'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'notesBox_Ra'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'attachmentbox_E2'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'attachmentAnnotationsBox_zj'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'librariesCollectionsBox_Wp'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'tagsBox_iG'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'relatedbox_20'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'ItemDetails_UN'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'noteEditor_BH'
+
+zotero(3)(+0000002): No pref observer registered for given symbol
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'tagsBox_Mb'
+
+zotero(3)(+0000001): No pref observer registered for given symbol
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'relatedbox_SE'
+
+zotero(3)(+0000001): No pref observer registered for given symbol
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'itemBox_y8'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'itemBox_y8'
+
+zotero(4)(+0000002): Unregistering notifier observer in notifier with id 'ItemDetails_UN'
+
+zotero(3)(+0000000): No pref observer registered for given symbol
+
+zotero(4)(+0000001): Unregistering notifier observer in notifier with id 'tagsBox_Mb'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'relatedbox_SE'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'Oc'
+
+zotero(4)(+0000000): Unregistering notifier observer in notifier with id 'contextPane_E6'
+
+zotero(3)([31;40m+0000509[0m): Shutting down Zotero
+
+zotero(3)(+0000009): LibreOfficePlugin: Shutting down communication server
+
+zotero(3)(+0000004): Calling bootstrap method 'shutdown' for plugin resonance-qualification@sceneria.invalid version 1.0 with reason APP_SHUTDOWN
+
+zotero(3)(+0000001): Closing database
+
+zotero(3)(+0000003): Writing column prefs of length 2137 to file /workspace/scratch/37269e3e0ee9/zotero-native-complete7/profile/treePrefs.json
+
+zotero(3)(+0000018): LibreOfficePlugin: Communication server going offline
+
+zotero(3)(+0000001): Database closed
+

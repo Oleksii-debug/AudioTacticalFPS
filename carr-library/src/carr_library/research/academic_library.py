@@ -857,9 +857,15 @@ def _csl_year(value, warnings):
         raise ValueError('Invalid CSL publication date.')
     if 'date-parts' in value:
         parts = value['date-parts']
+        # CSL permits strings as date parts; Zotero 7 exports years this way.
+        # Accept bounded decimal integers without treating booleans, floats or
+        # arbitrary date text as a precise year (literal dates remain separate).
+        def date_part(number):
+            return (type(number) is int or (type(number) is str and len(number) <= 32
+                    and re.fullmatch(r'-?[0-9]+', number) is not None))
         if (type(parts) is not list or not 1 <= len(parts) <= 2
                 or any(type(part) is not list or not 1 <= len(part) <= 3
-                    or any(type(number) is not int for number in part) for part in parts)):
+                    or any(not date_part(number) for number in part) for part in parts)):
             raise ValueError('Invalid CSL date-parts.')
         if len(parts) > 1 or len(parts[0]) > 1 or set(value) != {'date-parts'}:
             warnings.append('The publication date is imported as the first year only.')

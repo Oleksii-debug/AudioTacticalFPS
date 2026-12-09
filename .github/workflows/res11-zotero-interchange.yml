@@ -1,0 +1,74 @@
+name: RES-11 actual Zotero interchange
+on:
+  push:
+    branches: ['res11/plan6-zotero-interop-20261209']
+    paths: ['carr-library/**', '.github/workflows/res11-zotero-interchange.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: res11-zotero-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-zotero:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: src;.
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install only locked dependencies and identify source
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory res11-zotero-results | Out-Null
+          if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'Wrong source checkout' }
+          git rev-parse HEAD | Set-Content res11-zotero-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | Set-Content res11-zotero-results/source-tree.txt
+          $venv = Join-Path $env:RUNNER_TEMP 'res11-zotero-source-venv'
+          python -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $venv 'Scripts/python.exe'
+          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -c "import importlib.metadata as m, carr_library, pathlib; assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve()); assert 'universal-research-library' not in {d.metadata['Name'] for d in m.distributions()}; print('PASS: source application remains uninstalled')" | Tee-Object res11-zotero-results/source-origin.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip list --format=json | Set-Content res11-zotero-results/dependencies.json
+          "RES11_SOURCE_PYTHON=$python" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Preserve bibliography source regression gates
+        timeout-minutes: 5
+        run: |
+          & $env:RES11_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/research/test_academic_library.py 2>&1 | Tee-Object res11-zotero-results/academic-library.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run actual isolated Zotero twice with outbound program blocks
+        timeout-minutes: 10
+        run: |
+          ./scripts/qualify_zotero_windows.ps1 -Python $env:RES11_SOURCE_PYTHON -Results (Join-Path $PWD 'res11-zotero-results')
+      - name: Preserve synthetic inputs and native textual evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-zotero-native-${{ github.sha }}
+          path: carr-library/res11-zotero-results/
+          if-no-files-found: error
+          retention-days: 7
