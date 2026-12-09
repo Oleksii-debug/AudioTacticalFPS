@@ -188,6 +188,51 @@ jobs:
         & $python -B -m pip list --format=json | Set-Content res11-model-results/dependencies.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Validate every frozen cohort query before model acquisition
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $preflight = @'
+        from hashlib import sha256
+        import json, os
+        from pathlib import Path
+        import sys
+        sys.path.insert(0, 'scripts')
+        from qualify_independent_retrieval import (COHORTS, EXPOSED_V2_COHORTS, EXPOSED_V3_COHORTS,
+            FRESH_REGISTRY_NAME, bind_fresh_source_inputs, load_fresh_cohorts,
+            load_policy, preflight_query_admission, verify_cohorts)
+        import replay_selected_query_development as replay
+        root = Path('tests/search/fixtures')
+        policy = load_policy((root / 'plan6_acceptance_policy_v1.json').read_bytes())
+        registry = (root / FRESH_REGISTRY_NAME).read_bytes()
+        fresh = load_fresh_cohorts(registry)
+        layouts = {}
+        query_inputs = {}
+        for role, cohorts in [('regression', COHORTS), ('regression-v2', EXPOSED_V2_COHORTS),
+                              ('regression-v3', EXPOSED_V3_COHORTS), ('independent', fresh)]:
+            raws = {key: (root / spec[0]).read_bytes() for key, spec in cohorts.items()}
+            layouts[role] = verify_cohorts(raws, policy, cohorts=cohorts)
+            query_inputs.update({role + '-' + scope: raws[scope] for scope in ('topic', 'selected')})
+            if role == 'independent':
+                fresh_source = bind_fresh_source_inputs(registry, raws, Path('.'), os.environ['EXPECTED_SOURCE'])
+        admission = preflight_query_admission(query_inputs)
+        paths = tuple(replay.P3_BASE / name for name in
+            ('predictions.json', 'selection.json', 'protocol-before-selection.json'))
+        projected, predictions, policies = replay.frozen_inputs(replay.development.FIXTURE.read_bytes(),
+            *(path.read_bytes() for path in paths))
+        inventory = replay.source_inventory((replay.development.FIXTURE, *paths))
+        replay.require_committed(inventory, os.environ['EXPECTED_SOURCE'])
+        print(json.dumps({'pre_acquisition_frozen_input_check': 'PASS', 'coverage': layouts,
+                          'query_admission_preflight': admission,
+                          'fresh_registry_sha256': sha256(registry).hexdigest(),
+                          'fresh_source_input_sha256': fresh_source,
+                          'ordinary_replay_scopes': len(projected['scopes']),
+                          'original_p3_prediction_sha256': replay.PREDICTION_SHA256,
+                          'original_p3_admitted_scopes': sum(row['admitted'] for row in predictions['cases']),
+                          'admission_policy_catalog': policies}, sort_keys=True))
+        '@
+        $preflight | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-model-results/independent-frozen-preflight.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Acquire and seal the exact approved MiniLM bundle
       timeout-minutes: 10
       run: |
@@ -256,50 +301,7 @@ jobs:
       run: |
         & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/search/test_semantic_window_page_ranking.py 2>&1 | Tee-Object res11-model-results/tokenizer-boundary-contracts.txt
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    - name: Freeze all old and fresh inputs before qualification and ordinary selected replay
-      if: startsWith(github.ref_name, 'res11/plan6-qualified-composition-') || startsWith(github.ref_name, 'res11/plan6-semantic-completion-')
-      timeout-minutes: 3
-      run: |
-        $ErrorActionPreference = 'Stop'
-        $preflight = @'
-        from hashlib import sha256
-        import json, os
-        from pathlib import Path
-        import sys
-        sys.path.insert(0, 'scripts')
-        from qualify_independent_retrieval import (COHORTS, EXPOSED_V2_COHORTS,
-            FRESH_REGISTRY_NAME, bind_fresh_source_inputs, load_fresh_cohorts,
-            load_policy, verify_cohorts)
-        import replay_selected_query_development as replay
-        root = Path('tests/search/fixtures')
-        policy = load_policy((root / 'plan6_acceptance_policy_v1.json').read_bytes())
-        registry = (root / FRESH_REGISTRY_NAME).read_bytes()
-        fresh = load_fresh_cohorts(registry)
-        layouts = {}
-        for role, cohorts in [('REGRESSION', COHORTS), ('REGRESSION_V2', EXPOSED_V2_COHORTS),
-                              ('UNTOUCHED', fresh)]:
-            raws = {key: (root / spec[0]).read_bytes() for key, spec in cohorts.items()}
-            layouts[role] = verify_cohorts(raws, policy, cohorts=cohorts)
-            if role == 'UNTOUCHED':
-                fresh_source = bind_fresh_source_inputs(registry, raws, Path('.'), os.environ['EXPECTED_SOURCE'])
-        paths = tuple(replay.P3_BASE / name for name in
-            ('predictions.json', 'selection.json', 'protocol-before-selection.json'))
-        projected, predictions, policies = replay.frozen_inputs(replay.development.FIXTURE.read_bytes(),
-            *(path.read_bytes() for path in paths))
-        inventory = replay.source_inventory((replay.development.FIXTURE, *paths))
-        replay.require_committed(inventory, os.environ['EXPECTED_SOURCE'])
-        print(json.dumps({'pre_inference_frozen_input_check': 'PASS', 'coverage': layouts,
-                          'fresh_registry_sha256': sha256(registry).hexdigest(),
-                          'fresh_source_input_sha256': fresh_source,
-                          'ordinary_replay_scopes': len(projected['scopes']),
-                          'original_p3_prediction_sha256': replay.PREDICTION_SHA256,
-                          'original_p3_admitted_scopes': sum(row['admitted'] for row in predictions['cases']),
-                          'admission_policy_catalog': policies}, sort_keys=True))
-        '@
-        $preflight | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-model-results/independent-frozen-preflight.json
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Replay all384 frozen development scopes through uninstrumented ordinary selected search
-      if: startsWith(github.ref_name, 'res11/plan6-qualified-composition-') || startsWith(github.ref_name, 'res11/plan6-semantic-completion-')
       timeout-minutes: 21
       run: |
         $ErrorActionPreference = 'Stop'
@@ -410,8 +412,7 @@ jobs:
       run: |
         & $env:CARR_SOURCE_PYTHON -B scripts/qualify_legacy_retrieval.py --reports res11-model-results --output res11-model-results/legacy-topic-gate.json | Tee-Object res11-model-results/legacy-topic-gate-log.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    - name: Evaluate both exposed regressions and fresh independent topic and selected-edition cohorts
-      if: startsWith(github.ref_name, 'res11/plan6-qualified-composition-') || startsWith(github.ref_name, 'res11/plan6-semantic-completion-')
+    - name: Evaluate three exposed regressions and untouched v4 topic and selected-edition cohorts
       timeout-minutes: 12
       run: |
         $ErrorActionPreference = 'Stop'
@@ -421,8 +422,10 @@ jobs:
           @{ Name = 'regression-selected'; Role = 'REGRESSION'; Fixture = 'plan6_independent_selected_20261209.json'; Selection = 'plan6_independent_selection_20261209.json' },
           @{ Name = 'regression-v2-topic'; Role = 'REGRESSION_V2'; Fixture = 'plan6_independent_v2_topic.json'; Selection = $null },
           @{ Name = 'regression-v2-selected'; Role = 'REGRESSION_V2'; Fixture = 'plan6_independent_v2_selected.json'; Selection = 'plan6_independent_v2_selected_selections.json' },
-          @{ Name = 'independent-topic'; Role = 'UNTOUCHED'; Fixture = 'plan6_independent_v3_topic.json'; Selection = $null },
-          @{ Name = 'independent-selected'; Role = 'UNTOUCHED'; Fixture = 'plan6_independent_v3_selected.json'; Selection = 'plan6_independent_v3_selected_selections.json' }
+          @{ Name = 'regression-v3-topic'; Role = 'REGRESSION_V3_FORMAT2'; Fixture = 'plan6_regression_v3_topic_format2.json'; Selection = $null },
+          @{ Name = 'regression-v3-selected'; Role = 'REGRESSION_V3_FORMAT2'; Fixture = 'plan6_regression_v3_selected_format2.json'; Selection = 'plan6_regression_v3_selected_selections_format2.json' },
+          @{ Name = 'independent-topic'; Role = 'UNTOUCHED_V4'; Fixture = 'plan6_independent_v4_topic.json'; Selection = $null },
+          @{ Name = 'independent-selected'; Role = 'UNTOUCHED_V4'; Fixture = 'plan6_independent_v4_selected.json'; Selection = 'plan6_independent_v4_selected_selections.json' }
         )
         $records = @()
         foreach ($evaluation in $evaluations) {
@@ -499,7 +502,9 @@ jobs:
           }
         }
         $identity = @'
-        import hashlib, json, os, pathlib, subprocess
+        import hashlib, json, os, pathlib, subprocess, sys
+        sys.path.insert(0, 'scripts')
+        from qualify_independent_retrieval import COHORT_REPORT_AXES
         from carr_library.semantic import APPROVED_MANIFEST, DEFAULT_QUERY_SIMILARITY
         from carr_library.search import semantic_coverage
         from carr_library.semantic_cache import model_identity
@@ -508,11 +513,12 @@ jobs:
         assert source == os.environ['EXPECTED_SOURCE']
         harness = hashlib.sha256((root / 'scripts/evaluate_retrieval.py').read_bytes()).hexdigest()
         reports = []
-        evaluated = [('diverse', 'concept-calibration')]
-        evaluated.extend((ranking, name) for ranking in ('diverse', 'relevance')
+        evaluated = [('diverse', 'concept-calibration', '')]
+        evaluated.extend((ranking, name, '-' + ranking) for ranking in ('diverse', 'relevance')
                          for name in ('gold', 'holdout-topic', 'holdout-answer', 'frozen-topic', 'frozen-answer'))
-        for ranking, name in evaluated:
-            suffix = '' if name == 'concept-calibration' else '-' + ranking
+        evaluated.extend(('diverse', name, '') for name in COHORT_REPORT_AXES)
+        assert len(evaluated) == 19 and len({name + suffix for _, name, suffix in evaluated}) == 19
+        for ranking, name, suffix in evaluated:
             report = json.loads((root / 'res11-model-results' / ('retrieval-' + name + suffix + '.json')).read_text(encoding='utf-8-sig'))
             assert report['ranking'] == ranking
             assert report['harness_sha256'] == harness
@@ -540,7 +546,6 @@ jobs:
         $identity | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-model-results/report-identity-audit.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Recompute frozen independent acceptance and bind the actual execution
-      if: startsWith(github.ref_name, 'res11/plan6-qualified-composition-') || startsWith(github.ref_name, 'res11/plan6-semantic-completion-')
       timeout-minutes: 3
       run: |
         & $env:CARR_SOURCE_PYTHON -B scripts/qualify_independent_retrieval.py --reports res11-model-results --expected-source $env:EXPECTED_SOURCE --output res11-model-results/independent-qualification.json | Tee-Object res11-model-results/independent-qualification-log.json

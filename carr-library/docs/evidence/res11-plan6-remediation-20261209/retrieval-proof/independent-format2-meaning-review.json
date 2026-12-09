@@ -1,0 +1,647 @@
+{
+  "schema": "plan6-retrieval-v3-format2-independent-review/1",
+  "status": "MEANING_AND_PURE_ADMISSION_REVIEW_PASS_EXPOSED_REGRESSION_ONLY",
+  "reviewer": "/root/plan6_closure_audit",
+  "created_utc": "2026-12-09T19:29:42.342232+00:00",
+  "author_receipt_sha256": "5f289cfe5fc5ae0a5c84f0ace46315bc2a673ff04773d56533b2731fb1a979cf",
+  "public_runtime_freeze_source": "0008533919067a984fab93e3b64283f90f40ca77",
+  "public_runtime_src_tree": "84fd6e091da2b5a189ff5219cd1332d2cc9fb336",
+  "policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+  "source_documents": 24,
+  "unchanged_language_relevance_rows": 72,
+  "unchanged_selected_edition_choices": 36,
+  "unchanged_admissible_original_queries": 55,
+  "revised_previously_inadmissible_queries": 17,
+  "all_document_records_exact": true,
+  "all_document_text_utf8_bytes_exact": true,
+  "all_labels_selections_languages_and_order_exact": true,
+  "all_old_files_and_registry_retained": true,
+  "old_registry": "plan6_independent_v3_registry.json",
+  "source_inputs": {
+    "topic": {
+      "file": "plan6_regression_v3_topic_format2.json",
+      "sha256": "76e2d02780f64704d1bf6bb8ce8cc58dfcd3e5b73b62bfe67eb312bb7fa4b9d3",
+      "original_file": "plan6_independent_v3_topic.json",
+      "original_sha256": "8e319736ccdaf41cbc551d9eac50521f02c0a17b5ab0caa044f777c67c409511"
+    },
+    "selected": {
+      "file": "plan6_regression_v3_selected_format2.json",
+      "sha256": "b47bcccab2657a9b12c453fe9c3c67176c9e95381628a59ec3fbe5efabf0b752",
+      "original_file": "plan6_independent_v3_selected.json",
+      "original_sha256": "ae3b9a28adda52da7153513852718256384816c1ca2c3823161daad74123785f"
+    },
+    "selection": {
+      "file": "plan6_regression_v3_selected_selections_format2.json",
+      "sha256": "562eff41ef92a20664e5c04db581cd52b88886d2906d31341c04ad23b41e8749",
+      "original_file": "plan6_independent_v3_selected_selections.json",
+      "original_sha256": "9510f877a5a24400dd10db5cf4a8b427fa15c4dcb87c36f37415bf73e5779be7"
+    }
+  },
+  "queries": [
+    {
+      "scope": "topic",
+      "ordinal": 2,
+      "original_query": "A plant container is supplied from below with diluted feed and develops a pale surface deposit. What maintenance removes the accumulated residue without sending it back into the supply?",
+      "revised_query": "A bottom-fed plant container develops pale deposits from diluted feed. How can maintenance remove residues without returning them to its supply?",
+      "new_concept_count": 21,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "en",
+      "relevant_ids": [
+        "p6v3-01-uk",
+        "p6v3-01-en"
+      ],
+      "selected_edition": null,
+      "source_text_sha256": {
+        "p6v3-01-uk": "579e9c807c18c19625010a776c0eeb7d71a5a685a65ed3e583f954c4eefbc7d9",
+        "p6v3-01-en": "ed094aff66612ae9b4e5255bb6be2f61cc5f376a18c7005e2a624f4b58933788"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both ask how to remove the pale residue caused by bottom-fed diluted fertilizer while keeping the removed salts out of the supply. The same source describes lifting the pot, flushing from above with plain water and collecting drainage separately."
+    },
+    {
+      "scope": "topic",
+      "ordinal": 9,
+      "original_query": "Два однакові заміси витримали стільки ж часу, але в різних за температурою місцях. За чим визначати їхню готовність і де тримати невелику порцію для спостереження?",
+      "revised_query": "Однакові заміси вистоювали однаковий час за різних температур. Як визначати готовність і де тримати невелику порцію для спостереження?",
+      "new_concept_count": 18,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "uk",
+      "relevant_ids": [
+        "p6v3-05-uk",
+        "p6v3-05-en"
+      ],
+      "selected_edition": null,
+      "source_text_sha256": {
+        "p6v3-05-uk": "d02512711b0a35dcc8b057f7c2508f707358659069fb5734dc8c2f156deb77b1",
+        "p6v3-05-en": "495d25713d1cd8dcf1634e65bccfca06f58384f0096680b0ba953568a8c11419"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both retain equal resting duration, unequal temperatures, readiness and placement of a witness portion. The same sources judge expansion and dough behaviour and keep the marked portion beside its own batch."
+    },
+    {
+      "scope": "topic",
+      "ordinal": 12,
+      "original_query": "How should a sharing desk record stock when one bulk container becomes several smaller ones, especially when the actual number of individual seeds has not been counted?",
+      "revised_query": "When bulk seed stock becomes smaller packets, how should a sharing desk record quantities if individual seeds were not counted?",
+      "new_concept_count": 19,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "en",
+      "relevant_ids": [
+        "p6v3-06-uk",
+        "p6v3-06-en"
+      ],
+      "selected_edition": null,
+      "source_text_sha256": {
+        "p6v3-06-uk": "937bb5e4e43e24d5678382e2ac25c23f8a5b7e040b1c7ef981619b28fc71b07e",
+        "p6v3-06-en": "cbb0e9fec83c9c95c2779aaf15b3c7e978ddd2f23bbb3392544cc3f6ed3d1d0e"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both ask how to record bulk seed stock after repacking when individual seed count is unknown. The same sources separate packet count from seed count, permit approximate mass with a unit and do not turn an unknown count into zero."
+    },
+    {
+      "scope": "topic",
+      "ordinal": 20,
+      "original_query": "A repaired notebook has become stiff although its paper was cut in the proper direction. How can adhesive placement explain this, and why is forcing it flat a poor response?",
+      "revised_query": "A repaired notebook remains stiff despite correct paper direction. How can adhesive placement explain this, and why should it not be forced flat?",
+      "new_concept_count": 21,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "en",
+      "relevant_ids": [
+        "p6v3-10-uk",
+        "p6v3-10-en"
+      ],
+      "selected_edition": null,
+      "source_text_sha256": {
+        "p6v3-10-uk": "9bba41c2d70d3d1118cc3c5ba6f216c67e1e53dc7f78761c0aacd4aa0c6af73f",
+        "p6v3-10-en": "26bc4ec57ed03ed6c3b21e56dc4a8c2837a097b8c40cf8d6c2fdf40a3d783c85"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both retain correct paper direction, stiffness, adhesive placement and the danger of forcing the notebook flat. The same sources identify excess glue near the fold and tearing risk."
+    },
+    {
+      "scope": "topic",
+      "ordinal": 24,
+      "original_query": "When cleaning a commute survey, why is a shared household address insufficient to merge two forms, and what should happen when the same participant code carries conflicting answers?",
+      "revised_query": "When cleaning commute surveys, why cannot shared addresses justify merging forms, and how should conflicting answers under one participant code be handled?",
+      "new_concept_count": 21,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "en",
+      "relevant_ids": [
+        "p6v3-12-uk",
+        "p6v3-12-en"
+      ],
+      "selected_edition": null,
+      "source_text_sha256": {
+        "p6v3-12-uk": "8c5327cad7451c8d04124e7b1eff4269da13a0bb4d5f5ce6404a1f3178999750",
+        "p6v3-12-en": "c7117d4661bd178b25241aeb5895613fa13dc886c62f5a50ecbafd10ffa06f69"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both ask why a shared address does not establish a duplicate commute-survey response and how conflicting answers under one participant code are handled. The same sources distinguish co-residents and require review with the original table and correction log preserved."
+    },
+    {
+      "scope": "selected",
+      "ordinal": 1,
+      "original_query": "The store of water is adequate, yet a newly installed absorbent link is failing to moisten the root area. What preparation and placement checks restored the connection in the trial?",
+      "revised_query": "With adequate water, a new absorbent link leaves roots dry. Which preparation and placement checks restored the trial connection?",
+      "new_concept_count": 18,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "en",
+      "relevant_ids": [
+        "p6v3-01-uk"
+      ],
+      "selected_edition": "p6v3-01-uk",
+      "source_text_sha256": {
+        "p6v3-01-uk": "579e9c807c18c19625010a776c0eeb7d71a5a685a65ed3e583f954c4eefbc7d9"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both retain adequate water, a newly installed absorbent link, dry roots and checks that restored the trial connection. The selected Ukrainian source describes pre-wetting the cord and securing contact with soil at the end."
+    },
+    {
+      "scope": "selected",
+      "ordinal": 3,
+      "original_query": "A replacement bicycle control cable seems too loose, but a housing end is not sitting squarely. In what order should the mechanic correct the installation and adjust the hand lever's travel?",
+      "revised_query": "A replacement bicycle cable is slack with a misaligned housing end. In what order should installation and hand-lever travel be adjusted?",
+      "new_concept_count": 20,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "en",
+      "relevant_ids": [
+        "p6v3-02-uk"
+      ],
+      "selected_edition": "p6v3-02-uk",
+      "source_text_sha256": {
+        "p6v3-02-uk": "7fff686b8205a92a7c7fe113a11d769ff7f193a86e84a67f6273ce7bcbf5d479"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both retain a slack replacement bicycle cable, a housing end seated incorrectly and the order of adjustment. The selected Ukrainian source seats housing ends first, then corrects remaining lever travel with the barrel adjustment."
+    },
+    {
+      "scope": "selected",
+      "ordinal": 5,
+      "original_query": "A spoken recollection still sounds washed out after a fan is stopped. Which physical changes to the recording setup address the remaining problem before the full session starts?",
+      "revised_query": "After stopping a fan, speech still sounds washed out. Which physical changes to the recording setup address this before the full session?",
+      "new_concept_count": 21,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "en",
+      "relevant_ids": [
+        "p6v3-03-uk"
+      ],
+      "selected_edition": "p6v3-03-uk",
+      "source_text_sha256": {
+        "p6v3-03-uk": "02f476e3388e3f1b741b99a1246465a69709221c7a14c706f52497c434486897"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both retain speech that remains washed out after stopping the fan and request physical setup changes before the long session. The selected Ukrainian source identifies remaining room reflections and describes closer microphone placement, wall fabric and a short test recording."
+    },
+    {
+      "scope": "selected",
+      "ordinal": 7,
+      "original_query": "A dry spell leaves roof dirt that is washed away as rain begins. How does the collection arrangement keep that opening wash out of the useful reserve and prepare for the following storm?",
+      "revised_query": "After dry weather, how does roof-water collection exclude the dirty initial wash from storage and prepare for the following storm?",
+      "new_concept_count": 18,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "en",
+      "relevant_ids": [
+        "p6v3-04-uk"
+      ],
+      "selected_edition": "p6v3-04-uk",
+      "source_text_sha256": {
+        "p6v3-04-uk": "b20a5a3d7aa99d68841dd69552dcf23fdd4cd848b0630821814f2714c9be757f"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both retain dry-weather roof dirt, exclusion of the dirty first flow from storage and readiness for the next storm. The selected Ukrainian source diverts the first wash into a chamber and empties that chamber between storms."
+    },
+    {
+      "scope": "selected",
+      "ordinal": 9,
+      "original_query": "The clock gives the same reading for two bread batches, yet the cooler one has risen much less. How can a small witness sample help decide when to proceed without distorting the comparison?",
+      "revised_query": "After equal resting times, cooler dough rises less. How can a small witness sample guide readiness without distorting comparison?",
+      "new_concept_count": 19,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "en",
+      "relevant_ids": [
+        "p6v3-05-uk"
+      ],
+      "selected_edition": "p6v3-05-uk",
+      "source_text_sha256": {
+        "p6v3-05-uk": "d02512711b0a35dcc8b057f7c2508f707358659069fb5734dc8c2f156deb77b1"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both retain equal resting times, less expansion in cooler dough and a witness sample that must not distort the comparison. The selected Ukrainian source keeps the marked sample with its own batch and assesses expansion and behaviour."
+    },
+    {
+      "scope": "selected",
+      "ordinal": 11,
+      "original_query": "Only some of the older beans sprout in a damp-paper trial. What information should accompany that fraction, and how can a comparison batch help avoid blaming the stock for a faulty test?",
+      "revised_query": "Only some older beans sprout in damp paper. What information accompanies that fraction, and how can comparison stock reveal faulty test conditions?",
+      "new_concept_count": 21,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "en",
+      "relevant_ids": [
+        "p6v3-06-uk"
+      ],
+      "selected_edition": "p6v3-06-uk",
+      "source_text_sha256": {
+        "p6v3-06-uk": "937bb5e4e43e24d5678382e2ac25c23f8a5b7e040b1c7ef981619b28fc71b07e"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both ask what accompanies the sprouting fraction and how comparison stock can reveal faulty test conditions. The selected Ukrainian source reports sample size and conditions and uses a separate fresh sample to distinguish method failure from old-stock performance."
+    },
+    {
+      "scope": "selected",
+      "ordinal": 12,
+      "original_query": "Під час роздавання насіння один великий пакунок розділили на кілька малих. Як вести кількісний облік і дати так, щоб зміна тари не виглядала появою нового запасу?",
+      "revised_query": "Великий пакунок насіння розділили на малі. Як вести кількісний облік і дати, щоб зміна тари не виглядала появою нового запасу?",
+      "new_concept_count": 20,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "uk",
+      "relevant_ids": [
+        "p6v3-06-en"
+      ],
+      "selected_edition": "p6v3-06-en",
+      "source_text_sha256": {
+        "p6v3-06-en": "cbb0e9fec83c9c95c2779aaf15b3c7e978ddd2f23bbb3392544cc3f6ed3d1d0e"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both retain splitting one large seed packet into smaller packets, quantity accounting and dates without inventing new stock. The selected English source separates seed and packet counts and distinguishes repacking date from harvest year while retaining the source batch code."
+    },
+    {
+      "scope": "selected",
+      "ordinal": 13,
+      "original_query": "A long night exposure shows curved points of light but a stable outline on the ground. What comparison tells the photographer whether the tripod moved or the sky changed relative to it?",
+      "revised_query": "Night exposure blurs stars but leaves a stable ground outline. What comparison distinguishes tripod movement from the sky's movement?",
+      "new_concept_count": 19,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "en",
+      "relevant_ids": [
+        "p6v3-07-uk"
+      ],
+      "selected_edition": "p6v3-07-uk",
+      "source_text_sha256": {
+        "p6v3-07-uk": "4e87f75a8e5654235c2ba9ec68bbe72b42d63bfea715535ec1c88a67d9e9975c"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both ask which comparison distinguishes tripod/camera movement from sky movement when the ground outline remains stable. The selected Ukrainian source contrasts star arcs with a sharp stationary tree trunk and treats the ground outline as the camera-motion check. The new wording explicitly names stars and generalizes curved trails to blur; this removes a descriptive detail but does not change the requested comparison or the selected source. It remains exposed regression data."
+    },
+    {
+      "scope": "selected",
+      "ordinal": 15,
+      "original_query": "In a batch of scanned prints, automatic adjustments alter the borders and erase detail in dark clothing. What capture policy makes the archival files more comparable and keeps later cosmetic edits separate?",
+      "revised_query": "Automatic scanning changes print borders and dark clothing detail. What capture policy preserves archival comparability and separates later cosmetic edits?",
+      "new_concept_count": 18,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "en",
+      "relevant_ids": [
+        "p6v3-08-uk"
+      ],
+      "selected_edition": "p6v3-08-uk",
+      "source_text_sha256": {
+        "p6v3-08-uk": "922534286d9ea09b5d16a1484a873d1b0fd6bf1fdcbe5bc119b6892639485017"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both retain automatic scanning changes to borders and dark-clothing detail, archival comparability and separation of cosmetic edits. The selected Ukrainian source uses consistent restrained settings, preserves the print edge and neutral reference, and keeps edits in a derivative copy."
+    },
+    {
+      "scope": "selected",
+      "ordinal": 16,
+      "original_query": "На звороті сімейної світлини є ім'я, але родичі пропонують інше тлумачення особи. Як пов'язати обидва боки знімка й записати здогад так, щоб джерельний напис можна було перевірити?",
+      "revised_query": "На звороті світлини є ім'я, але родичі припускають іншу особу. Як пов'язати боки й записати здогад, залишивши джерельний напис перевірним?",
+      "new_concept_count": 20,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "uk",
+      "relevant_ids": [
+        "p6v3-08-en"
+      ],
+      "selected_edition": "p6v3-08-en",
+      "source_text_sha256": {
+        "p6v3-08-en": "df1df9c141163a0f156cd832d1528726ef52add6685cd9a18a7546b83b365afa"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both retain a name on the reverse, relatives proposing a different identity, linking both sides and preserving the inscription for verification. The selected English source links front and back by catalogue number, transcribes literally and records uncertain identity separately."
+    },
+    {
+      "scope": "selected",
+      "ordinal": 17,
+      "original_query": "A brief use of a powerful appliance is being compared with hours of a weaker one. How should the operating log be read so that the rating alone does not determine the verdict?",
+      "revised_query": "How should operating logs compare brief use of a powerful appliance with prolonged use of a weaker one, beyond their power ratings?",
+      "new_concept_count": 19,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "en",
+      "relevant_ids": [
+        "p6v3-09-uk"
+      ],
+      "selected_edition": "p6v3-09-uk",
+      "source_text_sha256": {
+        "p6v3-09-uk": "b9155e09262bdbfc89cbd64dfa7b0edd9b121c783fe06dd9144e333319e943ad"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both compare short operation of a powerful appliance with prolonged operation of a weaker one and ask how the log avoids a verdict based only on power rating. The selected Ukrainian source combines power with duration and records units."
+    },
+    {
+      "scope": "selected",
+      "ordinal": 19,
+      "original_query": "Before cutting sheets for a small handmade book, what simple comparisons on scraps help choose an orientation that lets the finished pages bend comfortably at the binding?",
+      "revised_query": "Before cutting handmade-book sheets, which comparisons on scraps identify an orientation letting pages bend comfortably at the binding?",
+      "new_concept_count": 18,
+      "reason": "Condense wording while retaining the same requested relations; source facts, relevance labels, locale, selections and ordering remain unchanged.",
+      "language": "en",
+      "relevant_ids": [
+        "p6v3-10-uk"
+      ],
+      "selected_edition": "p6v3-10-uk",
+      "source_text_sha256": {
+        "p6v3-10-uk": "9bba41c2d70d3d1118cc3c5ba6f216c67e1e53dc7f78761c0aacd4aa0c6af73f"
+      },
+      "independent_meaning_judgment": "SAME_REQUESTED_RELATION_AND_UNCHANGED_LABELS",
+      "independent_rationale": "Both ask which comparisons on scraps identify a paper orientation that permits comfortable bending at a handmade-book spine before cutting the sheets. The selected Ukrainian source compares bends in two directions and a trial tear, with grain along the future spine."
+    }
+  ],
+  "exposed_admission": {
+    "regression": {
+      "layout": {
+        "works": 12,
+        "editions": 24,
+        "topic_queries": 36,
+        "selected_edition_queries": 36
+      },
+      "scopes": {
+        "topic": {
+          "fixture_sha256": "23ad07831f5db4cd17e1e61bea7548aa93864174122053339c92b7adc8325134",
+          "query_count": 36,
+          "concept_counts": [
+            11,
+            11,
+            12,
+            10,
+            10,
+            12,
+            12,
+            11,
+            13,
+            13,
+            12,
+            13,
+            11,
+            9,
+            13,
+            13,
+            10,
+            11,
+            10,
+            10,
+            11,
+            8,
+            12,
+            15,
+            8,
+            10,
+            7,
+            10,
+            8,
+            9,
+            7,
+            7,
+            9,
+            10,
+            8,
+            9
+          ]
+        },
+        "selected": {
+          "fixture_sha256": "80f4534634c4cfe9bb11865f8a581fb71f03941922b8d1e6829868efbdcf6450",
+          "query_count": 36,
+          "concept_counts": [
+            11,
+            11,
+            12,
+            10,
+            10,
+            12,
+            12,
+            11,
+            13,
+            13,
+            12,
+            13,
+            11,
+            9,
+            13,
+            13,
+            10,
+            11,
+            10,
+            10,
+            11,
+            8,
+            12,
+            15,
+            8,
+            10,
+            7,
+            10,
+            8,
+            9,
+            7,
+            7,
+            9,
+            10,
+            8,
+            9
+          ]
+        }
+      }
+    },
+    "regression-v2": {
+      "layout": {
+        "works": 12,
+        "editions": 24,
+        "topic_queries": 36,
+        "selected_edition_queries": 36
+      },
+      "scopes": {
+        "topic": {
+          "fixture_sha256": "bffd5d9c573506df5c22ca71244c4434d62d488825858d62b3d1a91cded2ef88",
+          "query_count": 36,
+          "concept_counts": [
+            14,
+            12,
+            15,
+            15,
+            13,
+            13,
+            16,
+            12,
+            14,
+            15,
+            15,
+            12,
+            12,
+            12,
+            12,
+            10,
+            11,
+            12,
+            9,
+            11,
+            11,
+            14,
+            11,
+            10,
+            11,
+            11,
+            11,
+            9,
+            11,
+            9,
+            9,
+            8,
+            10,
+            9,
+            9,
+            9
+          ]
+        },
+        "selected": {
+          "fixture_sha256": "8ce2824118617ff9ee18927deb636887b3a14467c3d959154e8d4c084c2d6182",
+          "query_count": 36,
+          "concept_counts": [
+            14,
+            12,
+            15,
+            15,
+            13,
+            13,
+            16,
+            12,
+            14,
+            15,
+            15,
+            12,
+            12,
+            12,
+            12,
+            10,
+            11,
+            12,
+            9,
+            11,
+            11,
+            14,
+            11,
+            10,
+            11,
+            11,
+            11,
+            9,
+            11,
+            9,
+            9,
+            8,
+            10,
+            9,
+            9,
+            9
+          ]
+        }
+      }
+    },
+    "regression-v3-format2": {
+      "layout": {
+        "works": 12,
+        "editions": 24,
+        "topic_queries": 36,
+        "selected_edition_queries": 36
+      },
+      "scopes": {
+        "topic": {
+          "fixture_sha256": "76e2d02780f64704d1bf6bb8ce8cc58dfcd3e5b73b62bfe67eb312bb7fa4b9d3",
+          "query_count": 36,
+          "concept_counts": [
+            24,
+            21,
+            19,
+            24,
+            20,
+            21,
+            21,
+            22,
+            18,
+            22,
+            22,
+            19,
+            21,
+            22,
+            22,
+            22,
+            21,
+            23,
+            18,
+            21,
+            21,
+            24,
+            22,
+            21,
+            19,
+            15,
+            16,
+            14,
+            22,
+            15,
+            18,
+            17,
+            21,
+            15,
+            18,
+            13
+          ]
+        },
+        "selected": {
+          "fixture_sha256": "b47bcccab2657a9b12c453fe9c3c67176c9e95381628a59ec3fbe5efabf0b752",
+          "query_count": 36,
+          "concept_counts": [
+            18,
+            21,
+            20,
+            24,
+            21,
+            19,
+            18,
+            21,
+            19,
+            22,
+            21,
+            20,
+            19,
+            23,
+            18,
+            20,
+            19,
+            22,
+            18,
+            22,
+            24,
+            23,
+            24,
+            22,
+            20,
+            15,
+            19,
+            16,
+            18,
+            15,
+            21,
+            18,
+            19,
+            17,
+            15,
+            17
+          ]
+        }
+      }
+    }
+  },
+  "disclosed_wording_nuance": "Selected query 13 explicitly names stars and replaces curved points of light with blur. The stationary-ground versus sky-motion discriminator, requested comparison, source and relevance label are preserved. No untouched-data claim is made.",
+  "fresh_v4_content_read_or_authored_by_reviewer": false,
+  "model_calls": 0,
+  "retrieval_quality_status": "NOT_ASSESSED",
+  "plan_acceptance": "NOT_DECIDED"
+}

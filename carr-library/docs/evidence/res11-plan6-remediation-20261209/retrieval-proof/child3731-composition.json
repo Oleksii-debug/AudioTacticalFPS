@@ -1,0 +1,53 @@
+{
+  "schema": "plan6-preflight-donor-composition/1",
+  "donor_commit": "b6cd8e26667b19d5103a8368ce472d5adeeda57e",
+  "donor_pr": 3731,
+  "production_changed": false,
+  "original_helper_sha256": "d5f7adf18d0e8ea556ac4cac6795cd4b4186cb24d108e9c92fe6c1771be6bad3",
+  "received_tests_exact": [
+    "_admission_fixture",
+    "test_product_query_admission_accepts_exact_bound_and_frozen_regressions",
+    "test_product_query_admission_rejects_all_bad_ordinals_without_rewriting"
+  ],
+  "adaptation": "Keep donor counts-only API; optional concept counts reuse each parser call once. Four-cohort wrapper aggregates all eight scope failures before acquisition. Empty-query rejection and 24-concept cap unchanged. Workflow retains19 raw reports and13 qualification receipts.",
+  "before_sha256": {
+    "qualifier": "360d06ca7713bd8e8790dba12564f47665544afe59adfd494d90ec36bb0b6e06",
+    "tests": "bcacdec5f6062c0de84e758d8234a0708da579f281f556e73c39c5e3dd0a4318"
+  },
+  "postimage_sha256": {
+    "qualifier": "ebe60308fe6b3853f85f4b6773fbb2d93e6abb6a1c3788f1806fc8f4f5b24564",
+    "tests": "004f3ed105277d19b7eb791369f3fe6ae57b7477f6d7828731897925d480d3af"
+  },
+  "model_calls": 0,
+  "status": "PASS_COMPLETE_SOURCE_CHECK",
+  "complete_modules": [
+    {
+      "path": "tests/search/test_res11_query_admission.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "tests/search/test_plan6_independent_qualification.py",
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "tests/search/test_res11_quality_contract.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "tests/search/test_selected_replay_binding.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "source_passed": 121,
+  "source_failed": 0,
+  "source_skipped": 0,
+  "source_log_sha256": "d6ce1b9e33f2f26ea955f17901866992ede5b97d06efb23ef07aa44d5714540c"
+}

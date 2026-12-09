@@ -1,7 +1,7 @@
 """Apply the frozen Plan 6 policy to actual ordinary-profile retrieval receipts.
 
 This program cannot run a model, tune a threshold or change a cohort. It binds
-eleven receipts and the fixed P3 replay to the current source, exact model/profile and native isolation
+thirteen receipts and the fixed P3 replay to the current source, exact model/profile and native isolation
 records, and recomputes their arithmetic. A passing result still requires an
 independent review of the workflow execution and original-source checks.
 """
@@ -38,13 +38,32 @@ EXPOSED_V2_COHORTS = {
     'selection': ('plan6_independent_v2_selected_selections.json',
                   'e284a54677b8c26ce4b99d775d7cc59b740521353e8bfa44034252bb3d47ca24'),
 }
-FRESH_REGISTRY_NAME = 'plan6_independent_v3_registry.json'
-FRESH_RUNTIME_SOURCE = '504e2217641076d97d3b3bb4c791908419752e5b'
-FRESH_FILES = {
-    'topic': 'plan6_independent_v3_topic.json',
-    'selected': 'plan6_independent_v3_selected.json',
-    'selection': 'plan6_independent_v3_selected_selections.json',
+EXPOSED_V3_COHORTS = {
+    'topic': ('plan6_regression_v3_topic_format2.json',
+              '76e2d02780f64704d1bf6bb8ce8cc58dfcd3e5b73b62bfe67eb312bb7fa4b9d3'),
+    'selected': ('plan6_regression_v3_selected_format2.json',
+                 'b47bcccab2657a9b12c453fe9c3c67176c9e95381628a59ec3fbe5efabf0b752'),
+    'selection': ('plan6_regression_v3_selected_selections_format2.json',
+                  '562eff41ef92a20664e5c04db581cd52b88886d2906d31341c04ad23b41e8749'),
 }
+# Original v3 inputs remain exposed even though their overlong queries could
+# not reach a ranker. Neither those bytes nor format2 may become the fresh v4.
+EXPOSED_V3_ORIGINAL_SHA256 = {
+    'topic': '8e319736ccdaf41cbc551d9eac50521f02c0a17b5ab0caa044f777c67c409511',
+    'selected': 'ae3b9a28adda52da7153513852718256384816c1ca2c3823161daad74123785f',
+    'selection': '9510f877a5a24400dd10db5cf4a8b427fa15c4dcb87c36f37415bf73e5779be7',
+}
+FRESH_REGISTRY_NAME = 'plan6_independent_v4_registry.json'
+FRESH_RUNTIME_SOURCE = '0008533919067a984fab93e3b64283f90f40ca77'
+FRESH_FILES = {
+    'topic': 'plan6_independent_v4_topic.json',
+    'selected': 'plan6_independent_v4_selected.json',
+    'selection': 'plan6_independent_v4_selected_selections.json',
+}
+COHORT_REPORT_AXES = tuple(role + '-' + scope
+    for role in ('regression', 'regression-v2', 'regression-v3', 'independent')
+    for scope in ('topic', 'selected'))
+REQUIRED_REPORT_AXES = (*ALL_AXES, *COHORT_REPORT_AXES)
 AUTOMATIC_PASS = 'AUTOMATIC_CRITERIA_PASS_PENDING_INDEPENDENT_EXECUTION_REVIEW'
 
 
@@ -60,7 +79,11 @@ def load_policy(raw):
 
 
 def load_fresh_cohorts(raw):
-    """Read the committed author-frozen v3 identities, without reading its facts."""
+    """Read the committed author-frozen v4 identities, without reading its facts."""
+    require(type(FRESH_RUNTIME_SOURCE) is str
+            and re.fullmatch(r'[0-9a-f]{40}', FRESH_RUNTIME_SOURCE)
+            and FRESH_RUNTIME_SOURCE != '0' * 40,
+            'The public runtime freeze is still pending or invalid.')
     require(type(raw) is bytes and 0 < len(raw) <= 65536, 'Invalid fresh cohort registry size.')
     record = json.loads(raw, object_pairs_hook=unique_object)
     require(type(record) is dict and set(record) == {'schema', 'runtime_freeze_source', 'cohorts'}
@@ -70,8 +93,9 @@ def load_fresh_cohorts(raw):
     entries = record['cohorts']
     require(type(entries) is dict and set(entries) == set(FRESH_FILES),
             'The fresh topic/selected/selection registry is incomplete.')
-    exposed_hashes = {digest for cohort in (COHORTS, EXPOSED_V2_COHORTS)
+    exposed_hashes = {digest for cohort in (COHORTS, EXPOSED_V2_COHORTS, EXPOSED_V3_COHORTS)
                       for _, digest in cohort.values()}
+    exposed_hashes.update(EXPOSED_V3_ORIGINAL_SHA256.values())
     result = {}
     for key, name in FRESH_FILES.items():
         value = entries[key]
@@ -134,6 +158,63 @@ def verify_cohorts(raws, policy, *, cohorts=COHORTS):
     return {'works': len({value[0] for value in topic[2].values()}),
             'editions': len(topic[0]), 'topic_queries': len(topic[1]),
             'selected_edition_queries': len(choices)}
+
+
+def verify_product_query_admission(raws, *, with_concepts=False):
+    """Fail before inference on the exact production thematic-query contract.
+
+    Keep historical qualification arithmetic independent of this preflight.
+    Invalid fixtures are not shortened, reclassified or silently skipped.
+    """
+    from carr_library.search import thematic
+
+    counts, concepts, failures = {}, {}, []
+    for scope in ('topic', 'selected'):
+        _, queries, _ = load_gold(raws[scope], with_works=True)
+        counts[scope] = len(queries)
+        concepts[scope] = []
+        for ordinal, (_, query, _) in enumerate(queries, 1):
+            try:
+                groups = thematic._groups(query)
+                if not groups:
+                    raise ValueError('Gold query must contain a production search concept.')
+                concepts[scope].append(len(groups))
+            except ValueError as exc:
+                failures.append(f'{scope}/{ordinal}: {exc}')
+    if failures:
+        raise ValueError('Production query admission failed: ' + '; '.join(failures))
+    return (counts, concepts) if with_concepts else counts
+
+
+def preflight_query_admission(raws):
+    """Apply the received production parser preflight to all eight scopes.
+
+    The #3731 helper retains its public counts-only result by default. This
+    wrapper requests concept-count detail without parsing a query twice and
+    aggregates every bad scope before model acquisition. Inputs stay exact.
+    """
+    require(type(raws) is dict and set(raws) == set(COHORT_REPORT_AXES),
+            'All eight cohort scopes are required for admission preflight.')
+    scopes, failures = {}, []
+    for role in ('regression', 'regression-v2', 'regression-v3', 'independent'):
+        pair = {scope: raws[role + '-' + scope] for scope in ('topic', 'selected')}
+        try:
+            counts, concepts = verify_product_query_admission(pair, with_concepts=True)
+        except ValueError as exc:
+            message = str(exc)
+            for scope in ('topic', 'selected'):
+                message = message.replace(scope + '/', role + '-' + scope + '/query-')
+            failures.append(message)
+            continue
+        for scope in ('topic', 'selected'):
+            scopes[role + '-' + scope] = {'fixture_sha256': sha256(pair[scope]).hexdigest(),
+                'query_count': counts[scope], 'concept_counts': concepts[scope]}
+    if failures:
+        raise ValueError('Cohort query admission failed: ' + '; '.join(failures))
+    return {'schema': 'carr-retrieval-query-admission-preflight/1',
+            'status': 'PASS', 'parser': 'carr_library.search.thematic._groups',
+            'model_execution': 'NOT_EXECUTED', 'scopes': scopes,
+            'total_queries': sum(row['query_count'] for row in scopes.values())}
 
 
 def assess(topic, selected, topic_report, selected_report, policy):
@@ -364,9 +445,16 @@ def main():
     regression_raws = {key: read(fixtures / spec[0], 1024 * 1024) for key, spec in COHORTS.items()}
     regression_v2_raws = {key: read(fixtures / spec[0], 1024 * 1024)
                           for key, spec in EXPOSED_V2_COHORTS.items()}
+    regression_v3_raws = {key: read(fixtures / spec[0], 1024 * 1024)
+                          for key, spec in EXPOSED_V3_COHORTS.items()}
     layout = verify_cohorts(independent_raws, policy, cohorts=fresh_cohorts)
     regression_layout = verify_cohorts(regression_raws, policy)
     regression_v2_layout = verify_cohorts(regression_v2_raws, policy, cohorts=EXPOSED_V2_COHORTS)
+    regression_v3_layout = verify_cohorts(regression_v3_raws, policy, cohorts=EXPOSED_V3_COHORTS)
+    cohort_raws = {'regression': regression_raws, 'regression-v2': regression_v2_raws,
+                   'regression-v3': regression_v3_raws, 'independent': independent_raws}
+    admission = preflight_query_admission({role + '-' + scope: raws[scope]
+        for role, raws in cohort_raws.items() for scope in ('topic', 'selected')})
     dual = read(fixtures / 'res11_uk_morphology_revision_holdout_20261205.json', 1024 * 1024)
     legacy_raws = {
         'gold': read(fixtures / 'res11_retrieval_gold_v1.json', 1024 * 1024),
@@ -375,9 +463,7 @@ def main():
         'frozen-answer': read(fixtures / 'retrieval_edition_unseen_answer_uk_en_sk.json', 1024 * 1024),
     }
     report_bytes = {axis: read(args.reports / ('retrieval-' + axis + '.json'), 4 * 1024 * 1024)
-                    for axis in (*ALL_AXES, 'regression-topic', 'regression-selected',
-                                 'regression-v2-topic', 'regression-v2-selected',
-                                 'independent-topic', 'independent-selected')}
+                    for axis in REQUIRED_REPORT_AXES}
     # The composition exercises both public ranking choices. These aliases are
     # explicit byte copies of the ordinary default, never a fallback to whichever
     # ranking happened to pass or a second model execution.
@@ -391,8 +477,7 @@ def main():
     legacy = validate_reports(legacy_raws, {axis: reports[axis] for axis in ALL_AXES},
                               reference, query_floor=DEFAULT_QUERY_SIMILARITY)
     qualities = {}
-    for role, raws in (('regression', regression_raws), ('regression-v2', regression_v2_raws),
-                       ('independent', independent_raws)):
+    for role, raws in cohort_raws.items():
         qualities[role] = {}
         for scope in ('topic', 'selected'):
             sidecar = raws['selection'] if scope == 'selected' else None
@@ -408,8 +493,11 @@ def main():
                                  reports['regression-topic'], reports['regression-selected'], policy)
     regression_v2_decision = assess(qualities['regression-v2']['topic'], qualities['regression-v2']['selected'],
                                     reports['regression-v2-topic'], reports['regression-v2-selected'], policy)
+    regression_v3_decision = assess(qualities['regression-v3']['topic'], qualities['regression-v3']['selected'],
+                                    reports['regression-v3-topic'], reports['regression-v3-selected'], policy)
     decision = combine_decisions(independent_decision,
-        regressions={'regression': regression_decision, 'regression-v2': regression_v2_decision})
+        regressions={'regression': regression_decision, 'regression-v2': regression_v2_decision,
+                     'regression-v3': regression_v3_decision})
     replay_raw = read(args.reports / 'selected-product-replay.json', 4 * 1024 * 1024)
     product_replay = bind_product_replay(json.loads(replay_raw, object_pairs_hook=unique_object),
                                         root, args.expected_source)
@@ -424,14 +512,19 @@ def main():
               'fresh_source_input_sha256': fresh_source_inputs,
               'exposed_regression_sha256': {key: spec[1] for key, spec in COHORTS.items()},
               'exposed_regression_v2_sha256': {key: spec[1] for key, spec in EXPOSED_V2_COHORTS.items()},
+              'exposed_regression_v3_sha256': {key: spec[1] for key, spec in EXPOSED_V3_COHORTS.items()},
               'report_sha256': {axis: sha256(raw).hexdigest() for axis, raw in report_bytes.items()},
+              'query_admission_preflight': admission,
               'source_execution': execution, 'native_isolation': isolation,
               'cohort_layout': layout, 'exposed_regression_layout': regression_layout,
               'exposed_regression_v2_layout': regression_v2_layout,
+              'exposed_regression_v3_layout': regression_v3_layout,
               'decision': decision, 'independent': qualities['independent'],
               'exposed_regression': qualities['regression'], 'exposed_regression_decision': regression_decision,
               'exposed_regression_v2': qualities['regression-v2'],
               'exposed_regression_v2_decision': regression_v2_decision,
+              'exposed_regression_v3': qualities['regression-v3'],
+              'exposed_regression_v3_decision': regression_v3_decision,
               'selected_development_replay': product_replay,
               'selected_development_replay_sha256': sha256(replay_raw).hexdigest(),
               'legacy_gate': legacy,

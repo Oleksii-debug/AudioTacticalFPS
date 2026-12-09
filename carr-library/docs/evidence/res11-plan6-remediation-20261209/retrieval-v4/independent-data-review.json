@@ -1,0 +1,983 @@
+{
+  "schema": "plan6-independent-pre-inference-retrieval-review/1",
+  "verdict": "READY_FOR_FIRST_V4_QUALIFICATION",
+  "review_completed_at": "2026-12-09T19:42:11.581035+00:00",
+  "method": "Root read every complete source and all72 questions without displaying relevance labels, independently mapped each requested relation, then compared labels and literal author support.",
+  "implementation_freeze": {
+    "commit": "0008533919067a984fab93e3b64283f90f40ca77",
+    "tree": "a54eb5a4de7781856eb206b539719779cfed26f4",
+    "src_tree": "84fd6e091da2b5a189ff5219cd1332d2cc9fb336",
+    "service_sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+    "remote_readback_completed_at": "2026-12-09T19:23:31+00:00"
+  },
+  "policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+  "all_documents_read": 24,
+  "all_questions_read": 72,
+  "labels_passed": 72,
+  "labels_failed": 0,
+  "literal_author_quotes_checked": 220,
+  "all_selected_positives_cross_language": 24,
+  "chronology_consistent_with_policy": true,
+  "preserved_inputs": true,
+  "input_archive": [
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/retrieval-v4-topic.json",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/retrieval-v4-topic.json",
+      "bytes": 31213,
+      "sha256": "893327d7521bbabc671b42aac2c1a2e96b4b712561a426e3f864e4b11b15406f"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/retrieval-v4-selected.json",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/retrieval-v4-selected.json",
+      "bytes": 30393,
+      "sha256": "0db1ec95bb0aad0a69cf522ddb456bfd51e2710ecebe80bff4d867c445caac0e"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/retrieval-v4-selection.json",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/retrieval-v4-selection.json",
+      "bytes": 1155,
+      "sha256": "0bf3acdc93da7b04c7ee8d51f29210eeb62d0a75d3baf05f45145877bcf5ee47"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/retrieval-v4-author-review.json",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/retrieval-v4-author-review.json",
+      "bytes": 119696,
+      "sha256": "4aaaadb4a1f8ea697c744dc3752f7e6856e8aa2549c3e8bb3bfb7a4b0d5bd3e1"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/retrieval-v4-authoring-corrections.json",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/retrieval-v4-authoring-corrections.json",
+      "bytes": 1505,
+      "sha256": "43af3f9d882ea2fba894e65638fdb99c86ffe5085ede3b3fa1c80aca092fc243"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/retrieval-v4-pure-validation.json",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/retrieval-v4-pure-validation.json",
+      "bytes": 2325,
+      "sha256": "4be58845920f8d9904c8ea3a5ba7e292190772e32052f3c7d50e026b3a09e8c8"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/retrieval-material-01.json",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/retrieval-material-01.json",
+      "bytes": 7350,
+      "sha256": "9a2c3e4b4ac5a49ee149ff6b61daef5808c349f73d09f13817ad6e21497f30f2"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/retrieval-material-02.json",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/retrieval-material-02.json",
+      "bytes": 7778,
+      "sha256": "1b76f1c86b13769df9446b5464713636a918f80de432ce7c3de59a260ccb6a78"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/retrieval-material-03.json",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/retrieval-material-03.json",
+      "bytes": 7742,
+      "sha256": "5d6961c0868198d70ebefa63570c7a36c642beee52424ca49c5bf3c52cbbe6d6"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/retrieval-material-04.json",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/retrieval-material-04.json",
+      "bytes": 7955,
+      "sha256": "e0af23e9d8a0e221c3820a979b3143b94aaea8e0716b28b54fe074f4a7fc70d1"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/retrieval-negative-material.json",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/retrieval-negative-material.json",
+      "bytes": 6051,
+      "sha256": "ff90f1a833de49e3f370a0e6fdff7caf933eb7668969ce4598bb44480280904d"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/authoring-start.json",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/authoring-start.json",
+      "bytes": 984,
+      "sha256": "f0a6e54a68d911a024240df7936e667fb0bc4590af57efe149b7fdd90de30566"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/first-fact-write.json",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/first-fact-write.json",
+      "bytes": 407,
+      "sha256": "5d0b673861e9e08f1d232ee5dc385aed3ce3785e3e139534939ec08b3417fc2a"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/build_retrieval.py",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/build_retrieval.py",
+      "bytes": 11645,
+      "sha256": "df586a9b95ac9e100be2ecb132cee04cb87b83bc2d5ea7fa3976d20d5dde65c1"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/retrieval-v4-provenance.json",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/retrieval-v4-provenance.json",
+      "bytes": 5033,
+      "sha256": "0a5fb7b471663f77d9968afbcdf856b701554a7e2a3fa1e204583f0612868bff"
+    },
+    {
+      "original_path": "/tmp/plan6-independent-author-v4-v7-37269e3e0ee9/retrieval-v4-freeze.sha256",
+      "repository_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/author-originals/retrieval-v4-freeze.sha256",
+      "bytes": 1407,
+      "sha256": "244707b6357ed55ac047a6cce052cf3ae0b9acbb34229f7996b90090cd27cb08"
+    }
+  ],
+  "registry_sha256": "2933f6d46542eb0dfe0770924557f1e7e8a87d649c478570059f45079b03a8fc",
+  "cohorts": {
+    "topic": {
+      "file": "plan6_independent_v4_topic.json",
+      "sha256": "893327d7521bbabc671b42aac2c1a2e96b4b712561a426e3f864e4b11b15406f"
+    },
+    "selected": {
+      "file": "plan6_independent_v4_selected.json",
+      "sha256": "0db1ec95bb0aad0a69cf522ddb456bfd51e2710ecebe80bff4d867c445caac0e"
+    },
+    "selection": {
+      "file": "plan6_independent_v4_selected_selections.json",
+      "sha256": "0bf3acdc93da7b04c7ee8d51f29210eeb62d0a75d3baf05f45145877bcf5ee47"
+    }
+  },
+  "decisions": [
+    {
+      "scope": "topic",
+      "ordinal": 1,
+      "question": "Which work explains how rooftop dew collectors keep dirty runoff out of a storage tank?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_nivensill_dew_en",
+        "rw4_nivensill_dew_uk"
+      ],
+      "reason": "Brush before lifting; divert the first three minutes; a persistently dark dust strip prevents cistern admission for the morning.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 2,
+      "question": "Де описано очищення дахових полотен і відокремлення першого потоку зібраної роси?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_nivensill_dew_en",
+        "rw4_nivensill_dew_uk"
+      ],
+      "reason": "Brush before lifting; divert the first three minutes; a persistently dark dust strip prevents cistern admission for the morning.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 3,
+      "question": "Where is a method for locating neighboring pieces of a dismantled ceramic mosaic described?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_orsel_tile_en",
+        "rw4_orsel_tile_uk"
+      ],
+      "reason": "Mosaic adjacency requires both border and outline continuity. Check the underside mark before rotating and recording the tracing.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 4,
+      "question": "Яка праця пояснює відновлення розташування уламків мозаїки за контурами та мальованою облямівкою?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_orsel_tile_en",
+        "rw4_orsel_tile_uk"
+      ],
+      "reason": "Mosaic adjacency requires both border and outline continuity. Check the underside mark before rotating and recording the tracing.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 5,
+      "question": "Which source describes coordinating passenger departures with freight reservations and changing estuary currents?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_tavren_ferry_en",
+        "rw4_tavren_ferry_uk"
+      ],
+      "reason": "Freight flag reserves the channel. Restart the four-minute wait after an outward marker returns inward; the red bell never releases the reservation.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 6,
+      "question": "Де пояснено пріоритет вантажного переходу й очікування пасажирського човна після зміни течії?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_tavren_ferry_en",
+        "rw4_tavren_ferry_uk"
+      ],
+      "reason": "Freight flag reserves the channel. Restart the four-minute wait after an outward marker returns inward; the red bell never releases the reservation.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 7,
+      "question": "Where can I find a controlled comparison of cooling seeds before sowing and deciding when germination has occurred?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_kelvar_seed_en",
+        "rw4_kelvar_seed_uk"
+      ],
+      "reason": "Same light, water and count time isolate cool-sleeve treatment. A root crossing the etched ring establishes germination; a split coat does not.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 8,
+      "question": "Який текст порівнює попереднє охолодження насіння й прямий посів та визначає ознаку проростання?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_kelvar_seed_en",
+        "rw4_kelvar_seed_uk"
+      ],
+      "reason": "Same light, water and count time isolate cool-sleeve treatment. A root crossing the etched ring establishes germination; a split coat does not.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 9,
+      "question": "Which work studies how curtain surface orientation changes speech echoes while keeping speaker and listener positions fixed?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_avelin_echo_en",
+        "rw4_avelin_echo_uk"
+      ],
+      "reason": "Rough versus smooth curtain side is the variable; speaker/listener positions stay fixed. A door opening before echo decay invalidates the trial.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 10,
+      "question": "Де досліджено вплив боку вовняної завіси на відлуння за незмінного розташування читця та слухача?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_avelin_echo_en",
+        "rw4_avelin_echo_uk"
+      ],
+      "reason": "Rough versus smooth curtain side is the variable; speaker/listener positions stay fixed. A door opening before echo decay invalidates the trial.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 11,
+      "question": "Which source explains repairing a loose booklet cover while preserving the original stitching?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_dorven_binding_en",
+        "rw4_dorven_binding_uk"
+      ],
+      "reason": "Support precedes paste while sewing remains intact; open rest17 minutes precedes closed rest26 minutes; a pulling hinge is realigned.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 12,
+      "question": "Яка праця описує зміцнення зошита очеретяною опорою без пошкодження первісної прошивки?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_dorven_binding_en",
+        "rw4_dorven_binding_uk"
+      ],
+      "reason": "Support precedes paste while sewing remains intact; open rest17 minutes precedes closed rest26 minutes; a pulling hinge is realigned.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 13,
+      "question": "Where is the use of paired footprint traces to evaluate an animal underpass and its entrance screen described?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_surnel_underpass_en",
+        "rw4_surnel_underpass_uk"
+      ],
+      "reason": "Matching patterns at both entrances establish crossing; one print is a visit. The lamp-facing screen alternates; photography precedes destructive sweeping.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 14,
+      "question": "Де описано перевірку проходу дрібних тварин за парними слідами та почерговим затіненням входу?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_surnel_underpass_en",
+        "rw4_surnel_underpass_uk"
+      ],
+      "reason": "Matching patterns at both entrances establish crossing; one print is a visit. The lamp-facing screen alternates; photography precedes destructive sweeping.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 15,
+      "question": "Which work describes synchronizing a moving shadow-theatre panel with lighting to prevent a doubled puppet silhouette?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_lemora_shadow_en",
+        "rw4_lemora_shadow_uk"
+      ],
+      "reason": "Keep the bird still; move the river panel left to its stop before brightening. Two short taps signal stuck; one long tap confirms the stop.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 16,
+      "question": "Який текст узгоджує пересування панелі тіньового театру з освітленням, щоб не подвоювався силует?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_lemora_shadow_en",
+        "rw4_lemora_shadow_uk"
+      ],
+      "reason": "Keep the bird still; move the river panel left to its stop before brightening. Two short taps signal stuck; one long tap confirms the stop.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 17,
+      "question": "Which source explains restoring snow-covered footpath markers from fixed survey references rather than shifting snow edges?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_ivarrel_path_en",
+        "rw4_ivarrel_path_uk"
+      ],
+      "reason": "Measure from permanent sockets/cord, sketch the old position before resetting, and restore the uphill pole first at a bend.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 18,
+      "question": "Де описано відновлення напрямних жердин стежки за постійними опорами, а не за мінливим краєм снігу?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_ivarrel_path_en",
+        "rw4_ivarrel_path_uk"
+      ],
+      "reason": "Measure from permanent sockets/cord, sketch the old position before resetting, and restore the uphill pole first at a bend.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 19,
+      "question": "Where is a two-token lending system for a shared workshop saw and its repair queue explained?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_brelna_tools_en",
+        "rw4_brelna_tools_uk"
+      ],
+      "reason": "Both saw and brass counter must return; the wooden token alone is insufficient. A bent tooth pauses the queue until an inspection card is signed.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 20,
+      "question": "Яка праця описує облік позиченої спільної пилки за жетонами та зупинення черги на час ремонту?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_brelna_tools_en",
+        "rw4_brelna_tools_uk"
+      ],
+      "reason": "Both saw and brass counter must return; the wooden token alone is insufficient. A bent tooth pauses the queue until an inspection card is signed.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 21,
+      "question": "Which source describes testing dye fading with covered and exposed halves of the same textile sample?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_selven_dyes_en",
+        "rw4_selven_dyes_uk"
+      ],
+      "reason": "Compare covered versus exposed halves under the same lamp every nine days. Two consecutive shade-card differences trigger removal from the window.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 22,
+      "question": "Де вицвітання барвника оцінюють за закритою й освітленою половинами одного зразка тканини?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_selven_dyes_en",
+        "rw4_selven_dyes_uk"
+      ],
+      "reason": "Compare covered versus exposed halves under the same lamp every nine days. Two consecutive shade-card differences trigger removal from the window.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 23,
+      "question": "Which work presents a classroom model of apparent nightly star motion for observers at different latitudes?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_umerin_starwheel_en",
+        "rw4_umerin_starwheel_uk"
+      ],
+      "reason": "Hold horizon mask fixed while rotating the disk; changing latitude reverses the printed viewpoint, preserving the rotation interval.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 24,
+      "question": "Який текст описує навчальну модель видимого руху зір зі зміною широти спостерігача?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [
+        "rw4_umerin_starwheel_en",
+        "rw4_umerin_starwheel_uk"
+      ],
+      "reason": "Hold horizon mask fixed while rotating the disk; changing latitude reverses the printed viewpoint, preserving the rotation interval.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 25,
+      "question": "Which study explains how weather satellites estimate rainfall from microwave radiation?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [],
+      "reason": "Microwave satellite precipitation estimation is absent; dew collection is a different physical procedure.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 26,
+      "question": "Where is acoustic sonar used to map the depth of an estuary bed?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [],
+      "reason": "Sonar depth/bathymetry is absent; the estuary source regulates a crossing rather than surveying underwater shape.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 27,
+      "question": "Which text explains editing a plant genome to make its flowers resistant to a virus?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [],
+      "reason": "Gene editing and inherited viral resistance are absent; cool seed treatment concerns germination only.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 28,
+      "question": "Where is automatic speech transcription from microphone recordings evaluated?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [],
+      "reason": "Automatic speech recognition/transcription is absent; the gallery source concerns spoken acoustic echoes.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 29,
+      "question": "Which work describes chemical synthesis of a blue textile pigment from mineral salts?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [],
+      "reason": "Chemical pigment synthesis from mineral salts is absent; the cloth source measures fading of existing dyes.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 30,
+      "question": "Where are telescope spectra used to calculate the chemical composition of a distant star?",
+      "language": "en",
+      "selected_edition": null,
+      "independently_derived_relevant": [],
+      "reason": "Stellar spectroscopy/composition is absent; the paper star wheel models apparent motion only.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 31,
+      "question": "Де пояснено радіовуглецеве датування давньої деревини за вмістом ізотопів?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [],
+      "reason": "Radiocarbon dating and isotope measurement are absent from all works.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 32,
+      "question": "Яка праця описує машинне розпізнавання рукописних нот зі сканованих сторінок?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [],
+      "reason": "Optical music recognition from handwritten-score scans is absent; booklet repair does not discuss music decoding.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 33,
+      "question": "Де описано супутникове стеження за міграцією китів через океан?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [],
+      "reason": "Satellite whale migration tracking is absent; animal footprints concern a small terrestrial underpass.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 34,
+      "question": "Який текст пояснює створення цифрової тривимірної анімації рухів людини?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [],
+      "reason": "Digital 3D human motion capture/animation is absent; the theatre source describes manual physical shadows.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 35,
+      "question": "Де лазерним скануванням визначають товщину гірського льодовика?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [],
+      "reason": "Laser glacier-thickness mapping is absent; the mountain source measures guide-pole displacement from a cord.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "topic",
+      "ordinal": 36,
+      "question": "Яка праця пояснює криптографічне підтвердження електронного підпису документа?",
+      "language": "uk",
+      "selected_edition": null,
+      "independently_derived_relevant": [],
+      "reason": "Public-key cryptographic signatures are absent; physical tool tokens and signed inspection cards do not provide that topic.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 1,
+      "question": "When may a cleaned dew screen feed the cistern, and what happens if its dust indicator stays dark?",
+      "language": "en",
+      "selected_edition": "rw4_nivensill_dew_uk",
+      "independently_derived_relevant": [
+        "rw4_nivensill_dew_uk"
+      ],
+      "reason": "Brush before lifting; divert the first three minutes; a persistently dark dust strip prevents cistern admission for the morning.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 2,
+      "question": "Куди спрямовують початковий стік із полотна та за якої ознаки його від’єднують на ранок?",
+      "language": "uk",
+      "selected_edition": "rw4_nivensill_dew_en",
+      "independently_derived_relevant": [
+        "rw4_nivensill_dew_en"
+      ],
+      "reason": "Brush before lifting; divert the first three minutes; a persistently dark dust strip prevents cistern admission for the morning.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 3,
+      "question": "What two continuities establish a mosaic join, and which record is checked before rotating the tracing?",
+      "language": "en",
+      "selected_edition": "rw4_orsel_tile_uk",
+      "independently_derived_relevant": [
+        "rw4_orsel_tile_uk"
+      ],
+      "reason": "Mosaic adjacency requires both border and outline continuity. Check the underside mark before rotating and recording the tracing.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 4,
+      "question": "Чому однакового кольору недостатньо для стику мозаїки та що перевіряють перед поворотом контуру?",
+      "language": "uk",
+      "selected_edition": "rw4_orsel_tile_en",
+      "independently_derived_relevant": [
+        "rw4_orsel_tile_en"
+      ],
+      "reason": "Mosaic adjacency requires both border and outline continuity. Check the underside mark before rotating and recording the tracing.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 5,
+      "question": "When does the punt restart its departure wait, and can the red bell cancel a freight reservation?",
+      "language": "en",
+      "selected_edition": "rw4_tavren_ferry_uk",
+      "independently_derived_relevant": [
+        "rw4_tavren_ferry_uk"
+      ],
+      "reason": "Freight flag reserves the channel. Restart the four-minute wait after an outward marker returns inward; the red bell never releases the reservation.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 6,
+      "question": "Коли перевізник починає відлік очікування заново та чи звільняє протоку червоний дзвінок?",
+      "language": "uk",
+      "selected_edition": "rw4_tavren_ferry_en",
+      "independently_derived_relevant": [
+        "rw4_tavren_ferry_en"
+      ],
+      "reason": "Freight flag reserves the channel. Restart the four-minute wait after an outward marker returns inward; the red bell never releases the reservation.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 7,
+      "question": "What remains equal between the seed trays, and which visible event qualifies as germination?",
+      "language": "en",
+      "selected_edition": "rw4_kelvar_seed_uk",
+      "independently_derived_relevant": [
+        "rw4_kelvar_seed_uk"
+      ],
+      "reason": "Same light, water and count time isolate cool-sleeve treatment. A root crossing the etched ring establishes germination; a split coat does not.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 8,
+      "question": "Що вирівнюють між двома лотками та яка ознака дозволяє зарахувати насінину як пророслу?",
+      "language": "uk",
+      "selected_edition": "rw4_kelvar_seed_en",
+      "independently_derived_relevant": [
+        "rw4_kelvar_seed_en"
+      ],
+      "reason": "Same light, water and count time isolate cool-sleeve treatment. A root crossing the etched ring establishes germination; a split coat does not.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 9,
+      "question": "What changes between the echo trials, and which doorway event requires repeating a trial?",
+      "language": "en",
+      "selected_edition": "rw4_avelin_echo_uk",
+      "independently_derived_relevant": [
+        "rw4_avelin_echo_uk"
+      ],
+      "reason": "Rough versus smooth curtain side is the variable; speaker/listener positions stay fixed. A door opening before echo decay invalidates the trial.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 10,
+      "question": "Яку змінну порівнюють у дослідах відлуння та коли відчинені двері змушують повторити дослід?",
+      "language": "uk",
+      "selected_edition": "rw4_avelin_echo_en",
+      "independently_derived_relevant": [
+        "rw4_avelin_echo_en"
+      ],
+      "reason": "Rough versus smooth curtain side is the variable; speaker/listener positions stay fixed. A door opening before echo decay invalidates the trial.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 11,
+      "question": "In what order are the reed support and paste applied, and how long are the open and closed rests?",
+      "language": "en",
+      "selected_edition": "rw4_dorven_binding_uk",
+      "independently_derived_relevant": [
+        "rw4_dorven_binding_uk"
+      ],
+      "reason": "Support precedes paste while sewing remains intact; open rest17 minutes precedes closed rest26 minutes; a pulling hinge is realigned.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 12,
+      "question": "У якій послідовності встановлюють опору й наносять клейстер та скільки тривають обидва відлежування?",
+      "language": "uk",
+      "selected_edition": "rw4_dorven_binding_en",
+      "independently_derived_relevant": [
+        "rw4_dorven_binding_en"
+      ],
+      "reason": "Support precedes paste while sewing remains intact; open rest17 minutes precedes closed rest26 minutes; a pulling hinge is realigned.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 13,
+      "question": "What distinguishes a completed animal crossing from a visit, and why must tracks be photographed before sweeping?",
+      "language": "en",
+      "selected_edition": "rw4_surnel_underpass_uk",
+      "independently_derived_relevant": [
+        "rw4_surnel_underpass_uk"
+      ],
+      "reason": "Matching patterns at both entrances establish crossing; one print is a visit. The lamp-facing screen alternates; photography precedes destructive sweeping.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 14,
+      "question": "Як відрізняють повний перехід від відвідин одного входу та яку змінну чергують між ночами?",
+      "language": "uk",
+      "selected_edition": "rw4_surnel_underpass_en",
+      "independently_derived_relevant": [
+        "rw4_surnel_underpass_en"
+      ],
+      "reason": "Matching patterns at both entrances establish crossing; one print is a visit. The lamp-facing screen alternates; photography precedes destructive sweeping.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 15,
+      "question": "What must happen before the side lamp brightens, and how do the taps signal a stalled panel?",
+      "language": "en",
+      "selected_edition": "rw4_lemora_shadow_uk",
+      "independently_derived_relevant": [
+        "rw4_lemora_shadow_uk"
+      ],
+      "reason": "Keep the bird still; move the river panel left to its stop before brightening. Two short taps signal stuck; one long tap confirms the stop.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 16,
+      "question": "Яка подія дозволяє посилити бічне світло та як стуками повідомляють про застряглу панель?",
+      "language": "uk",
+      "selected_edition": "rw4_lemora_shadow_en",
+      "independently_derived_relevant": [
+        "rw4_lemora_shadow_en"
+      ],
+      "reason": "Keep the bird still; move the river panel left to its stop before brightening. Two short taps signal stuck; one long tap confirms the stop.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 17,
+      "question": "What is recorded before a displaced guide pole is moved, and which pole is reset first at a bend?",
+      "language": "en",
+      "selected_edition": "rw4_ivarrel_path_uk",
+      "independently_derived_relevant": [
+        "rw4_ivarrel_path_uk"
+      ],
+      "reason": "Measure from permanent sockets/cord, sketch the old position before resetting, and restore the uphill pole first at a bend.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 18,
+      "question": "Що фіксують перед перестановкою зміщеної жердини та яку жердину першою відновлюють на повороті?",
+      "language": "uk",
+      "selected_edition": "rw4_ivarrel_path_en",
+      "independently_derived_relevant": [
+        "rw4_ivarrel_path_en"
+      ],
+      "reason": "Measure from permanent sockets/cord, sketch the old position before resetting, and restore the uphill pole first at a bend.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 19,
+      "question": "Which two returns complete a saw loan, and what releases the queue after a bent tooth is found?",
+      "language": "en",
+      "selected_edition": "rw4_brelna_tools_uk",
+      "independently_derived_relevant": [
+        "rw4_brelna_tools_uk"
+      ],
+      "reason": "Both saw and brass counter must return; the wooden token alone is insufficient. A bent tooth pauses the queue until an inspection card is signed.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 20,
+      "question": "Що треба повернути для завершення позики пилки та коли поновлюють чергу після виявлення зігнутого зубця?",
+      "language": "uk",
+      "selected_edition": "rw4_brelna_tools_en",
+      "independently_derived_relevant": [
+        "rw4_brelna_tools_en"
+      ],
+      "reason": "Both saw and brass counter must return; the wooden token alone is insufficient. A bent tooth pauses the queue until an inspection card is signed.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 21,
+      "question": "How often are the cloth halves compared, and what repeated observation triggers moving a swatch?",
+      "language": "en",
+      "selected_edition": "rw4_selven_dyes_uk",
+      "independently_derived_relevant": [
+        "rw4_selven_dyes_uk"
+      ],
+      "reason": "Compare covered versus exposed halves under the same lamp every nine days. Two consecutive shade-card differences trigger removal from the window.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 22,
+      "question": "Як часто порівнюють половини тканини та після якої повторюваної ознаки зразок відсувають від вікна?",
+      "language": "uk",
+      "selected_edition": "rw4_selven_dyes_en",
+      "independently_derived_relevant": [
+        "rw4_selven_dyes_en"
+      ],
+      "reason": "Compare covered versus exposed halves under the same lamp every nine days. Two consecutive shade-card differences trigger removal from the window.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 23,
+      "question": "What stays fixed while pupils rotate the star disk, and what changes when the observer latitude changes?",
+      "language": "en",
+      "selected_edition": "rw4_umerin_starwheel_uk",
+      "independently_derived_relevant": [
+        "rw4_umerin_starwheel_uk"
+      ],
+      "reason": "Hold horizon mask fixed while rotating the disk; changing latitude reverses the printed viewpoint, preserving the rotation interval.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 24,
+      "question": "Що лишається нерухомим під час обертання зоряного диска та що змінюють разом із широтою спостерігача?",
+      "language": "uk",
+      "selected_edition": "rw4_umerin_starwheel_en",
+      "independently_derived_relevant": [
+        "rw4_umerin_starwheel_en"
+      ],
+      "reason": "Hold horizon mask fixed while rotating the disk; changing latitude reverses the printed viewpoint, preserving the rotation interval.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 25,
+      "question": "How are satellite microwave readings converted into rainfall maps?",
+      "language": "en",
+      "selected_edition": "rw4_nivensill_dew_uk",
+      "independently_derived_relevant": [],
+      "reason": "Microwave satellite precipitation estimation is absent; dew collection is a different physical procedure.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 26,
+      "question": "How does sonar reconstruct the underwater shape of an estuary channel?",
+      "language": "en",
+      "selected_edition": "rw4_tavren_ferry_uk",
+      "independently_derived_relevant": [],
+      "reason": "Sonar depth/bathymetry is absent; the estuary source regulates a crossing rather than surveying underwater shape.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 27,
+      "question": "How is a plant gene edited to create inherited resistance to a flower virus?",
+      "language": "en",
+      "selected_edition": "rw4_kelvar_seed_uk",
+      "independently_derived_relevant": [],
+      "reason": "Gene editing and inherited viral resistance are absent; cool seed treatment concerns germination only.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 28,
+      "question": "How are microphone recordings converted into a written transcript by speech recognition?",
+      "language": "en",
+      "selected_edition": "rw4_avelin_echo_uk",
+      "independently_derived_relevant": [],
+      "reason": "Automatic speech recognition/transcription is absent; the gallery source concerns spoken acoustic echoes.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 29,
+      "question": "How is blue cloth pigment synthesized through reactions between mineral salts?",
+      "language": "en",
+      "selected_edition": "rw4_selven_dyes_uk",
+      "independently_derived_relevant": [],
+      "reason": "Chemical pigment synthesis from mineral salts is absent; the cloth source measures fading of existing dyes.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 30,
+      "question": "How does a telescope spectrum reveal the chemical elements inside a distant star?",
+      "language": "en",
+      "selected_edition": "rw4_umerin_starwheel_uk",
+      "independently_derived_relevant": [],
+      "reason": "Stellar spectroscopy/composition is absent; the paper star wheel models apparent motion only.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 31,
+      "question": "Як за часткою радіоактивного вуглецю визначають вік археологічної деревини?",
+      "language": "uk",
+      "selected_edition": "rw4_orsel_tile_en",
+      "independently_derived_relevant": [],
+      "reason": "Radiocarbon dating and isotope measurement are absent from all works.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 32,
+      "question": "Як програма перетворює скани рукописних нот на послідовність музичних знаків?",
+      "language": "uk",
+      "selected_edition": "rw4_dorven_binding_en",
+      "independently_derived_relevant": [],
+      "reason": "Optical music recognition from handwritten-score scans is absent; booklet repair does not discuss music decoding.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 33,
+      "question": "Як супутникові мітки відстежують сезонні маршрути китів у відкритому океані?",
+      "language": "uk",
+      "selected_edition": "rw4_surnel_underpass_en",
+      "independently_derived_relevant": [],
+      "reason": "Satellite whale migration tracking is absent; animal footprints concern a small terrestrial underpass.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 34,
+      "question": "Як дані захоплення руху переносять на цифрову тривимірну модель людини?",
+      "language": "uk",
+      "selected_edition": "rw4_lemora_shadow_en",
+      "independently_derived_relevant": [],
+      "reason": "Digital 3D human motion capture/animation is absent; the theatre source describes manual physical shadows.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 35,
+      "question": "Як лазерні вимірювання використовують для побудови карти товщини льодовика?",
+      "language": "uk",
+      "selected_edition": "rw4_ivarrel_path_en",
+      "independently_derived_relevant": [],
+      "reason": "Laser glacier-thickness mapping is absent; the mountain source measures guide-pole displacement from a cord.",
+      "label_verdict": "PASS"
+    },
+    {
+      "scope": "selected",
+      "ordinal": 36,
+      "question": "Як перевіряють електронний підпис за відкритим криптографічним ключем?",
+      "language": "uk",
+      "selected_edition": "rw4_brelna_tools_en",
+      "independently_derived_relevant": [],
+      "reason": "Public-key cryptographic signatures are absent; physical tool tokens and signed inspection cards do not provide that topic.",
+      "label_verdict": "PASS"
+    }
+  ],
+  "unresolved_authoring_ambiguities": [],
+  "nuance": "Selected query13 asks why photography precedes sweeping; preserving footprint evidence supports the relevance relation. This retrieval review does not certify a generated causal answer. Pre-freeze typo/uphill wording corrections and first-written files remain archived.",
+  "product_or_prompt_changed": false,
+  "target_model_calls": 0,
+  "target_evaluation_runs": 0,
+  "quality_status": "NOT_ASSESSED_BEFORE_FIRST_PRIMARY"
+}
