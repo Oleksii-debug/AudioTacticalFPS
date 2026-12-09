@@ -1,8 +1,8 @@
 """Replay the fixed384 DEVELOPMENT scopes through ordinary production search.
 
 No rank/model/coverage observer, diagnostic override, extra embedding call or
-threshold selection is used. Historical features only predict the frozen
-candidate's Boolean admissions; exact ordinary results must match them.
+threshold selection is used. Original frozen P3 predictions bind every Boolean
+admission; exact ordinary results must match them. No scores are recomputed.
 This replay is not the independent quality qualification.
 """
 from __future__ import annotations
@@ -22,38 +22,58 @@ import evaluate_retrieval as evaluation
 import observe_selected_query_development as development
 
 ROOT = Path(__file__).resolve().parents[1]
-FEATURE_SHA256 = '9d8c841258e889a0e32c72d6369db8fc0084ab4bd15cbe1ecd980a0ac496e6ca'
-SELECTION_SHA256 = 'd74e682403cfe630c10a360d360fa38c370133b8d399d270fbbcc76fcfd5b4b4'
-DEVELOPMENT_SOURCE = '87db720a2f28e6bc245813608f9ad3bb3e1a7cec'
+P3_BASE = ROOT / ('docs/acceptance/evidence/res11-selected-scope-calibration-20261209/'
+                  'selected-scope-coverage-calibration-v3')
+PREDICTION_SHA256 = '1bc92266df47ca5d301866ba9676f0570a4ee31401d7995908ee61a174260c5e'
+SELECTION_SHA256 = 'ac72d67b4532d0af289e13c8d4df74f7ba04c1fef27f27bf381382bf979aae6b'
+PROTOCOL_SHA256 = 'fe0cda91ed4770dca10691ac2839adabb6c2fcb32cd50a0470ba8ab068a0eda2'
+CANONICAL_SOURCE = 'cfd7ec2d64abf63e508727089af7eb311382205b'
 SCOPE_SECONDS = 60.0
 TOTAL_SECONDS = 1200.0
 
 
-def frozen_inputs(raw, features_raw, selection_raw):
+def frozen_inputs(raw, predictions_raw, selection_raw, protocol_raw):
     projected = development.projection(raw)
-    if (sha256(features_raw).hexdigest() != FEATURE_SHA256
-            or sha256(selection_raw).hexdigest() != SELECTION_SHA256):
-        raise ValueError('Replay requires the exact complete first development bytes.')
-    features = json.loads(features_raw, object_pairs_hook=evaluation.unique_object)
+    if (sha256(predictions_raw).hexdigest() != PREDICTION_SHA256
+            or sha256(selection_raw).hexdigest() != SELECTION_SHA256
+            or sha256(protocol_raw).hexdigest() != PROTOCOL_SHA256):
+        raise ValueError('Replay requires the exact complete original P3 development bytes.')
+    predictions = json.loads(predictions_raw, object_pairs_hook=evaluation.unique_object)
     selection = json.loads(selection_raw, object_pairs_hook=evaluation.unique_object)
-    if (features['status'] != 'COMPLETE' or features['source_commit'] != DEVELOPMENT_SOURCE
-            or len(features['scopes']) != 384
-            or selection['feature_receipt_sha256'] != sha256(development.encoded(features)).hexdigest()
-            or selection['selected']['query_floor'] != .30
-            or selection['selected']['coverage_floor'] != .20):
-        raise ValueError('The selected first-development evidence is inconsistent.')
+    chosen = selection['selected']
+    if (predictions['schema'] != 'carr-selected-calibration-predictions/3'
+            or selection['schema'] != 'carr-selected-coverage-calibration-selection/3'
+            or selection['status'] != 'CALIBRATION_SELECTED'
+            or predictions['calibration_sha256'] != development.FIXTURE_SHA256
+            or selection['calibration_sha256'] != development.FIXTURE_SHA256
+            or predictions['selection_sha256'] != SELECTION_SHA256
+            or predictions['protocol_sha256'] != PROTOCOL_SHA256
+            or selection['protocol_sha256'] != PROTOCOL_SHA256
+            or predictions['selected'] != chosen or len(predictions['cases']) != 384
+            or chosen['family'] != 'selected_source_coverage'
+            or chosen['query_gate'] is not None or chosen['coverage_floor'] != .21
+            or chosen['hit_floor'] != .25 or chosen['calibration_equivalent_query_floor'] != .25
+            or chosen['feasible'] is not True):
+        raise ValueError('The original frozen P3 evidence is inconsistent.')
     from carr_library.semantic import admission_policy_catalog
     policies = admission_policy_catalog()
     selected = policies['selected_edition']['profile']
-    if (selected['minimum_similarity'] != .25 or selected['minimum_query_similarity'] != .30
-            or selected['minimum_concept_coverage'] != .20
+    if (selected['minimum_similarity'] != .25 or selected['minimum_query_similarity'] != .25
+            or selected['minimum_concept_coverage'] != .21
             or selected['selection_sha256'] != SELECTION_SHA256
-            or selected['protocol_sha256'] != development.checked_protocol()):
-        raise ValueError('Committed selected runtime differs from its frozen development choice.')
-    for row, expected in zip(features['scopes'], projected['scopes']):
-        if any(row[key] != value for key, value in expected.items()):
-            raise ValueError('Historical feature and replay scope identities differ.')
-    return projected, features, policies
+            or selected['protocol_sha256'] != PROTOCOL_SHA256):
+        raise ValueError('Committed selected runtime differs from its frozen P3 representation.')
+    for row, expected in zip(predictions['cases'], projected['scopes']):
+        if (set(row) != {'query_ordinal', 'document_ordinal', 'admitted'}
+                or type(row['admitted']) is not bool
+                or any(type(row[key]) is not int or row[key] != expected[key]
+                       for key in ('query_ordinal', 'document_ordinal'))):
+            raise ValueError('Original P3 prediction and replay scope identities differ.')
+    admissions = [row['admitted'] for row in predictions['cases']]
+    if (predictions['cases'] != selection['selected_pair_admissions']
+            or sum(admissions) != 89):
+        raise ValueError('Original P3 decisions changed.')
+    return projected, predictions, policies
 
 
 def source_inventory(extra_paths):
@@ -97,7 +117,30 @@ def decision_summary(rows):
         counts[name] = dict(positive=positive, retained_positive=retained, negative=negative,
                             admitted_negative=admitted_negative,
                             negative_false_positive_rate=admitted_negative / negative if negative else None)
+    # A partial query cannot be counted as an abstention across all editions.
+    # Query-level denominators include only completed canonical16-edition rows.
+    by_query = {}
+    for row in complete:
+        if type(row.get('query_ordinal')) is int:
+            by_query.setdefault((row['language'], row['query_ordinal']), []).append(row)
+    complete_queries = {key: values for key, values in by_query.items()
+                        if len(values) == 16
+                        and {row.get('document_ordinal') for row in values} == set(range(1, 17))}
+    query_counts = {}
+    for language in ('overall', 'uk', 'en', 'sk'):
+        query_counts[language] = {}
+        for subgroup in ('original-negative', 'wrong-edition'):
+            eligible = [[row for row in values if row['subgroup'] == subgroup]
+                        for (lang, _), values in complete_queries.items()
+                        if language == 'overall' or lang == language]
+            eligible = [values for values in eligible if values]
+            admitted = sum(any(row['admitted'] for row in values) for values in eligible)
+            query_counts[language][subgroup] = {
+                'queries': len(eligible), 'queries_with_any_admission': admitted,
+                'false_positive_rate': admitted / len(eligible) if eligible else None}
     return {'complete_scopes': len(complete), 'counts': counts,
+            'fully_evaluated_queries': len(complete_queries),
+            'query_negative_subgroups': query_counts,
             'prediction_mismatches': [row['ordinal'] for row in complete
                                       if row['admitted'] != row['predicted_admission']],
             'negative_subgroups': {kind: {
@@ -106,17 +149,18 @@ def decision_summary(rows):
                 for kind in ('original-negative', 'wrong-edition')}}
 
 
-def replay(raw, features_raw, selection_raw, model_dir, *, expected_source,
+def replay(raw, predictions_raw, selection_raw, protocol_raw, model_dir, *, expected_source,
            input_paths, checkpoint=lambda report: None):
-    projected, features, policies = frozen_inputs(raw, features_raw, selection_raw)
+    projected, predictions, policies = frozen_inputs(raw, predictions_raw, selection_raw, protocol_raw)
     docs, queries = evaluation.load_gold(raw)
     inventory = source_inventory(input_paths)
     require_committed(inventory, expected_source)
-    report = {'schema': 'res11-selected-product-replay/1', 'status': 'INCOMPLETE',
+    report = {'schema': 'res11-selected-product-replay/2', 'status': 'INCOMPLETE',
         'source_commit': expected_source, 'source_sha256': inventory,
         'master_fixture_sha256': development.FIXTURE_SHA256,
-        'first_feature_sha256': FEATURE_SHA256, 'selection_sha256': SELECTION_SHA256,
-        'development_source': DEVELOPMENT_SOURCE, 'admission_policy_catalog': policies,
+        'prediction_sha256': PREDICTION_SHA256, 'selection_sha256': SELECTION_SHA256,
+        'protocol_sha256': PROTOCOL_SHA256, 'canonical_source_commit': CANONICAL_SOURCE,
+        'admission_policy_catalog': policies,
         'scopes': [], 'automatic_retry': False, 'model_instances': 0,
         'rank_observers': 0, 'extra_rank_calls': 0, 'diagnostic_overrides': False,
         'profile_binding': 'EXACT_COMMITTED_SOURCE_AND_EXPLICIT_PUBLIC_EDITION_ARGUMENT',
@@ -161,10 +205,10 @@ def replay(raw, features_raw, selection_raw, model_dir, *, expected_source,
                 if imported['edition'] != eid or imported['asset'] != sha256(original.encode()).hexdigest():
                     raise ValueError('Replay import changed the original identity.')
                 editions[identity], revisions[eid], by_edition[eid] = eid, imported['id'], identity
-            for scope, feature in zip(projected['scopes'], features['scopes']):
+            for scope, prediction in zip(projected['scopes'], predictions['cases']):
                 check()
                 row = {**scope, 'status': 'INCOMPLETE',
-                       'predicted_admission': development.predict(feature, .30, .20)[0]}
+                       'predicted_admission': prediction['admitted']}
                 report['scopes'].append(row)
                 checkpoint(report)
                 edition = editions[scope['document_id']]
@@ -219,8 +263,9 @@ def replay(raw, features_raw, selection_raw, model_dir, *, expected_source,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--fixture', type=Path, default=development.FIXTURE)
-    parser.add_argument('--features', type=Path, required=True)
+    parser.add_argument('--predictions', type=Path, required=True)
     parser.add_argument('--selection', type=Path, required=True)
+    parser.add_argument('--protocol', type=Path, required=True)
     parser.add_argument('--model-dir', type=Path, required=True)
     parser.add_argument('--expected-source', required=True)
     parser.add_argument('--output', type=Path, required=True)
@@ -232,9 +277,10 @@ def main():
             raise ValueError('Replay input size exceeds its declared bound.')
         return raw
     raw = read(args.fixture, 1024 * 1024)
-    features = read(args.features, 2 * 1024 * 1024)
+    predictions = read(args.predictions, 1024 * 1024)
     selection = read(args.selection, 1024 * 1024)
-    frozen_inputs(raw, features, selection)
+    protocol = read(args.protocol, 1024 * 1024)
+    frozen_inputs(raw, predictions, selection, protocol)
     # Reserve once; every checkpoint belongs to this one original execution.
     with args.output.open('x', encoding='utf-8') as stream:
         stream.write('{}\n')
@@ -244,8 +290,9 @@ def main():
             json.dump(report, stream, ensure_ascii=False, sort_keys=True, allow_nan=False)
             stream.write('\n')
         staging.replace(args.output)
-    report = replay(raw, features, selection, args.model_dir, expected_source=args.expected_source,
-        input_paths=(args.fixture, args.features, args.selection, development.PROTOCOL_PATH), checkpoint=checkpoint)
+    report = replay(raw, predictions, selection, protocol, args.model_dir,
+        expected_source=args.expected_source,
+        input_paths=(args.fixture, args.predictions, args.selection, args.protocol), checkpoint=checkpoint)
     print(json.dumps({key: report[key] for key in ('schema', 'status', 'source_commit', 'decision',
                                                   'elapsed_seconds', 'qualification')}, sort_keys=True))
     raise SystemExit(0 if report['status'] == 'MATCH' else 2)

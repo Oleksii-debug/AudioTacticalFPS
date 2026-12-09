@@ -13,21 +13,22 @@ import replay_selected_query_development as replay
 
 
 def originals():
-    base = ROOT / 'docs/acceptance/res11-selected-development-20261209'
-    return (replay.development.FIXTURE.read_bytes(), (base / 'first87-features.json').read_bytes(),
-            (base / 'first87-selection.json').read_bytes())
+    base = replay.P3_BASE
+    return (replay.development.FIXTURE.read_bytes(), (base / 'predictions.json').read_bytes(),
+            (base / 'selection.json').read_bytes(), (base / 'protocol-before-selection.json').read_bytes())
 
 
-def test_original_first_observations_and_frozen_choice_bind_without_a_model(monkeypatch):
+def test_original_p3_predictions_and_frozen_choice_bind_without_a_model(monkeypatch):
     monkeypatch.setattr(semantic, 'OfflineSemanticRanker',
                         lambda *a, **k: pytest.fail('input audit cannot construct a model'))
-    projected, features, policies = replay.frozen_inputs(*originals())
-    assert len(projected['scopes']) == len(features['scopes']) == 384
+    projected, predictions, policies = replay.frozen_inputs(*originals())
+    assert len(projected['scopes']) == len(predictions['cases']) == 384
     assert policies == semantic.admission_policy_catalog()
-    assert features['source_commit'] == '87db720a2f28e6bc245813608f9ad3bb3e1a7cec'
+    assert replay.CANONICAL_SOURCE == 'cfd7ec2d64abf63e508727089af7eb311382205b'
+    assert sum(row['admitted'] for row in predictions['cases']) == 89
 
 
-@pytest.mark.parametrize('which', [0, 1, 2])
+@pytest.mark.parametrize('which', [0, 1, 2, 3])
 def test_any_changed_first_input_is_refused_before_execution(monkeypatch, which):
     monkeypatch.setattr(semantic, 'OfflineSemanticRanker',
                         lambda *a, **k: pytest.fail('refuse before a model'))
@@ -38,20 +39,24 @@ def test_any_changed_first_input_is_refused_before_execution(monkeypatch, which)
 
 
 def test_complete_frozen_prediction_reports_real_negative_denominators():
-    projected, features, _ = replay.frozen_inputs(*originals())
+    projected, predictions, _ = replay.frozen_inputs(*originals())
     rows = []
-    for scope, feature in zip(projected['scopes'], features['scopes']):
-        admitted = replay.development.predict(feature, .30, .20)[0]
+    for scope, prediction in zip(projected['scopes'], predictions['cases']):
+        admitted = prediction['admitted']
         rows.append(dict(scope, status='COMPLETE', admitted=admitted, predicted_admission=admitted))
     result = replay.decision_summary(rows)
     assert result['complete_scopes'] == 384 and result['prediction_mismatches'] == []
     assert result['counts']['overall'] == {
-        'positive': 36, 'retained_positive': 36, 'negative': 348, 'admitted_negative': 46,
-        'negative_false_positive_rate': 46 / 348}
+        'positive': 36, 'retained_positive': 36, 'negative': 348, 'admitted_negative': 53,
+        'negative_false_positive_rate': 53 / 348}
     assert result['negative_subgroups'] == {
-        'original-negative': {'negative': 192, 'admitted_negative': 24},
-        'wrong-edition': {'negative': 156, 'admitted_negative': 22}}
-    assert [result['counts'][lang]['admitted_negative'] for lang in ('uk', 'en', 'sk')] == [17, 14, 15]
+        'original-negative': {'negative': 192, 'admitted_negative': 29},
+        'wrong-edition': {'negative': 156, 'admitted_negative': 24}}
+    assert [result['counts'][lang]['admitted_negative'] for lang in ('uk', 'en', 'sk')] == [21, 14, 18]
+    assert result['fully_evaluated_queries'] == 24
+    assert result['query_negative_subgroups']['overall'] == {
+        'original-negative': {'queries': 12, 'queries_with_any_admission': 9, 'false_positive_rate': 9 / 12},
+        'wrong-edition': {'queries': 12, 'queries_with_any_admission': 11, 'false_positive_rate': 11 / 12}}
     assert not {'status', 'qualification', 'independent_quality'}.intersection(result)
 
 
@@ -64,6 +69,9 @@ def test_partial_results_never_become_complete_or_synthetic_true_negatives():
     assert result['complete_scopes'] == 1 and result['prediction_mismatches'] == [1]
     assert result['counts']['overall']['negative'] == 0
     assert result['counts']['overall']['negative_false_positive_rate'] is None
+    assert result['fully_evaluated_queries'] == 0
+    assert result['query_negative_subgroups']['overall']['original-negative'] == {
+        'queries': 0, 'queries_with_any_admission': 0, 'false_positive_rate': None}
     assert rows[1]['status'] == 'INCOMPLETE' and 'admitted' not in rows[1]
 
 
@@ -79,7 +87,7 @@ def test_changed_runtime_policy_cannot_relabel_the_frozen_prediction(monkeypatch
 def test_final_verification_deadline_preserves_results_cleanup_and_first_failure(monkeypatch, first_error):
     """A controlled clock/runtime exercises orchestration, never model quality."""
     from carr_library import application
-    projected, features, _ = replay.frozen_inputs(*originals())
+    projected, predictions, _ = replay.frozen_inputs(*originals())
     clock = [0.]
     calls, verified, inventories, checkpoints = [], [], [], []
     ranker = object.__new__(semantic.OfflineSemanticRanker)
@@ -116,7 +124,7 @@ def test_final_verification_deadline_preserves_results_cleanup_and_first_failure
             calls.append(expected)
             if first_error:
                 raise ValueError('the original scope failure')
-            return [expected] if replay.development.predict(features['scopes'][index], .30, .20)[0] else []
+            return [expected] if predictions['cases'][index]['admitted'] else []
 
     def original_source_check(app, workspace, docs, by_edition, revisions, selected, hits):
         assert selected == calls[-1] and selected in revisions

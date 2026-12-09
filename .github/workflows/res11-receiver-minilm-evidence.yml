@@ -17,6 +17,8 @@ on:
       - 'carr-library/scripts/replay_selected_query_development.py'
       - 'carr-library/scripts/observe_selected_query_development.py'
       - 'carr-library/docs/acceptance/res11-selected-development-20261209/**'
+      - 'carr-library/docs/acceptance/evidence/res11-selected-scope-calibration-20261209/selected-scope-coverage-calibration-v3/**'
+      - 'carr-library/docs/acceptance/res11-selected-p3-representation-20261209/**'
       - 'carr-library/scripts/retrieval_quality_contract.py'
       - 'carr-library/docs/acceptance/RES11_QUERY_ADMISSION_PROTOCOL_20261209.md'
       - 'carr-library/docs/acceptance/evidence/res11-query-floor-refinement-20261209/**'
@@ -260,23 +262,38 @@ jobs:
       run: |
         $ErrorActionPreference = 'Stop'
         $preflight = @'
-        import json
+        from hashlib import sha256
+        import json, os
         from pathlib import Path
         import sys
         sys.path.insert(0, 'scripts')
-        from qualify_independent_retrieval import COHORTS, FRESH_COHORTS, load_policy, verify_cohorts
+        from qualify_independent_retrieval import (COHORTS, EXPOSED_V2_COHORTS,
+            FRESH_REGISTRY_NAME, bind_fresh_source_inputs, load_fresh_cohorts,
+            load_policy, verify_cohorts)
         import replay_selected_query_development as replay
         root = Path('tests/search/fixtures')
         policy = load_policy((root / 'plan6_acceptance_policy_v1.json').read_bytes())
+        registry = (root / FRESH_REGISTRY_NAME).read_bytes()
+        fresh = load_fresh_cohorts(registry)
         layouts = {}
-        for role, cohorts in [('REGRESSION', COHORTS), ('UNTOUCHED', FRESH_COHORTS)]:
+        for role, cohorts in [('REGRESSION', COHORTS), ('REGRESSION_V2', EXPOSED_V2_COHORTS),
+                              ('UNTOUCHED', fresh)]:
             raws = {key: (root / spec[0]).read_bytes() for key, spec in cohorts.items()}
             layouts[role] = verify_cohorts(raws, policy, cohorts=cohorts)
-        base = Path('docs/acceptance/res11-selected-development-20261209')
-        projected, features, policies = replay.frozen_inputs(replay.development.FIXTURE.read_bytes(),
-            (base / 'first87-features.json').read_bytes(), (base / 'first87-selection.json').read_bytes())
+            if role == 'UNTOUCHED':
+                fresh_source = bind_fresh_source_inputs(registry, raws, Path('.'), os.environ['EXPECTED_SOURCE'])
+        paths = tuple(replay.P3_BASE / name for name in
+            ('predictions.json', 'selection.json', 'protocol-before-selection.json'))
+        projected, predictions, policies = replay.frozen_inputs(replay.development.FIXTURE.read_bytes(),
+            *(path.read_bytes() for path in paths))
+        inventory = replay.source_inventory((replay.development.FIXTURE, *paths))
+        replay.require_committed(inventory, os.environ['EXPECTED_SOURCE'])
         print(json.dumps({'pre_inference_frozen_input_check': 'PASS', 'coverage': layouts,
+                          'fresh_registry_sha256': sha256(registry).hexdigest(),
+                          'fresh_source_input_sha256': fresh_source,
                           'ordinary_replay_scopes': len(projected['scopes']),
+                          'original_p3_prediction_sha256': replay.PREDICTION_SHA256,
+                          'original_p3_admitted_scopes': sum(row['admitted'] for row in predictions['cases']),
                           'admission_policy_catalog': policies}, sort_keys=True))
         '@
         $preflight | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-model-results/independent-frozen-preflight.json
@@ -286,7 +303,8 @@ jobs:
       timeout-minutes: 21
       run: |
         $ErrorActionPreference = 'Stop'
-        & $env:CARR_SOURCE_PYTHON -B scripts/replay_selected_query_development.py --features docs/acceptance/res11-selected-development-20261209/first87-features.json --selection docs/acceptance/res11-selected-development-20261209/first87-selection.json --model-dir $env:CARR_TEST_MODEL_DIR --expected-source $env:EXPECTED_SOURCE --output res11-model-results/selected-product-replay.json | Tee-Object res11-model-results/selected-product-replay-summary.json
+        $p3 = 'docs/acceptance/evidence/res11-selected-scope-calibration-20261209/selected-scope-coverage-calibration-v3'
+        & $env:CARR_SOURCE_PYTHON -B scripts/replay_selected_query_development.py --predictions "$p3/predictions.json" --selection "$p3/selection.json" --protocol "$p3/protocol-before-selection.json" --model-dir $env:CARR_TEST_MODEL_DIR --expected-source $env:EXPECTED_SOURCE --output res11-model-results/selected-product-replay.json | Tee-Object res11-model-results/selected-product-replay-summary.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Evaluate the frozen concept candidate on the separate calibration corpus
       timeout-minutes: 12
@@ -392,7 +410,7 @@ jobs:
       run: |
         & $env:CARR_SOURCE_PYTHON -B scripts/qualify_legacy_retrieval.py --reports res11-model-results --output res11-model-results/legacy-topic-gate.json | Tee-Object res11-model-results/legacy-topic-gate-log.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    - name: Evaluate the exposed regression and fresh independent topic and selected-edition cohorts
+    - name: Evaluate both exposed regressions and fresh independent topic and selected-edition cohorts
       if: startsWith(github.ref_name, 'res11/plan6-qualified-composition-') || startsWith(github.ref_name, 'res11/plan6-semantic-completion-')
       timeout-minutes: 12
       run: |
@@ -401,8 +419,10 @@ jobs:
         $evaluations = @(
           @{ Name = 'regression-topic'; Role = 'REGRESSION'; Fixture = 'plan6_independent_topic_20261209.json'; Selection = $null },
           @{ Name = 'regression-selected'; Role = 'REGRESSION'; Fixture = 'plan6_independent_selected_20261209.json'; Selection = 'plan6_independent_selection_20261209.json' },
-          @{ Name = 'independent-topic'; Role = 'UNTOUCHED'; Fixture = 'plan6_independent_v2_topic.json'; Selection = $null },
-          @{ Name = 'independent-selected'; Role = 'UNTOUCHED'; Fixture = 'plan6_independent_v2_selected.json'; Selection = 'plan6_independent_v2_selected_selections.json' }
+          @{ Name = 'regression-v2-topic'; Role = 'REGRESSION_V2'; Fixture = 'plan6_independent_v2_topic.json'; Selection = $null },
+          @{ Name = 'regression-v2-selected'; Role = 'REGRESSION_V2'; Fixture = 'plan6_independent_v2_selected.json'; Selection = 'plan6_independent_v2_selected_selections.json' },
+          @{ Name = 'independent-topic'; Role = 'UNTOUCHED'; Fixture = 'plan6_independent_v3_topic.json'; Selection = $null },
+          @{ Name = 'independent-selected'; Role = 'UNTOUCHED'; Fixture = 'plan6_independent_v3_selected.json'; Selection = 'plan6_independent_v3_selected_selections.json' }
         )
         $records = @()
         foreach ($evaluation in $evaluations) {

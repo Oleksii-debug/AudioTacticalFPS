@@ -1,0 +1,143 @@
+{
+  "schema": "carr-independent-retrieval-format-revision/1",
+  "cohort": "plan6_independent_v3",
+  "revision": 1,
+  "runtime_freeze_source": "504e2217641076d97d3b3bb4c791908419752e5b",
+  "original_cohort_frozen_at": "2026-12-09T18:20:21Z",
+  "revision_reason": "Before any target inference, root input validation disclosed that the unchanged gold schema requires document text of at most 1000 characters with every character printable. These constraints were omitted from the original author brief. The original passages exceeded the size limit and contained paragraph newlines.",
+  "revision_authorization": "The coordinating agent requested preservation of all six originals and an additive format correction without changing queries, labels, mappings, selections, parser, gates, runtime, or acceptance policy.",
+  "revision_start_tool_clock": "2026-12-09T18:33:53Z",
+  "original_preservation_completed_at": "2026-12-09T18:33:53.802119Z",
+  "first_corrected_concrete_write_at": "2026-12-09T18:36:04.000911Z",
+  "format_revision_frozen_at": "2026-12-09T18:36:18Z",
+  "format_revision_freeze_clock_source": "clock.curr_time returned 2026-12-09 18:36:18 UTC; all five revised hashes and all six original hashes were read back unchanged in the same tool sequence.",
+  "original_records_directory": "original_format_rejected",
+  "original_author_record_handling": "The first authorship file was not rewritten. Its recorded hashes describe the original frozen artifact bytes, now preserved byte-for-byte in original_format_rejected. The unchanged historical authorship file also remains at the cohort root. This additive receipt identifies the later corrected fixture bytes and their separate freeze.",
+  "change_scope": {
+    "documents": "Shortened each of the 24 narratives to one printable line while retaining the relations and facts requested by the unchanged questions.",
+    "questions_labels_and_mappings": "All 72 questions and gold labels, all 24 IDs/work/edition mappings, and all 36 selected-edition assignments remain exactly equal to the original values.",
+    "source_quotes": "All 72 original positive source quotations were retained verbatim in the corrected documents; no replacement quote was necessary.",
+    "support_files": "The selected fixture binding and registry hashes were updated. The label notes gained an additive format_revision object while all original label notes and quotes remained unchanged.",
+    "original_source_hashes": "Recorded below for an auditable original-to-revision comparison; no source or runtime implementation was edited."
+  },
+  "execution_accounting": {
+    "additional_model_calls": 0,
+    "target_runtime_invocations": 0,
+    "retrieval_runs": 0,
+    "evaluation_runs": 0,
+    "remote_writes": 0,
+    "parser_gate_or_runtime_mutations": 0
+  },
+  "isolation": {
+    "model_scores_or_outputs_observed": false,
+    "old_external_cohorts_read": false,
+    "runtime_implementation_or_parameters_read": false,
+    "parameter_fitting": false,
+    "permitted_input_information": "Only the root-reported printable-text and maximum-length requirements, plus this author’s own original cohort."
+  },
+  "checks": {
+    "all_24_documents_single_line_printable": true,
+    "all_24_documents_at_most_1000_characters": true,
+    "all_72_query_texts_and_labels_unchanged": true,
+    "all_24_document_ids_work_edition_mappings_unchanged": true,
+    "all_36_selected_edition_assignments_unchanged": true,
+    "all_72_original_source_quotes_still_exact": true,
+    "original_authorship_file_unchanged": true,
+    "no_target_runtime_or_model_calls": true
+  },
+  "document_character_counts": {
+    "p6v3-01-uk": 676,
+    "p6v3-01-en": 713,
+    "p6v3-02-uk": 751,
+    "p6v3-02-en": 781,
+    "p6v3-03-uk": 691,
+    "p6v3-03-en": 744,
+    "p6v3-04-uk": 672,
+    "p6v3-04-en": 742,
+    "p6v3-05-uk": 698,
+    "p6v3-05-en": 699,
+    "p6v3-06-uk": 788,
+    "p6v3-06-en": 760,
+    "p6v3-07-uk": 673,
+    "p6v3-07-en": 704,
+    "p6v3-08-uk": 732,
+    "p6v3-08-en": 778,
+    "p6v3-09-uk": 746,
+    "p6v3-09-en": 705,
+    "p6v3-10-uk": 671,
+    "p6v3-10-en": 682,
+    "p6v3-11-uk": 755,
+    "p6v3-11-en": 798,
+    "p6v3-12-uk": 743,
+    "p6v3-12-en": 733
+  },
+  "minimum_document_characters": 671,
+  "maximum_document_characters": 798,
+  "original_artifacts": [
+    {
+      "filename": "plan6_independent_v3_authorship.json",
+      "preserved_path": "original_format_rejected/plan6_independent_v3_authorship.json",
+      "sha256": "6f1b01b907893243143431f5d09bb79f19b4ccf2628fcfbf124c0121953406d6",
+      "bytes": 4288
+    },
+    {
+      "filename": "plan6_independent_v3_label_notes.json",
+      "preserved_path": "original_format_rejected/plan6_independent_v3_label_notes.json",
+      "sha256": "928b0f0ab4e8dcf7485667d6cc125360df789324aabe48cd6c2a45d0fb4583ff",
+      "bytes": 49738
+    },
+    {
+      "filename": "plan6_independent_v3_registry.json",
+      "preserved_path": "original_format_rejected/plan6_independent_v3_registry.json",
+      "sha256": "a3db3f431eed31cf36b88726dd471ead0ad059be2a271297386d49044428d832",
+      "bytes": 637
+    },
+    {
+      "filename": "plan6_independent_v3_selected.json",
+      "preserved_path": "original_format_rejected/plan6_independent_v3_selected.json",
+      "sha256": "37f74c375a94697992b69273ac5bb635585b122f3d99a44681b642d57c912107",
+      "bytes": 55091
+    },
+    {
+      "filename": "plan6_independent_v3_selected_selections.json",
+      "preserved_path": "original_format_rejected/plan6_independent_v3_selected_selections.json",
+      "sha256": "6b37ef949edea6483264177d714da5c87f8bdfb5d517572c93ea5818ebd4031d",
+      "bytes": 810
+    },
+    {
+      "filename": "plan6_independent_v3_topic.json",
+      "preserved_path": "original_format_rejected/plan6_independent_v3_topic.json",
+      "sha256": "dd427369cf1aa03c6880b2a9fd38a1e72615be2f3e5482f7b8aacfcfce9f1ea7",
+      "bytes": 55015
+    }
+  ],
+  "new_artifacts": [
+    {
+      "filename": "plan6_independent_v3_topic.json",
+      "sha256": "8e319736ccdaf41cbc551d9eac50521f02c0a17b5ab0caa044f777c67c409511",
+      "bytes": 38519
+    },
+    {
+      "filename": "plan6_independent_v3_selected.json",
+      "sha256": "ae3b9a28adda52da7153513852718256384816c1ca2c3823161daad74123785f",
+      "bytes": 38595
+    },
+    {
+      "filename": "plan6_independent_v3_selected_selections.json",
+      "sha256": "9510f877a5a24400dd10db5cf4a8b427fa15c4dcb87c36f37415bf73e5779be7",
+      "bytes": 810
+    },
+    {
+      "filename": "plan6_independent_v3_registry.json",
+      "sha256": "c14100e02c814f00b55bb448a0bb6119bf341c4546349597bb1b878fcca03636",
+      "bytes": 637
+    },
+    {
+      "filename": "plan6_independent_v3_label_notes.json",
+      "sha256": "803154367c9e5bcbde7394ace5bf8c65aab1d60c14a421d4dd3ab0c8488bf48e",
+      "bytes": 50372
+    }
+  ],
+  "review_status": "Author checked preservation of the requested relations and literal quote support. Root must separately re-review the corrected cohort before its first target inference.",
+  "record_written_at": "2026-12-09T18:36:55.174533Z"
+}
