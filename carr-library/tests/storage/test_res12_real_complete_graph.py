@@ -3,6 +3,7 @@
 Synthetic PCM, archived model receipts and an in-memory provider transport
 only. This is not a real cloning, ASR or translation model inference test.
 """
+from contextlib import closing
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -39,7 +40,7 @@ GRAPH_TABLES = ('workspace', 'revision', 'page', 'sealed', 'active', 'catalog_as
 
 
 def graph(database):
-    with sqlite3.connect(Path(database).as_uri() + '?mode=ro', uri=True) as db:
+    with closing(sqlite3.connect(Path(database).as_uri() + '?mode=ro', uri=True)) as db:
         assert db.execute('PRAGMA integrity_check').fetchall() == [('ok',)]
         assert db.execute('PRAGMA foreign_key_check').fetchall() == []
         return {name: sorted(db.execute('SELECT * FROM ' + name).fetchall(), key=repr)
@@ -53,6 +54,10 @@ def sidecar_hashes(folder, manifest):
 
 @pytest.mark.parametrize('route', ['direct', 'protected'])
 def test_all_typed_components_share_one_real_library_restore(combined, tmp_path, route):
+    _check_complete_graph(combined, tmp_path, route)
+
+
+def _check_complete_graph(combined, tmp_path, route, *, before_restore=None):
     app, studio_root, page, bookmark, reading, reading_draft = combined
     workspace = page.location.workspace
     edition = page.location.edition
@@ -126,7 +131,7 @@ def test_all_typed_components_share_one_real_library_restore(combined, tmp_path,
     assert len(text_calls(transport)) == calls
 
     before = graph(app.database)
-    with sqlite3.connect(app.database.as_uri() + '?mode=ro', uri=True) as db:
+    with closing(sqlite3.connect(app.database.as_uri() + '?mode=ro', uri=True)) as db:
         source_asset = db.execute('SELECT asset FROM catalog_edition WHERE workspace=? AND id=?',
                                   (workspace, edition)).fetchone()
         duplicate_asset = db.execute('SELECT asset FROM catalog_edition WHERE workspace=? AND id=?',
@@ -143,6 +148,8 @@ def test_all_typed_components_share_one_real_library_restore(combined, tmp_path,
     originals = {p.name: sha256(p.read_bytes()).hexdigest()
                  for p in (backup / 'originals').iterdir()}
     target = tmp_path / 'new-library'
+    if before_restore is not None:
+        before_restore(backup, digest)
     if route == 'protected':
         sync = SyncService(app)
         password = 'Synthetic protected complete graph 2026 Ω'
@@ -202,7 +209,7 @@ def test_all_typed_components_share_one_real_library_restore(combined, tmp_path,
             moved_translation.resume(moved_job)
     # TranslationService initializes a fresh local ledger on construction.
     # The restored backup had no ledger; the new ledger must remain empty.
-    with sqlite3.connect(target / 'api-operations.sqlite') as restored_ledger:
+    with closing(sqlite3.connect(target / 'api-operations.sqlite')) as restored_ledger:
         assert restored_ledger.execute('SELECT COUNT(*) FROM operation').fetchone() == (0,)
         assert restored_ledger.execute('SELECT COUNT(*) FROM approval').fetchone() == (0,)
     assert not (target / 'api-connections.json').exists()
