@@ -102,6 +102,30 @@ def verify_actual_bridge(directory, original_ris):
     return report, manifest
 
 
+def verify_source_locator_items(directory, prepared):
+    actual = (directory / 'items.json').read_text(encoding='utf-8')
+    assert PRIVATE_NOTE not in actual
+    assert all(record['marker'] not in actual for record in prepared['source_records'])
+    from html.parser import HTMLParser
+    class Text(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.parts = []
+        def handle_data(self, value):
+            self.parts.append(value)
+    items = json.loads(actual)
+    parents = {item['key']: item['data'] for item in items if item['data']['itemType'] != 'note'}
+    notes = [item['data'] for item in items if item['data']['itemType'] == 'note']
+    assert len(parents) == len(notes) == 2
+    assert {parent['extra'] for parent in parents.values()} == {'Edition: 1', 'Edition: 2'}
+    assert all(parent['title'] == TITLE for parent in parents.values())
+    assert {note['parentItem'] for note in notes} == set(parents)
+    for note in notes:
+        text = Text()
+        text.feed(note['note'])
+        assert ''.join(text.parts) == 'Source locator: Segment 1 (unpaginated)'
+
+
 def prepare(root):
     if root.exists() and any(root.iterdir()):
         raise ValueError('Prepare requires a fresh disposable qualification directory.')
@@ -143,7 +167,7 @@ def prepare(root):
     source_ris = app.export_topic(workspace, topic, format='ris')
     assert PRIVATE_NOTE not in source_ris
     assert all(record['marker'] not in source_ris for record in source_records)
-    (exports / 'source-locators.ris').write_text(source_ris, encoding='utf-8')
+    (exports / 'source-locators.ris').write_text(source_ris, encoding='utf-8', newline='')
     workbench = BibliographyWorkbench(controller)
     preview = workbench.preview(style='apa', locale='uk-UA', name_mode='family-given')
     workbench.export(preview, exports / 'bibliography.html', format='html', require_absent=True)
@@ -293,29 +317,7 @@ def verify(root, zotero_dir, source_zotero_dir=None):
     source_locator_report = None
     if source_zotero_dir is not None:
         source_locator_report, source_external_exports = verify_actual_bridge(source_zotero_dir, exports / 'source-locators.ris')
-        actual = (source_zotero_dir / 'items.json').read_text(encoding='utf-8')
-        assert PRIVATE_NOTE not in actual
-        assert all(record['marker'] not in actual for record in prepared['source_records'])
-        # Zotero may store generated locator notes as child notes. The helper
-        # exports them, and no quote/private note is ever supplied to it.
-        from html.parser import HTMLParser
-        class Text(HTMLParser):
-            def __init__(self):
-                super().__init__(convert_charrefs=True)
-                self.parts = []
-            def handle_data(self, value):
-                self.parts.append(value)
-        items = json.loads(actual)
-        parents = {item['key']: item['data'] for item in items if item['data']['itemType'] != 'note'}
-        notes = [item['data'] for item in items if item['data']['itemType'] == 'note']
-        assert len(parents) == len(notes) == 2
-        assert {parent['extra'] for parent in parents.values()} == {'Edition: 1', 'Edition: 2'}
-        assert all(parent['title'] == TITLE for parent in parents.values())
-        assert {note['parentItem'] for note in notes} == set(parents)
-        for note in notes:
-            text = Text()
-            text.feed(note['note'])
-            assert ''.join(text.parts) == 'Source locator: Segment 1 (unpaginated)'
+        verify_source_locator_items(source_zotero_dir, prepared)
     receipt = {'schema': prepared['schema'], 'status': 'PASS',
         'identity': prepared['identity'], 'current_identity': git_identity(),
         'zotero': bridge_report, 'roundtrips': roundtrips,
@@ -330,20 +332,81 @@ def verify(root, zotero_dir, source_zotero_dir=None):
     print(json.dumps({key: value for key, value in receipt.items() if key not in ('zotero', 'roundtrips', 'actual_zotero_source_locators')}, ensure_ascii=False, indent=2))
 
 
+def reexchange_after_restore(root, executable, profiles):
+    """Repeat real external exchange from the restored product, in new profiles."""
+    prepared = json.loads((root / 'prepared.json').read_text(encoding='utf-8'))
+    receipt = json.loads((root / 'acceptance.json').read_text(encoding='utf-8'))
+    assert receipt['status'] == 'PASS' and receipt['real_delete_restore_reopen'] is True
+    assert prepared['identity'] == receipt['identity'] == git_identity()
+    assert not (root / 'source-library').exists() and not (root / 'authored-originals').exists()
+    restored = LibraryApp(root / 'restored-library')
+    workspace, topic = prepared['workspace'], prepared['topic']
+    controller = AcademicController(restored, workspace)
+    exports = root / 'exports'
+    payloads = {'references': controller.export(format='ris'),
+                'sources': restored.export_topic(workspace, topic, format='ris')}
+    summaries = {}
+    for name, payload in payloads.items():
+        exported = exports / ('restored-' + name + '.ris')
+        assert not exported.exists()
+        if name == 'references':
+            assert controller.export_to(exported, format='ris') == payload
+        else:
+            exported.write_bytes(payload.encode('utf-8'))
+        original_name = 'references.ris' if name == 'references' else 'source-locators.ris'
+        assert digest(exported) == prepared['export_sha256'][original_name]
+        output = root / ('zotero-restored-' + name)
+        subprocess.check_call([sys.executable, '-B',
+            str(Path(__file__).with_name('zotero_native_bridge.py')),
+            '--executable', str(executable), '--profile-root', str(profiles / name),
+            '--input-ris', str(exported), '--output-dir', str(output)])
+        summaries[name], _ = verify_actual_bridge(output, exported)
+    returned = root / 'zotero-restored-references'
+    roundtrips = []
+    for fmt, filename in (('csl-json', 'export.csl.json'), ('ris', 'export.ris'), ('bibtex', 'export.bib')):
+        target = restored.create_workspace('Returned Zotero after restoration ' + fmt)
+        roundtrips.append(metadata_roundtrip(restored, target, returned / filename, fmt,
+                                            prepared['expected_references']))
+    verify_source_locator_items(root / 'zotero-restored-sources', prepared)
+    before_doc = read_citation_docx(exports / 'reopened-citations.docx')
+    regenerated = regenerate_citation_docx(exports / 'reopened-citations.docx',
+        exports / 'restored-citations.docx', private_root=restored.root)
+    assert read_citation_docx(regenerated) == before_doc
+    assert json_value([asdict(item) for item in restored.evidence(workspace, topic)]) == prepared['saved_evidence']
+    assert controller.export(format='ris') == payloads['references']
+    for record in prepared['source_records']:
+        hit, = restored.search(workspace, record['marker'], edition_id=record['edition_id'])
+        assert hit.verified and hit.revision == record['revision_id'] and hit.quote == record['marker']
+        assert digest(restored.assets.resolve(record['asset_sha256'])) == record['asset_sha256']
+    receipt.update(actual_zotero_after_restore=True, citation_regenerated_after_restore=True,
+        post_restore_roundtrips=roundtrips, post_restore_zotero=summaries,
+        post_restore_identity=git_identity())
+    write_json(root / 'acceptance.json', receipt)
+    print(json.dumps({'status': 'PASS', 'actual_zotero_after_restore': True,
+        'roundtrips_after_restore': len(roundtrips), 'fresh_zotero_libraries_after_restore': 2,
+        'citation_regenerated_after_restore': True, 'source_evidence_unchanged': True}))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('stage', choices=('prepare', 'verify'))
+    parser.add_argument('stage', choices=('prepare', 'verify', 'reexchange'))
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--zotero-output', type=Path)
     parser.add_argument('--source-zotero-output', type=Path)
+    parser.add_argument('--zotero-executable', type=Path)
+    parser.add_argument('--profile-root', type=Path)
     args = parser.parse_args(argv)
     if args.stage == 'prepare':
         prepare(args.root.resolve())
-    else:
+    elif args.stage == 'verify':
         if args.zotero_output is None:
             parser.error('verify requires --zotero-output from the actual client helper')
         verify(args.root.resolve(), args.zotero_output.resolve(),
                args.source_zotero_output.resolve() if args.source_zotero_output else None)
+    else:
+        if args.zotero_executable is None or args.profile_root is None:
+            parser.error('reexchange requires --zotero-executable and --profile-root')
+        reexchange_after_restore(args.root.resolve(), args.zotero_executable.resolve(), args.profile_root.resolve())
 
 
 if __name__ == '__main__':

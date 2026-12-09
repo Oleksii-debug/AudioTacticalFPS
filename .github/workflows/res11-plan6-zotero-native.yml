@@ -151,6 +151,9 @@ jobs:
           run(product, 'verify', '--root', runroot,
               '--zotero-output', results / 'zotero-references',
               '--source-zotero-output', results / 'zotero-sources')
+          run(product, 'reexchange', '--root', runroot,
+              '--zotero-executable', os.environ['RES11_ZOTERO_EXECUTABLE'],
+              '--profile-root', temporary / 'after-restore')
       - name: Require strict actual result and unchanged source
         run: |
           import json
@@ -161,16 +164,20 @@ jobs:
           assert receipt['status'] == 'PASS'
           for key in ('private_notes_excluded', 'citation_insert_edit_regenerate',
                       'source_snapshot_preserved', 'real_delete_restore_reopen',
-                      'original_assets_equal', 'backup_unchanged'):
+                      'original_assets_equal', 'backup_unchanged',
+                      'actual_zotero_after_restore', 'citation_regenerated_after_restore'):
               assert receipt[key] is True, key
           assert receipt['distinct_editions'] == receipt['exact_source_quotations'] == 2
           assert len(receipt['roundtrips']) == 3
+          assert len(receipt['post_restore_roundtrips']) == 3
           assert receipt['identity']['commit'] == os.environ['GITHUB_SHA']
           assert receipt['current_identity'] == receipt['identity']
+          assert receipt['post_restore_identity'] == receipt['identity']
           assert receipt['identity']['working_diff'] == ''
           subprocess.check_call(['git', 'diff', '--exit-code', '--', 'src', 'bootstrap', 'tests', 'pyproject.toml', 'scripts/qualification/res11'])
           print(json.dumps({'status': 'PASS', 'actual_external_application': 'Zotero 10.0.10',
-              'roundtrips': 3, 'source_editions': 2, 'real_restart': True, 'real_restore': True}))
+              'roundtrips': 6, 'source_editions': 2, 'real_restart': True, 'real_restore': True,
+              'actual_zotero_after_restore': True}))
       - name: Preserve evidence and exact failures
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -183,5 +190,6 @@ jobs:
             carr-library/res11-zotero-results/roundtrip/prepared.json
             carr-library/res11-zotero-results/roundtrip/acceptance.json
             carr-library/res11-zotero-results/roundtrip/exports/
+            carr-library/res11-zotero-results/roundtrip/zotero-restored-*/
           if-no-files-found: error
           retention-days: 7
