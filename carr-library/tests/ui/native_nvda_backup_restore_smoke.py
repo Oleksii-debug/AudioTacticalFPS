@@ -32,6 +32,48 @@ def load_research_support():
     return module
 
 
+def retire_owned_reader(gui, frame, process, native, support, report, state):
+    """Keep the accessibility server dispatching until its reader exits."""
+    support.require(gui.IsMainLoopRunning(),
+                    'Reader shutdown requires the live native GUI dispatcher.')
+    report['nvda_shutdown'] = {}
+    future = frame.executor.submit(support.shutdown_owned_nvda,
+                                   process, native, report['nvda_shutdown'])
+    state['nvda_shutdown_future'] = future
+    # The helper retains its 15-second graceful deadline and 10-second failure
+    # cleanup. Only its blocking wait moves off the accessibility GUI thread.
+    yield (future.done, 'owned NVDA shutdown with native GUI dispatch', 27)
+    future.result()
+    support.require(gui.IsMainLoopRunning() and report['nvda_shutdown']['status'] == 'PASS'
+                    and not report['nvda_shutdown']['forced_termination']
+                    and report['nvda_shutdown']['owned_pid'] == process.pid
+                    and process.returncode == 0,
+                    'Owned NVDA did not exit normally with native GUI dispatch.')
+    report['nvda_shutdown_dispatch'] = 'native_main_loop'
+    frame.cancel_event.set()
+    frame.executor.shutdown(wait=True, cancel_futures=True)
+    hwnd = frame.GetHandle()
+    support.require(hwnd and native.IsWindow(hwnd), 'The desktop has no live native HWND.')
+    gui.SetTopWindow(None)
+    support.require(frame.Close(), 'The desktop refused normal close.')
+    progress = frame.operation_progress
+    progress_closed = bool(progress.closed)
+    progress_timer_stopped = not progress.timer.IsRunning()
+    support.require(frame._closing and progress_closed and progress_timer_stopped,
+                    'The desktop did not stop progress callbacks before destruction.')
+    yield (lambda: not native.IsWindow(hwnd), 'desktop completed native retirement', 20)
+    lifetime = dict(hwnd=int(hwnd), destroyed=not bool(native.IsWindow(hwnd)),
+                    progress_closed=progress_closed, progress_timer_stopped=progress_timer_stopped,
+                    main_loop_running=bool(gui.IsMainLoopRunning()),
+                    exit_on_frame_delete=bool(gui.GetExitOnFrameDelete()),
+                    initiation='production_close_handler')
+    support.require(all(lifetime[key] for key in ('destroyed', 'progress_closed',
+                    'progress_timer_stopped', 'main_loop_running'))
+                    and not lifetime['exit_on_frame_delete'],
+                    'The desktop did not finish bounded native retirement.')
+    report['desktop_retirement'] = lifetime
+
+
 def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--nvda-root', type=Path, required=True)
@@ -57,6 +99,7 @@ def main(argv=None):
     held_reader = None
     vault = remote = owned_secret = None
     network_events = []
+    state = {'failed': False}
     try:
         if sys.platform != 'win32':
             raise RuntimeError('Actual Windows and owned native prerequisites are required.')
@@ -139,7 +182,6 @@ def main(argv=None):
                 raise ctypes.WinError(ctypes.get_last_error())
             return info.hwndFocus
 
-        state = {'failed': False}
         def fail(reason):
             if state['failed']:
                 return
@@ -443,6 +485,7 @@ def main(argv=None):
             yield from tab_to(frame.evidence.note)
 
         def sequence():
+            nonlocal frame, sampler
             yield from wait(lambda: foreground() == frame.GetHandle(), 'owned main-window foreground')
             yield from topic_editor()
             first_note = 'Native Ctrl S saved note.'
@@ -643,23 +686,17 @@ def main(argv=None):
                   profiles.path.read_bytes() == source_profile and ledger.path.read_bytes() == source_ledger
                   and vault.get(remote.credential_ref, remote.credential_binding) == owned_secret)
             check('ordinary restore and both connection reviews attempt no network request', not network_events)
-            # NVDA can call this application's accessibility server while it
-            # exits. Keep the original GUI loop dispatching those COM calls;
-            # the existing shutdown helper retains its 15-second graceful bound.
-            check('native GUI dispatch remains active before owned reader shutdown', gui.IsMainLoopRunning())
+            if sampler is not None:
+                # Its owned diagnostic must settle while the admitted reader
+                # is still alive; its original absolute deadline is unchanged.
+                sampler_future = frame.executor.submit(sampler.collect)
+                yield from wait(sampler_future.done, 'owned audio sampler settled before reader shutdown', 18)
+                sampler_future.result()
+                sampler = None
             report.setdefault('audio_session_diagnostics', {})['before_shutdown'] = support.observe_owned_audio(
                 endpoint['endpoint_id'], process)
-            report['nvda_shutdown'] = {}
-            future = frame.executor.submit(support.shutdown_owned_nvda,
-                process, native, report['nvda_shutdown'])
-            state['nvda_shutdown_future'] = future
-            yield from wait(future.done, 'owned NVDA shutdown with native GUI dispatch', 27)
-            future.result()
-            check('owned NVDA exits normally while native GUI dispatch remains active',
-                  gui.IsMainLoopRunning() and report['nvda_shutdown']['status'] == 'PASS'
-                  and report['nvda_shutdown']['owned_pid'] == process.pid
-                  and not report['nvda_shutdown']['forced_termination'] and process.returncode == 0)
-            report['nvda_shutdown_dispatch'] = 'native_main_loop'
+            yield from retire_owned_reader(gui, frame, process, native, support, report, state)
+            frame = None
             report.update(folder_picker='PASS: actual Windows address-bar entry and Tab/Space acceptance',
                           permission_ui='PASS', backup_restore_ui='PASS', ctrl_s='PASS', save_all='PASS',
                           explicit_restored_open='PASS', source_bytes='PASS', original_job_unchanged=True,
@@ -674,7 +711,7 @@ def main(argv=None):
             if state['failed'] or report['status'] == 'PASS':
                 return
             try:
-                if state.get('nvda_shutdown_future') is None and process.poll() is not None:
+                if process.poll() is not None and 'nvda_shutdown_future' not in state:
                     raise RuntimeError('Owned NVDA exited during native acceptance.')
                 if pending[0] is not None:
                     predicate, label, deadline = pending[0]
@@ -745,8 +782,8 @@ def main(argv=None):
                     report['nvda_shutdown'] = {}
                     support.shutdown_owned_nvda(process, native, report['nvda_shutdown'])
                 else:
-                    # Preserve the controlled shutdown verdict; never request
-                    # a second shutdown of the already closed owned reader.
+                    # Preserve the single owned shutdown result from the live
+                    # GUI loop; a second shutdown would target a dead process.
                     future.result()
             except BaseException:
                 report['failures'].append(traceback.format_exc())

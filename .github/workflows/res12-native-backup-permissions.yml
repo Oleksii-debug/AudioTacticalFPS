@@ -8,7 +8,8 @@ permissions:
 
 concurrency:
   group: res12-native-backup-${{ github.ref }}
-  cancel-in-progress: false
+  # A newer revision supersedes only this same branch's obsolete acceptance run.
+  cancel-in-progress: true
 
 jobs:
   native-nvda-source:
@@ -146,7 +147,8 @@ jobs:
                      "test_nvda_process_ownership.py", "test_nvda_portable_setup.py",
                      "test_nvda_distribution_admission.py", "test_windows_audio_session_observer.py",
                      "test_nvda_installed_research.py", "test_nvda_audio_sidecar.py",
-                     "test_nvda_pcm_observer.py", "test_nvda_feed_integration.py")
+                     "test_nvda_pcm_observer.py", "test_nvda_feed_integration.py",
+                     "test_res12_native_backup_shutdown.py")
           for pattern in modules:
               cases = loader.discover("tests/ui", pattern=pattern)
               assert cases.countTestCases() > 0, pattern
@@ -174,7 +176,7 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun >= 434 and result.wasSuccessful()
+          assert result.testsRun >= 442 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -348,6 +350,12 @@ jobs:
               assert shutdown["status"] == "PASS" and shutdown["forced_termination"] is False
               assert shutdown["owned_pid"] == report["nvda"]["pid"] and shutdown["exit_code"] == 0
               assert report["nvda_shutdown_dispatch"] == "native_main_loop"
+              retirement = report["desktop_retirement"]
+              assert retirement["initiation"] == "production_close_handler"
+              assert type(retirement["hwnd"]) is int and retirement["hwnd"] > 0
+              assert all(retirement[key] is True for key in ("destroyed", "progress_closed",
+                  "progress_timer_stopped", "main_loop_running"))
+              assert retirement["exit_on_frame_delete"] is False
               assert type(report["product_pid"]) is int and report["product_pid"] > 0
               audio = report["loopback_render_audio"]
               assert audio["capture_error"] is None and audio["packet_count"] >= 10 and audio["nonzero_packets"] >= 10
