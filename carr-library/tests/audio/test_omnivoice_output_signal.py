@@ -101,8 +101,10 @@ def test_worker_keeps_existing_invalid_pcm_rejection(tmp_path, language, express
 
 def test_old_admission_cache_identity_is_not_reused(monkeypatch):
     # No manifest format change: only the adapter admission revision changes.
-    profile = SimpleNamespace(id='synthetic', name='Synthetic')
-    engine = omni.OmniVoiceEngine(None, profile)
+    profile = SimpleNamespace(id='synthetic', name='Synthetic', enabled=True,
+                              engine=omni.ENGINE, manifest_sha256='2'*64)
+    store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=lambda profile_id: profile))
+    engine = omni.OmniVoiceEngine(store, profile)
     manifest = SimpleNamespace(settings={'toolkit_root':'synthetic', 'interpreter_sha256':'0'*64,
                                          'device':'CPU', 'runtime':omni.digest(omni._ASSETS)},
                                revision='1'*64, manifest_sha256='2'*64)
@@ -172,7 +174,7 @@ def test_registered_route_distinguishes_model_silence_from_user_gain(tmp_path, m
 
 # Execute the worker's exact model-result block in process for the numeric
 # matrix. Full child-process smoke cases below still exercise the worker ABI.
-def quantize_model_result(tmp_path, samples, rate=24000):
+def quantize_model_result(tmp_path, samples, rate=24000, *, optimized):
     import ast
     import numpy as np
     block = next(node for node in ast.parse(omni._WORKER).body if isinstance(node, ast.Try)
@@ -180,17 +182,22 @@ def quantize_model_result(tmp_path, samples, rate=24000):
                          and isinstance(item.value.func, ast.Attribute)
                          and item.value.func.attr == 'synthesize' for item in node.body))
     closed = []
-    model = SimpleNamespace(synthesize=lambda *args, **kwargs: (samples, rate),
-                            close=lambda: closed.append(True))
+    def synthesize(speaker, language, text, *, steps):
+        assert speaker == 'sample' and language == 'ja'
+        assert steps == (16 if optimized else 8)
+        return samples, rate
+    model = SimpleNamespace(synthesize=synthesize, close=lambda: closed.append(True))
     output = tmp_path / 'numeric.wav'
     try:
         exec(compile(ast.Module(body=[block], type_ignores=[]), '<OmniVoice result>', 'exec'),
-             dict(np=np, model=model, language='ja', text='日本語の文章。', output=str(output), wave=wave))
+             dict(np=np, model=model, language='ja', text='日本語の文章。', output=str(output),
+                  wave=wave, optimized=optimized))
     finally:
         assert closed == [True]
     return output
 
 
+@pytest.mark.parametrize('optimized', [False, True], ids=['legacy', 'avx2'])
 @pytest.mark.parametrize('dtype', ['float16', 'float32', 'float64', 'longdouble'])
 @pytest.mark.parametrize('values,expected', [
     ([1, -1], [32767, -32768]),
@@ -200,14 +207,15 @@ def quantize_model_result(tmp_path, samples, rate=24000):
     ([.75, -.75, 1, -1], [24576, -24576, 32767, -32768]),
     ([.125, -.125, 4, -4], [4096, -4096, 32767, -32768]),
 ])
-def test_worker_saturates_float_pcm_without_polarity_wrap(tmp_path, dtype, values, expected):
+def test_worker_saturates_float_pcm_without_polarity_wrap(tmp_path, dtype, values, expected, optimized):
     np = pytest.importorskip('numpy')
-    output = quantize_model_result(tmp_path, np.array(values, dtype=dtype))
+    output = quantize_model_result(tmp_path, np.array(values, dtype=dtype), optimized=optimized)
     with wave.open(str(output), 'rb') as stream:
         assert (stream.getnchannels(), stream.getsampwidth(), stream.getframerate(), stream.getnframes()) == (1, 2, 24000, len(expected))
         assert list(struct.unpack('<' + 'h'*len(expected), stream.readframes(len(expected)))) == expected
 
 
+@pytest.mark.parametrize('optimized', [False, True], ids=['legacy', 'avx2'])
 @pytest.mark.parametrize('expression', [
     'np.array([1,-1], dtype=np.int16)',
     'np.array([1,-1], dtype=np.int32)',
@@ -220,10 +228,10 @@ def test_worker_saturates_float_pcm_without_polarity_wrap(tmp_path, dtype, value
     '[1.,-1.]',
     '(1.,-1.)',
 ])
-def test_worker_rejects_non_float_model_output(tmp_path, expression):
+def test_worker_rejects_non_float_model_output(tmp_path, expression, optimized):
     np = pytest.importorskip('numpy')
     with pytest.raises(ValueError, match='invalid or excessive PCM'):
-        quantize_model_result(tmp_path, eval(expression, {'np': np}))
+        quantize_model_result(tmp_path, eval(expression, {'np': np}), optimized=optimized)
     assert not (tmp_path / 'numeric.wav').exists()
 
 
