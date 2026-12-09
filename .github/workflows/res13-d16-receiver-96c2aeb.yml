@@ -1,4 +1,4 @@
-name: RES-13 exact receiver native and source 96c2aeb
+name: RES-13 exact receiver native and source 57b7d0f
 
 on:
   push:
@@ -31,14 +31,14 @@ jobs:
       HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
-      EXPECTED_SOURCE: 96c2aeb989a18b71292d55566a4ae2a7c32487ff
+      EXPECTED_SOURCE: 57b7d0fc27d5d1c28ddb7fe078640123cc993e0c
     steps:
       - name: Preserve source line endings
         working-directory: ${{ github.workspace }}
         run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 96c2aeb989a18b71292d55566a4ae2a7c32487ff
+          ref: 57b7d0fc27d5d1c28ddb7fe078640123cc993e0c
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -55,7 +55,7 @@ jobs:
           $sha | Set-Content nvda-source-results/tested-commit.txt
           git rev-parse HEAD:carr-library/src | Set-Content nvda-source-results/source-tree.txt
           $productTree = (git rev-parse HEAD:carr-library/src).Trim()
-          $originalTree = (git rev-parse "96c2aeb989a18b71292d55566a4ae2a7c32487ff:carr-library/src").Trim()
+          $originalTree = (git rev-parse "57b7d0fc27d5d1c28ddb7fe078640123cc993e0c:carr-library/src").Trim()
           if ($LASTEXITCODE -ne 0 -or $productTree -cne $originalTree) { throw 'Source tree differs from receiver.' }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suffix = $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT
@@ -128,7 +128,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-d16-receiver-96c2aeb-${{ github.run_attempt }}
+          name: res13-d16-receiver-57b7d0f-${{ github.run_attempt }}
           path: carr-library/nvda-source-results/
           if-no-files-found: error
           retention-days: 7
