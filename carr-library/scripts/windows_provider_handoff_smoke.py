@@ -5,6 +5,7 @@ Only synthetic profiles are created. No transport is allowed and no provider,
 installed application, physical keyboard or screen-reader result is claimed.
 """
 import argparse
+from contextlib import closing
 import ctypes
 from dataclasses import replace
 from hashlib import sha256
@@ -375,7 +376,7 @@ def native_cases(wx, directory, receipt, checkpoint):
                     ledger = self.path / 'api-operations.sqlite'
                     if self.scenario == 'unchanged':
                         assert ledger.is_file() and not self.reports
-                        with sqlite3.connect(ledger) as connection:
+                        with closing(sqlite3.connect(ledger)) as connection:
                             assert connection.execute('SELECT COUNT(*) FROM operation').fetchone() == (0,)
                             assert connection.execute('SELECT COUNT(*) FROM translation_receipt').fetchone() == (0,)
                     else:
