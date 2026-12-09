@@ -43,6 +43,18 @@ HOSTS = frozenset(('github.com', 'release-assets.githubusercontent.com',
     'us.aws.cdn.hf.co', 'us.gcp.cdn.hf.co', 'cdn-lfs-us-1.hf.co', 'cdn-lfs-eu-1.hf.co'))
 CODE = ('resonance_hymt3_protocol.py', 'resonance_hymt3_bridge.py')
 COLUMNS = frozenset(('bytes', 'sha256'))
+# The immutable acquisition lock and prepared manifests remain unchanged.
+# This separate first-party wire revision executes only hash-admitted bytes.
+CONTEXT_SUPPORT = {
+    "resonance_hymt3_protocol.py": {
+        "bytes": 12883,
+        "sha256": "cb1f439798aca2527d5eda00fc557a879c746fda4b3605f3888864b1d85fd54c"
+    },
+    "resonance_hymt3_bridge.py": {
+        "bytes": 27983,
+        "sha256": "aa147082177b65af131eef4402b506dff9d94612441b6191cf58fc636c660784"
+    }
+}
 
 
 def _cancel(cancelled):
@@ -311,6 +323,17 @@ def _module(name, raw):
     return module
 
 
+def context_inputs():
+    """Admit the exact reviewed context wire without reauthorizing runtime assets."""
+    result = {}
+    for name in CODE:
+        raw = _read(SUPPORT / 'context-v1' / name, 256 * 1024)
+        if _row(raw) != CONTEXT_SUPPORT[name]:
+            raise ValueError('The reviewed local translator context helper changed.')
+        result[name] = raw
+    return result
+
+
 def _protocol(support):
     return _module('resonance_hymt3_protocol', support['resonance_hymt3_protocol.py'])
 
@@ -369,7 +392,7 @@ def _fixed_files(lock, raw, support):
 
 
 @contextmanager
-def verified_runtime(manifest, *, cancelled=lambda: False):
+def verified_runtime(manifest, *, cancelled=lambda: False, approved_manifest_sha256=None):
     lock, raw, support = inputs()
     _qualified(lock)
     manifest = _external(manifest)
@@ -379,6 +402,8 @@ def verified_runtime(manifest, *, cancelled=lambda: False):
     with ExitStack() as held:
         content = _read(manifest)
         manifest_row = _row(content)
+        if approved_manifest_sha256 is not None and manifest_row['sha256'] != approved_manifest_sha256:
+            raise ValueError('The prepared translator manifest changed after confirmation; confirm again.')
         _hold(held, manifest, manifest_row, cancelled)
         value = _decode(content)
         if (type(value) is not dict or set(value) != {
@@ -387,19 +412,28 @@ def verified_runtime(manifest, *, cancelled=lambda: False):
                 or value['source_lock_sha256'] != LOCK_SHA256 or value['license_accepted'] is not True
                 or value['endpoint'] != _endpoint(value['port'])):
             raise ValueError('The prepared translator manifest differs from this profile.')
-        _rows(value['files'])
+        declared = _rows(value['files'])
         expected = _fixed_files(lock, raw, support)
-        readers = {name: _hold(held, root / name, row, cancelled) for name, row in expected.items()}
+        # A self-edited manifest is not authority for the fixed resources.
+        # Reject cheap inventory failures before reading the multi-GiB model.
+        if any(declared.get(name) != row for name, row in expected.items()):
+            raise ValueError('The manifest cannot authorize changed or extra native/model bytes.')
+        _inventory(root, set(declared) | {MANIFEST}, cancelled)
+        model_name = _relative(lock['assets']['model']['destination'])
+        readers = {name: _hold(held, root / name, row, cancelled)
+                   for name, row in expected.items() if name != model_name}
         protocol = _protocol(support)
         code = _layout(readers[lock['runtime']['destination']], protocol, cancelled=cancelled)
         if set(code) & set(expected):
             raise ValueError('Native execution paths overlap fixed assets.')
         expected.update(code)
-        if value['files'] != expected:
+        if declared != expected:
             raise ValueError('The manifest cannot authorize changed or extra native/model bytes.')
-        _inventory(root, set(expected) | {MANIFEST}, cancelled)
         for name, row in code.items():
             _hold(held, root / name, row, cancelled)
+        # Keep the original full byte check and hold the model until exit.
+        _hold(held, root / model_name, expected[model_name], cancelled)
+        _inventory(root, set(expected) | {MANIFEST}, cancelled)
         primary = None
         try:
             yield root, value, {'family': FAMILY, 'manifest_sha256': manifest_row['sha256'],
@@ -424,13 +458,24 @@ def prepare(output, *, port=DEFAULT_PORT, assets=None, cancelled=lambda: False):
     _windows()
     lock, raw, support = inputs()
     _qualified(lock)  # No directory or acquisition before the reviewed profile admission.
+    _cancel(cancelled)
+    context_inputs()  # Start requires the reviewed wire; refuse unusable preparation.
     port = _port(port)
     output = _external(output, new=True)
+    # Validate small notices before acquiring the multi-gigabyte model.
+    asset_rows = [lock['assets'][key] for key in ('model_card', 'model_license', 'runtime_license')]
+    asset_rows.extend((lock['runtime'], lock['assets']['model']))
     if assets is not None:
         assets = local_path(assets)
         checked_directory(assets)
         if assets.is_relative_to(output) or output.is_relative_to(assets):
             raise ValueError('The original asset folder and new output must be disjoint.')
+        # Reject incomplete offline inventories before creating any staging files.
+        for item in asset_rows:
+            _cancel(cancelled)
+            if plain(local_path(assets / item['filename'])).st_size != item['bytes']:
+                raise ValueError('An original offline asset differs from its admitted size.')
+    _cancel(cancelled)
     checked_directory(output.parent, create=True)
     if shutil.disk_usage(output.parent).free < WORKING_DISK:
         raise OSError('Preparation needs at least 12 GiB of free working space.')
@@ -444,7 +489,7 @@ def prepare(output, *, port=DEFAULT_PORT, assets=None, cancelled=lambda: False):
         for name, content in support.items():
             (stage / 'provenance' / name).write_bytes(content)
         rows = _fixed_files(lock, raw, support)
-        for item in [lock['runtime'], *lock['assets'].values()]:
+        for item in asset_rows:
             target = stage / item['destination']
             target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             _asset(item, target, cancelled, assets)
@@ -469,18 +514,28 @@ def prepare(output, *, port=DEFAULT_PORT, assets=None, cancelled=lambda: False):
         with verified_runtime(stage / MANIFEST, cancelled=cancelled):
             pass
         _cancel(cancelled)
+        context_inputs()  # Recheck after potentially lengthy acquisition.
+        _cancel(cancelled)
         publish_directory_no_replace(stage, output)
     return {'status': 'PREPARED', 'manifest': str(output / MANIFEST),
             'endpoint': _endpoint(port), 'family': FAMILY, 'registered': False}
 
 
-def run(manifest, *, cancelled=lambda: False, on_ready=lambda info: None):
+def run(manifest, *, cancelled=lambda: False, on_ready=lambda info: None,
+        approved_manifest_sha256=None):
     _windows()
     lock, raw, support = inputs()
     _qualified(lock)
-    with verified_runtime(manifest, cancelled=cancelled) as (root, value, identity):
-        protocol = _protocol(support)
-        bridge = _module('resonance_hymt3_bridge', support['resonance_hymt3_bridge.py'])
+    _cancel(cancelled)
+    context = context_inputs()  # Reject bad helpers before hashing the large runtime.
+    with verified_runtime(manifest, cancelled=cancelled,
+                          approved_manifest_sha256=approved_manifest_sha256) as (root, value, identity):
+        _cancel(cancelled)
+        protocol = _protocol(context)
+        bridge = _module('resonance_hymt3_bridge', context['resonance_hymt3_bridge.py'])
+        identity = {**identity, 'wire_revision': 'explicit-context/1',
+                    'context_protocol_sha256': _row(context['resonance_hymt3_protocol.py'])['sha256'],
+                    'context_bridge_sha256': _row(context['resonance_hymt3_bridge.py'])['sha256']}
         executables = [root / name for name in value['files']
                        if name.startswith('native/') and Path(name).name == 'llama-server.exe']
         if len(executables) != 1:
@@ -547,14 +602,16 @@ def main(argv=None):
                 'Виберіть local-translator-runtime.json / Choose local-translator-runtime.json',
                 _default_root() / MANIFEST)
             manifest = _external(manifest)
-            selected = _decode(_read(manifest))
+            selected_raw = _read(manifest)
+            selected = _decode(selected_raw)
+            approved_manifest_sha256 = _row(selected_raw)['sha256']
             print('Локальна адреса / Local endpoint: ' + _endpoint(selected['port']))
             print('Файли буде перевірено. Завантаження не виконується.\n'
                   'Files are checked before start. No download is performed.')
             if input('Запустити? / Start? Enter YES: ').strip() != 'YES':
                 return 0
             print('Перевірка файлів і запуск / Verifying files and starting…', flush=True)
-            run(manifest, on_ready=_announce)
+            run(manifest, on_ready=_announce, approved_manifest_sha256=approved_manifest_sha256)
             return 0
         output = args.output or (_choose('Нова папка перекладача / New translator folder',
                                          _default_root()) if args.interactive else _default_root())

@@ -511,3 +511,167 @@ def test_namespace_aliases_or_extra_search_locations_are_not_silently_ignored(tm
                                __path__=paths, __spec__=spec)
     with pytest.raises(TrustError, match='namespace'):
         subject._module_origin(proposed, packages)
+
+
+def _inject_payload_scan_fault(monkeypatch, blocked, fault):
+    original = os.scandir
+
+    class InterruptedScan:
+        def __init__(self, path):
+            self.scan = original(path)
+            self.started = False
+
+        def __enter__(self):
+            self.scan.__enter__()
+            return self
+
+        def __exit__(self, *exc):
+            return self.scan.__exit__(*exc)
+
+        def __iter__(self):
+            return self
+
+        def __next__(self):
+            if self.started:
+                raise OSError('synthetic directory iteration failure')
+            self.started = True
+            return next(self.scan)
+
+    def scandir(path):
+        if Path(path) != blocked:
+            return original(path)
+        if fault == 'open':
+            raise PermissionError('synthetic directory open failure')
+        return InterruptedScan(path)
+
+    monkeypatch.setattr(os, 'scandir', scandir)
+
+
+@pytest.mark.parametrize('profile', [None, LARGE_SOURCE_PROFILE])
+@pytest.mark.parametrize('point', ['root', 'subtree'])
+@pytest.mark.parametrize('fault', ['open', 'iterate'])
+def test_payload_snapshot_refuses_incomplete_enumeration(tmp_path, monkeypatch, profile, point, fault):
+    root = tmp_path / 'staged-data'
+    private = root / 'retained-private'
+    private.mkdir(parents=True)
+    (root / 'library.sqlite').write_bytes(b'catalog')
+    (root / 'root.txt').write_bytes(b'root')
+    (private / 'audio.pcm').write_bytes(b'voice')
+    (private / 'notes.txt').write_bytes(b'notes')
+    before = files(root)
+    expected = snapshots.payload_snapshot(root, lambda: None, capacity_profile=profile)
+    assert expected['files'] == 3 and expected['bytes'] == 14
+    with monkeypatch.context() as patch:
+        _inject_payload_scan_fault(patch, root if point == 'root' else private, fault)
+        with pytest.raises(TrustError, match='could not be enumerated completely') as error:
+            snapshots.payload_snapshot(root, lambda: None, capacity_profile=profile)
+        assert isinstance(error.value.__cause__, OSError)
+    assert files(root) == before
+    assert snapshots.payload_snapshot(root, lambda: None, capacity_profile=profile) == expected
+
+
+@pytest.mark.parametrize('point', ['root', 'subtree'])
+@pytest.mark.parametrize('fault', ['open', 'iterate'])
+def test_staged_migration_refuses_incomplete_enumeration(paired, monkeypatch, point, fault):
+    d = paired
+    live_before, staged_before = files(d.live), files(d.staged)
+    blocked = d.staged if point == 'root' else d.staged / 'retained-private'
+    monkeypatch.setattr(application, 'LibraryApp', lambda *a, **k: pytest.fail(
+        'The ordinary constructor must not run after incomplete payload enumeration'))
+    with monkeypatch.context() as patch:
+        _inject_payload_scan_fault(patch, blocked, fault)
+        with pytest.raises(TrustError, match='could not be enumerated completely'):
+            subject._migrate_staged(d.staged, d.prepared['staged'], lambda: None)
+    assert files(d.live) == live_before
+    assert files(d.staged) == staged_before
+    assert not (d.work / subject.HEALTH_FILE).exists()
+
+
+class _UnprintableHealthError(Exception):
+    def __str__(self):
+        raise AssertionError('The child must not format private exception text')
+
+
+@pytest.mark.parametrize('error_type,category', [
+    (TrustError, 'trust validation'),
+    (TimeoutError, 'deadline exceeded'),
+    (PermissionError, 'filesystem or operating system'),
+    (FileExistsError, 'filesystem or operating system'),
+    (RuntimeError, 'internal error'),
+    (_UnprintableHealthError, 'internal error'),
+])
+def test_cli_failure_does_not_disclose_private_error_or_notes(monkeypatch, capsys,
+                                                         error_type, category):
+    error = error_type('SYNTHETIC_PRIVATE_SENTINEL C:/private/голос.wav\nFORGED LOG')
+    error.add_note('SYNTHETIC_PRIVATE_NOTE /private/notes.txt')
+
+    def fail(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(subject, 'run_staged_health', fail)
+    code = subject.main(['--program-root', 'synthetic-program',
+                         '--pairing', 'synthetic-pairing',
+                         '--pairing-sha256', 'a' * 64,
+                         '--lease-pid', '1', '--lease-handle', '2'])
+    captured = capsys.readouterr()
+    assert code == 1
+    assert captured.out == ''
+    assert captured.err == 'Staged schema health failed: ' + category + '\n'
+
+
+def test_cli_success_preserves_machine_readable_receipt(monkeypatch, capsys):
+    result = dict(status='STAGED_V6_VALIDATED', receipt='synthetic-receipt',
+                  sha256='a' * 64)
+    monkeypatch.setattr(subject, 'run_staged_health', lambda *args, **kwargs: result)
+    code = subject.main(['--program-root', 'synthetic-program',
+                         '--pairing', 'synthetic-pairing',
+                         '--pairing-sha256', 'a' * 64,
+                         '--lease-pid', '1', '--lease-handle', '2'])
+    captured = capsys.readouterr()
+    assert code == 0
+    assert captured.out == json_bytes(result).decode('utf-8')
+    assert captured.err == ''
+
+
+_HEALTH_CLI_ARGS = ['--program-root', 'synthetic-program',
+                    '--pairing', 'synthetic-pairing',
+                    '--pairing-sha256', 'a' * 64,
+                    '--lease-pid', '1', '--lease-handle', '2']
+_HEALTH_PRIVATE_ARG = 'SYNTHETIC_PRIVATE_ARGUMENT'
+_HEALTH_PRIVATE_PROG = 'SYNTHETIC_PRIVATE_PROGRAM'
+
+
+@pytest.mark.parametrize('arguments', [
+    _HEALTH_CLI_ARGS + ['--unknown', _HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + [_HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + ['--lease-pid', _HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + ['--lease-handle', _HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + ['--timeout', _HEALTH_PRIVATE_ARG],
+    _HEALTH_CLI_ARGS + ['--timeout=' + _HEALTH_PRIVATE_ARG],
+    ['--' + _HEALTH_PRIVATE_ARG],
+])
+def test_cli_parse_error_never_echoes_private_arguments(monkeypatch, capsys, arguments):
+    monkeypatch.setattr(subject.sys, 'argv', [_HEALTH_PRIVATE_PROG + '.py'])
+    monkeypatch.setattr(subject, 'run_staged_health', lambda *a, **k: pytest.fail(
+        'Malformed command must not invoke staged health'))
+    with pytest.raises(SystemExit) as error:
+        subject.main(arguments)
+    captured = capsys.readouterr()
+    assert error.value.code == 2
+    assert captured.out == ''
+    assert _HEALTH_PRIVATE_ARG not in captured.err
+    assert _HEALTH_PRIVATE_PROG not in captured.err
+    assert 'invalid arguments; use --help' in captured.err
+
+
+def test_cli_help_never_echoes_ambient_program_name(monkeypatch, capsys):
+    monkeypatch.setattr(subject.sys, 'argv', [_HEALTH_PRIVATE_PROG + '.py'])
+    monkeypatch.setattr(subject, 'run_staged_health', lambda *a, **k: pytest.fail(
+        'Help must not invoke staged health'))
+    with pytest.raises(SystemExit) as error:
+        subject.main(['--help'])
+    captured = capsys.readouterr()
+    assert error.value.code == 0
+    assert _HEALTH_PRIVATE_PROG not in captured.out
+    assert '--lease-handle' in captured.out
+    assert captured.err == ''

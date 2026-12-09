@@ -41,6 +41,11 @@ LEGACY_MAINTENANCE = tuple(name for name in MAINTENANCE if name != 'managed_inst
 
 
 def _module(name, path):
+    # The independent managed-update host supplies its captured authority
+    # before executing this module. The standalone Inno route is unchanged.
+    loader = globals().get('_reviewed_nested_loader')
+    if loader is not None:
+        return loader(name, path)
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -77,6 +82,9 @@ def _process_api():
     before the offline environment has been created.
     """
     directory = process_source.parent
+    reviewed_loader = globals().get('_reviewed_process_loader')
+    if reviewed_loader is not None:
+        return reviewed_loader(directory)
     for name in PROCESS_HELPERS:
         plain(directory / name)
     identity = hashlib.sha256(str(directory).encode('utf-8')).hexdigest()[:24]
@@ -733,8 +741,13 @@ def restore_upgrade(root, *, proof_file, proof_sha256, owner, restore_wrapper):
         write(root / MARKER, read(previous / MARKER, 8192))
 
 
+class _PrivateSetupParser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, 'Invalid setup arguments. Use --help for the supported options.\n')
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = _PrivateSetupParser(prog='resonance-setup', description=__doc__)
     parser.add_argument('operation', choices=('preflight', 'check', 'install', 'uninstall', 'upgrade-check', 'upgrade'))
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--bundle-sha256', required=True)
@@ -769,9 +782,61 @@ def main(argv=None):
     return 0
 
 
-if __name__ == '__main__':
+# Only exact, reviewed public recovery advice may cross the CLI boundary.
+# Never render arbitrary exception arguments, notes, paths or commands.
+_CLI_PUBLIC_DIAGNOSTICS = frozenset((
+    'Use the matching setup for this installation; this is not an upgrade service.',
+    'The installation has not completed; retain it and run the matching setup for recovery.',
+    'The owned-file manifest changed. No files were removed.',
+    'The maintenance tools changed. Use the original verified setup.',
+    'Choose a new local program folder.',
+    'Use a local per-user Windows drive folder.',
+    'The program and research-data directories must be separate.',
+    'This folder contains unowned files. Choose a new program folder.',
+    'Unowned or incomplete files were retained. Choose a new program folder.',
+    'An incomplete installation contains retained files. Preserve it and choose a new program folder.',
+    'Program files were changed or unowned files were added. Run Repair to retain them before uninstalling.',
+    'Changed or foreign program files need reviewed Repair before updating.',
+    'Recover the already started managed update before another attempt.',
+    'Managed update staging already exists; recover it explicitly.',
+    'The retained original application changed; automatic recovery stopped.',
+    'The retained original setup tools changed; automatic recovery stopped.',
+    'Installation is incomplete. Run Repair from the Resonance setup.',
+    'Close Resonance and its running jobs before repairing or uninstalling.',
+    'The managed installation has pending maintenance. Finish its reviewed recovery before opening the application.',
+))
+
+
+def _cli(argv=None):
+    """Publish only fixed diagnostics; underlying exceptions stay local to the operation."""
     try:
-        raise SystemExit(main())
-    except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as error:
-        print('Resonance setup: ' + str(error), file=sys.stderr)
-        raise SystemExit(1)
+        return main(argv)
+    except KeyboardInterrupt:
+        print('Resonance setup: Operation interrupted.', file=sys.stderr)
+        return 130
+    except Exception as error:
+        if (type(error) in (ValueError, RuntimeError) and len(error.args) == 1
+                and type(error.args[0]) is str and error.args[0] in _CLI_PUBLIC_DIAGNOSTICS):
+            message = error.args[0]
+        elif isinstance(error, (TimeoutError, subprocess.TimeoutExpired)):
+            message = 'Operation timed out.'
+        elif isinstance(error, PermissionError):
+            message = 'Access denied.'
+        elif isinstance(error, FileExistsError):
+            message = 'Destination already exists.'
+        elif isinstance(error, FileNotFoundError):
+            message = 'Required file not found.'
+        elif isinstance(error, subprocess.SubprocessError):
+            message = 'Setup subprocess failed.'
+        elif isinstance(error, OSError):
+            message = 'File or system operation failed.'
+        elif isinstance(error, ValueError):
+            message = 'Setup input or integrity check failed.'
+        else:
+            message = 'Setup operation failed.'
+        print('Resonance setup: ' + message, file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(_cli())

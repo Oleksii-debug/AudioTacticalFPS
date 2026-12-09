@@ -23,7 +23,7 @@ import sys
 from zipfile import ZipFile
 from email.parser import BytesParser
 from io import BytesIO
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
@@ -126,6 +126,9 @@ def reject_archive_aliases(archive, names, *, label):
         if len(variants) != 1 or variants & keys:
             raise ValueError(f"ambiguous {label} archive member")
         keys.update(variants)
+    # Only lengths of selected paths can match a proper ancestor. Avoid
+    # quadratic tuple slicing for unrelated deeply nested ZIP entries.
+    key_lengths = sorted({len(key) for key in keys if key})
     seen = set()
     for info in archive.infolist():
         variants = _archive_path_keys(info.filename)
@@ -137,7 +140,7 @@ def reject_archive_aliases(archive, names, *, label):
         ordinary_directory = info.is_dir() and (info.create_system != 3
             or stat.S_IFMT(info.external_attr >> 16) in (0, stat.S_IFDIR))
         for key in variants:
-            if any(key[:length] in keys for length in range(1, len(key))):
+            if any(key[:length] in keys for length in key_lengths if length < len(key)):
                 raise ValueError(f"ambiguous {label} archive member")
             # Directory spelling alone is not sufficient for a parent member.
             if not ordinary_directory and any(len(member) > len(key) and member[:len(key)] == key
@@ -145,12 +148,16 @@ def reject_archive_aliases(archive, names, *, label):
                 raise ValueError(f"ambiguous {label} archive member")
 
 
-def wheel_metadata(path, *, raw=None):
+def wheel_metadata(path, *, raw=None, max_members=None, allowed_compression=None):
     name, version, _build, tags = parse_wheel_filename(path.name)
     if not tags.intersection(TAGS):
         raise ValueError(f"wheel does not target {TARGET}: {path.name}")
     expected = "-".join(path.name.split("-")[:2]) + ".dist-info/METADATA"
     with ZipFile(BytesIO(raw) if raw is not None else path) as archive:
+        # The audit's preflight count is untrusted. Enforce the parsed count
+        # before metadata enumeration, alias normalization or decompression.
+        if max_members is not None and len(archive.infolist()) > max_members:
+            raise ValueError("wheel license scan exceeds archive-member budget")
         # The wheel's distribution identity lives directly below its root.
         # Vendored packages may retain nested metadata as ordinary payload.
         metadata = [n for n in archive.namelist()
@@ -164,7 +171,16 @@ def wheel_metadata(path, *, raw=None):
                 or (info.create_system == 3 and stat.S_IFMT(info.external_attr >> 16)
                     not in (0, stat.S_IFREG))):
             raise ValueError("expected ordinary wheel metadata")
-        parsed = BytesParser().parsebytes(archive.read(info))
+        # ZipFile.read delegates to ZipExtFile.read(-1). Cap the read before
+        # parsing; audit callers also restrict codecs whose decompression API
+        # does not honor the requested output length in CPython 3.11.
+        if allowed_compression is not None and info.compress_type not in allowed_compression:
+            raise ValueError("unsupported wheel metadata compression for bounded audit")
+        with archive.open(info) as stream:
+            raw_metadata = stream.read(info.file_size + 1)
+        if len(raw_metadata) != info.file_size:
+            raise ValueError("wheel metadata length differs from its ZIP record")
+        parsed = BytesParser().parsebytes(raw_metadata)
     if parsed.defects or any(len(parsed.get_all(field, [])) > 1 for field in (
             "Name", "Version", "Metadata-Version", "Requires-Python", "License",
             "License-Expression")):
@@ -321,7 +337,15 @@ def spellcheck_snapshot(wheel):
             raise ValueError("the optional spelling source checksum changed")
         notice = archive.read(prefix + "LICENSE")
     component_raw = _component_bytes(HERE / "spellcheck-sbom.json")
-    component_bom = json.loads(component_raw)
+    component, dependency = _load_spellcheck_sbom(component_raw)
+    return dict(wheel=wheel, version=version, metadata=metadata, manifest=manifest_raw,
+                sbom=component_raw, component=component, dependency=dependency, notice=notice)
+
+
+
+def _load_spellcheck_sbom(component_raw):
+    component_bom = load_runtime_sbom(component_raw, label="optional spelling SBOM")
+    validate_runtime_sbom(component_bom, {"spylls": ("0.1.7+carr.1", {SPELLCHECK_SHA256})})
     components, dependencies = component_bom.get("components"), component_bom.get("dependencies")
     if (component_bom.get("bomFormat") != "CycloneDX" or component_bom.get("specVersion") != "1.5"
             or type(components) is not list or len(components) != 1
@@ -334,12 +358,10 @@ def spellcheck_snapshot(wheel):
             or component.get("bom-ref") != "pypi:spylls@0.1.7+carr.1"
             or dependency != {"ref": component["bom-ref"], "dependsOn": []}):
         raise ValueError("the optional spelling SBOM differs from its exact code pin")
-    return dict(wheel=wheel, version=version, metadata=metadata, manifest=manifest_raw,
-                sbom=component_raw, component=component, dependency=dependency, notice=notice)
+    return component, dependency
 
 
-
-def spellcheck_sbom_bytes(bom, spelling):
+def spellcheck_sbom_bytes(bom, spelling, pins):
     """Extend a validated base inventory without editing its source objects."""
     reference = spelling["component"]["bom-ref"]
     components, dependencies = bom["components"], bom.get("dependencies", [])
@@ -350,6 +372,7 @@ def spellcheck_sbom_bytes(bom, spelling):
         raise ValueError("the runtime SBOM already has an ambiguous spelling reference")
     result = dict(bom, components=components + [spelling["component"]],
                   dependencies=dependencies + [spelling["dependency"]])
+    validate_runtime_sbom(result, dict(pins, spylls=("0.1.7+carr.1", {SPELLCHECK_SHA256})))
     return (json.dumps(result, sort_keys=True, indent=2) + "\n").encode("utf-8")
 
 
@@ -382,7 +405,8 @@ def validate_runtime_sbom(bom, pins):
             raise ValueError("runtime SBOM does not match the dependency lock")
         # The selected Python wheel identity must also match any supplied PURL.
         # The supported flat inventory uses canonical PyPI URLs without qualifiers.
-        if "purl" in item and item["purl"] != f"pkg:pypi/{name}@{item['version']}":
+        encoded_version = quote(item["version"], safe="")
+        if "purl" in item and item["purl"] != f"pkg:pypi/{name}@{encoded_version}":
             raise ValueError("runtime SBOM package URL does not match the dependency lock")
         if "bom-ref" in item:
             ref = item["bom-ref"]
@@ -533,7 +557,7 @@ def _canonical_notice_version(value):
 
 
 def copy_wheel_notices(notices_root, selected_versions, staged):
-    """Seal bounded notices for the exact selected wheel versions."""
+    """Seal notices and return the admitted records and exact staged file hashes."""
     if (not isinstance(selected_versions, Mapping)
             or any(not _canonical_notice_version(version) for version in selected_versions.values())):
         raise ValueError("invalid selected wheel notice version")
@@ -585,6 +609,7 @@ def copy_wheel_notices(notices_root, selected_versions, staged):
         if not notice_text_candidate(text):
             raise ValueError("wheel notice is blank or not an ordinary text document")
         snapshots.append((record, body))
+    approved = {}
     if snapshots:
         notices_destination = staged / "notices" / "wheels"
         notices_destination.mkdir(parents=True, exist_ok=True)
@@ -607,6 +632,10 @@ def copy_wheel_notices(notices_root, selected_versions, staged):
         with regular(manifest).open("rb") as stream:
             if stream.read(len(expected) + 1) != expected:
                 raise OSError("wheel notice inventory differs from approved records")
+        approved = {f"notices/wheels/{record['file']}": record["sha256"]
+                    for record in included}
+        approved["notices/wheels/SOURCES.json"] = hashlib.sha256(expected).hexdigest()
+    return included, approved
 
 
 def publish_bundle(stage, output):
@@ -618,8 +647,9 @@ def publish_bundle(stage, output):
     publication.publish_directory_no_replace(stage, output)
 
 
-def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=None, omit_manifest=False):
-    """Seal regular staged files and retain the original wheel/lock authority."""
+def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=None,
+                              omit_manifest=False, notice_inventory=None):
+    """Seal regular staged files and retain the original wheel/lock/notice authority."""
     files = {}
     for path in sorted(staged.rglob("*")):
         info = path.lstat()
@@ -644,6 +674,15 @@ def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=No
     expected_sbom = None if sbom_bytes is None else hashlib.sha256(sbom_bytes).hexdigest()
     if files.get("runtime-sbom.cdx.json") != expected_sbom:
         raise ValueError("staged runtime SBOM differs from admission")
+    if notice_inventory is not None:
+        # Match Windows-equivalent paths, but compare the original names.
+        # An alternate spelling must not introduce an unapproved notice.
+        actual_notices = {
+            name: digest for name, digest in files.items()
+            if any(key[:2] == ("notices", "wheels") for key in _archive_path_keys(name))
+        }
+        if actual_notices != notice_inventory:
+            raise ValueError("staged wheel notice inventory differs from admission")
     return files
 
 
@@ -680,7 +719,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         bom = load_runtime_sbom(sbom_bytes)
         validate_runtime_sbom(bom, pins)
         if spelling is not None:
-            sbom_bytes = spellcheck_sbom_bytes(bom, spelling)
+            sbom_bytes = spellcheck_sbom_bytes(bom, spelling, pins)
     selected = {}
     inventory = {}
     for path in sorted(wheelhouse.iterdir()):
@@ -846,8 +885,9 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(model_manifest, manifest_path)
             verify_model_bundle(destination, manifest_path)
             shutil.copyfile(HERE / "MODEL_LICENSE.txt", destination.parent / "MODEL_LICENSE.txt")
-        copy_wheel_notices(HERE / "wheel-notices",
-                           {name: str(version) for name, (_, version, _) in selected.items()}, staged)
+        _, notice_inventory = copy_wheel_notices(
+            HERE / "wheel-notices",
+            {name: str(version) for name, (_, version, _) in selected.items()}, staged)
         if ocr_dir is not None:
             # The runtime verifier validates every payload file and rejects
             # links and unlisted additions. Copy only its admitted inventory.
@@ -925,12 +965,15 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         # Explicit Hy-MT3 controller only; original model/runtime are acquired
         # into a new external directory after the user's separate consent.
         translator_setup = staged / "tools" / "hymt3-setup"
-        translator_setup.mkdir(parents=True)
+        (translator_setup / "context-v1").mkdir(parents=True)
         shutil.copyfile(regular(HERE / "setup_local_translation.py"),
                         translator_setup / "setup_local_translation.py")
         for name in ("source-lock.json", "resonance_hymt3_protocol.py",
                      "resonance_hymt3_bridge.py", "NOTICES.txt"):
             shutil.copyfile(regular(HERE / "hymt3-setup" / name), translator_setup / name)
+        for name in ("resonance_hymt3_protocol.py", "resonance_hymt3_bridge.py"):
+            shutil.copyfile(regular(HERE / "hymt3-setup" / "context-v1" / name),
+                            translator_setup / "context-v1" / name)
         for name in ("LOCAL_TRANSLATOR_SETUP_UK.txt", "LOCAL_TRANSLATOR_SETUP_EN.txt"):
             shutil.copyfile(regular(HERE.parent / "docs" / name), staged / name)
         # The CPU runtime is a separate fixed local package. Only its verifier,
@@ -978,7 +1021,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             # sealed payload. Use deterministic LF bytes on either build host.
             (staged / "application-source.json").write_bytes(
                 (json.dumps(source_evidence, indent=2, sort_keys=True) + "\n").encode("utf-8"))
-        files = admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes)
+        files = admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes,
+                                          notice_inventory=notice_inventory)
         manifest = {"schema": 1, "target": TARGET, "bundled_python": python_archive is not None,
                     "bundled_launcher": launcher_snapshot is not None,
                     "bundled_model": model_dir is not None,
@@ -992,7 +1036,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         manifest_path = staged / "bundle-manifest.json"
         manifest_path.write_bytes(manifest_bytes)
         manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
-        if admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes, omit_manifest=True) != files:
+        if admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes,
+                                     omit_manifest=True, notice_inventory=notice_inventory) != files:
             raise ValueError("staged bundle changed after manifest preparation")
         if sha256(regular(manifest_path)) != manifest_sha256:
             raise ValueError("staged manifest differs from prepared bytes")

@@ -288,7 +288,10 @@ def test_public_parser_rejects_unavailable_activation_and_remote_surfaces(
     args.extend([option, 'unreviewed'])
     with pytest.raises(SystemExit) as stopped:
         entry.main(args, maintenance=maintenance)
-    assert stopped.value.code == 2 and option in capsys.readouterr().err
+    assert stopped.value.code == 2
+    diagnostic = capsys.readouterr().err
+    assert 'Invalid maintenance arguments.' in diagnostic and option not in diagnostic
+    assert 'unreviewed' not in diagnostic
     assert not configured.cache.exists() and not configured.anchors
     assert configured.data.adapter.started == 0 and not configured.data.tx.journal.exists()
     _assert_original(configured.data)

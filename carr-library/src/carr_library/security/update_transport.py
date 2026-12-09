@@ -23,6 +23,46 @@ from .updates import LocalRepositoryClient, UpdateCancelled, _cancel, _release
 from .update_http_worker import _directories, _endpoint, _file_identity
 
 
+def _validate_transfer_receipt(reply, *, offset, maximum, total, observed):
+    """Bind the isolated worker receipt to the request and actual file size."""
+    if (type(reply) is not dict
+            or set(reply) != {'schema', 'status', 'bytes', 'start'}
+            or type(reply['schema']) is not int or reply['schema'] != 1
+            or any(type(reply[name]) is not int for name in ('status', 'bytes', 'start'))
+            or not 0 <= reply['start'] <= reply['bytes'] <= maximum
+            or reply['bytes'] != observed):
+        raise TrustError('The isolated HTTPS request returned an invalid receipt.')
+    status, start, size = reply['status'], reply['start'], reply['bytes']
+    if status == 404:
+        if start != offset or size != offset:
+            raise TrustError('The absent HTTPS object changed its private prefix.')
+        return status
+    if (status not in (200, 206)
+            or (status == 200 and start != 0)
+            or (status == 206 and (not total or not offset or start != offset))
+            or size <= start or (total and size != total)):
+        raise TrustError('The HTTPS receipt differs from the admitted transfer range.')
+    return status
+
+
+class _OperationGuard:
+    """One cooperative deadline from admission through the last reversible check."""
+
+    def __init__(self, timeout, cancelled):
+        if type(timeout) not in (int, float) or not 1 <= timeout <= 3600:
+            raise TrustError('Invalid signed-update transfer deadline.')
+        self.deadline = time.monotonic() + timeout
+        self.cancelled = cancelled
+
+    def __call__(self):
+        if time.monotonic() >= self.deadline:
+            raise TimeoutError('The signed update reached its operation deadline.')
+        stopped = self.cancelled()
+        if time.monotonic() >= self.deadline:
+            raise TimeoutError('The signed update reached its operation deadline.')
+        return stopped
+
+
 class HttpsRepositoryClient(LocalRepositoryClient):
     """One explicitly configured site; no contact occurs during construction."""
     def __init__(self, cache, policy, *, endpoint, timeout=1800, ca_pem=None):
@@ -41,6 +81,19 @@ class HttpsRepositoryClient(LocalRepositoryClient):
         self.partials = directory(self.downloads / 'partial', create=True)
         self._active_fetcher = None
         self.notice = None
+
+    def check(self, repository, target, *, cancelled=lambda: False):
+        guard = _OperationGuard(self.timeout, cancelled)
+        return super().check(repository, target, cancelled=guard)
+
+    def download(self, repository, target, *, reviewed_sha256, reviewed_release=None,
+                 cancelled=lambda: False, progress=None):
+        guard = _OperationGuard(self.timeout, cancelled)
+        # The common publisher deliberately disables cancellation after commit.
+        # Do not add a late deadline check that would report a saved package as failed.
+        return super().download(repository, target, reviewed_sha256=reviewed_sha256,
+                                reviewed_release=reviewed_release, cancelled=guard,
+                                progress=progress)
 
     def _updater(self, repository, cancelled):
         if repository != self.endpoint:
@@ -69,7 +122,8 @@ def _fetcher(client, cancelled):
 
     class FixedSiteFetcher(FetcherInterface):
         def __init__(self):
-            self.deadline = time.monotonic() + client.timeout
+            self.deadline = (cancelled.deadline if type(cancelled) is _OperationGuard
+                             else time.monotonic() + client.timeout)
             self.target = None
             self.progress = None
             self.prefix = None
@@ -183,18 +237,12 @@ def _fetcher(client, cancelled):
             if _file_identity(after) != identity:
                 raise TrustError('The private response file changed.')
             reply = json_value(result.stdout, maximum=16384)
-            if (result.returncode or result.stderr or type(reply) is not dict
-                    or set(reply) != {'schema', 'status', 'bytes', 'start'}
-                    or type(reply['schema']) is not int or reply['schema'] != 1
-                    or type(reply['status']) is not int
-                    or type(reply['bytes']) is not int or type(reply['start']) is not int
-                    or not 0 <= reply['start'] <= reply['bytes'] <= maximum
-                    or reply['bytes'] != after.st_size):
-                raise TrustError('The isolated HTTPS request failed or returned an invalid receipt.')
-            if reply['status'] == 404:
+            if result.returncode or result.stderr:
+                raise TrustError('The isolated HTTPS request failed.')
+            status = _validate_transfer_receipt(reply, offset=offset, maximum=maximum,
+                                                total=total, observed=after.st_size)
+            if status == 404:
                 raise DownloadHTTPError('Configured update object is absent.', 404)
-            if reply['status'] not in (200, 206) or total and after.st_size != total:
-                raise TrustError('The HTTPS target did not reach its reviewed byte length.')
             return response, identity
 
         @contextmanager

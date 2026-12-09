@@ -62,3 +62,49 @@ def test_strict_requires_complete_lifecycle(tmp_path, mode, expected):
     assert run.returncode == expected, (run.stdout + run.stderr).decode(errors='replace')
     if expected:
         assert b'FAIL:' in run.stdout
+
+
+
+@pytest.mark.parametrize('runner', ['direct', 'embedded'])
+@pytest.mark.parametrize('mode,expected,reason', [
+    ('normal', 0, ''),
+    ('subtests', 0, ''),
+    ('interrupt', 2, 'interrupted pytest session'),
+    ('masked_interrupt', 1, 'interrupted pytest session'),
+    ('zero_exit', 1, 'interrupted pytest session'),
+    ('internal', 3, 'internal pytest error'),
+    ('masked_internal', 1, 'internal pytest error'),
+])
+def test_required_session_settlement(tmp_path, runner, mode, expected, reason):
+    # All selected test phases succeed before the session-level failure.
+    source = tmp_path / 'test_synthetic.py'
+    source.write_text('def test_one(): pass\n' if mode != 'subtests' else
+                      'def test_one(subtests):\n    with subtests.test(i=1): assert True\n',
+                      encoding='utf-8')
+    hooks = ''
+    if mode not in ('normal', 'subtests'):
+        event = ('raise RuntimeError("synthetic internal failure")' if 'internal' in mode else
+                 'pytest.exit("synthetic early exit", returncode=0)' if mode == 'zero_exit' else
+                 'raise KeyboardInterrupt("synthetic interruption")')
+        hooks = ('import pytest\n@pytest.hookimpl(wrapper=True)\n'
+                 'def pytest_runtestloop(session):\n    yield\n    ' + event + '\n')
+        if mode.startswith('masked_'):
+            hooks += 'def pytest_sessionfinish(session, exitstatus):\n    session.exitstatus = 0\n'
+    (tmp_path / 'conftest.py').write_text(hooks, encoding='utf-8')
+    receipt = tmp_path / 'receipt.xml'
+    if runner == 'direct':
+        cmd = [sys.executable, str(SCRIPT.with_name('res15_check_junit.py')), '--pytest']
+    else:
+        child = runpy.run_path(str(SCRIPT))['PYTEST_CHILD']
+        cmd = [sys.executable, '-c', 'REQUIRE_ALL_COLLECTED = True\n' + child,
+               'offline', 'source', str(SCRIPT.parents[1])]
+    env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD='1')
+    for key in ('PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'PYTHONPATH'):
+        env.pop(key, None)
+    run = subprocess.run([*cmd, '-o', 'addopts=', '-o', 'xfail_strict=true', '-q',
+                          '--junitxml', str(receipt), str(source)],
+                         cwd=tmp_path, env=env, capture_output=True, timeout=30)
+    output = (run.stdout + run.stderr).decode(errors='replace')
+    assert run.returncode == expected, output
+    if reason:
+        assert reason in output, output
