@@ -1,6 +1,8 @@
 # План завершення «Резонансу»
 
-Зріз GitHub від 4 грудня 2026 року, код [36077ec](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/36077ec9e93d0ddca1fcae751dc0a3dff493effc). Робоча гілка `resonance/cloud-handoff`. Авторитетний перелік умов і фактичних прогонів лишається у [матриці RES-15](acceptance/RES15_PLATFORM_MATRIX.md). [ТЗ](UNIVERSAL_SCOPE_V3_FINALIZATION.md) задає повний обсяг, а [реєстр виконання](WORK_STATUS_UK.md) зберігає історію робіт. Нижче наведено наступні дії та умови закриття, зібрані за вісім планів.
+**Поточний стан завершення ведеться в гілці `resonance/release-control-v1`: [протокол](https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/PLAN.md), [стани напрямів](https://github.com/Oleksii-debug/AudioTacticalFPS/tree/resonance/release-control-v1/carr-library/docs/release-control/state), [спільний кандидат і приймання планів](https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/RELEASE.json).** Перед роботою звірте відповідний напрям і його незавершені розділи там. Точний прийнятий кандидат задає `candidate_sha`; новіший HEAD не переносить приймання автоматично.
+
+Нижче збережено історичний зріз GitHub від 4 грудня 2026 року, код [36077ec](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/36077ec9e93d0ddca1fcae751dc0a3dff493effc), із подальшими записами про окремі компоненти. Робоча гілка `resonance/cloud-handoff`. [ТЗ](UNIVERSAL_SCOPE_V3_FINALIZATION.md) задає повний обсяг, [матриця RES-15](acceptance/RES15_PLATFORM_MATRIX.md) і [реєстр виконання](WORK_STATUS_UK.md) зберігають історію умов та фактичних прогонів. Цей опис восьми початкових планів не замінює поточні записи приймання і не змінює їхніх критеріїв.
 
 ## Межі приймання
 
@@ -10,7 +12,7 @@
 
 ## Вісім планів і 18 напрямів
 
-У стовпці «Підтверджений обсяг» статус `DONE` відноситься до названої дії. На зрізі **0 із 18 напрямів мають статус кінцевого приймання DONE**. Усі дії в останньому стовпці відкриті.
+У стовпці «Підтверджений обсяг» статус `DONE` відноситься до названої дії. На історичному зрізі від 4 грудня **0 із 18 напрямів мали статус кінцевого приймання DONE**, а дії останнього стовпця були відкритими. Поточні статуси дивіться у записах `release-control-v1` вище; вже прийняті розділи не слід відкривати повторно через цю історичну таблицю.
 
 | План | № ТЗ і напрям | Підтверджений обсяг | Що закриває напрям |
 |---|---|---|---|
