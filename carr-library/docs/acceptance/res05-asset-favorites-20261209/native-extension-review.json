@@ -1,0 +1,85 @@
+{
+  "scope": "Bounded actual EN/UK keyboard/NVDA extension for V3-12 saved music and effects",
+  "status": "SOURCE_CONTRACTS_PASS; NATIVE_NOT_RUN; INDEPENDENT_REVIEW_PENDING",
+  "native_base_commit": "442df18a109e306689f2cdb92ffd9df1be3f353f",
+  "feature_commit": "6fe1676bc695beebd7ccc81cd200b5cc6a2ac369",
+  "combined_local_parent": "515f91f222866810b4b41a51e2ad6a637164509f",
+  "source_sha256": {
+    "carr-library/tests/ui/native_nvda_research_smoke.py": "e9310b34c8b5016c58eb06dd6bfcded07b066568ae365fd040abcb16db16a5f1",
+    "carr-library/tests/ui/test_nvda_owned_research.py": "e09b9907cc8d990a079c2eccb5d88ff10ce160507f88c497ad98603bb47dd667",
+    ".github/workflows/res06-nvda-director-source.yml": "4dbcefb3bca50998b0e3526676de5e4093cd772b8d5d12778a6967940e01213e"
+  },
+  "source_contracts": {
+    "command": "python -B -m pytest -q --tb=short tests/ui/test_nvda_owned_research.py tests/ui/test_nvda_director_modal_cleanup.py --junitxml=res05-favorites-native-contracts.xml",
+    "tests": 112,
+    "subtests": 71,
+    "failures": 0,
+    "skipped": 0,
+    "seconds": 2.45,
+    "artifact": "native-extension-contracts.xml",
+    "sha256": "d70df6b1b3579c49161eea7f3cb0188b267b5cde6b26fac41a21f761b5c82b33",
+    "junit_reported_test_units": 183,
+    "xml_testcase_elements": 112
+  },
+  "source_static_checks": {
+    "workflow_yaml": "PASS",
+    "embedded_python_blocks": "AST_PASS",
+    "preserved_existing_failure_cleanup_control_ASTs": [
+      "director_voice_discovery_snapshot",
+      "director_modal_to_close",
+      "director_unwind_step",
+      "fail",
+      "step",
+      "close_choice",
+      "retire_director_nvda"
+    ],
+    "direct_widget_mutation_or_product_favorite_handler_calls_in_native_journey": "ABSENT; fixture preparation is separate and creates no favorites",
+    "new_required_speech": [
+      "favorite save action",
+      "favorite rights field",
+      "favorite source field",
+      "favorite use action",
+      "favorite rights review",
+      "favorite explicit use",
+      "favorite remove action",
+      "favorite remove choice"
+    ]
+  },
+  "native_route": [
+    "Preserve the complete existing assistant planning, independent Studio edit and save/discard/cancel route.",
+    "Create one owned synthetic PCM fixture, matching recipe and retained managed clip, without creating any favorites.",
+    "Enter Studio using Ctrl+Alt+A; choose the prepared managed project through Saved library projects.",
+    "Open Production and the actual clip editor; choose the retained clip and Save as favorite.",
+    "Type name, rights, source and optional matching recipe through actual native fields; observe NVDA rights/source field speech.",
+    "Save project by Ctrl+S; use the actual saved-audio chooser and read-only rights/source/recipe view, with fresh NVDA read-all evidence bound to its HWND/name/READONLY state.",
+    "Explicitly choose Use this saved audio, save the second clip at 0.5 seconds and retain full original controls/notices.",
+    "Remove favorite through the actual native chooser, save, reopen through Saved library projects and verify Remove favorite is disabled while both clips and PCM remain.",
+    "Retain exact baseline/saved/reused/removed project artifacts, original/retained PCM and raw recipe, and verify them independently in the workflow."
+  ],
+  "bounds": {
+    "voice_discovery_seconds": 30,
+    "journey_seconds": 300,
+    "existing_key_walk_bound": 64,
+    "fixture_choice_rows_maximum": 8,
+    "source_recipe": "small owned synthetic data only"
+  },
+  "native_required_artifacts": [
+    "favorite-original.wav",
+    "favorite-retained.wav",
+    "favorite-recipe.json",
+    "favorite-baseline.json",
+    "favorite-saved.json",
+    "favorite-reused.json",
+    "favorite-removed.json"
+  ],
+  "verification_limits": {
+    "actual_windows_native": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_hearing": "NOT_RUN",
+    "model_generation": "NOT_RUN",
+    "application_build_install": "NOT_RUN"
+  },
+  "prior_failures_preserved": "The original #3742 UK timeout stays FAIL. This extension retains the merged #3753 failure-only bounded diagnostic, does not increase its wait or convert failed/absent native evidence to success.",
+  "interpretation": "112 source tests validate the extension and its verifier; they do not prove the eight actual NVDA observations or native favorite journey. Existing director success without these additional artifacts cannot qualify favorites."
+}

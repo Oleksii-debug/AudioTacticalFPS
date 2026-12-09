@@ -404,7 +404,7 @@ class ClipEditor:
 
     def apply(self, request, *, cancelled=lambda: False):
         """Return a new script; the existing draft owner performs the final edit."""
-        if type(request) is not dict or set(request) - {'action', 'scene_id', 'clip_id', 'source', 'values', 'minimum_duration', 'clipboard', 'position', 'split_at', 'other_id', 'crossfade_seconds'}:
+        if type(request) is not dict or set(request) - {'action', 'scene_id', 'clip_id', 'source', 'source_sha256', 'values', 'minimum_duration', 'clipboard', 'position', 'split_at', 'other_id', 'crossfade_seconds'}:
             raise ValueError('Invalid clip editing request.')
         action = request.get('action')
         values = request.get('values', {})
@@ -423,7 +423,12 @@ class ClipEditor:
                     raise ValueError('A chapter supports at most thirty-two clips.')
                 # Validate controls and source interval before retaining any bytes.
                 candidate = Clip(uuid4().hex, 'pending.wav', **values)
+                expected = request.get('source_sha256')
+                if expected is not None and (type(expected) is not str or len(expected) != 64
+                        or any(char not in '0123456789abcdef' for char in expected)):
+                    raise ValueError('A saved audio favorite needs its exact PCM checksum.')
                 name, _ = self._retain(request['source'], cancelled=cancelled,
+                    expected_sha256=expected,
                     validate_pcm=lambda info: clip_window(candidate, info, self.plan.sample_rate))
                 candidate = replace(candidate, asset=name)
                 updated = self._replace([self._append(index, clip_directive(candidate))])

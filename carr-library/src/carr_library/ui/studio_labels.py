@@ -209,6 +209,7 @@ _UK = {
     "The clip editor no longer belongs to the current open Studio draft.": "Редактор кліпів більше не належить поточній відкритій чернетці студії.",
     "Playing the selected saved clip. Stop playback is available in Production.": "Відтворюється вибраний збережений кліп. Зупинка відтворення доступна на сторінці виробництва.",
     "Clip copied. Choose a chapter and Start, then Paste clip.": "Кліп скопійовано. Виберіть главу й початкову позицію, потім вставте кліп.",
+    "Audio favorites updated in this draft. Save the project to update the library; original audio is retained.": "Обране аудіо оновлено в цій чернетці. Збережіть проєкт, щоб оновити бібліотеку; оригінальне аудіо збережено.",
     "Clip edit applied to the draft. Undo keeps the previous script; save and render to update the master.": "Зміни кліпу застосовано до чернетки. Скасування відновлює попередній сценарій; збережіть і відрендерте проєкт, щоб оновити майстер.",
     "Export separate reading copy": "Експортувати окрему копію для читання",
     "Text (*.txt)|*.txt|All files (*.*)|*.*": "Текст (*.txt)|*.txt|Усі файли (*.*)|*.*",

@@ -1,0 +1,129 @@
+{
+  "schema": "resonance.independent-source-review/1",
+  "scope": "Plan3 original V3-12 saved music/SFX favorites and reusable retained selections",
+  "decision": "ACCEPT_SCOPED_SOURCE_CHANGE",
+  "reviewed_commit": "6fe1676bc695beebd7ccc81cd200b5cc6a2ac369",
+  "reviewed_tree": "7bc957274bc8e316a69ac12f6718b8a3c4a9efdf",
+  "base_commit": "7b9deaf8ef6aa55620c38aaebe0583733162cf0a",
+  "source_tree": "15dc2ee6df70cdaab7f3164d435c6606378643bc",
+  "test_tree": "bef47acfd06789ff649dba895433310affeafccf",
+  "reviewer_role": "Independent reviewer separate from author; read-only source and receipt review",
+  "reviewed_postimages": {
+    ".github/workflows/res05-receiver-music-source.yml": {
+      "sha256": "b33082af46a4a309f522f9473328ca9eade8f833b43e49de331507fd276510dc",
+      "git_blob": "414e685689ebd0ec99bf2e3c1fd80a31b04d0c8f"
+    },
+    "carr-library/docs/AUDIO_STUDIO_V3.md": {
+      "sha256": "554d9fe1cd6dd251f54a95a6fdde3bc26a67df08ff271b8a86bd31423c787486",
+      "git_blob": "b0185dcaeb8503500bdedb78fa8bee2c2aa2a623"
+    },
+    "carr-library/src/carr_library/audio/backup.py": {
+      "sha256": "2de134c45be10aed31b70322686af55610da20d0baf39dd66cc5a2be4b48a913",
+      "git_blob": "cca27ccddf486ac6a89edec768f81737f9e0c1ab"
+    },
+    "carr-library/src/carr_library/audio/clips.py": {
+      "sha256": "88b0cbcdc680028be31c7a3166bedf2f1bfed2470b35cf262e3c7e2788108675",
+      "git_blob": "b9ea5aabc12558a813863638acc928dafef96235"
+    },
+    "carr-library/src/carr_library/audio/managed.py": {
+      "sha256": "2a7c77cf64396f0eafe33a9f8927ef69ed8767d53bd41cd5460f9e103b969a88",
+      "git_blob": "17e5bf8e2f14d890def5a45acff24ec2a20e5e98"
+    },
+    "carr-library/src/carr_library/audio/studio_document.py": {
+      "sha256": "c13e669b4a15d24529abc07db6870f889a3cd5d941d14d0c4149c48c43ced982",
+      "git_blob": "dba6a7de50a7a42c1e4880f84017071136c4e1a4"
+    },
+    "carr-library/src/carr_library/ui/audio_clips.py": {
+      "sha256": "78fc8d18b32c13f48c72e6d6b9e04e8132805a578486548ac094fe4bbdcf959f",
+      "git_blob": "3975ede4f33fb315ccb16a521a365c9a4eaa33c6"
+    },
+    "carr-library/src/carr_library/ui/audio_studio.py": {
+      "sha256": "260fb2ee15d97e0ee0e227ea47a278a3bf88882a6863f28ac061f84f1e324c86",
+      "git_blob": "e62071383a047a4a18b577796cc60d0494f87a0e"
+    },
+    "carr-library/src/carr_library/ui/clip_labels.py": {
+      "sha256": "d7ab8391f3a55d9eec2bce9d87dfd4bc03708c10bea2145d6a3020a01cf238cd",
+      "git_blob": "defb380e5a4501e8ec5220bf4624977b14823ad2"
+    },
+    "carr-library/src/carr_library/ui/studio_labels.py": {
+      "sha256": "3ba18846ce32684db55b35acae5c8e6d484f32a2afff8ea6ea23a39e1fc5712e",
+      "git_blob": "a710f70d87e449ae0bb5e5d5a474a28dce745db1"
+    },
+    "carr-library/tests/audio/test_res03_clip_scope.py": {
+      "sha256": "abbfef05db3b6e50f72642f3dfa2c2c92d4467e0e065d5dafb636f39addf7962",
+      "git_blob": "b71c576b3e0e5eebabc8a691fc895bff11081fc6"
+    },
+    "carr-library/tests/ui/test_res13_marker_publication.py": {
+      "sha256": "22820232c45b464e8e8358af75a1893108659e9b6cf78c0fcc1cdaa461c8a117",
+      "git_blob": "a39953073c8e5f0742d050464abcd35d9ccdf7b4"
+    },
+    "carr-library/src/carr_library/audio/asset_favorites.py": {
+      "sha256": "3aa9847e82b7371b58d3cae6a418875224c307e71b8899a024f02cfddd7136b6",
+      "git_blob": "9fc7116064b22215dfa3ad6d6150e3e39d9b256e"
+    },
+    "carr-library/tests/audio/test_res05_asset_favorites.py": {
+      "sha256": "205878a1ad470f646625c8e5d5fb1273454651d2fbd02bd50f3ec11baa3ccfcc",
+      "git_blob": "f8b2382b996db071fc78cc0337a44b079ac2e51a"
+    },
+    "carr-library/tests/ui/test_res05_favorite_picker.py": {
+      "sha256": "542263272fdbb79323df5c37a1b30206f9a06513b8ed87f49cf81155bb71eb4e",
+      "git_blob": "e7f744d83b31e19a4b34dda82f2ed41740e17c17"
+    }
+  },
+  "blocking_findings": [],
+  "checks": [
+    {
+      "scope": "Versioned compatibility",
+      "result": "PASS",
+      "basis": "Versions 1-3 preserve their exact previous field sets and unknown-field refusal; version4 is additive. Empty favorite collections serialize using the previous version2/3 forms."
+    },
+    {
+      "scope": "File-bound metadata",
+      "result": "PASS",
+      "basis": "Required rights/source notices and optional verbatim checksum-matching recipe remain inert metadata bound to the retained WAV hash. The ordinary picker displays notices/recipe and requests explicit Use/Cancel; it grants no new rights."
+    },
+    {
+      "scope": "Owned independent reuse",
+      "result": "PASS",
+      "basis": "Resolution binds managed project ID, exact saved-document SHA and canonical favorite membership, then rechecks metadata after PCM copy. Expected file hash and existing durable independent-copy validation apply; relocated paths derive from the current library root."
+    },
+    {
+      "scope": "Backup and lifecycle",
+      "result": "PASS",
+      "basis": "Favorite-only assets join the existing required-input inventory after clip deletion. Removing a favorite removes metadata only. Real complete restore/reuse and subsequent backup preserve retained PCM, notices, recipe and controls."
+    },
+    {
+      "scope": "Stale modal and worker",
+      "result": "PASS",
+      "basis": "Favorites enter the clip fingerprint. Controller/draft/closed/cancelled ownership is rechecked around native requests and worker acceptance; nested modal cancellation is checked before edit return. Existing atomic managed saves preserve the previous committed document on failure."
+    },
+    {
+      "scope": "Evidence integrity",
+      "result": "PASS",
+      "basis": "15 postimages and two primary receipt hashes match. Raw XML contains501 actual cases and501 units, with zero failure/error/skip; strict runner records10/10 modules. Those two runs overlap and are not added."
+    }
+  ],
+  "validation": {
+    "complete_modules": 10,
+    "collected_test_cases": 501,
+    "junit_reported_units": 501,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "overlapping_runs_not_added": true,
+    "new_product_test_runs_by_reviewer": 0
+  },
+  "author_report": {
+    "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/source-review.json",
+    "sha256": "f16e408f8bed40e8cf7eed1d88a98f0682d2e0b0163b9d68b5e7cb77b7b9c8d2"
+  },
+  "limitations": [
+    "Source tests use synthetic retained PCM and controlled dialogs; no model or human-listening quality claim.",
+    "Actual native Windows/NVDA extension is separate and not reviewed/executed in this receipt.",
+    "Source notices are user-provided; rights ownership is not independently verified.",
+    "Whole Plan3, D05-B/C and D06-C remain separate acceptance conditions.",
+    "No application build/install or model/network calls."
+  ],
+  "source_or_author_files_modified_by_reviewer": false,
+  "remote_writes_by_reviewer": false
+}

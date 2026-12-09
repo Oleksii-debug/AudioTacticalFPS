@@ -1,0 +1,92 @@
+{
+  "schema": "resonance.independent-native-qualification-review/1",
+  "decision": "ACCEPT_NATIVE_QUALIFICATION_CHANGE",
+  "reviewed_commit": "82ba65964cc00ec5f570222ffb52437e6af24d87",
+  "reviewed_tree": "9a24b81bf4deefa26ab8aad9cbf0d5b35b0f1446",
+  "reviewed_parent": "515f91f222866810b4b41a51e2ad6a637164509f",
+  "native_base_commit": "442df18a109e306689f2cdb92ffd9df1be3f353f",
+  "scope": "Only the Plan3 favorites native/CI extension; no claim that the actual native journey has executed",
+  "reviewed_postimages": {
+    "carr-library/tests/ui/native_nvda_research_smoke.py": {
+      "sha256": "e9310b34c8b5016c58eb06dd6bfcded07b066568ae365fd040abcb16db16a5f1",
+      "git_blob": "0288929a3ca66f6977c9d6d7afdf07cc8bc99dad"
+    },
+    "carr-library/tests/ui/test_nvda_owned_research.py": {
+      "sha256": "e09b9907cc8d990a079c2eccb5d88ff10ce160507f88c497ad98603bb47dd667",
+      "git_blob": "3b83015da4f3fc76c68bf5de032841291b542505"
+    },
+    ".github/workflows/res06-nvda-director-source.yml": {
+      "sha256": "4dbcefb3bca50998b0e3526676de5e4093cd772b8d5d12778a6967940e01213e",
+      "git_blob": "1b2315f576562bdca1a279a12443adec5ce4992b"
+    }
+  },
+  "blocking_findings": [],
+  "resolved_findings": [
+    {
+      "kind": "Receipt wording",
+      "result": "Final receipt explicitly records112 XML testcase elements and183 JUnit units including71 subtests; raw XML and reviewed code unchanged."
+    }
+  ],
+  "checks": [
+    {
+      "scope": "Native route",
+      "result": "PASS",
+      "basis": "Only the owned PCM/clip fixture is prepared programmatically, with no favorite. Save/Use/Remove/Reopen use ordinary menus, native control focus, OS keys and Ctrl+S; controller open calls after saves only inspect resulting documents."
+    },
+    {
+      "scope": "Foreground and fresh speech",
+      "result": "PASS",
+      "basis": "The existing press helper rejects input unless the focused control owns the foreground top-level window. Bounded Tab navigation refreshes focus marks. Eight additional required synth assertions are bound to the exact probe/source; the read-only notice additionally binds HWND, accessible name and READONLY state."
+    },
+    {
+      "scope": "Independent artifacts",
+      "result": "PASS",
+      "basis": "The verifier requires seven hashed artifacts and checks unchanged PCM, exact notice/recipe binding, version2/4 transitions, unchanged authored source, preserved original clip, second clip controls/start and favorite-only removal. Report PASS flags alone cannot replace absent/changed artifacts."
+    },
+    {
+      "scope": "Failure and cleanup",
+      "result": "PASS",
+      "basis": "Seven existing failure/control/cleanup ASTs are unchanged. The30-second discovery and300-second journey limits remain. Nested dialogs join the same bounded innermost-modal unwind. Existing native timeout failures are not reclassified."
+    },
+    {
+      "scope": "Workflow identity",
+      "result": "PASS",
+      "basis": "Workflow keeps explicit exact-head checkout, absent/uninstalled application checks, current product/probe/helper byte bindings, actual eSpeak transcript sequences and owned loopback/shutdown checks. It independently calls the artifact verifier and requires all old plus eight favorite speech assertions."
+    },
+    {
+      "scope": "Source receipts",
+      "result": "PASS",
+      "basis": "All three final source/workflow postimages and original XML hash verified. XML contains112 testcase elements;183 JUnit units include71 successful unittest subtests. Zero failed/error/skipped outcomes; original source tests were not repeated."
+    }
+  ],
+  "preserved_ASTs": [
+    "director_voice_discovery_snapshot",
+    "director_modal_to_close",
+    "director_unwind_step",
+    "fail",
+    "step",
+    "close_choice",
+    "retire_director_nvda"
+  ],
+  "validation": {
+    "collected_source_tests": 112,
+    "successful_unittest_subtests": 71,
+    "junit_reported_units": 183,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "reviewer_test_runs": 0,
+    "actual_native_windows_NVDA": "NOT_RUN"
+  },
+  "author_report": {
+    "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/native-extension-review.json",
+    "sha256": "826e321d1d95978165d6b00da652d6dca47242f3b5c2d98c1e6d1d28614e5b0a"
+  },
+  "limits": [
+    "Actual EN/UK native Windows/NVDA execution must still supply every required current-source receipt.",
+    "This native route reuses within one managed project; independent cross-project copying is covered by the separate501-case source qualification.",
+    "Human listening, physical keyboard/Braille, actual neural generation, final application installation and whole Plan3 acceptance remain separate."
+  ],
+  "author_files_edited": false,
+  "remote_writes": false
+}
