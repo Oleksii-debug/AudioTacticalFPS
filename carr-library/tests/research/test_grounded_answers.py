@@ -296,7 +296,8 @@ def test_invalid_or_unselected_support_fails_closed_without_retry(library, chang
     '[' * 1200 + ']' * 1200,
     'x' * 65537,
     'ї' * 32769,
-])
+], ids=('duplicate-key', 'nonfinite', 'overflow-number', 'markdown-wrapper',
+        'invalid-unicode', 'excessive-nesting', 'oversized-ascii', 'oversized-utf8'))
 def test_malformed_bounded_json_is_not_retried(library, content):
     value = library
     value.response['content'] = content

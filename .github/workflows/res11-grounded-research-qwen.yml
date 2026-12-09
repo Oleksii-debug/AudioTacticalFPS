@@ -248,7 +248,73 @@ jobs:
           $programs | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-programs.json')
           $hashes = @($programs | ForEach-Object { @{path=$_;sha256=(Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant();bytes=(Get-Item -LiteralPath $_).Length} })
           $hashes | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $e 'firewall-program-hashes.json')
-          $denied = @('0.0.0.0-127.0.0.0', '127.0.0.2-255.255.255.255', '::/0')
+          # MS-FASP requires an IPv6 prefix length of 1..128 and discourages an
+          # unspecified address. A nonzero address with /1 still denotes the
+          # entire lower half; ActiveStore coverage is independently normalized.
+          # https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fasp/ccb501eb-6620-4b49-befd-2b59828a28c8
+          # https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule
+          $denied = @('0.0.0.0-127.0.0.0', '127.0.0.2-255.255.255.255', '1000::/1', '8000::/1')
+          $denied | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-requested-addresses.json')
+          $addressAudit = @'
+          import ipaddress
+          import json
+          from pathlib import Path
+          import re
+          import sys
+
+          def coverage(values):
+              if type(values) is not list or not 1 <= len(values) <= 256:
+                  raise ValueError('Invalid native address inventory.')
+              grouped = {4: [], 6: []}
+              for value in values:
+                  if (type(value) is not str or len(value) > 160
+                          or not re.fullmatch(r'[0-9A-Fa-f:./-]+', value)):
+                      raise ValueError('Only explicit numeric IP addresses are accepted.')
+                  if '-' in value:
+                      first, last = map(ipaddress.ip_address, value.split('-'))
+                      if first.version != last.version or int(first) > int(last):
+                          raise ValueError('Invalid native address range.')
+                  else:
+                      network = ipaddress.ip_network(value, strict=False)
+                      first, last = network.network_address, network.broadcast_address
+                  grouped[first.version].append((int(first), int(last)))
+              for version, intervals in grouped.items():
+                  merged = []
+                  for first, last in sorted(intervals):
+                      if merged and first <= merged[-1][1] + 1:
+                          merged[-1] = (merged[-1][0], max(last, merged[-1][1]))
+                      else:
+                          merged.append((first, last))
+                  grouped[version] = merged
+              return grouped
+
+          def verify(receipt):
+              loopback = int(ipaddress.IPv4Address('127.0.0.1'))
+              expected = {4: [(0, loopback - 1), (loopback + 1, 2**32 - 1)],
+                          6: [(0, 2**128 - 1)]}
+              if coverage(receipt['requested_remote_address']) != expected:
+                  raise ValueError('Requested isolation does not cover the exact address space.')
+              if type(receipt['rules']) is not list or len(receipt['rules']) != 3:
+                  raise ValueError('The three protected native rules are required.')
+              for rule in receipt['rules']:
+                  if coverage(rule['remote_address']) != expected:
+                      raise ValueError('ActiveStore isolation has a gap or blocks the permitted loopback.')
+              receipt['address_coverage'] = {
+                  'status': 'PASS', 'allowed_ipv4': ['127.0.0.1'],
+                  'blocked_ipv4_addresses': 2**32 - 1, 'blocked_ipv6': '::/0',
+                  'comparison': 'Exact union of numeric address intervals for requested and ActiveStore filters',
+              }
+              receipt['status'] = 'PASS'
+              return receipt
+
+          if __name__ == '__main__':
+              target = Path(sys.argv[1])
+              result = verify(json.loads(target.read_text(encoding='utf-8-sig')))
+              target.write_text(json.dumps(result, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+              print(json.dumps({'status': 'PASS', 'phase': result['phase'],
+                                'address_coverage': result['address_coverage']}))
+          '@
+          $addressAudit | Set-Content -LiteralPath (Join-Path $e 'verify-firewall-addresses.py')
           $audit = @'
           param([ValidateSet('before','after')][string]$Phase)
           $ErrorActionPreference = 'Stop'
@@ -256,7 +322,7 @@ jobs:
           $names = @(Get-Content -LiteralPath (Join-Path $e 'firewall-owned.json') -Raw | ConvertFrom-Json)
           $programs = @(Get-Content -LiteralPath (Join-Path $e 'firewall-programs.json') -Raw | ConvertFrom-Json)
           $hashes = @(Get-Content -LiteralPath (Join-Path $e 'firewall-program-hashes.json') -Raw | ConvertFrom-Json)
-          $denied = @('0.0.0.0-127.0.0.0', '127.0.0.2-255.255.255.255', '::/0')
+          $denied = @(Get-Content -LiteralPath (Join-Path $e 'firewall-requested-addresses.json') -Raw | ConvertFrom-Json)
           if ($names.Count -ne 3 -or $programs.Count -ne 3 -or $hashes.Count -ne 3 -or @($names | Where-Object { $_ -cnotmatch '^RES11-grounded-qwen-[0-9a-f]{32}-[012]$' }).Count -ne 0) { throw 'Invalid owned firewall inventory' }
           $activeProfiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore)
           if ($activeProfiles.Count -ne 3 -or @($activeProfiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Native firewall is not active' }
@@ -271,13 +337,16 @@ jobs:
             $port = @($rule | Get-NetFirewallPortFilter)
             $service = @($rule | Get-NetFirewallServiceFilter)
             if ($app.Count -ne 1 -or $address.Count -ne 1 -or $port.Count -ne 1 -or $service.Count -ne 1 -or $app[0].Program -ine $programs[$i]) { throw 'Native executable filter changed' }
-            if (@(Compare-Object @($denied | Sort-Object) @($address[0].RemoteAddress | Sort-Object)).Count -ne 0 -or @($address[0].LocalAddress).Count -ne 1 -or @($address[0].LocalAddress)[0] -ne 'Any') { throw 'Native address ranges are unsupported or changed' }
+            if (@($address[0].LocalAddress).Count -ne 1 -or @($address[0].LocalAddress)[0] -ne 'Any') { throw 'Native local-address restriction changed' }
             if ("$($port[0].Protocol)" -notin @('Any','256') -or "$($port[0].LocalPort)" -ne 'Any' -or "$($port[0].RemotePort)" -ne 'Any' -or $service[0].Service -ne 'Any') { throw 'Native block has an unexpected port or service restriction' }
             $record = $hashes[$i]
             if ($record.path -cne $programs[$i] -or (Get-Item -LiteralPath $record.path).Length -ne $record.bytes -or (Get-FileHash -LiteralPath $record.path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $record.sha256) { throw 'Protected executable bytes changed' }
             $facts += @{name=$rule.Name;program=$app[0].Program;sha256=$record.sha256;bytes=$record.bytes;remote_address=@($address[0].RemoteAddress);local_address=@($address[0].LocalAddress);protocol="$($port[0].Protocol)";local_port="$($port[0].LocalPort)";remote_port="$($port[0].RemotePort)";service=$service[0].Service}
           }
-          @{status='PASS';phase=$Phase;rules=$facts;scope='Three exact native executable paths; outbound IPv4 only 127.0.0.1, all IPv6 blocked';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 6 | Tee-Object -FilePath (Join-Path $e ('firewall-' + $Phase + '.json'))
+          $receipt = Join-Path $e ('firewall-' + $Phase + '.json')
+          @{status='PENDING_ADDRESS_AUDIT';phase=$Phase;rules=$facts;requested_remote_address=$denied;scope='Three exact native executable paths; outbound IPv4 only 127.0.0.1, all IPv6 blocked';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $receipt
+          & $env:CARR_SOURCE_PYTHON -I -B -X utf8 (Join-Path $e 'verify-firewall-addresses.py') $receipt
+          if ($LASTEXITCODE -ne 0) { throw 'Native address coverage audit failed' }
           '@
           $audit | Set-Content -LiteralPath (Join-Path $e 'verify-firewall.ps1')
           Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True
