@@ -1,5 +1,8 @@
 """Inert source-group regression orchestration tests; never model quality evidence."""
 from copy import deepcopy
+import ast
+import re
+import sys
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -15,6 +18,45 @@ from dataclasses import asdict
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = 'a' * 40
 DIGEST = 'b' * 64
+
+HISTORICAL_SERVICE = ROOT / 'tests/research/fixtures/historical_wire4_local_answers_c3f5.py.txt'
+HISTORICAL_SERVICE_SHA256 = '78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b'
+
+
+@pytest.fixture(autouse=True)
+def original_wire4_contract(monkeypatch):
+    """Preserve the historical campaign through pinned pure AST builders only."""
+    import carr_library.research as research_package
+    from scripts import qualify_local_research_answers as qualifier
+
+    raw = HISTORICAL_SERVICE.read_bytes()
+    assert sha256(raw).hexdigest() == HISTORICAL_SERVICE_SHA256
+    constants = {'SCHEMA', 'MAX_SOURCES', 'MAX_CLAIMS', 'MAX_ASSESSMENT_PART',
+                 'MAX_SOURCE_SPAN_CHARS', 'MAX_SOURCE_SPANS', 'MAX_PART_SPANS',
+                 'SYSTEM', 'SUMMARY_SYSTEM'}
+    functions = {'_abstention', 'research_prompt', 'research_schema',
+                 'research_spans', 'research_request'}
+    nodes, observed = [], set()
+    for node in ast.parse(raw.decode('utf-8')).body:
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id in constants):
+            nodes.append(node)
+            observed.add(node.targets[0].id)
+        elif isinstance(node, ast.FunctionDef) and node.name in functions:
+            nodes.append(node)
+            observed.add(node.name)
+    assert observed == constants | functions
+    namespace = dict(json=json, re=re, canonical=local_answers.canonical,
+        ResearchInput=local_answers.ResearchInput, ResearchSource=local_answers.ResearchSource,
+        ResearchSpan=local_answers.ResearchSpan, LocalResearchRequest=local_answers.LocalResearchRequest)
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(HISTORICAL_SERVICE), 'exec'), namespace)
+    historical = SimpleNamespace(**namespace)
+    assert historical.SCHEMA == 'carr-research-draft/4' and historical.MAX_CLAIMS == 33
+    monkeypatch.setattr(sys.modules[__name__], 'local_answers', historical)
+    monkeypatch.setattr(research_package, 'local_answers', historical)
+    monkeypatch.setattr(qualifier, 'local_answers', historical)
+
 
 def put(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)

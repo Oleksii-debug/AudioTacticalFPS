@@ -15,13 +15,15 @@ from carr_library.research.local_answers import (SCHEMA, MAX_CLAIMS, MAX_SOURCES
     research_prompt, research_request, research_schema, research_spans, save_research)
 
 
-def response(*, evidence=None, joint=None, requirements=None):
-    return dict(schema=SCHEMA,
-        evidence=evidence if evidence is not None else {
-            'E1': dict(basis=['E1.1'], finding='The observation lasted 37 minutes.', role='answer')},
-        result=dict(joint=joint if joint is not None else dict(basis=[], text=''),
-            requirements=requirements if requirements is not None else [
-                dict(question='How long did the observation last?', units=['E1'], verdict='established')]))
+def part(*, ask='How long did the observation last?',
+         audit='The excerpt records the elapsed observation duration.',
+         basis=None, finding='The observation lasted 37 minutes.', verdict='established'):
+    return dict(ask=ask, audit=audit, basis=['E1.1'] if basis is None else basis,
+                finding=finding, verdict=verdict)
+
+
+def response(*, parts=None):
+    return dict(parts=[part()] if parts is None else parts, schema=SCHEMA)
 
 
 @pytest.fixture
@@ -84,7 +86,7 @@ def test_actual_scoped_evidence_is_separate_from_generated_prose(research):
 
 
 def test_quoted_name_is_generated_prose_and_original_quotes_remain_application_owned(research):
-    research.document['evidence']['E1']['finding'] = 'The "Reed" observation lasted 37 minutes.'
+    research.document['parts'][0]['finding'] = 'The "Reed" observation lasted 37 minutes.'
     draft = generate(research)
     saved = save_research(research.app, draft)
     note = research.app.get_notebook_hit(research.workspace, research.topic, saved).evidence.note
@@ -113,7 +115,7 @@ def test_source_spans_preserve_every_scalar_whitespace_boundary_and_order(resear
     assert [span.key for span in spans] == [f'{source.key}.{n}' for n in range(1, len(spans) + 1)]
     wire = json.loads(research_request(selected).text)
     assert ''.join(span['text'] for span in wire['sources'][0]['spans']) == raw
-    active = research_schema(selected)['properties']['evidence']['properties']['E1']['anyOf'][0]
+    active = research_schema(selected)['properties']['parts']['items']['anyOf'][0]
     assert active['properties']['basis']['items']['enum'] == [span.key for span in spans]
     assert 'pattern' not in active['properties']['finding']
 
@@ -129,18 +131,18 @@ def test_changed_exact_span_changes_the_approved_request_identity(research):
 
 
 def test_model_cannot_supply_a_replacement_literal_span(research):
-    research.document['evidence']['E1']['source_text'] = 'A model-created quotation.'
-    with pytest.raises(ValueError, match='exact basis'):
+    research.document['parts'][0]['source_text'] = 'A model-created quotation.'
+    with pytest.raises(ValueError, match='exact ask'):
         generate(research)
     assert len(research.calls) == 1
 
 
-def test_wire4_has_no_model_status_and_host_derives_missing_abstention(research):
+def test_wire5_has_no_model_status_and_host_derives_missing_abstention(research):
     schema = research_schema(research.selected)
-    assert SCHEMA == 'carr-research-draft/4' and 'anyOf' not in schema
-    assert schema['required'] == ['evidence', 'result', 'schema']
-    assert set(schema['properties']) == {'evidence', 'result', 'schema'}
-    research.document['result']['requirements'][0].update(units=[], verdict='missing')
+    assert SCHEMA == 'carr-research-draft/5' and 'anyOf' not in schema
+    assert schema['required'] == ['parts', 'schema']
+    assert set(schema['properties']) == {'parts', 'schema'}
+    research.document['parts'][0].update(basis=[], finding='', verdict='missing')
     draft = generate(research)
     assert draft.status == 'abstain' and draft.claims == ()
     assert draft.reason == 'The supplied excerpts do not establish the requested fact.'
@@ -150,10 +152,9 @@ def test_wire4_has_no_model_status_and_host_derives_missing_abstention(research)
 def test_related_source_abstention_keeps_no_answer_claims(research):
     selected = prepare_research(research.app, research.workspace, research.topic,
         'What temperature was measured?')
-    research.document['evidence']['E1'].update(
-        finding='No temperature was recorded.', role='premise')
-    research.document['result']['requirements'] = [
-        dict(question='What temperature was measured?', units=[], verdict='missing')]
+    research.document = response(parts=[part(ask='What temperature was measured?',
+        audit='The source explicitly says no temperature was recorded; it supplies no measured value.',
+        basis=[], finding='', verdict='missing')])
     draft = generate(research, selected=selected)
     assert draft.status == 'abstain' and draft.claims == ()
     assert 'Abstained: insufficient evidence.' in render_research(draft)
@@ -175,34 +176,36 @@ def test_empty_topic_abstains_without_a_model_or_profile(research):
 def test_factual_protocol_has_selected_locale_and_no_rewrite(language, mode):
     prompt = research_prompt(language, mode)
     assert 'NEUTRAL QUESTION' in prompt and '240' in prompt
-    assert 'ALL selected source IDs' in prompt and 'basis' in prompt
-    assert 'without a second rewrite' in prompt and 'verdict=missing' in prompt
+    assert 'EVERY' in prompt and 'span' in prompt and 'SHORT' in prompt
+    assert 'without a second' in prompt and 'verdict=missing' in prompt
     assert 'Original edition' not in prompt and '37 minutes' not in prompt
     expected = 'Ukrainian (uk)' if language == 'uk' else 'English (en)'
-    assert f'Write finding, joint text and requirement question in {expected}.' in prompt
+    assert f'Write ask, audit and finding in {expected}.' in prompt
 
 
 @pytest.mark.parametrize(('language', 'historical_sha256'), [
-    ('en', '9392c120b7951a4cdfab729b4d12dcc4d0ac42f908342f6628de9c38b583b858'),
-    ('uk', '396b8c5ae562d278928f0d38aea4d127d3e6d7088deb7d6444e8ac2ea252b4f5'),
+    ('en', 'eb8cfd70c18857c4db60ff2fc77f5d46d1112e3e3fb85ea0a9984f6eecdaea36'),
+    ('uk', '428060204cdffaafd54fe353f1f01ba89dbb9038a23ce8c137e849499fa7845f'),
 ])
 def test_summary_protocol_preserves_complete_procedures_after_historical_failures(language, historical_sha256):
     summary = research_prompt(language, 'summary')
     assert sha256(summary.encode('utf-8')).hexdigest() != historical_sha256
     assert 'actual steps, their order' in summary
     assert 'interval alone does not answer how' in summary
-    assert 'only if is not if' in summary and 'condition and\nexception' in summary
+    assert 'only if is not if' in summary and 'condition' in summary and 'exception' in summary
     assert 'final step' in summary and 'original finite verbs' in summary
+    assert 'prerequisites, not by source IDs' in summary
     assert research_prompt(language, 'answer') == research_prompt(language)
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
 def test_answer_protocol_keeps_requested_relation_and_supported_negative(language):
-    answer = research_prompt(language, 'answer')
-    assert 'An absence\nexplanation is not an answer to a missing value' in answer
-    assert 'Never assume a missing trigger' in answer
-    assert 'explicit triggering\nfacts' in answer
-    assert 'permissions,\nprohibitions' in answer
+    answer = ' '.join(research_prompt(language, 'answer').split())
+    assert 'missing trigger' in answer and 'explicit triggering facts' in answer
+    assert 'order, proximity or related subject matter' in answer
+    assert 'actual observations and intervals' in answer
+    assert 'requested attribute type and relation' in answer
+    assert 'audit is NOT displayed' in answer
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
@@ -239,8 +242,9 @@ def test_wrong_mode_approval_never_sends_the_different_request(research):
 def test_supported_negative_answer_is_not_rewritten_into_abstention(research):
     selected = prepare_research(research.app, research.workspace, research.topic,
         'Was any temperature recorded during the observation?')
-    research.document['evidence']['E1']['finding'] = 'No temperature was recorded.'
-    research.document['result']['requirements'][0]['question'] = 'Was any temperature recorded?'
+    research.document['parts'][0].update(ask='Was any temperature recorded?',
+        audit='The excerpt explicitly states that no temperature was recorded.',
+        finding='No temperature was recorded.')
     draft = generate(research, selected=selected)
     assert draft.status == 'answer' and draft.reason == ''
     assert draft.claims[0].text == 'No temperature was recorded.'
@@ -253,8 +257,9 @@ def test_supported_negative_answer_is_not_rewritten_into_abstention(research):
 
 
 def test_missing_relation_does_not_publish_findings_or_trigger_retry(research):
-    research.document['result']['requirements'] = [
-        dict(question='What unknown value was measured?', units=[], verdict='missing')]
+    research.document['parts'] = [part(ask='What unknown value was measured?',
+        audit='The requested value is not present in the excerpt.',
+        basis=[], finding='', verdict='missing')]
     draft = generate(research)
     assert draft.status == 'abstain' and not draft.claims
     assert len(research.calls) == 1
@@ -264,29 +269,30 @@ def test_missing_relation_does_not_publish_findings_or_trigger_retry(research):
 @pytest.mark.parametrize('bad_basis', [
     [], ['E1.99'], ['E1.1', 'E1.1'], [True], ['Е1.1'], 'E1.1',
 ])
-def test_findings_require_distinct_authentic_own_source_spans(research, bad_basis):
-    research.document['evidence']['E1']['basis'] = bad_basis
-    with pytest.raises(ValueError, match='distinct exact spans'):
+def test_findings_require_distinct_authentic_exact_source_spans(research, bad_basis):
+    research.document['parts'][0]['basis'] = bad_basis
+    with pytest.raises(ValueError, match='spans'):
         generate(research)
     assert len(research.calls) == 1
 
 
-@pytest.mark.parametrize('units', [[], ['E999'], [True], ['E1', 'E1'], 'E1', [1]])
-def test_requirement_units_reject_missing_foreign_duplicate_or_coerced_refs(research, units):
-    research.document['result']['requirements'][0]['units'] = units
+@pytest.mark.parametrize('basis', [['E999'], ['E1'], ['J'], [1], [None]])
+def test_parts_cannot_use_source_aliases_global_units_or_coerced_span_refs(research, basis):
+    research.document['parts'][0]['basis'] = basis
     with pytest.raises(ValueError):
         generate(research)
+    assert len(research.calls) == 1
 
 
 def test_structural_coverage_does_not_claim_semantic_entailment(research):
     # This intentionally answers a different relation. The parser cannot prove
     # semantic entailment; actual independent claim review must reject it.
-    research.document['evidence']['E1']['finding'] = 'No temperature was recorded.'
+    research.document['parts'][0]['finding'] = 'No temperature was recorded.'
     draft = generate(research)
     assert draft.status == 'answer' and draft.claims[0].text == 'No temperature was recorded.'
 
 
-@pytest.mark.parametrize('schema', ['carr-research-draft/1', 'carr-research-draft/3'])
+@pytest.mark.parametrize('schema', ['carr-research-draft/1', 'carr-research-draft/3', 'carr-research-draft/4'])
 def test_legacy_wire_cannot_bypass_findings_but_saved_draft_keeps_ordinary_shape(research, schema):
     research.document = dict(schema=schema, status='answer', reason='',
         claims=[dict(text='The observation lasted 37 minutes.', evidence=['E1'])])
@@ -306,29 +312,39 @@ def test_unknown_prompt_mode_is_rejected_before_a_provider_request(research):
 
 
 @pytest.mark.parametrize('fault', [
-    'foreign-source', 'missing-source', 'extra-source-field', 'extra-top-status',
-    'extra-result-field', 'empty-finding', 'oversized-finding', 'page-en', 'page-uk',
-    'irrelevant-text', 'irrelevant-basis', 'irrelevant-direct', 'premise-direct',
-    'joint-no-basis', 'joint-no-text', 'joint-whitespace', 'joint-foreign',
-    'joint-duplicate', 'joint-irrelevant', 'joint-unused', 'joint-empty-used',
-    'missing-with-units', 'duplicate-requirement', 'oversized-question',
-    'unknown-verdict', 'unknown-role', 'empty-requirements', 'extra-requirement-field',
+    'missing-parts', 'empty-parts', 'nonarray-parts', 'extra-top-status', 'extra-top-claims',
+    'extra-part-field', 'missing-ask', 'empty-ask', 'oversized-ask', 'empty-audit',
+    'oversized-audit', 'nontext-audit', 'empty-finding', 'oversized-finding',
+    'page-en', 'page-uk', 'missing-with-basis', 'missing-with-finding',
+    'missing-whitespace-finding', 'duplicate-part', 'unknown-verdict', 'unknown-schema',
 ])
 def test_malformed_or_invented_wire_never_becomes_a_draft(research, fault):
     document = research.document
-    item = document['evidence']['E1']
-    requirement = document['result']['requirements'][0]
-    joint = document['result']['joint']
-    if fault == 'foreign-source':
-        document['evidence']['E999'] = document['evidence'].pop('E1')
-    elif fault == 'missing-source':
-        document['evidence'].clear()
-    elif fault == 'extra-source-field':
-        item['quote'] = 'Invented original'
+    item = document['parts'][0]
+    if fault == 'missing-parts':
+        document.pop('parts')
+    elif fault == 'empty-parts':
+        document['parts'] = []
+    elif fault == 'nonarray-parts':
+        document['parts'] = {}
     elif fault == 'extra-top-status':
         document['status'] = 'answer'
-    elif fault == 'extra-result-field':
-        document['result']['reason'] = 'Invented'
+    elif fault == 'extra-top-claims':
+        document['claims'] = []
+    elif fault == 'extra-part-field':
+        item['source_text'] = 'Invented original'
+    elif fault == 'missing-ask':
+        item.pop('ask')
+    elif fault == 'empty-ask':
+        item['ask'] = ' '
+    elif fault == 'oversized-ask':
+        item['ask'] = 'x' * 241
+    elif fault == 'empty-audit':
+        item['audit'] = ''
+    elif fault == 'oversized-audit':
+        item['audit'] = 'x' * 801
+    elif fault == 'nontext-audit':
+        item['audit'] = ['A factual check']
     elif fault == 'empty-finding':
         item['finding'] = ''
     elif fault == 'oversized-finding':
@@ -337,46 +353,18 @@ def test_malformed_or_invented_wire_never_becomes_a_draft(research, fault):
         item['finding'] = 'On page 999 this is established.'
     elif fault == 'page-uk':
         item['finding'] = 'На сторінці 999 наведено відповідь.'
-    elif fault == 'irrelevant-text':
-        item.update(role='irrelevant', basis=[])
-    elif fault == 'irrelevant-basis':
-        item.update(role='irrelevant', finding='')
-    elif fault == 'irrelevant-direct':
-        item.update(role='irrelevant', basis=[], finding='')
-    elif fault == 'premise-direct':
-        item['role'] = 'premise'
-    elif fault == 'joint-no-basis':
-        joint['text'] = 'A conclusion.'
-    elif fault == 'joint-no-text':
-        joint['basis'] = ['E1']
-    elif fault == 'joint-whitespace':
-        joint['text'] = ' '
-    elif fault == 'joint-foreign':
-        joint.update(basis=['E999'], text='A conclusion.')
-    elif fault == 'joint-duplicate':
-        joint.update(basis=['E1', 'E1'], text='A conclusion.')
-    elif fault == 'joint-irrelevant':
-        item.update(role='irrelevant', basis=[], finding='')
-        joint.update(basis=['E1'], text='A conclusion.')
-        requirement['units'] = ['J']
-    elif fault == 'joint-unused':
-        joint.update(basis=['E1'], text='An unused conclusion.')
-    elif fault == 'joint-empty-used':
-        requirement['units'] = ['J']
-    elif fault == 'missing-with-units':
-        requirement['verdict'] = 'missing'
-    elif fault == 'duplicate-requirement':
-        document['result']['requirements'].append(dict(requirement))
-    elif fault == 'oversized-question':
-        requirement['question'] = 'x' * 241
+    elif fault == 'missing-with-basis':
+        item.update(verdict='missing', finding='')
+    elif fault == 'missing-with-finding':
+        item.update(verdict='missing', basis=[])
+    elif fault == 'missing-whitespace-finding':
+        item.update(verdict='missing', basis=[], finding=' ')
+    elif fault == 'duplicate-part':
+        document['parts'].append(dict(item))
     elif fault == 'unknown-verdict':
-        requirement['verdict'] = 'answer'
-    elif fault == 'unknown-role':
-        item['role'] = 'supported'
-    elif fault == 'empty-requirements':
-        document['result']['requirements'] = []
-    elif fault == 'extra-requirement-field':
-        requirement['sufficient'] = True
+        item['verdict'] = 'answer'
+    elif fault == 'unknown-schema':
+        document['schema'] = 'carr-research-draft/4'
     else:
         raise AssertionError(fault)
     with pytest.raises(ValueError):
@@ -387,7 +375,7 @@ def test_malformed_or_invented_wire_never_becomes_a_draft(research, fault):
 
 def test_findings_are_published_exactly_once_without_shortening_or_a_second_call(research):
     finding = 'First inspect the complete record; then compare it with the control log after the stated wait.'
-    research.document['evidence']['E1']['finding'] = finding
+    research.document['parts'][0]['finding'] = finding
     draft = generate(research)
     assert tuple(claim.text for claim in draft.claims) == (finding,)
     assert len(research.calls) == 1
@@ -400,46 +388,50 @@ def test_schema_order_and_worst_case_source_span_budget_remain_bounded(research)
         anchor=replace(template.anchor, quote=raw, end=template.anchor.start + len(raw)))
         for n in range(1, 33))
     selected = replace(research.selected, sources=sources, mode='summary')
-    assert len(research_spans(selected)) == 256
+    spans = research_spans(selected)
+    assert len(spans) == 256
     with pytest.raises(ValueError):
         research_schema(replace(selected, sources=sources + (replace(template, key='E33'),)))
     request = research_request(selected)
     assert len(request.response_schema.encode('utf-8')) <= 64 * 1024
     assert request.max_output_tokens == 1536
     schema = json.loads(request.response_schema)
-    assert list(schema['properties']) == ['evidence', 'result', 'schema']
-    groups = schema['properties']['evidence']
-    assert set(groups['required']) == {source.key for source in sources}
-    assert groups['additionalProperties'] is False
-    for source in sources:
-        active = groups['properties'][source.key]['anyOf'][0]
-        assert list(active['properties']) == ['basis', 'finding', 'role']
-        allowed = active['properties']['basis']['items']['enum']
-        assert len(allowed) == 8 and all(value.startswith(source.key + '.') for value in allowed)
-        assert active['properties']['finding']['maxLength'] == 1800
-    result = schema['properties']['result']
-    assert list(result['properties']) == ['joint', 'requirements']
-    requirements = result['properties']['requirements']
-    assert requirements['maxItems'] == 33
-    assert all(list(branch['properties']) == ['question', 'units', 'verdict']
-               for branch in requirements['items']['anyOf'])
+    assert list(schema['properties']) == ['parts', 'schema']
+    parts = schema['properties']['parts']
+    assert parts['minItems'] == 1 and parts['maxItems'] == 33
+    for branch in parts['items']['anyOf']:
+        assert list(branch['properties']) == ['ask', 'audit', 'basis', 'finding', 'verdict']
+        assert branch['required'] == ['ask', 'audit', 'basis', 'finding', 'verdict']
+        assert branch['additionalProperties'] is False
+        assert branch['properties']['ask']['maxLength'] == 240
+        assert branch['properties']['audit']['maxLength'] == 800
+    active, missing = parts['items']['anyOf']
+    assert active['properties']['basis']['items']['enum'] == [span.key for span in spans]
+    assert active['properties']['basis']['maxItems'] == 64
+    assert active['properties']['finding']['maxLength'] == 1800
+    assert missing['properties']['basis'] == {'const': []}
+    assert missing['properties']['finding']['const'] == ''
+    provider_sorted = json.loads(json.dumps(schema, sort_keys=True))
+    assert list(provider_sorted['properties']) == ['parts', 'schema']
+    assert all(list(branch['properties']) == ['ask', 'audit', 'basis', 'finding', 'verdict']
+               for branch in provider_sorted['properties']['parts']['items']['anyOf'])
 
 
-def test_thirty_two_source_findings_and_one_joint_are_33_claims_with_stable_citations(research):
+def test_thirty_three_parts_keep_requested_order_and_stable_cross_source_citations(research):
     template = research.selected.sources[0]
     sources = tuple(replace(template, key=f'E{n}') for n in range(1, 33))
     selected = replace(research.selected, sources=sources, mode='summary')
     keys = [source.key for source in sources]
-    document = response(
-        evidence={key: dict(basis=[key + '.1'], finding='Generated finding ' + key, role='answer')
-                  for key in reversed(keys)},
-        joint=dict(basis=list(reversed(keys)), text='A combined requested conclusion.'),
-        requirements=[dict(question='Which requested findings are recorded?',
-                           units=keys + ['J'], verdict='established')])
-    status, claims, reason = _parse(json.dumps(document), selected)
+    parts = [part(ask=f'What is recorded for requested part {number}?',
+                  basis=[key + '.1'], finding='Generated finding ' + key)
+             for number, key in enumerate(reversed(keys), 1)]
+    parts.append(part(ask='What combined relation is requested?',
+        basis=[key + '.1' for key in reversed(keys)], finding='A combined requested conclusion.'))
+    status, claims, reason = _parse(json.dumps(response(parts=parts)), selected)
     assert status == 'answer' and reason == ''
     assert MAX_SOURCES == 32 and MAX_CLAIMS == 33 and len(claims) == 33
-    assert [claim.evidence for claim in claims[:-1]] == [(key,) for key in keys]
+    assert [claim.evidence for claim in claims[:-1]] == [(key,) for key in reversed(keys)]
+    assert [claim.text for claim in claims] == [row['finding'] for row in parts]
     assert claims[-1].evidence == tuple(keys)
     stored = dict(schema='carr-research-draft/1', status=status, reason=reason,
         claims=[dict(text=claim.text, evidence=list(claim.evidence)) for claim in claims])
@@ -449,20 +441,14 @@ def test_thirty_two_source_findings_and_one_joint_are_33_claims_with_stable_cita
         _parse_stored_draft(json.dumps(stored), selected)
 
 
-def test_requirement_count_and_utf8_output_budget_are_not_expanded(research):
-    document = response()
-    document['result']['requirements'] = [
-        dict(question=f'Part {number}?', units=['E1'], verdict='established')
-        for number in range(34)]
-    with pytest.raises(ValueError, match='bounded requested-relation'):
+def test_part_count_and_utf8_output_budget_are_not_expanded(research):
+    document = response(parts=[part(ask=f'Part {number}?') for number in range(34)])
+    with pytest.raises(ValueError, match='bounded original requested'):
         _parse(json.dumps(document), research.selected)
     sources = tuple(replace(research.selected.sources[0], key=f'E{number}') for number in range(1, 9))
     selected = replace(research.selected, sources=sources)
-    document = response(evidence={
-        source.key: dict(basis=[source.key + '.1'], finding='ї' * 1500, role='answer')
-        for source in sources}, requirements=[
-            dict(question='What is recorded?', units=[source.key for source in sources],
-                 verdict='established')])
+    document = response(parts=[part(ask=f'What is recorded for {source.key}?',
+        basis=[source.key + '.1'], finding='ї' * 1500) for source in sources])
     value = json.dumps(document, ensure_ascii=False)
     assert len(value) < 24000 < len(value.encode('utf-8'))
     with pytest.raises(ValueError, match='response budget'):
@@ -602,7 +588,7 @@ def test_repeated_answers_bind_original_records_without_reference_chains(researc
     assert len(research.calls) == 3
 
 
-def two_source_draft(state):
+def two_source_input(state):
     raw = 'The second synthetic observation lasted 14 minutes in the revised edition.'
     state.app.add_text(state.workspace, 'Revised observation', raw, edition='Revised')
     hit, = state.app.search(state.workspace, raw)
@@ -610,60 +596,87 @@ def two_source_draft(state):
     selected = prepare_research(state.app, state.workspace, state.topic, 'Compare the two durations.')
     first = next(s for s in selected.sources if s.anchor.quote == state.raw)
     second = next(s for s in selected.sources if s.anchor.quote == raw)
-    state.document = response(evidence={
-        first.key: dict(basis=[first.key + '.1'], role='answer',
-                        finding='The first observation lasted 37 minutes.'),
-        second.key: dict(basis=[second.key + '.1'], role='answer',
-                         finding='The revised observation lasted 14 minutes.')},
-        requirements=[
-            dict(question='How long was the first observation?', units=[first.key], verdict='established'),
-            dict(question='How long was the revised observation?', units=[second.key], verdict='established')])
+    findings = {
+        first.key: part(ask='How long was the first observation?',
+            basis=[first.key + '.1'], finding='The first observation lasted 37 minutes.'),
+        second.key: part(ask='How long was the revised observation?',
+            audit='The revised source records the duration of the revised observation.',
+            basis=[second.key + '.1'], finding='The revised observation lasted 14 minutes.')}
+    # This fixture requests selected-source order deliberately. Other tests
+    # reverse part order to prove that the parser never sorts generated prose.
+    state.document = response(parts=[findings[source.key] for source in selected.sources])
+    return selected, second, second_evidence
+
+
+def two_source_draft(state):
+    selected, second, second_evidence = two_source_input(state)
     return generate(state, selected=selected), second, second_evidence
 
 
-@pytest.mark.parametrize('fault', ['borrowed_basis', 'invented_citation_field'])
-def test_a_finding_cannot_borrow_a_different_editions_evidence(research, fault):
-    draft, second, _ = two_source_draft(research)
-    first_key = next(source.key for source in draft.input.sources if source.anchor.quote == research.raw)
-    first = research.document['evidence'][first_key]
-    if fault == 'borrowed_basis':
-        first['basis'] = [second.key + '.1']
-        error = 'distinct exact spans'
-    else:
-        first['evidence'] = [second.key]
-        error = 'exact basis'
-    with pytest.raises(ValueError, match=error):
-        generate(research, selected=draft.input)
-    assert len(research.calls) == 2  # Two explicit synthetic operations, no retry.
+def test_a_part_cannot_supply_its_own_source_identity_or_citation_field(research):
+    selected, second, _ = two_source_input(research)
+    research.document['parts'][0]['evidence'] = [second.key]
+    with pytest.raises(ValueError, match='exact ask'):
+        generate(research, selected=selected)
+    assert len(research.calls) == 1
 
 
-@pytest.mark.parametrize('fault', ['missing_source', 'unused_answer', 'unused_premise'])
-def test_all_selected_summary_sources_are_reviewed_and_active_units_are_represented(research, fault):
-    draft, second, _ = two_source_draft(research)
-    document = research.document
-    if fault == 'missing_source':
-        document['evidence'].pop(second.key)
-    elif fault == 'unused_answer':
-        document['result']['requirements'] = [
-            item for item in document['result']['requirements'] if second.key not in item['units']]
-    else:
-        document['evidence'][second.key]['role'] = 'premise'
-        document['result']['requirements'] = [
-            item for item in document['result']['requirements'] if second.key not in item['units']]
-    with pytest.raises(ValueError):
-        generate(research, selected=replace(draft.input, mode='summary'))
+def test_authentic_span_identity_alone_does_not_prove_the_requested_edition_relation(research):
+    selected, second, _ = two_source_input(research)
+    first = next(row for row in research.document['parts'] if 'first observation' in row['ask'])
+    first['basis'] = [second.key + '.1']
+    # Wire5 legitimately allows a part to combine sources. An authentic but
+    # semantically wrong basis must fail independent claim review, not acquire
+    # a fabricated structural guarantee about the edition's meaning.
+    draft = generate(research, selected=selected)
+    claim = next(row for row in draft.claims if 'first observation' in row.text)
+    assert claim.evidence == (second.key,) and claim.text == first['finding']
+    assert len(research.calls) == 1
 
 
-def test_any_missing_part_abstains_without_requiring_unused_facts_to_be_published(research):
-    draft, second, _ = two_source_draft(research)
-    research.document['evidence'][second.key]['role'] = 'premise'
-    for item in research.document['result']['requirements']:
-        if second.key in item['units']:
-            item.update(units=[], verdict='missing')
-    result = generate(research, selected=draft.input)
+def focused_summary_input(state):
+    raw = 'The unrelated synthetic register cover is green.'
+    state.app.add_text(state.workspace, 'Unrelated register', raw)
+    hit, = state.app.search(state.workspace, raw)
+    state.app.save_hit(state.workspace, state.topic, hit.ref, hit.revision)
+    selected = prepare_research(state.app, state.workspace, state.topic,
+        'Summarize the observation duration only.', mode='summary')
+    relevant = next(row for row in selected.sources if row.anchor.quote == state.raw)
+    unrelated = next(row for row in selected.sources if row.anchor.quote == raw)
+    state.document = response(parts=[part(basis=[relevant.key + '.1'])])
+    return selected, relevant, unrelated
+
+
+def test_focused_summary_can_cite_only_relevant_selected_source(research):
+    selected, relevant, unrelated = focused_summary_input(research)
+    draft = generate(research, selected=selected)
+    assert draft.status == 'answer' and draft.claims[0].evidence == (relevant.key,)
+    assert unrelated.key not in draft.claims[0].evidence
+    transmitted = json.loads(research.calls[0]['messages'][1]['content'])
+    assert {row['id'] for row in transmitted['sources']} == {row.key for row in selected.sources}
+    assert len(draft.input.sources) == 2 and len(research.calls) == 1
+
+
+@pytest.mark.parametrize('missing', [False, True])
+def test_every_selected_original_is_reauthenticated_even_if_not_cited_or_abstaining(research, missing):
+    selected, _, unrelated = focused_summary_input(research)
+    if missing:
+        research.document['parts'][0].update(basis=[], finding='', verdict='missing')
+    path = research.app.assets.resolve(unrelated.anchor.identity.asset_sha256)
+    research.after = lambda: path.write_bytes(b'Changed unreferenced original.')
+    with pytest.raises((ValueError, OSError)):
+        generate(research, selected=selected)
+    assert len(research.calls) == 1
+
+
+def test_any_missing_part_abstains_without_requiring_partial_findings_to_be_published(research):
+    selected, second, _ = two_source_input(research)
+    row = next(item for item in research.document['parts'] if second.key + '.1' in item['basis'])
+    row.update(basis=[], finding='', verdict='missing')
+    result = generate(research, selected=selected)
     assert result.status == 'abstain' and result.claims == ()
     assert result.reason == 'The supplied excerpts do not establish the requested fact.'
-    assert len(research.calls) == 2
+    assert len(research.calls) == 1
 
 
 @pytest.mark.parametrize('explicit_negative', [True, False])
@@ -680,23 +693,23 @@ def test_cross_source_rule_and_state_can_support_no_but_an_unknown_trigger_absta
     selected = prepare_research(research.app, research.workspace, topic,
         'May this revision be released at the recorded moment?')
     keys = [source.key for source in selected.sources]
-    research.document = response(
-        evidence={source.key: dict(basis=[source.key + '.1'], finding=source.anchor.quote, role='premise')
-                  for source in selected.sources},
-        joint=dict(basis=list(reversed(keys)) if explicit_negative else [],
-                   text=('No. The revision may not be released without the required reviewer approval.'
-                         if explicit_negative else '')),
-        requirements=[dict(question='May the revision be released at the recorded moment?',
-                           units=['J'] if explicit_negative else [],
-                           verdict='established' if explicit_negative else 'missing')])
+    finding = 'No. The revision may not be released because the required reviewer approval is absent.'
+    research.document = response(parts=[part(
+        ask='May the revision be released at the recorded moment?',
+        audit=('The rule requires approval and the observation explicitly records its absence.'
+               if explicit_negative else
+               'Reading the revision does not establish whether the required approval was given.'),
+        basis=[key + '.1' for key in reversed(keys)] if explicit_negative else [],
+        finding=finding if explicit_negative else '',
+        verdict='established' if explicit_negative else 'missing')])
     draft = generate(research, selected=selected)
     assert len(research.calls) == 1
     if explicit_negative:
         assert draft.status == 'answer' and len(draft.claims) == 1
-        assert draft.claims[0].text == research.document['result']['joint']['text']
-        assert draft.claims[0].evidence == tuple(keys)
+        assert draft.claims[0].text == finding and draft.claims[0].evidence == tuple(keys)
     else:
         assert draft.status == 'abstain' and draft.claims == ()
+    # The response is synthetic: this verifies projection, not model reasoning.
     # Synthetic selected findings verify transport/projection, not model reasoning.
 
 
@@ -708,7 +721,7 @@ def test_all_references_survive_restore_and_second_original_is_rechecked(researc
     assert len(draft.input.sources) == 2
     assert tuple(claim.evidence for claim in draft.claims) == tuple(
         (source.key,) for source in draft.input.sources)
-    # Wire4 keeps selected-source order; the first cited source anchors the note.
+    # This fixture requests selected-source order; the first cited source anchors the note.
     primary, secondary = draft.input.sources
     assert primary.anchor.identity.asset_sha256 != secondary.anchor.identity.asset_sha256
     expected_refs = tuple(EvidenceReference(research.topic, source.evidence_id,
@@ -987,3 +1000,93 @@ def test_late_stop_does_not_hide_an_already_committed_save_receipt(research):
         research.workspace, research.topic))
     assert frame.messages[-1].startswith('Research draft saved as a new note.')
     assert len(frame.jobs) == 3 and len(research.calls) == 1
+
+
+@pytest.mark.parametrize('field,maximum', [('ask', 240), ('audit', 800), ('finding', 1800)])
+def test_part_text_limits_preserve_exact_text_without_trimming(research, field, maximum):
+    value = ' ' + 'x' * (maximum - 2) + ' '
+    research.document['parts'][0][field] = value
+    result = _parse(json.dumps(research.document), research.selected)
+    assert result[0] == 'answer'
+    if field == 'finding':
+        assert result[1][0].text == value
+    research.document['parts'][0][field] += 'x'
+    with pytest.raises(ValueError):
+        _parse(json.dumps(research.document), research.selected)
+
+
+@pytest.mark.parametrize('fault', ['foreign-span', 'missing-finding', 'empty-audit', 'extra-field'])
+def test_missing_first_part_does_not_bypass_validation_of_later_parts(research, fault):
+    first = part(ask='Which unrecorded value is requested?',
+                 audit='The requested value is absent.', basis=[], finding='', verdict='missing')
+    second = part()
+    if fault == 'foreign-span':
+        second['basis'] = ['E999.1']
+    elif fault == 'missing-finding':
+        second['finding'] = ''
+    elif fault == 'empty-audit':
+        second['audit'] = ''
+    else:
+        second['reason'] = 'Invented'
+    research.document = response(parts=[first, second])
+    with pytest.raises(ValueError):
+        generate(research)
+    assert len(research.calls) == 1
+
+
+def test_canonical_span_order_cannot_disguise_a_duplicate_part(research):
+    selected, _, _ = two_source_input(research)
+    basis = [row.key + '.1' for row in selected.sources]
+    first = part(ask='What is the requested comparison?', basis=basis)
+    second = dict(first, basis=list(reversed(basis)), audit='Different audit wording.')
+    with pytest.raises(ValueError, match='duplicated'):
+        _parse(json.dumps(response(parts=[first, second])), selected)
+
+
+def test_factual_audit_never_substitutes_for_or_enters_the_displayed_answer(research):
+    audit_marker = 'GROUNDING_AUDIT_NOT_FOR_DISPLAY'
+    finding = 'The observation lasted 37 minutes.'
+    research.document['parts'][0].update(audit=audit_marker, finding=finding)
+    draft = generate(research)
+    assert draft.claims[0].text == finding
+    assert audit_marker not in render_research(draft)
+    saved = save_research(research.app, draft)
+    reopened = LibraryApp(research.app.root)
+    note = reopened.get_notebook_hit(research.workspace, research.topic, saved).evidence.note
+    assert finding in note and audit_marker not in note
+    assert len(research.calls) == 1
+
+
+@pytest.mark.parametrize('fault', ['corrupt', 'delete'])
+def test_saved_abstention_retains_all_selected_references_across_restore(research, fault):
+    from carr_library.library_backup import create_backup, restore_backup
+    from carr_library.research.span_snapshot import decode_evidence_snapshot
+    selected, _, _ = focused_summary_input(research)
+    research.document['parts'][0].update(basis=[], finding='', verdict='missing')
+    draft = generate(research, selected=selected)
+    assert draft.status == 'abstain' and not draft.claims
+    saved = save_research(research.app, draft)
+    with research.app.read(research.workspace) as db:
+        payload, checksum = db.execute('SELECT payload,checksum FROM research_evidence '
+            'WHERE workspace=? AND topic=? AND id=?',
+            (research.workspace, research.topic, saved)).fetchone()
+    _, references = decode_evidence_snapshot(payload, checksum)
+    assert {reference.evidence for reference in references} == {
+        source.evidence_id for source in selected.sources}
+    root = research.app.root.parent
+    manifest = create_backup(research.app, root / 'abstention-backup')
+    restore_backup(root / 'abstention-backup', root / 'abstention-restored', manifest)
+    restored = LibraryApp(root / 'abstention-restored')
+    assert restored.get_notebook_hit(research.workspace, research.topic, saved).evidence.note == (
+        render_research(draft))
+    primary, secondary = selected.sources
+    primary_bytes = restored.assets.resolve(primary.anchor.identity.asset_sha256).read_bytes()
+    path = restored.assets.resolve(secondary.anchor.identity.asset_sha256)
+    if fault == 'corrupt':
+        path.write_bytes(b'Changed selected source retained by the abstention.')
+    else:
+        path.unlink()
+    assert restored.assets.resolve(primary.anchor.identity.asset_sha256).read_bytes() == primary_bytes
+    with pytest.raises((ValueError, OSError)):
+        restored.get_notebook_hit(research.workspace, research.topic, saved)
+    assert len(research.calls) == 1
