@@ -196,6 +196,7 @@ def test_local_mixed_heading_reopens_without_replay_and_refuses_changed_inventor
         tmp_path, source, target, words):
     # Reuse the actual numeric-loopback HTTP fixture, not a second fake gateway.
     from copy import deepcopy
+    from html import escape
     from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
     from carr_library.assistant.translation_structure import capture_text, parts_and_mask
     from carr_library.providers import BudgetLedger, ProfileStore, ProviderGateway, ProviderProfile
@@ -290,5 +291,12 @@ def test_local_mixed_heading_reopens_without_replay_and_refuses_changed_inventor
         derivative = ''.join('T: ' + part if remote else part for part, remote in zip(parts, mask))
         assert (destination / 'translated.txt').read_bytes() == derivative.encode('utf-8')
         page = (destination / 'structured-bilingual.html').read_text(encoding='utf-8')
-        assert page.count('<section><h2>') == 1
-        assert code in page and 'https://a.invalid/a(b)' in page
+        assert '<html lang="en">' in page
+        assert page.count(f'<section lang="{target}"><h2>') == 1
+        translated_heading = (f'T: {escape(first)} <code>keep_this(12)</code> '
+            f'QX-17 [T: {escape(label)}](https://a.invalid/a(b)) T: {escape(last)}')
+        original_heading = f'{first} {code} QX-17 [{label}](https://a.invalid/a(b)) {last}'
+        assert (f'<section lang="{target}"><h2>{translated_heading}</h2>'
+                '<details lang="en"><summary>Original</summary>'
+                f'<pre lang="{source}">{escape(original_heading)}</pre></details></section>') in page
+        assert page.count('<code>keep_this(12)</code>') == 1

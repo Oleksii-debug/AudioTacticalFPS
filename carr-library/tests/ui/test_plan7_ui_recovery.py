@@ -24,7 +24,7 @@ def receipts(module):
         rows.append({"schema": 1, "phase": phase, "pid": pid, "source_commit": source,
             "ui_language": "uk", "status": "READY_FOR_CRASH" if phase == "writer" else "PASS",
             "ordinary_ui": True, "checks": sorted(module.REQUIRED_CHECKS[phase]),
-            "speech_assertions": [{"sequences": [8, 11], "actual_text": "Observed owned NVDA speech"}],
+            "speech_assertions": [{"sequences": [8, 11], "actual_text": ["Observed owned NVDA", "speech"]}],
             "native_key_events": [{"foreground_pid": pid, "wx_accepted": True}],
             "menu_commands": [{"command": "library.backup" if phase == "writer" else "library.restore_backup"}],
             "manifest_sha256": "d" * 64, "backup_inventory": {"manifest.json": {"sha256": "d" * 64, "size": 40}},

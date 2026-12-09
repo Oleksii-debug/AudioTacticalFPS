@@ -559,7 +559,18 @@ def test_hymt_versioned_complete_backup_preserves_exact_jobs_and_offline_exports
     output = tmp_path / 'hy-offline-export'
     calls = list(local.state.calls)
     assert restored.export(complete, output)['status'] == 'complete'
-    assert {path.name: path.read_bytes() for path in output.iterdir()} == exports
+    restored_exports = {path.name: path.read_bytes() for path in output.iterdir()}
+    original_report = json.loads(exports.pop('translation-provenance.json'))
+    restored_report = json.loads(restored_exports.pop('translation-provenance.json'))
+    receipts = json.loads(before[complete])['receipts']
+    assert original_report.pop('decoded_receipt_evidence') == [
+        'literal' if row['operation_id'] is None else 'ledger-bound' for row in receipts]
+    # Restore preserves the decoded checkpoint, while correctly excluding the
+    # live ledger that supplied its independent proof and request permission.
+    assert restored_report.pop('decoded_receipt_evidence') == [
+        'literal' if row['operation_id'] is None else 'checkpoint-only' for row in receipts]
+    assert restored_report == original_report
+    assert restored_exports == exports
     with pytest.raises(PermissionError, match='moved/restored'):
         restored.resume(queued)
     assert local.state.calls == calls

@@ -9,7 +9,7 @@ Initial workspace/focus and native picker paths are fixture anchors, explicitly
 recorded. Physical power loss, real documents and human listening are NOT_RUN.
 """
 from argparse import ArgumentParser
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import ctypes
 from hashlib import sha256
 import importlib.util
@@ -79,7 +79,7 @@ def file_inventory(root):
 def database_graph(root):
     """Observe semantic SQLite state, including every user table, without writes."""
     path = Path(root) / "library.sqlite"
-    with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         require(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)],
                 "The actual library database failed integrity_check")
         require(not db.execute("PRAGMA foreign_key_check").fetchall(),
@@ -178,7 +178,9 @@ def validate_phase(row, *, phase, source_commit, language, pid):
     require(row.get("status") == expected, "The native " + phase + " phase did not complete")
     require(REQUIRED_CHECKS[phase] <= set(row.get("checks", [])), "Required native phase checks are absent")
     require(row.get("ordinary_ui") is True, "The phase is not ordinary native UI evidence")
-    require(row.get("speech_assertions") and all(item.get("sequences") and item.get("actual_text")
+    require(row.get("speech_assertions") and all(item.get("sequences")
+            and type(item.get("actual_text")) is list and item["actual_text"]
+            and all(type(value) is str for value in item["actual_text"])
             and all(type(value) is int and value > 0 for value in item["sequences"])
             for item in row["speech_assertions"]), "Native phase lacks actual NVDA speech evidence")
     require(row.get("native_key_events") and row.get("menu_commands"), "Actual native menu/key evidence is absent")
@@ -313,9 +315,10 @@ class NativeDriver:
 
     def speech(self, mark, parts, label):
         yield self.wait(lambda: self.spoken(mark, parts)[0], "NVDA speech: " + label, 15)
-        _, rows, text = self.spoken(mark, parts)
+        _, rows, _ = self.spoken(mark, parts)
         self.report["speech_assertions"].append({"name": label, "required_text": parts,
-            "sequences": [row.get("sequence", row.get("seq")) for row in rows], "actual_text": text,
+            "sequences": [row.get("sequence", row.get("seq")) for row in rows],
+            "actual_text": [row.get("text", "") for row in rows],
             "nvda_pid": self.nvda_pid, "application_pid": os.getpid()})
 
     def read_control(self, control, text, mark, label):
@@ -828,6 +831,11 @@ def main(argv=None):
     finally:
         if getattr(args, "_owned_output", False):
             atomic_receipt(args.output / "report.json", report)
+    if report["status"] != "PASS" and report.get("error"):
+        # Failures concern this owned synthetic fixture. Keep the primary
+        # Python stack readable in CI even when JSON artifact tails omit it;
+        # never print private config/provider credential dictionaries.
+        print(str(report["error"])[-10000:], file=sys.stderr, flush=True)
     print(json.dumps({key: report.get(key) for key in ("status", "scope", "source_commit", "ui_language")}, ensure_ascii=False))
     return 0 if report["status"] == "PASS" else 1
 
