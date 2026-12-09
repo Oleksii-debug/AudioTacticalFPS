@@ -238,3 +238,23 @@ def test_changed_profile_after_response_never_reaches_validation(endpoint, monke
         e.request()
     assert_received(e)
     assert e.service.validated == []
+
+
+@pytest.mark.parametrize('boundary, prior_reads', [('transmission', 1), ('return', 4)])
+def test_nonstopping_probe_cannot_change_profile_authority(endpoint, boundary, prior_reads):
+    e = endpoint
+    def cancelled():
+        if e.store.reads == prior_reads:
+            e.store.profile = replace(e.profile, model='changed-during-probe')
+        return False
+    with pytest.raises(PermissionError, match='profile changed'):
+        llm.propose_local_plan(e.service, e.gateway, e.profile, GOAL, e.scope,
+            approval=e.approval, operation_id='nonstopping-' + boundary,
+            cancelled=cancelled, profile_store=e.store)
+    assert e.store.reads == prior_reads + 1
+    if boundary == 'transmission':
+        assert not e.calls and not e.ledger.report('review')
+        assert not e.service.validated
+    else:
+        assert_received(e)
+        assert len(e.service.validated) == 1

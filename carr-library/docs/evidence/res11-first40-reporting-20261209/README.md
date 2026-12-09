@@ -1,0 +1,9 @@
+# First-call failure reporting — completed source-only handoff
+
+The existing first40 driver at68 raised FileNotFoundError while auditing a case with no model call. The qualified correction is immutable commit213862f17e25870dbb79871db57aff03607385c1, normal parent68fa7bfe2dccc349f7dd716a4804c95317f804a2, exactly two implementation paths. Both public blobs were read back byte-for-byte: workflow efc096d29586ff6e242024e025391522ae4bbedd and new contract module3533e7a1434a478656317b599afe5ae93795dcf0. No inference branch was moved and no new model call was made.
+
+Complete offline module:18PASS,0FAIL,0SKIP, with before/after source hashes and real primary log retained here. The independent repo_state source review accepts the exact scope without a redundant rerun. The full patch includes all code and tests, so the existing owner can reuse the correction without depending on a local worktree.
+
+The original actual run48346277655 remains FAIL:35 dispatched attempts,34 completed responses,1 unreturned request,5 uncalled cases. Complete independent content review30PASS/4FAIL is a distinct judgment from the coincidentally equal automatic30 passes. The full source/claim review is retained at8b1e675d48a36bd8deee06f5344e80a039828083 under docs/evidence/res11-independent-acceptance-20261209/first-68-claim-review.json.
+
+For the existing owner's next five-cohort campaign, carry the narrow 0/1-call audit, preserved first outcomes/errors and interrupt propagation. Do not copy the old four-cohort scheduling architecture over the new declared campaign. The current generic answer donor is71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43; the future manifest must bind its actual prompt identities. All exposed forty cases remain regressions and genuinely fresh qualification stays separate. This patch changes neither actual source outputs nor semantic acceptance and does not justify an unchanged inference retry.

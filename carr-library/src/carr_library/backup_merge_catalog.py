@@ -141,11 +141,12 @@ def display_context(db, table, row):
     source = ''
     if table.name == 'research_evidence':
         from .citations.anchors import validate_span
-        from .research.span_snapshot import _decode_snapshot
+        from .research.span_snapshot import decode_evidence_snapshot
         topic = db.execute('SELECT name FROM research_topic WHERE workspace=? AND id=?',
                            (workspace, row['topic'])).fetchone()
         name = topic[0] if topic else ''
-        anchors = validate_span(_decode_snapshot(row['payload'], row['checksum']))
+        primary, _ = decode_evidence_snapshot(row['payload'], row['checksum'])
+        anchors = validate_span(primary)
         source = anchors[0].metadata.title
     elif table.name in ('catalog_edition', 'active', 'source_page_review'):
         edition = row.get('edition', row.get('id'))

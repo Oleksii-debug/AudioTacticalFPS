@@ -1,0 +1,813 @@
+{
+  "schema": "plan7-full-merge-independent-native-review/1",
+  "status": "PASS",
+  "executed_source": "a5d3ada526df9b6403d79a752c354e371e3414e3",
+  "common_candidate": "d41773fb57c7999c974e4d992da01471023866e5",
+  "reviewer": "root/plan_audit",
+  "receipts": [
+    {
+      "language": "en",
+      "status": "INDEPENDENT_PRIMARY_REPLAY_PASS",
+      "run": 48339781479,
+      "job": 148430701830,
+      "artifact": 16301653993,
+      "artifact_sha256": "b2afdc48bcb2995c705713f8712c6fb58bea856db175e40c581ffbbd9be92671",
+      "source_commit": "a5d3ada526df9b6403d79a752c354e371e3414e3",
+      "git_tree": "b4bac0ce238251d043a053ed6008fef15ffc1fc9",
+      "source_tree": "9dc7240e0eba4f089104077e892102f891cfe9f4",
+      "checks": 586,
+      "merge_checks": 45,
+      "original_checks": 215,
+      "source_modules_verified": 292,
+      "actor_pid": 5136,
+      "nvda_pid": 8036,
+      "transcript_sha256": "3895fc071127500564d0036ae959220ece8adab3f648449f385163678b8a0532",
+      "transcript_events": 1158,
+      "speech_assertions": [
+        {
+          "name": "connections-open",
+          "required_parts": [
+            "AI and API connections"
+          ],
+          "sequences": [
+            41
+          ]
+        },
+        {
+          "name": "new profile",
+          "required_parts": [
+            "Profile saved. No credential test or generation request was sent."
+          ],
+          "sequences": [
+            91,
+            93
+          ]
+        },
+        {
+          "name": "edited profile",
+          "required_parts": [
+            "Profile saved. No credential test or generation request was sent."
+          ],
+          "sequences": [
+            148,
+            150
+          ]
+        },
+        {
+          "name": "profile export",
+          "required_parts": [
+            "Profiles exported without keys or credential references. Reconnect on the destination computer."
+          ],
+          "sequences": [
+            177,
+            179
+          ]
+        },
+        {
+          "name": "connections-open",
+          "required_parts": [
+            "AI and API connections"
+          ],
+          "sequences": [
+            239
+          ]
+        },
+        {
+          "name": "provider-result",
+          "required_parts": [
+            "Provider output saved"
+          ],
+          "sequences": [
+            351,
+            355
+          ]
+        },
+        {
+          "name": "connections-open",
+          "required_parts": [
+            "AI and API connections"
+          ],
+          "sequences": [
+            400
+          ]
+        },
+        {
+          "name": "restored local-only settings",
+          "required_parts": [
+            "No profiles. Local voices and local music do not require API keys."
+          ],
+          "sequences": [
+            408,
+            410
+          ]
+        },
+        {
+          "name": "merge-unresolved-1",
+          "required_parts": [
+            "Selected 0 of 2 conflicts."
+          ],
+          "sequences": [
+            634,
+            636
+          ]
+        },
+        {
+          "name": "merge-source-and-topic",
+          "required_parts": [
+            "Retained merge original",
+            "Merge review topic"
+          ],
+          "sequences": [
+            656,
+            658
+          ]
+        },
+        {
+          "name": "merge-first-version",
+          "required_parts": [
+            "First editable note remains in checked history."
+          ],
+          "sequences": [
+            660,
+            662,
+            665,
+            667,
+            670,
+            673,
+            676,
+            678,
+            681,
+            684,
+            686
+          ]
+        },
+        {
+          "name": "merge-second-version",
+          "required_parts": [
+            "Second editable note was explicitly selected."
+          ],
+          "sequences": [
+            689,
+            691,
+            694,
+            696,
+            699,
+            702,
+            705,
+            707,
+            710,
+            713,
+            715,
+            718,
+            721,
+            724,
+            727,
+            729,
+            732,
+            735,
+            737
+          ]
+        },
+        {
+          "name": "merge-unresolved-2",
+          "required_parts": [
+            "Selected 0 of 2 conflicts."
+          ],
+          "sequences": [
+            953,
+            955
+          ]
+        },
+        {
+          "name": "merge-explicit-catalog-choice",
+          "required_parts": [
+            "Selected 1 of 2 conflicts."
+          ],
+          "sequences": [
+            986,
+            988
+          ]
+        },
+        {
+          "name": "merge-saved-component",
+          "required_parts": [
+            "Saved merge reading copy"
+          ],
+          "sequences": [
+            1011,
+            1013
+          ]
+        },
+        {
+          "name": "merge-explicit-component-choice",
+          "required_parts": [
+            "Selected 2 of 2 conflicts."
+          ],
+          "sequences": [
+            1024,
+            1026
+          ]
+        },
+        {
+          "name": "merge-open-default",
+          "required_parts": [
+            "Merge complete",
+            "Open later"
+          ],
+          "sequences": [
+            1034,
+            1038,
+            1042,
+            1046
+          ]
+        }
+      ],
+      "merge_default": {
+        "control": {
+          "hwnd": 1180616,
+          "text": "Open later",
+          "class_name": "Button",
+          "control_id": 0,
+          "visible": true,
+          "enabled": true,
+          "owned": true
+        },
+        "observation": {
+          "dialog_hwnd": 918368,
+          "focused_hwnd": 1180616,
+          "input": "owned native Insert+Tab with separately pumped key edges",
+          "focus_moved_by_probe": false,
+          "elapsed_seconds": 0.6710000000000491,
+          "budget_seconds": 20
+        },
+        "title_sequences": [
+          1042
+        ],
+        "button_sequences": [
+          1046
+        ],
+        "actual_espeak": true
+      },
+      "audio": [
+        {
+          "wav_sha256": "ec14f354a10bb3d204c404676abcf8248a88f871a7d9e08829b95fb01a52ab03",
+          "pcm_sha256": "da6222fcd740d0e47f2705323f7c6d3d2da7850b7c247a48c63df6b1d7b083dc",
+          "bytes": 10022400,
+          "packets": 2610,
+          "seconds": 26.110000000000014
+        },
+        {
+          "wav_sha256": "c74189f96d56055c12f753cc1aef7b2e30899fd2e98fe48e8e5c7082fc55bdac",
+          "pcm_sha256": "9e445d9036cf3fd83d5c5c2c09c4b67fa1bd447a4dbb3d2bfe940845e2dc5ca5",
+          "bytes": 24042240,
+          "packets": 6261,
+          "seconds": 62.625
+        }
+      ],
+      "native_keyboard_events": 575,
+      "native_elapsed_seconds": 62.75,
+      "merged_result": {
+        "root": "D:\\a\\_temp\\res14-native-obyu7n1n\\native-merge-0088e0a2d0b14961ade38d96b4e238e3\\merged-library",
+        "history_sha256": "5ed4a2415ec4fc635fb17d085361c293281ca2b815b5fdaecb387a473b568e9e",
+        "review_sha256": "76442b592527bda254ddc2f47bf53fbf517d03427313e8310e5fee83e2379968",
+        "inputs": [
+          "339e9907ee608f0b0e3ea0155ee69a7d13f77488f30f0e7a8ce0f03ae93baee0",
+          "76804ab893f92ce853924df6b0f23fdc30a792498df05f95350725fc37b4d83c"
+        ],
+        "decisions": {
+          "8d4aaf69c38fb7419ca42b7c459aeb3ff42b0d7f0dc796a44f0767630a0332f0": "first",
+          "9a6485f3a7271bb875f9a72e200e3d30e62f619e1d82dd3d6d42f5c9927d257a": "second"
+        },
+        "exact_source_and_citation": true,
+        "losing_note_retained": true,
+        "selected_reading_sha256": "9c2a75a231656dee961a335dd5e9450beea1d2be4599ab5622ae8698ca43ec17",
+        "losing_reading_sha256": "a732e0ba0413d8ab40da393bf57842b7683b689e4b7e8c5f515c825a702cad2e",
+        "opposite_component_choice": true,
+        "losing_component_retained": true,
+        "nonconflicting_topics": 3,
+        "input_backups_unchanged": true,
+        "authored_library_unchanged": true
+      },
+      "normal_shutdown": {
+        "status": "PASS",
+        "owned_pid": 8036,
+        "forced_termination": false,
+        "window_handle": 131222,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "native_process_exit": 0,
+      "desktop_cleanup": "PASS",
+      "peer_cleanup": "PASS",
+      "vault_cleanup": "PASS",
+      "common_candidate": "d41773fb57c7999c974e4d992da01471023866e5",
+      "merge_product_exact_bridge": [
+        {
+          "module": "carr_library.backup_merge",
+          "path": "carr-library/src/carr_library/backup_merge.py",
+          "sha256": "f3ef92cc12ad6400180f980b11fd367cd63ff65450dbdaafe3ff035f7372e049",
+          "common_exact": true
+        },
+        {
+          "module": "carr_library.backup_merge_catalog",
+          "path": "carr-library/src/carr_library/backup_merge_catalog.py",
+          "sha256": "cc42ea1029ca12ce94da80fe046cb4c6eabacf44ece4c2f6985f8805d2f11fea",
+          "common_exact": true
+        },
+        {
+          "module": "carr_library.backup_merge_pending",
+          "path": "carr-library/src/carr_library/backup_merge_pending.py",
+          "sha256": "db5dcaca5570b383f82ee4e7e078030b22c5997a327bc2efc65b7ca01c125985",
+          "common_exact": true
+        },
+        {
+          "module": "carr_library.backup_merge_history",
+          "path": "carr-library/src/carr_library/backup_merge_history.py",
+          "sha256": "7ed23f34d3a57ff394913b0aee167665e5dc1a9b0e9c41cc175f94dbacc0c0ee",
+          "common_exact": true
+        },
+        {
+          "module": "carr_library.ui.backup_merge_dialog",
+          "path": "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+          "sha256": "b8838e661d2c1f8b2e87dca5748b2193b5afc89ba6c707bda284a59a460bd8ea",
+          "common_exact": true
+        }
+      ],
+      "loaded_module_differences_to_common": [
+        {
+          "module": "carr_library.extract.document_formats",
+          "path": "carr-library/src/carr_library/extract/document_formats.py",
+          "executed_sha256": "5c147f0bd1744fb0ed25ebd872d079e4887893eb35a5ff31fee9581472da68b9",
+          "common_sha256": "ef8b90ba1a56f124cd859c1994b6db5415dc01e06d7d4281d944b396c1375b9c"
+        },
+        {
+          "module": "carr_library.providers",
+          "path": "carr-library/src/carr_library/providers.py",
+          "executed_sha256": "0d57c522ec96a359ffd212ffffa1e2e7ac0876f9992b29cdc4bc58e2b3cabef2",
+          "common_sha256": "3991095f28cfe2ed085b7d1a8cdb5e999bdac6ca7a814651091f2d3e42befe5e"
+        },
+        {
+          "module": "carr_library.ui.studio_dialog_language",
+          "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+          "executed_sha256": "39dfd6fc7bae9949e2851302a4c4969bf2975ecf8b93e12427fa1d41bdb128cd",
+          "common_sha256": "08fc1f377df7ec65425db569c6e4928f5bbf8ff1acdf7d969a9e20d668525f3b"
+        },
+        {
+          "module": "carr_library.ui.api_connection_labels",
+          "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+          "executed_sha256": "bfd4d0b1613d22c7c1b91ea9236bddd70ed81a1bbbbd6ce82048d5313566b369",
+          "common_sha256": "c39cd65d05f79194b8517e3fa9381d21736908e39c069ed4d87708402bb70091"
+        },
+        {
+          "module": "carr_library.ui.api_connections",
+          "path": "carr-library/src/carr_library/ui/api_connections.py",
+          "executed_sha256": "48d4a591b65438e610149e65f81f04f52aebd185b4c6249a198fb40a89b60813",
+          "common_sha256": "74e9b2cf6af2c1a403a76d00dacfa9ba69e7b981b2912635df60d99bf7b13343"
+        },
+        {
+          "module": "carr_library.ui.portable_sync",
+          "path": "carr-library/src/carr_library/ui/portable_sync.py",
+          "executed_sha256": "0f02534f4578721550dd0d6939ac5e0205bdadcdc5e594c77658fb80b314c0ff",
+          "common_sha256": "d31343eeed0fed10e963963ec658c6ee04401e6b4e6b7941615be8a523688c70"
+        },
+        {
+          "module": "carr_library.library_backup",
+          "path": "carr-library/src/carr_library/library_backup.py",
+          "executed_sha256": "cc7538c0e59ef9b8db0f5541221a01e744a28f0ba4572d6a647d1dbc5f4d6034",
+          "common_sha256": "741e053586498c774a5195925812b7771e97a08f6a38d4b50c36c61b492433ff"
+        },
+        {
+          "module": "carr_library.ui.translation_labels",
+          "path": "carr-library/src/carr_library/ui/translation_labels.py",
+          "executed_sha256": "5bff6ab181f1228e0ec6b72817a020cd214f0bf7e8a37650c9c6cfc12771e7ed",
+          "common_sha256": "8509d31dbe68a6d0b6f921f798d8620021d97bf44bacc1bc10444480d497f07a"
+        },
+        {
+          "module": "carr_library.ui.translation_dialog",
+          "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+          "executed_sha256": "91700595ef500c7248f3d65b2034aa5658b64e58f976ffe193986596f9ffebd1",
+          "common_sha256": "76ab16998848f61f789e3eb6b88d16ca2326f65c43b0744db673ab4eb595706e"
+        },
+        {
+          "module": "carr_library.ui.document_conversion",
+          "path": "carr-library/src/carr_library/ui/document_conversion.py",
+          "executed_sha256": "abb464f71b7d978794c97ead08fd1fa2330845f9f1c24fb6beecc89705b41220",
+          "common_sha256": "58f22d50e7826926a5a7a3be2a6e9fb6a0d4d734c0b768bc2fa9f09c882ecc20"
+        },
+        {
+          "module": "carr_library.ui.narration_editor",
+          "path": "carr-library/src/carr_library/ui/narration_editor.py",
+          "executed_sha256": "0f5c3f4c7e55fb16cf9ce554eb5e1e01ceeda91154242cada92d3061817a056c",
+          "common_sha256": "dc85a048084de9122f4e7c377539d4112e4190a311a6ee16f1bc59084538ea0c"
+        }
+      ]
+    },
+    {
+      "language": "uk",
+      "status": "INDEPENDENT_PRIMARY_REPLAY_PASS",
+      "run": 48339781479,
+      "job": 148430702535,
+      "artifact": 16304046377,
+      "artifact_sha256": "5b7f27aa0b948323fd3ed64c1a4644209835159bb2bd308b4ac576ef290e257f",
+      "source_commit": "a5d3ada526df9b6403d79a752c354e371e3414e3",
+      "git_tree": "b4bac0ce238251d043a053ed6008fef15ffc1fc9",
+      "source_tree": "9dc7240e0eba4f089104077e892102f891cfe9f4",
+      "checks": 586,
+      "merge_checks": 45,
+      "original_checks": 215,
+      "source_modules_verified": 292,
+      "actor_pid": 8008,
+      "nvda_pid": 636,
+      "transcript_sha256": "de696ce831afccf82cda2f2c6c43416666441d64e99a428be286e8aa8083a2bf",
+      "transcript_events": 1168,
+      "speech_assertions": [
+        {
+          "name": "connections-open",
+          "required_parts": [
+            "Підключення ШІ та API"
+          ],
+          "sequences": [
+            41
+          ]
+        },
+        {
+          "name": "new profile",
+          "required_parts": [
+            "Профіль збережено. Запитів на перевірку облікових даних чи генерацію не надсилалося."
+          ],
+          "sequences": [
+            90,
+            92
+          ]
+        },
+        {
+          "name": "edited profile",
+          "required_parts": [
+            "Профіль збережено. Запитів на перевірку облікових даних чи генерацію не надсилалося."
+          ],
+          "sequences": [
+            143,
+            145
+          ]
+        },
+        {
+          "name": "profile export",
+          "required_parts": [
+            "Профілі експортовано без ключів і посилань на облікові дані. На іншому комп’ютері підключіться знову."
+          ],
+          "sequences": [
+            172,
+            174
+          ]
+        },
+        {
+          "name": "connections-open",
+          "required_parts": [
+            "Підключення ШІ та API"
+          ],
+          "sequences": [
+            234
+          ]
+        },
+        {
+          "name": "provider-result",
+          "required_parts": [
+            "Результат постачальника збережено"
+          ],
+          "sequences": [
+            340,
+            343,
+            347
+          ]
+        },
+        {
+          "name": "connections-open",
+          "required_parts": [
+            "Підключення ШІ та API"
+          ],
+          "sequences": [
+            392
+          ]
+        },
+        {
+          "name": "restored local-only settings",
+          "required_parts": [
+            "Профілів немає. Локальним голосам і локальній музиці ключі API не потрібні."
+          ],
+          "sequences": [
+            400,
+            402
+          ]
+        },
+        {
+          "name": "merge-unresolved-1",
+          "required_parts": [
+            "Вибрано 0 із 2 конфліктів."
+          ],
+          "sequences": [
+            637,
+            639
+          ]
+        },
+        {
+          "name": "merge-source-and-topic",
+          "required_parts": [
+            "Retained merge original",
+            "Merge review topic"
+          ],
+          "sequences": [
+            659,
+            661
+          ]
+        },
+        {
+          "name": "merge-first-version",
+          "required_parts": [
+            "First editable note remains in checked history."
+          ],
+          "sequences": [
+            663,
+            665,
+            668,
+            670,
+            673,
+            676,
+            679,
+            681,
+            684,
+            687,
+            689
+          ]
+        },
+        {
+          "name": "merge-second-version",
+          "required_parts": [
+            "Second editable note was explicitly selected."
+          ],
+          "sequences": [
+            692,
+            694,
+            697,
+            699,
+            702,
+            705,
+            708,
+            710,
+            713,
+            716,
+            718,
+            721,
+            724,
+            727,
+            730,
+            732,
+            735,
+            738,
+            740
+          ]
+        },
+        {
+          "name": "merge-unresolved-2",
+          "required_parts": [
+            "Вибрано 0 із 2 конфліктів."
+          ],
+          "sequences": [
+            962,
+            964
+          ]
+        },
+        {
+          "name": "merge-explicit-catalog-choice",
+          "required_parts": [
+            "Вибрано 1 із 2 конфліктів."
+          ],
+          "sequences": [
+            994,
+            996
+          ]
+        },
+        {
+          "name": "merge-saved-component",
+          "required_parts": [
+            "Saved merge reading copy"
+          ],
+          "sequences": [
+            1019,
+            1021
+          ]
+        },
+        {
+          "name": "merge-explicit-component-choice",
+          "required_parts": [
+            "Вибрано 2 із 2 конфліктів."
+          ],
+          "sequences": [
+            1031,
+            1033
+          ]
+        },
+        {
+          "name": "merge-open-default",
+          "required_parts": [
+            "Об’єднання завершено",
+            "Відкрити пізніше"
+          ],
+          "sequences": [
+            1041,
+            1045,
+            1048,
+            1052
+          ]
+        }
+      ],
+      "merge_default": {
+        "control": {
+          "hwnd": 1901420,
+          "text": "Відкрити пізніше",
+          "class_name": "Button",
+          "control_id": 0,
+          "visible": true,
+          "enabled": true,
+          "owned": true
+        },
+        "observation": {
+          "dialog_hwnd": 1508212,
+          "focused_hwnd": 1901420,
+          "input": "owned native Insert+Tab with separately pumped key edges",
+          "focus_moved_by_probe": false,
+          "elapsed_seconds": 0.6719999999999686,
+          "budget_seconds": 20
+        },
+        "title_sequences": [
+          1048
+        ],
+        "button_sequences": [
+          1052
+        ],
+        "actual_espeak": true
+      },
+      "audio": [
+        {
+          "wav_sha256": "e4d6f3ca06648b7c1e9d2dd2ad303185f65391daeb770d0075d222a1e1402f7c",
+          "pcm_sha256": "3dff4615f8e16ade27dfeceb87ed3829d432771b3ea24da62c6664d78d669682",
+          "bytes": 11531520,
+          "packets": 3003,
+          "seconds": 30.04699999999997
+        },
+        {
+          "wav_sha256": "4239e00508a861405d25a0fae380946d8062ebd1ddc7d8c5ca4adc0b5c318506",
+          "pcm_sha256": "9c990695e977897611b7129ddf92c79624fc8ab620cb883b0a7b15065b4a2da5",
+          "bytes": 24391680,
+          "packets": 6352,
+          "seconds": 63.547000000000025
+        }
+      ],
+      "native_keyboard_events": 575,
+      "native_elapsed_seconds": 63.67099999999999,
+      "merged_result": {
+        "root": "D:\\a\\_temp\\res14-native-n_o4924r\\native-merge-10b10db506924033acfb71b25315631e\\merged-library",
+        "history_sha256": "cde904d7510ea87e77efb30120eb30f2639de324f5dbc2fb603396b7fb073550",
+        "review_sha256": "6af03255007e99cc1ce1c3446bde948bc9e1b8ef6d97093fbb3e131476d27bdd",
+        "inputs": [
+          "256b18406f1e7e2760af2cebe04515d52bf17f261feeb5e673873f0447c37c89",
+          "5f58bc58e5640cb7c02077d5c3066b6c5be28de904b2f85d6e9a415821d247f6"
+        ],
+        "decisions": {
+          "c8c866518a754588d39fc445a3178f1ebfbaa874e943509f06fc785d69d522b8": "first",
+          "caae0d5cb94ff9b90042e4c3e2f850c01e68c9dbb732d30b15772429592f6d35": "second"
+        },
+        "exact_source_and_citation": true,
+        "losing_note_retained": true,
+        "selected_reading_sha256": "8a25df0b553333d5b3987729becb74115e878883f1181fab2e6fda8f1fd7107c",
+        "losing_reading_sha256": "05359b21ba91412d2c551511e101a81c881372a50fb8a9fb3bd69cd9d6898957",
+        "opposite_component_choice": true,
+        "losing_component_retained": true,
+        "nonconflicting_topics": 3,
+        "input_backups_unchanged": true,
+        "authored_library_unchanged": true
+      },
+      "normal_shutdown": {
+        "status": "PASS",
+        "owned_pid": 636,
+        "forced_termination": false,
+        "window_handle": 131652,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "native_process_exit": 0,
+      "desktop_cleanup": "PASS",
+      "peer_cleanup": "PASS",
+      "vault_cleanup": "PASS",
+      "common_candidate": "d41773fb57c7999c974e4d992da01471023866e5",
+      "merge_product_exact_bridge": [
+        {
+          "module": "carr_library.backup_merge",
+          "path": "carr-library/src/carr_library/backup_merge.py",
+          "sha256": "f3ef92cc12ad6400180f980b11fd367cd63ff65450dbdaafe3ff035f7372e049",
+          "common_exact": true
+        },
+        {
+          "module": "carr_library.backup_merge_catalog",
+          "path": "carr-library/src/carr_library/backup_merge_catalog.py",
+          "sha256": "cc42ea1029ca12ce94da80fe046cb4c6eabacf44ece4c2f6985f8805d2f11fea",
+          "common_exact": true
+        },
+        {
+          "module": "carr_library.backup_merge_pending",
+          "path": "carr-library/src/carr_library/backup_merge_pending.py",
+          "sha256": "db5dcaca5570b383f82ee4e7e078030b22c5997a327bc2efc65b7ca01c125985",
+          "common_exact": true
+        },
+        {
+          "module": "carr_library.backup_merge_history",
+          "path": "carr-library/src/carr_library/backup_merge_history.py",
+          "sha256": "7ed23f34d3a57ff394913b0aee167665e5dc1a9b0e9c41cc175f94dbacc0c0ee",
+          "common_exact": true
+        },
+        {
+          "module": "carr_library.ui.backup_merge_dialog",
+          "path": "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+          "sha256": "b8838e661d2c1f8b2e87dca5748b2193b5afc89ba6c707bda284a59a460bd8ea",
+          "common_exact": true
+        }
+      ],
+      "loaded_module_differences_to_common": [
+        {
+          "module": "carr_library.extract.document_formats",
+          "path": "carr-library/src/carr_library/extract/document_formats.py",
+          "executed_sha256": "5c147f0bd1744fb0ed25ebd872d079e4887893eb35a5ff31fee9581472da68b9",
+          "common_sha256": "ef8b90ba1a56f124cd859c1994b6db5415dc01e06d7d4281d944b396c1375b9c"
+        },
+        {
+          "module": "carr_library.providers",
+          "path": "carr-library/src/carr_library/providers.py",
+          "executed_sha256": "0d57c522ec96a359ffd212ffffa1e2e7ac0876f9992b29cdc4bc58e2b3cabef2",
+          "common_sha256": "3991095f28cfe2ed085b7d1a8cdb5e999bdac6ca7a814651091f2d3e42befe5e"
+        },
+        {
+          "module": "carr_library.ui.studio_dialog_language",
+          "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+          "executed_sha256": "39dfd6fc7bae9949e2851302a4c4969bf2975ecf8b93e12427fa1d41bdb128cd",
+          "common_sha256": "08fc1f377df7ec65425db569c6e4928f5bbf8ff1acdf7d969a9e20d668525f3b"
+        },
+        {
+          "module": "carr_library.ui.api_connection_labels",
+          "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+          "executed_sha256": "bfd4d0b1613d22c7c1b91ea9236bddd70ed81a1bbbbd6ce82048d5313566b369",
+          "common_sha256": "c39cd65d05f79194b8517e3fa9381d21736908e39c069ed4d87708402bb70091"
+        },
+        {
+          "module": "carr_library.ui.api_connections",
+          "path": "carr-library/src/carr_library/ui/api_connections.py",
+          "executed_sha256": "48d4a591b65438e610149e65f81f04f52aebd185b4c6249a198fb40a89b60813",
+          "common_sha256": "74e9b2cf6af2c1a403a76d00dacfa9ba69e7b981b2912635df60d99bf7b13343"
+        },
+        {
+          "module": "carr_library.ui.portable_sync",
+          "path": "carr-library/src/carr_library/ui/portable_sync.py",
+          "executed_sha256": "0f02534f4578721550dd0d6939ac5e0205bdadcdc5e594c77658fb80b314c0ff",
+          "common_sha256": "d31343eeed0fed10e963963ec658c6ee04401e6b4e6b7941615be8a523688c70"
+        },
+        {
+          "module": "carr_library.library_backup",
+          "path": "carr-library/src/carr_library/library_backup.py",
+          "executed_sha256": "cc7538c0e59ef9b8db0f5541221a01e744a28f0ba4572d6a647d1dbc5f4d6034",
+          "common_sha256": "741e053586498c774a5195925812b7771e97a08f6a38d4b50c36c61b492433ff"
+        },
+        {
+          "module": "carr_library.ui.translation_labels",
+          "path": "carr-library/src/carr_library/ui/translation_labels.py",
+          "executed_sha256": "5bff6ab181f1228e0ec6b72817a020cd214f0bf7e8a37650c9c6cfc12771e7ed",
+          "common_sha256": "8509d31dbe68a6d0b6f921f798d8620021d97bf44bacc1bc10444480d497f07a"
+        },
+        {
+          "module": "carr_library.ui.translation_dialog",
+          "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+          "executed_sha256": "91700595ef500c7248f3d65b2034aa5658b64e58f976ffe193986596f9ffebd1",
+          "common_sha256": "76ab16998848f61f789e3eb6b88d16ca2326f65c43b0744db673ab4eb595706e"
+        },
+        {
+          "module": "carr_library.ui.document_conversion",
+          "path": "carr-library/src/carr_library/ui/document_conversion.py",
+          "executed_sha256": "abb464f71b7d978794c97ead08fd1fa2330845f9f1c24fb6beecc89705b41220",
+          "common_sha256": "58f22d50e7826926a5a7a3be2a6e9fb6a0d4d734c0b768bc2fa9f09c882ecc20"
+        },
+        {
+          "module": "carr_library.ui.narration_editor",
+          "path": "carr-library/src/carr_library/ui/narration_editor.py",
+          "executed_sha256": "0f5c3f4c7e55fb16cf9ce554eb5e1e01ceeda91154242cada92d3061817a056c",
+          "common_sha256": "dc85a048084de9122f4e7c377539d4112e4190a311a6ee16f1bc59084538ea0c"
+        }
+      ]
+    }
+  ],
+  "scope": "Actual ordinary full typed merge, source snapshot fixtures, keyboard/NVDA/eSpeak and non-silent bound WASAPI, opposite catalog/component choices, immutable input/source and authenticated losing-version history, default Cancel/Open later and ordinary reopen. Physical keyboard/listening, physical power loss and vendor/model inference are NOT_RUN.",
+  "prior_failures_preserved": {
+    "source": "39c973331c9f4fd9b20050aba0ad95fa3a73a0d0",
+    "run": 48336550716,
+    "status": "FAIL",
+    "normal_owned_retirement": "FAILED",
+    "workflow_cleanup": "success does not replace normal retirement"
+  },
+  "whole_plan_done": false
+}

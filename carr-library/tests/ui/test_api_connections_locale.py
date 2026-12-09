@@ -216,7 +216,7 @@ def test_real_profile_form_localizes_controls_and_keeps_literal_values(
                     and (view.wx.EVT_BUTTON, None) in w.bindings]
         captions.append(view.dialog.FindWindow(view.wx.ID_CLOSE).label)
         keys = [caption.split('&')[1][0].casefold() for caption in captions]
-        assert len(keys) == 11 and len(set(keys)) == 11
+        assert len(keys) == 14 and len(set(keys)) == 14
     settings(language, inspect, choices=[index, *extra_choices],
              answers=[NAME, endpoint, *extra_answers])
 

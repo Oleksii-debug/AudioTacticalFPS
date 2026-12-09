@@ -79,6 +79,7 @@ from .audio.book_store import (
     state_paths as _book_files, snapshot_guard as _book_guard,
     validate_state_tree as _validate_books,
 )
+from . import provider_job_backup as provider_jobs_backup
 from .storage.revisions import Storage, CURRENT_SCHEMA_VERSION
 from .storage.schema_identity import expected_schema_fingerprint, schema_fingerprint
 from .reader.reading_state import (
@@ -385,6 +386,7 @@ def _sidecar_allowed(value):
             or backup_merge_history.is_state_path(value)
             or _translation_path(value) or _transcription_path(value) or _resource_policy_path(value)
             or _recording_path(value) or _media_path(value) or _book_path(value)
+            or provider_jobs_backup.is_state_path(value)
             or voice_profile_backup.is_state_path(value)):
         return True
     if (len(parts) < 3 or parts[0] != 'audio-projects'
@@ -478,13 +480,14 @@ def _sidecar_info(root, relative):
              _legacy_asr_limit(relative) if _legacy_asr_path(relative) else
              _media_limit(relative) if _media_path(relative) else
              _book_limit(relative) if _book_path(relative) else
+             provider_jobs_backup.state_limit(relative) if provider_jobs_backup.is_state_path(relative) else
              voice_profile_backup.state_limit(relative) if voice_profile_backup.is_state_path(relative) else
              MAX_RESOURCE_POLICY if _resource_policy_path(relative) else
              MAX_SIDECAR_JSON_BYTES if relative.lower().endswith('.json') else MAX_SIDECAR_FILE_BYTES)
     minimum = 0 if (_historical_path(relative) or _legacy_asr_path(relative) or backup_merge_history.is_state_path(relative)
         or relative.lower().endswith(('.srt', '.vtt', '.ffmeta'))
         or _transcription_path(relative) and _transcription_adapter().allows_empty(relative)
-        or _recording_empty(relative)) else 1
+        or _recording_empty(relative) or provider_jobs_backup.allows_empty(relative)) else 1
     if not minimum <= info.st_size <= limit:
         raise RestoreError('sidecar file exceeds its size limit')
     return info
@@ -579,6 +582,7 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
     recordings = _recording_files(root, cancelled=cancelled)
     media = _media_files(root, cancelled=cancelled)
     books = _book_files(root, cancelled=cancelled)
+    provider_jobs = provider_jobs_backup.state_paths(root, cancelled=cancelled)
     voices = voice_profile_backup.state_paths(root, cancelled=cancelled)
     sessions = session_paths(root, cancelled=cancelled)
     with ExitStack() as stack:
@@ -627,6 +631,12 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
         enter(_book_guard(root, cancelled=cancelled))
         if _book_files(root, cancelled=cancelled) != books:
             raise RestoreError('Book reviews changed before backup; retry when preparation is idle.')
+        try:
+            enter(provider_jobs_backup.snapshot_guard(root, cancelled=cancelled))
+        except RuntimeError as exc:
+            raise RestoreError('A provider job or history update is active. Retry the backup when it is idle.') from exc
+        if provider_jobs_backup.state_paths(root, cancelled=cancelled) != provider_jobs:
+            raise RestoreError('Provider plans or history changed before backup. Retry when idle.')
         enter(voice_profile_backup.snapshot_guard(root, cancelled=cancelled))
         if voice_profile_backup.state_paths(root, cancelled=cancelled) != voices:
             raise RestoreError('Voice references changed before backup. Retry when their review is idle.')
@@ -665,6 +675,7 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
                     or _recording_files(root, cancelled=cancelled) != recordings
                     or _media_files(root, cancelled=cancelled) != media
                     or _book_files(root, cancelled=cancelled) != books
+                    or provider_jobs_backup.state_paths(root, cancelled=cancelled) != provider_jobs
                     or voice_profile_backup.state_paths(root, cancelled=cancelled) != voices
                     or session_paths(root, cancelled=cancelled) != sessions):
                 raise RestoreError('Saved projects or assistant checkpoints changed during backup. Retry when they are idle.')
@@ -843,6 +854,8 @@ def _sidecar_inventory(root, max_files, max_bytes, cancelled):
     for path in _media_files(root, cancelled=cancelled):
         add(path)
     for path in _book_files(root, cancelled=cancelled):
+        add(path)
+    for path in provider_jobs_backup.state_paths(root, cancelled=cancelled):
         add(path)
     for path in voice_profile_backup.state_paths(root, cancelled=cancelled):
         add(path)
@@ -1578,6 +1591,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 _validate_media(snapshot_storage.db, app.root, cancelled=cancelled,
                                 content_cancelled=content_cancelled)
                 _validate_books(snapshot_storage.db, app.root, cancelled=cancelled)
+                provider_jobs_backup.validate_state_tree(snapshot_storage.db, app.root, cancelled=cancelled)
                 voice_profile_backup.validate_state_tree(snapshot_storage.db, app.root, cancelled=cancelled)
             # Freeze the validated catalog before capturing subsequent components.
             database_entry = dict(filename=DATABASE, size_bytes=size,
@@ -1902,6 +1916,7 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
         recording_total, recording_files, recording_ids = 0, 0, set()
         media_total, media_files, media_jobs = 0, 0, set()
         book_total, book_files = 0, 0
+        provider_jobs_total, provider_jobs_files = 0, 0
         for entry in entries:
             if (type(entry) is not dict or set(entry) != {field, 'size_bytes', 'sha256'}
                     or not _backup_sidecar_allowed(entry[field])
@@ -1912,13 +1927,21 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                         and not entry[field].lower().endswith(('.srt', '.vtt', '.ffmeta'))
                         and not (_transcription_path(entry[field])
                                  and _transcription_adapter().allows_empty(entry[field]))
-                        and not _recording_empty(entry[field]))
+                        and not _recording_empty(entry[field])
+                        and not provider_jobs_backup.allows_empty(entry[field]))
                     or not isinstance(entry['sha256'], str) or not re.fullmatch('[0-9a-f]{64}', entry['sha256'])):
                 raise RestoreError('invalid backup sidecar manifest entry')
             _claim_path(entry[field], names)
             total += entry['size_bytes']
             if total > max_sidecar_bytes:
                 raise RestoreError('sidecar manifest byte limit')
+            if provider_jobs_backup.is_state_path(entry[field]):
+                provider_jobs_total += entry['size_bytes']
+                provider_jobs_files += 1
+                if (entry['size_bytes'] > provider_jobs_backup.state_limit(entry[field])
+                        or provider_jobs_total > provider_jobs_backup.MAX_SNAPSHOT_BYTES
+                        or provider_jobs_files > provider_jobs_backup.MAX_FILES):
+                    raise RestoreError('Provider plan/history sidecar count or byte limit')
             if _book_path(entry[field]):
                 book_total += entry['size_bytes']
                 book_files += 1
@@ -2097,6 +2120,7 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
                 _validate_media(storage.db, checked_root, cancelled=cancelled,
                                 content_cancelled=content_cancelled)
                 _validate_books(storage.db, checked_root, cancelled=cancelled)
+                provider_jobs_backup.validate_state_tree(storage.db, checked_root, cancelled=cancelled)
                 voice_profile_backup.validate_state_tree(storage.db, checked_root, cancelled=cancelled)
         original_store = RetainedAssets(source / ORIGINALS)
         entries = verify_catalog_assets(storage.db, original_store,

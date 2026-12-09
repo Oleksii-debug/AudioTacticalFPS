@@ -448,7 +448,6 @@ def test_recording_reference_rejects_split_receipt_and_pcm_authority(tmp_path, m
     assert store.snapshot().profiles == ()
 
 
-@pytest.mark.skipif(os.name == 'nt', reason='POSIX parent-directory exchange; Windows payload sharing may refuse renames')
 @pytest.mark.parametrize('change', ['unchanged', 'measurement-swap', 'header-swap'])
 def test_reference_review_keeps_one_pcm_identity_across_measurement_and_digest(tmp_path, monkeypatch, change):
     from carr_library.audio import ffmpeg, voice_profiles
@@ -494,8 +493,15 @@ def test_reference_review_keeps_one_pcm_identity_across_measurement_and_digest(t
         assert review.audio['peak'] == 0.125
         assert calls == []
     else:
-        with pytest.raises(RuntimeError, match='changed'):
+        # On Windows the verified reader can prevent the real directory
+        # exchange altogether. Otherwise the substituted identity must be
+        # refused, as on POSIX. Never accept a generic unexpected exception.
+        with pytest.raises((RuntimeError, PermissionError)) as caught:
             store.inspect_reference(original)
+        if isinstance(caught.value, PermissionError):
+            assert os.name == 'nt' and caught.value.winerror in (5, 32, 33)
+        else:
+            assert 'changed' in str(caught.value)
         assert calls == [True]
     assert file_identity(original.stat()) == identity
     assert sha256(original.read_bytes()).hexdigest() == digest
@@ -796,4 +802,101 @@ def test_registered_carrier_pcm_stage_is_validated_or_retained(tmp_path, monkeyp
             invoke()
     assert not output.exists()
     assert not stage_paths[0].parent.exists()
+    assert not list(tmp_path.glob('.registered-speech-*'))
+
+
+@pytest.mark.parametrize('route', ['registered', 'managed'])
+@pytest.mark.parametrize('boundary', ['unchanged', 'publisher-entry', 'post-flush'])
+def test_voice_wrapper_pcm_digest_survives_writable_publication(tmp_path, monkeypatch, route, boundary):
+    """Actual WAV and no-replace publication; simulate coincident metadata."""
+    from types import SimpleNamespace
+    from carr_library import native_file_metadata
+    from carr_library.audio import jobs
+    from carr_library.runtime_settings import EngineProfile, EngineProfileStore, _ProfileSpeechEngine
+
+    output = tmp_path / 'take.wav'
+    mutations = []
+    calls = []
+    if route == 'managed':
+        store, original, saved = prepared(tmp_path)
+        engine, _, registry, voice = bound(store, saved)
+        expected = original.read_bytes()
+        invoke = lambda: registry.synthesize('Reviewed.', output, voice=voice, language='en')
+    else:
+        library = tmp_path / 'library'
+        library.mkdir()
+        store = EngineProfileStore(library)
+        profile = EngineProfile('1' * 32, 'Carrier', 'piper',
+                                str(tmp_path / 'manifest.json'), '2' * 64, True)
+        with store._writer():
+            store._save(store.snapshot(), (profile,))
+        engine = _ProfileSpeechEngine(store, profile)
+        expected = wav(tmp_path / 'expected.wav').read_bytes()
+
+        def delegate(text, target, **settings):
+            calls.append(text)
+            return wav(target)
+
+        adapter = SimpleNamespace(manifest=SimpleNamespace(manifest_sha256=profile.manifest_sha256),
+                                  synthesize=delegate)
+        monkeypatch.setattr(engine, '_admit', lambda cancelled: adapter)
+        invoke = lambda: engine.synthesize('Reviewed.', output, voice=engine.id + ':carrier')
+
+    # Match the existing OmniVoice collision regression: suppress only metadata
+    # differences in the controlled test, never the content digest or publisher.
+    creation = {}
+    if os.name != 'nt':
+        monkeypatch.setattr(jobs, 'identity_timestamp_ns', lambda info:
+                            creation.setdefault((info.st_dev, info.st_ino), info.st_ctime_ns))
+    monkeypatch.setattr(native_file_metadata, 'stream_change_time', lambda stream: 1)
+    actual_publish = jobs.publish_noreplace
+
+    def mutate(path):
+        before = path.stat()
+        original_bytes = path.read_bytes()
+        with path.open('r+b') as stream:
+            stream.seek(-1, os.SEEK_END)
+            tail = stream.read(1)
+            stream.seek(-1, os.SEEK_END)
+            stream.write(bytes([tail[0] ^ 1]))
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        assert path.read_bytes() != original_bytes
+        assert jobs.file_identity(path.stat()) == jobs.file_identity(before)
+        mutations.append(path)
+
+    def publish(source, destination, **kwargs):
+        if Path(destination) != output:
+            return actual_publish(source, destination, **kwargs)
+        if boundary == 'publisher-entry':
+            mutate(source)
+        elif boundary == 'post-flush':
+            callback = kwargs['cancelled']
+            probes = 0
+
+            def late_change():
+                nonlocal probes
+                probes += 1
+                if probes == 2:
+                    mutate(source)
+                return callback()
+
+            kwargs['cancelled'] = late_change
+        return actual_publish(source, destination, **kwargs)
+
+    monkeypatch.setattr(jobs, 'publish_noreplace', publish)
+    if boundary == 'unchanged':
+        assert invoke() == output
+        assert output.read_bytes() == expected
+        assert not mutations
+    else:
+        with pytest.raises((ValueError, RuntimeError), match='changed'):
+            invoke()
+        assert len(mutations) == 1
+        assert not output.exists()
+    if route == 'managed':
+        assert original.read_bytes() == expected
+        assert len(engine.calls) == 1
+    else:
+        assert calls == ['Reviewed.']
+    assert not list(tmp_path.glob('.managed-voice-*'))
     assert not list(tmp_path.glob('.registered-speech-*'))

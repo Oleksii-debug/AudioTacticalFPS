@@ -2,7 +2,7 @@ name: RES-12 reviewed backup merge source
 
 on:
   push:
-    branches: [res12/plan7-merge-20261209]
+    branches: [res12/plan7-merge-20261209, res11/referenced-note-merge-20261209, res12/plan7-completion-20261209]
     paths:
       - '.github/workflows/res12-merge-source.yml'
       - 'carr-library/src/**'
@@ -23,6 +23,10 @@ on:
       - 'carr-library/tests/storage/test_res12_full_merge_union.py'
       - 'carr-library/tests/storage/test_backup_merge_process_death.py'
       - 'carr-library/tests/storage/test_backup_merge_identity_and_recordings.py'
+      - 'carr-library/tests/storage/test_res12_merge_provider_preferences.py'
+      - 'carr-library/tests/storage/test_backup_merge_provider_preferences.py'
+      - 'carr-library/tests/storage/test_backup_merge_provider_history.py'
+      - 'carr-library/tests/storage/test_backup_merge_provider_history_diagnostics.py'
 
 permissions:
   contents: read
@@ -122,6 +126,10 @@ jobs:
             tests/storage/test_res12_full_merge_union.py \
             tests/storage/test_backup_merge_process_death.py \
             tests/storage/test_backup_merge_identity_and_recordings.py \
+            tests/storage/test_res12_merge_provider_preferences.py \
+            tests/storage/test_backup_merge_provider_preferences.py \
+            tests/storage/test_backup_merge_provider_history.py \
+            tests/storage/test_backup_merge_provider_history_diagnostics.py \
             2>&1 | tee res12-merge-results/source.txt
       - name: Require exact clean source and complete evidence
         run: |
@@ -138,7 +146,7 @@ jobs:
           assert before == after, 'Application source changed during qualification.'
           log = Path('res12-merge-results/source.txt').read_text(encoding='utf-8')
           rows = re.findall(r'^PASS: (.+?): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
-          assert dict(rows) == {'tests/storage/test_backup_merge.py': '21',
+          assert dict(rows) == {'tests/storage/test_backup_merge.py': '22',
                                 'tests/ui/test_backup_merge_dialog.py': '14',
                                 'tests/ui/test_desktop_handlers.py': '104',
                                 'tests/storage/test_backup_merge_content_stop.py': '5',
@@ -156,10 +164,14 @@ jobs:
                                 'tests/storage/test_optional_backup_roots.py': '34',
                                 'tests/storage/test_res12_full_merge_union.py': '2',
                                 'tests/storage/test_backup_merge_process_death.py': '1',
-                                'tests/storage/test_backup_merge_identity_and_recordings.py': '7'}
-          assert 'Required suites complete: 19; passed=19; failed=0' in log
+                                'tests/storage/test_backup_merge_identity_and_recordings.py': '7',
+                                'tests/storage/test_res12_merge_provider_preferences.py': '2',
+                                'tests/storage/test_backup_merge_provider_preferences.py': '2',
+                                'tests/storage/test_backup_merge_provider_history.py': '5',
+                                'tests/storage/test_backup_merge_provider_history_diagnostics.py': '2'}
+          assert 'Required suites complete: 23; passed=23; failed=0' in log
           report = {'schema': 'res12-backup-merge-source/1', 'status': 'PASS',
-              'source_commit': os.environ['TESTED_SHA'], 'passed': 285, 'failed': 0, 'skipped': 0,
+              'source_commit': os.environ['TESTED_SHA'], 'passed': 297, 'failed': 0, 'skipped': 0,
               'modules': dict(rows), 'source_unchanged': True,
               'independent_library_page_surrogates': 'rebuilt with semantic citations unchanged',
               'native_keyboard_nvda': 'SEPARATE_WORKFLOW', 'application_build': 'NOT_RUN',

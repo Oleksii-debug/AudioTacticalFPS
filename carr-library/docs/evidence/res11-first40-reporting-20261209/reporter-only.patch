@@ -1,0 +1,398 @@
+--- a/.github/workflows/res11-local-research-answers.yml
++++ b/.github/workflows/res11-local-research-answers.yml
+@@ -380,38 +380,78 @@
+                       report['model_calls'] += result['model_calls']
+                       require(report['model_calls'] <= 40, 'The fixed model-call budget was exceeded.')
+                       evaluator._json(args.output / 'result.json', report)
+-                  # Audit original requests even when their quality checks failed. No
+-                  # repair, second call or substitute response is permitted by this loop.
+-                  for cohort in report['cohorts']:
+-                      result = cohort['result']
+-                      require(result['prompt_sha256_by_language_and_mode'] == prompts,
+-                              'A cohort prompt identity changed.')
+-                      for number, case in enumerate(result['cases'], 1):
+-                          request = json.loads((args.output / cohort['output'] / f'case-{number:02}' / 'request.json').read_bytes())
+-                          message, = request['messages']
+-                          marker = 'RESEARCH INPUT JSON:\n'
+-                          prefix, data = message['content'].split(marker, 1)
+-                          identity = sha256((prefix + marker).encode('utf-8')).hexdigest()
+-                          document = json.loads(data)
+-                          require(message['role'] == 'user'
+-                                  and document['mode'] == case['mode'] and document['language'] == case['language']
+-                                  and identity == case['prompt_sha256'] == prompts[case['language']][case['mode']],
+-                                  'An original request does not match its frozen language/mode receipt.')
+-                  report['prompt_identity_audit'] = 'MATCH_ORIGINAL_REQUESTS'
+-                  report['automatic_passes'] = sum(row['result'].get('automatic_passes', 0) for row in report['cohorts'])
+-                  report['status'] = ('AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
+-                      if len(report['cohorts']) == 4 and report['model_calls'] == report['automatic_passes'] == 40
+-                      and all(row['result']['status'] == 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
+-                              and len(row['result']['cases']) == row['result']['model_calls'] == 10
+-                              and all(case['model_calls'] == 1 for case in row['result']['cases'])
+-                              and row['result']['backup_restore'] == 'PASS_WITHOUT_MODEL_CALL'
+-                              for row in report['cohorts']) else 'FAIL')
+               except Exception as exc:
+                   report['status'] = 'FAIL'
+                   report['errors'].append(type(exc).__name__ + ': ' + str(exc))
+               finally:
+-                  report['seconds'] = round(clock() - started, 4)
+-                  evaluator._json(args.output / 'result.json', report)
++                  try:
++                      # Preserve aggregate quality results even if a retained wire fails
++                      # its independent identity audit. An uncalled case has no wire.
++                      report['automatic_passes'] = sum(row['result'].get('automatic_passes', 0) for row in report['cohorts'])
++                      audit = dict(status='RUNNING', verified_dispatched_requests=0,
++                          retained_responses=0, response_not_retained=0, not_dispatched_cases=0, errors=[])
++                      report['request_audit'] = audit
++                      # Audit original requests even when their quality checks failed. No
++                      # repair, second call or substitute response is permitted by this loop.
++                      for cohort in report['cohorts']:
++                          result = cohort['result']
++                          try:
++                              require(result['prompt_sha256_by_language_and_mode'] == prompts,
++                                      'A cohort prompt identity changed.')
++                          except Exception as exc:
++                              audit['errors'].append(cohort['output'] + ': ' + type(exc).__name__ + ': ' + str(exc))
++                          dispatched = 0
++                          for number, case in enumerate(result['cases'], 1):
++                              location = cohort['output'] + f'/case-{number:02}'
++                              directory = args.output / location
++                              try:
++                                  calls = case['model_calls']
++                                  require(type(calls) is int and calls in (0, 1),
++                                          'A case must record zero or one request attempt.')
++                                  if calls == 0:
++                                      require(not (directory / 'request.json').exists()
++                                              and not (directory / 'response.json').exists(),
++                                              'An uncalled case has retained request or response bytes.')
++                                      audit['not_dispatched_cases'] += 1
++                                      continue
++                                  dispatched += 1
++                                  request = json.loads((directory / 'request.json').read_bytes())
++                                  message, = request['messages']
++                                  marker = 'RESEARCH INPUT JSON:\n'
++                                  prefix, data = message['content'].split(marker, 1)
++                                  identity = sha256((prefix + marker).encode('utf-8')).hexdigest()
++                                  document = json.loads(data)
++                                  require(message['role'] == 'user'
++                                          and document['mode'] == case['mode'] and document['language'] == case['language']
++                                          and identity == case['prompt_sha256'] == prompts[case['language']][case['mode']],
++                                          'An original request does not match its frozen language/mode receipt.')
++                                  audit['verified_dispatched_requests'] += 1
++                                  response = directory / 'response.json'
++                                  require(not response.exists() or response.is_file(),
++                                          'A retained response is not a file.')
++                                  audit['retained_responses' if response.is_file() else 'response_not_retained'] += 1
++                              except Exception as exc:
++                                  audit['errors'].append(location + ': ' + type(exc).__name__ + ': ' + str(exc))
++                          if dispatched != result['model_calls']:
++                              audit['errors'].append(cohort['output'] + ': The reported request-attempt count is inconsistent.')
++                      audit['status'] = 'FAIL' if audit['errors'] else 'MATCH_ORIGINAL_REQUESTS'
++                      require(not audit['errors'], 'One or more original request audits failed.')
++                      require(audit['verified_dispatched_requests'] == report['model_calls'],
++                              'The aggregate request-attempt count is inconsistent.')
++                      report['prompt_identity_audit'] = 'MATCH_ORIGINAL_REQUESTS'
++                      report['status'] = ('AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
++                          if not report['errors'] and len(report['cohorts']) == 4 and report['model_calls'] == report['automatic_passes'] == 40
++                          and all(row['result']['status'] == 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
++                                  and len(row['result']['cases']) == row['result']['model_calls'] == 10
++                                  and all(case['model_calls'] == 1 for case in row['result']['cases'])
++                                  and row['result']['backup_restore'] == 'PASS_WITHOUT_MODEL_CALL'
++                                  for row in report['cohorts']) else 'FAIL')
++                  except Exception as exc:
++                      report['status'] = 'FAIL'
++                      report['errors'].append(type(exc).__name__ + ': ' + str(exc))
++                  finally:
++                      report['seconds'] = round(clock() - started, 4)
++                      evaluator._json(args.output / 'result.json', report)
+               return report
+           # END FOUR_COHORT_DRIVER
+ 
+--- /dev/null
++++ b/carr-library/tests/research/test_local_answer_cohort_report.py
+@@ -0,0 +1,286 @@
++"""Embedded cohort reporting contracts; no model, transport or held-out facts.
++
++The partial receipt shape is the retained first40 run: 35 attempts, 34 returned
++responses, one uncertain request and five cases cancelled before dispatch.
++Only synthetic status/identity plumbing is reproduced here.
++"""
++import argparse
++import ast
++from copy import deepcopy
++from hashlib import sha256
++import json
++from pathlib import Path
++import textwrap
++from time import monotonic
++from types import SimpleNamespace
++
++import pytest
++
++
++ROOT = Path(__file__).resolve().parents[3]
++WORKFLOW = ROOT / '.github/workflows/res11-local-research-answers.yml'
++SERVICE = ROOT / 'carr-library/src/carr_library/research/local_answers.py'
++PASSED = 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
++
++
++def load_driver(workflow=WORKFLOW):
++    text = workflow.read_text(encoding='utf-8')
++    block = text.split('          # BEGIN FOUR_COHORT_DRIVER\n', 1)[1]
++    block = block.split('          # END FOUR_COHORT_DRIVER', 1)[0]
++    namespace = dict(argparse=argparse, sha256=sha256, json=json, monotonic=monotonic)
++    exec(compile(textwrap.dedent(block), str(workflow), 'exec'), namespace)
++    return namespace['run_four_cohorts']
++
++
++def real_prompt():
++    # Execute only the production's pure prompt constructor and its constants.
++    # The reporter's real SHA256 comparisons are never mocked; no application,
++    # provider, library source or model is imported/executed by these contracts.
++    tree = ast.parse(SERVICE.read_text(encoding='utf-8'))
++    nodes = [node for node in tree.body if
++        isinstance(node, ast.Assign) and any(isinstance(target, ast.Name)
++            and target.id in ('SCHEMA', 'SYSTEM', 'SUMMARY_SYSTEM') for target in node.targets)
++        or isinstance(node, ast.FunctionDef) and node.name == 'research_prompt']
++    namespace = dict(json=json)
++    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(SERVICE), 'exec'), namespace)
++    return namespace['research_prompt']
++
++
++def write_json(path, value):
++    path.write_text(json.dumps(value, ensure_ascii=False, sort_keys=True) + '\n', encoding='utf-8')
++
++
++@pytest.fixture
++def inputs(tmp_path):
++    policy = tmp_path / 'policy.json'
++    write_json(policy, dict(required_case_count=10, required_languages=['en', 'uk']))
++    definitions = []
++    for ordinal, output in enumerate(('regression-v1', 'regression-v2', 'regression-v3', 'untouched')):
++        fixture = tmp_path / (output + '.json')
++        write_json(fixture, dict(corpus_id='reporting-only-' + output, cases=[dict(
++            id=f'synthetic-{ordinal}-{number}', language='uk' if number % 2 else 'en',
++            mode='summary' if number % 3 == 0 else 'answer') for number in range(1, 11)]))
++        definitions.append(('UNTOUCHED' if output == 'untouched' else 'REGRESSION',
++            output, fixture, sha256(fixture.read_bytes()).hexdigest()))
++    args = argparse.Namespace(policy=policy, policy_sha256=sha256(policy.read_bytes()).hexdigest(),
++        output=tmp_path / 'reported', source_commit='68fa7bfe2dccc349f7dd716a4804c95317f804a2',
++        service_sha256=sha256(SERVICE.read_bytes()).hexdigest(), timeout=1620)
++    return args, definitions
++
++
++class RetainedReceipts:
++    """Finite recorded-result stand-in, never a provider response substitute."""
++    def __init__(self, *, partial=False, mutate=None):
++        self.partial = partial
++        self.mutate = mutate
++        self.runs = []
++        self.originals = []
++        self.local_answers = SimpleNamespace(research_prompt=real_prompt())
++        self.prompts = {language: {mode: sha256(self.local_answers.research_prompt(
++            language, mode=mode).encode('utf-8')).hexdigest() for mode in ('answer', 'summary')}
++            for language in ('en', 'uk')}
++
++    @staticmethod
++    def _require(condition, message):
++        if not condition:
++            raise AssertionError(message)
++
++    _json = staticmethod(write_json)
++
++    def run(self, args):
++        output = args.output.name
++        assert output not in self.runs, 'The reporter retried an existing cohort.'
++        self.runs.append(output)
++        args.output.mkdir()
++        rows = []
++        for number, definition in enumerate(json.loads(args.fixture.read_bytes())['cases'], 1):
++            case_dir = args.output / f'case-{number:02}'
++            case_dir.mkdir()
++            uncalled = self.partial and output == 'untouched' and number >= 6
++            uncertain = self.partial and output == 'untouched' and number == 5
++            quality_fail = self.partial and (
++                output == 'regression-v3' and number == 4
++                or output == 'untouched' and number in (2, 3, 4))
++            row = dict(definition, model_calls=0 if uncalled else 1,
++                prompt_sha256=self.prompts[definition['language']][definition['mode']],
++                status='FAIL' if uncalled or uncertain or quality_fail else 'AUTOMATIC_CHECKS_PASS')
++            if uncalled:
++                row['error'] = 'InterruptedError: Local research cancelled.'
++            elif uncertain:
++                row['error'] = 'ProviderError: Provider operation did not complete.'
++            elif quality_fail:
++                row['claims'] = [dict(text='Retained first failed synthetic claim.', evidence=['E1'])]
++            if not uncalled:
++                document = dict(language=definition['language'], mode=definition['mode'],
++                    question='Synthetic reporter input only.', sources=[])
++                content = self.local_answers.research_prompt(definition['language'], mode=definition['mode'])
++                content += json.dumps(document, ensure_ascii=False)
++                write_json(case_dir / 'request.json', dict(messages=[dict(role='user', content=content)]))
++                if not uncertain:
++                    write_json(case_dir / 'response.json', dict(retained_synthetic_receipt=number))
++            write_json(case_dir / 'result.json', row)
++            rows.append(row)
++        result = dict(cases=rows, model_calls=sum(row['model_calls'] for row in rows),
++            automatic_passes=sum(row['status'] == 'AUTOMATIC_CHECKS_PASS' for row in rows),
++            status='FAIL' if any(row['status'] == 'FAIL' for row in rows) else PASSED,
++            errors=[row['error'] for row in rows if 'error' in row],
++            backup_restore='PASS_WITHOUT_MODEL_CALL', prompt_sha256_by_language_and_mode=deepcopy(self.prompts))
++        if self.mutate is not None:
++            self.mutate(args.output, result)
++        write_json(args.output / 'result.json', result)
++        self.originals.append(deepcopy(result))
++        return result
++
++
++def test_retained_partial_shape_reports_all_first_outcomes_without_retry(inputs):
++    args, definitions = inputs
++    evaluator = RetainedReceipts(partial=True)
++    report = load_driver()(evaluator, args, definitions)
++    assert report['status'] == 'FAIL'
++    assert report['automatic_passes'] == 30
++    assert report['model_calls'] == 35 and report['maximum_model_calls'] == 40
++    assert report['request_audit'] == dict(status='MATCH_ORIGINAL_REQUESTS',
++        verified_dispatched_requests=35, retained_responses=34, response_not_retained=1,
++        not_dispatched_cases=5, errors=[])
++    assert report['errors'] == []
++    assert report['prompt_identity_audit'] == 'MATCH_ORIGINAL_REQUESTS'
++    assert report['automatic_retry'] is report['first_failed_attempt_replaced'] is False
++    assert evaluator.runs == [row[1] for row in definitions]
++    assert [row['result'] for row in report['cohorts']] == evaluator.originals
++    for cohort in report['cohorts']:
++        original = json.loads((args.output / cohort['output'] / 'result.json').read_bytes())
++        assert original == cohort['result']
++        assert original['backup_restore'] == 'PASS_WITHOUT_MODEL_CALL'
++    unreturned = report['cohorts'][3]['result']['cases'][4]
++    assert unreturned['model_calls'] == 1 and unreturned['error'].startswith('ProviderError:')
++    assert all(row['model_calls'] == 0 and row['error'].startswith('InterruptedError:')
++               for row in report['cohorts'][3]['result']['cases'][5:])
++    assert report['cohorts'][2]['result']['cases'][3]['claims'][0]['text'] == 'Retained first failed synthetic claim.'
++    assert json.loads((args.output / 'result.json').read_bytes()) == report
++
++
++def test_complete_forty_first_receipts_still_require_independent_review(inputs):
++    args, definitions = inputs
++    evaluator = RetainedReceipts()
++    report = load_driver()(evaluator, args, definitions)
++    assert report['status'] == PASSED
++    assert report['independent_claim_review'] == 'PENDING'
++    assert report['model_calls'] == report['automatic_passes'] == 40
++    assert report['request_audit'] == dict(status='MATCH_ORIGINAL_REQUESTS',
++        verified_dispatched_requests=40, retained_responses=40, response_not_retained=0,
++        not_dispatched_cases=0, errors=[])
++
++
++@pytest.mark.parametrize('which', ['first-completed', 'uncertain-request'])
++@pytest.mark.parametrize('corruption', ['missing-request', 'wire-prefix', 'receipt-hash'])
++def test_every_dispatched_request_including_uncertain_is_audited(inputs, which, corruption):
++    args, definitions = inputs
++    wanted = ('regression-v1', 1) if which == 'first-completed' else ('untouched', 5)
++
++    def mutate(directory, result):
++        if directory.name != wanted[0]:
++            return
++        path = directory / f'case-{wanted[1]:02}' / 'request.json'
++        if corruption == 'missing-request':
++            path.unlink()
++        elif corruption == 'receipt-hash':
++            result['cases'][wanted[1] - 1]['prompt_sha256'] = '0' * 64
++        else:
++            wire = json.loads(path.read_bytes())
++            wire['messages'][0]['content'] = 'changed prefix\n' + wire['messages'][0]['content']
++            write_json(path, wire)
++
++    evaluator = RetainedReceipts(partial=True, mutate=mutate)
++    report = load_driver()(evaluator, args, definitions)
++    assert report['status'] == 'FAIL' and report['automatic_passes'] == 30
++    assert report['model_calls'] == 35 and report['request_audit']['verified_dispatched_requests'] == 34
++    assert report['request_audit']['status'] == 'FAIL'
++    assert report['request_audit']['not_dispatched_cases'] == 5
++    assert len(report['request_audit']['errors']) == 1
++    assert report['request_audit']['errors'][0].startswith(f'{wanted[0]}/case-{wanted[1]:02}:')
++    assert 'prompt_identity_audit' not in report
++    assert [row['result'] for row in report['cohorts']] == evaluator.originals
++    assert len(evaluator.runs) == 4
++
++
++@pytest.mark.parametrize('name', ['request.json', 'response.json'])
++def test_zero_call_cannot_hide_retained_wire_bytes(inputs, name):
++    args, definitions = inputs
++
++    def mutate(directory, result):
++        if directory.name == 'untouched':
++            write_json(directory / 'case-06' / name, dict(unexpected_retained_bytes=True))
++
++    evaluator = RetainedReceipts(partial=True, mutate=mutate)
++    report = load_driver()(evaluator, args, definitions)
++    assert report['status'] == 'FAIL'
++    assert report['request_audit']['verified_dispatched_requests'] == 35
++    assert any('An uncalled case has retained request or response bytes.' in error
++               for error in report['request_audit']['errors'])
++
++
++@pytest.mark.parametrize('calls', [True, -1, 2, '1'], ids=['bool', 'negative', 'replay', 'string'])
++def test_invalid_case_attempt_count_is_not_treated_as_uncalled(inputs, calls):
++    args, definitions = inputs
++
++    def mutate(directory, result):
++        if directory.name == 'untouched':
++            result['cases'][4]['model_calls'] = calls
++
++    report = load_driver()(RetainedReceipts(partial=True, mutate=mutate), args, definitions)
++    assert report['status'] == 'FAIL'
++    assert any('zero or one request attempt' in error for error in report['request_audit']['errors'])
++
++
++def test_cohort_receipt_count_cannot_understate_dispatched_requests(inputs):
++    args, definitions = inputs
++
++    def mutate(directory, result):
++        if directory.name == 'untouched':
++            result['model_calls'] = 4
++
++    report = load_driver()(RetainedReceipts(partial=True, mutate=mutate), args, definitions)
++    assert report['status'] == 'FAIL'
++    assert any('reported request-attempt count is inconsistent' in error
++               for error in report['request_audit']['errors'])
++
++
++def test_expiry_before_next_cohort_still_audits_every_retained_request(inputs):
++    args, definitions = inputs
++    evaluator = RetainedReceipts()
++    clock = lambda: 100.0 if len(evaluator.runs) < 2 else 2000.0
++    report = load_driver()(evaluator, args, definitions, clock=clock)
++    assert report['status'] == 'FAIL' and report['automatic_passes'] == report['model_calls'] == 20
++    assert len(report['cohorts']) == len(evaluator.runs) == 2
++    assert report['request_audit']['verified_dispatched_requests'] == 20
++    assert report['prompt_identity_audit'] == 'MATCH_ORIGINAL_REQUESTS'
++    assert report['errors'] == ['AssertionError: The shared cohort time budget expired.']
++
++
++def test_interrupt_keeps_final_report_and_does_not_swallow_interrupt(inputs):
++    args, definitions = inputs
++
++    class InterruptedReceipts(RetainedReceipts):
++        def run(self, selected):
++            if self.runs:
++                raise KeyboardInterrupt('Synthetic interruption before the next cohort.')
++            return super().run(selected)
++
++    evaluator = InterruptedReceipts()
++    with pytest.raises(KeyboardInterrupt, match='Synthetic interruption'):
++        load_driver()(evaluator, args, definitions)
++    report = json.loads((args.output / 'result.json').read_bytes())
++    assert report['status'] == 'FAIL'
++    assert report['automatic_passes'] == report['model_calls'] == 10
++    assert report['request_audit']['verified_dispatched_requests'] == 10
++    assert report['cohorts'][0]['result'] == evaluator.originals[0]
++    assert 'seconds' in report and len(evaluator.runs) == 1
++
++
++def test_input_hash_failure_remains_pre_dispatch(inputs):
++    args, definitions = inputs
++    definitions[-1] = (*definitions[-1][:3], '0' * 64)
++    evaluator = RetainedReceipts()
++    with pytest.raises(AssertionError, match='frozen cohort changed'):
++        load_driver()(evaluator, args, definitions)
++    assert evaluator.runs == [] and not args.output.exists()

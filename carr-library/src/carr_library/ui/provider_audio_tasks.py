@@ -19,7 +19,7 @@ class ReviewedAudioTask:
 
 
 def prepare_audio_task(parent, profile, capability, *, prompt, translate, parse_budget,
-                       task_mode):
+                       task_mode, for_plan=False):
     """Return a reviewed immutable task only after both explicit decisions."""
     import wx
     t = translate
@@ -94,6 +94,9 @@ def prepare_audio_task(parent, profile, capability, *, prompt, translate, parse_
         value=value, output=output)
     notice = t('Task network mode: {mode}. Only this exact account is allowed. '
                'Project defaults do not approve requests.\n', mode=task_mode) + notice
+    if for_plan:
+        from .provider_request_input import plan_step_notice
+        notice = plan_step_notice(notice, t)
     if wx.MessageBox(notice, t('Approve task data and estimated cost'),
                      wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, parent) != wx.YES:
         return None
@@ -120,9 +123,11 @@ def audio_completion_notice(result, translate):
 
 def audio_failure_notice(error, translate):
     """Localize the first async report without losing a paid result's location."""
-    from .api_connections import ProviderOutputSaveError
+    from .api_connections import ProviderOutputSaveError, ProviderHistorySaveError, provider_history_notice
     from .api_connection_labels import UK
     t = translate
+    if isinstance(error, ProviderHistorySaveError):
+        return provider_history_notice(error, t)
     if isinstance(error, ProviderOutputSaveError):
         state = t('Recover the complete result from {path}.' if error.durable else
                   'A partial result may remain at {path}.', path=error.recovery_path)

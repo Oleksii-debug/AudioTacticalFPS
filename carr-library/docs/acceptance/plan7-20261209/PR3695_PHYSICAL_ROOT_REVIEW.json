@@ -329,5 +329,117 @@
     },
     "verdict": "ACCEPT_SCOPED_V2_NATIVE_HELPER_SOURCE",
     "fixture_boundary": "library_scope=None is correct for this actual fresh backup restore, not a universal rule for every inert import into a previously active destination"
+  },
+  "receiver_carry": {
+    "receiver": "fb99c6f663aa1f047803d96054fca1dd9277c1f8",
+    "qualified_source": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+    "readback": "GitHub primary exact commit/file blobs; local fetch failed one unresolved delta and was not retried",
+    "files": [
+      {
+        "path": "carr-library/src/carr_library/provider_preferences.py",
+        "blob": "142e98382c806d47f67f44f3674113b41edb8673",
+        "qualified_blob": "142e98382c806d47f67f44f3674113b41edb8673",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/provider_preference_transfer.py",
+        "blob": "64acf662d7e2820fc151690fff28489a2d6337eb",
+        "qualified_blob": "64acf662d7e2820fc151690fff28489a2d6337eb",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+        "blob": "34685b5850cb167dfc1207435593b205908c464a",
+        "qualified_blob": "34685b5850cb167dfc1207435593b205908c464a",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/api_connections.py",
+        "blob": "411e70960041c590974c627880c496e2249ffb57",
+        "qualified_blob": "411e70960041c590974c627880c496e2249ffb57",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+        "blob": "cd64d7a33f10abd055db6da00b368c478729d738",
+        "qualified_blob": "cd64d7a33f10abd055db6da00b368c478729d738",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/translation_labels.py",
+        "blob": "7e52c68a3808a779cabddc3562480759ba459b30",
+        "qualified_blob": "7e52c68a3808a779cabddc3562480759ba459b30",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/providers.py",
+        "blob": "1e25483926dd4f657c75cd40cbb64be3f8369506",
+        "qualified_blob": "1e25483926dd4f657c75cd40cbb64be3f8369506",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/provider_capabilities.py",
+        "blob": "e9edfa06fbf6a3599f4fd2c907a747b900206f0b",
+        "qualified_blob": "e9edfa06fbf6a3599f4fd2c907a747b900206f0b",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/provider_audio.py",
+        "blob": "596c5052bda46109fdda070548d234ca938ec85f",
+        "qualified_blob": "596c5052bda46109fdda070548d234ca938ec85f",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/provider_audio_tasks.py",
+        "blob": "49f4a39ab7c1d414514805be27c986c0c2ae94dd",
+        "qualified_blob": "49f4a39ab7c1d414514805be27c986c0c2ae94dd",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/provider_preference_recovery.py",
+        "blob": "5ee0001a38321efb1f8607baafc30dfd623ddc62",
+        "qualified_blob": "5ee0001a38321efb1f8607baafc30dfd623ddc62",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/library_backup.py",
+        "blob": "d690d5f3750eebeb11712e432bb30365c058cdb2",
+        "qualified_blob": "897ef9079718eaa478da046f6e5dfd5d27eba221",
+        "same": false
+      }
+    ],
+    "exact_provider_paths": 11,
+    "library_backup_delta": "--- 531/library_backup.py\n+++ fb99/library_backup.py\n@@ -37,6 +37,7 @@\n from .ingest.writer_guard import exclusive_writer, _regular_if_present\n from .data_paths import guard_data_directory\n from .backup_files import local_path, publish_tree, optional_present\n+from . import backup_merge_history\n from .backup_capacity import capacity, manifest_capacity, LARGE_SOURCE_PROFILE\n from .audio import jobs as file_jobs, voice_profile_backup\n from .audio.jobs import sha256_file, file_identity, verified_reader\n@@ -381,6 +382,7 @@\n def _sidecar_allowed(value):\n     parts = _portable_relative(value)\n     if (_reader_path(value) or _assistant_path(value) or _historical_path(value) or _legacy_asr_path(value)\n+            or backup_merge_history.is_state_path(value)\n             or _translation_path(value) or _transcription_path(value) or _resource_policy_path(value)\n             or _recording_path(value) or _media_path(value) or _book_path(value)\n             or voice_profile_backup.is_state_path(value)):\n@@ -479,7 +481,8 @@\n              voice_profile_backup.state_limit(relative) if voice_profile_backup.is_state_path(relative) else\n              MAX_RESOURCE_POLICY if _resource_policy_path(relative) else\n              MAX_SIDECAR_JSON_BYTES if relative.lower().endswith('.json') else MAX_SIDECAR_FILE_BYTES)\n-    minimum = 0 if (_historical_path(relative) or _legacy_asr_path(relative) or relative.lower().endswith(('.srt', '.vtt', '.ffmeta'))\n+    minimum = 0 if (_historical_path(relative) or _legacy_asr_path(relative) or backup_merge_history.is_state_path(relative)\n+        or relative.lower().endswith(('.srt', '.vtt', '.ffmeta'))\n         or _transcription_path(relative) and _transcription_adapter().allows_empty(relative)\n         or _recording_empty(relative)) else 1\n     if not minimum <= info.st_size <= limit:\n@@ -825,6 +828,8 @@\n         add(path)\n     for path in _historical_files(root, cancelled=cancelled):\n         add(path)\n+    for path in backup_merge_history.state_paths(root, cancelled=cancelled):\n+        add(path)\n     for path in _legacy_asr_files(root, cancelled=cancelled):\n         add(path)\n     for path in _translation_files(root, cancelled=cancelled):\n@@ -1564,6 +1569,7 @@\n                 _validate_studios(snapshot_storage.db, app.root, cancelled=cancelled)\n                 _validate_assistants(snapshot_storage.db, app.root, cancelled=cancelled)\n                 _validate_historical(app.root, cancelled=cancelled)\n+                backup_merge_history.validate_state_tree(app.root, cancelled=cancelled)\n                 _validate_legacy_asr(snapshot_storage.db, app.root, cancelled=cancelled)\n                 _validate_translations(snapshot_storage.db, app.root, cancelled=cancelled)\n                 _validate_resource_policy(snapshot_storage.db, app.root, cancelled=cancelled)\n@@ -1902,6 +1908,7 @@\n                     or (not subdirectory and not _reader_path(entry[field]))\n                     or type(entry['size_bytes']) is not int or not 0 <= entry['size_bytes'] <= MAX_SIDECAR_FILE_BYTES\n                     or (entry['size_bytes'] == 0 and not _historical_path(entry[field]) and not _legacy_asr_path(entry[field])\n+                        and not backup_merge_history.is_state_path(entry[field])\n                         and not entry[field].lower().endswith(('.srt', '.vtt', '.ffmeta'))\n                         and not (_transcription_path(entry[field])\n                                  and _transcription_adapter().allows_empty(entry[field]))\n@@ -2081,6 +2088,7 @@\n                 _validate_studios(storage.db, checked_root, strict_assets=True, cancelled=cancelled)\n                 _validate_assistants(storage.db, checked_root, cancelled=cancelled)\n                 _validate_historical(checked_root, cancelled=cancelled)\n+                backup_merge_history.validate_state_tree(checked_root, cancelled=cancelled)\n                 _validate_legacy_asr(storage.db, checked_root, cancelled=cancelled)\n                 _validate_translations(storage.db, checked_root, cancelled=cancelled)\n                 _validate_resource_policy(storage.db, checked_root, cancelled=cancelled)\n",
+    "library_backup_classification": "seven explicit typed B merge-history integration hooks; provider preference sidecar/decoder retained",
+    "library_backup_snapshot_blob_verified": "d690d5f3750eebeb11712e432bb30365c058cdb2"
+  },
+  "native_pre_dispatch_dependencies": [
+    {
+      "scope": "normal preferences helper",
+      "retain": "50bd live checked-item observer +92e task_disclosures and three paired observations +c5f6/eb893 LOCAL_ONLY/task_override/fresh-No phase",
+      "owner_comment": 7557184157,
+      "review_comments": [
+        7557521815,
+        7557606173,
+        7557629201
+      ],
+      "state": "EXISTING_COMMON_INTEGRATOR_COMPOSING_UNION; FROZEN_POSTIMAGE_PENDING"
+    },
+    {
+      "scope": "restored choices helper",
+      "retain": "4cca inert-v2 predicates with existing live-control selection observer; Space/exact-current-checkbox/Enter, every No/Cancel/reopen and deadline unchanged",
+      "owner_comment": 7557608989,
+      "review_comment": 7557529636,
+      "state": "EXISTING_OWNER_CORRECTING_STALE_DIALOG_SELECTION_CACHE; FROZEN_POSTIMAGE_PENDING"
+    }
+  ],
+  "caption_carry": {
+    "donor": "aa64bef0431d99a95ead1c371ebab150957f65e7",
+    "parent": "fdb599e41236663369052d045730e0eb0c3d2467",
+    "new_api_blob": "93aa766b8b3ee85d30e4e6bc5b53b3f207c3480e",
+    "exact_whole_file_comparison": "only describe capabilities expression adds t(value); importer unchanged",
+    "recommendation": "receive only exact expression on current common successor, preserve newer file changes",
+    "review_comment": 7557676849,
+    "additional_test_run": "NOT_REQUIRED_TEXT_ONLY"
   }
 }

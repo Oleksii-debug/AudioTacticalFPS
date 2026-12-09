@@ -105,3 +105,34 @@ journey. No app build/install, paid-provider call, model inference, native PASS
 or whole Plan7 completion is claimed by this source review.
 
 Exact file identities and parsed primary verification are in the adjacent JSON.
+
+## Receiver carry and native composition follow-up
+
+Receiver `fb99c6f663aa1f047803d96054fca1dd9277c1f8` contains the qualified531
+source as an ancestor. GitHub's exact comparison reports ahead23/behind0 with
+531 as the merge base. Independent primary blob readbacks confirm eleven
+provider/policy/Translation/API/audio/registry/recovery files remain byte-exact.
+Shared `library_backup.py` differs only by seven explicit typed B merge-history
+integration hooks; the provider preference sidecar and decoder remain intact.
+This is a scoped provider carry, not a claim that the whole receiver is
+byte-identical to531. Full comparison and exact backup delta are in JSON.
+
+The current native data-predicate overlay4cca has independently verified17-case
+source proof and all492 product/helper hashes. The inherited native chooser
+still needs the existing live checked-item observation correction: the dialog's
+GetSelections cache is not committed until OK. Owner comment7557608989 claims
+that narrow correction while preserving actual Space/Enter, exact selection,
+every No/cancel/reopen phase and existing bounds.
+
+The same common integrator must retain the ordinary helper's live observer from
+50bd, causal task_disclosures/three observations from92e, and the c5f6/eb893
+LOCAL_ONLY refusal plus one-task override/fresh-No phase. These are one existing
+helper's compatible changes, not separate native frameworks. Frozen composed
+postimages and actual native execution remain pending.
+
+The previously noted Ukrainian capability-caption carry has an independently
+accepted one-expression donor `aa64bef0431d99a95ead1c371ebab150957f65e7`.
+Its complete API file differs from fdb only in describe's translated human
+capability list; importer bytes remain exact. Apply that hunk to the current
+common successor, preserving all newer controller changes. Public receive
+recommendation: comment7557676849.

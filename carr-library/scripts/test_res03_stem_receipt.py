@@ -3,7 +3,7 @@ import unittest
 import wave
 from pathlib import Path
 
-from res03_stem_receipt import require_episode_stems, require_stem_support
+from res03_stem_receipt import require_dialogue_pan, require_episode_stems, require_stem_support
 
 
 class StemReceiptTests(unittest.TestCase):
@@ -74,6 +74,43 @@ class StemReceiptTests(unittest.TestCase):
     def test_long_interval_chunk_boundary(self):
         self.write('long.wav', [65536], frames=65540)
         self.assertEqual(require_stem_support(self.root / 'long.wav', 24000, 65540, [(0, 65537)]), 1)
+
+
+    def test_three_dialogue_roles_and_exact_pcm_placement(self):
+        self.timeline['lines'].append({'role': 'C', 'start_frame': 17, 'end_frame': 19})
+        self.labels['c.wav'] = 'C (pre-master)'
+        self.receipt['stem_names'].append('c.wav')
+        placements = {'A': 'left', 'B': 'right', 'C': 'center'}
+
+        def write_pan(name, points, pair):
+            data = bytearray(20 * 4)
+            for frame in points:
+                data[frame * 4:frame * 4 + 4] = pair
+            with wave.open(str(self.root / name), 'wb') as audio:
+                audio.setparams((2, 2, 24000, 0, 'NONE', 'not compressed'))
+                audio.writeframes(data)
+
+        write_pan('a.wav', [0, 3, 12], b'\x01\x00\x00\x00')
+        write_pan('b.wav', [7], b'\x00\x00\xff\xff')
+        write_pan('c.wav', [17], b'\xff\xff\xff\xff')
+        self.assertEqual(require_episode_stems(self.root, self.receipt, self.timeline,
+                                              24000, 20, dialogue_roles=3)['C (pre-master)'], 1)
+        self.assertEqual(require_dialogue_pan(self.root, self.receipt, self.timeline, 24000, 20, placements),
+                         {'A': {'placement': 'left', 'intervals': 2},
+                          'B': {'placement': 'right', 'intervals': 1},
+                          'C': {'placement': 'center', 'intervals': 1}})
+        for name, points, wrong in [('a.wav', [0, 3, 12], b'\x01\x00\x01\x00'),
+                                     ('b.wav', [7], b'\x01\x00\x00\x00'),
+                                     ('c.wav', [17], b'\x01\x00\x02\x00')]:
+            with self.subTest(name=name):
+                original = (self.root / name).read_bytes()
+                write_pan(name, points, wrong)
+                with self.assertRaisesRegex(AssertionError, 'placement'):
+                    require_dialogue_pan(self.root, self.receipt, self.timeline, 24000, 20, placements)
+                (self.root / name).write_bytes(original)
+        write_pan('c.wav', [], b'\x00\x00\x00\x00')
+        with self.assertRaisesRegex(AssertionError, 'Silent'):
+            require_dialogue_pan(self.root, self.receipt, self.timeline, 24000, 20, placements)
 
 
 if __name__ == '__main__':

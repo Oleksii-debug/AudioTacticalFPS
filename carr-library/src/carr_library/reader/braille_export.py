@@ -1,4 +1,4 @@
-"""Unicode Braille export with the installed Windows Liblouis runtime."""
+"""Unicode Braille and six-dot BRF export with the Windows Liblouis runtime."""
 import ctypes
 from contextlib import contextmanager
 from io import StringIO
@@ -20,6 +20,16 @@ TABLES = (
 MAX_INPUT_BYTES = 8 * 1024**2
 MAX_LINE_CHARACTERS = 65536
 MAX_OUTPUT_CHARACTERS = 10 * 1024**2
+BRF_CELLS_PER_LINE = 40
+BRF_LINES_PER_PAGE = 25
+# North American Braille ASCII, indexed by Unicode's six-dot cell value.
+# The native gate compares all 64 entries with the original NVDA distribution's
+# Liblouis en-us-brf.dis, independently of this formatter.
+# https://github.com/liblouis/liblouis/blob/master/tables/en-us-brf.dis
+_BRF_ASCII = (
+    " A1B'K2L@CIF/MSP\"E3H9O6R^DJG>NTQ"
+    ",*5<-U8V.%[$+X!&;:4\\0Z7(_?W]#Y)="
+)
 _UNICODE_DOTS = 4 | 64  # Liblouis dotsIO | ucBrl.
 _TRANSLATOR = Lock()  # Table loading and the native cache are process-wide.
 
@@ -161,10 +171,75 @@ def translate_text(text, table, *, cancelled=lambda: False):
         return result
 
 
-def export_reading_file(source, destination, *, table, private_root, approval=None, cancelled=lambda: False):
-    """Read the exact selected text and publish an independent UTF-8 Braille file."""
+class BrailleFormatError(ValueError):
+    """A formatter refusal whose owned explanation can be localized by the UI."""
+
+    def __init__(self, message, **values):
+        self.message, self.values = message, values
+        super().__init__(message.format(**values))
+
+
+def validate_brf_layout(cells_per_line, lines_per_page):
+    """Validate explicit page dimensions; no inferred printer or display."""
+    if type(cells_per_line) is not int or not 1 <= cells_per_line <= 255:
+        raise BrailleFormatError('BRF cells per line must be an integer from 1 to 255.')
+    if type(lines_per_page) is not int or not 1 <= lines_per_page <= 100:
+        raise BrailleFormatError('BRF lines per page must be an integer from 1 to 100.')
+    return cells_per_line, lines_per_page
+
+
+def format_brf(braille, *, cells_per_line=BRF_CELLS_PER_LINE,
+               lines_per_page=BRF_LINES_PER_PAGE, cancelled=lambda: False):
+    """Preserve translated logical lines in explicit six-dot BRF pages.
+
+    Each line ends in CRLF; FF separates pages after the chosen line count.
+    Blank lines and cells are retained. There is no padding, wrapping, inferred
+    heading, page number or hyphenation. An oversized line or an eight-dot cell
+    is refused before publication, rather than truncated or silently replaced.
+    """
+    _check_cancelled(cancelled)
+    validate_brf_layout(cells_per_line, lines_per_page)
+    if type(braille) is not str or not 0 < len(braille) <= MAX_OUTPUT_CHARACTERS:
+        raise BrailleFormatError('BRF requires bounded nonempty translated Braille cells.')
+    if any(cell != '\n' and not 0x2800 <= ord(cell) <= 0x28ff for cell in braille):
+        raise BrailleFormatError('BRF accepts only translated Braille cells and LF line breaks.')
+    with StringIO() as output:
+        rows = 0
+        for number, (line, _) in enumerate(_logical_lines(braille), 1):
+            _check_cancelled(cancelled)
+            # translate_text emits only LF between its logical lines. Do not
+            # allow a caller to smuggle an unvalidated layout control through.
+            if any(not 0x2800 <= ord(cell) <= 0x283f for cell in line):
+                raise BrailleFormatError(
+                    'BRF line {line} contains a cell outside six-dot Braille. Choose Unicode Braille.',
+                    line=number)
+            if len(line) > cells_per_line:
+                raise BrailleFormatError(
+                    'BRF line {line} has {cells} cells; the selected width is {width}. Reflow the source or choose Unicode Braille.',
+                    line=number, cells=len(line), width=cells_per_line)
+            if output.tell() + len(line) + 2 + (rows == lines_per_page) > MAX_OUTPUT_CHARACTERS:
+                raise BrailleFormatError('BRF export exceeded its output size limit.')
+            if rows == lines_per_page:
+                output.write('\f')
+                rows = 0
+            output.write(''.join(_BRF_ASCII[ord(cell) - 0x2800] for cell in line))
+            output.write('\r\n')
+            rows += 1
+        _check_cancelled(cancelled)
+        return output.getvalue()
+
+
+def export_reading_file(source, destination, *, table, private_root, approval=None, cancelled=lambda: False,
+                        output_format='unicode', cells_per_line=BRF_CELLS_PER_LINE,
+                        lines_per_page=BRF_LINES_PER_PAGE):
+    """Publish a separate Unicode UTF-8 or explicitly paginated ASCII BRF file."""
     _check_cancelled(cancelled)
     _check_table(table)
+    if type(output_format) is not str or output_format not in ('unicode', 'brf'):
+        raise BrailleFormatError('Choose Unicode Braille or six-dot BRF output.')
+    validate_brf_layout(cells_per_line, lines_per_page)
+    if output_format == 'unicode' and (cells_per_line, lines_per_page) != (BRF_CELLS_PER_LINE, BRF_LINES_PER_PAGE):
+        raise BrailleFormatError('BRF layout settings require BRF output.')
     source = Path(source).absolute()
     protect_original_path(str(source), destination)
     new_only = approval is None
@@ -181,6 +256,9 @@ def export_reading_file(source, destination, *, table, private_root, approval=No
     except UnicodeError as exc:
         raise ValueError('Braille export requires a valid UTF-8 text file.') from exc
     braille = translate_text(text, table, cancelled=cancelled)
+    if output_format == 'brf':
+        braille = format_brf(braille, cells_per_line=cells_per_line,
+                            lines_per_page=lines_per_page, cancelled=cancelled)
     _check_cancelled(cancelled)
     return write_export(destination, braille, private_root=private_root, approval=approval,
                         require_absent=new_only, cancelled=cancelled)

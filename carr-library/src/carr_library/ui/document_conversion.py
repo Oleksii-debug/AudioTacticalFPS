@@ -136,7 +136,7 @@ def open_completed_documents(frame, results, *, library, active,
     actions = NarrationActions(frame)
 
     def guard():
-        actions._guard(library, active)
+        actions._guard(library, active, tr)
 
     def check_cancelled():
         if frame.cancel_event.is_set():
@@ -370,13 +370,58 @@ _BRAILLE_UK = {
     'Export Unicode Braille as UTF-8 text': 'Експорт шрифту Брайля Unicode як тексту UTF-8',
     'Braille text (*.txt)|*.txt': 'Текст шрифтом Брайля (*.txt)|*.txt',
     'Braille export could not start: {error}': 'Не вдалося розпочати експорт шрифтом Брайля: {error}',
+    'The original source file is immutable. Choose a separate reading-copy or project filename.':
+        'Початковий файл джерела незмінний. Виберіть окреме ім’я файла копії для читання або проєкту.',
+    'Choose an export destination outside the private library folder.':
+        'Виберіть місце експорту поза приватною папкою бібліотеки.',
     'Unicode Braille exported to {path}.': 'Шрифт Брайля Unicode експортовано до {path}.',
+    'Choose a Braille output format': 'Виберіть формат експорту шрифтом Брайля',
+    'Choose Unicode text or six-dot BRF. BRF keeps line breaks and refuses lines wider than the selected page.':
+        'Виберіть текст Unicode або шестикрапковий BRF. BRF зберігає переноси рядків і відхиляє рядки, ширші за вибрану сторінку.',
+    'Unicode Braille (UTF-8 text)': 'Шрифт Брайля Unicode (текст UTF-8)',
+    'Six-dot BRF (North American Braille ASCII)': 'Шестикрапковий BRF (північноамериканський Braille ASCII)',
+    'Choose Unicode Braille or six-dot BRF output.': 'Виберіть шрифт Брайля Unicode або шестикрапковий BRF.',
+    'BRF page layout': 'Розміри сторінки BRF',
+    'Cells per line (1–255; lines are not wrapped)': 'Клітинок у рядку (1–255; рядки не переносяться автоматично)',
+    'Lines per page (1–100)': 'Рядків на сторінці (1–100)',
+    'Enter whole numbers for the BRF page dimensions.': 'Введіть цілі числа для розмірів сторінки BRF.',
+    'BRF cells per line must be an integer from 1 to 255.': 'Кількість клітинок у рядку BRF має бути цілим числом від 1 до 255.',
+    'BRF lines per page must be an integer from 1 to 100.': 'Кількість рядків на сторінці BRF має бути цілим числом від 1 до 100.',
+    'BRF layout settings require BRF output.': 'Параметри сторінки BRF потребують експорту у форматі BRF.',
+    'BRF requires bounded nonempty translated Braille cells.': 'BRF потребує непорожнього перекладеного тексту шрифтом Брайля в межах обмеження розміру.',
+    'BRF accepts only translated Braille cells and LF line breaks.': 'BRF приймає лише перекладені клітинки шрифту Брайля та переноси рядків LF.',
+    'BRF line {line} contains a cell outside six-dot Braille. Choose Unicode Braille.':
+        'Рядок BRF {line} містить клітинку поза шестикрапковим шрифтом Брайля. Виберіть шрифт Брайля Unicode.',
+    'BRF line {line} has {cells} cells; the selected width is {width}. Reflow the source or choose Unicode Braille.':
+        'Рядок BRF {line} містить {cells} клітинок; вибрана ширина — {width}. Змініть переноси в джерелі або виберіть шрифт Брайля Unicode.',
+    'BRF export exceeded its output size limit.': 'Експорт BRF перевищив обмеження розміру результату.',
+    'Export six-dot BRF': 'Експорт шестикрапкового BRF',
+    'BRF files (*.brf)|*.brf': 'Файли BRF (*.brf)|*.brf',
+    'Six-dot BRF exported to {path}: {cells} cells per line, {lines} lines per page.':
+        'Шестикрапковий BRF експортовано до {path}: {cells} клітинок у рядку, {lines} рядків на сторінці.',
+    'Translating reading text to Unicode Braille locally': 'Локальне перетворення тексту читання на шрифт Брайля Unicode',
+    'Translating reading text to six-dot BRF locally': 'Локальне перетворення тексту читання на шестикрапковий BRF',
+    'Braille export failed: {error}': 'Не вдалося експортувати шрифт Брайля: {error}',
 }
 
 
 def export_braille(frame):
+    # Native modal loops can dispatch an already queued menu/shortcut event.
+    if getattr(frame, '_braille_export_modal_active', False):
+        return
+    frame._braille_export_modal_active = True
+    try:
+        return _export_braille(frame)
+    finally:
+        frame._braille_export_modal_active = False
+
+
+def _export_braille(frame):
     import wx
-    from ..reader.braille_export import TABLES, export_reading_file
+    from ..reader.braille_export import (
+        TABLES, BRF_CELLS_PER_LINE, BRF_LINES_PER_PAGE, BrailleFormatError,
+        export_reading_file, validate_brf_layout,
+    )
     from ..reader.narration import protect_original_path
     from .export_destination import approve_export_destination
     from .research_actions import NativeDialogs
@@ -402,18 +447,22 @@ def export_braille(frame):
 
     if not current():
         return
-    source_dialog = wx.FileDialog(frame, tr('Choose UTF-8 reading text for Braille export'),
-        wildcard=tr('UTF-8 text (*.txt)|*.txt'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
-        if source_dialog.ShowModal() != wx.ID_OK:
+        source_dialog = wx.FileDialog(frame, tr('Choose UTF-8 reading text for Braille export'),
+            wildcard=tr('UTF-8 text (*.txt)|*.txt'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        try:
+            # Construction and the nested modal loop may dispatch a close or
+            # library switch. Do not show or read a revoked native picker.
+            if not current():
+                return
+            if source_dialog.ShowModal() != wx.ID_OK or not current():
+                return
+            source = Path(source_dialog.GetPath())
+        finally:
+            source_dialog.Destroy()
+        if not current():
             return
-        source = Path(source_dialog.GetPath())
-    finally:
-        source_dialog.Destroy()
-    if not current():
-        return
 
-    try:
         index = NativeDialogs().choose(frame, tr('Choose a Braille translation table'),
             tr('Choose the table for the language and grade of this text.'),
             tuple(tr(label) for _, label in TABLES))
@@ -422,10 +471,39 @@ def export_braille(frame):
         if type(index) is not int or not 0 <= index < len(TABLES):
             raise ValueError(tr('Choose an available Braille translation table.'))
         table = TABLES[index][0]
-        target_dialog = wx.FileDialog(frame, tr('Export Unicode Braille as UTF-8 text'),
-            defaultFile=source.stem + '.braille.txt', wildcard=tr('Braille text (*.txt)|*.txt'), style=wx.FD_SAVE)
+        output_index = NativeDialogs().choose(frame, tr('Choose a Braille output format'),
+            tr('Choose Unicode text or six-dot BRF. BRF keeps line breaks and refuses lines wider than the selected page.'),
+            (tr('Unicode Braille (UTF-8 text)'), tr('Six-dot BRF (North American Braille ASCII)')))
+        if output_index is None or not current():
+            return
+        if type(output_index) is not int or output_index not in (0, 1):
+            raise ValueError(tr('Choose Unicode Braille or six-dot BRF output.'))
+        output_format = ('unicode', 'brf')[output_index]
+        cells, lines = BRF_CELLS_PER_LINE, BRF_LINES_PER_PAGE
+        if output_format == 'brf':
+            dimensions = NativeDialogs().fields(frame, tr('BRF page layout'), (
+                ('cells', tr('Cells per line (1–255; lines are not wrapped)'), str(cells), False),
+                ('lines', tr('Lines per page (1–100)'), str(lines), False),
+            ))
+            if dimensions is None or not current():
+                return
+            try:
+                cells, lines = int(dimensions['cells']), int(dimensions['lines'])
+            except (TypeError, ValueError):
+                raise ValueError(tr('Enter whole numbers for the BRF page dimensions.')) from None
+            validate_brf_layout(cells, lines)
+        title, suffix, wildcard = (
+            ('Export Unicode Braille as UTF-8 text', '.braille.txt', 'Braille text (*.txt)|*.txt')
+            if output_format == 'unicode' else ('Export six-dot BRF', '.brf', 'BRF files (*.brf)|*.brf')
+        )
+        target_dialog = wx.FileDialog(frame, tr(title),
+            defaultFile=source.stem + suffix, wildcard=tr(wildcard), style=wx.FD_SAVE)
         try:
-            if target_dialog.ShowModal() != wx.ID_OK:
+            # Construction and the nested modal loop may dispatch a close or
+            # library switch. Do not show or read a revoked native picker.
+            if not current():
+                return
+            if target_dialog.ShowModal() != wx.ID_OK or not current():
                 return
             target = Path(target_dialog.GetPath())
         finally:
@@ -434,9 +512,10 @@ def export_braille(frame):
             return
         protect_original_path(str(source), target)
         approval = approve_export_destination(frame, target, private_root=private_root)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RuntimeError) as exc:
         if current():
-            frame.report(tr('Braille export could not start: {error}', error=exc))
+            detail = tr(exc.message, **exc.values) if isinstance(exc, BrailleFormatError) else tr(str(exc))
+            frame.report(tr('Braille export could not start: {error}', error=detail))
         return
     if approval is None or not current():
         return
@@ -447,13 +526,23 @@ def export_braille(frame):
 
     def operation():
         return export_reading_file(source, target, table=table, private_root=private_root,
-                                   cancelled=stopped, approval=approval)
+            cancelled=stopped, approval=approval, output_format=output_format,
+            cells_per_line=cells, lines_per_page=lines)
 
     def done(result):
-        translate = dialog_translator(frame, _BRAILLE_UK)
-        frame.report(translate('Unicode Braille exported to {path}.', path=result))
+        from ..research.export_file import export_completion
+        message = (tr('Unicode Braille exported to {path}.', path=result.path) if output_format == 'unicode' else
+            tr('Six-dot BRF exported to {path}: {cells} cells per line, {lines} lines per page.',
+               path=result.path, cells=cells, lines=lines))
+        frame.report(export_completion(message, result))
 
-    frame.run_job('Translating reading text to Unicode Braille locally', operation, done=done)
+    def failed(error):
+        detail = tr(error.message, **error.values) if isinstance(error, BrailleFormatError) else str(error)
+        frame.report(tr('Braille export failed: {error}', error=detail))
+
+    title = ('Translating reading text to Unicode Braille locally' if output_format == 'unicode'
+             else 'Translating reading text to six-dot BRF locally')
+    frame.run_job(tr(title), operation, done=done, failed=failed)
 
 
 def install_conversion_actions(frame):

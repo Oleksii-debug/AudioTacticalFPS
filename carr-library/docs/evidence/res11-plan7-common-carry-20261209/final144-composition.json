@@ -1,0 +1,148 @@
+{
+  "schema": "resonance.bounded-common-candidate-compatibility/1",
+  "source_donor": "1443855ac5162120c6405ddcf8b5bd49cb97c53d",
+  "receiver_snapshot": "85fff374c3a62680d025a08f508fe9c1cd8fe873",
+  "status": "COMPATIBLE_DONOR_REQUIRING_EXPLICIT_COMMON_COMPOSITION",
+  "prior_durable_record": {
+    "commit": "8386f2e2378958563338b6161f211aed40d84438",
+    "path": "carr-library/docs/evidence/res11-plan7-common-carry-20261209/d03-d11-carry.json"
+  },
+  "donor_delta": {
+    "against": "fdb599e41236663369052d045730e0eb0c3d2467",
+    "production_paths": 10,
+    "assessment": "Backend192 and elected531 identities are exact; other changes are the already-owned API/job/translation UI composition. No additional assistant or audio model/render implementation change."
+  },
+  "exact_donor_received_components": [
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "blob": "4aa6ab59acaca3e1d03e2a362e1fff8c258313db"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_history.py",
+      "blob": "7e330ce09496d8ce7999fdb4be8a18fabc862059"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_preferences.py",
+      "blob": "142e98382c806d47f67f44f3674113b41edb8673"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_preference_transfer.py",
+      "blob": "64acf662d7e2820fc151690fff28489a2d6337eb"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_job_backup.py",
+      "blob": "31792da6c06b0e335b0fe4c06e98431d9b40ff69"
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_jobs.py",
+      "blob": "4919ca560831d2fe887fac4a423ef7c78c9a1200"
+    }
+  ],
+  "resolved_fixture": {
+    "path": "carr-library/tests/ui/test_res09_dialog_admission.py",
+    "blob": "daf75545bb5cd4f971048ce4eade593b3c6de12d",
+    "source": "53165da2863dc6c4c2b9c82d51a3bc410d2a82da",
+    "status": "EXACT_IN_144",
+    "historical_failed_run": 48343993578
+  },
+  "required_backup_union": {
+    "path": "carr-library/src/carr_library/library_backup.py",
+    "receiver_blob": "d690d5f3750eebeb11712e432bb30365c058cdb2",
+    "donor_blob": "8d03213ede404079379af1119efe1a762a552965",
+    "qualified_union_blob": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+    "required": "Preserve all seven existing B losing-history hooks and passive531 preference entry while receiving provider-jobs component hooks. Neither current receiver85 nor donor144 yet has the qualified union.",
+    "authority": "Existing #3707 producer integration instructions; existing B/jobs owner review. No fresh qualification claimed here."
+  },
+  "required_receiver_preservation": [
+    {
+      "path": "carr-library/src/carr_library/backup_merge.py",
+      "receiver_blob": "82e4cdd480d89fbe6d1b045973a192dd8ff91418",
+      "donor_blob": null
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_merge_catalog.py",
+      "receiver_blob": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+      "donor_blob": null
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_merge_history.py",
+      "receiver_blob": "ad1179715ceb5f59ba131684637f6b30ca32c85c",
+      "donor_blob": null
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_merge_pending.py",
+      "receiver_blob": "d97646f68c6e983afd577d56307a07892b6aab84",
+      "donor_blob": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+      "receiver_blob": "0fbb074fe269915f9703e3fac32fda7b8973f85d",
+      "donor_blob": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/backup_merge_labels.py",
+      "receiver_blob": "c7d3427451115978dde67cfb1b4016e80cff2fb6",
+      "donor_blob": null
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/insights.py",
+      "receiver_blob": "f139517bfb6b3d5d5d8b0f3a29035dc1dc5d3909",
+      "donor_blob": "07d8337b85e82d4bd3dd81223243e76fa31e70c5"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/saved_evidence.py",
+      "receiver_blob": "0880029ed06b497e427a4bed1248e7448be3f113",
+      "donor_blob": "906025aef360cdab4eb14dba29f0bd54120d7776"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/span_snapshot.py",
+      "receiver_blob": "390b8a128026fb350d34a7e8e743b6d12a975129",
+      "donor_blob": "60bdf5d61a5d83e7763960a584293f3d11c199db"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "receiver_blob": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "donor_blob": "332d13e5354a696b934700e941b883b31caed3d5"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "receiver_blob": "b8be804f1654580fd434c90bee715fd452596519",
+      "donor_blob": "221439f27eff8f0f334ed467331630ea1153df31"
+    }
+  ],
+  "new_receiver_intersection": {
+    "path": "carr-library/src/carr_library/audio/engines.py",
+    "source": "0e3daa6db0c599723291b8778472b80c2ed49904",
+    "pr": 3711,
+    "merge": "61922e55f5f522d7442817887d5a2aae5cbdf068",
+    "blob": "b8be804f1654580fd434c90bee715fd452596519",
+    "assessment": "Owned Dordiai stream-family/thread/pipe cleanup retains the primary exception and attempts each eligible cleanup; no model inputs, generation parameters or accepted OmniVoice render implementation changes. Keep this received successor rather than donor144's old221 blob.",
+    "source_run": {
+      "id": 48346818325,
+      "conclusion": "success",
+      "evidence_level": "primary workflow metadata only; no new tests or counts claimed"
+    },
+    "native_run": {
+      "id": 48346883213,
+      "conclusion": "success",
+      "evidence_level": "primary workflow metadata only; no new model or native claim"
+    }
+  },
+  "existing_native_issue": {
+    "owner": "repo_state and current producer integrator",
+    "finding": "Receive existing narrow NativeReadAll long-history notice donor while preserving144 wrapped-refusal speech cases; do not copy the whole old test file.",
+    "run_already_active": 48349524988,
+    "scope": "Separate native acceptance; no duplicate implementation or run by this reviewer."
+  },
+  "conclusion": "The prior D03/D11 compatibility carry remains applicable to the exact received backend/preferences and untouched core.144 is not a common-tree election: receive its owned additions into the current receiver, preserve listed receiver blobs, use qualified backup union, and complete the existing owner native gate. No full-plan DONE asserted.",
+  "checks_performed": [
+    "Primary complete, nontruncated src tree identity comparison",
+    "Primary4e32-to85 runtime patch comparison",
+    "Primary3711 merge and workflow metadata",
+    "Prior192/531/#3710 carry reused without retesting"
+  ],
+  "new_model_calls": 0,
+  "new_source_test_runs": 0,
+  "new_native_runs": 0,
+  "remote_mutations": 0
+}

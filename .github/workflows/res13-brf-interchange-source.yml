@@ -1,0 +1,530 @@
+name: RES-13 actual Liblouis BRF and native bilingual export
+
+on:
+  push:
+    branches:
+      - 'res13/brf-interchange-source-20261209'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res13-brf-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source-native-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONPATH: '${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and exact source identity
+        id: setup
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path res13-brf-results | Out-Null
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check | Tee-Object res13-brf-results/pip-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content -Encoding utf8 res13-brf-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, importlib, importlib.metadata as md, json, os, pathlib, subprocess, sys
+          root = pathlib.Path.cwd().resolve()
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()
+          assert commit == os.environ['GITHUB_SHA'] and md.version('wxPython') == '4.2.4'
+          assert md.version('comtypes') == '1.5.0' and not list(md.distributions(name='universal-research-library'))
+          modules = {}
+          for name in ('reader.braille_export', 'ui.document_conversion', 'ui.productivity', 'research.export_file'):
+              module = importlib.import_module('carr_library.' + name)
+              path = pathlib.Path(module.__file__).resolve(strict=True)
+              assert path == (root / 'src/carr_library' / (name.replace('.', '/') + '.py')).resolve(strict=True)
+              modules[module.__name__] = hashlib.sha256(path.read_bytes()).hexdigest()
+          data = dict(commit=commit, tree=tree, modules=modules, python=sys.version, wx=md.version('wxPython'),
+              lock_sha256=hashlib.sha256((root / 'packaging/windows-cp311.lock').read_bytes()).hexdigest(),
+              application_installed=False, application_build='NOT_RUN', application_install='NOT_RUN')
+          (root / 'res13-brf-results/source.json').write_text(json.dumps(data, indent=2), encoding='utf-8')
+          print(json.dumps(data))
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Nine complete required source suites and exact 336-case receipt
+        id: source
+        if: ${{ always() && steps.setup.outcome == 'success' }}
+        run: |
+          $suites = @(
+            'tests/reader/test_brf_export.py',
+            'tests/reader/test_res02_braille_admission.py',
+            'tests/reader/test_res02_braille_logical_lines.py',
+            'tests/reader/test_res13_braille_abi.py',
+            'tests/ui/test_res13_braille_dialog.py',
+            'tests/conversion/test_conversion_ui.py',
+            'tests/conversion/test_res13_formats_locale.py',
+            'tests/conversion/test_reading_handoff.py',
+            'tests/ui/test_brf_native_probe.py'
+          )
+          python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res13-brf-results/source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import json, pathlib, re
+          expected = {'tests/reader/test_brf_export.py': 48,
+              'tests/reader/test_res02_braille_admission.py': 23,
+              'tests/reader/test_res02_braille_logical_lines.py': 26,
+              'tests/reader/test_res13_braille_abi.py': 31,
+              'tests/ui/test_res13_braille_dialog.py': 129,
+              'tests/conversion/test_conversion_ui.py': 32,
+              'tests/conversion/test_res13_formats_locale.py': 4,
+              'tests/conversion/test_reading_handoff.py': 8,
+              'tests/ui/test_brf_native_probe.py': 35}
+          log = pathlib.Path('res13-brf-results/source.txt').read_text(encoding='utf-8-sig')
+          rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
+          assert len(rows) == 9 and {path:int(count) for path,count in rows} == expected
+          assert sum(expected.values()) == 336
+          pathlib.Path('res13-brf-results/source-tests.json').write_text(json.dumps(
+              dict(status='PASS', suites=expected, passed=336, failed=0, skipped=0), indent=2), encoding='utf-8')
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the original official portable Liblouis payload without starting NVDA
+        id: portable
+        if: ${{ always() && steps.source.outcome == 'success' }}
+        timeout-minutes: 7
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP ('res13-brf-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $work) { throw 'The owned runtime workspace must be absent.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          $pin = Get-Content -LiteralPath scripts/nvda-runtime.json -Raw | ConvertFrom-Json
+          $archive = Join-Path $work ('nvda_' + $pin.version + '.exe')
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive -TimeoutSec 120
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.bytes -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pin.sha256) { throw 'The official runtime asset identity differs.' }
+          $portable = Join-Path $work 'portable'
+          $receipt = Join-Path $work 'portable.json'
+          python -I -B -X utf8 scripts/prepare_nvda_portable.py --source-commit $env:GITHUB_SHA --installer $archive --portable $portable --log $receipt 2>&1 | Tee-Object res13-brf-results/portable.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath $receipt -Destination res13-brf-results/portable.json
+          "BRF_PORTABLE=$portable" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "BRF_RUNTIME_RECEIPT=$receipt" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Actual pinned DLL ABI four tables all 64 BRF cells and six unchanged Liblouis cases
+        id: runtime
+        if: ${{ always() && steps.portable.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          python -I -B -X utf8 scripts/windows_brf_export_smoke.py --stage runtime --source-commit $env:GITHUB_SHA --portable $env:BRF_PORTABLE --runtime-receipt $env:BRF_RUNTIME_RECEIPT --report res13-brf-results/runtime.json --timeout 300 2>&1 | Tee-Object res13-brf-results/runtime.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Fifteen actual English native BRF export and preservation cases
+        id: native_en
+        if: ${{ always() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 7
+        run: |
+          python -I -B -X utf8 scripts/windows_brf_export_smoke.py --stage dialogs --language en --source-commit $env:GITHUB_SHA --portable $env:BRF_PORTABLE --runtime-receipt $env:BRF_RUNTIME_RECEIPT --report res13-brf-results/native-en.json --timeout 300 2>&1 | Tee-Object res13-brf-results/native-en.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Fifteen actual Ukrainian native BRF export and preservation cases
+        id: native_uk
+        if: ${{ always() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 7
+        run: |
+          python -I -B -X utf8 scripts/windows_brf_export_smoke.py --stage dialogs --language uk --source-commit $env:GITHUB_SHA --portable $env:BRF_PORTABLE --runtime-receipt $env:BRF_RUNTIME_RECEIPT --report res13-brf-results/native-uk.json --timeout 300 2>&1 | Tee-Object res13-brf-results/native-uk.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Existing real conversion worker and reading handoff with the current captured-locale guard
+        id: handoff
+        if: ${{ always() && steps.source.outcome == 'success' }}
+        timeout-minutes: 4
+        run: |
+          python -I -B -X utf8 scripts/windows_document_conversion_locale_smoke.py --stage handoff --source-commit $env:GITHUB_SHA --report res13-brf-results/handoff.json 2>&1 | Tee-Object res13-brf-results/handoff.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Independently reopen every original output provider and runtime receipt
+        if: ${{ always() && steps.setup.outcome == 'success' }}
+        env:
+          SOURCE_OUTCOME: '${{ steps.source.outcome }}'
+          PORTABLE_OUTCOME: '${{ steps.portable.outcome }}'
+          RUNTIME_OUTCOME: '${{ steps.runtime.outcome }}'
+          EN_OUTCOME: '${{ steps.native_en.outcome }}'
+          UK_OUTCOME: '${{ steps.native_uk.outcome }}'
+          HANDOFF_OUTCOME: '${{ steps.handoff.outcome }}'
+        run: |
+          @'
+          import ast, hashlib, json, os, pathlib, sys, xml.etree.ElementTree as ET
+          root = pathlib.Path.cwd().resolve()
+          output = root / 'res13-brf-results'
+          source = json.loads((output / 'source.json').read_text(encoding='utf-8'))
+          accepted, errors = [], []
+          fixtures = [
+              ('uk.utb','Привіт світе!','⠏⠗⠊⠺⠽⠞⠀⠎⠺⠽⠞⠑⠖','PRIWYT SWYTE6'),
+              ('en-ueb-g1.ctb','hello world','⠓⠑⠇⠇⠕⠀⠺⠕⠗⠇⠙','HELLO WORLD'),
+              ('en-ueb-g2.ctb','the and','⠮⠀⠯','! &'),
+              ('sk-g1.ctb','Dobrý deň!','⠠⠙⠕⠃⠗⠯⠀⠙⠑⠫⠖',',DOBR& DE$6')]
+          cases = ['source_cancel','table_cancel','format_cancel','layout_cancel','destination_cancel',
+              'brf_uk','brf_en_g1','brf_en_g2','brf_sk','unicode_compatibility','layout_invalid',
+              'overflow_refused','overwrite_cancel','source_destination_refused','private_destination_refused']
+          pins = dict(files=1878, total_bytes=341143584,
+              manifest_sha256='036a3e4ad11513ee64f347d4d3e4bcd8f21ef7783838f4bec0dfd5130eb9130f')
+          def digest(raw):
+              return hashlib.sha256(raw).hexdigest()
+          def verify(name, action):
+              try:
+                  action()
+              except Exception as exc:
+                  errors.append(dict(scope=name, error=type(exc).__name__ + ': ' + str(exc)))
+              else:
+                  accepted.append(name)
+          def sources():
+              assert os.environ['SOURCE_OUTCOME'] == 'success'
+              data = json.loads((output / 'source-tests.json').read_text(encoding='utf-8'))
+              assert data['status'] == 'PASS' and data['passed'] == 336 and len(data['suites']) == 9
+              assert data['failed'] == data['skipped'] == 0 and sum(data['suites'].values()) == 336
+          def source_identity(data):
+              assert data['status'] == 'PASS' and data['source_commit'] == os.environ['GITHUB_SHA']
+              assert data['source_tree'] == source['tree'] and data['application_installed'] is False
+              assert data['application_build'] == data['application_install'] == 'NOT_RUN'
+              modules = data['source_modules']
+              assert 'carr_library.ui.document_conversion' in modules or data.get('stage') == 'runtime'
+              for record in modules.values():
+                  path = (root / record['path']).resolve(strict=True)
+                  assert path.is_relative_to(root / 'src/carr_library')
+                  if record['kind'] == 'namespace-package':
+                      assert path.is_dir()
+                  else:
+                      raw = path.read_bytes()
+                      assert record['kind'] == 'python-source' and digest(raw) == record['sha256']
+                      assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == record['git_blob']
+          def retained_runtime(data):
+              source_identity(data)
+              assert data['stage'] in ('runtime','dialogs')
+              for key in ('physical_keyboard','physical_braille_display','human_language_acceptance',
+                          'nvda_speech','installed_runtime_discovery'):
+                  assert data[key] == 'NOT_RUN'
+              helpers = data['helper_sha256']
+              assert set(helpers) == {'scripts/windows_brf_export_smoke.py','scripts/prepare_nvda_portable.py',
+                  'scripts/windows_incremental_backup_smoke.py','tests/ui/native_application_recovery_smoke.py',
+                  'tests/ui/probe_literature_matrix_providers.py','tests/ui/probe_catalog_quality_providers.py'}
+              assert all(digest((root / path).read_bytes()) == value for path,value in helpers.items())
+              runtime = data['runtime']
+              assert runtime['before'] == runtime['after'] == pins and runtime['resolver_restored'] is True
+              assert runtime['version'] == '3.39.0' and runtime['unicode_width'] == 4
+              assert runtime['machine'] == '0x8664' and runtime['python_pointer_bytes'] == 8
+              assert runtime['discovery'] == 'EXPLICIT_DIAGNOSTIC_PORTABLE_PATH_ONLY'
+              assert runtime['dll_sha256'] == '45ff2a7c2885c30445905b01e140bb18adb179268d53bb7187e2e6b49064ce09'
+              prepared_raw = (output / 'portable.json').read_bytes()
+              assert runtime['preparation_sha256'] == digest(prepared_raw)
+              prepared = json.loads(prepared_raw)
+              assert prepared['status'] == 'PREPARED' and prepared['preparation'] == 'pinned_distribution_portable_copy'
+              assert prepared['source_commit'] == os.environ['GITHUB_SHA'] and prepared['nvda_started'] is False
+              assert prepared['owned_family'] == 'SETTLED' and prepared['temporary_stage'] == 'REMOVED'
+              assert prepared['installer_sha256'] == 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
+              assert prepared['installer_bytes'] == 70215952 and prepared['version'] == '2026.3.2'
+              manifest = prepared['manifest']
+              assert len(manifest) == pins['files'] and sum(row['bytes'] for row in manifest) == pins['total_bytes']
+              assert digest(json.dumps(manifest,ensure_ascii=True,sort_keys=True,separators=(',',':')).encode('ascii')) == pins['manifest_sha256']
+              by_name = {row['path']:row for row in manifest}
+              assert len(by_name) == len(manifest)
+              assert runtime['dll_sha256'] == by_name['liblouis.dll']['sha256']
+              assert pathlib.Path(runtime['dll_path']).resolve(strict=True) == (pathlib.Path(os.environ['BRF_PORTABLE']) / 'liblouis.dll').resolve(strict=True)
+              assert set(runtime['tables']) == {row[0] for row in fixtures}
+              for name,value in runtime['tables'].items():
+                  assert value == by_name['louis/tables/' + name]['sha256']
+              directory = output / data['evidence_directory']
+              assert directory.parent == output and directory.is_dir()
+              display = (directory / 'en-us-brf.dis').read_bytes()
+              assert digest(display) == runtime['display_sha256'] == by_name['louis/tables/en-us-brf.dis']['sha256']
+              mapping = {}
+              for line in display.decode('utf-8-sig').splitlines():
+                  words = line.split()
+                  if not words or words[0].startswith('#'):
+                      continue
+                  assert len(words) == 3 and words[0] == 'display'
+                  char = {'\\s':' ','\\\\':'\\'}.get(words[1],words[1])
+                  dots = words[2]
+                  assert len(char) == 1 and 32 <= ord(char) <= 95
+                  assert dots == '0' or (set(dots) <= set('123456') and len(set(dots)) == len(dots))
+                  cell = 0 if dots == '0' else sum(2**(int(dot)-1) for dot in dots)
+                  assert char not in mapping and cell not in mapping.values()
+                  mapping[char] = cell
+              assert len(mapping) == runtime['display_cells'] == 64
+              assert set(mapping) == set(map(chr,range(32,96))) and set(mapping.values()) == set(range(64))
+              tree = ast.parse((root / 'src/carr_library/reader/braille_export.py').read_text(encoding='utf-8'))
+              encoded = next(ast.literal_eval(node.value) for node in tree.body if isinstance(node,ast.Assign)
+                  and any(isinstance(target,ast.Name) and target.id == '_BRF_ASCII' for target in node.targets))
+              assert all(encoded[value] == char for char,value in mapping.items())
+              return directory,mapping
+          def check_output(directory,record,index,mapping,unicode=False):
+              table,text,braille,ascii_line = fixtures[index]
+              original = b'\xef\xbb\xbf' + (text + '\r\n\r\n' + text + '\n').encode('utf-8')
+              assert (directory / ('source-' + str(index) + '.txt')).read_bytes() == original
+              raw = (directory / record['file']).read_bytes()
+              assert record['table'] == table and record['bytes'] == len(raw) and record['sha256'] == digest(raw)
+              assert record['reference_unicode'] == braille and record['reference_ascii'] == ascii_line
+              if unicode:
+                  assert raw == (braille + '\n\n' + braille + '\n').encode('utf-8')
+                  assert record['output_format'] == 'unicode' and record['independent_decode'] is None
+                  assert record['cells_per_line'] is record['lines_per_page'] is None
+              else:
+                  assert raw == (ascii_line + '\r\n\r\n\f' + ascii_line + '\r\n').encode('ascii')
+                  assert record['output_format'] == 'brf' and record['cells_per_line'] == 40 and record['lines_per_page'] == 2
+                  pages = raw.decode('ascii').split('\f')
+                  rows = [page[:-2].split('\r\n') for page in pages]
+                  assert len(pages) == 2 and all(page.endswith('\r\n') for page in pages)
+                  assert [len(page) for page in rows] == [2,1] and max(map(len,[line for page in rows for line in page])) <= 40
+                  decoded = [''.join(chr(0x2800 + mapping[char]) for char in line) for page in rows for line in page]
+                  expected = dict(pages=[dict(page=i+1,line_cells=list(map(len,page))) for i,page in enumerate(rows)],
+                      unicode_lines=decoded,bytes=len(raw),sha256=digest(raw))
+                  assert decoded == [braille,'',braille] and record['independent_decode'] == expected
+          def native_runtime():
+              assert os.environ['PORTABLE_OUTCOME'] == os.environ['RUNTIME_OUTCOME'] == 'success'
+              data = json.loads((output / 'runtime.json').read_text(encoding='utf-8'))
+              directory,mapping = retained_runtime(data)
+              assert data['stage'] == 'runtime' and [row['case'] for row in data['cases']] == ['runtime_0','runtime_1','runtime_2','runtime_3']
+              results = data['existing_runtime_tests']
+              assert results['exit_code'] == 0 and len(results['outcomes']) == 6
+              assert all(row['outcome'] == 'passed' and row['when'] == 'call' for row in results['outcomes'])
+              junit = ET.parse(directory / 'existing-liblouis-tests.xml').getroot()
+              tests = list(junit.iter('testcase'))
+              assert len(tests) == 6 and all(not list(test) for test in tests)
+              for index,row in enumerate(data['cases']):
+                  assert row['status'] == 'PASS' and row['source'] == 'source-' + str(index) + '.txt'
+                  assert row['source_sha256'] == digest((directory / row['source']).read_bytes())
+                  assert row['output']['table_sha256'] == data['runtime']['tables'][fixtures[index][0]]
+                  check_output(directory,row['output'],index,mapping)
+          def dialogs(language):
+              assert os.environ[language.upper() + '_OUTCOME'] == 'success'
+              data = json.loads((output / ('native-' + language + '.json')).read_text(encoding='utf-8'))
+              directory,mapping = retained_runtime(data)
+              assert data['stage'] == 'dialogs' and data['language'] == language
+              assert data['native_keyboard'] == 'EXECUTED' and data['menu_dispatch'] == 'REAL_BOUND_WX_MENU_EVENTS'
+              assert data['owned_library_removed'] is True and not pathlib.Path(data['owned_library_root']).exists()
+              assert [row['case'] for row in data['cases']] == cases
+              assert [(row['case'],row['command']) for row in data['menu_events']] == [(case,'conversion.braille') for case in cases]
+              assert len(data['keyboard_events']) == 236 and sum('text' in row for row in data['keyboard_events']) == 41
+              assert len(data['file_picker_inputs']) == 23 and len(data['selections']) == 25 and len(data['layout_inputs']) == 18
+              for row in data['keyboard_events']:
+                  assert row['case'] in cases and type(row['hwnd']) is int and row['hwnd'] > 0 and row['title']
+                  if 'text' in row:
+                      assert row['text'].isascii()
+                  else:
+                      assert type(row['key']) is int and row['modifiers'] in (0,1,2)
+              for row in data['file_picker_inputs']:
+                  assert row['exact_focus'] is True and row['hwnd'] > 0 and row['edit_hwnd'] > 0
+                  assert any(event.get('text') == row['observed_path'] and event['case'] == row['case']
+                      and event['hwnd'] == row['hwnd'] for event in data['keyboard_events'])
+              table_labels = (['Українська','English, Unified English Braille, uncontracted','English, Unified English Braille, contracted','Slovenčina']
+                  if language == 'en' else ['Українська','Англійська, UEB, без скорочень','Англійська, UEB, зі скороченнями','Словацька'])
+              format_labels = (['Unicode Braille (UTF-8 text)','Six-dot BRF (North American Braille ASCII)']
+                  if language == 'en' else ['Шрифт Брайля Unicode (текст UTF-8)','Шестикрапковий BRF (північноамериканський Braille ASCII)'])
+              expected_selections = []
+              for case in cases:
+                  index = {'brf_uk':0,'brf_en_g1':1,'brf_en_g2':2,'brf_sk':3}.get(case,1)
+                  if case not in ('source_cancel','table_cancel'):
+                      expected_selections.append(dict(case=case,kind='table',index=index,label=table_labels[index]))
+                  if case not in ('source_cancel','table_cancel','format_cancel'):
+                      mode = 0 if case in ('unicode_compatibility','source_destination_refused') else 1
+                      expected_selections.append(dict(case=case,kind='format',index=mode,label=format_labels[mode]))
+                  inputs = [row['observed_path'] for row in data['file_picker_inputs'] if row['case'] == case]
+                  expected_paths = [] if case == 'source_cancel' else [str(directory / ('source-' + str(index) + '.txt'))]
+                  if case not in ('source_cancel','table_cancel','format_cancel','layout_cancel','layout_invalid','destination_cancel'):
+                      destination = (directory / 'existing.brf' if case == 'overwrite_cancel' else
+                          directory / ('source-' + str(index) + '.txt') if case == 'source_destination_refused' else
+                          pathlib.Path(data['owned_library_root']) / 'forbidden.brf' if case == 'private_destination_refused' else
+                          directory / (case + ('.braille.txt' if case == 'unicode_compatibility' else '.brf')))
+                      expected_paths.append(str(destination))
+                  assert inputs == expected_paths
+              assert data['selections'] == expected_selections
+              for row in data['layout_inputs']:
+                  assert row['has_focus'] is True and row['hwnd'] > 0
+                  expected = '2' if row['field'] == 'lines' else '0' if row['case'] == 'layout_invalid' else '1' if row['case'] == 'overflow_refused' else '40'
+                  assert row['field'] in ('cells','lines') and row['value'] == expected
+              expected_stages = []
+              successful = {'brf_uk':0,'brf_en_g1':1,'brf_en_g2':2,'brf_sk':3,'unicode_compatibility':1}
+              statuses = set(successful) | {'layout_invalid','overflow_refused','source_destination_refused','private_destination_refused'}
+              for case in cases:
+                  if case != 'source_cancel': expected_stages.append((case,'table'))
+                  if case not in ('source_cancel','table_cancel'): expected_stages.append((case,'format'))
+                  if case not in ('source_cancel','table_cancel','format_cancel','unicode_compatibility','source_destination_refused'):
+                      expected_stages.append((case,'layout'))
+                  if case in statuses: expected_stages.append((case,'status'))
+              stages = data['provider_stages']
+              assert len(stages) == 46 and sum(len(stage['rows']) for stage in stages) == 130
+              assert [(stage['case'],stage['phase']) for stage in stages] == expected_stages
+              for stage in stages:
+                  assert stage['status'] == 'PASS'
+                  keys = {'table':['table','ok','cancel'],'format':['format','ok','cancel'],
+                      'layout':['cells','lines','ok','cancel'],'status':['status']}[stage['phase']]
+                  assert [target['control'] for target in stage['targets']] == keys
+                  assert len(stage['rows']) == len(keys)
+                  for number,(target,row) in enumerate(zip(stage['targets'],stage['rows'],strict=True)):
+                      assert row['control'] == target['control'] and row['hwnd'] == target['hwnd']
+                      role = (50000,43) if target['control'] in ('ok','cancel') else (50008,33) if stage['phase'] in ('table','format') else (50004,42)
+                      assert target['expected_uia_role'] == role[0] and target['expected_msaa_role'] == role[1]
+                      assert target['expected_enabled'] is True and target['expected_focus'] is (number == 0)
+                      for layer in ('uia','msaa'):
+                          assert row[layer]['result'] == 'OBSERVED' and row[layer]['name'] == target['expected_name']
+                          assert row[layer]['role'] == target['expected_' + layer + '_role']
+                          if 'expected_value' in target:
+                              value = row[layer]['value_observation']
+                              assert value['result'] == 'OBSERVED' and value['complete'] is True
+                              assert value['value'].replace('\r\n','\n') == target['expected_value']
+                      state = row['msaa']['state']
+                      assert type(state) is int and not state & 1 and bool(state & 4) is target['expected_focus']
+                      assert row['uia']['enabled'] is True and row['uia']['has_focus'] is target['expected_focus']
+                      if 'expected_readonly' in target:
+                          assert target['value_pattern'] == 'multiline' and type(target['expected_readonly']) is bool
+                          assert target['expected_readonly'] is (stage['phase'] == 'status')
+                          if stage['phase'] == 'layout':
+                              assert target['expected_value'] == ('40' if target['control'] == 'cells' else '25')
+                          assert bool(state & 0x40) is target['expected_readonly'] and row['uia']['focusable'] is True and state & 0x100000
+              originals = {('source-' + str(index) + '.txt'):digest(b'\xef\xbb\xbf' + (text + '\r\n\r\n' + text + '\n').encode('utf-8'))
+                  for index,(_,text,_,_) in enumerate(fixtures)}
+              assert data['original_sha256'] == originals
+              assert all(digest((directory / name).read_bytes()) == value for name,value in originals.items())
+              existing = b'Existing BRF must remain unchanged.\r\n'
+              assert (directory / 'existing.brf').read_bytes() == existing
+              refusal = data['replacement_refusal']
+              assert refusal['method'] == 'OWNED_FOCUSED_NATIVE_NO_ENTER' and refusal['closed'] is True
+              assert type(data['product_pid']) is int and refusal['pid'] == data['product_pid']
+              assert refusal['window_class'] == '#32770' and refusal['owner'] == data['desktop_hwnd']
+              chain = refusal['owner_chain']
+              assert 1 <= len(chain) <= 32 and len(chain) == len(set(chain)) and chain[-1] == data['desktop_hwnd']
+              button = refusal['button']
+              assert button['hwnd'] > 0 and type(button['control_id']) is int and button['class_name'].casefold() == 'button'
+              assert button['enabled'] is True and button['visible'] is True
+              expected_no = 'No' if language == 'en' else 'Залишити наявний файл'
+              assert button['text'].replace('&','') == refusal['expected_button_name'] == expected_no
+              assert refusal['focused_hwnd'] == button['hwnd']
+              matches = [row for row in refusal['native_children'] if row['class_name'].casefold() == 'button'
+                  and row['visible'] is True and row['enabled'] is True and row['text'].replace('&','') == expected_no]
+              assert matches == [button]
+              assert len(refusal['provider_targets']) == len(refusal['provider_rows']) == 1
+              target, observed = refusal['provider_targets'][0], refusal['provider_rows'][0]
+              assert target == dict(control='native_no',hwnd=button['hwnd'],expected_name=expected_no,
+                  expected_uia_role=50000,expected_msaa_role=43,expected_enabled=True,expected_focus=True)
+              assert observed['control'] == 'native_no' and observed['hwnd'] == button['hwnd']
+              for layer,role in (('uia',50000),('msaa',43)):
+                  assert observed[layer]['result'] == 'OBSERVED' and observed[layer]['role'] == role
+                  assert observed[layer]['name'] == expected_no
+              state = observed['msaa']['state']
+              assert type(state) is int and state & 4 and state & 0x100000 and not state & 1
+              assert observed['uia']['enabled'] is True and observed['uia']['focusable'] is True and observed['uia']['has_focus'] is True
+              assert refusal['default_observation'] == ('MSAA_DEFAULT' if state & 0x100 else 'NOT_EXPOSED')
+              assert data['confirmation_returns'] == [dict(case='overwrite_cancel',returned=False,
+                  destination=str(directory/'existing.brf'),thread=data['main_thread'],parent_hwnd=data['desktop_hwnd'])]
+              event = data['keyboard_events'][refusal['keyboard_index']]
+              assert event['case'] == 'overwrite_cancel' and event['key'] == 13 and event['modifiers'] == 0
+              assert event['hwnd'] == refusal['hwnd'] and event['title'] == refusal['caption']
+              assert refusal['preserved_sha256'] == digest(existing)
+              retained = {'en-us-brf.dis','existing.brf',*originals}
+              for row in data['cases']:
+                  case = row['case']
+                  assert row['status'] == 'PASS' and row['original_sha256'] == originals and row['existing_sha256'] == digest(existing)
+                  assert row['translator_worker_calls'] == (1 if case in successful or case == 'overflow_refused' else 0)
+                  if case in successful:
+                      expected_file = case + ('.braille.txt' if case == 'unicode_compatibility' else '.brf')
+                      assert row['output']['file'] == expected_file
+                      assert row['output']['table_sha256'] == data['runtime']['tables'][fixtures[successful[case]][0]]
+                      check_output(directory,row['output'],successful[case],mapping,unicode=case == 'unicode_compatibility')
+                      retained.add(expected_file)
+                  else:
+                      assert row['output'] is None
+                  assert row['retained_files'] == sorted(retained)
+                  status = row['completed_status']
+                  if case in statuses:
+                      assert isinstance(status,str) and status
+                      if case in successful:
+                          target = directory / row['output']['file']
+                          if case == 'unicode_compatibility':
+                              expected_status = ('Unicode Braille exported to {path}.' if language == 'en' else 'Шрифт Брайля Unicode експортовано до {path}.').format(path=target)
+                          else:
+                              expected_status = ('Six-dot BRF exported to {path}: 40 cells per line, 2 lines per page.' if language == 'en' else
+                                  'Шестикрапковий BRF експортовано до {path}: 40 клітинок у рядку, 2 рядків на сторінці.').format(path=target)
+                          assert status == expected_status
+                      elif case == 'layout_invalid':
+                          assert status == ('Braille export could not start: BRF cells per line must be an integer from 1 to 255.' if language == 'en' else
+                              'Не вдалося розпочати експорт шрифтом Брайля: Кількість клітинок у рядку BRF має бути цілим числом від 1 до 255.')
+                      elif case == 'overflow_refused':
+                          assert status == ('Braille export failed: BRF line 1 has 11 cells; the selected width is 1. Reflow the source or choose Unicode Braille.' if language == 'en' else
+                              'Не вдалося експортувати шрифт Брайля: Рядок BRF 1 містить 11 клітинок; вибрана ширина — 1. Змініть переноси в джерелі або виберіть шрифт Брайля Unicode.')
+                      else:
+                          prefix = 'Braille export could not start: ' if language == 'en' else 'Не вдалося розпочати експорт шрифтом Брайля: '
+                          detail = ('The original source file is immutable. Choose a separate reading-copy or project filename.' if case == 'source_destination_refused' else
+                              'Choose an export destination outside the private library folder.')
+                          if language == 'uk':
+                              detail = ('Початковий файл джерела незмінний. Виберіть окреме ім’я файла копії для читання або проєкту.' if case == 'source_destination_refused' else
+                                  'Виберіть місце експорту поза приватною папкою бібліотеки.')
+                          assert status == prefix + detail
+                      stage = next(stage for stage in stages if stage['case'] == case and stage['phase'] == 'status')
+                      assert stage['targets'][0]['expected_value'] == status
+                  else:
+                      assert status is None
+              assert {path.name for path in directory.iterdir()} == retained
+              calls = data['runtime']['resolver_calls']
+              assert len(calls) == 6 and {row['case'] for row in calls} == set(successful) | {'overflow_refused'}
+              assert all(type(row['thread']) is int and row['thread'] != row['main_thread'] == data['main_thread'] for row in calls)
+          def handoff():
+              assert os.environ['HANDOFF_OUTCOME'] == 'success'
+              data = json.loads((output / 'handoff.json').read_text(encoding='utf-8'))
+              source_identity(data)
+              assert data['stage'] == 'handoff'
+              result = data['handoff']
+              assert result['status'] == result['native_controls'] == 'PASS' and result['installed'] is False
+              assert result['interface_languages'] == ['en','uk'] and result['actual_conversions'] == 4
+              assert result['saved_and_reopened_projects'] == result['conversion_done_callbacks'] == 2
+              assert result['nested_reader_jobs'] == 1 and result['manual_nvda'] == result['speech_playback'] == 'NOT_RUN'
+          def unchanged_runtime():
+              assert os.environ['PORTABLE_OUTCOME'] == 'success'
+              sys.path.insert(0,str(root / 'scripts'))
+              import prepare_nvda_portable as preparation
+              manifest = preparation.reviewed_tree_manifest(pathlib.Path(os.environ['BRF_PORTABLE']))
+              assert preparation._manifest_identity(manifest) == pins
+          verify('nine complete source suites: 336',sources)
+          verify('actual original Liblouis ABI, all64 mapping, six existing tests and four BRF outputs',native_runtime)
+          for language in ('en','uk'):
+              verify('fifteen native BRF cases and retained outputs: ' + language,lambda language=language:dialogs(language))
+          verify('existing native conversion and current captured-locale handoff',handoff)
+          verify('official full portable payload unchanged after every native stage',unchanged_runtime)
+          verdict = dict(status='FAIL' if errors else 'PASS',source_commit=os.environ['GITHUB_SHA'],accepted=accepted,errors=errors,
+              physical_keyboard='NOT_RUN',physical_braille_display='NOT_RUN',human_language_acceptance='NOT_RUN',
+              nvda_speech='NOT_RUN',installed_runtime_discovery='NOT_RUN',application_build='NOT_RUN',application_install='NOT_RUN',
+              independent_brf_check='ORIGINAL_PINNED_LIBLOUIS_DISPLAY_TABLE_AND_EXACT_RETAINED_ASCII_LAYOUT',
+              whole_plan_acceptance='NOT_CLAIMED')
+          (output / 'verdict.json').write_text(json.dumps(verdict,ensure_ascii=False,indent=2),encoding='utf-8')
+          print(json.dumps(verdict,ensure_ascii=True))
+          sys.exit(bool(errors))
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve the unchanged exact source boundary
+        if: ${{ always() && steps.setup.outcome == 'success' }}
+        run: |
+          git -C .. diff --exit-code HEAD -- carr-library/src carr-library/bootstrap carr-library/scripts carr-library/tests carr-library/packaging carr-library/pyproject.toml .github/workflows/res13-brf-interchange-source.yml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain every original translated file provider and failure receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-brf-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res13-brf-results/
+          if-no-files-found: error
+          retention-days: 7

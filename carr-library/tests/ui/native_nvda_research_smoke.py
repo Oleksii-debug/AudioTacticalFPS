@@ -497,6 +497,7 @@ def main():
     support = native = capture = events_path = sampler = None
     endpoint = None
     capture_started = False
+    retirement = {}
     resources = ExitStack()
     event_reader = read_events
     director_watchdog = args.journey == "director"
@@ -729,6 +730,28 @@ def main():
         # their real native event loops while wx timers drive subsequent keys.
         def wait(predicate, label, timeout=12):
             yield (predicate, label, timeout)
+
+        def retire_director_nvda():
+            # Reuse the owned connections journey's shutdown ordering: NVDA
+            # may still call this GUI's accessibility server while exiting.
+            support.require(gui.IsMainLoopRunning(),
+                            "Reader shutdown requires the live native GUI dispatcher.")
+            report.setdefault("audio_session_diagnostics", {})["before_shutdown"] = (
+                support.observe_owned_audio(endpoint['endpoint_id'] if endpoint else None, process))
+            report["nvda_shutdown"] = {}
+            future = frame.executor.submit(support.shutdown_owned_nvda,
+                process, native, report["nvda_shutdown"])
+            retirement["future"] = future
+            # The existing helper retains its 15-second graceful wait and
+            # 10-second owned failure cleanup, as in the connections host.
+            yield from wait(future.done, "owned NVDA shutdown with native GUI dispatch", 27)
+            future.result()
+            support.require(gui.IsMainLoopRunning()
+                            and report["nvda_shutdown"]["status"] == "PASS"
+                            and not report["nvda_shutdown"]["forced_termination"]
+                            and process.returncode == 0,
+                            "Owned NVDA must exit normally before native GUI retirement.")
+            report["nvda_shutdown_dispatch"] = "native_main_loop"
 
         def speech(mark_name, parts, label, *, timeout=12):
             yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label, timeout)
@@ -1386,6 +1409,7 @@ def main():
                 check("actual native focus observed",
                       any(row["kind"] == "focus" and row.get("process_id") == os.getpid()
                           for row in captured))
+                yield from retire_director_nvda()
                 report.update(status="PASS", director_plan_only=True, model_inference="NOT_RUN",
                               production_synthesis="NOT_RUN", studio_close_method="native_save_discard_cancel",
                               studio_save_prompt="PASS")
@@ -1484,16 +1508,23 @@ def main():
                 report["failures"].append(traceback.format_exc())
         if process is not None:
             try:
-                report.setdefault("audio_session_diagnostics", {})["before_shutdown"] = (
-                    owned_source_support().observe_owned_audio(
-                        endpoint['endpoint_id'] if endpoint else None, process))
+                if "before_shutdown" not in report.get("audio_session_diagnostics", {}):
+                    report.setdefault("audio_session_diagnostics", {})["before_shutdown"] = (
+                        owned_source_support().observe_owned_audio(
+                            endpoint['endpoint_id'] if endpoint else None, process))
             except BaseException:
                 report["failures"].append(traceback.format_exc())
             try:
                 shutdown_support = support if support is not None else owned_source_support()
                 shutdown_native = native if support is not None else shutdown_support.native_functions()
-                report["nvda_shutdown"] = {}
-                shutdown_support.shutdown_owned_nvda(process, shutdown_native, report["nvda_shutdown"])
+                future = retirement.get("future")
+                if future is None:
+                    report["nvda_shutdown"] = {}
+                    shutdown_support.shutdown_owned_nvda(process, shutdown_native, report["nvda_shutdown"])
+                else:
+                    # Preserve the original live-dispatch receipt and never
+                    # send a second quit to an already retired owned process.
+                    future.result(timeout=0)
             except BaseException:
                 report["failures"].append(traceback.format_exc())
             finally:

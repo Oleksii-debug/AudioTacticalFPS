@@ -1,4 +1,5 @@
 """Independent refusal checks for the native provider evidence boundary."""
+import ast
 import importlib.util
 import json
 import os
@@ -18,6 +19,50 @@ def probe():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+@pytest.fixture
+def native_readback_matches(probe):
+    # Execute the actual nested predicate without starting a Windows GUI.
+    # The outer speech_since ownership/time filtering remains in the probe.
+    tree = ast.parse(Path(probe.__file__).read_text(encoding='utf-8'))
+    run = next(node for node in tree.body
+               if isinstance(node, ast.FunctionDef) and node.name == 'run_native')
+    speech = next(node for node in run.body
+                  if isinstance(node, ast.FunctionDef) and node.name == 'speech_since')
+    predicate = next(node for node in speech.body
+                     if isinstance(node, ast.FunctionDef) and node.name == 'matches')
+    code = compile(ast.Module(body=[predicate], type_ignores=[]), probe.__file__, 'exec')
+
+    def matches(texts):
+        rows = [{'text': text} for text in texts]
+        scope = {'rows': lambda: rows, 'required': [probe.DERIVATIVE]}
+        exec(code, scope)
+        result = scope['matches']()
+        assert rows == [{'text': text} for text in texts]
+        return result
+
+    return matches
+
+
+@pytest.mark.parametrize('texts', [
+    # Exact generated_speech207 from original fdb Windows EN artifact16303249365.
+    ['CONTROLLED  LOCAL DERIVATIVE:  The archive keeps  this exact text.'],
+    ['CONTROLLED  LOCAL DERIVATIVE:', 'The archive keeps\nthis exact text.'],
+])
+def test_native_readback_accepts_complete_words_across_speech_segments(native_readback_matches, texts):
+    assert native_readback_matches(texts)
+
+
+@pytest.mark.parametrize('text', [
+    'CONTROLLED DERIVATIVE: The archive keeps this exact text.',
+    'CONTROLLED LOCAL DERIVATIVE: The archive this keeps exact text.',
+    'CONTROLLED LOCAL DERIVATIVE The archive keeps this exact text.',
+    'CONTROLLED LOCAL DERIVATIVE: The archive keeps this other text.',
+    'CONTROLLED LOCAL DERIVATIVE: The archive keeps this exacttext.',
+])
+def test_native_readback_refuses_changed_words_order_or_punctuation(native_readback_matches, text):
+    assert not native_readback_matches([text])
 
 
 @pytest.fixture
@@ -694,3 +739,222 @@ def test_native_menu_admits_a_fresh_wrapper_with_the_same_exact_commands(probe):
 def test_native_menu_refuses_missing_foreign_or_ambiguous_commands(probe, observed, expected):
     event = None if observed is None else menu_wrapper(observed)
     assert not probe.native_menu_matches(event, expected)
+
+
+@pytest.mark.parametrize('focus_hwnd', [100, 101])
+def test_consent_exact_owned_audible_espeak_variant(probe, consent_window, focus_hwnd):
+    v = consent_window
+    v.speech.update(kind='synth_speech', synth='espeak')
+    v.speech['focus']['window_handle'] = focus_hwnd
+    evidence = probe.confirmation_speech_evidence([{}, v.speech], v.boundary,
+        native=v.native, dialog_hwnd=100, observer_pid=3444, process_id=42,
+        required=['http://127.0.0.1:56356', 'No selected text or credential is sent.'],
+        event_kind='synth_speech', synth='espeak')
+    assert evidence['source'] == 'owned NVDA synth_speech'
+    assert evidence['events'] == [v.speech] and evidence['dialog_hwnd'] == 100
+
+
+@pytest.mark.parametrize('fault', ['old-clock', 'old-sequence', 'other-process',
+    'other-observer', 'other-thread', 'sibling', 'dead-child', 'silent-event', 'wrong-content'])
+def test_audible_consent_retains_exact_observation_boundaries(probe, consent_window, fault):
+    v = consent_window
+    v.speech.update(kind='synth_speech', synth='espeak')
+    if fault == 'old-clock': v.speech['perf_counter_ns'] = v.boundary['perf_counter_ns']
+    elif fault == 'old-sequence': v.speech['sequence'] = v.boundary['sequence']
+    elif fault == 'other-process': v.speech['focus']['process_id'] = 999
+    elif fault == 'other-observer': v.speech['pid'] = 999
+    elif fault == 'other-thread': v.speech['focus']['window_handle'] = 201
+    elif fault == 'sibling': v.speech['focus']['window_handle'] = 200
+    elif fault == 'dead-child': del v.state.windows[101]
+    elif fault == 'silent-event': v.speech.update(kind='generated_speech', synth='silence')
+    elif fault == 'wrong-content': v.speech['text'] = 'another request'
+    assert probe.confirmation_speech_evidence([{}, v.speech], v.boundary,
+        native=v.native, dialog_hwnd=100, observer_pid=3444, process_id=42,
+        required=['http://127.0.0.1:56356'], event_kind='synth_speech', synth='espeak') is None
+
+
+@pytest.mark.parametrize('event_kind,synth', [('synth_speech', 'silence'),
+    ('generated_speech', 'espeak'), ('', ''), ('unowned', 'espeak')])
+def test_consent_rejects_unqualified_observer_modes(probe, consent_window, event_kind, synth):
+    v = consent_window
+    with pytest.raises(AssertionError, match='consent'):
+        probe.confirmation_speech_evidence([{}, v.speech], v.boundary,
+            native=v.native, dialog_hwnd=100, observer_pid=3444, process_id=42,
+            required=['http://127.0.0.1:56356'], event_kind=event_kind, synth=synth)
+
+
+@pytest.fixture
+def paired_consent(consent_window):
+    v = consent_window
+    # The source/synth text distinction matches the retained actual EN/UK
+    # disclosure events. The causal fields here are controlled source fixtures;
+    # earlier native recordings without the new producer fields stay unpaired.
+    raw = json.loads(json.dumps(v.speech))
+    raw.update(synth='espeak', commands=['FocusLossCancellableSpeechCommand'])
+    audible = json.loads(json.dumps(raw))
+    audible.update(sequence=104, kind='synth_speech', perf_counter_ns=raw['perf_counter_ns'] + 10,
+        text=raw['text'].replace('http://127.0.0.1:56356', 'http: slash slash 127.0.0.1:56356'),
+        commands=['LangChangeCommand', 'IndexCommand'], speech_indices=[17],
+        speech_link={'schema': 'nvda-generated-synth-link/1',
+                     'generated_sequence': raw['sequence'], 'utterance_index': 17})
+    return SimpleNamespace(native=v.native, state=v.state, boundary=v.boundary,
+                           raw=raw, audible=audible, events=[{}, raw, audible])
+
+
+def paired_receipt(probe, value, required=None):
+    return probe.paired_confirmation_speech_evidence(value.events, value.boundary,
+        native=value.native, dialog_hwnd=100, observer_pid=3444, process_id=42,
+        required=['http://127.0.0.1:56356', 'No selected text or credential is sent.']
+            if required is None else required)
+
+
+@pytest.mark.parametrize('focus_hwnd', [100, 101])
+@pytest.mark.parametrize('spoken_slash', ['slash', 'слеш'])
+def test_paired_consent_retains_exact_raw_endpoint_and_its_actual_spoken_form(
+        probe, paired_consent, focus_hwnd, spoken_slash):
+    v = paired_consent
+    for row in (v.raw, v.audible):
+        row['focus']['window_handle'] = focus_hwnd
+    v.audible['text'] = v.audible['text'].replace('slash', spoken_slash)
+    before = json.loads(json.dumps(v.events))
+    assert 'http://127.0.0.1:56356' not in v.audible['text']
+    receipt = paired_receipt(probe, v)
+    assert receipt['source'] == 'owned NVDA generated_speech causally linked to synth_speech'
+    assert receipt['events'] == [v.raw] and receipt['audible_events'] == [v.audible]
+    assert receipt['events'][0] is v.raw and receipt['audible_events'][0] is v.audible
+    assert receipt['observed_content'] == v.raw['text']
+    assert receipt['audible_content'] == v.audible['text']
+    assert receipt['bindings'] == [{**v.audible['speech_link'], 'synth_sequence': 104}]
+    assert receipt['boundary'] == v.boundary and receipt['dialog_hwnd'] == 100
+    assert receipt['dialog_thread_id'] == 7
+    assert paired_receipt(probe, v) == receipt, 'Polling must not consume immutable evidence.'
+    assert v.events == before, 'Neither raw text nor observed speech may be rewritten.'
+    v.native.PostMessageW.assert_not_called()
+
+
+@pytest.mark.parametrize('fault', ['missing-link', 'wrong-schema', 'extra-link-field',
+    'missing-source', 'boolean-source', 'wrong-index', 'negative-index', 'boolean-index',
+    'missing-indices', 'duplicate-indices', 'boolean-indices', 'missing-index-command',
+    'raw-missing-command', 'raw-extra-command', 'empty-audible', 'generated-only',
+    'audible-only', 'same-dialog-adjacency'])
+def test_paired_consent_cannot_infer_a_causal_link_from_nearby_text(probe, paired_consent, fault):
+    v = paired_consent
+    link = v.audible['speech_link']
+    if fault == 'missing-link': del v.audible['speech_link']
+    elif fault == 'wrong-schema': link['schema'] = 'adjacent-events/1'
+    elif fault == 'extra-link-field': link['inferred'] = True
+    elif fault == 'missing-source': link['generated_sequence'] = 999
+    elif fault == 'boolean-source': link['generated_sequence'] = True
+    elif fault == 'wrong-index': link['utterance_index'] = 18
+    elif fault == 'negative-index': link['utterance_index'] = -1
+    elif fault == 'boolean-index': link['utterance_index'] = True
+    elif fault == 'missing-indices': del v.audible['speech_indices']
+    elif fault == 'duplicate-indices': v.audible['speech_indices'] = [17, 17]
+    elif fault == 'boolean-indices': v.audible['speech_indices'] = [True]
+    elif fault == 'missing-index-command': v.audible['commands'] = ['LangChangeCommand']
+    elif fault == 'raw-missing-command': v.raw['commands'] = []
+    elif fault == 'raw-extra-command': v.raw['commands'].append('FocusLossCancellableSpeechCommand')
+    elif fault == 'empty-audible': v.audible['text'] = ' \n '
+    elif fault == 'generated-only': v.events = [{}, v.raw]
+    elif fault == 'audible-only': v.events = [{}, v.audible]
+    else:
+        del v.audible['speech_link']
+        v.audible['text'] = v.raw['text']
+    assert paired_receipt(probe, v) is None
+    v.native.PostMessageW.assert_not_called()
+
+
+@pytest.mark.parametrize('side', ['raw', 'audible'])
+@pytest.mark.parametrize('fault', ['old-sequence', 'old-clock', 'wrong-kind', 'wrong-synth',
+    'wrong-observer', 'wrong-process', 'other-thread', 'sibling', 'foreign-child', 'focus-snapshot'])
+def test_both_paired_observations_require_fresh_exact_dialog_ownership(
+        probe, paired_consent, side, fault):
+    v = paired_consent
+    row = getattr(v, side)
+    if fault == 'old-sequence': row['sequence'] = v.boundary['sequence']
+    elif fault == 'old-clock': row['perf_counter_ns'] = v.boundary['perf_counter_ns']
+    elif fault == 'wrong-kind': row['kind'] = 'focus'
+    elif fault == 'wrong-synth': row['synth'] = 'silence'
+    elif fault == 'wrong-observer': row['pid'] += 1
+    elif fault == 'wrong-process': row['focus']['process_id'] += 1
+    elif fault == 'other-thread': row['focus']['window_handle'] = 201
+    elif fault == 'sibling': row['focus']['window_handle'] = 200
+    elif fault == 'foreign-child': row['focus']['window_handle'] = 202
+    else: row['focus']['name'] = 'A different current object'
+    assert paired_receipt(probe, v) is None
+
+
+@pytest.mark.parametrize('fault', ['source-before-index', 'source-after-synth-row',
+    'source-after-synth-sequence', 'source-after-synth-clock', 'equal-clock', 'dead-child'])
+def test_paired_consent_cannot_borrow_old_future_or_dead_source_events(probe, paired_consent, fault):
+    v = paired_consent
+    if fault == 'source-before-index': v.boundary['event_index'] = 2
+    elif fault == 'source-after-synth-row': v.events = [{}, v.audible, v.raw]
+    elif fault == 'source-after-synth-sequence':
+        v.raw['sequence'] = 105
+        v.audible['speech_link']['generated_sequence'] = 105
+    elif fault == 'source-after-synth-clock':
+        v.raw['perf_counter_ns'] = v.audible['perf_counter_ns'] + 1
+    elif fault == 'equal-clock': v.raw['perf_counter_ns'] = v.audible['perf_counter_ns']
+    else: del v.state.windows[101]
+    assert paired_receipt(probe, v) is None
+
+
+@pytest.mark.parametrize('fault', ['duplicate-source', 'duplicate-synth', 'reused-source',
+                                 'reused-index', 'reused-synth-sequence'])
+def test_paired_consent_refuses_replayed_or_ambiguous_linkage(probe, paired_consent, fault):
+    v = paired_consent
+    if fault == 'duplicate-source':
+        v.events.insert(1, json.loads(json.dumps(v.raw)))
+    elif fault == 'duplicate-synth':
+        v.events.append(json.loads(json.dumps(v.audible)))
+    elif fault == 'reused-source':
+        extra = json.loads(json.dumps(v.audible))
+        extra.update(sequence=105, perf_counter_ns=v.audible['perf_counter_ns'] + 1,
+                     speech_indices=[18])
+        extra['speech_link']['utterance_index'] = 18
+        v.events.append(extra)
+    else:
+        raw, audible = json.loads(json.dumps([v.raw, v.audible]))
+        raw.update(sequence=105, perf_counter_ns=v.raw['perf_counter_ns'] + 1)
+        audible.update(sequence=107, perf_counter_ns=v.audible['perf_counter_ns'] + 1)
+        audible['speech_link']['generated_sequence'] = 105
+        v.audible['sequence'] = 106
+        if fault == 'reused-synth-sequence':
+            audible.update(sequence=106, speech_indices=[18])
+            audible['speech_link']['utterance_index'] = 18
+        v.events = [{}, v.raw, raw, v.audible, audible]
+    assert paired_receipt(probe, v) is None
+
+
+@pytest.mark.parametrize('fault', ['endpoint-case', 'other-port', 'unlinked-extra-clause',
+                                  'only-audible-has-endpoint'])
+def test_paired_consent_preserves_literal_raw_disclosure_requirements(probe, paired_consent, fault):
+    v = paired_consent
+    required = ['http://127.0.0.1:56356']
+    if fault == 'endpoint-case': required = ['HTTP://127.0.0.1:56356']
+    elif fault == 'other-port': required = ['http://127.0.0.1:56357']
+    elif fault == 'unlinked-extra-clause':
+        extra = json.loads(json.dumps(v.raw))
+        extra.update(sequence=105, perf_counter_ns=v.audible['perf_counter_ns'] + 1,
+                     text='Estimated cost approved: USD 7.')
+        v.events.append(extra)
+        required.append(extra['text'])
+    else:
+        v.audible['text'] = v.raw['text']
+        v.raw['text'] = 'A different request without an endpoint.'
+    assert paired_receipt(probe, v, required) is None
+
+
+@pytest.mark.parametrize('fault', ['empty-requirements', 'empty-string', 'dead-dialog',
+                                 'foreign-dialog', 'invalid-boundary'])
+def test_paired_consent_refuses_unbound_requests(probe, paired_consent, fault):
+    v = paired_consent
+    required = ['http://127.0.0.1:56356']
+    if fault == 'empty-requirements': required = []
+    elif fault == 'empty-string': required = ['']
+    elif fault == 'dead-dialog': del v.state.windows[100]
+    elif fault == 'foreign-dialog': v.state.windows[100] = (99, 7)
+    else: v.boundary['event_index'] = -1
+    with pytest.raises(AssertionError, match='consent'):
+        paired_receipt(probe, v, required)
