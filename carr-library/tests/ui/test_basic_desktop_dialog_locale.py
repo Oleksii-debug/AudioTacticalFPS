@@ -393,3 +393,40 @@ def test_editable_document_cannot_use_readonly_report_legacy_limit(long_report_p
     with pytest.raises(AssertionError):
         helper.provider_conformance(target, row, allow_legacy_limit=True)
     assert row == before
+
+
+@pytest.fixture
+def file_type_observation(long_report_provider_contract):
+    # Pure native-observation contract. The Windows gate supplies real handles,
+    # UI mode, list state and keyboard observations; these are explicit inputs.
+    helper, _, _ = long_report_provider_contract
+    state = dict(dialog_hwnd=100, foreground_hwnd=100, foreground_pid=77, combo_hwnd=123,
+        combo_pid=77, combo_class='ComboBox', combo_enabled=True, item_hwnd=0, item_pid=0,
+        list_hwnd=124, list_pid=77, list_visible=False, focus_hwnd=123, dropped=False,
+        selected_index=2, current_label='RIS (*.ris)', extended_ui=True)
+    expected = dict(dialog=100,combo=123,pid=77,dropped=False,index=2,label='RIS (*.ris)')
+    return helper, state, expected
+
+
+def test_extended_combo_opening_is_not_a_committed_file_type(file_type_observation):
+    helper, final, expected = file_type_observation
+    opened = dict(final, dropped=True, list_visible=True, selected_index=0,
+        current_label='Markdown (*.md)', focus_hwnd=124)
+    assert helper.file_type_state_matches(opened,dialog=100,combo=123,pid=77,dropped=True)
+    assert not helper.file_type_state_matches(opened,dialog=100,combo=123,pid=77,dropped=True,index=1)
+    pending = dict(opened, selected_index=2)
+    assert not helper.file_type_state_matches(pending,**expected)
+    before = deepcopy(final)
+    assert helper.file_type_state_matches(final,**expected) and final == before
+
+
+@pytest.mark.parametrize('damage', ['foreign-list','focus','index','label','still-open'])
+def test_file_type_commit_refuses_wrong_owner_focus_or_uncommitted_selection(file_type_observation, damage):
+    helper, state, expected = file_type_observation
+    if damage == 'foreign-list': state['list_pid'] = 88
+    elif damage == 'focus': state['focus_hwnd'] = 999
+    elif damage == 'index': state['selected_index'] = 1
+    elif damage == 'label': state['current_label'] = 'Markdown (*.md)'
+    else: state.update(dropped=True,list_visible=True)
+    before = deepcopy(state)
+    assert helper.file_type_state_matches(state,**expected) is False and state == before

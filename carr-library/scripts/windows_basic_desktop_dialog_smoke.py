@@ -156,6 +156,21 @@ def provider_conformance(target, row, *, allow_legacy_limit=False):
     return coverage
 
 
+def file_type_state_matches(state, *, dialog, combo, pid, dropped, index=None, label=None):
+    """Admit only the declared owned combo/list and its observed keyboard state."""
+    owned = (state['dialog_hwnd'] == state['foreground_hwnd'] == dialog
+        and state['combo_hwnd'] == combo and state['combo_class'].casefold() == 'combobox'
+        and state['foreground_pid'] == state['combo_pid'] == state['list_pid'] == pid
+        and state['list_hwnd'] > 0 and state['combo_enabled'] is True
+        and (not state['item_hwnd'] or state['item_pid'] == pid))
+    focus = {combo, state['item_hwnd']} | ({state['list_hwnd']} if dropped else set())
+    return (owned and state['focus_hwnd'] > 0 and state['focus_hwnd'] in focus
+        and state['dropped'] is dropped and state['list_visible'] is dropped
+        and 0 <= state['selected_index'] < 7
+        and (index is None or state['selected_index'] == index)
+        and (label is None or state['current_label'] == label))
+
+
 def observe_native(app, targets, timeout):
     """Use the original real provider reader with a declared full-Help bound.
 
@@ -360,6 +375,49 @@ class Probe:
             items.append(value.value)
         return tuple(items)
 
+    def combo_state(self, dialog, combo):
+        # Read-only Win32 COMBOBOXINFO and CB_GET* queries. In the extended UI
+        # Down opens the list; default UI uses F4. Never change the UI mode.
+        # https://learn.microsoft.com/windows/win32/controls/cb-getextendedui
+        # https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-comboboxinfo
+        from ctypes import wintypes
+        class ComboBoxInfo(ctypes.Structure):
+            _fields_ = [('cbSize', wintypes.DWORD), ('rcItem', wintypes.RECT), ('rcButton', wintypes.RECT),
+                ('stateButton', wintypes.DWORD), ('hwndCombo', wintypes.HWND),
+                ('hwndItem', wintypes.HWND), ('hwndList', wintypes.HWND)]
+        user = self.native.user
+        user.GetComboBoxInfo.argtypes = [wintypes.HWND, ctypes.POINTER(ComboBoxInfo)]
+        user.GetComboBoxInfo.restype = wintypes.BOOL
+        user.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+        user.SendMessageW.restype = ctypes.c_ssize_t
+        user.IsWindow.argtypes = [wintypes.HWND]
+        user.IsWindow.restype = wintypes.BOOL
+        user.IsChild.argtypes = [wintypes.HWND, wintypes.HWND]
+        user.IsChild.restype = wintypes.BOOL
+        def pid(window):
+            value = wintypes.DWORD()
+            if window: user.GetWindowThreadProcessId(window, ctypes.byref(value))
+            return value.value
+        require(user.IsWindow(dialog) and user.IsWindow(combo) and user.IsChild(dialog, combo)
+            and pid(dialog) == pid(combo) == os.getpid() and self.native.title(self.active_title) == dialog
+            and self.native.text(dialog, class_name=True) == '#32770'
+            and self.native.text(combo, class_name=True).casefold() == 'combobox',
+            'The original owned file-type control no longer exists in its admitted dialog.')
+        info = ComboBoxInfo(); info.cbSize = ctypes.sizeof(info)
+        require(user.GetComboBoxInfo(combo, ctypes.byref(info)) and int(info.hwndCombo or 0) == combo,
+                'The actual file-type combo identity is unavailable.')
+        foreground, foreground_pid = self.native.owner()
+        item, popup = int(info.hwndItem or 0), int(info.hwndList or 0)
+        return dict(dialog_hwnd=dialog, foreground_hwnd=foreground, foreground_pid=foreground_pid,
+            combo_hwnd=combo, combo_pid=pid(combo), combo_class=self.native.text(combo, class_name=True),
+            combo_enabled=bool(user.IsWindowEnabled(combo)), item_hwnd=item, item_pid=pid(item),
+            list_hwnd=popup, list_pid=pid(popup), list_class=self.native.text(popup, class_name=True),
+            list_visible=bool(user.IsWindowVisible(popup)), focus_hwnd=self.native.focus(),
+            dropped=bool(user.SendMessageW(combo, 0x0157, 0, 0)),
+            extended_ui=bool(user.SendMessageW(combo, 0x0156, 0, 0)),
+            selected_index=int(user.SendMessageW(combo, 0x0147, 0, 0)),
+            current_label=self.native.text(combo), button_state=int(info.stateButton))
+
     def select_file_type(self, title, hwnd, index):
         candidates = [(row, self.combo_items(row['hwnd'])) for row in self.native.children(hwnd)
             if row['class_name'].casefold() == 'combobox' and row['visible'] and row['enabled']]
@@ -367,6 +425,10 @@ class Probe:
         require(len(matches) == 1, 'Exactly one native file-type combo must expose all seven localized formats: ' + repr(candidates))
         row, items = matches[0]
         combo = row['hwnd']
+        receipt = dict(case=self.case, hwnd=hwnd, combo_hwnd=combo, items=list(items), requested_index=index,
+            status='FAIL', states=[], method='NATIVE_TAB_OPEN_HOME_DOWN_ENTER_WITH_READ_ONLY_CB_QUERY')
+        self.report['format_selections'].append(receipt)
+        self.active_file_type = (hwnd, combo)
         for _ in range(32):
             if self.native.focus() == combo:
                 break
@@ -374,18 +436,47 @@ class Probe:
             self.key(title, self.wx.WXK_TAB)
             yield from self.wait(lambda: self.native.focus() != before, 'File-picker Tab did not advance.', 3)
         require(self.native.focus() == combo, 'Native file-type combo was not reached by Tab.')
-        selected = lambda: self.native.user.SendMessageW(combo, 0x0147, 0, 0)
-        self.key(title, self.wx.WXK_HOME)
-        yield from self.wait(lambda: selected() == 0 and self.native.focus() == combo, 'Native Home did not select Markdown.')
+        def observed(phase, dropped, selected=None, label=None, keyboard_index=None):
+            state = self.combo_state(hwnd, combo)
+            receipt['last_state'] = state
+            if file_type_state_matches(state, dialog=hwnd, combo=combo, pid=os.getpid(),
+                                       dropped=dropped, index=selected, label=label):
+                receipt['states'].append(dict(phase=phase, state=state, keyboard_index=keyboard_index))
+                return state
+            return None
+        initial = yield from self.wait(lambda: observed('focused', False), 'Owned file-type combo did not settle.')
+        receipt['open_key'] = self.wx.WXK_DOWN if initial['extended_ui'] else self.wx.WXK_F4
+        def press(code, dropped):
+            receipt['pending_key'] = code
+            receipt['last_state'] = self.combo_state(hwnd, combo)
+            self.save_progress()
+            require(self.native.title(title) == hwnd and file_type_state_matches(receipt['last_state'],
+                dialog=hwnd, combo=combo, pid=os.getpid(), dropped=dropped),
+                'The original file-type control lost its owned keyboard focus.')
+            self.key(title, code)
+            return len(self.report['keyboard_events']) - 1
+        event = press(receipt['open_key'], False)
+        yield
+        yield from self.wait(lambda: observed('opened', True, keyboard_index=event), 'Native file-type list did not open.')
+        event = press(self.wx.WXK_HOME, True)
+        yield
+        yield from self.wait(lambda: observed('home', True, 0, keyboard_index=event), 'Native Home did not select Markdown.')
         for value in range(1, index + 1):
-            self.key(title, self.wx.WXK_DOWN)
-            yield from self.wait(lambda: selected() == value and self.native.focus() == combo, 'Native Down did not select the intended file type.')
-        self.report['format_selections'].append(dict(case=self.case, hwnd=hwnd, combo_hwnd=combo,
-            items=list(items), index=int(selected()), label=items[index], exact_focus=True,
-            method='NATIVE_TAB_HOME_DOWN_WITH_READ_ONLY_CB_QUERY'))
+            event = press(self.wx.WXK_DOWN, True)
+            yield
+            yield from self.wait(lambda: observed('down_' + str(value), True, value, keyboard_index=event),
+                                 'Native Down did not select the intended open-list item.')
+        event = press(self.wx.WXK_RETURN, True)
+        yield
+        final = yield from self.wait(lambda: observed('committed', False, index, items[index], event),
+                                    'The file-type list did not commit its exact selected format.')
+        require(self.combo_items(combo) == items, 'The complete file-type inventory changed during native selection.')
+        receipt.update(status='PASS', index=final['selected_index'], label=final['current_label'], exact_focus=True)
+        receipt.pop('pending_key')
 
     def pick(self, title, path, *, format_index=None):
         self.active_title = title
+        self.active_file_type = None
         hwnd = yield from self.wait(lambda: self.native.title(title), 'Actual native file picker did not open: ' + title)
         require(not self.native.user.IsWindowEnabled(self.frame.GetHandle()), 'Native file picker does not own its modal parent.')
         if path is None:
@@ -406,6 +497,7 @@ class Probe:
                 edit_hwnd=edit, observed_path=self.native.text(edit), exact_focus=True))
             self.key(title, self.wx.WXK_RETURN)
         yield from self.wait(lambda: self.native.title(title) != hwnd, 'The actual file picker did not close or advance.')
+        self.active_file_type = None
 
     def replacement_snapshot(self):
         from ctypes import wintypes
@@ -459,16 +551,93 @@ class Probe:
             and self.frame.status.GetValue() == value, 'Exact localized result and focus did not settle: ' + value)
         self.providers('status', [self.target(self.frame.status, self.labels['status'], value=value)])
 
+    def cleanup_file_picker(self, hwnd, title):
+        """Dismiss only the failed owned popup, then keyboard-activate Cancel."""
+        receipt = dict(method='OWNED_POPUP_ESCAPE_THEN_FOCUSED_CANCEL_SPACE', hwnd=hwnd,
+            pid=os.getpid(), title=title, actions=[], closed=False, timeout_seconds=8)
+        self.report['failure_cleanup'] = receipt
+        self.cleanup_running, self.done = True, False
+        until, pending, tabs = monotonic() + 8, None, 0
+        def finish():
+            self.cleanup_running, self.done = False, True
+            self.save_progress()
+        def advance():
+            nonlocal pending, tabs
+            try:
+                if not self.native.user.IsWindowVisible(hwnd):
+                    receipt['closed'] = True
+                    finish()
+                    return
+                require(monotonic() < until, 'Owned file-picker failure cleanup exceeded eight seconds.')
+                owner, pid = self.native.owner()
+                require(owner == hwnd and pid == os.getpid() and self.native.text(hwnd) == title
+                    and self.native.text(hwnd, class_name=True) == '#32770',
+                    'Failure cleanup refuses input outside its original owned file picker.')
+                focus = self.native.focus()
+                combo = getattr(self, 'active_file_type', None)
+                state = self.combo_state(*combo) if combo and combo[0] == hwnd else None
+                receipt.update(focus_hwnd=focus, last_combo_state=state)
+                if pending is not None:
+                    kind, before = pending
+                    complete = ((kind == 'escape' and state is not None and not state['dropped'])
+                        or (kind == 'tab' and focus != before))
+                    if not complete:
+                        self.timers.append(self.wx.CallLater(30, advance))
+                        return
+                    pending = None
+                cancel = [row for row in self.native.children(hwnd) if row['class_name'].casefold() == 'button'
+                    and row['control_id'] == 2 and row['visible'] and row['enabled']]
+                require(len(cancel) == 1, 'The original native file-picker Cancel button is unavailable.')
+                receipt['cancel_button'] = cancel[0]
+                if state is not None and state['dropped']:
+                    require(file_type_state_matches(state, dialog=hwnd, combo=combo[1], pid=os.getpid(), dropped=True),
+                            'Failure cleanup refuses an unowned open file-type list.')
+                    code, kind = self.wx.WXK_ESCAPE, 'escape'
+                elif focus == cancel[0]['hwnd']:
+                    code, kind = self.wx.WXK_SPACE, 'space'
+                else:
+                    require(tabs < 32, 'Native Cancel is unreachable within the owned file picker.')
+                    tabs += 1
+                    code, kind = self.wx.WXK_TAB, 'tab'
+                require(self.native.title(title) == hwnd, 'The original file picker lost ownership before cleanup input.')
+                if kind == 'space':
+                    require(self.native.focus() == cancel[0]['hwnd']
+                        and self.native.user.GetDlgCtrlID(cancel[0]['hwnd']) == 2
+                        and self.native.user.IsWindowEnabled(cancel[0]['hwnd']),
+                        'The actual native Cancel button lost focus before Space.')
+                self.key(title, code)
+                receipt['actions'].append(dict(key=code, focus_before=focus, hwnd=hwnd,
+                    keyboard_index=len(self.report['keyboard_events']) - 1))
+                pending = kind, focus
+                self.save_progress()
+                self.timers.append(self.wx.CallLater(30, advance))
+            except BaseException:
+                receipt.update(error=traceback.format_exc(), owned_probe_aborted=True)
+                finish()
+                # This is failure-only termination of this owned probe process,
+                # preserving its first error rather than hanging in ShowModal.
+                path = Path(self.report['report_path'])
+                path.write_text(json.dumps(self.report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+                print(json.dumps(self.report, ensure_ascii=True), flush=True)
+                os._exit(125)
+        self.save_progress()
+        self.timers.append(self.wx.CallLater(30, advance))
+
     def fail(self, reason):
-        if self.done:
+        if self.done or getattr(self, 'cleanup_running', False):
             return
         self.errors.append(reason)
         self.report.setdefault('primary_error', reason)
         self.report.update(error='\n'.join(self.errors), last_case=self.case)
+        hwnd, pid = 0, 0
         try:
             hwnd, pid = self.native.owner()
             self.report['failure_foreground'] = dict(hwnd=hwnd, pid=pid, title=self.native.text(hwnd),
+                focused_hwnd=self.native.focus(), window_class=self.native.text(hwnd, class_name=True),
                 children=self.native.children(hwnd) if pid == os.getpid() else [])
+            combo = getattr(self, 'active_file_type', None)
+            if combo and combo[0] == hwnd and pid == os.getpid():
+                self.report['failure_file_type_state'] = self.combo_state(*combo)
         except BaseException:
             self.report['failure_foreground_error'] = traceback.format_exc()
         self.done = True
@@ -477,6 +646,11 @@ class Probe:
         if replacement is not None:
             self.report['failure_cleanup'] = dict(method='OWNED_FOCUSED_NATIVE_NO_ENTER', snapshot=replacement)
             self.key(replacement['caption'], self.wx.WXK_RETURN)
+        elif (self.active_title in (self.labels['import_title'], self.labels['export_title'])
+                and self.native.title(self.active_title) == hwnd and pid == os.getpid()
+                and self.native.text(hwnd, class_name=True) == '#32770'):
+            self.cleanup_file_picker(hwnd, self.active_title)
+            return
         for window in list(self.wx.GetTopLevelWindows()):
             if isinstance(window, self.wx.Dialog) and not isinstance(window, (self.wx.FileDialog, self.wx.MessageDialog)) and window.IsModal():
                 window.EndModal(self.wx.ID_CANCEL)

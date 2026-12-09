@@ -77,7 +77,7 @@ jobs:
           print(json.dumps(data))
           '@ | python -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Twelve complete source suites and exact 471-case receipt
+      - name: Twelve complete source suites and exact 477-case receipt
         id: source
         if: ${{ always() && steps.setup.outcome == 'success' }}
         timeout-minutes: 7
@@ -100,7 +100,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           @'
           import json, pathlib, re
-          expected = {'tests/ui/test_basic_desktop_dialog_locale.py':48,'tests/ui/test_desktop_handlers.py':104,
+          expected = {'tests/ui/test_basic_desktop_dialog_locale.py':54,'tests/ui/test_desktop_handlers.py':104,
               'tests/ui/test_res13_saved_search_locale.py':54,'tests/ui/test_res13_desktop_status_locale.py':23,
               'tests/ui/test_res13_keyboard_refresh_guide.py':16,'tests/ui/test_res14_pdfium_credits.py':11,
               'tests/ui/test_import_center.py':25,'tests/e2e/test_res11_topic_export_cancellation.py':14,
@@ -109,9 +109,9 @@ jobs:
           log = pathlib.Path('res02-basic-desktop-results/source.txt').read_text(encoding='utf-8-sig')
           rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,',log,re.M)
           assert len(rows) == len(expected) == 12 and {path:int(count) for path,count in rows} == expected
-          assert sum(expected.values()) == 471
+          assert sum(expected.values()) == 477
           pathlib.Path('res02-basic-desktop-results/source-tests.json').write_text(json.dumps(
-              dict(status='PASS',suites=expected,passed=471,failed=0,skipped=0),indent=2),encoding='utf-8')
+              dict(status='PASS',suites=expected,passed=477,failed=0,skipped=0),indent=2),encoding='utf-8')
           '@ | python -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Sixteen actual English basic desktop cases
@@ -260,8 +260,8 @@ jobs:
           def source_tests():
               assert os.environ['SOURCE_OUTCOME'] == 'success'
               data = json.loads((output/'source-tests.json').read_text(encoding='utf-8'))
-              assert data['status'] == 'PASS' and data['passed'] == 471 and data['failed'] == data['skipped'] == 0
-              assert len(data['suites']) == 12 and sum(data['suites'].values()) == 471
+              assert data['status'] == 'PASS' and data['passed'] == 477 and data['failed'] == data['skipped'] == 0
+              assert len(data['suites']) == 12 and sum(data['suites'].values()) == 477
           def basic_routes(language):
               data = json.loads((output/('basic-'+language+'.json')).read_text(encoding='utf-8'))
               identity(data,'basic',language)
@@ -383,15 +383,50 @@ jobs:
               selections = data['format_selections']
               assert [(r['case'],r['index']) for r in selections] == [('export_markdown',0),('export_ris',2),('export_existing_no',0),('export_private_refused',0),('export_extension_refused',6)]
               assert all(r['items'] == list(labels['formats']) and r['label'] == labels['formats'][r['index']]
-                  and r['exact_focus'] is True and r['method'] == 'NATIVE_TAB_HOME_DOWN_WITH_READ_ONLY_CB_QUERY' for r in selections)
+                  and r['exact_focus'] is True and r['status'] == 'PASS' and r['requested_index'] == r['index']
+                  and r['method'] == 'NATIVE_TAB_OPEN_HOME_DOWN_ENTER_WITH_READ_ONLY_CB_QUERY' for r in selections)
               events = data['keyboard_events']
+              for selection in selections:
+                  states = selection['states']
+                  assert [r['phase'] for r in states] == ['focused','opened','home']+[
+                      'down_'+str(i) for i in range(1,selection['index']+1)]+['committed']
+                  initial = states[0]['state']
+                  assert type(initial['extended_ui']) is bool
+                  assert selection['open_key'] == (wx.WXK_DOWN if initial['extended_ui'] else wx.WXK_F4)
+                  assert selection['last_state'] == states[-1]['state'] and 'pending_key' not in selection
+                  for record in states:
+                      state,phase = record['state'],record['phase']
+                      assert state['dialog_hwnd'] == state['foreground_hwnd'] == selection['hwnd']
+                      assert state['combo_hwnd'] == selection['combo_hwnd'] and state['combo_class'].lower() == 'combobox'
+                      assert state['foreground_pid'] == state['combo_pid'] == state['list_pid'] == data['product_pid']
+                      assert state['list_hwnd'] == initial['list_hwnd'] > 0 and state['item_hwnd'] == initial['item_hwnd']
+                      assert not state['item_hwnd'] or state['item_pid'] == data['product_pid']
+                      assert state['combo_enabled'] is True and state['extended_ui'] is initial['extended_ui']
+                      dropped = phase not in ('focused','committed')
+                      assert state['dropped'] is dropped and state['list_visible'] is dropped
+                      allowed = {selection['combo_hwnd'],state['item_hwnd']} | ({state['list_hwnd']} if dropped else set())
+                      assert state['focus_hwnd'] > 0 and state['focus_hwnd'] in allowed
+                      assert type(state['selected_index']) is int and 0 <= state['selected_index'] < 7
+                      if phase == 'focused':
+                          assert record['keyboard_index'] is None
+                          continue
+                      key = selection['open_key'] if phase == 'opened' else wx.WXK_HOME if phase == 'home' else wx.WXK_RETURN if phase == 'committed' else wx.WXK_DOWN
+                      event = events[record['keyboard_index']]
+                      assert (event['case'],event['key'],event['modifiers'],event['hwnd'],event['title']) == (
+                          selection['case'],key,0,selection['hwnd'],labels['export_title'])
+                      if phase == 'home': assert state['selected_index'] == 0
+                      elif phase.startswith('down_'): assert state['selected_index'] == int(phase[5:])
+                      elif phase == 'committed':
+                          assert state['selected_index'] == selection['index'] and state['current_label'] == selection['label']
               assert [r['text'] for r in events if 'text' in r] == [basic.TITLE,basic.TITLE,basic.BODY]+[r['observed_path'] for r in files]
               assert all(r['case'] in basic.CASES and type(r['hwnd']) is int and r['hwnd'] > 0 and r['title'] for r in events)
               keys = collections.Counter((r['key'],r['modifiers']) for r in events if 'key' in r)
               tabs = keys.pop((wx.WXK_TAB,0),0)
               assert 1 <= tabs <= 256
-              assert keys == collections.Counter({(wx.WXK_RETURN,0):11,(wx.WXK_ESCAPE,0):9,(ord('A'),wx.MOD_CONTROL):7,
+              expected_keys = collections.Counter({(wx.WXK_RETURN,0):16,(wx.WXK_ESCAPE,0):9,(ord('A'),wx.MOD_CONTROL):7,
                   (ord('N'),wx.MOD_ALT):7,(wx.WXK_HOME,0):5,(wx.WXK_DOWN,0):8})
+              expected_keys.update((r['open_key'],0) for r in selections)
+              assert keys == expected_keys
               for row in files:
                   assert any(r.get('text') == row['observed_path'] and r['case'] == row['case'] and r['hwnd'] == row['hwnd'] for r in events)
               refusal = data['replacement_refusal']
@@ -481,7 +516,7 @@ jobs:
               assert any(r['case'] == 'prepare_cancelled' and r['key'] == wx.WXK_SPACE and r['modifiers'] == 0 for r in events)
               for case in ('open_empty','prepare_selected'):
                   assert any(r['case'] == case and r['key'] == wx.WXK_ESCAPE for r in events)
-          verify('twelve complete source suites: 471',source_tests)
+          verify('twelve complete source suites: 477',source_tests)
           for language in ('en','uk'):
               verify('sixteen basic native routes: '+language,lambda language=language:basic_routes(language))
               verify('eight Audio Studio entry routes: '+language,lambda language=language:studio_routes(language))
