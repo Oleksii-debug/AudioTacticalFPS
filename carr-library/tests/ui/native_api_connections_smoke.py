@@ -510,6 +510,27 @@ def native_worker(args):
                 yield from button(dialog, 'Cl&ose')
                 yield from wait(lambda: not modal('AI and API connections'), 'native restored settings closes')
                 check('restored native note retains its exact saved text', frame.evidence.note.GetValue() == prepared['note'])
+                # The workspace opens on Search. Tab stays in that selected
+                # page; reach the actual evidence page using the documented
+                # Ctrl+Tab route before reading its original quotation.
+                book = frame.book
+                pages = book.GetPageCount()
+                require(1 <= pages <= 16, 'Unexpected native workspace page inventory.')
+                target_hwnd = int(frame.evidence.GetHandle())
+                for _ in range(pages):
+                    current = book.GetCurrentPage()
+                    if int(current.GetHandle()) == target_hwnd:
+                        break
+                    before = int(current.GetHandle())
+                    keys.press(wx.WXK_TAB, wx.MOD_CONTROL)
+                    yield from wait(lambda: int(book.GetCurrentPage().GetHandle()) != before,
+                                    'ordinary native workspace page changes')
+                    report.setdefault('native_workspace_pages', []).append(dict(
+                        before=before, after=int(book.GetCurrentPage().GetHandle()),
+                        caption=book.GetPageText(book.GetSelection())))
+                check('ordinary native Ctrl+Tab opens restored evidence',
+                      int(book.GetCurrentPage().GetHandle()) == target_hwnd
+                      and frame.evidence.IsShownOnScreen())
                 yield from speak(frame.evidence.quote, prepared['quote'], 'restored original quotation remains readable offline')
                 check('restored native session made no provider request', not report['provider_calls'])
             check('NVDA saw actual native product focus', any(row['kind'] == 'focus'
