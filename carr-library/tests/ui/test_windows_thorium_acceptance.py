@@ -87,6 +87,70 @@ class NativeReceiptContracts(unittest.TestCase):
                                                   name='TTS options', since_ns=150),
                          dict(focus=focus, speech=speech))
 
+    def renamed_focus_fixture(self, *, already_observed=False, tab_leaves=True):
+        actions, record = [], dict(keyboard_events=[])
+        old_name = 'Play Readaloud' if already_observed else 'Pause Readaloud'
+        events = [self.nvda_event('focus', 200, old_name), self.nvda_event('speech', 210, 'Play Readaloud')]
+        class Element:
+            CurrentName = 'Play Readaloud'
+            CurrentHasKeyboardFocus = True
+            def SetFocus(self):
+                actions.append(('focus', self.CurrentName))
+                if not self.CurrentHasKeyboardFocus:
+                    events.extend([dict(kind='focus',target_pid=123,perf_counter_ns=400,
+                        focus=dict(process_id=123,name=self.CurrentName,states=['FOCUSED'])),
+                        dict(kind='speech',target_pid=123,perf_counter_ns=410,text=['Play Readaloud'],
+                             focus=dict(process_id=123,name=self.CurrentName,states=['FOCUSED']))])
+                self.CurrentHasKeyboardFocus = True
+        element = Element()
+        def key(code):
+            actions.append(('key', code))
+            record['keyboard_events'].append(dict(vk=code, control=False, hwnd=456, perf_counter_ns=250))
+            if tab_leaves:
+                element.CurrentHasKeyboardFocus = False
+        def wait(action, message, seconds):
+            for _ in range(4):
+                result = action()
+                if result:
+                    return result
+            raise TimeoutError(message)
+        desktop = SimpleNamespace(hwnd=456, user=SimpleNamespace(GetForegroundWindow=lambda: 456),
+            pid=lambda hwnd:123, process=SimpleNamespace(pid=123,_process_ids=lambda:[123]),
+            support=SimpleNamespace(read_events=lambda path:events), events=self.root/'events.ndjson',
+            record=record, key=key, wait=wait, describe=lambda el:dict(runtime_id=[1,2,3],
+                name=el.CurrentName, focused=el.CurrentHasKeyboardFocus))
+        return desktop, element, actions
+
+    def test_renamed_focused_button_gets_real_departure_before_new_focus_observation(self):
+        desktop, element, actions = self.renamed_focus_fixture()
+        with patch.object(probe, 'perf_counter_ns', side_effect=[300,500]), \
+             patch.object(probe, 'monotonic', side_effect=[1,1.1,1.3]):
+            probe.NativeDesktop.focus(desktop, element)
+        self.assertEqual(actions, [('key',9),('focus','Play Readaloud')])
+        reentry = desktop.record['focus_reentries'][0]
+        self.assertTrue(reentry['before']['focused'])
+        self.assertFalse(reentry['after_tab']['focused'])
+        self.assertEqual(reentry['requested_after_ns'],300)
+        observed = desktop.record['focus_observations'][0]
+        self.assertEqual(observed['requested_after_ns'],300)
+        self.assertEqual(observed['focus']['perf_counter_ns'],400)
+        self.assertEqual(observed['speech']['perf_counter_ns'],410)
+
+    def test_matching_observed_focus_does_not_inject_unneeded_tab(self):
+        desktop, element, actions = self.renamed_focus_fixture(already_observed=True)
+        with patch.object(probe, 'perf_counter_ns', return_value=500), \
+             patch.object(probe, 'monotonic', side_effect=[1,1.1,1.3]):
+            probe.NativeDesktop.focus(desktop, element)
+        self.assertEqual(actions,[('focus','Play Readaloud')])
+        self.assertNotIn('focus_reentries',desktop.record)
+
+    def test_failed_native_focus_departure_cannot_reuse_old_focus_event(self):
+        desktop, element, actions = self.renamed_focus_fixture(tab_leaves=False)
+        with self.assertRaisesRegex(TimeoutError,'native Tab did not leave'):
+            probe.NativeDesktop.focus(desktop,element)
+        self.assertEqual(actions,[('key',9)])
+        self.assertNotIn('focus_observations',desktop.record)
+
     def caption_rows(self):
         document = dict(name='Thorium - Audio project', role=probe.DOCUMENT,
                         runtime_id=[1, 2, 1], process_id=123)

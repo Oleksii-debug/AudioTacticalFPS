@@ -112,9 +112,9 @@ jobs:
           import json, pathlib, re
           log = pathlib.Path('thorium-results/source.txt').read_text(encoding='utf-8-sig')
           rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
-          assert rows == [('tests/ui/test_windows_thorium_acceptance.py', '52')], rows
+          assert rows == [('tests/ui/test_windows_thorium_acceptance.py', '55')], rows
           pathlib.Path('thorium-results/source-tests.json').write_text(
-              json.dumps(dict(status='PASS', suites={rows[0][0]: 52}, passed=52, failed=0, skipped=0)), encoding='utf-8')
+              json.dumps(dict(status='PASS', suites={rows[0][0]: 55}, passed=55, failed=0, skipped=0)), encoding='utf-8')
           '@ | & $env:THORIUM_SOURCE_PYTHON -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Admit the unchanged FFmpeg runtime for the separate audio positive control
@@ -248,7 +248,7 @@ jobs:
           results = root / 'thorium-results'
           read = lambda path: json.loads(path.read_text(encoding='utf-8-sig'))
           source = read(results / 'source-tests.json')
-          assert source == dict(status='PASS', suites={'tests/ui/test_windows_thorium_acceptance.py': 52}, passed=52, failed=0, skipped=0)
+          assert source == dict(status='PASS', suites={'tests/ui/test_windows_thorium_acceptance.py': 55}, passed=55, failed=0, skipped=0)
           data = read(results / 'native/report.json')
           runtime = read(results / 'reader-runtime.json')
           pin = read(root / 'scripts/thorium-runtime.json')
@@ -435,6 +435,18 @@ jobs:
                       target_pid=reader_pid, name=observed['name'], since_ns=observed['requested_after_ns'])
                   assert expected == dict(focus=observed['focus'], speech=observed['speech'])
                   assert observed['focus']['perf_counter_ns'] <= observed['speech']['perf_counter_ns'] <= observed['confirmed_at_ns']
+              for reentry in row.get('focus_reentries',[]):
+                  before, after = reentry['before'], reentry['after_tab']
+                  assert before['runtime_id'] == after['runtime_id']
+                  assert before['name'] == after['name'] == reentry['name']
+                  assert before['process_id'] == after['process_id'] == reader_pid
+                  assert before['focused'] is True and after['focused'] is False
+                  key = row['keyboard_events'][reentry['key_index']]
+                  assert key['vk'] == 9 and key['control'] is False and key['hwnd'] == reentry['hwnd']
+                  assert key['perf_counter_ns'] < reentry['requested_after_ns']
+                  observed = row['focus_observations'][reentry['observation_index']]
+                  assert observed['name'] == reentry['name'] and observed['hwnd'] == reentry['hwnd']
+                  assert observed['requested_after_ns'] == reentry['requested_after_ns']
           assert phase_counts == [4,8,4,8]
           expected_helpers = {'windows_thorium_reader_smoke.py','prepare_thorium_acceptance.py','res13_reader_control.py',
                               'thorium-runtime.json','windows_nvda_reader_smoke.py','nvda_render_capture.py',
@@ -468,7 +480,7 @@ jobs:
                   assert record['git_blob'] == git('rev-parse', 'HEAD:carr-library/' + record['path'])
           assert not git('status','--porcelain','--untracked-files=no','--','src','scripts','tests','packaging','../.github/workflows/res13-windows-independent-reader.yml')
           (results / 'qualified.json').write_text(json.dumps(dict(status='PASS', source_commit=data['source_commit'],
-              source_passed=52, independent_reader_cases=4, recorded_audio_phases=24,
+              source_passed=55, independent_reader_cases=4, recorded_audio_phases=24,
               format_capabilities=expected_capabilities,
               physical_keyboard='NOT_RUN', physical_audio_device='NOT_RUN', human_listening='NOT_RUN',
               tactile_display='NOT_RUN', current_audio_render='NOT_RUN_RETAINED_IMMUTABLE_PUBLICATIONS',

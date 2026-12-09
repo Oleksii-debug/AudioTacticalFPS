@@ -448,15 +448,42 @@ class NativeDesktop:
         raise AssertionError('The native caption ancestry exceeds its finite bound.')
 
     def focus(self, element):
-        require(self.user.GetForegroundWindow() == self.hwnd, 'Native focus requires the owned foreground reader.')
+        def owned_foreground():
+            require(self.user.GetForegroundWindow() == self.hwnd
+                    and self.pid(self.hwnd) in self.process._process_ids(),
+                    'Native focus requires the owned foreground reader.')
+            return True
+        owned_foreground()
         name = str(element.CurrentName or '')
         require(name, 'A native action requires the observed named target.')
         since = 0 if element.CurrentHasKeyboardFocus else perf_counter_ns()
+        # A Play/Pause label mutation keeps the same focused native button.
+        # NVDA announces its changed name without sending a new focus event.
+        # Preserve the strict focus+speech predicate by making a real bounded
+        # keyboard departure before asking UIA to focus that same target again.
+        current = observed_nvda_focus(self.support.read_events(self.events),
+            target_pid=self.process.pid, name=name, since_ns=0)
+        if element.CurrentHasKeyboardFocus and current is None:
+            before = self.describe(element)
+            self.key(9)
+            key_index = len(self.record['keyboard_events']) - 1
+            self.wait(lambda: owned_foreground() and not element.CurrentHasKeyboardFocus,
+                      'The owned native Tab did not leave the renamed focus target.', 3)
+            after_tab = self.describe(element)
+            require(before['runtime_id'] == after_tab['runtime_id'] and before['name'] == after_tab['name'] == name,
+                    'The native focus target changed identity during keyboard re-entry.')
+            since = perf_counter_ns()
+            self.record.setdefault('focus_reentries', []).append(dict(name=name, hwnd=self.hwnd,
+                before=before, after_tab=after_tab, key_index=key_index, requested_after_ns=since,
+                observation_index=len(self.record.get('focus_observations', []))))
+        owned_foreground()
         element.SetFocus()
-        self.wait(lambda: bool(element.CurrentHasKeyboardFocus), 'The actual UIA target did not receive focus.', 3)
+        self.wait(lambda: owned_foreground() and bool(element.CurrentHasKeyboardFocus),
+                  'The actual UIA target did not receive focus.', 3)
         stable_since = None
         def settled():
             nonlocal stable_since
+            owned_foreground()
             observed = observed_nvda_focus(self.support.read_events(self.events),
                 target_pid=self.process.pid, name=name, since_ns=since)
             if not element.CurrentHasKeyboardFocus or observed is None:
