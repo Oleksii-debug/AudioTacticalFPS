@@ -169,12 +169,20 @@ def create_actual_translation(app, workspace, info, route, tmp_path):
     ledger = gateway.ledger.report(identity)
     assert len(ledger) == len(remote) and len({row['id'] for row in ledger}) == len(remote)
     assert all(row['state'] == 'complete' and row['estimate_micros'] == 0 for row in ledger)
+    # Current gateway evidence must bind decoded semantics as well as the raw
+    # real response. Historical successful runs predate this atomic ledger row.
+    assert gateway.ledger.translation_receipts(identity) == {
+        row['operation_id']: row['decoded_sha256'] for row in complete['receipts']
+        if row['operation_id'] is not None}
     # A second partially accepted job tests permission non-transfer.
     unfinished = submit()
     stop.clear()
     assert service.resume(unfinished, cancelled=stop.is_set, progress=progress)['status'] == 'paused'
     partial = service.jobs.load(unfinished)
     assert len(calls) == len(remote) + 1 and partial['pending'] is None
+    assert gateway.ledger.translation_receipts(unfinished) == {
+        row['operation_id']: row['decoded_sha256'] for row in partial['receipts']
+        if row['operation_id'] is not None}
     out = tmp_path / 'actual-translation-before'
     assert service.export(identity, out)['status'] == 'complete'
     assert (out / 'original.txt').read_bytes() == original.encode('utf-8')
@@ -216,6 +224,7 @@ def test_hymt_piper_ocr_same_library_restore(combined, tmp_path, monkeypatch, ro
         'route': route, 'direction': source + '-' + target, 'actual_translation_calls': before,
         'restored_translation_calls': 0, 'completed_and_partial_receipts': 'PASS',
         'moved_permission_refused': 'PASS', 'exact_translation_export': hashes,
+        'current_decoded_ledger': 'PASS',
         'model_sha256': WEIGHTS, 'asr_model': 'NOT_RUN', 'language_quality': 'NOT_RUN',
     }, ensure_ascii=False), flush=True)
 

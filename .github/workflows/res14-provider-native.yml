@@ -1,0 +1,765 @@
+name: RES-14 owned local providers, native approval and restored offline access
+
+on:
+  push:
+    branches: ['resonance/res14-provider-owned-99a4098e-20261209']
+permissions:
+  contents: read
+
+concurrency:
+  group: res14-provider-native-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-nvda-source:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Identify exact source and absent owned directories
+        id: identity
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force nvda-source-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout.' }
+          $sha | Set-Content nvda-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | Set-Content nvda-source-results/source-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $suffix = $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT
+          $work = Join-Path $env:RUNNER_TEMP ('res02-nvda-source-' + $suffix)
+          $venv = Join-Path $env:RUNNER_TEMP ('res02-source-python-' + $suffix)
+          if ((Test-Path -LiteralPath $work) -or (Test-Path -LiteralPath $venv)) {
+            throw 'Both owned runtime directories must be absent.'
+          }
+          "NVDA_SOURCE_WORK=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "NVDA_SOURCE_VENV=$venv" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Acquire the exact sealed CPython 3.11.18 controller without installing the application
+        id: python
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lock = Get-Content packaging/windows-python.json -Raw | ConvertFrom-Json
+          $stage = Join-Path $env:RUNNER_TEMP ('res14-source-python-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $stage) { throw 'Owned interpreter staging already exists.' }
+          New-Item -ItemType Directory $stage | Out-Null
+          $archive = Join-Path $stage 'python.tar.gz'
+          Invoke-WebRequest -Uri $lock.download.url -OutFile $archive -TimeoutSec 300
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $lock.download.sha256) { throw 'Pinned interpreter checksum differs.' }
+          @'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import sys
+          import tarfile
+          root = Path(sys.argv[1])
+          lock = json.loads(Path('packaging/windows-python.json').read_bytes())
+          archive = root / 'python.tar.gz'
+          assert (lock['download']['major'], lock['download']['minor'], lock['download']['patch']) == (3, 11, 18)
+          assert sha256(archive.read_bytes()).hexdigest() == lock['download']['sha256']
+          with tarfile.open(archive, 'r:gz') as source:
+              members = source.getmembers()
+              assert len(members) <= 50000 and sum(item.size for item in members) <= 512 * 1024**2
+              for item in members:
+                  parts = Path(item.name).parts
+                  assert parts and parts[0] == 'python' and '..' not in parts
+                  assert item.isfile() or item.isdir()
+              source.extractall(root / 'expanded', filter='data')
+          Path('nvda-source-results/pinned-python.json').write_text(json.dumps(lock, indent=2), encoding='utf-8')
+          '@ | python -I -B -X utf8 - $stage
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $stage 'expanded/python/python.exe'
+          & $python -I -B -X utf8 -c "import sys; assert sys.version_info[:3] == (3, 11, 18); print(sys.version)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "PINNED_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare pinned third party dependencies without building or installing the application
+        id: dependencies
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:PINNED_SOURCE_PYTHON -I -B -X utf8 -m venv $env:NVDA_SOURCE_VENV
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $env:NVDA_SOURCE_VENV 'Scripts/python.exe'
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Exact declared PDF-fixture dependency; Pillow is in the runtime lock.
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check | Tee-Object nvda-source-results/pip-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import importlib.metadata as metadata
+          import json
+          from pathlib import Path
+          import platform
+          import sys
+          root = Path(".").resolve(strict=True)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          # -I ignores PYTHONUTF8; the command-line mode must survive isolation.
+          assert sys.flags.utf8_mode == 1 and sys.stdout.encoding.lower().replace('-', '') == 'utf8'
+          assert metadata.version('reportlab') == '4.4.9'
+          assert metadata.version('charset-normalizer') == '3.5.3'
+          from reportlab.pdfgen.canvas import Canvas
+          assert not list(metadata.distributions(name="universal-research-library"))
+          sys.path[:0] = [str(root / "src"), str(root)]
+          import carr_library
+          import bootstrap
+          import wx
+          assert Path(carr_library.__file__).resolve() == root / "src/carr_library/__init__.py"
+          assert Path(bootstrap.__file__).resolve() == root / "bootstrap/__init__.py"
+          print(json.dumps(dict(python=sys.version, windows=platform.platform(), wx=wx.version(),
+                                application_build="NOT_RUN", application_installed=False,
+                                source=str(root), manual_nvda="NOT_RUN")))
+          '@ | & $python -I -B -X utf8 - | Tee-Object nvda-source-results/source-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip list --format=json | Set-Content nvda-source-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "NVDA_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require complete receipt and source origin refusal tests
+        id: contracts
+        timeout-minutes: 2
+        run: |
+          @'
+          import importlib.metadata as metadata
+          import importlib.util
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          import sys
+          import unittest
+          root = Path(".").resolve(strict=True)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          assert not list(metadata.distributions(name="universal-research-library"))
+          sys.path[:0] = [str(root / "src"), str(root)]
+          import carr_library
+          import bootstrap
+          assert Path(carr_library.__file__).resolve() == root / "src/carr_library/__init__.py"
+          assert Path(bootstrap.__file__).resolve() == root / "bootstrap/__init__.py"
+          suite = unittest.TestSuite()
+          loader = unittest.TestLoader()
+          modules = ("test_nvda_acceptance_evidence.py", "test_nvda_source_origin.py",
+                     "test_nvda_owned_research.py", "test_nvda_wasapi_binding.py",
+                     "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py",
+                     "test_nvda_process_ownership.py", "test_nvda_portable_setup.py",
+                     "test_nvda_distribution_admission.py", "test_windows_audio_session_observer.py",
+                     "test_nvda_installed_research.py", "test_nvda_audio_sidecar.py",
+                     "test_nvda_pcm_observer.py", "test_nvda_feed_integration.py")
+          for pattern in modules:
+              cases = loader.discover("tests/ui", pattern=pattern)
+              assert cases.countTestCases() > 0, pattern
+              suite.addTests(cases)
+          external_modules = (".github/scripts/test_windows_nvda_audio_sessions.py",)
+          for relative in external_modules:
+              spec = importlib.util.spec_from_file_location("nvda_session_sampler_cli_contract", root.parent / relative)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              suite.addTests(loader.loadTestsFromModule(module))
+          diagnostic_inputs = (".github/scripts/windows_nvda_audio_sessions.py",
+                               "carr-library/scripts/windows_render_endpoints.py",
+                               "carr-library/scripts/nvda_audio_sidecar.py",
+                               "carr-library/scripts/nvda_pcm_observer.py",
+                               "carr-library/scripts/nvda_acceptance_observer.py",
+                               "carr-library/tests/ui/nvda_capture_plugin.py")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          verdict = dict(modules=list(modules), external_modules=list(external_modules),
+                         diagnostic_inputs_sha256={name: sha256((root.parent / name).read_bytes()).hexdigest()
+                                                   for name in diagnostic_inputs}, tests=result.testsRun,
+                         failures=len(result.failures), errors=len(result.errors),
+                         skipped=len(result.skipped), expected_failures=len(result.expectedFailures),
+                         unexpected_successes=len(result.unexpectedSuccesses),
+                         native_nvda_acceptance="NOT_RUN")
+          Path("nvda-source-results/source-contracts.json").write_text(
+              json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(verdict), flush=True)
+          assert result.testsRun >= 434 and result.wasSuccessful()
+          assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
+          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require controlled adapters, permissions, settlement and actual Windows credentials
+        id: providers
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $paths = @(
+            'tests/e2e/test_data_directory_containment.py',
+            'tests/e2e/test_google_translation_gateway.py',
+            'tests/e2e/test_google_translation_v3.py',
+            'tests/e2e/test_offline_startup.py',
+            'tests/e2e/test_provider_budget_transitions.py',
+            'tests/e2e/test_provider_gateway.py',
+            'tests/e2e/test_provider_ledger_lifetime.py',
+            'tests/e2e/test_provider_transport_boundaries.py',
+            'tests/e2e/test_provider_transport_contract.py',
+            'tests/e2e/test_res14_http_response_framing.py',
+            'tests/e2e/test_res14_direct_profile_validation.py',
+            'tests/e2e/test_res14_active_provider_reservation.py',
+            'tests/e2e/test_res14_approval_types.py',
+            'tests/e2e/test_res14_llm_response_admission.py',
+            'tests/e2e/test_res14_profile_admission.py',
+            'tests/e2e/test_res14_profile_publication.py',
+            'tests/e2e/test_res14_provider_composition.py',
+            'tests/assistant/test_res06_local_envelope_budget.py',
+            'tests/assistant/test_translation.py',
+            'tests/assistant/test_translation_advanced.py',
+            'tests/security/test_res14_native_vault_admission.py',
+            'tests/security/test_windows_vault.py',
+            'tests/security/test_res14_vault_blob_admission.py',
+            'tests/security/test_res14_oauth_record_type.py',
+            'tests/ui/test_api_connections.py',
+            'tests/ui/test_api_connections_locale.py')
+          & $env:NVDA_SOURCE_PYTHON -B -X utf8 scripts/ci_check.py --jobs 3 @paths 2>&1 | Tee-Object nvda-source-results/provider-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:NVDA_SOURCE_PYTHON -B -X utf8 scripts/ci_check.py --allow-loopback --jobs 2 tests/assistant/test_res06_local_wire_budget.py tests/assistant/test_res06_local_budget_review_handoff.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object nvda-source-results/controlled-loopback.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import json
+          from pathlib import Path
+          import sys
+          import unittest
+          root = Path('.').resolve(strict=True)
+          sys.path[:0] = [str(root / 'src'), str(root)]
+          suite = unittest.defaultTestLoader.discover('tests/loopback', pattern='test_res09_context_gateway.py')
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          assert result.testsRun >= 11 and result.wasSuccessful()
+          assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
+          print(json.dumps(dict(context_gateway_tests=result.testsRun, actual_numeric_loopback=True,
+                                model_replies='SYNTHETIC', paid_requests='NOT_RUN')))
+          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/context-gateway.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Qualify the actual installed signed WDK tool and held copy
+        id: native_contracts
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          pwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory nvda-source-results 2>&1 | Tee-Object nvda-source-results/devcon-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare owned signed audio and official portable NVDA
+        id: prepare
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.contracts.outcome == 'success' && steps.native_contracts.outcome == 'success' && steps.providers.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -PythonExecutable $env:NVDA_SOURCE_PYTHON -SourceCommit $env:EXPECTED_SOURCE 2>&1 | Tee-Object nvda-source-results/preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare one genuine sealed local Qwen runtime for both native locales
+        id: model
+        if: ${{ always() && steps.prepare.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          $runtime = Join-Path $env:RUNNER_TEMP ('res14-qwen-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $runtime) { throw 'Owned model destination already exists.' }
+          "RES14_QWEN_RUNTIME=$runtime" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          @'
+          import importlib.util
+          import json
+          from pathlib import Path
+          import sys
+          root = Path('.').resolve(strict=True)
+          sys.path[:0] = [str(root / 'src'), str(root)]
+          spec = importlib.util.spec_from_file_location('res14_explicit_qwen_setup', root / 'packaging/setup_local_model.py')
+          setup = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(setup)
+          result = setup.prepare(Path(sys.argv[1]))
+          assert result['status'] == 'PREPARED' and result['registered'] is False
+          Path('nvda-source-results/model-preparation.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+          print(json.dumps(result))
+          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - $runtime 2>&1 | Tee-Object nvda-source-results/model-preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $runtime 'qwen-runtime.json') -Destination nvda-source-results/qwen-runtime.json
+      - name: Require actual local translation and keyboard approval followed by restored offline access in English and Ukrainian
+        id: journeys
+        if: ${{ always() && steps.model.outcome == 'success' }}
+        timeout-minutes: 25
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $outcomes = @()
+          foreach ($language in @('en', 'uk')) {
+            $code = 1
+            $exception = $null
+            $log = "nvda-source-results/provider-$language-console.txt"
+            try {
+              & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_api_connections_smoke.py --manifest (Join-Path $env:RES14_QWEN_RUNTIME 'qwen-runtime.json') --output "nvda-source-results/provider-$language" --ui-language $language --owned-source-receipt nvda-source-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE 2>&1 | Tee-Object $log
+              $code = $LASTEXITCODE
+            } catch {
+              $exception = $_.Exception.ToString()
+              $exception | Tee-Object -FilePath $log -Append
+            }
+            $outcomes += [ordered]@{ language = $language; exit_code = $code; exception = $exception; log = $log }
+          }
+          $outcomes | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 nvda-source-results/provider-outcomes.json
+          if ($outcomes.Count -ne 2 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {
+            throw 'Both independent real provider/native locale journeys are required.'
+          }
+      - name: Remove only the temporary audio endpoint owned by this runner attempt
+        id: cleanup
+        if: ${{ always() && steps.identity.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $code = 1
+          try {
+            pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -CleanupAudio 2>&1 | Tee-Object nvda-source-results/cleanup.txt
+            $code = $LASTEXITCODE
+          } finally {
+            foreach ($leaf in @('audio-install.log', 'audio-install.log.stderr', 'audio-remove.log', 'audio-remove.log.stderr')) {
+              $path = Join-Path $env:NVDA_SOURCE_WORK $leaf
+              if (Test-Path -LiteralPath $path -PathType Leaf) {
+                Copy-Item -LiteralPath $path -Destination (Join-Path 'nvda-source-results' $leaf)
+              }
+            }
+          }
+          if ($code -ne 0) { exit $code }
+      - name: Require all exact source, native, real model and cleanup outcomes
+        if: always()
+        env:
+          IDENTITY_OUTCOME: ${{ steps.identity.outcome }}
+          PYTHON_OUTCOME: ${{ steps.python.outcome }}
+          DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          CONTRACTS_OUTCOME: ${{ steps.contracts.outcome }}
+          PROVIDERS_OUTCOME: ${{ steps.providers.outcome }}
+          NATIVE_CONTRACTS_OUTCOME: ${{ steps.native_contracts.outcome }}
+          PREPARATION_OUTCOME: ${{ steps.prepare.outcome }}
+          MODEL_OUTCOME: ${{ steps.model.outcome }}
+          JOURNEYS_OUTCOME: ${{ steps.journeys.outcome }}
+          CLEANUP_OUTCOME: ${{ steps.cleanup.outcome }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force nvda-source-results | Out-Null
+          @'
+          from hashlib import sha256
+          import importlib.metadata as metadata
+          import json
+          import os
+          from pathlib import Path
+          root = Path('.').resolve(strict=True)
+          results = root / 'nvda-source-results'
+          names = ('IDENTITY','PYTHON','DEPENDENCIES','CONTRACTS','PROVIDERS','NATIVE_CONTRACTS','PREPARATION','MODEL','JOURNEYS','CLEANUP')
+          gates = {name: os.environ[name + '_OUTCOME'] for name in names}
+          (results / 'outcomes.json').write_text(json.dumps(gates, indent=2), encoding='utf-8')
+          assert all(value == 'success' for value in gates.values()), gates
+          assert not list(metadata.distributions(name='universal-research-library'))
+          audio = json.loads((results / 'nvda-audio.json').read_bytes())
+          assert audio['status'] == 'PASS' and audio['cleanup'] == 'PASS'
+          for language in ('en','uk'):
+              directory = results / ('provider-' + language)
+              final = json.loads((directory / 'result.json').read_bytes())
+              assert final['status'] == 'PASS' and not final['failures']
+              assert final['source_commit'] == os.environ['EXPECTED_SOURCE'] and final['ui_language'] == language
+              assert final['model_stopped_before_offline'] and final['restore']['provider_calls'] == 0
+              assert final['restore']['pending_execution'] == 'REFUSED_PENDING_FRESH_REVIEW'
+              for phase in ('online','restored'):
+                  observed = directory / phase
+                  report = json.loads((observed / 'result.json').read_bytes())
+                  assert report['status'] == 'PASS' and not report['failures']
+                  assert report['source_commit'] == os.environ['EXPECTED_SOURCE']
+                  assert report['mode'] == 'source' and report['owned_source_contract']
+                  assert report['application_installed'] is False and report['source_uninstalled_required'] is True
+                  assert report['ui_language'] == language and report['speech_assertions'] and report['keyboard_events']
+                  assert len(report['provider_calls']) == (1 if phase == 'online' else 0)
+                  receipt = report['owned_source_runtime']
+                  endpoint = receipt['render_capture']['endpoint']
+                  assert endpoint == report['selected_render_endpoint']
+                  pcm = report['loopback_render_audio']
+                  assert pcm['status'] == 'PASS' and pcm['backend'] == 'wasapi-loopback'
+                  assert pcm['actual_native'] == 'WASAPI_CAPTURED' and pcm['binding_status'] == 'PASS'
+                  assert pcm['selected_endpoint'] == pcm['binding_before'] == pcm['binding_after'] == endpoint
+                  assert pcm['endpoint_id'] == endpoint['endpoint_id']
+                  assert pcm['cleanup'] == 'OWNED_RESOURCES_CLOSED' and pcm['ended_by'] == 'owner_stop'
+                  assert pcm['capture_error'] is None and not pcm['capture_errors']
+                  assert pcm['signal_packets'] >= 10 and pcm['nonzero_samples'] > 0
+                  assert pcm['packet_count'] == len(pcm['packets']) >= 10
+                  wave = observed / 'synthetic-provider-output.wav'
+                  assert wave.stat().st_size == pcm['wav_bytes']
+                  assert sha256(wave.read_bytes()).hexdigest() == pcm['wav_sha256']
+                  for name, digest in pcm['source_helper_sha256'].items():
+                      assert sha256((root / 'scripts' / name).read_bytes()).hexdigest() == digest
+                  transcript = observed / 'profile/resonance-speech.jsonl'
+                  assert sha256(transcript.read_bytes()).hexdigest() == report['transcript_sha256']
+                  rows = [json.loads(row) for row in transcript.read_bytes().splitlines()]
+                  assert rows[-1]['kind'] == 'observer_stopped' and all(row['pid'] == report['nvda']['pid'] for row in rows)
+                  assert rows[-1]['configured_output_device'] == endpoint['endpoint_id']
+                  assert report['nvda_shutdown']['status'] == 'PASS'
+          print('PASS: both locales, actual local model, native consent, exact restored offline outputs, bound WASAPI, owned cleanup')
+          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/final-verification.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain synthetic source and native evidence without model weights
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res14-provider-native-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/nvda-source-results/
+          if-no-files-found: error
+          retention-days: 7
+  current-hymt-graph:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES12_TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - name: Preserve exact checkout bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Acquire the canonical standalone CPython without building or installing Resonance
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project = Join-Path $env:GITHUB_WORKSPACE 'carr-library'
+          $target = Join-Path $env:RUNNER_TEMP ('res12-source-python-' + $env:GITHUB_RUN_ID)
+          if (Test-Path -LiteralPath $target) { throw 'Python work must be fresh.' }
+          New-Item -ItemType Directory -Path $target | Out-Null
+          $lock = Get-Content -LiteralPath (Join-Path $project 'packaging/windows-python.json') -Raw | ConvertFrom-Json
+          $expected = 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f'
+          if ($lock.target -cne 'cpython-3.11.18-windows-x86_64-none' -or $lock.download.sha256 -cne $expected -or $lock.download.url -cne 'https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz') { throw 'Unexpected canonical Python lock.' }
+          $archive = Join-Path $target 'python.tar.gz'
+          & curl.exe --fail --location --retry 2 --max-time 300 --max-filesize 134217728 --output $archive $lock.download.url
+          if ($LASTEXITCODE -ne 0 -or (Get-Item -LiteralPath $archive).Length -gt 128MB -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) { throw 'Pinned CPython archive acquisition failed.' }
+          $extract = @'
+          import hashlib, pathlib, sys, tarfile
+          path, root = map(pathlib.Path,sys.argv[1:])
+          assert hashlib.sha256(path.read_bytes()).hexdigest()=='f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f'
+          with tarfile.open(path,'r:gz') as archive:
+              members=archive.getmembers()
+              assert 0<len(members)<=50000 and sum(m.size for m in members)<=512*1024**2
+              for m in members:
+                  parts=pathlib.PurePosixPath(m.name).parts
+                  assert parts and parts[0]=='python' and '..' not in parts and '\\' not in m.name and (m.isfile() or m.isdir())
+              archive.extractall(root,filter='data')
+          '@
+          $extract | python -I -B -X utf8 - $archive $target
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned Python extraction failed.' }
+          $base = Join-Path $target 'python/python.exe'
+          & $base -I -B -X utf8 -c "import struct,sys; assert sys.version_info[:3]==(3,11,18) and struct.calcsize('P')==8; print(sys.version)"
+          if ($LASTEXITCODE -ne 0) { throw 'Exact native CPython did not run.' }
+          $venv = Join-Path $target 'source-venv'
+          & $base -I -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { throw 'Source dependency environment failed.' }
+          $scripts = Join-Path $venv 'Scripts'
+          & (Join-Path $scripts 'python.exe') -I -B -X utf8 -c "import sys; assert sys.version_info[:3]==(3,11,18); assert sys.prefix!=sys.base_prefix"
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source environment validation failed.' }
+          $scripts | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
+          "RES12_BASE_PYTHON=$base" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Admit the exact source and install dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p res12-source-results
+          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
+          git rev-parse HEAD > res12-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-source-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > res12-source-results/test-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9
+          else
+            python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PY
+          fi
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import json
+          import os
+          import platform
+          import sqlite3
+          import sys
+          from pathlib import Path
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate requires uninstalled application source.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()), str(Path('scripts').resolve()))) + '\n')
+          Path('res12-source-results/runtime.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(), 'sqlite': sqlite3.sqlite_version,
+              'scope': 'source-only actual local Hy-MT3, public Piper, OCR, complete typed restore',
+              'application_installation': 'NOT_RUN', 'nvda_speech': 'NOT_RUN',
+              'model_inference': 'pending actual Piper/Hy-MT3; ASR synthetic', 'physical_power_cut': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-source-results/dependencies.json
+      - name: Complete-plan test-only dependencies
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: zstandard==0.25.0 pytesseract==0.3.13
+          python -m pip check
+          python -m pip list --format=json > res12-source-results/complete-plan-dependencies.json
+      - if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Linux'
+        name: Prepare local Linux OCR
+        id: ocrlinux
+        run: |
+          set -euo pipefail
+          if ! command -v tesseract >/dev/null || ! tesseract --list-langs | grep -Fx eng || ! tesseract --list-langs | grep -Fx ukr; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr
+          fi
+          tesseract --version
+          tesseract --list-langs
+          tesseract --list-langs | grep -Fx eng
+          tesseract --list-langs | grep -Fx ukr
+      - name: Prepare the existing pinned Windows OCR runtime (no app install)
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        id: ocrwindows
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'res12-ocr'
+          $cache = Join-Path $root 'cache'
+          $ocr = Join-Path $root 'runtime'
+          New-Item -ItemType Directory -Force $cache | Out-Null
+          python packaging/prepare_windows_ocr.py --cache $cache --output $ocr --source-archive (Join-Path $root 'ocr-corresponding-source.tar') --download
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $ocr 'ocr-manifest.json') -Destination res12-source-results/ocr-manifest.json
+          "TESSDATA_PREFIX=$(Join-Path $ocr 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $ocr | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & (Join-Path $ocr 'tesseract.exe') --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $languages = & (Join-Path $ocr 'tesseract.exe') --list-langs --tessdata-dir (Join-Path $ocr 'tessdata')
+          if ($LASTEXITCODE -ne 0 -or 'eng' -notin $languages -or 'ukr' -notin $languages) { throw 'Required pinned OCR languages unavailable.' }
+          $languages
+      - name: Verify the separate pinned audio runtime without installing the application
+        id: runtime
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res04-studio-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res12-source-results/ffmpeg-runtime.json
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version | Set-Content res12-source-results/ffmpeg-version.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import json,platform,sys,wx; print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version())))" | Set-Content res12-source-results/native-environment.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare local Linux encoder
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+      - name: Prepare reviewed public speech runtime (no application installation)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo apt-get -o Acquire::Retries=3 update -qq
+            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg=7:6.1.1-3ubuntu5 espeak-ng=1.51+dfsg-12build1
+            dpkg-query -W ffmpeg espeak-ng espeak-ng-data > res12-source-results/native-packages.txt
+            echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+          fi
+          test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = f1bb1c27c77ad9a74883d77462a43b6fda9d60c1
+          test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 0da02a58a39276a8f4f8c388b79c23cee009c8f0
+          python -B scripts/prepare_piper_studio_runtime.py --destination "$RUNNER_TEMP/res12-public-piper" 2>&1 | tee res12-source-results/piper-preparation.txt
+          cp "$RUNNER_TEMP/res12-public-piper/manifest.json" res12-source-results/piper-manifest.json
+          python -B - <<'PY'
+          import os
+          from pathlib import Path
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('CARR_RES12_PUBLIC_PIPER_MANIFEST=' + str((Path(os.environ['RUNNER_TEMP']) / 'res12-public-piper/manifest.json').resolve()) + '\n')
+          PY
+      - name: Choose working volume and acquire only the existing pinned translation component
+        shell: pwsh
+        timeout-minutes: 65
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $drive = Get-PSDrive -PSProvider FileSystem | Where-Object {$_.Free -gt 13GB -and $_.Root -match '^[A-Za-z]:\\$'} | Sort-Object Free -Descending | Select-Object -First 1
+          if (!$drive) { throw 'No working volume has 13 GiB free.' }
+          $work = Join-Path $drive.Root ('res12-hymt-' + $env:GITHUB_RUN_ID)
+          if (Test-Path -LiteralPath $work) { throw 'Working directory must be fresh.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          $evidence = (Resolve-Path res12-source-results).Path
+          "RES12_HYMT_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES12_HYMT_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $project = Join-Path $env:GITHUB_WORKSPACE 'carr-library'
+          if ((git rev-parse HEAD:carr-library/packaging/setup_local_translation.py) -cne 'f7cc8a7ea7f6c3029ea1be1040fe26013ed8c34b' -or (git rev-parse HEAD:carr-library/packaging/hymt3-setup/source-lock.json) -cne '66ab06fcd18ba7bf1c7f7a0e28a9b86744b55a04') { throw 'Unexpected reviewed translator source or lock.' }
+          $prep = @'
+          import importlib.util, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          sys.path[:0] = [str(root/'src'),str(root)]
+          spec = importlib.util.spec_from_file_location('context_setup',root/'packaging/setup_local_translation.py')
+          helper = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(helper)
+          result = helper.prepare(pathlib.Path(sys.argv[2]))
+          assert result['status']=='PREPARED'
+          print(json.dumps(result,sort_keys=True))
+          '@
+          $prep | python -I -B -X utf8 - $project (Join-Path $work 'runtime') | Tee-Object (Join-Path $evidence 'preparation.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Exact component preparation failed.' }
+          $lock = Get-Content -LiteralPath (Join-Path $project 'packaging/hymt3-setup/source-lock.json') -Raw | ConvertFrom-Json
+          $runtime = Join-Path $work 'runtime'
+          $rows = @()
+          foreach ($item in @($lock.runtime) + @($lock.assets.PSObject.Properties.Value)) {
+            $file = Join-Path $runtime $item.destination
+            $length = (Get-Item -LiteralPath $file).Length
+            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($length -ne $item.bytes -or $hash -cne $item.sha256) { throw 'Independent input hash mismatch.' }
+            $rows += @{path=$item.destination;bytes=$length;sha256=$hash}
+          }
+          $rows | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $evidence 'asset-hashes-before.json') -Encoding utf8
+          "CARR_RES12_HYMT_MANIFEST=$(Join-Path $runtime 'local-translator-runtime.json')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Execute actual local Hy-MT3, Piper and OCR in the same direct and protected graph
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $runtime = Split-Path $env:CARR_RES12_PUBLIC_PIPER_MANIFEST
+          $python = python -c "import sys; print(sys.executable)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $translationRuntime = Split-Path $env:CARR_RES12_HYMT_MANIFEST
+          $programs = @(@($python, $env:RES12_BASE_PYTHON, (Join-Path $runtime 'piper.exe'), $env:CARR_FFMPEG, (Join-Path (Split-Path $env:CARR_FFMPEG) 'ffprobe.exe'), (Join-Path $env:CARR_OCR_DIR 'tesseract.exe')) + @(Get-ChildItem (Join-Path $translationRuntime 'native') -Recurse -File -Filter '*.exe' | Select-Object -ExpandProperty FullName) | Sort-Object -Unique)
+          if ($programs.Count -lt 7 -or $programs.Count -gt 128) { throw 'Unexpected executable inventory.' }
+          $rules = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline speech qualification requires enabled firewall profiles.' }
+            foreach ($program in $programs) {
+              if (-not (Test-Path -LiteralPath $program -PathType Leaf)) { throw 'A selected native qualification executable is missing.' }
+              $name = 'res12-public-piper-graph-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $name
+            }
+            function Verify-Offline($label) {
+              $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules)
+              $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
+              if ($active.Count -ne $programs.Count -or @($active | Where-Object {$_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block'}).Count -ne 0 -or @(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0 -or @(Get-NetFirewallProfile | Where-Object {$_.Enabled -ne 'True'}).Count -ne 0) { throw 'Outbound rule inventory is not active.' }
+              @{status='PASS';programs=$filters;rules=$rules} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $env:RES12_HYMT_EVIDENCE $label)
+            }
+            Verify-Offline 'firewall-before.json'
+            python -B -m pytest -q -s --import-mode=importlib --junitxml=res12-source-results/piper-graph.xml scripts/qualification/res12/qualify_hymt_piper_graph.py 2>&1 | Tee-Object res12-source-results/piper-graph.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Verify-Offline 'firewall-after.json'
+            $before = @(Get-Content -LiteralPath (Join-Path $env:RES12_HYMT_EVIDENCE 'asset-hashes-before.json') -Raw | ConvertFrom-Json)
+            foreach ($item in $before) {
+              $file = Join-Path $translationRuntime $item.path
+              if ((Get-Item -LiteralPath $file).Length -ne $item.bytes -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -cne $item.sha256) { throw 'Input bytes changed during inference.' }
+            }
+            @{status='PASS';files=$before} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $env:RES12_HYMT_EVIDENCE 'asset-hashes-after.json')
+          } finally {
+            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction Stop }
+            if (@($rules | ForEach-Object { Get-NetFirewallRule -Name $_ -ErrorAction SilentlyContinue }).Count -ne 0) { throw 'Owned firewall rule remains.' }
+          }
+      - name: Require all four typed-graph routes and exact source
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          folder = Path('res12-source-results')
+          cases = list(ET.parse(folder / 'piper-graph.xml').iter('testcase'))
+          assert len(cases) == 4 and len({c.get('name') for c in cases}) == 4
+          assert not any(c.find(key) is not None for c in cases for key in ('failure', 'error', 'skipped'))
+          rows = [json.loads(line.split('PUBLIC_PIPER_COMPLETE_GRAPH: ', 1)[1])
+                  for line in (folder / 'piper-graph.txt').read_text(encoding='utf-8-sig', errors='strict').splitlines()
+                  if 'PUBLIC_PIPER_COMPLETE_GRAPH: ' in line]
+          assert len(rows) == 4
+          assert sorted(row['route'] for row in rows) == ['direct', 'direct', 'protected', 'protected']
+          assert all(row['actual_piper_calls'] == 2 and row['restored_synthesis_calls'] == 0
+                     and row['ocr_replay'] == 'PASS' and row['explicit_readmission'] == 'PASS'
+                     and row['unauthorized_synthesis_refused'] == 'PASS' for row in rows)
+          (folder / 'verified-graph-receipts.json').write_text(json.dumps(rows, indent=2) + '\n', encoding='utf-8')
+          translations = [json.loads(line.split('HYMT_PIPER_OCR_GRAPH: ', 1)[1])
+                          for line in (folder / 'piper-graph.txt').read_text(encoding='utf-8-sig', errors='strict').splitlines()
+                          if 'HYMT_PIPER_OCR_GRAPH: ' in line]
+          assert len(translations) == 4
+          assert sorted(row['direction'] for row in translations) == ['en-uk', 'en-uk', 'uk-en', 'uk-en']
+          assert all(row['actual_translation_calls'] >= 3 and row['restored_translation_calls'] == 0
+                     and row['completed_and_partial_receipts'] == 'PASS' and row['moved_permission_refused'] == 'PASS'
+                     and row['current_decoded_ledger'] == 'PASS'
+                     and len(row['exact_translation_export']) >= 5 and row['asr_model'] == 'NOT_RUN'
+                     for row in translations)
+          (folder / 'verified-translation-graph-receipts.json').write_text(json.dumps(translations, indent=2) + '\n', encoding='utf-8')
+          print('Four exact actual Hy-MT3/Piper/OCR graph cases: PASS; ASR model NOT_RUN')
+          PY
+          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
+          git diff --exit-code -- src tests scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-current-hymt-graph-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/res12-source-results/
+          if-no-files-found: error
+          retention-days: 7
