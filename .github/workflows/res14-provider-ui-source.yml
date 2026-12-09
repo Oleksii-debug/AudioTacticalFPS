@@ -1,6 +1,8 @@
 name: RES-14 exact provider selection and recovery
 
 on:
+  push:
+    branches: [res14/provider-modal-receipt-20261209]
   pull_request:
     branches:
       - res14/receive-product-privacy-https-20261208
@@ -43,7 +45,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: res14-provider-ui-${{ github.event.pull_request.number }}
+  group: res14-provider-ui-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -65,7 +67,7 @@ jobs:
       HF_HUB_OFFLINE: '1'
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
-      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha }}
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -205,7 +207,7 @@ jobs:
       HF_HUB_OFFLINE: '1'
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
-      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha }}
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Preserve exact checkout bytes
         working-directory: ${{ github.workspace }}

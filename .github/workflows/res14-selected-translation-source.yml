@@ -1,6 +1,8 @@
 name: RES-14 selected translation profile source and native handoff
 
 on:
+  push:
+    branches: [res14/provider-modal-receipt-20261209]
   pull_request:
     branches: [res14/receive-product-privacy-https-20261208]
     paths:
@@ -58,14 +60,14 @@ jobs:
       HF_HUB_OFFLINE: '1'
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
-      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha }}
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Preserve exact source line endings
         working-directory: ${{ github.workspace }}
         run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -162,7 +164,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res14-selected-translation-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
+          name: res14-selected-translation-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
           path: carr-library/res14-handoff-results/
           if-no-files-found: error
           retention-days: 7
