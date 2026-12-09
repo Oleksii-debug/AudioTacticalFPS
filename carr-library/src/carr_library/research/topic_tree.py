@@ -131,6 +131,30 @@ class TopicTree:
         self.db.execute('UPDATE research_topic SET archived=1 WHERE workspace=? AND id=?',
                         (self.workspace, topic))
 
+    def restore(self, topic, *, expected=None):
+        """Restore one archived node without changing its descendants or parent.
+
+        Restoring an ancestor reveals its previously active descendants. Nodes
+        archived separately stay archived and require their own explicit action.
+        The caller owns the same write transaction used by create/move/archive.
+        """
+        self._ready()
+        row = self.db.execute('SELECT ' + _STORED_TOPIC_FIELDS +
+                              ' FROM research_topic WHERE workspace=? AND id=?',
+                              (self.workspace, _id(topic))).fetchone()
+        current = _stored_topic(row)
+        if expected is not None and (not isinstance(expected, Topic) or expected != current):
+            raise ValueError('This topic changed while it was selected. Refresh before restoring it.')
+        if not current.archived:
+            raise ValueError('This topic is not archived.')
+        if current.parent is not None:
+            try:
+                self._visible(current.parent)
+            except ValueError as exc:
+                raise ValueError('Restore the archived parent topic first.') from exc
+        self.db.execute('UPDATE research_topic SET archived=0 WHERE workspace=? AND id=? AND archived=1',
+                        (self.workspace, current.id))
+
     def list_topics(self, *, include_archived=False):
         self._ready()
         fields = 'SELECT ' + _STORED_TOPIC_FIELDS + ' FROM research_topic WHERE workspace=? '
