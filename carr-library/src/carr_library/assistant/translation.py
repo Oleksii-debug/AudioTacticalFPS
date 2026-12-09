@@ -27,7 +27,7 @@ from ..providers import (
     ProviderGateway, ProviderProfile, GOOGLE_TRANSLATION_ENDPOINT,
     GOOGLE_TRANSLATION_PROVIDERS, TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
     LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
-    decode_translation_response, translation_request)
+    decode_translation_response, decoded_translation_sha256, translation_request)
 from ..reader.narration_text import NarrationDraft
 from ..audio.jobs import file_identity, regular_file, verified_reader
 from ..research.export_file import ExportDestination, _destination, _file_state, _filename, write_export
@@ -326,6 +326,8 @@ class TranslationService:
         return {row['id']: row for row in self.gateway.ledger.report(job['id'])}
 
     def _check_receipts(self, job, operations):
+        decoded = self.gateway.ledger.translation_receipts(job['id'])
+        bound = set()
         for receipt in job['receipts']:
             if receipt['operation_id'] is None:
                 continue
@@ -335,6 +337,13 @@ class TranslationService:
                     or row['output_sha256'] != receipt['response_sha256']
                     or row['estimate_micros'] != job['allocations'][receipt['index']]):
                 raise PermissionError('Accepted translation receipts disagree with the live provider ledger. No request was repeated.')
+            proof = receipt.get('decoded_sha256')
+            independent = decoded.get(receipt['operation_id'])
+            if proof is not None or independent is not None:
+                expected = decoded_translation_sha256(receipt['text'], receipt['detected_source'])
+                if proof != expected or independent != expected:
+                    raise PermissionError('Decoded translation receipt disagrees with the live provider ledger. No request was repeated.')
+                bound.add(receipt['operation_id'])
         # Every operation for this job must have an accepted receipt or the
         # one durable pending intent. Otherwise a lost/stale checkpoint could
         # silently skip an earlier provider call (even with a literal tail).
@@ -344,6 +353,10 @@ class TranslationService:
             expected.add(job['pending']['operation_id'])
         if set(operations) - expected:
             raise PermissionError('The provider ledger contains untracked translation operations. Review the saved job; no request was repeated.')
+        return bound
+
+    def _has_original_ledger(self, job):
+        return job['library_root'] == str(self.root) and job['ledger_identity'] == self._ledger_identity()
 
     @staticmethod
     def _summary(job):
@@ -364,6 +377,8 @@ class TranslationService:
                     or sha256(canonical(job).encode('utf-8')).hexdigest() != expected_job_sha256):
                 raise PermissionError('The reviewed translation job changed before run. Inspect and approve it again.')
             if job['status'] == 'complete':
+                if self._has_original_ledger(job):
+                    self._check_receipts(job, self._operations(job))
                 return self._summary(job)
             profile = self._binding(job)
             operations = self._operations(job)
@@ -433,7 +448,8 @@ class TranslationService:
                         row = {'index': index, 'source_sha256': text_hash(chunk), 'text': result['text'],
                             'translation_sha256': text_hash(result['text']), 'detected_source': result['detected_source'],
                             'operation_id': operation, 'request_hash': request.fingerprint(profile),
-                            'response_sha256': sha256(raw).hexdigest()}
+                            'response_sha256': sha256(raw).hexdigest(),
+                            'decoded_sha256': decoded_translation_sha256(result['text'], result['detected_source'])}
                     else:
                         row = {'index': index, 'source_sha256': text_hash(chunk), 'text': chunk,
                             'translation_sha256': text_hash(chunk), 'detected_source': None,
@@ -498,6 +514,8 @@ class TranslationService:
                 raise ValueError('Finish every translation chunk before exporting.')
             if cancelled():
                 raise InterruptedError('Translation export cancelled.')
+            live = self._has_original_ledger(job)
+            bound = self._check_receipts(job, self._operations(job)) if live else set()
             target = local_path(output, must_exist=False)
             _filename(target.name)
             local_path(target.parent)
@@ -532,6 +550,12 @@ class TranslationService:
                 'automated_translation_quality': 'not independently qualified',
                 'billed_cost': 'unknown; local amounts are reservations only',
                 'chunks': [{key: value for key, value in row.items() if key != 'text'} for row in job['receipts']],
+                'decoded_receipt_evidence': [
+                    'literal' if row['operation_id'] is None else
+                    'ledger-bound' if row['operation_id'] in bound else
+                    'legacy-wire-only' if live else
+                    'checkpoint-only' if 'decoded_sha256' in row else 'legacy-checkpoint-only'
+                    for row in job['receipts']],
                 'files': hashes}
             if is_advanced_job(job):
                 report.update(schema='carr-translation-export/2', glossary=job['glossary'])
