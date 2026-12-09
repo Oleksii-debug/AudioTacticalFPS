@@ -63,7 +63,7 @@ jobs:
           import tomllib
           results = Path('res15-receiver-restored-notebook-results')
           results.mkdir()
-          base = '6d7cf1607b86ba067179bde71c3c42bce9742234'
+          base = 'e661e0d3c27994581544f12abc62e72311ab600c'
           def git(*args):
               return subprocess.check_output(['git', *args], text=True, encoding='utf-8').strip()
           assert git('rev-parse', 'HEAD') == os.environ['GITHUB_SHA']

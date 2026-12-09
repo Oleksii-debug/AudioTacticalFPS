@@ -28,7 +28,7 @@ from tests.e2e.test_epub_import import write_epub
 
 
 QUERY = 'RestorationEvidence'
-SOURCE_SHA = '6d7cf1607b86ba067179bde71c3c42bce9742234'
+SOURCE_SHA = 'e661e0d3c27994581544f12abc62e72311ab600c'
 NOTE = 'Independent note: not part of the quoted original.'
 TAG = 'Restored exact evidence'
 
