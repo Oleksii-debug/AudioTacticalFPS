@@ -1,0 +1,68 @@
+{
+  "status": "FAIL",
+  "source_commit": "9935ccdd28736683f7e19eb50abe4b42e993c7db",
+  "run_id": 48329107166,
+  "results": [
+    {
+      "language": "en",
+      "artifact_id": 16298210741,
+      "archive_sha256": "4825d36c9c7b607e1416420e43bb77156bd5f3e74cb44e1003b53c9f3f5111ac",
+      "child_receipt_sha256": "fd1f0312ef6d4152d646f2f03c0d642599efb2bf665a10fcbafb3ba99fdc55a7",
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_snapshot_merge_smoke.py\", line 378, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA: both exact conflicting note values\n"
+      ],
+      "last_boundary": "NVDA: both exact conflicting note values",
+      "foreground_title": "Review snapshot merge",
+      "checks_completed": 122,
+      "selection_announcements": [
+        {
+          "sequence": 159,
+          "text": "1844 characters selected  ",
+          "focus_pid": 1000
+        }
+      ],
+      "actual_child_pid": 1000,
+      "nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 5712,
+        "forced_termination": false,
+        "window_handle": 196794,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "destination_publication": "NOT_REACHED"
+    },
+    {
+      "language": "uk",
+      "artifact_id": 16298715375,
+      "archive_sha256": "adf184a776bcc6071bb20c45e64c99a0e504e1fe0c8b8694577cfc757c7fcb62",
+      "child_receipt_sha256": "9a4c886757aa1112450488ad8a3c8cd78747d5fd60b0770f889aac0dceb11ff9",
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_snapshot_merge_smoke.py\", line 378, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA: both exact conflicting note values\n"
+      ],
+      "last_boundary": "NVDA: both exact conflicting note values",
+      "foreground_title": "Перегляд об’єднання знімків",
+      "checks_completed": 122,
+      "selection_announcements": [
+        {
+          "sequence": 147,
+          "text": "1841 characters selected  ",
+          "focus_pid": 4300
+        }
+      ],
+      "actual_child_pid": 4300,
+      "nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 1156,
+        "forced_termination": false,
+        "window_handle": 196758,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "destination_publication": "NOT_REACHED"
+    }
+  ],
+  "classification": "Native speech oracle selected the complete1841/1844-character JSON; actual NVDA announced the selection length. All directory/checksum/preview checks passed. No crash or merge publication occurred.",
+  "correction": "Ordinary conflict details now show exact differing editable values and unchanged quotation in readable text. Native probe uses existing guarded NVDA read-all from the unchanged control. No timeout or source/data acceptance threshold changed.",
+  "whole_scope": "IN_PROGRESS"
+}

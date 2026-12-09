@@ -1,0 +1,277 @@
+{
+  "status": "FAIL",
+  "source_commit": "baeb1697723a5237c5ce1487d016466e4b1205b1",
+  "run_id": 48330255435,
+  "classification": "Both native product journeys completed through explicit choices, default-No refusal, confirmed merge and ordinary reopen. The diagnostic generic Alt+F4 chord rejected key-up after F4 key-down had already retired the owned window. The full qualification remained FAIL.",
+  "results": [
+    {
+      "artifact_id": 16300105092,
+      "archive_sha256": "sha256:ee39ee83e2c09bc29d9d26e83956f4597fe04d754740427566a0af25b038d38a",
+      "child_receipt_sha256": "963a5e1ba17ba3a9f67bf779edf2b3928349af60ffa207bce93955c33d26bca4",
+      "language": "uk",
+      "status": "FAIL",
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_snapshot_merge_smoke.py\", line 385, in step\n    predicate, label, seconds = next(driver)\n                                ^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_snapshot_merge_smoke.py\", line 365, in scenario\n    yield from chord(wx.WXK_ALT, wx.WXK_F4)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_snapshot_merge_smoke.py\", line 170, in chord\n    yield from recovery.native_chord(simulator, keys, guard, report['keyboard_events'], wait)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_application_recovery_smoke.py\", line 190, in native_chord\n    guard()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_snapshot_merge_smoke.py\", line 167, in guard\n    require(native.owner()[1] == os.getpid(), 'Another application owns keyboard foreground input.')\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_application_recovery_smoke.py\", line 41, in require\n    raise AssertionError(message)\nAssertionError: Another application owns keyboard foreground input.\n"
+      ],
+      "default_no_refused": true,
+      "both_inputs_unchanged": true,
+      "durable": {
+        "quotation_exact": true,
+        "chosen_note_exact": true,
+        "both_originals_exact": true,
+        "assistant_record_exact": true,
+        "old_permissions_refused": true
+      },
+      "reopened": {
+        "quotation_exact": true,
+        "chosen_note_exact": true,
+        "both_originals_exact": true,
+        "assistant_record_exact": true,
+        "old_permissions_refused": true
+      },
+      "speech_assertions": [
+        {
+          "name": "ordinary merge action",
+          "required_text": [
+            "Об’єднати перевірені знімки"
+          ],
+          "sequences": [
+            13,
+            15,
+            22,
+            25,
+            28,
+            31,
+            34,
+            37,
+            40,
+            43,
+            46
+          ],
+          "actual_text": [
+            "Choose snapshot folder...   button  ",
+            "Unverified snapshot history; the entered transfer code chooses the snapshot.   list  ",
+            "Label for a new snapshot   edit   blank  ",
+            "Encrypt a new snapshot with an operation-only password   check box   not checked  ",
+            "Transfer code obtained separately (64 hexadecimal characters)   edit   blank  ",
+            "New restore folder (must not exist)   edit   blank  ",
+            "Choose restore parent folder...   button  ",
+            "Refresh history   button  ",
+            "Publish snapshot...   button  ",
+            "Verify code...   button  ",
+            "Об’єднати перевірені знімки...   button  "
+          ]
+        },
+        {
+          "name": "both exact conflicting note values",
+          "required_text": [
+            "First native retained note.",
+            "Second native reviewed note."
+          ],
+          "sequences": [
+            136,
+            138,
+            141
+          ],
+          "actual_text": [
+            "Перший знімок:  ",
+            "Перший знімок:   Нотатка: First native retained note.  ",
+            "Другий знімок:   Нотатка: Second native reviewed note.  "
+          ]
+        },
+        {
+          "name": "completed merge destination",
+          "required_text": [
+            "Об’єднана бібліотека"
+          ],
+          "sequences": [
+            418,
+            422,
+            424
+          ],
+          "actual_text": [
+            "Об’єднання знімків завершено   dialog  ",
+            "Об’єднана бібліотека: D: a  temp res 12-snapshot-merge-cjhi  201 fixture destinations native-merged-library  ",
+            "Об’єднана бібліотека: D: a  temp res 12-snapshot-merge-cjhi  201 fixture destinations native-merged-library selected  "
+          ]
+        }
+      ],
+      "last_boundary": "native chord key-down delivery",
+      "tail_keys": [
+        {
+          "event": "key_up",
+          "key": 9,
+          "wx_accepted": true
+        },
+        {
+          "event": "key_down",
+          "key": 13,
+          "wx_accepted": true
+        },
+        {
+          "event": "key_up",
+          "key": 13,
+          "wx_accepted": true
+        },
+        {
+          "event": "key_down",
+          "key": 307,
+          "wx_accepted": true
+        },
+        {
+          "event": "key_down",
+          "key": 343,
+          "wx_accepted": true
+        },
+        {
+          "event": "key_up",
+          "key": 343,
+          "wx_accepted": true,
+          "cleanup": true
+        },
+        {
+          "event": "key_up",
+          "key": 307,
+          "wx_accepted": true,
+          "cleanup": true
+        }
+      ]
+    },
+    {
+      "artifact_id": 16298711431,
+      "archive_sha256": "sha256:6e533a39f25f8a6089649b9b4d1368be9262832823a3d53c5477fb99937deab0",
+      "child_receipt_sha256": "c81089dcee5ae3a255c144ece5eb0b8371dec60b415afacbbd23c2fed49fcb6c",
+      "language": "en",
+      "status": "FAIL",
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_snapshot_merge_smoke.py\", line 385, in step\n    predicate, label, seconds = next(driver)\n                                ^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_snapshot_merge_smoke.py\", line 365, in scenario\n    yield from chord(wx.WXK_ALT, wx.WXK_F4)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_snapshot_merge_smoke.py\", line 170, in chord\n    yield from recovery.native_chord(simulator, keys, guard, report['keyboard_events'], wait)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_application_recovery_smoke.py\", line 190, in native_chord\n    guard()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_snapshot_merge_smoke.py\", line 167, in guard\n    require(native.owner()[1] == os.getpid(), 'Another application owns keyboard foreground input.')\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_application_recovery_smoke.py\", line 41, in require\n    raise AssertionError(message)\nAssertionError: Another application owns keyboard foreground input.\n"
+      ],
+      "default_no_refused": true,
+      "both_inputs_unchanged": true,
+      "durable": {
+        "quotation_exact": true,
+        "chosen_note_exact": true,
+        "both_originals_exact": true,
+        "assistant_record_exact": true,
+        "old_permissions_refused": true
+      },
+      "reopened": {
+        "quotation_exact": true,
+        "chosen_note_exact": true,
+        "both_originals_exact": true,
+        "assistant_record_exact": true,
+        "old_permissions_refused": true
+      },
+      "speech_assertions": [
+        {
+          "name": "ordinary merge action",
+          "required_text": [
+            "Merge verified snapshots"
+          ],
+          "sequences": [
+            13,
+            15,
+            22,
+            25,
+            28,
+            31,
+            34,
+            37,
+            40,
+            43,
+            46
+          ],
+          "actual_text": [
+            "Choose snapshot folder...   button  ",
+            "Unverified snapshot history; the entered transfer code chooses the snapshot.   list  ",
+            "Label for a new snapshot   edit   blank  ",
+            "Encrypt a new snapshot with an operation-only password   check box   not checked  ",
+            "Transfer code obtained separately (64 hexadecimal characters)   edit   blank  ",
+            "New restore folder (must not exist)   edit   blank  ",
+            "Choose restore parent folder...   button  ",
+            "Refresh history   button  ",
+            "Publish snapshot...   button  ",
+            "Verify code...   button  ",
+            "Merge verified snapshots...   button  "
+          ]
+        },
+        {
+          "name": "both exact conflicting note values",
+          "required_text": [
+            "First native retained note.",
+            "Second native reviewed note."
+          ],
+          "sequences": [
+            156,
+            159,
+            162
+          ],
+          "actual_text": [
+            "First snapshot:  ",
+            "First snapshot:   Note: First native retained note.  ",
+            "Second snapshot:   Note: Second native reviewed note.  "
+          ]
+        },
+        {
+          "name": "completed merge destination",
+          "required_text": [
+            "Merged library"
+          ],
+          "sequences": [
+            502,
+            505,
+            507,
+            509
+          ],
+          "actual_text": [
+            "Snapshot merge completed   dialog  ",
+            "edit   read only   multi line   Merged library: D: a  temp res 12-snapshot-merge-8n 0ombq 2 fixture destinations native-merged-library  ",
+            "Merged library: D: a  temp res 12-snapshot-merge-8n 0ombq 2 fixture destinations native-merged-library  ",
+            "Merged library: D: a  temp res 12-snapshot-merge-8n 0ombq 2 fixture destinations native-merged-library selected  "
+          ]
+        }
+      ],
+      "last_boundary": "native chord key-down delivery",
+      "tail_keys": [
+        {
+          "event": "key_up",
+          "key": 9,
+          "wx_accepted": true
+        },
+        {
+          "event": "key_down",
+          "key": 13,
+          "wx_accepted": true
+        },
+        {
+          "event": "key_up",
+          "key": 13,
+          "wx_accepted": true
+        },
+        {
+          "event": "key_down",
+          "key": 307,
+          "wx_accepted": true
+        },
+        {
+          "event": "key_down",
+          "key": 343,
+          "wx_accepted": true
+        },
+        {
+          "event": "key_up",
+          "key": 343,
+          "wx_accepted": true,
+          "cleanup": true
+        },
+        {
+          "event": "key_up",
+          "key": 307,
+          "wx_accepted": true,
+          "cleanup": true
+        }
+      ]
+    }
+  ],
+  "correction": "A terminal-only chord still requires owned foreground for each key-down; after exact owned HWND retirement it releases only its own attempted keys. A live window with lost foreground remains refused. Six adversarial ownership/retirement/aborted-chord contracts qualify this boundary; final normal child/NVDA exits and actual HWND retirement are still required."
+}

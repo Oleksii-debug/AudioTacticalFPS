@@ -578,6 +578,8 @@ class NativePortableSync:
         self.publish_button = self._button(buttons, 'Publish snapshot…', self._publish)
         self.verify_button = self._button(buttons, 'Verify code…', self._verify)
         self.restore_button = self._button(buttons, 'Restore to new folder…', self._restore)
+        from .snapshot_merge import translator as merge_translator
+        self.merge_button = self._button(buttons, merge_translator(frame)('Merge verified snapshots…'), self._merge)
         self.cancel_button = self._button(buttons, 'Cancel operation', lambda event: self.controller.cancel())
         self.close_button = self._button(buttons, 'Close', self._close, wx.ID_CLOSE)
         layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
@@ -712,12 +714,20 @@ class NativePortableSync:
         except Exception as error:
             self.controller._error(error)
 
+    def _merge(self, event=None):
+        try:
+            self.controller._ready()
+            from .snapshot_merge import show_snapshot_merge
+            show_snapshot_merge(self.frame, event, return_focus=self.merge_button)
+        except Exception as error:
+            self.controller._error(error)
+
     def set_busy(self, busy):
         if not self._window_alive:
             return
         for control in (self.folder, self.browse, self.history, self.label, self.encrypt, self.token,
                         self.destination, self.parent_button, self.refresh_button, self.publish_button,
-                        self.verify_button):
+                        self.verify_button, self.merge_button):
             control.Enable(not busy)
         self.restore_button.Enable(not busy and self.controller.inspection is not None)
         self.cancel_button.Enable(busy)
