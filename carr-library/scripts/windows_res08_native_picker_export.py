@@ -80,6 +80,10 @@ def drive_owned_pickers(owner, stages, records, speech_watermark):
         'GetWindowTextW': (ctypes.c_int, [H, wintypes.LPWSTR, ctypes.c_int]),
         'GetClassNameW': (ctypes.c_int, [H, wintypes.LPWSTR, ctypes.c_int]),
         'IsChild': (wintypes.BOOL, [H, H]),
+        'IsWindowVisible': (wintypes.BOOL, [H]),
+        'IsWindowEnabled': (wintypes.BOOL, [H]),
+        'GetDlgItem': (H, [H, ctypes.c_int]),
+        'GetDlgCtrlID': (ctypes.c_int, [H]),
         'PostMessageW': (wintypes.BOOL, [H, U, P, ctypes.c_ssize_t]),
         'SendInput': (U, [U, ctypes.POINTER(INPUT), ctypes.c_int]),
     }
@@ -118,16 +122,21 @@ def drive_owned_pickers(owner, stages, records, speech_watermark):
             sleep(.03)
         return None
 
-    def focus(hwnd):
+    def focused_child(hwnd):
         info = GUITHREADINFO()
         info.cbSize = ctypes.sizeof(info)
         _, tid = pid_thread(hwnd)
         if not tid or not u.GetGUIThreadInfo(tid, ctypes.byref(info)):
             return None
-        edit = int(info.hwndFocus or 0)
-        if (edit and u.IsChild(hwnd, edit) and pid_thread(edit)[0] == os.getpid()
-                and get_text(edit, True).lower() in ('edit', 'richedit20w', 'richedit50w')):
-            return edit
+        child = int(info.hwndFocus or 0)
+        if child and u.IsChild(hwnd, child) and pid_thread(child)[0] == os.getpid():
+            return child
+        return None
+
+    def focus(hwnd):
+        child = focused_child(hwnd)
+        if child and get_text(child, True).lower() in ('edit', 'richedit20w', 'richedit50w'):
+            return child
         return None
 
     def inject(hwnd, title, events):
@@ -174,7 +183,44 @@ def drive_owned_pickers(owner, stages, records, speech_watermark):
                        speech_before_enter=speech_watermark())
             records.append(row)
             key(hwnd, title, 0x0D)
-            require(wait(lambda: not owned(hwnd, title), 8), 'Native modal did not accept Enter: ' + title)
+            if kind == 'folder':
+                # Enter in the native Folder edit navigates into the typed
+                # directory. It does not accept the folder chooser. Observe the
+                # actual navigation, then reach the owned IDOK button with Tab
+                # and activate it with Space, just as a keyboard user does.
+                leaf = Path(expected).name
+                require(wait(lambda: matching() == hwnd and focus(hwnd) == edit
+                             and get_text(edit) == leaf, 8),
+                        'Native folder navigation did not settle: ' + title)
+                row['navigation_edit_readback'] = get_text(edit)
+                accept = int(u.GetDlgItem(hwnd, 1) or 0)
+                require(accept and u.IsChild(hwnd, accept)
+                        and pid_thread(accept)[0] == os.getpid()
+                        and get_text(accept, True).lower() == 'button'
+                        and u.GetDlgCtrlID(accept) == 1
+                        and u.IsWindowVisible(accept) and u.IsWindowEnabled(accept)
+                        and get_text(accept).replace('&', '') == 'Select Folder',
+                        'Native folder acceptance button is not the expected owned IDOK.')
+                tabs = 0
+                while focused_child(hwnd) != accept and tabs < 32:
+                    before = focused_child(hwnd)
+                    key(hwnd, title, 0x09)
+                    require(wait(lambda: matching() == hwnd
+                                 and focused_child(hwnd)
+                                 and focused_child(hwnd) != before, 2),
+                            'Native folder Tab did not move owned focus.')
+                    tabs += 1
+                require(matching() == hwnd and focused_child(hwnd) == accept
+                        and u.IsWindowVisible(accept) and u.IsWindowEnabled(accept)
+                        and int(u.GetDlgItem(hwnd, 1) or 0) == accept,
+                        'Native folder acceptance button did not receive keyboard focus.')
+                row['confirmation'] = dict(hwnd=accept, control_id=u.GetDlgCtrlID(accept),
+                    native_caption=get_text(accept), focused_hwnd=focused_child(hwnd),
+                    pid=pid_thread(accept)[0], keyboard='SPACE', tab_presses=tabs,
+                    speech_before_space=speech_watermark())
+                key(hwnd, title, 0x20)
+            require(wait(lambda: not owned(hwnd, title), 8),
+                    'Native modal did not accept keyboard confirmation: ' + title)
             row['settled'] = True
         except BaseException:
             # Close only this exact synthetic owned modal, never another app/window.
@@ -513,6 +559,18 @@ def verify(directory, expected):
                 and row['owner'] in row['owner_chain'][1:] and row['owner_chain'][0] == row['hwnd']
                 and row['input'] == 'SendInput Unicode + Enter' and row['settled'] is True
                 and row['typed'] == row['edit_readback'], 'Missing native edit/ownership receipt.')
+    folder = pickers[1]
+    confirmation = folder['confirmation']
+    require(folder['navigation_edit_readback'] == Path(folder['typed']).name
+            and confirmation['control_id'] == 1
+            and confirmation['hwnd'] == confirmation['focused_hwnd'] > 0
+            and confirmation['pid'] == report['product_pid']
+            and confirmation['native_caption'].replace('&', '') == 'Select Folder'
+            and confirmation['keyboard'] == 'SPACE'
+            and type(confirmation['tab_presses']) is int
+            and 0 <= confirmation['tab_presses'] <= 32
+            and folder['speech_before_enter'] <= confirmation['speech_before_space'],
+            'Missing owned keyboard folder acceptance after navigation.')
     require(Path(pickers[0]['typed']).name == 'Україна — player tone reference.wav'
             and Path(pickers[1]['typed']).name == 'Експорт UI Ω'
             and pickers[2]['typed'] == 'Результат Ω'
