@@ -40,6 +40,10 @@ NVDA_VERSION = "2026.3.2"
 QUOTE = "Railway libraries support academic research."
 RAW_SOURCE = QUOTE + " Український оригінал залишається незмінним."
 DRAFT = "Unsaved NVDA research note remains separate."
+# Catalog source pages use edition identity order, not creation order. Keep the
+# wanted source after every "nvda-archive-..." fixture so continuation is always
+# exercised, instead of randomly assuming it falls in the first 500 segments.
+SOURCE_EDITION = "nvda-source-edition"
 
 
 def fresh_copy_status(before, current, language, library):
@@ -72,7 +76,7 @@ def focus_initial_library(wx, libraries, mark, press, wait, speech):
 
 
 def search_source_pages(wx, frame, results, next_page, status, press, wait, report,
-                        *, timeout=20, clock=monotonic):
+                        *, restored=False, mark=None, timeout=20, clock=monotonic):
     """Use native continuation when the source lies beyond the first window.
 
     The restored fixture has 520 editions, while each literal
@@ -84,6 +88,7 @@ def search_source_pages(wx, frame, results, next_page, status, press, wait, repo
     deadline = clock() + timeout
     label = "source search and result focus"
     pages = report["source_search_pages"] = []
+    receipt = report["native_source_search"] = {}
 
     def token():
         event = frame.operation_progress.event
@@ -110,22 +115,38 @@ def search_source_pages(wx, frame, results, next_page, status, press, wait, repo
     previous = token()
     press(wx.WXK_RETURN)
     while True:
-        yield from wait(lambda: completed(previous), label, remaining())
+        page_label = ("empty source page exposes native continuation"
+                      if restored and not pages else label)
+        yield from wait(lambda: completed(previous), page_label, remaining())
+        remaining()
         count = results.GetCount()
+        if restored and not pages and (count != 0 or not next_page.IsEnabled()):
+            raise AssertionError("Restored source must follow an empty first page with continuation.")
         pages.append(dict(report["source_search_observation"]))
         if count:
             if count != 1:
                 raise AssertionError("Expected exactly one immutable source search result.")
             yield from wait(lambda: completed(previous) and results.GetCount() == 1
                             and wx.Window.FindFocus() == results, label, remaining())
+            remaining()
+            receipt["result_count"] = results.GetCount()
+            receipt["result_focus"] = wx.Window.FindFocus() == results
+            receipt["shared_deadline_seconds"] = timeout
             return
         if not next_page.IsEnabled():
             raise AssertionError("Source search exhausted every page without its exact result.")
+        if len(pages) == 1:
+            receipt["empty_first_page"] = True
+            receipt["first_page_results"] = count
         remaining()
         previous = token()
+        if mark is not None:
+            mark("results")
+        remaining()
         # Both supported UI locales expose the native &P mnemonic on this
         # named, enabled button. No result, focus, or handler is synthesized.
         press(ord("P"), wx.MOD_ALT)
+        receipt["native_next_page_key"] = "Alt+P"
 
 
 def read_events(path):
@@ -313,7 +334,8 @@ def import_synthetic_scan(library, workspace, root, output):
     config = Config(languages="eng+ukr", dpi=200, timeout=90)
     candidate = library.import_file(
         workspace, source, title="NVDA source title",
-        authors=("NVDA synthetic author",), language="en", config=config)
+        authors=("NVDA synthetic author",), language="en", config=config,
+        edition_id=SOURCE_EDITION)
     request_id = candidate["request_id"]
     assert candidate["state"] == "quarantined" and not candidate["verified"], candidate
     assert library.browse(workspace) == () and library.search(workspace, "Railway") == ()
@@ -602,7 +624,7 @@ def main():
             else:
                 imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
                                             authors=("NVDA synthetic author",), language="en",
-                                            edition_id="zz-native-source" if args.restored_library else None)
+                                            edition_id=SOURCE_EDITION)
             hit, = library.search(workspace, "Railway")
             if args.ocr_restored_library:
                 assert hit.verified, "OCR publication did not grant reviewed quotation authority."
@@ -623,14 +645,14 @@ def main():
                         or before_copy != hit.quote + '\n\nCitation: ' + hit.citation):
                     raise AssertionError("Original context or copy does not match the independent source.")
                 originals = {imported["asset"]: sha256(before_source).hexdigest()}
-                # Put the TXT quotation after the first 500-source window so
+                # Put the TXT or OCR quotation after the first 500-source window so
                 # every restored native run exercises real page continuation.
                 # Random UUID ordering previously made this coverage intermittent.
                 for index in range(519):
                     other = library.add_text(
                         workspace, f"Independent synthetic edition {index:04d}",
                         f"Restored independent archive document {index:04d}.",
-                        language="en", edition_id=f"aa-native-{index:04d}")
+                        language="en", edition_id=f"nvda-archive-{index:04d}")
                     asset = other["asset"]
                     originals[asset] = sha256(library.assets.resolve(asset).read_bytes()).hexdigest()
                 if len(originals) != 520:
@@ -750,7 +772,7 @@ def main():
                 yield from wait(lambda: query.GetValue() == "Railway", "typed query")
                 mark("results")
                 yield from search_source_pages(wx, frame, results, next_page, status_control,
-                                               press, wait, report)
+                    press, wait, report, restored=args.restored_library, mark=mark)
                 yield from speech("results", ["NVDA source title", "NVDA synthetic author"], "source result identity")
                 mark("details")
                 press(wx.WXK_TAB)
