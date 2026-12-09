@@ -1,0 +1,351 @@
+RUN: required suite: tests/research/test_res11_export_roundtrip.py
+RUN: required suite: tests/e2e/test_res11_topic_export_cancellation.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/a5da9dc12535/converter-test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/a5da9dc12535/catalog-composition-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 64 items
+
+tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[text] PASSED [  1%]
+tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[markdown] PASSED [  3%]
+tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[csv] PASSED [  4%]
+tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[ris] FAILED [  6%]
+tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[bibtex] PASSED [  7%]
+tests/research/test_res11_export_roundtrip.py::test_export_rejects_stale_revision_and_cross_scope[text] PASSED [  9%]
+tests/research/test_res11_export_roundtrip.py::test_export_rejects_stale_revision_and_cross_scope[markdown] PASSED [ 10%]
+tests/research/test_res11_export_roundtrip.py::test_export_rejects_stale_revision_and_cross_scope[csv] PASSED [ 12%]
+tests/research/test_res11_export_roundtrip.py::test_export_rejects_stale_revision_and_cross_scope[ris] PASSED [ 14%]
+tests/research/test_res11_export_roundtrip.py::test_export_rejects_stale_revision_and_cross_scope[bibtex] PASSED [ 15%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-None-unknown] PASSED [ 17%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv--unknown] PASSED [ 18%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv- \t-unknown] PASSED [ 20%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-\xa0-unknown] PASSED [ 21%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-2-2] PASSED [ 23%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv- 2 - 2 ] PASSED [ 25%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-None-unknown] PASSED [ 26%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown--unknown] PASSED [ 28%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown- \t-unknown] PASSED [ 29%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-\xa0-unknown] PASSED [ 31%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-2-2] PASSED [ 32%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown- 2 - 2 ] PASSED [ 34%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-None-unknown] PASSED [ 35%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)--unknown] PASSED [ 37%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)- \t-unknown] PASSED [ 39%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-\xa0-unknown] PASSED [ 40%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-2-2] PASSED [ 42%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)- 2 - 2 ] PASSED [ 43%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-None-unknown] PASSED [ 45%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv--unknown] PASSED [ 46%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv- \t-unknown] PASSED [ 48%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-\xa0-unknown] PASSED [ 50%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-2-2] PASSED [ 51%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv- 2 - 2 ] PASSED [ 53%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-None-unknown] PASSED [ 54%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown--unknown] PASSED [ 56%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown- \t-unknown] PASSED [ 57%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-\xa0-unknown] PASSED [ 59%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-2-2] PASSED [ 60%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown- 2 - 2 ] PASSED [ 62%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-None-unknown] PASSED [ 64%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)--unknown] PASSED [ 65%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)- \t-unknown] PASSED [ 67%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-\xa0-unknown] PASSED [ 68%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-2-2] PASSED [ 70%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)- 2 - 2 ] PASSED [ 71%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[ris-None] PASSED [ 73%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[ris-] PASSED [ 75%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[ris- ] PASSED [ 76%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[ris-\xa0] PASSED [ 78%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[ris-\u2003] PASSED [ 79%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[ris-2] PASSED [ 81%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[ris- 2 ] PASSED [ 82%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[bibtex-None] PASSED [ 84%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[bibtex-] PASSED [ 85%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[bibtex- ] PASSED [ 87%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[bibtex-\xa0] PASSED [ 89%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[bibtex-\u2003] PASSED [ 90%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[bibtex-2] PASSED [ 92%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[bibtex- 2 ] PASSED [ 93%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_unknown_edition_does_not_bypass_control_validation[ris-\t-unsafe multiline RIS metadata] PASSED [ 95%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_unknown_edition_does_not_bypass_control_validation[ris-\n-unsafe multiline RIS metadata] PASSED [ 96%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_unknown_edition_does_not_bypass_control_validation[bibtex-\x85-unsafe control character] PASSED [ 98%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_unknown_edition_does_not_bypass_control_validation[bibtex-\x1c-unsafe control character] PASSED [100%]
+
+=================================== FAILURES ===================================
+_________ test_export_reopen_retains_locator_and_separates_notes[ris] __________
+
+tmp_path = PosixPath('/tmp/carr-ci-y887wv5t/pytest/test_export_reopen_retains_loc3')
+format = 'ris'
+
+    @pytest.mark.parametrize('format', FORMATS)
+    def test_export_reopen_retains_locator_and_separates_notes(tmp_path, format):
+        rows, pages, load = fixture()
+        snapshot = pages.copy()
+        data = export_saved('a', 'topic', rows, load, format=format)
+        path = tmp_path / ('дослідження.' + format)
+        path.write_bytes(data.encode('utf-8'))
+        reopened = path.read_bytes().decode('utf-8')
+        assert reopened == data and pages == snapshot
+        quotes = [anchor.quote for row in rows for anchor in row.anchors]
+        if format == 'csv':
+            records = list(csv.DictReader(io.StringIO(reopened)))
+            assert len(records) == 4
+            assert [json.loads(r['quotation_json']) for r in records] == quotes
+            assert [json.loads(r['research_note_json']) for r in records] == ['PRIVATE-NOTE'] * 4
+            assert [json.loads(r['revision_id_json']) for r in records] == ['revision-1'] * 2 + ['revision-2'] * 2
+            assert [json.loads(r['printed_page_json']) for r in records] == ['iv', None, 'iv', None]
+            assert [r['physical_page'] for r in records] == ['1', '2', '1', '2']
+            assert 'edition unknown' in json.loads(records[0]['citation_json'])
+            assert 'edition 2' in json.loads(records[2]['citation_json'])
+            assert all(r['quotation_json'].startswith('"') for r in records)
+        elif format == 'text':
+            recovered = [json.loads(line.split(': ', 1)[1]) for line in reopened.splitlines()
+                         if line.startswith('Exact quotation: ')]
+            assert recovered == quotes
+            assert reopened.count('Research note: "PRIVATE-NOTE"') == 4
+            assert 'edition unknown' in reopened and 'edition 2' in reopened
+            assert 'printed page unknown' in reopened and 'printed page 99' not in reopened
+        elif format == 'markdown':
+            recovered = [json.loads(value) for _, value in re.findall(
+                r'### Exact quotation\n\n(`{3,})text\n([^\n]*)\n\1(?:\n|$)', reopened)]
+            assert recovered == quotes
+            assert reopened.count('"PRIVATE-NOTE"') == 4
+            assert 'edition unknown' in reopened and 'edition 2' in reopened
+            assert 'printed page unknown' in reopened and 'printed page 99' not in reopened
+        elif format == 'ris':
+            # The actual strict importer rejects untagged numbered preambles that
+            # the locator-only reader below would otherwise silently ignore.
+>           hints = preview_ris(path.read_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/research/test_res11_export_roundtrip.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'1.\nTY  - GEN\nID  - evidence-1\nTI  - Research source\nAU  - \xd0\x90\xd0\xb2\xd1\x82\xd0\xbe\xd1\x80\nVL  - \nN1  ...d1\x80\nET  - 2\nVL  - \nN1  - Source locator: PDF page 1; printed page iv; PDF page 2; printed page unknown\nER  - \n'
+
+    def preview_ris(data: bytes) -> tuple[RisHint, ...]:
+        """Strict UTF-8(-BOM) RIS subset. All or nothing, no filesystem/network reads.
+    
+        Framing checks prevent rispy's permissive silent loss of incomplete records.
+        Multiline data is intentionally rejected rather than ambiguously reassigned.
+        Only selected bibliographic fields are returned; attachment paths, URLs,
+        abstracts, notes and page ranges are not exposed or resolved.
+        """
+        if not isinstance(data, bytes) or not data or len(data) > MAX_BYTES:
+            raise ValueError('invalid RIS byte size or type')
+        raw = data.decode('utf-8-sig', errors='strict')
+        if any((ord(ch) < 32 and ch not in '\r\n\t') or
+               127 <= ord(ch) <= 159 or ch in '\u2028\u2029' for ch in raw):
+            raise ValueError('RIS control character')
+        lines = raw.replace('\r\n', '\n').replace('\r', '\n').split('\n')
+        if len(lines) > MAX_LINES:
+            raise ValueError('too many RIS lines')
+        count = 0
+        active = False
+        for line in lines:
+            if len(line) > MAX_LINE:
+                raise ValueError('RIS line too long')
+            if not line.strip():
+                if active:
+                    raise ValueError('blank line inside RIS record')
+                continue
+            m = _TAG.fullmatch(line)
+            if not m:
+>               raise ValueError('malformed or multiline RIS tag')
+E               ValueError: malformed or multiline RIS tag
+
+src/carr_library/catalog/ris_preview.py:67: ValueError
+------------- generated xml file: /tmp/carr-ci-y887wv5t/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[ris]
+0.00s call     tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[markdown]
+0.00s call     tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[text]
+0.00s call     tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[csv]
+0.00s call     tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)--unknown]
+=========================== short test summary info ============================
+FAILED tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[ris] - ValueError: malformed or multiline RIS tag
+========================= 1 failed, 63 passed in 0.22s =========================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/research/test_res11_export_roundtrip.py: junit_passed=63, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=0.63
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/a5da9dc12535/converter-test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/a5da9dc12535/catalog-composition-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/e2e/test_res11_topic_export_cancellation.py::test_real_topic_ris_export_reopens_in_both_bibliography_previews[1] FAILED [  6%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_real_topic_ris_export_reopens_in_both_bibliography_previews[2] FAILED [ 12%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_uncancelled_export_returns_complete_rendered_content[False-text] PASSED [ 18%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_uncancelled_export_returns_complete_rendered_content[False-docx] PASSED [ 25%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_uncancelled_export_returns_complete_rendered_content[False-html] PASSED [ 31%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_uncancelled_export_returns_complete_rendered_content[True-text] PASSED [ 37%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_uncancelled_export_returns_complete_rendered_content[True-docx] PASSED [ 43%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_uncancelled_export_returns_complete_rendered_content[True-html] PASSED [ 50%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_stop_during_real_render_never_returns_completed_payload[False-text] PASSED [ 56%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_stop_during_real_render_never_returns_completed_payload[False-docx] PASSED [ 62%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_stop_during_real_render_never_returns_completed_payload[False-html] PASSED [ 68%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_stop_during_real_render_never_returns_completed_payload[True-text] PASSED [ 75%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_stop_during_real_render_never_returns_completed_payload[True-docx] PASSED [ 81%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_stop_during_real_render_never_returns_completed_payload[True-html] PASSED [ 87%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_stop_after_source_review_does_not_start_document_render[False] PASSED [ 93%]
+tests/e2e/test_res11_topic_export_cancellation.py::test_stop_after_source_review_does_not_start_document_render[True] PASSED [100%]
+
+=================================== FAILURES ===================================
+_____ test_real_topic_ris_export_reopens_in_both_bibliography_previews[1] ______
+
+research = (<carr_library.application.LibraryApp object at 0x7fe135afe210>, '68a68740ae114e64980f812db1bf3d8c', {False: '71bc2e76...ced1781d3b77547434b5ecef7d2466761', 'completed': 1, 'edition': '79d0634e442941eb8989f877127c8ee7', 'error': None, ...})
+tmp_path = PosixPath('/tmp/carr-ci-9mzfh_ai/pytest/test_real_topic_ris_export_reo0')
+reference_count = 1
+
+    @pytest.mark.parametrize('reference_count', [1, 2])
+    def test_real_topic_ris_export_reopens_in_both_bibliography_previews(
+            research, tmp_path, reference_count):
+        app, workspace, topics, source = research
+        sources = [source]
+        expected = {'Synthetic retained source': (('Test author',), (), ())}
+        if reference_count == 2:
+            sources.append(app.add_text(workspace, 'Інше {джерело} & Ž',
+                'Distinct second quotation remains private.',
+                authors=('Другий автор Ω',), edition='2', volume='III'))
+            hit, = app.search(workspace, 'Distinct second quotation')
+            app.save_hit(workspace, topics[True], hit.ref, hit.revision,
+                         'Private second research note.')
+            expected['Інше {джерело} & Ž'] = (('Другий автор Ω',), ('2',), ('III',))
+        evidence = app.evidence(workspace, topics[True])
+        database = app.database.read_bytes()
+        originals = [app.assets.resolve(item['asset']).read_bytes() for item in sources]
+    
+        payload = app.export_topic(workspace, topics[True], format='ris',
+                                   cancelled=Event().is_set)
+        path = tmp_path / 'дослідження.ris'
+        path.write_bytes(payload.encode('utf-8'))
+        reopened = path.read_bytes()
+    
+        assert reopened.decode('utf-8') == payload
+>       for hints in (preview_ris(reopened), preview_references(reopened, format='ris')):
+                      ^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/test_res11_topic_export_cancellation.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'1.\nTY  - GEN\nID  - bee0bdb64a8f4fb4b3f71e4fc3af8b90\nTI  - Synthetic retained source\nAU  - Test author\nVL  - \nN1  - Source locator: Segment 1 (unpaginated); edition unknown\nER  - \n'
+
+    def preview_ris(data: bytes) -> tuple[RisHint, ...]:
+        """Strict UTF-8(-BOM) RIS subset. All or nothing, no filesystem/network reads.
+    
+        Framing checks prevent rispy's permissive silent loss of incomplete records.
+        Multiline data is intentionally rejected rather than ambiguously reassigned.
+        Only selected bibliographic fields are returned; attachment paths, URLs,
+        abstracts, notes and page ranges are not exposed or resolved.
+        """
+        if not isinstance(data, bytes) or not data or len(data) > MAX_BYTES:
+            raise ValueError('invalid RIS byte size or type')
+        raw = data.decode('utf-8-sig', errors='strict')
+        if any((ord(ch) < 32 and ch not in '\r\n\t') or
+               127 <= ord(ch) <= 159 or ch in '\u2028\u2029' for ch in raw):
+            raise ValueError('RIS control character')
+        lines = raw.replace('\r\n', '\n').replace('\r', '\n').split('\n')
+        if len(lines) > MAX_LINES:
+            raise ValueError('too many RIS lines')
+        count = 0
+        active = False
+        for line in lines:
+            if len(line) > MAX_LINE:
+                raise ValueError('RIS line too long')
+            if not line.strip():
+                if active:
+                    raise ValueError('blank line inside RIS record')
+                continue
+            m = _TAG.fullmatch(line)
+            if not m:
+>               raise ValueError('malformed or multiline RIS tag')
+E               ValueError: malformed or multiline RIS tag
+
+src/carr_library/catalog/ris_preview.py:67: ValueError
+_____ test_real_topic_ris_export_reopens_in_both_bibliography_previews[2] ______
+
+research = (<carr_library.application.LibraryApp object at 0x7fe135161af0>, '81c657003853485b973ee54cd9aa72b4', {False: '0fa1b4f5...ced1781d3b77547434b5ecef7d2466761', 'completed': 1, 'edition': '9897521bf5f94ce4a5b8297c1c4df3e9', 'error': None, ...})
+tmp_path = PosixPath('/tmp/carr-ci-9mzfh_ai/pytest/test_real_topic_ris_export_reo1')
+reference_count = 2
+
+    @pytest.mark.parametrize('reference_count', [1, 2])
+    def test_real_topic_ris_export_reopens_in_both_bibliography_previews(
+            research, tmp_path, reference_count):
+        app, workspace, topics, source = research
+        sources = [source]
+        expected = {'Synthetic retained source': (('Test author',), (), ())}
+        if reference_count == 2:
+            sources.append(app.add_text(workspace, 'Інше {джерело} & Ž',
+                'Distinct second quotation remains private.',
+                authors=('Другий автор Ω',), edition='2', volume='III'))
+            hit, = app.search(workspace, 'Distinct second quotation')
+            app.save_hit(workspace, topics[True], hit.ref, hit.revision,
+                         'Private second research note.')
+            expected['Інше {джерело} & Ž'] = (('Другий автор Ω',), ('2',), ('III',))
+        evidence = app.evidence(workspace, topics[True])
+        database = app.database.read_bytes()
+        originals = [app.assets.resolve(item['asset']).read_bytes() for item in sources]
+    
+        payload = app.export_topic(workspace, topics[True], format='ris',
+                                   cancelled=Event().is_set)
+        path = tmp_path / 'дослідження.ris'
+        path.write_bytes(payload.encode('utf-8'))
+        reopened = path.read_bytes()
+    
+        assert reopened.decode('utf-8') == payload
+>       for hints in (preview_ris(reopened), preview_references(reopened, format='ris')):
+                      ^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/test_res11_topic_export_cancellation.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b'1.\nTY  - GEN\nID  - 1146e65cc5934585819b513adfaba27c\nTI  - Synthetic retained source\nAU  - Test author\nVL  - \nN...\xd0\xb2\xd1\x82\xd0\xbe\xd1\x80 \xce\xa9\nET  - 2\nVL  - III\nN1  - Source locator: Segment 1 (unpaginated)\nER  - \n'
+
+    def preview_ris(data: bytes) -> tuple[RisHint, ...]:
+        """Strict UTF-8(-BOM) RIS subset. All or nothing, no filesystem/network reads.
+    
+        Framing checks prevent rispy's permissive silent loss of incomplete records.
+        Multiline data is intentionally rejected rather than ambiguously reassigned.
+        Only selected bibliographic fields are returned; attachment paths, URLs,
+        abstracts, notes and page ranges are not exposed or resolved.
+        """
+        if not isinstance(data, bytes) or not data or len(data) > MAX_BYTES:
+            raise ValueError('invalid RIS byte size or type')
+        raw = data.decode('utf-8-sig', errors='strict')
+        if any((ord(ch) < 32 and ch not in '\r\n\t') or
+               127 <= ord(ch) <= 159 or ch in '\u2028\u2029' for ch in raw):
+            raise ValueError('RIS control character')
+        lines = raw.replace('\r\n', '\n').replace('\r', '\n').split('\n')
+        if len(lines) > MAX_LINES:
+            raise ValueError('too many RIS lines')
+        count = 0
+        active = False
+        for line in lines:
+            if len(line) > MAX_LINE:
+                raise ValueError('RIS line too long')
+            if not line.strip():
+                if active:
+                    raise ValueError('blank line inside RIS record')
+                continue
+            m = _TAG.fullmatch(line)
+            if not m:
+>               raise ValueError('malformed or multiline RIS tag')
+E               ValueError: malformed or multiline RIS tag
+
+src/carr_library/catalog/ris_preview.py:67: ValueError
+------------- generated xml file: /tmp/carr-ci-9mzfh_ai/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.11s setup    tests/e2e/test_res11_topic_export_cancellation.py::test_real_topic_ris_export_reopens_in_both_bibliography_previews[1]
+0.09s call     tests/e2e/test_res11_topic_export_cancellation.py::test_uncancelled_export_returns_complete_rendered_content[False-docx]
+0.08s call     tests/e2e/test_res11_topic_export_cancellation.py::test_uncancelled_export_returns_complete_rendered_content[True-docx]
+0.06s call     tests/e2e/test_res11_topic_export_cancellation.py::test_stop_during_real_render_never_returns_completed_payload[False-docx]
+0.06s call     tests/e2e/test_res11_topic_export_cancellation.py::test_stop_during_real_render_never_returns_completed_payload[True-docx]
+=========================== short test summary info ============================
+FAILED tests/e2e/test_res11_topic_export_cancellation.py::test_real_topic_ris_export_reopens_in_both_bibliography_previews[1] - ValueError: malformed or multiline RIS tag
+FAILED tests/e2e/test_res11_topic_export_cancellation.py::test_real_topic_ris_export_reopens_in_both_bibliography_previews[2] - ValueError: malformed or multiline RIS tag
+========================= 2 failed, 14 passed in 1.22s =========================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/e2e/test_res11_topic_export_cancellation.py: junit_passed=14, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=1.67
+Required suites complete: 2; passed=0; failed=2
