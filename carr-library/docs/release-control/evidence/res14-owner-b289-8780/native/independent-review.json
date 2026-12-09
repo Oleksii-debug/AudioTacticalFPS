@@ -1,0 +1,282 @@
+{
+  "schema": 1,
+  "kind": "independent-native-prerequisite-review",
+  "decision": "ACCEPT_SCOPED",
+  "scope_status": "DONE",
+  "scope": "Exact selected Windows owner-local installed prerequisite; ordinary owner bootstrap, D17-A decision and whole-product acceptance remain separate.",
+  "candidate_role": "SELECTED_APPLICATION",
+  "selected_source_commit": "b289a79e749b472df3c4a19cfff90f084547c8ba",
+  "source": {
+    "payload_files": 595,
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "required_runtime_files": 523,
+    "source_commit": "b289a79e749b472df3c4a19cfff90f084547c8ba",
+    "source_tree": "970d4bb3239530b9e3d656d5d1147a083bd70df4",
+    "wheel_sha256": "58b0dd90c6f406e252d3545b6e252812270634dbc9d67210d0cf24d92205ec46"
+  },
+  "workflow": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "path": ".github/workflows/res14-owner-local-package.yml",
+    "event": "push",
+    "run_id": 48430918163,
+    "run_attempt": 1,
+    "job_id": 148756991472,
+    "conclusion": "success",
+    "updated_at": "2026-12-09T23:49:16Z",
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48430918163"
+  },
+  "original_artifact": {
+    "id": 16348032494,
+    "name": "res14-owner-local-package-evidence-b289a79e749b472df3c4a19cfff90f084547c8ba",
+    "size_in_bytes": 3891014,
+    "sha256": "cad727c50920546b6e6b39c8eb2d2471d54e7d0a636c843799df0d1cf5e49b2c",
+    "entry_count": 51,
+    "json_count": 28,
+    "api_size_and_digest_verified": true,
+    "all_entry_crc": "PASS",
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16348032494",
+    "expires_at": "2026-12-16T23:49:09Z"
+  },
+  "independent_checks": {
+    "receipt_source_commit_and_tree": "PASS",
+    "first_party_wheel_digest": "PASS",
+    "raw_binder_digest_links": "PASS",
+    "manifest_union": {
+      "status": "PASS",
+      "core_files": 4372,
+      "native_additions": 9,
+      "installed_files": 4381,
+      "core_manifest_sha256": "1fde74f821c25f11f30aafcb5677ba13d25a83fbd61efbf44b27ed32da1e33fd",
+      "local_manifest_sha256": "89f5324fb01674ca1cf17a58139188ed324a9899e1c56ae2579f595bcd594f04",
+      "native_manifest_sha256": "94155f10497eafa75172839297fc7c76f140ea0aebebdcf10a5bf5218dcb1948"
+    },
+    "shipped_local_setup": {
+      "status": "PASS",
+      "steps": 6,
+      "all_exit_codes": 0,
+      "process_cleanup": "CONFIRMED"
+    },
+    "mandatory_outcomes": {
+      "offline_install": "PASS",
+      "production_native_checks": "PASS",
+      "shipped_launchers": "PASS",
+      "installed_desktop": "PASS",
+      "installed_contracts": "PASS",
+      "native_ocr_controls": "PASS",
+      "installed_payload_integrity": "PASS"
+    },
+    "dependency_count": 55,
+    "installed_ocr_and_recovery": {
+      "suites": 10,
+      "passed": 359,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    "actual_automatic_ocr": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "native_ocr_controls": {
+      "status": "PASS",
+      "checks": 26
+    },
+    "installed_desktop": {
+      "status": "PASS",
+      "checks": 23,
+      "module_identities": 296
+    },
+    "loaded_module_hashes_match_actual_wheel": "PASS",
+    "installed_audio_export_contracts": {
+      "suites": 16,
+      "passed": 1187,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    "piper_studio": {
+      "status": "PASS",
+      "exact_python_files": 523,
+      "actual_phases": 7,
+      "actual_synthesis_calls": 5,
+      "completed_render_reuse_calls": 0,
+      "selective_rerender_calls": 1,
+      "restored_files": 102,
+      "restore_synthesis_calls": 0,
+      "original_audio_detached": true,
+      "restored_output_confined": true
+    },
+    "nvda": {
+      "status": "PASS_QUEUED_SPEECH_AND_KEYBOARD_ONLY",
+      "version": "2026.3.2",
+      "authenticode": "Valid",
+      "synthesizer": "oneCore",
+      "languages": {
+        "en": {
+          "fresh_queued_speech_checks": 5,
+          "injected_keyboard_receipts": 12,
+          "installed_module_identities": 299,
+          "owned_process_and_ordinary_shutdown": "PASS"
+        },
+        "uk": {
+          "fresh_queued_speech_checks": 5,
+          "injected_keyboard_receipts": 12,
+          "installed_module_identities": 299,
+          "owned_process_and_ordinary_shutdown": "PASS"
+        }
+      },
+      "combined_rows_equal_original_language_receipts": true,
+      "speech_event_target_and_focus_match_owned_application": true
+    }
+  },
+  "receipt_interpretation": {
+    "qualification_nvda": "NOT_RUN",
+    "qualification_nvda_explanation": "The binder prerequisite predates the separately retained actual NVDA stage; preserve original earlier bytes.",
+    "piper_harness_kernel_offline": false,
+    "offline_enforcement": "The outer Windows workflow verifies enabled firewall profiles and active outbound rules for base/venv Python, Piper, FFmpeg/ffprobe and NVDA as applicable. Original program lists retained. Generic Linux kernel_offline=false is not rewritten.",
+    "nvda_observed_log_errors": {
+      "en": {
+        "waveplayer_device_open_failure": true,
+        "uia_callback_comerror": false,
+        "raw_log_sha256": "f5ba73ef15b2b67136c907cdc4e3dee7be7a7cc208c4dfcc2b0d9c4d89267d81"
+      },
+      "uk": {
+        "waveplayer_device_open_failure": true,
+        "uia_callback_comerror": true,
+        "raw_log_sha256": "f78c17eb78a37d9fe87c6574e4620ac78c55760e00ea0198a017e819a10146e9"
+      }
+    },
+    "nvda_error_interpretation": "Both original logs show OneCore WavePlayer device-open WinError -2147023728. Ukrainian additionally records UIA callback COMError -2147220991 before ordinary NVDA exit; cause is not independently determined. Actual queued speech, focus, keyboard and ordinary-exit receipts passed; audible/rendered speech is NOT_ESTABLISHED.",
+    "counting": "Current installed suite populations are separately named; do not add historical/source repetitions to them."
+  },
+  "limits": {
+    "final_owner_bootstrap": "SEPARATE_PENDING_ACCEPTANCE",
+    "D17_A": "SEPARATE_GATE_DECISION",
+    "whole_product_and_all_plans": "NOT_CLAIMED",
+    "signed_public_release": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "audible_nvda_rendering": "NOT_ESTABLISHED",
+    "human_listening_quality": "NOT_RUN",
+    "physical_playback_microphone_braille": "NOT_RUN",
+    "native_file_picker": "NOT_RUN",
+    "semantic_model_qualification": "SEPARATE_OWNER_GATE"
+  },
+  "preserved_history": [
+    {
+      "source_commit": "f3c9834ee6270388d724596b71b2916124c7406a",
+      "run_id": 48419179891,
+      "conclusion": "FAIL"
+    },
+    {
+      "source_commit": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+      "run_id": 48426399520,
+      "conclusion": "PASS_INTERMEDIATE_NATIVE"
+    },
+    {
+      "control_commit": "e1d79e1400513b558ac5b64cdf8c34014c514ef8",
+      "run_id": 48426810653,
+      "conclusion": "FAIL_OWNER_HELPER_PIP"
+    }
+  ],
+  "persistence": {
+    "receipt_count": 12,
+    "receipt_bytes": 177672,
+    "original_bytes_preserved": true,
+    "excluded": [
+      "duplicate nested NVDA rows",
+      "large manifests",
+      "logs",
+      "wheels",
+      "runtime binaries",
+      "original ZIP"
+    ]
+  },
+  "receipts": [
+    {
+      "path": "application-source.json",
+      "artifact_entry": "application-source.json",
+      "bytes": 353,
+      "sha256": "15d0fba6bf6768f4d6e5c725e6adc1c42a34d0e0321021ea7bfa3693a86b5590",
+      "git_blob_sha": "ecb6ae595b6f8d26c5b14c5e580f25d817380ecd"
+    },
+    {
+      "path": "qualification.json",
+      "artifact_entry": "qualification.json",
+      "bytes": 685,
+      "sha256": "83b8a00b18882aa8a14189fd91dd29544ab818e11a5cc91a07573645aeae85ee",
+      "git_blob_sha": "4b5b40ddb62e7709762dbf028a830f68c607a192"
+    },
+    {
+      "path": "core-installation-binding.json",
+      "artifact_entry": "core-installation-binding.json",
+      "bytes": 890,
+      "sha256": "92a1cc661b19a11b1fb2c76101c87139b4be514f6757f962f98bbd85f4e71210",
+      "git_blob_sha": "ee2486904ce01c23ba463364fbfffee9fc6416d5"
+    },
+    {
+      "path": "offline-install.json",
+      "artifact_entry": "offline-install.json",
+      "bytes": 2773,
+      "sha256": "a85adec4bdee5ba7cf4c04df75f416333c1921aa8e90af0fa6a10fd637b3747a",
+      "git_blob_sha": "6f47ad87d95f24c36f3076ed911a165421961d2d"
+    },
+    {
+      "path": "native-ocr-controls.json",
+      "artifact_entry": "native-ocr-controls.json",
+      "bytes": 2401,
+      "sha256": "50a5e1a12a5eb823b9edc8e7a843de0c977a966d1b1465c886c28d3652f32ecd",
+      "git_blob_sha": "1e9aa7173ad85298d23ed385520fa9542227e54b"
+    },
+    {
+      "path": "installed-piper-identity.json",
+      "artifact_entry": "installed-piper-identity.json",
+      "bytes": 1234,
+      "sha256": "1c2c663ad1ab04445516101197b3a74897b8419f03781c708c8f280bc89e4da0",
+      "git_blob_sha": "0d60f430df6fccdf34d57db2443c50a111ff08ee"
+    },
+    {
+      "path": "installed-piper-result.json",
+      "artifact_entry": "installed-piper-result.json",
+      "bytes": 52090,
+      "sha256": "c556995bc1393eba3cb3067ef89cd13fddd11af63cccbe1d29208547503e8f00",
+      "git_blob_sha": "e14f20f386081264c01505cb2558fb445d78b270"
+    },
+    {
+      "path": "installed-piper-blocked-programs.json",
+      "artifact_entry": "installed-piper-blocked-programs.json",
+      "bytes": 646,
+      "sha256": "0d2f16399ced4195d4498a90ba02db0aeed31e695a6ac7b3f7de43e6da831e95",
+      "git_blob_sha": "494b9bca9b2b8cf4d5bb5ae43d12fac10a34a59e"
+    },
+    {
+      "path": "installed-desktop.json",
+      "artifact_entry": "installed-desktop.json",
+      "bytes": 36563,
+      "sha256": "c02d18894ad45318803388d138d35ba8c9216058d851b59cb1fb678b4fe1a711",
+      "git_blob_sha": "6bb993279e7bda5ff002a87e86159a000a5e05bc"
+    },
+    {
+      "path": "installed-nvda-release.json",
+      "artifact_entry": "installed-nvda-release.json",
+      "bytes": 503,
+      "sha256": "0225a38171435e9ca8f6006299cd2dee394a472dd0b2ed1d5fe8b53411192dbe",
+      "git_blob_sha": "6313fb067d61929fcec065658125327a428c2171"
+    },
+    {
+      "path": "installed-nvda-blocked-programs.json",
+      "artifact_entry": "installed-nvda-blocked-programs.json",
+      "bytes": 649,
+      "sha256": "a85510704d113a276482b625c7614b6539f68e3a744dac9035455a706257310c",
+      "git_blob_sha": "ffc40c2ee3a5aa6bf93a07accf36ca01accbcd8e"
+    },
+    {
+      "path": "installed-nvda/result.json",
+      "artifact_entry": "installed-nvda/result.json",
+      "bytes": 78885,
+      "sha256": "bcec02e0e5b0a6180320849dfe86fd6448235acf3b9716a582ccf1b03d73cf40",
+      "git_blob_sha": "a73d043b92500a943a7be5ead61fba82f8256b7e"
+    }
+  ]
+}
