@@ -31,7 +31,8 @@ def harness():
         body=[ExtractCallback().visit(callback)], type_ignores=[]))
     env = dict(alive=True, busy=False, busy_kind=None, revision=2,
                plan=object(), job_id='previous', studio_results=(object(),),
-               model_goal='previous goal', inputs=('scope', 'goal'), library=True,
+               model_goal='previous goal', model_selection=None, audio_selection=None,
+               proposal_modal_active=False, inputs=('scope', 'goal'), library=True,
                messages=[], changes=[], invalidations=[], approvals=[], submissions=[],
                clears=[], opened=[], destroyed=[], hooks={}, source='synthetic script',
                wire_calls=[], model_calls=[])
@@ -200,7 +201,7 @@ def test_exact_selected_source_reaches_both_request_and_worker(script):
     env['source'] = script
     env['propose'](select_script=True)
     assert env['opened'] == env['destroyed'] == ['source', 'picker', 'confirmation']
-    assert env['wire_calls'] == [('goal', {'selected_script': script})]
+    assert env['wire_calls'] == [('goal', {'audio_selection': None, 'selected_script': script})]
     assert len(env['approvals']) == len(env['submissions']) == 1
     assert env['approvals'][0][0][2] == (('request', script),)
     assert not env['model_calls']
@@ -235,6 +236,18 @@ def test_original_free_text_path_does_not_bind_a_script():
     env = harness()
     env['propose']()
     assert env['opened'] == ['picker', 'confirmation']
-    assert env['wire_calls'] == [('goal', {})]
+    assert env['wire_calls'] == [('goal', {'audio_selection': None})]
     assert env['submissions'][0]() == 'proposal'
     assert 'selected_script' not in env['model_calls'][0][1]
+
+
+def test_reentrant_modal_does_not_open_another_picker():
+    env = harness()
+    def reenter(e):
+        e['propose']()
+        return 1
+    env['hooks']['picker'] = reenter
+    env['propose']()
+    assert env['opened'] == env['destroyed'] == ['picker', 'confirmation']
+    assert len(env['approvals']) == len(env['submissions']) == 1
+    assert env['proposal_modal_active'] is False

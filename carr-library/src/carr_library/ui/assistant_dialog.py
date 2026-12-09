@@ -655,8 +655,11 @@ def show_assistant(frame, *, production=None, on_ready=None):
             selected_inputs = input_identity()
             captured_selection = audio_selection
             captured_revision = revision
+            captured_plan, captured_job, captured_results = plan, job_id, studio_results
             def require_current():
                 if (not alive or busy or not library_current() or captured_revision != revision
+                        or plan is not captured_plan or job_id != captured_job
+                        or studio_results is not captured_results
                         or selected_inputs != input_identity()):
                     raise ValueError(_('The goal or selected scope changed before the proposal was sent.'))
             source_arguments = {}
@@ -739,7 +742,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         def finish(done):
             def apply():
                 nonlocal model_goal, model_selection
-                if not alive:
+                if not alive or busy_kind != 'model':
                     return
                 change_busy(None)
                 if (stopped() or selected_revision != revision
