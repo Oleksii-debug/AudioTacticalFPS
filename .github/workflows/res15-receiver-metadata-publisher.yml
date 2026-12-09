@@ -48,7 +48,7 @@ jobs:
           if [[ "$RUNNER_OS" == Windows ]]; then
             python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
             python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
-            python -m pip install --only-binary=:all: reportlab==4.4.9
+            python -m pip install --only-binary=:all: reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0
           else
             python - <<'PY'
           import subprocess
@@ -58,7 +58,7 @@ jobs:
           project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
           subprocess.check_call([sys.executable, '-m', 'pip', 'install',
               *project['dependencies'], *project['optional-dependencies']['sync'],
-              'pytest==9.0.2', 'reportlab==4.4.9'])
+              'pytest==9.0.2', 'reportlab==4.4.9', 'openpyxl==3.1.5', 'et-xmlfile==2.0.0'])
           PY
           fi
           python - <<'PY'
@@ -97,6 +97,7 @@ jobs:
           test "$(git rev-parse HEAD:carr-library/tests/catalog/test_metadata_preview.py)" = "df4715fb0246577d36071f3eaa1459a5a88cb382"
           test "$(git rev-parse HEAD:carr-library/tests/ingest/test_res12_retained_publisher_readers.py)" = "06b54ba000e4f960a15adf56652ef754885589c4"
           test "$(git rev-parse HEAD:carr-library/tests/test_res10_metadata_cancel.py)" = "bdf61cd17ec770a57e546dcc593ee278acdddd25"
+          test "$(git rev-parse HEAD:carr-library/tests/archive_read_faults.py)" = "f3fc4ddeba9a95cc9e873823753621f478eb1503"
           python -B scripts/ci_check.py --jobs 2 tests/catalog/test_epub_metadata.py tests/catalog/test_metadata_preview.py tests/catalog/test_office_intake.py tests/catalog/test_application_metadata_integrity.py tests/catalog/test_metadata_backup_roundtrip.py tests/test_res10_metadata_cancel.py tests/ingest/test_res12_retained_publisher_readers.py tests/ingest/test_res12_terminal_receipt.py tests/ingest/test_res12_retained_verifier_readers.py tests/ingest/test_streamed_ingest.py tests/ingest/test_pipeline.py tests/ingest/test_res12_catalog_publisher_receipt.py 2>&1 | tee metadata-publisher-results/source-tests.txt
           test "$(git rev-parse HEAD)" = "$RECEIVER_TESTED_SHA"
           git diff --exit-code -- src tests scripts
