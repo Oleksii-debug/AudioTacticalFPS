@@ -245,6 +245,12 @@ class ContextGatewayTest(unittest.TestCase):
             self.assertNotEqual(ordinary, msg)
 
     def test_actual_gateway(self):
+        self._exercise_actual_gateway(terminology=False)
+
+    def test_actual_terminology_gateway(self):
+        self._exercise_actual_gateway(terminology=True)
+
+    def _exercise_actual_gateway(self, *, terminology):
         calls = []
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, *args): pass
@@ -268,14 +274,21 @@ class ContextGatewayTest(unittest.TestCase):
         try:
             with patch('socket.getaddrinfo', side_effect=exact_loopback), tempfile.TemporaryDirectory() as tmp:
                 p=profile(server.server_port)
-                req=translation_request(p,'Source 17','en','uk',background='Context 42')
+                if terminology:
+                    req = translation_request(p, 'The broken spring was inspected.', 'en', 'uk',
+                                              terms=(('broken spring', 'зламана пружина'),))
+                    changed = replace(req, terms=(('broken spring', 'пошкоджена пружина'),))
+                else:
+                    req = translation_request(p, 'Source 17', 'en', 'uk', background='Context 42')
+                    changed = replace(req, background='Changed')
                 permit=JobApproval('a'*32,p.fingerprint,(req.fingerprint(p),),allow_loopback=True)
                 gateway=ProviderGateway(BudgetLedger(Path(tmp)/'ledger.sqlite'))
                 def execute(r=req, a=permit, selected=p, **kw):
                     return gateway.perform(selected,r,approval=a,operation_id='b'*32,
                                            estimated_micros=0,**kw)
                 for r,a,selected in [
-                    (replace(req,background='Changed'),permit,p),
+                    (changed,permit,p),
+                    (translation_request(p, req.text, req.source, req.target), permit, p),
                     (req,replace(permit,allow_loopback=False),p),
                     (req,replace(permit,budget_micros=1),p),
                     (req,replace(permit,mode='APPROVED_REMOTE'),p),
@@ -287,11 +300,13 @@ class ContextGatewayTest(unittest.TestCase):
                 self.assertEqual(calls,[])
                 self.assertEqual(execute(), b'{"translatedText":"synthetic"}')
                 self.assertEqual(len(calls),1)
-                self.assertEqual(calls[0][:2], _local_translation_wire(p,req))
+                route, wire = _local_translation_wire(p, req)
+                self.assertEqual(calls[0][:2], (route, json.loads(json.dumps(wire))))
                 self.assertFalse({'authorization','x-goog-api-key','xi-api-key'} & {k.lower() for k in calls[0][2]})
                 receipts = gateway.ledger.report(permit.job_id)
                 self.assertEqual(len(receipts),1)
                 self.assertEqual(receipts[0]['estimate_micros'],0)
+                self.assertEqual(receipts[0]['state'], 'complete')
                 self.assertEqual(receipts[0]['request_hash'],req.fingerprint(p))
                 from carr_library.providers import decoded_translation_sha256
                 self.assertEqual(gateway.ledger.translation_receipts(permit.job_id),
@@ -300,7 +315,7 @@ class ContextGatewayTest(unittest.TestCase):
                     execute()
                 self.assertEqual(len(calls),1)
                 with self.assertRaises(ValueError):
-                    DirectTransport().post(replace(p,model='other'),'/translate-context',b'{}',{})
+                    DirectTransport().post(replace(p,model='other'),route,b'{}',{})
                 self.assertEqual(len(calls),1)
         finally:
             server.shutdown()
