@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   source:
-    if: github.head_ref == 'resonance/res01-receiver-openvoice-bc7d1b3' || github.head_ref == 'resonance/res01-receiver-openvoice-entry-fence-bff3bd0'
+    if: github.head_ref == 'resonance/res01-receiver-openvoice-bc7d1b3' || github.head_ref == 'resonance/res01-receiver-openvoice-entry-fence-bff3bd0' || github.head_ref == 'resonance/res01-receiver-private-output-authority-20261209'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     strategy:
@@ -54,7 +54,7 @@ jobs:
       - name: Exercise existing and received OpenVoice authority and cancellation contracts
         run: |
           set -euo pipefail
-          python -m pytest -q -rs tests/audio/test_openvoice_direct_semantics.py tests/audio/test_res01_direct_stage_authority.py tests/audio/test_openvoice_npz_dispatch.py tests/audio/test_openvoice_reference_signal.py tests/audio/test_openvoice_pcm_output.py tests/audio/test_kx47_voice_profile.py tests/audio/test_res01_voice_final_admission.py tests/audio/test_res01_openvoice_runtime_admission.py tests/audio/test_openvoice_cancel.py tests/audio/test_kx47_input_cancellation.py tests/audio/test_res01_named_publication.py tests/audio/test_res01_named_manifest_authority.py tests/audio/test_openvoice_admission_boundaries.py tests/audio/test_res01_copy_enrollment.py tests/audio/test_res01_named_openvoice_output_authority.py --junitxml=res01-source-results/source.xml 2>&1 | tee res01-source-results/source.txt
+          python -m pytest -q -rs tests/audio/test_openvoice_direct_semantics.py tests/audio/test_res01_direct_stage_authority.py tests/audio/test_openvoice_npz_dispatch.py tests/audio/test_openvoice_reference_signal.py tests/audio/test_openvoice_pcm_output.py tests/audio/test_kx47_voice_profile.py tests/audio/test_res01_voice_final_admission.py tests/audio/test_res01_openvoice_runtime_admission.py tests/audio/test_openvoice_cancel.py tests/audio/test_kx47_input_cancellation.py tests/audio/test_res01_named_publication.py tests/audio/test_res01_named_manifest_authority.py tests/audio/test_openvoice_admission_boundaries.py tests/audio/test_res01_copy_enrollment.py tests/audio/test_res01_named_openvoice_output_authority.py tests/audio/test_res01_portable_receipt.py --junitxml=res01-source-results/source.xml 2>&1 | tee res01-source-results/source.txt
       - name: Preserve source-only evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
