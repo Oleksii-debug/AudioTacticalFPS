@@ -162,3 +162,23 @@ def test_question_corroboration_does_not_exclude_cross_language_results():
                            semantic_ranker=lambda _, candidates: [key for key, _ in candidates])
     assert {h['edition_id'] for h in hits} == {'e1', 'e2'}
     assert next(h for h in hits if h['edition_id'] == 'e1')['raw_quote'] == p.raw_page
+
+
+@pytest.mark.parametrize('query', ['railway', 'What railway did not open?', 'What color?'])
+def test_noneligible_query_does_not_reindex_admitted_pages(monkeypatch, query):
+    from carr_library.search import thematic
+    from carr_library.search.semantic_windows import search_windowed
+    calls = []
+    original = thematic.search
+
+    def observed(*args, **kwargs):
+        calls.append(kwargs.get('question_fallback', False))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(thematic, 'search', observed)
+    p = _passage('Залізниця сполучала міста.')
+    hits = search_windowed('A', [p], query, tokenizer=TokenizerDouble(),
+                           semantic_ranker=lambda _, candidates: [key for key, _ in candidates])
+    assert len(hits) == 1
+    assert hits[0]['raw_quote'] == p.raw_page
+    assert calls == [False]
