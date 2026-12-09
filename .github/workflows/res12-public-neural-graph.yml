@@ -1,0 +1,269 @@
+name: RES-12 D15-B actual public neural complete graph
+on:
+  push:
+    branches: ['res12/public-neural-graph-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  graph:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES12_TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit the exact source and install dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p res12-neural-results
+          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
+          git rev-parse HEAD > res12-neural-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-neural-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > res12-neural-results/test-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9
+          else
+            python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PY
+          fi
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import json
+          import os
+          import platform
+          import sqlite3
+          import sys
+          from pathlib import Path
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate requires uninstalled application source.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()), str(Path('scripts').resolve()))) + '\n')
+          Path('res12-neural-results/runtime.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(), 'sqlite': sqlite3.sqlite_version,
+              'scope': 'source-only actual public ASR, Qwen, Piper, OCR and complete typed restore',
+              'application_installation': 'NOT_RUN', 'nvda_speech': 'NOT_RUN',
+              'model_inference': 'pending real public models; owner private worker NOT_RUN', 'physical_power_cut': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-neural-results/dependencies.json
+      - name: Complete-plan test-only dependencies
+        if: steps.admission.outcome == 'success' && !cancelled()
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: zstandard==0.25.0 pytesseract==0.3.13
+          python -m pip check
+          python -m pip list --format=json > res12-neural-results/complete-plan-dependencies.json
+      - if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Linux'
+        name: Prepare local Linux OCR
+        id: ocrlinux
+        run: |
+          set -euo pipefail
+          if ! command -v tesseract >/dev/null || ! tesseract --list-langs | grep -Fx eng || ! tesseract --list-langs | grep -Fx ukr; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr
+          fi
+          tesseract --version
+          tesseract --list-langs
+          tesseract --list-langs | grep -Fx eng
+          tesseract --list-langs | grep -Fx ukr
+      - name: Prepare the existing pinned Windows OCR runtime (no app install)
+        if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
+        id: ocrwindows
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'res12-ocr'
+          $cache = Join-Path $root 'cache'
+          $ocr = Join-Path $root 'runtime'
+          New-Item -ItemType Directory -Force $cache | Out-Null
+          python packaging/prepare_windows_ocr.py --cache $cache --output $ocr --source-archive (Join-Path $root 'ocr-corresponding-source.tar') --download
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $ocr 'ocr-manifest.json') -Destination res12-neural-results/ocr-manifest.json
+          "TESSDATA_PREFIX=$(Join-Path $ocr 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $ocr | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & (Join-Path $ocr 'tesseract.exe') --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $languages = & (Join-Path $ocr 'tesseract.exe') --list-langs --tessdata-dir (Join-Path $ocr 'tessdata')
+          if ($LASTEXITCODE -ne 0 -or 'eng' -notin $languages -or 'ukr' -notin $languages) { throw 'Required pinned OCR languages unavailable.' }
+          $languages
+      - name: Verify the separate pinned audio runtime without installing the application
+        id: runtime
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res04-studio-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res12-neural-results/ffmpeg-runtime.json
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version | Set-Content res12-neural-results/ffmpeg-version.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import json,platform,sys,wx; print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version())))" | Set-Content res12-neural-results/native-environment.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare local Linux encoder
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+      - name: Require production receipt and detached backup contracts before model acquisition
+        run: |
+          set -euo pipefail
+          python -B -m pytest -q --import-mode=importlib --junitxml=res12-neural-results/adapter-contract.xml scripts/qualification/res12/test_public_neural_graph_contract.py
+      - name: Prepare reviewed public speech runtime (no application installation)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo apt-get -o Acquire::Retries=3 update -qq
+            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg=7:6.1.1-3ubuntu5 espeak-ng=1.51+dfsg-12build1
+            dpkg-query -W ffmpeg espeak-ng espeak-ng-data > res12-neural-results/native-packages.txt
+            echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+          fi
+          python -B scripts/prepare_piper_studio_runtime.py --destination "$RUNNER_TEMP/res12-public-piper" 2>&1 | tee res12-neural-results/piper-preparation.txt
+          cp "$RUNNER_TEMP/res12-public-piper/manifest.json" res12-neural-results/piper-manifest.json
+          python -B - <<'PY'
+          import os
+          from pathlib import Path
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('CARR_RES12_PUBLIC_PIPER_MANIFEST=' + str((Path(os.environ['RUNNER_TEMP']) / 'res12-public-piper/manifest.json').resolve()) + '\n')
+          PY
+      - name: Prepare exact public ASR and existing pinned Qwen runtimes
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          python -B scripts/qualification/res12/prepare_public_asr_runtime.py --destination "$RUNNER_TEMP/res12-public-neural" --evidence res12-neural-results/acquisition --source-commit "$RES12_TESTED_SHA" 2>&1 | tee res12-neural-results/neural-preparation.txt
+      - name: Execute every complete graph in a Linux loopback-only network namespace
+        if: runner.os == 'Linux'
+        timeout-minutes: 28
+        run: |
+          set -euo pipefail
+          # Preserve the ordinary runner identity inside an isolated network
+          # namespace. Native ASR/Piper/OCR/Qwen descendants have only loopback.
+          sudo -E unshare --net bash -c 'ip link set lo up; runner_uid="$1"; shift; runner_gid="$1"; shift; exec setpriv --reuid "$runner_uid" --regid "$runner_gid" --init-groups "$@"' -- "$(id -u)" "$(id -g)" "$(command -v python)" -B scripts/qualification/res12/qualify_public_neural_graph.py numeric-loopback --junitxml=res12-neural-results/neural-graph.xml 2>&1 | tee res12-neural-results/neural-graph.txt
+      - name: Execute every complete graph with Windows native egress blocked
+        if: runner.os == 'Windows'
+        timeout-minutes: 28
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $runtime = Split-Path $env:CARR_RES12_PUBLIC_PIPER_MANIFEST
+          $python = python -c "import sys; print(sys.executable)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $asr = Get-Content -LiteralPath $env:CARR_RES12_PUBLIC_ASR_MANIFEST -Raw | ConvertFrom-Json
+          $asrPython = Join-Path (Split-Path $env:CARR_RES12_PUBLIC_ASR_MANIFEST) $asr.settings.interpreter
+          $programs = @($python, $asrPython, $env:CARR_RES12_QWEN_SERVER, (Join-Path $runtime 'piper.exe'), $env:CARR_FFMPEG, (Join-Path (Split-Path $env:CARR_FFMPEG) 'ffprobe.exe'), (Join-Path $env:CARR_OCR_DIR 'tesseract.exe'))
+          $rules = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Qualification requires enabled firewall profiles.' }
+            foreach ($program in $programs) {
+              if (-not (Test-Path -LiteralPath $program -PathType Leaf)) { throw 'A selected native qualification executable is missing.' }
+              $name = 'res12-public-neural-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $name
+            }
+            $programs | ConvertTo-Json | Set-Content res12-neural-results/blocked-programs.json
+            python -B scripts/qualification/res12/qualify_public_neural_graph.py numeric-loopback --junitxml=res12-neural-results/neural-graph.xml 2>&1 | Tee-Object res12-neural-results/neural-graph.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
+          }
+      - name: Require four complete real-model graphs and exact source
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          folder = Path('res12-neural-results')
+          cases = list(ET.parse(folder / 'neural-graph.xml').iter('testcase'))
+          assert len(cases) == 4 and len({c.get('name') for c in cases}) == 4
+          assert not any(c.find(key) is not None for c in cases for key in ('failure', 'error', 'skipped'))
+          lines = (folder / 'neural-graph.txt').read_text(encoding='utf-8-sig', errors='strict').splitlines()
+          rows = [json.loads(line.split('PUBLIC_NEURAL_COMPLETE_GRAPH: ', 1)[1])
+                  for line in lines if 'PUBLIC_NEURAL_COMPLETE_GRAPH: ' in line]
+          piper = [json.loads(line.split('PUBLIC_PIPER_COMPLETE_GRAPH: ', 1)[1])
+                   for line in lines if 'PUBLIC_PIPER_COMPLETE_GRAPH: ' in line]
+          assert len(rows) == len(piper) == 4
+          assert sorted(row['route'] for row in rows) == ['direct', 'direct', 'protected', 'protected']
+          assert all(row['actual_asr_inputs'] == 2 and row['actual_asr_exports'] == 8
+              and row['actual_translation_calls'] >= 3 and row['actual_piper_calls'] == 2
+              and row['actual_restore_process_exit'] == 73 and row['old_root_detached']
+              and row['moved_permissions_refused'] and row['restored_asr_launches'] == 0
+              and row['restored_translation_calls'] == 0 and row['restored_piper_calls'] == 0
+              and row['private_supplied_worker'] == 'NOT_RUN' for row in rows)
+          assert all(row['actual_piper_calls'] == 2 and row['restored_synthesis_calls'] == 0
+              and row['ocr_replay'] == 'PASS' and row['unauthorized_synthesis_refused'] == 'PASS'
+              and row['explicit_readmission'] == 'PASS' for row in piper)
+          (folder / 'verified-neural-graph-receipts.json').write_text(
+              json.dumps(rows, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print('Four exact real public neural graphs: PASS; owner private worker/quality/NVDA NOT_RUN')
+          PY
+          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
+          git diff --exit-code -- src tests scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-public-neural-graph-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/res12-neural-results/
+          if-no-files-found: error
+          retention-days: 7
