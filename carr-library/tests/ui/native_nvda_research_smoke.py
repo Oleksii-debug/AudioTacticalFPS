@@ -42,6 +42,68 @@ RAW_SOURCE = QUOTE + " Український оригінал залишаєт�
 DRAFT = "Unsaved NVDA research note remains separate."
 
 
+def failure_diagnostics(wx, frame, controls, *, thread_frames=None):
+    """Bounded observations after a failed synthetic journey, never a verdict.
+
+    No frame locals, source lines or application callbacks are evaluated. The
+    native checkpoint and its original exception remain authoritative; these
+    observations distinguish a running service from an undelivered result.
+    """
+    def observe(callback):
+        try:
+            value = callback()
+            return value[:240] if isinstance(value, str) else value
+        except BaseException as exc:
+            return {"observation_error": type(exc).__name__}
+
+    result = {"scope": "owned synthetic native acceptance only",
+              "verdict": "DIAGNOSTIC_ONLY", "controls": {}, "threads": []}
+    if frame is not None:
+        result["desktop"] = {
+            name: observe(lambda name=name: bool(getattr(frame, name)))
+            for name in ("working", "busy", "_closing")}
+        result["desktop"]["cancel_requested"] = observe(frame.cancel_event.is_set)
+        result["desktop"]["control_snapshot_present"] = (
+            getattr(frame, "_job_control_state", None) is not None)
+        result["desktop"]["status"] = observe(frame.status.GetValue)
+    focus = observe(wx.Window.FindFocus)
+    if focus is not None and not isinstance(focus, dict):
+        result["focus"] = {"class": type(focus).__name__,
+                           "name": observe(focus.GetName)}
+    else:
+        result["focus"] = focus
+    for name in ("query", "libraries", "results", "details", "status"):
+        control = controls.get(name)
+        if control is None:
+            continue
+        row = {"class": type(control).__name__,
+               "enabled": observe(control.IsEnabled),
+               "intrinsic_enabled": observe(control.IsThisEnabled)}
+        for field, method in (("count", "GetCount"), ("selection", "GetSelection"),
+                              ("checked", "GetCheckedItems"), ("value", "GetValue")):
+            callback = getattr(control, method, None)
+            if callback is not None:
+                row[field] = observe(callback)
+        result["controls"][name] = row
+    frames = sys._current_frames() if thread_frames is None else thread_frames
+    try:
+        # Innermost frames show whether the library worker is in a database,
+        # source verifier, callback or its idle queue. Do not retain frame refs.
+        for ident, current in list(frames.items())[:16]:
+            entries = []
+            while current is not None and len(entries) < 24:
+                code = current.f_code
+                entries.append({"file": code.co_filename.replace("\\", "/").rsplit("/", 1)[-1][:120],
+                                "function": code.co_name[:120], "line": current.f_lineno})
+                current = current.f_back
+            result["threads"].append({"thread_id": ident, "stack": entries,
+                                      "stack_truncated": current is not None})
+        result["threads_truncated"] = len(frames) > 16
+    finally:
+        del frames
+    return result
+
+
 def fresh_copy_status(before, current, language, library):
     """Require this action's exact localized publication status for its library."""
     if language == "en":
@@ -405,6 +467,15 @@ def main():
                 return
             state["failed"] = True
             failures.append(reason)
+            try:
+                report["failure_diagnostics"] = failure_diagnostics(
+                    wx, frame, state.get("search_controls", {}))
+                print("NATIVE_FAILURE_DIAGNOSTICS: " + json.dumps(
+                    report["failure_diagnostics"], ensure_ascii=False), flush=True)
+            except BaseException as exc:
+                # Failure reporting must never replace the failed checkpoint
+                # or prevent the existing owned native cleanup.
+                report["failure_diagnostics"] = {"observation_error": type(exc).__name__}
             reader = state.get("native_reader")
             if reader is not None:
                 try:
@@ -668,6 +739,8 @@ def main():
                 results = named(center, captions["results"])
                 details = named(center, captions["details"])
                 status_control = named(center, captions["status"])
+                state["search_controls"] = dict(query=query, libraries=libraries,
+                    results=results, details=details, status=status_control)
                 check("native accelerator opens the production Search Center", center.IsModal())
                 yield from wait(lambda: wx.Window.FindFocus() == query, "initial query focus")
                 yield from speech("open", [captions["center"], captions["query"]], "dialog and search input")
