@@ -37,6 +37,11 @@ MODEL_SHA256 = (
     'dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db',
     '539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a',
 )
+EXPORT_FILES = frozenset({
+    'original.txt', 'translated.txt', 'bilingual.txt', 'translation.narration.json',
+    'structured-translation.json', 'structured-bilingual.html',
+})
+PROVENANCE = 'translation-provenance.json'
 
 
 def digest(raw):
@@ -47,6 +52,42 @@ def write(path, value):
     with path.open('x', encoding='utf-8') as stream:
         json.dump(value, stream, ensure_ascii=False, indent=2, allow_nan=False)
         stream.write('\n')
+
+
+def verify_restored_export(before, after, complete, expected_hashes):
+    """Keep every derivative byte; require the documented loss of live proof.
+
+    Provider ledgers are deliberately excluded from backup. The restored
+    manifest must say checkpoint-only, never claim the original live ledger.
+    No other field, receipt, file, or byte difference is admitted.
+    """
+    assert set(expected_hashes) == EXPORT_FILES | {PROVENANCE}
+    original = {path.name: path.read_bytes() for path in before.iterdir()}
+    restored = {path.name: path.read_bytes() for path in after.iterdir()}
+    assert set(original) == set(restored) == set(expected_hashes)
+    assert {name: digest(raw) for name, raw in original.items()} == expected_hashes
+    assert all(restored[name] == original[name] for name in EXPORT_FILES)
+    report = json.loads(original[PROVENANCE])
+    receipts = complete['receipts']
+    assert receipts and any(row['operation_id'] is not None for row in receipts)
+    assert all(row['operation_id'] is None or 'decoded_sha256' in row for row in receipts)
+    live = ['literal' if row['operation_id'] is None else 'ledger-bound' for row in receipts]
+    offline = ['literal' if row['operation_id'] is None else 'checkpoint-only' for row in receipts]
+    assert report['decoded_receipt_evidence'] == live
+    assert report['chunks'] == [{key: value for key, value in row.items() if key != 'text'}
+                                for row in receipts]
+    assert report['job_id'] == complete['id']
+    assert report['source_sha256'] == complete['source_sha256']
+    assert report['files'] == {name: expected_hashes[name] for name in EXPORT_FILES}
+    expected = dict(report, decoded_receipt_evidence=offline)
+    encoded = json.dumps(expected, ensure_ascii=False, sort_keys=True,
+                         separators=(',', ':'), allow_nan=False).encode('utf-8') + b'\n'
+    assert restored[PROVENANCE] == encoded, 'Restored provenance changed beyond live-ledger evidence'
+    return dict(status='PASS', changed_field='decoded_receipt_evidence',
+                before_evidence=live, after_evidence=offline,
+                before_sha256=expected_hashes[PROVENANCE],
+                after_sha256=digest(restored[PROVENANCE]),
+                provider_ledger_restored=False, unchanged_files=report['files'])
 
 
 class NoVault:
@@ -185,7 +226,7 @@ def actual_translation(app, workspace, route, evidence):
     assert current.export(identity, output)['status'] == 'complete'
     assert (output / 'original.txt').read_bytes() == original.encode('utf-8')
     hashes = {p.name: digest(p.read_bytes()) for p in output.iterdir()}
-    assert len(hashes) >= 5
+    assert set(hashes) == EXPORT_FILES | {PROVENANCE}
     return dict(identity=identity, unfinished=unfinished, complete=complete, partial=partial,
                 hashes=hashes, observed=observed, source=source, target=target,
                 calls_before_restore=len(observed.calls))
@@ -252,7 +293,10 @@ def test_actual_qwen_piper_ocr_crash_restore(combined, tmp_path, monkeypatch, ro
             assert restored.gateway.ledger.report(record['unfinished']) == []
             output = evidence / 'after'
             assert restored.export(record['identity'], output)['status'] == 'complete'
-            assert {p.name: digest(p.read_bytes()) for p in output.iterdir()} == record['hashes']
+            export_provenance = verify_restored_export(
+                evidence / 'before', output, record['complete'], record['hashes'])
+            assert restored.jobs.load(record['identity']) == record['complete']
+            assert restored.jobs.load(record['unfinished']) == record['partial']
         assert len(record['observed'].calls) == record['calls_before_restore']
         assert not (restored_root / 'api-connections.json').exists()
         report = dict(status='PASS', route=route, direction=record['source'] + '-' + record['target'],
@@ -260,7 +304,8 @@ def test_actual_qwen_piper_ocr_crash_restore(combined, tmp_path, monkeypatch, ro
             model_sha256=list(MODEL_SHA256), actual_translation_posts=3, restored_requests=0,
             pre_cancelled_without_dispatch=True, completed_without_repeat=True,
             moved_permission_refused=True, completed_and_partial_receipts='PASS',
-            exact_translation_export=record['hashes'], process_death=crash_receipt,
+            exact_translation_export=export_provenance['unchanged_files'],
+            export_provenance=export_provenance, process_death=crash_receipt,
             asr_model='NOT_RUN', linguistic_quality='NOT_REVIEWED', human_listening='NOT_RUN',
             native_nvda='NOT_RUN', model_identity='WORKFLOW_HASHES_NOT_API_ATTESTATION')
         write(evidence / 'result.json', report)

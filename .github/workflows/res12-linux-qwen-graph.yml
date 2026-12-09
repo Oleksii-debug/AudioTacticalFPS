@@ -83,6 +83,7 @@ jobs:
           python -B scripts/ci_check.py --jobs 2 \
             tests/assistant/test_res09_qwen_control_preflight.py \
             tests/assistant/test_res09_qwen_receipt_json.py \
+            tests/storage/test_res12_qwen_export_provenance.py \
             tests/storage/test_res12_real_complete_graph.py \
             2>&1 | tee res12-qwen-results/strict-source.txt
           python -B scripts/ci_check.py --jobs 1 --allow-loopback \
@@ -173,22 +174,40 @@ jobs:
         run: |
           set -euo pipefail
           python -B - <<'PY'
-          import json, pathlib, xml.etree.ElementTree as ET
+          import hashlib, json, pathlib, xml.etree.ElementTree as ET
           folder = pathlib.Path('res12-qwen-results')
           cases = list(ET.parse(folder / 'qwen-graph.xml').iter('testcase'))
           assert len(cases) == len({row.get('name') for row in cases}) == 4
           assert not any(row.find(kind) is not None for row in cases for kind in ('failure','error','skipped'))
-          results = [json.loads(p.read_text()) for p in sorted(folder.glob('test_actual_qwen*/result.json'))]
+          paths = sorted(folder.glob('test_actual_qwen*/result.json'))
+          results = [json.loads(p.read_text()) for p in paths]
           assert len(results) == 4
           assert sorted(row['direction'] for row in results) == ['en-uk','en-uk','uk-en','uk-en']
           assert sorted(row['route'] for row in results) == ['direct','direct','protected','protected']
-          for row in results:
+          for path, row in zip(paths, results, strict=True):
               assert row['status'] == row['completed_and_partial_receipts'] == 'PASS'
               assert row['provider'] == 'qwen-local-translation'
               assert row['actual_translation_posts'] == 3 and row['restored_requests'] == 0
               assert row['pre_cancelled_without_dispatch'] and row['completed_without_repeat'] and row['moved_permission_refused']
               assert row['process_death']['exitcode'] == 73 and row['process_death']['incomplete_root_refused'] and row['process_death']['archive_unchanged']
-              assert len(row['exact_translation_export']) >= 5 and row['asr_model'] == 'NOT_RUN'
+              assert len(row['exact_translation_export']) == 6 and row['asr_model'] == 'NOT_RUN'
+              proof = row['export_provenance']
+              assert proof['status'] == 'PASS' and proof['changed_field'] == 'decoded_receipt_evidence'
+              assert proof['provider_ledger_restored'] is False
+              assert proof['before_evidence'] == ['ledger-bound','literal','literal','ledger-bound']
+              assert proof['after_evidence'] == ['checkpoint-only','literal','literal','checkpoint-only']
+              assert proof['unchanged_files'] == row['exact_translation_export']
+              manifests = []
+              for phase, key in [('before','before_sha256'), ('after','after_sha256')]:
+                  raw = (path.parent / phase / 'translation-provenance.json').read_bytes()
+                  assert hashlib.sha256(raw).hexdigest() == proof[key]
+                  manifests.append(json.loads(raw))
+                  assert manifests[-1]['decoded_receipt_evidence'] == proof[phase + '_evidence']
+                  assert manifests[-1]['files'] == row['exact_translation_export']
+                  assert {p.name for p in (path.parent / phase).iterdir()} == set(row['exact_translation_export']) | {'translation-provenance.json'}
+                  for name, expected in row['exact_translation_export'].items():
+                      assert hashlib.sha256((path.parent / phase / name).read_bytes()).hexdigest() == expected
+              assert manifests[1] == dict(manifests[0], decoded_receipt_evidence=proof['after_evidence'])
           piper = [json.loads(line.split('PUBLIC_PIPER_COMPLETE_GRAPH: ',1)[1])
                    for line in (folder / 'qwen-graph.txt').read_text().splitlines() if 'PUBLIC_PIPER_COMPLETE_GRAPH: ' in line]
           assert len(piper) == 4
