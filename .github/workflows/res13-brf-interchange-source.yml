@@ -75,7 +75,7 @@ jobs:
           print(json.dumps(data))
           '@ | python -B -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Nine complete required source suites and exact 329-case receipt
+      - name: Nine complete required source suites and exact 336-case receipt
         id: source
         if: ${{ always() && steps.setup.outcome == 'success' }}
         run: |
@@ -102,13 +102,13 @@ jobs:
               'tests/conversion/test_conversion_ui.py': 32,
               'tests/conversion/test_res13_formats_locale.py': 4,
               'tests/conversion/test_reading_handoff.py': 8,
-              'tests/ui/test_brf_native_probe.py': 28}
+              'tests/ui/test_brf_native_probe.py': 35}
           log = pathlib.Path('res13-brf-results/source.txt').read_text(encoding='utf-8-sig')
           rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
           assert len(rows) == 9 and {path:int(count) for path,count in rows} == expected
-          assert sum(expected.values()) == 329
+          assert sum(expected.values()) == 336
           pathlib.Path('res13-brf-results/source-tests.json').write_text(json.dumps(
-              dict(status='PASS', suites=expected, passed=329, failed=0, skipped=0), indent=2), encoding='utf-8')
+              dict(status='PASS', suites=expected, passed=336, failed=0, skipped=0), indent=2), encoding='utf-8')
           '@ | python -B -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the original official portable Liblouis payload without starting NVDA
@@ -197,8 +197,8 @@ jobs:
           def sources():
               assert os.environ['SOURCE_OUTCOME'] == 'success'
               data = json.loads((output / 'source-tests.json').read_text(encoding='utf-8'))
-              assert data['status'] == 'PASS' and data['passed'] == 329 and len(data['suites']) == 9
-              assert data['failed'] == data['skipped'] == 0 and sum(data['suites'].values()) == 329
+              assert data['status'] == 'PASS' and data['passed'] == 336 and len(data['suites']) == 9
+              assert data['failed'] == data['skipped'] == 0 and sum(data['suites'].values()) == 336
           def source_identity(data):
               assert data['status'] == 'PASS' and data['source_commit'] == os.environ['GITHUB_SHA']
               assert data['source_tree'] == source['tree'] and data['application_installed'] is False
@@ -404,16 +404,34 @@ jobs:
               existing = b'Existing BRF must remain unchanged.\r\n'
               assert (directory / 'existing.brf').read_bytes() == existing
               refusal = data['replacement_refusal']
-              assert refusal['method'] == 'OWNED_FOCUSED_IDNO_NATIVE_ENTER' and refusal['closed'] is True
+              assert refusal['method'] == 'OWNED_FOCUSED_NATIVE_NO_ENTER' and refusal['closed'] is True
               assert type(data['product_pid']) is int and refusal['pid'] == data['product_pid']
               assert refusal['window_class'] == '#32770' and refusal['owner'] == data['desktop_hwnd']
               chain = refusal['owner_chain']
               assert 1 <= len(chain) <= 32 and len(chain) == len(set(chain)) and chain[-1] == data['desktop_hwnd']
               button = refusal['button']
-              assert button['hwnd'] > 0 and button['control_id'] == 7 and button['class_name'].casefold() == 'button'
+              assert button['hwnd'] > 0 and type(button['control_id']) is int and button['class_name'].casefold() == 'button'
               assert button['enabled'] is True and button['visible'] is True
               expected_no = 'No' if language == 'en' else 'Залишити наявний файл'
               assert button['text'].replace('&','') == refusal['expected_button_name'] == expected_no
+              assert refusal['focused_hwnd'] == button['hwnd']
+              matches = [row for row in refusal['native_children'] if row['class_name'].casefold() == 'button'
+                  and row['visible'] is True and row['enabled'] is True and row['text'].replace('&','') == expected_no]
+              assert matches == [button]
+              assert len(refusal['provider_targets']) == len(refusal['provider_rows']) == 1
+              target, observed = refusal['provider_targets'][0], refusal['provider_rows'][0]
+              assert target == dict(control='native_no',hwnd=button['hwnd'],expected_name=expected_no,
+                  expected_uia_role=50000,expected_msaa_role=43,expected_enabled=True,expected_focus=True)
+              assert observed['control'] == 'native_no' and observed['hwnd'] == button['hwnd']
+              for layer,role in (('uia',50000),('msaa',43)):
+                  assert observed[layer]['result'] == 'OBSERVED' and observed[layer]['role'] == role
+                  assert observed[layer]['name'] == expected_no
+              state = observed['msaa']['state']
+              assert type(state) is int and state & 4 and state & 0x100000 and not state & 1
+              assert observed['uia']['enabled'] is True and observed['uia']['focusable'] is True and observed['uia']['has_focus'] is True
+              assert refusal['default_observation'] == ('MSAA_DEFAULT' if state & 0x100 else 'NOT_EXPOSED')
+              assert data['confirmation_returns'] == [dict(case='overwrite_cancel',returned=False,
+                  destination=str(directory/'existing.brf'),thread=data['main_thread'],parent_hwnd=data['desktop_hwnd'])]
               event = data['keyboard_events'][refusal['keyboard_index']]
               assert event['case'] == 'overwrite_cancel' and event['key'] == 13 and event['modifiers'] == 0
               assert event['hwnd'] == refusal['hwnd'] and event['title'] == refusal['caption']
@@ -481,7 +499,7 @@ jobs:
               import prepare_nvda_portable as preparation
               manifest = preparation.reviewed_tree_manifest(pathlib.Path(os.environ['BRF_PORTABLE']))
               assert preparation._manifest_identity(manifest) == pins
-          verify('nine complete source suites: 329',sources)
+          verify('nine complete source suites: 336',sources)
           verify('actual original Liblouis ABI, all64 mapping, six existing tests and four BRF outputs',native_runtime)
           for language in ('en','uk'):
               verify('fifteen native BRF cases and retained outputs: ' + language,lambda language=language:dialogs(language))

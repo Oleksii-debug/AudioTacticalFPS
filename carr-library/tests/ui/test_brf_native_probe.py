@@ -96,3 +96,26 @@ def test_unicode_evidence_keeps_utf8_and_does_not_claim_brf_layout(tmp_path):
     receipt = probe.output_evidence(target, 1, {}, unicode=True)
     assert receipt['output_format'] == 'unicode' and receipt['independent_decode'] is None
     assert receipt['cells_per_line'] is receipt['lines_per_page'] is None
+
+
+def native_no_row(**changes):
+    return dict(dict(hwnd=42, control_id=0, class_name='Button', visible=True, enabled=True, text='&No'), **changes)
+
+
+def test_native_taskdialog_zero_hwnd_control_id_is_retained_and_not_a_semantic_answer():
+    row = native_no_row()
+    assert probe.native_no_button([row], 42, 'No') is row
+    assert row['control_id'] == 0
+    translated = native_no_row(text='Залишити наявний файл')
+    assert probe.native_no_button([translated], 42, 'Залишити наявний файл') is translated
+
+
+@pytest.mark.parametrize('change', [dict(hwnd=43), dict(text='&Yes'), dict(class_name='Static'),
+                                  dict(visible=False), dict(enabled=False)],
+                         ids=['not-focused','wrong-answer','wrong-role','hidden','disabled'])
+def test_native_no_refuses_wrong_focus_role_caption_or_availability(change):
+    assert probe.native_no_button([native_no_row(**change)], 42, 'No') is None
+
+
+def test_duplicate_native_no_captions_cannot_be_chosen_by_focus_or_assumed_id():
+    assert probe.native_no_button([native_no_row(), native_no_row(hwnd=43, control_id=7)], 42, 'No') is None

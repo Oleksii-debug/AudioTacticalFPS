@@ -246,6 +246,18 @@ def run_runtime(report, evidence, mapping):
                 source_sha256=before, output=output_evidence(target, index, mapping)))
 
 
+def native_no_button(rows, focused, expected):
+    """Bind the actual unique caption/focus, not undocumented TaskDialog HWND IDs.
+
+    TaskDialog's semantic IDNO is a return value. The retained Windows run
+    exposes child Button HWND control IDs of zero below CtrlNotifySink.
+    """
+    candidates = [row for row in rows if row['class_name'].casefold() == 'button'
+        and row['visible'] is True and row['enabled'] is True
+        and row['text'].replace('&', '') == expected]
+    return candidates[0] if len(candidates) == 1 and candidates[0]['hwnd'] == focused else None
+
+
 class Probe:
     def __init__(self, report, args, evidence, mapping):
         import wx
@@ -409,10 +421,12 @@ class Probe:
         return (self.frame.IsEnabled() and not self.frame.working and not self.frame.busy
                 and not getattr(self.frame, '_braille_export_modal_active', False))
 
-    def decline_replacement(self):
+    def replacement_snapshot(self):
         from ctypes import wintypes
         title = self.labels['replace']
-        hwnd = yield from self.wait(lambda: self.owned(title), 'The native replacement confirmation did not open.')
+        hwnd = self.owned(title)
+        if not hwnd:
+            return None
         require(self.native.text(hwnd, class_name=True) == '#32770', 'The replacement confirmation is not a native message dialog.')
         self.native.user.GetWindow.argtypes = [wintypes.HWND, wintypes.UINT]
         self.native.user.GetWindow.restype = wintypes.HWND
@@ -424,22 +438,43 @@ class Probe:
             owner = self.native.user.GetWindow(owner, 4)
         require(int(self.frame.GetHandle()) in chain, 'The replacement prompt belongs to another window.')
         expected = 'No' if self.args.language == 'en' else 'Залишити наявний файл'
-
-        def focused_no():
-            rows = self.native.children(hwnd)
-            return next((row for row in rows if row['hwnd'] == self.native.focus() and row['control_id'] == 7
-                and row['class_name'].casefold() == 'button' and row['visible'] and row['enabled']
-                and row['text'].replace('&', '') == expected and self.owned(title) == hwnd), None)
-
-        button = yield from self.wait(focused_no, 'The actual default-No/Keep-existing button did not hold native focus.')
-        refusal = dict(hwnd=hwnd, owner=int(self.frame.GetHandle()), owner_chain=chain, pid=os.getpid(),
+        rows, focus = self.native.children(hwnd), self.native.focus()
+        button = native_no_button(rows, focus, expected)
+        if button is None or self.owned(title) != hwnd:
+            return None
+        return dict(hwnd=hwnd, owner=int(self.frame.GetHandle()), owner_chain=chain, pid=os.getpid(),
             caption=title, window_class='#32770', button=button, expected_button_name=expected,
-            keyboard_index=len(self.report['keyboard_events']), method='OWNED_FOCUSED_IDNO_NATIVE_ENTER')
+            focused_hwnd=focus, native_children=rows)
+
+    def decline_replacement(self):
+        refusal = yield from self.wait(self.replacement_snapshot,
+            'The unique owned actual No/Keep-existing button did not hold native focus.')
+        hwnd, title, button = refusal['hwnd'], refusal['caption'], refusal['button']
+        target = dict(control='native_no', hwnd=button['hwnd'], expected_name=refusal['expected_button_name'],
+            expected_uia_role=50000, expected_msaa_role=43, expected_enabled=True, expected_focus=True)
+        rows = self.observer.observe(self.app, [target], min(25, max(1, self.deadline - monotonic())))
+        require(len(rows) == 1, 'The actual native No button has no independent provider observation.')
+        row = rows[0]
+        require(row['control'] == 'native_no' and row['hwnd'] == button['hwnd'], 'The native No provider identity changed.')
+        for layer, role in (('uia', 50000), ('msaa', 43)):
+            require(row[layer]['result'] == 'OBSERVED' and row[layer]['role'] == role
+                and row[layer]['name'] == refusal['expected_button_name'], repr(row))
+        state = row['msaa']['state']
+        require(row['uia']['enabled'] is True and row['uia']['focusable'] is True and row['uia']['has_focus'] is True
+            and state & 4 and state & 0x100000 and not state & 1, repr(row))
+        require(self.replacement_snapshot() == refusal, 'Native No ownership/focus changed during provider observation.')
+        refusal.update(provider_targets=[target], provider_rows=rows,
+            default_observation='MSAA_DEFAULT' if state & 0x100 else 'NOT_EXPOSED',
+            keyboard_index=len(self.report['keyboard_events']), method='OWNED_FOCUSED_NATIVE_NO_ENTER')
         self.report['replacement_refusal'] = refusal
-        # This YES_NO | NO_DEFAULT TaskDialog has no Cancel button. Enter on
-        # the actually focused IDNO declines; Escape is not a consent answer.
+        # This YES_NO | NO_DEFAULT TaskDialog has no Cancel button. Semantic
+        # IDNO is returned by TaskDialogIndirect, not its child HWND control ID.
         self.key(title, self.wx.WXK_RETURN)
         yield from self.wait(lambda: self.owned(title) != hwnd and self.settled(), 'Native No did not close the replacement confirmation.')
+        returns = self.report['confirmation_returns']
+        require(len(returns) == 1 and returns[0]['case'] == 'overwrite_cancel' and returns[0]['returned'] is False
+            and returns[0]['destination'] == str(self.existing) and returns[0]['parent_hwnd'] == int(self.frame.GetHandle())
+            and returns[0]['thread'] == self.report['main_thread'], 'The unchanged actual confirmation did not return False.')
         require(self.existing.read_bytes() == b'Existing BRF must remain unchanged.\r\n', 'Native No changed the existing destination.')
         refusal.update(closed=True, preserved_sha256=digest(self.existing))
 
@@ -543,15 +578,24 @@ class Probe:
 
     def fail(self, error):
         self.errors.append(error)
+        self.report.setdefault('primary_error', error)
+        self.report['error'] = '\n'.join(self.errors)
         self.done = True
         try:
             hwnd, pid = self.native.owner()
             self.report['failure_foreground'] = dict(hwnd=hwnd, pid=pid, title=self.native.text(hwnd),
                 children=self.native.children(hwnd) if pid == os.getpid() else [])
-            if pid == os.getpid():
+            write_report(self.args.report, self.report)
+            replacement = self.replacement_snapshot()
+            if replacement is not None:
+                # Cleanup follows the same exact owned negative decision; it
+                # cannot change a FAIL receipt into accepted native evidence.
+                self.report['failure_cleanup'] = dict(method='OWNED_FOCUSED_NATIVE_NO_ENTER', snapshot=replacement)
+                self.key(replacement['caption'], self.wx.WXK_RETURN)
+            elif pid == os.getpid() and self.native.text(hwnd) != self.labels['replace']:
                 self.simulator.Char(self.wx.WXK_ESCAPE)
-            for window in self.wx.GetTopLevelWindows():
-                if isinstance(window, self.wx.Dialog) and not isinstance(window, self.wx.FileDialog) and window.IsModal():
+            for window in list(self.wx.GetTopLevelWindows()):
+                if isinstance(window, self.wx.Dialog) and not isinstance(window, (self.wx.FileDialog, self.wx.MessageDialog)) and window.IsModal():
                     window.EndModal(self.wx.ID_CANCEL)
         except BaseException:
             self.errors.append(traceback.format_exc())
@@ -559,6 +603,7 @@ class Probe:
     def run(self):
         from carr_library.application import LibraryApp
         from carr_library.ui.desktop_app import DesktopFrame
+        from carr_library.ui.export_destination import _confirm_replace
         with TemporaryDirectory(prefix='res13-brf-native-') as temporary:
             self.library = LibraryApp(Path(temporary).resolve(strict=True) / 'library')
             self.report['owned_library_root'] = str(self.library.root)
@@ -578,6 +623,17 @@ class Probe:
             self.frame.Raise()
             self.frame._open_workspace(self.workspace)
             procedure = self.scenario()
+            previous_profile = sys.getprofile()
+            self.report['confirmation_returns'] = []
+
+            def observe_confirmation(frame, event, result):
+                if frame.f_code is _confirm_replace.__code__ and event == 'return':
+                    parent = frame.f_locals.get('parent')
+                    self.report['confirmation_returns'].append(dict(case=self.case, returned=result,
+                        destination=str(frame.f_locals.get('destination')), thread=get_ident(),
+                        parent_hwnd=int(parent.GetHandle()) if parent is self.frame else None))
+                if previous_profile is not None:
+                    previous_profile(frame, event, result)
 
             def drive():
                 if self.done:
@@ -593,12 +649,14 @@ class Probe:
                     self.timers.append(self.wx.CallLater(30, drive))
 
             try:
+                sys.setprofile(observe_confirmation)
                 self.wx.CallAfter(drive)
                 while not self.done:
                     self.app.Yield()
                     self.wx.MilliSleep(15)
                 require(not self.errors, '\n'.join(self.errors))
             finally:
+                sys.setprofile(previous_profile)
                 self.done = True
                 for timer in self.timers:
                     timer.Stop()
@@ -631,7 +689,8 @@ def main(argv=None):
 
     def watchdog():
         if not settled.wait(args.timeout + 90):
-            report.update(status='FAIL', error='The actual native BRF workflow exceeded its watchdog.')
+            report.update(status='FAIL', watchdog_error='The actual native BRF workflow exceeded its watchdog.')
+            report.setdefault('error', report['watchdog_error'])
             write_report(args.report, report)
             os._exit(124)
 
