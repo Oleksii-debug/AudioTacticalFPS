@@ -139,11 +139,14 @@ def main():
         fixture.mkdir()
         observer = SpeechObserver(support, events, process.pid, report)
         test_native_corpus_review_provider_and_keys(fixture, args.language, speech_observer=observer)
-        support.require(len(report["speech_checks"]) == 5, "All five fresh native status/state utterances required.")
+        support.require(len(report["speech_checks"]) == 8, "All eight fresh native status/state utterances required (including controlled media refusal, Stop and timeout).")
         report["product_modules"] = support.module_origins(
             "source", required_modules=("bootstrap", "carr_library.audio.voiceworkshop_review",
-                                        "carr_library.ui.voice_corpus_dialog"))
+                                        "carr_library.ui.voice_corpus_dialog",
+                                        "carr_library.ui.operation_progress",
+                                        "carr_library.audio.player"))
         report["native_corpus_route"] = "PASS"
+        report["controlled_media_admission"] = "PASS"
     except BaseException:
         failed()
     finally:
