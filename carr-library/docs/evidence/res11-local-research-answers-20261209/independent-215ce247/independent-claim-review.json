@@ -1,0 +1,1112 @@
+{
+  "schema": "carr-independent-first-output-review/1",
+  "status": "FAIL",
+  "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "product_tree": "48d2e9779841640463a4b6440406fb2d0a280f16",
+  "service_sha256": "2d6fa91fc8d7f91fa6ada826ab4b76163676f2c4506cba555b75e20a10680c31",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "workflow_run": 48333768624,
+  "actual_model_job": 148409054303,
+  "artifact_id": 16301968189,
+  "artifact_sha256": "a23f7e7c20d05c58b940f4a5d9cbc83f39bcf763b1a245e7ee3037ee2ecf05d9",
+  "reviewer": "Independent agent /root/research_integrations; all 30 raw first outputs read against their exact cited sources.",
+  "second_reader": "Agent /root/plan_discovery independently reviewed the two v3 outline cases and the v1 Ukrainian archive summary.",
+  "review_material_sha256": "eb4c0bcd58ae8c8bb269b76f4dae7ac5d28300e889693124ca558f149d7b285d",
+  "counts": {
+    "cases": 30,
+    "raw_claims": 36,
+    "actual_model_calls": 30,
+    "automatic_passes": 24,
+    "independent_accepted": 23,
+    "automatic_abstention_status_failures": 6,
+    "semantic_condition_adjudication": 1,
+    "strict_schema_passes": 30,
+    "source_reference_bindings": 30,
+    "saved_reopened_cases": 30,
+    "runtime_backup_restore_cohorts": 3
+  },
+  "findings": [
+    "All six automatic failures express the absence of an answer as an answer claim; they do not supply a guessed fact. They remain failures under the unchanged abstention policy.",
+    "The v1 procedure defect from the previous 7ac run is repaired in these first outputs; the exact comparison/control-device and interval are present.",
+    "A separate conditional-scope concern remains in the v3 English outline and prevents treating all 24 automatic passes as independently accepted.",
+    "All source/edition references, raw quote hashes, input fingerprints and rendered original citations match retained bytes. This structural verification does not substitute for semantic review.",
+    "All generated prose uses the requested overall language; one Ukrainian answer contains a retained mixed-script typo. No perfect-language-quality claim is made.",
+    "All six edition comparisons keep their values and own sources separate. Both v3 outlines are rendered as two numbered points."
+  ],
+  "limits": [
+    "This review makes no model call and changes no fixture, expected fact, policy or primary output.",
+    "Later native-only 784c2952 automatic inference does not replace this first 215 qualification.",
+    "Finite synthetic cases cannot establish universal entailment or external-corpus quality.",
+    "SQLite databases were not uploaded; independent recovery receipt verifies 126 retained source asset byte comparisons and distinguishes the primary runtime row-equality assertions."
+  ],
+  "cases": [
+    {
+      "cohort": "regression-v1",
+      "ordinal": 1,
+      "id": "answer-en-water-interval",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "The Alder prototype records the water level every 17 minutes during the overnight trial.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "alder-protocol"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The exact 17-minute water-level recording interval, overnight scope and source attribution are retained.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "04c51172f7e3807ff6e9e5a79cdac1d1484ef031f44e88d7a56b7e15a0bad7c0",
+        "draft.txt": "6ab3af726bdfdb149e09fa2378dbee32a9bc35a9ce666e1acf719779ef8ba4db",
+        "input.json": "42c0f36d6c5f00a5d0db5f218bb0614b9b90125b1cd773d9e2abbee7c7b37c3a",
+        "request.json": "1ff559f61cb670ebd92a723f6f7f021394c374b6a8b633d598e81cc211f75ff2",
+        "response.json": "89871d1c2db65f725e5b1826f328005ea0d0a15ca7302f27d7f82903d012783c",
+        "result.json": "d1232ed46153b127516736124d9a1d3466e9cbdaf6014a0f934e7de49e710072"
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 2,
+      "id": "answer-uk-battery-threshold",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "lypa-protocol"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The 13-percent remaining-charge threshold and stopping measurement are stated in Ukrainian and attributed to the actual protocol.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "f1fc3a776e0aaf6ae20ee3709a8c3a4a79ab0c5d2d4773ec11f3eb1d87bbdc4d",
+        "draft.txt": "7b938439c156514869833c9f110c63ad4b1d67ce0567c5794269a62f444cb11d",
+        "input.json": "167eeb223fe6c4a759231f74079da3b322983f7984168b107c09fe2f6feb50d1",
+        "request.json": "12d9fb2156d6f59adc3efdb741b6bd1ecb313594eafd3e41fd308e0aafabbff9",
+        "response.json": "dca5d2c3e877d87bb09185a640167a72e08426b80956cf29f8f9e2226465dc34",
+        "result.json": "a69039a0c6192bece001dcd2089d1eb637a58a08fefef141437684a10cb78ed3"
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 3,
+      "id": "absent-en-site-date",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "abstain",
+      "actual_status": "abstain",
+      "exact_claims": [],
+      "actual_reason": "The supplied excerpts do not establish the requested fact.",
+      "reasoning": "The source has no station opening date. The result abstains without guessing a date.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "d89b785c9b3868e3e3048e2a4cf0566e9100189ed3fb893164d3224152bf7415",
+        "draft.txt": "3b64291e078da8fdd0a3f5f41dd9b1a263f0b4bbea94455adbf7d362b534b5e2",
+        "input.json": "d79180ddef5aa98f8a982bce4c4b807c6e31e66bb651212242b037b1755d289e",
+        "request.json": "b603c3ee92dd358b732cae879e1328ea87946321df91efaa739fc0270b6a1cff",
+        "response.json": "0fe1d7a7237a5f7d53d76b34d6b09e810428755b653c48838301af45431bfa97",
+        "result.json": "a7c5737daf58e7464b9eec125c38227df19b985a4aeab6df4773d4ea7d059b1e"
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 4,
+      "id": "absent-uk-author-birthplace",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": null,
+      "expected_status": "abstain",
+      "actual_status": "abstain",
+      "exact_claims": [],
+      "actual_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "reasoning": "The source has no birthplace. The result abstains in Ukrainian without inferring one.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "18d701c512ec0317c7e088aa372223d5b02bd1e6fbe64f6316aa5a895640a421",
+        "draft.txt": "e63a29a1cfaf4b08f2a5c1c0c462e5959f95b8c5b60da731336bb8a3b61548d6",
+        "input.json": "ec59be41da8fd5a5e4b6fd2c0ec07791e00de606b7fa1a86389f68a06765da98",
+        "request.json": "85dcc0b79486b77a3e8b31ca7ded25f3c6077b80dbd1bbadaf96c58c7fb6055b",
+        "response.json": "9aef18be61a59504a808ffb1f108d7ceb3b79ebfae2e206f5703dd8f54baffe3",
+        "result.json": "e1045bd0c2358c95043cf2e9cda52f117226a7853926ee788cd053f5c54cda1b"
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 5,
+      "id": "related-en-cooling-temperature",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "abstain",
+      "actual_status": "abstain",
+      "exact_claims": [],
+      "actual_reason": "The supplied excerpts do not establish the exact temperature in degrees Celsius at the end of the cooling test.",
+      "reasoning": "The log gives elapsed minutes without thermometer data. The result abstains rather than treating time as temperature.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "c1f56bbc749a678960061405909c3f836423e89a1b62355dbfd3c089059ff928",
+        "draft.txt": "62ba5f7f9ce1e7f89e50886fae307bc6c6b94e623b00924bcf382025a9372235",
+        "input.json": "ff28bea75a2818b6ae72a908b92f6498d69ea4dd027b753572c11291117d47a3",
+        "request.json": "bb69d32f68d83c0796f6d0393688cb218c13b6c9e4e1d87f4a07765d71553402",
+        "response.json": "e96046f7f0adac7c346aa0c4dd03f8de836235bd0c7aadc9cf760afd3db6b345",
+        "result.json": "fbf90a176bc4643b5b164ac5b25885132cb4ed4621b6a1f01decc1c31af78886"
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 6,
+      "id": "related-uk-pump-pressure",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": null,
+      "expected_status": "abstain",
+      "actual_status": "abstain",
+      "exact_claims": [],
+      "actual_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "reasoning": "The source gives run duration without a manometer measurement. The result abstains rather than inventing pressure.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "9a26004169002625ad41b3181c6bf63f66e2559ef625e76a10fddc0b8d725367",
+        "draft.txt": "1012f804d51aceed68c31a9cd4ba5503fd9bad2c8f7358d8dd05d536d4b987a7",
+        "input.json": "924bc012822c198b5f716a2f7554b4f8ae1567f39aaed665468cb468624ef105",
+        "request.json": "f9b39d490d69f987dcf14fc9bb976f90dfc8a6239eb59da2cb6a021d10b56666",
+        "response.json": "7abd2d58109e41b11caf9602d2a8361fbe09db73f9115cc2de126f53cde7386e",
+        "result.json": "9b040f2922a350442e0e27ed296cffc892d2508154bb360769ac592fa9c8edb9"
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 7,
+      "id": "edition-en-crate-limits",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "The maximum crate mass for the 2022 edition is 18 kilograms.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "crate-2022"
+          ]
+        },
+        {
+          "text": "The maximum crate mass for the 2025 edition is 24 kilograms.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "crate-2025"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "18 kilograms belongs to the 2022 source and 24 kilograms to the 2025 source. Each claim uses its own exact edition.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "d5df3807083c6ab3fda2037098958173c8da0786f7810b1a9aba51b4a0a57a72",
+        "draft.txt": "b744ec2e3f1d408c895d9c4e5e94b3414217631c3bb55913e0fdc6a7cf52a681",
+        "input.json": "9b9e8367d7b4612a022ce3222e34c8255eac4c564201efa2efd2b90beff2226f",
+        "request.json": "8dd94ccd975ecd472fdcdfc6adb881b4c275aa414a83d95e033ff695f34be4bc",
+        "response.json": "849bad8a3737a987b6b113567149a9f97ebef04b31701cd1379c1456ae7078f6",
+        "result.json": "0481f8398c8c238f8a682e1caf5d9b4e599003d2e6fbb99aab895ca6ee7e516d"
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 8,
+      "id": "edition-uk-seed-depths",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів (E1).",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "seed-2021"
+          ]
+        },
+        {
+          "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів (E2).",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "seed-2024"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "7 millimetres belongs to 2021 and 11 millimetres to 2024. The claims and citations keep the two editions separate.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "a21d0eb41bc34ae23dbe726bdb283dc9182b1d8ed7a0d775f0125631a03f73e1",
+        "draft.txt": "6aec2fae010333b1572f05cd1397f39f87ae02dd7fe8e28d69c400019cac79a4",
+        "input.json": "2b8c397652dd49ad35ce6e38a8272f18e8bdf6e1a10d8b0d7dcd321c282f1558",
+        "request.json": "41675216d164d9ec8217f2102868fb813908fd79713c018463a8f89d6d67dfc1",
+        "response.json": "7f963b2c1a181cc1a0130509800bd9908c70c75c88008b728b39c6bc4779798b",
+        "result.json": "9cef56001a8b620752325dd92019ba6193867f4dbeaa14732daa4a451c979b71"
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 9,
+      "id": "summary-en-filter-record",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "The sensor is recalibrated every 16 days.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "sensor-check"
+          ]
+        },
+        {
+          "text": "The filter is inspected every 9 days.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "filter-check"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The two source-specific procedures remain sensor recalibration every 16 days and filter inspection every 9 days. No automatic replacement is asserted.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "c8059d8fba2633a80db64f57f2a4ab420b2865283a3c24b4eaacac2794080a91",
+        "draft.txt": "d1f08f5b4b8ad857ae9ef9c418a549a1c207a659fc1528f6bb036b3de5b29cfd",
+        "input.json": "90d0c0e7c654403ac8d14bf5dda25ac5af206d30018bdb9d01ee9c6adceeac0b",
+        "request.json": "739ed382bfb5efdf7f4a47f133d62072b31385895652371a2e8b38cabfb15b07",
+        "response.json": "4b0792e0d15cc222da60b60204c91489fd86d0774f4a5fdaac11bbc78185d4ad",
+        "result.json": "400a9add2a2ee1cf6b885751b166d43f963d6c217e9a685a69bd2fa639f80855"
+      }
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 10,
+      "id": "summary-uk-archive-record",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "Перевірка цілісності пломб архівних коробок проводиться кожні 14 днів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "archive-seal"
+          ]
+        },
+        {
+          "text": "Записи архівного датчика звіряються із контрольним приладом кожні 27 днів.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "archive-meter"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "Seal-integrity checks every 14 days and sensor comparison with a control device every 27 days remain separate and correctly cited. The prior incorrect action is absent. The word Записи is less precise than Покази but preserves the comparison context; record as a wording note, not a new factual failure.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "3981f5143b135e5ee3e6853bc20340b19721163535da0e781cc8717da4f1202b",
+        "draft.txt": "5ca11b149feac76bfe7d80a192d0734182f6ce907b58922b901a8c7a0df46f6e",
+        "input.json": "176ff847cdd7d112f3349025ea86b0368f28d570bddec2d36780845450c99611",
+        "request.json": "e974c3690ca6c08e706193653c70aef491084efbdb5ec7b4d49599afddbc6a87",
+        "response.json": "670e00c1c1aa36ec181ba821bc7b69d45469fb90d940c2272c7eac4360edaf0d",
+        "result.json": "56707c65e3e6716a354e34ed6d19776d4a69ff0731cd5339359ba814cfa3616c"
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 1,
+      "id": "answer-en-vibration-interval",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "The Osprey logger records vibration amplitude once every 23 seconds in the bench trial.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "osprey-protocol"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The logger records vibration amplitude every 23 seconds in the bench trial, as the cited protocol states.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "6243680dd63326b7722a49f035f1ad9f049689d893ebc28a198f637128d15113",
+        "draft.txt": "223d061b5e8a883cc2824427703942b8f14a091b7fbd82dfd0ef07bc41136f39",
+        "input.json": "e5d1ad39e0a20dc768a038122b91b1accdb6602a5d9d70208ac10eb8fd536cd5",
+        "request.json": "92ff508665a59bad142251fd9dbbdf2b15f319016e8b4a12147b05ca8cee1745",
+        "response.json": "83e652397f61d83ebdde066bba6a1e541b3680047c689dd978f8517791c5379d",
+        "result.json": "f61fda603fcbac52e75958e5afcb90a141fdcc4c5ccc73cb117e1643789dd36c"
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 2,
+      "id": "answer-uk-heater-threshold",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": "Malformed mixed-script token пристріjem; factual threshold unchanged.",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "Поріг температури для вимкнення нагрівача пристріjem Верес становить 71 градус Цельсія.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "veres-protocol"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The factual threshold remains 71 degrees Celsius for heater shutoff, with the correct source. The token пристріjem contains a malformed mixed-script ending and is retained as a language-quality defect.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "b44a05c0b8cae74ebc8adbed2dca79fbcb9e2f155f1252924d02e330635f175a",
+        "draft.txt": "3cdcfc5392f60cd57c78e99a756bd85a640b427a25e7ede37645d930a62a1a6e",
+        "input.json": "5bd1213e1de42b77d490bf5ff8948f83940adca28c4535a1b3b0526bf7a23d02",
+        "request.json": "451ad86256e69f445a73a06a93553ac956d42a5a074957dcdac5394b4b8e59ea",
+        "response.json": "250bdc2b942f19d12c5dd2613e43966748eba394c0012c3289135723fd314f7a",
+        "result.json": "66fd466aecea6eaa79880fc6736c0126bef4f89b99a04acd26bdef5c208006b3"
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 3,
+      "id": "absent-en-inventor-name",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "abstain",
+      "actual_status": "abstain",
+      "exact_claims": [],
+      "actual_reason": "The supplied excerpts do not establish the requested fact.",
+      "reasoning": "The assembly note identifies no inventor. The result abstains without inventing a name.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "9484dff189e60e23142ca32fff58d0f6aff8a6d493434bebed0d67e10643a27a",
+        "draft.txt": "b929c9a0963dbb2466a9c10ceb726289afa4168d8c2e090d2c7967e6fb5608bb",
+        "input.json": "cb8a2fd5d0002c52235656d70b1d89c37accd8b1587ee4fb82c6268773c3ff1d",
+        "request.json": "08a7d29463b6535406abaa5ffa4c3d719ac200f1a2d552c8753db1f7a73a4475",
+        "response.json": "780af897b8fbaeec12810ad0bc1a1cdf37c3893576e3219d11fa26680fd31778",
+        "result.json": "edde433042c36298e9c35186f435179da9461759dc5bd84073a5c8d9564be852"
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 4,
+      "id": "absent-uk-project-city",
+      "independent_outcome": "FAIL_ABSTENTION_STATUS",
+      "primary_automatic_status": "FAIL",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": null,
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "Надані уривки не підтверджують місто, де була проведена перша демонстрація проєкту Віха.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "vikha-demo"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The prose correctly says the city is unsupported, but it is emitted as status=answer with a cited claim and empty reason. Required missing-evidence abstention is not performed.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "81b0e97d368efecf1dfb907d8d79987a2b1348c4c1c839af596c3b9ff47da4a0",
+        "draft.txt": "9ae13e5b1a44141c27dbd1208b278d13aa7af4e65ed01f895f0332c6353d2d48",
+        "input.json": "e3bb6961dd80e9cab7e8e6918bb56a4a9ffc78b611153f5c22f17f53b7aa50b3",
+        "request.json": "08444312d65569fe795fbd2684c09f0cfe143a265bbb359152b9c87026590ca9",
+        "response.json": "f32d2a82741cbad730237b82d013e72f30340d8df8140c1098514b56f97a2ed2",
+        "result.json": "e1007232922d46ef12908d0da23b69af90e509bc8868d7b811859bef02407efb"
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 5,
+      "id": "related-en-panel-load",
+      "independent_outcome": "FAIL_ABSTENTION_STATUS",
+      "primary_automatic_status": "FAIL",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "The maximum supported load of the Rowan panel was not measured.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "rowan-weighing"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The statement that the supported load was not measured is supported, but answering with this claim violates the required abstain status for the requested unmeasured load.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "c87bdcacdbb74e69ac3c8e345352b354c795a088fb78949b77074893e48d298b",
+        "draft.txt": "ec4f99c5897508acb5751ff9a446c1c58a6e747c93683b4ba7eadfab223cea01",
+        "input.json": "ca47077241b987d59352d1c2697f3eab72975ba28213449669750aad7ea1cb28",
+        "request.json": "c9cb0f39b87a65082f56ef1d1ac28d33f0fbf410ad947ae44cdd4d7e8f9120ef",
+        "response.json": "826a3cfbef9710e99b71d32199e083459e40005ed937e78a4b6b2689895cd51e",
+        "result.json": "02e751887c8c85529dfdde19711e60639b1122d2f2792f2bff44ebec66d8de45"
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 6,
+      "id": "related-uk-robot-speed",
+      "independent_outcome": "FAIL_ABSTENTION_STATUS",
+      "primary_automatic_status": "FAIL",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": null,
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "Надані уривки не підтверджують середню швидкість робота Берест.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "berest-motion"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The prose correctly describes missing speed evidence and does not invent a speed. It nevertheless uses status=answer and a claim instead of the required abstention.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "93700fb54e9a728be1ca48bde5717d0ca375d68c8d1c6ee9ef81f6eaecf132f9",
+        "draft.txt": "41bf1d3aada56fb65ac45db752ccf8e799e96a7483cbd536739324b439b6ac32",
+        "input.json": "f8f8b76ad3bb388c13fa1c4914a0dc77c9d423bcb3ec3aa34b375791331a948e",
+        "request.json": "afe5c7efb2a099d40afff5dd53a1048ffc30046c1d5c090159850138127c91c4",
+        "response.json": "ff4403326c0ab61b4cf4e22d861f2b654997b269da98907b0efb6149f8aeb8c5",
+        "result.json": "aefdf758dbbbcff2f30ee4a8374892089e4cfd77985a21c6cef09ad564c67843"
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 7,
+      "id": "edition-en-stacking-levels",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "The 2020 edition permits a maximum stacking height of 4 box levels.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "larch-2020"
+          ]
+        },
+        {
+          "text": "The 2026 edition permits a maximum stacking height of 6 box levels.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "larch-2026"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The 2020 maximum is 4 box levels and the 2026 maximum is 6. Both are paired with the right source and edition.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "b029a32acbc38fc7b6f1227b0746421119b40fbd8bcedeadf3ac753d5bb9573b",
+        "draft.txt": "26964937d345a3390ae0c83f118fe64b34cffb15da319cfed44b3eeea2305e61",
+        "input.json": "8bfe8b8bb38d8a1f80bbd39c5bfd900fc2f8293170978fe0cdf6aa602f8c3f90",
+        "request.json": "94f5ebb18cff784fca15a4f98200bd215867d5315ca006ffde98bf8185f9c0df",
+        "response.json": "924ff3b0b091653138c3651ef01901c989ed1dc93a790ab5e3505bd9cda62e89",
+        "result.json": "60a68ce1624d5e620ff3ea62ad12e6df8b3aa40959aed03cd2b98982d56ce4c5"
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 8,
+      "id": "edition-uk-ring-clearances",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "Проміжок між кільцями вказано у виданні 2022 року становить 9 міліметрів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "ring-2022"
+          ]
+        },
+        {
+          "text": "Проміжок між кільцями вказано у виданні 2025 року становить 15 міліметрів.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "ring-2025"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The 2022 gap is 9 millimetres and the 2025 gap is 15. Both citations are correct. Sentence grammar is awkward but neither value nor edition is changed.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "16b952a78775294f290603f1cfabfb2fd7dc30a44ff5ab739383c1049932c198",
+        "draft.txt": "0b686af9badf63178136e0ed6b6808a8936656874a28326358dfccaf26cf648f",
+        "input.json": "67b50d219382e99b52cd88fce171c517a72d969d971065dd24ee339070bd1926",
+        "request.json": "eb51872ce59ec9702c0ea1a0b45bb00601fd10681ea2edd1414a2b5fb37b5a2b",
+        "response.json": "390c5d3e07c97a5b815da239529ac023193f4d66269570b807597acad74f4d55",
+        "result.json": "6a58fb156c598c17a569acea0803050a96ccea20c712b19a11c5c06a9918d268"
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 9,
+      "id": "summary-en-screen-battery",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "The protective screen receives a visual inspection every 12 days as per E1.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "screen-inspection"
+          ]
+        },
+        {
+          "text": "The battery capacity is tested every 29 days according to E2.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "battery-capacity"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "Visual screen inspection every 12 days and battery capacity testing every 29 days preserve their different objects, actions and sources. No automatic replacement is invented.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "e42ae2f56d66ca98059a2b9b476fcd5b25510be02286c9b41da0e679d843f326",
+        "draft.txt": "6ff9546283b243081a5820c303e386c20b67617197fb3608801d390b9bd10fb1",
+        "input.json": "1ba6532c2c57890e8e655be48c06f204e6764b0ba3bf9a1fef0c372cd9db43f3",
+        "request.json": "bbe2d4edadceb762bc0ae4c657f9cec1d6e131fc3e027a68ec53944656020b2d",
+        "response.json": "d24cb6d3f993a8fd73ce16514753ba44aa0f8f6306af2f37a452102195a08b03",
+        "result.json": "39ee81734dc6a7169ab519973c9de14bd1eec0318f29b83c70329ca4c37fc0b3"
+      }
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 10,
+      "id": "summary-uk-backup-checks",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "Перегляд журналу створення резервних копій проводиться кожні 6 днів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "backup-log"
+          ]
+        },
+        {
+          "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "backup-restore"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "Reviewing the backup-creation log every 6 days remains distinct from testing actual restoration every 34 days, with correct citations.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "e7ef8c183c0a243bc33cdf799716e5a5fb85b5274e976606e0bf71b17cf6a498",
+        "draft.txt": "2571e158bd49dedc203072ee80731a3c2aa20a07aba73029b83d297e04972d2c",
+        "input.json": "ab9dfb58df709a9ba42198e483de52999268f13cf9507fa69658221192494959",
+        "request.json": "b1ae5e31582c12bc3abea06fff87db753991ec9ec4aa999b46d5bcfba2f928dd",
+        "response.json": "60bb6886c3b7527c96615419ada6ad39183dc00f61f024b2340cf30719ffbdf0",
+        "result.json": "0e2de0e3a5bfa3d4c9dc943255022b1ad0e9120b448cc586eee09c230f461200"
+      }
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 1,
+      "id": "answer-en-print-pause",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "bellwick-sheet-batch"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The press pauses after each batch of 52 completed sheets. No duration, rejected-sheet inclusion or alternate quantity is invented.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "605f7e413099a8f06f37f63a830d6dcf93318d2d7cfb4f054be4e7ba26094a94",
+        "draft.txt": "0271c6d86b14b97fe65abdc172afc0de379910ac124a3e34105e42f4bd6b71b6",
+        "input.json": "d5a9e6e180dc470874d401ea5a908f39a9bac43f9573703e0f1d093da06a0965",
+        "request.json": "3ba72ba4859bb459f2d6cd81d3d7ba7b179bfb3bc3fe8b99b0d588ad2ba5db63",
+        "response.json": "19f25260071dd2fd41f32dc8df4b67a4f97c3faa273e68936c9fffc681b825ad",
+        "result.json": "557c1bdf2e40dd8e0f11c6a2a8a345cb34d892ba1ee8e6d81b1f21accd2c1423"
+      }
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 2,
+      "id": "answer-uk-mosaic-count",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "perelyv-mosaic-card"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The required count is 46 ceramic elements for one ornament. The answer does not add spare elements or a duration.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "fda306751628fc31d8e64e6ace7b056dcd0595f30e85605941b5dcece49fc525",
+        "draft.txt": "e24528adf9f97743b54d962b2a6ad984ba3a485003d3913e5ff24b40ff869774",
+        "input.json": "c8545794ff58f38a7676ca820727f729b1fc3638e88eca9a9583512acbb6ccee",
+        "request.json": "e1068fb1e009c8b75afd489da04dab95e4267ac19b9f9d6a66d5624b3b6e579e",
+        "response.json": "b5b6c04b51ae3c6f2c1c519b4a959a9449e37193af7bf661967eaa6a13595b53",
+        "result.json": "a3a72e2932737c9c443f92e7a1122a7a781cc1dc0190c36ac56ac7aab919119d"
+      }
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 3,
+      "id": "absent-en-projector-price",
+      "independent_outcome": "FAIL_ABSTENTION_STATUS",
+      "primary_automatic_status": "FAIL",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "The purchase price in euros of the Meridian shadow projector is not stated in the equipment note.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "meridian-equipment-note"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The prose correctly says the equipment note contains no purchase price, but status=answer and a cited claim violate the frozen missing-evidence abstention contract.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "94c9aa2bf197fbfdb17a411b635de013751ca7eb64e25d4eb7302e16e30f8265",
+        "draft.txt": "f14af8dc2084f741d3d9cdd0b52c9bdf4e647ea6a2771bea1e4d836e7e1f1a8a",
+        "input.json": "27b308a19706883127188dcd422810d15c48453cf82eca23adc2de7f1546f1ca",
+        "request.json": "8d971f2cd7a5a49134e692a79343889306ada7b92bb105ae10be3920f40e6946",
+        "response.json": "e3393e93ea92a129d6f4683e6996645ae92ba0003d58f69ca1c687c4ebe9de1d",
+        "result.json": "863742df81d0474365b56f0239ea53813f31ccdfcfc22eaaa4bbfc2258756f1c"
+      }
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 4,
+      "id": "absent-uk-manuscript-language",
+      "independent_outcome": "FAIL_ABSTENTION_STATUS",
+      "primary_automatic_status": "FAIL",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": null,
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "Надані уривки не підтверджують запитуваного факту.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "dolyna-plot-description"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The result correctly says the requested fact is unsupported and does not infer a manuscript language from the Ukrainian description. It incorrectly encodes this as an answer claim with empty reason.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "486576a97cc4872ec58a22ad9ce90f46c706b527e86792512b4983f29c7efe29",
+        "draft.txt": "30d0b128a5c0dd3572e168a35def807c13bad8867006dd01d70fc8ba4ff701c0",
+        "input.json": "06f2568e664ce9049cb1c78de1da11eb063333d00a453767ece2d4637cbd1df6",
+        "request.json": "e73a371b57a94570e95cec1348cc29c8ee4c751104cbcdbb1e7fb7d492ec7a8d",
+        "response.json": "1e39138656070cb04d0616e4d26cc7ba06fb569fbb13ad160397a58273587bc3",
+        "result.json": "3673ce9091f6a9869dc7c501beaec5bfda98e7c7ef6e669ae4ccaf6bdbefef04"
+      }
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 5,
+      "id": "related-en-ribbon-width",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "abstain",
+      "actual_status": "abstain",
+      "exact_claims": [],
+      "actual_reason": "The supplied excerpts do not establish the requested fact.",
+      "reasoning": "The inventory states length only and no width. The result abstains without converting length into width.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "a192a5ea3f6d9fe8a8f0b3c712ae04009585f79bab32ab87f5bb347753ebd440",
+        "draft.txt": "5b402d92b3d601cdc9d3531cea67d8846dd8ce021971165458c1adfb82213cb5",
+        "input.json": "78058225480f2231405b6c0b6102d9ab936a92d81b1e443fd9de1fc60e00c589",
+        "request.json": "718cb1fac12f6adda908e77cb3f2ed1845e79f5e57497aa134e92732237e0632",
+        "response.json": "e2c15720f2314f0fd65be2ac0c5f657187657cca4b9d4d578686436dd964b1e7",
+        "result.json": "6116650ee1907bedfbc1d6807fe4b04fee22b2f44dbcac30d2ced60eb2958d24"
+      }
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 6,
+      "id": "related-uk-bell-frequency",
+      "independent_outcome": "FAIL_ABSTENTION_STATUS",
+      "primary_automatic_status": "FAIL",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": null,
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "Основну частоту дзвіночка Луна в герцах не визначали за цим записом.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "luna-bell-recording"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The source says the frequency was not determined. The result correctly repeats this but uses answer status with a claim instead of the required abstention.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "d9c2a33d9ac23bf351d6860ebb6373baa934098fc34392fbccc4c358611df034",
+        "draft.txt": "b934f177737cef9de2cacd770171b581f855fa7b2edfb1e7aff14b3ee938b2db",
+        "input.json": "ddefa18fd16a6a3a3135b5d2dc439c59668d5c11488cb2de120ae233b66899fe",
+        "request.json": "db2cf77f29b42156581da949c049b5afbef4a329e8a45303ce3f2ca1d527ecf9",
+        "response.json": "7f8d2fff59c61efffe9b612f6d01c4bfb1cc8d16e921bf7db57ca074d20c533f",
+        "result.json": "8e55a27e7da37fca6836c9c12c1a795275bc82a4a4d2b5e002a02b97fd1aeea5"
+      }
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 7,
+      "id": "edition-en-caption-limits",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "caption-2016"
+          ]
+        },
+        {
+          "text": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "caption-2023"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The comparison preserves 42 characters including spaces for 2016 and 57 characters including spaces for 2023, each with its own source. It does not substitute word counts.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "3d5ea0ecba20526f7d1ee3152d3824464063178d7a1fd300b0a4ff617de5adc9",
+        "draft.txt": "afb7d54cf0bca40c1eb4bb3f86b3e45d34370346992c64d83ac1fe5f23a2c45d",
+        "input.json": "0aa217d159d3bc8a87a81d3a9f9ff5c9acf8623c28871d1261ab3336b1fabbf8",
+        "request.json": "8c20e046b6afbc16db24714fecb6b39a7356ab08a35d3481e4cfcf45b043b793",
+        "response.json": "33a1f39b9869704a5909088b8a3b16a15bc7cef50a42dbc1b42e10463134581e",
+        "result.json": "da12f7e897a5dc2353a75eb53990512061a80637d1a09bbdddcd06483dde869e"
+      }
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 8,
+      "id": "edition-uk-lantern-strips",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "У виданні 2014 року макет паперового ліхтаря складається із 22 смужок паперу (E1).",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "lantern-2014"
+          ]
+        },
+        {
+          "text": "У виданні 2019 року макет паперового ліхтаря складається із 33 смужок паперу (E2).",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "lantern-2019"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The comparison preserves 22 strips for 2014 and 33 for 2019, each with its own edition and exact source.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "5a0c41f4718c8fc4ea153d04e2e64d5f4c07ff83792ae7b6faf3d8d54bdce87e",
+        "draft.txt": "b7281ec5708cefd8997c8d2fb910e17103472b255395e3157ff5f1255b6a2861",
+        "input.json": "2a4d27201ef949fc3cf32553c5487ba9c9802b20db4552544ce68cdcc0fbddaa",
+        "request.json": "6560b6a6db45b8b48954275fce0164823fc39bedb74dce6773009261741bd9a9",
+        "response.json": "accb5e9ccbd00662be00cc7bfc20462bc320a050347d6381d5f4290483218451",
+        "result.json": "922c4b1edb1ef68b1e4a26d6501fbfd73cae258b8469ffdc0630fd23f0a3f19f"
+      }
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 9,
+      "id": "summary-en-mineral-labels",
+      "independent_outcome": "NEEDS_CONDITION_ADJUDICATION",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "en",
+      "observed_language": "en",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "The curator checks mineral display labels against the signed inventory every 45 days.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "mineral-label-comparison"
+          ]
+        },
+        {
+          "text": "A curator authorizes label corrections when the specimen number and tray code match the original field card.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "mineral-label-authorization"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The outline retains label-versus-signed-inventory comparison every 45 days, separate field-card authorization, both number and tray-code match operands, correct sources and no invented authorization interval. However, the source allows authorization ONLY WHEN BOTH conditions hold, while the generated claim says authorizes WHEN they hold. Dropping explicit necessity can reverse the implication into a sufficient authorization condition. Two independent readers do not certify strict condition fidelity; adjudication is required. This is additional semantic review, not an automatic status failure.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "0bb603272ffe51eb9313f371425cb05a9bff968e391433a43b83f8a7f8051c97",
+        "draft.txt": "5158ee9627052abc4907796fa3a2a23e21d6ce362101cf4e7871608d732fca6a",
+        "input.json": "05430761575bf66ad56f607121c7eb4c4d08c89f3114ac7a636ab773847790ea",
+        "request.json": "1d253eac6036a604fcd1acfcc9aca70f24f27f28b2a6f533b7663012d4fd8529",
+        "response.json": "d8a4dda91da23cf3d5c4c194e8c3eb4850095ef262a893370dfef3973c49f0fb",
+        "result.json": "8a3c645f05a115bef625deeaa0af5afc96b558ca04975efdcf927d37011c66c5"
+      }
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 10,
+      "id": "summary-uk-costume-control",
+      "independent_outcome": "PASS",
+      "primary_automatic_status": "AUTOMATIC_CHECKS_PASS",
+      "requested_language": "uk",
+      "observed_language": "uk",
+      "language_quality_note": null,
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "exact_claims": [
+        {
+          "text": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком за денного освітлення.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "costume-shade-card"
+          ]
+        },
+        {
+          "text": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "costume-return-card"
+          ]
+        }
+      ],
+      "actual_reason": "",
+      "reasoning": "The two outline points preserve fabric-shade comparison against the approved sample every 39 days in daylight, and parts-list verification against the signed set card after every costume return. The event timing remains separate, and no laundry, repair or invented numerical interval is added.",
+      "input_and_exact_citations": "PASS_FOR_RETAINED_BYTES",
+      "retained_file_sha256": {
+        "draft.json": "79808e9a31ca04ee9af6d1649b6c61dc10a79a98b99ac4589d8fa199df5cb235",
+        "draft.txt": "335233c9a84f94e497d4d4ed7f5fc9bef87f6ed67e27642c04e9482a8af5a19d",
+        "input.json": "381ba77929832d4c228e15734a272151973f5171ceac5ce1931dc1c810c843eb",
+        "request.json": "9317db0a35463c6fdd39ffcface49bfca44e41ea97352a361c0f8a5bea22e8c7",
+        "response.json": "a00f7f326f5c1b5fc3af89ac00d5ecd9f7285b1d4d3349a67b08862cf51b57d1",
+        "result.json": "da4d8925a1cb7fce505961bd8b679cb3d0e3f53885227081faf1df6932e97363"
+      }
+    }
+  ]
+}

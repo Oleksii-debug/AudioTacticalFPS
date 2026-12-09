@@ -1,0 +1,42 @@
+{
+  "schema": "carr-independent-recovery-byte-review/1",
+  "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "cohorts": [
+    {
+      "cohort": "regression-v1",
+      "source_assets": 14,
+      "asset_comparisons": 42,
+      "source_backup_and_restored_hashes": "PASS",
+      "save_and_reopen_cases": 10,
+      "backup_restore_runtime_assertion": "PASS_WITHOUT_MODEL_CALL",
+      "backup_manifest_sha256": "c4248080581f81439f7cc9075feb9901a43b7777803b5824580d5ce23ad706b8",
+      "database_sha256_from_manifest": "ba2ad3946e651b0611c9eb229fb28d21421dbf7f5e21bdb9ed3a371093072f6e",
+      "retained_database_file": false
+    },
+    {
+      "cohort": "regression-v2",
+      "source_assets": 14,
+      "asset_comparisons": 42,
+      "source_backup_and_restored_hashes": "PASS",
+      "save_and_reopen_cases": 10,
+      "backup_restore_runtime_assertion": "PASS_WITHOUT_MODEL_CALL",
+      "backup_manifest_sha256": "49e1a26f2782c048641d509a8e0e9597f11525f8437f03c43681693060aef465",
+      "database_sha256_from_manifest": "a260f475cbef06b83952bd4c72fdb28283f229e905b4a7d78a21d54cb01dd09d",
+      "retained_database_file": false
+    },
+    {
+      "cohort": "untouched",
+      "source_assets": 14,
+      "asset_comparisons": 42,
+      "source_backup_and_restored_hashes": "PASS",
+      "save_and_reopen_cases": 10,
+      "backup_restore_runtime_assertion": "PASS_WITHOUT_MODEL_CALL",
+      "backup_manifest_sha256": "1bd0bed9aaf4bef51833a754e86cb9762045cfeed501e051d1167e76bb49c4b7",
+      "database_sha256_from_manifest": "0f65941b7891dd9cbeacaa0290bd46e37c990103192ab3b6da50c3b0af9f70b2",
+      "retained_database_file": false
+    }
+  ],
+  "independent_downloaded_asset_comparisons": 126,
+  "scope": "Retained original, backup and restored source asset bytes verified independently. Actual saved-row equality after backup/restore is asserted by the exact executed harness and primary cohort reports. SQLite files are excluded by workflow artifact glob; this review does not claim independent local database reopen.",
+  "no_model_calls_in_review": true
+}

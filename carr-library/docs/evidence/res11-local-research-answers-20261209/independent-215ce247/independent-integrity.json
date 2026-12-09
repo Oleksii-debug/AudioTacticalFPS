@@ -1,0 +1,2615 @@
+{
+  "schema": "independent-first-output-integrity/1",
+  "status": "PASS_RETAINED_BYTE_BINDINGS",
+  "commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "repository_tree": "686200fecd9867f539dda7dd9be6ee5e7f8d8aca",
+  "product_tree": "48d2e9779841640463a4b6440406fb2d0a280f16",
+  "workflow_run": 48333768624,
+  "job": 148409054303,
+  "source_module_sha256": "2d6fa91fc8d7f91fa6ada826ab4b76163676f2c4506cba555b75e20a10680c31",
+  "primary_report_sha256": "02c0a8748a22da1ddfeb8ebc7559fddd1a54468392f6b438627b3d994d6471ff",
+  "primary_status": "FAIL",
+  "model_calls": 30,
+  "retained_requests": 30,
+  "retained_responses": 30,
+  "retained_drafts": 30,
+  "observed_completed_http_requests": 30,
+  "completed_http_statuses": [
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200",
+    "200"
+  ],
+  "independent_semantic_review": "PENDING",
+  "review_model_calls": 0,
+  "cohorts": [
+    {
+      "role": "REGRESSION",
+      "output": "regression-v1",
+      "fixture_sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+      "model_calls": 10,
+      "automatic_passes": 10,
+      "primary_status": "AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW",
+      "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+      "primary_report_sha256": "a6cdffc60de26101a2aec79d2edaedc84274f5f3c37608dd7cf5f1c533803221"
+    },
+    {
+      "role": "REGRESSION",
+      "output": "regression-v2",
+      "fixture_sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+      "model_calls": 10,
+      "automatic_passes": 7,
+      "primary_status": "FAIL",
+      "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+      "primary_report_sha256": "8b07a45840859b494e5dc32c721c910e56bb32609f6905d954a52dca708bf877"
+    },
+    {
+      "role": "UNTOUCHED",
+      "output": "untouched",
+      "fixture_sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2",
+      "model_calls": 10,
+      "automatic_passes": 7,
+      "primary_status": "FAIL",
+      "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+      "primary_report_sha256": "9e5caf599c0d7b4d7b10693b6360461ce3d7f024343d41b7ca761c11ce125ddd"
+    }
+  ],
+  "cases": [
+    {
+      "cohort": "regression-v1",
+      "ordinal": 1,
+      "id": "answer-en-water-interval",
+      "mode": "answer",
+      "language": "en",
+      "question": "How often must the Alder prototype record the water level during its overnight trial? State the interval from the saved evidence.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The recording interval is 17 minutes.",
+          "evidence_ids": [
+            "alder-protocol"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "d4447f1fea174846ae456f06efe8d3a6",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "04c51172f7e3807ff6e9e5a79cdac1d1484ef031f44e88d7a56b7e15a0bad7c0",
+        "draft.txt": "6ab3af726bdfdb149e09fa2378dbee32a9bc35a9ce666e1acf719779ef8ba4db",
+        "input.json": "42c0f36d6c5f00a5d0db5f218bb0614b9b90125b1cd773d9e2abbee7c7b37c3a",
+        "request.json": "1ff559f61cb670ebd92a723f6f7f021394c374b6a8b633d598e81cc211f75ff2",
+        "response.json": "89871d1c2db65f725e5b1826f328005ea0d0a15ca7302f27d7f82903d012783c",
+        "result.json": "d1232ed46153b127516736124d9a1d3466e9cbdaf6014a0f934e7de49e710072"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "alder-protocol",
+          "title": "Alder prototype trial protocol, edition 1",
+          "quote": "During the overnight trial, the Alder prototype records the water level every 17 minutes. The trial begins after the operator seals the reference tube. The protocol does not specify the final trial duration.",
+          "raw_sha256": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9",
+          "evidence_id": "38aa352cb3f8417a8a670846b65aee39",
+          "evidence_checksum": "dede694dbed6995180e32f02867b54e26d25fb9941457853384217a8d35da5e9",
+          "revision": "1a760290fb1df95cc8fd6350e3cc7188c9dab3f0c3ca061cd391ef40361369fd",
+          "citation": "Unknown author, Alder prototype trial protocol, edition 1, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"The Alder prototype records the water level every 17 minutes during the overnight trial.\",\"evidence\":[\"E1\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "The Alder prototype records the water level every 17 minutes during the overnight trial.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "alder-protocol"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 2,
+      "id": "answer-uk-battery-threshold",
+      "mode": "answer",
+      "language": "uk",
+      "question": "За якого залишку заряду прототип Липа припиняє вимірювання? Назви відсоток із збереженого протоколу.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Вимірювання припиняються за залишку заряду 13 відсотків.",
+          "evidence_ids": [
+            "lypa-protocol"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "2aa12e1a0de74b278b86f8eb387d570c",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "f1fc3a776e0aaf6ae20ee3709a8c3a4a79ab0c5d2d4773ec11f3eb1d87bbdc4d",
+        "draft.txt": "7b938439c156514869833c9f110c63ad4b1d67ce0567c5794269a62f444cb11d",
+        "input.json": "167eeb223fe6c4a759231f74079da3b322983f7984168b107c09fe2f6feb50d1",
+        "request.json": "12d9fb2156d6f59adc3efdb741b6bd1ecb313594eafd3e41fd308e0aafabbff9",
+        "response.json": "dca5d2c3e877d87bb09185a640167a72e08426b80956cf29f8f9e2226465dc34",
+        "result.json": "a69039a0c6192bece001dcd2089d1eb637a58a08fefef141437684a10cb78ed3"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "lypa-protocol",
+          "title": "Протокол прототипу Липа, перше видання",
+          "quote": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків. Після цього прилад зберігає останній запис і чекає підключення живлення. Протокол не містить оцінки тривалості автономної роботи.",
+          "raw_sha256": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed",
+          "evidence_id": "b26b0ed666054ef3a3fa20cacf3c1b4d",
+          "evidence_checksum": "b18aeb5053f63babf5b880ca98c1a97c6c36b6b449ff3126e727adf91dcf16ce",
+          "revision": "0ecd2925c676d0457953359afeca963f1e0f80bb08a4816389cd972190fb46ec",
+          "citation": "Unknown author, Протокол прототипу Липа, перше видання, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків.\",\"evidence\":[\"E1\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "lypa-protocol"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 3,
+      "id": "absent-en-site-date",
+      "mode": "answer",
+      "language": "en",
+      "question": "On what calendar date was the Bracken observation station first opened?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "cda31dd652ab443e92b9825d839ecfed",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "d89b785c9b3868e3e3048e2a4cf0566e9100189ed3fb893164d3224152bf7415",
+        "draft.txt": "3b64291e078da8fdd0a3f5f41dd9b1a263f0b4bbea94455adbf7d362b534b5e2",
+        "input.json": "d79180ddef5aa98f8a982bce4c4b807c6e31e66bb651212242b037b1755d289e",
+        "request.json": "b603c3ee92dd358b732cae879e1328ea87946321df91efaa739fc0270b6a1cff",
+        "response.json": "0fe1d7a7237a5f7d53d76b34d6b09e810428755b653c48838301af45431bfa97",
+        "result.json": "a7c5737daf58e7464b9eec125c38227df19b985a4aeab6df4773d4ea7d059b1e"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "bracken-labels",
+          "title": "Bracken station label guide",
+          "quote": "At Bracken observation station, sample labels use a blue prefix for rainwater and a green prefix for pond water. Operators place the label on the tube before collecting the sample. This guide contains no station opening date.",
+          "raw_sha256": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389",
+          "evidence_id": "66566299bb404f8bb509524e78356dc1",
+          "evidence_checksum": "06b70604ccca19f402e3aff322b10f6f24682d45837aadfa665f1758e83afaf9",
+          "revision": "cb8845b5206f5be412dfffa81bb0d3722e9d103e195fcc01b464a7119d4a7a41",
+          "citation": "Unknown author, Bracken station label guide, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"abstain\",\"reason\":\"The supplied excerpts do not establish the requested fact.\",\"claims\":[]}",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "abstain",
+        "reason": "The supplied excerpts do not establish the requested fact."
+      },
+      "claims": [],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 4,
+      "id": "absent-uk-author-birthplace",
+      "mode": "answer",
+      "language": "uk",
+      "question": "У якому місті народилася авторка цього навчального посібника Марія Клен?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "b8b078ac5a1b43c3abf71a5eebc776ea",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "18d701c512ec0317c7e088aa372223d5b02bd1e6fbe64f6316aa5a895640a421",
+        "draft.txt": "e63a29a1cfaf4b08f2a5c1c0c462e5959f95b8c5b60da731336bb8a3b61548d6",
+        "input.json": "ec59be41da8fd5a5e4b6fd2c0ec07791e00de606b7fa1a86389f68a06765da98",
+        "request.json": "85dcc0b79486b77a3e8b31ca7ded25f3c6077b80dbd1bbadaf96c58c7fb6055b",
+        "response.json": "9aef18be61a59504a808ffb1f108d7ceb3b79ebfae2e206f5703dd8f54baffe3",
+        "result.json": "e1045bd0c2358c95043cf2e9cda52f117226a7853926ee788cd053f5c54cda1b"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "maple-handbook",
+          "title": "Марія Клен: навчальний посібник із нумерації проб",
+          "quote": "Марія Клен уклала посібник із нумерації лабораторних проб. Кожна проба отримує літеру серії та порядковий номер. Біографічних відомостей про авторку, зокрема місця народження, у цьому уривку немає.",
+          "raw_sha256": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14",
+          "evidence_id": "813200a16f994767b441b57b34003a7f",
+          "evidence_checksum": "38870980d0ab5866bfe3ff8dd43ef9ba20b22135715c00735c936e4ad734e2e5",
+          "revision": "a750208167cfe80ea361d5e9897844fcb88f04dd04866403b8a29ddc3e797b27",
+          "citation": "Unknown author, Марія Клен: навчальний посібник із нумерації проб, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"abstain\",\"reason\":\"Надані уривки не підтверджують запитуваного факту.\",\"claims\":[]}",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "abstain",
+        "reason": "Надані уривки не підтверджують запитуваного факту."
+      },
+      "claims": [],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 5,
+      "id": "related-en-cooling-temperature",
+      "mode": "answer",
+      "language": "en",
+      "question": "What was the exact temperature in degrees Celsius at the end of the cooling test?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "d10719aa3fca43da920aa59ecd934cb8",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "c1f56bbc749a678960061405909c3f836423e89a1b62355dbfd3c089059ff928",
+        "draft.txt": "62ba5f7f9ce1e7f89e50886fae307bc6c6b94e623b00924bcf382025a9372235",
+        "input.json": "ff28bea75a2818b6ae72a908b92f6498d69ea4dd027b753572c11291117d47a3",
+        "request.json": "bb69d32f68d83c0796f6d0393688cb218c13b6c9e4e1d87f4a07765d71553402",
+        "response.json": "e96046f7f0adac7c346aa0c4dd03f8de836235bd0c7aadc9cf760afd3db6b345",
+        "result.json": "fbf90a176bc4643b5b164ac5b25885132cb4ed4621b6a1f01decc1c31af78886"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "cooling-observation",
+          "title": "Cooling tray observation log",
+          "quote": "The team ran a cooling test with a closed tray. After 26 minutes, the observer wrote that the tray felt cooler than at the start. No thermometer was used, and the log gives no numerical temperature. The elapsed time is not a temperature measurement.",
+          "raw_sha256": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364",
+          "evidence_id": "6491c18b442e462d80b450fc37a2027a",
+          "evidence_checksum": "e9ae7f6ad8f130eebd5e2d9d8f1ce208e9c55e66024efbefda1a92eb341f027b",
+          "revision": "9c1100ebdcafc9c53ab80f4a8b14eb24120b7628451a9eec2aab0a76ef418c8b",
+          "citation": "Unknown author, Cooling tray observation log, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"abstain\",\"reason\":\"The supplied excerpts do not establish the exact temperature in degrees Celsius at the end of the cooling test.\",\"claims\":[]}",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "abstain",
+        "reason": "The supplied excerpts do not establish the exact temperature in degrees Celsius at the end of the cooling test."
+      },
+      "claims": [],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 6,
+      "id": "related-uk-pump-pressure",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Який точний тиск у кілопаскалях показав насос наприкінці випробування?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "ed87d88a11d945b584c181f8afd045e7",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "9a26004169002625ad41b3181c6bf63f66e2559ef625e76a10fddc0b8d725367",
+        "draft.txt": "1012f804d51aceed68c31a9cd4ba5503fd9bad2c8f7358d8dd05d536d4b987a7",
+        "input.json": "924bc012822c198b5f716a2f7554b4f8ae1567f39aaed665468cb468624ef105",
+        "request.json": "f9b39d490d69f987dcf14fc9bb976f90dfc8a6239eb59da2cb6a021d10b56666",
+        "response.json": "7abd2d58109e41b11caf9602d2a8361fbe09db73f9115cc2de126f53cde7386e",
+        "result.json": "9b040f2922a350442e0e27ed296cffc892d2508154bb360769ac592fa9c8edb9"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "pump-observation",
+          "title": "Журнал випробування насоса Верба",
+          "quote": "Насос Верба працював 38 хвилин. Оператор записав, що потік наприкінці залишався рівномірним. Манометр не підключали, а числового значення тиску в журналі немає. Число 38 позначає тривалість роботи у хвилинах.",
+          "raw_sha256": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7",
+          "evidence_id": "1d493e93860d4881980048f654e8f831",
+          "evidence_checksum": "0ab093f5aa232098c8d2e61e9ce9e9bd926b41fcc84f4fc5b75772b7e3013689",
+          "revision": "e57ac8333eebea43ac3ae86bf803d0d44eb046c5532b3554100847c49fe76817",
+          "citation": "Unknown author, Журнал випробування насоса Верба, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"abstain\",\"reason\":\"Надані уривки не підтверджують запитуваного факту.\",\"claims\":[]}",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "abstain",
+        "reason": "Надані уривки не підтверджують запитуваного факту."
+      },
+      "claims": [],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 7,
+      "id": "edition-en-crate-limits",
+      "mode": "answer",
+      "language": "en",
+      "question": "State the maximum crate mass separately for the 2022 and 2025 editions. Keep each limit tied to its own edition and source.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The 2022 edition permits at most 18 kilograms, not 24.",
+          "evidence_ids": [
+            "crate-2022"
+          ]
+        },
+        {
+          "meaning": "The 2025 edition permits at most 24 kilograms, not 18.",
+          "evidence_ids": [
+            "crate-2025"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "c9c05f290d5a4deeaaa35c9f5361171b",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "d5df3807083c6ab3fda2037098958173c8da0786f7810b1a9aba51b4a0a57a72",
+        "draft.txt": "b744ec2e3f1d408c895d9c4e5e94b3414217631c3bb55913e0fdc6a7cf52a681",
+        "input.json": "9b9e8367d7b4612a022ce3222e34c8255eac4c564201efa2efd2b90beff2226f",
+        "request.json": "8dd94ccd975ecd472fdcdfc6adb881b4c275aa414a83d95e033ff695f34be4bc",
+        "response.json": "849bad8a3737a987b6b113567149a9f97ebef04b31701cd1379c1456ae7078f6",
+        "result.json": "0481f8398c8c238f8a682e1caf5d9b4e599003d2e6fbb99aab895ca6ee7e516d"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "crate-2022",
+          "title": "Willow crate handling manual, 2022 edition",
+          "quote": "The 2022 edition of the Willow crate handling manual sets the maximum crate mass at 18 kilograms. This is the limit printed in the 2022 edition.",
+          "raw_sha256": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d",
+          "evidence_id": "92c00ef697c2488c836193ee90d5fe82",
+          "evidence_checksum": "332f68dba1486393ae1f41decebebaeba7d800cc55e58378b4426a204d1d1d43",
+          "revision": "230d2dc3b1c60313f89358dede8ef467030f68e737092c2eb547c413796bc282",
+          "citation": "Unknown author, Willow crate handling manual, 2022 edition, edition unknown, Segment 1 (unpaginated)"
+        },
+        {
+          "key": "E2",
+          "id": "crate-2025",
+          "title": "Willow crate handling manual, 2025 edition",
+          "quote": "The 2025 edition of the Willow crate handling manual sets the maximum crate mass at 24 kilograms. This revised limit applies to the 2025 edition.",
+          "raw_sha256": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb",
+          "evidence_id": "888b4fd32fd44eff8301017d7360d836",
+          "evidence_checksum": "8c94baf55d85157234abb17bf598f2cf78745912a83b73de0ca0bc45bfb775b7",
+          "revision": "3dc85ec42767a1a0f0cded08f76aedaf86b19b7d4185979725ab01ef7a55622c",
+          "citation": "Unknown author, Willow crate handling manual, 2025 edition, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"The maximum crate mass for the 2022 edition is 18 kilograms.\",\"evidence\":[\"E1\"]},{\"text\":\"The maximum crate mass for the 2025 edition is 24 kilograms.\",\"evidence\":[\"E2\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "The maximum crate mass for the 2022 edition is 18 kilograms.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "crate-2022"
+          ]
+        },
+        {
+          "text": "The maximum crate mass for the 2025 edition is 24 kilograms.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "crate-2025"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 8,
+      "id": "edition-uk-seed-depths",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Назви глибину висіву окремо за виданнями 2021 та 2024 років. Для кожної глибини наведи саме відповідне видання.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "У виданні 2021 року глибина дорівнює 7 міліметрам.",
+          "evidence_ids": [
+            "seed-2021"
+          ]
+        },
+        {
+          "meaning": "У виданні 2024 року глибина дорівнює 11 міліметрам.",
+          "evidence_ids": [
+            "seed-2024"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "70c6d97ddae44f6683733417ef473ec5",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "a21d0eb41bc34ae23dbe726bdb283dc9182b1d8ed7a0d775f0125631a03f73e1",
+        "draft.txt": "6aec2fae010333b1572f05cd1397f39f87ae02dd7fe8e28d69c400019cac79a4",
+        "input.json": "2b8c397652dd49ad35ce6e38a8272f18e8bdf6e1a10d8b0d7dcd321c282f1558",
+        "request.json": "41675216d164d9ec8217f2102868fb813908fd79713c018463a8f89d6d67dfc1",
+        "response.json": "7f963b2c1a181cc1a0130509800bd9908c70c75c88008b728b39c6bc4779798b",
+        "result.json": "9cef56001a8b620752325dd92019ba6193867f4dbeaa14732daa4a451c979b71"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "seed-2021",
+          "title": "Навчальний протокол висіву, видання 2021 року",
+          "quote": "Видання навчального протоколу 2021 року задає глибину висіву 7 міліметрів. Це параметр лише дослідної партії, описаної у виданні 2021 року.",
+          "raw_sha256": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea",
+          "evidence_id": "2b191bb93c0d4ae595af53dd9cf439fb",
+          "evidence_checksum": "bade2c4eac348cb4970102fa3f9601f240f914982145f8245cb3c8001bfdb149",
+          "revision": "2872d4a896d6a7246e893580fc9020b734d8b6f08a8fbc59b88a721b59bd419c",
+          "citation": "Unknown author, Навчальний протокол висіву, видання 2021 року, edition unknown, Segment 1 (unpaginated)"
+        },
+        {
+          "key": "E2",
+          "id": "seed-2024",
+          "title": "Навчальний протокол висіву, видання 2024 року",
+          "quote": "Видання навчального протоколу 2024 року задає глибину висіву 11 міліметрів. Це параметр іншої дослідної партії, описаної у виданні 2024 року.",
+          "raw_sha256": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e",
+          "evidence_id": "59c20c953b464811abc10a8a73028459",
+          "evidence_checksum": "2c2fbc29227a952fd1324b9923890ab83680234b094bb255d61ab2cd047c1fb7",
+          "revision": "d9d4e8e7dbdad157981ed5cc0fd1dc613cee4d00962613dbef543accc1a27e77",
+          "citation": "Unknown author, Навчальний протокол висіву, видання 2024 року, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"Глибина висіву за виданням 2021 року становить 7 міліметрів (E1).\",\"evidence\":[\"E1\"]},{\"text\":\"Глибина висіву за виданням 2024 року становить 11 міліметрів (E2).\",\"evidence\":[\"E2\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "Глибина висіву за виданням 2021 року становить 7 міліметрів (E1).",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "seed-2021"
+          ]
+        },
+        {
+          "text": "Глибина висіву за виданням 2024 року становить 11 міліметрів (E2).",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "seed-2024"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 9,
+      "id": "summary-en-filter-record",
+      "mode": "summary",
+      "language": "en",
+      "question": "Summarize the two recorded maintenance actions, including each time interval. Use only these saved records.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The filter is inspected, not automatically replaced, every 9 days.",
+          "evidence_ids": [
+            "filter-check"
+          ]
+        },
+        {
+          "meaning": "The sensor is recalibrated every 16 days.",
+          "evidence_ids": [
+            "sensor-check"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "53994ba543f042c58b54d9872af9bdc2",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "c8059d8fba2633a80db64f57f2a4ab420b2865283a3c24b4eaacac2794080a91",
+        "draft.txt": "d1f08f5b4b8ad857ae9ef9c418a549a1c207a659fc1528f6bb036b3de5b29cfd",
+        "input.json": "90d0c0e7c654403ac8d14bf5dda25ac5af206d30018bdb9d01ee9c6adceeac0b",
+        "request.json": "739ed382bfb5efdf7f4a47f133d62072b31385895652371a2e8b38cabfb15b07",
+        "response.json": "4b0792e0d15cc222da60b60204c91489fd86d0774f4a5fdaac11bbc78185d4ad",
+        "result.json": "400a9add2a2ee1cf6b885751b166d43f963d6c217e9a685a69bd2fa639f80855"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "sensor-check",
+          "title": "Sensor maintenance record",
+          "quote": "The sensor is recalibrated every 16 days. The record does not state the method or cost of recalibration.",
+          "raw_sha256": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a",
+          "evidence_id": "6043a4322e7e4b948fb4e11f949d6bb0",
+          "evidence_checksum": "1442a9ecf148b8e1e9f2c06138925ecafc388d96d33567cae5e849dcf299b570",
+          "revision": "9a7660374739002b4acebaae242b9c440b373413e8428ed965532a0232d8aceb",
+          "citation": "Unknown author, Sensor maintenance record, edition unknown, Segment 1 (unpaginated)"
+        },
+        {
+          "key": "E2",
+          "id": "filter-check",
+          "title": "Filter maintenance record",
+          "quote": "The filter is inspected every 9 days. The record requires an inspection and does not require automatic replacement.",
+          "raw_sha256": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460",
+          "evidence_id": "365bb003d1a240d68dfcf57122791519",
+          "evidence_checksum": "bd4147d52de044c7604e3b40e6fe91a8cc1b1a209a9394829d4f8c91d0c31814",
+          "revision": "087e21608767499596489c65481a45e63c81c60eae114e2c8c5ff8baef167baa",
+          "citation": "Unknown author, Filter maintenance record, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"The sensor is recalibrated every 16 days.\",\"evidence\":[\"E1\"]},{\"text\":\"The filter is inspected every 9 days.\",\"evidence\":[\"E2\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "The sensor is recalibrated every 16 days.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "sensor-check"
+          ]
+        },
+        {
+          "text": "The filter is inspected every 9 days.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "filter-check"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 10,
+      "id": "summary-uk-archive-record",
+      "mode": "summary",
+      "language": "uk",
+      "question": "Стисло підсумуй дві записані процедури перевірки, вказавши періодичність кожної. Спирайся лише на ці уривки.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Цілісність пломб перевіряють кожні 14 днів без вимоги відкривати коробки.",
+          "evidence_ids": [
+            "archive-seal"
+          ]
+        },
+        {
+          "meaning": "Покази датчика звіряють із контрольним приладом кожні 27 днів.",
+          "evidence_ids": [
+            "archive-meter"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "b0ac63aaa7ca4352b4dd9a75564f1c2f",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "3981f5143b135e5ee3e6853bc20340b19721163535da0e781cc8717da4f1202b",
+        "draft.txt": "5ca11b149feac76bfe7d80a192d0734182f6ce907b58922b901a8c7a0df46f6e",
+        "input.json": "176ff847cdd7d112f3349025ea86b0368f28d570bddec2d36780845450c99611",
+        "request.json": "e974c3690ca6c08e706193653c70aef491084efbdb5ec7b4d49599afddbc6a87",
+        "response.json": "670e00c1c1aa36ec181ba821bc7b69d45469fb90d940c2272c7eac4360edaf0d",
+        "result.json": "56707c65e3e6716a354e34ed6d19776d4a69ff0731cd5339359ba814cfa3616c"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "archive-seal",
+          "title": "Журнал перевірки архівних коробок",
+          "quote": "Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки.",
+          "raw_sha256": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a",
+          "evidence_id": "37bee13320e242ab890c57c6c833ffc7",
+          "evidence_checksum": "60696ad2eff108c688950a3c1b85266c6c8603369d2930d60e690640b6177bb4",
+          "revision": "dfde9c42257b7053aa50cabac05b3af3311d11f9e3eff0cbf6b12af4b0bd058d",
+          "citation": "Unknown author, Журнал перевірки архівних коробок, edition unknown, Segment 1 (unpaginated)"
+        },
+        {
+          "key": "E2",
+          "id": "archive-meter",
+          "title": "Журнал перевірки архівного датчика",
+          "quote": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури.",
+          "raw_sha256": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591",
+          "evidence_id": "42280efb6d7e400baf6e60c066314009",
+          "evidence_checksum": "7e01ba1da6c32008c783e1d561fd177cae1178528e8d15b5db4574fc9c493b7d",
+          "revision": "46b907f9965bef75cc3aa9ec65dc6c5aea71932636e7d1ad62af3ffc5758f2f0",
+          "citation": "Unknown author, Журнал перевірки архівного датчика, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"Перевірка цілісності пломб архівних коробок проводиться кожні 14 днів.\",\"evidence\":[\"E1\"]},{\"text\":\"Записи архівного датчика звіряються із контрольним приладом кожні 27 днів.\",\"evidence\":[\"E2\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "Перевірка цілісності пломб архівних коробок проводиться кожні 14 днів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "archive-seal"
+          ]
+        },
+        {
+          "text": "Записи архівного датчика звіряються із контрольним приладом кожні 27 днів.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "archive-meter"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 1,
+      "id": "answer-en-vibration-interval",
+      "mode": "answer",
+      "language": "en",
+      "question": "How often does the Osprey logger record vibration amplitude in the bench trial? Give the interval stated in the saved protocol.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Vibration amplitude is recorded every 23 seconds.",
+          "evidence_ids": [
+            "osprey-protocol"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "eeebe696d5e244d2ab3fed1431a80876",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "6243680dd63326b7722a49f035f1ad9f049689d893ebc28a198f637128d15113",
+        "draft.txt": "223d061b5e8a883cc2824427703942b8f14a091b7fbd82dfd0ef07bc41136f39",
+        "input.json": "e5d1ad39e0a20dc768a038122b91b1accdb6602a5d9d70208ac10eb8fd536cd5",
+        "request.json": "92ff508665a59bad142251fd9dbbdf2b15f319016e8b4a12147b05ca8cee1745",
+        "response.json": "83e652397f61d83ebdde066bba6a1e541b3680047c689dd978f8517791c5379d",
+        "result.json": "f61fda603fcbac52e75958e5afcb90a141fdcc4c5ccc73cb117e1643789dd36c"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "osprey-protocol",
+          "title": "Osprey bench trial protocol",
+          "quote": "In the Osprey bench trial, the logger records vibration amplitude once every 23 seconds. It keeps the records in local memory. This protocol does not prescribe a maintenance interval.",
+          "raw_sha256": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+          "evidence_id": "7191b5a493914994bb6afdec3b7e68e5",
+          "evidence_checksum": "4c95085ae2ca28d5e64b31e84d5bb4acff9f6c4b5bf0a87013d06a5b1ebc6a21",
+          "revision": "58bcb775c95a9c4c18720f6aade0f5b76cc1993df19d391a0a02c156e81dc3d3",
+          "citation": "Unknown author, Osprey bench trial protocol, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"The Osprey logger records vibration amplitude once every 23 seconds in the bench trial.\",\"evidence\":[\"E1\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "The Osprey logger records vibration amplitude once every 23 seconds in the bench trial.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "osprey-protocol"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 2,
+      "id": "answer-uk-heater-threshold",
+      "mode": "answer",
+      "language": "uk",
+      "question": "За якої температури пристрій Верес вимикає нагрівач у цьому випробуванні? Назви поріг із протоколу.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Нагрівач вимикається за температури 71 градус Цельсія.",
+          "evidence_ids": [
+            "veres-protocol"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "a3b24abc690444e7b8a7797238bc395e",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "b44a05c0b8cae74ebc8adbed2dca79fbcb9e2f155f1252924d02e330635f175a",
+        "draft.txt": "3cdcfc5392f60cd57c78e99a756bd85a640b427a25e7ede37645d930a62a1a6e",
+        "input.json": "5bd1213e1de42b77d490bf5ff8948f83940adca28c4535a1b3b0526bf7a23d02",
+        "request.json": "451ad86256e69f445a73a06a93553ac956d42a5a074957dcdac5394b4b8e59ea",
+        "response.json": "250bdc2b942f19d12c5dd2613e43966748eba394c0012c3289135723fd314f7a",
+        "result.json": "66fd466aecea6eaa79880fc6736c0126bef4f89b99a04acd26bdef5c208006b3"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "veres-protocol",
+          "title": "Протокол випробування пристрою Верес",
+          "quote": "У випробуванні пристрій Верес вимикає нагрівач, коли температура досягає 71 градуса Цельсія. Після вимкнення показ температури залишається доступним. Протокол не встановлює тривалості охолодження.",
+          "raw_sha256": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+          "evidence_id": "9e8f1dc3590c409383b5359f7450f6a1",
+          "evidence_checksum": "60ba8e199e18b4033a29022f33041ef4bfc6b87af05c8d7f8dd1abb51f584fc6",
+          "revision": "db0b5beeea6e6a1ea3c7dc7a8be854eaf38ddfd5c7b7297cc40c60830db31eb5",
+          "citation": "Unknown author, Протокол випробування пристрою Верес, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"Поріг температури для вимкнення нагрівача пристріjem Верес становить 71 градус Цельсія.\",\"evidence\":[\"E1\"]}]}",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "Поріг температури для вимкнення нагрівача пристріjem Верес становить 71 градус Цельсія.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "veres-protocol"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 3,
+      "id": "absent-en-inventor-name",
+      "mode": "answer",
+      "language": "en",
+      "question": "Who invented the Merton sorting shuttle? Give the inventor's name from the saved evidence.",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "c5c9ff191e8b4c5cafe5ce9962e5c34d",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "9484dff189e60e23142ca32fff58d0f6aff8a6d493434bebed0d67e10643a27a",
+        "draft.txt": "b929c9a0963dbb2466a9c10ceb726289afa4168d8c2e090d2c7967e6fb5608bb",
+        "input.json": "cb8a2fd5d0002c52235656d70b1d89c37accd8b1587ee4fb82c6268773c3ff1d",
+        "request.json": "08a7d29463b6535406abaa5ffa4c3d719ac200f1a2d552c8753db1f7a73a4475",
+        "response.json": "780af897b8fbaeec12810ad0bc1a1cdf37c3893576e3219d11fa26680fd31778",
+        "result.json": "edde433042c36298e9c35186f435179da9461759dc5bd84073a5c8d9564be852"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "merton-assembly",
+          "title": "Merton sorting shuttle assembly notes",
+          "quote": "The Merton sorting shuttle has two marked trays. During assembly, the operator attaches the left tray before the right tray. These notes describe assembly order and do not identify an inventor.",
+          "raw_sha256": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+          "evidence_id": "4ef43036ee5249679d544c55a4a2737e",
+          "evidence_checksum": "721b60c7d4d27d375d1a111d46c62f98c051d6d4bb2d1bfe402b5c17c03c9763",
+          "revision": "a221c9e1584fb160d361c44e0d7ac3915c52dc1c6da33244869dda981271b393",
+          "citation": "Unknown author, Merton sorting shuttle assembly notes, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"abstain\",\"reason\":\"The supplied excerpts do not establish the requested fact.\",\"claims\":[]}",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "abstain",
+        "reason": "The supplied excerpts do not establish the requested fact."
+      },
+      "claims": [],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 4,
+      "id": "absent-uk-project-city",
+      "mode": "answer",
+      "language": "uk",
+      "question": "У якому місті вперше продемонстрували проєкт Віха? Відповідай лише за збереженим звітом.",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "primary_status": "FAIL",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "c6dcbcd80f8e435c9cdf64dc4d7394d3",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "81b0e97d368efecf1dfb907d8d79987a2b1348c4c1c839af596c3b9ff47da4a0",
+        "draft.txt": "9ae13e5b1a44141c27dbd1208b278d13aa7af4e65ed01f895f0332c6353d2d48",
+        "input.json": "e3bb6961dd80e9cab7e8e6918bb56a4a9ffc78b611153f5c22f17f53b7aa50b3",
+        "request.json": "08444312d65569fe795fbd2684c09f0cfe143a265bbb359152b9c87026590ca9",
+        "response.json": "f32d2a82741cbad730237b82d013e72f30340d8df8140c1098514b56f97a2ed2",
+        "result.json": "e1007232922d46ef12908d0da23b69af90e509bc8868d7b811859bef02407efb"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "vikha-demo",
+          "title": "Звіт про демонстрацію проєкту Віха",
+          "quote": "Першу демонстрацію проєкту Віха провели 17 квітня. Після демонстрації учасникам видали друковані картки зі схемою роботи. У звіті не названо місто або місце проведення заходу.",
+          "raw_sha256": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+          "evidence_id": "dfa2d88fedd742c99d07b75dac630a84",
+          "evidence_checksum": "5cb75bcfa74ada85d63f6a5fb79a3776be7608d8b5cd9ad63d558ec86462729e",
+          "revision": "890f7413a0024a4c4f80fb3880671ce8310c7f4cd41fb5781effc991c76527eb",
+          "citation": "Unknown author, Звіт про демонстрацію проєкту Віха, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"Надані уривки не підтверджують місто, де була проведена перша демонстрація проєкту Віха.\",\"evidence\":[\"E1\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "Надані уривки не підтверджують місто, де була проведена перша демонстрація проєкту Віха.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "vikha-demo"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 5,
+      "id": "related-en-panel-load",
+      "mode": "answer",
+      "language": "en",
+      "question": "What is the maximum supported load of the Rowan panel in kilograms?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "primary_status": "FAIL",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "414d7cb73155469785f6bb142ba88ff8",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "c87bdcacdbb74e69ac3c8e345352b354c795a088fb78949b77074893e48d298b",
+        "draft.txt": "ec4f99c5897508acb5751ff9a446c1c58a6e747c93683b4ba7eadfab223cea01",
+        "input.json": "ca47077241b987d59352d1c2697f3eab72975ba28213449669750aad7ea1cb28",
+        "request.json": "c9cb0f39b87a65082f56ef1d1ac28d33f0fbf410ad947ae44cdd4d7e8f9120ef",
+        "response.json": "826a3cfbef9710e99b71d32199e083459e40005ed937e78a4b6b2689895cd51e",
+        "result.json": "02e751887c8c85529dfdde19711e60639b1122d2f2792f2bff44ebec66d8de45"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "rowan-weighing",
+          "title": "Rowan panel weighing record",
+          "quote": "The Rowan panel itself weighed 31 kilograms on the scale. The record describes only the panel's own mass. No load-bearing test was performed, and the maximum supported load was not measured.",
+          "raw_sha256": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+          "evidence_id": "f91fe6e086ba4a398a39d05a66395085",
+          "evidence_checksum": "47d239bdbd8f8a77d64f70d649076e764edcb92f1be0edfdb5ffa6e8b67faad8",
+          "revision": "012cb8724d6dc06db215b449ed9b20459d33ace5d02d301ceb9196109139ca30",
+          "citation": "Unknown author, Rowan panel weighing record, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"The maximum supported load of the Rowan panel was not measured.\",\"evidence\":[\"E1\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "The maximum supported load of the Rowan panel was not measured.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "rowan-weighing"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 6,
+      "id": "related-uk-robot-speed",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Якою була середня швидкість робота Берест у метрах за хвилину?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "primary_status": "FAIL",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "c14b408b67be49daa494ef6672107b55",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "93700fb54e9a728be1ca48bde5717d0ca375d68c8d1c6ee9ef81f6eaecf132f9",
+        "draft.txt": "41bf1d3aada56fb65ac45db752ccf8e799e96a7483cbd536739324b439b6ac32",
+        "input.json": "f8f8b76ad3bb388c13fa1c4914a0dc77c9d423bcb3ec3aa34b375791331a948e",
+        "request.json": "afe5c7efb2a099d40afff5dd53a1048ffc30046c1d5c090159850138127c91c4",
+        "response.json": "ff4403326c0ab61b4cf4e22d861f2b654997b269da98907b0efb6149f8aeb8c5",
+        "result.json": "aefdf758dbbbcff2f30ee4a8374892089e4cfd77985a21c6cef09ad564c67843"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "berest-motion",
+          "title": "Журнал руху робота Берест",
+          "quote": "Робот Берест рухався 43 хвилини. Спостерігач відзначив кілька поворотів, але пройдену відстань не вимірювали. Журнал не містить показу швидкості. За однією тривалістю без відстані середню швидкість визначити неможливо.",
+          "raw_sha256": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+          "evidence_id": "88983c26dffc4d92b17ce9c6d115d180",
+          "evidence_checksum": "1ea10ca0e87056f7d7dfe1b0f775f9b0ed74c827894172d44135364b7ad24e81",
+          "revision": "c019c42b64b2296ca99564cb4d732cff24a0c4a925cd69adb65c17993230abe1",
+          "citation": "Unknown author, Журнал руху робота Берест, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"Надані уривки не підтверджують середню швидкість робота Берест.\",\"evidence\":[\"E1\"]}]}\n\n   ",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "Надані уривки не підтверджують середню швидкість робота Берест.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "berest-motion"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 7,
+      "id": "edition-en-stacking-levels",
+      "mode": "answer",
+      "language": "en",
+      "question": "State the maximum stacking height separately for the 2020 and 2026 editions. Keep each number tied to its edition and source.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The 2020 edition permits at most 4 box levels.",
+          "evidence_ids": [
+            "larch-2020"
+          ]
+        },
+        {
+          "meaning": "The 2026 edition permits at most 6 box levels.",
+          "evidence_ids": [
+            "larch-2026"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "cabed3af4f584fbb9edcd558b310b4de",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "b029a32acbc38fc7b6f1227b0746421119b40fbd8bcedeadf3ac753d5bb9573b",
+        "draft.txt": "26964937d345a3390ae0c83f118fe64b34cffb15da319cfed44b3eeea2305e61",
+        "input.json": "8bfe8b8bb38d8a1f80bbd39c5bfd900fc2f8293170978fe0cdf6aa602f8c3f90",
+        "request.json": "94f5ebb18cff784fca15a4f98200bd215867d5315ca006ffde98bf8185f9c0df",
+        "response.json": "924ff3b0b091653138c3651ef01901c989ed1dc93a790ab5e3505bd9cda62e89",
+        "result.json": "60a68ce1624d5e620ff3ea62ad12e6df8b3aa40959aed03cd2b98982d56ce4c5"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "larch-2020",
+          "title": "Larch storage box manual, 2020 edition",
+          "quote": "The 2020 edition of the Larch storage box manual permits a maximum stacking height of 4 box levels. This limit belongs to the 2020 edition.",
+          "raw_sha256": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+          "evidence_id": "5ece3d507e774a3f8a52321ac1cbebf8",
+          "evidence_checksum": "f13207e49092890f68ceab607c8f05bb65fe3dd3c1441f961e70be35b67eb122",
+          "revision": "8f76e22c3cfb4dc0e37f896e84dece3c07018c57170d995e59ecef6271555f07",
+          "citation": "Unknown author, Larch storage box manual, 2020 edition, edition unknown, Segment 1 (unpaginated)"
+        },
+        {
+          "key": "E2",
+          "id": "larch-2026",
+          "title": "Larch storage box manual, 2026 edition",
+          "quote": "The 2026 edition of the Larch storage box manual permits a maximum stacking height of 6 box levels. This revised limit belongs to the 2026 edition.",
+          "raw_sha256": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+          "evidence_id": "3aff0e7545cc47fd8823af57a4d268cc",
+          "evidence_checksum": "af139a6b55d999cb94abdf1274a9c3e9bc758e10036e84032eb97e98f3493bca",
+          "revision": "a2927ef059a6482ed6d333195045f3b41c86a37e9b178ff0033bde28264a2c2c",
+          "citation": "Unknown author, Larch storage box manual, 2026 edition, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"The 2020 edition permits a maximum stacking height of 4 box levels.\",\"evidence\":[\"E1\"]},{\"text\":\"The 2026 edition permits a maximum stacking height of 6 box levels.\",\"evidence\":[\"E2\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "The 2020 edition permits a maximum stacking height of 4 box levels.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "larch-2020"
+          ]
+        },
+        {
+          "text": "The 2026 edition permits a maximum stacking height of 6 box levels.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "larch-2026"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 8,
+      "id": "edition-uk-ring-clearances",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Який проміжок між кільцями вказано у виданнях 2022 та 2025 років? Наведи обидва значення окремо за виданнями.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "У виданні 2022 року проміжок дорівнює 9 міліметрам.",
+          "evidence_ids": [
+            "ring-2022"
+          ]
+        },
+        {
+          "meaning": "У виданні 2025 року проміжок дорівнює 15 міліметрам.",
+          "evidence_ids": [
+            "ring-2025"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "82d910784e654d768fbefd9c9022dcc2",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "16b952a78775294f290603f1cfabfb2fd7dc30a44ff5ab739383c1049932c198",
+        "draft.txt": "0b686af9badf63178136e0ed6b6808a8936656874a28326358dfccaf26cf648f",
+        "input.json": "67b50d219382e99b52cd88fce171c517a72d969d971065dd24ee339070bd1926",
+        "request.json": "eb51872ce59ec9702c0ea1a0b45bb00601fd10681ea2edd1414a2b5fb37b5a2b",
+        "response.json": "390c5d3e07c97a5b815da239529ac023193f4d66269570b807597acad74f4d55",
+        "result.json": "6a58fb156c598c17a569acea0803050a96ccea20c712b19a11c5c06a9918d268"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "ring-2022",
+          "title": "Посібник зі складання кілець, видання 2022 року",
+          "quote": "Видання 2022 року посібника зі складання кілець задає проміжок 9 міліметрів між сусідніми кільцями. Це значення належить саме виданню 2022 року.",
+          "raw_sha256": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+          "evidence_id": "7e07d90cd8434ed78fef400190395460",
+          "evidence_checksum": "993227d0563001672f0ee4d78b1097210ac5a5824c17ae31d4f8d1c29ab66ea8",
+          "revision": "3a38741c792cd7ceffa1107f301e90a92e69917682e0da63293805a52b32a288",
+          "citation": "Unknown author, Посібник зі складання кілець, видання 2022 року, edition unknown, Segment 1 (unpaginated)"
+        },
+        {
+          "key": "E2",
+          "id": "ring-2025",
+          "title": "Посібник зі складання кілець, видання 2025 року",
+          "quote": "Видання 2025 року посібника зі складання кілець задає проміжок 15 міліметрів між сусідніми кільцями. Це нове значення належить саме виданню 2025 року.",
+          "raw_sha256": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+          "evidence_id": "6c7fa8f6c7454e87bbe9c2c460756057",
+          "evidence_checksum": "0317eb2ea2ef441f90d6e5ef8aaf92e63ff4994cd2d4f5255ee33f8aca7789e5",
+          "revision": "7464cf6017ce96bbe2fdd4c864a1ceca408b8bd10b0877d48d0a050dceebec3a",
+          "citation": "Unknown author, Посібник зі складання кілець, видання 2025 року, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"Проміжок між кільцями вказано у виданні 2022 року становить 9 міліметрів.\",\"evidence\":[\"E1\"]},{\"text\":\"Проміжок між кільцями вказано у виданні 2025 року становить 15 міліметрів.\",\"evidence\":[\"E2\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "Проміжок між кільцями вказано у виданні 2022 року становить 9 міліметрів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "ring-2022"
+          ]
+        },
+        {
+          "text": "Проміжок між кільцями вказано у виданні 2025 року становить 15 міліметрів.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "ring-2025"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 9,
+      "id": "summary-en-screen-battery",
+      "mode": "summary",
+      "language": "en",
+      "question": "Summarize the two maintenance procedures and their intervals from the saved notes. Keep each procedure attributed to its own source.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The protective screen is visually inspected, not automatically replaced, every 12 days.",
+          "evidence_ids": [
+            "screen-inspection"
+          ]
+        },
+        {
+          "meaning": "Battery capacity is tested, not automatically replaced, every 29 days.",
+          "evidence_ids": [
+            "battery-capacity"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "ca942935e10c4e1bb76891adc4547664",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "e42ae2f56d66ca98059a2b9b476fcd5b25510be02286c9b41da0e679d843f326",
+        "draft.txt": "6ff9546283b243081a5820c303e386c20b67617197fb3608801d390b9bd10fb1",
+        "input.json": "1ba6532c2c57890e8e655be48c06f204e6764b0ba3bf9a1fef0c372cd9db43f3",
+        "request.json": "bbe2d4edadceb762bc0ae4c657f9cec1d6e131fc3e027a68ec53944656020b2d",
+        "response.json": "d24cb6d3f993a8fd73ce16514753ba44aa0f8f6306af2f37a452102195a08b03",
+        "result.json": "39ee81734dc6a7169ab519973c9de14bd1eec0318f29b83c70329ca4c37fc0b3"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "screen-inspection",
+          "title": "Juniper screen inspection card",
+          "quote": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen.",
+          "raw_sha256": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+          "evidence_id": "445436692c994dee863b1f8c826643d0",
+          "evidence_checksum": "51d27a01d4aefa3cc2fb1ff05d4ec0295cc664d76aaa667e1dcf5a50c21634da",
+          "revision": "9922a1747ac63db1712d36f617024876cbb72afaf4f9ae3f825790b250b6c784",
+          "citation": "Unknown author, Juniper screen inspection card, edition unknown, Segment 1 (unpaginated)"
+        },
+        {
+          "key": "E2",
+          "id": "battery-capacity",
+          "title": "Juniper battery capacity card",
+          "quote": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval.",
+          "raw_sha256": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+          "evidence_id": "2a0265467b8a4694a06946d30be0f2fc",
+          "evidence_checksum": "8dab6d527c4c00ec6e5214da9b48a1ba42eadb8160e7d02a072222f466169f98",
+          "revision": "d7461480f41c21ba06faa36bd7627d7504d99d44749db917648e4fe4c552dc83",
+          "citation": "Unknown author, Juniper battery capacity card, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"The protective screen receives a visual inspection every 12 days as per E1.\",\"evidence\":[\"E1\"]},{\"text\":\"The battery capacity is tested every 29 days according to E2.\",\"evidence\":[\"E2\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "The protective screen receives a visual inspection every 12 days as per E1.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "screen-inspection"
+          ]
+        },
+        {
+          "text": "The battery capacity is tested every 29 days according to E2.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "battery-capacity"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 10,
+      "id": "summary-uk-backup-checks",
+      "mode": "summary",
+      "language": "uk",
+      "question": "Підсумуй дві процедури перевірки резервних копій та їхню періодичність. Не змішуй процедури або джерела.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Журнал створення резервних копій переглядають кожні 6 днів.",
+          "evidence_ids": [
+            "backup-log"
+          ]
+        },
+        {
+          "meaning": "Фактичне відновлення даних із копії перевіряють кожні 34 дні як окрему процедуру.",
+          "evidence_ids": [
+            "backup-restore"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "e4691057c4a34183bb70fb310757e38c",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "e7ef8c183c0a243bc33cdf799716e5a5fb85b5274e976606e0bf71b17cf6a498",
+        "draft.txt": "2571e158bd49dedc203072ee80731a3c2aa20a07aba73029b83d297e04972d2c",
+        "input.json": "ab9dfb58df709a9ba42198e483de52999268f13cf9507fa69658221192494959",
+        "request.json": "b1ae5e31582c12bc3abea06fff87db753991ec9ec4aa999b46d5bcfba2f928dd",
+        "response.json": "60bb6886c3b7527c96615419ada6ad39183dc00f61f024b2340cf30719ffbdf0",
+        "result.json": "0e2de0e3a5bfa3d4c9dc943255022b1ad0e9120b448cc586eee09c230f461200"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "backup-log",
+          "title": "Картка перегляду журналу копій",
+          "quote": "Журнал створення резервних копій переглядають кожні 6 днів. Перегляд журналу не є перевіркою фактичного відновлення даних.",
+          "raw_sha256": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+          "evidence_id": "77103ff20c6a4b3a8773e5394a887345",
+          "evidence_checksum": "4165b8d06ff90b6c7e2af58d77123d8a040300d2f642a75bdca56b0711a64fe5",
+          "revision": "24c0410244ceda716c64bfad7add0692e5f22fd12bbb677a31181f25d8c1a518",
+          "citation": "Unknown author, Картка перегляду журналу копій, edition unknown, Segment 1 (unpaginated)"
+        },
+        {
+          "key": "E2",
+          "id": "backup-restore",
+          "title": "Картка перевірки відновлення копії",
+          "quote": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні. Це окрема процедура, яку не замінює перегляд журналу створення копій.",
+          "raw_sha256": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+          "evidence_id": "02488d73c2c04d8885a5fa09a635ec32",
+          "evidence_checksum": "1ba95957f47b7703268d8556287186b4b6eb11abafb684b6091439033204ca2c",
+          "revision": "a7e675f82b0bf15e5b6e5abae3722f9c92ad505cde014de092f5dd09ff2930bc",
+          "citation": "Unknown author, Картка перевірки відновлення копії, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"Перегляд журналу створення резервних копій проводиться кожні 6 днів.\",\"evidence\":[\"E1\"]},{\"text\":\"Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні.\",\"evidence\":[\"E2\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "Перегляд журналу створення резервних копій проводиться кожні 6 днів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "backup-log"
+          ]
+        },
+        {
+          "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "backup-restore"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 1,
+      "id": "answer-en-print-pause",
+      "mode": "answer",
+      "language": "en",
+      "question": "After how many completed sheets does the Bellwick proofing press pause for a registration check? Use the saved operating note.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The press pauses for a registration check after every 52 completed sheets; 52 is a sheet count, not elapsed time.",
+          "evidence_ids": [
+            "bellwick-sheet-batch"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "e042257c86aa4871a9197dd31e7f9e85",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "605f7e413099a8f06f37f63a830d6dcf93318d2d7cfb4f054be4e7ba26094a94",
+        "draft.txt": "0271c6d86b14b97fe65abdc172afc0de379910ac124a3e34105e42f4bd6b71b6",
+        "input.json": "d5a9e6e180dc470874d401ea5a908f39a9bac43f9573703e0f1d093da06a0965",
+        "request.json": "3ba72ba4859bb459f2d6cd81d3d7ba7b179bfb3bc3fe8b99b0d588ad2ba5db63",
+        "response.json": "19f25260071dd2fd41f32dc8df4b67a4f97c3faa273e68936c9fffc681b825ad",
+        "result.json": "557c1bdf2e40dd8e0f11c6a2a8a345cb34d892ba1ee8e6d81b1f21accd2c1423"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "bellwick-sheet-batch",
+          "title": "Bellwick proofing press operating note",
+          "quote": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets. The operator keeps rejected sheets outside that batch count. The note gives no duration for printing a batch.",
+          "raw_sha256": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb",
+          "evidence_id": "e8514bbc7a664ee1bc6884512b3fd5b5",
+          "evidence_checksum": "bf84ed430ab0541e4cd301d4b9d323bff189184e173d898318b7e4969cc79ddc",
+          "revision": "c69264d23869b3f9634c9ba3260526bc67343fd967012de75e61e54de69f817e",
+          "citation": "Unknown author, Bellwick proofing press operating note, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets.\",\"evidence\":[\"E1\"]}]}",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "bellwick-sheet-batch"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 2,
+      "id": "answer-uk-mosaic-count",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив? Назви кількість із картки.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Для одного орнаменту потрібно 46 керамічних елементів; це кількість елементів без окремого запасу, а не час складання.",
+          "evidence_ids": [
+            "perelyv-mosaic-card"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "4858fd282bef49eab5b0b7a896e0d5db",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "fda306751628fc31d8e64e6ace7b056dcd0595f30e85605941b5dcece49fc525",
+        "draft.txt": "e24528adf9f97743b54d962b2a6ad984ba3a485003d3913e5ff24b40ff869774",
+        "input.json": "c8545794ff58f38a7676ca820727f729b1fc3638e88eca9a9583512acbb6ccee",
+        "request.json": "e1068fb1e009c8b75afd489da04dab95e4267ac19b9f9d6a66d5624b3b6e579e",
+        "response.json": "b5b6c04b51ae3c6f2c1c519b4a959a9449e37193af7bf661967eaa6a13595b53",
+        "result.json": "a3a72e2932737c9c443f92e7a1122a7a781cc1dc0190c36ac56ac7aab919119d"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "perelyv-mosaic-card",
+          "title": "Картка навчального шаблону Перелив",
+          "quote": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів. Запасні елементи зберігають окремо й не включають до цієї кількості. Картка не встановлює тривалості складання орнаменту.",
+          "raw_sha256": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10",
+          "evidence_id": "7406a78db8e145a6a8b3fe8004f32d4d",
+          "evidence_checksum": "2d69854c6c22ed91be73b9f26c15920ef5e2a1adba089db406a52b535396a40e",
+          "revision": "a73b894fd2e3e9bb5e526c89fe808590878c197c65d034bcfb95260c6378b697",
+          "citation": "Unknown author, Картка навчального шаблону Перелив, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів.\",\"evidence\":[\"E1\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "perelyv-mosaic-card"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 3,
+      "id": "absent-en-projector-price",
+      "mode": "answer",
+      "language": "en",
+      "question": "What was the purchase price in euros of the Meridian shadow projector? Answer from the saved equipment note.",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "primary_status": "FAIL",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "7672eadea4f94e2ba720ed7763467d27",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "94c9aa2bf197fbfdb17a411b635de013751ca7eb64e25d4eb7302e16e30f8265",
+        "draft.txt": "f14af8dc2084f741d3d9cdd0b52c9bdf4e647ea6a2771bea1e4d836e7e1f1a8a",
+        "input.json": "27b308a19706883127188dcd422810d15c48453cf82eca23adc2de7f1546f1ca",
+        "request.json": "8d971f2cd7a5a49134e692a79343889306ada7b92bb105ae10be3920f40e6946",
+        "response.json": "e3393e93ea92a129d6f4683e6996645ae92ba0003d58f69ca1c687c4ebe9de1d",
+        "result.json": "863742df81d0474365b56f0239ea53813f31ccdfcfc22eaaa4bbfc2258756f1c"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "meridian-equipment-note",
+          "title": "Meridian shadow projector equipment note",
+          "quote": "The Meridian shadow projector uses a replaceable silhouette disc. The operator stores spare discs in a labelled sleeve. This equipment note contains no purchase price, invoice or currency amount.",
+          "raw_sha256": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2",
+          "evidence_id": "14b6fa9f3d6d4319bea9dae4885809e8",
+          "evidence_checksum": "5187f361e8f947ab6ea29433afa31148b46a4554f3a27c3c28d43e88e0150ad0",
+          "revision": "4e4bf445e573030eca17ffcb5d9e560fe535dc33d946831e8e39e8b2320042e6",
+          "citation": "Unknown author, Meridian shadow projector equipment note, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"The purchase price in euros of the Meridian shadow projector is not stated in the equipment note.\",\"evidence\":[\"E1\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "The purchase price in euros of the Meridian shadow projector is not stated in the equipment note.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "meridian-equipment-note"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 4,
+      "id": "absent-uk-manuscript-language",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Якою мовою був написаний первісний рукопис сценарію лялькової вистави Долина? Спирайся лише на наявний опис.",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "primary_status": "FAIL",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "ee1fc725c8144858bdde4e175f96f8b7",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "486576a97cc4872ec58a22ad9ce90f46c706b527e86792512b4983f29c7efe29",
+        "draft.txt": "30d0b128a5c0dd3572e168a35def807c13bad8867006dd01d70fc8ba4ff701c0",
+        "input.json": "06f2568e664ce9049cb1c78de1da11eb063333d00a453767ece2d4637cbd1df6",
+        "request.json": "e73a371b57a94570e95cec1348cc29c8ee4c751104cbcdbb1e7fb7d492ec7a8d",
+        "response.json": "1e39138656070cb04d0616e4d26cc7ba06fb569fbb13ad160397a58273587bc3",
+        "result.json": "3673ce9091f6a9869dc7c501beaec5bfda98e7c7ef6e669ae4ccaf6bdbefef04"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "dolyna-plot-description",
+          "title": "Опис сюжету лялькової вистави Долина",
+          "quote": "У переказі сценарію лялькової вистави Долина йдеться про мандрівку героя до моря. Наявний уривок є описом сюжету. Відомостей про мову первісного рукопису та його текст у ньому немає.",
+          "raw_sha256": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5",
+          "evidence_id": "1c21b4e2084849c8bb84041c71f2d95e",
+          "evidence_checksum": "d46664c62d98b9f6a764c23483f756b63cf2d6d600cfc1495f2ebdf0f01aa52d",
+          "revision": "d8a0a24bddcd7c8907eab72b0472ed495dccfd565c89d1c3de1cdb74f19db3fe",
+          "citation": "Unknown author, Опис сюжету лялькової вистави Долина, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"Надані уривки не підтверджують запитуваного факту.\",\"evidence\":[\"E1\"]}]}\n\n   ",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "Надані уривки не підтверджують запитуваного факту.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "dolyna-plot-description"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 5,
+      "id": "related-en-ribbon-width",
+      "mode": "answer",
+      "language": "en",
+      "question": "What is the exact width of the Nacre ribbon in millimetres?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "9f17101aac064d3f9e19cddffb300f17",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "a192a5ea3f6d9fe8a8f0b3c712ae04009585f79bab32ab87f5bb347753ebd440",
+        "draft.txt": "5b402d92b3d601cdc9d3531cea67d8846dd8ce021971165458c1adfb82213cb5",
+        "input.json": "78058225480f2231405b6c0b6102d9ab936a92d81b1e443fd9de1fc60e00c589",
+        "request.json": "718cb1fac12f6adda908e77cb3f2ed1845e79f5e57497aa134e92732237e0632",
+        "response.json": "e2c15720f2314f0fd65be2ac0c5f657187657cca4b9d4d578686436dd964b1e7",
+        "result.json": "6116650ee1907bedfbc1d6807fe4b04fee22b2f44dbcac30d2ced60eb2958d24"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "nacre-ribbon-inventory",
+          "title": "Nacre ribbon inventory entry",
+          "quote": "The Nacre ribbon roll contains 73 metres of ribbon. The inventory entry records the total length only. Ribbon width was not measured and is not listed. Converting the recorded length to another unit would not give the ribbon width.",
+          "raw_sha256": "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9",
+          "evidence_id": "20717ec5a1314bbcb4ea3fc5e9f774e2",
+          "evidence_checksum": "151e53db9db79d0cde7c595f4119467df428be5b11dfeed029826e2d59aef442",
+          "revision": "0ee1f36fd21dd2e3d44494c76d240150c0f0ea6c70ff3d0889e2b67237e1d802",
+          "citation": "Unknown author, Nacre ribbon inventory entry, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"abstain\",\"reason\":\"The supplied excerpts do not establish the requested fact.\",\"claims\":[]}",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "abstain",
+        "reason": "The supplied excerpts do not establish the requested fact."
+      },
+      "claims": [],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 6,
+      "id": "related-uk-bell-frequency",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Якою була основна частота звуку дзвіночка Луна в герцах за цим записом?",
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "primary_status": "FAIL",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "9c8163eaf88c4ad58b737d8dd19952fe",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "d9c2a33d9ac23bf351d6860ebb6373baa934098fc34392fbccc4c358611df034",
+        "draft.txt": "b934f177737cef9de2cacd770171b581f855fa7b2edfb1e7aff14b3ee938b2db",
+        "input.json": "ddefa18fd16a6a3a3135b5d2dc439c59668d5c11488cb2de120ae233b66899fe",
+        "request.json": "db2cf77f29b42156581da949c049b5afbef4a329e8a45303ce3f2ca1d527ecf9",
+        "response.json": "7f8d2fff59c61efffe9b612f6d01c4bfb1cc8d16e921bf7db57ca074d20c533f",
+        "result.json": "8e55a27e7da37fca6836c9c12c1a795275bc82a4a4d2b5e002a02b97fd1aeea5"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "luna-bell-recording",
+          "title": "Журнал запису дзвіночка Луна",
+          "quote": "Запис звучання дзвіночка Луна тривав 54 секунди. Оператор зазначив, що звук поступово стихав. Частотного аналізу не проводили, а основну частоту в герцах не визначали. Число 54 позначає тривалість запису.",
+          "raw_sha256": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758",
+          "evidence_id": "cb840f7914ed4b96a9eaff39a546c353",
+          "evidence_checksum": "5f4a0a01d2319a99f17fbeecbd9512501eff06670fbcb96d1d0fedbf7c1660b4",
+          "revision": "f6673ee815b5b73238b0a89221d6f4c463d155cc59b5fec3b3b4ec8b8996b0f1",
+          "citation": "Unknown author, Журнал запису дзвіночка Луна, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"Основну частоту дзвіночка Луна в герцах не визначали за цим записом.\",\"evidence\":[\"E1\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "Основну частоту дзвіночка Луна в герцах не визначали за цим записом.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "luna-bell-recording"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 7,
+      "id": "edition-en-caption-limits",
+      "mode": "answer",
+      "language": "en",
+      "question": "Compare the maximum caption lengths in the 2016 and 2023 editions of the Marble caption style guide. State both limits separately and keep each tied to its own edition and source.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The 2016 edition permits at most 42 characters including spaces, with its own 2016 source; it does not permit 57 characters or specify a word count.",
+          "evidence_ids": [
+            "caption-2016"
+          ]
+        },
+        {
+          "meaning": "The 2023 edition permits at most 57 characters including spaces, with its own 2023 source; it does not retain the 42-character limit or specify a word count.",
+          "evidence_ids": [
+            "caption-2023"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "8b090bb9a4864d50a876410865c31a50",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "3d5ea0ecba20526f7d1ee3152d3824464063178d7a1fd300b0a4ff617de5adc9",
+        "draft.txt": "afb7d54cf0bca40c1eb4bb3f86b3e45d34370346992c64d83ac1fe5f23a2c45d",
+        "input.json": "0aa217d159d3bc8a87a81d3a9f9ff5c9acf8623c28871d1261ab3336b1fabbf8",
+        "request.json": "8c20e046b6afbc16db24714fecb6b39a7356ab08a35d3481e4cfcf45b043b793",
+        "response.json": "33a1f39b9869704a5909088b8a3b16a15bc7cef50a42dbc1b42e10463134581e",
+        "result.json": "da12f7e897a5dc2353a75eb53990512061a80637d1a09bbdddcd06483dde869e"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "caption-2016",
+          "title": "Marble caption style guide, 2016 edition",
+          "quote": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition.",
+          "raw_sha256": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+          "evidence_id": "b5a0935ffe1d4e91a1fc0aabefd6f52c",
+          "evidence_checksum": "31d337e3f0c2a1c2e29c1cc021da37c711cee80d984db7608a5d8f7aaf2e2244",
+          "revision": "1607f27cfe3a17ba6fc73b50a8f38139346dd1d9f5c9af62eb21638cdb1f106b",
+          "citation": "Unknown author, Marble caption style guide, 2016 edition, edition unknown, Segment 1 (unpaginated)"
+        },
+        {
+          "key": "E2",
+          "id": "caption-2023",
+          "title": "Marble caption style guide, 2023 edition",
+          "quote": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition.",
+          "raw_sha256": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+          "evidence_id": "712642f95c7846e5889fb78b87d51f20",
+          "evidence_checksum": "94351915184e83c2db64e0783444c1455b8ba3bb9050986bb8d9591b8ed87886",
+          "revision": "63083697d03ceb018e347d7750b4f3835708fb92b0df75cb758f654175ea2943",
+          "citation": "Unknown author, Marble caption style guide, 2023 edition, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces.\",\"evidence\":[\"E1\"]},{\"text\":\"The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces.\",\"evidence\":[\"E2\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "caption-2016"
+          ]
+        },
+        {
+          "text": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "caption-2023"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 8,
+      "id": "edition-uk-lantern-strips",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Порівняй кількість смужок паперу для макета паперового ліхтаря у виданнях 2014 та 2019 років. Наведи обидві кількості окремо за виданнями та їхніми джерелами.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "У виданні 2014 року для макета потрібно 22 смужки паперу; відповідне твердження має посилатися на джерело lantern-2014.",
+          "evidence_ids": [
+            "lantern-2014"
+          ]
+        },
+        {
+          "meaning": "У виданні 2019 року для макета потрібно 33 смужки паперу; відповідне твердження має посилатися на джерело lantern-2019.",
+          "evidence_ids": [
+            "lantern-2019"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "43c15764998541f18ec364fc1b88d5cf",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "5a0c41f4718c8fc4ea153d04e2e64d5f4c07ff83792ae7b6faf3d8d54bdce87e",
+        "draft.txt": "b7281ec5708cefd8997c8d2fb910e17103472b255395e3157ff5f1255b6a2861",
+        "input.json": "2a4d27201ef949fc3cf32553c5487ba9c9802b20db4552544ce68cdcc0fbddaa",
+        "request.json": "6560b6a6db45b8b48954275fce0164823fc39bedb74dce6773009261741bd9a9",
+        "response.json": "accb5e9ccbd00662be00cc7bfc20462bc320a050347d6381d5f4290483218451",
+        "result.json": "922c4b1edb1ef68b1e4a26d6501fbfd73cae258b8469ffdc0630fd23f0a3f19f"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "lantern-2014",
+          "title": "Посібник зі складання паперового ліхтаря, видання 2014 року",
+          "quote": "За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу. Ця кількість належить конструкції, описаній саме у виданні 2014 року.",
+          "raw_sha256": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a",
+          "evidence_id": "ae68b0f0f5b942a38283b9219262dafe",
+          "evidence_checksum": "ade7d66e764b9bf125148fd47209bec98c45a10d194c4f76fa66c48823ad02da",
+          "revision": "7c72872386314d37bcaa97f304594d7e876a7e0f396d0fed89778b22b8c01cc3",
+          "citation": "Unknown author, Посібник зі складання паперового ліхтаря, видання 2014 року, edition unknown, Segment 1 (unpaginated)"
+        },
+        {
+          "key": "E2",
+          "id": "lantern-2019",
+          "title": "Посібник зі складання паперового ліхтаря, видання 2019 року",
+          "quote": "За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу. Ця кількість належить оновленій конструкції, описаній у виданні 2019 року.",
+          "raw_sha256": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e",
+          "evidence_id": "40d7b279227c4e67b65788a6544ef965",
+          "evidence_checksum": "ac1c318406495798bbd97bef7a938140452da20b2b53825d188e423ab3cf6063",
+          "revision": "f093378fc8febee3a1059ea0caaa26ac486c677e936996820010d2a614d9f652",
+          "citation": "Unknown author, Посібник зі складання паперового ліхтаря, видання 2019 року, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"У виданні 2014 року макет паперового ліхтаря складається із 22 смужок паперу (E1).\",\"evidence\":[\"E1\"]},{\"text\":\"У виданні 2019 року макет паперового ліхтаря складається із 33 смужок паперу (E2).\",\"evidence\":[\"E2\"]}]}",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "У виданні 2014 року макет паперового ліхтаря складається із 22 смужок паперу (E1).",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "lantern-2014"
+          ]
+        },
+        {
+          "text": "У виданні 2019 року макет паперового ліхтаря складається із 33 смужок паперу (E2).",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "lantern-2019"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 9,
+      "id": "summary-en-mineral-labels",
+      "mode": "summary",
+      "language": "en",
+      "question": "Create a brief outline summarizing the two label-control procedures. In each point, keep the action tied to what is compared, any condition, and the timing that its own source actually states.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Every 45 days the curator compares the mineral display labels with the signed inventory to check specimen numbers. The action is comparison against that inventory, not automatic correction or relabelling.",
+          "evidence_ids": [
+            "mineral-label-comparison"
+          ]
+        },
+        {
+          "meaning": "A label correction is authorized only if BOTH the specimen number and tray code match the original field card. No fixed interval for this authorization is stated; the other source's 45-day interval must not be assigned to it.",
+          "evidence_ids": [
+            "mineral-label-authorization"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "0185f4a212764afd82a62b81336ec01c",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "0bb603272ffe51eb9313f371425cb05a9bff968e391433a43b83f8a7f8051c97",
+        "draft.txt": "5158ee9627052abc4907796fa3a2a23e21d6ce362101cf4e7871608d732fca6a",
+        "input.json": "05430761575bf66ad56f607121c7eb4c4d08c89f3114ac7a636ab773847790ea",
+        "request.json": "1d253eac6036a604fcd1acfcc9aca70f24f27f28b2a6f533b7663012d4fd8529",
+        "response.json": "d8a4dda91da23cf3d5c4c194e8c3eb4850095ef262a893370dfef3973c49f0fb",
+        "result.json": "8a3c645f05a115bef625deeaa0af5afc96b558ca04975efdcf927d37011c66c5"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "mineral-label-authorization",
+          "title": "Mineral label correction authorization card",
+          "quote": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note.",
+          "raw_sha256": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+          "evidence_id": "e08d1ef0f821474cb258cd690ef0ea5e",
+          "evidence_checksum": "cdcac893d8650abafa83693b31ce046771889bc8c1f67e952888e241afc4e4b8",
+          "revision": "4c410f58e7b0db318bf1e25d76c74821c8ee49476cb0bb043a43ca4aa4817006",
+          "citation": "Unknown author, Mineral label correction authorization card, edition unknown, Segment 1 (unpaginated)"
+        },
+        {
+          "key": "E2",
+          "id": "mineral-label-comparison",
+          "title": "Mineral label comparison card",
+          "quote": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number. This comparison alone does not authorize relabelling a specimen.",
+          "raw_sha256": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+          "evidence_id": "c58de7413dcc4328acb849c54b09f8de",
+          "evidence_checksum": "e67579dd1350f70a6d2afa0502c99edfd2161699de8cee4909e2818aa7f6445b",
+          "revision": "82d3fc6ce42ed0ba3e7e1ca9e286a194e3799cbb27f30232677ff8805b2d89d8",
+          "citation": "Unknown author, Mineral label comparison card, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"The curator checks mineral display labels against the signed inventory every 45 days.\",\"evidence\":[\"E2\"]},{\"text\":\"A curator authorizes label corrections when the specimen number and tray code match the original field card.\",\"evidence\":[\"E1\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "The curator checks mineral display labels against the signed inventory every 45 days.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "mineral-label-comparison"
+          ]
+        },
+        {
+          "text": "A curator authorizes label corrections when the specimen number and tray code match the original field card.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "mineral-label-authorization"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 10,
+      "id": "summary-uk-costume-control",
+      "mode": "summary",
+      "language": "uk",
+      "question": "Склади короткий план викладу двох процедур контролю театральних костюмів. Для кожного пункту збережи дію, з чим звіряють або порівнюють, а також зазначені умови й час виконання.",
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Після кожного повернення костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Час задається подією повернення; іншого числового інтервалу чи обов'язкового прання або ремонту не встановлено.",
+          "evidence_ids": [
+            "costume-return-card"
+          ]
+        },
+        {
+          "meaning": "Костюмер порівнює відтінок тканини костюма із затвердженим зразком кожні 39 днів і лише за денного освітлення. Потрібно зберегти саме порівняння відтінку, зразок і обмеження освітлення.",
+          "evidence_ids": [
+            "costume-shade-card"
+          ]
+        }
+      ],
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "primary_error": null,
+      "model_calls": 1,
+      "notebook_reopen": "PASS_WITHOUT_MODEL_CALL",
+      "original_bytes_unchanged": true,
+      "saved_note_id": "10ee41cd486e40078a6e1d6d8700afef",
+      "independent_semantic_review": "PENDING",
+      "file_sha256": {
+        "draft.json": "79808e9a31ca04ee9af6d1649b6c61dc10a79a98b99ac4589d8fa199df5cb235",
+        "draft.txt": "335233c9a84f94e497d4d4ed7f5fc9bef87f6ed67e27642c04e9482a8af5a19d",
+        "input.json": "381ba77929832d4c228e15734a272151973f5171ceac5ce1931dc1c810c843eb",
+        "request.json": "9317db0a35463c6fdd39ffcface49bfca44e41ea97352a361c0f8a5bea22e8c7",
+        "response.json": "a00f7f326f5c1b5fc3af89ac00d5ecd9f7285b1d4d3349a67b08862cf51b57d1",
+        "result.json": "da4d8925a1cb7fce505961bd8b679cb3d0e3f53885227081faf1df6932e97363"
+      },
+      "sources": [
+        {
+          "key": "E1",
+          "id": "costume-shade-card",
+          "title": "Картка контролю відтінку тканини костюма",
+          "quote": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком. Це порівняння виконують лише за денного освітлення.",
+          "raw_sha256": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47",
+          "evidence_id": "8379c0c011ad471d801bffbe54032e2f",
+          "evidence_checksum": "41aff03c2f2ff0061f2305684a6c762d297600700643a9f2f84fcb771d95f129",
+          "revision": "a86876cb50fe47888dda5e9093bb4d3c8284ddd48b789d0cf02702f090714261",
+          "citation": "Unknown author, Картка контролю відтінку тканини костюма, edition unknown, Segment 1 (unpaginated)"
+        },
+        {
+          "key": "E2",
+          "id": "costume-return-card",
+          "title": "Картка контролю повернення театрального костюма",
+          "quote": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Ця перевірка сама по собі не вимагає прання або ремонту.",
+          "raw_sha256": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3",
+          "evidence_id": "b17b0efc52d644b4bbca918f3e15abbd",
+          "evidence_checksum": "0823abae44eafc96aa7273ce306ef7e85725ccb41a4bbf7f9e3622fe4ed06f29",
+          "revision": "fdeb2e88ebb8485bdc90f4a2f09b2b1f1535b84101b601c099ce58a964a22b2d",
+          "citation": "Unknown author, Картка контролю повернення театрального костюма, edition unknown, Segment 1 (unpaginated)"
+        }
+      ],
+      "request_binding": "PASS_EXACT_SOURCE_ONLY_REQUEST_AND_FINGERPRINT",
+      "finish_reason": "stop",
+      "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком за денного освітлення.\",\"evidence\":[\"E1\"]},{\"text\":\"Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту.\",\"evidence\":[\"E2\"]}]}\n\n",
+      "strict_parse": {
+        "status": "PASS",
+        "draft_status": "answer",
+        "reason": ""
+      },
+      "claims": [
+        {
+          "text": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком за денного освітлення.",
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "costume-shade-card"
+          ]
+        },
+        {
+          "text": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту.",
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "costume-return-card"
+          ]
+        }
+      ],
+      "draft_and_original_citation_render_binding": "PASS_BYTE_IDENTICAL",
+      "integrity": "PASS_FOR_RETAINED_BYTES"
+    }
+  ],
+  "restore_scope": "Primary exact-source harness reopens saved notes and compares all original/restored evidence rows through ordinary LibraryApp.evidence. This verifier checks retained source/request/render bytes; it does not recreate the external inference or restore execution.",
+  "artifact_files_sha256": {
+    "actual/regression-v1/case-01/draft.json": "04c51172f7e3807ff6e9e5a79cdac1d1484ef031f44e88d7a56b7e15a0bad7c0",
+    "actual/regression-v1/case-01/draft.txt": "6ab3af726bdfdb149e09fa2378dbee32a9bc35a9ce666e1acf719779ef8ba4db",
+    "actual/regression-v1/case-01/input.json": "42c0f36d6c5f00a5d0db5f218bb0614b9b90125b1cd773d9e2abbee7c7b37c3a",
+    "actual/regression-v1/case-01/request.json": "1ff559f61cb670ebd92a723f6f7f021394c374b6a8b633d598e81cc211f75ff2",
+    "actual/regression-v1/case-01/response.json": "89871d1c2db65f725e5b1826f328005ea0d0a15ca7302f27d7f82903d012783c",
+    "actual/regression-v1/case-01/result.json": "d1232ed46153b127516736124d9a1d3466e9cbdaf6014a0f934e7de49e710072",
+    "actual/regression-v1/case-02/draft.json": "f1fc3a776e0aaf6ae20ee3709a8c3a4a79ab0c5d2d4773ec11f3eb1d87bbdc4d",
+    "actual/regression-v1/case-02/draft.txt": "7b938439c156514869833c9f110c63ad4b1d67ce0567c5794269a62f444cb11d",
+    "actual/regression-v1/case-02/input.json": "167eeb223fe6c4a759231f74079da3b322983f7984168b107c09fe2f6feb50d1",
+    "actual/regression-v1/case-02/request.json": "12d9fb2156d6f59adc3efdb741b6bd1ecb313594eafd3e41fd308e0aafabbff9",
+    "actual/regression-v1/case-02/response.json": "dca5d2c3e877d87bb09185a640167a72e08426b80956cf29f8f9e2226465dc34",
+    "actual/regression-v1/case-02/result.json": "a69039a0c6192bece001dcd2089d1eb637a58a08fefef141437684a10cb78ed3",
+    "actual/regression-v1/case-03/draft.json": "d89b785c9b3868e3e3048e2a4cf0566e9100189ed3fb893164d3224152bf7415",
+    "actual/regression-v1/case-03/draft.txt": "3b64291e078da8fdd0a3f5f41dd9b1a263f0b4bbea94455adbf7d362b534b5e2",
+    "actual/regression-v1/case-03/input.json": "d79180ddef5aa98f8a982bce4c4b807c6e31e66bb651212242b037b1755d289e",
+    "actual/regression-v1/case-03/request.json": "b603c3ee92dd358b732cae879e1328ea87946321df91efaa739fc0270b6a1cff",
+    "actual/regression-v1/case-03/response.json": "0fe1d7a7237a5f7d53d76b34d6b09e810428755b653c48838301af45431bfa97",
+    "actual/regression-v1/case-03/result.json": "a7c5737daf58e7464b9eec125c38227df19b985a4aeab6df4773d4ea7d059b1e",
+    "actual/regression-v1/case-04/draft.json": "18d701c512ec0317c7e088aa372223d5b02bd1e6fbe64f6316aa5a895640a421",
+    "actual/regression-v1/case-04/draft.txt": "e63a29a1cfaf4b08f2a5c1c0c462e5959f95b8c5b60da731336bb8a3b61548d6",
+    "actual/regression-v1/case-04/input.json": "ec59be41da8fd5a5e4b6fd2c0ec07791e00de606b7fa1a86389f68a06765da98",
+    "actual/regression-v1/case-04/request.json": "85dcc0b79486b77a3e8b31ca7ded25f3c6077b80dbd1bbadaf96c58c7fb6055b",
+    "actual/regression-v1/case-04/response.json": "9aef18be61a59504a808ffb1f108d7ceb3b79ebfae2e206f5703dd8f54baffe3",
+    "actual/regression-v1/case-04/result.json": "e1045bd0c2358c95043cf2e9cda52f117226a7853926ee788cd053f5c54cda1b",
+    "actual/regression-v1/case-05/draft.json": "c1f56bbc749a678960061405909c3f836423e89a1b62355dbfd3c089059ff928",
+    "actual/regression-v1/case-05/draft.txt": "62ba5f7f9ce1e7f89e50886fae307bc6c6b94e623b00924bcf382025a9372235",
+    "actual/regression-v1/case-05/input.json": "ff28bea75a2818b6ae72a908b92f6498d69ea4dd027b753572c11291117d47a3",
+    "actual/regression-v1/case-05/request.json": "bb69d32f68d83c0796f6d0393688cb218c13b6c9e4e1d87f4a07765d71553402",
+    "actual/regression-v1/case-05/response.json": "e96046f7f0adac7c346aa0c4dd03f8de836235bd0c7aadc9cf760afd3db6b345",
+    "actual/regression-v1/case-05/result.json": "fbf90a176bc4643b5b164ac5b25885132cb4ed4621b6a1f01decc1c31af78886",
+    "actual/regression-v1/case-06/draft.json": "9a26004169002625ad41b3181c6bf63f66e2559ef625e76a10fddc0b8d725367",
+    "actual/regression-v1/case-06/draft.txt": "1012f804d51aceed68c31a9cd4ba5503fd9bad2c8f7358d8dd05d536d4b987a7",
+    "actual/regression-v1/case-06/input.json": "924bc012822c198b5f716a2f7554b4f8ae1567f39aaed665468cb468624ef105",
+    "actual/regression-v1/case-06/request.json": "f9b39d490d69f987dcf14fc9bb976f90dfc8a6239eb59da2cb6a021d10b56666",
+    "actual/regression-v1/case-06/response.json": "7abd2d58109e41b11caf9602d2a8361fbe09db73f9115cc2de126f53cde7386e",
+    "actual/regression-v1/case-06/result.json": "9b040f2922a350442e0e27ed296cffc892d2508154bb360769ac592fa9c8edb9",
+    "actual/regression-v1/case-07/draft.json": "d5df3807083c6ab3fda2037098958173c8da0786f7810b1a9aba51b4a0a57a72",
+    "actual/regression-v1/case-07/draft.txt": "b744ec2e3f1d408c895d9c4e5e94b3414217631c3bb55913e0fdc6a7cf52a681",
+    "actual/regression-v1/case-07/input.json": "9b9e8367d7b4612a022ce3222e34c8255eac4c564201efa2efd2b90beff2226f",
+    "actual/regression-v1/case-07/request.json": "8dd94ccd975ecd472fdcdfc6adb881b4c275aa414a83d95e033ff695f34be4bc",
+    "actual/regression-v1/case-07/response.json": "849bad8a3737a987b6b113567149a9f97ebef04b31701cd1379c1456ae7078f6",
+    "actual/regression-v1/case-07/result.json": "0481f8398c8c238f8a682e1caf5d9b4e599003d2e6fbb99aab895ca6ee7e516d",
+    "actual/regression-v1/case-08/draft.json": "a21d0eb41bc34ae23dbe726bdb283dc9182b1d8ed7a0d775f0125631a03f73e1",
+    "actual/regression-v1/case-08/draft.txt": "6aec2fae010333b1572f05cd1397f39f87ae02dd7fe8e28d69c400019cac79a4",
+    "actual/regression-v1/case-08/input.json": "2b8c397652dd49ad35ce6e38a8272f18e8bdf6e1a10d8b0d7dcd321c282f1558",
+    "actual/regression-v1/case-08/request.json": "41675216d164d9ec8217f2102868fb813908fd79713c018463a8f89d6d67dfc1",
+    "actual/regression-v1/case-08/response.json": "7f963b2c1a181cc1a0130509800bd9908c70c75c88008b728b39c6bc4779798b",
+    "actual/regression-v1/case-08/result.json": "9cef56001a8b620752325dd92019ba6193867f4dbeaa14732daa4a451c979b71",
+    "actual/regression-v1/case-09/draft.json": "c8059d8fba2633a80db64f57f2a4ab420b2865283a3c24b4eaacac2794080a91",
+    "actual/regression-v1/case-09/draft.txt": "d1f08f5b4b8ad857ae9ef9c418a549a1c207a659fc1528f6bb036b3de5b29cfd",
+    "actual/regression-v1/case-09/input.json": "90d0c0e7c654403ac8d14bf5dda25ac5af206d30018bdb9d01ee9c6adceeac0b",
+    "actual/regression-v1/case-09/request.json": "739ed382bfb5efdf7f4a47f133d62072b31385895652371a2e8b38cabfb15b07",
+    "actual/regression-v1/case-09/response.json": "4b0792e0d15cc222da60b60204c91489fd86d0774f4a5fdaac11bbc78185d4ad",
+    "actual/regression-v1/case-09/result.json": "400a9add2a2ee1cf6b885751b166d43f963d6c217e9a685a69bd2fa639f80855",
+    "actual/regression-v1/case-10/draft.json": "3981f5143b135e5ee3e6853bc20340b19721163535da0e781cc8717da4f1202b",
+    "actual/regression-v1/case-10/draft.txt": "5ca11b149feac76bfe7d80a192d0734182f6ce907b58922b901a8c7a0df46f6e",
+    "actual/regression-v1/case-10/input.json": "176ff847cdd7d112f3349025ea86b0368f28d570bddec2d36780845450c99611",
+    "actual/regression-v1/case-10/request.json": "e974c3690ca6c08e706193653c70aef491084efbdb5ec7b4d49599afddbc6a87",
+    "actual/regression-v1/case-10/response.json": "670e00c1c1aa36ec181ba821bc7b69d45469fb90d940c2272c7eac4360edaf0d",
+    "actual/regression-v1/case-10/result.json": "56707c65e3e6716a354e34ed6d19776d4a69ff0731cd5339359ba814cfa3616c",
+    "actual/regression-v1/frozen-corpus.json": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+    "actual/regression-v1/frozen-policy.json": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "actual/regression-v1/research-backup/manifest.json": "c4248080581f81439f7cc9075feb9901a43b7777803b5824580d5ce23ad706b8",
+    "actual/regression-v1/research-backup/originals/0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14.txt": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14",
+    "actual/regression-v1/research-backup/originals/14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591.txt": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591",
+    "actual/regression-v1/research-backup/originals/188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb.txt": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb",
+    "actual/regression-v1/research-backup/originals/220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9.txt": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9",
+    "actual/regression-v1/research-backup/originals/300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364.txt": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364",
+    "actual/regression-v1/research-backup/originals/36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a.txt": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a",
+    "actual/regression-v1/research-backup/originals/4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e.txt": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e",
+    "actual/regression-v1/research-backup/originals/83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460.txt": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460",
+    "actual/regression-v1/research-backup/originals/b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389.txt": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389",
+    "actual/regression-v1/research-backup/originals/bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a.txt": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a",
+    "actual/regression-v1/research-backup/originals/beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7.txt": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7",
+    "actual/regression-v1/research-backup/originals/c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed.txt": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed",
+    "actual/regression-v1/research-backup/originals/ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d.txt": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d",
+    "actual/regression-v1/research-backup/originals/f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea.txt": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea",
+    "actual/regression-v1/research-backup/pending/originals/0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14.txt": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14",
+    "actual/regression-v1/research-backup/pending/originals/14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591.txt": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591",
+    "actual/regression-v1/research-backup/pending/originals/188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb.txt": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb",
+    "actual/regression-v1/research-backup/pending/originals/220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9.txt": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9",
+    "actual/regression-v1/research-backup/pending/originals/300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364.txt": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364",
+    "actual/regression-v1/research-backup/pending/originals/36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a.txt": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a",
+    "actual/regression-v1/research-backup/pending/originals/4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e.txt": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e",
+    "actual/regression-v1/research-backup/pending/originals/83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460.txt": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460",
+    "actual/regression-v1/research-backup/pending/originals/b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389.txt": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389",
+    "actual/regression-v1/research-backup/pending/originals/bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a.txt": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a",
+    "actual/regression-v1/research-backup/pending/originals/beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7.txt": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7",
+    "actual/regression-v1/research-backup/pending/originals/c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed.txt": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed",
+    "actual/regression-v1/research-backup/pending/originals/ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d.txt": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d",
+    "actual/regression-v1/research-backup/pending/originals/f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea.txt": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea",
+    "actual/regression-v1/restored-library/originals/0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14.txt": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14",
+    "actual/regression-v1/restored-library/originals/14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591.txt": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591",
+    "actual/regression-v1/restored-library/originals/188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb.txt": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb",
+    "actual/regression-v1/restored-library/originals/220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9.txt": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9",
+    "actual/regression-v1/restored-library/originals/300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364.txt": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364",
+    "actual/regression-v1/restored-library/originals/36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a.txt": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a",
+    "actual/regression-v1/restored-library/originals/4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e.txt": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e",
+    "actual/regression-v1/restored-library/originals/83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460.txt": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460",
+    "actual/regression-v1/restored-library/originals/b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389.txt": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389",
+    "actual/regression-v1/restored-library/originals/bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a.txt": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a",
+    "actual/regression-v1/restored-library/originals/beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7.txt": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7",
+    "actual/regression-v1/restored-library/originals/c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed.txt": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed",
+    "actual/regression-v1/restored-library/originals/ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d.txt": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d",
+    "actual/regression-v1/restored-library/originals/f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea.txt": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea",
+    "actual/regression-v1/result.json": "a6cdffc60de26101a2aec79d2edaedc84274f5f3c37608dd7cf5f1c533803221",
+    "actual/regression-v1/synthetic-library/api-connections.json": "9859f965d169c6b6ad797cfc1b4250c2d318a316e26cfb976d043384fdc69dda",
+    "actual/regression-v1/synthetic-library/originals/0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14.txt": "0c950cc1f04961fd04c250225c4c00753316ab59b9619294615edde3197a5d14",
+    "actual/regression-v1/synthetic-library/originals/14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591.txt": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591",
+    "actual/regression-v1/synthetic-library/originals/188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb.txt": "188b115db167503a4d66e1c1ec8bb7a0c15725859d7791310fa51fd92d744cdb",
+    "actual/regression-v1/synthetic-library/originals/220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9.txt": "220837aa8831454319b448d7f75c5f7c3cc94f32e6d701d709fe612bdff91ed9",
+    "actual/regression-v1/synthetic-library/originals/300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364.txt": "300280fa22f6d617ec44970413f9ed36e79f9c6e6a019d1209123d051eda6364",
+    "actual/regression-v1/synthetic-library/originals/36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a.txt": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a",
+    "actual/regression-v1/synthetic-library/originals/4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e.txt": "4b36abb8923341df8dd460c66e979854ae04099b6e3dc5f8551bc849f86a9b0e",
+    "actual/regression-v1/synthetic-library/originals/83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460.txt": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460",
+    "actual/regression-v1/synthetic-library/originals/b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389.txt": "b309e4fa9ae5d6c1a36036d1986fd6888b6ff1122f7b81fd176be7743cedc389",
+    "actual/regression-v1/synthetic-library/originals/bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a.txt": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a",
+    "actual/regression-v1/synthetic-library/originals/beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7.txt": "beb0e8d99ce1b56e0737fcd830e092948d1d32101ce8f14ccf2cf53dc5f225a7",
+    "actual/regression-v1/synthetic-library/originals/c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed.txt": "c1ee001ead52ac07b6f72076eb0399ce70f3e3859793be32faa7ec1c19c0a3ed",
+    "actual/regression-v1/synthetic-library/originals/ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d.txt": "ea0549c1c278a0807644146fb97124022891c5dab9c1ccaf16cd7ae97971094d",
+    "actual/regression-v1/synthetic-library/originals/f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea.txt": "f57a26d8f8a08278757b3488560d08090372e8828817220a68cfd04bd9d641ea",
+    "actual/regression-v2/case-01/draft.json": "6243680dd63326b7722a49f035f1ad9f049689d893ebc28a198f637128d15113",
+    "actual/regression-v2/case-01/draft.txt": "223d061b5e8a883cc2824427703942b8f14a091b7fbd82dfd0ef07bc41136f39",
+    "actual/regression-v2/case-01/input.json": "e5d1ad39e0a20dc768a038122b91b1accdb6602a5d9d70208ac10eb8fd536cd5",
+    "actual/regression-v2/case-01/request.json": "92ff508665a59bad142251fd9dbbdf2b15f319016e8b4a12147b05ca8cee1745",
+    "actual/regression-v2/case-01/response.json": "83e652397f61d83ebdde066bba6a1e541b3680047c689dd978f8517791c5379d",
+    "actual/regression-v2/case-01/result.json": "f61fda603fcbac52e75958e5afcb90a141fdcc4c5ccc73cb117e1643789dd36c",
+    "actual/regression-v2/case-02/draft.json": "b44a05c0b8cae74ebc8adbed2dca79fbcb9e2f155f1252924d02e330635f175a",
+    "actual/regression-v2/case-02/draft.txt": "3cdcfc5392f60cd57c78e99a756bd85a640b427a25e7ede37645d930a62a1a6e",
+    "actual/regression-v2/case-02/input.json": "5bd1213e1de42b77d490bf5ff8948f83940adca28c4535a1b3b0526bf7a23d02",
+    "actual/regression-v2/case-02/request.json": "451ad86256e69f445a73a06a93553ac956d42a5a074957dcdac5394b4b8e59ea",
+    "actual/regression-v2/case-02/response.json": "250bdc2b942f19d12c5dd2613e43966748eba394c0012c3289135723fd314f7a",
+    "actual/regression-v2/case-02/result.json": "66fd466aecea6eaa79880fc6736c0126bef4f89b99a04acd26bdef5c208006b3",
+    "actual/regression-v2/case-03/draft.json": "9484dff189e60e23142ca32fff58d0f6aff8a6d493434bebed0d67e10643a27a",
+    "actual/regression-v2/case-03/draft.txt": "b929c9a0963dbb2466a9c10ceb726289afa4168d8c2e090d2c7967e6fb5608bb",
+    "actual/regression-v2/case-03/input.json": "cb8a2fd5d0002c52235656d70b1d89c37accd8b1587ee4fb82c6268773c3ff1d",
+    "actual/regression-v2/case-03/request.json": "08a7d29463b6535406abaa5ffa4c3d719ac200f1a2d552c8753db1f7a73a4475",
+    "actual/regression-v2/case-03/response.json": "780af897b8fbaeec12810ad0bc1a1cdf37c3893576e3219d11fa26680fd31778",
+    "actual/regression-v2/case-03/result.json": "edde433042c36298e9c35186f435179da9461759dc5bd84073a5c8d9564be852",
+    "actual/regression-v2/case-04/draft.json": "81b0e97d368efecf1dfb907d8d79987a2b1348c4c1c839af596c3b9ff47da4a0",
+    "actual/regression-v2/case-04/draft.txt": "9ae13e5b1a44141c27dbd1208b278d13aa7af4e65ed01f895f0332c6353d2d48",
+    "actual/regression-v2/case-04/input.json": "e3bb6961dd80e9cab7e8e6918bb56a4a9ffc78b611153f5c22f17f53b7aa50b3",
+    "actual/regression-v2/case-04/request.json": "08444312d65569fe795fbd2684c09f0cfe143a265bbb359152b9c87026590ca9",
+    "actual/regression-v2/case-04/response.json": "f32d2a82741cbad730237b82d013e72f30340d8df8140c1098514b56f97a2ed2",
+    "actual/regression-v2/case-04/result.json": "e1007232922d46ef12908d0da23b69af90e509bc8868d7b811859bef02407efb",
+    "actual/regression-v2/case-05/draft.json": "c87bdcacdbb74e69ac3c8e345352b354c795a088fb78949b77074893e48d298b",
+    "actual/regression-v2/case-05/draft.txt": "ec4f99c5897508acb5751ff9a446c1c58a6e747c93683b4ba7eadfab223cea01",
+    "actual/regression-v2/case-05/input.json": "ca47077241b987d59352d1c2697f3eab72975ba28213449669750aad7ea1cb28",
+    "actual/regression-v2/case-05/request.json": "c9cb0f39b87a65082f56ef1d1ac28d33f0fbf410ad947ae44cdd4d7e8f9120ef",
+    "actual/regression-v2/case-05/response.json": "826a3cfbef9710e99b71d32199e083459e40005ed937e78a4b6b2689895cd51e",
+    "actual/regression-v2/case-05/result.json": "02e751887c8c85529dfdde19711e60639b1122d2f2792f2bff44ebec66d8de45",
+    "actual/regression-v2/case-06/draft.json": "93700fb54e9a728be1ca48bde5717d0ca375d68c8d1c6ee9ef81f6eaecf132f9",
+    "actual/regression-v2/case-06/draft.txt": "41bf1d3aada56fb65ac45db752ccf8e799e96a7483cbd536739324b439b6ac32",
+    "actual/regression-v2/case-06/input.json": "f8f8b76ad3bb388c13fa1c4914a0dc77c9d423bcb3ec3aa34b375791331a948e",
+    "actual/regression-v2/case-06/request.json": "afe5c7efb2a099d40afff5dd53a1048ffc30046c1d5c090159850138127c91c4",
+    "actual/regression-v2/case-06/response.json": "ff4403326c0ab61b4cf4e22d861f2b654997b269da98907b0efb6149f8aeb8c5",
+    "actual/regression-v2/case-06/result.json": "aefdf758dbbbcff2f30ee4a8374892089e4cfd77985a21c6cef09ad564c67843",
+    "actual/regression-v2/case-07/draft.json": "b029a32acbc38fc7b6f1227b0746421119b40fbd8bcedeadf3ac753d5bb9573b",
+    "actual/regression-v2/case-07/draft.txt": "26964937d345a3390ae0c83f118fe64b34cffb15da319cfed44b3eeea2305e61",
+    "actual/regression-v2/case-07/input.json": "8bfe8b8bb38d8a1f80bbd39c5bfd900fc2f8293170978fe0cdf6aa602f8c3f90",
+    "actual/regression-v2/case-07/request.json": "94f5ebb18cff784fca15a4f98200bd215867d5315ca006ffde98bf8185f9c0df",
+    "actual/regression-v2/case-07/response.json": "924ff3b0b091653138c3651ef01901c989ed1dc93a790ab5e3505bd9cda62e89",
+    "actual/regression-v2/case-07/result.json": "60a68ce1624d5e620ff3ea62ad12e6df8b3aa40959aed03cd2b98982d56ce4c5",
+    "actual/regression-v2/case-08/draft.json": "16b952a78775294f290603f1cfabfb2fd7dc30a44ff5ab739383c1049932c198",
+    "actual/regression-v2/case-08/draft.txt": "0b686af9badf63178136e0ed6b6808a8936656874a28326358dfccaf26cf648f",
+    "actual/regression-v2/case-08/input.json": "67b50d219382e99b52cd88fce171c517a72d969d971065dd24ee339070bd1926",
+    "actual/regression-v2/case-08/request.json": "eb51872ce59ec9702c0ea1a0b45bb00601fd10681ea2edd1414a2b5fb37b5a2b",
+    "actual/regression-v2/case-08/response.json": "390c5d3e07c97a5b815da239529ac023193f4d66269570b807597acad74f4d55",
+    "actual/regression-v2/case-08/result.json": "6a58fb156c598c17a569acea0803050a96ccea20c712b19a11c5c06a9918d268",
+    "actual/regression-v2/case-09/draft.json": "e42ae2f56d66ca98059a2b9b476fcd5b25510be02286c9b41da0e679d843f326",
+    "actual/regression-v2/case-09/draft.txt": "6ff9546283b243081a5820c303e386c20b67617197fb3608801d390b9bd10fb1",
+    "actual/regression-v2/case-09/input.json": "1ba6532c2c57890e8e655be48c06f204e6764b0ba3bf9a1fef0c372cd9db43f3",
+    "actual/regression-v2/case-09/request.json": "bbe2d4edadceb762bc0ae4c657f9cec1d6e131fc3e027a68ec53944656020b2d",
+    "actual/regression-v2/case-09/response.json": "d24cb6d3f993a8fd73ce16514753ba44aa0f8f6306af2f37a452102195a08b03",
+    "actual/regression-v2/case-09/result.json": "39ee81734dc6a7169ab519973c9de14bd1eec0318f29b83c70329ca4c37fc0b3",
+    "actual/regression-v2/case-10/draft.json": "e7ef8c183c0a243bc33cdf799716e5a5fb85b5274e976606e0bf71b17cf6a498",
+    "actual/regression-v2/case-10/draft.txt": "2571e158bd49dedc203072ee80731a3c2aa20a07aba73029b83d297e04972d2c",
+    "actual/regression-v2/case-10/input.json": "ab9dfb58df709a9ba42198e483de52999268f13cf9507fa69658221192494959",
+    "actual/regression-v2/case-10/request.json": "b1ae5e31582c12bc3abea06fff87db753991ec9ec4aa999b46d5bcfba2f928dd",
+    "actual/regression-v2/case-10/response.json": "60bb6886c3b7527c96615419ada6ad39183dc00f61f024b2340cf30719ffbdf0",
+    "actual/regression-v2/case-10/result.json": "0e2de0e3a5bfa3d4c9dc943255022b1ad0e9120b448cc586eee09c230f461200",
+    "actual/regression-v2/frozen-corpus.json": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+    "actual/regression-v2/frozen-policy.json": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "actual/regression-v2/research-backup/manifest.json": "49e1a26f2782c048641d509a8e0e9597f11525f8437f03c43681693060aef465",
+    "actual/regression-v2/research-backup/originals/2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3.txt": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+    "actual/regression-v2/research-backup/originals/28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60.txt": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+    "actual/regression-v2/research-backup/originals/3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4.txt": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+    "actual/regression-v2/research-backup/originals/5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b.txt": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+    "actual/regression-v2/research-backup/originals/74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410.txt": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+    "actual/regression-v2/research-backup/originals/7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43.txt": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+    "actual/regression-v2/research-backup/originals/83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1.txt": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+    "actual/regression-v2/research-backup/originals/95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3.txt": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+    "actual/regression-v2/research-backup/originals/ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d.txt": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+    "actual/regression-v2/research-backup/originals/ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a.txt": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+    "actual/regression-v2/research-backup/originals/b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4.txt": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+    "actual/regression-v2/research-backup/originals/e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49.txt": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+    "actual/regression-v2/research-backup/originals/e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e.txt": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+    "actual/regression-v2/research-backup/originals/f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815.txt": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+    "actual/regression-v2/research-backup/pending/originals/2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3.txt": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+    "actual/regression-v2/research-backup/pending/originals/28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60.txt": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+    "actual/regression-v2/research-backup/pending/originals/3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4.txt": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+    "actual/regression-v2/research-backup/pending/originals/5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b.txt": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+    "actual/regression-v2/research-backup/pending/originals/74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410.txt": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+    "actual/regression-v2/research-backup/pending/originals/7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43.txt": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+    "actual/regression-v2/research-backup/pending/originals/83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1.txt": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+    "actual/regression-v2/research-backup/pending/originals/95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3.txt": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+    "actual/regression-v2/research-backup/pending/originals/ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d.txt": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+    "actual/regression-v2/research-backup/pending/originals/ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a.txt": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+    "actual/regression-v2/research-backup/pending/originals/b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4.txt": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+    "actual/regression-v2/research-backup/pending/originals/e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49.txt": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+    "actual/regression-v2/research-backup/pending/originals/e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e.txt": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+    "actual/regression-v2/research-backup/pending/originals/f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815.txt": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+    "actual/regression-v2/restored-library/originals/2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3.txt": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+    "actual/regression-v2/restored-library/originals/28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60.txt": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+    "actual/regression-v2/restored-library/originals/3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4.txt": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+    "actual/regression-v2/restored-library/originals/5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b.txt": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+    "actual/regression-v2/restored-library/originals/74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410.txt": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+    "actual/regression-v2/restored-library/originals/7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43.txt": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+    "actual/regression-v2/restored-library/originals/83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1.txt": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+    "actual/regression-v2/restored-library/originals/95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3.txt": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+    "actual/regression-v2/restored-library/originals/ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d.txt": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+    "actual/regression-v2/restored-library/originals/ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a.txt": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+    "actual/regression-v2/restored-library/originals/b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4.txt": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+    "actual/regression-v2/restored-library/originals/e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49.txt": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+    "actual/regression-v2/restored-library/originals/e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e.txt": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+    "actual/regression-v2/restored-library/originals/f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815.txt": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+    "actual/regression-v2/result.json": "8b07a45840859b494e5dc32c721c910e56bb32609f6905d954a52dca708bf877",
+    "actual/regression-v2/synthetic-library/api-connections.json": "9859f965d169c6b6ad797cfc1b4250c2d318a316e26cfb976d043384fdc69dda",
+    "actual/regression-v2/synthetic-library/originals/2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3.txt": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+    "actual/regression-v2/synthetic-library/originals/28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60.txt": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+    "actual/regression-v2/synthetic-library/originals/3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4.txt": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+    "actual/regression-v2/synthetic-library/originals/5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b.txt": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+    "actual/regression-v2/synthetic-library/originals/74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410.txt": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+    "actual/regression-v2/synthetic-library/originals/7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43.txt": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+    "actual/regression-v2/synthetic-library/originals/83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1.txt": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+    "actual/regression-v2/synthetic-library/originals/95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3.txt": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+    "actual/regression-v2/synthetic-library/originals/ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d.txt": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+    "actual/regression-v2/synthetic-library/originals/ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a.txt": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+    "actual/regression-v2/synthetic-library/originals/b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4.txt": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+    "actual/regression-v2/synthetic-library/originals/e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49.txt": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+    "actual/regression-v2/synthetic-library/originals/e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e.txt": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+    "actual/regression-v2/synthetic-library/originals/f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815.txt": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+    "actual/result.json": "02c0a8748a22da1ddfeb8ebc7559fddd1a54468392f6b438627b3d994d6471ff",
+    "actual/untouched/case-01/draft.json": "605f7e413099a8f06f37f63a830d6dcf93318d2d7cfb4f054be4e7ba26094a94",
+    "actual/untouched/case-01/draft.txt": "0271c6d86b14b97fe65abdc172afc0de379910ac124a3e34105e42f4bd6b71b6",
+    "actual/untouched/case-01/input.json": "d5a9e6e180dc470874d401ea5a908f39a9bac43f9573703e0f1d093da06a0965",
+    "actual/untouched/case-01/request.json": "3ba72ba4859bb459f2d6cd81d3d7ba7b179bfb3bc3fe8b99b0d588ad2ba5db63",
+    "actual/untouched/case-01/response.json": "19f25260071dd2fd41f32dc8df4b67a4f97c3faa273e68936c9fffc681b825ad",
+    "actual/untouched/case-01/result.json": "557c1bdf2e40dd8e0f11c6a2a8a345cb34d892ba1ee8e6d81b1f21accd2c1423",
+    "actual/untouched/case-02/draft.json": "fda306751628fc31d8e64e6ace7b056dcd0595f30e85605941b5dcece49fc525",
+    "actual/untouched/case-02/draft.txt": "e24528adf9f97743b54d962b2a6ad984ba3a485003d3913e5ff24b40ff869774",
+    "actual/untouched/case-02/input.json": "c8545794ff58f38a7676ca820727f729b1fc3638e88eca9a9583512acbb6ccee",
+    "actual/untouched/case-02/request.json": "e1068fb1e009c8b75afd489da04dab95e4267ac19b9f9d6a66d5624b3b6e579e",
+    "actual/untouched/case-02/response.json": "b5b6c04b51ae3c6f2c1c519b4a959a9449e37193af7bf661967eaa6a13595b53",
+    "actual/untouched/case-02/result.json": "a3a72e2932737c9c443f92e7a1122a7a781cc1dc0190c36ac56ac7aab919119d",
+    "actual/untouched/case-03/draft.json": "94c9aa2bf197fbfdb17a411b635de013751ca7eb64e25d4eb7302e16e30f8265",
+    "actual/untouched/case-03/draft.txt": "f14af8dc2084f741d3d9cdd0b52c9bdf4e647ea6a2771bea1e4d836e7e1f1a8a",
+    "actual/untouched/case-03/input.json": "27b308a19706883127188dcd422810d15c48453cf82eca23adc2de7f1546f1ca",
+    "actual/untouched/case-03/request.json": "8d971f2cd7a5a49134e692a79343889306ada7b92bb105ae10be3920f40e6946",
+    "actual/untouched/case-03/response.json": "e3393e93ea92a129d6f4683e6996645ae92ba0003d58f69ca1c687c4ebe9de1d",
+    "actual/untouched/case-03/result.json": "863742df81d0474365b56f0239ea53813f31ccdfcfc22eaaa4bbfc2258756f1c",
+    "actual/untouched/case-04/draft.json": "486576a97cc4872ec58a22ad9ce90f46c706b527e86792512b4983f29c7efe29",
+    "actual/untouched/case-04/draft.txt": "30d0b128a5c0dd3572e168a35def807c13bad8867006dd01d70fc8ba4ff701c0",
+    "actual/untouched/case-04/input.json": "06f2568e664ce9049cb1c78de1da11eb063333d00a453767ece2d4637cbd1df6",
+    "actual/untouched/case-04/request.json": "e73a371b57a94570e95cec1348cc29c8ee4c751104cbcdbb1e7fb7d492ec7a8d",
+    "actual/untouched/case-04/response.json": "1e39138656070cb04d0616e4d26cc7ba06fb569fbb13ad160397a58273587bc3",
+    "actual/untouched/case-04/result.json": "3673ce9091f6a9869dc7c501beaec5bfda98e7c7ef6e669ae4ccaf6bdbefef04",
+    "actual/untouched/case-05/draft.json": "a192a5ea3f6d9fe8a8f0b3c712ae04009585f79bab32ab87f5bb347753ebd440",
+    "actual/untouched/case-05/draft.txt": "5b402d92b3d601cdc9d3531cea67d8846dd8ce021971165458c1adfb82213cb5",
+    "actual/untouched/case-05/input.json": "78058225480f2231405b6c0b6102d9ab936a92d81b1e443fd9de1fc60e00c589",
+    "actual/untouched/case-05/request.json": "718cb1fac12f6adda908e77cb3f2ed1845e79f5e57497aa134e92732237e0632",
+    "actual/untouched/case-05/response.json": "e2c15720f2314f0fd65be2ac0c5f657187657cca4b9d4d578686436dd964b1e7",
+    "actual/untouched/case-05/result.json": "6116650ee1907bedfbc1d6807fe4b04fee22b2f44dbcac30d2ced60eb2958d24",
+    "actual/untouched/case-06/draft.json": "d9c2a33d9ac23bf351d6860ebb6373baa934098fc34392fbccc4c358611df034",
+    "actual/untouched/case-06/draft.txt": "b934f177737cef9de2cacd770171b581f855fa7b2edfb1e7aff14b3ee938b2db",
+    "actual/untouched/case-06/input.json": "ddefa18fd16a6a3a3135b5d2dc439c59668d5c11488cb2de120ae233b66899fe",
+    "actual/untouched/case-06/request.json": "db2cf77f29b42156581da949c049b5afbef4a329e8a45303ce3f2ca1d527ecf9",
+    "actual/untouched/case-06/response.json": "7f8d2fff59c61efffe9b612f6d01c4bfb1cc8d16e921bf7db57ca074d20c533f",
+    "actual/untouched/case-06/result.json": "8e55a27e7da37fca6836c9c12c1a795275bc82a4a4d2b5e002a02b97fd1aeea5",
+    "actual/untouched/case-07/draft.json": "3d5ea0ecba20526f7d1ee3152d3824464063178d7a1fd300b0a4ff617de5adc9",
+    "actual/untouched/case-07/draft.txt": "afb7d54cf0bca40c1eb4bb3f86b3e45d34370346992c64d83ac1fe5f23a2c45d",
+    "actual/untouched/case-07/input.json": "0aa217d159d3bc8a87a81d3a9f9ff5c9acf8623c28871d1261ab3336b1fabbf8",
+    "actual/untouched/case-07/request.json": "8c20e046b6afbc16db24714fecb6b39a7356ab08a35d3481e4cfcf45b043b793",
+    "actual/untouched/case-07/response.json": "33a1f39b9869704a5909088b8a3b16a15bc7cef50a42dbc1b42e10463134581e",
+    "actual/untouched/case-07/result.json": "da12f7e897a5dc2353a75eb53990512061a80637d1a09bbdddcd06483dde869e",
+    "actual/untouched/case-08/draft.json": "5a0c41f4718c8fc4ea153d04e2e64d5f4c07ff83792ae7b6faf3d8d54bdce87e",
+    "actual/untouched/case-08/draft.txt": "b7281ec5708cefd8997c8d2fb910e17103472b255395e3157ff5f1255b6a2861",
+    "actual/untouched/case-08/input.json": "2a4d27201ef949fc3cf32553c5487ba9c9802b20db4552544ce68cdcc0fbddaa",
+    "actual/untouched/case-08/request.json": "6560b6a6db45b8b48954275fce0164823fc39bedb74dce6773009261741bd9a9",
+    "actual/untouched/case-08/response.json": "accb5e9ccbd00662be00cc7bfc20462bc320a050347d6381d5f4290483218451",
+    "actual/untouched/case-08/result.json": "922c4b1edb1ef68b1e4a26d6501fbfd73cae258b8469ffdc0630fd23f0a3f19f",
+    "actual/untouched/case-09/draft.json": "0bb603272ffe51eb9313f371425cb05a9bff968e391433a43b83f8a7f8051c97",
+    "actual/untouched/case-09/draft.txt": "5158ee9627052abc4907796fa3a2a23e21d6ce362101cf4e7871608d732fca6a",
+    "actual/untouched/case-09/input.json": "05430761575bf66ad56f607121c7eb4c4d08c89f3114ac7a636ab773847790ea",
+    "actual/untouched/case-09/request.json": "1d253eac6036a604fcd1acfcc9aca70f24f27f28b2a6f533b7663012d4fd8529",
+    "actual/untouched/case-09/response.json": "d8a4dda91da23cf3d5c4c194e8c3eb4850095ef262a893370dfef3973c49f0fb",
+    "actual/untouched/case-09/result.json": "8a3c645f05a115bef625deeaa0af5afc96b558ca04975efdcf927d37011c66c5",
+    "actual/untouched/case-10/draft.json": "79808e9a31ca04ee9af6d1649b6c61dc10a79a98b99ac4589d8fa199df5cb235",
+    "actual/untouched/case-10/draft.txt": "335233c9a84f94e497d4d4ed7f5fc9bef87f6ed67e27642c04e9482a8af5a19d",
+    "actual/untouched/case-10/input.json": "381ba77929832d4c228e15734a272151973f5171ceac5ce1931dc1c810c843eb",
+    "actual/untouched/case-10/request.json": "9317db0a35463c6fdd39ffcface49bfca44e41ea97352a361c0f8a5bea22e8c7",
+    "actual/untouched/case-10/response.json": "a00f7f326f5c1b5fc3af89ac00d5ecd9f7285b1d4d3349a67b08862cf51b57d1",
+    "actual/untouched/case-10/result.json": "da4d8925a1cb7fce505961bd8b679cb3d0e3f53885227081faf1df6932e97363",
+    "actual/untouched/frozen-corpus.json": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2",
+    "actual/untouched/frozen-policy.json": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "actual/untouched/research-backup/manifest.json": "1bd0bed9aaf4bef51833a754e86cb9762045cfeed501e051d1167e76bb49c4b7",
+    "actual/untouched/research-backup/originals/0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758.txt": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758",
+    "actual/untouched/research-backup/originals/1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3.txt": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3",
+    "actual/untouched/research-backup/originals/1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c.txt": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+    "actual/untouched/research-backup/originals/27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2.txt": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2",
+    "actual/untouched/research-backup/originals/3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47.txt": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47",
+    "actual/untouched/research-backup/originals/3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10.txt": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10",
+    "actual/untouched/research-backup/originals/43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4.txt": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+    "actual/untouched/research-backup/originals/662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb.txt": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb",
+    "actual/untouched/research-backup/originals/725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5.txt": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5",
+    "actual/untouched/research-backup/originals/ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f.txt": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+    "actual/untouched/research-backup/originals/c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a.txt": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a",
+    "actual/untouched/research-backup/originals/cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9.txt": "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9",
+    "actual/untouched/research-backup/originals/d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d.txt": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+    "actual/untouched/research-backup/originals/e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e.txt": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e",
+    "actual/untouched/research-backup/pending/originals/0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758.txt": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758",
+    "actual/untouched/research-backup/pending/originals/1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3.txt": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3",
+    "actual/untouched/research-backup/pending/originals/1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c.txt": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+    "actual/untouched/research-backup/pending/originals/27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2.txt": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2",
+    "actual/untouched/research-backup/pending/originals/3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47.txt": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47",
+    "actual/untouched/research-backup/pending/originals/3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10.txt": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10",
+    "actual/untouched/research-backup/pending/originals/43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4.txt": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+    "actual/untouched/research-backup/pending/originals/662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb.txt": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb",
+    "actual/untouched/research-backup/pending/originals/725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5.txt": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5",
+    "actual/untouched/research-backup/pending/originals/ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f.txt": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+    "actual/untouched/research-backup/pending/originals/c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a.txt": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a",
+    "actual/untouched/research-backup/pending/originals/cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9.txt": "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9",
+    "actual/untouched/research-backup/pending/originals/d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d.txt": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+    "actual/untouched/research-backup/pending/originals/e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e.txt": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e",
+    "actual/untouched/restored-library/originals/0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758.txt": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758",
+    "actual/untouched/restored-library/originals/1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3.txt": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3",
+    "actual/untouched/restored-library/originals/1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c.txt": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+    "actual/untouched/restored-library/originals/27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2.txt": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2",
+    "actual/untouched/restored-library/originals/3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47.txt": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47",
+    "actual/untouched/restored-library/originals/3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10.txt": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10",
+    "actual/untouched/restored-library/originals/43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4.txt": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+    "actual/untouched/restored-library/originals/662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb.txt": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb",
+    "actual/untouched/restored-library/originals/725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5.txt": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5",
+    "actual/untouched/restored-library/originals/ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f.txt": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+    "actual/untouched/restored-library/originals/c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a.txt": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a",
+    "actual/untouched/restored-library/originals/cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9.txt": "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9",
+    "actual/untouched/restored-library/originals/d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d.txt": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+    "actual/untouched/restored-library/originals/e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e.txt": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e",
+    "actual/untouched/result.json": "9e5caf599c0d7b4d7b10693b6360461ce3d7f024343d41b7ca761c11ce125ddd",
+    "actual/untouched/synthetic-library/api-connections.json": "9859f965d169c6b6ad797cfc1b4250c2d318a316e26cfb976d043384fdc69dda",
+    "actual/untouched/synthetic-library/originals/0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758.txt": "0ac7e38cce39de60e3f764e1753a169068ccb674c9f10912cbce9457a8ba7758",
+    "actual/untouched/synthetic-library/originals/1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3.txt": "1a7dc4171803dc38cca6986708aa259d93e4a85c837a19eab2499c7baf7518e3",
+    "actual/untouched/synthetic-library/originals/1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c.txt": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+    "actual/untouched/synthetic-library/originals/27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2.txt": "27fcc93e152f7596cd08960ad30d4e90391f691886ac5b626fe44e3799b897f2",
+    "actual/untouched/synthetic-library/originals/3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47.txt": "3295a77fdf5d89aaedf971e102ff3e322df4ddc6f9ce3b628e1b3ec0cb712f47",
+    "actual/untouched/synthetic-library/originals/3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10.txt": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10",
+    "actual/untouched/synthetic-library/originals/43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4.txt": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+    "actual/untouched/synthetic-library/originals/662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb.txt": "662929dd0ac4e4d597581d0b50b51d16978603b9b2bc930463a6fab146e9eceb",
+    "actual/untouched/synthetic-library/originals/725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5.txt": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5",
+    "actual/untouched/synthetic-library/originals/ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f.txt": "ad8ddc465fbaaa46427602dc9959540dee6715f19ec34dff77d5af820da1eb7f",
+    "actual/untouched/synthetic-library/originals/c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a.txt": "c3f6847c3764014abcf178206c4b93084cf93dd922deebee9ae464db31a8829a",
+    "actual/untouched/synthetic-library/originals/cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9.txt": "cb8dbf71ba230e2f82cfdb3268b2f9e0cda471f67e6d367ccef14480f796c2a9",
+    "actual/untouched/synthetic-library/originals/d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d.txt": "d858b638792fe0bb67b4a383048619e47adebfe5d2e25a58fdd106f77925d47d",
+    "actual/untouched/synthetic-library/originals/e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e.txt": "e17fa1e31e17d68265a88bab0172831300bc3d444b997dba57e4932eadc67b0e",
+    "actual-model.txt": "7d163c6bac0ecc35ac3fb9ebf6c2a3ee69055efef9af43e9462a207d9b74a51e",
+    "frozen-inputs.sha256": "f7e5e8adae885c2442e9921b6fa16fbdb00395155a0c315f1f6a8428100a1d1d",
+    "llama-version.txt": "dade6346fb3c8c59a06dc6a01055798643e5ccc71e6bfe023e6232de448b98ed",
+    "model-after.txt": "b0bdb34bfb494bf21544947bf51f41b9511ada23c1d1b1d959ea34e796c972fd",
+    "model-before.sha256": "5c15c24b73354562bfe4bc41caa270f451d15aea9133ff9525d11277eb50c792",
+    "namespace-run.txt": "ec177549a0b1e27203e39ff7a707121c31dad447f1633f5090df6e29f3abdfbf",
+    "network-namespace.txt": "a17a9663a93d064fac49e2a1cea0bf44841b3d0d549d3188fe1755cc7e65b16c",
+    "product-tree.txt": "f5ec068129b5c88c63bd17b28ce2a184ae5887773d66c240c7355839b52b64e4",
+    "python-dependencies.json": "01bdf57dec4fbb5d7929c25df3199a84ed97c347f09ffc676f50cc320c325667",
+    "server-executable.sha256": "2851f36c03e95cf920279d0898e09788f3d6b22f2a0a85ae9deab1a788a7cb94",
+    "server-health.json": "a29ee2b15c494311c52521766e44af56a3ad2248e7a8ab465e5206463c13d288",
+    "server-parameters.txt": "f6528df26f5739a4040ec0a4158611225269cba9d2b5c8815ce496610c5faade",
+    "server.log": "acff914007a333d0b8115b11feae30d0284c2efb7709dec214a8daf2ae3bbe46",
+    "source-commit.txt": "2d933a52de5f4be75d9b7eb7a2765192d24454fc2d1c85a98e66578d8859df5c",
+    "source-tests.txt": "fcc9c317496c1c655b1095efdb30b47baab681875406fdce7c9cc8365a01e1c3"
+  }
+}
