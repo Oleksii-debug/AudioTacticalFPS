@@ -6,12 +6,14 @@ restoration/read/export services with runtime and provider calls forbidden.
 No private worker, model weights, credentials or application installation.
 """
 from dataclasses import asdict
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import platform
 import shutil
+import sys
 
 import pytest
 
@@ -41,10 +43,132 @@ from qualification.res12.qualify_saved_asr_graph import (
 
 PASSWORD = 'Synthetic protected complete graph 2026 Ω'
 CASES = ('v1-direct', 'v1-protected', 'v2-direct', 'v2-protected')
+PRESERVED_PRODUCER = 'e749913c3bca7f6d1a540f064dfd33747efd3198'
+PRESERVED_PROTECTED = {
+    'v1-protected': '64c973f1a13c9a1ad24347569795b64e9fd0c3eee587aced9dd0019ad96b09af',
+    'v2-protected': '7afd441ab4cac1704d5b04c1efea31512f5c75e9112626046faefd935a518b2b',
+}
 
 
 def _graph_digest(database):
     return sha256(repr(graph(database)).encode('utf-8')).hexdigest()
+
+
+def _bundle_receipt(bundle):
+    raw = (bundle / 'receipt.json').read_bytes()
+    assert sha256(raw).hexdigest() == (bundle / 'receipt.sha256').read_text(encoding='ascii').strip()
+    receipt = json.loads(raw)
+    assert receipt['schema'] == 'res12-actual-portable-graph/1' and receipt['status'] == 'PASS'
+    assert receipt['case'] in CASES and receipt['route'] in ('direct', 'protected')
+    return raw, receipt
+
+
+def recover_protected_transport(source, destination, temporary):
+    """Recover omitted receipt bytes only from the same authenticated archive.
+
+    The first Actions upload omitted hidden .receipts files. Its two direct
+    cases remain transport-incomplete. The two protected cases retain the exact
+    files inside their encrypted payload; no receipt or manifest is regenerated.
+    """
+    source, destination, temporary = map(Path, (source, destination, temporary))
+    raw, receipt = _bundle_receipt(source)
+    assert receipt['case'] in PRESERVED_PROTECTED and receipt['route'] == 'protected'
+    assert sha256(raw).hexdigest() == PRESERVED_PROTECTED[receipt['case']]
+    assert receipt['product_source'] == PRESERVED_PRODUCER and receipt['source_os'] == 'Windows'
+    assert receipt['original_absent'] and not Path(receipt['original_root']).exists()
+    shutil.copytree(source, destination, copy_function=shutil.copyfile)
+    backup = destination / 'backup'
+    manifest = json.loads((backup / 'manifest.json').read_bytes())
+    missing = []
+    for row in manifest['sidecars']:
+        parts = row['path'].split('/')
+        assert all(part not in ('', '.', '..') for part in parts) and '\\' not in row['path']
+        path = backup / 'sidecars' / row['path']
+        if path.exists():
+            assert not path.is_symlink() and path.is_file()
+            assert path.stat().st_size == row['size_bytes'] and digest(path) == row['sha256']
+        else:
+            assert parts[0] == 'transcription-jobs' and '.receipts' in parts and parts[-1].endswith('.json')
+            missing.append(row)
+    assert len(missing) == 1, 'Only the independently pinned hidden legacy receipt may be recovered'
+    temporary.mkdir(parents=True, exist_ok=False)
+    control = LibraryApp(temporary / 'control-library')
+    sync = SyncService(control)
+    token = receipt['evidence']['audio_ocr']['snapshot']['protected_token']
+    protected = source / 'protected'
+    assert sync.inspect(protected, token, PASSWORD)['verified']
+    retained = temporary / 'protected-source'
+    assert sync.restore(protected, token, retained, PASSWORD)['verified']
+    assert not list(sync.cache_root.glob('read-*'))
+    assert sidecar_hashes(retained, manifest) == {row['path']: row['sha256'] for row in manifest['sidecars']}
+    assert _graph_digest(retained / DATABASE) == receipt['database_graph_sha256']
+    for row in missing:
+        original = retained / row['path']
+        assert original.stat().st_size == row['size_bytes'] and digest(original) == row['sha256']
+        target = backup / 'sidecars' / row['path']
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(original, target)
+    verify_backup(backup, receipt['backup_checksum'])
+    assert (destination / 'receipt.json').read_bytes() == raw
+    print('PORTABLE_TRANSPORT_RECOVERY: ' + json.dumps(dict(
+        capture_case=receipt['case'], producer_source=PRESERVED_PRODUCER,
+        receipt_sha256=sha256(raw).hexdigest(), backup_checksum=receipt['backup_checksum'],
+        recovered=missing, source='same original authenticated protected snapshot',
+        manifest_changed=False, receipt_regenerated=False, inference_calls=0,
+        exact_sidecars=len(manifest['sidecars']), status='PASS'), sort_keys=True), flush=True)
+    return destination
+
+
+@contextmanager
+def _retained_reads(monkeypatch, pdf_sha256):
+    """Forbid inference while admitting only the actual PDF read attestation."""
+    original_invoke = worker._invoke
+    original_start = capture_process.start_owned_process
+    attempts, renders = [], []
+
+    def forbidden(*args, **kwargs):
+        attempts.append('forbidden inference or provider work')
+        pytest.fail('A restored complete graph must not repeat inference, OCR or provider work.')
+
+    def render_only(message, **options):
+        if (type(message) is not dict or set(message) != {'action', 'source', 'sha256', 'physical', 'timeout'}
+                or message['action'] != 'render' or message['sha256'] != pdf_sha256
+                or type(message['physical']) is not int or message['physical'] != 1
+                or message['timeout'] != 30 or digest(Path(message['source'])) != pdf_sha256):
+            forbidden()
+
+        def render_process(command, *args, **kwargs):
+            bootstrap = ("import sys,runpy; sys.path[:0]=sys.argv[1:]; "
+                         "runpy.run_module('carr_library.ingest.worker',run_name='__main__')")
+            roots = [str(Path(worker.__file__).resolve().parents[2])]
+            if (Path(roots[0]).parent / 'bootstrap/vendor/cairn_extractors/hasher.py').is_file():
+                roots.append(str(Path(roots[0]).parent))
+            expected = [sys.executable, '-I', '-B', '-X', 'utf8', '-c', bootstrap, *roots]
+            if args or command != expected or 'stdin_file' not in kwargs:
+                forbidden()
+            stream = kwargs['stdin_file']
+            position = stream.tell()
+            supplied = stream.read(1024 * 1024)
+            stream.seek(position)
+            if json.loads(supplied) != message:
+                forbidden()
+            return original_start(command, **kwargs)
+
+        with monkeypatch.context() as render_patch:
+            render_patch.setattr(capture_process, 'start_owned_process', render_process)
+            result = original_invoke(message, **options)
+        renders.append(dict(action='render', sha256=pdf_sha256, physical=1))
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(transcription_service, 'review_runtime', forbidden)
+        patch.setattr(TranscriptionService, 'run', forbidden)
+        patch.setattr(worker, '_invoke', render_only)
+        patch.setattr(DirectTransport, 'post', forbidden)
+        patch.setattr(DirectTransport, 'get', forbidden)
+        patch.setattr(capture_process, 'start_owned_process', forbidden)
+        yield renders
+        assert attempts == []
 
 
 def capture_bundle(tmp_path, original_root, route, evidence, asr, exports, destination):
@@ -81,14 +205,12 @@ def capture_bundle(tmp_path, original_root, route, evidence, asr, exports, desti
     return target
 
 
-def replay_bundle(bundle, tmp_path, monkeypatch, *, require_windows_source=True):
+def replay_bundle(bundle, tmp_path, monkeypatch, *, require_windows_source=True, restore_route=None):
     """Read exact retained data with no old root, executable, permission or model."""
     bundle = Path(bundle)
-    raw = (bundle / 'receipt.json').read_bytes()
-    assert sha256(raw).hexdigest() == (bundle / 'receipt.sha256').read_text(encoding='ascii').strip()
-    receipt = json.loads(raw)
-    assert receipt['schema'] == 'res12-actual-portable-graph/1' and receipt['status'] == 'PASS'
-    assert receipt['case'] in CASES and receipt['route'] in ('direct', 'protected')
+    raw, receipt = _bundle_receipt(bundle)
+    route = receipt['route'] if restore_route is None else restore_route
+    assert route in ('direct', 'protected')
     if require_windows_source:
         assert receipt['source_os'] == 'Windows' and platform.system() == 'Linux'
     assert receipt['original_absent'] and not Path(receipt['original_root']).exists()
@@ -100,9 +222,9 @@ def replay_bundle(bundle, tmp_path, monkeypatch, *, require_windows_source=True)
     assert expected == {entry['path']: entry['sha256'] for entry in manifest['sidecars']}
     assert _graph_digest(backup / DATABASE) == receipt['database_graph_sha256']
     assert_restore_crash(backup, checksum, tmp_path,
-                         'claim' if receipt['route'] == 'direct' else 'database')
+                         'claim' if route == 'direct' else 'database')
     target = tmp_path / 'new-library'
-    if receipt['route'] == 'direct':
+    if route == 'direct':
         restore_backup(backup, target, checksum)
     else:
         control = LibraryApp(tmp_path / 'independent-control-library')
@@ -121,25 +243,18 @@ def replay_bundle(bundle, tmp_path, monkeypatch, *, require_windows_source=True)
     profiles = EngineProfileStore(target)
     assert profiles.snapshot().profiles == () and not profiles.path.exists()
 
-    def forbidden(*args, **kwargs):
-        pytest.fail('A restored complete graph must not repeat inference, OCR or provider work.')
-
     audio = receipt['evidence']['audio_ocr']
     translation = receipt['evidence']['translation']
-    with monkeypatch.context() as patch:
-        patch.setattr(transcription_service, 'review_runtime', forbidden)
-        patch.setattr(TranscriptionService, 'run', forbidden)
-        patch.setattr(worker, '_invoke', forbidden)
-        patch.setattr(DirectTransport, 'post', forbidden)
-        patch.setattr(DirectTransport, 'get', forbidden)
-        patch.setattr(capture_process, 'start_owned_process', forbidden)
+    with _retained_reads(monkeypatch, audio['original_scan_sha256']) as pdf_renders:
         asr_exports = verify_received_jobs(target, receipt['asr'], tmp_path / 'asr-after')
         assert asr_exports == receipt['asr_exports']
         resumed = reopened.resume_import(audio['workspace'], audio['request'])
         assert resumed['state'] == 'complete' and resumed['id'] == audio['final_id']
         assert list(map(list, _receipt(reopened, audio['workspace'], audio['request']))) == audio['ocr_receipt']
+        assert pdf_renders == [], 'Completed OCR resume must not launch even a read-only renderer'
         hit, = reopened.search(audio['workspace'], audio['token'])
         assert hit.verified and hit.quote == audio['quote']
+        assert len(pdf_renders) == 1, 'Citation verification must execute its actual read-only PDF attestation'
         assert any(digest(path) == audio['original_scan_sha256'] for path in (target / 'originals').iterdir())
 
         service = TranslationService(target)
@@ -171,7 +286,9 @@ def replay_bundle(bundle, tmp_path, monkeypatch, *, require_windows_source=True)
     assert sidecar_hashes(target, manifest) == expected
     assert not profiles.path.exists() and not (target / 'api-connections.json').exists()
     verify_backup(backup, checksum)
-    print('PORTABLE_GRAPH_REPLAY: ' + json.dumps(dict(case=receipt['case'], status='PASS',
+    replay_case = receipt['case'].rsplit('-', 1)[0] + '-' + route
+    print('PORTABLE_GRAPH_REPLAY: ' + json.dumps(dict(case=replay_case, status='PASS',
+        capture_case=receipt['case'], restore_route=route,
         producer_source=receipt['product_source'], consumer_source=os.environ['RES12_TESTED_SHA'],
         source_os=receipt['source_os'], restored_os=platform.system(),
         receipt_sha256=sha256(raw).hexdigest(), backup_checksum=checksum,
@@ -180,6 +297,7 @@ def replay_bundle(bundle, tmp_path, monkeypatch, *, require_windows_source=True)
         retained_translation_and_speakers='PASS', actual_audio_decode='PASS',
         restored_asr_calls=0, restored_translation_calls=0, restored_synthesis_calls=0,
         restored_ocr_calls=0, runtime_activation='REFUSED', original_absent=True,
+        read_only_pdf_render_calls=len(pdf_renders),
         fresh_asr_inference='NOT_RUN'), sort_keys=True), flush=True)
 
 
@@ -214,3 +332,19 @@ def test_produce_complete_actual_portable_graph(combined, tmp_path, monkeypatch,
 @pytest.mark.parametrize('case', CASES)
 def test_replay_complete_actual_portable_graph(case, tmp_path, monkeypatch):
     replay_bundle(Path(os.environ['CARR_RES12_PORTABLE_INPUT']) / case, tmp_path, monkeypatch)
+
+
+@pytest.fixture(scope='session')
+def preserved_bundles(tmp_path_factory):
+    root = tmp_path_factory.mktemp('preserved-public-graphs')
+    source = Path(os.environ['CARR_RES12_PORTABLE_INPUT'])
+    return {case: recover_protected_transport(source / case, root / case, root / (case + '-recovery'))
+            for case in PRESERVED_PROTECTED}
+
+
+@pytest.mark.parametrize('capture_case', tuple(PRESERVED_PROTECTED))
+@pytest.mark.parametrize('route', ('direct', 'protected'))
+def test_preserved_data_transport_routes(capture_case, route, preserved_bundles, tmp_path, monkeypatch):
+    assert platform.system() in ('Windows', 'Linux')
+    replay_bundle(preserved_bundles[capture_case], tmp_path, monkeypatch,
+                  require_windows_source=platform.system() == 'Linux', restore_route=route)

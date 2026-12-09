@@ -396,6 +396,7 @@ jobs:
         with:
           name: res12-d15b-portable-graphs-${{ github.sha }}
           path: carr-library/res12-portable-graphs/
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
   linux_restore:
