@@ -6,11 +6,12 @@ entry points; normal documents are parsed by the actual installed libraries.
 from hashlib import sha256
 from io import BytesIO
 from types import SimpleNamespace
-from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipExtFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 from xml.sax.saxutils import escape
 
 import pytest
 from carr_library.catalog import epub_metadata as epub, metadata_preview as meta, office_archive as office
+from tests.archive_read_faults import interrupt_member_read
 
 SIGNALS = (InterruptedError, TimeoutError)
 FORMATS = tuple(office.FORMATS)
@@ -57,6 +58,7 @@ def inject(monkeypatch, obj, name, signal, *, predicate=lambda *a, **k: True):
 @pytest.mark.parametrize('stage', ['constructor', 'inventory', 'member-open', 'member-read'])
 def test_archive_control_signal(monkeypatch, suffix, compression, signal, stage):
     data = archive_bytes(suffix, compression)
+    opened = None
     if stage == 'constructor':
         target, attr, pred = office.zipfile, 'ZipFile', lambda *a, **k: True
     elif stage == 'inventory':
@@ -64,11 +66,15 @@ def test_archive_control_signal(monkeypatch, suffix, compression, signal, stage)
     elif stage == 'member-open':
         target, attr, pred = ZipFile, 'open', lambda self, name, *a, **k: getattr(name,'filename',name) == 'Матеріали/Čerešňa.txt'
     else:
-        target, attr, pred = ZipExtFile, 'read', lambda self, *a, **k: self.name == 'Матеріали/Čerešňa.txt'
-    err, calls = inject(monkeypatch, target, attr, signal, predicate=pred)
+        err, calls, opened = interrupt_member_read(
+            monkeypatch, data, 'Матеріали/Čerešňa.txt', signal)
+    if opened is None:
+        err, calls = inject(monkeypatch, target, attr, signal, predicate=pred)
     with pytest.raises(signal) as exc:
         office.validate_office(data, suffix)
     assert exc.value is err and calls == [True]
+    if opened is not None:
+        assert len(opened) == 1 and opened[0].closed
 
 
 @pytest.mark.parametrize('suffix', FORMATS)
@@ -84,10 +90,15 @@ def test_archive_normal_and_corrupt(suffix, compression):
 @pytest.mark.parametrize('stage', ['constructor', 'read'])
 def test_archive_ordinary_io_error(monkeypatch, suffix, stage):
     data = archive_bytes(suffix)
-    target, attr = (office.zipfile, 'ZipFile') if stage == 'constructor' else (ZipExtFile, 'read')
-    inject(monkeypatch, target, attr, OSError)
+    if stage == 'constructor':
+        inject(monkeypatch, office.zipfile, 'ZipFile', OSError)
+    else:
+        _, calls, opened = interrupt_member_read(
+            monkeypatch, data, 'Матеріали/Čerešňa.txt', OSError)
     with pytest.raises(ValueError, match='invalid or corrupt document archive'):
         office.validate_office(data, suffix)
+    if stage == 'read':
+        assert calls == [True] and len(opened) == 1 and opened[0].closed
 
 
 @pytest.mark.parametrize('compression', [ZIP_STORED, ZIP_DEFLATED])
@@ -101,7 +112,7 @@ def test_epub_control_signal(monkeypatch, compression, signal, stage):
         err, calls = inject(monkeypatch, epub, '_values', signal)
     else:
         name = 'META-INF/container.xml' if stage == 'container' else 'OEBPS/book.opf'
-        err, calls = inject(monkeypatch, epub, '_read_xml', signal, predicate=lambda a, n: n == name)
+        err, calls = inject(monkeypatch, epub, '_xml', signal, predicate=lambda a, n, budget, **kw: n == name)
     with pytest.raises(signal) as exc:
         epub.preview_epub(s)
     assert exc.value is err and calls == [True]
@@ -162,7 +173,7 @@ def test_real_metadata_roundtrip(kind,title):
 @pytest.mark.parametrize('error', [OSError,ValueError,RuntimeError])
 def test_metadata_errors_remain_redacted(monkeypatch,kind,error):
     if kind=='epub':
-        s=snapshot(archive_bytes('.epub'),'application/epub+zip'); inject(monkeypatch,epub,'_read_xml',error); call=epub.preview_epub
+        s=snapshot(archive_bytes('.epub'),'application/epub+zip'); inject(monkeypatch,epub,'_xml',error); call=epub.preview_epub
     else:
         s=actual_metadata(kind,'title'); call=meta.preview_metadata
         if kind=='pdf':

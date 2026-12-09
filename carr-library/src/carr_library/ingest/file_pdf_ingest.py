@@ -234,8 +234,10 @@ class FilePdfIngest(RuntimeBoundIngest):
                     self._set(job, 'conflict', 'active_revision_changed')
                 return self.inspect(workspace, job)
             publishing = True
-            self.storage.publish_revision(workspace, row['edition'], job, row['asset'], row['config'],
-                                          self._pages(row))
+            # A publisher error can retain its arguments through the traceback.
+            # Close our suspended checkpoint reader before journal settlement.
+            with closing(self._pages(row)) as pages:
+                self.storage.publish_revision(workspace, row['edition'], job, row['asset'], row['config'], pages)
             publishing = False
             completion_write = True
             with self.transaction():

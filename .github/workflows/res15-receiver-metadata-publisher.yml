@@ -1,0 +1,109 @@
+name: RES-15 receiver metadata admission and retained publisher readers
+on:
+  push:
+    branches: [resonance/res15-receiver-metadata-publisher-0ccf8cd]
+permissions:
+  contents: read
+jobs:
+  graph:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RECEIVER_TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit the exact source and install dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p metadata-publisher-results
+          test "$(git rev-parse HEAD)" = "$RECEIVER_TESTED_SHA"
+          git rev-parse HEAD > metadata-publisher-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > metadata-publisher-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > metadata-publisher-results/test-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9
+          else
+            python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PY
+          fi
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import json
+          import os
+          import platform
+          import sqlite3
+          import sys
+          from pathlib import Path
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate requires uninstalled application source.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          Path('metadata-publisher-results/runtime.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(), 'sqlite': sqlite3.sqlite_version,
+              'scope': 'source metadata archive admission and retained publisher readers',
+              'application_installation': 'NOT_RUN', 'nvda_speech': 'NOT_RUN',
+              'model_inference': 'NOT_RUN', 'physical_power_cut': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > metadata-publisher-results/dependencies.json
+      - name: Require exact donor blobs and complete metadata and publication recovery suites
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/catalog/metadata_preview.py)" = "083178609ba23cb6c548fc87adb97fddd7bd1d07"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/catalog/epub_metadata.py)" = "2c3ecfb4c6c0b014be40e552af3aa146f4266ef0"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/ingest/file_pdf_ingest.py)" = "37b81a1ab1f3e1a72ca259185217de06014df16a"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/ingest/streamed_ingest.py)" = "7ec859d42ec73e8913aebe04f9a91a3d111aff8d"
+          test "$(git rev-parse HEAD:carr-library/tests/catalog/test_epub_metadata.py)" = "7f00e2fe0e438affc20fa2eb7fc99df1b40483e4"
+          test "$(git rev-parse HEAD:carr-library/tests/catalog/test_metadata_preview.py)" = "df4715fb0246577d36071f3eaa1459a5a88cb382"
+          test "$(git rev-parse HEAD:carr-library/tests/ingest/test_res12_retained_publisher_readers.py)" = "06b54ba000e4f960a15adf56652ef754885589c4"
+          test "$(git rev-parse HEAD:carr-library/tests/test_res10_metadata_cancel.py)" = "bdf61cd17ec770a57e546dcc593ee278acdddd25"
+          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_epub_metadata.py tests/catalog/test_metadata_preview.py tests/catalog/test_office_intake.py tests/catalog/test_application_metadata_integrity.py tests/catalog/test_metadata_backup_roundtrip.py tests/test_res10_metadata_cancel.py tests/ingest/test_res12_retained_publisher_readers.py tests/ingest/test_res12_terminal_receipt.py tests/ingest/test_res12_retained_verifier_readers.py tests/ingest/test_streamed_ingest.py tests/ingest/test_pipeline.py tests/ingest/test_res12_catalog_publisher_receipt.py 2>&1 | tee metadata-publisher-results/source-tests.txt
+          test "$(git rev-parse HEAD)" = "$RECEIVER_TESTED_SHA"
+          git diff --exit-code -- src tests scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: metadata-publisher-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/metadata-publisher-results/
+          if-no-files-found: error
+          retention-days: 7
