@@ -77,7 +77,7 @@ jobs:
           print(json.dumps(data))
           '@ | python -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Twelve complete source suites and exact 468-case receipt
+      - name: Twelve complete source suites and exact 471-case receipt
         id: source
         if: ${{ always() && steps.setup.outcome == 'success' }}
         timeout-minutes: 7
@@ -100,7 +100,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           @'
           import json, pathlib, re
-          expected = {'tests/ui/test_basic_desktop_dialog_locale.py':45,'tests/ui/test_desktop_handlers.py':104,
+          expected = {'tests/ui/test_basic_desktop_dialog_locale.py':48,'tests/ui/test_desktop_handlers.py':104,
               'tests/ui/test_res13_saved_search_locale.py':54,'tests/ui/test_res13_desktop_status_locale.py':23,
               'tests/ui/test_res13_keyboard_refresh_guide.py':16,'tests/ui/test_res14_pdfium_credits.py':11,
               'tests/ui/test_import_center.py':25,'tests/e2e/test_res11_topic_export_cancellation.py':14,
@@ -109,9 +109,9 @@ jobs:
           log = pathlib.Path('res02-basic-desktop-results/source.txt').read_text(encoding='utf-8-sig')
           rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,',log,re.M)
           assert len(rows) == len(expected) == 12 and {path:int(count) for path,count in rows} == expected
-          assert sum(expected.values()) == 468
+          assert sum(expected.values()) == 471
           pathlib.Path('res02-basic-desktop-results/source-tests.json').write_text(json.dumps(
-              dict(status='PASS',suites=expected,passed=468,failed=0,skipped=0),indent=2),encoding='utf-8')
+              dict(status='PASS',suites=expected,passed=471,failed=0,skipped=0),indent=2),encoding='utf-8')
           '@ | python -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Sixteen actual English basic desktop cases
@@ -260,8 +260,8 @@ jobs:
           def source_tests():
               assert os.environ['SOURCE_OUTCOME'] == 'success'
               data = json.loads((output/'source-tests.json').read_text(encoding='utf-8'))
-              assert data['status'] == 'PASS' and data['passed'] == 468 and data['failed'] == data['skipped'] == 0
-              assert len(data['suites']) == 12 and sum(data['suites'].values()) == 468
+              assert data['status'] == 'PASS' and data['passed'] == 471 and data['failed'] == data['skipped'] == 0
+              assert len(data['suites']) == 12 and sum(data['suites'].values()) == 471
           def basic_routes(language):
               data = json.loads((output/('basic-'+language+'.json')).read_text(encoding='utf-8'))
               identity(data,'basic',language)
@@ -284,7 +284,7 @@ jobs:
               stages = data['provider_stages']
               assert [(s['case'],s['phase']) for s in stages] == phases and len(stages) == 17
               assert sum(len(s['rows']) for s in stages) == 32
-              text_values = iter(('',basic.TITLE,'',basic.TITLE,basic.BODY))
+              text_fields = iter(((False,''),(False,basic.TITLE),(True,''),(False,basic.TITLE),(True,basic.BODY)))
               expected_limits = []
               for stage in stages:
                   coverage = providers(stage,limit=65536,allow_legacy_limit=stage['phase'] in ('full_body','import_warning'))
@@ -299,7 +299,10 @@ jobs:
                   assert len(targets) == (3 if phase == 'text_entry' else 2 if phase in ('full_body','import_warning') else 1)
                   assert [target['expected_focus'] for target in targets] == [True]+[False]*(len(targets)-1)
                   if phase == 'text_entry':
-                      assert targets[0]['expected_value'] == next(text_values) and targets[0]['expected_readonly'] is False
+                      rich, expected_value = next(text_fields)
+                      assert targets[0]['expected_value'] == expected_value and targets[0]['expected_readonly'] is False
+                      assert targets[0]['value_pattern'] == ('text' if rich else 'multiline')
+                      if rich: assert targets[0]['native_class'].casefold() in ('richedit20w','richedit50w')
                       assert [t['expected_name'] for t in targets[1:]] == [labels['ok'],labels['cancel']]
                   elif phase in ('full_body','import_warning','status'):
                       assert targets[0]['expected_readonly'] is True
@@ -478,7 +481,7 @@ jobs:
               assert any(r['case'] == 'prepare_cancelled' and r['key'] == wx.WXK_SPACE and r['modifiers'] == 0 for r in events)
               for case in ('open_empty','prepare_selected'):
                   assert any(r['case'] == case and r['key'] == wx.WXK_ESCAPE for r in events)
-          verify('twelve complete source suites: 468',source_tests)
+          verify('twelve complete source suites: 471',source_tests)
           for language in ('en','uk'):
               verify('sixteen basic native routes: '+language,lambda language=language:basic_routes(language))
               verify('eight Audio Studio entry routes: '+language,lambda language=language:studio_routes(language))

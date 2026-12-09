@@ -326,3 +326,70 @@ def test_legacy_value_limit_never_admits_incomplete_or_wrong_native_evidence(lon
     with pytest.raises(AssertionError):
         helper.provider_conformance(target, row, allow_legacy_limit=damage != 'not-report')
     assert row == before
+
+
+@pytest.mark.parametrize('entered', [False, True], ids=['empty', 'literal-source'])
+def test_multiline_entry_probe_requires_editable_document_and_complete_values(long_report_provider_contract, entered):
+    # Pure probe-contract replay of the actual editable RichEdit failure. These
+    # small controls provide observation inputs, not a native-execution claim.
+    helper, _, original_row = long_report_provider_contract
+    class Field:
+        value = ''
+        def GetId(self): return 3000
+        def GetHandle(self): return 123
+        def HasFocus(self): return True
+        def IsEditable(self): return True
+        def IsMultiLine(self): return True
+        def GetValue(self): return self.value
+        def GetWindowStyleFlag(self): return 256
+    class Label:
+        def GetLabel(self): return 'Original source'
+    field, visible = Field(), [True]
+    button = lambda identity: NS(GetId=lambda: identity, GetHandle=lambda: identity,
+                                 HasFocus=lambda: False)
+    dialog = NS(FindWindow=button)
+    observed = []
+    def wait(predicate, *args):
+        result = predicate()
+        assert result
+        if False: yield
+        return result
+    def providers(phase, targets):
+        target = targets[0]
+        assert phase == 'text_entry' and target['expected_readonly'] is False
+        assert target['expected_uia_role'] == 50030 and target['value_pattern'] == 'text'
+        assert target['native_class'] == 'RICHEDIT50W' and target['expected_value'] == field.value
+        row = deepcopy(original_row)
+        row.update(control=target['control'], hwnd=target['hwnd'])
+        row['msaa']['state'] &= ~0x40
+        for layer in ('uia', 'msaa'):
+            row[layer]['name'] = target['expected_name']
+            raw = field.value.replace('\n', '\r') + ('\r' if layer == 'msaa' else '')
+            row[layer]['value_observation'].update(value=raw,
+                utf16_units=len(raw.encode('utf-16-le', errors='surrogatepass')) // 2)
+        before = deepcopy(row)
+        conformance = helper.provider_conformance(target, row)
+        assert row == before and all(conformance[layer]['complete'] is True for layer in ('uia', 'msaa'))
+        observed.append(conformance)
+    probe = NS(wx=NS(TextCtrl=Field, StaticText=Label, TE_RICH2=256, ID_OK=5100,
+            ID_CANCEL=5101, WXK_ESCAPE=27),
+        modal=lambda title: dialog if visible[0] else None, children=lambda parent: [field, Label()], wait=wait,
+        native=NS(title=lambda title: True, text=lambda hwnd, **kwargs: 'RICHEDIT50W'),
+        type_text=lambda title, value: setattr(field, 'value', value),
+        key=lambda title, key: visible.__setitem__(0, False),
+        case='add_body_cancel', report={'text_inputs': []}, labels={'ok': 'OK', 'cancel': 'Cancel'}, providers=providers)
+    probe.target = lambda control, name, **kwargs: helper.Probe.target(probe, control, name, **kwargs)
+    assert list(helper.Probe.text_entry(probe, 'Original source text', 'Original source',
+        helper.BODY if entered else None, multiline=True, cancel=True)) == []
+    assert len(observed) == 1 and visible == [False]
+    assert field.value == (helper.BODY if entered else '')
+
+
+def test_editable_document_cannot_use_readonly_report_legacy_limit(long_report_provider_contract):
+    helper, target, row = long_report_provider_contract
+    target['expected_readonly'] = False
+    row['msaa']['state'] &= ~0x40
+    before = deepcopy(row)
+    with pytest.raises(AssertionError):
+        helper.provider_conformance(target, row, allow_legacy_limit=True)
+    assert row == before

@@ -254,7 +254,7 @@ class Probe:
         if rich:
             require(text, 'A full RichEdit value requires an actual text control.')
             row['native_class'] = self.native.text(row['hwnd'], class_name=True)
-            require(row['native_class'].casefold() in ('richedit20w', 'richedit50w'), 'The long report is not a native Unicode RichEdit.')
+            require(row['native_class'].casefold() in ('richedit20w', 'richedit50w'), 'The text document is not a native Unicode RichEdit.')
         return row
 
     def providers(self, phase, targets):
@@ -291,7 +291,12 @@ class Probe:
         fields = [c for c in self.children(dialog) if isinstance(c, self.wx.TextCtrl)]
         require(len(fields) == 1, 'Expected exactly one native source text field.')
         field = fields[0]
-        require(field.IsMultiLine() is multiline and field.GetValue() == '', 'The real text-entry mode or initial value differs.')
+        require(field.IsEditable() and field.IsMultiLine() is multiline and field.GetValue() == '',
+                'The real editable text-entry mode or initial value differs.')
+        # Pinned wxWidgets 3.2.8 TextEntryDialog::Create adds TE_RICH2 to
+        # multiline controls. Bind that actual style and its native class.
+        require(bool(field.GetWindowStyleFlag() & self.wx.TE_RICH2) is multiline,
+                'The real text-entry style differs from the declared multiline control.')
         require(any(isinstance(c, self.wx.StaticText) and c.GetLabel() == prompt for c in self.children(dialog)),
                 'The exact localized visible source prompt is missing.')
         yield from self.wait(lambda: self.native.title(title) and field.HasFocus(), 'Native source field lacks initial focus.')
@@ -301,7 +306,7 @@ class Probe:
                                  'Native source text did not settle to every literal character.')
             self.report['text_inputs'].append(dict(case=self.case, title=title, prompt=prompt,
                 hwnd=int(field.GetHandle()), value=field.GetValue(), exact_focus=True, multiline=multiline))
-        self.providers('text_entry', [self.target(field, prompt, value=field.GetValue()),
+        self.providers('text_entry', [self.target(field, prompt, value=field.GetValue(), rich=multiline),
             self.target(dialog.FindWindow(self.wx.ID_OK), self.labels['ok']),
             self.target(dialog.FindWindow(self.wx.ID_CANCEL), self.labels['cancel'])])
         if cancel:
