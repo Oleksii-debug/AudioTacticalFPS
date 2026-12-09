@@ -1,5 +1,6 @@
 """Real library/evidence/ledger contracts; synthetic transport is not model QA."""
 from dataclasses import replace
+from hashlib import sha256
 import json
 from types import SimpleNamespace
 from uuid import uuid4
@@ -7,7 +8,8 @@ from uuid import uuid4
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library.providers import BudgetLedger, JobApproval, ProfileStore, ProviderGateway, ProviderProfile
+from carr_library.providers import (BudgetLedger, JobApproval, ProfileStore, ProviderError,
+                                    ProviderGateway, ProviderProfile)
 from carr_library.research.local_answers import (SCHEMA, generate_research, prepare_research,
     render_research, research_prompt, research_request, save_research)
 
@@ -95,8 +97,9 @@ def test_empty_topic_abstains_without_a_model_or_profile(research):
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
-def test_prompt_requires_all_four_fields_and_uses_only_selected_locale_examples(language):
-    prompt = research_prompt(language)
+@pytest.mark.parametrize('mode', ['answer', 'summary'])
+def test_prompt_requires_all_four_fields_and_uses_only_selected_locale_examples(language, mode):
+    prompt = research_prompt(language, mode)
     answer = json.loads(prompt.split('evidence):\n', 1)[1].split('\n', 1)[0])
     abstain = json.loads(prompt.split('unsupported):\n', 1)[1].split('\n', 1)[0])
     assert list(answer) == list(abstain) == ['schema', 'status', 'reason', 'claims']
@@ -108,6 +111,78 @@ def test_prompt_requires_all_four_fields_and_uses_only_selected_locale_examples(
         assert 'in Ukrainian, never English' in prompt
     else:
         assert abstain['reason'] == 'The supplied excerpts do not establish the requested fact.'
+
+
+@pytest.mark.parametrize(('language', 'expected_sha256'), [
+    ('en', '6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a'),
+    ('uk', 'd05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae'),
+])
+def test_answer_prefix_preserves_the_qualified_7ac_bytes(language, expected_sha256):
+    # Independent immutable baseline: research_prompt(language) at commit
+    # 7ac6ecfae8117b86adb05da9df8b6c996070bf21, before summary-only rules.
+    prompt = research_prompt(language, 'answer')
+    assert prompt == research_prompt(language)
+    assert sha256(prompt.encode('utf-8')).hexdigest() == expected_sha256
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_procedure_and_logical_scope_rules_are_summary_only(language):
+    summary, answer = research_prompt(language, 'summary'), research_prompt(language, 'answer')
+    for rule in ('concrete action and object', 'only if is not if', 'unless is not if',
+                 'all is not any', 'necessary condition into a sufficient',
+                 'permission into an obligation'):
+        assert rule in summary and rule not in answer
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('mode', ['answer', 'summary'])
+def test_approved_actual_request_uses_its_immutable_mode_prefix(research, language, mode):
+    selected = replace(research.selected, language=language, mode=mode)
+    other = replace(selected, mode='summary' if mode == 'answer' else 'answer')
+    request, other_request = research_request(selected), research_request(other)
+    assert selected.fingerprint != other.fingerprint
+    assert request.fingerprint(research.profile) != other_request.fingerprint(research.profile)
+    draft = generate(research, selected=selected)
+    assert len(research.calls) == 1 and draft.input == selected
+    prefix = research_prompt(language, mode)
+    content = research.calls[0]['messages'][0]['content']
+    assert content.startswith(prefix)
+    actual_input = json.loads(content[len(prefix):])
+    assert actual_input['mode'] == mode and actual_input['language'] == language
+    assert actual_input['sources'] == [dict(id='E1', text=research.raw)]
+    assert 'PRIVATE NOTE' not in content and 'OTHER WORKSPACE' not in content
+
+
+def test_wrong_mode_approval_never_sends_the_different_request(research):
+    answer_request = research_request(research.selected)
+    approval = JobApproval(uuid4().hex, research.profile.fingerprint,
+        (answer_request.fingerprint(research.profile),), allow_loopback=True)
+    with pytest.raises(ProviderError, match='outside the approved job'):
+        generate_research(research.app, replace(research.selected, mode='summary'),
+            research.gateway, research.profile, approval=approval, operation_id=uuid4().hex,
+            profile_store=research.store)
+    assert research.calls == []
+
+
+def test_supported_negative_answer_is_not_rewritten_into_abstention(research):
+    selected = prepare_research(research.app, research.workspace, research.topic,
+        'Was any temperature recorded during the observation?')
+    research.document = response(claims=[dict(text='No temperature was recorded.', evidence=['E1'])])
+    draft = generate(research, selected=selected)
+    assert draft.status == 'answer' and draft.reason == ''
+    assert draft.claims[0].text == 'No temperature was recorded.'
+    saved = save_research(research.app, draft)
+    reopened = LibraryApp(research.app.root)
+    row = next(item for item in reopened.evidence(research.workspace, research.topic)
+               if item.evidence_id == saved)
+    assert row.note == render_research(draft)
+    assert '1. No temperature was recorded. [E1]' in row.note
+
+
+def test_unknown_prompt_mode_is_rejected_before_a_provider_request(research):
+    with pytest.raises(ValueError, match='answer or summary'):
+        research_request(replace(research.selected, mode='unknown'))
+    assert research.calls == []
 
 
 @pytest.mark.parametrize('bad', [
