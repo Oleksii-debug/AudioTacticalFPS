@@ -1,0 +1,182 @@
+{
+  "schema": "resonance-independent-source-receipt-v1",
+  "reviewer": "RES-12 child plan2_readiness",
+  "review_type": "independent AI source/CI review, not human/physical acceptance",
+  "reviewed_at_utc": "2026-12-09T22:25:20.261839+00:00",
+  "status": "DONE_EXACT_INTEGRATED_SOURCE_SCOPE",
+  "pr": 3765,
+  "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3765",
+  "candidate_sha": "dffc2ef61f7cf4a264e4a2e8c3ad91d63ae7bacd",
+  "base_sha": "01791f92314947e228821d849d0b909d882499c3",
+  "receiver_sha": "36e6b875ed720fd9c37405aeabaf76ae7a138c4b",
+  "integrated_sha": "36e6b875ed720fd9c37405aeabaf76ae7a138c4b",
+  "pending_pr": null,
+  "pending_run": null,
+  "new_done_ids": [],
+  "material_findings": [],
+  "verified_scope": [
+    "selected_directory replaces Path.exists with lstat and treats only FileNotFoundError as absent settings. A dangling final settings link reaches the existing symlink refusal; lookup errors propagate to the existing controlled CLI refusal before LibraryApp construction.",
+    "The existing symlink/type/size/schema/path/guard checks and every other preferences function are AST-identical; no interface-language or remember-location behavior changes.",
+    "All 14 original CLI cases and fixtures are AST-identical. New cases exercise actual main backup/list/search with existing unrelated fallback data, controlled lookup-denial and genuine absent settings backup plus checksum-verified restore.",
+    "Actual Linux creates real dangling links in private temp directories; Windows intentionally qualifies 18 applicable cases with the three POSIX-link cases deselected. No Windows symlink privilege/behavior claim is made.",
+    "Existing --data-dir overrides remain explicit and untouched. Source and selected preferences are not rewritten on refusal."
+  ],
+  "primary_evidence": {
+    "run_id": 48419035390,
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48419035390",
+    "event": "push",
+    "attempt": 1,
+    "source_tree": "050df07fb2b7240ae92408cb726a435d3b26e0e2",
+    "linux": {
+      "job_id": 148714939883,
+      "conclusion": "success",
+      "python": "3.11.18",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "all_original_cases": 14,
+      "new_cases": 7,
+      "artifact_id": 16341811279,
+      "artifact_bytes": 1817,
+      "artifact_sha256": "8b27b53139814a6c142373573495b910197aa03e2a4de3dcf716badc25bf00b3",
+      "original_zip_downloaded": true,
+      "digest_matches_metadata": true,
+      "crc": "PASS",
+      "junit_independently_parsed": true,
+      "exact_source_head_and_tree": true,
+      "primary_log_matches_junit_and_upload_digest": true
+    },
+    "windows": {
+      "job_id": 148714940221,
+      "conclusion": "success",
+      "status": "completed",
+      "expected_cases": 18,
+      "explicit_platform_deselection": 3,
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 3,
+      "python": "3.11.9",
+      "artifact_id": 16343080101,
+      "artifact_bytes": 1809,
+      "artifact_sha256": "89ed5248f7cf1cbf4b72d3e2cab12bb651f36944964ee6597ff604a553a8cbe1",
+      "original_zip_downloaded": true,
+      "digest_matches_metadata": true,
+      "crc": "PASS",
+      "junit_independently_parsed": true,
+      "exact_source_head_and_tree": true,
+      "primary_log_matches_junit_and_upload_digest": true
+    },
+    "conclusion": "success"
+  },
+  "exact_postimages": [
+    {
+      "path": "carr-library/src/carr_library/preferences.py",
+      "blob": "9f0202cf77364883668d4502335dabcb70ca3084",
+      "sha256": "5a054a4731a861585a2de3c31010230d5ed8703debea8fadb91a77198fee1950",
+      "integrated_blob_readback": "9f0202cf77364883668d4502335dabcb70ca3084",
+      "integrated_sha256_readback": "5a054a4731a861585a2de3c31010230d5ed8703debea8fadb91a77198fee1950",
+      "integrated_readback": "IDENTICAL"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_cli_saved_library_selection.py",
+      "blob": "2b218150f6760ef974d54032b4e93edfc6918e63",
+      "sha256": "06a25f19764edcf3f15ff0efe9aa0fac4ea8c42586c7b465487efa53d2a007d3",
+      "integrated_blob_readback": "2b218150f6760ef974d54032b4e93edfc6918e63",
+      "integrated_sha256_readback": "06a25f19764edcf3f15ff0efe9aa0fac4ea8c42586c7b465487efa53d2a007d3",
+      "integrated_readback": "IDENTICAL"
+    },
+    {
+      "path": ".github/workflows/res12-saved-library-location.yml",
+      "blob": "0078e74bdc5cde1c30486e66c6013c973b7a33e5",
+      "sha256": "1c4d91d5234e242a031152162f2da4fb6f556471fce2849da57f293d140d57c2",
+      "integrated_blob_readback": "0078e74bdc5cde1c30486e66c6013c973b7a33e5",
+      "integrated_sha256_readback": "1c4d91d5234e242a031152162f2da4fb6f556471fce2849da57f293d140d57c2",
+      "integrated_readback": "IDENTICAL"
+    }
+  ],
+  "preimage_readback": {
+    "preferences_blob": "1e21384a73c4583fb9d8dec80d8441095b1cc785",
+    "cli_test_blob": "2fba439240ecbba6eeaa3b9450d89bba69e5a73a",
+    "base_equals_current_receiver": true,
+    "candidate_change_not_duplicated": true
+  },
+  "compatibility": {
+    "status": "PASS_BOUNDED",
+    "ahead": 11,
+    "behind": 0,
+    "changed_paths": 25,
+    "dependency_paths": [
+      "carr-library/src/carr_library/preferences.py",
+      "carr-library/src/carr_library/__main__.py",
+      "carr-library/src/carr_library/data_paths.py",
+      "carr-library/src/carr_library/application.py",
+      "carr-library/src/carr_library/library_backup.py",
+      "carr-library/tests/e2e/test_cli_saved_library_selection.py",
+      ".github/workflows/res12-saved-library-location.yml",
+      "carr-library/pyproject.toml",
+      "carr-library/packaging/windows-cp311.lock",
+      "carr-library/packaging/windows-sync-test-cp311.lock"
+    ],
+    "dependency_overlap": [],
+    "carry_assessment": "Receiver changes are packaging setup, player/recording/playback UI, qualification scripts/tests/docs. None edits the admitted settings lookup, CLI branch, library application, backup/restore, test suite or dependency lockfiles; these UI/setup routes are not invoked by the tested headless operations.",
+    "successor_receiver": {
+      "sha": "4502c5788202f045f2915dd1167e4d5da6b54db2",
+      "from_previous_receiver": "442df18a109e306689f2cdb92ffd9df1be3f353f",
+      "ahead": 6,
+      "behind": 0,
+      "changed_paths": 74,
+      "dependency_overlap": [],
+      "exact_preferences_and_cli_test_preimages_unchanged": true,
+      "carry_assessment": "New publication/conversion modal retention and translation/subtitle contracts are outside settings location selection and CLI backup/list/search. No owned/dependency path, core persistence, restore, source identity or dependency environment delta."
+    }
+  },
+  "claims": {
+    "claim_scope_matches_three_paths": true,
+    "lane": "RES-12 / D15 successor and D17-B data integrity",
+    "active_related_prs": [
+      {
+        "pr": 3757,
+        "head": "7214c1987747c2438178145e3352c47643195683",
+        "own_path_overlap": []
+      },
+      {
+        "pr": 3759,
+        "head": "e0350fa66395e90e0cda7832219d451d3e681601",
+        "own_path_overlap": []
+      }
+    ],
+    "mergeable_live": true,
+    "previous_false_not_reproduced": true,
+    "mergeable_state": "clean",
+    "mergeable_raw_base_sha": "d626ecd266209eaae3722cd84c6fce297a8a14b7",
+    "mergeability_note": "Live raw GitHub mergeability recorded; no preferences/test duplication or overlap observed.",
+    "latest_pr_state": "merged; qualified head and actual integration independently read back"
+  },
+  "limitations": [
+    "Existing whole-plan acceptance is not re-evaluated or expanded by this scoped successor; no additional CEU.",
+    "Linux symlink evidence is actual; cross-platform lookup-denial is injected PermissionError through actual CLI, not physical filesystem permission admission.",
+    "Original author-only isolated 2 PASS/2 FAIL baseline and 4 PASS replay are not independently rerun or counted as full application evidence.",
+    "No new tests/runs/model calls/install/build/GitHub mutations performed by reviewer."
+  ],
+  "blocker": null,
+  "next_action": "Root persists exact integrated receipt in D15 using expected blob/ref and readback; clear pending3765 only if still the current pending entry. Preserve newer other-agent state. No new CEU or whole-plan acceptance; do not repeat unchanged tests.",
+  "scope_status": "DONE",
+  "readback_at_utc": "2026-12-09T22:26:38.415598+00:00",
+  "integration": {
+    "status": "PASS_BOUNDED",
+    "pr_merged": true,
+    "qualified_head": "dffc2ef61f7cf4a264e4a2e8c3ad91d63ae7bacd",
+    "merge_sha": "36e6b875ed720fd9c37405aeabaf76ae7a138c4b",
+    "all_three_postimages": "IDENTICAL",
+    "previous_receiver_to_merge": {
+      "base": "4502c5788202f045f2915dd1167e4d5da6b54db2",
+      "ahead": 4,
+      "behind": 0,
+      "changed_paths": 3,
+      "additional_paths": [],
+      "dependency_overlap": []
+    },
+    "compare_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/4502c5788202f045f2915dd1167e4d5da6b54db2...36e6b875ed720fd9c37405aeabaf76ae7a138c4b"
+  }
+}
