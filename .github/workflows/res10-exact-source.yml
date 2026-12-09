@@ -11,7 +11,7 @@ permissions:
 jobs:
   source:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     defaults:
       run:
         shell: bash
@@ -73,6 +73,9 @@ jobs:
             tests/conversion/test_publication_text_identity.py \
             tests/conversion/test_conversion.py \
             tests/conversion/test_reading_handoff.py \
+            tests/citations/test_res10_file_attestation_signals.py \
+            tests/citations/test_res10_attestation_cancellation.py \
+            tests/citations/test_streamed_text_attestation.py \
             tests/extract/test_res10_tsv_text_authority.py \
             tests/extract/test_page_ocr.py \
             tests/extract/test_manual_ocr_rotation.py \
@@ -108,6 +111,7 @@ jobs:
             tests/ingest/test_res10_scan_lookup_integrity.py \
             tests/extract/test_res10_native_inventory_delimiters.py \
             tests/extract/test_res10_eml_effective_charset.py \
+            tests/ui/test_res10_native_document_corpus_contract.py \
             tests/extract/test_document_formats_text.py \
             tests/extract/test_document_formats_xml.py \
             tests/extract/test_res10_document_locator_uniqueness.py \
@@ -125,7 +129,35 @@ jobs:
             tests/e2e/test_epub_import.py \
             tests/e2e/test_res10_mixed_corpus.py \
             scripts/qualification/res10/test_scale_preflight.py \
+            scripts/qualification/res10/test_process_death_corpus.py \
+            tests/catalog/test_application_metadata_integrity.py \
+            tests/catalog/test_metadata_backup_roundtrip.py \
+            tests/citations/test_pdf_review_attestation.py \
+            tests/citations/test_res10_encrypted_pdf_review.py \
+            tests/citations/test_res10_pdf_admission_native.py \
+            tests/citations/test_res10_same_edition_revision_snapshot.py \
+            tests/citations/test_text_attestation.py \
+            tests/extract/test_res10_docx_cell_shape.py \
+            tests/extract/test_res10_docx_property_revisions.py \
+            tests/extract/test_res10_orientation_raster_lifetime.py \
+            tests/extract/test_res10_page_raster_lifetime.py \
+            tests/extract/test_res10_region_crop_lifetime.py \
+            tests/ingest/test_res10_batch_crash_matrix.py \
+            tests/ingest/test_res10_batch_scale.py \
+            tests/ingest/test_res10_batch_state.py \
+            tests/ingest/test_res10_journal_strict.py \
+            tests/ingest/test_res10_pdf_attempt_lifetime.py \
+            tests/ingest/test_res10_pdf_boundary.py \
+            tests/ingest/test_res10_profile_duplicate_identity.py \
+            tests/ingest/test_res10_txt_checkpoint_source.py \
+            tests/ingest/test_retained_assets_recovery.py \
+            tests/ingest/test_streamed_text.py \
+            tests/ingest/test_txt_replay_registration.py \
+            tests/reader/test_res02_epub_contents_admission.py \
             2>&1 | tee res10-qualification-results/strict-source.txt
+      - name: Require complete native training admission contracts
+        run: |
+          python -B scripts/ci_check.py --jobs 1 scripts/qualification/res10/test_ocr_raster_contrast.py scripts/qualification/res10/test_ocr_training_admission.py scripts/qualification/res10/test_ocr_training_admission_contract.py 2>&1 | tee res10-qualification-results/training-admission.txt
       - name: Require actual manual rotation, automatic review and restored requests
         if: ${{ !cancelled() && steps.prepare-source.outcome == 'success' }}
         run: |
@@ -156,11 +188,14 @@ jobs:
           PY
           python -B scripts/ci_check.py --jobs 1 \
             tests/conversion/test_automatic_ocr.py \
+            tests/extract/test_automatic_ocr_native.py \
             tests/extract/test_ocr_packs.py \
             tests/extract/test_manual_ocr_rotation_native.py \
             tests/conversion/test_manual_rotation_conversion.py \
             tests/storage/test_manual_ocr_rotation_replay.py \
             2>&1 | tee res10-qualification-results/manual-native.txt
+          python -B scripts/qualification/res10/ocr_ambiguity_publication.py --out "$TMPDIR/ambiguity-publication" --max-seconds 300 2>&1 | tee res10-qualification-results/ambiguity-publication.txt
+          cp "$TMPDIR/ambiguity-publication/qualification.json" res10-qualification-results/ambiguity-publication.json
       - name: Require actual selected Pandoc and raster OCR conversions
         if: ${{ !cancelled() && steps.prepare-source.outcome == 'success' && startsWith(github.ref_name, 'resonance/res10-qualification-convergence-') }}
         run: |
@@ -207,10 +242,10 @@ jobs:
           retention-days: 7
 
   windows-reading-publication:
-    name: Windows reading-text publication and actual worker handoff
-    if: startsWith(github.ref_name, 'resonance/res10-reading-publication-') || github.event_name == 'workflow_dispatch'
+    name: Windows source publication, source authority and bilingual OCR controls
+    if: startsWith(github.ref_name, 'resonance/res10-reading-publication-') || startsWith(github.ref_name, 'resonance/res10-qualification-convergence-') || github.event_name == 'workflow_dispatch'
     runs-on: windows-2022
-    timeout-minutes: 20
+    timeout-minutes: 35
     defaults:
       run:
         shell: pwsh
@@ -226,6 +261,9 @@ jobs:
       HF_HUB_DISABLE_TELEMETRY: '1'
       DO_NOT_TRACK: '1'
     steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
@@ -235,11 +273,23 @@ jobs:
           python-version: '3.11'
           architecture: x64
       - name: Prepare pinned dependencies and identify exact source
+        id: dependencies
         run: |
+          $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force 'res10-reading-publication-results' | Out-Null
+          $res10PythonRoot = Join-Path $env:RUNNER_TEMP ('res10-source-python-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $res10PythonRoot) { throw 'The owned source Python directory must be absent.' }
+          python -I -B -X utf8 -m venv $res10PythonRoot
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $res10PythonScripts = Join-Path $res10PythonRoot 'Scripts'
+          $env:PATH = $res10PythonScripts + ';' + $env:PATH
+          $res10PythonScripts | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
+          "RES10_SOURCE_PYTHON=$(Join-Path $res10PythonScripts 'python.exe')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock 2>&1 | Tee-Object res10-reading-publication-results/dependencies.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install --only-binary=:all: pytest==9.0.2
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check 2>&1 | Tee-Object res10-reading-publication-results/dependency-check.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -277,12 +327,21 @@ jobs:
             'tests/conversion/test_publication_text_identity.py',
             'tests/conversion/test_conversion.py',
             'tests/conversion/test_reading_handoff.py',
+            'tests/citations/test_res10_file_attestation_signals.py',
+            'tests/citations/test_res10_attestation_cancellation.py',
+            'tests/citations/test_streamed_text_attestation.py',
+            'tests/ui/test_res10_native_document_corpus_contract.py',
             'tests/extract/test_document_formats_text.py',
             'tests/extract/test_res10_html_admission.py',
             'tests/extract/test_res10_text_context.py',
             'tests/extract/test_res10_mime_admission.py'
           )
           python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res10-reading-publication-results/strict-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual source import and reading controls for PDF DOCX EPUB TXT HTML and Markdown
+        timeout-minutes: 4
+        run: |
+          python -I -B -X utf8 tests/ui/native_document_formats_smoke.py --source . --res10-corpus 2>&1 | Tee-Object res10-reading-publication-results/native-document-formats.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual Windows filesystem rollback for prepared and installed OCR packs
         run: |
@@ -305,6 +364,164 @@ jobs:
           assert not any(case.find(tag) is not None for case in cases for tag in ('failure', 'error', 'skipped'))
           print('12 native Windows filesystem rollback cases PASS (synthetic model bytes, no inference)')
           '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare reviewed native OCR and detector without installing the application
+        id: ocr_runtime
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import json, subprocess, sys
+          from pathlib import Path
+          pin = json.loads(Path('src/carr_library/extract/ocr-language-detector.json').read_text(encoding='utf-8'))
+          requirements = Path('res10-reading-publication-results/detector-requirement.txt')
+          requirements.write_text(f"py3langid=={pin['version']} --hash=sha256:{pin['wheel']['sha256']}\n", encoding='utf-8')
+          subprocess.run([sys.executable, '-m', 'pip', 'install', '--only-binary=:all:',
+                          '--no-deps', '--require-hashes', '-r', str(requirements)], check=True)
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $res10NativeWork = Join-Path $env:RUNNER_TEMP 'res10-source-ocr-controls'
+          New-Item -ItemType Directory -Force $res10NativeWork | Out-Null
+          $res10NativeOcr = Join-Path $res10NativeWork 'ocr'
+          python -B packaging/prepare_windows_ocr.py --cache (Join-Path $res10NativeWork 'cache') --output $res10NativeOcr --source-archive (Join-Path $res10NativeWork 'corresponding-source.tar') --download 2>&1 | Tee-Object res10-reading-publication-results/ocr-preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_OCR_DIR=$res10NativeOcr" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_CI_OCR_DIR=$res10NativeOcr" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "TESSDATA_PREFIX=$(Join-Path $res10NativeOcr 'tessdata')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $res10NativeOcr | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
+          python -B -c "import json,sys; from pathlib import Path; from carr_library.extract.ocr_runtime import verify_ocr_bundle; r=verify_ocr_bundle(Path(sys.argv[1])); r.require_languages('eng+ukr+slk',orientation=True); r.assert_unchanged(); print(json.dumps(r.fingerprint(),sort_keys=True))" $res10NativeOcr 2>&1 | Tee-Object res10-reading-publication-results/ocr-runtime-identity.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check 2>&1 | Tee-Object res10-reading-publication-results/native-dependency-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content -Encoding utf8 res10-reading-publication-results/native-dependencies.json
+      - name: Require real source OCR chooser keys in Ukrainian and English
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($language in @('uk', 'en')) {
+            python -I -B -X utf8 scripts/windows_automatic_ocr_smoke.py --source src --ui-language $language --report "res10-reading-publication-results/native-ocr-$language.json" 2>&1 | Tee-Object "res10-reading-publication-results/native-ocr-$language.txt"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          @'
+          import importlib.metadata as metadata
+          import json
+          from pathlib import Path
+          assert not list(metadata.distributions(name='universal-research-library'))
+          for language in ('uk', 'en'):
+              result = json.loads(Path(f'res10-reading-publication-results/native-ocr-{language}.json').read_text(encoding='utf-8'))
+              assert result['result'] == 'PASS' and result['ui_language'] == language
+              assert result['check_count'] == 28 and len(result['source_sha256']) == 6
+              assert result['manual_nvda'] == result['ocr_accuracy_qualification'] == 'NOT_RUN'
+          print('UK and EN source OCR controls PASS; application remains uninstalled.')
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require complete OCR speech evidence and owned native tool contracts
+        id: nvda_contracts
+        if: ${{ always() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          python -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/ui/test_res10_nvda_ocr_evidence.py tests/ui/test_nvda_acceptance_evidence.py tests/ui/test_nvda_source_origin.py 2>&1 | Tee-Object res10-reading-publication-results/nvda-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory res10-reading-publication-results 2>&1 | Tee-Object res10-reading-publication-results/devcon-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Identify the fresh owned OCR speech runtime
+        id: nvda_identity
+        if: ${{ always() && steps.ocr_runtime.outcome == 'success' && steps.nvda_contracts.outcome == 'success' }}
+        run: |
+          $res10NvdaWork = Join-Path $env:RUNNER_TEMP ('res10-nvda-ocr-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $res10NvdaWork) { throw 'The owned NVDA directory must be absent.' }
+          New-Item -ItemType Directory -Force res10-reading-publication-results/nvda | Out-Null
+          "RES10_NVDA_WORK=$res10NvdaWork" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare the existing signed audio and official portable NVDA route
+        id: nvda_prepare
+        if: ${{ always() && steps.nvda_identity.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:RES10_NVDA_WORK -EvidenceDirectory res10-reading-publication-results/nvda -PythonExecutable $env:RES10_SOURCE_PYTHON 2>&1 | Tee-Object res10-reading-publication-results/nvda/preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual NVDA speech for both OCR selector languages
+        id: nvda_ocr
+        if: ${{ always() && steps.nvda_prepare.outcome == 'success' }}
+        timeout-minutes: 7
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $outcomes = @()
+          foreach ($language in @('uk', 'en')) {
+            $code = 1
+            $exception = $null
+            $log = "res10-reading-publication-results/nvda/ocr-$language.txt"
+            try {
+              python -I -B -X utf8 scripts/windows_nvda_ocr_smoke.py --nvda-receipt res10-reading-publication-results/nvda/nvda-runtime.json --source-commit $env:GITHUB_SHA --ui-language $language --report "res10-reading-publication-results/nvda/$language/result.json" 2>&1 | Tee-Object $log
+              $code = $LASTEXITCODE
+            } catch {
+              $exception = $_.Exception.ToString()
+              $exception | Tee-Object -FilePath $log -Append
+            }
+            $outcomes += [ordered]@{language=$language; exit_code=$code; exception=$exception}
+          }
+          $outcomes | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 res10-reading-publication-results/nvda/language-outcomes.json
+          if ($outcomes.Count -ne 2 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {
+            throw 'Both actual OCR/NVDA language journeys are required; all outcomes are retained.'
+          }
+      - name: Remove only the audio endpoint owned by this OCR run
+        id: nvda_cleanup
+        if: ${{ always() && steps.nvda_identity.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $code = 1
+          try {
+            pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:RES10_NVDA_WORK -EvidenceDirectory res10-reading-publication-results/nvda -CleanupAudio 2>&1 | Tee-Object res10-reading-publication-results/nvda/cleanup.txt
+            $code = $LASTEXITCODE
+          } finally {
+            foreach ($leaf in @('audio-install.log', 'audio-install.log.stderr', 'audio-remove.log', 'audio-remove.log.stderr')) {
+              $path = Join-Path $env:RES10_NVDA_WORK $leaf
+              if (Test-Path -LiteralPath $path -PathType Leaf) {
+                Copy-Item -LiteralPath $path -Destination (Join-Path 'res10-reading-publication-results/nvda' $leaf)
+              }
+            }
+          }
+          if ($code -ne 0) { exit $code }
+      - name: Bind actual OCR speech and cleanup receipts to the exact source
+        if: ${{ always() && steps.nvda_ocr.outcome == 'success' && steps.nvda_cleanup.outcome == 'success' }}
+        run: |
+          @'
+          import hashlib, importlib.metadata as metadata, json, os
+          from pathlib import Path
+          root = Path('res10-reading-publication-results/nvda')
+          assert not list(metadata.distributions(name='universal-research-library'))
+          audio = json.loads((root / 'nvda-audio.json').read_text(encoding='utf-8-sig'))
+          assert audio['status'] == audio['cleanup'] == 'PASS'
+          for language in ('uk', 'en'):
+              directory = root / language
+              result = json.loads((directory / 'result.json').read_text(encoding='utf-8'))
+              assert result['status'] == 'PASS' and result['automated_nvda'] == 'EXECUTED'
+              assert result['source_commit'] == os.environ['GITHUB_SHA'] and result['ui_language'] == language
+              assert result['mode'] == 'source' and result['application_installed'] is False
+              assert result['source_uninstalled_required'] is True
+              assert result['speech_checkpoint_count'] == len(result['speech_assertions']) == 8
+              assert len(result['native_key_requests']) == 6
+              assert result['ocr_keyboard']['result'] == 'PASS'
+              assert result['manual_nvda'] == result['ocr_accuracy_qualification'] == 'NOT_RUN'
+              capture = result['loopback_render_audio']
+              assert capture['status'] == 'PASS' and capture['binding_status'] == 'PASS'
+              assert capture['nonzero_samples'] > 0 and capture['signal_packets'] >= 10
+              assert capture['capture_error'] is None and not capture['capture_errors']
+              assert capture['cleanup'] == 'OWNED_RESOURCES_CLOSED'
+              assert capture['selected_endpoint'] == capture['binding_before'] == capture['binding_after'] == result['selected_render_endpoint']
+              assert hashlib.sha256((directory / 'synthetic-ocr-output.wav').read_bytes()).hexdigest() == capture['wav_sha256']
+              assert hashlib.sha256((directory / 'nvda-events.ndjson').read_bytes()).hexdigest() == result['transcript_sha256']
+              shutdown = result['nvda_shutdown']
+              assert shutdown['status'] == 'PASS' and shutdown['forced_termination'] is False
+              assert shutdown['owned_pid'] == result['nvda_pid'] and shutdown['exit_code'] == 0
+          print('PASS: actual owned OCR/NVDA speech in both UI languages, retained render evidence and cleanup.')
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve Windows source and publication receipts
         if: always()

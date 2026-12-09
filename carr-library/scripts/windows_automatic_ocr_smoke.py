@@ -52,7 +52,9 @@ def _write_report(path, value):
                     encoding='utf-8')
 
 
-def _run_probe(args, report):
+def _run_probe(args, report, *, observer=None):
+    # Optional passive acceptance observer may wait for actual NVDA speech
+    # before the next key. The ordinary native-control route is unchanged.
     import wx
     import carr_library
     from carr_library.extract.page_ocr import Config
@@ -62,6 +64,7 @@ def _run_probe(args, report):
     import carr_library.extract.ocr_languages as inventory_module
     import carr_library.ui.ocr_options as options
     import carr_library.ui.ocr_language_dialog as dialog_module
+    from carr_library.ui.ocr_selector_labels import OCR_UK
 
     def check(name, okay):
         if not okay:
@@ -110,6 +113,7 @@ def _run_probe(args, report):
     app = ProbeApp(False)
     app.SetAssertMode(wx.APP_ASSERT_EXCEPTION)
     frame = wx.Frame(None, title='Automatic OCR keyboard acceptance', size=(620, 380))
+    frame.ui_language = args.ui_language
     frame.Show()
     app.SetTopWindow(frame)
     simulator = wx.UIActionSimulator()
@@ -211,30 +215,52 @@ def _run_probe(args, report):
                     check('named native automatic-language checkbox',
                           isinstance(control, wx.CheckBox)
                           and control.GetName() ==
-                          'Automatic language review within selected models')
+                          (OCR_UK['Automatic language review within selected models']
+                           if args.ui_language == 'uk' else
+                           'Automatic language review within selected models'))
                     check('explicit automatic option is restored into the next dialog',
                           control.GetValue() is current[0].automatic_languages)
                     phase[0] = 'toggle'
                 control = dialog.automatic
                 wanted = completed[0] != 1
                 if phase[0] == 'toggle':
+                    if observer is not None:
+                        observer.before_focus(completed[0], 'automatic-focus')
                     dialog.Raise()
                     control.SetFocus()
                     if wx.Window.FindFocus() is not control:
                         return
+                    if observer is not None and not observer.wait_for_speech(
+                            completed[0], 'automatic-focus', control,
+                            checked=current[0].automatic_languages):
+                        return
                     check('keyboard toggle changes the current setting', control.GetValue() != wanted)
+                    if observer is not None:
+                        observer.before_key(completed[0], 'toggle', dialog)
                     if not simulator.Char(wx.WXK_SPACE):
                         raise AssertionError('Native checkbox key failed.')
                     phase[0] = 'accept'
                     return
                 if phase[0] == 'accept' and control.GetValue() == wanted:
+                    if observer is not None and not observer.wait_for_speech(
+                            completed[0], 'automatic-state', control, checked=wanted):
+                        return
                     if completed[0] == 2:
+                        if observer is not None:
+                            observer.before_key(completed[0], 'escape', dialog)
                         if not simulator.Char(wx.WXK_ESCAPE):
                             raise AssertionError('Native Escape failed.')
                     else:
+                        if observer is not None:
+                            observer.before_focus(completed[0], 'use-focus')
                         dialog.ok.SetFocus()
                         if wx.Window.FindFocus() is not dialog.ok:
                             return
+                        if observer is not None and not observer.wait_for_speech(
+                                completed[0], 'use-focus', dialog.ok):
+                            return
+                        if observer is not None:
+                            observer.before_key(completed[0], 'accept', dialog)
                         if not simulator.Char(wx.WXK_RETURN):
                             raise AssertionError('Native Use key failed.')
                     phase[0] = 'waiting'
@@ -283,8 +309,10 @@ def main(argv=None):
     mode.add_argument('--source', type=Path)
     mode.add_argument('--expect-installed', '--installed', dest='installed', action='store_true')
     parser.add_argument('--report', required=True, type=Path)
+    parser.add_argument('--ui-language', choices=('en', 'uk'), default='en')
     args = parser.parse_args(argv)
     report = {'result': 'FAIL', 'failed_stage': 'incomplete', 'checks': [], 'errors': [],
+              'ui_language': args.ui_language,
               'source_sha256': {}, 'manual_nvda': 'NOT_RUN',
               'ocr_accuracy_qualification': 'NOT_RUN'}
     _write_report(args.report, report)

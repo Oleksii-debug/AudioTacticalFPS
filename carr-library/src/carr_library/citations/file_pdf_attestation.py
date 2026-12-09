@@ -37,7 +37,7 @@ def file_pdf_attestor(db, workspace, resolve_original, lookup_review, *,
             renderer, fingerprint = isolated_render_file_fingerprint(resolve_original(identity),
                 locator.index, profile, expected_digest=identity.asset_sha256, cancelled=cancelled)
             return (review.renderer, review.rendered_sha256) == (renderer, fingerprint)
-        except InterruptedError:
+        except (InterruptedError, TimeoutError):
             raise
         except (OSError, LookupError, ValueError, RuntimeError, ImportError):
             return False

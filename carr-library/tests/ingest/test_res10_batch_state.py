@@ -7,19 +7,25 @@ import sqlite3
 from uuid import uuid4
 
 import pytest
+from carr_library.catalog.membership import Catalog
 from carr_library.ingest import batches
+from carr_library.ingest.worker import _publication_state
+from carr_library.storage.revisions import Page, Storage
 
 
 class LocalCatalog:
     def __init__(self, root):
         self.root = root
-        with closing(sqlite3.connect(root / 'catalog.sqlite')) as db:
-            db.execute('CREATE TABLE catalog_edition(workspace TEXT,id TEXT,asset TEXT)')
-            db.commit()
+        # Completed journal rows now require a real sealed publication. Keep
+        # the canonical schema even though these tests do not run extractors.
+        with closing(Storage(root / 'catalog.sqlite', schema_version=5)):
+            pass
 
     @contextmanager
     def read(self, workspace):
         with closing(sqlite3.connect(self.root / 'catalog.sqlite')) as db:
+            db.execute('PRAGMA foreign_keys=ON')
+            db.execute('BEGIN')
             yield db
 
 
@@ -31,7 +37,60 @@ def store(tmp_path, monkeypatch):
     def missing(*args):
         raise FileNotFoundError
     monkeypatch.setattr(batches, 'load_request', missing)
-    return value
+    yield value
+    with closing(sqlite3.connect(tmp_path / 'catalog.sqlite')) as db:
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        assert not db.execute('PRAGMA foreign_key_check').fetchall()
+
+
+def _catalog(db, workspace):
+    if not db.execute('SELECT 1 FROM workspace WHERE id=?', (workspace,)).fetchone():
+        db.execute('INSERT INTO workspace VALUES(?)', (workspace,))
+        db.execute('INSERT INTO workspace_meta(workspace,name) VALUES(?,?)',
+                   (workspace, workspace))
+    return Catalog(db, workspace)
+
+
+def publish_fixture_rows(store, record, rows):
+    """Publish synthetic queue evidence through the real schema and storage.
+
+    No parsing or OCR is claimed. Keep the legacy minimal result so journal
+    reconciliation must independently find its exact seal and request receipt.
+    """
+    requests = {}
+    with closing(Storage(store.root / 'catalog.sqlite', schema_version=5)) as storage:
+        with storage.transaction():
+            db = storage.db
+            catalog = _catalog(db, record['workspace'])
+            for item in rows:
+                metadata = batches._copy(store._metadata(item, record))
+                catalog.add_work(item['work_id'], metadata['title'], metadata['authors'])
+                catalog.add_edition(item['edition_id'], item['work_id'], item['manifest'],
+                    language=metadata['language'], edition=metadata['edition'], volume=metadata['volume'])
+                for collection in record['collections']:
+                    if not db.execute('SELECT 1 FROM catalog_collection WHERE workspace=? AND id=?',
+                                      (record['workspace'], collection)).fetchone():
+                        catalog.create_collection(collection, collection)
+                    catalog.assign(collection, item['edition_id'])
+                revision = sha256(item['request_id'].encode('utf-8')).hexdigest()
+                storage.stage_revision(record['workspace'], item['edition_id'], revision,
+                    item['manifest']['sha256'], batches.canonical(record['config']),
+                    [Page('Synthetic queue-state fixture: ' + item['file'])])
+                db.execute('INSERT INTO source_metadata VALUES(?,?,?,?,?,?,?)',
+                    (record['workspace'], item['edition_id'], revision,
+                     '; '.join(metadata['authors']) or None, metadata['title'] or 'Unknown title',
+                     metadata['volume'], metadata['edition']))
+                request = dict(version=1, request_id=item['request_id'], data_dir=str(store.root),
+                    workspace=record['workspace'], source=item['source'], metadata=metadata,
+                    config=record['config'], expected_manifest=item['manifest'],
+                    asset_sha256=item['manifest']['sha256'], job=revision, attempt=uuid4().hex,
+                    state='complete', result=dict(state='complete', edition=item['edition_id']))
+                proof = _publication_state(db, request, revision)
+                assert proof['completed'] == 1
+                db.execute('INSERT INTO import_publication VALUES(?,?,?,?)',
+                           (revision, item['request_id'], request['attempt'], proof['sha256']))
+                requests[item['request_id']] = request
+    return requests
 
 
 def row(root, index, state='queued'):
@@ -57,6 +116,9 @@ def saved(store, states=('queued',), *, paused=False):
         if item['state'] == 'complete':
             item['result'] = dict(state='complete', edition=item['edition_id'],
                 workspace=record['workspace'], asset=item['manifest']['sha256'])
+    completed = [item for item in record['rows'] if item['state'] == 'complete']
+    if completed:
+        publish_fixture_rows(store, record, completed)
     store._store(record, paused=paused)
     return record
 
@@ -103,10 +165,7 @@ def test_valid_unicode_and_pause_round_trip(store):
 def test_external_completion_preserves_pause_until_no_queued_rows(store, monkeypatch, remaining, expected):
     record = saved(store, ('queued',) * (1 + remaining), paused=True)
     target = record['rows'][0]
-    result = dict(state='complete', edition=target['edition_id'])
-    request = dict(state='complete', workspace=record['workspace'], source=target['source'],
-        metadata=batches._copy(store._metadata(target, record)), config=record['config'],
-        expected_manifest=target['manifest'], result=result)
+    request = publish_fixture_rows(store, record, [target])[target['request_id']]
     def load(root, request_id):
         if request_id == target['request_id']:
             return request
@@ -122,6 +181,31 @@ def test_external_completion_preserves_pause_until_no_queued_rows(store, monkeyp
     assert path.read_bytes() == before
 
 
+@pytest.mark.parametrize('publication', ('missing', 'foreign-request'))
+def test_external_completion_requires_its_own_sealed_publication(store, monkeypatch, publication):
+    record = saved(store, ('queued',), paused=True)
+    target = record['rows'][0]
+    request = dict(state='complete', workspace=record['workspace'], source=target['source'],
+        metadata=batches._copy(store._metadata(target, record)), config=record['config'],
+        expected_manifest=target['manifest'],
+        result=dict(state='complete', edition=target['edition_id']))
+    if publication == 'foreign-request':
+        publish_fixture_rows(store, record, [dict(target, request_id=uuid4().hex)])
+    monkeypatch.setattr(batches, 'load_request', lambda *_: request)
+    path = store._path(record['batch_id'])
+    before = path.read_bytes()
+    with store.app.read(record['workspace']) as db:
+        catalog_before = tuple(db.iterdump())
+    for action in (lambda: store.get(record['workspace'], record['batch_id']),
+                   lambda: store.list(record['workspace']),
+                   lambda: store.run(record['workspace'], record['batch_id'], cancelled=lambda: True)):
+        with pytest.raises(ValueError, match='sealed publication'):
+            action()
+        assert path.read_bytes() == before
+    with store.app.read(record['workspace']) as db:
+        assert tuple(db.iterdump()) == catalog_before
+
+
 @pytest.mark.parametrize('state', ['failed', 'quarantined'])
 @pytest.mark.parametrize('other_duplicate', [False, True])
 def test_no_retry_does_not_prepare_or_reclassify_failed_rows(store, monkeypatch, state, other_duplicate):
@@ -130,10 +214,11 @@ def test_no_retry_does_not_prepare_or_reclassify_failed_rows(store, monkeypatch,
     item.update(message='previous diagnostic', result=dict(state=state, message='previous diagnostic'))
     store._store(record)
     if other_duplicate:
-        with closing(sqlite3.connect(store.root / 'catalog.sqlite')) as db:
-            db.execute('INSERT INTO catalog_edition VALUES(?,?,?)',
-                (record['workspace'], 'another-edition', item['manifest']['sha256']))
-            db.commit()
+        with closing(Storage(store.root / 'catalog.sqlite', schema_version=5)) as storage:
+            with storage.transaction():
+                catalog = _catalog(storage.db, record['workspace'])
+                catalog.add_work('another-work', 'Existing synthetic edition')
+                catalog.add_edition('another-edition', 'another-work', item['manifest'])
     called = []
     def prepare(*args, **kwargs):
         called.append(True)

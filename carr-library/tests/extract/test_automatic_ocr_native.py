@@ -16,19 +16,27 @@ from carr_library.extract.page_ocr import Config
 from carr_library.extract.pinned_tessdata import POLICY, MODELS
 
 
-TEXT = ('The research library preserves the original document and its exact words. '
-        'A reader compares every proposed quotation with the printed page before approving it. '
-        'The original source remains unchanged during language detection and regional review.')
+TEXT_LINES = (
+    'The research library preserves the original document and its exact words.',
+    'A reader compares every proposed quotation with the printed page before approving it.',
+    'The original source remains unchanged during language detection and regional review.',
+)
+TEXT = ' '.join(TEXT_LINES)
 
 
-def source(tmp_path):
+def source(tmp_path, *, lines=TEXT_LINES):
     # The current importer admits PDF. This image-only PDF has no native text
     # layer; actual recognition must come from the selected Tesseract runtime.
     path = tmp_path / 'English scanned source.pdf'
-    with Image.new('RGB', (1600, 650), 'white') as image:
+    with Image.new('RGB', (1800, 650), 'white') as image:
         font = ImageFont.load_default(size=40)
-        ImageDraw.Draw(image).multiline_text((55, 55), '\n'.join(textwrap.wrap(TEXT, 62)),
-                                             font=font, fill='black', spacing=25)
+        draw = ImageDraw.Draw(image)
+        for index, line in enumerate(lines):
+            origin = (55, 55 + index * 65)
+            box = draw.textbbox(origin, line, font=font)
+            assert 0 <= box[0] < box[2] <= image.width - 55, (line, box)
+            assert 0 <= box[1] < box[3] <= image.height - 55, (line, box)
+            draw.text(origin, line, font=font, fill='black')
         image.save(path, 'PDF', resolution=150.0)
     from pypdf import PdfReader
     assert not (PdfReader(path).pages[0].extract_text() or '').strip()
@@ -48,6 +56,10 @@ def actual_runtime(monkeypatch):
 
 def test_actual_english_ocr_detects_language_and_keeps_region_and_source_evidence(
         tmp_path, actual_runtime):
+    # Every rendered line must independently satisfy the detector contract.
+    # Generic wrapping previously left a short "review." tail and correctly
+    # prevented the paragraph from becoming an automatic regional candidate.
+    assert all(sum(c.isalpha() for c in line) >= lid.MIN_LETTERS for line in TEXT_LINES)
     path = source(tmp_path)
     original = path.read_bytes()
     result = page_ocr.extract_page(path, 1, Config(languages='eng', dpi=150, timeout=120,
@@ -70,6 +82,30 @@ def test_actual_english_ocr_detects_language_and_keeps_region_and_source_evidenc
                and row['raw_tsv'] and row['crop_rgb_sha256'] for row in accepted)
     assert 'automatic_language_candidates_require_review' in result['warnings']
     assert 'ocr_not_verified' in result['warnings']
+
+
+def test_actual_short_line_keeps_baseline_and_records_unverified_region(tmp_path, actual_runtime):
+    lines = tuple(textwrap.wrap(TEXT, 62))
+    assert sum(c.isalpha() for c in lines[-1]) < lid.MIN_LETTERS
+    path = source(tmp_path, lines=lines)
+    original = path.read_bytes()
+    baseline = page_ocr.extract_page(path, 1, Config(languages='eng', dpi=150,
+        timeout=120, model_policy=POLICY))
+    result = page_ocr.extract_page(path, 1, Config(languages='eng', dpi=150,
+        timeout=120, model_policy=POLICY, automatic_languages=True))
+    assert path.read_bytes() == original
+    assert 'research library' in result['raw_text'].lower()
+    assert result['raw_text'] == baseline['raw_text']
+    assert result['provenance']['ocr_tsv'] == baseline['provenance']['ocr_tsv']
+    assert result['blocks'] == baseline['blocks']
+    observation = result['provenance']['language_detection']
+    assert observation['document']['language'] == 'en', observation
+    unverified = [row for row in observation['regions']
+                  if row['status'] == 'unverified_line_language']
+    assert unverified, observation
+    assert any(row['unverified_line']['reason'] == 'insufficient_text' for row in unverified)
+    assert observation['status'] == 'mixed_or_partial_region_candidates'
+    assert result['status'] == 'review_required' and result['printed_label_verified'] is False
 
 
 def test_actual_manual_override_never_loads_or_executes_language_detector(

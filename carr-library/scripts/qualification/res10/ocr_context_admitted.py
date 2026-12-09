@@ -2,6 +2,7 @@
 import sys
 
 import ocr_charset_context_probe as context
+import ocr_charset_corpus as corpus
 from ocr_training_admission import guarded_prepare, require_font_coverage
 
 
@@ -22,19 +23,29 @@ def configure(lang):
 
 def main():
     prepare = context.line.prepare_samples
-    context.line.prepare_samples = lambda *args, **kwargs: guarded_prepare(prepare, *args, **kwargs)
-    context.coverage.configure = configure
-    # Invoke the identical pinned train entry and preflight, without fitting.
-    if len(sys.argv) > 1 and sys.argv[1] == 'prepare-only':
-        sys.argv[1] = 'train'
-        original_main = context.line.main
+    original_main = context.line.main
+    original_configure = context.coverage.configure
+    original_argv = sys.argv
+    try:
+        sys.argv = list(original_argv)
+        context.line.prepare_samples = lambda *args, **kwargs: guarded_prepare(
+            prepare, *args, font_sizes=corpus.FONT_SIZE, **kwargs)
+        context.coverage.configure = configure
+        # Invoke the identical pinned train entry and preflight, without fitting.
+        if len(sys.argv) > 1 and sys.argv[1] == 'prepare-only':
+            sys.argv[1] = 'train'
 
-        def prepare_only_main():
-            sys.argv.append('--prepare-only')
-            return original_main()
+            def prepare_only_main():
+                sys.argv.append('--prepare-only')
+                return original_main()
 
-        context.line.main = prepare_only_main
-    context.coverage.main()
+            context.line.main = prepare_only_main
+        return context.coverage.main()
+    finally:
+        context.line.prepare_samples = prepare
+        context.line.main = original_main
+        context.coverage.configure = original_configure
+        sys.argv = original_argv
 
 
 if __name__ == '__main__':
