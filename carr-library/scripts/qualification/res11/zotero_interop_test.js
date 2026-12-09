@@ -95,7 +95,9 @@ describe('Resonance actual Zotero interoperability', function () {
         const name = inputFormat + '-returned-' + (afterEdit ? 'edited-' : '')
             + format + (format === 'ris' ? '.ris' : '.json');
         const translation = new Zotero.Translate.Export();
-        translation.setItems(items);
+        // The native ItemGetter owns and drains the array passed to setItems.
+        // Each format must export both editions without consuming our live inventory.
+        translation.setItems(items.slice());
         translation.setLocation(Zotero.File.pathToFile(OS.Path.join(directory, name)));
         translation.setTranslator(translators[format]);
         translation.setDisplayOptions({ exportCharset: 'UTF-8', exportNotes: false, exportFileData: false });
