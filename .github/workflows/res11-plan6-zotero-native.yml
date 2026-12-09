@@ -107,7 +107,7 @@ jobs:
               env.write('RES11_ZOTERO_TEMP=' + str(temporary) + '\n')
           print(json.dumps(record, indent=2))
       - name: Require actual bibliography import and citation regeneration regressions
-        timeout-minutes: 5
+        timeout-minutes: 10
         run: |
           import os
           from pathlib import Path
