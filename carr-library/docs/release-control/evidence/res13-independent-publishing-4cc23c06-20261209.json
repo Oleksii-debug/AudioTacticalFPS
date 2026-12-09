@@ -1,0 +1,4282 @@
+{
+  "schema": 1,
+  "status": "ACCEPTED_D16_C",
+  "candidate_sha": "920d6b9fe2ec61f1b215ebca178996b4f9fb4f4e",
+  "original_scope": "V3-20 synchronized publishing and optional compatible Braille interchange; D16-C permitted isolated development/native acceptance. Original V3-10 manual physical acceptance remains D16-B.",
+  "reader_independent_primary_review": {
+    "status": "PASS_INDEPENDENT_PRIMARY_REVIEW",
+    "source_commit": "4cc23c06cf80d553068c0942d13fed8b371d3172",
+    "source_tree": "575baff60074dedaf99d88e1b58ba4ad44433739",
+    "primary_run": 48370711324,
+    "primary_job": 148541863474,
+    "artifact_id": 16318117838,
+    "artifact_bytes": 22132718,
+    "artifact_sha256": "6573b80cd77f6d41f7a3c003d0c344c74e919c1728b8b1a9aeceb955b8951030",
+    "source_passed": 68,
+    "independent_reader_cases": 4,
+    "independently_remeasured_core_phases": 24,
+    "additional_paused_close_boundary_checks": 1,
+    "positive_controls": [
+      {
+        "phase": "positive-before",
+        "status": "PASS",
+        "measurement": {
+          "status": "PASS",
+          "start_perf_counter_ns": 240247324900,
+          "end_perf_counter_ns": 242600237700,
+          "windows": 47,
+          "authored_tone_windows": 41,
+          "authored_tone_fraction": 0.8723404255319149,
+          "expectation": "AUTHORED_TONE"
+        },
+        "packets": 259,
+        "frames": 124320
+      },
+      {
+        "phase": "positive-after",
+        "status": "PASS",
+        "measurement": {
+          "status": "PASS",
+          "start_perf_counter_ns": 433803588300,
+          "end_perf_counter_ns": 435853507900,
+          "windows": 41,
+          "authored_tone_windows": 40,
+          "authored_tone_fraction": 0.975609756097561,
+          "expectation": "AUTHORED_TONE"
+        },
+        "packets": 228,
+        "frames": 109440
+      }
+    ],
+    "cases": [
+      {
+        "case": 1,
+        "format": "epub",
+        "role": "experimental-control",
+        "status": "PASS",
+        "core_phases": 4,
+        "measurements": [
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 254791454800,
+            "end_perf_counter_ns": 256393062500,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 258339712500,
+            "end_perf_counter_ns": 259940058500,
+            "windows": 32,
+            "authored_tone_windows": 0,
+            "authored_tone_fraction": 0,
+            "expectation": "NO_AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 261621457500,
+            "end_perf_counter_ns": 263221880100,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 269585799000,
+            "end_perf_counter_ns": 271186018800,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          }
+        ],
+        "packet_count": 2024,
+        "frames": 971520,
+        "wav_sha256": "335da1ccfa6527024d4edda8169859abf7bbef39cd43f8ca7beb514ce04615e5",
+        "nvda_speech_events": 35,
+        "focus_observations": 9,
+        "native_keys": 15,
+        "native_button_activations": 8,
+        "literal_source_observations": 0,
+        "chapter_document_name": null,
+        "chapter_navigation_focus": null,
+        "close_state": "STOPPED_BEFORE_CLOSE",
+        "additional_close_silence": null,
+        "persisted_locator_phases": [],
+        "nvda_shutdown": {
+          "status": "PASS",
+          "owned_pid": 7088,
+          "forced_termination": false,
+          "window_handle": 66174,
+          "request": "WM_QUIT to owned PID window",
+          "exit_code": 0
+        },
+        "profile_removed": true
+      },
+      {
+        "case": 2,
+        "format": "epub",
+        "role": "product",
+        "status": "PASS",
+        "core_phases": 8,
+        "measurements": [
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 283424540300,
+            "end_perf_counter_ns": 285024999500,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 301598269500,
+            "end_perf_counter_ns": 303198974600,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 305124260000,
+            "end_perf_counter_ns": 306724890600,
+            "windows": 32,
+            "authored_tone_windows": 0,
+            "authored_tone_fraction": 0,
+            "expectation": "NO_AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 308488668900,
+            "end_perf_counter_ns": 310088880500,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 311884808200,
+            "end_perf_counter_ns": 313485028200,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 315295830800,
+            "end_perf_counter_ns": 316895977800,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 323536398500,
+            "end_perf_counter_ns": 325136689500,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 333831534700,
+            "end_perf_counter_ns": 335431674900,
+            "windows": 31,
+            "authored_tone_windows": 31,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          }
+        ],
+        "packet_count": 5534,
+        "frames": 2656320,
+        "wav_sha256": "45c4b5f5e18ebc10c27842442675355f1f211fa54573781455227cac41584e21",
+        "nvda_speech_events": 51,
+        "focus_observations": 15,
+        "native_keys": 26,
+        "native_button_activations": 13,
+        "literal_source_observations": 7,
+        "chapter_document_name": "Audio project",
+        "chapter_navigation_focus": {
+          "name": "Closing Narrator: The final line.",
+          "identity": "chapter-2",
+          "nvda_role": "SECTION",
+          "provider": {
+            "runtime_id": [
+              42,
+              131646,
+              4,
+              7,
+              4,
+              36
+            ],
+            "name": "Closing Narrator: The final line.",
+            "role": 50026,
+            "automation_id": "chapter-2",
+            "class_name": "r2-link-target r2-no-focus-outline",
+            "process_id": 7616,
+            "enabled": true,
+            "focusable": true,
+            "focused": true,
+            "offscreen": false,
+            "bounds": [
+              272,
+              289,
+              812,
+              364
+            ]
+          },
+          "after": {
+            "runtime_id": [
+              42,
+              131646,
+              4,
+              7,
+              4,
+              36
+            ],
+            "name": "Closing Narrator: The final line.",
+            "role": 50026,
+            "automation_id": "chapter-2",
+            "class_name": "r2-link-target r2-no-focus-outline",
+            "process_id": 7616,
+            "enabled": true,
+            "focusable": true,
+            "focused": true,
+            "offscreen": false,
+            "bounds": [
+              272,
+              289,
+              812,
+              364
+            ]
+          },
+          "ancestors": [
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                25
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "",
+              "class_name": "r2-no-focus-outline",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": true,
+              "bounds": [
+                -686,
+                206,
+                -46,
+                825
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                1
+              ],
+              "name": "Audio project",
+              "role": 50030,
+              "automation_id": "RootWebArea",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                88,
+                206,
+                996,
+                631
+              ]
+            }
+          ],
+          "outer_document": {
+            "runtime_id": [
+              42,
+              131646,
+              4,
+              5,
+              1,
+              1
+            ],
+            "name": "Thorium - Audio project",
+            "role": 50030,
+            "automation_id": "RootWebArea",
+            "class_name": "",
+            "process_id": 7616,
+            "enabled": true,
+            "focusable": true,
+            "focused": true,
+            "offscreen": false,
+            "bounds": [
+              38,
+              61,
+              1046,
+              750
+            ]
+          },
+          "provider_rows": [
+            {
+              "runtime_id": [
+                42,
+                131772,
+                4,
+                0,
+                0,
+                43
+              ],
+              "name": "Thorium - Audio project",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "RootView",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131772,
+                4,
+                0,
+                0,
+                46
+              ],
+              "name": "",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "NonClientView",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131772,
+                4,
+                0,
+                0,
+                48
+              ],
+              "name": "",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "WinFrameView",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131772,
+                4,
+                0,
+                0,
+                45
+              ],
+              "name": "",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "ClientView",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131772,
+                4,
+                0,
+                0,
+                41
+              ],
+              "name": "",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "View",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131772,
+                4,
+                0,
+                0,
+                42
+              ],
+              "name": "",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "View",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131772,
+                4,
+                0,
+                0,
+                55
+              ],
+              "name": "",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "View",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                1
+              ],
+              "name": "Thorium - Audio project",
+              "role": 50030,
+              "automation_id": "RootWebArea",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                242
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "app",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                244
+              ],
+              "name": "toolbar",
+              "role": 50020,
+              "automation_id": "main-toolbar",
+              "class_name": "anchor_link",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                39,
+                62
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                245
+              ],
+              "name": "Skip to content",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "skip_link",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": true,
+              "bounds": [
+                -1962,
+                61,
+                -1869,
+                91
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                247
+              ],
+              "name": "toolbar",
+              "role": 50026,
+              "automation_id": "",
+              "class_name": "toolbar_navigation hasTtsAudio",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                131
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                248
+              ],
+              "name": "",
+              "role": 50008,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                131
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                249
+              ],
+              "name": "",
+              "role": 50008,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                58,
+                76,
+                381,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                250
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                58,
+                76,
+                98,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                251
+              ],
+              "name": "Close this reading window (back to bookshelf)",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "menu_button",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                57,
+                75,
+                99,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                256
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                103,
+                76,
+                143,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                257
+              ],
+              "name": "Information",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "menu_button",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                102,
+                75,
+                144,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                263
+              ],
+              "name": "",
+              "role": 50008,
+              "automation_id": "",
+              "class_name": "tts_toolbar",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                380,
+                76,
+                704,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                650
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "button_audio",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                499,
+                76,
+                540,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                637
+              ],
+              "name": "Activate Readaloud",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "menu_button",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                498,
+                75,
+                541,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                270
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                544,
+                76,
+                585,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                271
+              ],
+              "name": "TTS options",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "menu_button",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                543,
+                75,
+                586,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                276
+              ],
+              "name": "",
+              "role": 50008,
+              "automation_id": "",
+              "class_name": "menu_option",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                703,
+                76,
+                1026,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                277
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                715,
+                76,
+                755,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                278
+              ],
+              "name": "Search publication",
+              "role": 50000,
+              "automation_id": "search-button-trigger",
+              "class_name": "menu_button",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                714,
+                75,
+                756,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                283
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                765,
+                76,
+                805,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                284
+              ],
+              "name": "Bookmark (Add)",
+              "role": 50002,
+              "automation_id": "bookmarkButton",
+              "class_name": "bookmarkButton",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                779,
+                89,
+                792,
+                103
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                301
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                815,
+                76,
+                855,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                302
+              ],
+              "name": "Annotation",
+              "role": 50002,
+              "automation_id": "annotationButton",
+              "class_name": "bookmarkButton",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                829,
+                89,
+                842,
+                103
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                308
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                865,
+                76,
+                905,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                309
+              ],
+              "name": "Navigation",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "menu_button",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                864,
+                75,
+                906,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                314
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                915,
+                76,
+                955,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                315
+              ],
+              "name": "Reader settings",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "menu_button",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                914,
+                75,
+                956,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                321
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "blue",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                986,
+                76,
+                1026,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                322
+              ],
+              "name": "Zen mode",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "menu_button",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                985,
+                75,
+                1027,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                4
+              ],
+              "name": "main content",
+              "role": 50026,
+              "automation_id": "main",
+              "class_name": "publication_viewport_container",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                131,
+                1046,
+                706
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                329
+              ],
+              "name": "main content",
+              "role": 50020,
+              "automation_id": "main-content",
+              "class_name": "anchor_link",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                131,
+                39,
+                132
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                1
+              ],
+              "name": "Audio project",
+              "role": 50030,
+              "automation_id": "RootWebArea",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                88,
+                206,
+                996,
+                631
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                25
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "",
+              "class_name": "r2-no-focus-outline",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": true,
+              "bounds": [
+                -686,
+                206,
+                -46,
+                825
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                26
+              ],
+              "name": "Audio project",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "r2-no-focus-outline",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": true,
+              "bounds": [
+                -636,
+                247,
+                -96,
+                288
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                42
+              ],
+              "name": "Synchronization uses measured Studio speech-line durations, not word alignment. Other audio may have no textual transcription. Headings, role labels, source script and provenance are not narrated. MP3 encoding may add codec padding. Overlay times retain measured line boundaries rounded to six decimal places; this precision is not proof of sample, word or acoustic alignment. Source page boundaries appear as labels in the readable source; exact form feeds remain in JSON provenance. EPUBCheck, third-party reader interoperability, DAISY and Braille are not qualified by this export.",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": true,
+              "bounds": [
+                -636,
+                312,
+                -98,
+                521
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                27
+              ],
+              "name": "Архів & letters",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": true,
+              "bounds": [
+                -636,
+                544,
+                -96,
+                575
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                44
+              ],
+              "name": "Narrator:",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": true,
+              "bounds": [
+                -636,
+                598,
+                -560,
+                615
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                45
+              ],
+              "name": " ",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": true,
+              "bounds": [
+                -561,
+                598,
+                -555,
+                615
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                30
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "interval-1",
+              "class_name": "r2-no-focus-outline",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": true,
+              "bounds": [
+                -556,
+                598,
+                -289,
+                615
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                46
+              ],
+              "name": "Exact <source> & preserved words.",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": true,
+              "bounds": [
+                -556,
+                598,
+                -289,
+                615
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                32
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "interval-2",
+              "class_name": "r2-no-focus-outline",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                210,
+                553,
+                226
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                47
+              ],
+              "name": "Audio interval without a scripted line.",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                210,
+                553,
+                226
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                48
+              ],
+              "name": "Reader:",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                250,
+                334,
+                266
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                49
+              ],
+              "name": " ",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                333,
+                250,
+                339,
+                266
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                35
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "interval-3",
+              "class_name": "r2-no-focus-outline",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                338,
+                250,
+                532,
+                266
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                50
+              ],
+              "name": "Другий рядок «цитати».",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                338,
+                250,
+                532,
+                266
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                36
+              ],
+              "name": "Closing Narrator: The final line.",
+              "role": 50026,
+              "automation_id": "chapter-2",
+              "class_name": "r2-link-target r2-no-focus-outline",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": true,
+              "offscreen": false,
+              "bounds": [
+                272,
+                289,
+                812,
+                364
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                37
+              ],
+              "name": "Closing",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                289,
+                812,
+                320
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                52
+              ],
+              "name": "Narrator:",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                343,
+                348,
+                360
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                53
+              ],
+              "name": " ",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                347,
+                343,
+                353,
+                360
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                40
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "interval-4",
+              "class_name": "r2-no-focus-outline",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                352,
+                343,
+                458,
+                360
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                7,
+                4,
+                54
+              ],
+              "name": "The final line.",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                352,
+                343,
+                458,
+                360
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                334
+              ],
+              "name": "Navigation",
+              "role": 50026,
+              "automation_id": "",
+              "class_name": "arrows isPaginated",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                268,
+                88,
+                569
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                335
+              ],
+              "name": "Go backward",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "navigation_arrow_left",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                40,
+                255,
+                90,
+                556
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                340
+              ],
+              "name": "Go forward",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "navigation_arrow_right",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                992,
+                255,
+                1042,
+                556
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                347
+              ],
+              "name": "Navigation history",
+              "role": 50026,
+              "automation_id": "",
+              "class_name": "history",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                48,
+                713,
+                148,
+                743
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                348
+              ],
+              "name": "Jump back in navigation history",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                58,
+                713,
+                88,
+                743
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                353
+              ],
+              "name": "Jump forward in navigation history",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "disabled",
+              "process_id": 7616,
+              "enabled": false,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                108,
+                713,
+                138,
+                743
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131646,
+                4,
+                5,
+                1,
+                367
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "app-overlay",
+              "class_name": "",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": true,
+              "bounds": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                131772,
+                4,
+                0,
+                0,
+                50
+              ],
+              "name": "",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "View",
+              "process_id": 7616,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            }
+          ],
+          "focus": {
+            "sequence": 58,
+            "kind": "focus",
+            "monotonic_ns": 320966140100,
+            "perf_counter_ns": 320966140900,
+            "nvda_pid": 6612,
+            "target_pid": 7616,
+            "focus": {
+              "process_id": 7616,
+              "hwnd": 131646,
+              "name": "Closing Narrator: The final line.",
+              "value": "",
+              "text_info": null,
+              "role": "SECTION",
+              "states": [
+                "FOCUSABLE",
+                "FOCUSED"
+              ]
+            }
+          },
+          "speech": {
+            "sequence": 59,
+            "kind": "speech",
+            "monotonic_ns": 320978980000,
+            "perf_counter_ns": 320978980600,
+            "nvda_pid": 6612,
+            "target_pid": 7616,
+            "focus": {
+              "process_id": 7616,
+              "hwnd": 131646,
+              "name": "Closing Narrator: The final line.",
+              "value": "",
+              "text_info": null,
+              "role": "SECTION",
+              "states": [
+                "FOCUSABLE",
+                "FOCUSED"
+              ]
+            },
+            "text": [
+              "Closing  ",
+              "heading  ",
+              "level 2  ",
+              "Narrator:  ",
+              "The final line.  "
+            ],
+            "command_types": [
+              "LangChangeCommand"
+            ]
+          },
+          "hwnd": 131772,
+          "navigation_key_index": 17,
+          "requested_after_ns": 319753446300,
+          "confirmed_at_ns": 321462349100,
+          "next_focus_observation_index": 10
+        },
+        "close_state": "PAUSED_AT_CURRENT_SOURCE",
+        "additional_close_silence": {
+          "status": "PASS",
+          "start_perf_counter_ns": 326588059100,
+          "end_perf_counter_ns": 328188242700,
+          "windows": 32,
+          "authored_tone_windows": 0,
+          "authored_tone_fraction": 0,
+          "expectation": "NO_AUTHORED_TONE"
+        },
+        "persisted_locator_phases": [
+          "before_close",
+          "after_close",
+          "after_reopen"
+        ],
+        "nvda_shutdown": {
+          "status": "PASS",
+          "owned_pid": 6612,
+          "forced_termination": false,
+          "window_handle": 131724,
+          "request": "WM_QUIT to owned PID window",
+          "exit_code": 0
+        },
+        "profile_removed": true
+      },
+      {
+        "case": 3,
+        "format": "daisy-2.02",
+        "role": "experimental-control",
+        "status": "PASS",
+        "core_phases": 4,
+        "measurements": [
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 349163153200,
+            "end_perf_counter_ns": 350763316300,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 352520887200,
+            "end_perf_counter_ns": 354121452700,
+            "windows": 32,
+            "authored_tone_windows": 0,
+            "authored_tone_fraction": 0,
+            "expectation": "NO_AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 355795365800,
+            "end_perf_counter_ns": 357396065700,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 363703247000,
+            "end_perf_counter_ns": 365303610000,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          }
+        ],
+        "packet_count": 1936,
+        "frames": 929280,
+        "wav_sha256": "4de5384cb1f3e2205a02d46ae3086ec957a6246982589e1f7f9467a959f56634",
+        "nvda_speech_events": 35,
+        "focus_observations": 9,
+        "native_keys": 15,
+        "native_button_activations": 8,
+        "literal_source_observations": 0,
+        "chapter_document_name": null,
+        "chapter_navigation_focus": null,
+        "close_state": "STOPPED_BEFORE_CLOSE",
+        "additional_close_silence": null,
+        "persisted_locator_phases": [],
+        "nvda_shutdown": {
+          "status": "PASS",
+          "owned_pid": 2580,
+          "forced_termination": false,
+          "window_handle": 197290,
+          "request": "WM_QUIT to owned PID window",
+          "exit_code": 0
+        },
+        "profile_removed": true
+      },
+      {
+        "case": 4,
+        "format": "daisy-2.02",
+        "role": "product",
+        "status": "PASS",
+        "core_phases": 8,
+        "measurements": [
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 379839245400,
+            "end_perf_counter_ns": 381439308900,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 398115221000,
+            "end_perf_counter_ns": 399715775700,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 401605638800,
+            "end_perf_counter_ns": 403206265200,
+            "windows": 32,
+            "authored_tone_windows": 0,
+            "authored_tone_fraction": 0,
+            "expectation": "NO_AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 405015421300,
+            "end_perf_counter_ns": 406615768900,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 408385180200,
+            "end_perf_counter_ns": 409985493000,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 411733758900,
+            "end_perf_counter_ns": 413333945800,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 419805449300,
+            "end_perf_counter_ns": 421405952300,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          },
+          {
+            "status": "PASS",
+            "start_perf_counter_ns": 427673460900,
+            "end_perf_counter_ns": 429273809000,
+            "windows": 32,
+            "authored_tone_windows": 32,
+            "authored_tone_fraction": 1,
+            "expectation": "AUTHORED_TONE"
+          }
+        ],
+        "packet_count": 5546,
+        "frames": 2662080,
+        "wav_sha256": "2e1dd98d1bfd3e71fbddb2247ea0bfd7913ee5ad0572bab2c22cbcf9cf2145f4",
+        "nvda_speech_events": 50,
+        "focus_observations": 15,
+        "native_keys": 25,
+        "native_button_activations": 13,
+        "literal_source_observations": 0,
+        "chapter_document_name": "book.smil",
+        "chapter_navigation_focus": {
+          "name": "Closing",
+          "identity": "par-interval-4",
+          "nvda_role": "PARAGRAPH",
+          "provider": {
+            "runtime_id": [
+              42,
+              1376660,
+              4,
+              7,
+              4,
+              32
+            ],
+            "name": "Closing",
+            "role": 50026,
+            "automation_id": "par-interval-4",
+            "class_name": "smil-par r2-no-focus-outline r2-link-target",
+            "process_id": 3596,
+            "enabled": true,
+            "focusable": true,
+            "focused": true,
+            "offscreen": false,
+            "bounds": [
+              272,
+              530,
+              812,
+              576
+            ]
+          },
+          "after": {
+            "runtime_id": [
+              42,
+              1376660,
+              4,
+              7,
+              4,
+              32
+            ],
+            "name": "Closing",
+            "role": 50026,
+            "automation_id": "par-interval-4",
+            "class_name": "smil-par r2-no-focus-outline r2-link-target",
+            "process_id": 3596,
+            "enabled": true,
+            "focusable": true,
+            "focused": true,
+            "offscreen": false,
+            "bounds": [
+              272,
+              530,
+              812,
+              576
+            ]
+          },
+          "ancestors": [
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                3
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "",
+              "class_name": "r2-no-focus-outline",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                222,
+                206,
+                862,
+                631
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                1
+              ],
+              "name": "book.smil",
+              "role": 50030,
+              "automation_id": "RootWebArea",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                88,
+                206,
+                996,
+                631
+              ]
+            }
+          ],
+          "outer_document": {
+            "runtime_id": [
+              42,
+              1376660,
+              4,
+              5,
+              1,
+              1
+            ],
+            "name": "Thorium - Audio project",
+            "role": 50030,
+            "automation_id": "RootWebArea",
+            "class_name": "",
+            "process_id": 3596,
+            "enabled": true,
+            "focusable": true,
+            "focused": true,
+            "offscreen": false,
+            "bounds": [
+              38,
+              61,
+              1046,
+              750
+            ]
+          },
+          "provider_rows": [
+            {
+              "runtime_id": [
+                42,
+                262868,
+                4,
+                0,
+                0,
+                43
+              ],
+              "name": "Thorium - Audio project",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "RootView",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                262868,
+                4,
+                0,
+                0,
+                46
+              ],
+              "name": "",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "NonClientView",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                262868,
+                4,
+                0,
+                0,
+                48
+              ],
+              "name": "",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "WinFrameView",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                262868,
+                4,
+                0,
+                0,
+                45
+              ],
+              "name": "",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "ClientView",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                262868,
+                4,
+                0,
+                0,
+                41
+              ],
+              "name": "",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "View",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                262868,
+                4,
+                0,
+                0,
+                42
+              ],
+              "name": "",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "View",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                262868,
+                4,
+                0,
+                0,
+                55
+              ],
+              "name": "",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "View",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                1
+              ],
+              "name": "Thorium - Audio project",
+              "role": 50030,
+              "automation_id": "RootWebArea",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                242
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "app",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                244
+              ],
+              "name": "toolbar",
+              "role": 50020,
+              "automation_id": "main-toolbar",
+              "class_name": "anchor_link",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                39,
+                62
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                245
+              ],
+              "name": "Skip to content",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "skip_link",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": true,
+              "bounds": [
+                -1962,
+                61,
+                -1869,
+                91
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                247
+              ],
+              "name": "toolbar",
+              "role": 50026,
+              "automation_id": "",
+              "class_name": "toolbar_navigation hasTtsAudio",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                131
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                248
+              ],
+              "name": "",
+              "role": 50008,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                131
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                249
+              ],
+              "name": "",
+              "role": 50008,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                58,
+                76,
+                381,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                250
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                58,
+                76,
+                98,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                251
+              ],
+              "name": "Close this reading window (back to bookshelf)",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "menu_button",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                57,
+                75,
+                99,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                256
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                103,
+                76,
+                143,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                257
+              ],
+              "name": "Information",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "menu_button",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                102,
+                75,
+                144,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                263
+              ],
+              "name": "",
+              "role": 50008,
+              "automation_id": "",
+              "class_name": "tts_toolbar",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                380,
+                76,
+                704,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                645
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "button_audio",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                499,
+                76,
+                540,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                632
+              ],
+              "name": "Activate Readaloud",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "menu_button",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                498,
+                75,
+                541,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                270
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                544,
+                76,
+                585,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                271
+              ],
+              "name": "TTS options",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "menu_button",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                543,
+                75,
+                586,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                276
+              ],
+              "name": "",
+              "role": 50008,
+              "automation_id": "",
+              "class_name": "menu_option",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                703,
+                76,
+                1026,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                277
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                715,
+                76,
+                755,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                278
+              ],
+              "name": "Search publication",
+              "role": 50000,
+              "automation_id": "search-button-trigger",
+              "class_name": "menu_button",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                714,
+                75,
+                756,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                283
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                765,
+                76,
+                805,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                284
+              ],
+              "name": "Bookmark (Add)",
+              "role": 50002,
+              "automation_id": "bookmarkButton",
+              "class_name": "bookmarkButton",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                779,
+                89,
+                792,
+                103
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                301
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                815,
+                76,
+                855,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                302
+              ],
+              "name": "Annotation",
+              "role": 50002,
+              "automation_id": "annotationButton",
+              "class_name": "bookmarkButton",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                829,
+                89,
+                842,
+                103
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                308
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                865,
+                76,
+                905,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                309
+              ],
+              "name": "Navigation",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "menu_button",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                864,
+                75,
+                906,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                314
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                915,
+                76,
+                955,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                315
+              ],
+              "name": "Reader settings",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "menu_button",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                914,
+                75,
+                956,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                321
+              ],
+              "name": "",
+              "role": 50007,
+              "automation_id": "",
+              "class_name": "blue",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                986,
+                76,
+                1026,
+                116
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                322
+              ],
+              "name": "Zen mode",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "menu_button",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                985,
+                75,
+                1027,
+                117
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                4
+              ],
+              "name": "main content",
+              "role": 50026,
+              "automation_id": "main",
+              "class_name": "publication_viewport_container",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                131,
+                1046,
+                706
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                329
+              ],
+              "name": "main content",
+              "role": 50020,
+              "automation_id": "main-content",
+              "class_name": "anchor_link",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                131,
+                39,
+                132
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                1
+              ],
+              "name": "book.smil",
+              "role": 50030,
+              "automation_id": "RootWebArea",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                88,
+                206,
+                996,
+                631
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                3
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "",
+              "class_name": "r2-no-focus-outline",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                222,
+                206,
+                862,
+                631
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                25
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "heading",
+              "class_name": "smil-par r2-no-focus-outline",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                250,
+                812,
+                296
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                26
+              ],
+              "name": "",
+              "role": 50038,
+              "automation_id": "heading-text",
+              "class_name": "smil-text",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                250,
+                812,
+                252
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                34
+              ],
+              "name": "Audio project",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                278,
+                373,
+                294
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                27
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "par-interval-1",
+              "class_name": "smil-par r2-no-focus-outline",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                320,
+                812,
+                366
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                28
+              ],
+              "name": "",
+              "role": 50038,
+              "automation_id": "text-interval-1",
+              "class_name": "smil-text",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                320,
+                812,
+                322
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                35
+              ],
+              "name": "Архів & letters",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                348,
+                384,
+                364
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                2
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "par-interval-2",
+              "class_name": "smil-par r2-no-focus-outline",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                390,
+                812,
+                436
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                29
+              ],
+              "name": "",
+              "role": 50038,
+              "automation_id": "text-interval-2",
+              "class_name": "smil-text",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                390,
+                812,
+                392
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                36
+              ],
+              "name": "... [1]",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                418,
+                312,
+                434
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                30
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "par-interval-3",
+              "class_name": "smil-par r2-no-focus-outline",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                460,
+                812,
+                506
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                31
+              ],
+              "name": "",
+              "role": 50038,
+              "automation_id": "text-interval-3",
+              "class_name": "smil-text",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                460,
+                812,
+                462
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                37
+              ],
+              "name": "... [2]",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                488,
+                314,
+                504
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                32
+              ],
+              "name": "Closing",
+              "role": 50026,
+              "automation_id": "par-interval-4",
+              "class_name": "smil-par r2-no-focus-outline r2-link-target",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": true,
+              "offscreen": false,
+              "bounds": [
+                272,
+                530,
+                812,
+                576
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                33
+              ],
+              "name": "",
+              "role": 50038,
+              "automation_id": "text-interval-4",
+              "class_name": "smil-text",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                530,
+                812,
+                532
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                7,
+                4,
+                38
+              ],
+              "name": "Closing",
+              "role": 50020,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                272,
+                558,
+                328,
+                574
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                334
+              ],
+              "name": "Navigation",
+              "role": 50026,
+              "automation_id": "",
+              "class_name": "arrows isPaginated",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                268,
+                88,
+                569
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                335
+              ],
+              "name": "Go backward",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "navigation_arrow_left",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                40,
+                255,
+                90,
+                556
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                340
+              ],
+              "name": "Go forward",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "navigation_arrow_right",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                992,
+                255,
+                1042,
+                556
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                347
+              ],
+              "name": "Navigation history",
+              "role": 50026,
+              "automation_id": "",
+              "class_name": "history",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                48,
+                713,
+                148,
+                743
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                348
+              ],
+              "name": "Jump back in navigation history",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                58,
+                713,
+                88,
+                743
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                353
+              ],
+              "name": "Jump forward in navigation history",
+              "role": 50000,
+              "automation_id": "",
+              "class_name": "disabled",
+              "process_id": 3596,
+              "enabled": false,
+              "focusable": true,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                108,
+                713,
+                138,
+                743
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                1376660,
+                4,
+                5,
+                1,
+                367
+              ],
+              "name": "",
+              "role": 50026,
+              "automation_id": "app-overlay",
+              "class_name": "",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": true,
+              "bounds": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "runtime_id": [
+                42,
+                262868,
+                4,
+                0,
+                0,
+                50
+              ],
+              "name": "",
+              "role": 50033,
+              "automation_id": "",
+              "class_name": "View",
+              "process_id": 3596,
+              "enabled": true,
+              "focusable": false,
+              "focused": false,
+              "offscreen": false,
+              "bounds": [
+                38,
+                61,
+                1046,
+                750
+              ]
+            }
+          ],
+          "focus": {
+            "sequence": 56,
+            "kind": "focus",
+            "monotonic_ns": 417206496100,
+            "perf_counter_ns": 417206496600,
+            "nvda_pid": 1908,
+            "target_pid": 3596,
+            "focus": {
+              "process_id": 3596,
+              "hwnd": 1376660,
+              "name": "Closing",
+              "value": "",
+              "text_info": null,
+              "role": "PARAGRAPH",
+              "states": [
+                "FOCUSABLE",
+                "FOCUSED"
+              ]
+            }
+          },
+          "speech": {
+            "sequence": 57,
+            "kind": "speech",
+            "monotonic_ns": 417216462300,
+            "perf_counter_ns": 417216462700,
+            "nvda_pid": 1908,
+            "target_pid": 3596,
+            "focus": {
+              "process_id": 3596,
+              "hwnd": 1376660,
+              "name": "Closing",
+              "value": "",
+              "text_info": null,
+              "role": "PARAGRAPH",
+              "states": [
+                "FOCUSABLE",
+                "FOCUSED"
+              ]
+            },
+            "text": [
+              "clickable  ",
+              "main content  ",
+              "main landmark  ",
+              "frame  ",
+              "  ",
+              "separator  ",
+              "Closing  "
+            ],
+            "command_types": [
+              "LangChangeCommand",
+              "LangChangeCommand"
+            ]
+          },
+          "hwnd": 262868,
+          "navigation_key_index": 17,
+          "requested_after_ns": 416124272300,
+          "confirmed_at_ns": 417618349900,
+          "next_focus_observation_index": 10
+        },
+        "close_state": "STOPPED_BEFORE_CLOSE",
+        "additional_close_silence": null,
+        "persisted_locator_phases": [],
+        "nvda_shutdown": {
+          "status": "PASS",
+          "owned_pid": 1908,
+          "forced_termination": false,
+          "window_handle": 786910,
+          "request": "WM_QUIT to owned PID window",
+          "exit_code": 0
+        },
+        "profile_removed": true
+      }
+    ],
+    "window_comparisons": [
+      {
+        "windows": 404,
+        "exact_qpc": true,
+        "exact_tone_classification": true,
+        "max_cross_platform_float_difference": {
+          "rms": 0,
+          "band_400_480_fraction": 1.1390888232654106e-13
+        }
+      },
+      {
+        "windows": 1106,
+        "exact_qpc": true,
+        "exact_tone_classification": true,
+        "max_cross_platform_float_difference": {
+          "rms": 0,
+          "band_400_480_fraction": 1.1468603844377867e-13
+        }
+      },
+      {
+        "windows": 387,
+        "exact_qpc": true,
+        "exact_tone_classification": true,
+        "max_cross_platform_float_difference": {
+          "rms": 0,
+          "band_400_480_fraction": 4.8627768478581856e-14
+        }
+      },
+      {
+        "windows": 1109,
+        "exact_qpc": true,
+        "exact_tone_classification": true,
+        "max_cross_platform_float_difference": {
+          "rms": 0,
+          "band_400_480_fraction": 1.1524114995609125e-13
+        }
+      }
+    ],
+    "exact_source_helpers_verified": 12,
+    "exact_loaded_source_modules_verified": 11,
+    "workflow_sha256": "f838460aa52a4524075c5f35c436bacdf87db40809a6f22235dc9bd41087a848",
+    "workflow_verifier_sha256": "97268ee808ceb9621db825a4378201a9dff2295703417435d2ff1f0149f8c7fc",
+    "independent_review_method": "Portable final-verifier case/source assertions reused from exact workflow; original PCM algorithms and exact per-phase measurement dictionaries re-executed.",
+    "replay_adaptations": [
+      "Same-tree local checkout is compared to the exact remote run SHA/tree; local commit metadata differs.",
+      "Windows MapVirtualKeyW calls are not re-executed on Linux; the actual Windows final verifier passed them. All recorded native-key ordering and evidence bindings are replayed.",
+      "Windows profile absence, live process shutdown and driver cleanup remain actual primary Windows observations, not local Linux observations.",
+      "Spectral floating intermediates permit only a declared <=1e-10 cross-platform libm delta; timestamps, classifications and every final measurement dictionary must be exact.",
+      "One immutable retained WAV is extracted at a time, independently read, byte/hash verified again and removed; original ZIP is retained."
+    ],
+    "native_only_verifier_nodes_not_reexecuted": [
+      "native = ctypes.WinDLL('user32', use_last_error=True)",
+      "native.MapVirtualKeyW.argtypes = [wintypes.UINT, wintypes.UINT]",
+      "native.MapVirtualKeyW.restype = wintypes.UINT",
+      "for key in row['keyboard_events']:\n        assert key['native_scan_sequence'] == analyzer.native_key_sequence(key['vk'], key['control'], native.MapVirtualKeyW)"
+    ],
+    "temporary_wavs": [
+      {
+        "member": "native/positive-before/positive-output.wav",
+        "bytes": 994640,
+        "sha256": "7ea6ca314658d6adffceab1950357aff22f70c5261a76e50eab08a5c7d3755b8",
+        "deleted_duplicate": true
+      },
+      {
+        "member": "native/positive-after/positive-output.wav",
+        "bytes": 875600,
+        "sha256": "7ed8a967dc43c063392d0031227a9a85082bbb1fd9fc47c6a3dad61237343f3b",
+        "deleted_duplicate": true
+      },
+      {
+        "member": "native/case-1/reader-output.wav",
+        "bytes": 7772240,
+        "sha256": "335da1ccfa6527024d4edda8169859abf7bbef39cd43f8ca7beb514ce04615e5",
+        "deleted_duplicate": true
+      },
+      {
+        "member": "native/case-2/reader-output.wav",
+        "bytes": 21250640,
+        "sha256": "45c4b5f5e18ebc10c27842442675355f1f211fa54573781455227cac41584e21",
+        "deleted_duplicate": true
+      },
+      {
+        "member": "native/case-3/reader-output.wav",
+        "bytes": 7434320,
+        "sha256": "4de5384cb1f3e2205a02d46ae3086ec957a6246982589e1f7f9467a959f56634",
+        "deleted_duplicate": true
+      },
+      {
+        "member": "native/case-4/reader-output.wav",
+        "bytes": 21296720,
+        "sha256": "2e1dd98d1bfd3e71fbddb2247ea0bfd7913ee5ad0572bab2c22cbcf9cf2145f4",
+        "deleted_duplicate": true
+      }
+    ],
+    "fixture_reconstruction": [
+      {
+        "file": "control-minimal.epub",
+        "sha256": "97ad850b16788b71ea0a4d195f04f5e0d66caf7429338fa244e2ddab84e4f875",
+        "method": "EXACT_WINDOWS_ZIPINFO_OS_MARKER_RECONSTRUCTION",
+        "os_metadata_bytes_changed": 7
+      },
+      {
+        "file": "epub-narrated-from-wav.epub",
+        "sha256": "21ec1008f3c5e7647f8f1931bc39797a5e5f3235bb340ddb4461205719c2a448",
+        "method": "RETAINED_ORIGINAL_BYTES",
+        "os_metadata_bytes_changed": 0
+      },
+      {
+        "file": "control-minimal-daisy.zip",
+        "sha256": "b4546e9eb3e37197408c856ece7e3646b4a39ace462c22df442e5bb8ab6b28d2",
+        "method": "EXACT_WINDOWS_ZIPINFO_OS_MARKER_RECONSTRUCTION",
+        "os_metadata_bytes_changed": 4
+      },
+      {
+        "file": "daisy-2.02-narrated-from-wav.zip",
+        "sha256": "c30777041388a068b7b7df79a4a618ae794a11b56eb7d0748119fc1beeffc2c1",
+        "method": "RETAINED_ORIGINAL_BYTES",
+        "os_metadata_bytes_changed": 0
+      }
+    ],
+    "format_capabilities": {
+      "epub": {
+        "source_sentence_captions": "EXECUTED_LITERAL_HIGHLIGHT_WITH_ESCAPED_OUTER_CAPTIONS",
+        "native_audio_interval_chapter_and_reopen": "EXECUTED",
+        "limitations": [
+          "THORIUM_3_5_1_OVERLAY_ESCAPES_LITERAL_TEXT",
+          "THORIUM_STOP_RESETS_PAGINATED_EPUB_POSITION"
+        ]
+      },
+      "daisy-2.02": {
+        "source_sentence_captions": "UNSUPPORTED_AUDIO_PART_TEXT_BY_PINNED_READER",
+        "native_audio_interval_chapter_and_reopen": "EXECUTED",
+        "limitations": [
+          "THORIUM_3_5_1_DROPS_AUDIO_PART_TEXT",
+          "GENERATED_NAVIGATION_LABEL_RETAINS_ENCODED_ENTITY"
+        ]
+      }
+    },
+    "whole_plan_acceptance": "NOT_CLAIMED",
+    "physical_keyboard": "NOT_RUN",
+    "physical_audio_device": "NOT_RUN",
+    "human_listening": "NOT_RUN",
+    "tactile_display": "NOT_RUN",
+    "current_audio_render": "NOT_RUN_RETAINED_IMMUTABLE_PUBLICATIONS"
+  },
+  "integration": {
+    "base": "b883647a36a2ae883b78f7db215feaf652c212fa",
+    "head": "4cc23c06cf80d553068c0942d13fed8b371d3172",
+    "ancestor": "99c895e454ed81dff8cc57db4132f83822c63f68",
+    "expected_tree": "a8f0749d833a11d07d74167fcb69fc5bee635dbc",
+    "unchanged_material_paths": 21,
+    "new_paths": [
+      ".github/workflows/res13-windows-independent-reader.yml",
+      "carr-library/scripts/prepare_thorium_acceptance.py",
+      "carr-library/scripts/res13_reader_control.py",
+      "carr-library/scripts/thorium-runtime.json",
+      "carr-library/scripts/windows_thorium_reader_smoke.py",
+      "carr-library/tests/ui/test_windows_thorium_acceptance.py"
+    ],
+    "merge_sha": "920d6b9fe2ec61f1b215ebca178996b4f9fb4f4e",
+    "actual_merge_tree": "a8f0749d833a11d07d74167fcb69fc5bee635dbc",
+    "postimages": [
+      {
+        "path": ".github/workflows/res13-windows-independent-reader.yml",
+        "sha": "2b6f24b16e0768b8f44ea096378c5eb478392b11"
+      },
+      {
+        "path": "carr-library/scripts/prepare_thorium_acceptance.py",
+        "sha": "4048c5c184f976a3d0eac9c0ac8c96e7fcdf9152"
+      },
+      {
+        "path": "carr-library/scripts/res13_reader_control.py",
+        "sha": "1bf160ffa9723733bdf42ce2cbcdea09bb3e64d7"
+      },
+      {
+        "path": "carr-library/scripts/thorium-runtime.json",
+        "sha": "e335e7f8a2116835f652074b0b76d84c1625bae2"
+      },
+      {
+        "path": "carr-library/scripts/windows_thorium_reader_smoke.py",
+        "sha": "4bc8b674e9d25fd0767347c79ad4451a4181b900"
+      },
+      {
+        "path": "carr-library/tests/ui/test_windows_thorium_acceptance.py",
+        "sha": "afa4447622e75a6da7f3c4e741117584f91128f3"
+      }
+    ],
+    "result": "ALL6_EXACT_ALL21_SHARED_MATERIAL_DEPENDENCIES_UNCHANGED",
+    "receiver_delta": "95699 to b883 changes only ASR progress/CER/WER UI and source tests; no loaded reader dependency changed.",
+    "original_plan7": "95699 accepted Plan7 and BRF fee0 preserved"
+  },
+  "retained_publication_validation": {
+    "original_source_commit": "9e342dabfbe1e76f53a17866cf6eb6e5d3c16f9a",
+    "artifact_id": 16089379411,
+    "artifact_sha256": "f8559eb3d602b2bcd8d2a6c048cfebc38189c7e6996c73dd2cc1a395288fdefa",
+    "epub_sha256": "21ec1008f3c5e7647f8f1931bc39797a5e5f3235bb340ddb4461205719c2a448",
+    "epubcheck_version": "5.3.0",
+    "epubcheck_exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "invalid_epub_control_rejected": true,
+    "daisy_sha256": "c30777041388a068b7b7df79a4a618ae794a11b56eb7d0748119fc1beeffc2c1",
+    "daisy_dtd_documents_valid": [
+      "ncc.html",
+      "content.html",
+      "source.html",
+      "book.smil"
+    ],
+    "original_source_and_intervals": "EXACT",
+    "writers_current": "BYTE_IDENTICAL"
+  },
+  "braille": {
+    "pr": 3720,
+    "qualified_source": "8151cee21c89c09bfacf34845d2ee310fc1285f4",
+    "merge_sha": "fee0eb0fde16e1f22b856681c71d83d661300f19",
+    "run": 48364743350,
+    "job": 148520560423,
+    "artifact": 16314943692,
+    "artifact_sha256": "e39295e96bfaf7732d4e7cce85d1bf80da7f3173fb9745b8c1d2fc5ddba36cf4",
+    "source_passed": 336,
+    "native_cases_per_language": 15,
+    "provider_stages_per_language": 46,
+    "provider_rows_per_language": 130,
+    "separate_owned_default_no": true,
+    "keyboard_events_per_language": 236,
+    "real_translator_workers_per_language": 6,
+    "scope": "Original pinned Liblouis, all64 independently decoded BRF map entries, four tables, four exact BRF fixtures plus Unicode, strict CRLF/FF layout, real native export/refusal/defaultNo and source immutability. All7 integrated postimages exact; current receiver preserves them.",
+    "tactile_display": "NOT_RUN"
+  },
+  "limitations": {
+    "physical_keyboard": "NOT_RUN",
+    "physical_audio_device": "NOT_RUN",
+    "human_listening": "NOT_RUN",
+    "human_pronunciation_quality": "NOT_RUN",
+    "tactile_display": "NOT_RUN",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "whole_plan4": "NOT_CLAIMED",
+    "daisty_audio_part_text": "Pinned Thorium does not expose sentence captions for audioPartText; actual interval/chapter/reopen accepted with that explicit limitation.",
+    "epub_stop": "Pinned Thorium Stop resets paginated EPUB position; natural Pause-close-reopen and original locator retention accepted."
+  },
+  "primary_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3706",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48370711324/job/148541863474",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48370711324/artifacts/16318117838",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3720",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48364743350/job/148520560423"
+  ]
+}
