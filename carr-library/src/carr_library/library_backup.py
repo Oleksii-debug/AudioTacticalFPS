@@ -487,14 +487,30 @@ def _children(path, limit, *, cancelled=lambda: False):
     _plain(path, directory=True)
     _check_backup_stop(cancelled)
     children = []
-    for child in path.iterdir():
-        _check_backup_stop(cancelled)
-        if len(children) >= limit:
-            raise RestoreError('audio-project directory exceeds entry limit')
-        children.append(child)
+    with file_jobs._close_stage_resource(os.scandir(path), label='Library sidecar directory') as entries:
+        for entry in entries:
+            _check_backup_stop(cancelled)
+            if len(children) >= limit:
+                raise RestoreError('audio-project directory exceeds entry limit')
+            children.append(path / entry.name)
     children = tuple(sorted(children))
     _check_backup_stop(cancelled)
     return children
+
+
+def _require_directory_names(path, expected, message, *, cancelled=lambda: False):
+    """Compare an exact namespace without collecting untrusted directory entries."""
+    _check_backup_stop(cancelled)
+    remaining = set(expected)
+    with file_jobs._close_stage_resource(os.scandir(path), label='Library exact namespace') as entries:
+        for entry in entries:
+            _check_backup_stop(cancelled)
+            if entry.name not in remaining:
+                raise RestoreError(message)
+            remaining.remove(entry.name)
+        if remaining:
+            raise RestoreError(message)
+    _check_backup_stop(cancelled)
 
 
 def _projects(root, *, cancelled=lambda: False):
@@ -1027,6 +1043,11 @@ def _database_digest(path, cancelled):
     return sha256_file(path, cancelled=stopping)
 
 
+def _needs_final_library_digest():
+    """Native Windows timestamps can coincide for distinct payload bytes."""
+    return os.name == 'nt'
+
+
 def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *,
                                other_roots=(), output_directories=(), cancelled):
     """Re-admit the published catalog, originals and sidecars before commit.
@@ -1045,18 +1066,28 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
             raise RestoreError('published catalog or original has an external hard link')
         return info
 
+    def native_stamp(path, before):
+        # Windows stat supplies creation time rather than write freshness.
+        # Keep the native change time across hashes of later components.
+        if os.name != 'nt':
+            return None
+        from .native_file_metadata import stream_change_time
+        with _backup_read_lease(path, before) as stream:
+            return stream_change_time(stream)
+
     def verify(path, entry, inspect):
         stopping()
         before = inspect(path)
         if before.st_size != entry['size_bytes']:
             raise RestoreError('published library payload size mismatch')
         try:
+            stamp = native_stamp(path, before)
             actual = sha256_file(path, cancelled=stopping, expected_identity=file_identity(before))
         except (ValueError, RuntimeError) as exc:
             raise RestoreError('published library payload changed during verification') from exc
         if actual != entry['sha256']:
             raise RestoreError('published library payload digest mismatch')
-        checked.append((path, inspect, _identity(before)))
+        checked.append((path, inspect, _identity(before), stamp, entry['sha256']))
 
     def directory_identity(path):
         info = _plain(path, directory=True)
@@ -1068,11 +1099,11 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
     originals_identity = directory_identity(originals)
     expected_names = {entry['filename'] for entry in assets}
 
-    def original_names():
+    def original_names(check=stopping):
         seen = set()
-        with os.scandir(originals) as children:
+        with file_jobs._close_stage_resource(os.scandir(originals), label='Library original inventory') as children:
             for child in children:
-                stopping()
+                check()
                 if child.name not in expected_names:
                     raise RestoreError('published library original inventory mismatch')
                 seen.add(child.name)
@@ -1100,15 +1131,50 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
                                                         cancelled=cancelled)}
         if actual_roots != expected_roots:
             raise RestoreError('published library root inventory mismatch')
-    for path, inspect, identity in checked:
-        stopping()
-        if _identity(inspect(path)) != identity:
-            raise RestoreError('published library payload changed during final verification')
+    # Complete cancellable work first. A Stop callback may dispatch a writer;
+    # do not invoke one between the final admission of different members.
+    def settle_metadata():
+        """Re-admit the captured namespace and identities without external Stop."""
+        if (directory_identity(root) != root_identity
+                or directory_identity(originals) != originals_identity
+                or original_names(check=lambda: None) != expected_names):
+            raise RestoreError('published library original inventory changed during verification')
+        if sidecar_root == root:
+            _verify_sidecar_tree(root, sidecars, len(sidecars) + len(ignored), ignored=ignored,
+                                 output_directories=output_directories)
+        else:
+            _verify_sidecar_tree(sidecar_root, sidecars, len(sidecars),
+                                 output_directories=output_directories)
+            if {path.name for path in _children(root, len(expected_roots) + 1)} != expected_roots:
+                raise RestoreError('published library root inventory changed during verification')
+        for path, inspect, identity, stamp, expected in checked:
+            before = inspect(path)
+            if _identity(before) != identity or native_stamp(path, before) != stamp:
+                raise RestoreError('published library payload changed during final verification')
+
+    def settle():
+        settle_metadata()
+        if _needs_final_library_digest():
+            # A late write can preserve both the ordinary stat tuple and NTFS
+            # change time. Re-read one member at a time after the last external
+            # Stop callback, using the existing bounded verified reader.
+            for path, inspect, identity, stamp, expected in checked:
+                before = inspect(path)
+                if _identity(before) != identity:
+                    raise RestoreError('published library payload changed during final verification')
+                try:
+                    actual = sha256_file(path, expected_identity=file_identity(before))
+                except (ValueError, RuntimeError) as exc:
+                    raise RestoreError('published library payload changed during final verification') from exc
+                if actual != expected:
+                    raise RestoreError('published library payload changed during final verification')
+            settle_metadata()
+
     stopping()
-    if (directory_identity(root) != root_identity
-            or directory_identity(originals) != originals_identity
-            or original_names() != expected_names):
-        raise RestoreError('published library original inventory changed during verification')
+    # Do not duplicate the final content pass here: callers still need to
+    # settle the pending import component and dispatch their last Stop.
+    settle_metadata()
+    return settle
 
 
 def _preserved_source_schema(app, version, expected=None):
@@ -1255,9 +1321,9 @@ def _preserved_source_graph(app, source, expected_manifest_sha256, *,
             hashed(source / MANIFEST, dict(size_bytes=regular(source / MANIFEST).st_size,
                                           sha256=expected_manifest_sha256))
             hashed(source / DATABASE, manifest['database'])
-            if {path.name for path in (source / ORIGINALS).iterdir()} != {
-                    entry['filename'] for entry in manifest['assets']}:
-                raise RestoreError('The preserved backup original inventory changed.')
+            _require_directory_names(source / ORIGINALS,
+                {entry['filename'] for entry in manifest['assets']},
+                'The preserved backup original inventory changed.')
             for entry in manifest['assets']:
                 hashed(source / ORIGINALS / entry['filename'], entry)
             for entry in expected_sidecars.values():
@@ -1397,9 +1463,9 @@ def _preserved_source_graph(app, source, expected_manifest_sha256, *,
             if (archived_pending is not None and
                     pending._component_inventory(source / PENDING) != archived_pending):
                 raise RestoreError('The preserved backup pending files changed during comparison.')
-            if {path.name for path in (source / ORIGINALS).iterdir()} != {
-                    entry['filename'] for entry in manifest['assets']}:
-                raise RestoreError('The preserved backup originals changed during comparison.')
+            _require_directory_names(source / ORIGINALS,
+                {entry['filename'] for entry in manifest['assets']},
+                'The preserved backup originals changed during comparison.')
             for path, (stamp, _, sidecar) in tracked.items():
                 info = (_sidecar_info(root, sidecar) if sidecar is not None
                         else regular(local_path(path, exists=True)))
@@ -1592,19 +1658,31 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 verify_published_pending(destination / PENDING, pending['files'], cancelled=cancelled)
             if cancelled():
                 raise InterruptedError('Library backup cancelled before manifest publication.')
-            _verify_published_payloads(destination, manifest['database'], manifest['assets'],
+            settle_payloads = _verify_published_payloads(destination, manifest['database'], manifest['assets'],
                 sidecars, destination / SIDECARS if managed else destination,
                 other_roots=(PENDING,) if pending is not None else (), cancelled=cancelled)
-            # Pending is deliberately excluded from the enclosing payload walk.
-            # Re-admit it after that walk and before publishing the completion marker.
+            # Keep the pending journal lease through the enclosing commit.
             if pending is not None:
-                verify_published_pending(destination / PENDING, pending['files'], cancelled=cancelled)
-            if source_identity is not None:
-                _preserved_source_schema(app, selected_schema, source_identity)
-            _publish_verified_payload(stage / MANIFEST, destination / MANIFEST,
-                dict(size_bytes=len(raw), sha256=sha256(raw).hexdigest()), cancelled)
-            _sync_directory(destination)
-            _sync_directory(destination.parent)
+                from .pending_backup import _admitted_published_pending
+                admission = _admitted_published_pending(destination / PENDING, pending['files'],
+                                                        cancelled=cancelled)
+            else:
+                admission = nullcontext(lambda: None)
+            with admission as settle_pending:
+                if source_identity is not None:
+                    _preserved_source_schema(app, selected_schema, source_identity)
+                if cancelled():
+                    raise InterruptedError('Library backup cancelled before manifest publication.')
+                # The last external callback may dispatch a writer to either
+                # component. Settle both captured inventories before commit,
+                # without dispatching another callback. Windows performs one
+                # final streaming digest pass to detect timestamp collisions.
+                settle_payloads()
+                settle_pending()
+                _publish_verified_payload(stage / MANIFEST, destination / MANIFEST,
+                    dict(size_bytes=len(raw), sha256=sha256(raw).hexdigest()), lambda: False)
+                _sync_directory(destination)
+                _sync_directory(destination.parent)
     return sha256(raw).hexdigest()
 
 
@@ -1788,7 +1866,8 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
         expected_names.update(item['filename'].split('/')[0] for item in _historical_entries(manifest))
         if manifest.get('pending') is not None:
             expected_names.add(PENDING)
-        if {p.name for p in _children(directory, max_sidecar_files + 4)} != expected_names:
+        if {p.name for p in _children(directory, max_sidecar_files + 4,
+                                      cancelled=cancelled)} != expected_names:
             raise RestoreError('incomplete legacy application state backup')
         if 'state' in expected_names:
             _plain(directory / 'state', directory=True)
@@ -1913,8 +1992,8 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
     if manifest.get('pending') is not None:
         expected_names.add(PENDING)
     expected_names.update({SIDECARS} if subdirectory else {entry['path'].split('/')[0] for entry in normalized})
-    if set(p.name for p in directory.iterdir()) != expected_names:
-        raise RestoreError('incomplete backup or unexpected reading-state/sidecar files')
+    _require_directory_names(directory, expected_names,
+        'incomplete backup or unexpected reading-state/sidecar files', cancelled=cancelled)
     _verify_sidecar_tree(directory / subdirectory, normalized, max_sidecar_files,
                          ignored=() if subdirectory else {DATABASE, ORIGINALS, MANIFEST}, cancelled=cancelled)
     return manifest
@@ -2133,20 +2212,24 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
     # A stop after commit (marker removal) cannot undo the published root.
     if cancelled():
         raise InterruptedError('Library restore cancelled before completion.')
-    _verify_published_payloads(destination, manifest['database'], _asset_manifest(entries) + pending['assets'],
-        sidecars, destination, other_roots=(INCOMPLETE, *pending['paths']),
-        output_directories=output_directories, cancelled=cancelled)
-    # Re-admit pending records after the potentially lengthy final payload
-    # readback, which intentionally excludes their reserved root paths.
+    settle_payloads = _verify_published_payloads(destination, manifest['database'],
+        _asset_manifest(entries) + pending['assets'], sidecars, destination,
+        other_roots=(INCOMPLETE, *pending['paths']), output_directories=output_directories,
+        cancelled=cancelled)
     if manifest.get('pending') is not None:
-        verify_published_pending(destination, pending['publication_files'],
-                                 restored_paths=pending['paths'], cancelled=cancelled)
-    # Final payload re-admission can be lengthy; Stop may arrive after its
-    # last internal check. Do not remove the durable incomplete marker then.
-    if cancelled():
-        raise InterruptedError('Library restore cancelled before completion.')
-    # Every published file now belongs to the restored namespace.
-    (destination / INCOMPLETE).unlink()
-    _sync_directory(destination)
-    _sync_directory(destination.parent)
+        from .pending_backup import _admitted_published_pending
+        admission = _admitted_published_pending(destination, pending['publication_files'],
+                    restored_paths=pending['paths'], cancelled=cancelled)
+    else:
+        admission = nullcontext(lambda: None)
+    with admission as settle_pending:
+        # Stop remains observable after the expensive verification. No external
+        # callback runs between the combined settlement and marker removal.
+        if cancelled():
+            raise InterruptedError('Library restore cancelled before completion.')
+        settle_payloads()
+        settle_pending()
+        (destination / INCOMPLETE).unlink()
+        _sync_directory(destination)
+        _sync_directory(destination.parent)
     return destination
