@@ -41,7 +41,10 @@ describe('Resonance actual Zotero interoperability', function () {
     }
 
     async function fields(item) {
-        for (const kind of ['itemData', 'creators', 'childItems']) {
+        // Citation/export serialization reads tags, collections and relations
+        // as well as bibliographic fields. Reload those persisted data types
+        // after unload(), just as Zotero's own item consumers do.
+        for (const kind of ['creators', 'tags', 'itemData', 'childItems', 'collections', 'relations']) {
             await item.loadDataType(kind);
         }
         assert.lengthOf(item.getNotes(), 0, 'No private Resonance note may enter Zotero');
@@ -95,8 +98,8 @@ describe('Resonance actual Zotero interoperability', function () {
         const name = inputFormat + '-returned-' + (afterEdit ? 'edited-' : '')
             + format + (format === 'ris' ? '.ris' : '.json');
         const translation = new Zotero.Translate.Export();
-        // The native ItemGetter owns and drains the array passed to setItems.
-        // Each format must export both editions without consuming our live inventory.
+        // Zotero's ItemGetter consumes the supplied queue with shift(). Each
+        // independent export needs its own array of the same persisted items.
         translation.setItems(items.slice());
         translation.setLocation(Zotero.File.pathToFile(OS.Path.join(directory, name)));
         translation.setTranslator(translators[format]);
