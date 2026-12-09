@@ -87,6 +87,44 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res12-source-results/dependencies.json
+      - name: Verify the separate pinned audio runtime without installing the application
+        id: runtime
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res04-studio-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res12-source-results/ffmpeg-runtime.json
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version | Set-Content res12-source-results/ffmpeg-version.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import json,platform,sys,wx; print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version())))" | Set-Content res12-source-results/native-environment.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare local Linux encoder
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          binary="$(readlink -f "$(command -v ffmpeg)")"
+          test -f "$binary"
+          printf 'CARR_FFMPEG=%s\n' "$binary" >> "$GITHUB_ENV"
+          sha256sum "$binary" > res12-source-results/ffmpeg-sha256.txt
       - name: Require immutable donor blobs and complete backup settlement regressions
         run: |
           set -euo pipefail
@@ -101,7 +139,16 @@ jobs:
           test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_restore_tree_integrity.py)" = "0fcbb6dc8dd750283c2c30623158c0e0704b9918"
           python -m pip install --only-binary=:all: zstandard==0.25.0
           python -m pip check
-          python -B scripts/ci_check.py --jobs 2 tests/storage/test_res12_combined_final_settlement.py tests/storage/test_res12_pending_digest_settlement.py tests/storage/test_res12_library_digest_settlement.py tests/storage/test_res12_pending_final_native_stamps.py tests/storage/test_res12_library_final_native_stamps.py tests/audio/test_res12_restore_tree_integrity.py tests/storage/test_pending_backup.py tests/storage/test_library_backup.py tests/storage/test_res12_final_payload_admission.py tests/audio/test_audio_backup.py tests/audio/test_res12_snapshot_native_stamp.py 2>&1 | tee res12-source-results/backup-settlement.txt
+          # The three FILE_BASIC_INFO cases are genuinely Windows-only; keep
+          # all 24 cases required on Windows and all 21 portable cases on Linux.
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            native_snapshot=( "tests/audio/test_res12_snapshot_native_stamp.py" )
+          else
+            native_snapshot=( "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_stamp_after_copy" "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_native_recheck_does_not_read_audio_twice" "tests/audio/test_res12_snapshot_native_stamp.py::test_snapshot_stop_at_native_recheck_preserves_source" )
+            printf '%s\n' 'Windows FILE_BASIC_INFO: NOT_APPLICABLE on Linux; required on Windows' > res12-source-results/platform-scope.txt
+          fi
+          python -c "from carr_library.audio.runtime import resolve_ffmpeg; import hashlib; p=resolve_ffmpeg(); assert p and p.is_file(); print(p,hashlib.file_digest(p.open('rb'),'sha256').hexdigest())"
+          python -B scripts/ci_check.py --jobs 2 tests/storage/test_res12_combined_final_settlement.py tests/storage/test_res12_pending_digest_settlement.py tests/storage/test_res12_library_digest_settlement.py tests/storage/test_res12_pending_final_native_stamps.py tests/storage/test_res12_library_final_native_stamps.py tests/audio/test_res12_restore_tree_integrity.py tests/storage/test_pending_backup.py tests/storage/test_library_backup.py tests/storage/test_res12_final_payload_admission.py tests/audio/test_audio_backup.py "${native_snapshot[@]}" 2>&1 | tee res12-source-results/backup-settlement.txt
           test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
           git diff --exit-code -- src tests scripts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
