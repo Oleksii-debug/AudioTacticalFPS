@@ -112,9 +112,9 @@ jobs:
           import json, pathlib, re
           log = pathlib.Path('thorium-results/source.txt').read_text(encoding='utf-8-sig')
           rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
-          assert rows == [('tests/ui/test_windows_thorium_acceptance.py', '55')], rows
+          assert rows == [('tests/ui/test_windows_thorium_acceptance.py', '60')], rows
           pathlib.Path('thorium-results/source-tests.json').write_text(
-              json.dumps(dict(status='PASS', suites={rows[0][0]: 55}, passed=55, failed=0, skipped=0)), encoding='utf-8')
+              json.dumps(dict(status='PASS', suites={rows[0][0]: 60}, passed=60, failed=0, skipped=0)), encoding='utf-8')
           '@ | & $env:THORIUM_SOURCE_PYTHON -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Admit the unchanged FFmpeg runtime for the separate audio positive control
@@ -248,7 +248,7 @@ jobs:
           results = root / 'thorium-results'
           read = lambda path: json.loads(path.read_text(encoding='utf-8-sig'))
           source = read(results / 'source-tests.json')
-          assert source == dict(status='PASS', suites={'tests/ui/test_windows_thorium_acceptance.py': 55}, passed=55, failed=0, skipped=0)
+          assert source == dict(status='PASS', suites={'tests/ui/test_windows_thorium_acceptance.py': 60}, passed=60, failed=0, skipped=0)
           data = read(results / 'native/report.json')
           runtime = read(results / 'reader-runtime.json')
           pin = read(root / 'scripts/thorium-runtime.json')
@@ -293,7 +293,8 @@ jobs:
           expected_capabilities = {
               'epub': dict(source_sentence_captions='EXECUTED_LITERAL_HIGHLIGHT_WITH_ESCAPED_OUTER_CAPTIONS',
                            native_audio_interval_chapter_and_reopen='EXECUTED',
-                           limitations=['THORIUM_3_5_1_OVERLAY_ESCAPES_LITERAL_TEXT']),
+                           limitations=['THORIUM_3_5_1_OVERLAY_ESCAPES_LITERAL_TEXT',
+                                        'THORIUM_STOP_RESETS_PAGINATED_EPUB_POSITION']),
               'daisy-2.02': dict(source_sentence_captions='UNSUPPORTED_AUDIO_PART_TEXT_BY_PINNED_READER',
                   native_audio_interval_chapter_and_reopen='EXECUTED',
                   limitations=['THORIUM_3_5_1_DROPS_AUDIO_PART_TEXT',
@@ -315,13 +316,19 @@ jobs:
               assert row['original_daisy_multimedia_type'] == multimedia_type
               contract = analyzer.caption_contract(row['format'], row['role'], multimedia_type)
               assert row['caption_contract'] == contract and row['text_audio_scope'] == contract['text_audio_scope']
-              assert [r['phase'] for r in row['provider_snapshots']] == expected_snapshots
+              paused_close = (row['format'],row['role']) == ('epub','product')
+              snapshots = list(expected_snapshots)
+              if paused_close:
+                  snapshots[3] = 'paused_before_close'
+              assert [r['phase'] for r in row['provider_snapshots']] == snapshots
+              assert row['close_state'] == ('PAUSED_AT_CURRENT_SOURCE' if paused_close else 'STOPPED_BEFORE_CLOSE')
               assert all(r['rows'] and r['hwnd'] for r in row['provider_snapshots'])
               assert row['keyboard_events'] and all(r['hwnd'] for r in row['keyboard_events'])
               expected_buttons = ['TTS options', 'Activate Readaloud', 'Pause Readaloud', 'Play Readaloud']
               if row['role'] == 'product':
                   expected_buttons += ['Next Readaloud', 'Previous Readaloud', 'Stop Readaloud', 'Navigation', 'Activate Readaloud']
-              expected_buttons += ['Stop Readaloud', 'Close this reading window (back to bookshelf)', 'Activate Readaloud', 'Stop Readaloud']
+              expected_buttons += ['Pause Readaloud' if paused_close else 'Stop Readaloud',
+                  'Close this reading window (back to bookshelf)', 'Activate Readaloud', 'Stop Readaloud']
               activations = row['native_activations']
               assert [r['name'] for r in activations] == expected_buttons
               for item in activations:
@@ -399,6 +406,37 @@ jobs:
               case_dir = results / 'native' / ('case-' + str(i))
               windows = analyzer.pcm_windows(case_dir / 'reader-output.wav', row['capture'])
               assert windows == read(case_dir / 'spectral-windows.json')
+              if paused_close:
+                  pause = row['close_boundary_pause']
+                  assert pause['scope'] == 'ADDITIONAL_CLOSE_BOUNDARY_SILENCE_NOT_A_REPLACEMENT_FOR_24_PHASES'
+                  assert pause['nvda_speech_control'] == 'OWNED_NATIVE_CONTROL_KEY'
+                  provider = pause['provider']
+                  assert provider['name'] == 'Play Readaloud' and provider['role'] == 50000
+                  assert provider['focused'] and provider['enabled'] and not provider['offscreen']
+                  key = row['keyboard_events'][pause['speech_key_index']]
+                  assert key['vk'] == 17 and key['control'] is False
+                  assert key['perf_counter_ns'] + 350000000 <= pause['start_ns']
+                  assert not any(key['perf_counter_ns'] < r['perf_counter_ns'] < pause['end_ns']
+                                 for r in row['keyboard_events'])
+                  assert analyzer.evaluate_phase(windows,pause['start_ns'],pause['end_ns'],tone=False) == pause['measurement']
+                  assert row['audio_phases'][-2]['name'] == 'chapter_navigation'
+                  assert row['audio_phases'][-2]['end_ns'] < pause['start_ns'] < pause['end_ns'] < row['audio_phases'][-1]['start_ns']
+                  locators = row['persisted_locators']
+                  assert [r['phase'] for r in locators] == ['before_close','after_close','after_reopen']
+                  assert pause['end_ns'] < locators[0]['observed_ns'] < locators[1]['observed_ns'] < locators[2]['observed_ns'] < row['audio_phases'][-1]['start_ns']
+                  assert len({r['source_path'] for r in locators}) == 1
+                  for locator in locators:
+                      assert locator['observation'] == 'READ_ONLY_ORIGINAL_OWNED_READER_PROFILE'
+                      assert locator['artifact'] == 'reader-locator-' + locator['phase'] + '.json'
+                      path = pathlib.PurePosixPath(locator['source_path'])
+                      assert len(path.parts) == 4 and path.parts[:2] == ('config-data-json','publication')
+                      assert path.parts[-1] == 'locator.json' and '..' not in path.parts
+                      raw = (case_dir / locator['artifact']).read_bytes()
+                      assert 0 < len(raw) == locator['bytes'] <= 131072 and hashlib.sha256(raw).hexdigest() == locator['sha256']
+                      assert json.loads(raw) == locator['original']
+                      assert locator['original']['locator']['locations']['cssSelector'] == '#interval-4'
+              else:
+                  assert 'close_boundary_pause' not in row and 'persisted_locators' not in row
               assert len({p['speech_key_index'] for p in row['audio_phases']}) == len(row['audio_phases'])
               for phase in row['audio_phases']:
                   assert phase['nvda_speech_control'] == 'OWNED_NATIVE_CONTROL_KEY'
@@ -480,7 +518,8 @@ jobs:
                   assert record['git_blob'] == git('rev-parse', 'HEAD:carr-library/' + record['path'])
           assert not git('status','--porcelain','--untracked-files=no','--','src','scripts','tests','packaging','../.github/workflows/res13-windows-independent-reader.yml')
           (results / 'qualified.json').write_text(json.dumps(dict(status='PASS', source_commit=data['source_commit'],
-              source_passed=55, independent_reader_cases=4, recorded_audio_phases=24,
+              source_passed=60, independent_reader_cases=4, recorded_audio_phases=24,
+              additional_paused_close_boundary_checks=1,
               format_capabilities=expected_capabilities,
               physical_keyboard='NOT_RUN', physical_audio_device='NOT_RUN', human_listening='NOT_RUN',
               tactile_display='NOT_RUN', current_audio_render='NOT_RUN_RETAINED_IMMUTABLE_PUBLICATIONS',

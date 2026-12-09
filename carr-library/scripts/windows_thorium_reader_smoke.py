@@ -120,7 +120,8 @@ def caption_contract(format_name, role, multimedia_type=None):
         return dict(kind='SOURCE_SENTENCE_CAPTION',
                     expected=['Exact &lt;source&gt; &amp; preserved words.', SECOND, THIRD],
                     source_sentence_captions='LITERAL_HIGHLIGHT_WITH_ESCAPED_OUTER_CAPTION',
-                    limitations=['THORIUM_3_5_1_OVERLAY_ESCAPES_LITERAL_TEXT'],
+                    limitations=['THORIUM_3_5_1_OVERLAY_ESCAPES_LITERAL_TEXT',
+                                 'THORIUM_STOP_RESETS_PAGINATED_EPUB_POSITION'],
                     source_sentences=[FIRST, SECOND, THIRD], source_ids=['interval-1', 'interval-3', 'interval-4'],
                     text_audio_scope='MEASURED_SOURCE_SENTENCE_SMIL_AND_SYNTHETIC_TONE')
     return dict(kind='NATIVE_NAVIGATION_INTERVAL', expected=['Архів &amp; letters', '... [2]', 'Closing'],
@@ -590,6 +591,63 @@ def audio_phase(desktop, record, name, *, tone, seconds=1.6):
         nvda_speech_control='OWNED_NATIVE_CONTROL_KEY', speech_key_index=speech_key))
 
 
+def retained_reader_locator(profile, output, phase):
+    """Copy the reader's original bounded locator, without writing its profile."""
+    profile = Path(profile).resolve(strict=True)
+    output = Path(output).resolve(strict=True)
+    require(not output.is_relative_to(profile) and phase in ('before_close', 'after_close', 'after_reopen'),
+            'Locator evidence must stay outside the owned reader profile with a fixed stage name.')
+    paths = list(profile.glob('config-data-json/publication/*/locator.json'))
+    require(len(paths) == 1, 'The isolated reader has no unique persisted publication locator.')
+    path = paths[0]
+    require(path.resolve(strict=True).is_relative_to(profile) and not path.is_symlink(),
+            'The original reader locator escaped its isolated profile.')
+    require(0 < path.stat().st_size <= 131072, 'The original reader locator exceeds its read-only bound.')
+    raw = path.read_bytes()
+    require(len(raw) <= 131072, 'The original reader locator changed size while being read.')
+    artifact = 'reader-locator-' + phase + '.json'
+    (output / artifact).write_bytes(raw)
+    value = json.loads(raw)
+    locator = value.get('locator') if isinstance(value, dict) else None
+    require(isinstance(locator, dict) and isinstance(locator.get('locations'), dict),
+            'The original reader locator has no native publication position.')
+    require(locator['locations'].get('cssSelector') == '#interval-4',
+            'The reader did not persist the last literal EPUB source interval before/after close.')
+    return dict(phase=phase, source_path=path.relative_to(profile).as_posix(), artifact=artifact,
+                bytes=len(raw), sha256=sha256(raw).hexdigest(), original=value,
+                observed_ns=perf_counter_ns(),
+                observation='READ_ONLY_ORIGINAL_OWNED_READER_PROFILE')
+
+
+def prepare_native_close(desktop, record):
+    if (record['format'], record['role']) != ('epub', 'product'):
+        desktop.activate('Stop Readaloud')
+        desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'Stop did not complete before close.')
+        record['close_state'] = 'STOPPED_BEFORE_CLOSE'
+        desktop.snapshot('stopped_before_close')
+        return
+    # Actual run48356882149 observed Thorium Stop reset the paginated EPUB to
+    # its first page before close. Keep that external limitation explicit and
+    # exercise continuity via Pause; Stop is still executed before chapter
+    # navigation and after the same retained final sentence is reopened.
+    desktop.activate('Pause Readaloud')
+    _, button = pause_state(desktop, True)
+    require(button['name'] == 'Play Readaloud' and button['focused'] and button['enabled']
+            and not button['offscreen'], 'The native close boundary did not retain its paused button.')
+    desktop.key(17)
+    key_index = len(record['keyboard_events']) - 1
+    sleep(.35)
+    pause_state(desktop, True)
+    started = perf_counter_ns()
+    sleep(1.6)
+    ended = perf_counter_ns()
+    record['close_state'] = 'PAUSED_AT_CURRENT_SOURCE'
+    record['close_boundary_pause'] = dict(provider=button, start_ns=started, end_ns=ended,
+        nvda_speech_control='OWNED_NATIVE_CONTROL_KEY', speech_key_index=key_index,
+        scope='ADDITIONAL_CLOSE_BOUNDARY_SILENCE_NOT_A_REPLACEMENT_FOR_24_PHASES')
+    desktop.snapshot('paused_before_close')
+
+
 def configure_captions(desktop):
     desktop.activate('TTS options')
     element, _ = desktop.target(CAPTION, CHECKBOX)
@@ -818,13 +876,15 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
                         observe_caption(2, baseline)
                         audio_phase(desktop, report, 'chapter_navigation', tone=True)
                         last_index = 2
-                    desktop.activate('Stop Readaloud')
-                    desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'Stop did not complete before close.')
-                    desktop.snapshot('stopped_before_close')
+                    prepare_native_close(desktop, report)
+                    if report['close_state'] == 'PAUSED_AT_CURRENT_SOURCE':
+                        report['persisted_locators'] = [retained_reader_locator(profile, output, 'before_close')]
                     old_hwnd = desktop.hwnd
                     desktop.activate('Close this reading window (back to bookshelf)')
                     desktop.wait(lambda: not any(item['hwnd'] == old_hwnd for item in desktop.windows()),
                                  'The reading window did not close.')
+                    if report['close_state'] == 'PAUSED_AT_CURRENT_SOURCE':
+                        report['persisted_locators'].append(retained_reader_locator(profile, output, 'after_close'))
                     command = start_owned_process(reader_arguments(executable, profile, title=title),
                                                   env=environment, stdout=log, stderr=log)
                     try:
@@ -839,6 +899,8 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
                                 'The reopened source and outer reader have the same native identity.')
                     desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'The saved publication did not reopen.')
                     desktop.snapshot('reopened_saved_publication')
+                    if report['close_state'] == 'PAUSED_AT_CURRENT_SOURCE':
+                        report['persisted_locators'].append(retained_reader_locator(profile, output, 'after_reopen'))
                     baseline_reopen = {tuple(item['runtime_id']) for _, item in desktop.elements()}
                     desktop.activate('Activate Readaloud')
                     pause_state(desktop, False)
@@ -853,6 +915,9 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
             (output / 'spectral-windows.json').write_text(json.dumps(windows), encoding='utf-8')
             for phase in report['audio_phases']:
                 phase['measurement'] = evaluate_phase(windows, phase['start_ns'], phase['end_ns'], tone=phase['tone'])
+            if 'close_boundary_pause' in report:
+                phase = report['close_boundary_pause']
+                phase['measurement'] = evaluate_phase(windows, phase['start_ns'], phase['end_ns'], tone=False)
             report['default_after'] = same_default_endpoint(receipt, nvda.pid)
             report['audio_sessions'] = support.audio_state_support().observe_audio_state(
                 receipt['render_capture']['endpoint']['endpoint_id'], reader.pid)

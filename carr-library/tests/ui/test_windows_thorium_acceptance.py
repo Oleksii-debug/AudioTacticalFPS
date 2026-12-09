@@ -186,7 +186,8 @@ class NativeReceiptContracts(unittest.TestCase):
         self.assertEqual(epub['source_sentences'], [probe.FIRST, probe.SECOND, probe.THIRD])
         self.assertEqual(epub['source_ids'], ['interval-1', 'interval-3', 'interval-4'])
         self.assertEqual(epub['source_sentence_captions'], 'LITERAL_HIGHLIGHT_WITH_ESCAPED_OUTER_CAPTION')
-        self.assertEqual(epub['limitations'], ['THORIUM_3_5_1_OVERLAY_ESCAPES_LITERAL_TEXT'])
+        self.assertEqual(epub['limitations'], ['THORIUM_3_5_1_OVERLAY_ESCAPES_LITERAL_TEXT',
+                                              'THORIUM_STOP_RESETS_PAGINATED_EPUB_POSITION'])
         control = probe.caption_contract('daisy-2.02', 'experimental-control', 'audioFullText')
         self.assertEqual(control['expected'], [probe.CONTROL])
         self.assertEqual(control['kind'], 'CONTROL_TEXT')
@@ -283,6 +284,88 @@ class NativeReceiptContracts(unittest.TestCase):
         self.assertEqual(actions, [('key', 17), ('wait', .35), ('paused', False), ('wait', 1.6)])
         self.assertEqual(record['audio_phases'], [dict(name='unchanged-tone-window', start_ns=1000,
             end_ns=2000, tone=True, nvda_speech_control='OWNED_NATIVE_CONTROL_KEY', speech_key_index=0)])
+
+    def test_original_owned_locator_is_copied_without_rewriting_utf8_or_state(self):
+        profile, output = self.root/'profile', self.root/'evidence'
+        output.mkdir()
+        path = profile/'config-data-json/publication/owned/locator.json'
+        path.parent.mkdir(parents=True)
+        raw = json.dumps(dict(locator=dict(href='content.xhtml', locations=dict(cssSelector='#interval-4')),
+                              title='Original Україна & <source>'), ensure_ascii=False).encode('utf-8')
+        path.write_bytes(raw)
+        result = probe.retained_reader_locator(profile,output,'before_close')
+        self.assertEqual(path.read_bytes(),raw)
+        self.assertEqual((output/result['artifact']).read_bytes(),raw)
+        self.assertEqual(result['sha256'],sha256(raw).hexdigest())
+        self.assertEqual(result['original'],json.loads(raw))
+        self.assertEqual(result['source_path'],'config-data-json/publication/owned/locator.json')
+
+    def test_missing_ambiguous_profile_output_or_oversized_locator_is_not_admitted(self):
+        for kind in ('missing','ambiguous','profile-output','oversized'):
+            with self.subTest(kind=kind):
+                profile, output = self.root/kind, self.root/(kind+'-evidence')
+                profile.mkdir()
+                if kind == 'profile-output':
+                    output = profile/'evidence'
+                output.mkdir()
+                path = profile/'config-data-json/publication/owned/locator.json'
+                path.parent.mkdir(parents=True)
+                if kind == 'ambiguous':
+                    path.write_text('{}')
+                    other = path.parent.parent/'second/locator.json';other.parent.mkdir();other.write_text('{}')
+                elif kind == 'oversized':
+                    path.write_bytes(b' ' * 131073)
+                with self.assertRaises(AssertionError):
+                    probe.retained_reader_locator(profile,output,'before_close')
+                self.assertEqual(list(output.iterdir()),[])
+
+    def test_first_source_locator_stays_failure_and_its_original_bytes_are_retained(self):
+        profile, output = self.root/'profile', self.root/'evidence';output.mkdir()
+        path = profile/'config-data-json/publication/owned/locator.json';path.parent.mkdir(parents=True)
+        raw = b'{"locator":{"locations":{"cssSelector":"#interval-1"}}}'
+        path.write_bytes(raw)
+        with self.assertRaisesRegex(AssertionError,'last literal EPUB'):
+            probe.retained_reader_locator(profile,output,'before_close')
+        self.assertEqual(path.read_bytes(),raw)
+        self.assertEqual((output/'reader-locator-before_close.json').read_bytes(),raw)
+
+    def close_boundary_fixture(self, format_name, role, *, focused=True):
+        record = dict(format=format_name,role=role,keyboard_events=[],audio_phases=[dict(name='existing')])
+        actions = []
+        button = dict(name='Play Readaloud',focused=focused,enabled=True,offscreen=False)
+        def key(code):
+            actions.append(('key',code));record['keyboard_events'].append(dict(vk=code))
+        desktop = SimpleNamespace(activate=lambda name:actions.append(('activate',name)),
+            find=lambda name,role:True,wait=lambda action,message:action(),key=key,
+            snapshot=lambda phase:actions.append(('snapshot',phase)))
+        return desktop,record,actions,button
+
+    def test_only_product_epub_uses_paused_close_and_all_regular_phases_remain(self):
+        for format_name,role in (('epub','product'),('epub','experimental-control'),
+                                 ('daisy-2.02','product'),('daisy-2.02','experimental-control')):
+            with self.subTest(format_name=format_name,role=role):
+                desktop,record,actions,button = self.close_boundary_fixture(format_name,role)
+                with patch.object(probe,'pause_state',return_value=(None,button)), \
+                     patch.object(probe,'sleep'),patch.object(probe,'perf_counter_ns',side_effect=[1000,2000]):
+                    probe.prepare_native_close(desktop,record)
+                self.assertEqual(record['audio_phases'],[dict(name='existing')])
+                if (format_name,role)==('epub','product'):
+                    self.assertEqual(actions,[('activate','Pause Readaloud'),('key',17),('snapshot','paused_before_close')])
+                    self.assertEqual(record['close_state'],'PAUSED_AT_CURRENT_SOURCE')
+                    self.assertEqual(record['close_boundary_pause']['start_ns'],1000)
+                    self.assertEqual(record['close_boundary_pause']['end_ns'],2000)
+                else:
+                    self.assertEqual(actions,[('activate','Stop Readaloud'),('snapshot','stopped_before_close')])
+                    self.assertEqual(record['close_state'],'STOPPED_BEFORE_CLOSE')
+                    self.assertNotIn('close_boundary_pause',record)
+
+    def test_close_pause_without_actual_native_focused_button_cannot_qualify(self):
+        desktop,record,actions,button = self.close_boundary_fixture('epub','product',focused=False)
+        with patch.object(probe,'pause_state',return_value=(None,button)), \
+             self.assertRaisesRegex(AssertionError,'paused button'):
+            probe.prepare_native_close(desktop,record)
+        self.assertNotIn('close_boundary_pause',record)
+        self.assertEqual(record['keyboard_events'],[])
 
     def wave(self, frequency=440, *, amplitude=.1, seconds=2, floating=False, channels=1):
         rate = 8000
