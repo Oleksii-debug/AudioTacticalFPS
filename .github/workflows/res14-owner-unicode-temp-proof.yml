@@ -1,0 +1,113 @@
+name: RES-14 native Unicode TEMP archive proof
+
+on:
+  push:
+    branches: ['resonance/bootstrap-unicode-temp-ceedbf66f921']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res14-owner-unicode-temp-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  native-archive:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows
+            carr-library/packaging
+            carr-library/tests/packaging
+            carr-library/src
+            carr-library/bootstrap
+            carr-library/scripts
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind the current owner template and exact test source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $code = @'
+          import hashlib, json, os, pathlib, subprocess, sys
+          root = pathlib.Path.cwd()
+          assert os.name == 'nt'
+          head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert head == os.environ['GITHUB_SHA']
+          selected = ['packaging/SetupResonance.cmd.in', 'packaging/setup_owner.py',
+                      'tests/packaging/test_owner_bootstrap.py', 'scripts/ci_check.py',
+                      'src/carr_library/audio/windows_job.py']
+          selected += sorted(path.relative_to(root).as_posix()
+                             for path in (root/'src/carr_library/audio').glob('capture*.py'))
+          files = {}
+          for name in selected:
+              raw = (root/name).read_bytes()
+              blob = hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+              expected = subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/'+name], text=True).strip()
+              assert blob == expected, name
+              files[name] = dict(git_blob=blob, sha256=hashlib.sha256(raw).hexdigest())
+          assert files['packaging/SetupResonance.cmd.in']['git_blob'] == '03a3c9132837d5bc64355b9edff3a78b18048a93'
+          record = dict(status='SOURCE_BOUND', test_source_commit=head, python=sys.version,
+                        template_upstream_commit='a260defc60c0aaeabf32822e9c861a264e31c29e',
+                        files=files, owner_installation='NOT_RUN', application_build='NOT_RUN',
+                        inference='NOT_RUN', nvda='NOT_RUN')
+          evidence = root/'native-archive-proof'
+          evidence.mkdir()
+          (evidence/'source.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
+          '@
+          python -B -c $code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Execute only the five owned native archive cases
+        timeout-minutes: 5
+        run: |
+          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py::test_native_launcher_archive_stage_preserves_unicode_temp_and_restores_location 2>&1 | Tee-Object native-archive-proof/strict-native-archive.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require all five native outcomes from the strict controller
+        run: |
+          $code = @'
+          import json, pathlib, re
+          evidence = pathlib.Path('native-archive-proof')
+          raw = (evidence/'strict-native-archive.txt').read_text(encoding='utf-8-sig')
+          text = re.sub(r'\x1b\[[0-9;]*m', '', raw)
+          function = 'test_native_launcher_archive_stage_preserves_unicode_temp_and_restores_location'
+          selected = 'tests/packaging/test_owner_bootstrap.py::'+function
+          assert re.search(r'^PASS: '+re.escape(selected)+r': junit_passed=5, failed=0, skipped=0, pytest_exit=0,',text,re.M)
+          outcomes = re.findall(r'::'+function+r'\[(complete|download|length|checksum|extraction)\] PASSED',text)
+          assert len(outcomes) == 5 and set(outcomes) == {'complete','download','length','checksum','extraction'}
+          record = json.loads((evidence/'source.json').read_text(encoding='utf-8'))
+          record.update(status='PASS', scope='NATIVE_UNICODE_TEMP_ARCHIVE_STAGE', cases=outcomes,
+                        native_archive_cases=5, native_transport='FIXTURE_COPY',
+                        native_extraction='SYSTEM32_TAR', native_shell='SYSTEM32_WINDOWS_POWERSHELL',
+                        process_cleanup='OWNED_FAMILY_QUIESCENT', current_directory_restoration='PASS')
+          (evidence/'native-archive.json').write_text(json.dumps(record,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(record))
+          '@
+          python -B -c $code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain the exact source binding and native test log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res14-owner-unicode-temp-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/native-archive-proof/*
+          if-no-files-found: warn
+          retention-days: 30

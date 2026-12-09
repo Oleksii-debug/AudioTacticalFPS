@@ -1,4 +1,4 @@
-"""Real first-party package, path and archive admission; no binary execution."""
+"""First-party admission and native Windows Unicode archive handling."""
 import copy
 import hashlib
 import importlib.util
@@ -286,6 +286,106 @@ def test_launcher_uses_only_system_first_stage_and_never_weakens_policy():
     assert "ExecutionPolicy" not in text and "Invoke-Expression" not in text
     assert "Get-FileHash" in text and " --download " in text
     assert max(map(len, text.splitlines())) < 7000
+
+
+if os.name == "nt":
+    @pytest.mark.parametrize("outcome", ["complete", "download", "length", "checksum", "extraction"])
+    def test_native_launcher_archive_stage_preserves_unicode_temp_and_restores_location(tmp_path, outcome):
+        """Run the shipped archive stage with real System32 tar, without network or installation."""
+        import tarfile
+        import tempfile
+        import time
+        from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+
+        caller = tmp_path / "Caller directory"
+        work = tmp_path / "Резонанс TEMP [один] Ω"
+        caller.mkdir()
+        work.mkdir()
+        sentinel = work / "owner-token.txt"
+        sentinel.write_bytes(b"Owned fixture; preserve its exact identity.")
+        identity = sentinel.stat()
+        payload = b"Inert native-extraction fixture; never execute this file."
+        archive = tmp_path / "pinned-fixture.tar.gz"
+        if outcome == "extraction":
+            archive.write_bytes(b"An exact-hash fixture that is not a tar archive.")
+        else:
+            with tarfile.open(archive, "w:gz") as stream:
+                member = tarfile.TarInfo("python/fixture.txt")
+                member.size = len(payload)
+                stream.addfile(member, io.BytesIO(payload))
+        original = archive.read_bytes()
+        size = len(original) + (1 if outcome == "length" else 0)
+        digest = "0" * 64 if outcome == "checksum" else hashlib.sha256(original).hexdigest()
+        text = (ROOT / "packaging/SetupResonance.cmd.in").read_text(encoding="utf-8")
+        plain = text[text.index("function Plain("):text.index("function Parents(")]
+        stage = text[text.index("$archive=Join-Path $work 'python.tar.gz';"):
+                     text.index("$python=Join-Path $work 'python/python.exe';")]
+        # Only transport is supplied by the fixture. The template's location,
+        # length/hash checks, real tar invocation and exit checks run unchanged.
+        script = r"""
+$ErrorActionPreference='Stop'; [Console]::OutputEncoding=[Text.UTF8Encoding]::new();
+$work=$env:RESONANCE_TEST_WORK; $fixture=$env:RESONANCE_TEST_ARCHIVE;
+$m=@{python=@{bytes=[long]$env:RESONANCE_TEST_SIZE;sha256=$env:RESONANCE_TEST_SHA;url='https://github.com/inert/fixture'}};
+$tar=Join-Path $env:SystemRoot 'System32/tar.exe'; $curl='FixtureDownload'; $uk=$false;
+$downloadOutput=$null; $downloadCalls=0;
+function FixtureDownload {
+    $script:downloadCalls++; $index=[Array]::IndexOf($args,'--output');
+    if($index -lt 0){throw 'Missing download destination.'};
+    $script:downloadOutput=[string]$args[$index+1];
+    if($env:RESONANCE_TEST_OUTCOME -eq 'download'){$global:LASTEXITCODE=23;return};
+    $destination=$script:downloadOutput;
+    if(-not [IO.Path]::IsPathRooted($destination)){$destination=Join-Path (Get-Location).Path $destination};
+    [IO.File]::Copy($fixture,$destination,$false); $global:LASTEXITCODE=0;
+};
+""" + plain + r"""
+$before=(Get-Location).Path; $completed=$false; $failure=$null;
+try {
+""" + stage + r"""
+    $completed=$true;
+} catch { $failure=$_.Exception.Message };
+$result=[ordered]@{completed=$completed;error=$failure;location_restored=((Get-Location).Path -ceq $before);download_output=$downloadOutput;download_calls=$downloadCalls};
+Write-Output ('RESONANCE_NATIVE_FIXTURE:'+($result|ConvertTo-Json -Compress)); exit 0;
+"""
+        environment = dict(os.environ, RESONANCE_TEST_WORK=str(work), RESONANCE_TEST_ARCHIVE=str(archive),
+                           RESONANCE_TEST_SIZE=str(size), RESONANCE_TEST_SHA=digest,
+                           RESONANCE_TEST_OUTCOME=outcome, TEMP=str(work), TMP=str(work))
+        powershell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+        with tempfile.TemporaryFile() as output:
+            child = start_owned_process([str(powershell), "-NoLogo", "-NoProfile", "-Command", script],
+                                        cwd=caller, env=environment, stdout=output, stderr=output)
+            try:
+                deadline = time.monotonic() + 30
+                while child.poll() is None:
+                    if time.monotonic() > deadline or os.fstat(output.fileno()).st_size > 65536:
+                        raise RuntimeError("The native Unicode archive fixture exceeded its bound.")
+                    time.sleep(.02)
+            finally:
+                assert stop_owned_process(child) is True
+                assert getattr(child, "_carr_family_quiescent", False) is True
+            output.seek(0)
+            raw = output.read(65537)
+        assert len(raw) <= 65536
+        observed = raw.decode("utf-8", "replace")
+        assert child.returncode == 0, observed
+        rows = [line.removeprefix("RESONANCE_NATIVE_FIXTURE:") for line in observed.splitlines()
+                if line.startswith("RESONANCE_NATIVE_FIXTURE:")]
+        assert len(rows) == 1, observed
+        result = json.loads(rows[0])
+        assert result["location_restored"] is True and result["download_calls"] == 1, result
+        assert result["download_output"] == "python.tar.gz", result
+        assert archive.read_bytes() == original
+        assert sentinel.read_bytes() == b"Owned fixture; preserve its exact identity."
+        assert (sentinel.stat().st_dev, sentinel.stat().st_ino) == (identity.st_dev, identity.st_ino)
+        extracted = work / "python/fixture.txt"
+        if outcome == "complete":
+            assert result["completed"] is True and result["error"] is None, result
+            assert extracted.read_bytes() == payload
+        else:
+            assert result["completed"] is False and not extracted.exists(), result
+            expected = ("Python download failed." if outcome == "download" else
+                        "Python extraction failed." if outcome == "extraction" else
+                        "Downloaded Python checksum mismatch.")
+            assert result["error"].startswith(expected), result
 
 
 def test_generator_loading_staged_admission_preserves_exact_inventory(package):
