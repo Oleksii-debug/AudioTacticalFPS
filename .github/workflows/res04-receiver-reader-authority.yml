@@ -86,7 +86,62 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > reader-authority-results/dependencies.json
-      - name: Require exact donor blobs and complete reader regressions
+      - name: Prepare the reviewed code-only spelling dependency (not the application)
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import subprocess
+          import sys
+          import tempfile
+          from pathlib import Path
+          root = Path(tempfile.mkdtemp(prefix='reader-spelling-', dir=os.environ['RUNNER_TEMP']))
+          upstream = root / 'spylls-0.1.7-py2.py3-none-any.whl'
+          derived = root / 'spylls-0.1.7+carr.1-py2.py3-none-any.whl'
+          lock = root / 'upstream.lock'
+          lock.write_text('spylls==0.1.7 --hash=sha256:0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776\n', encoding='utf-8')
+          subprocess.check_call([sys.executable, '-m', 'pip', 'download', '--only-binary=:all:',
+              '--no-deps', '--require-hashes', '-r', str(lock), '-d', str(root)])
+          subprocess.check_call([sys.executable, '-B', 'scripts/repack_spellcheck.py',
+              str(upstream), str(derived)])
+          upstream.unlink()
+          lock.unlink()
+          actual = hashlib.sha256(derived.read_bytes()).hexdigest()
+          if derived.stat().st_size != 224323 or actual != '10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66':
+              raise SystemExit('Reviewed code-only spelling wheel identity differs.')
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--no-index',
+              '--no-deps', '--require-hashes', '--find-links', str(root),
+              '-r', 'packaging/spellcheck.lock'])
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('CARR_SPELLCHECK_WHEEL=' + str(derived) + '\n')
+          Path('reader-authority-results/spelling-dependency.json').write_text(json.dumps({
+              'wheel': derived.name, 'sha256': actual, 'size': derived.stat().st_size,
+              'upstream_removed': not upstream.exists(), 'application_installation': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > reader-authority-results/dependencies.json
+      - name: Record separate installed Liblouis prerequisite (no application installation)
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from carr_library.reader import braille_export
+          try:
+              binary, tables = braille_export._installed_runtime()
+          except (OSError, ValueError) as exc:
+              result = {'status': 'NOT_RUN', 'reason': str(exc),
+                  'required_native_module': 'tests/reader/test_braille_export.py',
+                  'source_only_case': 'test_export_protects_the_retained_source_and_cancels_before_publication'}
+          else:
+              result = {'status': 'READY', 'binary': str(binary), 'tables': str(tables)}
+          Path('reader-authority-results/installed-braille-scope.json').write_text(
+              json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          PY
+      - name: Require exact donor blobs and complete applicable source regressions
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD:carr-library/src/carr_library/reader/book_source.py)" = "0dab4ad952ecf2ffcad767404887b479db613ce3"
@@ -97,9 +152,17 @@ jobs:
           test "$(git rev-parse HEAD:carr-library/tests/reader/test_res02_spelling_protocol.py)" = "28482eba113ac7f394556f5230729a4bd3d143e9"
           test "$(git rev-parse HEAD:carr-library/tests/spelling/test_component.py)" = "9819906632c7e0e9c7f44d6a1bb24b5f83763452"
           test "$(git rev-parse HEAD:carr-library/tests/reader/test_book_source.py)" = "47043c7b7fd771d59a7a175853c2b639554d8c0e"
-          python -B scripts/ci_check.py --jobs 2 tests/reader/test_book_source.py tests/reader/test_braille_export.py tests/reader/test_res02_braille_admission.py tests/reader/test_res02_braille_logical_lines.py tests/reader/test_res02_spelling_protocol.py tests/reader/test_res13_braille_abi.py tests/spelling/test_component.py tests/spelling/test_handlers.py tests/spelling/test_reader_hook.py tests/spelling/test_session.py tests/spelling/test_spellcheck.py tests/audio/test_book_plans.py 2>&1 | tee reader-authority-results/source-tests.txt
+          python -B scripts/ci_check.py --jobs 2 tests/reader/test_book_source.py tests/reader/test_braille_export.py::test_export_protects_the_retained_source_and_cancels_before_publication tests/reader/test_res02_braille_admission.py tests/reader/test_res02_braille_logical_lines.py tests/reader/test_res02_spelling_protocol.py tests/reader/test_res13_braille_abi.py tests/spelling/test_component.py tests/spelling/test_handlers.py tests/spelling/test_reader_hook.py tests/spelling/test_session.py tests/spelling/test_spellcheck.py tests/audio/test_book_plans.py 2>&1 | tee reader-authority-results/source-tests.txt
           test "$(git rev-parse HEAD)" = "$RETAINED_TESTED_SHA"
           git diff --exit-code -- src tests scripts
+      - name: Require the full installed Liblouis module when its reviewed runtime is present
+        run: |
+          set -euo pipefail
+          if python -c "import json; from pathlib import Path; raise SystemExit(0 if json.loads(Path('reader-authority-results/installed-braille-scope.json').read_text(encoding='utf-8'))['status']=='READY' else 1)"; then
+            python -B scripts/ci_check.py tests/reader/test_braille_export.py 2>&1 | tee reader-authority-results/installed-braille-tests.txt
+          else
+            echo "NOT_RUN: installed Windows Liblouis unavailable; full native module remains separately required."
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
