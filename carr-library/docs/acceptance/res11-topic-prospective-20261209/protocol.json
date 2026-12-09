@@ -1,0 +1,123 @@
+{
+  "schema": "res11-topic-prospective-protocol/1",
+  "status": "PENDING_INDEPENDENT_ENGINEERING_REVIEW",
+  "purpose": "Prospective qualification of topical UK/EN source discovery under original Plan 6 and D12-B; not answer-support filtering.",
+  "requirements": {
+    "owner_brief_commit": "6daf266846e4b1c546bbe6af655425ba3f613da9",
+    "owner_brief_path": "carr-library/docs/OWNER_TECHNICAL_BRIEF_UK.txt",
+    "owner_brief_section": "12. Інтелектуальна пошукова система",
+    "first_plan_6_commit": "1e353b5ac876f1984fca710a506f0a246c3457b1",
+    "plan_6_work_section_commit": "4dbc6f2a08e91e7b628abf9c754747d69c131252",
+    "first_gate_commit": "f858a1aa48c2f814a76a2cdd3168e1e61b557399",
+    "gate": "D12-B",
+    "criterion_unchanged": "Реальний погоджений MiniLM/локальний рушій на незалежному корпусі, вимір relevance/MRR/recall/precision/false positives, прийняті пороги."
+  },
+  "source": {
+    "receiver_sha": "27abb23a768aa4c03cc4b100cb4668fe7a89bed3",
+    "permitted_successor": "Only with exact equality of the seven report-bound runtime modules, evaluator, receipt verifier, approved model manifest and Windows semantic lock; record every comparison before inference.",
+    "runtime_mutation": false,
+    "build_or_application_install": false
+  },
+  "engine": {
+    "repo": "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+    "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0",
+    "onnx_sha256": "634d0f66c29dc934c8fa72b8a4fe91dd4d420a22f1d82a241058d4316e659a99",
+    "model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+    "provider": "CPUExecutionProvider",
+    "threads": 2,
+    "minimum_similarity": 0.25,
+    "diagnostic_threshold_override": false,
+    "minimum_prominence": null,
+    "diagnostic_numeric_evidence": false,
+    "windows_lock_sha256": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7"
+  },
+  "authoring": {
+    "must_start_after_protocol_review_and_freeze": true,
+    "fixture_schema": "carr-retrieval-gold/2",
+    "document_count": 64,
+    "document_languages": {"uk": 32, "en": 32},
+    "minimum_distinct_works": 16,
+    "minimum_subject_areas": 8,
+    "material": "Declared synthetic, natural prose; no private or unlicensed source material. Qualification is limited to this synthetic sample.",
+    "novelty": "New texts, entities and information needs; no copies, paraphrases or translations of earlier gold/holdout cases. Do not select content after testing the model.",
+    "document_limits": "Use existing load_gold admission: 1000 printable characters per document, unique text and ID, complete fixture within 1 MiB. No model or tokenizer execution to select or rewrite texts.",
+    "query_count": 80,
+    "query_languages": ["uk", "en"],
+    "distinct_information_needs": 80,
+    "per_language": {
+      "positive": {
+        "one_or_two_relevant_same_language": 5,
+        "one_or_two_relevant_cross_language": 5,
+        "three_to_five_relevant_same_language": 5,
+        "three_to_five_relevant_cross_language": 5
+      },
+      "negative": {
+        "near_domain": 10,
+        "unrelated": 10
+      }
+    },
+    "positive_label_cardinality": {"minimum": 1, "maximum": 5},
+    "multi_source": "Three to five relevant documents from at least two works; genuinely useful multiple-source research queries, not duplicated texts.",
+    "targeted": "One or two relevant documents. Include edition/context distinctions without treating a year in free text as a trusted catalog filter.",
+    "same_language": "All relevant documents have the same language as the query. There are ten such positive queries per language, five in each relevance-cardinality stratum.",
+    "cross_language": "All relevant documents are in the other declared language. There are ten such positive queries per language, five in each relevance-cardinality stratum. At least six of the ten queries in each language omit copied proper names and literal numbers, so identity copying alone cannot satisfy the stratum.",
+    "topic_only_overlay": "Four positive queries per language ask for a fact absent from the source yet have genuinely useful material on the specified subject. Mark answer support absent; do not make those queries topical negatives.",
+    "query_forms_overlay": "Per language include at least four short keyword queries, four ordinary natural questions and four paraphrased information needs without copied non-name content words. Assign forms before model access.",
+    "near_domain_negative": "Shares a broad domain or incidental vocabulary with at least one source, but no source usefully addresses its specified subject. Merely absent requested facts do not suffice to label a useful topical source irrelevant.",
+    "complete_labels": "Review all documents for every query. Never truncate the relevant set to satisfy cardinality. An overbroad or ambiguous query may be clarified only before inference, with both original judgments and the revision retained and re-reviewed."
+  },
+  "independent_review": {
+    "protocol_reviewer": "Separate from protocol author; no future corpus or model output available at protocol approval.",
+    "corpus_author": "Does not inspect candidate rankings or probe embeddings while authoring.",
+    "label_reviewers": 2,
+    "label_review": "Each reviewer receives documents and queries without existing labels or model outputs; writes an independent relevant-ID set and concise rationale for each query. Preserve disagreements; adjudicate before inference and freeze exact source, query, label, strata and review hashes. Reviewers disclose any prior exposure.",
+    "relevance_definition": "A source contains useful information on the specific subject or named object of the information need. Shared words or a broad academic field alone are insufficient. Topical relevance does not assert that a requested fact is present.",
+    "answer_support": "Optional separate annotation only. Never used to reject a genuinely topical source or counted as a topical false positive."
+  },
+  "measurement": {
+    "k": 5,
+    "ranking": "Existing evaluator: first five unique editions; missing slots remain misses; no post-filter, regrouping or rank changes.",
+    "retrieval_unit": "Each fixture document is imported as an independent edition and has its own source identity. Equal work IDs group editions but never collapse the scored ranking. Source windows deduplicate to their edition before the first-five limit, as in evaluate_retrieval.score.",
+    "aggregation": "Macro arithmetic mean across the positive queries in each declared stratum. A positive query with no results contributes zero to hit, MRR, recall, precision and nDCG. Never omit failed or empty queries.",
+    "metric_definitions": {
+      "topic_hit_at_5": "1 if at least one of the first five unique editions is gold-relevant, otherwise 0.",
+      "mrr_at_5": "1/r for the first gold-relevant rank r in the first five, or 0 if absent.",
+      "recall_at_5": "Number of unique gold-relevant editions in the first five divided by the complete number of relevant editions.",
+      "precision_at_5": "Number of unique gold-relevant editions in the first five divided by 5, including unfilled slots in the denominator.",
+      "ndcg_at_5": "Binary gains: sum(1/log2(rank+1) for relevant ranks<=5), divided by the same sum for ideal ranks 1..min(5, relevant_count).",
+      "negative_false_positive_rate": "Negative queries with any returned result divided by all predeclared negative queries; a returned result anywhere in the admitted result list makes the first-five ranking nonempty."
+    },
+    "mandatory_metrics": ["topic_hit_at_5", "mrr_at_5", "recall_at_5", "precision_at_5", "ndcg_at_5", "negative_false_positive_rate"],
+    "report_strata": ["overall", "uk", "en", "multi_source", "targeted", "cross_language", "near_domain_negative", "unrelated_negative", "topic_only_overlay"],
+    "precision_ceiling": "Also report min(5, relevant_count)/5 per positive query and its macro mean; do not call a mathematically maximal P@5 of 0.2 a quality failure.",
+    "false_positive": "A topically negative query returns any result; denominator is all predeclared topically negative queries. Report count and rate.",
+    "uncertainty": "Report denominators, query/work grouping and 95% Wilson intervals for hit and negative rates. Gates are finite-sample acceptance, not proof of a population error bound.",
+    "thematic": "Measure the existing thematic route as a baseline using the same fixture. It cannot substitute for successful real semantic execution."
+  },
+  "proposed_gates": {
+    "all_must_pass": true,
+    "topic_hit_at_5_min": {"overall": 0.90, "each_language": 0.85, "cross_language": 0.80},
+    "mrr_at_5_min": {"overall": 0.80, "each_language": 0.75, "cross_language": 0.70},
+    "recall_at_5_min": {"overall": 0.80, "each_language": 0.75},
+    "ndcg_at_5_min": {"overall": 0.75, "each_language": 0.65},
+    "precision_at_5_min": {"multi_source": 0.50},
+    "negative_false_positive_rate_max": {"overall": 0.10, "each_language": 0.15, "near_domain": 0.15},
+    "source_integrity": "Every returned source and exact quote passes existing evaluator/receipt verification; any source mismatch fails qualification.",
+    "actual_execution": "All 80 semantic queries use the exact approved model/profile without capacity/unavailable fallback. Preserve OS process firewall before/after/cleanup proof. No source or label mutations during execution."
+  },
+  "rationale": {
+    "status": "Engineering proposals for independent acceptance before new data; not numbers quoted from the owner brief and not retroactive gates on old reports.",
+    "hit_and_rank": "The first five keyboard-accessible results must usually contain a useful source, near the beginning. Per-language and cross-language floors prevent a strong English result from hiding Ukrainian or cross-language failure.",
+    "recall_and_ndcg": "With one to five genuinely relevant sources present, require substantial coverage and useful ordering; a single lucky first result does not qualify every research query.",
+    "precision": "On the prespecified multiple-source stratum, at least half the five result slots should be useful on average. Single-source questions have a lower mathematical P@5 ceiling and remain governed by hit, rank and recall gates.",
+    "negative": "An absent subject should normally produce no result. Up to one in ten false-positive queries overall is a finite-sample limit; separate near-domain and language limits prevent dilution by easy unrelated cases."
+  },
+  "execution": {
+    "reuse": ".github/workflows/res11-receiver-minilm-evidence.yml exact approved acquisition, Windows source runtime, process firewall and receipt verification; add only the frozen prospective fixture invocation after protocol/corpus review.",
+    "command": "python -B scripts/evaluate_retrieval.py --fixture tests/search/fixtures/RES11_PROSPECTIVE_TOPIC_FIXTURE.json --model-dir APPROVED_MODEL_DIRECTORY --k 5",
+    "receipt_fields": ["protocol_sha256", "protocol_review_sha256", "fixture_sha256", "strata_sha256", "independent_labels_sha256", "adjudication_sha256", "tested_source_sha", "harness_sha256", "module_sha256", "model_identity", "runtime_profile", "original_report_sha256", "workflow_run", "job", "source_checks", "firewall_proof", "per_gate_verdict", "qualification_scope"],
+    "first_run": "One unchanged candidate and one complete fixed fixture. Preserve all failures. Rerun only for a documented infrastructure/execution defect, not for unfavorable ranks.",
+    "after_failure": "Record the failed criteria and case IDs; keep all old reports. Any later runtime correction requires a new untouched prospective set or an explicitly separate already-frozen holdout. Never rewrite this gold or lower these gates to obtain PASS.",
+    "after_pass": "Independent reviewer verifies primary receipts and every gate. Accept only UK/EN source discovery on the declared sample/runtime; carry to a receiver only by exact dependency comparison. Do not infer answer verification, Slovak qualification, installed release, Word/Zotero or whole Plan 6 completion."
+  }
+}
