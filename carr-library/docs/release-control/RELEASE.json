@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-09T21:19:51Z",
+  "updated_utc": "2026-12-09T22:25:00Z",
   "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -73,7 +73,7 @@
     "resonance/cloud-handoff": "bbfd5c2c889d81347121333b834bb786b64bbda4",
     "carr-library": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
     "resonance/product-completion-current-20261204": "c6d8bd37700be084f5efcc2cbaf6320aa37dd3d3",
-    "res14/receive-product-privacy-https-20261208": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a"
+    "res14/receive-product-privacy-https-20261208": "4502c5788202f045f2915dd1167e4d5da6b54db2"
   },
   "existing_product_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
   "receiver_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
@@ -320,21 +320,22 @@
   },
   "release_status": "IN_PROGRESS",
   "release_evidence_urls": [],
-  "next_action": "Consume #3734 exact Windows/Linux when ready, reconcile canonical head c03 vs #2204 base and receiver with bounded path-level compare, coordinate existing #3652/#3668/#3702; review material translation/ASR/appearance carry for D16-A before electing compatible successor. Preserve elected956, Plan7 and both routes. No duplicate diagnostics or final build/install.",
+  "next_action": "Consume current #3765/#3766/#3769 only after their exact scopes pass, coordinate #3652/#3668/#3702 on frozen unseen successor after independent review; reconcile canonical delta and common-candidate material dependencies. Preserve elected956, Plan7 and both routes. No duplicate diagnostics or final build/install.",
   "receiver_reconciliation": {
-    "receiver_sha": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+    "receiver_sha": "4502c5788202f045f2915dd1167e4d5da6b54db2",
     "status": "IN_PROGRESS",
     "pending_prs": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3605",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3652",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3668",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3702",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3734"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3765",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3766",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3769"
     ],
     "pending_runs": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48309785636",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48333830132",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48406877667"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48333830132"
     ],
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/e08610388fb938f6b40b7490032a8a46d1850eb5...1c0bc5b61292e42eb531051dd7382857a00f00c7",
@@ -582,9 +583,17 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48396127014/job/148632887535",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/2af4e71fdc5fbf05d9beb4ee5a6a9c69f4cf47e2...c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48391975356/job/148638642656",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48406877667"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48406877667",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3759",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48418579143/job/148713302451",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48418579143/job/148713303630",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/4502c5788202f045f2915dd1167e4d5da6b54db2",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/e0350fa66395e90e0cda7832219d451d3e681601...4502c5788202f045f2915dd1167e4d5da6b54db2",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3734",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48406877667/job/148671457774",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48406877667/job/148671458477"
     ],
-    "blocker": "#2204 conflict; #3307 latest head c7 reports mergeable=false; direct canonical ref advanced beyond reported #2204 base, exact reconciliation incomplete. D12-B semantic FPR above .10 and earlier selected recall 23/24; #3668 actual 58/70 automatic, untouched 4/10, independent claim review pending; D17-B incomplete; D16-B physical acceptance blocked."
+    "blocker": "#2204 conflict; #3307 at 4502 mergeable but still draft, not elected; canonical reconciliation incomplete. D12-B semantic FPR above .10 and exposed recall23/24; Plan6 independently recorded 51/70 (19 FAIL) in D15 three_plan_execution, active #3652/#3668/#3702. D17-B incomplete; D16-B physical acceptance blocked."
   },
   "original_plan_requirements": {
     "6": {
