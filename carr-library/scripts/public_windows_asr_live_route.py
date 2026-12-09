@@ -156,6 +156,174 @@ def target(args):
         base.write_json(output / 'inference.json', report)
 
 
+
+BOUNDARY_CASES = ('en-clean', 'uk-noisy')
+BOUNDARY_TOLERANCE = 0.020000001
+
+
+def boundary_target(args):
+    """Measure raw engine timestamps; never clip, pad, or change the score tolerance."""
+    output = args.evidence_dir / 'holdout'
+    report = {'status': 'RUNNING', 'source_commit': args.source_commit,
+              'observations': [], 'scope': 'raw timestamp recovery via word alignment'}
+    try:
+        if sys.platform != 'win32' or sys.version_info[:3] != (3, 11, 18):
+            raise ValueError('Use the pinned Windows CPython 3.11.18 interpreter.')
+        def audit(event, _):
+            if event in {'socket.connect', 'socket.getaddrinfo', 'urllib.Request', 'http.client.connect'}:
+                raise PermissionError('Network forbidden during inference.')
+        sys.addaudithook(audit)
+        import faster_whisper
+        from faster_whisper.audio import decode_audio
+        base.require_bundled_native_modules(report, Path(sys.executable).parent, phase='holdout_imports')
+        sources = json.loads((output / 'sources.json').read_text(encoding='utf-8'))
+        model = faster_whisper.WhisperModel(str(args.work_dir / 'faster-whisper-small'),
+                    device='cpu', compute_type='int8', cpu_threads=2, num_workers=1, local_files_only=True)
+        for pair, (u, e) in enumerate(zip(sources['uk'], sources['en'], strict=True)):
+            audio = []
+            for item in (u, e):
+                path = output / item['audio']
+                if path.parent != output or base.sha(path) != item['sha256']:
+                    raise ValueError('Holdout audio changed.')
+                audio.append(decode_audio(str(path), sampling_rate=stress.RATE))
+            directory = output / f'pair-{pair}'
+            directory.mkdir()
+            cases = {}
+            all_cases = stress.make_cases(*audio, u['reference'], e['reference'])
+            for ci, name in enumerate(BOUNDARY_CASES):
+                samples, reference, transform = all_cases[name]
+                path = directory / (name + '.wav')
+                stress.write_pcm(path, samples)
+                case = {'frames': stress.inspect_pcm(path), 'sha256': base.sha(path),
+                        'reference': reference, 'transform': transform}
+                cases[name] = case
+                order = (False, True) if (pair + ci) % 2 == 0 else (True, False)
+                for aligned in order:
+                    started = time.monotonic()
+                    captured = []
+                    def transcribe(pcm, **kwargs):
+                        generated, info = model.transcribe(pcm, **kwargs, word_timestamps=aligned)
+                        if info.transcription_options.word_timestamps is not aligned:
+                            raise ValueError('Runtime did not apply word-timestamps option.')
+                        def observe():
+                            for segment in generated:
+                                words = getattr(segment, 'words', None)
+                                captured.append(None if words is None else [
+                                    {'start': w.start, 'end': w.end, 'word': w.word,
+                                     'probability': w.probability} for w in words])
+                                yield segment
+                        return observe(), info
+                    result = stress.decode_unsplit(transcribe,
+                        stress.bound_stress_pcm(path, case), frames=case['frames'],
+                        selected='auto', vad_filter=False, multilingual=False)
+                    report['observations'].append({'pair': pair, 'case': name,
+                        'audio_sha256': case['sha256'], 'word_timestamps': aligned,
+                        'order': list(order), 'word_rows': captured,
+                        'elapsed_seconds': time.monotonic()-started, **result})
+            base.write_json(directory / 'cases.json', cases)
+            base.write_json(output / 'inference.json', report)
+        if len(report['observations']) != 12:
+            raise ValueError('Incomplete boundary matrix.')
+        base.require_bundled_native_modules(report, Path(sys.executable).parent, phase='holdout_inference')
+        report['status'] = 'PASS'
+    except BaseException as e:
+        report.update(status='FAIL', error_type=type(e).__name__, error=str(e))
+        raise
+    finally:
+        base.write_json(output / 'inference.json', report)
+
+
+def boundary_score(output, sources, report, head):
+    quality = stress.load('holdout_host_quality', ROOT / 'src/carr_library/transcription_quality.py')
+    rows = report['observations']
+    if len(rows) != 12:
+        raise ValueError('Incomplete boundary observations.')
+    seen, scores = set(), []
+    for row in rows:
+        pair, name, aligned = row['pair'], row['case'], row['word_timestamps']
+        if type(pair) is not int or not 0 <= pair < 3 or name not in BOUNDARY_CASES or type(aligned) is not bool:
+            raise ValueError('Unexpected boundary identity.')
+        key = pair, name, aligned
+        if key in seen:
+            raise ValueError('Duplicate boundary identity.')
+        seen.add(key)
+        directory = output / f'pair-{pair}'
+        case = json.loads((directory / 'cases.json').read_text(encoding='utf-8'))[name]
+        stress.bound_stress_pcm(directory / (name + '.wav'), case)
+        expected = sources['en' if name == 'en-clean' else 'uk'][pair]['reference']
+        ci = BOUNDARY_CASES.index(name)
+        expected_order = [False, True] if (pair + ci) % 2 == 0 else [True, False]
+        duration = case['frames'] / stress.RATE
+        if (row['audio_sha256'] != case['sha256'] or case['reference'] != expected
+                or row['order'] != expected_order or row['inference_completed'] is not True
+                or type(row['decoder_calls']) is not int or row['decoder_calls'] != 1
+                or not stress.finite_number(row['duration']) or abs(row['duration'] - duration) > BOUNDARY_TOLERANCE
+                or not stress.finite_number(row['elapsed_seconds']) or row['elapsed_seconds'] < 0
+                or not stress.finite_number(row['language_probability'])
+                or not 0 <= row['language_probability'] <= 1
+                or type(row['detected_language']) is not str or not row['detected_language']):
+            raise ValueError('Boundary observation identity or metadata differs.')
+        segments, word_rows = row['segments'], row['word_rows']
+        if type(segments) is not list or type(word_rows) is not list or len(segments) != len(word_rows):
+            raise ValueError('Incomplete segment/word evidence.')
+        previous, segment_overrun, word_overrun, word_count = 0., 0., 0., 0
+        for segment, words in zip(segments, word_rows, strict=True):
+            start, end = segment['start'], segment['end']
+            if (not stress.finite_number(start) or not stress.finite_number(end)
+                    or not previous <= start <= end or type(segment['text']) is not str):
+                raise ValueError('Invalid raw segment evidence.')
+            previous = start
+            segment_overrun = max(segment_overrun, end - duration)
+            if not aligned:
+                if words not in (None, []):
+                    raise ValueError('Unexpected baseline word alignment.')
+                continue
+            if type(words) is not list:
+                raise ValueError('Missing actual word alignment.')
+            for word in words:
+                ws, we, prob = word['start'], word['end'], word['probability']
+                if (not stress.finite_number(ws) or not stress.finite_number(we) or not 0 <= ws <= we
+                        or not stress.finite_number(prob) or not 0 <= prob <= 1
+                        or type(word['word']) is not str):
+                    raise ValueError('Invalid raw word evidence.')
+                word_overrun = max(word_overrun, we - duration)
+                word_count += 1
+        transcript = ' '.join(s['text'].strip() for s in segments).strip()
+        w = quality.review_recognized_words(expected, transcript)
+        c = quality.review_recognized_characters(expected, transcript)
+        scores.append({'pair': pair, 'case': name, 'word_timestamps': aligned,
+            'audio_sha256': case['sha256'], 'duration_seconds': duration,
+            'segment_overrun_seconds': segment_overrun, 'word_overrun_seconds': word_overrun,
+            'aligned_words': word_count, 'raw_boundary': 'PASS' if (
+                segment_overrun <= BOUNDARY_TOLERANCE and word_overrun <= BOUNDARY_TOLERANCE
+                and (not aligned or not transcript or word_count > 0)) else 'FAIL',
+            'word_errors': w['word_errors'], 'reference_words': w['reference_words'],
+            'character_errors': c['character_errors'], 'reference_characters': c['reference_characters'],
+            'elapsed_seconds': row['elapsed_seconds'], 'transcript': transcript})
+    paired = []
+    for pair in range(3):
+        for name in BOUNDARY_CASES:
+            b, a = (next(s for s in scores if s['pair'] == pair and s['case'] == name
+                         and s['word_timestamps'] is mode) for mode in (False, True))
+            # The proposed recovery does not consult the reference or WER.
+            # Only a failed raw boundary may be retried; exact transcript and
+            # actual word/segment geometry must be preserved or the retry is rejected.
+            accept = (b['raw_boundary'] == 'FAIL' and a['raw_boundary'] == 'PASS'
+                      and a['transcript'] == b['transcript'] and a['aligned_words'] > 0)
+            paired.append({'pair': pair, 'case': name, 'accept_timing_only_retry': accept,
+                           'same_transcript': a['transcript'] == b['transcript'],
+                           'baseline': {k:v for k,v in b.items() if k != 'transcript'},
+                           'aligned': {k:v for k,v in a.items() if k != 'transcript'}})
+    summary = {'status': 'EXECUTION_PASS', 'source_commit': head,
+        'model_revision': base.MODEL_REVISION, 'quality_acceptance': 'NOT_CLAIMED',
+        'native_egress': 'NOT_RUN', 'supplied_worker_execution': 'NOT_RUN',
+        'boundary_tolerance_seconds': BOUNDARY_TOLERANCE, 'pairs': paired,
+        'scope': 'actual raw segment/word timestamps; no clipping or threshold change; '
+                 'source-boundary geometry only, not human-aligned cue accuracy; timing-only retry is a counterfactual decision'}
+    base.write_json(output / 'summary.json', summary)
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+
+
 def host(args):
     work, evidence = args.work_dir, args.evidence_dir
     output = evidence / 'holdout'
@@ -193,6 +361,8 @@ def host(args):
     command = [str(runtime / 'python.exe'), '-B', '-I', '-c',
                'import runpy,sys; p=sys.argv.pop(1); sys.path.insert(0,p); runpy.run_path(sys.argv.pop(1),run_name="__main__")',
                str(ROOT / 'scripts'), str(Path(__file__).resolve()), *command[4:]]
+    if args.language_route:
+        command.append('--language-route')
     with (output / 'inference.log').open('w', encoding='utf-8') as log:
         subprocess.run(command, cwd=evidence, env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=1800)
     report = json.loads((output / 'inference.json').read_text(encoding='utf-8'))
@@ -206,6 +376,9 @@ def host(args):
         for item in rows:
             if base.sha(output / item['audio']) != item['sha256']:
                 raise ValueError('Source audio changed.')
+    if not args.language_route:
+        boundary_score(output, sources, report, head)
+        return
     quality = stress.load('holdout_host_quality', ROOT / 'src/carr_library/transcription_quality.py')
     rows = report['observations']
     if len(rows) != 54:
@@ -305,8 +478,9 @@ def host(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', action='store_true')
+    parser.add_argument('--language-route', action='store_true', help='Run the previous full switching matrix explicitly.')
     parser.add_argument('--work-dir', type=lambda p: Path(p).absolute(), required=True)
     parser.add_argument('--evidence-dir', type=lambda p: Path(p).absolute(), required=True)
     parser.add_argument('--source-commit', required=True)
     args = parser.parse_args()
-    (target if args.target else host)(args)
+    ((target if args.language_route else boundary_target) if args.target else host)(args)
