@@ -19,8 +19,8 @@ from pathlib import Path
 import re
 import sys
 from tempfile import TemporaryDirectory
-from threading import Thread
-from time import monotonic
+from threading import Thread, Timer
+from time import monotonic, perf_counter_ns
 import traceback
 
 
@@ -153,6 +153,98 @@ def native_confirmation_button(rows, *, affirmative):
     return matches[0]
 
 
+def confirmation_event_mark(events, recorded_ns):
+    """Bind observations before the key that opens a new native confirmation."""
+    sequences = [row['sequence'] for row in events]
+    if (type(recorded_ns) is not int or recorded_ns <= 0
+            or any(type(value) is not int or value <= 0 for value in sequences)
+            or sequences != sorted(set(sequences))):
+        raise AssertionError('The consent observation boundary is invalid.')
+    return {'event_index': len(events), 'sequence': sequences[-1] if sequences else 0,
+            'perf_counter_ns': recorded_ns}
+
+
+def observed_activation(focus_route, observe, activate):
+    """Observe after keyboard focus, but before activation can emit dialog text."""
+    yield from focus_route
+    boundary = observe()
+    activate()
+    return boundary
+
+
+def owned_native_thread(native, hwnd, process_id):
+    if type(hwnd) is not int or hwnd <= 0 or not native.IsWindow(hwnd):
+        return None
+    process = ctypes.c_ulong()
+    thread = native.GetWindowThreadProcessId(hwnd, ctypes.byref(process))
+    return thread if thread and process.value == process_id else None
+
+
+def confirmation_speech_evidence(events, boundary, *, native, dialog_hwnd,
+                                 observer_pid, process_id, required):
+    """Read exact consent content from fresh, owned accessibility observations."""
+    if (not required or any(not isinstance(value, str) or not value for value in required)
+            or type(observer_pid) is not int or observer_pid <= 0
+            or type(process_id) is not int or process_id <= 0
+            or set(boundary) != {'event_index', 'sequence', 'perf_counter_ns'}
+            or any(type(value) is not int for value in boundary.values())
+            or boundary['event_index'] < 0 or boundary['sequence'] < 0
+            or boundary['perf_counter_ns'] <= 0):
+        raise AssertionError('The exact consent evidence request is invalid.')
+    thread = owned_native_thread(native, dialog_hwnd, process_id)
+    if thread is None:
+        raise AssertionError('The consent dialog HWND is not live and owned.')
+    observed = []
+    for row in events[boundary['event_index']:]:
+        focus = row.get('focus', {})
+        sequence, recorded = row.get('sequence'), row.get('perf_counter_ns')
+        hwnd = focus.get('window_handle')
+        if (row.get('kind') != 'generated_speech' or row.get('pid') != observer_pid
+                or row.get('synth') != 'silence' or focus.get('process_id') != process_id
+                or type(sequence) is not int or sequence <= boundary['sequence']
+                or type(recorded) is not int or recorded <= boundary['perf_counter_ns']
+                or not isinstance(row.get('text'), str)
+                or owned_native_thread(native, hwnd, process_id) != thread
+                or hwnd != dialog_hwnd and not native.IsChild(dialog_hwnd, hwnd)):
+            continue
+        observed.append({key: row[key] for key in
+            ('sequence', 'perf_counter_ns', 'pid', 'kind', 'synth', 'text', 'focus')})
+    body = '\n'.join(row['text'] for row in observed)
+    if not all(value in body for value in required):
+        return None
+    return {'source': 'owned NVDA generated_speech', 'boundary': dict(boundary),
+            'dialog_hwnd': dialog_hwnd, 'dialog_thread_id': thread,
+            'observed_content': body, 'events': observed}
+
+
+def reject_owned_confirmation(native, dialog_hwnd, controls, *, process_id):
+    """Failure cleanup clicks only the proven semantic No child of this dialog."""
+    thread = owned_native_thread(native, dialog_hwnd, process_id)
+    if thread is None:
+        raise AssertionError('The failed confirmation HWND is not live and owned.')
+    wanted = native_confirmation_button(controls, affirmative=False)
+    hwnd = wanted['hwnd']
+    if (owned_native_thread(native, hwnd, process_id) != thread
+            or not native.IsChild(dialog_hwnd, hwnd)
+            or not native.IsWindowVisible(hwnd) or not native.IsWindowEnabled(hwnd)
+            or native.GetDlgCtrlID(hwnd) != wanted['id']):
+        raise AssertionError('The failure-cleanup No button changed native ownership.')
+    # Cleanup is not an acceptance keyboard action. Posting BM_CLICK avoids
+    # Enter at an unknown focus and Escape before a TaskDialog is ready.
+    if not native.PostMessageW(hwnd, 0x00F5, 0, 0):  # BM_CLICK
+        raise AssertionError('Windows rejected the owned confirmation refusal.')
+    return {'dialog_hwnd': dialog_hwnd, 'button_hwnd': hwnd,
+            'button_id': wanted['id'], 'button_caption': wanted['caption'],
+            'method': 'owned semantic No BM_CLICK', 'acceptance_evidence': False}
+
+
+def failed_cleanup_exit(exit_process=os._exit):
+    try:
+        print('FAIL: Owned native confirmation cleanup exceeded its five-second bound.', flush=True)
+    finally:
+        exit_process(1)
+
+
 def start_nvda_for_report(capture, root, report, language):
     # NVDA changes cwd to its portable app directory before normalizing CLI
     # paths. Both the prepared profile and its log must therefore be absolute.
@@ -229,7 +321,8 @@ def run_native(args, report):
 
     checks, failures, actions = report['checks'], report['failures'], report['keyboard_events']
     timers, frames, frame_lifetimes = [], [], {}
-    state = {'done': False, 'failed': False, 'pending': None}
+    state = {'done': False, 'failed': False, 'pending': None, 'confirmation': None}
+    failure_watchdog = None
     nvda_process = nvda_events = nvda_identity = None
     capture = None
     foreground = ctypes.windll.user32.GetForegroundWindow
@@ -251,6 +344,8 @@ def run_native(args, report):
         fn.restype = ctypes.c_int
     user32.IsChild.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
     user32.IsChild.restype = ctypes.c_int
+    user32.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
+    user32.PostMessageW.restype = ctypes.c_int
 
     def checked(label, condition):
         if not condition:
@@ -259,14 +354,21 @@ def run_native(args, report):
         print('PASS: ' + label, flush=True)
 
     def fail(reason):
+        nonlocal failure_watchdog
         if state['failed']:
             return
         state['failed'] = True
         failures.append(reason)
+        # Schedule bounded refusal before attempting any fallible persistence.
+        # The watchdog only terminates this failed probe, never another process.
+        failure_watchdog = Timer(5, failed_cleanup_exit)
+        failure_watchdog.daemon = True
+        failure_watchdog.start()
+        timers.append(wx.CallLater(0, failure_cleanup_step))
         # Preserve the first failure before native modal/window teardown, which
         # can itself fail to return. Final acceptance still needs result.json.
-        print('FAIL: ' + reason, flush=True)
         try:
+            print('FAIL: ' + reason, flush=True)
             partial = args.report.with_name(args.report.stem + '-failure.json')
             with partial.open('x', encoding='utf-8', newline='\n') as stream:
                 json.dump(report, stream, ensure_ascii=False, indent=2)
@@ -274,31 +376,17 @@ def run_native(args, report):
                 stream.flush()
                 os.fsync(stream.fileno())
         except OSError:
-            print('Failure receipt could not be persisted: ' + traceback.format_exc(), flush=True)
+            failures.append('Failure receipt could not be persisted: ' + traceback.format_exc())
         for frame in frames:
             if frame:
                 frame.cancel_event.set()
-        # A native MessageBox has its own modal loop and is not necessarily a
-        # wx top-level object. Escape first; then unwind owned wx dialogs.
-        try:
-            if owned_foreground():
-                simulator.Char(wx.WXK_ESCAPE)
-        except BaseException:
-            failures.append('Failure-key cleanup: ' + traceback.format_exc())
-        for window in list(wx.GetTopLevelWindows()):
-            try:
-                if isinstance(window, wx.Dialog) and window.IsModal():
-                    window.EndModal(wx.ID_CANCEL)
-            except BaseException:
-                failures.append('Modal cleanup: ' + traceback.format_exc())
-        loop = gui.GetMainLoop()
-        if loop is not None:
-            loop.ScheduleExit(1)
 
     class ProbeApp(wx.App):
         def OnExceptionInMainLoop(self):
             fail(traceback.format_exc())
-            return False
+            # Keep dispatching long enough to retire the exact owned modal.
+            # The failure-only watchdog bounds this cleanup independently.
+            return True
 
     gui = ProbeApp(False)
     gui.SetExitOnFrameDelete(False)
@@ -377,7 +465,11 @@ def run_native(args, report):
                             'Native Tab advances focus: ' + label_text, 5)
         raise AssertionError('Tab did not reach ' + label_text)
 
-    def activate(target, label_text):
+    def activate(target, label_text, *, consent_title=None):
+        if consent_title is not None:
+            state['confirmation'] = {'title': consent_title, 'hwnd': None}
+            return (yield from observed_activation(focus(target, label_text),
+                mark_confirmation, lambda: press(wx.WXK_SPACE)))
         yield from focus(target, label_text)
         press(wx.WXK_SPACE)
 
@@ -392,6 +484,11 @@ def run_native(args, report):
 
     def mark():
         return len(capture.read_events(nvda_events)) if nvda_events is not None else 0
+
+    def mark_confirmation():
+        if nvda_events is None or nvda_identity is None:
+            raise AssertionError('Exact native consent requires the owned accessibility observer.')
+        return confirmation_event_mark(capture.read_events(nvda_events), perf_counter_ns())
 
     def speech_since(start, required, description):
         if nvda_events is None:
@@ -474,14 +571,11 @@ def run_native(args, report):
         handle = owned_foreground()
         return handle if handle and text_of(handle) == title else None
 
-    def confirm(title, accept, required=()):
-        yield from wait(lambda: native_confirmation(title) is not None, 'Native confirmation: ' + title)
-        handle = native_confirmation(title)
-        content, controls = [], []
+    def confirmation_controls(handle):
+        controls = []
         callback_type = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
         def observed(child, _):
             caption = text_of(child)
-            content.append(caption)
             class_name = ctypes.create_unicode_buffer(256)
             user32.GetClassNameW(child, class_name, len(class_name))
             pid = ctypes.c_ulong()
@@ -495,9 +589,60 @@ def run_native(args, report):
         callback = callback_type(observed)
         user32.EnumChildWindows.argtypes = [ctypes.c_void_p, callback_type, ctypes.c_void_p]
         user32.EnumChildWindows(handle, callback, None)
-        body = '\n'.join(content)
+        return controls
+
+    def failure_cleanup_step():
+        try:
+            confirmation = state['confirmation']
+            if confirmation is not None:
+                handle = confirmation['hwnd']
+                if handle is None:
+                    handle = native_confirmation(confirmation['title'])
+                    confirmation['hwnd'] = handle
+                if handle is None or user32.IsWindow(handle):
+                    if handle is not None and not confirmation.get('refusal_posted'):
+                        report['failure_confirmation_cleanup'] = reject_owned_confirmation(
+                            user32, handle, confirmation_controls(handle), process_id=os.getpid())
+                        confirmation['refusal_posted'] = True
+                    timers.append(wx.CallLater(80, failure_cleanup_step))
+                    return
+                report.setdefault('failure_confirmation_cleanup', {})['native_destroyed'] = True
+                state['confirmation'] = None
+            for window in list(wx.GetTopLevelWindows()):
+                if isinstance(window, wx.Dialog) and window.IsModal():
+                    window.EndModal(wx.ID_CANCEL)
+            loop = gui.GetMainLoop()
+            if loop is not None:
+                loop.ScheduleExit(1)
+        except BaseException:
+            # A not-yet-created or ambiguous No button never permits a guessed
+            # key. Retry while the five-second failure watchdog remains armed.
+            if not state.get('cleanup_error_recorded'):
+                failures.append('Native refusal cleanup: ' + traceback.format_exc())
+                state['cleanup_error_recorded'] = True
+            timers.append(wx.CallLater(80, failure_cleanup_step))
+
+    def confirm(title, accept, required, *, boundary):
+        yield from wait(lambda: native_confirmation(title) is not None, 'Native confirmation: ' + title)
+        handle = native_confirmation(title)
+        state['confirmation']['hwnd'] = handle
+        evidence = None
+
+        def exact_observation():
+            nonlocal evidence
+            if native_confirmation(title) != handle:
+                raise AssertionError('The exact confirmation lost its owned native foreground.')
+            evidence = confirmation_speech_evidence(capture.read_events(nvda_events), boundary,
+                native=user32, dialog_hwnd=int(handle), observer_pid=nvda_identity['pid'],
+                process_id=os.getpid(), required=required)
+            return evidence is not None
+
+        yield from wait(exact_observation, 'Owned accessibility exposes exact consent: ' + title)
+        controls = confirmation_controls(handle)
+        no = native_confirmation_button(controls, affirmative=False)
+        checked('Native confirmation defaults to No', get_focus() == no['hwnd'])
         checked('Native confirmation exposes the exact selected endpoint and task',
-                all(value in body for value in required))
+                all(value in evidence['observed_content'] for value in required))
         wanted = native_confirmation_button(controls, affirmative=accept)
         for _ in range(8):
             focused = get_focus()
@@ -509,9 +654,12 @@ def run_native(args, report):
         report['consent_decisions'].append({'title': title, 'accepted': accept,
                                             'button_id': wanted['id'], 'button_caption': wanted['caption'],
                                             'button_hwnd': int(wanted['hwnd']), 'owned_handle': int(handle),
-                                            'required_content': list(required), 'observed_content': body})
+                                            'required_content': list(required),
+                                            'observed_content': evidence['observed_content'],
+                                            'accessibility_evidence': evidence})
         press(wx.WXK_RETURN)
         yield from wait(lambda: native_confirmation(title) is None, 'Native confirmation closed')
+        state['confirmation'] = None
 
     def attach_frame(library):
         frame = DesktopFrame(library, ui_language=args.language)
@@ -603,13 +751,14 @@ def run_native(args, report):
             yield from focus(provider, 'Selected translation connection after handoff')
             yield from speech_since(before, [SECOND_NAME], 'translation connection after handoff')
             languages = control(dialog, '&Fetch languages')
-            yield from activate(languages, 'Fetch languages')
-            yield from confirm(label('Approve supported-language discovery'), False,
-                               [selected_server['endpoint']])
+            discovery_title = label('Approve supported-language discovery')
+            before_consent = yield from activate(languages, 'Fetch languages', consent_title=discovery_title)
+            yield from confirm(discovery_title, False,
+                               [selected_server['endpoint']], boundary=before_consent)
             checked('Declined discovery sends no request', not unused['calls'] and not selected_server['calls'])
-            yield from activate(languages, 'Fetch languages again')
-            yield from confirm(label('Approve supported-language discovery'), True,
-                               [selected_server['endpoint']])
+            before_consent = yield from activate(languages, 'Fetch languages again', consent_title=discovery_title)
+            yield from confirm(discovery_title, True,
+                               [selected_server['endpoint']], boundary=before_consent)
             yield from wait(lambda: not frame.working and len(selected_server['calls']) == 1,
                             'Approved discovery completed')
             source = control(dialog, '&Source language')
@@ -629,14 +778,17 @@ def run_native(args, report):
                             'Preview identifies the selected provider')
             checked('Preview keeps text local', len(selected_server['calls']) == 1 and not unused['calls'])
             run = control(dialog, 'T&ranslate / resume')
-            yield from activate(run, 'Translate exact task')
-            yield from confirm(label('Approve exact text transfer'), False,
-                               [SECOND_NAME, selected_server['endpoint'], second.model, str(len(SOURCE_TEXT))])
+            transfer_title = label('Approve exact text transfer')
+            before_consent = yield from activate(run, 'Translate exact task', consent_title=transfer_title)
+            yield from confirm(transfer_title, False,
+                               [SECOND_NAME, selected_server['endpoint'], second.model, str(len(SOURCE_TEXT))],
+                               boundary=before_consent)
             checked('Declined exact task creates no job and sends no text', service.list() == ()
                     and len(selected_server['calls']) == 1 and not unused['calls'])
-            yield from activate(run, 'Translate exact task again')
-            yield from confirm(label('Approve exact text transfer'), True,
-                               [SECOND_NAME, selected_server['endpoint'], second.model, str(len(SOURCE_TEXT))])
+            before_consent = yield from activate(run, 'Translate exact task again', consent_title=transfer_title)
+            yield from confirm(transfer_title, True,
+                               [SECOND_NAME, selected_server['endpoint'], second.model, str(len(SOURCE_TEXT))],
+                               boundary=before_consent)
             result = control(dialog, 'Accepted translation derivative; not a source quotation')
             yield from wait(lambda: not frame.working and result.GetValue() == DERIVATIVE,
                             'Approved exact response displayed')
@@ -788,6 +940,8 @@ def run_native(args, report):
         try:
             gui.MainLoop()
         finally:
+            if failure_watchdog is not None:
+                failure_watchdog.cancel()
             driver.close()
             for timer in timers:
                 timer.Stop()

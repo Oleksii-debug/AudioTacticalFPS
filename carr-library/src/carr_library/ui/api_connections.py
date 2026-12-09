@@ -392,9 +392,9 @@ def show_api_connections(frame):
                         except Exception as exc:
                             frame.report(t(str(exc)))
                     self.EndModal(wx.ID_OK)
-                    # The modal loop drains pending wx events before returning.
-                    # Queue the next dialog only after the outer finally has
-                    # destroyed this one, never from that draining loop.
+                    # The modal loop drains pending events before returning;
+                    # top-level Destroy can then defer native retirement again.
+                    # The outer owner queues this only on its destroy event.
                     translation_handoff = open_translation
                     return
                 index = self.choose('Task', list(profile.capabilities))
@@ -445,12 +445,23 @@ def show_api_connections(frame):
                 self.status.SetFocus()
 
     dialog = Dialog()
+    # Destruction can expose a different base-class wx wrapper; the framework
+    # window ID captured while it is live remains the same throughout it.
+    dialog_id = dialog.GetId()
+    def after_settings_destroyed(event):
+        nonlocal translation_handoff
+        if event.GetId() == dialog_id and translation_handoff is not None:
+            callback, translation_handoff = translation_handoff, None
+            # Run after this owner's destructor returns. Child destroy events
+            # cannot release the handoff, and it can only be scheduled once.
+            wx.CallAfter(callback)
+        event.Skip()
     try:
         dialog.ShowModal()
+        if translation_handoff is not None:
+            dialog.Bind(wx.EVT_WINDOW_DESTROY, after_settings_destroyed, id=dialog_id)
     finally:
         dialog.Destroy()
-    if translation_handoff is not None:
-        wx.CallAfter(translation_handoff)
 
 
 def install_api_connection_actions(frame):
