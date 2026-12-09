@@ -1,6 +1,8 @@
 """Presentation strings for the synchronized reader; never translate source text."""
 import re
 
+from .progress_labels import media_handoff_caption
+
 _UK = {
     'Playback settings changed. Choose Play again to use the current settings.': 'Параметри відтворення змінилися. Натисніть «Відтворити» повторно, щоб застосувати поточні параметри.',
     'Read synchronized EPUB or DAISY': 'Читання синхронізованого EPUB або DAISY',
@@ -74,7 +76,7 @@ _UK = {
 
 def publication_text(language, message, **values):
     """Use the frame's UI locale; unknown diagnostics and user data stay literal."""
-    caption = _UK.get(message, message) if language == 'uk' else message
+    caption = _UK.get(message, media_handoff_caption(language, message)) if language == 'uk' else message
     return caption.format(**values) if values else caption
 
 
