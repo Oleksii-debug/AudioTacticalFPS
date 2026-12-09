@@ -15,6 +15,8 @@ from carr_library.ui.backup_capacity import choose_backup_capacity
 def test_selected_contract_or_cancel_is_explicit(monkeypatch, accepted, selection, expected):
     class Dialog:
         destroyed = False
+        def SetName(self, value):
+            assert value == 'Complete-backup capacity'
         def SetSelection(self, value):
             assert value == 0
         def ShowModal(self):
@@ -33,7 +35,7 @@ def test_selected_contract_or_cancel_is_explicit(monkeypatch, accepted, selectio
 
 @pytest.mark.parametrize('selection', [-1, 2, True], ids=['none', 'outside', 'boolean'])
 def test_invalid_selection_cannot_invent_backup_admission(monkeypatch, selection):
-    dialog = SimpleNamespace(SetSelection=lambda value: None, ShowModal=lambda: 1,
+    dialog = SimpleNamespace(SetName=lambda value: None, SetSelection=lambda value: None, ShowModal=lambda: 1,
         GetSelection=lambda: selection, destroyed=False)
     dialog.Destroy = lambda: setattr(dialog, 'destroyed', True)
     monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_OK=1,

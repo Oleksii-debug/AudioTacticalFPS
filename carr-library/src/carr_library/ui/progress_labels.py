@@ -101,6 +101,7 @@ _UK = {
     'Saving evidence tags': 'Збереження міток джерельних свідчень',
     'Exporting verified topic': 'Експортування перевіреної теми',
     'Backing up all libraries': 'Створення резервних копій усіх бібліотек',
+    'Backing up all libraries': 'Резервне копіювання всіх бібліотек',
     'Restoring backup': 'Відновлення резервної копії',
     'Checking this installation': 'Перевірка встановленої програми',
     'No operation is running.': 'Немає активної операції.',
