@@ -1,8 +1,8 @@
-name: RES09 explicit Windows local model
+name: RES14 current Windows Qwen translation provider
 on:
   push:
     branches:
-      - resonance/local-qwen-setup-20261203
+      - resonance/res14-qwen-provider-20261209
     paths:
       - carr-library/packaging/setup_local_model.py
       - carr-library/packaging/qwen-setup/**
@@ -15,8 +15,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: res09-windows-local-model-${{ github.ref }}
-  cancel-in-progress: true
+  group: res14-qwen-provider-${{ github.sha }}
+  cancel-in-progress: false
 jobs:
   native:
     runs-on: windows-2022
@@ -74,16 +74,38 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $controller = Join-Path $stage 'environment/Scripts/python.exe'
           "QWEN_CONTROLLER=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          & $controller -I -B -m pip install --disable-pip-version-check "./carr-library[test,sync]" "installer==0.7.0"
+          $dependencies = @'
+          import importlib.metadata as metadata
+          import pathlib, subprocess, sys, tomllib
+          project = tomllib.loads(pathlib.Path('carr-library/pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-I', '-B', '-m', 'pip', 'install',
+              '--disable-pip-version-check', *project['dependencies'],
+              *project['optional-dependencies']['test'], *project['optional-dependencies']['sync'],
+              'installer==0.7.0'])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This source qualification must not install the application.')
+          '@
+          $dependencies | & $controller -I -B -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $controller -I -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $controller -I -B -m pip list --format=json | Set-Content -LiteralPath 'evidence/dependencies.json' -Encoding utf8
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Real controller and sealed bundle source regressions
         shell: pwsh
         run: |
           $env:PYTHONPATH = Join-Path $PWD 'carr-library/src'
           New-Item -ItemType Directory -Path evidence -Force | Out-Null
-          & $env:QWEN_CONTROLLER -B -m pytest -q carr-library/tests/packaging/test_local_model_setup.py carr-library/tests/packaging/test_windows_bundle.py --junitxml=evidence/source-contracts.xml
+          git rev-parse HEAD | Set-Content -LiteralPath 'evidence/tested-source.txt' -Encoding utf8
+          git rev-parse HEAD:carr-library/src | Set-Content -LiteralPath 'evidence/source-tree.txt' -Encoding utf8
+          Set-Location carr-library
+          & $env:QWEN_CONTROLLER -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_model_setup.py tests/packaging/test_windows_bundle.py tests/assistant/test_res09_qwen_receipt_json.py tests/assistant/test_res09_qwen_control_preflight.py 2>&1 | Tee-Object -FilePath '../evidence/source-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:QWEN_CONTROLLER -B scripts/ci_check.py --allow-loopback --jobs 1 tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_res12_qwen_versioned_backup.py 2>&1 | Tee-Object -FilePath '../evidence/loopback-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Actual pinned Windows preparation, owned start, application translation and stop
         shell: pwsh
@@ -96,7 +118,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res09-windows-local-model-${{ github.sha }}
+          name: res14-qwen-provider-${{ github.sha }}
           path: evidence/**
           if-no-files-found: error
           retention-days: 14
