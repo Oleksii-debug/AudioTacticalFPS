@@ -1,6 +1,10 @@
 """Ukrainian captions for connection settings; stored provider values stay literal."""
 
 UK = {
+    "The selected library changed. Reopen translation before reviewing a request.":
+        "Вибрана бібліотека змінилася. Знову відкрийте переклад перед переглядом запиту.",
+    "The selected translation connection changed or was removed. Reopen AI/API connections and select it again.":
+        "Вибране підключення перекладу змінено або видалено. Знову відкрийте підключення ШІ та API й виберіть його.",
     "AI and API connections":
         "Підключення ШІ та API",
     "Default: LOCAL ONLY. Profiles do not enable automatic external requests.":
@@ -155,4 +159,26 @@ UK = {
         "Введіть невід’ємну суму в доларах США; десятковий роздільник — крапка.",
     "Enter a USD amount from 0 to 10000 with at most six decimal places.":
         "Введіть суму в доларах США від 0 до 10000, не більше шести цифр після крапки.",
+    "&Import profiles":
+        "Імпортувати профілі (&I)",
+    "Import profiles without API keys":
+        "Імпорт профілів без ключів API",
+    "{name}\nEndpoint: {endpoint}\nModel: {model}\nCapabilities: {capabilities}\nLocation: {scope}":
+        "{name}\nАдреса: {endpoint}\nМодель: {model}\nМожливості: {capabilities}\nРозташування: {scope}",
+    "Add {count} connection profiles?\n\n{profiles}\n\nExisting profiles will be kept. Keys and task approvals are not imported. Reconnect external accounts before use. Every task still needs separate approval.":
+        "Додати профілі підключення: {count}?\n\n{profiles}\n\nНаявні профілі буде збережено. Ключі та погодження завдань не імпортуються. Перед використанням зовнішніх облікових записів підключіться знову. Кожне завдання потребує окремого погодження.",
+    "Review imported connection profiles":
+        "Перегляд профілів для імпорту",
+    "Imported {count} profiles. No requests were sent. Reconnect external accounts and review each task before running it.":
+        "Імпортовано профілі: {count}. Запитів не надіслано. Підключіть зовнішні облікові записи та погодьте кожне завдання перед виконанням.",
+    "The selected export contains no connection profiles.":
+        "Вибраний файл експорту не містить профілів підключення.",
+    "The selected profile export is invalid or exceeds its size limit.":
+        "Вибраний файл експорту профілів пошкоджений або перевищує дозволений розмір.",
+    "Import an exported profile file without keys or credential references.":
+        "Імпортуйте експортований файл профілів без ключів і посилань на облікові дані.",
+    "Review the imported connection profiles before adding them.":
+        "Перегляньте профілі підключення перед додаванням.",
+    "Imported profiles are visible, but directory synchronization failed. Reopen connection settings before repeating the import.":
+        "Імпортовані профілі вже доступні, але синхронізація папки не завершилася. Перш ніж повторювати імпорт, відкрийте налаштування підключень знову.",
 }

@@ -48,11 +48,13 @@ def _cache_schema(profile):
             ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
 
 
-def translation_approval(profile, value, source, target, budget_micros, *, glossary='', structure=None, background=None):
+def translation_approval(profile, value, source, target, budget_micros, *, glossary='', structure=None, background=None, mode=None):
     """Only call after the user reviews these exact data and integer USD bound."""
     if not isinstance(profile, ProviderProfile) or profile.provider not in TRANSLATION_PROVIDERS:
         raise ValueError('Choose an installed translation adapter and explicit connection profile.')
     local = profile.provider in LOCAL_TRANSLATION_PROVIDERS
+    from ..provider_preferences import validate_mode
+    mode = validate_mode(profile, ('LOCAL_ONLY' if local else 'APPROVED_REMOTE') if mode is None else mode)
     if local and (type(budget_micros) is not int or budget_micros != 0):
         raise ValueError('The local translator uses zero remote reservation; enter a zero budget.')
     structure = _local_structure(profile, value, structure)
@@ -62,15 +64,17 @@ def translation_approval(profile, value, source, target, budget_micros, *, gloss
                    for part, remote in zip(parts, mask) if remote)
     return JobApproval(uuid4().hex, profile.fingerprint, hashes,
                        budget_micros=budget_micros, max_calls=len(hashes),
-                       currency='USD', mode='LOCAL_ONLY' if local else 'APPROVED_REMOTE',
+                       currency='USD', mode=mode,
                        allow_loopback=local)
 
 
-def language_approval(profile):
+def language_approval(profile, *, mode=None):
+    from ..provider_preferences import validate_mode
+    mode = validate_mode(profile, ('LOCAL_ONLY' if profile.local else 'APPROVED_REMOTE') if mode is None else mode)
     request = translation_request(profile, operation='languages')
     return JobApproval(uuid4().hex, profile.fingerprint, (request.fingerprint(profile),),
                        budget_micros=0, max_calls=1, currency='USD',
-                       mode='LOCAL_ONLY' if profile.local else 'APPROVED_REMOTE',
+                       mode=mode,
                        allow_loopback=profile.local)
 
 
@@ -147,7 +151,7 @@ class TranslationService:
                 or approval.request_hashes != (request.fingerprint(profile),)
                 or approval.max_calls != 1 or approval.budget_micros != 0
                 or approval.currency != 'USD'
-                or approval.mode != ('LOCAL_ONLY' if profile.local else 'APPROVED_REMOTE')
+                or approval.mode not in (('LOCAL_ONLY', 'HYBRID') if profile.local else ('APPROVED_REMOTE', 'HYBRID'))
                 or approval.allow_loopback is not profile.local
                 or not re.fullmatch('[0-9a-f]{32}', approval.job_id)):
             raise PermissionError('Approve only this account\'s supported-language query; no selected text is sent.')

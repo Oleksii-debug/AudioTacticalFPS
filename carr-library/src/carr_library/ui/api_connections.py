@@ -21,6 +21,14 @@ from ..research.export_file import _filename, _destination, export_completion, w
 from ..audio.jobs import publish_noreplace
 from .studio_dialog_language import accessible_caption, dialog_translator
 from .api_connection_labels import UK
+from ..provider_preferences import ProviderPreferences, validate_mode
+from .provider_preferences import (UK as PREFERENCE_UK, CAPABILITY_LABELS, mode_choices, selected_mode,
+                                   default_mode_index, show_provider_preferences, show_capability_details)
+
+
+TRANSLATION_CONNECTION_CHANGED = (
+    'The selected translation connection changed or was removed. '
+    'Reopen AI/API connections and select it again.')
 
 
 def parse_budget(text):
@@ -56,9 +64,10 @@ class ConnectionsController:
         self.transport = transport
 
     def run(self, profile, request, output, *, approved=False, estimate_micros=None,
-            cancelled=lambda: False):
+            cancelled=lambda: False, mode='LOCAL_ONLY'):
         if approved is not True:
             raise ProviderError('Review and approve the exact task before running it.')
+        validate_mode(profile, mode)
         requested = Path(output).absolute()
         _filename(requested.name)
         output, parent_identity, previous = _destination(requested, self.root)
@@ -66,7 +75,7 @@ class ConnectionsController:
             raise FileExistsError('Choose a new output file in a local folder.')
         approval = JobApproval(uuid.uuid4().hex, profile.fingerprint,
             (request.fingerprint(profile),), budget_micros=estimate_micros,
-            mode='LOCAL_ONLY' if profile.local else 'APPROVED_REMOTE', allow_loopback=profile.local)
+            mode=mode, allow_loopback=profile.local)
         ledger = BudgetLedger(self.root / 'api-operations.sqlite')
         gateway = ProviderGateway(ledger, vault=self.store.vault, transport=self.transport)
         operation = uuid.uuid4().hex
@@ -110,13 +119,15 @@ class ConnectionsController:
                                  type(cleanup_error).__name__)
             raise
         return {'output': str(output), 'operation': operation,
-                'estimated_micros': estimate_micros, 'billed_cost': 'unknown'}
+                'estimated_micros': estimate_micros, 'billed_cost': 'unknown', 'mode': mode}
 
 
 def show_api_connections(frame):
     import wx
-    t = dialog_translator(frame, UK)
-    controller = ConnectionsController(frame.library.root)
+    t = dialog_translator(frame, {**UK, **PREFERENCE_UK})
+    scoped_library = frame.library
+    controller = ConnectionsController(scoped_library.root)
+    translation_handoff = None
 
     class Dialog(wx.Dialog):
         def __init__(self):
@@ -129,13 +140,20 @@ def show_api_connections(frame):
             self.profiles = wx.ListBox(self)
             self.profiles.SetName(t('Saved provider accounts'))
             self.layout.Add(self.profiles, 1, wx.EXPAND | wx.ALL, 8)
+            self.layout.Add(wx.StaticText(self, label=t('Task mode')), 0, wx.ALL, 4)
+            self.task_mode = wx.Choice(self, choices=mode_choices(t))
+            self.task_mode.SetName(t('Task mode'))
+            self.task_mode.SetSelection(default_mode_index(controller.root))
+            self.layout.Add(self.task_mode, 0, wx.EXPAND | wx.ALL, 4)
             self.status = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
             self.status.SetName(t('Connection status'))
             self.layout.Add(self.status, 1, wx.EXPAND | wx.ALL, 8)
             buttons = wx.WrapSizer(wx.HORIZONTAL)
             for label, action in [('&Add profile', self.add), ('&Edit profile', self.edit),
                                   ('&Remove profile and key', self.remove), ('E&xport profiles', self.export),
-                                  ('Run a re&viewed task', self.run)]:
+                                  ('&Import profiles', self.import_profiles),
+                                  ('Capability &defaults', self.defaults), ('Capability &details', self.capabilities),
+                                  ('Run a default ta&sk', self.run_default), ('Run a re&viewed task', self.run)]:
                 caption = t(label)
                 button = wx.Button(self, label=caption)
                 button.SetName(accessible_caption(caption))
@@ -173,6 +191,41 @@ def show_api_connections(frame):
             if not 0 <= choice < len(self.rows):
                 raise ValueError('Select a saved provider profile.')
             return self.rows[choice]
+
+        def defaults(self, event):
+            try:
+                result = show_provider_preferences(frame, parent=self, root=controller.root)
+                if result['saved']:
+                    self.task_mode.SetSelection(default_mode_index(controller.root))
+                    self.status.ChangeValue(t(result['warning'] or 'Provider defaults saved. No task or data transfer was approved.'))
+                    self.status.SetFocus()
+            except Exception as exc:
+                self.status.ChangeValue(t(str(exc)))
+                self.status.SetFocus()
+
+        def capabilities(self, event):
+            try:
+                show_capability_details(frame, self.selected(), parent=self)
+            except Exception as exc:
+                self.status.ChangeValue(t(str(exc)))
+                self.status.SetFocus()
+
+        def run_default(self, event):
+            try:
+                preferences = ProviderPreferences(controller.root)
+                choices = tuple(preferences.effective()['defaults'])
+                if not choices:
+                    raise ProviderError('Choose a task with a saved default account.')
+                index = self.choose('Task', [CAPABILITY_LABELS[capability] for capability in choices])
+                if index is None:
+                    return
+                capability = choices[index]
+                profile, mode = preferences.selection(capability, mode=selected_mode(self.task_mode))
+                self.refresh(preferred_id=profile.id)
+                self.run(event, task_capability=capability)
+            except Exception as exc:
+                self.status.ChangeValue(t(str(exc)))
+                self.status.SetFocus()
 
         def describe(self, event=None):
             if not self.rows:
@@ -362,18 +415,78 @@ def show_api_connections(frame):
                 self.status.SetValue(t(str(exc)))
                 self.status.SetFocus()
 
-        def run(self, event):
+        def import_profiles(self, event):
+            dialog = wx.FileDialog(self, t('Import profiles without API keys'),
+                wildcard=t('JSON files (*.json)|*.json'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+            try:
+                if dialog.ShowModal() != wx.ID_OK:
+                    return
+                path = Path(dialog.GetPath())
+            finally:
+                dialog.Destroy()
+            try:
+                reviewed = controller.store.preview_import(path)
+                profiles = '\n\n'.join(t('{name}\nEndpoint: {endpoint}\nModel: {model}\n'
+                    'Capabilities: {capabilities}\nLocation: {scope}',
+                    name=p.name, endpoint=p.endpoint, model=p.model,
+                    capabilities=', '.join(p.capabilities),
+                    scope=t('local service' if p.local else 'remote, approval required'))
+                    for p in reviewed)
+                notice = t('Add {count} connection profiles?\n\n{profiles}\n\n'
+                    'Existing profiles will be kept. Keys and task approvals are not imported. '
+                    'Reconnect external accounts before use. Every task still needs separate approval.',
+                    count=len(reviewed), profiles=profiles)
+                if wx.MessageBox(notice, t('Review imported connection profiles'),
+                    wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
+                    return
+                imported = controller.store.import_profiles(reviewed, approved=True)
+                self.refresh()
+                self.status.SetValue(t('Imported {count} profiles. No requests were sent. '
+                    'Reconnect external accounts and review each task before running it.', count=len(imported))
+                    + (' ' + t(controller.store.warning) if controller.store.warning else ''))
+            except Exception as exc:
+                self.status.SetValue(t(str(exc)))
+            self.status.SetFocus()
+
+        def run(self, event, *, task_capability=None):
+            nonlocal translation_handoff
             try:
                 profile = self.selected()
+                mode = selected_mode(self.task_mode)
                 if profile.provider in TRANSLATION_PROVIDERS:
                     from .translation_dialog import show_translation
+                    def open_translation():
+                        # Keep only the original library and immutable profile;
+                        # a changed account must never fall back to the first row.
+                        if not frame or getattr(frame, '_closing', False):
+                            return
+                        try:
+                            if (frame.library is not scoped_library
+                                    or Path(frame.library.root).absolute() != controller.root.absolute()):
+                                raise ProviderError('The selected library changed. Reopen translation before reviewing a request.')
+                            current = next((item for item in controller.store.profiles()
+                                            if item.id == profile.id), None)
+                            if current is None or current.fingerprint != profile.fingerprint:
+                                raise ProviderError(TRANSLATION_CONNECTION_CHANGED)
+                            show_translation(frame, initial_profile=current, initial_mode=mode)
+                        except Exception as exc:
+                            frame.report(t(str(exc)))
                     self.EndModal(wx.ID_OK)
-                    wx.CallAfter(show_translation, frame)
+                    # The modal loop drains pending wx events before returning.
+                    # Queue the next dialog only after the outer finally has
+                    # destroyed this one, never from that draining loop.
+                    translation_handoff = open_translation
                     return
-                index = self.choose('Task', list(profile.capabilities))
-                if index is None:
-                    return
-                capability = profile.capabilities[index]
+                validate_mode(profile, mode)
+                if task_capability is None:
+                    index = self.choose('Task', list(profile.capabilities))
+                    if index is None:
+                        return
+                    capability = profile.capabilities[index]
+                else:
+                    capability = task_capability
+                    if capability not in profile.capabilities:
+                        raise ProviderError('Choose an explicit saved account for this task capability.')
                 text = self.prompt('Task data', 'Only this exact text will be sent to the selected service.', multiline=True)
                 if text is None:
                     return
@@ -404,12 +517,13 @@ def show_api_connections(frame):
                     'The provider may retain submitted text according to its terms. Send this exact task now?',
                     name=profile.name, endpoint=profile.endpoint, model=profile.model,
                     capability=capability, characters=len(text), value=value, output=output)
+                notice = t('Task mode: {mode}', mode=mode) + '\n' + notice
                 if wx.MessageBox(notice, t('Approve task data and estimated cost'),
                     wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
                     return
                 self.EndModal(wx.ID_OK)
                 frame.run_job(t('Running approved provider task'), lambda: controller.run(profile, request, output,
-                    approved=True, estimate_micros=estimate, cancelled=frame.cancel_event.is_set),
+                    approved=True, estimate_micros=estimate, cancelled=frame.cancel_event.is_set, mode=mode),
                     done=lambda result: frame.report(t('Provider output saved: {output}. '
                         'Recorded cost is an estimate; actual billing was not supplied by the provider.',
                         output=result['output'])))
@@ -422,6 +536,8 @@ def show_api_connections(frame):
         dialog.ShowModal()
     finally:
         dialog.Destroy()
+    if translation_handoff is not None:
+        wx.CallAfter(translation_handoff)
 
 
 def install_api_connection_actions(frame):

@@ -361,7 +361,7 @@ def validate_translation_job(value, *, identity=None):
     if (approval.job_id != value['id'] or approval.profile_fingerprint != profile.fingerprint
             or approval.request_hashes != request_hashes
             or approval.max_calls != len(request_hashes) or approval.currency != 'USD'
-            or approval.mode != ('LOCAL_ONLY' if local else 'APPROVED_REMOTE')
+            or approval.mode not in (('LOCAL_ONLY', 'HYBRID') if local else ('APPROVED_REMOTE', 'HYBRID'))
             or approval.allow_loopback is not local or local and approval.budget_micros != 0):
         raise ValueError('Translation approval does not match the exact profile, source, languages and call count.')
     if (type(value['allocations']) is not list

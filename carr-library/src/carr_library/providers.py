@@ -509,6 +509,60 @@ class ProfileStore:
     def export_profiles(self):
         return {'version': 1, 'profiles': [{**asdict(p), 'credential_ref': None} for p in self.profiles()]}
 
+    def preview_import(self, path):
+        """Read an exported settings snapshot without reconnecting any account.
+
+        The immutable profiles are the reviewed input. The original file is not
+        read again when the user confirms, so a later file edit cannot change
+        the selected endpoints or models behind the confirmation.
+        """
+        try:
+            profiles = ProfileStore(path).profiles()
+        except ProviderError:
+            raise ProviderError('The selected profile export is invalid or exceeds its size limit.') from None
+        if not profiles:
+            raise ProviderError('The selected export contains no connection profiles.')
+        if any(profile.credential_ref is not None for profile in profiles):
+            raise ProviderError('Import an exported profile file without keys or credential references.')
+        return profiles
+
+    def import_profiles(self, reviewed, *, approved=False):
+        """Add reviewed secret-free copies, preserving existing accounts.
+
+        New identities deliberately invalidate approval fingerprints from the
+        source machine. Remote profiles remain disconnected; local profiles
+        still need a separately approved task. Import does not touch the vault,
+        the operation ledger, runtime files, or any provider.
+        """
+        from .ingest.writer_guard import exclusive_writer
+        if approved is not True:
+            raise ProviderError('Review the imported connection profiles before adding them.')
+        if (type(reviewed) is not tuple or not reviewed
+                or any(type(profile) is not ProviderProfile or profile.credential_ref is not None
+                       for profile in reviewed)
+                or len({profile.id for profile in reviewed}) != len(reviewed)):
+            raise ProviderError('Import an exported profile file without keys or credential references.')
+        self.warning = ''
+        with exclusive_writer(self.path.parent, timeout=10):
+            profiles = list(self.profiles())
+            identities = {profile.id for profile in profiles}
+            # Also exclude source identities even when importing into an empty
+            # destination. No imported approval may remain valid by accident.
+            identities.update(profile.id for profile in reviewed)
+            imported = []
+            for profile in reviewed:
+                identity = uuid.uuid4().hex
+                while identity in identities:
+                    identity = uuid.uuid4().hex
+                identities.add(identity)
+                imported.append(ProviderProfile(**{**asdict(profile), 'id': identity}))
+            synced = _atomic_json(self.path, {'version': 1,
+                'profiles': [asdict(profile) for profile in (*profiles, *imported)]})
+            if synced is False:
+                self.warning = ('Imported profiles are visible, but directory synchronization failed. '
+                                'Reopen connection settings before repeating the import.')
+            return tuple(imported)
+
 
 @dataclass(frozen=True)
 class ProviderRequest:
@@ -1380,6 +1434,8 @@ class ProviderGateway:
                 cancelled=lambda: False):
         if not isinstance(profile, ProviderProfile) or not isinstance(request, (ProviderRequest, GoogleTranslationRequest)) or not isinstance(approval, JobApproval):
             raise ProviderError('A typed profile, request and explicit job approval are required.')
+        from .provider_preferences import validate_mode
+        validate_mode(profile, approval.mode)
         if approval.profile_fingerprint != profile.fingerprint or request.fingerprint(profile) not in approval.request_hashes:
             raise ProviderError('This provider, model or task data is outside the approved job.')
         if request.capability not in profile.capabilities:
@@ -1398,7 +1454,7 @@ class ProviderGateway:
                 or type(estimated_micros) is not int or estimated_micros != 0):
             raise ProviderError('Authorize one JSON-object proposal from the selected local model only.')
         if profile.provider in LOCAL_TRANSLATION_PROVIDERS and (
-                approval.mode != 'LOCAL_ONLY' or approval.budget_micros != 0
+                approval.mode not in ('LOCAL_ONLY', 'HYBRID') or approval.budget_micros != 0
                 or type(estimated_micros) is not int or estimated_micros != 0):
             raise ProviderError('Approve the selected local translator with zero remote reservation in LOCAL ONLY mode.')
         if profile.local:

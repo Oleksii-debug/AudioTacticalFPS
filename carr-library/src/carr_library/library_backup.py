@@ -146,7 +146,10 @@ MAX_SIDECAR_FILE_BYTES = 32 * 1024**3
 MAX_SIDECAR_JSON_BYTES = 64 * 1024**2
 MAX_AUDIO_PROJECTS = 1000
 _PROJECT_ID = re.compile(r'[0-9a-f]{32}')
+from .provider_preferences import PREFERENCES_FILE, MAX_PREFERENCES_BYTES, decode_preferences
+
 _SIMPLE_SIDECARS = {
+    PREFERENCES_FILE: (MAX_PREFERENCES_BYTES, decode_preferences),
     READER_APPEARANCE: (MAX_APPEARANCE_BYTES, validate_appearance),
     LIVE_READING: (MAX_LIVE_READING_BYTES, decode_live_reading),
     PUBLICATION_READING: (MAX_PUBLICATION_READING_BYTES, decode_publication_reading),
