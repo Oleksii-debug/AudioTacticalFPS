@@ -231,3 +231,37 @@ def test_review_refuses_approval_for_other_request(context):
     with pytest.raises(ProviderError, match='exact approved request'):
         controller.preferences.record_review(policy, selected, ProviderRequest('llm', 'Other request'), approval, 'operation')
     assert not (controller.root / 'api-task-reviews').exists()
+
+
+@pytest.mark.parametrize('capability,provider,endpoint,model', [
+    ('voice_cloning', 'elevenlabs', 'https://api.elevenlabs.io/v1', 'instant-voice-cloning'),
+    ('transcription', 'openai-compatible', 'https://api.openai.com/v1', 'whisper-1'),
+])
+def test_typed_audio_default_persists_reopens_and_still_requires_authority(
+        context, capability, provider, endpoint, model):
+    from carr_library.providers import ProfileStore
+    controller, _, vault, transport = context
+    profile = controller.store.save(ProviderProfile('typed-audio', 'Typed audio account',
+        provider, endpoint, model, (capability,)), secret='synthetic-audio-key')
+    choice = ProfileChoice.of(profile)
+    snapshot = controller.preferences.save(ProviderPreferences(defaults=((capability, choice),)))
+    reopened = ProviderPreferenceStore(controller.root,
+        ProfileStore(controller.store.path, vault))
+    assert dict(reopened.load().preferences.defaults)[capability] == choice
+    with pytest.raises(ProviderError, match='LOCAL ONLY'):
+        reopened.task(capability)
+    with pytest.raises(ProviderError):
+        ProviderRequest(capability, 'Generic text must not replace a typed audio request')
+    reopened.save(ProviderPreferences('APPROVED_REMOTE', (choice,), ((capability, choice),)),
+                  expected_token=snapshot.token)
+    again = ProviderPreferenceStore(controller.root, ProfileStore(controller.store.path, vault))
+    selected, policy = again.task(capability)
+    assert selected == profile and policy.allowed == (choice,)
+    assert policy.mode == 'APPROVED_REMOTE' and policy.explicit_override is False
+    assert not transport.calls and vault.reads == 0
+    assert not (controller.root / 'api-operations.sqlite').exists()
+    controller.store.remove(profile.id)
+    with pytest.raises(ProviderError, match='changed or was removed'):
+        again.task(capability)
+    assert not transport.calls and vault.reads == 0
+    assert not (controller.root / 'api-task-reviews').exists()

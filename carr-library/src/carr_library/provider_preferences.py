@@ -11,12 +11,13 @@ import re
 
 from .providers import (CAPABILITIES, JobApproval, ProfileStore, ProviderError,
                         ProviderProfile, _atomic_json, _json, _plain)
+from .provider_audio import AUDIO_CAPABILITIES
 from .security._files import directory, json_value, read_bytes
 from .ingest.writer_guard import exclusive_writer
 
 SCHEMA = 'carr-provider-preferences/1'
 MODES = ('LOCAL_ONLY', 'APPROVED_REMOTE', 'HYBRID')
-TASK_CAPABILITIES = CAPABILITIES | {'translation', 'stt'}
+TASK_CAPABILITIES = CAPABILITIES | AUDIO_CAPABILITIES | {'translation', 'stt'}
 FILENAME = 'api-preferences.json'
 MAX_BYTES = 256 * 1024
 MAX_PROJECTS = 256
