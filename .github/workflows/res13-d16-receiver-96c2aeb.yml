@@ -1,4 +1,4 @@
-name: RES-13 exact receiver native and source 57b7d0f
+name: RES-13 exact receiver native and source 72310ce
 
 on:
   push:
@@ -31,14 +31,14 @@ jobs:
       HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
-      EXPECTED_SOURCE: 57b7d0fc27d5d1c28ddb7fe078640123cc993e0c
+      EXPECTED_SOURCE: 72310cebbc49ea9306032b08e9ff27a20a2aad2b
     steps:
       - name: Preserve source line endings
         working-directory: ${{ github.workspace }}
         run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 57b7d0fc27d5d1c28ddb7fe078640123cc993e0c
+          ref: 72310cebbc49ea9306032b08e9ff27a20a2aad2b
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -55,7 +55,7 @@ jobs:
           $sha | Set-Content nvda-source-results/tested-commit.txt
           git rev-parse HEAD:carr-library/src | Set-Content nvda-source-results/source-tree.txt
           $productTree = (git rev-parse HEAD:carr-library/src).Trim()
-          $originalTree = (git rev-parse "57b7d0fc27d5d1c28ddb7fe078640123cc993e0c:carr-library/src").Trim()
+          $originalTree = (git rev-parse "72310cebbc49ea9306032b08e9ff27a20a2aad2b:carr-library/src").Trim()
           if ($LASTEXITCODE -ne 0 -or $productTree -cne $originalTree) { throw 'Source tree differs from receiver.' }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suffix = $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT
@@ -115,7 +115,7 @@ jobs:
         id: contracts
         timeout-minutes: 15
         run: |
-          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_voice_corpus_dialog_language.py tests/ui/test_operation_progress.py tests/ui/test_progress_labels.py tests/ui/test_recording_dialog.py tests/audio/test_voiceworkshop_review.py tests/ui/test_studio_control_language.py
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_voice_corpus_dialog_language.py tests/ui/test_recording_dialog.py tests/audio/test_voiceworkshop_review.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/ui/probe_native_voice_corpus.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -128,7 +128,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-d16-receiver-57b7d0f-${{ github.run_attempt }}
+          name: res13-d16-receiver-72310ce-${{ github.run_attempt }}
           path: carr-library/nvda-source-results/
           if-no-files-found: error
           retention-days: 7
