@@ -171,3 +171,56 @@ def test_main_keeps_failure_even_after_a_late_lifecycle_error(monkeypatch, tmp_p
     assert 'owned cleanup did not finish' in result['error']
     assert result['automated_nvda'] == 'NOT_RUN'
     assert result['physical_keyboard'] == 'NOT_RUN'
+
+
+def test_raw_winmm_diagnostic_distinguishes_shared_interface_from_unique_endpoints():
+    import ctypes
+    from carr_library.audio import playback_devices as devices
+
+    values = {
+        (i, devices.DRV_QUERYDEVICEINTERFACE): 'shared-interface'
+        for i in range(2)
+    }
+    values.update({(0, probe.DRV_QUERYFUNCTIONINSTANCEID): 'other-endpoint',
+                   (1, probe.DRV_QUERYFUNCTIONINSTANCEID): 'owned-endpoint'})
+    size_commands = {
+        devices.DRV_QUERYDEVICEINTERFACESIZE: devices.DRV_QUERYDEVICEINTERFACE,
+        probe.DRV_QUERYFUNCTIONINSTANCEIDSIZE: probe.DRV_QUERYFUNCTIONINSTANCEID,
+    }
+
+    def query(handle, command, first, second):
+        index = handle.value or 0
+        data = (values[index, size_commands.get(command, command)] + '\0').encode('utf-16-le')
+        if command in size_commands:
+            ctypes.cast(first, ctypes.POINTER(ctypes.c_uint32)).contents.value = len(data)
+        else:
+            assert second == len(data)
+            ctypes.memmove(first, data, len(data))
+        return 0
+
+    result = probe.observe_raw_winmm(lambda: 2, query, 'owned-endpoint')
+    assert result['status'] == 'OBSERVED_NOT_ACCEPTED'
+    assert result['stable'] and result['duplicate_interfaces'] == 1
+    assert result['duplicate_endpoints'] == 0 and result['owned_endpoint_matches'] == 1
+    assert result['first'][1]['endpoint']['matches_owned_endpoint']
+    assert 'shared-interface' not in json.dumps(result)
+    values[0, probe.DRV_QUERYFUNCTIONINSTANCEID] = 'owned-endpoint'
+    ambiguous = probe.observe_raw_winmm(lambda: 2, query, 'owned-endpoint')
+    assert ambiguous['duplicate_endpoints'] == 1 and ambiguous['owned_endpoint_matches'] == 2
+
+
+def test_raw_winmm_diagnostic_retains_native_refusals_and_rejects_unwritten_sizes():
+    from carr_library.audio import playback_devices as devices
+
+    def query(handle, command, first, second):
+        if command == devices.DRV_QUERYDEVICEINTERFACESIZE:
+            return 0  # Successful return without a written size is not a valid buffer.
+        assert command == probe.DRV_QUERYFUNCTIONINSTANCEIDSIZE
+        return 8
+
+    result = probe.observe_raw_winmm(lambda: 1, query, 'owned-endpoint')
+    row = result['first'][0]
+    assert row['interface']['error'] == 'invalid extent'
+    assert row['endpoint']['size_result'] == 8
+    assert row['endpoint']['fingerprint'] is None
+    assert result['owned_endpoint_matches'] == 0

@@ -102,6 +102,88 @@ def select_explicit_device(rows, endpoint_id):
     return dict(matched[0])
 
 
+def observe_raw_winmm(count, query, endpoint_id, *, check=lambda: None):
+    """Diagnostic only: no selection, no opening, no raw device strings in the report."""
+    from carr_library.audio.playback_devices import (
+        DRV_QUERYDEVICEINTERFACE, DRV_QUERYDEVICEINTERFACESIZE,
+        MAX_DEVICES, MAX_INTERFACE_BYTES, _text,
+    )
+
+    def identity(index, size_command, value_command, maximum, decoder):
+        size = ctypes.c_uint32(0xffffffff)
+        check()
+        code = int(query(ctypes.c_void_p(index), size_command, ctypes.addressof(size), 0))
+        check()
+        row = dict(size_result=code, bytes=size.value, value_result=None, fingerprint=None)
+        if code != 0:
+            return row
+        if not 2 <= size.value <= maximum or size.value % 2:
+            row['error'] = 'invalid extent'
+            return row
+        buffer = ctypes.create_string_buffer(size.value)
+        ctypes.memset(ctypes.addressof(buffer), 0xff, size.value)
+        check()
+        code = int(query(ctypes.c_void_p(index), value_command, ctypes.addressof(buffer), size.value))
+        check()
+        row['value_result'] = code
+        if code == 0:
+            try:
+                value = decoder(buffer.raw)
+                if value:
+                    row['fingerprint'] = sha256(value.encode('utf-8')).hexdigest()
+                    row['matches_owned_endpoint'] = value.casefold() == endpoint_id.casefold()
+            except (ValueError, RuntimeError, AssertionError, UnicodeError):
+                row['error'] = 'invalid native text'
+        return row
+
+    def inventory():
+        check()
+        total = count()
+        check()
+        require(type(total) is int and 0 <= total <= MAX_DEVICES, 'Raw WinMM inventory exceeds bound.')
+        rows = []
+        for index in range(total):
+            rows.append(dict(index=index,
+                interface=identity(index, DRV_QUERYDEVICEINTERFACESIZE,
+                                   DRV_QUERYDEVICEINTERFACE, MAX_INTERFACE_BYTES,
+                                   lambda raw: _text(raw, 'diagnostic interface')),
+                endpoint=identity(index, DRV_QUERYFUNCTIONINSTANCEIDSIZE,
+                                  DRV_QUERYFUNCTIONINSTANCEID, 4096, endpoint_text)))
+        check()
+        final_total = count()
+        check()
+        require(total == final_total, 'Raw WinMM inventory changed during observation.')
+        return rows
+
+    first, second = inventory(), inventory()
+    def duplicates(rows, field):
+        fingerprints = [row[field]['fingerprint'] for row in rows if row[field]['fingerprint']]
+        return len(fingerprints) - len(set(fingerprints))
+
+    return dict(status='OBSERVED_NOT_ACCEPTED', stable=first == second,
+                first=first, second=second,
+                duplicate_interfaces=duplicates(first, 'interface'),
+                duplicate_endpoints=duplicates(first, 'endpoint'),
+                owned_endpoint_matches=sum(row['endpoint'].get('matches_owned_endpoint', False)
+                                           for row in first))
+
+
+def raw_winmm_diagnostic(endpoint_id):
+    require(sys.platform == 'win32', 'Raw WinMM observation requires Windows.')
+    dll = ctypes.WinDLL('winmm.dll', winmode=0x0800)
+    count = dll.waveOutGetNumDevs
+    count.argtypes, count.restype = [], ctypes.c_uint
+    query = dll.waveOutMessage
+    query.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_size_t, ctypes.c_size_t]
+    query.restype = ctypes.c_uint32
+    deadline = monotonic() + 2.0
+
+    def check():
+        require(monotonic() < deadline, 'Raw WinMM observation exceeded its budget.')
+
+    return observe_raw_winmm(count, query, endpoint_id, check=check)
+
+
 def observe_player_device(endpoint_id):
     """Bind real waveOut IDs to the exact MMDevice endpoint without guessing names."""
     from carr_library.audio.playback_devices import output_devices
@@ -270,6 +352,12 @@ def exercise_player(private, events, nvda, native, report, *, support):
     directory = Path(report['output_directory'])
     endpoint = report.get('selected_render_endpoint')
     require(type(endpoint) is dict, 'This player route requires the admitted WASAPI endpoint.')
+    # Retain independent raw API observations even when production refuses inventory.
+    # The diagnostic cannot grant admission, select a device or bypass any existing gate.
+    try:
+        report['raw_winmm_identity'] = raw_winmm_diagnostic(endpoint['endpoint_id'])
+    except Exception as exc:
+        report['raw_winmm_identity'] = dict(status='OBSERVATION_FAILED', error_type=type(exc).__name__)
     before_binding = observe_player_device(endpoint['endpoint_id'])
     report['player_device_binding'] = dict(status='IN_PROGRESS', before=before_binding)
     selected_device = before_binding['selected']
