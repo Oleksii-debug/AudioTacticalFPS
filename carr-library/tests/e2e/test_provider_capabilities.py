@@ -160,10 +160,10 @@ class CapabilityTests(unittest.TestCase):
         self.assertEqual(capability_manifest(base)['capabilities']['translation']['request_variants'], [])
         entry = capability_manifest(selected)['capabilities']['translation']
         variant, = entry['request_variants']
-        self.assertEqual(variant['route'], '/translate-context')
         limit = variant['limits']['background_utf8_bytes']
         request = gateway.translation_request(selected, 'Synthetic.', 'en', 'uk', background='a' * limit)
         self.assertEqual(type(request).__name__, variant['contract']['request_type'])
+        self.assertEqual(variant['route'], 'POST ' + gateway._local_translation_wire(selected, request)[0])
         with self.assertRaises(gateway.ProviderError):
             gateway.translation_request(selected, 'Synthetic.', 'en', 'uk', background='a' * (limit + 1))
         with self.assertRaises(gateway.ProviderError):
