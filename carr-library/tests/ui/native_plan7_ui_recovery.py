@@ -424,8 +424,16 @@ class NativeDriver:
         # A caller must have navigated here; anchoring each read would hide focus defects.
         yield self.wait(lambda: self.wx.Window.FindFocus() == control, "native focus: " + label)
         self.mark(mark)
+        value = control.GetValue()
+        index = value.find(text)
+        # A long bilingual result can precede its important restore instruction
+        # with paths and several paragraphs. Navigate its real caret to the
+        # unique complete line before say-all, using the existing immutable
+        # native reader; no speech or source text is substituted.
+        seek = (value != text and value.count(text) == 1 and index >= 0
+                and (index == 0 or value[index - 1] == "\n"))
         reader = self.helper.NativeReadAll(self.wx, self.simulator, self.foreground,
-            self.report["native_read_key_edges"], control, text, False)
+            self.report["native_read_key_edges"], control, text, seek)
         self.readers.append(reader)
         try:
             yield self.wait(reader, "native NVDA read-all: " + label, 12)
