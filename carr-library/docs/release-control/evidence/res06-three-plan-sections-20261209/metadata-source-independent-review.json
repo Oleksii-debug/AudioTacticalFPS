@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "reviewer": "independent plan6_closure agent",
+  "decision": "ACCEPT_SCOPED_SOURCE_CHANGE",
+  "reviewed_commit": "f529b2b2a9cd26a9327f36627fd44f70ede4142c",
+  "reviewed_tree": "991baf3e181d33d900e79bdddead528f7c1868f9",
+  "base": "11a68bd01b4965c95ef2648e04d1334dd07cfd3b",
+  "initial_review_commit": "9eae4b4e423d032eac2211d688e651e85c116749",
+  "donor": "f5c2a315fd2cd7dac06c5a6142ab563d6aed254e",
+  "blocking_findings": [],
+  "resolved_findings": [
+    {
+      "issue": "Native probe attempted to parse localized completion prose as JSON and would fail after the first real export.",
+      "fix_commit": "1e1827f75439cdb3bb109179a40900a054f490b3",
+      "verification": "Exact successor diff now compares three localized completion lines and read-only state. Independent complete(result) still validates exact receipt bytes, output/source hashes, packet hash and directory inventory."
+    },
+    {
+      "issue": "Primary Review button lacked its exact Ukrainian translation key.",
+      "fix_commit": "f529b2b2a9cd26a9327f36627fd44f70ede4142c",
+      "verification": "Exact missing key Review metadata and cover now maps to Переглянути теги й обкладинку; static lookup verified."
+    }
+  ],
+  "source_review": {
+    "publication": "Create-only atomic folder publication carries audio and canonical receipt together. Exact directory ownership and output/receipt bytes are checked after move; a byte-equal foreign destination is not adopted. Failure before commit leaves no admitted result. Real post-move exceptions preserve the verified result or report an uncertain publication directory.",
+    "cancellation": "Current shared service admission and owned FFmpeg family remain in use. The new publication_complete guard is set only after _publish returns with full final readback; it suppresses caller cancellation only for already committed publication during processor/resource cleanup. Precommit Stop, source/cover revalidation and final callback-before-hash ordering remain intact.",
+    "data_integrity": "One supported audio stream, bounded still cover and measured chapters are inspected by real FFmpeg/FFprobe. Explicit tag changes preserve unselected values; replacement/removal is opt-in. Encoded audio packet hash, codec/rate/channels, tags, cover bytes and measured chapter geometry are verified after remux. Original audio and cover are never written.",
+    "ui": "The shared Desktop worker/session retains current-library ownership and closes only after accepted work settles. A typed review and exact user acknowledgement precede export; edited choices revoke authority. Late/replayed callbacks cannot grant a plan after cancellation, owner replacement or native death. EN/UK semantic preview and completion keep technical JSON in the separate receipt.",
+    "native_qualification": "Bounded Windows source-only probe uses the genuine Desktop menu, native keys, current service/executor and post-result holds. It verifies source module origins and bytes against the exact Git commit before and after, plus script and processor identities. Owned modal failure teardown and actual closed/dead-observer controls are retained. The corrected native assertion was reviewed but the Windows scenario was not executed here."
+  },
+  "evidence_review": {
+    "donor_manifest": "All nine received_blob entries match the initial 9eae4b4e reception; subsequent probe and locale amendments are explicitly recorded above.",
+    "initial_run": {
+      "xml_testcase_elements": 97,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "meaning": "Original post-commit cancellation compatibility failure retained byte-exact in gzip."
+    },
+    "later_source_run": {
+      "xml_testcase_elements": 100,
+      "failures": 0,
+      "errors": 3,
+      "skipped": 0,
+      "meaning": "The original 97 cases passed; three new locale cases had a missing fixture setup import."
+    },
+    "corrected_locale_run": {
+      "xml_testcase_elements": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "meaning": "All three new locale cases passed after the fixture import correction."
+    },
+    "counting": "97 original cases plus 3 additional locale cases are supported across overlapping runs; no single clean 100-case local invocation is claimed.",
+    "receipt_hashes": "All retained run SHA256 values and original gzip decompressed SHA256 verified; actual XML testcase elements counted independently.",
+    "reviewer_execution": "No product suites or FFmpeg/model/native jobs rerun. Read-only source review, exact Git/donor/hash/XML checks, Python AST parsing and git diff --check only."
+  },
+  "limitations": {
+    "current_ci": "NOT_RUN",
+    "single_clean_100_case_run": "NOT_RUN",
+    "native_Windows_EN_UK": "NOT_RUN",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "NVDA": "NOT_RUN",
+    "native_file_picker": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "whole_Plan2_D04": "NOT_CLOSED"
+  },
+  "postimages": [
+    {
+      "path": ".github/workflows/res03-receiver-media-metadata.yml",
+      "blob": "ff799d290e19fb2de01b6422127412f3658ace9b",
+      "sha256": "443d157d02c1c35389459d9dac47f7f8da013111fd83186a193d23356a53735f"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res03-metadata-cover-20261209/README.md",
+      "blob": "f0e9192fae4d562b63244a04bdf4625046eaece0",
+      "sha256": "84f5769227fa5ab2b77ee2594358cb2c487cfedb830b0b2bddbd0c1d5333f3aa"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res03-metadata-cover-20261209/local-source-review.json",
+      "blob": "4bc286c1e43d7e0042eff3eed0a85bcdc3dc9496",
+      "sha256": "c81a26a84989ef4eba06be0b232d8a1b7bbe748ae8db83ba69265240cc684b60"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res03-metadata-cover-20261209/plan2-metadata-donor-manifest.json",
+      "blob": "f4218defe42f6b64b070f502d7ea0983cefd92a5",
+      "sha256": "af1010f8ad1f16f6abc38356a8996bd945bdce2eaa71e583567b1fdd93c5e667"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res03-metadata-cover-20261209/plan2-metadata-initial.xml.gz",
+      "blob": "d43b0a4f539aab71e12e3583fc3990efc0039233",
+      "sha256": "d50bd40eca5ddf02bf445e4477c21fecd857311466535d97954edaba10039cf4"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res03-metadata-cover-20261209/plan2-metadata-locale.xml",
+      "blob": "0629988a5e77fba1a29b0d29ee01b1db825a1db6",
+      "sha256": "fbeee06e95bd4a7e1e879c93f1b4a7fc097746f573b697c8820426fe9b514597"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res03-metadata-cover-20261209/plan2-metadata-source.xml",
+      "blob": "028ce12ba7b8e9fe2fd3e4678203442fe122c5fc",
+      "sha256": "687d89cf0110f2373bf105f7707c828958a872be82ef6eab5a13420ff948841d"
+    },
+    {
+      "path": "carr-library/scripts/metadata_native_probe_support.py",
+      "blob": "85f7d7b829a43ce22cc65cb61ef55a7c0ce5f699",
+      "sha256": "5de8a54d603d74be50fabdf1e00875352e466e9f02de192f9de9846e3d28792d"
+    },
+    {
+      "path": "carr-library/scripts/windows_media_metadata_smoke.py",
+      "blob": "7fa29839d13d48dd91f242f8e1155557c4ed448d",
+      "sha256": "3e9c7215397c0d9154573bfbdd4fb1b90c199bcf80e728052851a9f82099a70f"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_conversion.py",
+      "blob": "357ab483951f27a7f79714f5a22d8ca5b98cd258",
+      "sha256": "c6d26570d5ed52378f9ea14d4e8e4a2e41a477637c82650a75d4248b3794047b"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_metadata.py",
+      "blob": "7727ea50c0b6d09cf63fa1a9747d0e10922ebf36",
+      "sha256": "c8bcee98c5125bdefc3130ddbefab1f77f5d6b10446eefac18e17fe5d1804415"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "blob": "a88b8ac118adf85bcb07dd1238b5a6be75b52c4e",
+      "sha256": "bd51a30b55b6107d283ca1c3cb67dd2347d99ccd5b5eed4a1f4763e4241169d0"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_metadata.py",
+      "blob": "6f03041e92652603d8b2f83b877b3eb476eed726",
+      "sha256": "eb70682dc0a8b2af0c4344d7d9a6f197f5c19c5f97e6863a76596ae117b9c79f"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_metadata_labels.py",
+      "blob": "f470ddc939aaa814af66b2ac42355de9f006e1c8",
+      "sha256": "cb18e26bdf73d72bf1afe148567c09bc49628fc2c83b18276d760e5f6a67c20b"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/menu_localization.py",
+      "blob": "74b3ad1548b5a11bf6460e73a71877856e334802",
+      "sha256": "e406e1467bf28e5393351135d574598a910ecc26f9af63ec9aee9c1bc64924b3"
+    },
+    {
+      "path": "carr-library/tests/audio/_media_metadata_fixture.py",
+      "blob": "40d4defb08479f3c35150e03b8979c8e867efc26",
+      "sha256": "feb53249a45285a9bb3a724d2876fa29d4cd4fb1531cb0e26b64e489a172e47f"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_metadata.py",
+      "blob": "e2548e5c75a73acb1e21cf4ac5918c7d8c04a1a0",
+      "sha256": "9c058320b0c570c7e800a31fc17b9b0008ac0d9b616134cc3a58ee2640b1728d"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_metadata_cover.py",
+      "blob": "2b5388591595c086001025ceddefc5971b221969",
+      "sha256": "e13abafa59b2ef89ae13867cbeccae054108d475f8293b9ba57862c71b687834"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_metadata_remux.py",
+      "blob": "92d9e07a5f4cb894f402b6db4cae0905b5e24c70",
+      "sha256": "1368c4f4a45ed062bdb6e8821505ccb022395f4fd92777d271252f93c891fc36"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_metadata_stream_hash.py",
+      "blob": "9acfcaf9c4815e5c4b30fe3f53cc5a0e6e53979e",
+      "sha256": "2ee172e7e38faa68796aa490502a98b323c6b93f1680eae037be0c7af3c6854a"
+    },
+    {
+      "path": "carr-library/tests/ui/test_media_metadata_actions.py",
+      "blob": "da768c927fad3863efa0b61c3e9c99f1dfaf0b94",
+      "sha256": "6d5fc144ca309fd33e9e7432ebcce6338226f8956cab94c0704b0aa93630062f"
+    },
+    {
+      "path": "carr-library/tests/ui/test_media_metadata_locale.py",
+      "blob": "bf7f103f9628f130c1a32d1237aa4cdf9fa40259",
+      "sha256": "36c4c6bda5b6dfb791523af69f4f0545fd1b53b4fb8551a233c231d4bf68690d"
+    }
+  ]
+}

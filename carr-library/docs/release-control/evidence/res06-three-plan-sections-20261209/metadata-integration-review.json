@@ -1,0 +1,64 @@
+{
+  "component": {
+    "id": "plan2-audio-metadata-cover-3785",
+    "status": "DONE",
+    "scope": "Original V3-04 tag edits and explicit keep/replace/remove cover on current media service, accessible review and create-only verified remux",
+    "tested_sha": "aa64809742e53b17602e77bbc1793167ef5d5f70",
+    "merge_sha": "34a75d83ccba8037bb561078485613889b5c62fb",
+    "collected_cases_per_os": 100,
+    "native_criteria_per_language": 11,
+    "languages": [
+      "en",
+      "uk"
+    ],
+    "native_recorded_check_events_per_language": 650,
+    "source_module_bindings": 24,
+    "physical_nvda": "NOT_RUN",
+    "whole_plan_promoted": false,
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3785",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48424673128",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/res06-three-plan-sections-20261209/metadata-ci-independent-review.json"
+    ]
+  },
+  "premerge": {
+    "receiver": "b73294faec309faf5ce61b3362a057478e8ac6c3",
+    "preimages": {
+      ".github/workflows/res03-receiver-media-metadata.yml": null,
+      "carr-library/docs/acceptance/res03-metadata-cover-20261209/README.md": null,
+      "carr-library/docs/acceptance/res03-metadata-cover-20261209/local-source-review.json": null,
+      "carr-library/docs/acceptance/res03-metadata-cover-20261209/plan2-metadata-donor-manifest.json": null,
+      "carr-library/docs/acceptance/res03-metadata-cover-20261209/plan2-metadata-initial.xml.gz": null,
+      "carr-library/docs/acceptance/res03-metadata-cover-20261209/plan2-metadata-locale.xml": null,
+      "carr-library/docs/acceptance/res03-metadata-cover-20261209/plan2-metadata-source.xml": null,
+      "carr-library/scripts/metadata_native_probe_support.py": null,
+      "carr-library/scripts/windows_media_metadata_smoke.py": null,
+      "carr-library/src/carr_library/audio/media_conversion.py": "24fef52ded5799eb680d8f868641cfd0cddae9ac",
+      "carr-library/src/carr_library/audio/media_metadata.py": null,
+      "carr-library/src/carr_library/ui/desktop_app.py": "5e0ac5be64d3a22300ad95902fd1b49bc8e3c22c",
+      "carr-library/src/carr_library/ui/media_metadata.py": null,
+      "carr-library/src/carr_library/ui/media_metadata_labels.py": null,
+      "carr-library/src/carr_library/ui/menu_localization.py": "b239d0d6d36517098f1f274b88159e36af6884fd",
+      "carr-library/tests/audio/_media_metadata_fixture.py": null,
+      "carr-library/tests/audio/test_media_metadata.py": null,
+      "carr-library/tests/audio/test_media_metadata_cover.py": null,
+      "carr-library/tests/audio/test_media_metadata_remux.py": null,
+      "carr-library/tests/audio/test_media_metadata_stream_hash.py": null,
+      "carr-library/tests/ui/test_media_metadata_actions.py": null,
+      "carr-library/tests/ui/test_media_metadata_locale.py": null,
+      "carr-library/src/carr_library/audio/media_worker.py": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f",
+      "carr-library/src/carr_library/audio/media_types.py": "a011d334e4bb192dd9898110ac319a40e4c09c47",
+      "carr-library/src/carr_library/ui/transcription_dialog.py": "7f2ae647c6287c2bb053cc954e24123de64ca78e",
+      "carr-library/src/carr_library/audio/runtime.py": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088"
+    },
+    "changed": [
+      {
+        "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+        "before": "7f2ae647c6287c2bb053cc954e24123de64ca78e",
+        "after": "bdb2b82f9115bcd95351df23a09f8930e3302df3"
+      }
+    ]
+  },
+  "carry_review": "Only changed inspected dependency adds optional source/delivery guards with default None; metadata supplies neither. Exact prior execution identities preserved in CI review; carry is prospective compatibility, not a new whole-source execution.",
+  "merged_postimages": 22
+}
