@@ -84,7 +84,7 @@ def test_changed_runtime_is_refused_before_dispatch(selected_voice, operation, c
     elif operation == 'voices':
         assert fixture.invoke(operation)[0].languages == ('uk', 'en')
     else:
-        assert fixture.invoke(operation)['adapter'] == 'kx47-registered-voice-5'
+        assert fixture.invoke(operation)['adapter'] == 'kx47-registered-voice-7'
 
 
 @pytest.mark.parametrize('operation', ['voices', 'cache', 'synthesize'])
