@@ -1,0 +1,55 @@
+{
+  "schema": "res11-first-wire4-source-gate-failure/1",
+  "source_commit": "c181a58e745e8f98e4638621dcfaa0e32ce79478",
+  "run_id": 48406398817,
+  "attempt": 1,
+  "status": "FAIL",
+  "actual_model_calls": 0,
+  "actual_qwen_job": {
+    "id": 148670699792,
+    "status": "SKIPPED"
+  },
+  "first70_model_outputs_created": 0,
+  "source": {
+    "job_id": 148669742107,
+    "full_modules": 25,
+    "passing_modules": 24,
+    "failing_modules": 1,
+    "passed": 827,
+    "failed": 2,
+    "skipped": 0,
+    "artifact_id": 16334908266,
+    "artifact_bytes": 206362,
+    "artifact_sha256": "a9a3b1d8d5a432f2c7a98c91dc3a99fb02c633f0d9800450bb9ea3a2f010d42a",
+    "log_bytes": 250612,
+    "log_sha256": "bb2457bd1e1c494e87de5e10a2f815b322b687c145c1de01765a21437465ced0"
+  },
+  "native": {
+    "job_id": 148669741574,
+    "status": "PASS",
+    "languages": [
+      "en",
+      "uk"
+    ],
+    "registration_tests": 224,
+    "transport": "SYNTHETIC_NO_NETWORK",
+    "artifact_id": 16336482469,
+    "artifact_bytes": 24333,
+    "artifact_sha256": "3557158fa6c7701a08a07f9b906565291646da14f22dbdeabeb8237302ab4f59",
+    "log_bytes": 304266,
+    "log_sha256": "fe83dc4d38e6e5a8e51b70a0c69d2daf6c5667c929beda864110c4f2d1b757c7"
+  },
+  "artifact_validation_at_this_checkpoint": "Original API metadata and exact decoded job logs; original ZIP byte/CRC transport is separate.",
+  "failed_test": "test_all_references_survive_restore_and_second_original_is_rechecked[corrupt/delete]",
+  "cause": "The historical test assumed the 37-minute source was primary. The unchanged authenticated-source sorting and saved-note primary rule make the 14-minute source first under wire4's explicit selected-source claim order. The assertion failed before backup, and its fixed damage target would now be primary.",
+  "correction": {
+    "commit": "64e57f893d030e3ca08582b21b50f3e8e807317d",
+    "test_sha256": "62497672a4baeb0cc8a731d8594bd265f4f7c0ba3dff16d3f9e14c09318b35f8",
+    "scope": "One existing two-variant test only; bind exact primary/secondary identities, complete reference tuple, persisted payload/checksum and both assets; corrupt/delete actual secondary and prove primary intact.",
+    "independent_review": "PASS_SOURCE_REVIEW_NOT_EXECUTED",
+    "production_changes": 0
+  },
+  "original_failures_preserved": true,
+  "original_outputs_replaced": false,
+  "quality_acceptance": "NOT_ASSESSED"
+}
