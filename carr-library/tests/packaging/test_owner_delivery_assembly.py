@@ -145,6 +145,28 @@ class OwnerLocalAdmissionTests(unittest.TestCase):
         verify.assert_not_called()
         setup.assert_not_called()
 
+    def test_actual_locked_transfer_route_refuses_before_work_or_acquisition(self):
+        target = self.root / "new"
+        with (
+            mock.patch.object(ASSEMBLY.sys, "platform", "win32"),
+            mock.patch.object(ASSEMBLY, "load", wraps=ASSEMBLY.load) as load,
+        ):
+            with self.assertRaisesRegex(ValueError, "NumPy/PDFium wheel distribution clearance"):
+                ASSEMBLY.assemble(target, self.commit)
+        self.assertEqual([call.args[0] for call in load.call_args_list],
+                         ["owner_delivery_lock", "owner_delivery_rights"])
+        self.assertFalse(target.exists())
+
+    def test_planned_project_policy_matches_archive_names_and_keeps_other_projects(self):
+        self.delivery._require_transferable_wheel_projects(("pillow", "comtypes"))
+        for project in ("numpy", "pypdfium2"):
+            with self.subTest(project=project):
+                with self.assertRaisesRegex(ValueError, "NumPy/PDFium wheel distribution clearance"):
+                    self.delivery._require_transferable_wheel_projects((project,))
+                with self.assertRaisesRegex(ValueError, "NumPy/PDFium wheel distribution clearance"):
+                    self.delivery._require_transferable_runtime_inventory(
+                        {"files": {f"wheelhouse/{project}-1-py3-none-any.whl": "a" * 64}})
+
     def test_local_mode_does_not_override_invalid_payload(self):
         with mock.patch.object(ASSEMBLY, "load", return_value=self.delivery), \
                 mock.patch.object(self.delivery, "_manifest", return_value=self.manifest), \

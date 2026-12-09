@@ -506,6 +506,17 @@ def _require_transferable_audio_inventory(data):
                          "do not create transfer archives containing it.")
 
 
+_LOCAL_ONLY_WHEEL_PROJECTS = frozenset({"numpy", "pypdfium2"})
+
+
+def _require_transferable_wheel_projects(projects):
+    """Refuse the same unresolved project identities before acquisition or publication."""
+    if _LOCAL_ONLY_WHEEL_PROJECTS.intersection(projects):
+        raise ValueError("NumPy/PDFium wheel distribution clearance is not established. "
+                         "Acquire the reviewed dependencies locally; "
+                         "do not create transfer archives containing them.")
+
+
 def _require_transferable_runtime_inventory(data):
     """Reuse the audio gate and refuse the unreviewed local native supplement.
 
@@ -537,9 +548,9 @@ def _require_transferable_runtime_inventory(data):
     }
     for name, digest in data["files"].items():
         filename = unicodedata.normalize("NFC", name.rsplit("/", 1)[-1]).casefold()
-        named_wheel = (filename.endswith(".whl")
-                       and filename.split("-", 1)[0] in {"numpy", "pypdfium2"})
-        if named_wheel or digest in local_only_wheels:
+        if filename.endswith(".whl"):
+            _require_transferable_wheel_projects((filename.split("-", 1)[0],))
+        if digest in local_only_wheels:
             raise ValueError("NumPy/PDFium wheel distribution clearance is not established. "
                              "Acquire the reviewed dependencies locally; "
                              "do not create transfer archives containing them.")
