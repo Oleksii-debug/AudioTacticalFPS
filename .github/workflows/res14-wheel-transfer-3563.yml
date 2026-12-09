@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 1c129520f5f138e9d54c70cce0d054eb8909a42f
+          ref: 81caf77a07880443a825b62198aaaaaae4b97c35
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res14-transfer-results
-          test "$(git rev-parse HEAD)" = "1c129520f5f138e9d54c70cce0d054eb8909a42f"
+          test "$(git rev-parse HEAD)" = "81caf77a07880443a825b62198aaaaaae4b97c35"
           git rev-parse HEAD | tee res14-transfer-results/tested-commit.txt
           git rev-parse HEAD^{tree} | tee res14-transfer-results/tested-tree.txt
           python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
@@ -65,18 +65,34 @@ jobs:
       - name: Source transfer and installer admission suites
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --jobs 2 tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_delivery_shared_admission.py tests/packaging/test_res10_private_package.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_res14_update_target_admission.py tests/packaging/test_local_install_setup.py 2>&1 | tee res14-transfer-results/regression.txt
-      - name: Exact 24 new wheel cases
+          python scripts/ci_check.py --jobs 2 tests/packaging/test_res14_runtime_transfer_rights.py tests/packaging/test_delivery_archive.py tests/packaging/test_res14_delivery_shared_admission.py tests/packaging/test_res10_private_package.py tests/packaging/test_owner_delivery_assembly.py tests/packaging/test_res14_update_target_admission.py 2>&1 | tee res14-transfer-results/regression.txt
+      - name: Owner-local source checks with explicit host-specific native case
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          python -B scripts/res15_check_junit.py --pytest -ra -q tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer tests/packaging/test_res14_runtime_transfer_rights.py::test_wheel_refusal_does_not_match_unrelated_filenames --junitxml=res14-transfer-results/wheels.xml
+          python -m pytest -ra -q tests/packaging/test_local_install_setup.py --junitxml=res14-transfer-results/local-setup.xml
+          python - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse("res14-transfer-results/local-setup.xml").getroot().iter("testcase"))
+          assert len(cases) == 42, len(cases)
+          assert not any(c.find("failure") is not None or c.find("error") is not None for c in cases)
+          skips = [c.get("name") for c in cases if c.find("skipped") is not None]
+          expected = [] if sys.platform == "win32" else ["test_real_windows_job_runs_isolated_python_with_retained_log"]
+          assert skips == expected, skips
+          print("42 cases inventoried; host-specific native skip:", skips)
+          PY
+      - name: Exact 30 new wheel cases
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -B scripts/res15_check_junit.py --pytest -ra -q tests/packaging/test_res14_runtime_transfer_rights.py::test_unreviewed_wheel_cannot_enter_transfer tests/packaging/test_res14_runtime_transfer_rights.py::test_wheel_refusal_does_not_match_unrelated_filenames tests/packaging/test_res14_runtime_transfer_rights.py::test_selected_uncleared_digest_cannot_be_renamed_for_transfer --junitxml=res14-transfer-results/wheels.xml
           python -B scripts/res15_check_junit.py res14-transfer-results/wheels.xml
           python - <<'PY'
           from collections import Counter
           import xml.etree.ElementTree as ET
           cases = ET.parse("res14-transfer-results/wheels.xml").getroot().iter("testcase")
-          assert Counter(c.get("name", "").split("[", 1)[0] for c in cases) == {"test_unreviewed_wheel_cannot_enter_transfer": 20, "test_wheel_refusal_does_not_match_unrelated_filenames": 4}
+          assert Counter(c.get("name", "").split("[", 1)[0] for c in cases) == {"test_unreviewed_wheel_cannot_enter_transfer": 20, "test_wheel_refusal_does_not_match_unrelated_filenames": 4, "test_selected_uncleared_digest_cannot_be_renamed_for_transfer": 6}
           PY
       - name: Verify unchanged source
         if: ${{ !cancelled() }}
@@ -86,7 +102,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res14-transfer-${{ matrix.os }}-1c129520f5f138e9d54c70cce0d054eb8909a42f
+          name: res14-transfer-${{ matrix.os }}-81caf77a07880443a825b62198aaaaaae4b97c35
           path: carr-library/res14-transfer-results/
           if-no-files-found: error
           retention-days: 7
