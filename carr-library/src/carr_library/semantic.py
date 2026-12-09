@@ -427,22 +427,8 @@ class OfflineSemanticRanker:
                     self.cache_statistics['available'] = cache.available
                 return vectors
 
-            query_parts = phrases(query, check=check)
-            if not query_parts:
-                return []
-            query_concepts = phrase_vectors(query_parts)
-            by_key = dict(zip(keys, texts[1:]))
-            anchor_floor = hit_floor if query_floor is None else query_floor
-            anchors = [(key, score) for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
-                       if score >= anchor_floor][:MAX_CANDIDATE_WINDOWS]
-            admitted = False
-            for key, _ in anchors:
-                check()
-                source_parts = phrases(by_key[key], source=True, check=check)
-                if source_parts and covers(query_concepts, phrase_vectors(source_parts, key),
-                                          coverage_floor, check=check):
-                    admitted = True
-                    break
+            admitted = self._admit_coverage(
+                profile, query, scored, dict(zip(keys, texts[1:])), phrase_vectors, check=check)
             check()
             if not admitted:
                 return []
@@ -457,6 +443,29 @@ class OfflineSemanticRanker:
             check()
         return [key for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
                 if score >= hit_floor]
+
+
+    def _admit_coverage(self, profile, query, scored, by_key, phrase_vectors, *, check):
+        """Historical P3 coverage; candidate subclasses supply a separate policy."""
+        from .search.semantic_coverage import MAX_CANDIDATE_WINDOWS, covers, phrases
+
+        query_parts = phrases(query, check=check)
+        if not query_parts:
+            return False
+        query_concepts = phrase_vectors(query_parts)
+        query_floor = profile.minimum_query_similarity
+        anchor_floor = profile.minimum_similarity if query_floor is None else query_floor
+        anchors = [(key, score) for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
+                   if score >= anchor_floor][:MAX_CANDIDATE_WINDOWS]
+        admitted = False
+        for key, _ in anchors:
+            check()
+            source_parts = phrases(by_key[key], source=True, check=check)
+            if source_parts and covers(query_concepts, phrase_vectors(source_parts, key),
+                                      profile.minimum_concept_coverage, check=check):
+                admitted = True
+                break
+        return admitted
 
 
 def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,

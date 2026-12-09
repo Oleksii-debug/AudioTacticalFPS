@@ -90,6 +90,8 @@ def verify_coverage_profile(report):
 def verify_admission_catalog(report):
     """Validate new policy evidence while retaining explicitly historical shapes."""
     runtime = report.get('runtime_profile')
+    if type(runtime) is dict and 'admission_generation' in runtime:
+        return verify_p4_admission_catalog(report)
     catalog = runtime.get('admission_policy_catalog') if type(runtime) is dict else None
     if catalog is None:
         require(type(runtime) is not dict or 'admission_policy_catalog' not in runtime,
@@ -128,6 +130,44 @@ def verify_admission_catalog(report):
                             'minimum_concept_coverage')),
             'Admission catalog differs from the declared global profile.')
     return catalog
+
+
+def verify_p4_admission_catalog(report):
+    """Bind the explicit frozen candidate; historical schema1 stays separate."""
+    from carr_library.semantic_p4 import (
+        ATOMIC_FLOOR, admission_policy_catalog, atomic_runtime_protocol)
+
+    runtime = report['runtime_profile']
+    expected = admission_policy_catalog()
+    require(runtime.get('admission_generation') == 'p4'
+            and report.get('semantic_status') == 'EXECUTED'
+            and same_execution_identity(runtime.get('admission_policy_catalog'), expected),
+            'P4 admission generation or complete frozen profile mismatch.')
+    global_profile = expected['catalog']['profile']
+    require(all(same_execution_identity(global_profile[key], runtime.get(key)) for key in (
+                'minimum_similarity', 'minimum_query_similarity', 'minimum_concept_coverage'))
+            and same_execution_identity(runtime.get('minimum_atomic_coverage'), ATOMIC_FLOOR)
+            and same_execution_identity(runtime.get('atomic_coverage_protocol'), atomic_runtime_protocol()),
+            'P4 atomic configuration or runtime protocol mismatch.')
+    require(all(runtime.get(key) is False for key in (
+                'diagnostic_threshold_override', 'diagnostic_query_similarity_override',
+                'diagnostic_concept_coverage_override', 'diagnostic_numeric_evidence'))
+            and runtime.get('diagnostic_score_observation', False) is False
+            and runtime.get('minimum_prominence') is None
+            and runtime.get('diagnostic_numeric_cutoff') is None,
+            'P4 receipt contains a diagnostic profile.')
+    require(same_execution_identity(report.get('passive_rank_measurement'), {
+        'mechanism': 'existing-patch.object-wraps-rank',
+        'purpose': 'call-count-and-explicit-edition-intent-only',
+        'rank_calls_per_semantic_case': 1, 'score_observers': 0,
+        'behavior_replacement': False, 'included_in_search_timing': True}),
+        'P4 receipt does not disclose the unchanged passive rank measurement.')
+    hashes = report.get('module_sha256')
+    required = ('carr_library.semantic_p4', 'carr_library.search.semantic_atomic_coverage')
+    require(type(hashes) is dict and all(type(hashes.get(name)) is str
+            and len(hashes[name]) == 64 and all(c in '0123456789abcdef' for c in hashes[name])
+            for name in required), 'P4 implementation module identity is missing.')
+    return expected
 
 
 def verify(raw, report, *, selection_raw=None):

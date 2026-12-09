@@ -1,0 +1,154 @@
+{
+  "schema": "res11-p4-runtime-integration-protocol/1",
+  "role": "EXPLICIT_CANDIDATE",
+  "production_default_activation": false,
+  "selected_floor_milli": 335,
+  "development_source": "029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66",
+  "candidate_class": "carr_library.semantic_p4.P4OfflineSemanticRanker",
+  "ordinary_application": "carr_library.application.LibraryApp",
+  "admission_profiles": {
+    "catalog": {
+      "identity": "0dbf2eb756ca068fd28bafc04c3156535b9fdd8d28a61c6e9af163b01565f8a9",
+      "profile": {
+        "schema": "carr-semantic-admission-profile/2",
+        "scope": "catalog",
+        "minimum_similarity": 0.25,
+        "minimum_query_similarity": 0.435,
+        "minimum_concept_coverage": 0.3,
+        "selection_sha256": "d163b4fc8aa04e00375fdb487d12e6ade78240c89d056a2bcb2d6245d2c8cdce",
+        "protocol_sha256": "b7aa4d47aeb1df63066e657f1982026b814d7322bf87de49bdd5be0c2173cca5",
+        "admission_generation": "p4-content-atoms-335",
+        "minimum_atomic_coverage": 0.335,
+        "atomic_coverage_protocol": {
+          "decimal_period_colon_exception": true,
+          "function_words_sha256": "8c3d088ddea0bda9923ce5c83f39ef3636edb63baad63d6a74a9116e9e4a4886",
+          "hard_boundaries": [
+            "\n",
+            "\r",
+            "!",
+            ".",
+            ":",
+            ";",
+            "?"
+          ],
+          "id": "exact-content-atoms-same-window-v1",
+          "matrix_columns_max": 384,
+          "matrix_rows_max": 24,
+          "query": "all distinct exact existing content tokens",
+          "query_terms_max": 25,
+          "schema": "carr-semantic-atomic-runtime/1",
+          "similarity_reduction": "numpy-einsum-f64-without-blas",
+          "source": "exact content unigrams and same-hard-clause adjacent-content bigrams",
+          "source_supports_max": 259,
+          "admission": "atomic-AND-context-in-the-same-anchor",
+          "atomic_before_context": true,
+          "max_candidate_windows": 4,
+          "development_protocol_sha256": "b7aa4d47aeb1df63066e657f1982026b814d7322bf87de49bdd5be0c2173cca5"
+        },
+        "features_sha256": "3f415d80e5ef7f9a9471e3f3e34b93e01906930544d0e6419c9dfc7a5da367bb",
+        "parent_profile_identity": "96006caba2b503414ddc3ca728aa1eb008628e355e721dd5a56ec01cfed2777d"
+      }
+    },
+    "selected_edition": {
+      "identity": "29dc82fea3fdf9e59bc657e30adf0b4cb235d2c2f4822a6a91145f6a0d94253b",
+      "profile": {
+        "schema": "carr-semantic-admission-profile/2",
+        "scope": "selected_edition",
+        "minimum_similarity": 0.25,
+        "minimum_query_similarity": 0.25,
+        "minimum_concept_coverage": 0.21,
+        "selection_sha256": "d163b4fc8aa04e00375fdb487d12e6ade78240c89d056a2bcb2d6245d2c8cdce",
+        "protocol_sha256": "b7aa4d47aeb1df63066e657f1982026b814d7322bf87de49bdd5be0c2173cca5",
+        "admission_generation": "p4-content-atoms-335",
+        "minimum_atomic_coverage": 0.335,
+        "atomic_coverage_protocol": {
+          "decimal_period_colon_exception": true,
+          "function_words_sha256": "8c3d088ddea0bda9923ce5c83f39ef3636edb63baad63d6a74a9116e9e4a4886",
+          "hard_boundaries": [
+            "\n",
+            "\r",
+            "!",
+            ".",
+            ":",
+            ";",
+            "?"
+          ],
+          "id": "exact-content-atoms-same-window-v1",
+          "matrix_columns_max": 384,
+          "matrix_rows_max": 24,
+          "query": "all distinct exact existing content tokens",
+          "query_terms_max": 25,
+          "schema": "carr-semantic-atomic-runtime/1",
+          "similarity_reduction": "numpy-einsum-f64-without-blas",
+          "source": "exact content unigrams and same-hard-clause adjacent-content bigrams",
+          "source_supports_max": 259,
+          "admission": "atomic-AND-context-in-the-same-anchor",
+          "atomic_before_context": true,
+          "max_candidate_windows": 4,
+          "development_protocol_sha256": "b7aa4d47aeb1df63066e657f1982026b814d7322bf87de49bdd5be0c2173cca5"
+        },
+        "features_sha256": "3f415d80e5ef7f9a9471e3f3e34b93e01906930544d0e6419c9dfc7a5da367bb",
+        "parent_profile_identity": "8df1306917f51fdce61552e6f17503c068d7e9bf5ef151ff4eb556f0ae1a2e0a"
+      }
+    }
+  },
+  "historical_p3": {
+    "constructor": "carr_library.semantic.OfflineSemanticRanker",
+    "default_unchanged": true,
+    "profiles_unchanged": true,
+    "replay_script": "scripts/replay_selected_query_development.py",
+    "predictions_sha256": "1bc92266df47ca5d301866ba9676f0570a4ee31401d7995908ee61a174260c5e",
+    "admitted": 89,
+    "rejected": 295
+  },
+  "ordinary_replay": {
+    "script": "scripts/replay_p4_selected_development.py",
+    "scope": "384 fixed original selected-edition pairs",
+    "expected_admitted": 88,
+    "expected_rejected": 296,
+    "retained_positive": 36,
+    "admitted_negative": 52,
+    "p3_changed_ordinals": [
+      272
+    ],
+    "rank_observers": 0,
+    "extra_rank_calls": 0,
+    "score_observers": 0,
+    "model_instances": 1,
+    "automatic_retry": false
+  },
+  "quality_regression": {
+    "legacy_axes": 5,
+    "cohorts": [
+      "exposed-v1",
+      "exposed-v2",
+      "exposed-v3-format2",
+      "exposed-v4"
+    ],
+    "scopes_per_cohort": 2,
+    "policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+    "thresholds_unchanged": true,
+    "fresh_cohort_count": 0,
+    "existing_passive_wrapper": "patch.object(ranker, 'rank', wraps=ranker.rank), call count and explicit edition intent only, one forwarding call; no score/behavior replacement; complete timing retained"
+  },
+  "architecture": [
+    "Atomic coverage is checked first in each of the same first four eligible whole-query anchors.",
+    "An anchor must pass both atomic and original contextual coverage; coverage cannot be combined across windows.",
+    "The whole-query cosine scores, final hit cutoff, ranking, strict lexical route, scope authority and tokenizer checks remain unchanged.",
+    "The ordinary phrase-vector cache retains exact model/text/locator identities and separately flushes each bounded group.",
+    "Query atom25 is processed in matrix chunks24+1; source support max259, contextual source max384, phrase native batch8, original whole-text native batch16.",
+    "No new grid, fixture labels, lexical whitelist or model invocation is part of runtime integration."
+  ],
+  "release_gates": [
+    "Source suites and frozen input preflight must pass before any candidate model execution.",
+    "One ordinary384 replay must match all selected P4 bits and explicitly retain the historical P3 difference.",
+    "All five legacy and eight exposed quality receipts must satisfy the original gates before a separately frozen untouched freshv5.",
+    "A production default change is a later required step and must use the exact qualified P4 class/profile identities."
+  ],
+  "independent_development_audit": {
+    "commit": "bd085b006ddfeea522ffc6d242e70ee4453c506d",
+    "sha256": "02b1116066d028cf5fb76524ed56d01d26f9372d695b00fb7980daccf785844f"
+  },
+  "quality_acceptance": "NOT_ASSESSED",
+  "production_readiness": "NOT_READY_FOR_PRODUCTION"
+}

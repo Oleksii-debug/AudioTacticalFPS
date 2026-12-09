@@ -287,7 +287,7 @@ def combine_decisions(fresh, *, regressions):
     return combined
 
 
-def bind_execution(reports, root, expected_source):
+def bind_execution(reports, root, expected_source, *, admission_generation='p3'):
     require(type(expected_source) is str and re.fullmatch(r'[0-9a-f]{40}', expected_source),
             'An exact source commit is required.')
     actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
@@ -299,13 +299,25 @@ def bind_execution(reports, root, expected_source):
                                            cwd=root, text=True).strip()
     from carr_library.semantic import APPROVED_MANIFEST, admission_policy_catalog
     from carr_library.semantic_cache import model_identity
+    if type(admission_generation) is not str or admission_generation not in ('p3', 'p4'):
+        raise ValueError('Unknown committed execution admission generation.')
+    if admission_generation == 'p4':
+        from carr_library.semantic_p4 import admission_policy_catalog
     harness = sha256((root / 'scripts/evaluate_retrieval.py').read_bytes()).hexdigest()
     required_modules = {'carr_library.application', 'carr_library.semantic',
                         'carr_library.semantic_cache', 'carr_library.search.thematic',
                         'carr_library.search.ranking', 'carr_library.search.semantic_windows',
                         'carr_library.search.semantic_coverage', 'carr_library.search.question_terms'}
+    if admission_generation == 'p4':
+        required_modules.update(('carr_library.semantic_p4', 'carr_library.search.semantic_atomic_coverage'))
     identity = None
     for name, report in reports.items():
+        if admission_generation == 'p4':
+            from verify_retrieval_receipt import verify_p4_admission_catalog
+            verify_p4_admission_catalog(report)
+        else:
+            require('admission_generation' not in report['runtime_profile'],
+                    'Historical P3 execution cannot be relabelled as a candidate.')
         require(report['k'] == 5 and report['semantic_status'] == 'EXECUTED'
                 and report['executed_modes'] == ['thematic', 'semantic']
                 and report.get('ranking', 'diverse') == 'diverse'
