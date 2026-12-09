@@ -1230,14 +1230,33 @@ def finish_owned_reader(nvda, native, events, report, report_directory, old_loca
     if nvda is not None:
         try:
             endpoint = report.get('selected_render_endpoint')
-            if endpoint is not None:
+            if endpoint is not None and report.get('nvda_shutdown') is None:
                 report.setdefault('audio_session_diagnostics', {})['before_shutdown'] = (
                     observe_owned_audio(endpoint['endpoint_id'], nvda))
         except BaseException as error:
             errors.append(error)
         try:
-            report['nvda_shutdown'] = {}
-            shutdown_owned_nvda(nvda, native, report['nvda_shutdown'])
+            previous = report.get('nvda_shutdown')
+            if previous is None:
+                report['nvda_shutdown'] = {}
+                shutdown_owned_nvda(nvda, native, report['nvda_shutdown'])
+            else:
+                # The final native route may have already retired its reader
+                # while the accessibility server's dispatcher was still live.
+                # An exited process alone never substitutes for that receipt.
+                retirement = report.get('desktop_retirement', {})
+                require(previous.get('status') == 'PASS'
+                        and previous.get('owned_pid') == nvda.pid
+                        and previous.get('forced_termination') is False
+                        and previous.get('exit_code') == nvda.poll() == 0
+                        and report.get('nvda_shutdown_dispatch') == 'native_main_loop'
+                        and all(retirement.get(key) is True for key in (
+                            'destroyed', 'progress_closed', 'progress_timer_stopped', 'main_loop_running'))
+                        and retirement.get('exit_on_frame_delete') is False
+                        and retirement.get('initiation') == 'production_close_handler'
+                        and retirement.get('hwnd')
+                        and not native.IsWindow(retirement['hwnd']),
+                        'Prior owned NVDA shutdown lacks exact live-dispatch retirement evidence.')
             report['checks'].append('only the owned NVDA process shut down normally')
         except BaseException as error:
             errors.append(error)

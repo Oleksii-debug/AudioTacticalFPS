@@ -41,6 +41,85 @@ KEYS = dict(inspect='I', apply='A', prepare='P', start='S', verify='V', new='N',
 ORDER = ('files', 'inspect', 'apply', 'prepare', 'start', 'verify', 'new', 'refresh', 'load', 'verify', 'export', 'close')
 
 
+def retire_reader_with_dispatch(wx, gui, frame, process, native, support, report):
+    """Reuse the accepted owned-reader retirement while its GUI serves COM."""
+    path = Path(__file__).resolve().parents[1] / 'tests/ui/native_nvda_backup_restore_smoke.py'
+    spec = importlib.util.spec_from_file_location('res08_owned_reader_retirement', path)
+    retirement = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(retirement)
+    state, pending, failures = {}, [None], []
+    finished = False
+    driver = retirement.retire_owned_reader(gui, frame, process, native, support, report, state)
+
+    def step():
+        nonlocal finished
+        try:
+            if 'nvda_shutdown_future' not in state:
+                endpoint = report.get('selected_render_endpoint')
+                if endpoint is not None:
+                    report.setdefault('audio_session_diagnostics', {})['before_shutdown'] = (
+                        support.observe_owned_audio(endpoint['endpoint_id'], process))
+            if pending[0] is not None:
+                predicate, label, deadline = pending[0]
+                if not predicate():
+                    require(monotonic() < deadline, 'Native retirement timed out: ' + label)
+                    wx.CallLater(20, step)
+                    return
+            predicate, label, seconds = next(driver)
+            pending[0] = predicate, label, monotonic() + seconds
+            wx.CallLater(20, step)
+        except StopIteration:
+            finished = True
+            gui.ExitMainLoop()
+        except BaseException as error:
+            failures.append(error)
+            gui.ExitMainLoop()
+
+    # The route's modal loops have returned. Start an ordinary dispatcher for
+    # the existing bounded worker+retirement generator; never wait on the GUI.
+    wx.CallAfter(step)
+    gui.MainLoop()
+    if failures:
+        raise failures[0]
+    require(finished, 'The native GUI stopped before owned reader retirement.')
+
+
+def close_route_resources(window, player, frame, native, pump, result, primary=None):
+    """Attempt every native close without replacing the scenario's failure."""
+    errors = []
+
+    def cleanup(action):
+        try:
+            action()
+        except BaseException as error:
+            errors.append(error)
+
+    def close_window():
+        if not window.closed:
+            window.close()
+            require(pump(lambda: window.closed, 10), 'Native player Close did not settle.')
+
+    def close_frame():
+        hwnd = frame.GetHandle()
+        frame.Close()
+        require(pump(lambda: not native.IsWindow(hwnd)), 'Native desktop Close did not settle.')
+
+    if window is not None:
+        cleanup(close_window)
+    if player is not None:
+        cleanup(player.close)
+    if frame is not None:
+        cleanup(close_frame)
+    if errors:
+        result['cleanup_errors'] = [type(error).__name__ + ': ' + str(error) for error in errors]
+        first = primary if primary is not None else errors[0]
+        for error in errors:
+            if error is not first:
+                first.add_note('Native route cleanup also failed: ' + str(error))
+        if primary is None:
+            raise first
+
+
 def drive_owned_pickers(owner, stages, records, speech_watermark):
     """Drive only the isolated current process's exact owned native modal by keyboard.
 
@@ -274,6 +353,17 @@ def extra_route(private, events, nvda, native, report, *, support):
         while monotonic() < end:
             gui.Yield()
             require(nvda.poll() is None, 'Owned NVDA stopped.')
+            if predicate():
+                return True
+            wx.MilliSleep(20)
+        return False
+
+    def cleanup_pump(predicate, seconds=10):
+        # A failed reader exit must not disable dispatch of the remaining
+        # product-window cleanup or replace that primary failure.
+        end = monotonic() + seconds
+        while monotonic() < end:
+            gui.Yield()
             if predicate():
                 return True
             wx.MilliSleep(20)
@@ -527,17 +617,18 @@ def extra_route(private, events, nvda, native, report, *, support):
                 'carr_library.ui.media_conversion', 'carr_library.ui.transcription_dialog',
                 'carr_library.ui.desktop_app', 'carr_library.audio.media_conversion',
                 'carr_library.ui.playback_controls', 'carr_library.audio.player')))
+        hwnd = frame.GetHandle()
+        try:
+            retire_reader_with_dispatch(wx, gui, frame, nvda, native, support, report)
+        finally:
+            if not native.IsWindow(hwnd):
+                frame = None
     finally:
-        if window is not None and not window.closed:
-            window.close()
-            pump(lambda: window.closed, 10)
-        if player is not None:
-            player.close()
-        if frame is not None:
-            hwnd = frame.GetHandle()
-            frame.Close()
-            require(pump(lambda: not native.IsWindow(hwnd)), 'Native desktop Close did not settle.')
-        del activation
+        try:
+            close_route_resources(window, player, frame, native, cleanup_pump, result,
+                                  sys.exc_info()[1])
+        finally:
+            del activation
 
 
 def verify(directory, expected):

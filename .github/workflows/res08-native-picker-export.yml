@@ -195,7 +195,8 @@ jobs:
           # Receiver retains all 439 prior cases and adds 11 research continuation
           # cases and two render-endpoint deadline cases (original run 48349014674).
           # The receiver adds five owned-exit and ten speech-link tests.
-          assert result.testsRun == 467 and result.wasSuccessful()
+          # The actual MainFrame lookup adds one compatibility-window refusal.
+          assert result.testsRun == 468 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -204,7 +205,7 @@ jobs:
         if: ${{ always() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 5
         run: |
-          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_reading_desk_accessibility.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_keymap_context.py tests/ui/test_reader_command_dispatch.py tests/ui/test_nvda_player_flow.py tests/ui/test_playback_controls.py tests/audio/test_playback_configuration.py tests/audio/test_playback_processing.py tests/audio/test_res08_frame_navigation.py tests/audio/test_res08_device_buffers.py tests/ui/test_media_conversion.py tests/ui/test_transcription_dialog.py 2>&1 | Tee-Object nvda-source-results/product-source-regressions.txt
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_reading_desk_accessibility.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_keymap_context.py tests/ui/test_reader_command_dispatch.py tests/ui/test_nvda_player_flow.py tests/ui/test_playback_controls.py tests/audio/test_playback_configuration.py tests/audio/test_playback_processing.py tests/audio/test_res08_frame_navigation.py tests/audio/test_res08_device_buffers.py tests/ui/test_media_conversion.py tests/ui/test_transcription_dialog.py tests/ui/test_res12_native_backup_shutdown.py scripts/qualification/res08/test_native_picker_keyboard.py scripts/qualification/res08/test_native_picker_shutdown.py 2>&1 | Tee-Object nvda-source-results/product-source-regressions.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Qualify the actual installed signed WDK tool and held copy
         id: native_contracts
