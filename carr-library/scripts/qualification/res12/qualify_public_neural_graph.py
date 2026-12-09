@@ -69,7 +69,7 @@ def local_qwen(tmp_path_factory):
     environment = offline_environment()
     if os.name != 'nt':
         environment['LD_LIBRARY_PATH'] = str(server.parent)
-    with (folder / 'server.log').open('x', encoding='utf-8') as output:
+    with (folder / 'server.log').open('xb') as output:
         process = capture_process.start_owned_process([
             str(server), '--host', '127.0.0.1', '--port', '18089',
             '--model', str(model), '--alias', MODEL, '--ctx-size', '4096',
