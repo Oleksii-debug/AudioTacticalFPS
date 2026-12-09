@@ -1,0 +1,214 @@
+{
+  "policy": {
+    "schema": 1,
+    "status": "PASS",
+    "application_source_commit": "f3c9834ee6270388d724596b71b2916124c7406a",
+    "kind": "direct-exact-source-policy-proof-with-deterministic-classifier",
+    "thresholds_unchanged": {
+      "MIN_LETTERS": 48,
+      "MIN_CONFIDENCE": 0.85,
+      "MIN_MARGIN": 0.2,
+      "MODEL_SHA256": "f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963"
+    },
+    "cases": {
+      "62": {
+        "lines": [
+          "The research library preserves the original document and its",
+          "exact words. A reader compares every proposed quotation with",
+          "the printed page before approving it. The original source",
+          "remains unchanged during language detection and regional",
+          "review."
+        ],
+        "letters": [
+          52,
+          51,
+          48,
+          50,
+          6
+        ],
+        "guard_result": [
+          null,
+          4,
+          false,
+          {
+            "source_line": [
+              1,
+              1,
+              5
+            ],
+            "reason": "insufficient_text"
+          }
+        ],
+        "classifier_calls": 4,
+        "predicted_region_status": "unverified_line_language"
+      },
+      "64": {
+        "lines": [
+          "The research library preserves the original document and its",
+          "exact words. A reader compares every proposed quotation with the",
+          "printed page before approving it. The original source remains",
+          "unchanged during language detection and regional review."
+        ],
+        "letters": [
+          52,
+          54,
+          52,
+          49
+        ],
+        "guard_result": [
+          null,
+          4,
+          false,
+          null
+        ],
+        "classifier_calls": 4,
+        "predicted_region_status": "eligible_for_regional_OCR_after_other_unchanged_checks"
+      }
+    },
+    "existing_short_and_weak_test": "PASS",
+    "actual_pinned_windows_ocr": "NOT_RUN",
+    "note": "The exact function body is compiled unchanged from source. Detector callback is explicitly deterministic; this proves the short-line guard, not classifier accuracy or final Windows OCR."
+  },
+  "raster": {
+    "schema": 1,
+    "kind": "Linux-system-Tesseract-real-fixture-raster-policy-diagnostic",
+    "tesseract": "tesseract 5.5.0",
+    "Pillow": "13.0.0",
+    "cases": [
+      {
+        "width": 62,
+        "raster_size": [
+          1600,
+          650
+        ],
+        "paragraphs": [
+          {
+            "paragraph": [
+              1,
+              1
+            ],
+            "lines": [
+              "The research library preserves the original document and its",
+              "exact words. A reader compares every proposed quotation with",
+              "the printed page before approving it. The original source",
+              "remains unchanged during language detection and regional",
+              "review."
+            ],
+            "letters": [
+              52,
+              51,
+              48,
+              50,
+              6
+            ],
+            "guard_result": [
+              null,
+              4,
+              false,
+              {
+                "source_line": [
+                  1,
+                  1,
+                  5
+                ],
+                "reason": "insufficient_text"
+              }
+            ]
+          }
+        ],
+        "raw_text": "The research library preserves the original document and its\nexact words. A reader compares every proposed quotation with\nthe printed page before approving it. The original source\nremains unchanged during language detection and regional\nreview.\n"
+      },
+      {
+        "width": 64,
+        "raster_size": [
+          1600,
+          650
+        ],
+        "paragraphs": [
+          {
+            "paragraph": [
+              1,
+              1
+            ],
+            "lines": [
+              "The research library preserves the original document and its"
+            ],
+            "letters": [
+              52
+            ],
+            "guard_result": [
+              null,
+              0,
+              false,
+              null
+            ]
+          },
+          {
+            "paragraph": [
+              1,
+              2
+            ],
+            "lines": [
+              "exact words. A reader compares every proposed quotation with the",
+              "printed page before approving it. The original source remains",
+              "unchanged during language detection and regional review."
+            ],
+            "letters": [
+              54,
+              52,
+              49
+            ],
+            "guard_result": [
+              null,
+              3,
+              false,
+              null
+            ]
+          }
+        ],
+        "raw_text": "The research library preserves the original document and its\n\nexact words. A reader compares every proposed quotation with the\nprinted page before approving it. The original source remains\nunchanged during language detection and regional review.\n"
+      }
+    ],
+    "real_raster_and_ocr": true,
+    "classifier": "deterministic_callback_for_policy_only",
+    "Windows_or_pinned_engine_acceptance": "NOT_CLAIMED",
+    "initial_diagnostic_attempt": "Stopped before OCR: installed PdfPage lacks context manager; corrected driver to explicit close."
+  },
+  "independent_layout": {
+    "pillow": "13.0.0",
+    "font": "ImageFont.load_default(size=40)",
+    "image": [
+      1600,
+      650
+    ],
+    "new_bbox": [
+      55,
+      64,
+      1254,
+      295
+    ],
+    "positive_assertions": "UNCHANGED",
+    "production_code_and_thresholds": "UNCHANGED",
+    "existing_negative_cases": "UNCHANGED"
+  },
+  "original_failure": {
+    "run": 48419179891,
+    "job": 148715439543,
+    "source": "f3c9834ee6270388d724596b71b2916124c7406a",
+    "module_passed": 8,
+    "module_failed": 1,
+    "whole_group_passed": 9,
+    "whole_group_failed": 1,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48419179891/job/148715439543",
+    "actual_windows_successor": "NOT_RUN"
+  },
+  "local_negative_regression": {
+    "command": "pytest -q tests/extract/test_ocr_language_regions.py -k 'short_and_weak or unverified_line'",
+    "passed": 6,
+    "deselected": 25,
+    "failed": 0,
+    "skipped": 0,
+    "python": "3.12.16",
+    "scope": "existing short/weak/abstaining/conflicting line guards, not native Windows acceptance"
+  }
+}

@@ -27,7 +27,7 @@ def source(tmp_path):
     path = tmp_path / 'English scanned source.pdf'
     with Image.new('RGB', (1600, 650), 'white') as image:
         font = ImageFont.load_default(size=40)
-        ImageDraw.Draw(image).multiline_text((55, 55), '\n'.join(textwrap.wrap(TEXT, 62)),
+        ImageDraw.Draw(image).multiline_text((55, 55), '\n'.join(textwrap.wrap(TEXT, 64)),
                                              font=font, fill='black', spacing=25)
         image.save(path, 'PDF', resolution=150.0)
     from pypdf import PdfReader
