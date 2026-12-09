@@ -5,6 +5,7 @@ from dataclasses import asdict, replace
 import hashlib
 import inspect
 import json
+import math
 import os
 from pathlib import Path
 import shlex
@@ -863,6 +864,45 @@ def _measure_master_snapshot(master, *, ffmpeg, cancelled):
     return measurements, (master, identity, native_time, checksum)
 
 
+def _master_measurements_match(report, frames, rate):
+    """Check the typed PCM16 and loudness contract of a hash-bound receipt."""
+    if not isinstance(report, dict):
+        return False
+
+    def finite(value):
+        try:
+            return type(value) in (int, float) and math.isfinite(value)
+        except OverflowError:
+            return False
+
+    if any(type(report.get(key)) is not int or report[key] != value
+           for key, value in (('frames', frames), ('sample_rate', rate), ('channels', 2))):
+        return False
+    duration = report.get('duration_seconds')
+    if not finite(duration) or duration != frames / rate:
+        return False
+    peak = report.get('peak')
+    if not finite(peak) or not 0 <= peak <= 1:
+        return False
+    # The actual PCM16 peak is an integer magnitude divided by 32768.
+    magnitude = peak * 32768
+    if magnitude != int(magnitude) or report.get('clipped') is not (magnitude >= 32767):
+        return False
+    # A clipped PCM master cannot be a successfully published production.
+    if report['clipped']:
+        return False
+    for key in ('integrated_lufs', 'true_peak_dbfs'):
+        if key not in report or (report[key] is not None and not finite(report[key])):
+            return False
+    spread = report.get('loudness_range_lu')
+    if not finite(spread) or spread < 0:
+        return False
+    method = report.get('measurement')
+    return (method == 'FFmpeg loudnorm input measurements'
+            or (0 < frames < rate and report['true_peak_dbfs'] is not None
+                and method == 'FFmpeg loudnorm input measurements; true peak only uses zero padding to one second'))
+
+
 def _require_measured_master(snapshot, output_snapshots):
     if snapshot not in output_snapshots:
         raise RuntimeError('The PCM master changed after its audio measurements.')
@@ -1035,7 +1075,8 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         if 'measurement_sha256' in result and (
                 result.get('measurement_artifact') != 'master.wav'
                 or result['measurement_sha256'] != next(
-                    row['sha256'] for row in records if row['name'] == 'master.wav')):
+                    row['sha256'] for row in records if row['name'] == 'master.wav')
+                or not _master_measurements_match(result.get('measurements'), frames, plan.sample_rate)):
             return None
         if expected_output != 'master.wav' and (
                 result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
@@ -2011,6 +2052,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     master_report['loudness_target'] = target_report
             if measurements['clipped']:
                 raise RuntimeError('The final output contains clipped samples; lower the mix level before exporting.')
+            if not _master_measurements_match(measurements, position, plan.sample_rate):
+                raise RuntimeError('The final PCM master measurements are invalid.')
             stem_names, stem_labels = [], {}
             if plan.export_stems:
                 stem_names, stem_labels = _export_stems(
