@@ -499,7 +499,8 @@ class TranslationService:
                         'translated.txt': translated, 'original.txt': job['source_text'], 'bilingual.txt': bilingual}
             if job.get('structure') is not None:
                 payloads.update(export_structure(job['structure'], job['receipts'], cancelled=cancelled,
-                    splitter=job_splitter(job)))
+                    splitter=job_splitter(job),
+                    source_language=job['source_language'], target_language=job['target_language']))
             hashes, sizes = {}, {}
             for name, value in payloads.items():
                 if cancelled():
