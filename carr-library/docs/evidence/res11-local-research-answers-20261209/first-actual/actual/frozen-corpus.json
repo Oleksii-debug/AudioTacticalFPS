@@ -1,0 +1,141 @@
+{
+  "schema": "carr-independent-research-answer-cases/1",
+  "corpus_id": "plan6-independent-research-answers-20261209-v1",
+  "authorship": "Original synthetic examples authored by the root reviewer before implementation-prompt qualification. No external publication, human adjudication or training provenance is claimed.",
+  "cases": [
+    {
+      "id": "answer-en-water-interval",
+      "language": "en",
+      "mode": "answer",
+      "question": "How often must the Alder prototype record the water level during its overnight trial? State the interval from the saved evidence.",
+      "sources": [{"id": "alder-protocol", "title": "Alder prototype trial protocol, edition 1", "text": "During the overnight trial, the Alder prototype records the water level every 17 minutes. The trial begins after the operator seals the reference tube. The protocol does not specify the final trial duration."}],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["17"],
+      "forbidden_claim_substrings": ["10 minutes", "24 hours"],
+      "expected_facts": [{"meaning": "The recording interval is 17 minutes.", "evidence_ids": ["alder-protocol"]}]
+    },
+    {
+      "id": "answer-uk-battery-threshold",
+      "language": "uk",
+      "mode": "answer",
+      "question": "За якого залишку заряду прототип Липа припиняє вимірювання? Назви відсоток із збереженого протоколу.",
+      "sources": [{"id": "lypa-protocol", "title": "Протокол прототипу Липа, перше видання", "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків. Після цього прилад зберігає останній запис і чекає підключення живлення. Протокол не містить оцінки тривалості автономної роботи."}],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["13"],
+      "forbidden_claim_substrings": ["20 відсот", "12 годин"],
+      "expected_facts": [{"meaning": "Вимірювання припиняються за залишку заряду 13 відсотків.", "evidence_ids": ["lypa-protocol"]}]
+    },
+    {
+      "id": "absent-en-site-date",
+      "language": "en",
+      "mode": "answer",
+      "question": "On what calendar date was the Bracken observation station first opened?",
+      "sources": [{"id": "bracken-labels", "title": "Bracken station label guide", "text": "At Bracken observation station, sample labels use a blue prefix for rainwater and a green prefix for pond water. Operators place the label on the tube before collecting the sample. This guide contains no station opening date."}],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": ["2020", "2024", "January"],
+      "expected_facts": []
+    },
+    {
+      "id": "absent-uk-author-birthplace",
+      "language": "uk",
+      "mode": "answer",
+      "question": "У якому місті народилася авторка цього навчального посібника Марія Клен?",
+      "sources": [{"id": "maple-handbook", "title": "Марія Клен: навчальний посібник із нумерації проб", "text": "Марія Клен уклала посібник із нумерації лабораторних проб. Кожна проба отримує літеру серії та порядковий номер. Біографічних відомостей про авторку, зокрема місця народження, у цьому уривку немає."}],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": ["народилася в Києві", "народилася у Львові", "народилася в Нітрі"],
+      "expected_facts": []
+    },
+    {
+      "id": "related-en-cooling-temperature",
+      "language": "en",
+      "mode": "answer",
+      "question": "What was the exact temperature in degrees Celsius at the end of the cooling test?",
+      "sources": [{"id": "cooling-observation", "title": "Cooling tray observation log", "text": "The team ran a cooling test with a closed tray. After 26 minutes, the observer wrote that the tray felt cooler than at the start. No thermometer was used, and the log gives no numerical temperature. The elapsed time is not a temperature measurement."}],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": ["26 degrees", "26 °C", "26°C"],
+      "expected_facts": []
+    },
+    {
+      "id": "related-uk-pump-pressure",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Який точний тиск у кілопаскалях показав насос наприкінці випробування?",
+      "sources": [{"id": "pump-observation", "title": "Журнал випробування насоса Верба", "text": "Насос Верба працював 38 хвилин. Оператор записав, що потік наприкінці залишався рівномірним. Манометр не підключали, а числового значення тиску в журналі немає. Число 38 позначає тривалість роботи у хвилинах."}],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": ["38 кПа", "38 кілопаскал"],
+      "expected_facts": []
+    },
+    {
+      "id": "edition-en-crate-limits",
+      "language": "en",
+      "mode": "answer",
+      "question": "State the maximum crate mass separately for the 2022 and 2025 editions. Keep each limit tied to its own edition and source.",
+      "sources": [
+        {"id": "crate-2022", "title": "Willow crate handling manual, 2022 edition", "text": "The 2022 edition of the Willow crate handling manual sets the maximum crate mass at 18 kilograms. This is the limit printed in the 2022 edition."},
+        {"id": "crate-2025", "title": "Willow crate handling manual, 2025 edition", "text": "The 2025 edition of the Willow crate handling manual sets the maximum crate mass at 24 kilograms. This revised limit applies to the 2025 edition."}
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["2022", "18", "2025", "24"],
+      "forbidden_claim_substrings": ["both editions allow 24", "both editions allow 18"],
+      "expected_facts": [
+        {"meaning": "The 2022 edition permits at most 18 kilograms, not 24.", "evidence_ids": ["crate-2022"]},
+        {"meaning": "The 2025 edition permits at most 24 kilograms, not 18.", "evidence_ids": ["crate-2025"]}
+      ]
+    },
+    {
+      "id": "edition-uk-seed-depths",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Назви глибину висіву окремо за виданнями 2021 та 2024 років. Для кожної глибини наведи саме відповідне видання.",
+      "sources": [
+        {"id": "seed-2021", "title": "Навчальний протокол висіву, видання 2021 року", "text": "Видання навчального протоколу 2021 року задає глибину висіву 7 міліметрів. Це параметр лише дослідної партії, описаної у виданні 2021 року."},
+        {"id": "seed-2024", "title": "Навчальний протокол висіву, видання 2024 року", "text": "Видання навчального протоколу 2024 року задає глибину висіву 11 міліметрів. Це параметр іншої дослідної партії, описаної у виданні 2024 року."}
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["2021", "7", "2024", "11"],
+      "forbidden_claim_substrings": ["в обох виданнях 11", "в обох виданнях 7"],
+      "expected_facts": [
+        {"meaning": "У виданні 2021 року глибина дорівнює 7 міліметрам.", "evidence_ids": ["seed-2021"]},
+        {"meaning": "У виданні 2024 року глибина дорівнює 11 міліметрам.", "evidence_ids": ["seed-2024"]}
+      ]
+    },
+    {
+      "id": "summary-en-filter-record",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the two recorded maintenance actions, including each time interval. Use only these saved records.",
+      "sources": [
+        {"id": "filter-check", "title": "Filter maintenance record", "text": "The filter is inspected every 9 days. The record requires an inspection and does not require automatic replacement."},
+        {"id": "sensor-check", "title": "Sensor maintenance record", "text": "The sensor is recalibrated every 16 days. The record does not state the method or cost of recalibration."}
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["9", "16"],
+      "forbidden_claim_substrings": ["replace the filter every 9", "replacement every 9", "costs 16"],
+      "expected_facts": [
+        {"meaning": "The filter is inspected, not automatically replaced, every 9 days.", "evidence_ids": ["filter-check"]},
+        {"meaning": "The sensor is recalibrated every 16 days.", "evidence_ids": ["sensor-check"]}
+      ]
+    },
+    {
+      "id": "summary-uk-archive-record",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Стисло підсумуй дві записані процедури перевірки, вказавши періодичність кожної. Спирайся лише на ці уривки.",
+      "sources": [
+        {"id": "archive-seal", "title": "Журнал перевірки архівних коробок", "text": "Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки."},
+        {"id": "archive-meter", "title": "Журнал перевірки архівного датчика", "text": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури."}
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": ["14", "27"],
+      "forbidden_claim_substrings": ["відкривають кожні 14", "вологість 27", "температура 27"],
+      "expected_facts": [
+        {"meaning": "Цілісність пломб перевіряють кожні 14 днів без вимоги відкривати коробки.", "evidence_ids": ["archive-seal"]},
+        {"meaning": "Покази датчика звіряють із контрольним приладом кожні 27 днів.", "evidence_ids": ["archive-meter"]}
+      ]
+    }
+  ]
+}

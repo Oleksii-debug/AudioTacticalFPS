@@ -1,0 +1,558 @@
+name: RES-11 frozen local research answers and native entrypoint
+
+on:
+  push:
+    branches: ['res11/plan6-research-answer-20261209']
+    paths: ['carr-library/**', '.github/workflows/res11-local-research-answers.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-local-research-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  actual-qwen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE: ${{ github.sha }}
+      PYTHONPATH: src:.
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Require exact frozen service and independent data before inference
+        timeout-minutes: 10
+        env:
+          CARR_FREEZE_PROOF_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir res11-answer-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git rev-parse HEAD > res11-answer-results/source-commit.txt
+          git rev-parse HEAD:carr-library > res11-answer-results/product-tree.txt
+          git diff --exit-code
+          printf '%s  %s\n' \
+            1a1554ffff40d5b6feb473a8935003bcdbc058748a551d448453b1e1203cf074 src/carr_library/research/local_answers.py \
+            f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb tests/research/fixtures/plan6_independent_research_answers_20261209.json \
+            4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945 tests/research/fixtures/plan6_independent_research_answers_20261209_v2.json \
+            b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2 tests/research/fixtures/plan6_independent_research_answers_20261209_v3.json \
+            353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980 tests/research/fixtures/plan6_independent_research_answers_20261209_v4.json \
+            3204b035598bf56dbc7bfae089a142db7850b829990734712b679eba8a0344e2 tests/research/fixtures/plan6_independent_answer_provenance_20261209_v4.json \
+            5e498c683909849912658331a6d2e5a7e7fd7045d4ffdf23e48a25c07089f1aa tests/research/fixtures/plan6_independent_answer_label_review_20261209_v4.json \
+            847c1ebaa46421d8edb8c2a9555be6dbeda28ffce108c1a3a3a89d0ee06c49b0 tests/research/test_local_answer_qualification.py \
+            976cb7434a0802c330c89ef444577d3ec79cb88b12a6d671dcc9f31d8bc67933 tests/research/test_local_answers.py \
+            ac0889e6706091c7eb88eb89d4c2fb36245102960b02821d74e31ea20a2ec9c2 docs/evidence/res11-local-research-answers-20261209/v4/root-label-review.json \
+            4f802f25d7c3422b92f662ab50f15a5edb289413e963903d18f24be33768ca8a docs/evidence/res11-local-research-answers-20261209/v4/selected-source-eligibility-addendum.json \
+            035dd49ece93c24a165d1124cf3df2227872fc740e03d3c4d97689a66681f289 docs/evidence/res11-local-research-answers-20261209/v4/exposure-attestation.json \
+            9ad11d4c743d6c01202d3aec097dd2087ce1beb52bde4174f263aacd792c57f3 docs/evidence/res11-local-research-answers-20261209/first-215-actual/conditional-force-review-addendum.json \
+            e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc tests/research/fixtures/plan6_research_answer_acceptance_v1.json \
+            fe8af78a72da3742fbf1ce0d3538470f6b4ae7e6b8a144e08a398491d5cf4ade scripts/qualify_local_research_answers.py \
+            | tee res11-answer-results/frozen-inputs.sha256 | sha256sum -c -
+          python -B - <<'PY'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          import urllib.request
+          component_freezes = {
+              'prompt': {'commit': '05a24527e66c6368f1269e797f97c03a8765038f',
+                         'tree': 'de1fd9b560bde5bb14cc9f84a06190c5bfe09106'},
+              'qualifier': {'commit': 'f5e0a67e8798810a0aa6c2b4637cb742dd6af307',
+                            'tree': '0f45dfaeffa7bf1146968cfaea4f86746634d5b6'},
+          }
+          source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert source == os.environ['EXPECTED_SOURCE'] and re.fullmatch('[0-9a-f]{40}', source)
+          # Each exact published component must remain in this source's ancestry. Page2
+          # excludes changed-file patches while retaining authoritative ancestry metadata,
+          # including one-commit comparisons and compatible shallow later descendants.
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  raise RuntimeError('Refusing a redirected freeze proof.')
+          token = os.environ.pop('CARR_FREEZE_PROOF_TOKEN')
+          ancestry_receipts = {}
+          for name, frozen in component_freezes.items():
+              freeze = frozen['commit']
+              url = ('https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/compare/'
+                     + freeze + '...' + source + '?per_page=1&page=2')
+              request = urllib.request.Request(url, headers={
+                  'Authorization': 'Bearer ' + token,
+                  'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'})
+              with urllib.request.build_opener(NoRedirect).open(request, timeout=30) as response:
+                  raw = response.read(1024 * 1024 + 1)
+              assert 0 < len(raw) <= 1024 * 1024, 'Freeze ancestry metadata exceeds its bound.'
+              ancestry = json.loads(raw)
+              assert ancestry['status'] in ('ahead', 'identical') and ancestry['behind_by'] == 0
+              assert ancestry['base_commit']['sha'] == ancestry['merge_base_commit']['sha'] == freeze
+              assert ancestry['base_commit']['commit']['tree']['sha'] == frozen['tree']
+              receipt = 'freeze-ancestry-' + name + '.json'
+              Path('res11-answer-results', receipt).write_bytes(raw)
+              ancestry_receipts[name] = dict(path=receipt, sha256=sha256(raw).hexdigest())
+          del token, request
+          frozen_paths = {
+              'src/carr_library/research/local_answers.py': '1a1554ffff40d5b6feb473a8935003bcdbc058748a551d448453b1e1203cf074',
+              'scripts/qualify_local_research_answers.py': 'fe8af78a72da3742fbf1ce0d3538470f6b4ae7e6b8a144e08a398491d5cf4ade',
+              'tests/research/test_local_answers.py': '976cb7434a0802c330c89ef444577d3ec79cb88b12a6d671dcc9f31d8bc67933',
+              'tests/research/test_local_answer_qualification.py': '847c1ebaa46421d8edb8c2a9555be6dbeda28ffce108c1a3a3a89d0ee06c49b0',
+          }
+          for path, digest in frozen_paths.items():
+              assert sha256(Path(path).read_bytes()).hexdigest() == digest
+          fixtures = Path('tests/research/fixtures')
+          provenance = json.loads((fixtures / 'plan6_independent_answer_provenance_20261209_v4.json').read_bytes())
+          review = json.loads((fixtures / 'plan6_independent_answer_label_review_20261209_v4.json').read_bytes())
+          # Preserve the original f5 author/reviewer references as recorded. They are not
+          # relabelled as the selected05a behavior; the separate eligibility addendum binds
+          # both pre-existing components to the actual no-inference/source-exposure history.
+          author_freeze = provenance['pre_authoring_freeze_as_provided_by_root']
+          assert author_freeze['commit'] == component_freezes['qualifier']['commit']
+          assert author_freeze['service_sha256'] == '3c17bfa18944a300f49e011aff0e0a71d25c373f4ee5b1462bb72f2a17e05bd9'
+          assert author_freeze['qualifier_sha256'] == frozen_paths['scripts/qualify_local_research_answers.py']
+          assert provenance['fixture_sha256'] == '353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980'
+          assert provenance['acceptance_policy']['sha256_read_before_and_after_authoring'] == 'e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc'
+          assert provenance['acceptance_policy']['edited_by_author'] is False
+          assert provenance['qualification_inference'] == 'NOT_RUN'
+          assert provenance['independence']['concrete_authoring_before_begin'] is False
+          assert provenance['independence']['qualification_model_invocations'] == 0
+          assert review['verdict'] == 'PASS_PRE_INFERENCE_LABEL_REVIEW'
+          assert review['model_qualification_verdict'] == 'NOT_ASSESSED'
+          assert review['implementation_freeze']['commit'] == component_freezes['qualifier']['commit']
+          assert review['implementation_freeze']['tree'] == component_freezes['qualifier']['tree']
+          assert review['inputs']['fixture']['sha256'] == provenance['fixture_sha256']
+          assert review['inputs']['policy']['sha256'] == provenance['acceptance_policy']['sha256_read_before_and_after_authoring']
+          assert review['inputs']['provenance']['sha256'] == '3204b035598bf56dbc7bfae089a142db7850b829990734712b679eba8a0344e2'
+          assert review['provenance_review']['freeze_precedes_recorded_authoring'] is True
+          assert not review['unresolved_label_or_source_defects']
+          assert review['mutations_and_execution']['reviewer_model_invocations'] == 0
+          assert review['mutations_and_execution']['fixture_edits'] == 0
+          assert review['mutations_and_execution']['policy_edits'] == 0
+          assert review['mutations_and_execution']['product_edits'] == 0
+          receipt_specs = {
+              'selected-source-eligibility': ('docs/evidence/res11-local-research-answers-20261209/v4/selected-source-eligibility-addendum.json',
+                  '4f802f25d7c3422b92f662ab50f15a5edb289413e963903d18f24be33768ca8a'),
+              'author-exposure-attestation': ('docs/evidence/res11-local-research-answers-20261209/v4/exposure-attestation.json',
+                  '035dd49ece93c24a165d1124cf3df2227872fc740e03d3c4d97689a66681f289'),
+              'first215-corrected-review': ('docs/evidence/res11-local-research-answers-20261209/first-215-actual/conditional-force-review-addendum.json',
+                  '9ad11d4c743d6c01202d3aec097dd2087ce1beb52bde4174f263aacd792c57f3'),
+          }
+          receipts = {}
+          for name, (path, digest) in receipt_specs.items():
+              original = Path(path).read_bytes()
+              assert sha256(original).hexdigest() == digest
+              receipts[name] = json.loads(original)
+              Path('res11-answer-results', name + '.json').write_bytes(original)
+          eligibility = receipts['selected-source-eligibility']
+          assert eligibility['schema'] == 'carr-research-answer-cohort-eligibility-addendum/1'
+          assert eligibility['verdict'] == 'ELIGIBLE_ON_RECORDED_ACCESS_HISTORY_FOR_EXACT_COMPONENTS'
+          assert eligibility['frozen_data_or_policy_edits'] == eligibility['product_edits'] == 0
+          assert eligibility['original_provenance_or_label_review_rewritten'] is False
+          assert eligibility['model_execution'] == 'NOT_RUN_BY_REVIEWER'
+          inputs = eligibility['frozen_inputs']
+          assert inputs['fixture']['sha256'] == provenance['fixture_sha256']
+          assert inputs['acceptance_policy']['sha256'] == provenance['acceptance_policy']['sha256_read_before_and_after_authoring']
+          assert inputs['author_provenance']['sha256'] == review['inputs']['provenance']['sha256']
+          assert inputs['author_provenance']['original_pre_authoring_freeze_retained'] == author_freeze['commit']
+          assert inputs['independent_label_review']['sha256'] == '5e498c683909849912658331a6d2e5a7e7fd7045d4ffdf23e48a25c07089f1aa'
+          assert inputs['author_exposure_attestation']['sha256'] == receipt_specs['author-exposure-attestation'][1]
+          assert eligibility['prior_first215_correction']['sha256'] == receipt_specs['first215-corrected-review'][1]
+          expected_components = {
+              'src/carr_library/research/local_answers.py': ('prompt', '7a4e261435dafde2c0dd7c06e51a47d4f580ec0a'),
+              'tests/research/test_local_answers.py': ('prompt', '1066656c0697ea6c3d6966019a21b0b4986efc74'),
+              'scripts/qualify_local_research_answers.py': ('qualifier', '1ccf825954e095105addd034928f0be8a0ccfb0f'),
+              'tests/research/test_local_answer_qualification.py': ('qualifier', '8085ea3428151d540dca7301af0477637f644033'),
+          }
+          assert len(eligibility['selected_components']) == 4
+          assert {row['path'] for row in eligibility['selected_components']} == {'carr-library/' + path for path in frozen_paths}
+          for row in eligibility['selected_components']:
+              path = str(Path(row['path']).relative_to('carr-library'))
+              component, blob = expected_components[path]
+              assert row['commit'] == component_freezes[component]['commit'] and row['git_blob'] == blob
+              assert row['sha256'] == frozen_paths[path] and row['bytes'] == len(Path(path).read_bytes())
+          attestation = receipts['author-exposure-attestation']
+          assert attestation['fixture_sha256_unchanged'] == provenance['fixture_sha256']
+          assert attestation['original_provenance_sha256_unchanged'] == review['inputs']['provenance']['sha256']
+          assert attestation['qualification_inference_in_this_turn'] == 'NOT_RUN'
+          correction = receipts['first215-corrected-review']
+          assert correction['policy_sha256'] == inputs['acceptance_policy']['sha256']
+          assert correction['original_review_files_rewritten'] is False and correction['raw_output_or_policy_modified'] is False
+          assert correction['supersedes']['compact_summary']['sha256'] == '1a5d95d1584d31cd8329d3b55500b51eeee99b0b38c42c7f01e760ef644b8f6e'
+          proof = dict(source_components=component_freezes, source_commit=source, frozen_paths=frozen_paths,
+              ancestry_receipts=ancestry_receipts,
+              original_author_reference_commit=author_freeze['commit'],
+              provenance_sha256='3204b035598bf56dbc7bfae089a142db7850b829990734712b679eba8a0344e2',
+              independent_review_sha256='5e498c683909849912658331a6d2e5a7e7fd7045d4ffdf23e48a25c07089f1aa',
+              selected_component_eligibility_sha256='4f802f25d7c3422b92f662ab50f15a5edb289413e963903d18f24be33768ca8a',
+              v4_corpus_sha256=provenance['fixture_sha256'], first_v4_execution='NOT_STARTED')
+          Path('res11-answer-results/pre-inference-freeze.json').write_text(json.dumps(proof, sort_keys=True) + '\n', encoding='utf-8')
+          PY
+          unset CARR_FREEZE_PROOF_TOKEN
+          python -B - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PY
+          python -B -m pip check
+          python -B -m pip list --format=json > res11-answer-results/python-dependencies.json
+          python -B - <<'PY'
+          import carr_library, importlib.metadata, pathlib
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve())
+          assert not list(importlib.metadata.distributions(name='universal-research-library'))
+          PY
+      - name: Require all-source snapshot, ordinary recovery and existing research regressions
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/research/test_local_answers.py \
+            tests/research/test_local_answer_qualification.py \
+            tests/reader/test_referenced_span_snapshot.py \
+            tests/reader/test_span_snapshot.py \
+            tests/reader/test_saved_span_compatibility.py \
+            tests/reader/test_saved_evidence.py \
+            tests/research/test_saved_evidence_read_bounds.py \
+            tests/citations/test_res11_span_preflight.py \
+            tests/storage/test_library_backup.py \
+            tests/storage/test_library_backup_reading_state.py \
+            tests/catalog/test_quality.py \
+            tests/catalog/test_insights_budget.py \
+            tests/catalog/test_res11_catalog_report_boundaries.py \
+            tests/research/test_outline_export.py \
+            tests/research/test_review_matrix.py \
+            tests/ui/test_academic_tools.py \
+            tests/ui/test_res13_academic_locale.py \
+            tests/ui/test_res13_main_menu_caption_coverage.py \
+            tests/ui/test_desktop_handlers.py 2>&1 | tee res11-answer-results/source-tests.txt
+      - name: Acquire the existing approved D06 Qwen runtime and weights
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          runtime_root="$RUNNER_TEMP/res11-existing-qwen"
+          mkdir "$runtime_root"
+          (
+            cd "$runtime_root"
+            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 240 \
+              --output runtime.zip 'https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-ubuntu-x64.zip'
+            echo '66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5  runtime.zip' | sha256sum -c -
+            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 600 --max-filesize 3993201344 \
+              --output model-00001-of-00002.gguf 'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf'
+            test "$(stat -c %s model-00001-of-00002.gguf)" = 3993201344
+            echo 'dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db  model-00001-of-00002.gguf' | sha256sum -c -
+            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 600 --max-filesize 689872288 \
+              --output model-00002-of-00002.gguf 'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf'
+            test "$(stat -c %s model-00002-of-00002.gguf)" = 689872288
+            echo '539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a  model-00002-of-00002.gguf' | sha256sum -c -
+            unzip -q runtime.zip -d runtime
+          )
+          sha256sum "$runtime_root/runtime.zip" "$runtime_root"/model-0000*-of-00002.gguf > res11-answer-results/model-before.sha256
+      - name: Execute regression and untouched cohorts once in an isolated loopback namespace
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          runtime_root="$RUNNER_TEMP/res11-existing-qwen"
+          evidence_root="$PWD/res11-answer-results"
+          cat > "$runtime_root/inside.sh" <<'SH'
+          set -euo pipefail
+          test "$(ip -o link show | cut -d: -f2 | tr -d '[:space:]')" = lo
+          test -z "$(ip -4 route show default)"
+          test -z "$(ip -6 route show default)"
+          test "$(readlink /proc/self/ns/net)" != "$HOST_NETNS"
+          test "$(awk '/^CapEff:/{print $2}' /proc/self/status)" = 0000000000000000
+          {
+            printf 'namespace=%s, host=%s\n' "$(readlink /proc/self/ns/net)" "$HOST_NETNS"
+            ip -br addr
+            ip route
+          } > "$EVIDENCE/network-namespace.txt"
+          mapfile -t servers < <(find "$STAGE/runtime" -type f -name llama-server -print)
+          test "${#servers[@]}" = 1
+          server="${servers[0]}"
+          chmod +x "$server"
+          sha256sum "$server" > "$EVIDENCE/server-executable.sha256"
+          LD_LIBRARY_PATH="$(dirname "$server")" "$server" --version > "$EVIDENCE/llama-version.txt" 2>&1
+          printf '%s\n' '--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 512' > "$EVIDENCE/server-parameters.txt"
+          LD_LIBRARY_PATH="$(dirname "$server")" "$server" \
+            --host 127.0.0.1 --port 18089 --model "$STAGE/model-00001-of-00002.gguf" \
+            --alias qwen2.5-7b-instruct-q4_k_m --ctx-size 4096 --threads 2 \
+            --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 512 > "$EVIDENCE/server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 90); do
+            kill -0 "$server_pid"
+            if curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health > "$EVIDENCE/server-health.json"
+          cd "$PRODUCT/carr-library"
+          timeout --signal=TERM --kill-after=30s 1650s "$CLIENT_PYTHON" -B - numeric-loopback <<'PY' 2>&1 | tee "$EVIDENCE/actual-model.txt"
+          import argparse
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          from time import monotonic
+          from scripts.ci_check import NETWORK_POLICY
+          exec(NETWORK_POLICY, {})
+          from scripts import qualify_local_research_answers as qualification
+
+          # BEGIN FOUR_COHORT_DRIVER
+          # The frozen evaluator remains unchanged. This workflow supplies one more
+          # retained regression before the newly authored untouched scope.
+          def run_four_cohorts(evaluator, args, definitions, *, clock=monotonic):
+              require = evaluator._require
+              roles = ['REGRESSION', 'REGRESSION', 'REGRESSION', 'UNTOUCHED']
+              outputs = ['regression-v1', 'regression-v2', 'regression-v3', 'untouched']
+              require([row[0] for row in definitions] == roles
+                      and [row[1] for row in definitions] == outputs,
+                      'All three retained regressions must precede the untouched cohort.')
+              require(len({row[3] for row in definitions}) == 4,
+                      'Every retained and untouched cohort must have a distinct frozen identity.')
+              policy_raw = args.policy.read_bytes()
+              require(sha256(policy_raw).hexdigest() == args.policy_sha256, 'The frozen policy changed.')
+              policy = json.loads(policy_raw)
+              require(policy['required_case_count'] == 10 and set(policy['required_languages']) == {'en', 'uk'},
+                      'The original case count or language policy changed.')
+              # Validate all four immutable inputs before any source preparation or call.
+              for role, output, fixture, expected in definitions:
+                  raw = fixture.read_bytes()
+                  require(sha256(raw).hexdigest() == expected, 'A frozen cohort changed.')
+                  cases = json.loads(raw)['cases']
+                  require(len(cases) == policy['required_case_count']
+                          and {case['language'] for case in cases} == set(policy['required_languages'])
+                          and len({case['id'] for case in cases}) == len(cases)
+                          and all(case['mode'] in ('answer', 'summary') for case in cases),
+                          'A frozen cohort does not meet the unchanged policy dimensions.')
+              prompts = {language: {mode: sha256(evaluator.local_answers.research_prompt(language, mode=mode).encode('utf-8')).hexdigest()
+                                    for mode in ('answer', 'summary')} for language in ('en', 'uk')}
+              expected_prompts = {
+                  'en': {'answer': '6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a',
+                         'summary': '9392c120b7951a4cdfab729b4d12dcc4d0ac42f908342f6628de9c38b583b858'},
+                  'uk': {'answer': 'd05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae',
+                         'summary': '396b8c5ae562d278928f0d38aea4d127d3e6d7088deb7d6444e8ac2ea252b4f5'},
+              }
+              require(prompts == expected_prompts, 'The frozen language/mode prompt prefixes changed.')
+              args.output.mkdir(parents=True, exist_ok=False)
+              started = clock()
+              deadline = started + args.timeout
+              report = dict(schema='carr-local-research-cohorts/1', status='RUNNING',
+                  source_commit=args.source_commit, module_sha256=args.service_sha256,
+                  qualifier_sha256='fe8af78a72da3742fbf1ce0d3538470f6b4ae7e6b8a144e08a398491d5cf4ade',
+                  frozen_prompt_commit='05a24527e66c6368f1269e797f97c03a8765038f',
+                  frozen_qualifier_commit='f5e0a67e8798810a0aa6c2b4637cb742dd6af307',
+                  selected_component_eligibility_sha256='4f802f25d7c3422b92f662ab50f15a5edb289413e963903d18f24be33768ca8a',
+                  policy_sha256=args.policy_sha256, automatic_retry=False, model_calls=0,
+                  maximum_model_calls=40, cohorts=[], errors=[], independent_claim_review='PENDING',
+                  first_failed_attempt_replaced=False, prompt_sha256_by_language_and_mode=prompts)
+              evaluator._json(args.output / 'result.json', report)
+              try:
+                  for role, output, fixture, expected in definitions:
+                      require(clock() < deadline, 'The shared cohort time budget expired.')
+                      selected = argparse.Namespace(**vars(args))
+                      selected.fixture, selected.fixture_sha256 = fixture, expected
+                      selected.output, selected.timeout = args.output / output, deadline - clock()
+                      result = evaluator.run(selected)
+                      report['cohorts'].append(dict(role=role, output=output, result=result))
+                      report['model_calls'] += result['model_calls']
+                      require(report['model_calls'] <= 40, 'The fixed model-call budget was exceeded.')
+                      evaluator._json(args.output / 'result.json', report)
+                  # Audit original requests even when their quality checks failed. No
+                  # repair, second call or substitute response is permitted by this loop.
+                  for cohort in report['cohorts']:
+                      result = cohort['result']
+                      require(result['prompt_sha256_by_language_and_mode'] == prompts,
+                              'A cohort prompt identity changed.')
+                      for number, case in enumerate(result['cases'], 1):
+                          request = json.loads((args.output / cohort['output'] / f'case-{number:02}' / 'request.json').read_bytes())
+                          message, = request['messages']
+                          marker = 'RESEARCH INPUT JSON:\n'
+                          prefix, data = message['content'].split(marker, 1)
+                          identity = sha256((prefix + marker).encode('utf-8')).hexdigest()
+                          document = json.loads(data)
+                          require(message['role'] == 'user'
+                                  and document['mode'] == case['mode'] and document['language'] == case['language']
+                                  and identity == case['prompt_sha256'] == prompts[case['language']][case['mode']],
+                                  'An original request does not match its frozen language/mode receipt.')
+                  report['prompt_identity_audit'] = 'MATCH_ORIGINAL_REQUESTS'
+                  report['automatic_passes'] = sum(row['result'].get('automatic_passes', 0) for row in report['cohorts'])
+                  report['status'] = ('AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
+                      if len(report['cohorts']) == 4 and report['model_calls'] == report['automatic_passes'] == 40
+                      and all(row['result']['status'] == 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
+                              and len(row['result']['cases']) == row['result']['model_calls'] == 10
+                              and all(case['model_calls'] == 1 for case in row['result']['cases'])
+                              and row['result']['backup_restore'] == 'PASS_WITHOUT_MODEL_CALL'
+                              for row in report['cohorts']) else 'FAIL')
+              except Exception as exc:
+                  report['status'] = 'FAIL'
+                  report['errors'].append(type(exc).__name__ + ': ' + str(exc))
+              finally:
+                  report['seconds'] = round(clock() - started, 4)
+                  evaluator._json(args.output / 'result.json', report)
+              return report
+          # END FOUR_COHORT_DRIVER
+
+          fixtures = Path('tests/research/fixtures')
+          definitions = [
+              ('REGRESSION', 'regression-v1', fixtures / 'plan6_independent_research_answers_20261209.json',
+               'f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb'),
+              ('REGRESSION', 'regression-v2', fixtures / 'plan6_independent_research_answers_20261209_v2.json',
+               '4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945'),
+              ('REGRESSION', 'regression-v3', fixtures / 'plan6_independent_research_answers_20261209_v3.json',
+               'b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2'),
+              ('UNTOUCHED', 'untouched', fixtures / 'plan6_independent_research_answers_20261209_v4.json',
+               '353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980'),
+          ]
+          args = argparse.Namespace(authorize_local_research=True,
+              policy=fixtures / 'plan6_research_answer_acceptance_v1.json',
+              policy_sha256='e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc',
+              service_sha256='1a1554ffff40d5b6feb473a8935003bcdbc058748a551d448453b1e1203cf074',
+              source_commit=os.environ['EXPECTED_SOURCE'], output=Path(os.environ['EVIDENCE']) / 'actual',
+              endpoint='http://127.0.0.1:18089/v1', model='qwen2.5-7b-instruct-q4_k_m', timeout=1620)
+          report = run_four_cohorts(qualification, args, definitions)
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          raise SystemExit(int(report['status'] == 'FAIL'))
+          PY
+          "$CLIENT_PYTHON" -B - <<'PY'
+          import json, os, pathlib
+          report = json.loads((pathlib.Path(os.environ['EVIDENCE']) / 'actual/result.json').read_text(encoding='utf-8'))
+          assert report['source_commit'] == os.environ['EXPECTED_SOURCE']
+          assert report['frozen_prompt_commit'] == '05a24527e66c6368f1269e797f97c03a8765038f'
+          assert report['frozen_qualifier_commit'] == 'f5e0a67e8798810a0aa6c2b4637cb742dd6af307'
+          assert report['selected_component_eligibility_sha256'] == '4f802f25d7c3422b92f662ab50f15a5edb289413e963903d18f24be33768ca8a'
+          assert report['status'] == 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
+          assert report['independent_claim_review'] == 'PENDING'
+          assert [row['role'] for row in report['cohorts']] == ['REGRESSION', 'REGRESSION', 'REGRESSION', 'UNTOUCHED']
+          assert [row['output'] for row in report['cohorts']] == ['regression-v1', 'regression-v2', 'regression-v3', 'untouched']
+          assert report['automatic_passes'] == report['model_calls'] == report['maximum_model_calls'] == 40
+          assert report['first_failed_attempt_replaced'] is False
+          assert report['prompt_identity_audit'] == 'MATCH_ORIGINAL_REQUESTS'
+          for row in report['cohorts']:
+              result = row['result']
+              assert result['prompt_sha256_by_language_and_mode'] == report['prompt_sha256_by_language_and_mode']
+              assert len(result['cases']) == result['automatic_passes'] == result['model_calls'] == 10
+              assert all(case['model_calls'] == 1 for case in result['cases'])
+              assert result['backup_restore'] == 'PASS_WITHOUT_MODEL_CALL'
+          PY
+          git diff --exit-code
+          SH
+          # Existing RES09 namespace pattern, with privileges dropped before
+          # either the native model or the ordinary Python client is launched.
+          sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin PYTHONPATH="$3/carr-library/src:$3/carr-library" PYTHONUTF8=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 STAGE="$2" PRODUCT="$3" CLIENT_PYTHON="$4" EVIDENCE="$5" HOST_NETNS="$6" EXPECTED_SOURCE="$7" bash "$2/inside.sh"' bash "$(id -un)" "$runtime_root" "$GITHUB_WORKSPACE" "$(command -v python)" "$evidence_root" "$(readlink /proc/self/ns/net)" "$EXPECTED_SOURCE" 2>&1 | tee res11-answer-results/namespace-run.txt
+      - name: Verify unchanged model inputs
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f res11-answer-results/model-before.sha256; then
+            sha256sum -c res11-answer-results/model-before.sha256 > res11-answer-results/model-after.txt
+          fi
+      - name: Preserve actual requests, responses and source-bound drafts for independent review
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-research-actual-qwen-${{ github.sha }}
+          path: |
+            carr-library/res11-answer-results/*.txt
+            carr-library/res11-answer-results/*.json
+            carr-library/res11-answer-results/*.sha256
+            carr-library/res11-answer-results/*.log
+            carr-library/res11-answer-results/actual/*.json
+            carr-library/res11-answer-results/actual/**/*.json
+            carr-library/res11-answer-results/actual/**/*.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  native-entrypoint:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE: ${{ github.sha }}
+      PYTHONPATH: src;.
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare pinned native source runtime without installing the application
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res11-native-answer-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong source checkout' }
+          $sha | Set-Content res11-native-answer-results/source-commit.txt
+          git rev-parse HEAD:carr-library | Set-Content res11-native-answer-results/product-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $venv = Join-Path $env:RUNNER_TEMP 'res11-research-source-venv'
+          python -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $venv 'Scripts/python.exe'
+          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -c "import carr_library,importlib.metadata as m,pathlib,platform,sys,wx,json; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert not list(m.distributions(name='universal-research-library')); print(json.dumps(dict(source=str(pathlib.Path(carr_library.__file__).resolve()),python=sys.version,windows=platform.platform(),wx=wx.version(),application_installed=False)))" | Tee-Object res11-native-answer-results/source-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip list --format=json | Set-Content res11-native-answer-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Verify native registered bilingual consent, review, save, reopen and Stop
+        timeout-minutes: 5
+        run: |
+          foreach ($language in @('en','uk')) {
+            & $env:CARR_SOURCE_PYTHON -B tests/ui/native_local_research_smoke.py --require-windows --language $language --report "res11-native-answer-results/native-$language.json" 2>&1 | Tee-Object "res11-native-answer-results/native-$language.txt"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/ui/test_res13_dynamic_menu_registration.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve native source evidence with explicit synthetic transport scope
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-research-native-entrypoint-${{ github.sha }}
+          path: carr-library/res11-native-answer-results/
+          if-no-files-found: error
+          retention-days: 7

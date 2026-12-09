@@ -1,0 +1,27 @@
+{
+  "schema": "carr-retrieval-cohort-provenance/1",
+  "cohort": "plan6-independent-source-discovery-20261209",
+  "authorship": "Original synthetic Ukrainian/English field-note and manual excerpts authored by the root integration agent, independently of the semantic implementation agent. No claim of human-labelled or externally published material.",
+  "rights": "Original evaluation text created for this repository; no external private data, copyrighted excerpts or user documents.",
+  "construction": "Twelve unrelated practical subjects, two independently identifiable editions per work, one Ukrainian and one English positive query for each work, twelve true-topic negative queries including related-domain distractors. Explicit edition-filter cohort selects the English source for Ukrainian queries and the Ukrainian source for English queries.",
+  "freeze_rule": "Corpus and policy bytes fixed before inference on the new cohort. The implementation agent must not read its labels until its calibration algorithm and production default are frozen. Failed results cannot be erased by editing labels or lowering thresholds.",
+  "documents": 24,
+  "works": 12,
+  "positive_queries": 24,
+  "negative_queries": 12,
+  "selected_edition_queries": 36,
+  "sha256": {
+    "plan6_independent_topic_20261209.json": "23ad07831f5db4cd17e1e61bea7548aa93864174122053339c92b7adc8325134",
+    "plan6_independent_selected_20261209.json": "80f4534634c4cfe9bb11865f8a581fb71f03941922b8d1e6829868efbdcf6450",
+    "plan6_independent_selection_20261209.json": "7c390c44df46301322098299fc6de29597ea7e25bc014c315486d0aab2715657",
+    "plan6_acceptance_policy_v1.json": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62"
+  },
+  "independent_review": {
+    "status": "REVIEWED_FOR_LABEL_VALIDITY_AND_FREEZE",
+    "reviewer": "pending_evidence agent, independent of corpus author and semantic implementation agent",
+    "original_commit": "9646f77efa70e558159043123fe8449b4a6e02e6",
+    "findings": "Counts, document/work/edition identity, positive relevance completeness, true-topic-negative validity, cross-language selected-edition bindings and SHA256 provenance verified. No material label defect found. V3-08/V3-12 authority reference corrected before inference; no threshold or corpus label changes.",
+    "limitations": "Independent agent review of root-authored synthetic fixtures, not human adjudication or model-quality acceptance. No model inference performed; corpus and labels not shared with semantic implementation agent."
+  },
+  "first_model_execution": "NOT_RUN"
+}
