@@ -16,7 +16,9 @@ def test_unsaved_explicit_discard_only(locale, choice, expected, saves):
     calls = []
     def prompt(parent, message, title, style):
         calls.append(("prompt", message, title, style))
-        return SimpleNamespace(ShowModal=lambda: choice, Destroy=lambda: calls.append(("destroy",)))
+        return SimpleNamespace(SetYesNoCancelLabels=lambda *labels: calls.append(("labels", *labels)),
+                               ShowModal=lambda: calls.append(("modal",)) or choice,
+                               Destroy=lambda: calls.append(("destroy",)))
     wx = SimpleNamespace(MessageDialog=prompt, ID_YES=1, ID_NO=2, ID_CANCEL=3,
                          YES_NO=1, CANCEL=2, CANCEL_DEFAULT=4, ICON_QUESTION=8)
     ui = SimpleNamespace(parent=SimpleNamespace(ui_language=locale), dialog=object(), wx=wx,
@@ -28,6 +30,10 @@ def test_unsaved_explicit_discard_only(locale, choice, expected, saves):
     assert calls[0][1:] == (
         "Зберегти цей проєкт перед продовженням?" if locale == "uk" else "Save this project before continuing?",
         "Незбережені зміни аудіостудії" if locale == "uk" else "Unsaved Audio Studio changes", 15)
+    assert calls[1:4] == [
+        ("labels", "Зберегти зміни", "Відхилити зміни", "Скасувати") if locale == "uk"
+        else ("labels", "Save changes", "Discard changes", "Cancel"),
+        ("modal",), ("destroy",)]
 
 
 @pytest.mark.parametrize("locale", ["en", "uk"])
@@ -44,6 +50,11 @@ def test_backup_localizes_without_changing_path_or_job(monkeypatch, locale, acce
                                Destroy=lambda: calls.append(("destroy",)))
     def service(src, dst, **kw):
         calls.append(("service", src, dst, kw["project_dir"]))
+        assert kw["cancelled"] == kw["content_cancelled"] == ui.cancelled.is_set
+        assert not kw["content_cancelled"]()
+        ui.cancelled.set()
+        assert kw["content_cancelled"]()
+        ui.cancelled.clear()
         return {"snapshot": dst, "files": 7, "bytes": 42}
     monkeypatch.setattr(backup, "backup_project", service)
     def run(label, action, done):
@@ -180,13 +191,16 @@ def test_restore_localized_routes_preserve_admission_and_paths(monkeypatch, tmp_
 def test_unsaved_failed_save_does_not_authorize_transition(locale):
     calls = []
     wx = SimpleNamespace(MessageDialog=lambda *args: SimpleNamespace(
-        ShowModal=lambda: 1, Destroy=lambda: calls.append("destroy")),
+        SetYesNoCancelLabels=lambda *labels: calls.append(labels),
+        ShowModal=lambda: calls.append("modal") or 1, Destroy=lambda: calls.append("destroy")),
         ID_YES=1, ID_NO=2, YES_NO=1, CANCEL=2, CANCEL_DEFAULT=4, ICON_QUESTION=8)
     ui = SimpleNamespace(parent=SimpleNamespace(ui_language=locale), dialog=object(), wx=wx,
                          editing_dirty=True, controller=SimpleNamespace(dirty=False),
                          save=lambda: calls.append("save") or False)
     assert not AudioStudioDialog._unsaved(ui)
-    assert calls == ["destroy", "save"]
+    assert calls == [("Зберегти зміни", "Відхилити зміни", "Скасувати") if locale == "uk"
+                     else ("Save changes", "Discard changes", "Cancel"),
+                     "modal", "destroy", "save"]
 
 
 def test_progress_steps_localized_without_mutating_event():

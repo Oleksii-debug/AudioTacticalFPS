@@ -1,0 +1,97 @@
+name: RES-02 receiver SAPI4 source and owner-local admission
+
+on:
+  push:
+    branches:
+      - 'resonance/res02-sapi4-receiver-20261209'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res02-receiver-sapi4-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source-windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONPATH: '${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and exact source identity
+        run: |
+          New-Item -ItemType Directory -Force res02-sapi4-results | Out-Null
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, importlib.metadata as md, json, os, pathlib, subprocess, sys
+          from carr_library.audio import sapi4, sapi4_worker
+          root = pathlib.Path.cwd().resolve()
+          source = root / 'src/carr_library/audio'
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert commit == os.environ['GITHUB_SHA']
+          try:
+              md.distribution('universal-research-library')
+          except md.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Source qualification cannot use an installed application.')
+          modules = {}
+          for module, name in ((sapi4, 'sapi4.py'), (sapi4_worker, 'sapi4_worker.py')):
+              p = pathlib.Path(module.__file__).resolve()
+              assert p == (source / name).resolve(strict=True)
+              modules[name] = hashlib.sha256(p.read_bytes()).hexdigest()
+          receipt = dict(commit=commit, modules=modules, installed_provider='NOT_RUN',
+                         actual_sapi4_inference='NOT_RUN', listening='NOT_RUN',
+                         physical_keyboard='NOT_RUN', nvda='NOT_RUN', final_install='NOT_RUN')
+          pathlib.Path('res02-sapi4-results/source.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
+          print(json.dumps(receipt))
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Strict SAPI4 parent protocol, ABI, UI and synthetic owner-local admission
+        run: |
+          $suites = @(
+            'tests/audio/test_sapi4_contract.py',
+            'tests/packaging/test_sapi4_native_abi.py',
+            'tests/ui/test_sapi4_setup.py',
+            'tests/test_res02_sapi4_reader_probe.py',
+            'tests/test_res02_sapi4_source_binding.py'
+          )
+          python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res02-sapi4-results/contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve source-only receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res02-sapi4-source-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res02-sapi4-results/
+          if-no-files-found: warn
+          retention-days: 7

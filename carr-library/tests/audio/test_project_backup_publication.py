@@ -62,7 +62,8 @@ def test_stop_during_final_publication_flush(source_project, tmp_path, monkeypat
     monkeypatch.setattr(os, 'fsync', sync_file)
     with pytest.raises(jobs.RenderCancelled):
         if operation == 'backup':
-            backup.backup_project(file, target, project_dir=root, cancelled=lambda: stopped)
+            backup.backup_project(file, target, project_dir=root, cancelled=lambda: stopped,
+                                  content_cancelled=lambda: stopped)
         else:
             backup.restore_project(snapshot, target, cancelled=lambda: stopped)
     assert stopped and not target.exists()

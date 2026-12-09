@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   qualification-contract:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res05/receive-ace-qualification-b7b7db0'
+    if: github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'res05/receive-ace-qualification-b7b7db0' || github.head_ref == 'res05/persistent-neural-qualification-20261209')
     name: ${{ matrix.os }} / ACE-Step qualification contracts (no inference)
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
@@ -32,4 +32,4 @@ jobs:
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
           git rev-parse HEAD
           cd carr-library/scripts
-          python -B -m unittest -v test_acestep_dependency_lock test_acestep_outpaint_plan test_acestep_seam_metrics
+          python -B -m unittest -v test_acestep_dependency_lock test_acestep_outpaint_plan test_acestep_seam_metrics test_acestep_checkpoint_staging test_acestep_persistent_qualification
