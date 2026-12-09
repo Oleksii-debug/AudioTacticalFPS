@@ -1,12 +1,14 @@
-"""Frozen eight-cohort orchestration and offline receipt aggregation.
+"""Frozen nine-cohort orchestration and offline receipt aggregation.
 
 The existing qualifier owns every product operation and model attempt. This
 module only binds inputs, invokes one unchanged ten-case run, and audits first
-artifacts. Audit/aggregate commands never import a model or call the qualifier.
+artifacts. Audit/aggregate use frozen parsing and pure check_case logic only;
+they never invoke evaluator.run, a provider transport or a model.
 """
 from __future__ import annotations
 
 import argparse
+from dataclasses import asdict
 from datetime import datetime
 from hashlib import sha1, sha256
 import json
@@ -19,12 +21,15 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 COHORTS = ('regression-v1', 'regression-v2', 'regression-v3', 'regression-v4',
-           'regression-v5', 'regression-v6', 'regression-v7', 'untouched-v8')
-ROLES = ('REGRESSION',) * 7 + ('UNTOUCHED',)
+           'regression-v5', 'regression-v6', 'regression-v7', 'regression-v8', 'untouched-v9')
+ROLES = ('REGRESSION',) * 8 + ('UNTOUCHED',)
 PENDING = 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
+REVIEW_READY = 'READY_FOR_FIRST_V9_QUALIFICATION_AFTER_FULL_SOURCE_AND_NATIVE_GATES'
 POLICY_SHA256 = 'e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc'
-RESEARCH_WIRE = dict(draft_schema='carr-research-draft/4',
-                     assessment_reference='grouped_source_span_ids', max_output_tokens=1536)
+FROZEN_SRC_TREE = '68c295841c2117736b6ea622c5084ca2c64ed119'
+RESEARCH_WIRE = dict(draft_schema='carr-research-draft/5',
+                     assessment_reference='grouped_source_span_ids',
+                     claim_reference='derived_covered_check_source_union', max_output_tokens=1536)
 SERVER_PARAMETERS = ('--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 '
                      '--n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536')
 CHECKS = {'status', 'required_substrings', 'forbidden_substrings',
@@ -33,6 +38,7 @@ INVENTORY_PATHS = ('src', 'bootstrap', 'scripts', 'tests/research', 'tests/reade
     'tests/citations', 'tests/storage', 'tests/catalog', 'tests/ui', 'packaging',
     'tests/e2e/test_provider_research_schema.py', 'tests/e2e/test_provider_capabilities.py',
     'docs/evidence/res11-local-research-answers-20261209',
+    'docs/evidence/res11-research-wire5-20261209',
     '../.github/workflows/res11-local-research-answers.yml')
 
 
@@ -89,23 +95,27 @@ def load_campaign(root, path, digest):
     raw = read_raw(path)
     require(sha256(raw).hexdigest() == digest, 'The frozen campaign changed.')
     campaign = decode(raw)
-    require(campaign['schema'] == 'carr-local-research-campaign/3', 'Unknown campaign schema.')
+    require(campaign['schema'] == 'carr-local-research-campaign/4', 'Unknown campaign schema.')
+    require(campaign['preparation_status'] == 'FROZEN_INPUTS_READY_FOR_REQUIRED_SOURCE_AND_NATIVE_GATES',
+            'The reviewed frozen input preparation is incomplete.')
+    require(campaign['frozen_src_tree'] == FROZEN_SRC_TREE,
+            'The public wire/5 production source freeze changed.')
     cohorts = campaign['cohorts']
     require(tuple(c['id'] for c in cohorts) == COHORTS and tuple(c['role'] for c in cohorts) == ROLES,
-            'Require exactly seven frozen regressions and the new untouched eighth cohort.')
-    require(len({c['sha256'] for c in cohorts}) == 8 and all(c['case_count'] == 10 for c in cohorts),
+            'Require exactly eight frozen regressions and the new untouched ninth cohort.')
+    require(len({c['sha256'] for c in cohorts}) == 9 and all(c['case_count'] == 10 for c in cohorts),
             'Every ten-case cohort needs a distinct frozen identity.')
     schedule = campaign['schedule']
-    require(schedule['kind'] == 'fixed_eight_cohort_matrix'
+    require(schedule['kind'] == 'fixed_nine_cohort_matrix'
         and schedule['fail_fast'] is False and schedule['automatic_retry'] is False
         and schedule['max_parallel'] == 5 and schedule['cases_per_cohort'] == 10
-        and schedule['maximum_first_dispatches'] == 80
-        and schedule['maximum_restore_receipts'] == 8
+        and schedule['maximum_first_dispatches'] == 90
+        and schedule['maximum_restore_receipts'] == 9
         and schedule['qualifier_seconds_per_cohort'] == 3600
         and schedule['process_wrapper_seconds_per_cohort'] == 3630
         and schedule['kill_grace_seconds'] == 30
         and schedule['inference_step_minutes'] == 65 and schedule['job_minutes'] == 90
-        and schedule['maximum_sum_of_qualifier_seconds'] == 28800,
+        and schedule['maximum_sum_of_qualifier_seconds'] == 32400,
         'The declared finite cohort partition changed.')
     require(campaign['preserved_product_bounds'] == dict(local_llm_total_seconds=600,
         io_seconds=30, parsed_output_bytes=24000, claims=8),
@@ -145,41 +155,94 @@ def load_campaign(root, path, digest):
     for item in campaign['preserved_evidence']:
         bound_file(root, item)
     provenance = {name: decode(bound_file(root, item)) for name, item in campaign['provenance'].items()}
-    author, review = provenance['author'], provenance['independent_label_review']
+    author, self_review, review = (provenance[name] for name in
+        ('author', 'author_label_review', 'independent_label_review'))
     freeze = campaign['source_components']['prompt']
     service = freeze['files']['src/carr_library/research/local_answers.py']['sha256']
-    require(author['implementation_freeze']['commit'] == freeze['commit']
-            and author['implementation_freeze']['service_sha256'] == service
-            and author['source_freeze']['sha256'] == campaign['policy']['sha256']
-            and author['source_freeze']['policy_mutated'] is False,
-            'Fresh author provenance does not bind the selected prompt and unchanged policy.')
-    require(datetime.fromisoformat(author['implementation_freeze']['remote_readback_completed_at'])
-            < datetime.fromisoformat(author['actual_begin_at']), 'Fresh authoring must follow the prompt freeze.')
-    require(author['fact_withholding']['concrete_facts_sent_to_parent_before_freeze'] is False
-            and all(author['execution_accounting'][k] == 0 for k in
-                ('additional_model_calls', 'target_runtime_invocations', 'evaluation_runs',
-                 'remote_writes', 'implementation_or_policy_mutations')),
-            'The author access/execution attestation changed.')
-    require(cohorts[-1]['sha256'] in {r['sha256'] for r in author['artifact_records']},
-            'The author receipt does not identify the fresh corpus.')
-    self_review = provenance['author_label_review']
-    require(self_review['review_completed_before_any_target_inference'] is True
-            and self_review['target_inference_observed'] is False
-            and not self_review['unresolved_authoring_ambiguities'], 'Author self-review is incomplete.')
+    require(author['schema'] == 'carr-fresh-corpus-author-provenance/1',
+            'Unknown fresh-author provenance schema.')
+    authorship, attestation = author['authorship'], author['unexposed_attestation']
+    author_freeze = authorship['source_freeze']
+    require(author_freeze['source_commit'] == freeze['commit']
+            and author_freeze['full_tree'] == freeze['tree']
+            and author_freeze['production_source_tree'] == campaign['frozen_src_tree']
+            and author_freeze['service_sha256'] == service
+            and authorship['generic_policy_sha256'] == campaign['policy']['sha256']
+            and len(author['allowed_content_reads']) == 1
+            and author['allowed_content_reads'][0]['sha256'] == campaign['policy']['sha256'],
+            'Fresh author provenance does not bind the public source and unchanged policy.')
+    require(all(authorship[key] is False for key in
+                ('production_implementation_or_prompt_inspected',
+                 'prior_v1_through_v8_corpora_outputs_results_or_reviewer_notes_inspected', 'target_model_called'))
+            and authorship['synthetic_subjects_and_sources_authored_for_this_cohort'] is True
+            and authorship['first_model_execution'] == author['first_model_execution'] == 'NOT_RUN'
+            and all(attestation[key] == expected for key, expected in {
+                'production_implementation': 'NOT_INSPECTED', 'production_prompt': 'NOT_INSPECTED',
+                'prior_cohorts_v1_through_v8': 'NOT_INSPECTED', 'prior_model_outputs_or_results': 'NOT_INSPECTED',
+                'prior_reviewer_notes': 'NOT_INSPECTED', 'other_agents_factual_examples': 'NOT_RECEIVED_OR_COPIED',
+                'target_model': 'NOT_CALLED', 'external_factual_sources': 'NONE_USED',
+                'synthetic_names_facts_values_and_excerpts': 'NEWLY_AUTHORED_FOR_V9',
+                'repo_or_remote_mutations_by_author': 'NONE'}.items()),
+            'The fresh author access/execution attestation changed.')
+    timestamps = [datetime.fromisoformat(value) for value in (
+        author_freeze['public_immutable_readback_utc'], authorship['authorship_started_utc'],
+        author['case_content_finalized_utc'], authorship['authorship_finished_utc'],
+        review['review_started_at'], review['review_completed_at'])]
+    require(all(value.tzinfo is not None for value in timestamps)
+            and timestamps[0] < timestamps[1] <= timestamps[2] <= timestamps[3] <= timestamps[4] <= timestamps[5],
+            'Fresh authoring and independent review must follow the public source freeze in order.')
+    fresh_cases = fixtures[cohorts[-1]['id']]
+    case_payload = json.dumps(fresh_cases, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+    adjustment = author['format_compatibility_adjustment']
+    require(adjustment['case_payload_changed'] is False
+            and adjustment['finalized_utc'] == authorship['authorship_finished_utc']
+            and adjustment['canonical_case_payload_sha256_before_and_after'] == sha256(case_payload).hexdigest(),
+            'The authored case payload or its format-only adjustment proof changed.')
+    expected_counts = dict(cases=10, en=sum(c['language'] == 'en' for c in fresh_cases),
+        uk=sum(c['language'] == 'uk' for c in fresh_cases),
+        answer_status=sum(c['expected_status'] == 'answer' for c in fresh_cases),
+        abstain_status=sum(c['expected_status'] == 'abstain' for c in fresh_cases),
+        answer_mode=sum(c['mode'] == 'answer' for c in fresh_cases),
+        summary_mode=sum(c['mode'] == 'summary' for c in fresh_cases), sources=sum(len(c['sources']) for c in fresh_cases))
+    self_cases = self_review['cases']
+    require(self_review['schema'] == 'carr-synthetic-author-label-review/1'
+            and self_review['corpus_id'] == author['corpus_id']
+            and self_review['source_freeze'] == author_freeze
+            and self_review['authorship_started_utc'] == authorship['authorship_started_utc']
+            and self_review['authorship_finished_utc'] == authorship['authorship_finished_utc']
+            and self_review['model_output_seen'] is self_review['target_model_called'] is False
+            and self_review['expected_counts'] == expected_counts
+            and len(self_cases) == 10 and {c['id'] for c in self_cases} == {c['id'] for c in fresh_cases}
+            and all(any(r['id'] == c['id'] and r['expected_status'] == c['expected_status']
+                    and r['expected_fact_count'] == len(c['expected_facts']) for r in self_cases) for c in fresh_cases),
+            'Author self-review does not bind all ten unchanged fresh case labels.')
     require(review['schema'] == 'carr-independent-pre-inference-data-review/1'
-            and review['verdict'] == 'READY_FOR_FIRST_V8_QUALIFICATION'
+            and review['verdict'] == REVIEW_READY
             and review['labels_passed'] == 10 and review['labels_failed'] == 0
             and not review['unresolved_authoring_ambiguities']
             and review['preserved_inputs'] is True and review['product_or_prompt_changed'] is False
-            and review['target_model_calls'] == review['tests_run'] == review['remote_mutations'] == 0,
+            and all(type(review[key]) is int and review[key] == 0 for key in
+                    ('target_model_calls', 'tests_run', 'remote_mutations')),
             'Independent pre-inference data review is not complete.')
-    require(review['unchanged_policy']['sha256'] == campaign['policy']['sha256']
-            and review['provenance_review']['implementation_freeze'] == author['implementation_freeze']
-            and review['provenance_review']['chronology_consistent_with_policy'] is True
-            and {r['sha256'] for r in review['input_artifacts']} ==
-                {cohorts[-1]['sha256'], campaign['provenance']['author']['sha256'],
-                 campaign['provenance']['author_label_review']['sha256']}
-            and review['obligations_artifact']['sha256'] == campaign['provenance']['frozen_obligations']['sha256'],
+    reviewed = review['provenance_review']
+    reviewed_freeze = reviewed['implementation_freeze']
+    require(all(reviewed_freeze[key] == expected for key, expected in {
+                'commit': freeze['commit'], 'tree': freeze['tree'], 'src_tree': campaign['frozen_src_tree'],
+                'service_path': 'src/carr_library/research/local_answers.py', 'service_sha256': service,
+                'remote_readback_completed_at': author_freeze['public_immutable_readback_utc']}.items())
+            and reviewed['actual_begin_at'] == authorship['authorship_started_utc']
+            and reviewed['authoring_end_at'] == authorship['authorship_finished_utc']
+            and all(reviewed[key] is True for key in ('chronology_consistent_with_policy',
+                'facts_withheld_from_implementation_agents_until_public_source_freeze',
+                'fresh_context_author_did_not_inspect_production_or_prior_corpora'))
+            and all(review['unchanged_policy'][key] == campaign['policy'][key] for key in ('path', 'sha256'))
+            and len(review['input_artifacts']) == 3
+            and {(r['role'], r['path'], r['sha256']) for r in review['input_artifacts']} == {
+                (role, record['path'], record['sha256']) for role, record in (
+                    ('corpus', cohorts[-1]), ('author', campaign['provenance']['author']),
+                    ('author_label_review', campaign['provenance']['author_label_review']))}
+            and all(review['obligations_artifact'][key] == campaign['provenance']['frozen_obligations'][key]
+                    for key in ('path', 'sha256')),
             'Independent review input/source bindings changed.')
     return campaign, fixtures, raw
 
@@ -187,7 +250,9 @@ def load_campaign(root, path, digest):
 def current_source(root, expected):
     actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     require(actual == expected and re.fullmatch('[0-9a-f]{40}', actual), 'Wrong source checkout.')
-    subprocess.run(['git', 'diff', '--exit-code'], cwd=root, check=True)
+    source_tree = subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/src'], cwd=root, text=True).strip()
+    require(source_tree == FROZEN_SRC_TREE, 'The public wire/5 production source tree changed.')
+    subprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--'], cwd=root, check=True)
     require(os.environ.get('GITHUB_RUN_ATTEMPT', '1') == '1', 'Campaign rerun attempts are refused.')
     return actual
 
@@ -201,6 +266,7 @@ def inventory(root):
 
 def binding(campaign, digest, source, cohort):
     return dict(campaign_id=campaign['campaign_id'], campaign_sha256=digest, source_commit=source,
+        frozen_src_tree=campaign['frozen_src_tree'],
         cohort_id=cohort['id'], role=cohort['role'], fixture_sha256=cohort['sha256'],
         policy_sha256=campaign['policy']['sha256'], source_components=campaign['source_components'],
         service_sha256=campaign['source_components']['prompt']['files']['src/carr_library/research/local_answers.py']['sha256'],
@@ -255,7 +321,8 @@ def validate_source_proof(path, campaign, digest, source):
     proof = read_json(path / 'preflight.json')
     integrity = validate_integrity(path, digest, source)
     require(proof['status'] == 'FROZEN_BEFORE_INFERENCE' and proof['source_commit'] == source
-            and proof['campaign_sha256'] == digest and proof['source_components'] == campaign['source_components'],
+            and proof['campaign_sha256'] == digest and proof['source_components'] == campaign['source_components']
+            and proof['frozen_src_tree'] == campaign['frozen_src_tree'],
             'The common source proof does not bind this campaign.')
     require(integrity['source_tests_sha256'] == sha256(read_raw(path / 'source-tests.txt')).hexdigest(),
             'The common source-test log changed.')
@@ -272,6 +339,7 @@ def prepare(root, campaign, digest, raw, source, output, *, cohort_id=None, sour
     (output / 'product-tree.txt').write_text(tree, encoding='utf-8')
     if cohort_id is None:
         proof = dict(status='FROZEN_BEFORE_INFERENCE', source_commit=source, campaign_sha256=digest,
+            frozen_src_tree=campaign['frozen_src_tree'],
             source_components=campaign['source_components'], ancestry_receipts=ancestry(campaign, source, output),
             independent_data_review_sha256=campaign['provenance']['independent_label_review']['sha256'],
             model_execution='NOT_STARTED')
@@ -401,15 +469,16 @@ def retained_research_request(raw_input, frozen, model):
         messages=[dict(role='system', content=request.system_text), dict(role='user', content=request.text)],
         response_format=dict(type='json_object', schema=decode(request.response_schema)),
         max_tokens=request.max_output_tokens)
-    return wire, request.fingerprint(profile)
+    return wire, request.fingerprint(profile), selected
 
 
 def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execution_outcome):
     cohort = next(c for c in campaign['cohorts'] if c['id'] == cohort_id)
     expected = binding(campaign, digest, source, cohort)
-    report = dict(schema='carr-local-research-cohort-audit/3', **expected, status='FAIL',
+    report = dict(schema='carr-local-research-cohort-audit/4', **expected, status='FAIL',
         execution_outcome=execution_outcome, errors=[], wire_audit=[], model_calls=None,
-        observed_request_artifacts=0, retained_response_envelopes=0, automatic_passes=0,
+        observed_request_artifacts=0, observed_response_artifacts=0,
+        retained_response_envelopes=0, validated_response_drafts=0, automatic_passes=0,
         backup_restore=None, independent_claim_review='PENDING')
     errors = report['errors']
 
@@ -452,6 +521,7 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
             model_calls=row.get('model_calls'), prepared_request_fingerprint=row.get('request_sha256'),
             request_artifact_sha256=None, response_artifact_sha256=None, status='ATTEMPT_RECORD_INCOMPLETE',
             selected_input_sha256=None, response_schema_sha256=None,
+            parsed_response_sha256=None, response_protocol_audit='NOT_APPLICABLE_NO_RESPONSE',
             prompt_identity_audit='NOT_APPLICABLE_NO_REQUEST', errors=[])
         report['wire_audit'].append(wire)
         case_errors = wire['errors']
@@ -471,6 +541,7 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
         valid_calls = type(calls) is int and calls in (0, 1)
         case_check(lambda: require(valid_calls, 'Missing or invalid attempt count.'), 'attempt count')
         request_path, response_path = directory / 'request.json', directory / 'response.json'
+        selected = None
         if valid_calls and calls == 0:
             wire['status'] = 'NOT_SENT'
             case_check(lambda: require(not request_path.exists() and not response_path.exists(),
@@ -487,7 +558,7 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
                     request = decode(raw)
                     raw_input = read_raw(directory / 'input.json')
                     wire['selected_input_sha256'] = sha256(raw_input).hexdigest()
-                    selected_wire, fingerprint = retained_research_request(raw_input, frozen, campaign['model']['name'])
+                    selected_wire, fingerprint, retained_input = retained_research_request(raw_input, frozen, campaign['model']['name'])
                     # Exact field comparison also rejects extra instructions, private
                     # data, alternate roles, missing constraints and token overrides.
                     # The typed research output budget is approval-bound and
@@ -502,7 +573,8 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
                     wire['response_schema_sha256'] = sha256(
                         canonical(request['response_format']['schema']).encode('utf-8')).hexdigest()
                     wire['prompt_identity_audit'] = 'MATCH_ORIGINAL_REQUEST'
-                case_check(verify_request, 'request identity')
+                    return retained_input
+                selected = case_check(verify_request, 'request identity')
         elif valid_calls and calls == 1:
             wire['status'] = 'ATTEMPT_RECORD_INCOMPLETE'
             case_errors.append('An attempted case has no recorded request.')
@@ -510,9 +582,15 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
         if response_path.exists():
             response_raw = case_check(lambda: read_raw(response_path), 'original response')
             if response_raw is not None:
+                report['observed_response_artifacts'] += 1
                 wire['response_artifact_sha256'] = sha256(response_raw).hexdigest()
                 wire['status'] = 'RESPONSE_RECORDED' if request_path.exists() else 'RESPONSE_WITHOUT_REQUEST'
+                wire['response_protocol_audit'] = 'FAIL'
                 def verify_envelope():
+                    from carr_library.assistant.models import canonical
+                    from carr_library.research import local_answers
+                    from scripts.qualify_local_research_answers import check_case
+
                     response = decode(response_raw)
                     choice, = response['choices']
                     require(choice['message']['role'] == 'assistant'
@@ -520,7 +598,28 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
                         'A retained response is not a completed model envelope.')
                     require(request_path.exists() and valid_calls and calls == 1,
                             'Response has no exact first request attempt.')
+                    # Preserve the physical first envelope even when completion,
+                    # wire parsing or comparison below rejects the result.
                     report['retained_response_envelopes'] += 1
+                    require(type(choice.get('index')) is int and choice['index'] == 0
+                            and choice.get('finish_reason') == 'stop',
+                            'The first response did not complete with a normal stop.')
+                    require(selected is not None, 'The response has no verified frozen selected-input request.')
+                    status, claims, reason = local_answers._parse(choice['message']['content'], selected)
+                    draft = local_answers.ResearchDraft(selected, status, claims, reason,
+                        campaign['model']['name'], row['operation_id'], row['request_sha256'])
+                    parsed = canonical(asdict(draft))
+                    wire['parsed_response_sha256'] = sha256(parsed.encode('utf-8')).hexdigest()
+                    require(parsed == canonical(read_json(directory / 'draft.json')),
+                            'The parsed first response differs from the original source-bound draft.')
+                    checked = check_case(frozen, draft)
+                    # The qualifier replaces its draft status with an operation
+                    # verdict. Compare every other unchanged pure check/result;
+                    # original criteria below retain that outer verdict.
+                    require(all(row.get(key) == value for key, value in checked.items() if key != 'status'),
+                            'The parsed first response differs from the original qualifier result or derived references.')
+                    report['validated_response_drafts'] += 1
+                    wire['response_protocol_audit'] = 'MATCH_FROZEN_PARSER_AND_ORIGINAL_RESULT'
                 case_check(verify_envelope, 'response envelope')
         if row.get('status') == 'AUTOMATIC_CHECKS_PASS':
             report['automatic_passes'] += 1
@@ -535,7 +634,8 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
     check(lambda: require(not extra, 'Unexpected case directories: ' + str(sorted(extra))), 'case inventory')
     check(lambda: require(result.get('status') == PENDING and result.get('model_calls') == 10
         and result.get('automatic_passes') == report['automatic_passes'] == 10
-        and report['observed_request_artifacts'] == report['retained_response_envelopes'] == 10
+        and report['observed_request_artifacts'] == report['observed_response_artifacts']
+            == report['retained_response_envelopes'] == report['validated_response_drafts'] == 10
         and all(w['model_calls'] == 1 and not w['errors'] for w in report['wire_audit'])
         and report['backup_restore'] == 'PASS_WITHOUT_MODEL_CALL',
         'The cohort is incomplete or contains a retained failure.'), 'complete first output')
@@ -548,6 +648,10 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
         else 'MATCH_ORIGINAL_REQUESTS' if all(
         w['prompt_identity_audit'] == 'MATCH_ORIGINAL_REQUEST' for w in report['wire_audit'] if w['request_artifact_sha256'])
         else 'FAIL')
+    report['response_protocol_audit'] = ('NOT_APPLICABLE_NO_RESPONSE' if not report['observed_response_artifacts']
+        else 'MATCH_FROZEN_PARSER_AND_ORIGINAL_RESULTS' if all(
+        w['response_protocol_audit'] == 'MATCH_FROZEN_PARSER_AND_ORIGINAL_RESULT'
+        for w in report['wire_audit'] if w['response_artifact_sha256']) else 'FAIL')
     return report
 
 
@@ -555,13 +659,15 @@ def artifact_name(source, cohort_id):
     return 'res11-research-cohort-' + source + '-' + cohort_id
 
 
-def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, source_job_result, matrix_job_result):
-    report = dict(schema='carr-local-research-campaign-result/3', campaign_id=campaign['campaign_id'],
+def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, source_job_result, native_job_result, matrix_job_result):
+    report = dict(schema='carr-local-research-campaign-result/4', campaign_id=campaign['campaign_id'],
         source_commit=source, campaign_sha256=digest, source_components=campaign['source_components'],
+        frozen_src_tree=campaign['frozen_src_tree'],
         policy_sha256=campaign['policy']['sha256'], prompt_sha256_by_language_and_mode=campaign['prompt_sha256_by_language_and_mode'],
-        status='FAIL', maximum_model_calls=80, maximum_restore_receipts=8, cohorts=[], errors=[], automatic_retry=False,
+        status='FAIL', maximum_model_calls=90, maximum_restore_receipts=9, cohorts=[], errors=[], automatic_retry=False,
         first_failed_attempt_replaced=False, independent_claim_review='PENDING', model_inference_by_aggregator=False,
-        job_results={'source-contracts': source_job_result, 'actual-qwen': matrix_job_result})
+        job_results={'source-contracts': source_job_result, 'native-entrypoint': native_job_result,
+                     'actual-qwen': matrix_job_result})
     for name, result in report['job_results'].items():
         if result != 'success':
             report['errors'].append('Original job ' + name + ' did not succeed: ' + str(result))
@@ -593,13 +699,16 @@ def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, so
             report['cohorts'].append(dict(cohort_id=cohort['id'], role=cohort['role'], status='INVALID_OR_INCOMPLETE_ARTIFACT'))
     report['model_calls'] = sum(r.get('model_calls', 0) for r in report['cohorts'] if type(r.get('model_calls')) is int)
     report['observed_request_artifacts'] = sum(r.get('observed_request_artifacts', 0) for r in report['cohorts'])
+    report['observed_response_artifacts'] = sum(r.get('observed_response_artifacts', 0) for r in report['cohorts'])
     report['retained_response_envelopes'] = sum(r.get('retained_response_envelopes', 0) for r in report['cohorts'])
+    report['validated_response_drafts'] = sum(r.get('validated_response_drafts', 0) for r in report['cohorts'])
     report['automatic_passes'] = sum(r.get('automatic_passes', 0) for r in report['cohorts'])
     report['case_records'] = sum(len(r.get('wire_audit', [])) for r in report['cohorts'])
     report['actual_restore_receipts'] = sum(r.get('backup_restore') == 'PASS_WITHOUT_MODEL_CALL' for r in report['cohorts'])
-    if (not report['errors'] and len(report['cohorts']) == 8
-            and report['model_calls'] == report['observed_request_artifacts'] == report['retained_response_envelopes']
-            == report['automatic_passes'] == report['case_records'] == 80 and report['actual_restore_receipts'] == 8):
+    if (not report['errors'] and len(report['cohorts']) == 9
+            and report['model_calls'] == report['observed_request_artifacts'] == report['observed_response_artifacts']
+            == report['retained_response_envelopes'] == report['validated_response_drafts']
+            == report['automatic_passes'] == report['case_records'] == 90 and report['actual_restore_receipts'] == 9):
         report['status'] = PENDING
     return report
 
@@ -616,10 +725,12 @@ def main(argv=None):
     parser.add_argument('--artifacts', type=Path)
     parser.add_argument('--execution-outcome', choices=('success', 'failure', 'cancelled', 'skipped'))
     parser.add_argument('--source-job-result', choices=('success', 'failure', 'cancelled', 'skipped'))
+    parser.add_argument('--native-job-result', choices=('success', 'failure', 'cancelled', 'skipped'))
     parser.add_argument('--matrix-job-result', choices=('success', 'failure', 'cancelled', 'skipped'))
     args = parser.parse_args(argv)
-    if args.action == 'aggregate' and (args.source_job_result is None or args.matrix_job_result is None):
-        parser.error('aggregate requires both --source-job-result and --matrix-job-result')
+    if args.action == 'aggregate' and any(value is None for value in
+            (args.source_job_result, args.native_job_result, args.matrix_job_result)):
+        parser.error('aggregate requires --source-job-result, --native-job-result and --matrix-job-result')
     if args.action == 'source-finish':
         result = finish_source(ROOT, args.output, args.source_commit, args.campaign_sha256)
     else:
@@ -638,6 +749,7 @@ def main(argv=None):
         else:
             result = aggregate(campaign, fixtures, args.campaign_sha256, args.source_commit,
                                args.artifacts, args.source_proof, source_job_result=args.source_job_result,
+                               native_job_result=args.native_job_result,
                                matrix_job_result=args.matrix_job_result)
             args.output.parent.mkdir(parents=True, exist_ok=True)
             write_json(args.output, result, first=True)

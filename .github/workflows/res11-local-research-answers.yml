@@ -24,8 +24,8 @@ jobs:
     env:
       EVIDENCE_DIRECTORY: res11-answer-source
       EXPECTED_SOURCE: ${{ github.sha }}
-      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/campaign-v8.json
-      CAMPAIGN_SHA256: '007479fe5903812f4a947f61e85115ab52302b22e48fc2d5a09ddf5ac181853b'
+      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/campaign-v9.json
+      CAMPAIGN_SHA256: 'a179c0ce289c7af03dd4bd752fc7ba39a8a0ef7fa7168b9c62b9ead3a19b1345'
       PYTHONPATH: src:.
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
@@ -46,7 +46,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
-      - name: Freeze all eight inputs and both exact source components before any inference
+      - name: Freeze all nine inputs and both exact source components before any inference
         timeout-minutes: 10
         env:
           CARR_FREEZE_PROOF_TOKEN: ${{ github.token }}
@@ -118,14 +118,14 @@ jobs:
           retention-days: 7
 
   actual-qwen:
-    needs: source-contracts
+    needs: [source-contracts, native-entrypoint]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 5
       matrix:
-        cohort: [regression-v1, regression-v2, regression-v3, regression-v4, regression-v5, regression-v6, regression-v7, untouched-v8]
+        cohort: [regression-v1, regression-v2, regression-v3, regression-v4, regression-v5, regression-v6, regression-v7, regression-v8, untouched-v9]
     defaults:
       run:
         shell: bash
@@ -134,8 +134,8 @@ jobs:
       EVIDENCE_DIRECTORY: res11-answer-results
       COHORT_ID: ${{ matrix.cohort }}
       EXPECTED_SOURCE: ${{ github.sha }}
-      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/campaign-v8.json
-      CAMPAIGN_SHA256: '007479fe5903812f4a947f61e85115ab52302b22e48fc2d5a09ddf5ac181853b'
+      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/campaign-v9.json
+      CAMPAIGN_SHA256: 'a179c0ce289c7af03dd4bd752fc7ba39a8a0ef7fa7168b9c62b9ead3a19b1345'
       PYTHONPATH: src:.
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
@@ -300,7 +300,7 @@ jobs:
 
   aggregate-first-outputs:
     if: always()
-    needs: [source-contracts, actual-qwen]
+    needs: [source-contracts, native-entrypoint, actual-qwen]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
@@ -310,8 +310,8 @@ jobs:
     env:
       EVIDENCE_DIRECTORY: res11-answer-campaign
       EXPECTED_SOURCE: ${{ github.sha }}
-      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/campaign-v8.json
-      CAMPAIGN_SHA256: '007479fe5903812f4a947f61e85115ab52302b22e48fc2d5a09ddf5ac181853b'
+      CAMPAIGN_FILE: docs/evidence/res11-local-research-answers-20261209/campaign-v9.json
+      CAMPAIGN_SHA256: 'a179c0ce289c7af03dd4bd752fc7ba39a8a0ef7fa7168b9c62b9ead3a19b1345'
       PYTHONPATH: src:.
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
@@ -367,7 +367,7 @@ jobs:
           pattern: res11-research-cohort-${{ github.sha }}-*
           path: ${{ runner.temp }}/res11-answer-cohorts
           merge-multiple: false
-      - name: Require all eight exact first receipts or preserve an explicit incomplete failure
+      - name: Require all nine exact first receipts or preserve an explicit incomplete failure
         if: always()
         run: |
           python -B scripts/research_answer_campaign.py aggregate \
@@ -375,6 +375,7 @@ jobs:
             --source-commit "$EXPECTED_SOURCE" \
             --source-proof "$RUNNER_TEMP/res11-answer-source-proof" \
             --source-job-result '${{ needs.source-contracts.result }}' \
+            --native-job-result '${{ needs.native-entrypoint.result }}' \
             --matrix-job-result '${{ needs.actual-qwen.result }}' \
             --artifacts "$RUNNER_TEMP/res11-answer-cohorts" --output res11-answer-campaign/result.json
       - name: Preserve the no-model campaign verdict for independent claim review

@@ -16,6 +16,7 @@ from carr_library.research import local_answers
 from carr_library.citations.anchors import Identity, Locator, Metadata, make_anchor
 from carr_library.providers import ProviderProfile
 from scripts import research_answer_campaign as campaign
+from scripts import qualify_local_research_answers as qualification
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -72,17 +73,19 @@ def frozen_inputs(tmp_path):
             record = freeze_json(root, name, dict(synthetic_source=name, target_inference=False))
             files[name] = dict(sha256=record['sha256'])
         components[kind] = dict(commit=SOURCE, tree='c' * 40, files=files)
-    spec = dict(schema='carr-local-research-campaign/3', campaign_id='SYNTHETIC_EIGHT_COHORT_CONTRACT',
-        policy=policy, source_components=components, research_wire=dict(campaign.RESEARCH_WIRE),
+    spec = dict(schema='carr-local-research-campaign/4', campaign_id='SYNTHETIC_NINE_COHORT_CONTRACT',
+        preparation_status='FROZEN_INPUTS_READY_FOR_REQUIRED_SOURCE_AND_NATIVE_GATES',
+        policy=policy, source_components=components, frozen_src_tree=campaign.FROZEN_SRC_TREE,
+        research_wire=dict(campaign.RESEARCH_WIRE),
         prompt_sha256_by_language_and_mode={lang: {
             mode: sha256(local_answers.research_prompt(lang, mode).encode()).hexdigest()
             for mode in ('answer', 'summary')} for lang in ('en', 'uk')},
         cohorts=[], provenance={}, preserved_evidence=[],
-        schedule=dict(kind='fixed_eight_cohort_matrix', fail_fast=False, automatic_retry=False,
-            max_parallel=5, cases_per_cohort=10, maximum_first_dispatches=80, maximum_restore_receipts=8,
+        schedule=dict(kind='fixed_nine_cohort_matrix', fail_fast=False, automatic_retry=False,
+            max_parallel=5, cases_per_cohort=10, maximum_first_dispatches=90, maximum_restore_receipts=9,
             qualifier_seconds_per_cohort=3600, process_wrapper_seconds_per_cohort=3630,
             kill_grace_seconds=30, inference_step_minutes=65, job_minutes=90,
-            maximum_sum_of_qualifier_seconds=28800),
+            maximum_sum_of_qualifier_seconds=32400),
         preserved_product_bounds=dict(local_llm_total_seconds=600, io_seconds=30,
             parsed_output_bytes=24000, claims=8),
         model=dict(name='synthetic-model-no-inference', server_parameters=campaign.SERVER_PARAMETERS,
@@ -93,6 +96,7 @@ def frozen_inputs(tmp_path):
     for cohort_id, role in zip(campaign.COHORTS, campaign.ROLES):
         cases = [dict(id=f'{cohort_id}-synthetic-{n}',
             language=('en' if n % 2 else 'uk'), mode=('summary' if n % 3 == 0 else 'answer'),
+            expected_status='answer', expected_facts=[dict(text='Synthetic contract fact.', evidence_ids=['synthetic-source'])],
             question='What is recorded in this synthetic excerpt?', sources=[dict(
                 id='synthetic-source', title='Finite contract', text='A synthetic excerpt.')])
             for n in range(1, 11)]
@@ -100,28 +104,53 @@ def frozen_inputs(tmp_path):
         binding = freeze_json(root, 'fixtures/' + cohort_id + '.json', data)
         spec['cohorts'].append(dict(binding, id=cohort_id, role=role, case_count=10))
         fixtures[cohort_id], raw_fixtures[cohort_id] = cases, encoded(data)
-    freeze = dict(commit=SOURCE,
+    freeze = dict(commit=SOURCE, tree='c' * 40, src_tree=campaign.FROZEN_SRC_TREE,
+        service_path='src/carr_library/research/local_answers.py',
         service_sha256=components['prompt']['files']['src/carr_library/research/local_answers.py']['sha256'],
         remote_readback_completed_at='2026-01-01T00:00:00+00:00')
-    author = dict(implementation_freeze=freeze, actual_begin_at='2026-01-01T00:01:00+00:00',
-        source_freeze=dict(sha256=policy['sha256'], policy_mutated=False),
-        fact_withholding=dict(concrete_facts_sent_to_parent_before_freeze=False),
-        execution_accounting=dict.fromkeys(('additional_model_calls', 'target_runtime_invocations',
-            'evaluation_runs', 'remote_writes', 'implementation_or_policy_mutations'), 0),
-        artifact_records=[dict(sha256=spec['cohorts'][-1]['sha256'])])
+    author_freeze = dict(source_commit=SOURCE, full_tree=freeze['tree'],
+        production_source_tree=campaign.FROZEN_SRC_TREE, service_sha256=freeze['service_sha256'],
+        public_immutable_readback_utc=freeze['remote_readback_completed_at'])
+    started, finished = '2026-01-01T00:01:00+00:00', '2026-01-01T00:02:00+00:00'
+    author = dict(schema='carr-fresh-corpus-author-provenance/1', corpus_id='SYNTHETIC_CONTRACT_ONLY',
+        authorship=dict(source_freeze=author_freeze, generic_policy_sha256=policy['sha256'],
+            authorship_started_utc=started, authorship_finished_utc=finished,
+            production_implementation_or_prompt_inspected=False,
+            prior_v1_through_v8_corpora_outputs_results_or_reviewer_notes_inspected=False,
+            target_model_called=False, first_model_execution='NOT_RUN',
+            synthetic_subjects_and_sources_authored_for_this_cohort=True),
+        first_model_execution='NOT_RUN', case_content_finalized_utc=finished,
+        allowed_content_reads=[dict(path=policy['path'], sha256=policy['sha256'])],
+        unexposed_attestation=dict(production_implementation='NOT_INSPECTED', production_prompt='NOT_INSPECTED',
+            prior_cohorts_v1_through_v8='NOT_INSPECTED', prior_model_outputs_or_results='NOT_INSPECTED',
+            prior_reviewer_notes='NOT_INSPECTED', other_agents_factual_examples='NOT_RECEIVED_OR_COPIED',
+            target_model='NOT_CALLED', external_factual_sources='NONE_USED',
+            synthetic_names_facts_values_and_excerpts='NEWLY_AUTHORED_FOR_V9', repo_or_remote_mutations_by_author='NONE'),
+        format_compatibility_adjustment=dict(case_payload_changed=False, finalized_utc=finished,
+            canonical_case_payload_sha256_before_and_after=sha256(json.dumps(cases, ensure_ascii=False,
+                sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()))
     spec['provenance']['author'] = freeze_json(root, 'synthetic-author.json', author)
     spec['provenance']['author_label_review'] = freeze_json(root, 'synthetic-author-review.json',
-        dict(review_completed_before_any_target_inference=True, target_inference_observed=False,
-             unresolved_authoring_ambiguities=[]))
+        dict(schema='carr-synthetic-author-label-review/1', corpus_id=author['corpus_id'],
+            source_freeze=author_freeze, authorship_started_utc=started, authorship_finished_utc=finished,
+            model_output_seen=False, target_model_called=False,
+            expected_counts=dict(cases=10, en=5, uk=5, answer_status=10, abstain_status=0,
+                answer_mode=7, summary_mode=3, sources=10),
+            cases=[dict(id=c['id'], expected_status=c['expected_status'], expected_fact_count=1) for c in cases]))
     spec['provenance']['frozen_obligations'] = freeze_json(root, 'synthetic-obligations.json',
         dict(note='SYNTHETIC PROVENANCE CONTRACT; NO TARGET QUALITY JUDGMENT'))
     review = dict(schema='carr-independent-pre-inference-data-review/1',
-        verdict='READY_FOR_FIRST_V8_QUALIFICATION', labels_passed=10, labels_failed=0,
+        verdict=campaign.REVIEW_READY, labels_passed=10, labels_failed=0,
+        review_started_at='2026-01-01T00:03:00+00:00', review_completed_at='2026-01-01T00:04:00+00:00',
         unresolved_authoring_ambiguities=[], preserved_inputs=True, product_or_prompt_changed=False,
-        target_model_calls=0, tests_run=0, remote_mutations=0, unchanged_policy=dict(sha256=policy['sha256']),
-        provenance_review=dict(implementation_freeze=freeze, chronology_consistent_with_policy=True),
-        input_artifacts=[dict(sha256=spec['cohorts'][-1]['sha256']),
-                        spec['provenance']['author'], spec['provenance']['author_label_review']],
+        target_model_calls=0, tests_run=0, remote_mutations=0, unchanged_policy=dict(policy),
+        provenance_review=dict(implementation_freeze=freeze, chronology_consistent_with_policy=True,
+            actual_begin_at=started, authoring_end_at=finished,
+            facts_withheld_from_implementation_agents_until_public_source_freeze=True,
+            fresh_context_author_did_not_inspect_production_or_prior_corpora=True),
+        input_artifacts=[dict(record, role=role) for role, record in (
+            ('corpus', spec['cohorts'][-1]), ('author', spec['provenance']['author']),
+            ('author_label_review', spec['provenance']['author_label_review']))],
         obligations_artifact=spec['provenance']['frozen_obligations'])
     spec['provenance']['independent_label_review'] = freeze_json(root, 'synthetic-independent-review.json', review)
     manifest = root / 'synthetic-campaign.json'
@@ -134,7 +163,8 @@ def synthetic(tmp_path, frozen_inputs):
     spec = frozen_inputs.spec
     source_proof = tmp_path / 'source-proof'
     put(source_proof / 'preflight.json', dict(status='FROZEN_BEFORE_INFERENCE',
-        source_commit=SOURCE, campaign_sha256=DIGEST, source_components=spec['source_components']))
+        source_commit=SOURCE, campaign_sha256=DIGEST, source_components=spec['source_components'],
+        frozen_src_tree=spec['frozen_src_tree']))
     integrity(source_proof, tests=True)
     artifacts = tmp_path / 'artifacts'
     artifacts.mkdir()
@@ -175,19 +205,31 @@ def write_cohort(frozen, cohort_id):
         profile = ProviderProfile('qualified-public-qwen', 'Existing approved local Qwen',
             'openai-compatible', 'http://127.0.0.1:18089/v1', spec['model']['name'], ('llm',), local=True)
         row = dict(id=case['id'], language=case['language'], mode=case['mode'],
+            operation_id=f'synthetic-operation-{number}',
             model_calls=1, request_sha256=prepared.fingerprint(profile),
             prompt_sha256=sha256(prefix.encode()).hexdigest(), status='AUTOMATIC_CHECKS_PASS',
             checks={key: True for key in campaign.CHECKS}, all_automatic_checks_pass=True,
             source_identity_checks='PASS', original_bytes_unchanged=True, notebook_reopen='PASS_WITHOUT_MODEL_CALL')
+        draft = local_answers.ResearchDraft(selected, 'answer', tuple(
+            local_answers.ResearchClaim(source.anchor.quote, (source.key,)) for source in selected.sources),
+            '', spec['model']['name'], row['operation_id'], row['request_sha256'])
+        checked = qualification.check_case(case, draft)
+        row.update(checked, status='AUTOMATIC_CHECKS_PASS' if checked['all_automatic_checks_pass'] else 'FAIL')
+        body = dict(schema=local_answers.SCHEMA, status='answer', reason='',
+            assessment=dict(checks=[dict(requirement=f'What does synthetic source {source.key} state?',
+                evidence=[dict(source_id=source.key, span_ids=[span.key for span in local_answers.research_spans(selected)
+                    if span.source_key == source.key])], sufficient=True) for source in selected.sources], missing=None),
+            claims=[dict(text=claim.text, covers=[index]) for index, claim in enumerate(draft.claims, 1)])
         result['cases'].append(row)
         directory = actual / f'case-{number:02}'
         put(directory / 'input.json', asdict(selected))
+        put(directory / 'draft.json', asdict(draft))
         put(directory / 'request.json', dict(model=spec['model']['name'], stream=False, messages=[
             dict(role='system', content=prepared.system_text), dict(role='user', content=prepared.text)],
             response_format=dict(type='json_object', schema=json.loads(prepared.response_schema)),
             max_tokens=prepared.max_output_tokens))
         put(directory / 'response.json', dict(choices=[dict(index=0, finish_reason='stop',
-            message=dict(role='assistant', content='{"schema":"synthetic-only"}'))]))
+            message=dict(role='assistant', content=json.dumps(body)))]))
         put(directory / 'result.json', row)
     put(actual / 'result.json', result)
     integrity(output)
@@ -216,13 +258,13 @@ def all_cohorts(frozen):
         audit(frozen, cohort_id)
 
 
-def aggregate(frozen, *, source_job_result='success', matrix_job_result='success'):
+def aggregate(frozen, *, source_job_result='success', native_job_result='success', matrix_job_result='success'):
     return campaign.aggregate(frozen.spec, frozen.fixtures, DIGEST, SOURCE,
                               frozen.artifacts, frozen.source_proof, source_job_result=source_job_result,
-                              matrix_job_result=matrix_job_result)
+                              native_job_result=native_job_result, matrix_job_result=matrix_job_result)
 
 
-def test_frozen_metadata_and_all_eight_inputs_validate_before_dispatch(monkeypatch, tmp_path, frozen_inputs):
+def test_frozen_metadata_and_all_nine_inputs_validate_before_dispatch(monkeypatch, tmp_path, frozen_inputs):
     raw = frozen_inputs.manifest.read_bytes()
     seen, calls = [], []
     original = campaign.bound_file
@@ -268,17 +310,20 @@ def test_any_changed_frozen_input_stops_even_another_assigned_job(monkeypatch, t
     assert calls == []
 
 
-@pytest.mark.parametrize('change', ['seven-cohorts', 'old-schema', 'old-review', 'duplicate-fixture',
+@pytest.mark.parametrize('change', ['eight-cohorts', 'old-schema', 'old-review', 'duplicate-fixture',
     'missing-provider-freeze', 'dispatch-budget', 'cohort-deadline', 'total-deadline',
     'wrapper-deadline', 'token-budget', 'per-call-budget', 'retry', 'author-before-freeze',
     'server-token-budget', 'server-parameters', 'wire-version', 'assessment-reference',
+    'claim-reference', 'source-tree',
     'grace-deadline', 'step-deadline', 'job-deadline', 'parallelism', 'restore-budget', 'policy-identity'])
-def test_eight_cohort_successor_refuses_old_or_changed_frozen_contract(frozen_inputs, change):
+def test_nine_cohort_successor_refuses_old_or_changed_frozen_contract(frozen_inputs, change):
     spec = deepcopy(frozen_inputs.spec)
-    if change == 'seven-cohorts':
+    if change == 'eight-cohorts':
         spec['cohorts'].pop()
+    elif change == 'source-tree':
+        spec['frozen_src_tree'] = '0' * 40
     elif change == 'old-schema':
-        spec['schema'] = 'carr-local-research-campaign/2'
+        spec['schema'] = 'carr-local-research-campaign/3'
     elif change == 'duplicate-fixture':
         spec['cohorts'][-1].update({k: spec['cohorts'][0][k] for k in ('path', 'sha256')})
     elif change == 'missing-provider-freeze':
@@ -288,15 +333,15 @@ def test_eight_cohort_successor_refuses_old_or_changed_frozen_contract(frozen_in
         item = spec['provenance'][label]
         data = campaign.read_json(frozen_inputs.root / item['path'])
         if change == 'old-review':
-            data['verdict'] = 'READY_FOR_FIRST_V7_QUALIFICATION'
+            data['verdict'] = 'READY_FOR_FIRST_V8_QUALIFICATION'
         else:
-            data['actual_begin_at'] = '2025-12-31T23:59:59+00:00'
+            data['authorship']['authorship_started_utc'] = '2025-12-31T23:59:59+00:00'
         spec['provenance'][label] = freeze_json(frozen_inputs.root, item['path'], data)
     elif change == 'per-call-budget':
         spec['preserved_product_bounds']['local_llm_total_seconds'] += 1
-    elif change in ('token-budget', 'wire-version', 'assessment-reference'):
+    elif change in ('token-budget', 'wire-version', 'assessment-reference', 'claim-reference'):
         key = {'token-budget': 'max_output_tokens', 'wire-version': 'draft_schema',
-               'assessment-reference': 'assessment_reference'}[change]
+               'assessment-reference': 'assessment_reference', 'claim-reference': 'claim_reference'}[change]
         spec['research_wire'][key] = 512 if change == 'token-budget' else 'changed'
     elif change == 'server-token-budget':
         spec['model']['server_n_predict'] = 512
@@ -319,6 +364,75 @@ def test_eight_cohort_successor_refuses_old_or_changed_frozen_contract(frozen_in
             sha256(frozen_inputs.manifest.read_bytes()).hexdigest())
 
 
+@pytest.mark.parametrize('fault', [None, 'source-tree', 'staged-change', 'rerun'])
+def test_source_guard_requires_public_runtime_tree_clean_index_and_first_attempt(monkeypatch, fault):
+    commands = []
+
+    def output(args, **options):
+        if args == ['git', 'rev-parse', 'HEAD']:
+            return SOURCE + '\n'
+        assert args == ['git', 'rev-parse', 'HEAD:carr-library/src']
+        return ('0' * 40 if fault == 'source-tree' else campaign.FROZEN_SRC_TREE) + '\n'
+
+    def run(args, **options):
+        commands.append(args)
+        assert args == ['git', 'diff', '--exit-code', 'HEAD', '--']
+        if fault == 'staged-change':
+            raise campaign.subprocess.CalledProcessError(1, args)
+
+    monkeypatch.setattr(campaign.subprocess, 'check_output', output)
+    monkeypatch.setattr(campaign.subprocess, 'run', run)
+    monkeypatch.setenv('GITHUB_RUN_ATTEMPT', '2' if fault == 'rerun' else '1')
+    if fault:
+        with pytest.raises((ValueError, campaign.subprocess.CalledProcessError)):
+            campaign.current_source(ROOT, SOURCE)
+    else:
+        assert campaign.current_source(ROOT, SOURCE) == SOURCE
+        assert len(commands) == 1
+
+
+@pytest.mark.parametrize('fault', ['implementation-access', 'prior-cohort-access', 'target-call',
+    'author-tree', 'author-source-tree', 'remote-mutation', 'case-payload-hash',
+    'self-review-output-seen', 'self-review-label', 'review-before-authoring', 'review-input-path'])
+def test_new_author_schema_cannot_lose_freshness_chronology_or_hash_guards(frozen_inputs, fault):
+    spec = deepcopy(frozen_inputs.spec)
+    label = ('author_label_review' if fault.startswith('self-review') else
+             'independent_label_review' if fault.startswith('review-') else 'author')
+    record = spec['provenance'][label]
+    data = campaign.read_json(frozen_inputs.root / record['path'])
+    error = 'fresh author access/execution'
+    if fault in ('implementation-access', 'prior-cohort-access', 'target-call'):
+        key = {'implementation-access': 'production_implementation_or_prompt_inspected',
+            'prior-cohort-access': 'prior_v1_through_v8_corpora_outputs_results_or_reviewer_notes_inspected',
+            'target-call': 'target_model_called'}[fault]
+        data['authorship'][key] = True
+    elif fault in ('author-tree', 'author-source-tree'):
+        data['authorship']['source_freeze']['full_tree' if fault == 'author-tree' else 'production_source_tree'] = '0' * 40
+        error = 'Fresh author provenance'
+    elif fault == 'remote-mutation':
+        data['unexposed_attestation']['repo_or_remote_mutations_by_author'] = 'ONE'
+    elif fault == 'case-payload-hash':
+        data['format_compatibility_adjustment']['canonical_case_payload_sha256_before_and_after'] = '0' * 64
+        error = 'authored case payload'
+    elif fault == 'self-review-output-seen':
+        data['model_output_seen'] = True
+        error = 'Author self-review'
+    elif fault == 'self-review-label':
+        data['cases'][0]['expected_status'] = 'abstain'
+        error = 'Author self-review'
+    elif fault == 'review-before-authoring':
+        data['review_started_at'] = '2025-12-31T23:59:59+00:00'
+        error = 'Fresh authoring and independent review'
+    else:
+        data['input_artifacts'][0]['path'] = 'different-bound-corpus.json'
+        error = 'Independent review input/source bindings'
+    spec['provenance'][label] = freeze_json(frozen_inputs.root, record['path'], data)
+    put(frozen_inputs.manifest, spec)
+    with pytest.raises(ValueError, match=error):
+        campaign.load_campaign(frozen_inputs.root, frozen_inputs.manifest,
+            sha256(frozen_inputs.manifest.read_bytes()).hexdigest())
+
+
 def test_one_unchanged_evaluator_call_has_its_own_deadline_and_failure_cannot_retry(synthetic, monkeypatch):
     monkeypatch.setattr(campaign, 'current_source', lambda *_: SOURCE)
     calls = []
@@ -337,27 +451,108 @@ def test_one_unchanged_evaluator_call_has_its_own_deadline_and_failure_cannot_re
                                     evaluator=evaluator) is failure
         with pytest.raises(ValueError, match='may not be reused'):
             campaign.execute_one(ROOT, synthetic.spec, DIGEST, SOURCE, cohort['id'], output, evaluator=evaluator)
-    assert len(calls) == 8
+    assert len(calls) == 9
     assert [call.fixture_sha256 for call in calls] == [c['sha256'] for c in synthetic.spec['cohorts']]
     assert all(call.timeout == 3600 and call.endpoint == 'http://127.0.0.1:18089/v1' for call in calls)
-    assert len({call.output for call in calls}) == 8
+    assert len({call.output for call in calls}) == 9
 
 
-def test_eight_complete_originals_require_eighty_first_envelopes_and_eight_restores(synthetic):
+def test_nine_complete_originals_require_ninety_first_envelopes_and_nine_restores(synthetic):
     all_cohorts(synthetic)
     report = aggregate(synthetic)
     assert report['errors'] == []
     assert report['status'] == campaign.PENDING
-    assert [row['role'] for row in report['cohorts']] == ['REGRESSION'] * 7 + ['UNTOUCHED']
-    assert report['model_calls'] == report['observed_request_artifacts'] == report['retained_response_envelopes'] == 80
-    assert report['case_records'] == report['automatic_passes'] == 80
-    assert report['actual_restore_receipts'] == 8
+    assert [row['role'] for row in report['cohorts']] == ['REGRESSION'] * 8 + ['UNTOUCHED']
+    assert report['model_calls'] == report['observed_request_artifacts'] == report['retained_response_envelopes'] == 90
+    assert report['observed_response_artifacts'] == report['validated_response_drafts'] == 90
+    assert report['case_records'] == report['automatic_passes'] == 90
+    assert report['actual_restore_receipts'] == 9
     assert report['model_inference_by_aggregator'] is False
     assert report['first_failed_attempt_replaced'] is report['automatic_retry'] is False
     assert report['independent_claim_review'] == 'PENDING'
     first = report['cohorts'][0]['wire_audit'][0]
     assert first['prepared_request_fingerprint'] != first['request_artifact_sha256']
     assert len(first['selected_input_sha256']) == len(first['response_schema_sha256']) == 64
+    assert len(first['parsed_response_sha256']) == 64
+    assert first['response_protocol_audit'] == 'MATCH_FROZEN_PARSER_AND_ORIGINAL_RESULT'
+
+
+def test_offline_response_audit_uses_no_provider_or_evaluator_operation(synthetic, monkeypatch):
+    def forbidden(*args, **kwargs):
+        pytest.fail('Offline audit must not invoke generation or the evaluator run.')
+
+    monkeypatch.setattr(qualification, 'run', forbidden)
+    monkeypatch.setattr(local_answers, 'generate_research', forbidden)
+    write_cohort(synthetic, campaign.COHORTS[0])
+    report = audit(synthetic, campaign.COHORTS[0])
+    assert report['status'] == campaign.PENDING and report['validated_response_drafts'] == 10
+
+
+@pytest.mark.parametrize('fault', ['malformed-content', 'old-wire', 'redundant-evidence',
+                                 'length-stop', 'changed-result-references', 'changed-draft-status'])
+def test_raw_response_parser_and_result_binding_rejects_unearned_success(synthetic, fault):
+    cohort_id = campaign.COHORTS[0]
+    output = write_cohort(synthetic, cohort_id)
+    directory = output / 'actual/case-01'
+    response = campaign.read_json(directory / 'response.json')
+    choice = response['choices'][0]
+    body = json.loads(choice['message']['content'])
+    if fault == 'malformed-content':
+        choice['message']['content'] = '{'
+    elif fault == 'old-wire':
+        body['schema'] = 'carr-research-draft/4'
+        body['assessment']['parts'] = body['assessment'].pop('checks')
+        body['claims'][0]['evidence'] = ['E1']
+        choice['message']['content'] = json.dumps(body)
+    elif fault == 'redundant-evidence':
+        body['claims'][0]['evidence'] = ['E1']
+        choice['message']['content'] = json.dumps(body)
+    elif fault == 'length-stop':
+        choice['finish_reason'] = 'length'
+    elif fault == 'changed-result-references':
+        result = campaign.read_json(output / 'actual/result.json')
+        result['cases'][0]['claims'][0]['evidence'] = ['E99']
+        put(directory / 'result.json', result['cases'][0])
+        put(output / 'actual/result.json', result)
+    else:
+        draft = campaign.read_json(directory / 'draft.json')
+        draft['status'] = 'abstain'
+        put(directory / 'draft.json', draft)
+    put(directory / 'response.json', response)
+    original_response = (directory / 'response.json').read_bytes()
+    report = audit(synthetic, cohort_id)
+    assert report['status'] == 'FAIL'
+    assert report['observed_response_artifacts'] == report['retained_response_envelopes'] == 10
+    assert report['validated_response_drafts'] == 9
+    assert report['wire_audit'][0]['response_protocol_audit'] == 'FAIL'
+    assert report['wire_audit'][0]['response_artifact_sha256'] == sha256(original_response).hexdigest()
+    assert (directory / 'response.json').read_bytes() == original_response
+    assert any('response envelope' in error for error in report['errors'])
+
+
+def test_valid_swapped_covers_cannot_change_derived_sources_of_the_retained_draft(synthetic):
+    cohort_id = campaign.COHORTS[0]
+    cases = synthetic.fixtures[cohort_id]
+    cases[0]['sources'].append(dict(id='synthetic-second-source', title='Second contract source',
+                                    text='A second synthetic excerpt.'))
+    corpus = json.loads(synthetic.raw[cohort_id])
+    corpus['cases'] = cases
+    synthetic.raw[cohort_id] = encoded(corpus)
+    cohort = next(c for c in synthetic.spec['cohorts'] if c['id'] == cohort_id)
+    cohort['sha256'] = sha256(synthetic.raw[cohort_id]).hexdigest()
+    output = write_cohort(synthetic, cohort_id)
+    assert audit(synthetic, cohort_id)['status'] == campaign.PENDING
+    path = output / 'actual/case-01/response.json'
+    response = campaign.read_json(path)
+    body = json.loads(response['choices'][0]['message']['content'])
+    assert len(body['assessment']['checks']) == len(body['claims']) == 2
+    body['claims'][0]['covers'], body['claims'][1]['covers'] = [2], [1]
+    response['choices'][0]['message']['content'] = json.dumps(body)
+    put(path, response)
+    report = audit(synthetic, cohort_id)
+    assert report['status'] == 'FAIL' and report['validated_response_drafts'] == 9
+    assert report['observed_response_artifacts'] == report['retained_response_envelopes'] == 10
+    assert any('differs from the original source-bound draft' in error for error in report['errors'])
 
 
 def test_partial_timeout_preserves_no_response_and_five_zero_call_records(synthetic):
@@ -387,32 +582,40 @@ def test_partial_timeout_preserves_no_response_and_five_zero_call_records(synthe
     assert any('original shared deadline expired' in error for error in partial['errors'])
     assert not any('request.json' in error for row in partial['wire_audit'][5:] for error in row['errors'])
     report = aggregate(synthetic)
-    assert report['status'] == 'FAIL' and report['model_calls'] == 75
-    assert report['retained_response_envelopes'] == 74
-    assert len(report['cohorts']) == 8 and report['cohorts'][-1] == partial
+    assert report['status'] == 'FAIL' and report['model_calls'] == 85
+    assert report['retained_response_envelopes'] == 84
+    assert len(report['cohorts']) == 9 and report['cohorts'][-1] == partial
 
 
-@pytest.mark.parametrize(('source_result', 'matrix_result'), [
-    ('failure', 'success'), ('success', 'failure'), ('success', 'cancelled'), ('success', 'skipped')])
-def test_job_failure_after_complete_artifact_save_cannot_be_masked(synthetic, source_result, matrix_result):
+@pytest.mark.parametrize(('source_result', 'native_result', 'matrix_result'), [
+    ('failure', 'success', 'success'), ('success', 'failure', 'success'),
+    ('success', 'cancelled', 'success'), ('success', 'skipped', 'success'),
+    ('success', 'success', 'failure'), ('success', 'success', 'cancelled'),
+    ('success', 'success', 'skipped')])
+def test_job_failure_after_complete_artifact_save_cannot_be_masked(synthetic, source_result, native_result, matrix_result):
     all_cohorts(synthetic)
-    report = aggregate(synthetic, source_job_result=source_result, matrix_job_result=matrix_result)
+    report = aggregate(synthetic, source_job_result=source_result, native_job_result=native_result,
+                       matrix_job_result=matrix_result)
     assert report['status'] == 'FAIL'
-    assert report['job_results'] == {'source-contracts': source_result, 'actual-qwen': matrix_result}
+    assert report['job_results'] == {'source-contracts': source_result, 'native-entrypoint': native_result,
+                                    'actual-qwen': matrix_result}
     assert all(row['status'] == campaign.PENDING for row in report['cohorts'])
-    assert report['model_calls'] == report['observed_request_artifacts'] == report['retained_response_envelopes'] == 80
-    assert report['actual_restore_receipts'] == 8
+    assert report['model_calls'] == report['observed_request_artifacts'] == report['retained_response_envelopes'] == 90
+    assert report['actual_restore_receipts'] == 9
     assert any('Original job ' in error and 'did not succeed' in error for error in report['errors'])
 
 
-def test_aggregate_cli_requires_original_job_results_before_reading_artifacts(monkeypatch, tmp_path):
+@pytest.mark.parametrize('missing', ['source', 'native', 'matrix'])
+def test_aggregate_cli_requires_original_job_results_before_reading_artifacts(monkeypatch, tmp_path, missing):
     def forbidden(*args):
         pytest.fail('A missing CI job outcome must be rejected before artifact loading.')
 
     monkeypatch.setattr(campaign, 'load_campaign', forbidden)
+    outcomes = [value for kind in ('source', 'native', 'matrix') if kind != missing
+                for value in ('--' + kind + '-job-result', 'success')]
     with pytest.raises(SystemExit) as exc:
         campaign.main(['aggregate', '--campaign', str(tmp_path / 'unused.json'), '--campaign-sha256', DIGEST,
-                       '--source-commit', SOURCE, '--output', str(tmp_path / 'unused.json')])
+                       '--source-commit', SOURCE, '--output', str(tmp_path / 'unused.json'), *outcomes])
     assert exc.value.code == 2
 
 
@@ -454,7 +657,7 @@ def test_relocated_partial_artifact_keeps_equal_audit_and_observed_wire_counts(s
     synthetic.artifacts = relocated
     report = aggregate(synthetic, matrix_job_result='failure')
     assert report['status'] == 'FAIL' and report['cohorts'][2] == original
-    assert report['observed_request_artifacts'] == 79 and report['retained_response_envelopes'] == 78
+    assert report['observed_request_artifacts'] == 89 and report['retained_response_envelopes'] == 88
     assert not any('differs from the retained original artifacts' in error for error in report['errors'])
 
 
@@ -602,11 +805,11 @@ def test_typed_wire_requires_exact_selected_input_roles_schema_and_approval(synt
         request['response_format']['schema']['anyOf'][0]['required'].remove('assessment')
     elif change == 'foreign-source-enum':
         request['response_format']['schema']['anyOf'][0]['properties']['assessment']['properties'][
-            'parts']['items']['properties']['evidence']['items']['anyOf'][0][
+            'checks']['items']['properties']['evidence']['items']['anyOf'][0][
             'properties']['source_id']['const'] = 'E99'
     elif change == 'foreign-span-enum':
         request['response_format']['schema']['anyOf'][0]['properties']['assessment']['properties'][
-            'parts']['items']['properties']['evidence']['items']['anyOf'][0][
+            'checks']['items']['properties']['evidence']['items']['anyOf'][0][
             'properties']['span_ids']['items']['enum'].append('E99-S99')
     elif change == 'answer-enum':
         request['response_format']['schema']['anyOf'][0]['properties']['claims']['items'][
@@ -662,7 +865,7 @@ def test_source_inventory_preserves_legitimate_empty_tracked_files(tmp_path, mon
 def test_unfilled_public_freeze_or_fresh_identity_stops_before_execution(frozen_inputs, placeholder):
     spec = deepcopy(frozen_inputs.spec)
     if placeholder == 'fresh-corpus':
-        spec['cohorts'][-1]['sha256'] = 'PENDING_FRESH_V8_AFTER_SOURCE_FREEZE'
+        spec['cohorts'][-1]['sha256'] = 'PENDING_FRESH_V9_AFTER_SOURCE_FREEZE'
     elif placeholder == 'source-commit':
         spec['source_components']['prompt']['commit'] = 'PENDING_PUBLIC_SOURCE_FREEZE'
     elif placeholder == 'source-blob':
@@ -687,10 +890,10 @@ def test_recorded_wire_has_only_compact_selected_span_references_and_bound_outpu
     assert source_span['text'] == 'A synthetic excerpt.'
     branches = wire['response_format']['schema']['anyOf']
     for branch in branches:
-        assert branch['properties']['schema']['const'] == 'carr-research-draft/4'
+        assert branch['properties']['schema']['const'] == 'carr-research-draft/5'
         groups = branch['properties']['assessment']['properties']
-        assert set(groups) == {'parts', 'missing'}
-        part = groups['parts']['items']['properties']
+        assert set(groups) == {'checks', 'missing'}
+        part = groups['checks']['items']['properties']
         assert set(part) == {'requirement', 'evidence', 'sufficient'}
         source = part['evidence']['items']['anyOf'][0]['properties']
         assert source['source_id']['const'] == data['sources'][0]['id']
@@ -698,22 +901,25 @@ def test_recorded_wire_has_only_compact_selected_span_references_and_bound_outpu
     claim = branches[0]['properties']['claims']['items']['properties']['text']
     assert 'enum' not in claim and 'const' not in claim
     report = audit(synthetic, campaign.COHORTS[0])
-    assert report['errors'] == [] and report['wire_protocol'] == 'carr-research-draft/4'
+    assert report['errors'] == [] and report['wire_protocol'] == 'carr-research-draft/5'
     assert report['max_output_tokens'] == 1536 and report['independent_claim_review'] == 'PENDING'
 
 
-def test_workflow_binds_eight_finite_jobs_and_retains_source_and_native_gates():
+def test_workflow_binds_nine_finite_jobs_and_retains_source_and_native_gates():
     workflow = (ROOT.parent / '.github/workflows/res11-local-research-answers.yml').read_text()
     source = workflow.split('  source-contracts:', 1)[1].split('  actual-qwen:', 1)[0]
     actual = workflow.split('  actual-qwen:', 1)[1].split('  aggregate-first-outputs:', 1)[0]
     native = workflow.split('  native-entrypoint:', 1)[1]
     assert 'timeout-minutes: 90' in actual and 'timeout-minutes: 65' in actual
     assert 'fail-fast: false' in actual and 'max-parallel: 5' in actual
+    assert 'needs: [source-contracts, native-entrypoint]' in actual
+    assert 'needs: [source-contracts, native-entrypoint, actual-qwen]' in workflow
+    assert "--native-job-result '${{ needs.native-entrypoint.result }}'" in workflow
     assert 'cohort: [' + ', '.join(campaign.COHORTS) + ']' in actual
     assert '--kill-after=30s 3630s' in actual
     assert actual.count('--n-predict 1536') == 2 and '--n-predict 512' not in actual
     assert campaign.SERVER_PARAMETERS in actual
-    assert 'campaign-v8.json' in workflow and 'campaign-v7.json' not in workflow
+    assert 'campaign-v9.json' in workflow and 'campaign-v8.json' not in workflow
 
     for module in ('tests/e2e/test_provider_research_schema.py',
             'tests/e2e/test_provider_capabilities.py', 'tests/research/test_local_answers.py',
@@ -736,17 +942,20 @@ def test_workflow_binds_eight_finite_jobs_and_retains_source_and_native_gates():
 
 def test_successor_preserves_exposed_corpora_policy_and_prior_first_failures():
     directory = ROOT / 'docs/evidence/res11-local-research-answers-20261209'
-    prior = campaign.read_json(directory / 'campaign-v7.json')
-    path = directory / 'campaign-v8.json'
+    prior = campaign.read_json(directory / 'campaign-v8.json')
+    path = directory / 'campaign-v9.json'
     successor = campaign.read_json(path)
     assert successor['policy'] == prior['policy']
     assert successor['model'] == prior['model']
     assert successor['preserved_product_bounds'] == prior['preserved_product_bounds']
+    assert successor['frozen_src_tree'] == campaign.FROZEN_SRC_TREE
+    assert successor['source_components']['prompt']['commit'] == '08ad533980160e59114da94d811b9690c816f7e4'
+    assert successor['source_components']['prompt']['tree'] == '04bcd937c52624a4229497ba7cad0e37fb7d0bc0'
     assert successor['prior_first_outputs'][:-1] == prior['prior_first_outputs']
     latest = successor['prior_first_outputs'][-1]
-    assert latest['source_commit'] == '0aabd47d669eb08b510648dc3fe7056c9815f007'
-    assert latest['status'] == 'FAIL' and latest['semantic_passes'] == 51
-    assert latest['expected_cases'] == 70 and latest['raw_outputs_replaced'] is False
+    assert latest['source_commit'] == 'd064ec6d07486d79fa0eb4b8f7973b8f597f5ae2'
+    assert latest['status'] == 'FAIL' and latest['automatic_passes'] < 80
+    assert latest['expected_cases'] == 80 and latest['raw_outputs_replaced'] is False
     assert tuple(row['id'] for row in successor['cohorts']) == campaign.COHORTS
     assert tuple(row['role'] for row in successor['cohorts']) == campaign.ROLES
     for exposed, historical in zip(successor['cohorts'][:-1], prior['cohorts']):
@@ -754,9 +963,13 @@ def test_successor_preserves_exposed_corpora_policy_and_prior_first_failures():
             k: historical[k] for k in ('path', 'sha256', 'case_count')}
         assert exposed['role'] == 'REGRESSION'
         assert sha256((ROOT / exposed['path']).read_bytes()).hexdigest() == exposed['sha256']
-    assert successor['cohorts'][-2]['id'] == 'regression-v7'
+    assert successor['cohorts'][-2]['id'] == 'regression-v8'
     assert successor['cohorts'][-1]['sha256'] not in {
         row['sha256'] for row in successor['cohorts'][:-1]}
     digest = sha256(path.read_bytes()).hexdigest()
+    loaded, fixtures, raw = campaign.load_campaign(ROOT, path, digest)
+    assert loaded['schema'] == 'carr-local-research-campaign/4'
+    assert tuple(fixtures) == campaign.COHORTS and all(len(cases) == 10 for cases in fixtures.values())
+    assert sha256(raw).hexdigest() == digest
     workflow = (ROOT.parent / '.github/workflows/res11-local-research-answers.yml').read_text()
     assert workflow.count("CAMPAIGN_SHA256: '" + digest + "'") == 3

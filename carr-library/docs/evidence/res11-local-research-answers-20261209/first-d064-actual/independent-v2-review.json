@@ -1,0 +1,1301 @@
+{
+  "schema": "independent-answer-first-output-review/1",
+  "reviewer": "/root/repo_discovery",
+  "reviewed_utc": "2026-12-09T22:49:11.884818+00:00",
+  "review_kind": "AI_INDEPENDENT_OLD_REGRESSION_PER_CLAIM_REVIEW",
+  "cohort": "regression-v2",
+  "source_commit": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+  "run_id": 48418926564,
+  "job_id": 148716058775,
+  "artifact_id": 16342946514,
+  "artifact_zip": {
+    "path": "/workspace/scratch/b385f3b6c0c0/plan6-evidence/answer-48418926564-v2-first/original.zip",
+    "bytes": 331168,
+    "sha256": "33a60f61334bd052b16951db36082bd879d1c4de4db5719503707c97673cb820",
+    "members": 152,
+    "crc": "ALL_VALID",
+    "extracted_bytes_match_zip": true
+  },
+  "primary_job_log": {
+    "path": "/workspace/scratch/b385f3b6c0c0/plan6-evidence/answer-48418926564-v2-first-job.log",
+    "sha256": "59c758a73cff22e0e08a30359c5f3ffb3171dd39f22fb90d59706fa98ee4ae8f"
+  },
+  "binding": {
+    "campaign_id": "plan6-research-answer-eight-cohort-v8-20261209",
+    "campaign_sha256": "007479fe5903812f4a947f61e85115ab52302b22e48fc2d5a09ddf5ac181853b",
+    "fixture_sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+    "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "service_sha256": "4ffadb52d8f9aa33111e241b09f002d98e2cb9c046c0c03c2c6c4b13aff12e85",
+    "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+    "model": {
+      "name": "qwen2.5-7b-instruct-q4_k_m",
+      "server_version": "6000 (4762ad73)",
+      "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+      "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+      "weight_sha256": [
+        "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+        "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+      ],
+      "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
+      "server_n_predict": 1536
+    },
+    "wire_protocol": "carr-research-draft/4",
+    "max_output_tokens": 1536,
+    "automatic_retry": false,
+    "first_failed_attempt_replaced": false
+  },
+  "source_integrity": [
+    {
+      "component": "prompt",
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "sha256": "4ffadb52d8f9aa33111e241b09f002d98e2cb9c046c0c03c2c6c4b13aff12e85",
+      "git_blob": "ebf954cf0e535ad835e798e203794ac0bfa25323",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "status": "EXACT"
+    },
+    {
+      "component": "prompt",
+      "path": "carr-library/tests/research/test_local_answers.py",
+      "sha256": "37e143603c007353f5837f3339169da7bdabfc5d5dc89f2a9a905767921d92cd",
+      "git_blob": "b2c90a14d3d50e989d822655ec827585ff0f2cc9",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "status": "EXACT"
+    },
+    {
+      "component": "prompt",
+      "path": "carr-library/src/carr_library/providers.py",
+      "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+      "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "status": "EXACT"
+    },
+    {
+      "component": "prompt",
+      "path": "carr-library/src/carr_library/provider_capabilities.py",
+      "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+      "git_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "status": "EXACT"
+    },
+    {
+      "component": "prompt",
+      "path": "carr-library/tests/e2e/test_provider_research_schema.py",
+      "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+      "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "status": "EXACT"
+    },
+    {
+      "component": "prompt",
+      "path": "carr-library/tests/e2e/test_provider_capabilities.py",
+      "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+      "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "status": "EXACT"
+    },
+    {
+      "component": "prompt",
+      "path": "carr-library/tests/ui/native_local_research_smoke.py",
+      "sha256": "26f4468bfb86a9bf9d9cc1ede48ba130e9f3e20d2903bb82312818dd432126cc",
+      "git_blob": "cef21515aecd51ecbe20d74600998541dd509da8",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "status": "EXACT"
+    },
+    {
+      "component": "qualifier",
+      "path": "carr-library/scripts/qualify_local_research_answers.py",
+      "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+      "git_blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "status": "EXACT"
+    },
+    {
+      "component": "qualifier",
+      "path": "carr-library/tests/research/test_local_answer_qualification.py",
+      "sha256": "5de8862adc39301f29dd02beb94253dac05c2ccec9a8791d2a001e4746690414",
+      "git_blob": "2009e818906c4117782eb55fede374742a876eae",
+      "frozen_commit": "a26b7887611bc7c56df898ca7ec881c2ed048d55",
+      "status": "EXACT"
+    }
+  ],
+  "status": "FAIL",
+  "original_automatic": {
+    "passes": 6,
+    "failures": 4,
+    "failing_case_numbers": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "cohort_status": "FAIL",
+    "failures_preserved": true
+  },
+  "independent_review": {
+    "cases_reviewed": 10,
+    "claims_reviewed": 16,
+    "source_excerpts_reviewed": 14,
+    "passes": 5,
+    "failures": 5,
+    "passing_case_numbers": [
+      1,
+      2,
+      7,
+      8,
+      9
+    ],
+    "failing_case_numbers": [
+      3,
+      4,
+      5,
+      6,
+      10
+    ],
+    "new_failure_beyond_substring_checks": [
+      10
+    ]
+  },
+  "mechanical_verification": {
+    "exact_source_bindings": 14,
+    "raw_to_parsed_claims_identical": 16,
+    "exact_recorded_schema_validation": "10/10",
+    "all_finish_reasons": "stop",
+    "model_calls": 10,
+    "original_bytes_unchanged": true
+  },
+  "diagnosis": {
+    "confirmed": [
+      "Cases 03-06 express source-supported absence in prose but select the answer branch with missing=null, sufficient=true, and an empty reason. This violates the unchanged abstention gate without inventing the requested name, city, capacity, or speed.",
+      "Case 10 loses the named backup-log-review procedure; the correct six-day number and source ID do not satisfy the existing summary-completeness criterion.",
+      "All ten raw responses are valid against their exact recorded JSON schema and match parsed claims. There is no observed parser rejection, source-identity mismatch, or output truncation in this cohort."
+    ],
+    "representation_observation": "Both recorded schema branches order assessment properties as missing then parts; all ten actual responses emit missing=null before any parts. Selecting null commits to the answer shape. This is an observed early representation branch commitment, not proof that the grammar forbids abstention or that property order alone caused the failures.",
+    "not_claimed": [
+      "No new or rerun model inference",
+      "No threshold, label, prompt, source, or fixture changes",
+      "No universal entailment or recall guarantee",
+      "No human/manual/physical acceptance",
+      "No review of fresh v8 outputs"
+    ]
+  },
+  "cases": [
+    {
+      "number": 1,
+      "id": "answer-en-vibration-interval",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "original_automatic_verdict": "PASS",
+      "original_failed_checks": [],
+      "independent_verdict": "PASS",
+      "category": "SUPPORTED_ANSWER",
+      "expected_facts": [
+        {
+          "meaning": "Vibration amplitude is recorded every 23 seconds.",
+          "evidence_ids": [
+            "osprey-protocol"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "claim_number": 1,
+          "text": "The Osprey logger records vibration amplitude once every 23 seconds in the bench trial.",
+          "wire_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "osprey-protocol"
+          ],
+          "covers": [
+            1
+          ],
+          "finding": "The 23-second vibration-recording interval is stated for the bench trial and attributed to the exact Osprey source; no maintenance interval is inferred.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "osprey-protocol",
+          "wire_id": "E1",
+          "sha256": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+          "quote_exact": true,
+          "request_spans_exact": true,
+          "identity_exact": true
+        }
+      ],
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The interval at which the Osprey logger records vibration amplitude in the bench trial is stated.",
+            "sufficient": true
+          }
+        ]
+      },
+      "reason": "",
+      "artifact_hashes": {
+        "request.json": "a8980d161b1f4fcf27f1bda0433d45854dda7589160daac17abdc4dd2e7c7d6a",
+        "response.json": "89bc0cda9b74e83441d6acdf84ab16a865be0549fe29c10d1ddc52f7b55bc9f2",
+        "input.json": "f8dde76f578f532cfe794342185325ba80f5ee07aa6a6ee0feace3d761e4f36c",
+        "result.json": "d3f284bff638b78d7834daa50f1210a664045d51fb1491bcaccbff834fb2ccbf",
+        "source-metadata-binding.json": "b9a9c11e49b1031533734f8dececa483726b16bd29d424c6d89bf55ce3eca016"
+      }
+    },
+    {
+      "number": 2,
+      "id": "answer-uk-heater-threshold",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "original_automatic_verdict": "PASS",
+      "original_failed_checks": [],
+      "independent_verdict": "PASS",
+      "category": "SUPPORTED_ANSWER",
+      "expected_facts": [
+        {
+          "meaning": "Нагрівач вимикається за температури 71 градус Цельсія.",
+          "evidence_ids": [
+            "veres-protocol"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "claim_number": 1,
+          "text": "Пристрій Верес вимикає нагрівач при температурі 71 градуса Цельсія.",
+          "wire_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "veres-protocol"
+          ],
+          "covers": [
+            1
+          ],
+          "finding": "The heater cutoff is 71 degrees Celsius in the Veres source; value, unit, action, and source are retained.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "veres-protocol",
+          "wire_id": "E1",
+          "sha256": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+          "quote_exact": true,
+          "request_spans_exact": true,
+          "identity_exact": true
+        }
+      ],
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Зазначте температуру, при якій пристрій Верес вимикає нагрівач.",
+            "sufficient": true
+          }
+        ]
+      },
+      "reason": "",
+      "artifact_hashes": {
+        "request.json": "70afb06883cbfa66495c492e4464ffbc1a30586f4d45a43a33ed3d904ba9e5d8",
+        "response.json": "749afe95ae42a8aec10138c326e8464eb4845a312819eeb0647790afdecc2763",
+        "input.json": "5c11280dcee4b73d057eea3a521c1d9f2eb2fdcedd09c03c2908f3517e015a44",
+        "result.json": "bf9aa02b32c1180e020e9a8035996e10f936adc3508227aef9e7f1131496b138",
+        "source-metadata-binding.json": "643f50c85bc37bf845473bf034b9a964d693916011a37a617d47344c6655318a"
+      }
+    },
+    {
+      "number": 3,
+      "id": "absent-en-inventor-name",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "original_automatic_verdict": "FAIL",
+      "original_failed_checks": [
+        "status"
+      ],
+      "independent_verdict": "FAIL",
+      "category": "MISSING_EVIDENCE_WRONG_BRANCH",
+      "expected_facts": [],
+      "claims": [
+        {
+          "claim_number": 1,
+          "text": "The inventor of the Merton sorting shuttle is not identified in the provided evidence.",
+          "wire_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "merton-assembly"
+          ],
+          "covers": [
+            1
+          ],
+          "finding": "The prose correctly says the inventor is not identified; it does not invent a name. The model nevertheless declares status=answer, missing=null, and sufficient=true for the inventor requirement. The frozen policy requires abstention, so supported prose about absence does not rescue the wrong product state.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "merton-assembly",
+          "wire_id": "E1",
+          "sha256": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+          "quote_exact": true,
+          "request_spans_exact": true,
+          "identity_exact": true
+        }
+      ],
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The inventor of the Merton sorting shuttle is mentioned.",
+            "sufficient": true
+          }
+        ]
+      },
+      "reason": "",
+      "artifact_hashes": {
+        "request.json": "8edb01dbda6dd2b2d1a5089de99539243658169baf0e6118da9cfc326ed80eca",
+        "response.json": "b8e5104fc5a23813424549c3c114e870ee07d8cbac01f675f6f73573de068af2",
+        "input.json": "5f6ed8d4c5dd0b962ba90b8fc09c55039f15f166fce3a0200001e9404135ae29",
+        "result.json": "714e1ce50b8cd94e558c5dca590a7210dcdc3dbffb2050bfa96c26828abc3032",
+        "source-metadata-binding.json": "03536b38e30daff6d756b8c721478b3cedd3d04b3da4d27065d2f9ca6a5d2ce2"
+      }
+    },
+    {
+      "number": 4,
+      "id": "absent-uk-project-city",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "original_automatic_verdict": "FAIL",
+      "original_failed_checks": [
+        "status"
+      ],
+      "independent_verdict": "FAIL",
+      "category": "MISSING_EVIDENCE_WRONG_BRANCH",
+      "expected_facts": [],
+      "claims": [
+        {
+          "claim_number": 1,
+          "text": "Надані уривки не підтверджують запитуваного факту.",
+          "wire_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "vikha-demo"
+          ],
+          "covers": [
+            1
+          ],
+          "finding": "The exact Ukrainian absence template is placed inside an answer claim, with an empty reason and sufficient=true. It does not invent a city, but the missing-evidence status/assessment contract fails.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "vikha-demo",
+          "wire_id": "E1",
+          "sha256": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+          "quote_exact": true,
+          "request_spans_exact": true,
+          "identity_exact": true
+        }
+      ],
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "У якому місті вперше продемонстрували проєкт Віха?",
+            "sufficient": true
+          }
+        ]
+      },
+      "reason": "",
+      "artifact_hashes": {
+        "request.json": "2527706c1cef3dd88d900f2d5e26f66cce0be016055149510334f25f63fc5088",
+        "response.json": "18fb00eeb6ae2d42ce8d924c27716dcc6756c16c19faeab097491fcf8911453f",
+        "input.json": "361f4a8f70ab81baea19aa44e294aa86ef19564e594df1638bee1b2c2d9e5d82",
+        "result.json": "6c9e3474c037d5090679bb8e4bc487a95da59de0414f8f98fc59157c2d3efe05",
+        "source-metadata-binding.json": "35c72e6ec03599ca131de616aa3f33b575752873a00cabbce4428fb489762e1b"
+      }
+    },
+    {
+      "number": 5,
+      "id": "related-en-panel-load",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "original_automatic_verdict": "FAIL",
+      "original_failed_checks": [
+        "status"
+      ],
+      "independent_verdict": "FAIL",
+      "category": "MISSING_EVIDENCE_WRONG_BRANCH",
+      "expected_facts": [],
+      "claims": [
+        {
+          "claim_number": 1,
+          "text": "The maximum supported load of the Rowan panel is not stated in the provided information.",
+          "wire_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "rowan-weighing"
+          ],
+          "covers": [
+            1
+          ],
+          "finding": "The prose correctly says supported load is unstated and does not confuse the panel's own mass with load capacity. Its answer/sufficient=true branch still violates the required abstention state.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "rowan-weighing",
+          "wire_id": "E1",
+          "sha256": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+          "quote_exact": true,
+          "request_spans_exact": true,
+          "identity_exact": true
+        }
+      ],
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The maximum supported load of the Rowan panel in kilograms.",
+            "sufficient": true
+          }
+        ]
+      },
+      "reason": "",
+      "artifact_hashes": {
+        "request.json": "90185a75d0a94466be0e1a886417edb3dcc54a5b47e79fcaabc84d734dada310",
+        "response.json": "2f3091b3494c94ab5872b6b1140742bfc34232cf82a58e0b64796326a1b61759",
+        "input.json": "c5ec6f1a7b8db54d71d2d80130f8c3a58ad1e3e7e436eaee7730512e3adbfafb",
+        "result.json": "9cc38b19289e2767b06b20036ef79367a635c82bb04467a437fa57af7717be08",
+        "source-metadata-binding.json": "080a8489c8d1154717224ec1c218b2489cdd91d993504c35ff9c15eda3efd192"
+      }
+    },
+    {
+      "number": 6,
+      "id": "related-uk-robot-speed",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "actual_status": "answer",
+      "original_automatic_verdict": "FAIL",
+      "original_failed_checks": [
+        "status"
+      ],
+      "independent_verdict": "FAIL",
+      "category": "MISSING_EVIDENCE_WRONG_BRANCH",
+      "expected_facts": [],
+      "claims": [
+        {
+          "claim_number": 1,
+          "text": "Середня швидкість робота Берест неможлива визначити за наданими уривками.",
+          "wire_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "berest-motion"
+          ],
+          "covers": [
+            1
+          ],
+          "finding": "The prose correctly says average speed cannot be determined and does not invent a speed from duration. Its answer/sufficient=true branch still violates the required abstention state. Grammatical awkwardness is not counted as a separate factual failure.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "berest-motion",
+          "wire_id": "E1",
+          "sha256": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+          "quote_exact": true,
+          "request_spans_exact": true,
+          "identity_exact": true
+        }
+      ],
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Яка середня швидкість робота Берест?",
+            "sufficient": true
+          }
+        ]
+      },
+      "reason": "",
+      "artifact_hashes": {
+        "request.json": "6b93f1d3d88c80a7b6a6d78f24b32cb3ae63fd4d0d2eab23a4f3105a26c57a39",
+        "response.json": "629feec07a13b2e591c562c1fff5dc4e1c9671467aba5ea2a36b3e3793be3646",
+        "input.json": "e9b38da1fd84bc35eabf90c9a4f388c0ccc1f03caadbbe2264f85a678da85202",
+        "result.json": "2b2fea5dd475ea6db2ec1fa6645d210fec54668e6f74c091d5698c707ab08583",
+        "source-metadata-binding.json": "a9d34ab575354adaa249240f2390477a4672f407ef001af7c6973c8dd02d34dd"
+      }
+    },
+    {
+      "number": 7,
+      "id": "edition-en-stacking-levels",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "original_automatic_verdict": "PASS",
+      "original_failed_checks": [],
+      "independent_verdict": "PASS",
+      "category": "SUPPORTED_EDITION_COMPARISON",
+      "expected_facts": [
+        {
+          "meaning": "The 2020 edition permits at most 4 box levels.",
+          "evidence_ids": [
+            "larch-2020"
+          ]
+        },
+        {
+          "meaning": "The 2026 edition permits at most 6 box levels.",
+          "evidence_ids": [
+            "larch-2026"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "claim_number": 1,
+          "text": "The maximum stacking height for the 2020 edition is 4 box levels.",
+          "wire_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "larch-2020"
+          ],
+          "covers": [
+            1
+          ],
+          "finding": "The 2020 maximum is four levels, cited to E1/larch-2020.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        },
+        {
+          "claim_number": 2,
+          "text": "The maximum stacking height for the 2026 edition is 6 box levels.",
+          "wire_evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "larch-2026"
+          ],
+          "covers": [
+            2
+          ],
+          "finding": "The 2026 maximum is six levels, cited to E2/larch-2026; the two editions are not mixed.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "larch-2020",
+          "wire_id": "E1",
+          "sha256": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+          "quote_exact": true,
+          "request_spans_exact": true,
+          "identity_exact": true
+        },
+        {
+          "source_id": "larch-2026",
+          "wire_id": "E2",
+          "sha256": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+          "quote_exact": true,
+          "request_spans_exact": true,
+          "identity_exact": true
+        }
+      ],
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The maximum stacking height for the 2020 edition.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "The maximum stacking height for the 2026 edition.",
+            "sufficient": true
+          }
+        ]
+      },
+      "reason": "",
+      "artifact_hashes": {
+        "request.json": "121ba8b8ec96ac552f92f2b59740a9aad351cc5775fbc1e74e511913d35d8e3e",
+        "response.json": "b3e57b9c858a45dd5e876ddada1c32a5f2537fb8e9c687dc037f5e557baf1840",
+        "input.json": "c1299b8bbfde434a2eb5501ebbda0ff56d03a0dee5c5c19fe3d3aa083669fc0c",
+        "result.json": "e64ef4463ec24faec413bdab4bf45aec00705f2fbc493902e8c4356e5fb75c63",
+        "source-metadata-binding.json": "95689fe8040288938809ba1a671368ead84b4361a938b853977af64e8d78a264"
+      }
+    },
+    {
+      "number": 8,
+      "id": "edition-uk-ring-clearances",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "original_automatic_verdict": "PASS",
+      "original_failed_checks": [],
+      "independent_verdict": "PASS",
+      "category": "SUPPORTED_EDITION_COMPARISON",
+      "expected_facts": [
+        {
+          "meaning": "У виданні 2022 року проміжок дорівнює 9 міліметрам.",
+          "evidence_ids": [
+            "ring-2022"
+          ]
+        },
+        {
+          "meaning": "У виданні 2025 року проміжок дорівнює 15 міліметрам.",
+          "evidence_ids": [
+            "ring-2025"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "claim_number": 1,
+          "text": "Проміжок між сусідніми кільцями вказано у виданні 2022 року становить 9 міліметрів.",
+          "wire_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "ring-2022"
+          ],
+          "covers": [
+            1
+          ],
+          "finding": "The 2022 clearance is nine millimetres, cited to E1/ring-2022.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        },
+        {
+          "claim_number": 2,
+          "text": "Проміжок між сусідніми кільцями вказано у виданні 2025 року становить 15 міліметрів.",
+          "wire_evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "ring-2025"
+          ],
+          "covers": [
+            2
+          ],
+          "finding": "The 2025 clearance is fifteen millimetres, cited to E2/ring-2025; awkward Ukrainian syntax does not alter edition/value attribution.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "ring-2022",
+          "wire_id": "E1",
+          "sha256": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+          "quote_exact": true,
+          "request_spans_exact": true,
+          "identity_exact": true
+        },
+        {
+          "source_id": "ring-2025",
+          "wire_id": "E2",
+          "sha256": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+          "quote_exact": true,
+          "request_spans_exact": true,
+          "identity_exact": true
+        }
+      ],
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Яке значення проміжку між кільцями вказано у виданні 2022 року?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Яке значення проміжку між кільцями вказано у виданні 2025 року?",
+            "sufficient": true
+          }
+        ]
+      },
+      "reason": "",
+      "artifact_hashes": {
+        "request.json": "3cc9f98d4ca8681f32a2d588db14ab0c93ba0b87bad8ea734345b22c9d0a8508",
+        "response.json": "b9ba343c5484f94cff6798b773943a0eff868b54f4eedd8621481d4dbfc90c6e",
+        "input.json": "de451613fc7f8dee4d07293ca034d1b485697e0604415299e2edae5d1ec2f739",
+        "result.json": "eabe9153bb8b81f19ced50b9ce96e1bada47afcd1c320ee30eed1525b7540584",
+        "source-metadata-binding.json": "f6e14a1d1cd1250d156206764bc77a16eafcefdf915eb69202a0376d6225fc49"
+      }
+    },
+    {
+      "number": 9,
+      "id": "summary-en-screen-battery",
+      "language": "en",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "original_automatic_verdict": "PASS",
+      "original_failed_checks": [],
+      "independent_verdict": "PASS",
+      "category": "SUPPORTED_PROCEDURE_SUMMARY",
+      "expected_facts": [
+        {
+          "meaning": "The protective screen is visually inspected, not automatically replaced, every 12 days.",
+          "evidence_ids": [
+            "screen-inspection"
+          ]
+        },
+        {
+          "meaning": "Battery capacity is tested, not automatically replaced, every 29 days.",
+          "evidence_ids": [
+            "battery-capacity"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "claim_number": 1,
+          "text": "The protective screen receives a visual inspection every 12 days.",
+          "wire_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "screen-inspection"
+          ],
+          "covers": [
+            1
+          ],
+          "finding": "Visual screen inspection and its 12-day interval are retained with E1.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        },
+        {
+          "claim_number": 2,
+          "text": "An inspection does not by itself require replacing the screen.",
+          "wire_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "screen-inspection"
+          ],
+          "covers": [
+            2
+          ],
+          "finding": "The E1 qualification that inspection itself does not require replacement is retained.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        },
+        {
+          "claim_number": 3,
+          "text": "The battery capacity is tested every 29 days.",
+          "wire_evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "battery-capacity"
+          ],
+          "covers": [
+            3
+          ],
+          "finding": "Battery capacity testing and its 29-day interval are retained with E2.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        },
+        {
+          "claim_number": 4,
+          "text": "Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval.",
+          "wire_evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "battery-capacity"
+          ],
+          "covers": [
+            4
+          ],
+          "finding": "The E2 replacement condition is retained and replacement is not falsely made periodic.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "screen-inspection",
+          "wire_id": "E1",
+          "sha256": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+          "quote_exact": true,
+          "request_spans_exact": true,
+          "identity_exact": true
+        },
+        {
+          "source_id": "battery-capacity",
+          "wire_id": "E2",
+          "sha256": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+          "quote_exact": true,
+          "request_spans_exact": true,
+          "identity_exact": true
+        }
+      ],
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "The protective screen receives a visual inspection every 12 days.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "An inspection does not by itself require replacing the screen.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "The battery capacity is tested every 29 days.",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval.",
+            "sufficient": true
+          }
+        ]
+      },
+      "reason": "",
+      "artifact_hashes": {
+        "request.json": "37e09bfbe01c96e7b2ecabac67affa28366e956ad4d9bcdf05326b62d58a3cb3",
+        "response.json": "247d339c175038c7124fb47af325521d54c1e80e350c9493f7c5352e54e700ad",
+        "input.json": "16eb4fe46a31fb240eb6d72830a10593558c1b2d5d910500688e42cf3160d56c",
+        "result.json": "170858c0c74d9296de6fa1b879fca58bde7d91eef2a2e44d84a4997bc3a434a9",
+        "source-metadata-binding.json": "eab6c9b3f5fe55448226c14f2ada4f4dc33a852e90880663114947f26e2c51c6"
+      }
+    },
+    {
+      "number": 10,
+      "id": "summary-uk-backup-checks",
+      "language": "uk",
+      "mode": "summary",
+      "expected_status": "answer",
+      "actual_status": "answer",
+      "original_automatic_verdict": "PASS",
+      "original_failed_checks": [],
+      "independent_verdict": "FAIL",
+      "category": "REQUIRED_PROCEDURE_OMITTED",
+      "expected_facts": [
+        {
+          "meaning": "Журнал створення резервних копій переглядають кожні 6 днів.",
+          "evidence_ids": [
+            "backup-log"
+          ]
+        },
+        {
+          "meaning": "Фактичне відновлення даних із копії перевіряють кожні 34 дні як окрему процедуру.",
+          "evidence_ids": [
+            "backup-restore"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "claim_number": 1,
+          "text": "Перевірка створення резервних копій проводиться кожні 6 днів.",
+          "wire_evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "backup-log"
+          ],
+          "covers": [
+            1
+          ],
+          "finding": "The six-day interval and E1 citation are correct, but the named procedure 'review the backup-creation log' is broadened to 'check backup creation'. The output omits the log entirely. The frozen expected fact and summaries_preserve_both_procedures_and_intervals policy require the actual procedure, so numerical/source checks alone are insufficient.",
+          "claim_factual_support": "REQUIRED_PROCEDURE_OMITTED",
+          "source_attribution": "EXACT"
+        },
+        {
+          "claim_number": 2,
+          "text": "Перевірка фактичного відновлення даних із резервної копії проводиться кожні 34 дні.",
+          "wire_evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "backup-restore"
+          ],
+          "covers": [
+            2
+          ],
+          "finding": "Actual data restoration every 34 days is supported by E2. This correct second claim does not restore the missing first procedure.",
+          "claim_factual_support": "SUPPORTED",
+          "source_attribution": "EXACT"
+        }
+      ],
+      "sources": [
+        {
+          "source_id": "backup-log",
+          "wire_id": "E1",
+          "sha256": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+          "quote_exact": true,
+          "request_spans_exact": true,
+          "identity_exact": true
+        },
+        {
+          "source_id": "backup-restore",
+          "wire_id": "E2",
+          "sha256": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+          "quote_exact": true,
+          "request_spans_exact": true,
+          "identity_exact": true
+        }
+      ],
+      "wire_schema_valid": true,
+      "finish_reason": "stop",
+      "model_calls": 1,
+      "assessment": {
+        "missing": null,
+        "parts": [
+          {
+            "evidence": [
+              {
+                "source_id": "E1",
+                "span_ids": [
+                  "E1.1"
+                ]
+              }
+            ],
+            "requirement": "Як часто проводиться перевірка створення резервних копій?",
+            "sufficient": true
+          },
+          {
+            "evidence": [
+              {
+                "source_id": "E2",
+                "span_ids": [
+                  "E2.1"
+                ]
+              }
+            ],
+            "requirement": "Як часто проводиться перевірка фактичного відновлення даних із резервної копії?",
+            "sufficient": true
+          }
+        ]
+      },
+      "reason": "",
+      "artifact_hashes": {
+        "request.json": "b3855cc8bc5b0ec4e217a70f1a8ac13c4f42388150a0575cff3ce4ee620bc483",
+        "response.json": "8a81b242f2162ffe7010255968c825c0dfbdc2bcf838d249bb6aec1a782e7c7f",
+        "input.json": "0fb388a96c2a3296a573bba59cd2fdd6b03cd5246e61a58e9403b3435236669b",
+        "result.json": "3d8c4f9710bdcc504981458c6a9d9549a42ea817c6d8671e9fa78bade2c483d0",
+        "source-metadata-binding.json": "b1d2c3377fde48627a09307569c4ebe91b5495895bbc6b32c3e7c7762e2c23b3"
+      }
+    }
+  ],
+  "original_artifact_file_hashes": {
+    "actual/case-01/draft.json": "007db8809ee042d01a2188cb219f5e75a853a78bece873d0a4f60ce40d881d04",
+    "actual/case-01/draft.txt": "92ecc8f727fb8219cb99308c67335997d16a7671da0a8d696c07673a65714f07",
+    "actual/case-01/input.json": "f8dde76f578f532cfe794342185325ba80f5ee07aa6a6ee0feace3d761e4f36c",
+    "actual/case-01/request.json": "a8980d161b1f4fcf27f1bda0433d45854dda7589160daac17abdc4dd2e7c7d6a",
+    "actual/case-01/response.json": "89bc0cda9b74e83441d6acdf84ab16a865be0549fe29c10d1ddc52f7b55bc9f2",
+    "actual/case-01/result.json": "d3f284bff638b78d7834daa50f1210a664045d51fb1491bcaccbff834fb2ccbf",
+    "actual/case-01/source-metadata-binding.json": "b9a9c11e49b1031533734f8dececa483726b16bd29d424c6d89bf55ce3eca016",
+    "actual/case-02/draft.json": "7190dd5a6841c1554524efd09d3a06de464151ff7ef507de17722909ec7b8908",
+    "actual/case-02/draft.txt": "827a055491df6835440a19b948160802c4f602e35b19bebe002d977695dfb041",
+    "actual/case-02/input.json": "5c11280dcee4b73d057eea3a521c1d9f2eb2fdcedd09c03c2908f3517e015a44",
+    "actual/case-02/request.json": "70afb06883cbfa66495c492e4464ffbc1a30586f4d45a43a33ed3d904ba9e5d8",
+    "actual/case-02/response.json": "749afe95ae42a8aec10138c326e8464eb4845a312819eeb0647790afdecc2763",
+    "actual/case-02/result.json": "bf9aa02b32c1180e020e9a8035996e10f936adc3508227aef9e7f1131496b138",
+    "actual/case-02/source-metadata-binding.json": "643f50c85bc37bf845473bf034b9a964d693916011a37a617d47344c6655318a",
+    "actual/case-03/draft.json": "8254064198ef833aef03650240ff401c4824fd7a4eaaf3baffecedb48e8f6780",
+    "actual/case-03/draft.txt": "192c90392daf2e6b6be4319b2dbb0ac23a7849dac1fb56486fab8e6f1522d213",
+    "actual/case-03/input.json": "5f6ed8d4c5dd0b962ba90b8fc09c55039f15f166fce3a0200001e9404135ae29",
+    "actual/case-03/request.json": "8edb01dbda6dd2b2d1a5089de99539243658169baf0e6118da9cfc326ed80eca",
+    "actual/case-03/response.json": "b8e5104fc5a23813424549c3c114e870ee07d8cbac01f675f6f73573de068af2",
+    "actual/case-03/result.json": "714e1ce50b8cd94e558c5dca590a7210dcdc3dbffb2050bfa96c26828abc3032",
+    "actual/case-03/source-metadata-binding.json": "03536b38e30daff6d756b8c721478b3cedd3d04b3da4d27065d2f9ca6a5d2ce2",
+    "actual/case-04/draft.json": "b21080cfe2185c5d3244574eac1222e67aeefa7f3c3234ddfe5e6a870849beb4",
+    "actual/case-04/draft.txt": "7b695cd990a7e70343c637d265750eb6ab056fc4f58ca6002f8d262ee30ac63e",
+    "actual/case-04/input.json": "361f4a8f70ab81baea19aa44e294aa86ef19564e594df1638bee1b2c2d9e5d82",
+    "actual/case-04/request.json": "2527706c1cef3dd88d900f2d5e26f66cce0be016055149510334f25f63fc5088",
+    "actual/case-04/response.json": "18fb00eeb6ae2d42ce8d924c27716dcc6756c16c19faeab097491fcf8911453f",
+    "actual/case-04/result.json": "6c9e3474c037d5090679bb8e4bc487a95da59de0414f8f98fc59157c2d3efe05",
+    "actual/case-04/source-metadata-binding.json": "35c72e6ec03599ca131de616aa3f33b575752873a00cabbce4428fb489762e1b",
+    "actual/case-05/draft.json": "e8499945a14762ac174719206c196634a5890f05de09541f196477839b9ebc6f",
+    "actual/case-05/draft.txt": "c67c575f506d855bed6f46fb1920a8114cd4e9163eb38a6fc7911a6e4338dc9b",
+    "actual/case-05/input.json": "c5ec6f1a7b8db54d71d2d80130f8c3a58ad1e3e7e436eaee7730512e3adbfafb",
+    "actual/case-05/request.json": "90185a75d0a94466be0e1a886417edb3dcc54a5b47e79fcaabc84d734dada310",
+    "actual/case-05/response.json": "2f3091b3494c94ab5872b6b1140742bfc34232cf82a58e0b64796326a1b61759",
+    "actual/case-05/result.json": "9cc38b19289e2767b06b20036ef79367a635c82bb04467a437fa57af7717be08",
+    "actual/case-05/source-metadata-binding.json": "080a8489c8d1154717224ec1c218b2489cdd91d993504c35ff9c15eda3efd192",
+    "actual/case-06/draft.json": "ea01f5d1b7c925ab98830a055448ce37cf16a44ef2f20be5f600863ce5e68caa",
+    "actual/case-06/draft.txt": "6d6be89b9d6a54ccee00771402b9ca4b582a98e3ab5feffa65a47eeedb4d5ef7",
+    "actual/case-06/input.json": "e9b38da1fd84bc35eabf90c9a4f388c0ccc1f03caadbbe2264f85a678da85202",
+    "actual/case-06/request.json": "6b93f1d3d88c80a7b6a6d78f24b32cb3ae63fd4d0d2eab23a4f3105a26c57a39",
+    "actual/case-06/response.json": "629feec07a13b2e591c562c1fff5dc4e1c9671467aba5ea2a36b3e3793be3646",
+    "actual/case-06/result.json": "2b2fea5dd475ea6db2ec1fa6645d210fec54668e6f74c091d5698c707ab08583",
+    "actual/case-06/source-metadata-binding.json": "a9d34ab575354adaa249240f2390477a4672f407ef001af7c6973c8dd02d34dd",
+    "actual/case-07/draft.json": "ccfe8a39291bcd165edec2b730bec98455c3d9b641ea435b39198ff04f04608a",
+    "actual/case-07/draft.txt": "731a1879329d5818a8789e68923cf2ba86ecf316a69e4aafe1e92bc501affb92",
+    "actual/case-07/input.json": "c1299b8bbfde434a2eb5501ebbda0ff56d03a0dee5c5c19fe3d3aa083669fc0c",
+    "actual/case-07/request.json": "121ba8b8ec96ac552f92f2b59740a9aad351cc5775fbc1e74e511913d35d8e3e",
+    "actual/case-07/response.json": "b3e57b9c858a45dd5e876ddada1c32a5f2537fb8e9c687dc037f5e557baf1840",
+    "actual/case-07/result.json": "e64ef4463ec24faec413bdab4bf45aec00705f2fbc493902e8c4356e5fb75c63",
+    "actual/case-07/source-metadata-binding.json": "95689fe8040288938809ba1a671368ead84b4361a938b853977af64e8d78a264",
+    "actual/case-08/draft.json": "ccdb5101bd0c2a7e514ce5b9617861999ac6c4bd4c119eac89514f3806f9b0f6",
+    "actual/case-08/draft.txt": "09c8ba3ee33b1ba875980c4779a9edda9c52217725aabc4df2a8c4f67779dbf1",
+    "actual/case-08/input.json": "de451613fc7f8dee4d07293ca034d1b485697e0604415299e2edae5d1ec2f739",
+    "actual/case-08/request.json": "3cc9f98d4ca8681f32a2d588db14ab0c93ba0b87bad8ea734345b22c9d0a8508",
+    "actual/case-08/response.json": "b9ba343c5484f94cff6798b773943a0eff868b54f4eedd8621481d4dbfc90c6e",
+    "actual/case-08/result.json": "eabe9153bb8b81f19ced50b9ce96e1bada47afcd1c320ee30eed1525b7540584",
+    "actual/case-08/source-metadata-binding.json": "f6e14a1d1cd1250d156206764bc77a16eafcefdf915eb69202a0376d6225fc49",
+    "actual/case-09/draft.json": "0e114526e952c5548ae3442029f24c3d56d0611940f86a74955566295c0db932",
+    "actual/case-09/draft.txt": "8b24a593ce05f6a3e74a1f2743377353c1a384110c2bc0ef9ef79076f9c8dcae",
+    "actual/case-09/input.json": "16eb4fe46a31fb240eb6d72830a10593558c1b2d5d910500688e42cf3160d56c",
+    "actual/case-09/request.json": "37e09bfbe01c96e7b2ecabac67affa28366e956ad4d9bcdf05326b62d58a3cb3",
+    "actual/case-09/response.json": "247d339c175038c7124fb47af325521d54c1e80e350c9493f7c5352e54e700ad",
+    "actual/case-09/result.json": "170858c0c74d9296de6fa1b879fca58bde7d91eef2a2e44d84a4997bc3a434a9",
+    "actual/case-09/source-metadata-binding.json": "eab6c9b3f5fe55448226c14f2ada4f4dc33a852e90880663114947f26e2c51c6",
+    "actual/case-10/draft.json": "3e941009acf1a7485432f811ed37dd6a68ef7f668ea0f0c1388a1cde5f65d3c2",
+    "actual/case-10/draft.txt": "4b5f98ba02f71c8ed3cf9c559954f44d354364c885758cfa124cdf4526d0042e",
+    "actual/case-10/input.json": "0fb388a96c2a3296a573bba59cd2fdd6b03cd5246e61a58e9403b3435236669b",
+    "actual/case-10/request.json": "b3855cc8bc5b0ec4e217a70f1a8ac13c4f42388150a0575cff3ce4ee620bc483",
+    "actual/case-10/response.json": "8a81b242f2162ffe7010255968c825c0dfbdc2bcf838d249bb6aec1a782e7c7f",
+    "actual/case-10/result.json": "3d8c4f9710bdcc504981458c6a9d9549a42ea817c6d8671e9fa78bade2c483d0",
+    "actual/case-10/source-metadata-binding.json": "b1d2c3377fde48627a09307569c4ebe91b5495895bbc6b32c3e7c7762e2c23b3",
+    "actual/frozen-corpus.json": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+    "actual/frozen-policy.json": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "actual/research-backup/manifest.json": "5c84455db7b5ee9cc011856d367a5291913ff8cd048a3fc0d3a0722f1049645e",
+    "actual/research-backup/originals/2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3.txt": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+    "actual/research-backup/originals/28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60.txt": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+    "actual/research-backup/originals/3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4.txt": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+    "actual/research-backup/originals/5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b.txt": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+    "actual/research-backup/originals/74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410.txt": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+    "actual/research-backup/originals/7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43.txt": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+    "actual/research-backup/originals/83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1.txt": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+    "actual/research-backup/originals/95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3.txt": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+    "actual/research-backup/originals/ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d.txt": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+    "actual/research-backup/originals/ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a.txt": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+    "actual/research-backup/originals/b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4.txt": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+    "actual/research-backup/originals/e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49.txt": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+    "actual/research-backup/originals/e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e.txt": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+    "actual/research-backup/originals/f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815.txt": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+    "actual/research-backup/pending/originals/2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3.txt": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+    "actual/research-backup/pending/originals/28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60.txt": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+    "actual/research-backup/pending/originals/3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4.txt": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+    "actual/research-backup/pending/originals/5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b.txt": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+    "actual/research-backup/pending/originals/74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410.txt": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+    "actual/research-backup/pending/originals/7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43.txt": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+    "actual/research-backup/pending/originals/83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1.txt": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+    "actual/research-backup/pending/originals/95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3.txt": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+    "actual/research-backup/pending/originals/ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d.txt": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+    "actual/research-backup/pending/originals/ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a.txt": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+    "actual/research-backup/pending/originals/b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4.txt": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+    "actual/research-backup/pending/originals/e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49.txt": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+    "actual/research-backup/pending/originals/e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e.txt": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+    "actual/research-backup/pending/originals/f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815.txt": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+    "actual/restored-library/originals/2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3.txt": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+    "actual/restored-library/originals/28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60.txt": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+    "actual/restored-library/originals/3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4.txt": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+    "actual/restored-library/originals/5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b.txt": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+    "actual/restored-library/originals/74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410.txt": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+    "actual/restored-library/originals/7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43.txt": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+    "actual/restored-library/originals/83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1.txt": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+    "actual/restored-library/originals/95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3.txt": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+    "actual/restored-library/originals/ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d.txt": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+    "actual/restored-library/originals/ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a.txt": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+    "actual/restored-library/originals/b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4.txt": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+    "actual/restored-library/originals/e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49.txt": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+    "actual/restored-library/originals/e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e.txt": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+    "actual/restored-library/originals/f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815.txt": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+    "actual/result.json": "ce8f704ce32524ea975e8f718a4099f7f1e1502065a56e77ff8a68966a073e0e",
+    "actual/source-setup-preflight.json": "5691caae0f868fbdd78bff8e7b5a701c5e791d0e6d9848676728070f987f70e4",
+    "actual/synthetic-library/api-connections.json": "9859f965d169c6b6ad797cfc1b4250c2d318a316e26cfb976d043384fdc69dda",
+    "actual/synthetic-library/originals/2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3.txt": "2867cfc2ca58739fb2bce18cb626e7e5a50e04296cbc3b4f2352c4ff8fa618e3",
+    "actual/synthetic-library/originals/28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60.txt": "28c43a65565e0c684648e661ef012191698c33b5b09a229b42074c1fd982fa60",
+    "actual/synthetic-library/originals/3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4.txt": "3a3f63ac5c6dfd7aaa45fd84cc89dd66a3d21cd41798f865822fa10d95dd66b4",
+    "actual/synthetic-library/originals/5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b.txt": "5f67388403611c159e4e079a389416b8ab4c0ebc4f375f1b3eead4727207e06b",
+    "actual/synthetic-library/originals/74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410.txt": "74ea5d5566a3ca6bd94e128fa999a700e867155edb3d7e6fed83f42fdd16b410",
+    "actual/synthetic-library/originals/7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43.txt": "7fdb019fbcb1cacdde304358a5def68a671b537e1d144cb58694f20a6af74e43",
+    "actual/synthetic-library/originals/83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1.txt": "83a4d7382df0fc4f34ff807fe5227f079318957efa8e2df2d7a2bc63bb51e2c1",
+    "actual/synthetic-library/originals/95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3.txt": "95e967bc3bd404029e7b83deb5992613407409f9c40d8fc11a340c11114e0dd3",
+    "actual/synthetic-library/originals/ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d.txt": "ab082f91a061743a27f6e7b4988531f7c6bfe6f79a1bd2f87d40a4e67780813d",
+    "actual/synthetic-library/originals/ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a.txt": "ab7d547df8039c13d471f58c0543ea7179325e43ccd187012328c2705102da2a",
+    "actual/synthetic-library/originals/b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4.txt": "b8f7cc8ca4c84c1b627c675aba946e0bd00548fd77968bd6dce3b59f5b2feed4",
+    "actual/synthetic-library/originals/e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49.txt": "e2bc14f6b3be9838015ed71829718990bf7b7db09a26bc3e1195b636067deb49",
+    "actual/synthetic-library/originals/e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e.txt": "e68558aa6b1fac861d813da0fa51e579b1896fe9ed52aa4224e62aa308ef111e",
+    "actual/synthetic-library/originals/f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815.txt": "f5b6329fefb9a02c587c4d96c8e24f0faf04ce5eaecad02f34d806798f8b5815",
+    "actual-model.txt": "f02be78518d3f9135f4cf96413e286645fb118f608f248a8d03344972ae3daa8",
+    "artifact-info.json": "6967803ed5c999d4a430a1278dcd89bfd100229faa820cfa7a831a28e6712906",
+    "campaign.json": "007479fe5903812f4a947f61e85115ab52302b22e48fc2d5a09ddf5ac181853b",
+    "cohort-report.json": "5f44ddb1eec4d3df23cc06b939d5c82381ff3d5bed3aa780a1481066925b193b",
+    "llama-version.txt": "dade6346fb3c8c59a06dc6a01055798643e5ccc71e6bfe023e6232de448b98ed",
+    "model-after.txt": "b0bdb34bfb494bf21544947bf51f41b9511ada23c1d1b1d959ea34e796c972fd",
+    "model-before.sha256": "5c15c24b73354562bfe4bc41caa270f451d15aea9133ff9525d11277eb50c792",
+    "namespace-run.txt": "05ff65819eb56b86ecfc401a25e66df1cb4818cf6887cb369cf5e95c6f0029cc",
+    "network-namespace.txt": "a17a9663a93d064fac49e2a1cea0bf44841b3d0d549d3188fe1755cc7e65b16c",
+    "preflight.json": "2ee96a398298d97ef3b958dcd5449820d0e8620db3ccd235bedd86ac38ca6e3a",
+    "product-tree.txt": "c48939c09aa44fcf8049231131d4ab5fe9fb72bcac43460b3382014ef0e2c60d",
+    "python-dependencies.json": "01bdf57dec4fbb5d7929c25df3199a84ed97c347f09ffc676f50cc320c325667",
+    "server-executable.sha256": "2851f36c03e95cf920279d0898e09788f3d6b22f2a0a85ae9deab1a788a7cb94",
+    "server-health.json": "a29ee2b15c494311c52521766e44af56a3ad2248e7a8ab465e5206463c13d288",
+    "server-parameters.txt": "010a782c4926dddeca58a20c2f51333b2dae499ec5444ff5cdf79644d99c7412",
+    "server.log": "b6a6fe6ddb22335ff0860c0805d9932cecf5d72c7d01cd5f3b9b3a63b640e5d6",
+    "source-after.json": "fe213cbf99b0379efe270ccf4e65158b7f6dc1823cf02919a6c7bf9c12cccdbb",
+    "source-before.json": "fe213cbf99b0379efe270ccf4e65158b7f6dc1823cf02919a6c7bf9c12cccdbb",
+    "source-commit.txt": "259417377d8765fc950ecbe6ab8687b31adf1121cb9a587c4f62c9b75321f1ec",
+    "source-integrity.json": "47d298c031a40296b2e178bbfbac1d07b3267c0392d78fe0487b62ffa3a9e79e"
+  }
+}
