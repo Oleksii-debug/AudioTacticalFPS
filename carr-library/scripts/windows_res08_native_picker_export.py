@@ -11,7 +11,7 @@ from pathlib import Path
 import shutil
 import stat
 import sys
-from time import monotonic, monotonic_ns, sleep
+from time import monotonic, monotonic_ns, perf_counter_ns, sleep
 import ctypes
 from ctypes import wintypes
 
@@ -33,6 +33,7 @@ MEDIA['uk'].update(files='Додати файли', export='Експортува
 PICKER_CAPTIONS = {
     'en': dict(files='Add files...', export='Export new folder...'),
     'uk': dict(files='Додати файли... (F)', export='Експортувати в нову папку... (E)')}
+MEDIA_TITLES = {'en': 'Audio and video conversion', 'uk': 'Перетворення аудіо й відео'}
 PICKER_TITLES = {
     'en': ('Choose local audio or video files', 'Choose the parent of a new export folder',
            'Export verified audio'),
@@ -180,6 +181,40 @@ def run_journey(player, private, events, nvda, native, report, *, support):
             mark(phase, 'begin')
             action(private, events, nvda, native, report, support=support)
             mark(phase, 'end')
+
+
+def modal_announcement(row, after, pid, nvda_pid, title):
+    """The dialog introduction can describe a focused child with role UNKNOWN."""
+    focus, parts = row.get('focus', {}), row.get('text')
+    return (row.get('kind') == 'speech' and type(row.get('sequence')) is int
+            and row['sequence'] > after and row.get('target_pid') == pid
+            and row.get('nvda_pid') == nvda_pid and focus.get('process_id') == pid
+            and type(focus.get('hwnd')) is int and focus['hwnd'] > 0
+            and isinstance(focus.get('role'), str) and bool(focus['role'])
+            and isinstance(parts, list) and len(parts) >= 2
+            and all(isinstance(part, str) for part in parts)
+            and parts[0].strip() == title and parts[1].strip() == 'dialog')
+
+
+def verify_modal_arrival(arrival, row, first, *, pid, nvda_pid, title):
+    require(arrival['status'] == 'PASS' and arrival['clock'] == 'time.perf_counter_ns'
+            and arrival['timeout_seconds'] == 10
+            and arrival['deadline_ns'] == arrival['started_ns'] + 10_000_000_000
+            and arrival['started_ns'] <= row['perf_counter_ns'] <= arrival['observed_ns']
+                < arrival['deadline_ns']
+            and arrival['pid'] == arrival['focus_window_pid'] == pid
+            and arrival['nvda_pid'] == nvda_pid and arrival['focus_in_modal'] is True
+            and arrival['modal'] is True and arrival['parent_disabled'] is True
+            and arrival['owned_window'] == arrival['foreground_window'] == first['owned_window'] > 0
+            and arrival['title'] == title and arrival['announced_role'] == 'dialog'
+            and arrival['speech_sequence'] == row['sequence'] == first['after']
+            and first['speech_basis'] == 'modal_arrival'
+            and first['focus']['role'] == 'BUTTON'
+            and first['control_hwnd'] == first['focus']['hwnd'] > 0
+            and first['speech_sequence'] > row['sequence']
+            and arrival['focus'] == row['focus'] and arrival['text'] == row['text']
+            and modal_announcement(row, arrival['after'], pid, nvda_pid, title),
+            'Unbound, stale or late native modal-arrival speech.')
 
 
 def retire_reader_with_dispatch(wx, gui, frame, process, native, support, report):
@@ -512,10 +547,18 @@ def extra_route(private, events, nvda, native, report, *, support):
                     observation['before_dispatch'] = monotonic()
                     observation['dispatches'] += 1
                 gui.Yield()
+                after_dispatch = monotonic()
                 if observation is not None:
-                    observation['after_dispatch'] = monotonic()
+                    observation['after_dispatch'] = after_dispatch
                 require(nvda.poll() is None, 'Owned NVDA stopped.')
-                if predicate():
+                if after_dispatch >= end or monotonic() >= end:
+                    break
+                ready = predicate()
+                # Dispatch and predicate evaluation can each outlive the fixed
+                # deadline. A newly ready result must still arrive before it.
+                if monotonic() >= end:
+                    break
+                if ready:
                     if observation is not None:
                         observation['status'] = 'READY'
                     return True
@@ -555,7 +598,7 @@ def extra_route(private, events, nvda, native, report, *, support):
         return hwnd == dialog.GetHandle() and support.window_pid(native, hwnd) == pid
 
     def button(dialog, control, name, stage, key, *, provider=None, activate=True,
-               before_activate=None):
+               before_activate=None, speech_after=None):
         caption = control.GetLabel().replace('&', '')
         if provider is None:
             expected = (name, name + ' (' + KEYS[key] + ')') if language == 'uk' and key in KEYS else (name,)
@@ -564,12 +607,13 @@ def extra_route(private, events, nvda, native, report, *, support):
             require(caption == provider, 'Unexpected player caption: ' + key)
         require(control.GetName() == name and control.IsEnabled(), 'Wrong/disabled action: ' + key)
         rows = support.read_events(events)
-        after = rows[-1]['sequence'] if rows else 0
+        after = (rows[-1]['sequence'] if rows else 0) if speech_after is None else speech_after
         admission = dict(stage=stage, action=key, after=after, clock='time.monotonic',
                          diagnostic_only=True, native_acceptance='NOT_ESTABLISHED',
                          status='WAITING', target_hwnd=int(control.GetHandle()),
                          owned_window=int(dialog.GetHandle()), target_pid=pid,
-                         last_observed_sequence=after, focus_wait={}, speech_wait={})
+                         last_observed_sequence=rows[-1]['sequence'] if rows else 0,
+                         focus_wait={}, speech_wait={})
         result.setdefault('action_admissions', []).append(admission)
 
         def native_snapshot():
@@ -583,10 +627,16 @@ def extra_route(private, events, nvda, native, report, *, support):
         speech = None
         def announced():
             nonlocal speech
+            rows = support.read_events(events)
+            admission['last_observed_sequence'] = rows[-1]['sequence'] if rows else 0
+            if speech_after is not None:
+                # The first command may already be in the same read batch as
+                # its fresh modal introduction. Bind it to this exact control.
+                rows = [row for row in rows if row.get('nvda_pid') == nvda.pid
+                        and row.get('focus', {}).get('hwnd') == int(control.GetHandle())
+                        and row.get('focus', {}).get('role') == 'BUTTON']
             for expected_name in dict.fromkeys((caption, name)):
-                observed_rows = support.read_events(events)
-                admission['last_observed_sequence'] = observed_rows[-1]['sequence'] if observed_rows else 0
-                speech = support.spoken(observed_rows, after, pid, text=name, name=expected_name)
+                speech = support.spoken(rows, after, pid, text=name, name=expected_name)
                 if speech is not None:
                     admission['matching_speech_sequence'] = speech['sequence']
                     return True
@@ -615,6 +665,8 @@ def extra_route(private, events, nvda, native, report, *, support):
         result['actions'].append(dict(stage=stage, action=key, caption=name, native_caption=caption,
             after=after, speech_sequence=speech['sequence'], focus=speech['focus'], text=speech['text'],
             owned_window=int(dialog.GetHandle()), keyboard='PENDING'))
+        if speech_after is not None:
+            result['actions'][-1].update(speech_basis='modal_arrival', control_hwnd=int(control.GetHandle()))
         if activate:
             dispatch = []
             def observed(event):
@@ -637,6 +689,49 @@ def extra_route(private, events, nvda, native, report, *, support):
         require(pump(lambda: not view.session.busy and not frame.working and predicate(), 35),
                 'Native conversion did not settle: ' + view.status.GetValue())
 
+    def admit_media_arrival(view, arrival):
+        dialog = view.dialog
+        hwnd, title = int(dialog.GetHandle()), dialog.GetTitle()
+        require(title == MEDIA_TITLES[language], 'Unexpected native media dialog title.')
+        arrival.update(pid=pid, nvda_pid=nvda.pid, owned_window=hwnd, title=title)
+        native.IsChild.argtypes = [wintypes.HWND, wintypes.HWND]
+        native.IsChild.restype = wintypes.BOOL
+        speech = None
+
+        def announced():
+            nonlocal speech
+            if (perf_counter_ns() >= arrival['deadline_ns'] or not owned(dialog)
+                    or not dialog.IsModal() or frame.IsEnabled()):
+                return False
+            for row in support.read_events(events):
+                if not modal_announcement(row, arrival['after'], pid, nvda.pid, title):
+                    continue
+                focused_hwnd = row['focus']['hwnd']
+                if (arrival['started_ns'] <= row['perf_counter_ns']
+                        and support.window_pid(native, focused_hwnd) == pid
+                        and (focused_hwnd == hwnd or native.IsChild(hwnd, focused_hwnd))):
+                    speech = row
+                    return True
+            return False
+
+        remaining = (arrival['deadline_ns'] - perf_counter_ns()) / 1_000_000_000
+        require(remaining > 0 and pump(announced, remaining), 'Fresh owned native modal announcement absent.')
+        foreground = int(native.GetForegroundWindow())
+        focus_pid = support.window_pid(native, speech['focus']['hwnd'])
+        focus_in_modal = bool(speech['focus']['hwnd'] == hwnd
+                              or native.IsChild(hwnd, speech['focus']['hwnd']))
+        modal, parent_disabled = dialog.IsModal(), not frame.IsEnabled()
+        require(foreground == hwnd and support.window_pid(native, hwnd) == pid
+                and focus_pid == pid and focus_in_modal and modal and parent_disabled,
+                'Native modal admission changed owner.')
+        observed = perf_counter_ns()
+        require(speech['perf_counter_ns'] <= observed < arrival['deadline_ns'], 'Native modal admission expired.')
+        arrival.update(status='PASS', observed_ns=observed, speech_sequence=speech['sequence'],
+            focus=speech['focus'], text=speech['text'], announced_role=speech['text'][1].strip(),
+            foreground_window=foreground, focus_window_pid=focus_pid,
+            focus_in_modal=focus_in_modal, modal=modal, parent_disabled=parent_disabled)
+        print('Fresh owned media modal admitted before first command: ' + title, flush=True)
+
     try:
         frame = DesktopFrame(library, ui_language=language)
         gui.SetTopWindow(frame)
@@ -649,6 +744,7 @@ def extra_route(private, events, nvda, native, report, *, support):
         def media(view):
             try:
                 require(view.dialog.IsModal() and not frame.IsEnabled(), 'Media modal not owned.')
+                admit_media_arrival(view, arrival)
                 idle(view, lambda: True)
                 export_parent = private / 'Експорт UI Ω'
                 export_parent.mkdir()
@@ -656,7 +752,7 @@ def extra_route(private, events, nvda, native, report, *, support):
                 exported_dir = export_parent / export_name
                 require(not exported_dir.exists(), 'Export target must be new.')
                 titles = PICKER_TITLES[language]
-                def picker_button(key, stages):
+                def picker_button(key, stages, *, speech_after=None):
                     def watermark():
                         rows = support.read_events(events)
                         return rows[-1]['sequence'] if rows else 0
@@ -672,7 +768,8 @@ def extra_route(private, events, nvda, native, report, *, support):
                             future = worker.submit(drive_owned_pickers, int(view.dialog.GetHandle()),
                                                    stages, result['picker_receipts'], watermark)
                         button(view.dialog, control, MEDIA[language][key], 'converter', key,
-                               provider=PICKER_CAPTIONS[language][key], before_activate=arm_picker)
+                               provider=PICKER_CAPTIONS[language][key], before_activate=arm_picker,
+                               speech_after=speech_after)
                         require(future is not None, 'Native picker driver was not armed before input.')
                         future.result(timeout=45)
                         print('Native picker keyboard driver settled: ' + key, flush=True)
@@ -695,7 +792,8 @@ def extra_route(private, events, nvda, native, report, *, support):
                     result['picker_returns'].append(dict(action=key, after=after,
                         speech_sequence=speech['sequence'], focus=speech['focus'], text=speech['text'],
                         control_hwnd=int(control.GetHandle()), owned_window=int(view.dialog.GetHandle())))
-                picker_button('files', [('file', titles[0], str(original))])
+                picker_button('files', [('file', titles[0], str(original))],
+                              speech_after=arrival['speech_sequence'])
                 require(view.sources == (str(original.absolute()),)
                         and view.source_list.GetCount() == 1, 'File chooser did not select exact source.')
                 view.title.ChangeValue('RES-08 same recording')
@@ -749,6 +847,10 @@ def extra_route(private, events, nvda, native, report, *, support):
                 import traceback
                 failures.append(traceback.format_exc())
                 view.close()
+        rows = support.read_events(events)
+        arrival = result['modal_arrival'] = dict(status='PENDING', after=rows[-1]['sequence'] if rows else 0,
+            clock='time.perf_counter_ns', started_ns=perf_counter_ns(), timeout_seconds=10)
+        arrival['deadline_ns'] = arrival['started_ns'] + 10_000_000_000
         ui.show_media_conversion(frame, service=service, on_ready=media)
         require(not failures, '\n'.join(failures))
         require(frame.IsEnabled() and result.get('native_review') == 'PASS', 'Native media Close failed.')
@@ -894,6 +996,10 @@ def verify(directory, expected):
     rows = {r['sequence']: r for r in map(json.loads,
             (directory / 'nvda-events.ndjson').read_text(encoding='utf-8').splitlines())}
     support = helper.load_reader_support()
+    arrival = route['modal_arrival']
+    verify_modal_arrival(arrival, rows[arrival['speech_sequence']], actions[0],
+                         pid=report['product_pid'], nvda_pid=report['nvda_pid'],
+                         title=MEDIA_TITLES[report['ui_language']])
     returns = route['picker_returns']
     require([r['action'] for r in returns] == ['files', 'export'], 'Missing picker-return receipts.')
     for returned, picker, following in zip(returns, (pickers[0], pickers[2]), ('inspect', 'close')):

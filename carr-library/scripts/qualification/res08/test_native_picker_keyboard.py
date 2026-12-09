@@ -4,6 +4,7 @@ This source contract models Win32 dialog messages only. The separate Windows
 probe still has to observe the real shell, native focus, NVDA and audio.
 """
 import ast
+from copy import deepcopy
 import ctypes
 from ctypes import wintypes
 import os
@@ -331,7 +332,8 @@ def test_missing_native_modal_still_fails_within_the_original_ten_seconds():
     assert not dialog.keyboard and not dialog.closed_on_failure
 
 
-def load_admission_pump(*, ready_at=None, yield_seconds=1, predicate_error=None):
+def load_admission_pump(*, ready_at=None, yield_seconds=1, predicate_error=None,
+                        predicate_seconds=0, poll_seconds=0, stopped=False):
     """Use the actual pump with an owned synthetic clock and dispatcher."""
     clock, calls = [100.0], []
 
@@ -344,14 +346,19 @@ def load_admission_pump(*, ready_at=None, yield_seconds=1, predicate_error=None)
 
     def predicate():
         calls.append(clock[0])
+        tick(predicate_seconds)
         if predicate_error is not None:
             raise predicate_error
         return ready_at is not None and clock[0] >= ready_at
 
+    def poll():
+        tick(poll_seconds)
+        return 0 if stopped else None
+
     namespace = dict(deadline=180.0, monotonic=lambda: clock[0], require=require,
         gui=SimpleNamespace(Yield=lambda: tick(yield_seconds)),
         wx=SimpleNamespace(MilliSleep=lambda milliseconds: tick(milliseconds / 1000)),
-        nvda=SimpleNamespace(poll=lambda: None))
+        nvda=SimpleNamespace(poll=poll))
     tree = ast.parse(SOURCE.read_text(encoding='utf-8'), filename=str(SOURCE))
     node, = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == 'pump']
     exec(compile(ast.Module(body=[node], type_ignores=[]), str(SOURCE), 'exec'), namespace)
@@ -373,7 +380,59 @@ def test_expired_admission_diagnostic_does_not_repeat_or_retroactively_accept_sp
     assert fixture.run(receipt) is False
     assert receipt['deadline'] == 110 and receipt['dispatches'] == 2
     assert receipt['status'] == 'DEADLINE_EXPIRED' and receipt['finished'] > receipt['deadline']
-    assert len(fixture.calls) == 2 and fixture.calls[-1] == receipt['after_dispatch']
+    # A dispatch that crosses the original deadline must not inspect or admit
+    # a newly available predicate result after that deadline.
+    assert len(fixture.calls) == 1 and fixture.calls[-1] < receipt['deadline'] < receipt['after_dispatch']
+
+
+@pytest.mark.parametrize('yield_seconds', [10, 11])
+def test_ready_predicate_is_not_called_when_dispatch_reaches_or_crosses_deadline(yield_seconds):
+    fixture, receipt = load_admission_pump(ready_at=100, yield_seconds=yield_seconds), {}
+    assert fixture.run(receipt) is False
+    assert not fixture.calls and receipt['dispatches'] == 1
+    assert receipt['status'] == 'DEADLINE_EXPIRED'
+    assert receipt['started'] == 100 and receipt['deadline'] == 110 and receipt['seconds'] == 10
+    assert receipt['after_dispatch'] == receipt['finished'] == 100 + yield_seconds
+
+
+@pytest.mark.parametrize('predicate_seconds', [9, 10])
+def test_ready_predicate_cannot_finish_at_or_after_the_original_deadline(predicate_seconds):
+    fixture, receipt = load_admission_pump(ready_at=100, predicate_seconds=predicate_seconds), {}
+    assert fixture.run(receipt) is False
+    assert fixture.calls == [101] and receipt['after_dispatch'] == 101
+    assert receipt['status'] == 'DEADLINE_EXPIRED' and receipt['deadline'] == 110
+    assert receipt['finished'] == 101 + predicate_seconds
+
+
+def test_owned_process_poll_cannot_let_the_predicate_start_at_the_deadline():
+    fixture, receipt = load_admission_pump(ready_at=100, poll_seconds=9), {}
+    assert fixture.run(receipt) is False
+    assert not fixture.calls and receipt['after_dispatch'] == 101
+    assert receipt['status'] == 'DEADLINE_EXPIRED' and receipt['finished'] == receipt['deadline'] == 110
+
+
+def test_late_dispatch_preserves_owned_nvda_liveness_failure():
+    fixture, receipt = load_admission_pump(ready_at=100, yield_seconds=11, stopped=True), {}
+    with pytest.raises(AssertionError, match='Owned NVDA stopped'):
+        fixture.run(receipt)
+    assert not fixture.calls and receipt['status'] == 'ERROR'
+    assert receipt['deadline'] == 110 and receipt['finished'] == 111
+
+
+def test_slow_predicate_preserves_its_primary_interruption_after_deadline():
+    primary = KeyboardInterrupt('Synthetic predicate interrupted while crossing its deadline')
+    fixture, receipt = load_admission_pump(predicate_error=primary, predicate_seconds=10), {}
+    with pytest.raises(KeyboardInterrupt) as caught:
+        fixture.run(receipt)
+    assert caught.value is primary and fixture.calls == [101]
+    assert receipt['status'] == 'ERROR' and receipt['deadline'] == 110 and receipt['finished'] == 111
+
+
+def test_ready_predicate_still_passes_strictly_before_the_original_deadline():
+    fixture, receipt = load_admission_pump(ready_at=100, predicate_seconds=8.99), {}
+    assert fixture.run(receipt) is True
+    assert fixture.calls == [101] and receipt['status'] == 'READY'
+    assert receipt['finished'] == pytest.approx(109.99) and receipt['finished'] < receipt['deadline'] == 110
 
 
 def test_admission_diagnostic_retains_primary_keyboard_interrupt():
@@ -399,3 +458,232 @@ def test_failed_fresh_speech_retains_watermark_focus_and_native_owner_without_ar
     assert admission['target_pid'] == admission['final_native']['foreground_pid'] == 77
     assert admission['speech_wait']['deadline'] - admission['speech_wait']['started'] == 10
     assert 'armed' not in fixture.trace and 'SPACE' not in fixture.trace
+
+
+def modal_command_fixture(*, language='en', fault=None, batch=False):
+    """Use the real bounded pump and speech matcher with a delayed modal intro."""
+    title = {'en': 'Audio and video conversion', 'uk': 'Перетворення аудіо й відео'}[language]
+    name = {'en': 'Add files', 'uk': 'Додати файли'}[language]
+    caption = {'en': 'Add files...', 'uk': 'Додати файли... (F)'}[language]
+    clock, trace, child_checks = [0.0], [], [0]
+    start = 1_000_000_000
+    arrival = dict(status='PENDING', after=4, clock='time.perf_counter_ns',
+                   started_ns=start, deadline_ns=start + 10_000_000_000, timeout_seconds=10)
+    intro = dict(sequence=5, kind='speech', target_pid=77, nvda_pid=88,
+        perf_counter_ns=start + 9_400_000_000,
+        focus=dict(process_id=77, hwnd=120, role='UNKNOWN', name=None),
+        text=[title + '  ', 'dialog  ', 'Initial modal description.'])
+    first = dict(sequence=6, kind='speech', target_pid=77, nvda_pid=88,
+        perf_counter_ns=start + (9_400_000_000 if batch else 10_060_000_000),
+        focus=dict(process_id=77, hwnd=110, role='BUTTON', name=caption), text=[caption, 'button'])
+    if fault == 'stale-intro':
+        intro['sequence'] = arrival['after']
+    elif fault == 'pre-open-intro':
+        intro['perf_counter_ns'] = start - 1
+    elif fault == 'foreign-product':
+        intro['target_pid'] = 999
+    elif fault == 'foreign-focus':
+        intro['focus']['process_id'] = 999
+    elif fault == 'foreign-nvda':
+        intro['nvda_pid'] = 999
+    elif fault == 'wrong-title':
+        intro['text'][0] = 'Other modal'
+    elif fault == 'wrong-role':
+        intro['text'][1] = 'button'
+    elif fault == 'pre-modal-button':
+        first['sequence'] = arrival['after']
+    elif fault == 'foreign-button-pid':
+        first['target_pid'] = 999
+    elif fault == 'foreign-button-nvda':
+        first['nvda_pid'] = 999
+    elif fault == 'wrong-button-window':
+        first['focus']['hwnd'] = 999
+    elif fault == 'wrong-button-role':
+        first['focus']['role'] = 'EDITABLETEXT'
+
+    def require(condition, message):
+        if not condition:
+            raise AssertionError(message)
+
+    def read_events(path):
+        rows = [dict(sequence=4)]
+        if fault != 'absent-intro' and clock[0] >= 9.4:
+            rows.append(intro)
+        when = 9.4 if batch else 10.06
+        if fault != 'absent-button' and clock[0] >= when:
+            rows.append(first)
+        return rows
+
+    def window_pid(native, hwnd):
+        if hwnd == 120:
+            child_checks[0] += 1
+            if fault == 'late-final-check' and child_checks[0] == 2:
+                clock[0] = 10.0
+            return 999 if fault == 'foreign-native-child' else 77
+        return 77
+
+    dialog = SimpleNamespace(GetHandle=lambda: 100, GetTitle=lambda: title, IsModal=lambda: True)
+    view = SimpleNamespace(dialog=dialog)
+    control = SimpleNamespace(GetHandle=lambda: 110, GetLabel=lambda: caption,
+        GetName=lambda: name, IsEnabled=lambda: True, SetFocus=lambda: trace.append('focus'))
+    native = SimpleNamespace(GetForegroundWindow=lambda: 999 if fault == 'foreign-foreground' else 100,
+        IsChild=Function(lambda owner, child: owner == 100 and child in (110, 120)
+                         and fault != 'outside-modal'))
+    support_path = SOURCE.with_name('windows_nvda_reader_smoke.py')
+    support_tree = ast.parse(support_path.read_text(encoding='utf-8'), filename=str(support_path))
+    spoken = next(node for node in support_tree.body
+                  if isinstance(node, ast.FunctionDef) and node.name == 'spoken')
+    support_namespace = {}
+    exec(compile(ast.Module(body=[spoken], type_ignores=[]), str(support_path), 'exec'), support_namespace)
+    report = dict(actions=[])
+    namespace = dict(require=require, sys=sys, wintypes=wintypes, MEDIA_TITLES={language: title},
+        perf_counter_ns=lambda: start + int(clock[0] * 1_000_000_000),
+        monotonic=lambda: clock[0], deadline=180, events=Path('synthetic-events'),
+        support=SimpleNamespace(read_events=read_events, spoken=support_namespace['spoken'],
+                                window_pid=window_pid),
+        nvda=SimpleNamespace(pid=88, poll=lambda: None), native=native,
+        frame=SimpleNamespace(IsEnabled=lambda: False), language=language, pid=77,
+        gui=SimpleNamespace(Yield=lambda: trace.append('yield')),
+        wx=SimpleNamespace(MilliSleep=lambda ms: clock.__setitem__(0, clock[0] + ms / 1000),
+                           Window=SimpleNamespace(FindFocus=lambda: control)),
+        result=report, KEYS={}, focused=lambda item: item is control)
+    tree = ast.parse(SOURCE.read_text(encoding='utf-8'), filename=str(SOURCE))
+    route = next(node for node in tree.body
+                 if isinstance(node, ast.FunctionDef) and node.name == 'extra_route')
+    definitions = []
+    for function in ('modal_announcement', 'verify_modal_arrival', 'pump', 'owned',
+                     'button', 'admit_media_arrival'):
+        definition, = [node for node in tree.body + route.body
+                       if isinstance(node, ast.FunctionDef) and node.name == function]
+        definitions.append(definition)
+    exec(compile(ast.Module(body=definitions, type_ignores=[]), str(SOURCE), 'exec'), namespace)
+
+    def command(*, modal_bound=True):
+        namespace['button'](dialog, control, name, 'converter', 'files', provider=caption,
+                            activate=False, speech_after=arrival['speech_sequence'] if modal_bound else None)
+
+    def verify(receipt=None, action=None, row=None):
+        namespace['verify_modal_arrival'](receipt or arrival, row or intro,
+            action or report['actions'][0], pid=77, nvda_pid=88, title=title)
+
+    return SimpleNamespace(admit=lambda: namespace['admit_media_arrival'](view, arrival),
+        command=command, verify=verify, clock=clock, trace=trace, arrival=arrival,
+        report=report, intro=intro, first=first)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_owned_modal_introduction_precedes_the_independent_button_budget(language):
+    fixture = modal_command_fixture(language=language)
+    fixture.admit()
+    assert 9.4 <= fixture.clock[0] < 9.5
+    assert fixture.arrival['focus']['role'] == 'UNKNOWN'
+    assert fixture.arrival['announced_role'] == 'dialog'
+    fixture.command()
+    assert 10.06 <= fixture.clock[0] < 10.1
+    assert fixture.report['actions'][0]['after'] == fixture.intro['sequence']
+    fixture.verify()
+
+
+@pytest.mark.parametrize('fault', [
+    'absent-intro', 'stale-intro', 'pre-open-intro', 'foreign-product', 'foreign-focus',
+    'foreign-nvda', 'wrong-title', 'wrong-role', 'foreign-native-child', 'outside-modal',
+    'foreign-foreground',
+])
+def test_modal_admission_refuses_absent_stale_or_unowned_announcements(fault):
+    fixture = modal_command_fixture(fault=fault)
+    with pytest.raises(AssertionError, match='Fresh owned native modal announcement absent'):
+        fixture.admit()
+    assert 10 <= fixture.clock[0] < 10.1
+    assert fixture.arrival['status'] == 'PENDING'
+    assert not fixture.report['actions'] and 'focus' not in fixture.trace
+
+
+def test_modal_deadline_cannot_restart_when_the_ready_callback_is_late():
+    fixture = modal_command_fixture()
+    fixture.clock[0] = 10.0
+    with pytest.raises(AssertionError, match='Fresh owned native modal announcement absent'):
+        fixture.admit()
+    assert fixture.clock[0] == 10.0 and not fixture.trace
+    assert fixture.arrival['status'] == 'PENDING'
+
+
+def test_modal_final_owner_check_cannot_accept_at_the_deadline():
+    fixture = modal_command_fixture(fault='late-final-check')
+    with pytest.raises(AssertionError, match='Native modal admission expired'):
+        fixture.admit()
+    assert fixture.clock[0] == 10.0 and fixture.arrival['status'] == 'PENDING'
+
+
+def test_first_button_already_in_the_modal_read_batch_keeps_its_fresh_bound_receipt():
+    fixture = modal_command_fixture(batch=True)
+    fixture.admit()
+    fixture.command()
+    assert fixture.report['actions'][0]['speech_sequence'] == fixture.first['sequence']
+    assert fixture.report['actions'][0]['after'] == fixture.intro['sequence']
+    assert fixture.first['sequence'] > fixture.intro['sequence']
+    admission, = fixture.report['action_admissions']
+    assert admission['after'] == fixture.intro['sequence']
+    assert admission['last_observed_sequence'] == admission['matching_speech_sequence'] == fixture.first['sequence']
+    assert admission['status'] == 'READY' and admission['diagnostic_only'] is True
+    assert admission['native_acceptance'] == 'NOT_ESTABLISHED'
+    for wait in (admission['focus_wait'], admission['speech_wait']):
+        assert wait['seconds'] == 10 and wait['deadline'] == wait['started'] + 10
+        assert wait['status'] == 'READY' and wait['finished'] < wait['deadline']
+    fixture.verify()
+
+
+def test_current_tail_watermark_would_discard_the_already_recorded_first_button():
+    fixture = modal_command_fixture(batch=True)
+    fixture.admit()
+    started = fixture.clock[0]
+    with pytest.raises(AssertionError, match='Fresh actual NVDA speech absent'):
+        fixture.command(modal_bound=False)
+    assert 10 <= fixture.clock[0] - started < 10.1
+    assert not fixture.report['actions']
+
+
+@pytest.mark.parametrize('fault', ['absent-button', 'pre-modal-button', 'foreign-button-pid',
+                                 'foreign-button-nvda', 'wrong-button-window', 'wrong-button-role'])
+def test_modal_admission_does_not_weaken_the_first_button_or_its_ten_second_gate(fault):
+    fixture = modal_command_fixture(fault=fault, batch=True)
+    fixture.admit()
+    started = fixture.clock[0]
+    with pytest.raises(AssertionError, match='Fresh actual NVDA speech absent'):
+        fixture.command()
+    assert fixture.arrival['status'] == 'PASS'
+    assert 10 <= fixture.clock[0] - started < 10.1
+    assert not fixture.report['actions']
+    admission, = fixture.report['action_admissions']
+    assert admission['status'] == 'FAIL'
+    assert admission['speech_wait']['status'] == 'DEADLINE_EXPIRED'
+    assert admission['speech_wait']['seconds'] == 10
+
+
+@pytest.mark.parametrize('field,value', [
+    ('after', 5), ('pid', 999), ('nvda_pid', 999), ('owned_window', 999),
+    ('foreground_window', 999), ('focus_window_pid', 999), ('focus_in_modal', False),
+    ('parent_disabled', False), ('modal', False), ('title', 'Other dialog'),
+    ('announced_role', 'button'), ('observed_ns', 11_000_000_000),
+    ('deadline_ns', 12_000_000_000), ('speech_sequence', 4),
+])
+def test_modal_receipt_verifier_rejects_relabelled_owner_time_or_speech(field, value):
+    fixture = modal_command_fixture(batch=True)
+    fixture.admit()
+    fixture.command()
+    receipt = deepcopy(fixture.arrival)
+    receipt[field] = value
+    with pytest.raises(AssertionError, match='native modal-arrival speech'):
+        fixture.verify(receipt=receipt)
+
+
+@pytest.mark.parametrize('field,value', [('after', 4), ('speech_sequence', 5),
+                                       ('owned_window', 999), ('control_hwnd', 999),
+                                       ('speech_basis', 'current_tail')])
+def test_modal_receipt_verifier_requires_the_exact_following_first_button(field, value):
+    fixture = modal_command_fixture(batch=True)
+    fixture.admit()
+    fixture.command()
+    action = deepcopy(fixture.report['actions'][0])
+    action[field] = value
+    with pytest.raises(AssertionError, match='native modal-arrival speech'):
+        fixture.verify(action=action)
