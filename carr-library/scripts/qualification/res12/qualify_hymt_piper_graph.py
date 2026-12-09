@@ -169,12 +169,20 @@ def create_actual_translation(app, workspace, info, route, tmp_path):
     ledger = gateway.ledger.report(identity)
     assert len(ledger) == len(remote) and len({row['id'] for row in ledger}) == len(remote)
     assert all(row['state'] == 'complete' and row['estimate_micros'] == 0 for row in ledger)
+    # Current gateway evidence must bind decoded semantics as well as the raw
+    # real response. Historical successful runs predate this atomic ledger row.
+    assert gateway.ledger.translation_receipts(identity) == {
+        row['operation_id']: row['decoded_sha256'] for row in complete['receipts']
+        if row['operation_id'] is not None}
     # A second partially accepted job tests permission non-transfer.
     unfinished = submit()
     stop.clear()
     assert service.resume(unfinished, cancelled=stop.is_set, progress=progress)['status'] == 'paused'
     partial = service.jobs.load(unfinished)
     assert len(calls) == len(remote) + 1 and partial['pending'] is None
+    assert gateway.ledger.translation_receipts(unfinished) == {
+        row['operation_id']: row['decoded_sha256'] for row in partial['receipts']
+        if row['operation_id'] is not None}
     out = tmp_path / 'actual-translation-before'
     assert service.export(identity, out)['status'] == 'complete'
     assert (out / 'original.txt').read_bytes() == original.encode('utf-8')
@@ -189,6 +197,10 @@ def test_hymt_piper_ocr_same_library_restore(combined, tmp_path, monkeypatch, ro
     app, _, page, *_ = combined
     identity, unfinished, complete, partial, hashes, calls, before, source, target = create_actual_translation(
         app, page.location.workspace, local_bridge, route, tmp_path)
+    marker = 'translation-provenance.json'
+    live_provenance = json.loads((tmp_path / 'actual-translation-before' / marker).read_bytes())
+    assert live_provenance['decoded_receipt_evidence'] == [
+        'literal' if row['operation_id'] is None else 'ledger-bound' for row in complete['receipts']]
     # Keep every existing Piper/OCR/typed graph check, including source detach.
     original.test_public_piper_and_ocr_in_complete_library(combined, tmp_path, monkeypatch, route)
     assert not app.root.exists()
@@ -209,13 +221,25 @@ def test_hymt_piper_ocr_same_library_restore(combined, tmp_path, monkeypatch, ro
     assert restored.gateway.ledger.report(unfinished) == []
     out = tmp_path / 'actual-translation-after'
     assert restored.export(identity, out)['status'] == 'complete'
-    assert {p.name: digest(p.read_bytes()) for p in out.iterdir()} == hashes
+    offline_hashes = {p.name: digest(p.read_bytes()) for p in out.iterdir()}
+    assert set(offline_hashes) == set(hashes)
+    payload_hashes = {name: value for name, value in hashes.items() if name != marker}
+    assert {name: value for name, value in offline_hashes.items() if name != marker} == payload_hashes
+    # Restoring deliberately excludes the live ledger. Permit exactly that
+    # evidence downgrade, while requiring every other provenance field and
+    # all derivative payloads to retain their independent original value.
+    offline_provenance = json.loads((out / marker).read_bytes())
+    assert offline_provenance == dict(live_provenance, decoded_receipt_evidence=[
+        'literal' if row['operation_id'] is None else 'checkpoint-only' for row in complete['receipts']])
+    assert digest((tmp_path / 'actual-translation-before' / marker).read_bytes()) == hashes[marker]
     assert len(calls) == before
     assert not (restored_root / 'api-connections.json').exists()
     print('HYMT_PIPER_OCR_GRAPH: ' + json.dumps({
         'route': route, 'direction': source + '-' + target, 'actual_translation_calls': before,
         'restored_translation_calls': 0, 'completed_and_partial_receipts': 'PASS',
-        'moved_permission_refused': 'PASS', 'exact_translation_export': hashes,
+        'moved_permission_refused': 'PASS', 'exact_translation_export': payload_hashes,
+        'current_decoded_ledger': 'PASS',
+        'restored_provenance_transition': 'ledger-bound to checkpoint-only; every other field unchanged',
         'model_sha256': WEIGHTS, 'asr_model': 'NOT_RUN', 'language_quality': 'NOT_RUN',
     }, ensure_ascii=False), flush=True)
 

@@ -49,7 +49,7 @@ def rewrite_html(value, html):
     report_path.write_bytes(json.dumps(report, ensure_ascii=False).encode())
 
 
-@pytest.mark.parametrize('direction', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('direction', [('en', 'uk'), ('uk', 'en'), ('auto', 'uk')])
 @pytest.mark.parametrize('source,markdown', [
     ('First text.', False),
     ('Before \x60code & <literal>\x60 after.', True),
@@ -61,7 +61,20 @@ def rewrite_html(value, html):
     ('# \x60code\x60\n\nNext paragraph.', True),
     ('First.\n\n\x60\x60\x60text\nDO_NOT_SEND(42)\n\x60\x60\x60\n\nLast.', True),
 ])
-def test_current_service_export_qualifies_without_renderer_oracle(local_ready, tmp_path, source, markdown, direction):
+def test_current_service_export_qualifies_without_renderer_oracle(local_ready, tmp_path, monkeypatch,
+                                                                 source, markdown, direction):
+    if direction[0] == 'auto':
+        # This fixture previously served only explicit source languages. Supply
+        # the required synthetic detection receipt for the retained auto case.
+        transport = local_ready[3]
+        original_post = transport.post
+
+        def detected_response(*args, **kwargs):
+            value = json.loads(original_post(*args, **kwargs))
+            value['detectedLanguage'] = {'language': 'en', 'confidence': 100}
+            return json.dumps(value).encode('utf-8')
+
+        monkeypatch.setattr(transport, 'post', detected_response)
     value = exported(local_ready, tmp_path, source, markdown=markdown, direction=direction)
     verify(value)
 
@@ -256,7 +269,8 @@ def test_current_semantic_html_never_uses_historical_profile_implicitly(local_re
         verify(value, html_profile='grouped-escaped')
 
 
-@pytest.mark.parametrize('case', ['missing', 'changed', 'attribute', 'nested', 'extra'])
+@pytest.mark.parametrize('case', ['missing', 'changed', 'attribute', 'nested', 'extra',
+                                  'literal-language', 'unescaped-code'])
 def test_rehashed_fenced_code_markup_corruption_is_rejected(local_ready, tmp_path, case):
     value = exported(local_ready, tmp_path, 'Before.\n\n~~~text\nx & <y>\nsecond\n~~~\nAfter.', markdown=True)
     page = (value.folder / 'structured-bilingual.html').read_bytes().decode('utf-8')
@@ -268,8 +282,12 @@ def test_rehashed_fenced_code_markup_corruption_is_rejected(local_ready, tmp_pat
         'attribute': '<code onclick="bad()">x &amp; &lt;y&gt;\nsecond\n</code>',
         'nested': '<code><code>x &amp; &lt;y&gt;\nsecond\n</code></code>',
         'extra': markup + '<code>invented</code>',
+        'unescaped-code': '<code>x &amp; <y>\nsecond\n</code>',
     }
-    rewrite_html(value, page.replace(markup, replacements[case], 1))
+    changed = (page.replace('<section lang=""><pre><code>', '<section lang="uk"><pre><code>', 1)
+               if case == 'literal-language' else page.replace(markup, replacements[case], 1))
+    assert changed != page
+    rewrite_html(value, changed)
     with pytest.raises(RuntimeError):
         verify(value)
 

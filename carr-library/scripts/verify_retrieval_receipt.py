@@ -60,6 +60,11 @@ def same_metrics(actual, expected):
 
 def verify(raw, report):
     require(type(report) is dict, 'Invalid receipt object.')
+    # Historical receipts were produced before ordering became selectable.
+    # Missing means the original work-diversity order, never relevance order.
+    ranking = report.get('ranking', 'diverse')
+    require(type(ranking) is str and ranking in ('diverse', 'relevance'),
+            'Invalid ranking identity.')
     docs, queries, works = load_gold(raw, with_works=True)
     identities = tuple(docs)
     require(report.get('schema') == 'carr-retrieval-evaluation/1'
@@ -159,6 +164,8 @@ def compare_axes(first_raw, first, second_raw, second):
             and [(l, q) for l, q, _ in queries_a] == [(l, q) for l, q, _ in queries_b],
             'Axes have different document or query order/content or work/edition metadata.')
     a, b = verify(first_raw, first), verify(second_raw, second)
+    require(first.get('ranking', 'diverse') == second.get('ranking', 'diverse'),
+            'Axes have different execution identity: ranking')
     # Timing and cache observations are not identity or ranking invariants.
     for key in ('k', 'model_identity', 'model', 'harness_sha256', 'module_sha256',
                 'versions', 'runtime_profile', 'executed_modes'):
@@ -192,6 +199,7 @@ def main():
     raw, receipt = read(args.fixture, 1024 * 1024), report(args.report)
     ranks = verify(raw, receipt)
     result = {'ranking_metrics': 'MATCH', 'cases': {m: len(r) for m, r in ranks.items()},
+              'ranking': receipt.get('ranking', 'diverse'),
               'engine_execution': 'NOT_REVERIFIED', 'source_integrity': 'NOT_REVERIFIED'}
     if args.other_fixture is not None:
         differences = compare_axes(raw, receipt, read(args.other_fixture, 1024 * 1024),

@@ -23,7 +23,8 @@ DIAGNOSTIC = 'Backend {profile}: literal & Ångström'
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
-    def open_view(language, inspect, *, profile=None, choices=(), answers=(), approved=False):
+    def open_view(language, inspect, *, profile=None, profiles=(), choices=(), answers=(), approved=False,
+                  drain_pending_during_exit=False, defer_connections_destroy=False):
         root = tmp_path / 'library'
         root.mkdir(exist_ok=True)
         class Vault:
@@ -37,16 +38,17 @@ def settings(tmp_path, monkeypatch):
                 return b'{"choices":[{"message":{"content":"Synthetic derivative"}}]}'
         transport = Transport()
         controller = api_connections.ConnectionsController(root, vault=Vault(), transport=transport)
-        if profile is not None:
-            controller.store.save(profile)
+        for saved in ((*profiles, profile) if profile is not None else profiles):
+            controller.store.save(saved)
         monkeypatch.setattr(api_connections, 'ConnectionsController', lambda selected: controller)
         wx = ModuleType('wx')
         widgets, forms, questions, queued, jobs, reports = [], [], [], [], [], []
+        pending_destructions = []
         remaining_choices, remaining_answers = list(choices), list(answers)
         constants = ('VERTICAL', 'HORIZONTAL', 'ALL', 'EXPAND', 'TE_MULTILINE', 'TE_READONLY',
             'TE_PASSWORD', 'ID_CLOSE', 'ID_OK', 'ID_CANCEL', 'ID_ANY', 'EVT_BUTTON',
             'EVT_LISTBOX', 'YES', 'YES_NO', 'NO_DEFAULT', 'ICON_QUESTION', 'OK', 'CANCEL',
-            'CLOSE', 'FD_SAVE', 'FD_OPEN', 'FD_FILE_MUST_EXIST')
+            'CLOSE', 'FD_SAVE', 'FD_OPEN', 'FD_FILE_MUST_EXIST', 'EVT_WINDOW_DESTROY')
         for index, name in enumerate(constants):
             setattr(wx, name, 1 << index)
 
@@ -54,7 +56,7 @@ def settings(tmp_path, monkeypatch):
             def __init__(self, parent=None, *args, **kwargs):
                 self.parent, self.title = parent, kwargs.get('title', '')
                 self.label, self.value = kwargs.get('label', ''), kwargs.get('value', '')
-                self.identifier = kwargs.get('id', None)
+                self.identifier = kwargs.get('id', 1000 + len(widgets))
                 self.name, self.selection, self.items = '', -1, []
                 self.bindings, self.destroyed = {}, False
                 self.added = []
@@ -64,6 +66,7 @@ def settings(tmp_path, monkeypatch):
             def SetName(self, value): self.name = value
             def SetLabel(self, value): self.label = value
             def SetEscapeId(self, value): self.escape_id = value
+            def GetId(self): return self.identifier
             def SetFocus(self): self.focused = True
             def Bind(self, event, callback, id=None): self.bindings[event, id] = callback
             def ChangeValue(self, value): self.value = value
@@ -72,7 +75,21 @@ def settings(tmp_path, monkeypatch):
             def SetItems(self, values): self.items = list(values)
             def SetSelection(self, value): self.selection = value
             def GetSelection(self): return self.selection
-            def Destroy(self): self.destroyed = True
+            def notify_destroy(self, source=None):
+                source = self if source is None else source
+                event = N(GetEventObject=lambda: source, GetId=source.GetId,
+                          Skip=lambda: None)
+                callback = self.bindings.get((wx.EVT_WINDOW_DESTROY, self.identifier))
+                if callback is not None:
+                    callback(event)
+            def finish_destroy(self, source=None):
+                self.notify_destroy(source)
+                self.destroyed = True
+            def Destroy(self):
+                if defer_connections_destroy and self.parent is frame:
+                    pending_destructions.append(self)
+                else:
+                    self.finish_destroy()
             def EndModal(self, value): self.modal_result = value
             def FindWindow(self, identifier):
                 return next((w for w in widgets if w.parent is self and w.identifier == identifier), None)
@@ -82,7 +99,14 @@ def settings(tmp_path, monkeypatch):
             def ShowModal(self):
                 inspect(N(dialog=self, find=find, click=click, controller=controller,
                     transport=transport, forms=forms, questions=questions, frame=frame,
-                    queued=queued, wx=wx, widgets=widgets, output=tmp_path / 'result.txt'))
+                    queued=queued, wx=wx, widgets=widgets, pending_destructions=pending_destructions,
+                    output=tmp_path / 'result.txt'))
+                if drain_pending_during_exit:
+                    # wxEventLoopManual::DoRun drains pending wx events after
+                    # EndModal but before ShowModal returns to its caller.
+                    while queued:
+                        callback, args, kwargs = queued.pop(0)
+                        callback(*args, **kwargs)
                 return wx.ID_CLOSE
 
         class TextEntry(Widget):
@@ -138,12 +162,12 @@ def settings(tmp_path, monkeypatch):
         wx.StaticText = type('StaticText', (Widget,), {})
         wx.TextEntryDialog, wx.SingleChoiceDialog, wx.FileDialog = TextEntry, Choice, FileDialog
         wx.MessageBox = question
-        wx.CallAfter = lambda callback, *args: queued.append((callback, args))
+        wx.CallAfter = lambda callback, *args, **kwargs: queued.append((callback, args, kwargs))
         monkeypatch.setitem(sys.modules, 'wx', wx)
         frame = N(library=N(root=root), ui_language=language, cancel_event=Event(),
                   run_job=run_job, report=reports.append, jobs=jobs, reports=reports)
         api_connections.show_api_connections(frame)
-        assert all(w.destroyed for w in widgets if w.title)
+        assert all(w.destroyed or w in pending_destructions for w in widgets if w.title)
         return controller, transport, forms, questions
     return open_view
 
@@ -248,21 +272,169 @@ def test_unknown_diagnostic_remains_literal(settings, monkeypatch):
     settings('uk', inspect, choices=[5], answers=[NAME, 'http://127.0.0.1:18089'])
 
 
-def test_qwen_settings_handoff_queues_existing_translation_workspace(settings, monkeypatch):
+@pytest.mark.parametrize('selected_kind', ['local', 'remote'])
+def test_settings_handoff_preserves_exact_selected_translation_profile(
+        settings, monkeypatch, selected_kind):
     from carr_library.ui import translation_dialog
-    handed = []
-    monkeypatch.setattr(translation_dialog, 'show_translation', handed.append)
+    handed, views = [], []
+    monkeypatch.setattr(translation_dialog, 'show_translation',
+                        lambda frame, **kwargs: handed.append((frame, kwargs)))
+    local = ProviderProfile('qwen', NAME, 'qwen-local-translation', 'http://127.0.0.1:18089',
+                            'qwen2.5-7b-instruct-q4_k_m', ('translation',), local=True)
+    remote = ProviderProfile('google', 'Remote account', 'google-translation-v2',
+        'https://translation.googleapis.com/language/translate/v2', 'nmt', ('translation',))
+    first, selected = (remote, local) if selected_kind == 'local' else (local, remote)
+    def inspect(view):
+        views.append(view)
+        view.controller.store.save(selected)
+        view.dialog.refresh()
+        view.dialog.profiles.SetSelection(1)
+        assert view.dialog.selected() == selected
+        view.click('Виконати погоджене завдання')
+        assert view.dialog.modal_result == view.wx.ID_OK
+        assert not view.queued and not handed
+        assert not view.transport.calls and not view.forms and not view.questions
+        assert view.controller.store.profiles() == (first, selected)
+    settings('uk', inspect, profile=first)
+    view, = views
+    assert view.dialog.destroyed and len(view.queued) == 1
+    callback, args, kwargs = view.queued[0]
+    callback(*args, **kwargs)
+    assert handed == [(view.frame, {'initial_profile': selected})]
+    assert not view.transport.calls and not view.frame.reports
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_settings_handoff_keeps_nonfirst_translation_connection_after_modal_close(settings, monkeypatch, language):
+    from carr_library.ui import translation_dialog
+    from carr_library.providers import GOOGLE_TRANSLATION_ENDPOINT
+    handed, views = [], []
+    monkeypatch.setattr(translation_dialog, 'show_translation',
+                        lambda frame, **options: handed.append((frame, options)))
+    first = ProviderProfile('remote', 'Disconnected remote account', 'google-translation-v2',
+                            GOOGLE_TRANSLATION_ENDPOINT, 'nmt', ('translation',))
     profile = ProviderProfile('qwen', NAME, 'qwen-local-translation', 'http://127.0.0.1:18089',
                               'qwen2.5-7b-instruct-q4_k_m', ('translation',), local=True)
     def inspect(view):
-        view.click('Виконати погоджене завдання')
+        views.append(view)
+        view.find('Saved provider accounts' if language == 'en'
+                  else 'Збережені підключення до постачальників').SetSelection(1)
+        view.click('Run a reviewed task' if language == 'en' else 'Виконати погоджене завдання')
         assert view.dialog.modal_result == view.wx.ID_OK
-        assert len(view.queued) == 1 and not handed
-        callback, args = view.queued[0]
-        callback(*args)
-        assert handed == [view.frame]
+        assert not view.queued and not handed
         assert not view.transport.calls and not view.forms and not view.questions
-    settings('uk', inspect, profile=profile)
+    settings(language, inspect, profiles=(first, profile))
+    view, = views
+    assert view.dialog.destroyed and len(view.queued) == 1
+    # Unrelated profile changes do not discard the exact selected connection.
+    view.controller.store.save(ProviderProfile('another', 'Another local model',
+        'openai-compatible', 'http://127.0.0.1:18091/v1', 'another', ('llm',), local=True))
+    callback, args, kwargs = view.queued[0]
+    callback(*args, **kwargs)
+    assert handed == [(view.frame, {'initial_profile': profile})]
+    assert not view.transport.calls and not view.frame.reports
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_translation_handoff_cannot_reenter_the_exiting_connections_modal(settings, monkeypatch, language):
+    from carr_library.ui import translation_dialog
+    views, handed = [], []
+    profile = ProviderProfile('chosen', NAME, 'libretranslate-local', 'http://127.0.0.1:18089',
+                              MODEL, ('translation',), local=True)
+    def observe(frame, **options):
+        handed.append((frame, options, views[0].dialog.destroyed))
+    monkeypatch.setattr(translation_dialog, 'show_translation', observe)
+    def inspect(view):
+        views.append(view)
+        view.click('Run a reviewed task' if language == 'en' else 'Виконати погоджене завдання')
+        assert view.dialog.modal_result == view.wx.ID_OK
+    settings(language, inspect, profile=profile, drain_pending_during_exit=True)
+    view, = views
+    assert not handed, 'Translation opened while the previous modal was still being unwound.'
+    assert view.dialog.destroyed and len(view.queued) == 1
+    callback, args, kwargs = view.queued[0]
+    callback(*args, **kwargs)
+    assert handed == [(view.frame, {'initial_profile': profile}, True)]
+    assert not view.transport.calls and not view.frame.jobs and not view.frame.reports
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('different_wrapper', [False, True])
+def test_translation_handoff_waits_for_actual_top_level_destruction(
+        settings, monkeypatch, language, different_wrapper):
+    """Destroy() can return while the old hidden native settings HWND survives."""
+    from carr_library.ui import translation_dialog
+    views, handed = [], []
+    profile = ProviderProfile('chosen', NAME, 'libretranslate-local', 'http://127.0.0.1:18089',
+                              MODEL, ('translation',), local=True)
+    def observe(frame, **options):
+        handed.append((frame, options, views[0].dialog.destroyed))
+    monkeypatch.setattr(translation_dialog, 'show_translation', observe)
+    def inspect(view):
+        views.append(view)
+        view.click('Run a reviewed task' if language == 'en' else 'Виконати погоджене завдання')
+    settings(language, inspect, profile=profile, drain_pending_during_exit=True,
+             defer_connections_destroy=True)
+    view, = views
+    assert view.pending_destructions == [view.dialog] and not view.dialog.destroyed
+    assert not view.queued and not handed, 'A hidden but live settings owner must retire first.'
+    # Child destruction propagates too; it cannot release the top-level handoff.
+    view.dialog.notify_destroy(view.dialog.profiles)
+    assert not view.queued and not handed
+    wrapper = N(GetId=view.dialog.GetId) if different_wrapper else view.dialog
+    view.dialog.finish_destroy(wrapper)
+    assert view.dialog.destroyed and len(view.queued) == 1 and not handed
+    view.dialog.notify_destroy()
+    assert len(view.queued) == 1, 'The same owner must not schedule translation twice.'
+    callback, args, kwargs = view.queued.pop(0)
+    callback(*args, **kwargs)
+    assert handed == [(view.frame, {'initial_profile': profile}, True)]
+    assert not view.transport.calls and not view.frame.jobs and not view.frame.reports
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('change', ['endpoint', 'model', 'name', 'removed', 'library', 'same-root-library', 'closing'])
+def test_deferred_translation_handoff_refuses_stale_selection(settings, monkeypatch, language, change):
+    from dataclasses import replace
+    from carr_library.ui import translation_dialog
+    handed, views = [], []
+    monkeypatch.setattr(translation_dialog, 'show_translation',
+                        lambda *args, **options: handed.append((args, options)))
+    profile = ProviderProfile('chosen', NAME, 'libretranslate-local', 'http://127.0.0.1:18089',
+                              MODEL, ('translation',), local=True)
+    def inspect(view):
+        views.append(view)
+        view.click('Run a reviewed task' if language == 'en' else 'Виконати погоджене завдання')
+    settings(language, inspect, profile=profile)
+    view, = views
+    assert view.dialog.destroyed
+    if change == 'removed':
+        view.controller.store.remove(profile.id)
+    elif change in ('endpoint', 'model', 'name'):
+        values = {'endpoint': 'http://127.0.0.1:18090', 'model': 'different', 'name': 'Renamed'}
+        view.controller.store.save(replace(profile, **{change: values[change]}))
+    elif change == 'library':
+        view.frame.library.root = view.controller.root.parent / 'other-library'
+    elif change == 'same-root-library':
+        view.frame.library = N(root=view.controller.root)
+    else:
+        view.frame._closing = True
+    before = view.controller.store.path.read_bytes()
+    callback, args, kwargs = view.queued[0]
+    callback(*args, **kwargs)
+    assert not handed and not view.transport.calls
+    assert view.controller.store.path.read_bytes() == before
+    if change == 'closing':
+        assert not view.frame.reports
+    elif change in ('library', 'same-root-library'):
+        assert view.frame.reports == [
+            'The selected library changed. Reopen translation before reviewing a request.' if language == 'en'
+            else 'Вибрана бібліотека змінилася. Знову відкрийте переклад перед переглядом запиту.']
+    else:
+        assert view.frame.reports == [
+            'The selected translation connection changed or was removed. Reopen AI/API connections and select it again.'
+            if language == 'en' else
+            'Вибране підключення перекладу змінено або видалено. Знову відкрийте підключення ШІ та API й виберіть його.']
 
 
 def test_caption_templates_preserve_all_dynamic_fields():
