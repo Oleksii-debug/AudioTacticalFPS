@@ -20,7 +20,7 @@ import wx
 from carr_library.application import LibraryApp
 from carr_library.providers import BudgetLedger, ProfileStore, ProviderGateway, ProviderProfile
 from carr_library.research import local_answers
-from carr_library.ui import research_answers
+from carr_library.ui import desktop_app, research_answers
 from carr_library.ui.desktop_app import DesktopFrame
 
 
@@ -435,16 +435,18 @@ def main():
                         return
                     phase = 'down-' + str(position + 1)
                     menu_session['phase'] = phase
-                    press(wx.WXK_DOWN, owner=frame)
                     await_menu(epoch, phase, lambda: receipt['highlighted'] == path[position + 1],
                         lambda: advance(position + 1))
+                    press(wx.WXK_DOWN, owner=frame)
                 menu_session['phase'] = 'home'
-                press(wx.WXK_HOME, owner=frame)
                 await_menu(epoch, 'home', lambda: receipt['highlighted'] == path[0], lambda: advance(0))
+                press(wx.WXK_HOME, owner=frame)
 
             def open_by_key(_):
-                press(ord('A'), wx.MOD_ALT, owner=frame)
+                # Arm observations before a key can enter a native menu/modal
+                # loop, just as the Return-to-dialog continuation above does.
                 await_menu(epoch, 'opening', lambda: receipt['opened'], opened)
+                press(ord('A'), wx.MOD_ALT, owner=frame)
             wait_for(lambda: ready() and owned_foreground(frame), open_by_key, 'owned frame before menu entry')
 
         def question_dialog(value):
@@ -619,7 +621,7 @@ def main():
         windows_native='PASS' if not failures and sys.platform == 'win32' else 'NOT_RUN',
         physical_keyboard='NOT_RUN', nvda='NOT_RUN', source_sha256={
             m.__name__: sha256(Path(m.__file__).read_bytes()).hexdigest()
-            for m in (local_answers, research_answers)})
+            for m in (local_answers, research_answers, desktop_app)})
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(report, ensure_ascii=False), flush=True)
