@@ -51,7 +51,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git rev-parse HEAD > recording-reserve-results/tested-commit.txt
           git rev-parse HEAD:carr-library/src > recording-reserve-results/source-tree.txt
-          python -m pip install --only-binary=:all: pytest==9.0.2
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0
           python -m pip check
           python -m pip list --format=json > recording-reserve-results/dependencies.json
           python - <<'PY'
