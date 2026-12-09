@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "reviewed_at_utc": "2026-12-09T23:27:39.581683+00:00",
+  "review_kind": "Independent scoped source carry and review of one existing compatibility execution",
+  "verdict": "ACCEPT_SCOPED_COMPONENT_CARRY_AND_SOURCE_COMPATIBILITY",
+  "qualified_source": "a0fd44c2b729c9ca0d0bd5d48b9187bc5001438f",
+  "qualified_tree": "0af1b4b5c66c1b58795746725685d2489832b866",
+  "receiver_source": "2001f8f5b3038dcc7679a9dbdb609114761709c0",
+  "receiver_src_tree": "092abed3f901ea9be5fc4c19cd62dc00a43a9b90",
+  "source_urls": {
+    "qualified": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/a0fd44c2b729c9ca0d0bd5d48b9187bc5001438f",
+    "receiver": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/2001f8f5b3038dcc7679a9dbdb609114761709c0"
+  },
+  "dependency_inventory": {
+    "frozen_reads": 21,
+    "exact_blobs": 19,
+    "changed_postimages": [
+      {
+        "path": "carr-library/src/carr_library/audio/production.py",
+        "qualified_sha": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+        "receiver_sha": "0b4d0bb8fd85a6bfa5f374934cf58db84e85ebea",
+        "unchanged": false,
+        "encoding": "utf-8"
+      },
+      {
+        "path": "carr-library/src/carr_library/native_file_metadata.py",
+        "qualified_sha": "a7280f8b0975c99d7ed6e8beccdda5451c187f65",
+        "receiver_sha": "9fd5fa4519c85595672588deab59225f607615d8",
+        "unchanged": false,
+        "encoding": "utf-8"
+      }
+    ],
+    "complete_src_inventory": {
+      "source": "source-tree-delta.json",
+      "source_blob_count": 582,
+      "changes": 44,
+      "recursive_tree_truncated": false,
+      "compare_file_limit_observed": 300,
+      "review_basis": "Read the supplied complete tree comparison, not the capped compare list; this reviewer did not repeat the API fetch."
+    }
+  },
+  "production_review": {
+    "changed_existing_definitions": [
+      "_inspect_verified_output",
+      "_public_result",
+      "_render_locked"
+    ],
+    "new_definitions": [
+      "_subtitle_chunks",
+      "_write_subtitle_new",
+      "subtitle_artifact_names"
+    ],
+    "unchanged_music_path": [
+      "PIPELINE_VERSION=2",
+      "cue serialization/settings and processor/model identities",
+      "music_key and cached() key construction",
+      "persistent music-jobs path",
+      "generate_music invocation and per-window implementation"
+    ],
+    "material_completion_change": "subtitle_formats_revision=1 enters every new run_settings, including music-only plans; new run_key, VTT/LRC header files, reserve calls, completion inventory/revision readback and public subtitle_files follow.",
+    "new_run_key_equals_old": "NOT_CLAIMED"
+  },
+  "native_metadata_review": {
+    "old_definition_count": 6,
+    "all_old_definitions_ast_identical": true,
+    "new_helpers": [
+      "open_snapshot_descriptor",
+      "_open_windows_snapshot_descriptor",
+      "snapshot_selection"
+    ],
+    "old_music_imports_unchanged": [
+      "stream_change_time",
+      "identity_timestamp_ns"
+    ],
+    "new_windows_snapshot_behavior": "NOT_QUALIFIED"
+  },
+  "additional_import_review": {
+    "path": "carr-library/src/carr_library/audio/media_conversion.py",
+    "qualified_blob": "24fef52ded5799eb680d8f868641cfd0cddae9ac",
+    "receiver_blob": "357ab483951f27a7f79714f5a22d8ca5b98cd258",
+    "used_helper": "_cancellation_queries",
+    "helper_ast_identical": true,
+    "helper_ast_sha256": "1745cf63b60c2856b1f642cfe6d0ad65d50476af6a83bfb5b5e8132bdd010778",
+    "required_imports_identical": [
+      "from threading import Event",
+      "from types import MethodType"
+    ],
+    "other_top_level_ast_identical": true,
+    "only_class_changed": "MediaConversionService",
+    "existing_methods_unchanged": true,
+    "added_methods": [
+      "inspect_metadata",
+      "review_metadata",
+      "publish_metadata"
+    ],
+    "class_headers_and_nonmethod_statements_unchanged": true,
+    "new_method_defaults": "Only None and inert lambda: False; no decorators or eager receiver service execution.",
+    "scope": "The helper imported by production is source-identical. The compatibility execution used the frozen media_conversion module; this review is equivalence proof of that helper, not receiver MediaConversionService execution."
+  },
+  "existing_compatibility_execution": {
+    "status": "PASS",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_seconds": 44.374434537000525,
+    "filelock_version": "4.2.4",
+    "execution_by_this_reviewer": false,
+    "reviewed_result_and_complete_log": true,
+    "scope": "Two exact receiver postimages on frozen qualification dependencies; eight existing tests, no new test or acceptance threshold.",
+    "exercised": [
+      "actual FFmpeg and procedural PCM/stems/joins",
+      "real production/cache orchestration with synthetic neural worker response",
+      "four-stage accepted windows 2/6/12/12 and new calls 2/4/6/0",
+      "same-new-revision completion reopen"
+    ],
+    "actual_neural_execution": "NOT_RUN",
+    "network_model_and_negative_admission": "NOT_QUALIFIED",
+    "full_receiver_and_native": "NOT_RUN"
+  },
+  "carry_decision": {
+    "accepted": "Retain historical accepted actual model/window/PCM/Stop/continuation evidence at its original exact source and carry its component-level relevance to the unchanged worker/model/cache-window implementation.",
+    "new_evidence": "The one eight-test PASS supports source compatibility of reviewed music flows under the new completion revision with real FFmpeg and synthetic neural output.",
+    "excluded": [
+      "Transfer of old complete.json or old run_key to receiver 2001",
+      "Actual cross-revision cache migration or old-output reuse execution",
+      "Actual receiver neural execution, subprocess or offline/model/negative-admission qualification",
+      "General VTT/LRC text semantics and legacy completion migration",
+      "Receiver completion resource totals or complete output inventory inferred from the old neural run",
+      "Full receiver head acceptance, including the other changed source paths",
+      "New Windows document snapshot helper behavior",
+      "Physical keyboard, listening/perceptual continuity, current Windows/NVDA or installed delivery acceptance",
+      "Rights, model redistribution, D05-C/manual/common-candidate closure"
+    ],
+    "historical_prerequisites": "Existing #3774 and other primary receipts keep their original source, harness and measured scope; no streaming or neural rerun was performed for this review."
+  },
+  "review_inputs_sha256": {
+    "identities.json": "5ab0e6be15741be31e8d8f274744d554afdeb6166d97f8fefc94f6461ef4cb48",
+    "source-tree-delta.json": "8bfb7442137332377372db0644780e622225c5b59eba127f3c49a65b6aa9261d",
+    "source_compatibility.py": "e9fdaa7dfcdcd450d2029b614ae31e8dfd794d1dac2cf9b9bc7d57b5433c3df9",
+    "source-compatibility-result.json": "914581276e40ed14d33f6718f14c06c6c5fb26d458bd1e70fb985b984a2e685e",
+    "source-compatibility.log": "b9f6b99a2f922cb39b5ea408c869b61c2c8daab5c5ab5f70be2c975b8d0d66e8",
+    "production.py": "6590cd4bb58d5aec8f57d987e754dc1fb3e1dded1ab8be5020f14c480207c141",
+    "native_file_metadata.py": "f2b8d2b99eb55dbb2a2f8424d8da4cff08b20b6b89ddc01c8a75d6f0dcd4153c",
+    "media_conversion.py": "c6d26570d5ed52378f9ea14d4e8e4a2e41a477637c82650a75d4248b3794047b"
+  },
+  "reviewer_actions": {
+    "test_or_model_executions": 0,
+    "artifact_downloads": 0,
+    "remote_mutations": 0,
+    "product_changes": 0,
+    "status_changes": 0
+  }
+}
