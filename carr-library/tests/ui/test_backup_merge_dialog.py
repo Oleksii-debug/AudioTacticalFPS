@@ -54,7 +54,7 @@ def wx(monkeypatch):
             super().__init__(*args, **kwargs)
             wx.questions.append(self)
         def ShowModal(self): return wx.ID_NO
-    for name in ('Dialog', 'BoxSizer', 'TextCtrl', 'ListBox', 'Button', 'Choice'):
+    for name in ('Dialog', 'BoxSizer', 'StaticText', 'TextCtrl', 'ListBox', 'Button', 'Choice'):
         setattr(wx, name, Widget)
     wx.MessageDialog = Question
     monkeypatch.setitem(sys.modules, 'wx', wx)
@@ -88,6 +88,12 @@ def test_real_review_dialog_uses_native_controls_unresolved_and_default_cancel(f
     tr = ui.translator(frame)
     assert dialog.summary.name == tr('Merge summary')
     assert dialog.choice.name == tr('Version to retain in the merged library')
+    for name, caption in (('summary', 'Merge summary'), ('inventory', 'Conflicts and immutable blockers'),
+                          ('details', 'Conflict details'), ('choice', 'Version to retain in the merged library'),
+                          ('status', 'Merge decisions')):
+        control, label = getattr(dialog, name), getattr(dialog, name + '_label')
+        assert label.parent is dialog and label.options['label'] == tr(caption) == control.name
+        assert wx.widgets[wx.widgets.index(control) - 1] is label
     assert dialog.inventory.items[0].startswith(tr('Research note') + ': Research')
     assert 'Original source' in dialog.inventory.items[0]
     assert 'Immutable source Ω' in dialog.inventory.items[0]

@@ -136,6 +136,111 @@ def test_relative_report_binds_nvda_profile_and_log_before_its_cwd_change(probe,
     assert not list(portable.iterdir())
 
 
+@pytest.fixture
+def native_review(probe):
+    class Text:
+        value = probe.DERIVATIVE
+
+        def GetValue(self):
+            return self.value
+
+        def GetHandle(self):
+            return 0x100000001
+
+        def IsEditable(self):
+            return False
+
+        def GetInsertionPoint(self):
+            return 0
+
+    control, actions, calls = Text(), [], []
+    owner = SimpleNamespace(GetHandle=lambda: 0x200000001)
+    state = SimpleNamespace(focus=control, held=set(), turn=0, navigation_turn=-1)
+    wx = SimpleNamespace(TextCtrl=Text, Window=SimpleNamespace(FindFocus=lambda: state.focus),
+        GetTopLevelParent=lambda _focus: owner,
+        WXK_CONTROL=1, WXK_HOME=2, WXK_INSERT=3, WXK_DOWN=4)
+
+    def down(key):
+        calls.append(('down', key, state.turn))
+        state.held.add(key)
+        if key in (wx.WXK_HOME, wx.WXK_DOWN):
+            state.navigation_turn = state.turn
+        return True
+
+    def up(key):
+        calls.append(('up', key, state.turn))
+        # The real failing trace reported NVDA+Tab instead of plain Tab.
+        # Model the pinned NVDA reinjection window refusing an early release.
+        if key not in (wx.WXK_CONTROL, wx.WXK_INSERT) or state.turn != state.navigation_turn:
+            state.held.discard(key)
+        return True
+
+    def wait(predicate, label, timeout):
+        yield predicate, label, timeout
+
+    simulator = SimpleNamespace(KeyDown=down, KeyUp=up)
+    driver = probe.read_native_derivative(probe.nvda_source_helper(), wx, simulator,
+        owner.GetHandle, actions, control, probe.DERIVATIVE, wait)
+    return SimpleNamespace(driver=driver, state=state, actions=actions,
+                           calls=calls, control=control)
+
+
+def test_native_derivative_navigation_waits_for_every_modifier_release(native_review):
+    f = native_review
+    predicate, label, timeout = next(f.driver)
+    assert timeout == 10 and 'modifier release' in label
+    for turn in range(8):
+        f.state.turn = turn
+        assert predicate() is False
+    f.state.turn += 1
+    assert predicate() is True
+    with pytest.raises(StopIteration):
+        next(f.driver)
+    assert [(edge, key) for edge, key, _ in f.calls] == [
+        ('down', 1), ('down', 2), ('up', 2), ('up', 1),
+        ('down', 3), ('down', 4), ('up', 4), ('up', 3)]
+    assert len({turn for _, _, turn in f.calls}) == 8
+    assert not f.state.held
+    assert all(row['wx_accepted'] and not row['cleanup'] for row in f.actions)
+
+
+@pytest.mark.parametrize('edges', [1, 2, 5, 6])
+def test_interrupted_derivative_review_releases_only_its_attempted_keys(native_review, edges):
+    f = native_review
+    predicate, _, _ = next(f.driver)
+    for turn in range(edges):
+        f.state.turn = turn
+        assert predicate() is False
+    held = set(f.state.held)
+    f.state.turn += 1
+    f.driver.close()
+    cleanup = [row for row in f.actions if row['cleanup']]
+    assert {row['key'] for row in cleanup} == held
+    assert all(row['event'] == 'key_up' and row['wx_accepted'] for row in cleanup)
+    assert not f.state.held
+
+
+def test_changed_derivative_refuses_review_before_any_key(native_review):
+    f = native_review
+    f.control.value += ' changed'
+    with pytest.raises(AssertionError, match='changed before review'):
+        next(f.driver)
+    assert f.calls == []
+
+
+def test_derivative_review_loses_focus_without_sending_the_next_key(native_review):
+    f = native_review
+    predicate, _, _ = next(f.driver)
+    assert predicate() is False
+    f.state.focus = object()
+    f.state.turn += 1
+    with pytest.raises(RuntimeError, match='immutable control'):
+        predicate()
+    f.driver.close()
+    assert [(edge, key) for edge, key, _ in f.calls] == [('down', 1), ('up', 1)]
+    assert not f.state.held
+
+
 def test_nvda_profile_evidence_must_be_fresh_before_launch(probe, tmp_path):
     folder = tmp_path / 'result-nvda'
     folder.mkdir()

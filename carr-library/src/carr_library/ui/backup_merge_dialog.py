@@ -57,18 +57,26 @@ def make_review_dialog(frame, review):
             self.decisions = {}
             self.rows = list(review['conflicts']) + list(review['blockers'])
             self.conflicts = {row['id'] for row in review['conflicts']}
+            # Native MSAA naming uses the preceding StaticText sibling. Create
+            # each label before its control; sizer order and SetName alone do
+            # not establish that relationship for Windows Choice/ListBox.
+            self.summary_label = wx.StaticText(self, label=tr('Merge summary'))
             self.summary = wx.TextCtrl(self, value=summary_text(review, tr),
                 style=wx.TE_MULTILINE | wx.TE_READONLY | wx.HSCROLL)
             self.summary.SetName(tr('Merge summary'))
+            self.inventory_label = wx.StaticText(self, label=tr('Conflicts and immutable blockers'))
             self.inventory = wx.ListBox(self, choices=[
                 display_label(row, tr) if row['id'] in self.conflicts else tr('Blocked: {label}', label=display_label(row, tr))
                 for row in self.rows])
             self.inventory.SetName(tr('Conflicts and immutable blockers'))
+            self.details_label = wx.StaticText(self, label=tr('Conflict details'))
             self.details = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.HSCROLL)
             self.details.SetName(tr('Conflict details'))
+            self.choice_label = wx.StaticText(self, label=tr('Version to retain in the merged library'))
             self.choice = wx.Choice(self, choices=[tr('Unresolved'), tr('Use first backup'), tr('Use second backup')])
             self.choice.SetName(tr('Version to retain in the merged library'))
             self.choice.SetSelection(0)
+            self.status_label = wx.StaticText(self, label=tr('Merge decisions'))
             self.status = wx.TextCtrl(self, style=wx.TE_READONLY)
             self.status.SetName(tr('Merge decisions'))
             self.merge = wx.Button(self, wx.ID_OK, tr('Merge into new library (&M)'))
@@ -81,8 +89,11 @@ def make_review_dialog(frame, review):
             self.choice.Bind(wx.EVT_CHOICE, self.changed)
             self.merge.Bind(wx.EVT_BUTTON, self.accept)
             layout = wx.BoxSizer(wx.VERTICAL)
-            for control, proportion in ((self.summary, 2), (self.inventory, 1), (self.details, 2),
-                                        (self.choice, 0), (self.status, 0)):
+            for label, control, proportion in (
+                    (self.summary_label, self.summary, 2), (self.inventory_label, self.inventory, 1),
+                    (self.details_label, self.details, 2), (self.choice_label, self.choice, 0),
+                    (self.status_label, self.status, 0)):
+                layout.Add(label, 0, wx.EXPAND | wx.ALL, 3)
                 layout.Add(control, proportion, wx.EXPAND | wx.ALL, 8)
             buttons = wx.BoxSizer(wx.HORIZONTAL)
             buttons.Add(self.merge, 0, wx.ALL, 8)
