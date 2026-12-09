@@ -274,9 +274,18 @@ def run_native(report, timeout):
                                        language='en', edition='First', volume='I')
         require(imported['state'] == 'complete', repr(imported))
         library.add_text(workspace, 'Incomplete {book} & Україна', 'Unquoted other source.')
-        hit, = library.search(workspace, 'Railway')
+        quotation = 'Railway exact {source} & Україна.'
+        hit, = library.search(workspace, quotation)
+        require(hit.verified is True and hit.quote == quotation,
+                'The fixture must save the exact complete quotation that the export gate verifies.')
         library.save_hit(workspace, topic, hit.ref, hit.revision, 'PRIVATE SAVED NOTE {literal} & Україна')
         evidence = library.evidence(workspace, topic)
+        anchor = evidence[0].anchor
+        require(len(evidence) == 1 and anchor.quote == quotation
+                and (anchor.start, anchor.end) == (0, len(quotation)),
+                'The stored historical quotation does not match the admitted source slice.')
+        report['saved_quotation'] = dict(quote=anchor.quote, start=anchor.start, end=anchor.end,
+                                         raw_sha256=anchor.raw_sha256)
         collection = library.create_collection(workspace, 'Collection {literal} & Україна')
         with library.catalog_transaction(workspace) as catalog:
             catalog.assign(collection, imported['edition'])
@@ -292,6 +301,7 @@ def run_native(report, timeout):
         draft = 'UNSAVED DRAFT {literal} & Україна'
         origin_book = frame.book
         published = {}
+        report['exports'] = published
 
         def exported(path):
             data = path.read_bytes()
@@ -501,10 +511,10 @@ def run_native(report, timeout):
                 else:
                     yield from status(expected['outline_saved'])
                     text = target.read_text(encoding='utf-8')
+                    published['outline'] = exported(target)
                     check('real outline retains exact historical quotation and distinct saved research note',
                           'Railway exact {source} & Україна.' in text
                           and 'PRIVATE SAVED NOTE {literal} & Україна' in text and 'Original {book} & Київ' in text)
-                    published['outline'] = exported(target)
                 finish(case)
 
             for case, route in (('overview_cancel', 'overview'), ('overview', 'overview'), ('checklist', 'checklist')):

@@ -196,6 +196,9 @@ jobs:
                 'invalid-reference.json':'{invalid local reference'}
             assert data['original_sha256']=={name:hashlib.sha256(text.encode('utf-8')).hexdigest() for name,text in originals.items()}
             assert data['saved_evidence_count']==1
+            quotation='Railway exact {source} & Україна.'
+            assert data['saved_quotation']==dict(quote=quotation,start=0,end=len(quotation),
+                raw_sha256=hashlib.sha256(originals['original.txt'].encode('utf-8')).hexdigest())
             assert data['retained_draft_sha256']==hashlib.sha256('UNSAVED DRAFT {literal} & Україна'.encode('utf-8')).hexdigest()
             assert data['final_metadata']==dict(title=new_title,authors=['Original {author}'],language='en',edition='First',volume='I')
             for message in ('original files and saved evidence remain unchanged','active scope notebook and unsaved note remain unchanged'):
