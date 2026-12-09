@@ -5,6 +5,9 @@ Use ``assemble`` on Windows for qualification, then use the uploaded first-party
 wheel with ``assemble --wheel`` locally. ``deliver`` requires the successful
 Windows receipt and transfer permission before reading or copying local payloads.
 An admissible transfer still compares every delivered file before create_delivery.
+``assemble --owner-base`` acquires the complete base on the owner's computer;
+``bind-core`` records its exact local Windows installation without transferring
+runtime files. The sealed owner helper performs native attachment and installation.
 The profile includes no semantic model, audio runtime or native EXE launcher.
 """
 import argparse
@@ -24,6 +27,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 METADATA = ("ocr/ocr-manifest.json", "native-runtime/native-manifest.json",
             "notices/wheels/SOURCES.json")
+CORE_METADATA = ("ocr/ocr-manifest.json", "notices/wheels/SOURCES.json")
+WINDOWS_GATES = ("offline_install", "production_native_checks", "shipped_launchers",
+                 "installed_desktop", "installed_contracts", "native_ocr_controls",
+                 "installed_payload_integrity")
 
 
 def digest(path):
@@ -74,7 +81,10 @@ def download(record, destination):
         temporary.unlink(missing_ok=True)
 
 
-def assemble(work, commit, wheel=None):
+def assemble(work, commit, wheel=None, *, owner_base=False):
+    """Prepare local inputs; an owner base is never a transferable package."""
+    if type(owner_base) is not bool:
+        raise ValueError("Owner-base selection must be an explicit boolean.")
     source(commit)
     work = work.resolve()
     work.mkdir(parents=True, exist_ok=True)
@@ -103,31 +113,36 @@ def assemble(work, commit, wheel=None):
         wheel = wheels[0]
     wheel = wheel.resolve()
     python_lock = json.loads((HERE / "windows-python.json").read_bytes())["download"]
-    native_lock = json.loads((HERE / "native-runtime/source-lock.json").read_bytes())["package"]
     download(python_lock, cache / "windows-python.tar.gz")
-    download(native_lock, cache / "native-runtime.conda")
+    if not owner_base:
+        native_lock = json.loads((HERE / "native-runtime/source-lock.json").read_bytes())["package"]
+        download(native_lock, cache / "native-runtime.conda")
     tool("prepare_windows_ocr.py", "--cache", cache / "ocr", "--output", work / "ocr",
          "--source-archive", work / "ocr-corresponding-source.tar", "--download")
-    tool("prepare_native_runtime.py", "--package", cache / "native-runtime.conda",
-         "--output", work / "native-runtime")
+    if not owner_base:
+        tool("prepare_native_runtime.py", "--package", cache / "native-runtime.conda",
+             "--output", work / "native-runtime")
     tool("build_windows_bundle.py", "--wheel", wheel, "--wheelhouse", wheelhouse,
          "--lock", HERE / "windows-semantic-cp311.lock", "--sbom", HERE / "windows-semantic-sbom.cdx.json",
          "--python-archive", cache / "windows-python.tar.gz", "--ocr-dir", work / "ocr",
          "--ocr-source-archive", work / "ocr-corresponding-source.tar", "--source-commit", commit,
-         "--output", work / "base-bundle")
-    tool("add_native_runtime.py", "--bundle", work / "base-bundle",
-         "--native-runtime", work / "native-runtime", "--output", bundle)
+         "--output", bundle if owner_base else work / "base-bundle")
+    if not owner_base:
+        tool("add_native_runtime.py", "--bundle", work / "base-bundle",
+             "--native-runtime", work / "native-runtime", "--output", bundle)
     evidence = work / "public-evidence"
     evidence.mkdir()
     shutil.copyfile(wheel, evidence / wheel.name)
-    for relative in ("bundle-manifest.json", "application-source.json", *METADATA):
+    metadata = CORE_METADATA if owner_base else METADATA
+    for relative in ("bundle-manifest.json", "application-source.json", *metadata):
         target = evidence / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(bundle / relative, target)
     tool("audit_wheel_license_evidence.py", "--lock", HERE / "windows-semantic-cp311.lock",
          "--sbom", HERE / "windows-semantic-sbom.cdx.json", "--wheelhouse", wheelhouse,
          "--notices", HERE / "wheel-notices", "--output", evidence / "wheel-license-evidence.json")
-    print(json.dumps({"status": "ASSEMBLED_NOT_QUALIFIED", "source_commit": commit,
+    print(json.dumps({"status": "OWNER_LOCAL_BASE_NOT_QUALIFIED" if owner_base else "ASSEMBLED_NOT_QUALIFIED",
+                      "source_commit": commit, "distribution": "PROHIBITED_LOCAL_ONLY",
                       "bundle": str(bundle), "manifest_sha256": digest(bundle / "bundle-manifest.json")}))
 
 
@@ -144,8 +159,7 @@ def deliver(bundle, evidence, commit, output):
     receipt = verifier._decode_metadata(receipt_raw)
     raw = verifier._read_metadata(evidence, evidence / "bundle-manifest.json", verifier.MAX_MANIFEST)
     manifest = verifier._manifest(evidence, raw)
-    gates = ("offline_install", "production_native_checks", "shipped_launchers", "installed_desktop",
-             "installed_contracts", "native_ocr_controls", "installed_payload_integrity")
+    gates = WINDOWS_GATES
     if (type(receipt) is not dict or receipt.get("schema") != 1
             or receipt.get("status") != "PASS" or receipt.get("platform") != "win32"
             or receipt.get("source_commit") != commit or manifest.get("source_commit") != commit
@@ -212,21 +226,32 @@ def deliver(bundle, evidence, commit, output):
         print(json.dumps(result, indent=2))
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     build = commands.add_parser("assemble")
     build.add_argument("--work", required=True, type=Path)
     build.add_argument("--source-commit", required=True)
     build.add_argument("--wheel", type=Path, help="Exact first-party wheel from Windows qualification")
+    build.add_argument("--owner-base", action="store_true",
+                       help="Acquire the complete locked base locally; native attachment and installation use the sealed owner helper. Never transfer this base.")
+    binding = commands.add_parser("bind-core", help="Bind exact local Windows installation evidence; publish no runtime payload.")
+    binding.add_argument("--core", required=True, type=Path)
+    binding.add_argument("--installed-bundle", required=True, type=Path)
+    binding.add_argument("--qualification", required=True, type=Path)
+    binding.add_argument("--source-commit", required=True)
+    binding.add_argument("--output", required=True, type=Path)
     delivery = commands.add_parser("deliver")
     delivery.add_argument("--bundle", required=True, type=Path)
     delivery.add_argument("--evidence", required=True, type=Path)
     delivery.add_argument("--source-commit", required=True)
     delivery.add_argument("--output", required=True, type=Path)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.command == "assemble":
-        assemble(args.work, args.source_commit, args.wheel)
+        assemble(args.work, args.source_commit, args.wheel, owner_base=args.owner_base)
+    elif args.command == "bind-core":
+        module("res10_core_delivery").bind_core(args.core, args.installed_bundle,
+                                               args.qualification, args.source_commit, args.output)
     else:
         deliver(args.bundle, args.evidence, args.source_commit, args.output)
 
