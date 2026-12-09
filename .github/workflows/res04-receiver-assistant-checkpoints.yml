@@ -94,7 +94,9 @@ jobs:
           test "$(git rev-parse HEAD:carr-library/tests/assistant/test_checkpoint_publication.py)" = "1cce95e06a0c92791de79f42dee114d8bb0a46a6"
           test "$(git rev-parse HEAD:carr-library/tests/assistant/test_res12_owned_checkpoint.py)" = "3b3994882754044a4838a5a988798d5b5eaee306"
           test "$(git rev-parse HEAD:carr-library/tests/assistant/test_res06_workflow_batch_budget.py)" = "04de2b80201f2dd02c8d8bc9a1dcf5dec5df1671"
-          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res12_owned_checkpoint.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_res06_workflow_batch_budget.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_canonical_backup.py tests/assistant/test_res06_durable_review_handoff.py tests/assistant/test_res06_saved_job_review.py 2>&1 | tee assistant-checkpoint-results/source-tests.txt
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res12_owned_checkpoint.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_res06_workflow_batch_budget.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_canonical_backup.py tests/assistant/test_res06_saved_job_review.py 2>&1 | tee assistant-checkpoint-results/source-tests.txt
+          # The durable review module uses an existing synthetic numeric-loopback HTTP server; never enable external sockets.
+          python -B scripts/ci_check.py --jobs 1 --allow-loopback tests/assistant/test_res06_durable_review_handoff.py 2>&1 | tee assistant-checkpoint-results/loopback-tests.txt
           test "$(git rev-parse HEAD)" = "$ASSISTANT_TESTED_SHA"
           git diff --exit-code -- src tests scripts
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
