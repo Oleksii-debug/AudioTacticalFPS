@@ -72,6 +72,25 @@ def context_source_request(protocol, raw):
         raise RequestError('The source, direction or explicit background is invalid.') from error
 
 
+def terminology_source_request(protocol, raw):
+    """Separate JSON route; ordinary background is never interpreted as terms."""
+    try:
+        value = protocol.strict_json(raw, MAX_BODY)
+        require(type(value) is dict and set(value) == {'q', 'source', 'target', 'format', 'terms'},
+                'An explicit terminology request is required.')
+        q, source, target, fmt, pairs = (value[key] for key in ('q', 'source', 'target', 'format', 'terms'))
+        require(all(type(item) is str for item in (q, source, target, fmt))
+                and fmt == 'text' and bool(q.strip()) and len(q) <= MAX_SOURCE_CHARS
+                and type(pairs) is list and all(type(pair) is list for pair in pairs),
+                'Invalid terminology request fields.')
+        terms = tuple(tuple(pair) for pair in pairs)
+        direction = source + '-' + target
+        protocol.terminology_user_prompt(q, direction, terms)
+        return q, direction, terms
+    except (ValueError, UnicodeError, TypeError) as error:
+        raise RequestError('The source, direction or explicit terminology is invalid.') from error
+
+
 class LocalServer(HTTPServer):
     allow_reuse_address = False
 
@@ -400,9 +419,14 @@ class NativeSession:
                 time.sleep(.1)
         raise TimeoutError('The local model did not become ready.')
 
-    def translate(self, source, direction, client, *, background=None):
+    def translate(self, source, direction, client, *, background=None, terms=None):
         with self.operation(REQUEST_SECONDS, client) as deadline:
-            if background is None:
+            if terms is not None:
+                require(background is None, 'Choose one explicit translation mode.')
+                template = self.request('/apply-template',
+                    self.protocol.terminology_template_request(source, direction, terms), deadline)
+                prompt = self.protocol.rendered_terminology_prompt(template, source, direction, terms)
+            elif background is None:
                 template = self.request('/apply-template',
                                         self.protocol.template_request(source, direction), deadline)
                 prompt = self.protocol.rendered_prompt(template, source, direction)
@@ -495,7 +519,7 @@ def handler(protocol):
         def do_POST(self):
             try:
                 self._headers()
-                require(self.path in ('/translate', protocol.CONTEXT_ROUTE)
+                require(self.path in ('/translate', protocol.CONTEXT_ROUTE, protocol.TERMINOLOGY_ROUTE)
                         and self.headers.get('Content-Type', '').split(';', 1)[0].strip() == 'application/json',
                         'An explicit JSON translation request is required.')
                 lengths = self.headers.get_all('Content-Length')
@@ -505,8 +529,10 @@ def handler(protocol):
                 require(0 < count <= MAX_BODY, 'The client request exceeds its byte allowance.')
                 raw = self.rfile.read(count)
                 require(len(raw) == count, 'The client request is incomplete.')
-                background = None
-                if self.path == protocol.CONTEXT_ROUTE:
+                background = terms = None
+                if self.path == protocol.TERMINOLOGY_ROUTE:
+                    source, direction, terms = terminology_source_request(protocol, raw)
+                elif self.path == protocol.CONTEXT_ROUTE:
                     source, direction, background = context_source_request(protocol, raw)
                 else:
                     source, direction = source_request(protocol, raw)
@@ -514,7 +540,9 @@ def handler(protocol):
                 self._json(400, {'error': 'The source text or explicit translation direction is invalid.'})
                 return
             try:
-                if background is None:
+                if terms is not None:
+                    translated = self.server.native.translate(source, direction, self.connection, terms=terms)
+                elif background is None:
                     translated = self.server.native.translate(source, direction, self.connection)
                 else:
                     translated = self.server.native.translate(source, direction, self.connection, background=background)
