@@ -7,7 +7,7 @@
     {
       "id": "D17-A",
       "status": "IN_PROGRESS",
-      "candidate_sha": "3393559393f52cadb809dacb6e196ea3da7cb67c",
+      "candidate_sha": "dc6d7ef614d69b2292b3d616cb8e4d84fcd81670",
       "evidence_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3490",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48187024981",
@@ -27,17 +27,20 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/6d7cf1607b86ba067179bde71c3c42bce9742234/carr-library/packaging/setup_local_install.py",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3563",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3566",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48234947623"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48234947623",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48235272826",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/dc6d7ef614d69b2292b3d616cb8e4d84fcd81670",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/81caf77a07880443a825b62198aaaaaae4b97c35...dc6d7ef614d69b2292b3d616cb8e4d84fcd81670"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227"
       ],
-      "verified_scope": "Receiver includes #3490 SBOM/notice/source recovery and merged #3497 exact compiler input/output binding. Run 48194518677: 180 PASS on each Windows/Linux, 0 FAIL/SKIP, 922 inputs unchanged; compiler double only; exact tested tree equals merge c24fe240. Merged #3500 protects preloaded offline Hub and strict evidence gates; run 48195410316: 165 PASS per OS, 0 FAIL/SKIP, 921 inputs unchanged; six tested blobs preserved at merge 3393559. CRT/PDFium historical diagnostic explicitly NOT_ESTABLISHED for redistribution. Historical #1426 owner-local acquisition offers first-party-only handoff, not proof for current receiver. Compatibility audit 2026-12-09: seven #1426 non-workflow paths are absent from receiver 6d7cf160; existing SetupOnThisPC uses included Python and a full sealed wheelhouse, downloads only native helper inputs and optional FFmpeg. Historical #1426 first-party-only setup depends on absent res10_core_delivery.py, setup-dependencies.json and unsupported res10_private_package assemble --transfer-core. Its historical app SHA dd8a0e0 differs from current candidate; simple transplant invalid. Both current wheel locks include pypdfium2 5.13.0 and numpy (2.4.6 base/2.3.5 semantic); wheel audit explicitly returns redistribution_clearance NOT_ESTABLISHED.\n2026-12-09: exact receiver 00f22632567b5357674c71e49dbacef133e5ea7c still admits locked NumPy/PDFium wheel filenames at shared delivery/update transfer gate; #3563 exact head 1c129520f5f138e9d54c70cce0d054eb8909a42f implements fail-closed filename admission and 20 negative entrypoint cases + 4 unrelated controls. Not yet merged; CI #3566/run 48234947623 in progress. This is a protective refusal, not owner-local acquisition. No final build/install or distribution. Local git DNS failed.",
-      "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3563",
-      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48234947623",
+      "verified_scope": "Receiver includes #3490 SBOM/notice/source recovery and merged #3497 exact compiler input/output binding. Run 48194518677: 180 PASS on each Windows/Linux, 0 FAIL/SKIP, 922 inputs unchanged; compiler double only; exact tested tree equals merge c24fe240. Merged #3500 protects preloaded offline Hub and strict evidence gates; run 48195410316: 165 PASS per OS, 0 FAIL/SKIP, 921 inputs unchanged; six tested blobs preserved at merge 3393559. CRT/PDFium historical diagnostic explicitly NOT_ESTABLISHED for redistribution. Historical #1426 owner-local acquisition offers first-party-only handoff, not proof for current receiver. Compatibility audit 2026-12-09: seven #1426 non-workflow paths are absent from receiver 6d7cf160; existing SetupOnThisPC uses included Python and a full sealed wheelhouse, downloads only native helper inputs and optional FFmpeg. Historical #1426 first-party-only setup depends on absent res10_core_delivery.py, setup-dependencies.json and unsupported res10_private_package assemble --transfer-core. Its historical app SHA dd8a0e0 differs from current candidate; simple transplant invalid. Both current wheel locks include pypdfium2 5.13.0 and numpy (2.4.6 base/2.3.5 semantic); wheel audit explicitly returns redistribution_clearance NOT_ESTABLISHED.\n2026-12-09: exact receiver 00f22632567b5357674c71e49dbacef133e5ea7c still admits locked NumPy/PDFium wheel filenames at shared delivery/update transfer gate; #3563 exact head 1c129520f5f138e9d54c70cce0d054eb8909a42f implements fail-closed filename admission and 20 negative entrypoint cases + 4 unrelated controls. Not yet merged; CI #3566/run 48234947623 in progress. This is a protective refusal, not owner-local acquisition. No final build/install or distribution. Local git DNS failed.\n2026-12-09: exact #3563 head 81caf77a07880443a825b62198aaaaaae4b97c35 source run 48235272826 passed Windows 312 and Linux 311 (one expected Windows-only isolation test skip), plus 30 repeated cases per OS, 11 subtests per OS. All six full regression suites passed. CI checked unchanged source and pip check. Filename and three selected digest refusal now integrated in #3307 as dc6d7ef614d69b2292b3d616cb8e4d84fcd81670; both changed blobs read back identical (create_delivery a7cc80304c746ff79b5c4589e71f108ea12c5639, tests 53baa0da24435583d86ece9f2f1119f5ad706358). 19 concurrent receiver commits add UI/audio/scale/diagnostic paths, no packaging/security/dependency overlap. No final build/install. This is a fail-closed protective boundary, not a local acquisition implementation.",
+      "pending_pr": null,
+      "pending_run": null,
       "blocker": "Exact CRT distribution rights and PDFium complete build-material/notice authority remain unestablished. Do not distribute those bytes without rights, or explicitly qualify owner-local acquisition. Final native build not authorized.",
-      "next_action": "Accept exact #3563 source CI, reconcile current receiver and merge only when valid. Then implement/qualify a compatible owner-local acquisition path reusing existing builders and exact lock/SBOM authorities; do not distribute the full wheelhouse without clearance. Prior #1426 remains a historical donor, not a compatible replacement.",
-      "updated_utc": "2026-12-09T05:18:00Z"
+      "next_action": "Implement/qualify compatible owner-local acquisition of the exact locked wheelhouse and required runtime via existing builders and local setup; keep transfer refusal. Reconcile #3307 with #2204 and D17-B; no distribution or final build until gates and authorization. Do not rerun #3563 unchanged.",
+      "updated_utc": "2026-12-09T06:14:18Z"
     },
     {
       "id": "D17-B",
