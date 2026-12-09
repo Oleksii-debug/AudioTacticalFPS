@@ -1,0 +1,333 @@
+{
+  "artifact_id": 16298993728,
+  "artifact_zip_sha256": "386d3b8b01a2201d9c098242f48a4a5d0fde363bfd7c8fb241390d0987c2e30e",
+  "axes": {
+    "frozen-topic": {
+      "by_language": {
+        "en": {
+          "mrr": 1.0,
+          "ndcg": 0.6413386159069645,
+          "negative_false_positive_rate": 0,
+          "negative_queries": 1,
+          "p50_ms": 170.27575000003026,
+          "p95_ms": 817.4688000000288,
+          "positive_queries": 7,
+          "precision": 0.5142857142857143,
+          "recall": 0.6428571428571429
+        },
+        "sk": {
+          "mrr": 0.8571428571428571,
+          "ndcg": 0.5385555051680151,
+          "negative_false_positive_rate": 0,
+          "negative_queries": 1,
+          "p50_ms": 234.35009999997192,
+          "p95_ms": 753.2132999999703,
+          "positive_queries": 7,
+          "precision": 0.42857142857142855,
+          "recall": 0.5357142857142857
+        },
+        "uk": {
+          "mrr": 1.0,
+          "ndcg": 0.5646418644334353,
+          "negative_false_positive_rate": 0,
+          "negative_queries": 2,
+          "p50_ms": 247.79795000006288,
+          "p95_ms": 1491.241000000059,
+          "positive_queries": 6,
+          "precision": 0.4,
+          "recall": 0.5
+        }
+      },
+      "full_positive_misses": [
+        {
+          "language": "sk",
+          "observed": {
+            "bge_witness_logit": null,
+            "cosine_witness": false,
+            "maximum_eligible_cosine": 0.48444262175864744,
+            "minilm_admitted_windows": 8,
+            "minilm_order_audit": "MATCH",
+            "observation": {
+              "cache_available": true,
+              "cache_mode": "delegated",
+              "normalized_writes": 1,
+              "read_hits": 16
+            },
+            "query_admitted": false,
+            "reranker_executed_pairs": 8,
+            "returned_minilm_windows": 0
+          },
+          "ordinal": 5,
+          "query": "Kto bol autorom stavebného plánu majáka v prístave Lumen?",
+          "relevant": [
+            "lh1",
+            "lh2",
+            "lh3",
+            "lh4"
+          ]
+        }
+      ],
+      "loss_from_original": {
+        "en": {
+          "mrr": 0.0,
+          "recall": 0.0
+        },
+        "overall": {
+          "mrr": 0.050000000000000044,
+          "recall": 0.025000000000000022
+        },
+        "sk": {
+          "mrr": 0.1428571428571429,
+          "recall": 0.0714285714285714
+        },
+        "uk": {
+          "mrr": 0.0,
+          "recall": 0.0
+        }
+      },
+      "metric_recomputation": "MATCH",
+      "observed_cache_hits": 368,
+      "overall": {
+        "mrr": 0.95,
+        "ndcg": 0.5823555017062735,
+        "negative_false_positive_rate": 0,
+        "negative_queries": 4,
+        "p50_ms": 213.88679999995475,
+        "p95_ms": 817.4688000000288,
+        "positive_queries": 20,
+        "precision": 0.45,
+        "recall": 0.5625
+      },
+      "report_sha256": "f17cc649c72e2525d4b7e07843dcb5904d56cdd4df0c9bf1583afcd24fd3a14c",
+      "resources": {
+        "elapsed_seconds": 29.50539399999991,
+        "fixture": "frozen-edition-topic",
+        "metric_audit": "MATCH",
+        "peak_rss_method": "GetProcessMemoryInfo(PROCESS_MEMORY_COUNTERS).PeakWorkingSetSize; bytes",
+        "process_peak_rss_bytes": 2062712832,
+        "qualification": "NOT_DECIDED",
+        "qualification_script_sha256": "930b6ab31b221f9057983dbef015bd645568d76ebcb93a1dd42b70f874510e85",
+        "rss_helper_sha256": "c842c46f01e116a65f956f70381c4d73aaeabb2babc7903bda10e48f29c2c42c",
+        "rss_scope": "whole current inference process high-water mark, including model load",
+        "source_commit": "f28ea640cab904bbaec4e8f659109cff27137539",
+        "source_tree": "eaf999cf2c9f65a1ea3000aa45cea07a51c0f5ae"
+      }
+    },
+    "gold": {
+      "by_language": {
+        "en": {
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0,
+          "negative_queries": 2,
+          "p50_ms": 144.35944999996764,
+          "p95_ms": 545.403599999986,
+          "positive_queries": 6,
+          "precision": 0.6,
+          "recall": 1.0
+        },
+        "sk": {
+          "mrr": 0.8333333333333334,
+          "ndcg": 0.8333333333333334,
+          "negative_false_positive_rate": 0,
+          "negative_queries": 2,
+          "p50_ms": 159.06115000001364,
+          "p95_ms": 726.1216999999078,
+          "positive_queries": 6,
+          "precision": 0.5,
+          "recall": 0.8333333333333334
+        },
+        "uk": {
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0,
+          "negative_queries": 2,
+          "p50_ms": 144.0325000000371,
+          "p95_ms": 510.36820000001626,
+          "positive_queries": 6,
+          "precision": 0.6,
+          "recall": 1.0
+        }
+      },
+      "full_positive_misses": [
+        {
+          "language": "sk",
+          "observed": {
+            "bge_witness_logit": null,
+            "cosine_witness": false,
+            "maximum_eligible_cosine": 0.5854908207776655,
+            "minilm_admitted_windows": 7,
+            "minilm_order_audit": "MATCH",
+            "observation": {
+              "cache_available": true,
+              "cache_mode": "delegated",
+              "normalized_writes": 1,
+              "read_hits": 24
+            },
+            "query_admitted": false,
+            "reranker_executed_pairs": 7,
+            "returned_minilm_windows": 0
+          },
+          "ordinal": 12,
+          "query": "Ochrana vrchnej vrstvy poľnohospodárskej pôdy na svahu pred odplavením",
+          "relevant": [
+            "s1-uk",
+            "s2-en",
+            "s3-sk"
+          ]
+        }
+      ],
+      "loss_from_original": {
+        "en": {
+          "mrr": 0.0,
+          "recall": 0.0
+        },
+        "overall": {
+          "mrr": 0.05555555555555558,
+          "recall": 0.05555555555555558
+        },
+        "sk": {
+          "mrr": 0.16666666666666663,
+          "recall": 0.16666666666666663
+        },
+        "uk": {
+          "mrr": 0.0,
+          "recall": 0.0
+        }
+      },
+      "metric_recomputation": "MATCH",
+      "observed_cache_hits": 552,
+      "overall": {
+        "mrr": 0.9444444444444444,
+        "ndcg": 0.9444444444444444,
+        "negative_false_positive_rate": 0,
+        "negative_queries": 6,
+        "p50_ms": 146.66079999994963,
+        "p95_ms": 545.403599999986,
+        "positive_queries": 18,
+        "precision": 0.5666666666666667,
+        "recall": 0.9444444444444444
+      },
+      "report_sha256": "9e04a59e3b324990e2fe08e9bc350c5331e9a218911137c4aca95fe221e62e7a",
+      "resources": {
+        "elapsed_seconds": 18.31790879999994,
+        "fixture": "gold",
+        "metric_audit": "MATCH",
+        "peak_rss_method": "GetProcessMemoryInfo(PROCESS_MEMORY_COUNTERS).PeakWorkingSetSize; bytes",
+        "process_peak_rss_bytes": 2050809856,
+        "qualification": "NOT_DECIDED",
+        "qualification_script_sha256": "930b6ab31b221f9057983dbef015bd645568d76ebcb93a1dd42b70f874510e85",
+        "rss_helper_sha256": "c842c46f01e116a65f956f70381c4d73aaeabb2babc7903bda10e48f29c2c42c",
+        "rss_scope": "whole current inference process high-water mark, including model load",
+        "source_commit": "f28ea640cab904bbaec4e8f659109cff27137539",
+        "source_tree": "eaf999cf2c9f65a1ea3000aa45cea07a51c0f5ae"
+      }
+    },
+    "holdout-topic": {
+      "by_language": {
+        "en": {
+          "mrr": 1.0,
+          "ndcg": 0.9719023278609408,
+          "negative_false_positive_rate": 0,
+          "negative_queries": 2,
+          "p50_ms": 139.79309999996303,
+          "p95_ms": 215.6928000000562,
+          "positive_queries": 4,
+          "precision": 0.8,
+          "recall": 1.0
+        },
+        "sk": {
+          "mrr": 1.0,
+          "ndcg": 0.909170609683208,
+          "negative_false_positive_rate": 0,
+          "negative_queries": 2,
+          "p50_ms": 168.83035000000746,
+          "p95_ms": 322.97479999999723,
+          "positive_queries": 4,
+          "precision": 0.7000000000000001,
+          "recall": 0.875
+        },
+        "uk": {
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "negative_false_positive_rate": 0,
+          "negative_queries": 4,
+          "p50_ms": 168.9332499999523,
+          "p95_ms": 535.496500000022,
+          "positive_queries": 8,
+          "precision": 0.8,
+          "recall": 1.0
+        }
+      },
+      "full_positive_misses": [],
+      "loss_from_original": {
+        "en": {
+          "mrr": 0.0,
+          "recall": 0.0
+        },
+        "overall": {
+          "mrr": 0.0,
+          "recall": 0.0
+        },
+        "sk": {
+          "mrr": 0.0,
+          "recall": 0.0
+        },
+        "uk": {
+          "mrr": 0.0,
+          "recall": 0.0
+        }
+      },
+      "metric_recomputation": "MATCH",
+      "observed_cache_hits": 460,
+      "overall": {
+        "mrr": 1.0,
+        "ndcg": 0.9702682343860372,
+        "negative_false_positive_rate": 0,
+        "negative_queries": 8,
+        "p50_ms": 146.02254999999786,
+        "p95_ms": 322.97479999999723,
+        "positive_queries": 16,
+        "precision": 0.775,
+        "recall": 0.96875
+      },
+      "report_sha256": "e4dc5c39038191ccd3a13ccc7659efd7df3aabdcfc800031414c3681999d5802",
+      "resources": {
+        "elapsed_seconds": 17.471141399999965,
+        "fixture": "morphology-topic",
+        "metric_audit": "MATCH",
+        "peak_rss_method": "GetProcessMemoryInfo(PROCESS_MEMORY_COUNTERS).PeakWorkingSetSize; bytes",
+        "process_peak_rss_bytes": 2061549568,
+        "qualification": "NOT_DECIDED",
+        "qualification_script_sha256": "930b6ab31b221f9057983dbef015bd645568d76ebcb93a1dd42b70f874510e85",
+        "rss_helper_sha256": "c842c46f01e116a65f956f70381c4d73aaeabb2babc7903bda10e48f29c2c42c",
+        "rss_scope": "whole current inference process high-water mark, including model load",
+        "source_commit": "f28ea640cab904bbaec4e8f659109cff27137539",
+        "source_tree": "eaf999cf2c9f65a1ea3000aa45cea07a51c0f5ae"
+      }
+    }
+  },
+  "fresh_acceptance": "NOT_RUN",
+  "native_policy_and_cleanup": "PASS",
+  "new_inference": "NOT_RUN",
+  "ordinary_five_axis_qualification": "NOT_RUN",
+  "pooled": {
+    "false_positives": 0,
+    "negative_queries": 18
+  },
+  "production_activation": false,
+  "recorded_topic_guard": "MATCH_FAIL",
+  "schema": "independent-or-query-first-output-audit/1",
+  "source_commit": "f28ea640cab904bbaec4e8f659109cff27137539",
+  "source_tree": "eaf999cf2c9f65a1ea3000aa45cea07a51c0f5ae",
+  "violations": [
+    "gold/overall/recall_loss",
+    "gold/overall/mrr_loss",
+    "gold/sk/recall_loss",
+    "gold/sk/mrr_loss",
+    "frozen-topic/sk/recall_loss",
+    "frozen-topic/sk/mrr_loss"
+  ],
+  "workflow_job": 148407385932,
+  "workflow_run": 48333303274
+}

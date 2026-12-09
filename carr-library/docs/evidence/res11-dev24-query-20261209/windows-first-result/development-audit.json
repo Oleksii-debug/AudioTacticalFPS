@@ -1,0 +1,63 @@
+{
+  "schema": "independent-joint-query-calibration-audit/1",
+  "source_commit": "f02e23c8958d6eddcda833c671252ad091bc14e2",
+  "workflow_run": 48329388292,
+  "artifact_id": 16297832912,
+  "artifact_zip_sha256": "f8e7c83334879c8fc6fcfa01db0ee28a8b4c2c3bbf127e52d5e0a5d5682cbe21",
+  "fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+  "scores_sha256": "4dfdf9824144d69ca3b93e8f19428e79a3b6374ca57db2d4e0e2614e8aee9b43",
+  "selection_sha256": "b32dacd506c31fa338d31a1a0258b24552ed12463c2faed25c42fb1be59f5ef0",
+  "protocol_sha256": "12d032dd9446db9b277425b778d716ce2035ae3db4ed8f52f5c894ffb58b0b40",
+  "scorer_sha256": "0f7de285575900657601b0fb8b45833d7d8cdcb428ad621c5f144040a99ee7eb",
+  "complete_grid": "MATCH",
+  "candidate_count": 138,
+  "feasible_count": 60,
+  "selected": {
+    "bge_floor": -5.68773078918457,
+    "minilm_floor": null,
+    "retained_positives": 12,
+    "total_positives": 12,
+    "admitted_negatives": 1,
+    "total_negatives": 12,
+    "per_language": {
+      "uk": {
+        "retained": 4,
+        "positives": 4,
+        "false_positives": 1,
+        "negatives": 4
+      },
+      "en": {
+        "retained": 4,
+        "positives": 4,
+        "false_positives": 0,
+        "negatives": 4
+      },
+      "sk": {
+        "retained": 4,
+        "positives": 4,
+        "false_positives": 0,
+        "negatives": 4
+      }
+    }
+  },
+  "audit_method": "Independent standard-library arithmetic reconstructed every candidate/count/tie-break from actual full score receipt and exact unchanged fixture; no call to the original selector or model.",
+  "baseline_positive_recall_mrr": "ALL_12_EQUAL_1",
+  "lexical_negative_hits": 0,
+  "raw_pair_order_and_maxima": "MATCH",
+  "native_policy_and_cleanup": "PASS",
+  "new_inference": "NOT_RUN",
+  "subsequent_original_five": {
+    "source_commit": "493798eefef9182501838093a2992b711931b24b",
+    "profile_sha256": "5d89e968474d5476e5d78cf99e41278bacb994082c92b2e18c77d68645000857",
+    "workflow_run": 48334047733,
+    "job": 148410035806,
+    "artifact": 16301500258,
+    "artifact_zip_sha256": "659dff833e109f6334d58e638f6541ae367dfe1a6945f12dc9ff5847ec7b115c",
+    "result": "FAIL",
+    "reason": "Gold overall recall/MRR loss1/18 and UK loss1/6 exceed.05; all18 topic negatives rejected. Five source/metric and paired rank audits MATCH.",
+    "source_of_result": "Primary workflow final numeric guard JSON; complete artifact remains separate."
+  },
+  "previous_80pair_candidate": "FAIL_PRESERVED",
+  "fresh_acceptance": "NOT_RUN",
+  "production_activation": false
+}
