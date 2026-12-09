@@ -116,8 +116,19 @@ def extra_route(private, events, nvda, native, report, *, support):
             after=after, speech_sequence=speech['sequence'], focus=speech['focus'], text=speech['text'],
             owned_window=int(dialog.GetHandle()), keyboard='PENDING'))
         if activate:
-            require(simulator.Char(wx.WXK_SPACE), 'Actual Space key refused: ' + key)
-            result['actions'][-1]['keyboard'] = 'SPACE'
+            dispatch = []
+            def observed(event):
+                dispatch.append(event.GetId())
+                event.Skip()
+            control.Bind(wx.EVT_BUTTON, observed)
+            try:
+                require(simulator.Char(wx.WXK_SPACE), 'Actual Space key refused: ' + key)
+                require(pump(lambda: bool(dispatch)), 'Actual button event did not arrive: ' + key)
+                require(dispatch == [control.GetId()], 'Wrong or repeated native button dispatch: ' + key)
+                result['actions'][-1]['keyboard'] = 'SPACE'
+                result['actions'][-1]['dispatch'] = 'EVT_BUTTON'
+            finally:
+                control.Unbind(wx.EVT_BUTTON, handler=observed)
 
     def idle(view, predicate):
         require(pump(lambda: not view.session.busy and not frame.working and predicate(), 35),
@@ -307,6 +318,8 @@ def verify(directory, expected):
                 else helper.LABELS[report['ui_language']][action['action']][0])
         require(action['caption'] == name and previous <= action['after'] < row['sequence']
                 and action['keyboard'] == 'SPACE' and action['owned_window'] > 0
+                and (action.get('dispatch') == 'EVT_BUTTON' or
+                     (action['stage'], action['action']) == ('reopened_player', 'play'))
                 and row['focus'] == action['focus'] and row['text'] == action['text']
                 and row['focus']['name'] in (name, action['native_caption'])
                 and support.spoken([row], action['after'], report['product_pid'], text=name,
