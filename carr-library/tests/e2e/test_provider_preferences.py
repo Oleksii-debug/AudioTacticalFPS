@@ -1,0 +1,233 @@
+"""Persisted choices preselect tasks; they never grant network authority."""
+from dataclasses import replace
+import json
+
+import pytest
+
+from carr_library.providers import BudgetLedger, ProviderError, ProviderProfile, ProviderRequest
+from carr_library.provider_preferences import ProfileChoice, ProviderPreferences, ProviderPreferenceStore
+from carr_library.ui.api_connections import ConnectionsController
+
+LOCAL = ProviderProfile('local', 'Local account', 'openai-compatible',
+    'http://127.0.0.1:8123/v1', 'local-model', ('llm',), local=True)
+REMOTE = ProviderProfile('remote', 'Remote account', 'openai-compatible',
+    'https://example.test/v1', 'remote-model', ('llm',))
+
+
+class Vault:
+    def __init__(self):
+        self.values, self.reads = {}, 0
+    def put(self, ref, binding, secret):
+        self.values[ref, binding] = secret
+    def get(self, ref, binding):
+        self.reads += 1
+        return self.values[ref, binding]
+    def delete(self, ref, binding):
+        self.values.pop((ref, binding), None)
+
+
+class Transport:
+    def __init__(self):
+        self.calls, self.fail = [], False
+    def post(self, profile, route, body, headers, **options):
+        self.calls.append((profile, route, body))
+        if self.fail:
+            raise TimeoutError('controlled failure')
+        return b'{"choices":[{"finish_reason":"stop","message":{"content":"Reviewed result"}}]}'
+
+
+@pytest.fixture
+def context(tmp_path):
+    root = tmp_path / 'library'
+    root.mkdir()
+    vault, transport = Vault(), Transport()
+    controller = ConnectionsController(root, vault=vault, transport=transport)
+    controller.store.save(LOCAL)
+    remote = controller.store.save(REMOTE, secret='synthetic-key-do-not-export')
+    return controller, remote, vault, transport
+
+
+def test_saving_remote_defaults_does_not_authorize_or_contact_an_account(context, tmp_path):
+    controller, remote, vault, transport = context
+    saved = controller.preferences.save(ProviderPreferences(defaults=(('llm', ProfileChoice.of(remote)),)))
+    assert saved.preferences.mode == 'LOCAL_ONLY' and vault.reads == 0 and not transport.calls
+    with pytest.raises(ProviderError, match='LOCAL ONLY'):
+        controller.preferences.task('llm')
+    with pytest.raises(ProviderError, match='LOCAL ONLY'):
+        controller.run(remote, ProviderRequest('llm', 'Only reviewed text'), tmp_path / 'out.txt',
+                       approved=True, estimate_micros=1)
+    assert not transport.calls and vault.reads == 0
+
+
+@pytest.mark.parametrize('mode', ['APPROVED_REMOTE', 'HYBRID'])
+def test_explicit_job_override_persists_exact_mode_without_changing_project_defaults(context, tmp_path, mode):
+    controller, remote, vault, transport = context
+    controller.preferences.save(ProviderPreferences(defaults=(('llm', ProfileChoice.of(LOCAL)),)))
+    before = controller.preferences.path.read_bytes()
+    selected, policy = controller.preferences.task('llm', override=remote, mode=mode)
+    request = ProviderRequest('llm', 'Private exact text must not enter the review record')
+    output = tmp_path / 'result.txt'
+    with pytest.raises(ProviderError, match='Review and approve'):
+        controller.run(selected, request, output, estimate_micros=7, task_policy=policy)
+    assert not transport.calls
+    result = controller.run(selected, request, output, approved=True, estimate_micros=7, task_policy=policy)
+    assert output.read_text() == 'Reviewed result' and result['mode'] == mode
+    assert len(transport.calls) == vault.reads == 1 and controller.preferences.path.read_bytes() == before
+    raw = (controller.root / 'api-task-reviews' / (result['job_id'] + '.json')).read_text()
+    record = json.loads(raw)
+    assert request.text not in raw and 'synthetic-key-do-not-export' not in raw and remote.credential_ref not in raw
+    assert record['mode'] == mode and record['explicit_override'] is True
+    assert record['request_hashes'] == [request.fingerprint(remote)]
+    assert record['allowed_profiles'] == [{'id': remote.id, 'fingerprint': remote.fingerprint}]
+    assert record['billed_cost'] == 'unknown' and record['budget_micros'] == 7
+    row, = BudgetLedger(controller.root / 'api-operations.sqlite').report(result['job_id'])
+    assert row['id'] == record['operation_id'] == result['operation']
+    assert row['state'] == 'complete' and row['estimate_micros'] == 7
+
+
+def test_hybrid_project_uses_explicit_accounts_without_fallback(context, tmp_path):
+    controller, remote, _, transport = context
+    controller.preferences.save(ProviderPreferences('HYBRID', (ProfileChoice.of(LOCAL), ProfileChoice.of(remote)),
+        (('llm', ProfileChoice.of(remote)),)), project='project-a')
+    chosen, policy = controller.preferences.task('llm', project='project-a')
+    local, local_policy = controller.preferences.task('llm', project='project-a', override=LOCAL)
+    request = ProviderRequest('llm', 'Exact fixture')
+    for selected, permit, name in ((chosen, policy, 'remote'), (local, local_policy, 'local')):
+        assert controller.run(selected, request, tmp_path / (name + '.txt'), approved=True,
+            estimate_micros=0, task_policy=permit)['mode'] == 'HYBRID'
+    transport.fail = True
+    with pytest.raises(ProviderError, match='uncertain charge'):
+        controller.run(chosen, request, tmp_path / 'failed.txt', approved=True, estimate_micros=0, task_policy=policy)
+    assert [row[0].id for row in transport.calls] == [remote.id, LOCAL.id, remote.id]
+    assert not (tmp_path / 'failed.txt').exists()
+
+
+def test_default_survives_reordering_and_reopen_but_never_selects_replacement(context):
+    controller, _, _, transport = context
+    second = controller.store.save(replace(LOCAL, id='second', name='Second'))
+    controller.preferences.save(ProviderPreferences(defaults=(('llm', ProfileChoice.of(second)),)))
+    controller.store.remove(LOCAL.id)
+    controller.store.save(LOCAL)
+    reopened = ProviderPreferenceStore(controller.root, controller.store)
+    assert reopened.task('llm')[0] == second
+    controller.store.remove(second.id)
+    with pytest.raises(ProviderError, match='changed or was removed'):
+        reopened.task('llm')
+    assert not transport.calls
+
+
+@pytest.mark.parametrize('change', ['profile', 'preferences', 'other-library'])
+def test_changed_review_refuses_transmission(context, tmp_path, change):
+    controller, _, _, transport = context
+    selected, policy = controller.preferences.task('llm', override=LOCAL)
+    if change == 'profile':
+        controller.store.save(replace(LOCAL, model='changed-after-review'))
+    elif change == 'preferences':
+        controller.preferences.save(ProviderPreferences(mode='HYBRID'))
+    else:
+        other = tmp_path / 'other-library'
+        other.mkdir()
+        controller = ConnectionsController(other, transport=transport)
+        controller.store.save(LOCAL)
+    with pytest.raises(ProviderError):
+        controller.run(selected, ProviderRequest('llm', 'Bound text'), tmp_path / 'out.txt',
+                       approved=True, estimate_micros=0, task_policy=policy)
+    assert not transport.calls and not (tmp_path / 'out.txt').exists()
+
+
+def test_project_isolation_and_stale_save_preserve_exact_bytes(context):
+    controller, remote, _, _ = context
+    store = controller.preferences
+    old = store.load('project-b')
+    saved = store.save(ProviderPreferences('APPROVED_REMOTE', (ProfileChoice.of(remote),),
+        (('llm', ProfileChoice.of(remote)),)), project='project-a')
+    before = store.path.read_bytes()
+    with pytest.raises(ProviderError, match='changed'):
+        store.save(ProviderPreferences(), project='project-b', expected_token=old.token)
+    assert store.path.read_bytes() == before
+    assert store.load('project-b').preferences == ProviderPreferences()
+    assert store.load('project-a').preferences == saved.preferences
+
+
+def test_default_capability_and_allowed_accounts_are_rechecked(context):
+    controller, remote, _, _ = context
+    with pytest.raises(ProviderError, match='does not support'):
+        controller.preferences.save(ProviderPreferences(defaults=(('tts', ProfileChoice.of(LOCAL)),)))
+    assert not controller.preferences.path.exists()
+    controller.preferences.save(ProviderPreferences('APPROVED_REMOTE', (), (('llm', ProfileChoice.of(remote)),)))
+    with pytest.raises(ProviderError, match='not allowed'):
+        controller.preferences.task('llm')
+
+
+def test_copied_preferences_cannot_rebind_another_library(context, tmp_path):
+    controller, _, _, _ = context
+    controller.preferences.save(ProviderPreferences(mode='HYBRID'))
+    other = tmp_path / 'restored'
+    other.mkdir()
+    (other / 'api-preferences.json').write_bytes(controller.preferences.path.read_bytes())
+    with pytest.raises(ProviderError, match='another library'):
+        ProviderPreferenceStore(other).load()
+
+
+def test_real_backup_restores_content_without_provider_preferences_or_authority(context, tmp_path):
+    from carr_library.application import LibraryApp
+    from carr_library.library_backup import create_backup, restore_backup, verify_backup
+    controller, remote, vault, transport = context
+    app = LibraryApp(controller.root)
+    workspace = app.create_workspace('Reviewed project')
+    app.add_text(workspace, 'Original', 'Preserved source content.')
+    controller.preferences.save(ProviderPreferences('HYBRID', (ProfileChoice.of(remote),),
+        (('llm', ProfileChoice.of(remote)),)), project=workspace)
+    selected, policy = controller.preferences.task('llm', project=workspace)
+    controller.run(selected, ProviderRequest('llm', 'Reviewed task'), tmp_path / 'result.txt',
+                   approved=True, estimate_micros=0, task_policy=policy)
+    before, calls = controller.preferences.path.read_bytes(), (len(transport.calls), vault.reads)
+    backup = tmp_path / 'backup'
+    digest = create_backup(app, backup)
+    verify_backup(backup, digest)
+    target = tmp_path / 'restored'
+    restore_backup(backup, target, digest)
+    assert len(LibraryApp(target).search(workspace, 'Preserved')) == 1
+    for folder in (backup, target):
+        for private in ('api-connections.json', 'api-preferences.json', 'api-task-reviews', 'api-operations.sqlite'):
+            assert not (folder / private).exists()
+    fresh = ProviderPreferenceStore(target)
+    assert fresh.load(workspace).preferences == ProviderPreferences() and fresh.profiles.profiles() == ()
+    with pytest.raises(ProviderError, match='No default'):
+        fresh.task('llm', project=workspace)
+    assert (len(transport.calls), vault.reads) == calls and controller.preferences.path.read_bytes() == before
+
+
+def test_concurrent_review_publication_retains_one_exact_record(context):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    controller, _, _, transport = context
+    selected, policy = controller.preferences.task('llm', override=LOCAL)
+    request = ProviderRequest('llm', 'Exact task')
+    approval = policy.approval(controller.preferences, selected, request, job_id='same-job', budget_micros=0)
+    barrier = Barrier(2)
+    def publish(operation):
+        barrier.wait(timeout=5)
+        try:
+            return controller.preferences.record_review(policy, selected, request, approval, operation)
+        except ProviderError as error:
+            return str(error)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(publish, ('operation-a', 'operation-b')))
+    path = controller.root / 'api-task-reviews/same-job.json'
+    assert results.count(path) == 1
+    assert sum(isinstance(value, str) and 'already exists' in value for value in results) == 1
+    before = path.read_bytes()
+    with pytest.raises(ProviderError, match='already exists'):
+        controller.preferences.record_review(policy, selected, request, approval, 'operation-c')
+    assert path.read_bytes() == before and not transport.calls
+
+
+def test_review_refuses_approval_for_other_request(context):
+    controller, _, _, _ = context
+    selected, policy = controller.preferences.task('llm', override=LOCAL)
+    request = ProviderRequest('llm', 'Reviewed request')
+    approval = policy.approval(controller.preferences, selected, request, job_id='reviewed-job', budget_micros=0)
+    with pytest.raises(ProviderError, match='exact approved request'):
+        controller.preferences.record_review(policy, selected, ProviderRequest('llm', 'Other request'), approval, 'operation')
+    assert not (controller.root / 'api-task-reviews').exists()

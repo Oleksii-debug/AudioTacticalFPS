@@ -1,0 +1,101 @@
+name: RES14 provider preferences and typed task source
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [res14/provider-preferences-20261209]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res14-provider-preferences-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve source bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install source test dependencies without building the application
+        run: |
+          set -euo pipefail
+          mkdir -p preference-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > preference-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > preference-results/source-tree.txt
+          python -m pip install --only-binary=:all: filelock==3.29.0 platformdirs==4.10.0 pytest==9.0.2 cryptography==50.0.2 cffi==2.1.1 pycparser==3.12 pluggy==1.7.0 iniconfig==2.3.1 Pygments==2.21.0 packaging==26.4 colorama==0.4.6
+          python -m pip check | tee preference-results/pip-check.txt
+          python -m pip list --format=json > preference-results/dependencies.json
+      - name: Require every complete preference and affected typed task suite
+        run: |
+          set -euo pipefail
+          python -B - <<'PY'
+          import hashlib, importlib.metadata, json, os, re, subprocess, sys
+          from pathlib import Path
+          assert not list(importlib.metadata.distributions(name='universal-research-library'))
+          root = Path.cwd()
+          snapshot = lambda: {str(p): hashlib.sha256(p.read_bytes()).hexdigest()
+                              for p in sorted(Path('src').rglob('*.py'))}
+          before = snapshot()
+          Path('preference-results/source-before.json').write_text(json.dumps(before, indent=2)+'\n', encoding='utf-8')
+          suites = [
+              'tests/e2e/test_provider_preferences.py', 'tests/e2e/test_provider_capabilities.py',
+              'tests/ui/test_provider_preferences_dialog.py', 'tests/ui/test_translation_provider_preferences.py',
+              'tests/ui/test_api_connections_locale.py', 'tests/ui/test_api_connections.py',
+              'tests/ui/test_res14_connections_lifecycle.py', 'tests/ui/test_translation_dialog.py',
+              'tests/ui/test_translation_locale.py', 'tests/ui/test_translation_structure.py',
+              'tests/e2e/test_remote_transcription.py', 'tests/ui/test_remote_transcription_dialog.py']
+          env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(root/'src'), str(root))))
+          result = subprocess.run([sys.executable, '-B', 'scripts/ci_check.py', '--jobs', '2', *suites],
+              env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', check=False)
+          Path('preference-results/source.txt').write_text(result.stdout, encoding='utf-8')
+          print(result.stdout)
+          if result.returncode:
+              raise SystemExit(result.returncode)
+          rows = re.findall(r'PASS: ([^\r\n]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0', result.stdout)
+          assert len(rows) == len(suites) and {row[0] for row in rows} == set(suites)
+          assert all(int(row[1]) > 0 for row in rows) and before == snapshot()
+          receipt = dict(schema='res14-provider-preferences-source/1', status='PASS', source=os.environ['GITHUB_SHA'],
+              suites=[dict(path=name, passed=int(count)) for name,count in rows],
+              passed=sum(int(count) for _,count in rows), failed=0, skipped=0, source_unchanged=True,
+              application_build='NOT_RUN', application_install='NOT_RUN', native_ui_nvda='NOT_RUN',
+              paid_provider='NOT_RUN', model_inference='NOT_RUN')
+          Path('preference-results/result.json').write_text(json.dumps(receipt, indent=2)+'\n', encoding='utf-8')
+          print(json.dumps(receipt))
+          PY
+          git diff --exit-code HEAD -- src
+      - name: Preserve exact source receipts and failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res14-provider-preferences-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/preference-results/
+          if-no-files-found: error
+          retention-days: 14
