@@ -12,7 +12,92 @@ from ..catalog.membership import Catalog
 from ..research.export_file import write_export, export_completion
 from .export_destination import approve_export_destination
 from ..research.topic_tree import TopicTree
-from .research_actions import NativeDialogs
+from .research_actions import NativeDialogs, _RESEARCH_ACTION_UK
+from .studio_dialog_language import dialog_translator
+
+
+_UK = _RESEARCH_ACTION_UK | {
+    'CSV table (*.csv)': 'Таблиця CSV (*.csv)',
+    'Markdown table (*.md)': 'Таблиця Markdown (*.md)',
+    'Plain text (*.txt)': 'Звичайний текст (*.txt)',
+    'CSV files (*.csv)|*.csv': 'Файли CSV (*.csv)|*.csv',
+    'Markdown files (*.md)|*.md': 'Файли Markdown (*.md)|*.md',
+    'Text files (*.txt)|*.txt': 'Текстові файли (*.txt)|*.txt',
+    'Save source comparison matrix': 'Зберегти порівняльну матрицю джерел',
+    'The report was cancelled.': 'Підготовку звіту скасовано.',
+    'The selected collection changed or was archived. Choose its scope again.':
+        'Вибрана колекція змінилася або була архівована. Виберіть область звіту знову.',
+    'Report cancelled. No export file was changed.': 'Підготовку звіту скасовано. Жодного файла експорту не змінено.',
+    '{title} not completed: {detail}': '{title} — не завершено: {detail}',
+    'All sources in this library': 'Усі джерела в цій бібліотеці',
+    'Collection {number}: {name}': 'Колекція {number}: {name}',
+    'Report scope': 'Область звіту',
+    'Choose all sources in the active library or one collection. '
+    'The report contains metadata and stored research counts; source text and notes are excluded.':
+        'Виберіть усі джерела активної бібліотеки або одну колекцію. '
+        'Звіт містить метадані й кількісні дані збережених досліджень; тексти джерел і нотатки не включено.',
+    'Choose one report scope.': 'Виберіть одну область звіту.',
+    'The report does not match the selected library and collection.': 'Звіт не відповідає вибраній бібліотеці й колекції.',
+    'The report result is invalid.': 'Результат звіту некоректний.',
+    'Preparing {title}': 'Підготовка: {title}',
+    'Library overview': 'Огляд бібліотеки',
+    'Source metadata and indexing checklist': 'Перелік перевірки метаданих та індексування джерел',
+    'Source comparison matrix export': 'Експорт порівняльної матриці джерел',
+    'Source comparison matrix format': 'Формат порівняльної матриці джерел',
+    'Choose an export format. The matrix includes bibliographic metadata, '
+    'stored counts and visible topic labels. Quotations and notes are excluded.':
+        'Виберіть формат експорту. Матриця містить бібліографічні метадані, '
+        'збережені кількісні дані й назви видимих тем. Цитати й нотатки не включено.',
+    'Choose CSV, Markdown or plain text.': 'Виберіть CSV, Markdown або звичайний текст.',
+    'The export result does not match its requested destination.': 'Результат експорту не відповідає вибраному файлу призначення.',
+    'The matrix file was saved before cancellation or a library change '
+    'was detected. Reopen the command to make a current report.':
+        'Файл матриці було збережено до виявлення скасування або зміни бібліотеки. '
+        'Відкрийте команду знову, щоб створити актуальний звіт.',
+    'Source comparison matrix saved to {path}. Quotations and notes are not included.':
+        'Порівняльну матрицю джерел збережено до {path}. Цитати й нотатки не включено.',
+    'Exporting source comparison matrix': 'Експорт порівняльної матриці джерел',
+    'Library: {name}': 'Бібліотека: {name}',
+    'Collection: {name}': 'Колекція: {name}',
+    'Scope: all sources in this library.': 'Область: усі джерела цієї бібліотеки.',
+    'This report describes catalog metadata and stored research links. '
+    'Recorded PDF reviews are not a fresh check of source authenticity, '
+    'quotation text or printed page numbers. Source text and research '
+    'notes are not included.':
+        'Цей звіт описує метадані каталогу й збережені зв’язки досліджень. '
+        'Записи перевірки PDF не є новою перевіркою справжності джерела, '
+        'тексту цитат або друкованих номерів сторінок. Тексти джерел і дослідницькі нотатки не включено.',
+    'Source editions: {count}.': 'Видань джерел: {count}.',
+    'Active text units: {active}; indexed text units: {indexed}.': 'Активних текстових одиниць: {active}; проіндексованих: {indexed}.',
+    'Physical PDF pages: {physical}; unpaginated logical segments: {logical}.':
+        'Фізичних сторінок PDF: {physical}; логічних фрагментів без пагінації: {logical}.',
+    'Physical pages with a matching active review record: {count}.': 'Фізичних сторінок із відповідним активним записом перевірки: {count}.',
+    'Saved evidence links in visible topics: {count}.': 'Посилань на збережені джерельні свідчення у видимих темах: {count}.',
+    'Sources used in visible research topics: {count}.': 'Джерел, використаних у видимих дослідницьких темах: {count}.',
+    'Sources outside active collections: {count}.': 'Джерел поза активними колекціями: {count}.',
+    'Sources with checklist items: {count}.': 'Джерел із пунктами для перевірки: {count}.',
+    'Unknown language': 'Невідома мова',
+    'Languages:': 'Мови:',
+    '{name}: {count} source(s).': '{name}: джерел — {count}.',
+    'Active collection membership (a source can belong to several):': 'Належність до активних колекцій (джерело може належати до кількох):',
+    'No sources in this scope. Import a source or choose another collection.': 'У вибраній області немає джерел. Імпортуйте джерело або виберіть іншу колекцію.',
+    'Missing authors or language mean no value is recorded; they do not prove an error. '
+    'Collection membership is optional. Do not invent metadata to clear this list.':
+        'Відсутність авторів чи мови означає, що значення не записано; це не доводить помилку. '
+        'Належність до колекції необов’язкова. Не вигадуйте метадані, щоб очистити цей перелік.',
+    'Untitled source': 'Джерело без назви',
+    'Source ID: {identity}': 'Ідентифікатор джерела: {identity}',
+    'Authors: {authors}': 'Автори: {authors}',
+    'Not recorded': 'Не записано',
+    'No checklist items were found in this scope.': 'У вибраній області не знайдено пунктів для перевірки.',
+    'Add a source title in Books and Collections.': 'Додайте назву джерела в розділі «Книжки й колекції».',
+    'Add author names if known in Books and Collections.': 'Додайте імена авторів, якщо вони відомі, у розділі «Книжки й колекції».',
+    'Add a language code if known in Books and Collections.': 'Додайте код мови, якщо він відомий, у розділі «Книжки й колекції».',
+    'No active text is available. Check or resume its import.': 'Активний текст недоступний. Перевірте або продовжте його імпорт.',
+    'Some active text units are absent from the search index.': 'Деякі активні текстові одиниці відсутні в пошуковому індексі.',
+    'Some PDF pages have no matching active review record.': 'Для деяких сторінок PDF немає відповідного активного запису перевірки.',
+    'Assign this source to a collection if useful for your research.': 'Додайте це джерело до колекції, якщо це корисно для дослідження.',
+}
 
 
 FORMATS = (
@@ -31,9 +116,10 @@ class InsightsDialogs(NativeDialogs):
     def destination(self, parent, format):
         import wx
 
+        tr = dialog_translator(parent, _UK)
         _, _, extension, wildcard = next(row for row in FORMATS if row[0] == format)
-        dialog = wx.FileDialog(parent, 'Save source comparison matrix',
-            defaultFile='source-comparison-matrix.' + extension, wildcard=wildcard,
+        dialog = wx.FileDialog(parent, tr('Save source comparison matrix'),
+            defaultFile='source-comparison-matrix.' + extension, wildcard=tr(wildcard),
             style=wx.FD_SAVE)
         try:
             if dialog.ShowModal() != wx.ID_OK:
@@ -82,6 +168,9 @@ class CatalogInsightsActions:
         self.frame = frame
         self.dialogs = dialogs or InsightsDialogs()
         self._request = None
+
+    def _text(self, message, **values):
+        return dialog_translator(self.frame, _UK)(message, **values)
 
     def _idle(self):
         if getattr(self.frame, '_closing', False):
@@ -135,22 +224,23 @@ class CatalogInsightsActions:
 
     def _cancel(self, scope):
         if not getattr(self.frame, '_closing', False):
-            self.frame.report('Report cancelled. No export file was changed.')
+            self.frame.report(self._text('Report cancelled. No export file was changed.'))
             self._focus(scope)
 
     def _failed(self, title, error):
         if not getattr(self.frame, '_closing', False):
-            self.frame.report(f'{title} not completed: {error}')
+            self.frame.report(self._text('{title} not completed: {detail}',
+                title=self._text(title), detail=self._text(str(error))))
 
     def _choose_scope(self, scope):
         pairs = self._authorize(scope)
-        choices = ['All sources in this library'] + [
-            f'Collection {number}: {display_value(name)}'
+        choices = [self._text('All sources in this library')] + [
+            self._text('Collection {number}: {name}', number=number, name=display_value(name))
             for number, (_, name) in enumerate(pairs, 1)
         ]
-        index = self.dialogs.choose(self.frame, 'Report scope',
-            'Choose all sources in the active library or one collection. '
-            'The report contains metadata and stored research counts; source text and notes are excluded.',
+        index = self.dialogs.choose(self.frame, self._text('Report scope'),
+            self._text('Choose all sources in the active library or one collection. '
+                       'The report contains metadata and stored research counts; source text and notes are excluded.'),
             choices)
         if index is None:
             self._cancel(scope)
@@ -179,6 +269,7 @@ class CatalogInsightsActions:
         return analysis
 
     def _show_report(self, title, formatter):
+        tr = dialog_translator(self.frame, _UK)
         try:
             scope = self._capture()
             collection = self._choose_scope(scope)
@@ -187,7 +278,7 @@ class CatalogInsightsActions:
 
             def operation():
                 analysis = self._analyze(scope, collection)
-                text = formatter(analysis)
+                text = formatter(analysis, translate=tr)
                 self._context(scope, cancellable=True)
                 return _Report(analysis, text)
 
@@ -196,10 +287,10 @@ class CatalogInsightsActions:
                 if not isinstance(result, _Report) or not isinstance(result.text, str):
                     raise ValueError('The report result is invalid.')
                 self._check_analysis(scope, collection, result.analysis)
-                self.dialogs.show(self.frame, title, result.text)
+                self.dialogs.show(self.frame, tr(title), result.text)
                 self._focus(scope)
 
-            self.frame.run_job('Preparing ' + title.lower(), operation, done,
+            self.frame.run_job(tr('Preparing {title}', title=tr(title).lower()), operation, done,
                                lambda error: self._failed(title, error))
         except Exception as exc:
             self._failed(title, exc)
@@ -217,10 +308,10 @@ class CatalogInsightsActions:
             collection = self._choose_scope(scope)
             if collection is None:
                 return
-            index = self.dialogs.choose(self.frame, 'Source comparison matrix format',
-                'Choose an export format. The matrix includes bibliographic metadata, '
-                'stored counts and visible topic labels. Quotations and notes are excluded.',
-                [row[1] for row in FORMATS])
+            index = self.dialogs.choose(self.frame, self._text('Source comparison matrix format'),
+                self._text('Choose an export format. The matrix includes bibliographic metadata, '
+                           'stored counts and visible topic labels. Quotations and notes are excluded.'),
+                [self._text(row[1]) for row in FORMATS])
             if index is None:
                 self._cancel(scope)
                 return
@@ -264,14 +355,14 @@ class CatalogInsightsActions:
                 except Exception:
                     if not getattr(self.frame, '_closing', False):
                         self.frame.report(export_completion(
-                            'The matrix file was saved before cancellation or a library change '
-                            'was detected. Reopen the command to make a current report.', result))
+                            self._text('The matrix file was saved before cancellation or a library change '
+                                       'was detected. Reopen the command to make a current report.'), result))
                     return
                 self.frame.report(export_completion(
-                    'Source comparison matrix saved to ' + display_value(str(path))
-                    + '. Quotations and notes are not included.', result))
+                    self._text('Source comparison matrix saved to {path}. Quotations and notes are not included.',
+                               path=display_value(str(path))), result))
 
-            self.frame.run_job('Exporting source comparison matrix', operation, done,
+            self.frame.run_job(self._text('Exporting source comparison matrix'), operation, done,
                                lambda error: self._failed(title, error))
         except Exception as exc:
             self._failed(title, exc)
