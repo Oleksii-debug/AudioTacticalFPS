@@ -44,7 +44,8 @@ LOCAL_LLM_TOTAL_SECONDS = 600
 LOCAL_TRANSLATION_TOTAL_SECONDS = 600
 _LOCAL_LLM_HEADER_POLL = 0.2
 _ID = re.compile(r'[a-zA-Z0-9_-]{1,100}')
-CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects'}
+PROMPT_CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects'}
+CAPABILITIES = PROMPT_CAPABILITIES | {'stt', 'ocr', 'voice_clone'}
 GOOGLE_TRANSLATION_ENDPOINT = 'https://translation.googleapis.com/language/translate/v2'
 MAX_TRANSLATION_RESPONSE = 1024 * 1024
 _LANGUAGE = re.compile(r'[a-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}')
@@ -196,10 +197,10 @@ class ProviderProfile:
                 or any(not isinstance(value, str) for value in self.capabilities)
                 or set(self.capabilities) - (CAPABILITIES | {'translation'}) or len(set(self.capabilities)) != len(self.capabilities)):
             raise ProviderError('Select supported, distinct capabilities.')
-        if self.provider == 'openai-compatible' and self.capabilities != ('llm',):
-            raise ProviderError('The compatible adapter currently supports text reasoning only.')
-        if self.provider == 'elevenlabs' and set(self.capabilities) - {'tts', 'music', 'sound_effects'}:
-            raise ProviderError('The speech/music adapter only supports speech, music and sound effects.')
+        if self.provider == 'openai-compatible' and set(self.capabilities) - {'llm', 'stt', 'ocr'}:
+            raise ProviderError('The compatible adapter supports text reasoning, file transcription and image text extraction.')
+        if self.provider == 'elevenlabs' and set(self.capabilities) - {'tts', 'music', 'sound_effects', 'voice_clone'}:
+            raise ProviderError('The speech/music adapter supports speech, music, sound effects and reviewed voice cloning.')
         if self.provider == 'google-translation-v2' and (
                 self.capabilities != ('translation',) or self.model != 'nmt'
                 or self.local or self.endpoint != GOOGLE_TRANSLATION_ENDPOINT):
@@ -518,7 +519,7 @@ class ProviderRequest:
     duration_seconds: int | None = None
 
     def __post_init__(self):
-        if self.capability not in CAPABILITIES or not isinstance(self.text, str) or not self.text.strip():
+        if self.capability not in PROMPT_CAPABILITIES or not isinstance(self.text, str) or not self.text.strip():
             raise ProviderError('Choose a supported task and nonempty text.')
         if len(self.text.encode('utf-8')) > MAX_REQUEST // 2 or '\x00' in self.text:
             raise ProviderError('Task text exceeds its resource budget or contains NUL.')
@@ -1138,6 +1139,15 @@ class BudgetLedger:
 
 
 def _response_budget(profile, route):
+    if profile.provider == 'elevenlabs' and route == '/voices/add':
+        from .provider_media import MAX_CLONE_RESPONSE
+        return MAX_CLONE_RESPONSE
+    if profile.provider == 'openai-compatible' and route == '/chat/completions' and 'ocr' in profile.capabilities:
+        from .provider_media import MAX_OCR_RESPONSE
+        return MAX_OCR_RESPONSE
+    if profile.provider == 'openai-compatible' and route == '/audio/transcriptions':
+        from .provider_transcription import MAX_TRANSCRIPTION_RESPONSE
+        return MAX_TRANSCRIPTION_RESPONSE
     if profile.provider in TRANSLATION_PROVIDERS:
         return MAX_TRANSLATION_RESPONSE
     if profile.local and profile.provider == 'openai-compatible' and route == '/chat/completions':
@@ -1174,6 +1184,24 @@ class DirectTransport:
         google = profile.provider in GOOGLE_TRANSLATION_PROVIDERS
         local_translation = profile.provider in LOCAL_TRANSLATION_PROVIDERS
         advanced = profile.provider == 'google-translation-v3'
+        transcription = profile.provider == 'openai-compatible' and route == '/audio/transcriptions'
+        cloning = profile.provider == 'elevenlabs' and route == '/voices/add'
+        image_text = (profile.provider == 'openai-compatible' and route == '/chat/completions'
+                      and 'ocr' in profile.capabilities)
+        content_type = 'application/json'
+        if transcription or cloning:
+            from .provider_transcription import MAX_TRANSCRIPTION_REQUEST
+            content_type = headers.get('Content-Type', '')
+            capability = 'stt' if transcription else 'voice_clone'
+            if (method != 'POST' or capability not in profile.capabilities
+                    or type(payload) is not bytes or not 0 < len(payload) <= MAX_TRANSCRIPTION_REQUEST
+                    or type(content_type) is not str
+                    or not re.fullmatch(r'multipart/form-data; boundary=resonance-upload-[0-9a-f]{48}', content_type)):
+                raise ProviderError('Invalid bounded media-upload transport request.')
+        if image_text:
+            from .provider_media import MAX_OCR_REQUEST
+            if method != 'POST' or type(payload) is not bytes or not 0 < len(payload) <= MAX_OCR_REQUEST:
+                raise ProviderError('Invalid bounded image-text transport request.')
         if advanced:
             current = time()
             expected = (':translateText' if method == 'POST' else
@@ -1245,8 +1273,8 @@ class DirectTransport:
             active(connection)
             sent = True  # Expiry gates transmission, not an already accepted response body.
             connection.request(method, parts.path.rstrip('/') + route, body=payload,
-                headers={**headers, 'Host': host_header, 'Content-Type': 'application/json',
-                         'Accept': 'application/json' if google or local_translation or route.endswith('/completions') else 'audio/mpeg',
+                headers={**headers, 'Host': host_header, 'Content-Type': content_type,
+                         'Accept': 'application/json' if google or local_translation or transcription or cloning or route.endswith('/completions') else 'audio/mpeg',
                          'Connection': 'close'})
             active(connection)
             if (local_llm or local_translation_post) and isinstance(connection.sock, socket.socket):
@@ -1270,6 +1298,8 @@ class DirectTransport:
                 raise ProviderError('Provider returned malformed response headers.')
             if (advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
                 raise ProviderError('The selected translation provider returned an unexpected content type.')
+            if (transcription or cloning or image_text) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
+                raise ProviderError('The selected media provider returned an unexpected content type.')
             declared = response.getheader('Content-Length')
             transfer = response.getheader('Transfer-Encoding')
             encoding = response.getheader('Content-Encoding')
@@ -1378,7 +1408,12 @@ class ProviderGateway:
 
     def perform(self, profile, request, *, approval, operation_id, estimated_micros,
                 cancelled=lambda: False):
-        if not isinstance(profile, ProviderProfile) or not isinstance(request, (ProviderRequest, GoogleTranslationRequest)) or not isinstance(approval, JobApproval):
+        from .provider_transcription import TranscriptionRequest
+        from .provider_media import VoiceCloneRequest, OcrRequest, build_voice_clone_request, build_ocr_request
+        transcription = type(request) is TranscriptionRequest
+        cloning, image_text = type(request) is VoiceCloneRequest, type(request) is OcrRequest
+        file_task = transcription or cloning or image_text
+        if not isinstance(profile, ProviderProfile) or not (isinstance(request, (ProviderRequest, GoogleTranslationRequest)) or file_task) or not isinstance(approval, JobApproval):
             raise ProviderError('A typed profile, request and explicit job approval are required.')
         if approval.profile_fingerprint != profile.fingerprint or request.fingerprint(profile) not in approval.request_hashes:
             raise ProviderError('This provider, model or task data is outside the approved job.')
@@ -1389,6 +1424,9 @@ class ProviderGateway:
                 or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) not in (LocalTranslationRequest, LocalContextTranslationRequest))
                 or (profile.provider == QWEN_TRANSLATION_PROVIDER and type(request) is not QwenTranslationRequest)
                 or (profile.provider not in TRANSLATION_PROVIDERS and isinstance(request, GoogleTranslationRequest))):
+            raise ProviderError('Use the typed request for the selected provider adapter.')
+        if ((transcription or image_text) and profile.provider != 'openai-compatible'
+                or cloning and profile.provider != 'elevenlabs'):
             raise ProviderError('Use the typed request for the selected provider adapter.')
         if isinstance(request, LocalPlanRequest) and (
                 not profile.local or profile.provider != 'openai-compatible'
@@ -1408,7 +1446,15 @@ class ProviderGateway:
             raise ProviderError('LOCAL ONLY blocks every remote provider request.')
         if cancelled():
             raise ProviderError('Provider operation cancelled before transmission.')
-        if type(request) is QwenTranslationRequest:
+        content_type = None
+        if transcription:
+            route = '/audio/transcriptions'
+            raw, content_type = request.wire(profile)
+        elif cloning:
+            route, raw, content_type = build_voice_clone_request(profile, request)
+        elif image_text:
+            route, raw, content_type = build_ocr_request(profile, request)
+        elif type(request) is QwenTranslationRequest:
             route, body = _qwen_translation_wire(profile, request)
         elif type(request) in (LocalTranslationRequest, LocalContextTranslationRequest):
             route, body = _local_translation_wire(profile, request)
@@ -1435,16 +1481,19 @@ class ProviderGateway:
         else:
             route = '/sound-generation'
             body = {'text': request.text, 'model_id': profile.model, 'duration_seconds': request.duration_seconds}
-        raw = _json(body)
-        if len(raw) > MAX_REQUEST:
-            raise ProviderError('Request exceeds its resource budget.')
+        if not file_task:
+            raw = _json(body)
+            if len(raw) > MAX_REQUEST:
+                raise ProviderError('Request exceeds its resource budget.')
         with self.ledger._operation_guard(operation_id):
             return self._perform_reserved(profile, request, approval, operation_id,
-                                          estimated_micros, route, raw, cancelled)
+                                          estimated_micros, route, raw, cancelled, content_type=content_type)
 
     def _perform_reserved(self, profile, request, approval, operation_id,
-                          estimated_micros, route, raw, cancelled):
+                          estimated_micros, route, raw, cancelled, *, content_type=None):
         headers = {}
+        if content_type is not None:
+            headers['Content-Type'] = content_type
         self.ledger.reserve(operation_id, approval, request.fingerprint(profile), estimated_micros)
         submitted, secret, expires_at = False, None, None
         try:
@@ -1486,6 +1535,15 @@ class ProviderGateway:
                     decoded_sha256 = decoded_translation_sha256(decoded['text'], decoded['detected_source'])
             elif request.capability == 'llm':
                 _validate_llm_response(output, secret=secret)
+            elif request.capability == 'stt':
+                from .provider_transcription import decode_transcription_response
+                decode_transcription_response(output, secret=secret)
+            elif request.capability == 'voice_clone':
+                from .provider_media import decode_voice_clone_response
+                decode_voice_clone_response(output, secret=secret)
+            elif request.capability == 'ocr':
+                from .provider_media import decode_ocr_response
+                decode_ocr_response(output, secret=secret)
             if decoded_sha256 is None:
                 self.ledger._finish_locked(operation_id, output_sha256=sha256(output).hexdigest())
             else:
