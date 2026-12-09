@@ -1,6 +1,7 @@
 """Use the reviewed local KX-47 GGUF runtime as a registered Studio voice."""
 from contextlib import ExitStack, contextmanager
 import csv
+import io
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -291,11 +292,24 @@ if sys.platform == 'win32':
     if not kernel.GetProcessAffinityMask(process, ctypes.byref(allowed), ctypes.byref(system)):
         raise RuntimeError('Could not inspect the worker CPU budget.')
     remaining, mask = allowed.value, 0
-    for _ in range(int(slots)):
+    requested = int(slots)
+    # Preserve the canonical verified CPU-budget contract for the separately
+    # sealed portable worker, without routing it through the legacy observer.
+    if device == 'CPU' and (not 1 <= requested <= 2 or not allowed.value
+                            or allowed.value & ~system.value):
+        raise RuntimeError('The worker cannot obtain the requested CPU budget.')
+    for _ in range(requested):
         mask |= remaining & -remaining
         remaining &= remaining - 1
+    if device == 'CPU' and mask.bit_count() != requested:
+        raise RuntimeError('The worker cannot obtain the requested CPU budget.')
     if not mask or not kernel.SetProcessAffinityMask(process, mask):
         raise RuntimeError('Could not apply the worker CPU budget.')
+    if device == 'CPU':
+        actual, current_system = ctypes.c_size_t(), ctypes.c_size_t()
+        if (not kernel.GetProcessAffinityMask(process, ctypes.byref(actual), ctypes.byref(current_system))
+                or actual.value != mask or actual.value & ~current_system.value):
+            raise RuntimeError('Could not verify the applied worker CPU budget.')
 raw = sys.stdin.buffer.read(1601)
 if len(raw) > 1600:
     raise ValueError('Choose a short OmniVoice speech segment.')
@@ -364,7 +378,8 @@ def _catalog(stream):
         raise ValueError('The OmniVoice language catalog exceeds its byte budget.')
     codes = set()
     try:
-        rows = csv.DictReader(raw.decode('utf-8-sig').splitlines(), delimiter='\t', strict=True)
+        rows = csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline=''),
+                              delimiter='\t', strict=True)
         fields = rows.fieldnames or []
         if (fields.count('language_id') != 1 or len(fields) != len(set(fields))
                 or not all(fields)):
@@ -376,6 +391,8 @@ def _catalog(stream):
             if _language(code) != code or code in codes:
                 raise ValueError('The OmniVoice language catalog contains a duplicate or noncanonical ID.')
             codes.add(code)
+            if len(codes) > 1024:
+                raise ValueError('The OmniVoice language count exceeds the profile limit.')
     except csv.Error as exc:
         raise ValueError('The OmniVoice language catalog has invalid TSV syntax.') from exc
     if not codes:

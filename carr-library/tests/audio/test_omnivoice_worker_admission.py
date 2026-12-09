@@ -7,7 +7,7 @@ import sys
 import wave
 
 import pytest
-from carr_library.audio.kx47_omnivoice import _WORKER, _catalog, _worker_environment
+from carr_library.audio.kx47_omnivoice import _PORTABLE_CPU_WORKER, _WORKER, _catalog, _worker_environment
 
 LOADER = '''
 from pathlib import Path
@@ -102,6 +102,7 @@ def test_catalog_rejects_malformed_rows(raw):
         _catalog(io.BytesIO(raw))
 
 
+@pytest.mark.parametrize('worker', [_WORKER, _PORTABLE_CPU_WORKER], ids=['legacy', 'sealed'])
 @pytest.mark.parametrize('device,slots,before,after,set_ok,expected,error', [
     ('CPU', '1', (10, 15), (2, 15), True, [2], None),
     ('CPU', '2', (10, 15), (10, 15), True, [10], None),
@@ -119,7 +120,7 @@ def test_catalog_rejects_malformed_rows(raw):
 ], ids=['one-sparse', 'two-sparse', 'undersubscribed', 'empty', 'invalid-system',
         'zero-request', 'excess-request', 'inspect-fails', 'set-fails', 'readback-fails',
         'readback-shrunk', 'readback-invalid-system', 'legacy-vulkan'])
-def test_windows_worker_cpu_affinity_contract(monkeypatch, device, slots, before, after,
+def test_windows_worker_cpu_affinity_contract(monkeypatch, worker, device, slots, before, after,
                                                set_ok, expected, error):
     """Execute the actual worker's affinity statement against a synthetic Win32 API."""
     import ast
@@ -146,7 +147,7 @@ def test_windows_worker_cpu_affinity_contract(monkeypatch, device, slots, before
     kernel = SimpleNamespace(GetCurrentProcess=get_process, GetProcessAffinityMask=get_mask,
                              SetProcessAffinityMask=set_mask)
     monkeypatch.setattr(ctypes, 'WinDLL', lambda *args, **kwargs: kernel, raising=False)
-    tree = ast.parse(_WORKER)
+    tree = ast.parse(worker)
     blocks = [node for node in tree.body if isinstance(node, ast.If)
               and ast.unparse(node.test) == "sys.platform == 'win32'"]
     assert len(blocks) == 1
@@ -160,3 +161,33 @@ def test_windows_worker_cpu_affinity_contract(monkeypatch, device, slots, before
     assert sets == expected
     expected_queries = 2 if device == 'CPU' and expected and set_ok else 1
     assert queries == [17] * expected_queries
+
+
+@pytest.mark.parametrize('separator', ['\n', '\r', '\r\n', '\x85', '\u2028', '\u2029', '\x0b', '\x0c'])
+def test_catalog_does_not_remove_embedded_language_id_separators(separator):
+    with pytest.raises(ValueError):
+        _catalog(io.BytesIO(f'language_id\n"u{separator}k"\n'.encode('utf-8')))
+
+
+@pytest.mark.parametrize('separator', ['\n', '\r', '\r\n'])
+def test_catalog_preserves_standard_line_endings(separator):
+    raw = separator.join(['\ufefflanguage_id\tname', 'uk\tУкраїнська', 'en\tEnglish', ''])
+    assert _catalog(io.BytesIO(raw.encode('utf-8'))) == {'uk', 'en'}
+
+
+@pytest.mark.parametrize('separator', ['\x85', '\u2028', '\u2029', '\x0b', '\x0c'])
+def test_catalog_rejects_non_tsv_record_separators(separator):
+    with pytest.raises(ValueError):
+        _catalog(io.BytesIO(f'language_id{separator}uk{separator}'.encode('utf-8')))
+
+
+@pytest.mark.parametrize('count', [646, 1024, 1025])
+def test_catalog_respects_profile_language_limit(count):
+    from itertools import product
+    codes = [''.join(chars) for chars in product('abcdefghijklmnopqrstuvwxyz', repeat=3)][:count]
+    raw = ('language_id\n' + '\n'.join(codes) + '\n').encode('ascii')
+    if count > 1024:
+        with pytest.raises(ValueError, match='language count'):
+            _catalog(io.BytesIO(raw))
+    else:
+        assert _catalog(io.BytesIO(raw)) == set(codes)
