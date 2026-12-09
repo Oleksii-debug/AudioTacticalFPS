@@ -159,65 +159,98 @@ UK = {
         "Введіть невід’ємну суму в доларах США; десятковий роздільник — крапка.",
     "Enter a USD amount from 0 to 10000 with at most six decimal places.":
         "Введіть суму в доларах США від 0 до 10000, не більше шести цифр після крапки.",
+    "OpenAI-compatible speech recognition (reviewed audio upload)":
+        "Розпізнавання мовлення через сумісний з OpenAI API (погоджене надсилання аудіо)",
+    "ElevenLabs voice cloning (authorized recordings)":
+        "Клонування голосу через ElevenLabs (записи з дозволом власника голосу)",
+    "Select a supported audio upload task.":
+        "Виберіть підтримуване завдання надсилання аудіо.",
+    "The selected profile does not support this audio task.":
+        "Вибраний профіль не підтримує це аудіозавдання.",
+    "I own this voice or have the speaker's permission to create a voice profile. I am allowed to send the selected recordings to this provider. Continue to select recordings?":
+        "Це мій голос або я маю дозвіл мовця створити його голосовий профіль. Я маю право надіслати вибрані записи цьому постачальнику. Перейти до вибору записів?",
+    "I am allowed to send the selected recordings to this provider for transcription. Continue to select recordings?":
+        "Я маю право надіслати вибрані записи цьому постачальнику для розпізнавання мовлення. Перейти до вибору записів?",
+    "Permission for selected recordings": "Дозвіл на використання вибраних записів",
+    "Select permitted PCM WAV recordings": "Виберіть дозволені записи PCM WAV",
+    "PCM WAV recordings (*.wav)|*.wav": "Записи PCM WAV (*.wav)|*.wav",
+    "Voice profile name": "Назва голосового профілю",
+    "Name for this voice in the selected provider account": "Назва цього голосу у вибраному обліковому записі постачальника",
+    "Recording language": "Мова запису",
+    "Optional ISO language code, such as uk or en. Leave blank for provider detection.":
+        "Необов’язковий код мови ISO, наприклад uk або en. Залиште порожнім, щоб мову визначив постачальник.",
+    "Save this provider result as a new JSON file.": "Збережіть результат постачальника в новий файл JSON.",
+    "{source}: {seconds:.3f} seconds, {size} bytes. Upload name: {name}.":
+        "{source}: {seconds:.3f} с, {size} байтів. Назва під час надсилання: {name}.",
+    "Voice cloning": "Клонування голосу",
+    "Speech recognition": "Розпізнавання мовлення",
+    "not applicable": "не застосовується",
+    "provider detection": "визначає постачальник",
+    "Provider: {name}\nEndpoint: {endpoint}\nModel: {model}\nTask: {task}\nSelected immutable audio snapshots:\n{inventory}\nVoice name: {voice}\nRecording language: {language}\nEstimated cost approved: USD {value}.\nOutput: {output}\nOnly these audio bytes will be sent, using generic sample names. The provider may retain the recordings according to its terms. One request only; no automatic retry or fallback. A created voice may require the provider's verification before use. Send this exact task now?":
+        "Постачальник: {name}\nАдреса: {endpoint}\nМодель: {model}\nЗавдання: {task}\nВибрані незмінні копії аудіо:\n{inventory}\nНазва голосу: {voice}\nМова запису: {language}\nПогоджена оцінка вартості: USD {value}.\nРезультат: {output}\nБуде надіслано лише ці аудіодані під нейтральними назвами зразків. Постачальник може зберігати записи відповідно до своїх умов. Лише один запит; без автоматичного повтору чи заміни постачальника. Створений голос може потребувати перевірки постачальником перед використанням. Надіслати саме це завдання зараз?",
+    "Provider verification required before use.": "Перед використанням потрібна перевірка постачальником.",
+    "The provider reported that verification is not required.": "Постачальник повідомив, що перевірка не потрібна.",
+    "Voice ID: {voice}. {status} No speech request was made.": "Ідентифікатор голосу: {voice}. {status} Запит на озвучення не надсилався.",
+    "Transcript preview (up to 4000 characters):\n{transcript}": "Попередній перегляд розпізнаного тексту (до 4000 символів):\n{transcript}",
+    "The provider completed the request without recognizing speech.": "Постачальник завершив запит, але не розпізнав мовлення.",
+    "voice_cloning": "Клонування голосу",
+    "transcription": "Розпізнавання мовлення",
+    "Use bounded plain text for the audio task.": "Введіть звичайний текст у межах допустимої довжини для цього аудіозавдання.",
+    "Choose a complete PCM WAV file within the 20 MiB audio limit.": "Виберіть повний файл PCM WAV розміром до 20 МіБ.",
+    "Select one to five PCM WAV files, at most 20 MiB in total.": "Виберіть від одного до п’яти файлів PCM WAV загальним розміром до 20 МіБ.",
+    "Use an exact typed audio upload request.": "Створіть аудіозавдання через відповідну команду програми.",
+    "The audio cannot be framed unambiguously for this reviewed task.": "Не вдалося однозначно підготувати аудіодані для цього погодженого запиту.",
+    "The reviewed audio request exceeds its byte limit.": "Погоджений аудіозапит перевищує допустимий розмір.",
+    "Choose a complete PCM WAV with one or two channels and positive duration.": "Виберіть повний PCM WAV з одним або двома каналами й ненульовою тривалістю.",
+    "Use a simple WAV upload name without a path.": "Використайте просту назву WAV без шляху до папки.",
+    "Audio selection cancelled before transmission.": "Вибір аудіо скасовано до надсилання даних.",
+    "This audio upload supports PCM WAV files only.": "Для цього надсилання підтримуються лише файли PCM WAV.",
+    "Choose voice registration or speech transcription.": "Виберіть створення голосового профілю або розпізнавання мовлення.",
+    "Confirm permission to process and upload the selected audio and voice.": "Підтвердьте дозвіл на обробку й надсилання вибраного аудіо та голосу.",
+    "Select distinct WAV uploads within the file and byte limits.": "Виберіть різні WAV-зразки в межах допустимої кількості й загального розміру.",
+    "Select the dedicated ElevenLabs instant voice registration profile.": "Виберіть окремий профіль створення голосу ElevenLabs.",
+    "Select the dedicated compatible transcription profile.": "Виберіть окремий сумісний профіль розпізнавання мовлення.",
+    "Unsupported or incomplete audio provider response; no result was accepted.": "Відповідь аудіопостачальника неповна або не підтримується; результат не прийнято.",
+    "The selected local audio changed or could not be read safely.": "Вибраний локальний аудіофайл змінився або його не вдалося безпечно прочитати.",
+    "A source-language hint only applies to transcription.": "Мову оригіналу можна вказати лише для розпізнавання мовлення.",
+    "Transcription requires exactly one WAV file and no voice name.": "Для розпізнавання потрібен рівно один WAV-файл; назва голосу не застосовується.",
+    "Choose an ISO 639 language code or leave it empty for detection.": "Введіть код мови ISO 639 або залиште поле порожнім для автоматичного визначення.",
+    "Choose a two-letter ISO 639-1 language code or leave it empty for detection.": "Введіть дволітерний код мови ISO 639-1 або залиште поле порожнім для автоматичного визначення.",
+    "Selected audio exceeds the 20 MiB total limit.": "Загальний розмір вибраного аудіо перевищує 20 МіБ.",
+    "Use a dedicated compatible text-reasoning or transcription profile.": "Використайте окремий сумісний профіль для текстової моделі або розпізнавання мовлення.",
+    "The speech/music adapter supports speech, music, sound effects and voice registration.": "Цей адаптер підтримує озвучення, музику, звукові ефекти й створення голосового профілю.",
+    "Voice registration requires its dedicated instant-voice-cloning profile.": "Для створення голосу потрібен окремий профіль instant-voice-cloning.",
+    "Invalid typed audio upload route or multipart framing.": "Неприпустимий маршрут або формат підготовленого аудіозапиту.",
+    "Only the typed audio upload adapter may send multipart data.": "Надсилати аудіофайли може лише відповідний адаптер аудіозавдань.",
+    "The selected structured provider returned an unexpected content type.": "Вибраний постачальник повернув відповідь у неочікуваному форматі.",
+    "Choose a new output file in a local folder.": "Виберіть новий файл результату в локальній папці.",
+    "The audio task encountered a local file error. No automatic retry was made. Check the destination and the saved operation before running another request.":
+        "Під час аудіозавдання виникла помилка локального файлу. Автоматичного повтору не було. Перед новим запитом перевірте шлях результату та збережену операцію.",
+    "The audio provider task failed. No automatic retry was made. Review the connection and the saved operation before running another request.":
+        "Завдання аудіопостачальника не виконано. Автоматичного повтору не було. Перед новим запитом перевірте підключення та збережену операцію.",
+    "Recover the complete result from {path}.": "Відновіть повний результат із файлу {path}.",
+    "A partial result may remain at {path}.": "Частина результату може залишитися у файлі {path}.",
+    "The provider completed but its output could not be saved. {recovery} Operation {operation}; do not repeat the paid request.":
+        "Постачальник завершив завдання, але зберегти результат не вдалося. {recovery} Операція {operation}; не повторюйте платний запит.",
+    "Provider operation cancelled before transmission.": "Операцію постачальника скасовано до надсилання даних.",
+    "Provider operation stopped before transmission. No request was sent.": "Операцію постачальника зупинено до передавання даних. Запит не надсилався.",
+    "Provider operation did not complete. Review its uncertain charge status before retrying.":
+        "Операцію постачальника не завершено. Перед повтором перевірте її невизначений стан оплати.",
+    "Provider operation stopped before transmission. No request was sent. The local reservation could not be settled; review the ledger before retrying.":
+        "Операцію постачальника зупинено до передавання даних. Запит не надсилався. Локальний резерв не вдалося закрити; перед повтором перевірте журнал операцій.",
+    "Provider operation did not complete. Review its uncertain charge status before retrying. The local reservation could not be settled; review the ledger before retrying.":
+        "Операцію постачальника не завершено. Перед повтором перевірте її невизначений стан оплати. Локальний резерв не вдалося закрити; перевірте журнал операцій.",
+    "Operation already recorded; reconcile its result before any retry.":
+        "Операцію вже записано; перед повтором звірте її результат.",
+    "Provider operation is active or its local lock is unavailable.":
+        "Операція постачальника ще виконується або її локальне блокування недоступне.",
+    "The approved call count or budget would be exceeded.":
+        "Було б перевищено погоджену кількість запитів або бюджет.",
+    "Reconcile the previous uncertain or interrupted request before continuing this job.":
+        "Перш ніж продовжити завдання, звірте результат попереднього запиту з невизначеним станом або перерваного запиту.",
+    "Review and approve the exact task before running it.": "Перед виконанням перегляньте й погодьте це точне завдання.",
+    "This provider, model or task data is outside the approved job.": "Цей постачальник, модель або дані не входять до погодженого завдання.",
+    "This profile does not provide the requested capability.": "Цей профіль не підтримує потрібної можливості.",
+    "LOCAL ONLY blocks every remote provider request.": "Режим «ЛИШЕ ЛОКАЛЬНО» блокує всі запити до зовнішніх постачальників.",
+    "Authorize this exact local service before sending it task data.": "Погодьте цей точний локальний сервіс перед передаванням даних завдання.",
 }
-
-# Explicit task data, preference and optional media controls.
-UK.update({
-    "&Test connection": "Перевірити підключення (&T)",
-    "Set task &default": "Зберегти типове підключення для завдання (&D)",
-    "Use saved defa&ult": "Вибрати збережене типове підключення (&U)",
-    "C&lear saved default": "Скинути типове підключення (&L)",
-    "Task override selected. Saved defaults are unchanged.": "Підключення вибрано для цього завдання. Збережені типові налаштування не змінено.",
-    "Saved default for: {capabilities}. Every task still needs approval.": "Типове підключення для: {capabilities}. Кожне завдання потребує окремого погодження.",
-    "Default task capability": "Можливість для типового підключення",
-    "Default saved for {capability}: {name}. This grants no permission to send a request.": "Типове підключення збережено для {capability}: {name}. Це не дає дозволу надсилати запити.",
-    "No default connection is saved. Select a profile and set its task default.": "Типового підключення немає. Виберіть профіль і збережіть його як типовий для завдання.",
-    "Default cleared. Select a profile for the next task. No request was sent.": "Типове підключення скинуто. Виберіть профіль для наступного завдання. Запитів не надіслано.",
-    "Local or remote OpenAI-compatible speech recognition": "Локальне або зовнішнє розпізнавання мовлення із сумісним API OpenAI",
-    "Local or remote OpenAI-compatible image text extraction": "Локальне або зовнішнє розпізнавання тексту зображення із сумісним API OpenAI",
-    "Voice cloning with rights confirmation": "Клонування голосу з підтвердженням прав",
-    "Connection test: this is a real provider operation and may incur a charge. It is not a free credential-only check.": "Перевірка підключення виконує справжню операцію постачальника, яка може бути платною. Це не безкоштовна перевірка лише облікових даних.",
-    "Choose the exact audio to transcribe": "Виберіть точний аудіофайл для розпізнавання мовлення",
-    "Audio files (*.wav;*.mp3;*.flac;*.mp4;*.mpeg;*.mpga;*.m4a;*.ogg;*.webm)|*.wav;*.mp3;*.flac;*.mp4;*.mpeg;*.mpga;*.m4a;*.ogg;*.webm": "Аудіофайли (*.wav;*.mp3;*.flac;*.mp4;*.mpeg;*.mpga;*.m4a;*.ogg;*.webm)|*.wav;*.mp3;*.flac;*.mp4;*.mpeg;*.mpga;*.m4a;*.ogg;*.webm",
-    "Audio upload: {path}\nFormat: {format}; bytes: {size}\nSHA-256: {digest}\nOnly these selected audio bytes will be uploaded. An empty transcript can mean no speech.": "Надсилання аудіо: {path}\nФормат: {format}; байтів: {size}\nSHA-256: {digest}\nБуде надіслано лише вибрані байти аудіо. Порожній результат може означати відсутність мовлення.",
-    "Choose the exact image for text extraction": "Виберіть точне зображення для розпізнавання тексту",
-    "PNG and JPEG images (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg": "Зображення PNG і JPEG (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg",
-    "Image upload: {path}\nType: {format}; bytes: {size}\nSHA-256: {digest}\nThe result is unverified extracted text. Review it against the original image.": "Надсилання зображення: {path}\nТип: {format}; байтів: {size}\nSHA-256: {digest}\nРезультат — неперевірений розпізнаний текст. Звірте його з оригіналом зображення.",
-    "Cloned voice name": "Назва клонованого голосу",
-    "Name to send to the provider for this cloned voice": "Назва цього клонованого голосу, яку буде надіслано постачальнику",
-    "Choose voice samples you have permission to clone": "Виберіть зразки голосу, на клонування яких маєте дозвіл",
-    "WAV and MP3 voice samples (*.wav;*.mp3)|*.wav;*.mp3": "Зразки голосу WAV і MP3 (*.wav;*.mp3)|*.wav;*.mp3",
-    "Create a cloned voice named: {name}\nSelected samples:": "Створення клонованого голосу з назвою: {name}\nВибрані зразки:",
-    "{path}; {size} bytes; SHA-256: {digest}": "{path}; {size} байтів; SHA-256: {digest}",
-    "I have the rights to these recordings and the speaker has consented to this voice cloning. This creates a voice with the provider; it may require further verification.\n{details}\nConfirm these rights?": "Я маю права на ці записи, і власник голосу погодився на це клонування. Голос буде створено в постачальника; може знадобитися додаткова перевірка.\n{details}\nПідтвердити ці права?",
-    "Confirm voice cloning rights": "Підтвердьте права на клонування голосу",
-    "The saved result includes the voice ID and verification requirement. No speech will be generated automatically.": "Збережений результат міститиме ідентифікатор голосу та вимогу перевірки. Мовлення не створюватиметься автоматично.",
-    "Text length: {characters} characters. SHA-256: {digest}": "Довжина тексту: {characters} символів. SHA-256: {digest}",
-    "Exact synthetic test text: {text}": "Точний синтетичний текст перевірки: {text}",
-    "Translate this English test text to Ukrainian.": "Перекласти цей англійський текст перевірки українською.",
-    "Provider voice ID: {voice}": "Ідентифікатор голосу постачальника: {voice}",
-    "Duration: {seconds} seconds": "Тривалість: {seconds} секунд",
-    "Provider: {name}\nEndpoint: {endpoint}\nModel: {model}\nTask: {capability}\n{details}\nEstimated cost approved: USD {value}.\nOutput: {output}\nOne request only. No automatic retry or fallback. The provider may retain submitted data according to its terms. Send this exact task now?": "Постачальник: {name}\nАдреса: {endpoint}\nМодель: {model}\nЗавдання: {capability}\n{details}\nПогоджена оцінка вартості: USD {value}.\nРезультат: {output}\nЛише один запит. Без автоматичної повторної спроби чи заміни постачальника. Постачальник може зберігати надіслані дані відповідно до своїх умов. Надіслати саме це завдання зараз?",
-    "Running approved connection test": "Виконання погодженої перевірки підключення",
-    "No speech was detected; the empty transcript was saved.": "Мовлення не виявлено; збережено порожній текст розпізнавання.",
-    "Extracted text is unverified. Review it against the original image.": "Розпізнаний текст не перевірено. Звірте його з оригіналом зображення.",
-    "Review the returned voice ID and verification requirement before using the voice.": "Перед використанням голосу перегляньте отриманий ідентифікатор і вимогу перевірки.",
-    "The saved default connection changed or was removed. Choose a current profile and set the default again, or clear this default. No other account was selected automatically.": "Збережене типове підключення змінено або видалено. Виберіть поточний профіль і збережіть типовий вибір знову або скиньте його. Інший обліковий запис не вибрано автоматично.",
-    "The selected connection changed or was removed. Select its current profile and review the task again.": "Вибране підключення змінено або видалено. Виберіть його поточний профіль і перегляньте завдання знову.",
-    "Choose a supported provider task capability.": "Виберіть підтримувану можливість постачальника.",
-    "Saved provider defaults are invalid or exceed their resource budget. No default was used.": "Збережені типові підключення некоректні або перевищують допустимий розмір. Типове підключення не використано.",
-    "Choose an exact saved profile for the task override.": "Виберіть точний збережений профіль для цього завдання.",
-    "No default connection is saved for this capability. Select a profile for this task.": "Для цієї можливості не збережено типового підключення. Виберіть профіль для цього завдання.",
-    "The default preference was saved, but directory synchronization failed. Review the setting before closing the application.": "Типове підключення збережено, але синхронізація каталогу не вдалася. Перегляньте налаштування перед закриттям програми.",
-    "Select 1 to 10 immutable WAV/MP3 voice samples.": "Виберіть від 1 до 10 незмінних зразків голосу WAV або MP3."
-})
-
-UK.update({
-    'Input formats: {formats}. Selected data limit: {bytes} bytes.':
-        'Формати вхідних даних: {formats}. Граничний розмір вибраних даних: {bytes} байтів.',
-    'Text limit: {bytes} bytes in UTF-8.': 'Граничний розмір тексту: {bytes} байтів у UTF-8.',
-    'Text limit: {characters} characters.': 'Гранична довжина тексту: {characters} символів.',
-    'Duration: {minimum} to {maximum} seconds.': 'Тривалість: від {minimum} до {maximum} секунд.',
-    'These are application limits; the selected model or account may have lower limits.':
-        'Це обмеження програми; вибрана модель або обліковий запис можуть мати менші межі.',
-})

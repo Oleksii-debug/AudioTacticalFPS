@@ -23,46 +23,32 @@ DIAGNOSTIC = 'Backend {profile}: literal & Ångström'
 
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
-    controller_type = api_connections.ConnectionsController
     def open_view(language, inspect, *, profile=None, profiles=(), choices=(), answers=(), approved=False,
-                  drain_pending_during_exit=False, files=(), decisions=(), secret=None,
-                  stt_response=b'{"text":""}'):
+                  drain_pending_during_exit=False, defer_connections_destroy=False):
         root = tmp_path / 'library'
         root.mkdir(exist_ok=True)
         class Vault:
-            def __init__(self): self.values = {}
-            def get(self, reference, binding):
-                assert secret is not None, 'Local settings must not read credentials.'
-                return self.values[reference, binding]
-            def put(self, reference, binding, value):
-                assert secret is not None and value == secret, 'Unexpected credential write.'
-                self.values[reference, binding] = value
-            def delete(self, reference, binding):
-                assert secret is not None, 'Local settings must not remove credentials.'
-                self.values.pop((reference, binding), None)
+            def get(self, *args): pytest.fail('Local settings must not read credentials.')
+            def put(self, *args): pytest.fail('Local settings must not write credentials.')
+            def delete(self, *args): pytest.fail('Local settings must not remove credentials.')
         class Transport:
             def __init__(self): self.calls = []
             def post(self, selected, route, body, headers, **options):
-                payload = body if route in ('/audio/transcriptions', '/voices/add') else json.loads(body)
-                self.calls.append((selected, route, payload, dict(headers)))
-                if route == '/audio/transcriptions':
-                    return stt_response
-                if route == '/voices/add':
-                    return b'{"voice_id":"synthetic-voice","requires_verification":true}'
-                return b'{"choices":[{"finish_reason":"stop","message":{"content":"Synthetic derivative"}}]}'
+                self.calls.append((selected, route, json.loads(body), dict(headers)))
+                return b'{"choices":[{"message":{"content":"Synthetic derivative"}}]}'
         transport = Transport()
-        controller = controller_type(root, vault=Vault(), transport=transport)
+        controller = api_connections.ConnectionsController(root, vault=Vault(), transport=transport)
         for saved in ((*profiles, profile) if profile is not None else profiles):
-            controller.store.save(saved, secret=secret if not saved.local else None)
+            controller.store.save(saved)
         monkeypatch.setattr(api_connections, 'ConnectionsController', lambda selected: controller)
         wx = ModuleType('wx')
         widgets, forms, questions, queued, jobs, reports = [], [], [], [], [], []
+        pending_destructions = []
         remaining_choices, remaining_answers = list(choices), list(answers)
-        remaining_files, remaining_decisions = list(files), list(decisions)
         constants = ('VERTICAL', 'HORIZONTAL', 'ALL', 'EXPAND', 'TE_MULTILINE', 'TE_READONLY',
             'TE_PASSWORD', 'ID_CLOSE', 'ID_OK', 'ID_CANCEL', 'ID_ANY', 'EVT_BUTTON',
             'EVT_LISTBOX', 'YES', 'YES_NO', 'NO_DEFAULT', 'ICON_QUESTION', 'OK', 'CANCEL',
-            'CLOSE', 'FD_SAVE', 'FD_OPEN', 'FD_FILE_MUST_EXIST', 'FD_MULTIPLE')
+            'CLOSE', 'FD_SAVE', 'EVT_WINDOW_DESTROY')
         for index, name in enumerate(constants):
             setattr(wx, name, 1 << index)
 
@@ -70,7 +56,7 @@ def settings(tmp_path, monkeypatch):
             def __init__(self, parent=None, *args, **kwargs):
                 self.parent, self.title = parent, kwargs.get('title', '')
                 self.label, self.value = kwargs.get('label', ''), kwargs.get('value', '')
-                self.identifier = kwargs.get('id', None)
+                self.identifier = kwargs.get('id', 1000 + len(widgets))
                 self.name, self.selection, self.items = '', -1, []
                 self.bindings, self.destroyed = {}, False
                 self.added = []
@@ -80,6 +66,7 @@ def settings(tmp_path, monkeypatch):
             def SetName(self, value): self.name = value
             def SetLabel(self, value): self.label = value
             def SetEscapeId(self, value): self.escape_id = value
+            def GetId(self): return self.identifier
             def SetFocus(self): self.focused = True
             def Bind(self, event, callback, id=None): self.bindings[event, id] = callback
             def ChangeValue(self, value): self.value = value
@@ -88,7 +75,21 @@ def settings(tmp_path, monkeypatch):
             def SetItems(self, values): self.items = list(values)
             def SetSelection(self, value): self.selection = value
             def GetSelection(self): return self.selection
-            def Destroy(self): self.destroyed = True
+            def notify_destroy(self, source=None):
+                source = self if source is None else source
+                event = N(GetEventObject=lambda: source, GetId=source.GetId,
+                          Skip=lambda: None)
+                callback = self.bindings.get((wx.EVT_WINDOW_DESTROY, self.identifier))
+                if callback is not None:
+                    callback(event)
+            def finish_destroy(self, source=None):
+                self.notify_destroy(source)
+                self.destroyed = True
+            def Destroy(self):
+                if defer_connections_destroy and self.parent is frame:
+                    pending_destructions.append(self)
+                else:
+                    self.finish_destroy()
             def EndModal(self, value): self.modal_result = value
             def FindWindow(self, identifier):
                 return next((w for w in widgets if w.parent is self and w.identifier == identifier), None)
@@ -98,7 +99,8 @@ def settings(tmp_path, monkeypatch):
             def ShowModal(self):
                 inspect(N(dialog=self, find=find, click=click, controller=controller,
                     transport=transport, forms=forms, questions=questions, frame=frame,
-                    queued=queued, wx=wx, widgets=widgets, output=tmp_path / 'result.txt'))
+                    queued=queued, wx=wx, widgets=widgets, pending_destructions=pending_destructions,
+                    output=tmp_path / 'result.txt'))
                 if drain_pending_during_exit:
                     # wxEventLoopManual::DoRun drains pending wx events after
                     # EndModal but before ShowModal returns to its caller.
@@ -136,19 +138,8 @@ def settings(tmp_path, monkeypatch):
             def __init__(self, parent, title, **options):
                 super().__init__(parent, title=title)
                 forms.append(('file', title, '', '', options))
-                self.options = options
-            def ShowModal(self):
-                if self.options.get('style', 0) & wx.FD_OPEN:
-                    assert remaining_files, 'Unexpected input file selection.'
-                    selected = remaining_files.pop(0)
-                    if selected is None:
-                        return wx.ID_CANCEL
-                    self.selected_paths = selected if isinstance(selected, tuple) else (selected,)
-                else:
-                    self.selected_paths = (tmp_path / 'result.txt',)
-                return wx.ID_OK
-            def GetPath(self): return str(self.selected_paths[0])
-            def GetPaths(self): return [str(path) for path in self.selected_paths]
+            def ShowModal(self): return wx.ID_OK
+            def GetPath(self): return str(tmp_path / 'result.txt')
 
         def find(name):
             matches = [w for w in widgets if w.name == name]
@@ -162,8 +153,7 @@ def settings(tmp_path, monkeypatch):
             callback(None)
         def question(*args):
             questions.append(args)
-            decision = remaining_decisions.pop(0) if remaining_decisions else approved
-            return wx.YES if decision else 0
+            return wx.YES if approved else 0
         def run_job(label, operation, *, done):
             jobs.append(label)
             done(operation())
@@ -177,7 +167,7 @@ def settings(tmp_path, monkeypatch):
         frame = N(library=N(root=root), ui_language=language, cancel_event=Event(),
                   run_job=run_job, report=reports.append, jobs=jobs, reports=reports)
         api_connections.show_api_connections(frame)
-        assert all(w.destroyed for w in widgets if w.title)
+        assert all(w.destroyed or w in pending_destructions for w in widgets if w.title)
         return controller, transport, forms, questions
     return open_view
 
@@ -225,7 +215,7 @@ def test_real_profile_form_localizes_controls_and_keeps_literal_values(
                     and (view.wx.EVT_BUTTON, None) in w.bindings]
         captions.append(view.dialog.FindWindow(view.wx.ID_CLOSE).label)
         keys = [caption.split('&')[1][0].casefold() for caption in captions]
-        assert len(set(keys)) == len(keys)
+        assert len(keys) == 6 and len(set(keys)) == 6
     settings(language, inspect, choices=[index, *extra_choices],
              answers=[NAME, endpoint, *extra_answers])
 
@@ -369,6 +359,40 @@ def test_translation_handoff_cannot_reenter_the_exiting_connections_modal(settin
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('different_wrapper', [False, True])
+def test_translation_handoff_waits_for_actual_top_level_destruction(
+        settings, monkeypatch, language, different_wrapper):
+    """Destroy() can return while the old hidden native settings HWND survives."""
+    from carr_library.ui import translation_dialog
+    views, handed = [], []
+    profile = ProviderProfile('chosen', NAME, 'libretranslate-local', 'http://127.0.0.1:18089',
+                              MODEL, ('translation',), local=True)
+    def observe(frame, **options):
+        handed.append((frame, options, views[0].dialog.destroyed))
+    monkeypatch.setattr(translation_dialog, 'show_translation', observe)
+    def inspect(view):
+        views.append(view)
+        view.click('Run a reviewed task' if language == 'en' else 'Виконати погоджене завдання')
+    settings(language, inspect, profile=profile, drain_pending_during_exit=True,
+             defer_connections_destroy=True)
+    view, = views
+    assert view.pending_destructions == [view.dialog] and not view.dialog.destroyed
+    assert not view.queued and not handed, 'A hidden but live settings owner must retire first.'
+    # Child destruction propagates too; it cannot release the top-level handoff.
+    view.dialog.notify_destroy(view.dialog.profiles)
+    assert not view.queued and not handed
+    wrapper = N(GetId=view.dialog.GetId) if different_wrapper else view.dialog
+    view.dialog.finish_destroy(wrapper)
+    assert view.dialog.destroyed and len(view.queued) == 1 and not handed
+    view.dialog.notify_destroy()
+    assert len(view.queued) == 1, 'The same owner must not schedule translation twice.'
+    callback, args, kwargs = view.queued.pop(0)
+    callback(*args, **kwargs)
+    assert handed == [(view.frame, {'initial_profile': profile}, True)]
+    assert not view.transport.calls and not view.frame.jobs and not view.frame.reports
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('change', ['endpoint', 'model', 'name', 'removed', 'library', 'same-root-library', 'closing'])
 def test_deferred_translation_handoff_refuses_stale_selection(settings, monkeypatch, language, change):
     from dataclasses import replace
@@ -490,288 +514,4 @@ def test_local_runtime_edit_defaults_match_selected_runtime(
     settings(language, inspect, profile=previous,
              choices=[6 if select_hymt else 4],
              answers=[NAME, endpoint_default] + ([] if select_hymt else [MODEL]))
-
-
-def action(language, source):
-    from carr_library.ui.api_connection_labels import UK
-    return accessible_caption(UK.get(source, source) if language == 'uk' else source)
-
-
-def select_account(view, profile_id):
-    index = next(i for i, profile in enumerate(view.dialog.rows) if profile.id == profile_id)
-    view.dialog.profiles.SetSelection(index)
-    view.dialog.profiles.bindings[view.wx.EVT_LISTBOX, None](None)
-
-
-@pytest.mark.parametrize('language', ['en', 'uk'])
-def test_saved_default_reopens_and_actual_task_override_preserves_it(settings, language):
-    first = ProviderProfile('first', 'First account', 'openai-compatible',
-                            'http://127.0.0.1:19091/v1', 'first-model', ('llm',), local=True)
-    second = ProviderProfile('second', 'Default account', 'openai-compatible',
-                             'http://127.0.0.1:19092/v1', 'default-model', ('llm',), local=True)
-    saved = []
-    def set_default(view):
-        select_account(view, second.id)
-        view.click(action(language, 'Set task &default'))
-        assert view.dialog.selected() == second
-        assert view.controller.defaults.resolve('llm') == second
-        saved.append(view.controller.defaults.path.read_bytes())
-        assert not view.transport.calls and not view.questions and not view.frame.jobs
-    settings(language, set_default, profiles=(first, second), choices=[0])
-    def override(view):
-        assert view.dialog.selected() == second and view.dialog.task_override is None
-        assert second.name in view.dialog.status.GetValue()
-        select_account(view, first.id)
-        assert view.dialog.task_override == first
-        assert view.controller.defaults.path.read_bytes() == saved[0]
-        view.click(action(language, 'Run a re&viewed task'))
-        assert len(view.transport.calls) == 1 and view.transport.calls[0][0] == first
-        assert view.transport.calls[0][2]['model'] == first.model
-        assert view.controller.defaults.path.read_bytes() == saved[0]
-    settings(language, override, choices=[0], answers=[TEXT, '0'], approved=True)
-    def reopen(view):
-        assert view.dialog.selected() == second and view.dialog.task_override is None
-        assert view.controller.defaults.path.read_bytes() == saved[0]
-        assert not view.transport.calls and not view.questions and not view.frame.jobs
-    settings(language, reopen)
-
-
-@pytest.mark.parametrize('language', ['en', 'uk'])
-@pytest.mark.parametrize('change', ['removed', 'model'])
-def test_stale_default_never_selects_another_account_and_can_be_cleared(settings, language, change):
-    from dataclasses import replace
-    first = ProviderProfile('first', 'Default account', 'openai-compatible',
-                            'http://127.0.0.1:19091/v1', MODEL, ('llm',), local=True)
-    second = replace(first, id='second', name='Explicit alternative')
-    captured = []
-    def save(view):
-        view.click(action(language, 'Set task &default'))
-        captured.append(view.controller)
-    settings(language, save, profiles=(first, second), choices=[0])
-    controller, = captured
-    before = controller.defaults.path.read_bytes()
-    if change == 'removed':
-        controller.store.remove(first.id)
-    else:
-        controller.store.save(replace(first, model='changed-after-saving'))
-    def inspect(view):
-        assert view.dialog.profiles.GetSelection() == -1
-        refusal = view.dialog.status.GetValue()
-        assert ('No other account' if language == 'en' else 'Інший обліковий запис') in refusal
-        view.click(action(language, 'Run a re&viewed task'))
-        assert view.dialog.status.GetValue() == refusal
-        assert not view.forms and not view.questions and not view.transport.calls
-        view.click(action(language, 'Use saved defa&ult'))
-        assert view.dialog.profiles.GetSelection() == -1
-        assert view.dialog.status.GetValue() == refusal
-        select_account(view, second.id)
-        view.click(action(language, 'Run a re&viewed task'))
-        assert second.name in view.questions[0][0]
-        assert view.controller.defaults.path.read_bytes() == before
-        assert not view.transport.calls and not view.output.exists()
-        view.click(action(language, 'C&lear saved default'))
-        assert view.dialog.profiles.GetSelection() == -1
-        assert view.controller.defaults.snapshot()['defaults'] == {}
-        assert not (view.controller.root / 'api-operations.sqlite').exists()
-    settings(language, inspect, choices=[0, 0, 0], answers=[TEXT, '0'], approved=False)
-
-
-@pytest.mark.parametrize('language', ['en', 'uk'])
-@pytest.mark.parametrize('approved', [False, True])
-def test_explicit_connection_test_discloses_fixed_data_charge_and_refusal(settings, language, approved):
-    profile = ProviderProfile('test', NAME, 'openai-compatible',
-                              'http://127.0.0.1:19091/v1', MODEL, ('llm',), local=True)
-    def inspect(view):
-        view.click(action(language, '&Test connection'))
-        notice, title, style, _ = view.questions[0]
-        assert style & view.wx.NO_DEFAULT
-        assert api_connections.TEST_TEXT in notice and 'USD 0' in notice
-        assert profile.name in notice and profile.endpoint in notice and profile.model in notice
-        assert ('may incur a charge' if language == 'en' else 'може бути платною') in notice
-        assert not any(row[1] in ('Task data', 'Дані завдання') for row in view.forms)
-        assert not view.controller.defaults.path.exists()
-        if approved:
-            assert len(view.transport.calls) == 1
-            assert view.transport.calls[0][2]['messages'][-1]['content'] == api_connections.TEST_TEXT
-            assert view.output.read_text() == 'Synthetic derivative'
-            assert view.frame.jobs == ['Running approved connection test' if language == 'en'
-                                       else 'Виконання погодженої перевірки підключення']
-        else:
-            assert not view.transport.calls and not view.output.exists() and not view.frame.jobs
-            assert not (view.controller.root / 'api-operations.sqlite').exists()
-    settings(language, inspect, profile=profile, choices=[0], answers=['0'], approved=approved)
-
-
-@pytest.mark.parametrize('language', ['en', 'uk'])
-@pytest.mark.parametrize('index,capability', [(7, 'stt'), (8, 'ocr')])
-def test_optional_file_adapter_profile_form_is_explicit_and_offline(settings, language, index, capability):
-    def inspect(view):
-        view.click(action(language, '&Add profile'))
-        profile, = view.controller.store.profiles()
-        assert profile.provider == 'openai-compatible' and profile.capabilities == (capability,)
-        assert profile.local and profile.credential_ref is None
-        assert not view.transport.calls and not view.questions and not view.frame.jobs
-    settings(language, inspect, choices=[index, 0], answers=[NAME, 'http://127.0.0.1:19091/v1', MODEL, ''])
-
-
-@pytest.mark.parametrize('language', ['en', 'uk'])
-@pytest.mark.parametrize('approved,transcript', [(False, ''), (True, ''), (True, 'Exact spoken words.')])
-def test_selected_audio_is_disclosed_and_empty_transcript_is_saved(settings, tmp_path, language, approved, transcript):
-    from hashlib import sha256
-    audio = tmp_path / 'private-original-name.wav'
-    raw = b'RIFFsynthetic-selected-audio-bytes'
-    audio.write_bytes(raw)
-    profile = ProviderProfile('stt', NAME, 'openai-compatible',
-                              'http://127.0.0.1:19091/v1', MODEL, ('stt',), local=True)
-    def inspect(view):
-        view.click(action(language, '&Test connection'))
-        notice, title, style, _ = view.questions[0]
-        assert style & view.wx.NO_DEFAULT and str(audio) in notice
-        assert str(len(raw)) in notice and sha256(raw).hexdigest() in notice
-        assert ('may incur a charge' if language == 'en' else 'може бути платною') in notice
-        assert not any(row[1] in ('Task data', 'Дані завдання') for row in view.forms)
-        if approved:
-            assert len(view.transport.calls) == 1
-            selected, route, body, headers = view.transport.calls[0]
-            assert selected == profile and route == '/audio/transcriptions'
-            assert raw in body and audio.name.encode() not in body and str(audio).encode() not in body
-            assert view.output.read_bytes() == transcript.encode('utf-8')
-            assert bool('No speech was detected' in view.frame.reports[0]
-                        or 'Мовлення не виявлено' in view.frame.reports[0]) == (not transcript)
-        else:
-            assert not view.transport.calls and not view.output.exists()
-            assert not (view.controller.root / 'api-operations.sqlite').exists()
-    settings(language, inspect, profile=profile, choices=[0], answers=['0'], files=[audio],
-             approved=approved, stt_response=json.dumps({'text': transcript}).encode())
-
-
-@pytest.mark.parametrize('language', ['en', 'uk'])
-@pytest.mark.parametrize('approved', [False, True])
-def test_selected_image_consent_and_unverified_result(settings, tmp_path, language, approved):
-    from hashlib import sha256
-    from PIL import Image
-    image = tmp_path / 'private-image.png'
-    Image.new('RGB', (2, 2), 'white').save(image)
-    raw = image.read_bytes()
-    profile = ProviderProfile('ocr', NAME, 'openai-compatible',
-                              'http://127.0.0.1:19091/v1', MODEL, ('ocr',), local=True)
-    def inspect(view):
-        view.click(action(language, 'Run a re&viewed task'))
-        notice, title, style, _ = view.questions[0]
-        assert style & view.wx.NO_DEFAULT and str(image) in notice
-        assert sha256(raw).hexdigest() in notice
-        if approved:
-            assert len(view.transport.calls) == 1 and view.transport.calls[0][1] == '/chat/completions'
-            assert view.output.read_text() == 'Synthetic derivative'
-            assert ('unverified' if language == 'en' else 'не перевірено') in view.frame.reports[0]
-        else:
-            assert not view.transport.calls and not view.output.exists()
-    settings(language, inspect, profile=profile, choices=[0], answers=['0'], files=[image], approved=approved)
-
-
-@pytest.mark.parametrize('language', ['en', 'uk'])
-@pytest.mark.parametrize('rights,approved', [(False, False), (True, False), (True, True)])
-def test_voice_cloning_requires_rights_then_separate_budget_consent(settings, tmp_path, language, rights, approved):
-    from hashlib import sha256
-    audio = tmp_path / 'private-speaker.wav'
-    raw = b'RIFFsynthetic-voice-sample'
-    audio.write_bytes(raw)
-    profile = ProviderProfile('clone', NAME, 'elevenlabs', 'https://api.elevenlabs.io/v1',
-                              'instant-voice-clone', ('voice_clone',))
-    def inspect(view):
-        view.click(action(language, '&Test connection'))
-        assert len(view.questions) == (2 if rights else 1)
-        assert all(question[2] & view.wx.NO_DEFAULT for question in view.questions)
-        assert str(audio) in view.questions[0][0] and sha256(raw).hexdigest() in view.questions[0][0]
-        if rights and approved:
-            assert len(view.transport.calls) == 1
-            selected, route, body, headers = view.transport.calls[0]
-            assert route == '/voices/add' and raw in body and audio.name.encode() not in body
-            result = json.loads(view.output.read_bytes())
-            assert result['voice_id'] == 'synthetic-voice' and result['requires_verification'] is True
-            assert ('verification requirement' if language == 'en' else 'вимогу перевірки') in view.frame.reports[0]
-        else:
-            assert not view.transport.calls and not view.output.exists()
-            assert not (view.controller.root / 'api-operations.sqlite').exists()
-    settings(language, inspect, profile=profile, choices=[0],
-             answers=['Consented synthetic voice'] + (['0'] if rights else []), files=[audio],
-             decisions=[rights, approved] if rights else [False], secret='synthetic-provider-test-key')
-
-
-@pytest.mark.parametrize('capability', ['stt', 'ocr'])
-def test_cancelled_file_selection_has_no_budget_approval_or_request(settings, capability):
-    profile = ProviderProfile('file', NAME, 'openai-compatible',
-                              'http://127.0.0.1:19091/v1', MODEL, (capability,), local=True)
-    def inspect(view):
-        before = view.controller.store.path.read_bytes()
-        view.click('Test connection')
-        assert not view.questions and not view.transport.calls and not view.frame.jobs
-        assert not view.output.exists() and not (view.controller.root / 'api-operations.sqlite').exists()
-        assert view.controller.store.path.read_bytes() == before
-    settings('en', inspect, profile=profile, choices=[0], files=[None])
-
-
-@pytest.mark.parametrize('language', ['en', 'uk'])
-@pytest.mark.parametrize('capability,formats,maximum', [
-    ('stt', ('WAV', 'MP3', 'FLAC'), '25000000'),
-    ('ocr', ('PNG', 'JPEG'), '8388608'),
-    ('voice_clone', ('WAV', 'MP3'), '25000000'),
-    ('llm', (), '262144'),
-])
-def test_real_profile_status_exposes_manifest_limits_without_discovery(settings, language, capability, formats, maximum):
-    clone = capability == 'voice_clone'
-    profile = ProviderProfile('limits', NAME, 'elevenlabs' if clone else 'openai-compatible',
-        'https://api.elevenlabs.io/v1' if clone else 'http://127.0.0.1:19091/v1',
-        MODEL, (capability,), local=not clone)
-    def inspect(view):
-        status = view.dialog.status.GetValue()
-        assert maximum in status and all(fmt in status for fmt in formats)
-        assert ('application limits' if language == 'en' else 'обмеження програми') in status
-        assert 'carr-provider-capabilities/' not in status
-        assert not view.transport.calls and not view.questions and not view.frame.jobs
-    settings(language, inspect, profile=profile)
-
-
-@pytest.mark.parametrize('language', ['en', 'uk'])
-@pytest.mark.parametrize('route', ['matching-default', 'explicit-override', 'stale-default'])
-def test_capability_choice_uses_its_default_only_without_explicit_account_override(settings, tmp_path, language, route):
-    first = ProviderProfile('mixed', 'Mixed account', 'openai-compatible',
-        'http://127.0.0.1:19091/v1', MODEL, ('llm', 'stt'), local=True)
-    second = ProviderProfile('speech', 'Speech default account', 'openai-compatible',
-        'http://127.0.0.1:19092/v1', MODEL, ('stt',), local=True)
-    saved = []
-    def prepare(view):
-        view.click(action(language, 'Set task &default'))
-        select_account(view, second.id)
-        view.click(action(language, 'Set task &default'))
-        view.click(action(language, 'Use saved defa&ult'))
-        assert view.dialog.selected() == first and view.dialog.task_override is None
-        saved.append((view.controller, view.controller.defaults.path.read_bytes()))
-    settings(language, prepare, profiles=(first, second), choices=[0, 0, 0])
-    controller, before = saved[0]
-    if route == 'stale-default':
-        controller.store.remove(second.id)
-    audio = tmp_path / 'exact-audio.wav'
-    audio.write_bytes(b'RIFFsynthetic-selected-audio')
-    def inspect(view):
-        assert view.dialog.selected() == first and view.dialog.task_override is None
-        if route == 'explicit-override':
-            select_account(view, first.id)
-        view.click(action(language, '&Test connection'))
-        if route == 'stale-default':
-            assert view.dialog.profiles.GetSelection() == -1
-            assert view.dialog.default_problem
-            assert not view.questions and not any(row[0] == 'file' for row in view.forms)
-        else:
-            expected = first if route == 'explicit-override' else second
-            assert view.dialog.selected() == expected
-            assert expected.name in view.questions[0][0] and expected.endpoint in view.questions[0][0]
-            if route == 'explicit-override':
-                assert view.controller.defaults.path.read_bytes() == before
-            else:
-                assert view.dialog.task_override is None
-                assert view.controller.defaults.snapshot()['active_capability'] == 'stt'
-        assert not view.transport.calls and not view.output.exists()
-        assert not (view.controller.root / 'api-operations.sqlite').exists()
-    settings(language, inspect, choices=[1], answers=[] if route == 'stale-default' else ['0'], files=[audio])
 

@@ -15,7 +15,7 @@ from hashlib import sha256
 import importlib.util
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 import shutil
 import subprocess
@@ -197,6 +197,61 @@ keys this helper attempted, using the existing reader probe's same discipline.
         for key in reversed(held):
             accepted = bool(simulator.KeyUp(key))
             actions.append(dict(event='key_up', key=key, wx_accepted=accepted, cleanup=True))
+
+
+def native_folder_address(simulator, native, *, hwnd, title, destination,
+                          alt_key, control_key, enter_key, type_text, actions, wait):
+    """Observe delivered address text before accepting native folder navigation.
+
+    A newly opened picker may already focus a different Edit control. An
+    asynchronous Alt+D followed by an immediate class-name check can therefore
+    admit the old folder. Deliver modifier edges separately, require the exact
+    typed value on the retained edit, and wait for address mode to close before
+    the caller may Tab to the real confirmation button.
+    """
+    def owned():
+        require(native.title(title) == hwnd, 'The native folder address lost its owned dialog.')
+
+    yield from native_chord(simulator, (alt_key, ord('D')), owned, actions, wait)
+    yield from wait(lambda: native.title(title) == hwnd
+                    and native.text(native.focus(), class_name=True).casefold() == 'edit'
+                    and native.user.IsWindowVisible(native.focus())
+                    and native.user.IsWindowEnabled(native.focus()), 'native folder address field')
+    address = native.focus()
+
+    def editing():
+        owned()
+        require(native.focus() == address, 'The native folder address focus changed before input.')
+
+    yield from native_chord(simulator, (control_key, ord('A')), editing, actions, wait)
+    editing()
+    value = str(destination)
+    type_text(value)
+    yield from wait(lambda: native.title(title) == hwnd and native.focus() == address
+                    and native.text(address) == value, 'exact native folder address text delivered')
+    yield from native_chord(simulator, (enter_key,), owned, actions, wait)
+    yield from wait(lambda: native.title(title) == hwnd
+                    and not native.user.IsWindowVisible(address), 'native folder address navigation completed')
+    return dict(address_hwnd=address, requested_path=value, exact_address_observed=True,
+                address_edit_closed=True, input='native emulated foreground keyboard')
+
+
+def selected_folder_address(rows, destination):
+    """Require the real collapsed shell address, not just submitted edit text."""
+    expected = PureWindowsPath(destination)
+    observed = []
+    for row in rows:
+        for layer in ('uia', 'msaa'):
+            value = row.get(layer, {})
+            name = value.get('name')
+            if value.get('result') != 'OBSERVED' or not isinstance(name, str) or not name.startswith('Address: '):
+                continue
+            path = name[len('Address: '):]
+            require(PureWindowsPath(path) == expected, 'Native shell still shows a different folder: ' + path)
+            observed.append(dict(hwnd=row['hwnd'], layer=layer, native_name=name, current_path=path))
+    require(observed and len({row['hwnd'] for row in observed}) == 1,
+            'One exact current shell folder was not independently observed.')
+    return observed
 
 
 class Foreground:
@@ -450,13 +505,31 @@ def child(args):
     def directory(title, destination):
         yield from wait(lambda: native.title(title), 'ordinary folder picker: ' + title)
         hwnd = native.title(title)
-        press(ord('D'), wx.MOD_ALT)
-        yield from wait(lambda: native.text(native.focus(), class_name=True).casefold() == 'edit',
-                        'native folder address field')
-        press(ord('A'), wx.MOD_CONTROL)
-        type_text(str(destination))
-        press(wx.WXK_RETURN)
-        yield from wait(lambda: True, 'native folder navigation delivered')
+        navigation_deadline = monotonic() + 15
+        observation = yield from native_folder_address(simulator, native, hwnd=hwnd, title=title,
+            destination=destination, alt_key=wx.WXK_ALT, control_key=wx.WXK_CONTROL,
+            enter_key=wx.WXK_RETURN, type_text=type_text,
+            actions=report['keyboard_events'], wait=wait)
+        # Reuse the existing independent UIA/MSAA client. The old Edit may
+        # disappear before the shell finishes navigation, so require its real
+        # current Address toolbar before any native confirmation is pressed.
+        targets = [dict(hwnd=row['hwnd']) for row in native.children(hwnd)
+                   if row['class_name'] == 'ToolbarWindow32' and row['visible']]
+        require(targets and len(targets) <= 16, 'Native shell address controls are unavailable or unbounded.')
+        helper = Path(__file__).with_name('probe_literature_matrix_providers.py')
+        spec = importlib.util.spec_from_file_location('recovery_folder_observer', helper)
+        observer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(observer)
+        remaining = navigation_deadline - monotonic()
+        require(remaining > 0, 'Native folder navigation exceeded its unchanged fifteen-second bound.')
+        observed = observer.observe(gui, targets, min(15, remaining))
+        require(native.title(title) == hwnd, 'The independently observed folder dialog changed.')
+        observation['shell_address'] = selected_folder_address(observed, str(destination))
+        observation['provider_observations'] = observed
+        report['folder_observer_sha256'] = {
+            name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+            for name in ('probe_literature_matrix_providers.py', 'probe_catalog_quality_providers.py')}
+        report.setdefault('directory_addresses', []).append(dict(title=title, **observation))
         for _ in range(60):
             buttons = [row for row in native.children(hwnd) if row['class_name'] == 'Button'
                        and row['visible'] and row['enabled']

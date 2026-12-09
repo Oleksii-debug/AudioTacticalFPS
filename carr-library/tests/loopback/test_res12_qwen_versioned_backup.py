@@ -39,8 +39,8 @@ def test_mixed_qwen_checkpoint_backup_retains_receipts_but_not_authority(
     with monkeypatch.context() as legacy:
         legacy.setattr(service_module, 'QWEN_SCHEMA', state_module.QWEN_LEGACY_SCHEMA)
         legacy.setattr(service_module, 'profile_splitter',
-                       lambda provider, **kwargs: state_module.profile_splitter(
-                           provider, schema=state_module.QWEN_LEGACY_SCHEMA))
+                       lambda provider, model=None, **kwargs: state_module.profile_splitter(
+                           provider, model, schema=state_module.QWEN_LEGACY_SCHEMA))
         old_complete, old_paused = submit(), submit()
     new_complete, new_paused = submit(), submit()
     complete_ids = (old_complete, new_complete)

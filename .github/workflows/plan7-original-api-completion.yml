@@ -48,11 +48,11 @@ jobs:
       - name: Require immutable file admission, explicit authority and durable settlement
         run: |
           set -euo pipefail
-          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_provider_transcription.py tests/e2e/test_provider_media.py tests/e2e/test_provider_capabilities.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_optional_modes.py tests/e2e/test_provider_budget_transitions.py tests/e2e/test_res14_provider_composition.py tests/e2e/test_provider_defaults.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py tests/storage/test_provider_defaults_backup.py tests/storage/test_backup_productivity_state.py 2>&1 | tee plan7-original-api-results/source.txt
+          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_provider_audio.py tests/e2e/test_provider_media.py tests/e2e/test_provider_capabilities.py tests/e2e/test_provider_ocr_capabilities.py tests/e2e/test_res14_http_response_framing.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_optional_modes.py tests/e2e/test_provider_budget_transitions.py tests/e2e/test_res14_provider_composition.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py tests/ui/test_provider_audio_tasks.py 2>&1 | tee plan7-original-api-results/source.txt
       - name: Require exact binary upload and no replay against owned numeric TCP only
         run: |
           set -euo pipefail
-          python -B scripts/ci_check.py --allow-loopback --jobs 2 tests/loopback/test_provider_file_transcription.py tests/loopback/test_provider_media_wire.py tests/loopback/test_res14_provider_native_lifecycle.py 2>&1 | tee plan7-original-api-results/owned-loopback.txt
+          python -B scripts/ci_check.py --allow-loopback --jobs 2 tests/loopback/test_provider_audio_upload.py tests/loopback/test_provider_media_wire.py tests/loopback/test_res14_provider_native_lifecycle.py 2>&1 | tee plan7-original-api-results/owned-loopback.txt
       - name: Require unchanged tested source
         run: git diff --exit-code HEAD -- src scripts tests ../.github/workflows/plan7-original-api-completion.yml
       - if: always()

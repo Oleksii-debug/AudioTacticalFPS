@@ -1,14 +1,12 @@
-"""Explicit selected-file adapters for voice cloning and image text extraction.
+"""Explicit selected-image OCR through the existing provider gateway.
 
 These encoders do not grant transmission authority, resolve credentials or open
 network connections. ProviderGateway retains that authority. Immutable selected
 bytes are bound to its approval; no library scan or implicit upload is performed.
-Cloning records the provider's verification requirement without declaring a voice
-usable. Vision text remains an unverified derivative, never an approved citation.
+Vision text remains an unverified derivative, never an approved citation.
+Selected audio is owned by the qualified provider_audio adapter.
 
 Official contracts reviewed 2026-12-09:
-https://elevenlabs.io/docs/api-reference/voices/ivc/create
-https://elevenlabs.io/docs/eleven-api/guides/how-to/voices/instant-voice-cloning
 https://developers.openai.com/api/docs/guides/images-vision?api-mode=chat
 https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
 """
@@ -22,22 +20,17 @@ from io import BytesIO
 import json
 import math
 from pathlib import Path
-import re
 from typing import ClassVar
 
 from .security._files import component, read_bytes
 
 
 # These are application resource limits, not claims about vendor account limits.
-MAX_CLONE_AUDIO = 25_000_000
-MAX_CLONE_REQUEST = MAX_CLONE_AUDIO + 4096
-MAX_CLONE_RESPONSE = 64 * 1024
 MAX_OCR_IMAGE = 8 * 1024 * 1024
 MAX_OCR_PIXELS = 16_000_000
 MAX_OCR_DIMENSION = 8192
 MAX_OCR_REQUEST = ((MAX_OCR_IMAGE + 2) // 3) * 4 + 4096
 MAX_OCR_RESPONSE = 4 * 1024 * 1024
-VOICE_TYPES = {'.wav': 'audio/wav', '.mp3': 'audio/mpeg'}
 IMAGE_TYPES = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg'}
 OCR_INSTRUCTION = (
     'Transcribe only the text visibly present in the supplied image. Preserve its '
@@ -83,72 +76,6 @@ def _profile(profile, capability, provider):
 def _file_metadata(filename, media_type, data):
     return dict(filename=filename, media_type=media_type, size_bytes=len(data),
                 sha256=sha256(data).hexdigest())
-
-
-@dataclass(frozen=True)
-class VoiceSample:
-    """One reviewed immutable WAV/MP3 sample, with its bytes omitted from repr."""
-    filename: str
-    media_type: str
-    data: bytes = field(repr=False)
-
-    def __post_init__(self):
-        _filename(self.filename, self.media_type, VOICE_TYPES)
-        if type(self.data) is not bytes or not 0 < len(self.data) <= MAX_CLONE_AUDIO:
-            _fail('Choose a nonempty WAV or MP3 sample within the 25,000,000-byte upload budget.')
-
-    @classmethod
-    def from_path(cls, path):
-        try:
-            path = Path(path)
-            media_type = VOICE_TYPES[path.suffix.lower()]
-            data = read_bytes(path, maximum=MAX_CLONE_AUDIO)
-        except (OSError, ValueError, TypeError, KeyError):
-            _fail('Choose one unchanged ordinary local WAV or MP3 file, at most 25,000,000 bytes.')
-        return cls(path.name, media_type, data)
-
-    @property
-    def metadata(self):
-        return _file_metadata(self.filename, self.media_type, self.data)
-
-
-@dataclass(frozen=True)
-class VoiceCloneRequest:
-    """Explicit rights acknowledgement is distinct from network/budget consent."""
-    name: str
-    samples: tuple[VoiceSample, ...]
-    rights_confirmed: bool
-    capability: ClassVar[str] = 'voice_clone'
-
-    def __post_init__(self):
-        if (type(self.name) is not str or not self.name.strip() or len(self.name) > 200
-                or any(ord(char) < 32 or 127 <= ord(char) <= 159
-                       or 0xD800 <= ord(char) <= 0xDFFF or char in '\u2028\u2029'
-                       for char in self.name)):
-            _fail('Enter a plain-text name of 1 to 200 characters for the cloned voice.')
-        if self.rights_confirmed is not True:
-            _fail('Confirm your right and the speaker\'s consent to clone these selected samples.')
-        if (type(self.samples) is not tuple or not 1 <= len(self.samples) <= 10
-                or any(type(sample) is not VoiceSample for sample in self.samples)):
-            _fail('Select 1 to 10 immutable WAV/MP3 voice samples.')
-        for sample in self.samples:
-            sample.__post_init__()
-        if sum(len(sample.data) for sample in self.samples) > MAX_CLONE_AUDIO:
-            _fail('Selected voice samples exceed the 25,000,000-byte total upload budget.')
-
-    @classmethod
-    def from_path(cls, path, *, name, rights_confirmed):
-        return cls(name, (VoiceSample.from_path(path),), rights_confirmed)
-
-    @property
-    def size_bytes(self):
-        return sum(len(sample.data) for sample in self.samples)
-
-    def fingerprint(self, profile):
-        self.__post_init__()
-        return _digest(dict(schema='carr-voice-clone-request/1', profile=profile.fingerprint,
-            capability=self.capability, name=self.name, rights_confirmed=self.rights_confirmed,
-            samples=[sample.metadata for sample in self.samples]))
 
 
 @dataclass(frozen=True)
@@ -207,20 +134,6 @@ class OcrRequest:
             detail=self.detail, instruction=OCR_INSTRUCTION, stream=False))
 
 
-def build_voice_clone_request(profile, request):
-    from .provider_transcription import multipart_upload
-    if type(request) is not VoiceCloneRequest:
-        _fail('Use the typed voice-cloning request.')
-    request.__post_init__()
-    _profile(profile, request.capability, 'elevenlabs')
-    files = tuple(('files[]', f'sample-{index}' + Path(sample.filename).suffix.lower(),
-                   sample.media_type, sample.data)
-                  for index, sample in enumerate(request.samples, start=1))
-    body, content_type = multipart_upload(profile, request.fingerprint(profile),
-                                          (('name', request.name),), files)
-    return '/voices/add', body, content_type
-
-
 def build_ocr_request(profile, request):
     if type(request) is not OcrRequest:
         _fail('Use the typed image-text request.')
@@ -274,21 +187,6 @@ def _response_object(raw, *, maximum, secret):
         elif isinstance(value, float) and not math.isfinite(value):
             raise ValueError
     return result
-
-
-def decode_voice_clone_response(raw, *, secret=None):
-    try:
-        result = _response_object(raw, maximum=MAX_CLONE_RESPONSE, secret=secret)
-        voice_id = result.get('voice_id')
-        verification = result.get('requires_verification')
-        match = result.get('library_voice_match')
-        if (type(voice_id) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', voice_id)
-                or type(verification) is not bool
-                or (match is not None and (type(match) is not dict or verification is not True))):
-            raise ValueError
-        return dict(voice_id=voice_id, requires_verification=verification, library_voice_match=match)
-    except (ValueError, TypeError, UnicodeError, RecursionError):
-        _fail('Unsupported voice-cloning response; no usable voice was assumed.')
 
 
 def decode_ocr_response(raw, *, secret=None):

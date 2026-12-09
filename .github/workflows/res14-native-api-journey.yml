@@ -1,8 +1,8 @@
-name: RES-14 complete provider settings, consent, restore and NVDA
+name: RES-14 native API consent, vault, restore and NVDA
 
 on:
   push:
-    branches: ['res-plan7-external-transcription-20261209']
+    branches: ['res-plan7-provider-native-20261209']
 permissions:
   contents: read
 
@@ -138,12 +138,6 @@ jobs:
             'tests/assistant/test_res06_local_envelope_budget.py',
             'tests/ui/test_api_connections.py',
             'tests/ui/test_api_connections_locale.py',
-            'tests/e2e/test_provider_defaults.py',
-            'tests/e2e/test_provider_transcription.py',
-            'tests/e2e/test_provider_media.py',
-            'tests/e2e/test_provider_capabilities.py',
-            'tests/storage/test_provider_defaults_backup.py',
-            'tests/storage/test_backup_productivity_state.py',
             'tests/security/test_res14_vault_blob_admission.py',
             'tests/security/test_res14_oauth_record_type.py',
             'tests/security/test_windows_vault.py',
@@ -151,7 +145,7 @@ jobs:
           )
           & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object nvda-source-results/provider-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --allow-loopback --jobs 2 tests/assistant/test_res06_local_wire_budget.py tests/assistant/test_res06_local_budget_review_handoff.py tests/loopback/test_provider_file_transcription.py tests/loopback/test_provider_media_wire.py 2>&1 | Tee-Object nvda-source-results/provider-loopback.txt
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/ci_check.py --allow-loopback --jobs 2 tests/assistant/test_res06_local_wire_budget.py tests/assistant/test_res06_local_budget_review_handoff.py 2>&1 | Tee-Object nvda-source-results/provider-loopback.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require complete receipt and source origin refusal tests
         id: contracts
@@ -230,7 +224,7 @@ jobs:
       - name: Complete ordinary native API settings, consent, stop and restored-library route with actual NVDA
         id: journey
         if: ${{ always() && steps.prepare.outcome == 'success' && steps.providers.outcome == 'success' }}
-        timeout-minutes: 22
+        timeout-minutes: 12
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $false
@@ -239,9 +233,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # Reopen the verified backup in a genuinely fresh source process.
           & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_api_connections_smoke.py --nvda-root (Join-Path $env:NVDA_SOURCE_WORK 'portable') --output "nvda-source-results/api-$language-restored" --restore-proof "nvda-source-results/api-$language-initial/result.json" --ui-language $language --owned-source-receipt nvda-source-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --timeout 240 2>&1 | Tee-Object "nvda-source-results/api-$language-restored-console.txt"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          # A third fresh process exercises the new preferences, Test and typed-file controls.
-          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_api_connections_smoke.py --nvda-root (Join-Path $env:NVDA_SOURCE_WORK 'portable') --output "nvda-source-results/api-$language-settings" --settings --ui-language $language --owned-source-receipt nvda-source-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --timeout 480 2>&1 | Tee-Object "nvda-source-results/api-$language-settings-console.txt"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Remove only the temporary audio endpoint owned by this runner attempt
         id: cleanup
@@ -315,7 +306,7 @@ jobs:
           expected = os.environ["EXPECTED_SOURCE"]
           assert not list(metadata.distributions(name="universal-research-library"))
           reports = {}
-          for phase in ("initial", "restored", "settings"):
+          for phase in ("initial", "restored"):
               directory = results / ("api-" + language + "-" + phase)
               report = json.loads((directory / "result.json").read_text(encoding="utf-8"))
               assert report["schema"] == "resonance-native-api-journey/1" and report["phase"] == phase
@@ -328,8 +319,7 @@ jobs:
               assert report["speech_output"] == "espeak" and report["nvda"]["synth"] == "espeak"
               assert report["probe_sha256"] == sha256((root / "tests/ui/native_api_connections_smoke.py").read_bytes()).hexdigest()
               required = {"carr_library.application", "carr_library.providers", "carr_library.library_backup",
-                          "carr_library.ui.desktop_app", "carr_library.ui.api_connections",
-                          "carr_library.provider_defaults", "carr_library.provider_capabilities"}
+                          "carr_library.ui.desktop_app", "carr_library.ui.api_connections"}
               assert required.issubset(report["source_modules"])
               for name, row in report["source_modules"].items():
                   path = root / row["path"]
@@ -383,12 +373,9 @@ jobs:
               by_sequence = {row["sequence"]: row for row in events}
               names = ({"profile-save status", "saved account list", "native confirmation decision",
                         "saved provider result", "cancellation outcome"} if phase == "initial" else
-                       {"profile-save status", "native confirmation decision", "restored offline note without provider"} if phase == "restored" else
-                       {"profile-save status", "saved task default", "connection test disclosure", "native confirmation decision",
-                        "stale saved default", "cleared saved default", "stt selected data disclosure", "ocr selected data disclosure",
-                        "voice cloning rights disclosure"})
+                       {"profile-save status", "native confirmation decision", "restored offline note without provider"})
               assert {row["name"] for row in report["speech_assertions"]} == names
-              assert len(report["speech_assertions"]) == {"initial": 8, "restored": 4, "settings": 20}[phase]
+              assert len(report["speech_assertions"]) == (8 if phase == "initial" else 4)
               for assertion in report["speech_assertions"]:
                   rows = [by_sequence[seq] for seq in assertion["sequences"]]
                   assert rows and all(row["sequence"] > assertion["after_sequence"]
@@ -397,10 +384,9 @@ jobs:
                   assert [row["text"] for row in rows] == assertion["actual_text"]
                   joined = " ".join(assertion["actual_text"]).casefold()
                   assert all(part.casefold() in joined for part in assertion["required_text"])
-              assert [row["phase"] for row in report["provider_stages"]] == ({"initial": ["empty", "connected"],
-                  "restored": ["restored-offline"], "settings": ["settings-empty", "settings-stale"]}[phase])
+              assert [row["phase"] for row in report["provider_stages"]] == (["empty", "connected"] if phase == "initial" else ["restored-offline"])
               for stage in report["provider_stages"]:
-                  assert stage["status"] == "PASS" and len(stage["targets"]) == len(stage["rows"]) and len(stage["targets"]) in (12, 13)
+                  assert stage["status"] == "PASS" and len(stage["targets"]) == len(stage["rows"]) == 8
                   for target, row in zip(stage["targets"], stage["rows"], strict=True):
                       assert row["hwnd"] == target["hwnd"] and row["control"] == target["control"]
                       for layer in ("uia", "msaa"):
@@ -411,48 +397,29 @@ jobs:
                               value = observation["value_observation"]
                               assert value["result"] == "OBSERVED" and value["complete"] is True
                               assert value["value"].replace("\r\n", "\n") == target["expected_value"]
-              assert len(report["menu_routes"]) == {"initial": 3, "restored": 1, "settings": 4}[phase]
-              if phase != "settings":
-                  assert len(report["keyboard_events"]) == (68 if phase == "initial" else 44)
-              else:
-                  spans = report["settings_gesture_spans"]
-                  assert [row["name"] for row in spans] == ["preferences", "test-refused", "test-accepted", "task-override",
-                      "stale-default", "clear-default", "stt-selected", "ocr-selected", "clone-rights"]
-                  assert spans[0]["start"] == 0 and spans[-1]["end"] == len(report["keyboard_events"])
-                  assert all(row["end"] > row["start"] for row in spans)
-                  assert all(left["end"] == right["start"] for left, right in zip(spans, spans[1:]))
+              assert len(report["menu_routes"]) == (3 if phase == "initial" else 1)
+              assert len(report["keyboard_events"]) == (68 if phase == "initial" else 44)
               assert all(row["owned_foreground"] is True for row in report["keyboard_events"])
-              assert [row["approved"] for row in report["consent_decisions"]] == ({"initial": [False, True, True, True], "restored": [False, True],
-                  "settings": [False, True, True, True, True, False, False, False]}[phase])
+              assert [row["approved"] for row in report["consent_decisions"]] == ([False, True, True, True] if phase == "initial" else [False, True])
               assert all(row["default_no"] is True for row in report["consent_decisions"])
               fixture = report["protocol_fixture"]
               assert fixture["model_inference"] == "NOT_RUN" and fixture["private_or_remote_data"] is False
-              assert not fixture["failures"] and [row["task"] for row in fixture["requests"]] == ({"initial": ["complete", "cancel"], "restored": ["complete"], "settings": ["test", "complete"]}[phase])
-              assert [row["credential_present"] for row in fixture["requests"]] == ({"initial": [True, True], "restored": [False], "settings": [True, False]}[phase])
-              assert [row["credential_matches"] for row in fixture["requests"]] == ({"initial": [True, True], "restored": [False], "settings": [True, False]}[phase])
-              assert len(report["network_connections"]) == (1 if phase == "restored" else 2)
+              assert not fixture["failures"] and [row["task"] for row in fixture["requests"]] == (["complete", "cancel"] if phase == "initial" else ["complete"])
+              assert [row["credential_present"] for row in fixture["requests"]] == ([True, True] if phase == "initial" else [False])
+              assert [row["credential_matches"] for row in fixture["requests"]] == ([True, True] if phase == "initial" else [False])
+              assert len(report["network_connections"]) == (2 if phase == "initial" else 1)
               assert all(row["host"] == "127.0.0.1" and row["port"] == report["network_connections"][0]["port"] for row in report["network_connections"])
               assert report["owned_credential_cleanup"] == "PASS" and report["private_library_removed"] is True
               assert not Path(report["synthetic_library"]["root"]).exists()
               if phase == "initial":
                   assert [row["state"] for row in report["original_operations"]] == ["complete", "uncertain"]
                   assert report["backup"]["status"] == "PASS" and report["backup"]["api_authority_exported"] is False
-              elif phase == "restored":
+              else:
                   assert [row["state"] for row in report["restored_operations"]] == ["complete"]
                   restore = report["backup_restore"]
                   assert restore["status"] == "PASS" and restore["old_root_removed"] is True and restore["fresh_process"] is True
                   assert restore["original_bytes_equal"] is True and restore["fresh_approval_required"] is True
                   assert restore["api_authority_restored"] is False and restore["secret_exported"] is False
-              else:
-                  settings = report["settings_acceptance"]
-                  assert settings["status"] == "PASS" and settings["default_profile"] != settings["task_override_profile"]
-                  assert settings["default_restored_on_reopen"] is True and settings["stale_default_fallback"] is False
-                  assert settings["test_requires_new_approval"] is True and settings["no_external_requests"] is True
-                  assert settings["operation_states"] == ["complete", "complete"] and settings["default_cleared"] is True
-                  refusals = report["selected_file_refusals"]
-                  assert [row["capability"] for row in refusals] == ["stt", "ocr"]
-                  assert all(row["requests_before"] == row["requests_after"] == 2 and row["output_exists"] is False
-                             and row["size_bytes"] > 0 and len(row["sha256"]) == 64 for row in refusals)
               for key in ("application_build", "application_install", "model_inference", "live_remote_providers",
                           "paid_requests", "manual_listening", "physical_keyboard", "braille"):
                   assert report[key] == "NOT_RUN"
@@ -463,7 +430,7 @@ jobs:
           assert restored["backup_restore"]["manifest_sha256"] == initial["backup"]["manifest_sha256"]
           for key in ("workspace", "topic", "asset", "original_sha256", "quote"):
               assert restored["synthetic_library"][key] == initial["synthetic_library"][key]
-          print("PASS: native API controls, defaults and explicit overrides, Test, selected files and clone rights, owned vault, consent/refusal, cancellation, restore, NVDA speech and bound WASAPI.")
+          print("PASS: native API controls, real owned vault, consent/refusal, cancellation, restore, NVDA speech and bound WASAPI.")
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml ../.github/scripts/windows_nvda_audio_sessions.py ../.github/scripts/test_windows_nvda_audio_sessions.py
@@ -471,7 +438,7 @@ jobs:
       - name: Expose bounded diagnostics from the owned synthetic scenario
         if: always()
         run: |
-          foreach ($relative in @('api-en-initial/profile/resonance-speech.jsonl', 'api-en-initial/nvda.log', 'api-en-restored/profile/resonance-speech.jsonl', 'api-en-restored/nvda.log', 'api-uk-initial/profile/resonance-speech.jsonl', 'api-uk-initial/nvda.log', 'api-uk-restored/profile/resonance-speech.jsonl', 'api-uk-restored/nvda.log', 'api-en-settings/profile/resonance-speech.jsonl', 'api-en-settings/nvda.log', 'api-uk-settings/profile/resonance-speech.jsonl', 'api-uk-settings/nvda.log')) {
+          foreach ($relative in @('api-en-initial/profile/resonance-speech.jsonl', 'api-en-initial/nvda.log', 'api-en-restored/profile/resonance-speech.jsonl', 'api-en-restored/nvda.log', 'api-uk-initial/profile/resonance-speech.jsonl', 'api-uk-initial/nvda.log', 'api-uk-restored/profile/resonance-speech.jsonl', 'api-uk-restored/nvda.log')) {
             $diagnostic = Join-Path 'nvda-source-results' $relative
             if (Test-Path -LiteralPath $diagnostic -PathType Leaf) {
               [ordered]@{ diagnostic = $relative; tail = @(Get-Content -LiteralPath $diagnostic -Tail 100) } | ConvertTo-Json -Depth 4

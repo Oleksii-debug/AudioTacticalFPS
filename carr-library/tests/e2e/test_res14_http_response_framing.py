@@ -52,7 +52,8 @@ def transport(monkeypatch):
                 return actual
             monkeypatch.setattr(providers, 'ssl', SimpleNamespace(
                 PROTOCOL_TLS_CLIENT=tls.PROTOCOL_TLS_CLIENT, SSLContext=context))
-        profile = SimpleNamespace(provider=adapter, endpoint=endpoint, local=not remote)
+        profile = SimpleNamespace(provider=adapter, endpoint=endpoint, local=not remote,
+                                  capabilities=('llm',) if adapter == 'openai-compatible' else ('translation',))
         state = SimpleNamespace(requests=[], closed=False, response=None)
         calls.append(state)
 

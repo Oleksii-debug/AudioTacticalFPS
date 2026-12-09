@@ -193,6 +193,25 @@ def test_grouped_gold_actual_thematic_import_and_citation_roundtrip(label):
     assert negative['false_positive'] is False
 
 
+def test_evaluator_exercises_and_attests_selected_production_ranking(monkeypatch):
+    monkeypatch.syspath_prepend(str(script.parent))
+    from verify_retrieval_receipt import compare_axes, verify
+    data = grouped_fixture()
+    for doc, raw in zip(data['documents'],
+                        ('archive archive archive', 'archive archive', 'archive ' + 'catalog ' * 20)):
+        doc['text'] = raw.strip()
+    raw = json.dumps(data).encode()
+    default = evaluation.evaluate(raw, None, 2, thematic_only=True)
+    relevance = evaluation.evaluate(raw, None, 2, thematic_only=True, ranking='relevance')
+    assert default['ranking'] == 'diverse' and relevance['ranking'] == 'relevance'
+    assert 'carr_library.search.ranking' in relevance['module_sha256']
+    assert verify(raw, default)['thematic'][0] == (1, 3, 2)
+    assert verify(raw, relevance)['thematic'][0] == (1, 2, 3)
+    assert relevance['qualification'] == default['qualification'] == 'NOT_DECIDED'
+    with pytest.raises(ValueError, match='execution identity: ranking'):
+        compare_axes(raw, default, raw, relevance)
+
+
 def test_grouped_holdout_labels_share_originals_but_distinguish_answer_support():
     fixtures = Path(__file__).parent / 'fixtures'
     answer_raw = (fixtures / 'retrieval_grouped_answer_uk_en_sk.json').read_bytes()

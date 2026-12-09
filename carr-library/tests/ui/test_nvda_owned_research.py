@@ -356,6 +356,194 @@ class NativeFailureRegressionTests(unittest.TestCase):
         self.assertTrue(state["failed"])
 
 
+class NativeSearchPageTests(unittest.TestCase):
+    """Native input boundary fixtures; these do not claim NVDA execution."""
+
+    def fixture(self, before_continuation=None):
+        state = SimpleNamespace(now=0.0, count=0, next_enabled=False, status='old result')
+        query = SimpleNamespace(GetName=lambda: 'query')
+        results = SimpleNamespace(GetCount=lambda: state.count, GetName=lambda: 'results')
+        next_page = SimpleNamespace(IsEnabled=lambda: state.next_enabled)
+        status = SimpleNamespace(GetValue=lambda: state.status, GetName=lambda: 'status')
+        state.focus = query
+        frame = SimpleNamespace(working=False,
+            operation_progress=SimpleNamespace(event=SimpleNamespace(token='old')))
+        wx = SimpleNamespace(WXK_RETURN=13, MOD_ALT=1,
+                             Window=SimpleNamespace(FindFocus=lambda: state.focus))
+        keys, report = [], {}
+
+        def wait(predicate, label, timeout):
+            yield predicate, label, timeout
+
+        driver = research.search_source_pages(wx, frame, results, next_page, status,
+            lambda key, modifiers=0: keys.append((key, modifiers)), wait, report,
+            before_continuation=before_continuation, clock=lambda: state.now)
+        return SimpleNamespace(state=state, frame=frame, results=results, status=status,
+                               driver=driver, keys=keys, report=report)
+
+    def publish(self, f, token, *, count, more, focused=True):
+        f.frame.operation_progress.event = SimpleNamespace(token=token)
+        f.state.count, f.state.next_enabled = count, more
+        f.state.status = 'complete page'
+        f.state.focus = f.results if count and focused else f.status
+        f.frame.working = False
+
+    def test_empty_window_uses_native_next_mnemonic_and_one_shared_deadline(self):
+        f = self.fixture()
+        ready, _, timeout = next(f.driver)
+        self.assertEqual(f.keys, [(13, 0)])
+        self.assertEqual(timeout, 20)
+        self.assertFalse(ready())  # The old completed job is not the new search.
+        f.state.now = 7
+        self.publish(f, 'first', count=0, more=True)
+        self.assertTrue(ready())
+        second, _, timeout = next(f.driver)
+        self.assertEqual(f.keys, [(13, 0), (ord('P'), 1)])
+        self.assertEqual(timeout, 13)
+        self.assertFalse(second())  # Do not send Next twice before input arrives.
+        f.state.now = 11
+        self.publish(f, 'second', count=1, more=False, focused=False)
+        self.assertTrue(second())
+        focused, _, timeout = next(f.driver)
+        self.assertEqual(timeout, 9)
+        self.assertFalse(focused())  # A found row does not replace native focus.
+        f.state.focus = f.results
+        self.assertTrue(focused())
+        with self.assertRaises(StopIteration):
+            next(f.driver)
+        self.assertEqual([page['results'] for page in f.report['source_search_pages']], [0, 1])
+
+    def test_first_page_result_keeps_exact_single_result_and_focus_requirement(self):
+        for count in (1, 2):
+            with self.subTest(count=count):
+                f = self.fixture()
+                ready, _, _ = next(f.driver)
+                self.publish(f, 'first', count=count, more=True)
+                self.assertTrue(ready())
+                if count == 1:
+                    focused, _, _ = next(f.driver)
+                    self.assertTrue(focused())
+                    with self.assertRaises(StopIteration):
+                        next(f.driver)
+                else:
+                    with self.assertRaisesRegex(AssertionError, 'exactly one'):
+                        next(f.driver)
+                self.assertEqual(f.keys, [(13, 0)])
+
+    def test_exhausted_empty_search_is_failure_not_an_unbounded_retry(self):
+        f = self.fixture()
+        ready, _, _ = next(f.driver)
+        self.publish(f, 'first', count=0, more=False)
+        self.assertTrue(ready())
+        with self.assertRaisesRegex(AssertionError, 'exhausted every page'):
+            next(f.driver)
+        self.assertEqual(f.keys, [(13, 0)])
+        self.assertEqual(f.report['source_search_observation']['results'], 0)
+        self.assertEqual(f.report['source_search_observation']['focus_name'], 'status')
+
+    def test_expired_total_deadline_never_accepts_late_results_or_sends_another_key(self):
+        f = self.fixture()
+        ready, _, _ = next(f.driver)
+        self.publish(f, 'first', count=0, more=True)
+        self.assertTrue(ready())
+        f.state.now = 20
+        self.assertFalse(ready())
+        with self.assertRaisesRegex(TimeoutError, 'source search and result focus'):
+            next(f.driver)
+        self.assertEqual(f.keys, [(13, 0)])
+
+
+    def test_continuation_observation_consumes_the_same_native_search_deadline(self):
+        def observe(remaining):
+            yield lambda: True, 'continuation speech', min(12, remaining())
+        f = self.fixture(observe)
+        first, _, _ = next(f.driver)
+        f.state.now = 7
+        self.publish(f, 'first', count=0, more=True)
+        self.assertTrue(first())
+        _, label, timeout = next(f.driver)
+        self.assertEqual((label, timeout), ('continuation speech', 12))
+        self.assertEqual(f.keys, [(13, 0)])
+        f.state.now = 15
+        _, _, timeout = next(f.driver)
+        self.assertEqual(timeout, 5)
+        self.assertEqual(f.keys, [(13, 0), (ord('P'), 1)])
+
+    def test_expired_continuation_observation_cannot_send_the_next_key(self):
+        def observe(remaining):
+            yield lambda: True, 'continuation speech', min(12, remaining())
+        f = self.fixture(observe)
+        first, _, _ = next(f.driver)
+        f.state.now = 19
+        self.publish(f, 'first', count=0, more=True)
+        self.assertTrue(first())
+        _, _, timeout = next(f.driver)
+        self.assertEqual(timeout, 1)
+        f.state.now = 20
+        with self.assertRaisesRegex(TimeoutError, 'source search and result focus'):
+            next(f.driver)
+        self.assertEqual(f.keys, [(13, 0)])
+        self.assertNotIn('native_next_page_key', f.report['native_source_search'])
+
+
+class NativeContinuationFocusTests(unittest.TestCase):
+    def fixture(self, *, target_after=4, enabled=True, shown=True):
+        state = SimpleNamespace(focus=None, now=0)
+        button = SimpleNamespace(IsEnabled=lambda: enabled, IsShownOnScreen=lambda: shown)
+        wx = SimpleNamespace(WXK_TAB=9, MOD_SHIFT=4,
+                             Window=SimpleNamespace(FindFocus=lambda: state.focus))
+        keys = []
+
+        def press(key, modifiers):
+            keys.append((key, modifiers))
+            if len(keys) == target_after:
+                state.focus = button
+
+        def remaining():
+            if state.now >= 20:
+                raise TimeoutError('source search and result focus')
+            return 20 - state.now
+
+        def wait(predicate, label, timeout):
+            yield predicate, label, timeout
+
+        driver = research.focus_source_continuation(wx, button, press, wait, remaining)
+        return SimpleNamespace(state=state, button=button, keys=keys, driver=driver)
+
+    def test_continuation_focus_uses_only_bounded_native_reverse_tabs(self):
+        for target in (4, 24):
+            with self.subTest(target=target):
+                f = self.fixture(target_after=target)
+                waits = list(f.driver)
+                self.assertEqual(f.keys, [(9, 4)] * target)
+                self.assertEqual(f.state.focus, f.button)
+                self.assertTrue(all(timeout <= 2 for _, _, timeout in waits))
+
+    def test_hidden_or_disabled_continuation_refuses_native_input(self):
+        for choices in (dict(enabled=False), dict(shown=False)):
+            with self.subTest(choices=choices):
+                f = self.fixture(**choices)
+                with self.assertRaisesRegex(AssertionError, 'accessible continuation'):
+                    list(f.driver)
+                self.assertEqual(f.keys, [])
+
+    def test_missing_native_focus_fails_after_the_existing_key_bound(self):
+        f = self.fixture(target_after=None)
+        with self.assertRaisesRegex(AssertionError, 'did not reach'):
+            list(f.driver)
+        self.assertEqual(f.keys, [(9, 4)] * 24)
+
+    def test_focus_navigation_cannot_outlive_the_shared_search_deadline(self):
+        f = self.fixture(target_after=4)
+        f.state.now = 19
+        _, _, timeout = next(f.driver)
+        self.assertEqual(timeout, 1)
+        f.state.now = 20
+        with self.assertRaisesRegex(TimeoutError, 'source search and result focus'):
+            next(f.driver)
+        self.assertEqual(f.keys, [(9, 4)])
+
+
 class VoiceObservationTests(unittest.TestCase):
     def test_passive_observers_read_voice_identity_from_actual_driver(self):
         for path, method in ((ROOT / 'scripts/nvda_acceptance_observer.py', 'on_started'),
@@ -884,38 +1072,55 @@ class FreshCopyPublicationTests(unittest.TestCase):
 
 class NativeSearchContinuationTests(unittest.TestCase):
     def fixture(self, *, restored=True):
-        state = SimpleNamespace(working=True, count=0, focus=None, next_enabled=False, now=0)
-        results = SimpleNamespace(GetCount=lambda: state.count)
+        state = SimpleNamespace(working=True, count=0, focus=None, next_enabled=False, now=0,
+            operation_progress=SimpleNamespace(event=SimpleNamespace(token='old')))
+        results = SimpleNamespace(GetCount=lambda: state.count, GetName=lambda: 'results')
         next_page = SimpleNamespace(IsEnabled=lambda: state.next_enabled)
-        wx = SimpleNamespace(MOD_ALT=8, Window=SimpleNamespace(FindFocus=lambda: state.focus))
-        press, mark, receipt = Mock(), Mock(), {}
+        status = SimpleNamespace(GetValue=lambda: 'Observed native search status')
+        wx = SimpleNamespace(WXK_RETURN=13, MOD_ALT=8,
+                             Window=SimpleNamespace(FindFocus=lambda: state.focus))
+        initial, press, mark, report = Mock(), Mock(), Mock(), {}
+
+        def native_key(key, modifiers=0):
+            if key == wx.WXK_RETURN:
+                initial(key, modifiers)
+            else:
+                press(key, modifiers)
 
         def wait(predicate, label, timeout=12):
             yield predicate, label, timeout
 
-        driver = research.await_search_result(wx, state, results, next_page, press,
-            mark, wait, receipt, restored=restored, clock=lambda: state.now)
+        driver = research.search_source_pages(wx, state, results, next_page, status,
+            native_key, wait, report, restored=restored, mark=mark, clock=lambda: state.now)
         return SimpleNamespace(state=state, results=results, next_page=next_page,
-            wx=wx, press=press, mark=mark, receipt=receipt, driver=driver)
+            wx=wx, initial=initial, press=press, mark=mark, report=report, driver=driver)
 
     def test_empty_page_requires_real_next_key_and_original_result_focus_with_one_deadline(self):
         f = self.fixture()
         first, label, seconds = next(f.driver)
         self.assertEqual(seconds, 20)
         self.assertIn('empty source page', label)
+        f.initial.assert_called_once_with(f.wx.WXK_RETURN, 0)
         self.assertFalse(first())
         f.state.next_enabled = True
         self.assertFalse(first())  # A still-running page cannot accept another key.
         f.state.working = False
+        self.assertFalse(first())  # A stale completed operation is not this search.
+        f.state.operation_progress.event.token = 'first'
         self.assertTrue(first())
         f.press.assert_not_called()
         f.state.now = 2
-        final, label, seconds = next(f.driver)
+        page, label, seconds = next(f.driver)
         self.assertEqual((label, seconds), ('source search and result focus', 18))
         f.mark.assert_called_once_with('results')
         f.press.assert_called_once_with(ord('P'), f.wx.MOD_ALT)
-        self.assertFalse(final())
+        self.assertFalse(page())
         f.state.count = 1
+        self.assertFalse(page())  # Alt+P must reach a fresh operation before acceptance.
+        f.state.operation_progress.event.token = 'second'
+        self.assertTrue(page())
+        final, label, seconds = next(f.driver)
+        self.assertEqual((label, seconds), ('source search and result focus', 18))
         self.assertFalse(final())
         f.state.focus = f.results
         f.state.working = True
@@ -927,9 +1132,11 @@ class NativeSearchContinuationTests(unittest.TestCase):
         f.state.count = 1
         with self.assertRaises(StopIteration):
             next(f.driver)
-        self.assertEqual(f.receipt, dict(empty_first_page=True, first_page_results=0,
+        self.assertEqual(f.report['native_source_search'], dict(empty_first_page=True, first_page_results=0,
             native_next_page_key='Alt+P', result_count=1, result_focus=True,
             shared_deadline_seconds=20))
+        self.assertEqual([page['operation'] for page in f.report['source_search_pages']],
+                         ['first', 'second'])
 
     def test_expired_initial_deadline_never_sends_continuation_or_grants_new_budget(self):
         f = self.fixture()
@@ -940,31 +1147,39 @@ class NativeSearchContinuationTests(unittest.TestCase):
         with self.assertRaisesRegex(TimeoutError, 'source search and result focus'):
             next(f.driver)
         f.press.assert_not_called()
-        self.assertNotIn('result_focus', f.receipt)
+        self.assertNotIn('result_focus', f.report['native_source_search'])
 
     def test_failed_native_continuation_key_cannot_receive_success_receipt(self):
         f = self.fixture()
         first, _, _ = next(f.driver)
         f.state.working = False
         f.state.next_enabled = True
+        f.state.operation_progress.event.token = 'first'
         self.assertTrue(first())
         f.press.side_effect = RuntimeError('Native foreground input refused')
         with self.assertRaisesRegex(RuntimeError, 'foreground input refused'):
             next(f.driver)
-        self.assertNotIn('native_next_page_key', f.receipt)
-        self.assertNotIn('result_focus', f.receipt)
+        self.assertNotIn('native_next_page_key', f.report['native_source_search'])
+        self.assertNotIn('result_focus', f.report['native_source_search'])
 
     def test_small_original_journey_keeps_result_assertion_without_next_key(self):
         f = self.fixture(restored=False)
+        page, label, seconds = next(f.driver)
+        self.assertEqual((label, seconds), ('source search and result focus', 20))
+        self.assertFalse(page())
+        f.state.working, f.state.count, f.state.focus = False, 1, f.results
+        self.assertFalse(page())
+        f.state.operation_progress.event.token = 'first'
+        self.assertTrue(page())
         final, label, seconds = next(f.driver)
         self.assertEqual((label, seconds), ('source search and result focus', 20))
-        self.assertFalse(final())
-        f.state.working, f.state.count, f.state.focus = False, 1, f.results
         self.assertTrue(final())
         with self.assertRaises(StopIteration):
             next(f.driver)
         f.press.assert_not_called()
         f.mark.assert_not_called()
+        self.assertEqual(f.report['native_source_search'],
+                         dict(result_count=1, result_focus=True, shared_deadline_seconds=20))
 
     def test_target_created_first_can_follow_an_empty_restored_source_page(self):
         # A small real library reproduces the same edition-order boundary as

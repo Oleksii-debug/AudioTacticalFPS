@@ -89,14 +89,13 @@ class ProtocolFixture:
                     text = body["messages"][0]["content"]
                     if body != {"model": MODEL, "messages": [{"role": "user", "content": text}], "stream": False}:
                         raise AssertionError("The production request envelope changed.")
-                    from carr_library.ui.api_connections import TEST_TEXT
-                    if text not in (TASK, STOP_TASK, TEST_TEXT):
+                    if text not in (TASK, STOP_TASK):
                         raise AssertionError("The fixture received unapproved task text.")
                     authorization = self.headers.get("Authorization")
                     if authorization not in (None, "Bearer " + owner.secret):
                         raise AssertionError("The fixture received an unexpected credential.")
                     row = {"route": self.path, "request_sha256": sha256(raw).hexdigest(),
-                           "task": "cancel" if text == STOP_TASK else "test" if text == TEST_TEXT else "complete",
+                           "task": "cancel" if text == STOP_TASK else "complete",
                            "credential_present": authorization is not None,
                            "credential_matches": authorization == "Bearer " + owner.secret,
                            "response_written": False}
@@ -197,8 +196,6 @@ def run(args, report):
                                             ProviderGateway, ProviderRequest, WindowsCredentialVault)
         from carr_library.ui.desktop_app import DesktopFrame
         from carr_library.ui.api_connection_labels import UK
-        from carr_library.provider_defaults import ProviderDefaults, STALE_DEFAULT
-        from carr_library.ui.api_connections import TEST_TEXT
         from carr_library.ui.studio_dialog_language import accessible_caption
 
         observer = load_helper("api_accessibility_observer", Path(__file__).with_name("probe_literature_matrix_providers.py"))
@@ -499,20 +496,12 @@ def run(args, report):
                         ("status", dialog.status, tr("Connection status"), "text")]
             # Windows UIA/MSAA preserve the visible localized shortcut suffix
             # (A/E/...), while wx's separate GetName metadata omits that suffix.
-            labels = ["&Add profile", "&Edit profile", "&Remove profile and key", "E&xport profiles",
-                      "&Test connection", "Set task &default", "Use saved defa&ult", "C&lear saved default",
-                      "Run a re&viewed task", "Cl&ose"]
-            # The separately qualified import surface is composed by its owner.
-            # When present, it must also expose its actual native name and role.
-            if any(isinstance(button, wx.Button) and button.GetName() == accessible_caption(tr("&Import profiles"))
-                   for button in dialog.GetChildren()):
-                labels.append("&Import profiles")
             expected.extend(("button_" + str(index), button, tr(label).replace("&", ""), "button")
-                for index, label in enumerate(labels)
+                for index, label in enumerate(("&Add profile", "&Edit profile", "&Remove profile and key",
+                                                "E&xport profiles", "Run a re&viewed task", "Cl&ose"))
                 for button in dialog.GetChildren() if isinstance(button, wx.Button)
                 and button.GetName() == accessible_caption(tr(label)))
-            check("all native API controls are present", len(expected) == len(labels) + 2
-                  and len([button for button in dialog.GetChildren() if isinstance(button, wx.Button)]) == len(labels))
+            check("all native API controls are present", len(expected) == 8)
             targets = []
             for name, control, label, kind in expected:
                 record = {"control": name, "hwnd": int(control.GetHandle()), "expected_name": label,
@@ -565,10 +554,10 @@ def run(args, report):
             yield from focus(dialog.profiles)
             return dialog
 
-        def add_local(dialog, secret_value, *, name="Synthetic local account", adapter=0):
+        def add_local(dialog, secret_value):
             yield from activate(dialog, "&Add profile")
-            yield from choice("Provider adapter", adapter)
-            yield from text_entry("Connection profile", name)
+            yield from choice("Provider adapter")
+            yield from text_entry("Connection profile", "Synthetic local account")
             yield from text_entry("Connection profile", endpoint_url)
             yield from text_entry("Connection profile", MODEL)
             yield from choice("Network location")
@@ -583,19 +572,13 @@ def run(args, report):
                             "Profile saved through ordinary native form")
             yield from speech(start, [tr("Profile saved. No credential test or generation request was sent.")], "profile-save status")
 
-        def task(dialog, target, *, text=TASK, approve, testing=False):
+        def task(dialog, target, *, text=TASK, approve):
             picker_paths.append((tr("Choose a new result file"), target))
-            start = mark()
-            yield from activate(dialog, "&Test connection" if testing else "Run a re&viewed task")
+            yield from activate(dialog, "Run a re&viewed task")
             yield from choice("Task")
-            if not testing:
-                yield from text_entry("Task data", text)
+            yield from text_entry("Task data", text)
             yield from text_entry("Approved estimated cost", "0")
             yield from accept_file("Choose a new result file", target)
-            if testing:
-                yield from wait(lambda: native_title() == tr("Approve task data and estimated cost"), "Dedicated Test approval is visible")
-                yield from speech(start, ["Please return a short confirmation", "may incur a charge" if en else "може бути платною"],
-                                  "connection test disclosure")
             yield from confirmation("Approve task data and estimated cost", approve)
 
         secret = "synthetic-api-" + uuid.uuid4().hex
@@ -699,184 +682,6 @@ def run(args, report):
             else:
                 raise AssertionError("A completed or uncertain operation was repeated.")
             check("refused repeat creates no network request", len(fixture.rows) == before)
-
-        def select_account(dialog, identity):
-            index = next(i for i, profile in enumerate(dialog.rows) if profile.id == identity)
-            yield from focus(dialog.profiles)
-            press(wx.WXK_HOME)
-            for _ in range(index):
-                press(wx.WXK_DOWN)
-            yield from wait(lambda: dialog.profiles.GetSelection() == index
-                            and dialog.task_override is not None and dialog.task_override.id == identity,
-                            "Native list selection binds an explicit task override")
-
-        def close_connections(dialog):
-            yield from activate(dialog, "Cl&ose")
-            yield from wait(lambda: modal(tr("AI and API connections")) is None, "API dialog closed")
-
-        def settings_span(name, start):
-            end = len(report["keyboard_events"])
-            check("settings native gesture span completed: " + name, end > start)
-            report.setdefault("settings_gesture_spans", []).append({"name": name, "start": start, "end": end})
-
-        def selected_file_refusal(dialog, capability, source, target):
-            title = "Choose the exact audio to transcribe" if capability == "stt" else "Choose the exact image for text extraction"
-            picker_paths.extend(((tr(title), source), (tr("Choose a new result file"), target)))
-            start = mark()
-            yield from activate(dialog, "&Test connection")
-            yield from choice("Task")
-            yield from accept_file(title, source)
-            yield from text_entry("Approved estimated cost", "0")
-            yield from accept_file("Choose a new result file", target)
-            yield from wait(lambda: native_title() == tr("Approve task data and estimated cost"), "Selected-file approval is visible")
-            yield from speech(start, ["Audio upload" if en and capability == "stt" else
-                                     "Image upload" if en else "Надсилання аудіо" if capability == "stt" else "Надсилання зображення",
-                                     "may incur a charge" if en else "може бути платною"],
-                              capability + " selected data disclosure")
-            before = len(fixture.rows)
-            yield from confirmation("Approve task data and estimated cost", False)
-            check(capability + " exact selected file remains unsent after native refusal",
-                  len(fixture.rows) == before and not target.exists())
-            report.setdefault("selected_file_refusals", []).append({"capability": capability,
-                "sha256": sha256(source.read_bytes()).hexdigest(), "size_bytes": source.stat().st_size,
-                "requests_before": before, "requests_after": len(fixture.rows), "output_exists": target.exists()})
-
-        def settings_sequence():
-            import wave
-            from PIL import Image
-            start = len(report["keyboard_events"])
-            dialog = yield from open_connections()
-            inspect_connections(dialog, "settings-empty")
-            yield from add_local(dialog, secret, name="Synthetic default account")
-            first, = ProfileStore(profiles_path).profiles()
-            yield from activate(dialog, "Set task &default")
-            mark_default = mark()
-            yield from choice("Default task capability")
-            defaults = ProviderDefaults(library.root)
-            yield from wait(lambda: defaults.path.exists() and defaults.resolve("llm") == first,
-                            "Explicit default persists the exact account fingerprint")
-            yield from speech(mark_default, ["Default saved for" if en else "Типове підключення збережено"], "saved task default")
-            default_bytes = defaults.path.read_bytes()
-            yield from close_connections(dialog)
-            dialog = yield from open_connections()
-            check("reopened settings preselect the saved exact default", dialog.selected() == first and dialog.task_override is None)
-            yield from add_local(dialog, "", name="Synthetic task override")
-            second = next(profile for profile in ProfileStore(profiles_path).profiles() if profile.id != first.id)
-            check("adding a task alternative does not replace the default", defaults.path.read_bytes() == default_bytes)
-            yield from select_account(dialog, first.id)
-            settings_span("preferences", start)
-
-            start = len(report["keyboard_events"])
-            test_output = private / "connection-test.txt"
-            yield from task(dialog, test_output, approve=False, testing=True)
-            check("dedicated Test refusal creates no request or authority", not fixture.rows
-                  and not operations(library.root) and not test_output.exists())
-            settings_span("test-refused", start)
-
-            start = len(report["keyboard_events"])
-            yield from task(dialog, test_output, approve=True, testing=True)
-            yield from wait(lambda: test_output.exists() and not frame.working, "Approved dedicated connection Test completed")
-            check("dedicated Test sends its disclosed synthetic task exactly once", len(fixture.rows) == 1
-                  and fixture.rows[0]["task"] == "test" and fixture.rows[0]["credential_matches"]
-                  and test_output.read_text(encoding="utf-8") == RESULT)
-            rows = operations(library.root)
-            check("connection Test uses the durable budget and settlement path", len(rows) == 1
-                  and rows[0]["state"] == "complete" and rows[0]["estimate_micros"] == 0)
-            no_replay(library.root, first, rows[0], TEST_TEXT)
-            settings_span("test-accepted", start)
-
-            start = len(report["keyboard_events"])
-            dialog = yield from open_connections()
-            check("default is still selected after a separately approved Test", dialog.selected() == first)
-            yield from select_account(dialog, second.id)
-            override_output = private / "task-override.txt"
-            yield from task(dialog, override_output, approve=True)
-            yield from wait(lambda: override_output.exists() and not frame.working, "Explicit account override completed")
-            check("task override uses only the explicitly selected credential-free account", len(fixture.rows) == 2
-                  and fixture.rows[-1]["task"] == "complete" and not fixture.rows[-1]["credential_present"]
-                  and override_output.read_text(encoding="utf-8") == RESULT
-                  and defaults.path.read_bytes() == default_bytes)
-            settings_span("task-override", start)
-
-            start = len(report["keyboard_events"])
-            dialog = yield from open_connections()
-            check("reopening after an override returns to the persisted default", dialog.selected() == first and dialog.task_override is None)
-            yield from activate(dialog, "&Remove profile and key")
-            yield from confirmation("Remove connection", True)
-            yield from wait(lambda: len(ProfileStore(profiles_path).profiles()) == 1, "Default account removal persisted")
-            check("removed default refuses without selecting the surviving account", dialog.profiles.GetSelection() == -1
-                  and dialog.default_problem == STALE_DEFAULT and defaults.path.read_bytes() == default_bytes)
-            inspect_connections(dialog, "settings-stale")
-            mark_stale = mark()
-            yield from activate(dialog, "Use saved defa&ult")
-            yield from choice("Default task capability")
-            yield from wait(lambda: dialog.profiles.GetSelection() == -1 and dialog.status.GetValue() == tr(STALE_DEFAULT),
-                            "Using the stale default still refuses an account fallback")
-            yield from speech(mark_stale, [tr(STALE_DEFAULT).split(".")[0]], "stale saved default")
-            check("stale default use creates no network operation", len(fixture.rows) == 2 and len(operations(library.root)) == 2)
-            settings_span("stale-default", start)
-
-            start = len(report["keyboard_events"])
-            mark_clear = mark()
-            yield from activate(dialog, "C&lear saved default")
-            yield from choice("Default task capability")
-            yield from wait(lambda: defaults.snapshot()["defaults"] == {} and dialog.profiles.GetSelection() == -1,
-                            "Clearing a default preserves explicit selection for the next task")
-            yield from speech(mark_clear, ["Default cleared" if en else "Типове підключення скинуто"], "cleared saved default")
-            yield from select_account(dialog, second.id)
-            yield from activate(dialog, "&Remove profile and key")
-            yield from confirmation("Remove connection", True)
-            yield from wait(lambda: not ProfileStore(profiles_path).profiles(), "Task alternative removed through native settings")
-            settings_span("clear-default", start)
-
-            audio_path = private / "synthetic-selected-voice.wav"
-            with wave.open(str(audio_path), "wb") as stream:
-                stream.setnchannels(1)
-                stream.setsampwidth(2)
-                stream.setframerate(16000)
-                stream.writeframes(b"\0\0" * 1600)
-            image_path = private / "synthetic-selected-image.png"
-            Image.new("RGB", (2, 2), "white").save(image_path)
-            for adapter, capability, selected in ((7, "stt", audio_path), (8, "ocr", image_path)):
-                start = len(report["keyboard_events"])
-                yield from add_local(dialog, "", name="Synthetic " + capability + " account", adapter=adapter)
-                check(capability + " native form saves the exact typed capability", dialog.selected().capabilities == (capability,))
-                yield from selected_file_refusal(dialog, capability, selected, private / (capability + "-refused.txt"))
-                settings_span(capability + "-selected", start)
-
-            start = len(report["keyboard_events"])
-            yield from activate(dialog, "&Add profile")
-            yield from choice("Provider adapter", 1)
-            yield from text_entry("Connection profile", "Synthetic consenting voice account")
-            yield from text_entry("Connection profile", "https://api.elevenlabs.io/v1")
-            yield from text_entry("Connection profile", "instant-voice-clone")
-            yield from choice("Capability for this profile and model", 3)
-            yield from text_entry("API key", secret, password=True)
-            yield from wait(lambda: any(profile.capabilities == ("voice_clone",) for profile in ProfileStore(profiles_path).profiles()),
-                            "Native voice cloning profile persisted")
-            for profile in ProfileStore(profiles_path).profiles():
-                if profile.credential_ref is not None:
-                    vault_entries.add((profile.credential_ref, profile.credential_binding))
-            check("native voice profile saves the exact cloning capability", dialog.selected().capabilities == ("voice_clone",))
-            picker_paths.append((tr("Choose voice samples you have permission to clone"), audio_path))
-            mark_rights = mark()
-            yield from activate(dialog, "&Test connection")
-            yield from choice("Task")
-            yield from text_entry("Cloned voice name", "Synthetic voice rights refusal")
-            yield from accept_file("Choose voice samples you have permission to clone", audio_path)
-            yield from wait(lambda: native_title() == tr("Confirm voice cloning rights"), "Native voice rights confirmation opens")
-            yield from speech(mark_rights, ["speaker has consented" if en else "власник голосу погодився"], "voice cloning rights disclosure")
-            yield from confirmation("Confirm voice cloning rights", False)
-            check("voice cloning rights refusal has no external request or new authority", len(fixture.rows) == 2
-                  and len(operations(library.root)) == 2 and all(row["state"] == "complete" for row in operations(library.root)))
-            yield from close_connections(dialog)
-            settings_span("clone-rights", start)
-            report["settings_acceptance"] = {"status": "PASS", "default_sha256": sha256(default_bytes).hexdigest(),
-                "default_profile": first.id, "task_override_profile": second.id,
-                "default_restored_on_reopen": True, "stale_default_fallback": False,
-                "test_requires_new_approval": True, "no_external_requests": True,
-                "operation_states": [row["state"] for row in operations(library.root)],
-                "default_cleared": defaults.snapshot()["defaults"] == {}}
 
         def initial_sequence():
             dialog = yield from open_connections()
@@ -1008,9 +813,7 @@ def run(args, report):
                             and frame.evidence.displayed is not None, "Actual offline research opens")
             frame._restore_note_focus()
             yield from focus(frame.evidence.note)
-            if args.settings:
-                yield from settings_sequence()
-            elif prior is None:
+            if prior is None:
                 yield from initial_sequence()
             else:
                 yield from restored_sequence()
@@ -1142,17 +945,14 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--restore-proof", type=Path,
                         help="Completed initial-phase result.json; restore in this fresh source process.")
-    parser.add_argument("--settings", action="store_true", help="Run the separate defaults, Test and typed-file UI scenario.")
     parser.add_argument("--timeout", type=int, default=300)
     args = parser.parse_args(argv)
-    if args.settings and args.restore_proof:
-        parser.error("The independent settings phase cannot reuse an initial restore proof.")
     if not 60 <= args.timeout <= 600:
         parser.error("The native scenario must remain bounded to 60–600 seconds.")
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"schema": "resonance-native-api-journey/1", "status": "FAIL",
-              "ui_language": args.ui_language, "phase": "settings" if args.settings else "restored" if args.restore_proof else "initial",
+              "ui_language": args.ui_language, "phase": "restored" if args.restore_proof else "initial",
               "checks": [], "failures": [],
               "keyboard_events": [], "provider_stages": [], "speech_assertions": [],
               "consent_decisions": [], "network_connections": [], "menu_routes": [],
