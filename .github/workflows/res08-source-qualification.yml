@@ -96,7 +96,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 10
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_aiff_comm_extent.py tests/audio/test_res08_aiff_sound_extent.py tests/audio/test_res08_rf64_unknown_outer.py tests/audio/test_res08_rf64_virtual_extent.py tests/audio/test_res08_riff_unknown_outer.py tests/audio/test_res08_mp3_extent.py tests/audio/test_res08_ogg_extent.py tests/audio/test_res08_flac_crc.py tests/test_res08_ogg_continuation.py 2>&1 | Tee-Object res08-source-results/strict-container-extent.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_aiff_comm_extent.py tests/audio/test_res08_aiff_sound_extent.py tests/audio/test_res08_rf64_unknown_outer.py tests/audio/test_res08_rf64_virtual_extent.py tests/audio/test_res08_riff_unknown_outer.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_res08_mp3_extent.py tests/audio/test_res08_ogg_extent.py tests/audio/test_res08_flac_crc.py tests/test_res08_ogg_continuation.py 2>&1 | Tee-Object res08-source-results/strict-container-extent.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require structural MOV ADTS and ASF input and output boundaries
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -114,7 +114,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 15
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_counter_epochs.py tests/audio/test_playback_device_termination.py tests/audio/test_playback_devices.py tests/audio/test_res08_device_buffers.py tests/audio/test_res08_device_size_receipt.py tests/audio/test_res08_stream_evidence.py tests/audio/test_vorbis_preflight.py tests/test_res08_read_cancellation.py tests/audio/test_res08_queue_admission.py tests/audio/test_mp3_preset.py tests/audio/test_mp3_preset_entrypoints.py tests/audio/test_res08_legacy_pcm_and_pin.py tests/audio/test_res08_aac_timescale.py 2>&1 | Tee-Object res08-source-results/strict-device-and-admission.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_counter_epochs.py tests/audio/test_playback_device_termination.py tests/audio/test_playback_devices.py tests/audio/test_res08_device_buffers.py tests/audio/test_res08_device_size_receipt.py tests/audio/test_res08_stream_evidence.py tests/audio/test_vorbis_preflight.py tests/test_res08_read_cancellation.py tests/audio/test_res08_queue_admission.py tests/audio/test_mp3_preset.py tests/audio/test_mp3_preset_entrypoints.py tests/audio/test_res08_legacy_pcm_and_pin.py tests/test_res08_legacy_final_cancel.py tests/audio/test_res08_aac_timescale.py 2>&1 | Tee-Object res08-source-results/strict-device-and-admission.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require retained PCM source, immutable selections, portable names and queue activation
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -276,7 +276,7 @@ jobs:
         timeout-minutes: 12
         run: |
           set -euo pipefail
-          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_counter_epochs.py tests/audio/test_playback_device_termination.py tests/audio/test_playback_devices.py tests/audio/test_res08_device_buffers.py tests/audio/test_res08_device_size_receipt.py tests/audio/test_res08_stream_evidence.py tests/audio/test_vorbis_preflight.py tests/test_res08_read_cancellation.py tests/audio/test_res08_queue_admission.py tests/audio/test_res08_queue_files.py tests/audio/test_mp3_preset.py tests/audio/test_mp3_preset_entrypoints.py tests/audio/test_res08_legacy_pcm_and_pin.py tests/audio/test_res08_aac_timescale.py 2>&1 | tee res08-linux-results/strict-device-and-admission.txt
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_counter_epochs.py tests/audio/test_playback_device_termination.py tests/audio/test_playback_devices.py tests/audio/test_res08_device_buffers.py tests/audio/test_res08_device_size_receipt.py tests/audio/test_res08_stream_evidence.py tests/audio/test_vorbis_preflight.py tests/test_res08_read_cancellation.py tests/audio/test_res08_queue_admission.py tests/audio/test_res08_queue_files.py tests/audio/test_mp3_preset.py tests/audio/test_mp3_preset_entrypoints.py tests/audio/test_res08_legacy_pcm_and_pin.py tests/test_res08_legacy_final_cancel.py tests/audio/test_res08_aac_timescale.py 2>&1 | tee res08-linux-results/strict-device-and-admission.txt
       - name: Require POSIX source mutation, immutable selections, portable names and queue activation
         if: ${{ !cancelled() }}
         timeout-minutes: 12
@@ -288,7 +288,7 @@ jobs:
         timeout-minutes: 15
         run: |
           set -euo pipefail
-          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_aiff_comm_extent.py tests/audio/test_res08_aiff_sound_extent.py tests/audio/test_res08_rf64_unknown_outer.py tests/audio/test_res08_rf64_virtual_extent.py tests/audio/test_res08_riff_unknown_outer.py tests/audio/test_res08_mp3_extent.py tests/audio/test_res08_asf_extent.py tests/audio/test_res08_long_conversion.py tests/audio/test_media_conversion.py tests/audio/test_media_verification_coherence.py tests/audio/test_res08_output_metadata.py tests/audio/test_res08_output_metadata_real.py tests/audio/test_res08_adts_partial_id3.py 2>&1 | tee res08-linux-results/strict-received-media.txt
+          PYTHONPATH="$PWD/src:$PWD" CARR_FFMPEG="$(command -v ffmpeg)" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_aiff_comm_extent.py tests/audio/test_res08_aiff_sound_extent.py tests/audio/test_res08_rf64_unknown_outer.py tests/audio/test_res08_rf64_virtual_extent.py tests/audio/test_res08_riff_unknown_outer.py tests/audio/test_res08_matroska_extent.py tests/audio/test_res08_avi_extent.py tests/audio/test_res08_mp3_extent.py tests/audio/test_res08_asf_extent.py tests/audio/test_res08_long_conversion.py tests/audio/test_media_conversion.py tests/audio/test_media_verification_coherence.py tests/audio/test_res08_output_metadata.py tests/audio/test_res08_output_metadata_real.py tests/audio/test_res08_adts_partial_id3.py 2>&1 | tee res08-linux-results/strict-received-media.txt
       - name: Require Studio frame preflight and shared recovery adjacency
         if: ${{ !cancelled() }}
         timeout-minutes: 15
