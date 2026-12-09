@@ -257,6 +257,10 @@ def from_verified(service, identity, output_relative, *, expected_completion_sha
     job = service._job(identity)
     with jobs.project_lock(service.library_root / DIRECTORY), jobs.project_lock(job), \
             jobs.project_lock(job / 'logs', lock_name='.worker-v5.lock'):
+        # Settle an interrupted archival under the existing native locks,
+        # before completed() can attempt to reacquire the same locks.
+        from .transcription_service import _recover_archival
+        _recover_archival(job, cancelled=cancelled)
         definition = service.definition(identity, verify_inputs=False, cancelled=cancelled)
         summary = service.completed(identity, cancelled=cancelled)
         if (expected_completion_sha256 is not None and
