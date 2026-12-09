@@ -1,0 +1,304 @@
+name: RES-11 frozen OR calibration Windows diagnostic
+on:
+  push:
+    branches: ['res11/or-calibration-20261209']
+    paths: ['carr-library/**', '.github/workflows/res11-or-calibration.yml']
+permissions:
+  contents: read
+concurrency:
+  group: res11-or-calibration-diagnostic-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows-or-calibration:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTHONPATH: src;.
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: 'false'
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+        architecture: x64
+    - name: Install hash-locked dependencies and prove source origin
+      timeout-minutes: 10
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force res11-or-calibration-results | Out-Null
+        $sha = (git rev-parse HEAD).Trim()
+        if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout' }
+        $sha | Set-Content res11-or-calibration-results/tested-commit.txt
+        $venv = Join-Path $env:RUNNER_TEMP 'res11-or-calibration-venv'
+        python -B -m venv $venv
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $python = Join-Path $venv 'Scripts/python.exe'
+        & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock -r packaging/windows-sync-test-cp311.lock
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip check
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -c "import carr_library,bootstrap,pathlib; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); print('PASS: source application, no application install')" | Tee-Object res11-or-calibration-results/source-path.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -c "import importlib.metadata as m,tomllib,pathlib; name=tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']['name']; assert not any(d.metadata.get('Name','').lower()==name.lower() for d in m.distributions()), 'Application distribution must remain uninstalled'"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip list --format=json | Set-Content res11-or-calibration-results/dependencies.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Strict diagnostic and original source contracts without inference
+      timeout-minutes: 10
+      run: |
+        & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/search/test_query_admission_calibration_v2.py tests/search/test_thematic_semantic_windows.py tests/search/test_res11_semantic_token_admission.py tests/search/test_semantic_bundle_integrity.py 2>&1 | Tee-Object res11-or-calibration-results/strict-source.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Acquire and seal only the exact approved MiniLM bundle
+      timeout-minutes: 10
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $model = Join-Path $env:RUNNER_TEMP 'res11-or-calibration-model/minilm'
+        $manifest = Join-Path $env:RUNNER_TEMP 'res11-or-calibration-model/minilm-manifest.json'
+        $acquire = @'
+        import importlib.metadata, json, pathlib, runpy, shutil, sys
+        from huggingface_hub import hf_hub_download
+        assert importlib.metadata.version('huggingface-hub') == '1.16.1'
+        helper = runpy.run_path('packaging/model_bundle.py')
+        target, manifest = map(pathlib.Path, sys.argv[1:])
+        target.mkdir(parents=True, exist_ok=False)
+        cache = target.parent / 'cache'
+        for name in sorted(helper['FILES']):
+            source = hf_hub_download(helper['REPO'], name, revision=helper['REVISION'], cache_dir=cache, token=False)
+            shutil.copyfile(source, target / name)
+        proof = helper['seal'](target)
+        with manifest.open('x', encoding='utf-8') as stream:
+            json.dump(proof, stream, sort_keys=True)
+        shutil.rmtree(cache)
+        print(json.dumps(proof, sort_keys=True))
+        '@
+        $env:HF_HUB_OFFLINE = '0'
+        try {
+          $acquire | & $env:CARR_SOURCE_PYTHON -I -B - $model $manifest | Tee-Object res11-or-calibration-results/model-acquisition.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        } finally { $env:HF_HUB_OFFLINE = '1' }
+        & $env:CARR_SOURCE_PYTHON -B -c "import sys; from carr_library.semantic import verify_model_bundle; verify_model_bundle(sys.argv[1], sys.argv[2]); print('PASS: exact approved local MiniLM; no BGE assets or inference')" $model $manifest | Tee-Object res11-or-calibration-results/model-local-verification.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "CARR_TEST_MODEL_MANIFEST=$manifest" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+    - name: Verify the frozen v2 calibration and cached BGE receipt before inference
+      timeout-minutes: 2
+      run: |
+        $freeze = @'
+        import hashlib, json, pathlib
+        root = pathlib.Path('.')
+        expected = {
+            'scripts/score_query_admission_calibration_v2.py': 'b55ead988b95aba1421cf8be6b99f5e65cd63328b7b36c971963eb796b04fa48',
+            'scripts/select_query_admission_calibration_v2.py': '4fdd358766f50607679bb6486fe909a8b0b7ceba2b22fe45a1dd1fdf2b6134f5',
+            'docs/evidence/res11-or-calibration-v2-20261209/PROTOCOL.md': '79aa625036d8224cfa8a542df507a01739cdd109f0f624d3bd0e8535da5a8cbd',
+            'docs/evidence/res11-relevance-cascade-20261209/calibration/calibration.json': '78274c387534456dd0c4c2ef6d9e15ac762a92d2ea97f98a0dddbfd4b387526e',
+            'docs/evidence/res11-relevance-cascade-20261209/calibration/calibration-bge-scores.json': '5bc734f54c6f24a867986ec2902d21c171ac88ac76240749a3ba99b8695d5a4f',
+        }
+        for name, value in expected.items():
+            assert hashlib.sha256((root / name).read_bytes()).hexdigest() == value, name
+        print(json.dumps({'status': 'FROZEN_INPUTS_MATCH', 'sha256': expected,
+                          'bge_inference': 'NOT_RUN_CACHED_RECEIPT_ONLY', 'fresh_acceptance': 'NOT_RUN'}))
+        '@
+        $freeze | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-or-calibration-results/frozen-inputs.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    - name: Bind unchanged source and fixtures to the checked-out commit before inference
+      run: |
+        git diff --exit-code HEAD -- src bootstrap tests scripts packaging pyproject.toml .gitattributes docs/evidence/res11-or-calibration-v2-20261209 docs/evidence/res11-relevance-cascade-20261209/calibration ../.github/workflows/res11-or-calibration.yml
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    - name: Enforce process-scoped native outbound isolation for actual evaluation
+      id: firewall
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-or-calibration-results'
+        $base = (& $env:CARR_SOURCE_PYTHON -I -B -c "import sys; print(sys._base_executable)").Trim()
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot identify base interpreter' }
+        $programs = @(@($env:CARR_SOURCE_PYTHON, $base) | ForEach-Object { (Get-Item -LiteralPath $_ -ErrorAction Stop).FullName } | Sort-Object -Unique)
+        if ($programs.Count -ne 2 -or @($programs | Where-Object { [IO.Path]::GetExtension($_) -ne '.exe' }).Count -ne 0) { throw 'Unexpected interpreter inventory' }
+        $prefix = 'RES11-or-calibration-job-' + [guid]::NewGuid().ToString('N')
+        $profiles = @(Get-NetFirewallProfile | Select-Object Name,Enabled)
+        if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Name -notin @('Domain','Private','Public') }).Count -ne 0) { throw 'Unexpected firewall profiles' }
+        $profiles | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-profiles-before.json')
+        $names = @("$prefix-0","$prefix-1")
+        $names | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-owned.json')
+        $programs | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-programs.json')
+        Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True
+        for ($i=0; $i -lt $programs.Count; $i++) {
+          New-NetFirewallRule -Name $names[$i] -DisplayName $names[$i] -Direction Outbound -Action Block -Profile Any -Program $programs[$i] -Enabled True | Out-Null
+        }
+        $receipt = 'firewall-before.json'
+        $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names)
+        $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
+        if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
+        @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
+    - name: Execute the single frozen MiniLM calibration pass and preserve its first output
+      timeout-minutes: 5
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $false
+        $fixture = 'docs/evidence/res11-relevance-cascade-20261209/calibration/calibration.json'
+        $report = 'res11-or-calibration-results/minilm-scores.json'
+        $stderr = 'res11-or-calibration-results/minilm-stderr.txt'
+        if ((Test-Path -LiteralPath $report) -or (Test-Path -LiteralPath $stderr)) { throw 'Refusing a second scoring attempt or output overwrite' }
+        $timer = [System.Diagnostics.Stopwatch]::StartNew()
+        & $env:CARR_SOURCE_PYTHON -B scripts/score_query_admission_calibration_v2.py --fixture $fixture --model-dir $env:CARR_TEST_MODEL_DIR --model-manifest $env:CARR_TEST_MODEL_MANIFEST 2> $stderr | Tee-Object $report
+        $exitCode = $LASTEXITCODE
+        $timer.Stop()
+        $reportHash = $null
+        $reportBytes = 0
+        if (Test-Path -LiteralPath $report) {
+          $reportHash = (Get-FileHash -LiteralPath $report -Algorithm SHA256).Hash.ToLowerInvariant()
+          $reportBytes = (Get-Item -LiteralPath $report).Length
+        }
+        [ordered]@{
+          source_commit = $env:EXPECTED_SOURCE
+          attempts = 1
+          fixture_sha256 = (Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash.ToLowerInvariant()
+          report_sha256 = $reportHash
+          report_bytes = $reportBytes
+          exit_code = $exitCode
+          elapsed_seconds = $timer.Elapsed.TotalSeconds
+          model_inference = 'MiniLM_ONLY'
+          bge_inference = 'NOT_RUN_CACHED_RECEIPT_ONLY'
+          old_regressions = 'NOT_RUN'
+          fresh_acceptance = 'NOT_RUN'
+          production_activation = $false
+          quality_qualification = 'NOT_DECIDED'
+        } | ConvertTo-Json -Depth 6 | Set-Content res11-or-calibration-results/execution-receipt.json
+        if ($exitCode -ne 0) { exit $exitCode }
+
+    - name: Verify native outbound rules remained active through actual evaluation
+      if: always() && steps.firewall.outcome == 'success'
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-or-calibration-results'
+        $names = @(Get-Content -LiteralPath (Join-Path $e 'firewall-owned.json') -Raw | ConvertFrom-Json)
+        $programs = @(Get-Content -LiteralPath (Join-Path $e 'firewall-programs.json') -Raw | ConvertFrom-Json)
+        $receipt = 'firewall-after.json'
+        $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names)
+        $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
+        if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
+        @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
+        git diff --exit-code HEAD -- src bootstrap tests scripts packaging pyproject.toml .gitattributes docs/evidence/res11-or-calibration-v2-20261209 docs/evidence/res11-relevance-cascade-20261209/calibration ../.github/workflows/res11-or-calibration.yml
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Restore only owned native firewall state
+      if: always()
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-or-calibration-results'
+        $rp = Join-Path $e 'firewall-owned.json'
+        $pp = Join-Path $e 'firewall-profiles-before.json'
+        if (!(Test-Path -LiteralPath $pp)) { exit 0 }
+        if (Test-Path -LiteralPath $rp) {
+          $names = @(Get-Content -LiteralPath $rp -Raw | ConvertFrom-Json)
+          if ($names.Count -ne 2 -or @($names | Where-Object { $_ -cnotmatch '^RES11-or-calibration-job-[0-9a-f]{32}-[01]$' }).Count -ne 0) { throw 'Refusing unrelated firewall cleanup' }
+          foreach ($name in $names) { Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule }
+          if (@($names | ForEach-Object { Get-NetFirewallRule -Name $_ -ErrorAction SilentlyContinue }).Count -ne 0) { throw 'Owned firewall rule remains' }
+        }
+        $profiles = @(Get-Content -LiteralPath $pp -Raw | ConvertFrom-Json)
+        if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Name -notin @('Domain','Private','Public') }).Count -ne 0) { throw 'Unexpected original firewall profiles' }
+        foreach ($profile in $profiles) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled }
+        if (@(Compare-Object ($profiles | Sort-Object Name) (@(Get-NetFirewallProfile | Select-Object Name,Enabled) | Sort-Object Name) -Property Name,Enabled).Count -ne 0) { throw 'Firewall profile restoration failed' }
+        @{status='PASS'} | ConvertTo-Json | Tee-Object -FilePath (Join-Path $e 'firewall-cleanup.json')
+    - name: Apply only the frozen OR selector to the two exact calibration receipts
+      timeout-minutes: 2
+      run: |
+        & $env:CARR_SOURCE_PYTHON -B scripts/select_query_admission_calibration_v2.py --fixture docs/evidence/res11-relevance-cascade-20261209/calibration/calibration.json --bge-scores docs/evidence/res11-relevance-cascade-20261209/calibration/calibration-bge-scores.json --minilm-scores res11-or-calibration-results/minilm-scores.json --protocol docs/evidence/res11-or-calibration-v2-20261209/PROTOCOL.md --output-directory res11-or-calibration-results/selection | Tee-Object res11-or-calibration-results/selection-summary.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    - name: Audit exact source and profile identity without an acceptance verdict
+      timeout-minutes: 3
+      run: |
+        $identity = @'
+        import hashlib, json, os, pathlib, subprocess, sys
+        sys.path.insert(0, 'scripts')
+        from carr_library.semantic import APPROVED_MANIFEST
+        from score_query_admission_calibration_v2 import PROFILE, VERSIONS, MODULES, FIXTURE
+        root = pathlib.Path('.')
+        out = root / 'res11-or-calibration-results'
+        source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()
+        assert source == os.environ['EXPECTED_SOURCE']
+        report_bytes = (out / 'minilm-scores.json').read_bytes()
+        report = json.loads(report_bytes)
+        execution = json.loads((out / 'execution-receipt.json').read_text(encoding='utf-8-sig'))
+        assert execution['source_commit'] == source and execution['attempts'] == 1 and execution['exit_code'] == 0
+        assert execution['report_sha256'] == hashlib.sha256(report_bytes).hexdigest()
+        assert execution['report_bytes'] == len(report_bytes)
+        assert report['source_commit'] == source and report['source_tree'] == tree
+        assert report['fixture_sha256'] == FIXTURE and report['model'] == APPROVED_MANIFEST
+        assert report['profile'] == PROFILE and report['versions'] == VERSIONS and report['module_sha256'] == MODULES
+        assert report['scorer_sha256'] == 'b55ead988b95aba1421cf8be6b99f5e65cd63328b7b36c971963eb796b04fa48'
+        assert report['python_socket_policy'] == 'BLOCKED' and report['native_egress'] == 'NOT_MEASURED'
+        assert report['production_activation'] is False and report['quality_qualification'] == 'NOT_DECIDED'
+        assert len(report['pairs']) == 80
+        assert type(report['process_peak_rss_bytes']) is int and report['process_peak_rss_bytes'] > 0
+        frozen = json.loads((out / 'frozen-inputs.json').read_text(encoding='utf-8-sig'))
+        for name, value in frozen['sha256'].items():
+            assert hashlib.sha256((root / name).read_bytes()).hexdigest() == value
+        for name, value in MODULES.items():
+            path = root / 'src/carr_library' / ('search/semantic_windows.py' if name == 'semantic_windows' else 'semantic.py')
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == value
+        selection = json.loads((out / 'selection/selection.json').read_bytes())
+        assert selection['minilm_scores_sha256'] == hashlib.sha256(report_bytes).hexdigest()
+        assert selection['bge_scores_sha256'] == '5bc734f54c6f24a867986ec2902d21c171ac88ac76240749a3ba99b8695d5a4f'
+        assert selection['protocol_sha256'] == '79aa625036d8224cfa8a542df507a01739cdd109f0f624d3bd0e8535da5a8cbd'
+        assert selection['selector_sha256'] == '4fdd358766f50607679bb6486fe909a8b0b7ceba2b22fe45a1dd1fdf2b6134f5'
+        assert selection['candidate_table_sha256'] == hashlib.sha256((out / 'selection/candidates.csv').read_bytes()).hexdigest()
+        assert all(m['true_positives'] == m['positives'] == 20 for m in selection['selected']['per_query_language'].values())
+        assert selection['whole_query_negative_examples'] == 0
+        assert selection['old_regression_execution'] == selection['fresh_acceptance'] == 'NOT_RUN'
+        assert selection['production_activation'] is False and selection['quality_qualification'] == 'NOT_DECIDED'
+        for phase in ('before', 'after'):
+            firewall = json.loads((out / ('firewall-' + phase + '.json')).read_text(encoding='utf-8-sig'))
+            assert firewall['status'] == 'PASS' and firewall['attempt_measurement'] == 'NOT_MEASURED'
+        assert json.loads((out / 'firewall-cleanup.json').read_text(encoding='utf-8-sig'))['status'] == 'PASS'
+        print(json.dumps({'source_commit': source, 'source_tree': tree, 'report_identity': 'MATCH',
+                          'native_outbound_policy': 'ACTIVE_BEFORE_AND_AFTER_INFERENCE',
+                          'native_connection_attempts': 'NOT_MEASURED', 'quality_qualification': 'NOT_DECIDED',
+                          'bge_inference': 'NOT_RUN_CACHED_RECEIPT_ONLY', 'old_regressions': 'NOT_RUN',
+                          'fresh_acceptance': 'NOT_RUN', 'production_activation': False,
+                          'resources': {k: report[k] for k in ('process_peak_rss_bytes', 'peak_rss_method', 'model_load_ms', 'elapsed_seconds')},
+                          'selection': selection['selected'],
+                          'positive_pairs_below_original_minilm_cutoff': selection['positive_pairs_below_original_minilm_cutoff']}, sort_keys=True))
+        '@
+        $identity | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-or-calibration-results/report-identity-audit.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        git diff --exit-code HEAD -- src bootstrap tests scripts packaging pyproject.toml .gitattributes docs/evidence/res11-or-calibration-v2-20261209 docs/evidence/res11-relevance-cascade-20261209/calibration ../.github/workflows/res11-or-calibration.yml
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    - name: Preserve textual evaluation evidence
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: res11-or-calibration-diagnostic-${{ github.sha }}
+        path: carr-library/res11-or-calibration-results/
+        if-no-files-found: error
+        retention-days: 14
