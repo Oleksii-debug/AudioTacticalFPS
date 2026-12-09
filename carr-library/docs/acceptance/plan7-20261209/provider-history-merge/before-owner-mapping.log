@@ -1,0 +1,178 @@
+RUN: required suite: tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/plan7-provider-history-merge-4f565aa71295/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[first] FAILED [ 50%]
+tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[second] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[first] _
+
+provider_forks = {'app': <carr_library.application.LibraryApp object at 0x7ff9162668a0>, 'complete': '38bb6aa2cda541738753027eba6f78a6'...hor, Immutable original, edition unknown, Segment 1 (unpaginated)', verified=True, reason='literal source match'), ...}
+tmp_path = PosixPath('/tmp/carr-ci-6ywl_01x/pytest/test_complete_merge_keeps_one_0')
+selected = 0
+
+    @pytest.mark.parametrize('selected', [0, 1], ids=['first', 'second'])
+    def test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert(
+            provider_forks, tmp_path, selected):
+        f, s = provider_forks, provider_forks['source']
+        inputs_before = [inventory(path) for path in f['inputs'][::2]]
+        source_before = inventory(s.root)
+        destination = tmp_path / 'merged-provider-library'
+>       review = merge.preview_merge(*f['inputs'], destination)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/storage/test_backup_merge_provider_history.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/backup_merge.py:327: in preview_merge
+    review, _ = _review(inputs, hashes, destination, capacity_profile, roots, binding, cancelled)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/backup_merge.py:300: in _review
+    component_plan, groups = _component_preview(roots, binding, inventories, cancelled)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/backup_merge.py:262: in _component_preview
+    groups = [_groups(inventory) for inventory in inventories]
+              ^^^^^^^^^^^^^^^^^^
+src/carr_library/backup_merge.py:168: in _groups
+    grouped.setdefault(component_owner(name), {})[name] = entry
+                       ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'state/provider-jobs/0f26367674434accb64088bb4ab91e80.plan.json'
+
+    def component_owner(name):
+        """Closed ownership map for every current canonical backup producer.
+    
+        Coupled documents are chosen together. The complete-backup validators still
+        prove cross-producer references against the exact assembled catalog.
+        """
+        parts = name.split('/')
+        if parts[0] in ('audio-projects', 'transcription-jobs', 'remote-transcription-jobs') and len(parts) >= 3:
+            return '/'.join(parts[:2])
+        if parts[0] == 'media-conversion-jobs':
+            return '/'.join(parts[:2])
+        if parts[0] == 'narration-projects':
+            return parts[0] + '/' + parts[1].split('.')[0]
+        if parts[0] == 'narration-imports' or parts[:2] == ['state', 'speech']:
+            # A saved speech session and its exact imported source are inseparable.
+            return 'narration-imports-and-speech-sessions'
+        if parts[:2] == ['state', 'assistant']:
+            if len(parts) == 4 and parts[2] == 'templates':
+                return name
+            return '/'.join(parts[:2]) + '/' + parts[2].split('.')[0]
+        if parts[:2] == ['state', 'translation']:
+            return '/'.join(parts[:2]) + '/' + parts[2].split('.')[0]
+        if parts[:3] == ['state', 'studio', 'recordings'] and len(parts) >= 5:
+            return '/'.join(parts[:4])
+        if parts[:3] in (['state', 'studio', 'voice-profiles'], ['state', 'audio', 'books']):
+            return '/'.join(parts[:3])
+        if parts[:2] in (['state', 'historical-backups'], ['state', 'merge-history'],
+                         ['state', 'legacy-transcription']):
+            return '/'.join(parts[:3])
+        if parts[:2] == ['state', 'transcription-imports']:
+            return '/'.join(parts[:2])
+        if parts[:2] == ['state', 'operations'] or backup._reader_path(name):
+            return name
+        if parts[0] == 'import-requests':
+            return 'import-request/' + parts[-1].split('.')[0]
+        if parts[0] == 'import-batches':
+            return name
+        # A new producer needs an explicit ownership decision, never a generic copy.
+>       raise ValueError('No typed merge ownership is registered for: ' + name)
+E       ValueError: No typed merge ownership is registered for: state/provider-jobs/0f26367674434accb64088bb4ab91e80.plan.json
+
+src/carr_library/backup_merge.py:122: ValueError
+_ test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[second] _
+
+provider_forks = {'app': <carr_library.application.LibraryApp object at 0x7ff9176179b0>, 'complete': 'd8c6d6875ae24861ab8778cbf1f78f6c'...hor, Immutable original, edition unknown, Segment 1 (unpaginated)', verified=True, reason='literal source match'), ...}
+tmp_path = PosixPath('/tmp/carr-ci-6ywl_01x/pytest/test_complete_merge_keeps_one_1')
+selected = 1
+
+    @pytest.mark.parametrize('selected', [0, 1], ids=['first', 'second'])
+    def test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert(
+            provider_forks, tmp_path, selected):
+        f, s = provider_forks, provider_forks['source']
+        inputs_before = [inventory(path) for path in f['inputs'][::2]]
+        source_before = inventory(s.root)
+        destination = tmp_path / 'merged-provider-library'
+>       review = merge.preview_merge(*f['inputs'], destination)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/storage/test_backup_merge_provider_history.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/backup_merge.py:327: in preview_merge
+    review, _ = _review(inputs, hashes, destination, capacity_profile, roots, binding, cancelled)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/backup_merge.py:300: in _review
+    component_plan, groups = _component_preview(roots, binding, inventories, cancelled)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/backup_merge.py:262: in _component_preview
+    groups = [_groups(inventory) for inventory in inventories]
+              ^^^^^^^^^^^^^^^^^^
+src/carr_library/backup_merge.py:168: in _groups
+    grouped.setdefault(component_owner(name), {})[name] = entry
+                       ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'state/provider-jobs/11ea92d6268c4ed9bc2f67bcfedb1ab0.plan.json'
+
+    def component_owner(name):
+        """Closed ownership map for every current canonical backup producer.
+    
+        Coupled documents are chosen together. The complete-backup validators still
+        prove cross-producer references against the exact assembled catalog.
+        """
+        parts = name.split('/')
+        if parts[0] in ('audio-projects', 'transcription-jobs', 'remote-transcription-jobs') and len(parts) >= 3:
+            return '/'.join(parts[:2])
+        if parts[0] == 'media-conversion-jobs':
+            return '/'.join(parts[:2])
+        if parts[0] == 'narration-projects':
+            return parts[0] + '/' + parts[1].split('.')[0]
+        if parts[0] == 'narration-imports' or parts[:2] == ['state', 'speech']:
+            # A saved speech session and its exact imported source are inseparable.
+            return 'narration-imports-and-speech-sessions'
+        if parts[:2] == ['state', 'assistant']:
+            if len(parts) == 4 and parts[2] == 'templates':
+                return name
+            return '/'.join(parts[:2]) + '/' + parts[2].split('.')[0]
+        if parts[:2] == ['state', 'translation']:
+            return '/'.join(parts[:2]) + '/' + parts[2].split('.')[0]
+        if parts[:3] == ['state', 'studio', 'recordings'] and len(parts) >= 5:
+            return '/'.join(parts[:4])
+        if parts[:3] in (['state', 'studio', 'voice-profiles'], ['state', 'audio', 'books']):
+            return '/'.join(parts[:3])
+        if parts[:2] in (['state', 'historical-backups'], ['state', 'merge-history'],
+                         ['state', 'legacy-transcription']):
+            return '/'.join(parts[:3])
+        if parts[:2] == ['state', 'transcription-imports']:
+            return '/'.join(parts[:2])
+        if parts[:2] == ['state', 'operations'] or backup._reader_path(name):
+            return name
+        if parts[0] == 'import-requests':
+            return 'import-request/' + parts[-1].split('.')[0]
+        if parts[0] == 'import-batches':
+            return name
+        # A new producer needs an explicit ownership decision, never a generic copy.
+>       raise ValueError('No typed merge ownership is registered for: ' + name)
+E       ValueError: No typed merge ownership is registered for: state/provider-jobs/11ea92d6268c4ed9bc2f67bcfedb1ab0.plan.json
+
+src/carr_library/backup_merge.py:122: ValueError
+------------- generated xml file: /tmp/carr-ci-6ywl_01x/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.54s setup    tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[first]
+0.45s setup    tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[second]
+0.29s call     tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[first]
+0.28s call     tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[second]
+0.00s teardown tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[second]
+=========================== short test summary info ============================
+FAILED tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[first] - ValueError: No typed merge ownership is registered for: state/provider-jobs/0f26367674434accb64088bb4ab91e80.plan.json
+FAILED tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert[second] - ValueError: No typed merge ownership is registered for: state/provider-jobs/11ea92d6268c4ed9bc2f67bcfedb1ab0.plan.json
+============================== 2 failed in 1.95s ===============================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/storage/test_backup_merge_provider_history.py::test_complete_merge_keeps_one_coupled_history_and_all_losing_bytes_inert: junit_passed=0, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=2.25
+Required suites complete: 1; passed=0; failed=1

@@ -24,7 +24,7 @@ DIAGNOSTIC = 'Backend {profile}: literal & Ångström'
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
     def open_view(language, inspect, *, profile=None, profiles=(), choices=(), answers=(), approved=False,
-                  drain_pending_during_exit=False, defer_connections_destroy=False):
+                  drain_pending_during_exit=False, defer_connections_destroy=False, workspace=None):
         root = tmp_path / 'library'
         root.mkdir(exist_ok=True)
         class Vault:
@@ -165,7 +165,8 @@ def settings(tmp_path, monkeypatch):
         wx.CallAfter = lambda callback, *args, **kwargs: queued.append((callback, args, kwargs))
         monkeypatch.setitem(sys.modules, 'wx', wx)
         frame = N(library=N(root=root), ui_language=language, cancel_event=Event(),
-                  run_job=run_job, report=reports.append, jobs=jobs, reports=reports)
+                  run_job=run_job, report=reports.append, jobs=jobs, reports=reports,
+                  active=(workspace, 'fixture') if workspace else None)
         api_connections.show_api_connections(frame)
         assert all(w.destroyed or w in pending_destructions for w in widgets if w.title)
         return controller, transport, forms, questions
@@ -215,7 +216,7 @@ def test_real_profile_form_localizes_controls_and_keeps_literal_values(
                     and (view.wx.EVT_BUTTON, None) in w.bindings]
         captions.append(view.dialog.FindWindow(view.wx.ID_CLOSE).label)
         keys = [caption.split('&')[1][0].casefold() for caption in captions]
-        assert len(keys) == 7 and len(set(keys)) == 7
+        assert len(keys) == 11 and len(set(keys)) == 11
     settings(language, inspect, choices=[index, *extra_choices],
              answers=[NAME, endpoint, *extra_answers])
 
@@ -293,14 +294,15 @@ def test_settings_handoff_preserves_exact_selected_translation_profile(
         view.click('Виконати погоджене завдання')
         assert view.dialog.modal_result == view.wx.ID_OK
         assert not view.queued and not handed
-        assert not view.transport.calls and not view.forms and not view.questions
+        assert not view.transport.calls and not view.questions
+        assert len(view.forms) == (1 if selected_kind == 'remote' else 0)
         assert view.controller.store.profiles() == (first, selected)
-    settings('uk', inspect, profile=first)
+    settings('uk', inspect, profile=first, choices=[1] if selected_kind == 'remote' else [])
     view, = views
     assert view.dialog.destroyed and len(view.queued) == 1
     callback, args, kwargs = view.queued[0]
     callback(*args, **kwargs)
-    assert handed == [(view.frame, {'initial_profile': selected})]
+    assert_policy_handoff(handed, view, selected)
     assert not view.transport.calls and not view.frame.reports
 
 
@@ -331,7 +333,7 @@ def test_settings_handoff_keeps_nonfirst_translation_connection_after_modal_clos
         'openai-compatible', 'http://127.0.0.1:18091/v1', 'another', ('llm',), local=True))
     callback, args, kwargs = view.queued[0]
     callback(*args, **kwargs)
-    assert handed == [(view.frame, {'initial_profile': profile})]
+    assert_policy_handoff(handed, view, profile)
     assert not view.transport.calls and not view.frame.reports
 
 
@@ -354,7 +356,8 @@ def test_translation_handoff_cannot_reenter_the_exiting_connections_modal(settin
     assert view.dialog.destroyed and len(view.queued) == 1
     callback, args, kwargs = view.queued[0]
     callback(*args, **kwargs)
-    assert handed == [(view.frame, {'initial_profile': profile}, True)]
+    assert len(handed) == 1 and handed[0][2] is True
+    assert_policy_handoff([handed[0][:2]], view, profile)
     assert not view.transport.calls and not view.frame.jobs and not view.frame.reports
 
 
@@ -388,7 +391,8 @@ def test_translation_handoff_waits_for_actual_top_level_destruction(
     assert len(view.queued) == 1, 'The same owner must not schedule translation twice.'
     callback, args, kwargs = view.queued.pop(0)
     callback(*args, **kwargs)
-    assert handed == [(view.frame, {'initial_profile': profile}, True)]
+    assert len(handed) == 1 and handed[0][2] is True
+    assert_policy_handoff([handed[0][:2]], view, profile)
     assert not view.transport.calls and not view.frame.jobs and not view.frame.reports
 
 
@@ -516,6 +520,19 @@ def test_local_runtime_edit_defaults_match_selected_runtime(
              answers=[NAME, endpoint_default] + ([] if select_hymt else [MODEL]))
 
 
+
+def assert_policy_handoff(handed, view, profile):
+    assert len(handed) == 1
+    frame, options = handed[0]
+    assert frame is view.frame and options['initial_profile'] == profile
+    assert options['preference_store'] is view.controller.preferences
+    policy = options['task_policy']
+    assert policy.allowed[0].id == profile.id and policy.allowed[0].fingerprint == profile.fingerprint
+    assert policy.mode == ('LOCAL_ONLY' if profile.local else 'APPROVED_REMOTE')
+    assert policy.project == 'library' and policy.explicit_override
+    policy.check(view.controller.preferences, profile)
+
+
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('approved', [False, True])
 def test_import_form_reviews_exact_profiles_and_never_activates_provider(settings, language, approved):
@@ -571,4 +588,3 @@ def test_import_rejection_is_localized_and_keeps_settings(settings, language):
         assert not view.controller.store.path.exists()
         assert not view.questions and not view.transport.calls and not view.frame.jobs
     settings(language, inspect)
-

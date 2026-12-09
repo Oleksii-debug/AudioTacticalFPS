@@ -138,6 +138,8 @@ def test_review_chrome_changes_without_changing_full_source_or_recording_review(
     assert source.GetName() == ('Full extracted PDF page text' if language == 'en' else 'Повний вилучений текст сторінки PDF')
     assert status.GetValue() == ('Unverified. No independent text review is recorded.' if language == 'en'
                                  else 'Не перевірено. Незалежну перевірку тексту не записано.')
+    # wxMSW omits a readonly single-line EDIT from keyboard traversal.
+    assert status.style & wx.TE_READONLY and status.style & wx.TE_MULTILINE
     assert guidance.HasFocus() and not dialog.confirmed.GetValue() and not dialog.record.IsEnabled()
     assert dialog.show() is None and stored_reviews(pdf_case) == ()
 

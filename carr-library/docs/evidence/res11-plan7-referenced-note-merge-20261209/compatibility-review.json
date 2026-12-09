@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "reviewed_at_utc": "2026-12-09T16:05:27Z",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Original Plan7 V3-06 non-destructive backup merge; compatibility with already reviewed Plan6 v2 referenced research evidence",
+  "verdict": "ACCEPT_SOURCE_COMPATIBILITY_ON_EXACT_022; FUTURE_STORAGE_COMPOSITION_ONLY",
+  "base": {
+    "pull_request": 3690,
+    "commit": "022e598a19a44ef1788699c95c238a03999c5e87",
+    "parent": "a5d3ada526df9b6403d79a752c354e371e3414e3",
+    "branch": "res12/plan7-merge-20261209",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3690"
+  },
+  "prerequisite_composition": {
+    "source_pull_request": 3668,
+    "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+    "scope": "Four exact previously reviewed storage blobs only. No answer-route, prompt, fresh cohort or model/native qualification is adopted by this patch.",
+    "files": [
+      {
+        "path": "carr-library/src/carr_library/catalog/insights.py",
+        "blob": "f139517bfb6b3d5d5d8b0f3a29035dc1dc5d3909"
+      },
+      {
+        "path": "carr-library/src/carr_library/research/saved_evidence.py",
+        "blob": "0880029ed06b497e427a4bed1248e7448be3f113"
+      },
+      {
+        "path": "carr-library/src/carr_library/research/span_snapshot.py",
+        "blob": "390b8a128026fb350d34a7e8e743b6d12a975129"
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/revisions.py",
+        "blob": "9598c66df9f2e3eb8bec6565b1f410999a7a7079"
+      }
+    ],
+    "prior_review_file": "plan6-research-storage-compatibility.json",
+    "prior_review_sha256": "038c35dd8f4781f104d3fd2b95466b9e51ce578359861e297780a2e76490cdac",
+    "fresh_base_recheck": "All four exact022 storage preimage blobs still equal the independently reviewed39c/99c baseline. The same four accepted215 postimages were checked again before composition."
+  },
+  "authored_patch": {
+    "file": "merge-v2-022-compatibility.patch",
+    "bytes": 6949,
+    "sha256": "f7f77bd506cfbdfa33e1a6dc966b0cbe5b4fed12af3daf2e071126fd8fc2f059",
+    "insertions": 84,
+    "deletions": 2,
+    "files": [
+      {
+        "path": "carr-library/src/carr_library/backup_merge_catalog.py",
+        "base_blob": "0d7fe9e86df52a76c183c5a99d07453d037f200e",
+        "final_blob": "6e2f205a23a173fcb56603527c8b121b321f31bc",
+        "sha256": "279a5845da79e16a90f017561d758a476f619cc03e5c83dd65fae5d8c68860e7",
+        "change": "Only display_context changes: import existing typed decode_evidence_snapshot, decode the complete envelope, display validated primary anchors. No new decoder or fallback."
+      },
+      {
+        "path": "carr-library/tests/storage/test_backup_merge.py",
+        "base_blob": "26cb42322a69ac1833f3f3b49198ef2ea31bce33",
+        "final_blob": "b34e6f19860ed9282efdc9ccecc50d72441f0b49",
+        "sha256": "2c3b67a057e2e4c7498d8dbee6a5edac782c7fb8fab5ece877fe4ae6b3c5df00",
+        "change": "One appended actual v2 note-conflict/losing-history/physical-restore regression. All pre-existing test bytes retained."
+      }
+    ],
+    "working_directory": "/workspace/scratch/6ff0452ce70f/merge-v2-022"
+  },
+  "reproduced_defect": {
+    "status": "REPRODUCED_BEFORE_CORRECTION",
+    "test": "tests/storage/test_backup_merge.py::test_referenced_note_conflict_preserves_losing_history_and_restored_sources",
+    "observed_result": "1 failed in 1.94s",
+    "boundary": "preview_merge -> catalog.preview -> display_context -> legacy-only _decode_snapshot",
+    "exception": "ValueError: unsupported evidence snapshot version",
+    "cause": "A valid v2 referenced-evidence row is accepted by storage/restore, but rendering its editable-note conflict called a decoder restricted to legacy v1 payloads.",
+    "executed_baseline": "39c plus exact215 storage prerequisites; failure retained in the previous audit. Exact022 retains the identical failing display_context body before this patch; no redundant baseline execution."
+  },
+  "new_regression_covers": [
+    "Two genuine retained source originals and ordinary source evidence rows.",
+    "A valid referenced v2 note saved through SavedEvidenceStore.save with typed EvidenceReference values.",
+    "Two complete ordinary backups with conflicting editable notes.",
+    "Readable preview retaining primary topic/source context and no output publication.",
+    "Explicit selection of the second note and unchanged immutable primary anchors.",
+    "Complete losing first-note row, original v2 payload/checksum and both immutable backup inputs.",
+    "A new ordinary backup of the merged result followed by physical deletion of the live merged root and restoration elsewhere.",
+    "Selected note, v2 payload, losing history and exact original bytes survive restoration.",
+    "Corruption of the secondary restored original makes ordinary notebook reopen reject the evidence."
+  ],
+  "independent_source_owner_collision_check": {
+    "donor_commit": "39624d2c9aa8929f9db71364d00feb2c322e42a1",
+    "parent": "39c973331c9f4fd9b20050aba0ad95fa3a73a0d0",
+    "checkout_read_only": "/workspace/scratch/2ff26b67a7e4/res14-merge-source-union",
+    "files": [
+      ".github/workflows/res12-merge-source.yml",
+      "carr-library/tests/storage/test_backup_merge_process_death.py",
+      "carr-library/tests/storage/test_library_restore_cancel_boundary.py",
+      "carr-library/tests/storage/test_res12_full_merge_union.py"
+    ],
+    "overlap_with_authored_function_or_test": false,
+    "qualification_counts_to_update_on_actual_composition": {
+      "test_backup_merge.py": {
+        "previous": 21,
+        "with_appended_regression": 22
+      },
+      "current_nineteen_source_modules": {
+        "previous": 285,
+        "with_appended_regression": 286
+      },
+      "native_prerequisite_count_unchanged": 194
+    },
+    "count_note": "Arithmetic consequences of the appended test, not claims that unexecuted combined CI passed."
+  },
+  "merge_core_source_review": {
+    "status": "ACCEPT_REVIEWED_SOURCE_CONTRACTS",
+    "observations": [
+      "Expected manifest hashes bind both inputs; target must be absent and outside the input backups.",
+      "Inputs are restored and upgraded only in private temporary staging; original backup payloads remain immutable.",
+      "Preview digest binds exact input paths/hashes, destination, profile, inventories, blockers and decisions; apply snapshots caller-owned decisions and recomputes the reviewed inputs.",
+      "Mutable conflicts require explicit choices; missing rows are retained and immutable asset/revision/quote contradictions block publication.",
+      "Catalog table/key/column contracts and file component ownership are closed; unknown producers fail closed.",
+      "Source originals are union-retained with size/hash/handle checks; page surrogate IDs alone may change while semantic locators and sealed payload authority remain intact.",
+      "Losing mutable rows/components and both manifests are retained as inert content-addressed history with strict bounded inventories and payload verification.",
+      "Normal complete graph validation and backup/verify/restore run before user-visible result publication.",
+      "Failed or cancelled staging is cleaned; interrupted publication remains incomplete and cannot be opened; committed results are not retried as failed publication.",
+      "Pending import checkpoints remain inert with explicit destination rebinding; merge does not resume imports, provider requests or model execution.",
+      "Ordinary backup/restore changes are limited to explicit merge-history inventory/admission/validation.",
+      "The ordinary dialog starts unresolved, defaults to Cancel, enables Merge only after all choices and no blockers, and defaults completion to Open later."
+    ],
+    "source_files": [
+      {
+        "path": "carr-library/src/carr_library/backup_merge.py",
+        "blob": "bdea6fac065120c3276d2e6d3a43f85ba5919cc7"
+      },
+      {
+        "path": "carr-library/src/carr_library/backup_merge_catalog.py",
+        "blob": "0d7fe9e86df52a76c183c5a99d07453d037f200e"
+      },
+      {
+        "path": "carr-library/src/carr_library/backup_merge_history.py",
+        "blob": "ad1179715ceb5f59ba131684637f6b30ca32c85c"
+      },
+      {
+        "path": "carr-library/src/carr_library/backup_merge_pending.py",
+        "blob": "d97646f68c6e983afd577d56307a07892b6aab84"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+        "blob": "0fbb074fe269915f9703e3fac32fda7b8973f85d"
+      }
+    ],
+    "limitation": "This source review is separate from pending qualification of the final composed candidate and does not override actual native failures."
+  },
+  "integration_boundary": "Parent coordinator owns current-head reconciliation, receiving other owners’ disjoint work, existing source gate count update285->286, publication and final acceptance. The authored two-file patch requires the exact four accepted215 storage APIs; it is a prepared future cross-plan composition, not authorization or qualification for the whole3668 answer route. Original Plan7 still needs its elected preferences/OCR/jobs-history common source and existing remaining actual native acceptance; unchanged successful merge-dialog execution needs no duplicate run for this source-only decoder correction.",
+  "additional_runs_requested": [],
+  "supersedes_for_integration": {
+    "audit": "plan7-merge-v2-compatibility.json",
+    "sha256": "ae505ff544de284f9d84436b1f7eb89f27574eab1530534e08e01c79d09a2412",
+    "base": "39c973331c9f4fd9b20050aba0ad95fa3a73a0d0",
+    "old_artifacts_retained": true
+  },
+  "previous_local_validation": {
+    "command": "PYTHONPATH=src:. /workspace/scratch/6ff0452ce70f/venv/bin/python -B -m pytest -q tests/storage/test_backup_merge.py --disable-warnings -p no:cacheprovider",
+    "working_directory": "/workspace/scratch/6ff0452ce70f/merge-v2-work/carr-library",
+    "observed_result": "22 passed in 25.88s",
+    "failed": 0,
+    "skipped": 0,
+    "local_python": "3.12; existing local pytest environment",
+    "diff_check": "PASS",
+    "only_production_function_changed": "display_context",
+    "prerequisite_blobs_exact": true,
+    "old_test_bytes_retained": true,
+    "model_calls": 0,
+    "native_calls": 0,
+    "application_install_or_build": false,
+    "remote_writes": false
+  },
+  "local_validation": {
+    "runner": "Each of the19 complete modules selected by exact022 existing source workflow ran in its own local pytest subprocess; two workers, explicit per-module JUnit counts, no failure/error/skip admitted.",
+    "command_per_module": "PYTHONPATH=src:. PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/6ff0452ce70f/venv/bin/python -B -m pytest -q MODULE --disable-warnings -p no:cacheprovider --junitxml=RECEIPT",
+    "working_directory": "/workspace/scratch/6ff0452ce70f/merge-v2-022/carr-library",
+    "status": "PASS",
+    "modules": 19,
+    "passed": 286,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 82.934,
+    "local_python": "3.12; existing local pytest environment",
+    "source_file_count": 559,
+    "source_unchanged": true,
+    "result_file": "merge-v2-022-source/result.json",
+    "result_sha256": "3709ace7210faf94144584655775398f556eceb03e362a36d9fc364909f451f7",
+    "source_inventory_file": "merge-v2-022-source/source-before.json",
+    "source_inventory_sha256": "c4a90621570344216fffedefdf784aea3b4936f3b5d473b42d29773687f8ac28",
+    "per_module_results": [
+      {
+        "module": "tests/storage/test_backup_merge.py",
+        "expected": 22,
+        "passed": 22,
+        "pytest_exit": 0,
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_backup_merge.log",
+        "log_sha256": "a2ae592aa1594552a28af7e5a94cf99c0c2fa966168c0f4e3550f2637b183318"
+      },
+      {
+        "module": "tests/ui/test_backup_merge_dialog.py",
+        "expected": 14,
+        "passed": 14,
+        "pytest_exit": 0,
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_backup_merge_dialog.log",
+        "log_sha256": "48f520a25e6912ce23782af64fa083471c4a275fe3e6e2b4c261463f5056eee0"
+      },
+      {
+        "module": "tests/ui/test_desktop_handlers.py",
+        "expected": 104,
+        "passed": 104,
+        "pytest_exit": 0,
+        "tests": 104,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_desktop_handlers.log",
+        "log_sha256": "d65ee851a8156b0aad57aac734752ea22bf566696aa6af251ff6862e2e99e20c"
+      },
+      {
+        "module": "tests/storage/test_backup_merge_content_stop.py",
+        "expected": 5,
+        "passed": 5,
+        "pytest_exit": 0,
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_backup_merge_content_stop.log",
+        "log_sha256": "241bf57dd89a0acaae32bcf83a2199938a309d0c69c00660119d2fa6555d6edd"
+      },
+      {
+        "module": "tests/storage/test_backup_merge_typed_union.py",
+        "expected": 4,
+        "passed": 4,
+        "pytest_exit": 0,
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_backup_merge_typed_union.log",
+        "log_sha256": "fde4ca35de826872ad3605175d71fe639657d109cc48ca964bafb119c7d86e17"
+      },
+      {
+        "module": "tests/storage/test_res12_merge_decision_snapshot.py",
+        "expected": 1,
+        "passed": 1,
+        "pytest_exit": 0,
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_res12_merge_decision_snapshot.log",
+        "log_sha256": "b3c21efd16219be28a52a0dcc580ff27440f51697f2aceac9c53dfe2425dcae3"
+      },
+      {
+        "module": "tests/storage/test_res15_merge_independent.py",
+        "expected": 8,
+        "passed": 8,
+        "pytest_exit": 0,
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_res15_merge_independent.log",
+        "log_sha256": "fb9fad2b0af057700ca6a2fec644685bfd28e0310109b6e457fb0f4ac949a051"
+      },
+      {
+        "module": "tests/storage/test_res15_merge_natural_conflicts.py",
+        "expected": 2,
+        "passed": 2,
+        "pytest_exit": 0,
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_res15_merge_natural_conflicts.log",
+        "log_sha256": "f1e43ed19d1685219160e564ee70bc04a73ede942205705e3f5f13be6db3146f"
+      },
+      {
+        "module": "tests/storage/test_res15_merge_page_and_choices.py",
+        "expected": 2,
+        "passed": 2,
+        "pytest_exit": 0,
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_res15_merge_page_and_choices.log",
+        "log_sha256": "4d239d010409530e356416939302c736a6bd430537db5fd55c9fd00fdb0ada6b"
+      },
+      {
+        "module": "tests/storage/test_backup_boundary.py",
+        "expected": 6,
+        "passed": 6,
+        "pytest_exit": 0,
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_backup_boundary.log",
+        "log_sha256": "ea1e061c27e6d298c1d2880db333e777f6b97cea348da885a5aca09ce6f354a2"
+      },
+      {
+        "module": "tests/storage/test_backup_content_revalidation.py",
+        "expected": 3,
+        "passed": 3,
+        "pytest_exit": 0,
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_backup_content_revalidation.log",
+        "log_sha256": "e2afb94fa4c9aeb7607fb7085a4273cf009d4904e13112f096dfc0e3b8c1400e"
+      },
+      {
+        "module": "tests/storage/test_backup_v3_compatibility.py",
+        "expected": 9,
+        "passed": 9,
+        "pytest_exit": 0,
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_backup_v3_compatibility.log",
+        "log_sha256": "8b68df6485c6c8034d2f1b778133e76074999f0e3736b58dfd3cb7571a9384d6"
+      },
+      {
+        "module": "tests/storage/test_complete_pending_backup.py",
+        "expected": 2,
+        "passed": 2,
+        "pytest_exit": 0,
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_complete_pending_backup.log",
+        "log_sha256": "d1b0a6c4ea02e112f8a41b4f686745bce6a5310061e721527a16099a90284e82"
+      },
+      {
+        "module": "tests/storage/test_library_backup.py",
+        "expected": 42,
+        "passed": 42,
+        "pytest_exit": 0,
+        "tests": 42,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_library_backup.log",
+        "log_sha256": "884fd5284b01d2427b20adb32170ed569d95db36e3c44cef20439d532ab68e74"
+      },
+      {
+        "module": "tests/storage/test_library_restore_cancel_boundary.py",
+        "expected": 18,
+        "passed": 18,
+        "pytest_exit": 0,
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_library_restore_cancel_boundary.log",
+        "log_sha256": "77a33dd1eae4050657fd9b1fe948582d92a3d45214e4019ff78e3058bb71c3b1"
+      },
+      {
+        "module": "tests/storage/test_optional_backup_roots.py",
+        "expected": 34,
+        "passed": 34,
+        "pytest_exit": 0,
+        "tests": 34,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_optional_backup_roots.log",
+        "log_sha256": "81b21da18f8433bbf58c206280a1ba226a46eb266ea2e175316062c0c7dbc542"
+      },
+      {
+        "module": "tests/storage/test_res12_full_merge_union.py",
+        "expected": 2,
+        "passed": 2,
+        "pytest_exit": 0,
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_res12_full_merge_union.log",
+        "log_sha256": "b246e993acef101e880553789a934119110aa9035f9b99cf8a12f8bb67b382fc"
+      },
+      {
+        "module": "tests/storage/test_backup_merge_process_death.py",
+        "expected": 1,
+        "passed": 1,
+        "pytest_exit": 0,
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_backup_merge_process_death.log",
+        "log_sha256": "b13095cb26bc991dba9d454da924596d63192a96be22044fa73bc4b333478dba"
+      },
+      {
+        "module": "tests/storage/test_backup_merge_identity_and_recordings.py",
+        "expected": 7,
+        "passed": 7,
+        "pytest_exit": 0,
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "status": "PASS",
+        "log": "/workspace/scratch/6ff0452ce70f/portable-audit/merge-v2-022-source/test_backup_merge_identity_and_recordings.log",
+        "log_sha256": "8d7a8a37e8bf9ba2e774079d867956677c75451a673208351c83748d459ccc9e"
+      }
+    ],
+    "diff_check": "PASS",
+    "only_production_function_changed": "display_context",
+    "old_test_bytes_retained": true,
+    "model_calls": 0,
+    "native_calls": 0,
+    "application_install_or_build": false,
+    "remote_writes": false
+  },
+  "fresh_022_corrections_preserved": {
+    "completed_recording_owner": {
+      "path": "carr-library/src/carr_library/backup_merge.py",
+      "blob": "bdea6fac065120c3276d2e6d3a43f85ba5919cc7",
+      "byte_exact": true
+    },
+    "new_seven_case_regressions": {
+      "path": "carr-library/tests/storage/test_backup_merge_identity_and_recordings.py",
+      "blob": "413eb0d0270cb904f1ab04d1d71b6b43a6700982",
+      "byte_exact": true,
+      "executed_passed": 7
+    },
+    "nineteen_module_workflow": {
+      "path": ".github/workflows/res12-merge-source.yml",
+      "blob": "64db3420e3a34cc4871ecf01da57fa0055fbc0b8",
+      "byte_exact": true
+    },
+    "immutable_import_attempt_scan": "The entire preview function and every other module AST node are identical to022; only display_context differs.",
+    "old_worktree_and_patch_untouched": true
+  },
+  "historical_primary_ci": {
+    "source": {
+      "run": 48336550736,
+      "commit": "39c973331c9f4fd9b20050aba0ad95fa3a73a0d0",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48336550736",
+      "linux_job": 148419085174,
+      "windows_job": 148419086336,
+      "result_each": "161 PASS across 9 complete modules; 0 failure/skip",
+      "primary_logs_read": true,
+      "excludes_local_v2_patch": true
+    },
+    "native": {
+      "run": 48336550716,
+      "commit": "39c973331c9f4fd9b20050aba0ad95fa3a73a0d0",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48336550716",
+      "english_job": 148419090420,
+      "ukrainian_job": 148419091168,
+      "result_each": "FAIL; source prerequisites 188 PASS (63+25+100), 0 skip",
+      "progressed": "The multiline status correction passed both preview/status visits, Cancel/no-publication/input-immutability, and opposite explicit conflict choices.",
+      "first_failure_each": "TimeoutError: actual NVDA merge completion and default Open later",
+      "secondary_failure": "Failed native probe could not complete owned retirement.",
+      "primary_logs_read": true,
+      "ownership": "Existing native-route owner; no duplicate fix, execution or rerun by this review agent.",
+      "previous_failure_retained": "48333830132 at a6657b6b: Tab could not focus Merge decisions before choices/publication."
+    }
+  },
+  "existing_primary_ci": {
+    "source": {
+      "run": 48341236812,
+      "commit": "022e598a19a44ef1788699c95c238a03999c5e87",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48341236812",
+      "linux_job": 148435963687,
+      "windows_job": 148435964820,
+      "result_each": "285 PASS across19 complete modules;0failure/skip; unchanged source",
+      "primary_logs_read": true,
+      "excludes_local_v2_patch": true
+    },
+    "native": {
+      "run": 48341236583,
+      "commit": "022e598a19a44ef1788699c95c238a03999c5e87",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48341236583",
+      "english_job": 148435972699,
+      "ukrainian_job": 148435971973,
+      "result_each": "SUCCESS;194 source prerequisites (63+31+100),586 actual native checks, empty failures; every required cleanup/evidence step SUCCESS",
+      "primary_logs_read": true,
+      "artifact_scope": "This review read the original complete job logs and step results. It did not independently redownload these022 ZIPs. Earlier full a5 ZIP acceptance is separately retained by existing reviewers.",
+      "excludes_local_v2_patch": true,
+      "previous_failures_retained": [
+        "a66548333830132",
+        "39c48336550716"
+      ]
+    }
+  }
+}

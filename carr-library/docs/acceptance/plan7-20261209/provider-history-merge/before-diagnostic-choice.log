@@ -1,0 +1,100 @@
+RUN: required suite: tests/storage/test_backup_merge_provider_history_diagnostics.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/plan7-provider-history-merge-4f565aa71295/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[first] FAILED [ 50%]
+tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[second] FAILED [100%]
+
+=================================== FAILURES ===================================
+_ test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[first] _
+
+setup = namespace(root=PosixPath('/tmp/carr-ci-0yn6eb98/pytest/test_unverified_diagnostic_res0/library'), vault=<tests.e2e.tes...rr_library.provider_jobs.ProviderJobs object at 0x7f25d2e6b6e0>, step=<function setup.<locals>.step at 0x7f25d38ec0e0>)
+tmp_path = PosixPath('/tmp/carr-ci-0yn6eb98/pytest/test_unverified_diagnostic_res0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f25d3521df0>
+side = 'first'
+
+    @pytest.mark.parametrize('side', ['first', 'second'])
+    def test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice(
+            setup, tmp_path, monkeypatch, side):
+        s = setup
+        app, _ = library(s)
+        job, digest = start(s, (s.step(s.local, 0),), mode='LOCAL_ONLY')
+        plan, _ = s.jobs.load(job)
+        step = plan['steps'][0]
+        approval = dict(step['approval'])
+        approval['request_hashes'] = tuple(approval['request_hashes'])
+        s.jobs.history.prepare(s.local, unpack_request(step['request']), JobApproval(**approval),
+            step['operation'], 0, step['output'], plan=job)
+        raw_path = s.jobs.folder / result_names(step['operation'])[0]
+        raw_path.write_bytes(b'Authored incomplete diagnostic bytes; no accepted receipt.')
+        diagnostic = job_bytes(s.root)
+        first = snapshot(app, tmp_path / 'diagnostic-backup')
+        # The fixture discards only its unaccepted interruption bytes, then uses
+        # the production job to make the independently valid completed snapshot.
+        raw_path.unlink()
+        s.jobs.run(job, approved=True, expected_plan_sha256=digest)
+        complete = job_bytes(s.root)
+        second = snapshot(app, tmp_path / 'complete-backup')
+        before = [tree_bytes(item[0]) for item in (first, second)]
+        calls, attempts = no_dispatch(monkeypatch, s)
+        destination = tmp_path / 'merged'
+        inspected = review(first, second, destination)
+>       assert not inspected['blockers']
+E       AssertionError: assert not [{'id': 'a3f1937c36abd0a1924caa2855a95518e312a8e5b4eb09717a2c6e77d5bb6265', 'kind': 'component', 'label': 'state/provider-jobs', 'first_sha256': 'cf5b58dd8bb234471b58ee7e2b0906b95f0a7b0b68e025f8735fee8375231cb9', 'second_sha256': '0a00770ea51be91952913cbbaecfcfb4ad75aa27101f8d7f3a3f2eac2fe38870', 'first_preview': {'files': ['state/provider-jobs/365ce49a4c3c4afcbe63096016e5f648.plan.json', 'state/provider-jobs/365ce49a4c3c4afcbe63096016e5f648.state.json', 'state/provider-jobs/history.json', 'state/provider-jobs/response-1a244d808859965ec8b99f09e4d67d1c8699ba83d411f8ba88eef396ebec54a3.raw'], 'file_count': 4, 'truncated': False, 'provider_history': {'operation_count': 1, 'complete_result_count': 0, 'operations': [{'operation': '365ce49a4c3c4afcbe63096016e5f648_0', 'capability': 'llm', 'model': 'synthetic-local', 'state': 'prepared'}], 'truncated': False}}, 'second_preview': {'files': ['state/provider-jobs/365ce49a4c3c4afcbe63096016e5f648.plan.json', 'state/provider-jobs/365ce49a4c3c4afcbe63096016e5f648.state.json', 'state/provider-jobs/history.json', 'state/provider-jobs/response-1a244d808859965ec8b99f09e4d67d1c8699ba83d411f8ba88eef396ebec54a3.raw', 'state/provider-jobs/response-1a244d808859965ec8b99f09e4d67d1c8699ba83d411f8ba88eef396ebec54a3.result'], 'file_count': 5, 'truncated': False, 'provider_history': {'operation_count': 1, 'complete_result_count': 1, 'operations': [{'operation': '365ce49a4c3c4afcbe63096016e5f648_0', 'capability': 'llm', 'model': 'synthetic-local', 'state': 'complete'}], 'truncated': False}}, 'display_type': 'Provider task history', 'display_name': 'state/provider-jobs', 'reason': 'The same provider operation has contradictory review or result identity.'}]
+
+tests/storage/test_backup_merge_provider_history_diagnostics.py:80: AssertionError
+_ test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[second] _
+
+setup = namespace(root=PosixPath('/tmp/carr-ci-0yn6eb98/pytest/test_unverified_diagnostic_res1/library'), vault=<tests.e2e.tes...rr_library.provider_jobs.ProviderJobs object at 0x7f25d3894080>, step=<function setup.<locals>.step at 0x7f25d2e16980>)
+tmp_path = PosixPath('/tmp/carr-ci-0yn6eb98/pytest/test_unverified_diagnostic_res1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f25d2de7950>
+side = 'second'
+
+    @pytest.mark.parametrize('side', ['first', 'second'])
+    def test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice(
+            setup, tmp_path, monkeypatch, side):
+        s = setup
+        app, _ = library(s)
+        job, digest = start(s, (s.step(s.local, 0),), mode='LOCAL_ONLY')
+        plan, _ = s.jobs.load(job)
+        step = plan['steps'][0]
+        approval = dict(step['approval'])
+        approval['request_hashes'] = tuple(approval['request_hashes'])
+        s.jobs.history.prepare(s.local, unpack_request(step['request']), JobApproval(**approval),
+            step['operation'], 0, step['output'], plan=job)
+        raw_path = s.jobs.folder / result_names(step['operation'])[0]
+        raw_path.write_bytes(b'Authored incomplete diagnostic bytes; no accepted receipt.')
+        diagnostic = job_bytes(s.root)
+        first = snapshot(app, tmp_path / 'diagnostic-backup')
+        # The fixture discards only its unaccepted interruption bytes, then uses
+        # the production job to make the independently valid completed snapshot.
+        raw_path.unlink()
+        s.jobs.run(job, approved=True, expected_plan_sha256=digest)
+        complete = job_bytes(s.root)
+        second = snapshot(app, tmp_path / 'complete-backup')
+        before = [tree_bytes(item[0]) for item in (first, second)]
+        calls, attempts = no_dispatch(monkeypatch, s)
+        destination = tmp_path / 'merged'
+        inspected = review(first, second, destination)
+>       assert not inspected['blockers']
+E       AssertionError: assert not [{'id': 'a3f1937c36abd0a1924caa2855a95518e312a8e5b4eb09717a2c6e77d5bb6265', 'kind': 'component', 'label': 'state/provider-jobs', 'first_sha256': '8caae026a0252b54dc0c358e313a9b02470d470ed0415078d65ba16d204e9e24', 'second_sha256': '8a2d5c4ecf05c7597777f9668b55de8ba869211479632a536714e4919db2e5bc', 'first_preview': {'files': ['state/provider-jobs/c3cd26cb932a40f69a61b527ca3c04de.plan.json', 'state/provider-jobs/c3cd26cb932a40f69a61b527ca3c04de.state.json', 'state/provider-jobs/history.json', 'state/provider-jobs/response-4fe4418748bb5f4aedeb7fc5fc73999fce634bd058279cd9e26b86e73cbd1923.raw'], 'file_count': 4, 'truncated': False, 'provider_history': {'operation_count': 1, 'complete_result_count': 0, 'operations': [{'operation': 'c3cd26cb932a40f69a61b527ca3c04de_0', 'capability': 'llm', 'model': 'synthetic-local', 'state': 'prepared'}], 'truncated': False}}, 'second_preview': {'files': ['state/provider-jobs/c3cd26cb932a40f69a61b527ca3c04de.plan.json', 'state/provider-jobs/c3cd26cb932a40f69a61b527ca3c04de.state.json', 'state/provider-jobs/history.json', 'state/provider-jobs/response-4fe4418748bb5f4aedeb7fc5fc73999fce634bd058279cd9e26b86e73cbd1923.raw', 'state/provider-jobs/response-4fe4418748bb5f4aedeb7fc5fc73999fce634bd058279cd9e26b86e73cbd1923.result'], 'file_count': 5, 'truncated': False, 'provider_history': {'operation_count': 1, 'complete_result_count': 1, 'operations': [{'operation': 'c3cd26cb932a40f69a61b527ca3c04de_0', 'capability': 'llm', 'model': 'synthetic-local', 'state': 'complete'}], 'truncated': False}}, 'display_type': 'Provider task history', 'display_name': 'state/provider-jobs', 'reason': 'The same provider operation has contradictory review or result identity.'}]
+
+tests/storage/test_backup_merge_provider_history_diagnostics.py:80: AssertionError
+------------- generated xml file: /tmp/carr-ci-0yn6eb98/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.57s call     tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[first]
+0.51s call     tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[second]
+0.01s setup    tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[second]
+0.01s setup    tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[first]
+0.00s teardown tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[second]
+=========================== short test summary info ============================
+FAILED tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[first] - AssertionError: assert not [{'id': 'a3f1937c36abd0a1924caa2855a95518e312a8e5b4eb09717a2c6e77d5bb6265', 'kind': 'component', 'label': 'state/provider-jobs', 'first_sha256': 'cf5b58dd8bb234471b58ee7e2b0906b95f0a7b0b68e025f8735fee8375231cb9', 'second_sha256': '0a00770ea51be91952913cbbaecfcfb4ad75aa27101f8d7f3a3f2eac2fe38870', 'first_preview': {'files': ['state/provider-jobs/365ce49a4c3c4afcbe63096016e5f648.plan.json', 'state/provider-jobs/365ce49a4c3c4afcbe63096016e5f648.state.json', 'state/provider-jobs/history.json', 'state/provider-jobs/response-1a244d808859965ec8b99f09e4d67d1c8699ba83d411f8ba88eef396ebec54a3.raw'], 'file_count': 4, 'truncated': False, 'provider_history': {'operation_count': 1, 'complete_result_count': 0, 'operations': [{'operation': '365ce49a4c3c4afcbe63096016e5f648_0', 'capability': 'llm', 'model': 'synthetic-local', 'state': 'prepared'}], 'truncated': False}}, 'second_preview': {'files': ['state/provider-jobs/365ce49a4c3c4afcbe63096016e5f648.plan.json', 'state/provider-jobs/365ce49a4c3c4afcbe63096016e5f648.state.json', 'state/provider-jobs/history.json', 'state/provider-jobs/response-1a244d808859965ec8b99f09e4d67d1c8699ba83d411f8ba88eef396ebec54a3.raw', 'state/provider-jobs/response-1a244d808859965ec8b99f09e4d67d1c8699ba83d411f8ba88eef396ebec54a3.result'], 'file_count': 5, 'truncated': False, 'provider_history': {'operation_count': 1, 'complete_result_count': 1, 'operations': [{'operation': '365ce49a4c3c4afcbe63096016e5f648_0', 'capability': 'llm', 'model': 'synthetic-local', 'state': 'complete'}], 'truncated': False}}, 'display_type': 'Provider task history', 'display_name': 'state/provider-jobs', 'reason': 'The same provider operation has contradictory review or result identity.'}]
+FAILED tests/storage/test_backup_merge_provider_history_diagnostics.py::test_unverified_diagnostic_response_and_verified_completion_remain_explicit_atomic_choice[second] - AssertionError: assert not [{'id': 'a3f1937c36abd0a1924caa2855a95518e312a8e5b4eb09717a2c6e77d5bb6265', 'kind': 'component', 'label': 'state/provider-jobs', 'first_sha256': '8caae026a0252b54dc0c358e313a9b02470d470ed0415078d65ba16d204e9e24', 'second_sha256': '8a2d5c4ecf05c7597777f9668b55de8ba869211479632a536714e4919db2e5bc', 'first_preview': {'files': ['state/provider-jobs/c3cd26cb932a40f69a61b527ca3c04de.plan.json', 'state/provider-jobs/c3cd26cb932a40f69a61b527ca3c04de.state.json', 'state/provider-jobs/history.json', 'state/provider-jobs/response-4fe4418748bb5f4aedeb7fc5fc73999fce634bd058279cd9e26b86e73cbd1923.raw'], 'file_count': 4, 'truncated': False, 'provider_history': {'operation_count': 1, 'complete_result_count': 0, 'operations': [{'operation': 'c3cd26cb932a40f69a61b527ca3c04de_0', 'capability': 'llm', 'model': 'synthetic-local', 'state': 'prepared'}], 'truncated': False}}, 'second_preview': {'files': ['state/provider-jobs/c3cd26cb932a40f69a61b527ca3c04de.plan.json', 'state/provider-jobs/c3cd26cb932a40f69a61b527ca3c04de.state.json', 'state/provider-jobs/history.json', 'state/provider-jobs/response-4fe4418748bb5f4aedeb7fc5fc73999fce634bd058279cd9e26b86e73cbd1923.raw', 'state/provider-jobs/response-4fe4418748bb5f4aedeb7fc5fc73999fce634bd058279cd9e26b86e73cbd1923.result'], 'file_count': 5, 'truncated': False, 'provider_history': {'operation_count': 1, 'complete_result_count': 1, 'operations': [{'operation': 'c3cd26cb932a40f69a61b527ca3c04de_0', 'capability': 'llm', 'model': 'synthetic-local', 'state': 'complete'}], 'truncated': False}}, 'display_type': 'Provider task history', 'display_name': 'state/provider-jobs', 'reason': 'The same provider operation has contradictory review or result identity.'}]
+============================== 2 failed in 1.51s ===============================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/storage/test_backup_merge_provider_history_diagnostics.py: junit_passed=0, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=1.83
+Required suites complete: 1; passed=0; failed=1

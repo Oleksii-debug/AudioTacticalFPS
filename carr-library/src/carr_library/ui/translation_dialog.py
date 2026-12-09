@@ -11,6 +11,7 @@ from ..assistant.translation_state import MAX_SOURCE_CHARACTERS, rendered_transl
 from ..providers import (HYMT_CONTEXT_MODEL, LOCAL_TRANSLATION_PROVIDER,
                          LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
                          ProviderProfile)
+from ..provider_preferences import MODES, ProfileChoice, ProviderPreferenceStore, TaskPolicy
 from ..assistant.translation_structure import capture_text, source_text, structure_hash
 from .api_connections import parse_budget
 from .studio_dialog_language import accessible_caption, dialog_translator
@@ -24,12 +25,27 @@ def supports_background(profile):
 
 class TranslationController:
     """Preview is local; only a separate exact-data approval creates a job."""
-    def __init__(self, root, *, service=None):
+    def __init__(self, root, *, service=None, task_policy=None, preference_store=None):
         self.service = service or TranslationService(root)
         if self.service.root != Path(root).absolute():
             raise ValueError('Translation belongs to the selected library root.')
         self.reviewed = None
         self._reviewed_catalog = None
+        self.task_policy = task_policy
+        self.preferences = preference_store
+        if task_policy is not None and (type(task_policy) is not TaskPolicy or preference_store is None):
+            raise ValueError('Review the exact translation task policy.')
+        if preference_store is not None and preference_store.root != self.service.root:
+            raise ValueError('Translation preferences belong to another library.')
+
+    def check_policy(self, profile=None):
+        if self.preferences is None:
+            return
+        if self.task_policy is None:
+            raise ValueError('Review the task network mode for the selected translation account.')
+        if profile is None:
+            profile = self.task_policy.allowed[0].current(self.preferences.profiles.profiles())
+        self.task_policy.check(self.preferences, profile)
 
     @staticmethod
     def selection(profile, value, source, target, budget, title, rate, glossary='', structure=None,
@@ -41,6 +57,7 @@ class TranslationController:
                 structure=None, background=None):
         self.reviewed = None
         self._reviewed_catalog = None
+        self.check_policy(profile)
         chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure, background)
         options = {'glossary': glossary} if glossary or profile.provider == 'google-translation-v3' else {}
         if structure is not None:
@@ -56,7 +73,10 @@ class TranslationController:
             raise ValueError('The entered price estimate exceeds the chosen reservation budget.')
         self._reviewed_catalog = result['language_catalog_sha256']
         self.reviewed = chosen
-        return {**result, 'budget_micros': chosen[4], 'currency': 'USD',
+        policy = {} if self.task_policy is None else {
+            'project': self.task_policy.project, 'task_policy_mode': self.task_policy.mode,
+            'call_approval': 'LOCAL_ONLY' if profile.local else 'APPROVED_REMOTE'}
+        return {**result, **policy, 'budget_micros': chosen[4], 'currency': 'USD',
                 'provider_name': profile.name, 'endpoint': profile.endpoint, 'model': profile.model}
 
     def submit(self, profile, value, source, target, budget, *, approved=False, title='Translation', rate='',
@@ -64,6 +84,7 @@ class TranslationController:
         chosen = self.selection(profile, value, source, target, budget, title, rate, glossary, structure, background)
         if approved is not True or chosen != self.reviewed or self._reviewed_catalog is None:
             raise PermissionError('Preview and explicitly approve this exact account, text, pair and budget.')
+        self.check_policy(profile)
         context = {} if background is None else {'background': background}
         if background is not None and not supports_background(profile):
             raise ValueError('Explicit background is available only for the selected local Hy-MT3 translator.')
@@ -72,17 +93,25 @@ class TranslationController:
         options = {'glossary': glossary} if glossary or profile.provider == 'google-translation-v3' else {}
         if structure is not None:
             options['structure'] = structure
-        if cancelled is not None:
+        if self.preferences is not None:
+            def reviewed_cancelled():
+                stopped = cancelled() if cancelled is not None else False
+                self.check_policy(profile)
+                return stopped
+            options['cancelled'] = reviewed_cancelled
+        elif cancelled is not None:
             options['cancelled'] = cancelled
         # Consume this reviewed admission before invoking the service. A
         # failed commit or changed inventory requires another explicit preview.
         options['expected_language_catalog_sha256'] = self._reviewed_catalog
         self.reviewed = self._reviewed_catalog = None
+        if self.task_policy is not None:
+            self.preferences.record_job_review(self.task_policy, profile, 'translation', approval)
         return self.service.submit(profile, value, source, target, approval=approval, title=title, **options, **context)
 
 
 def show_translation(frame, *, initial_text='', title='Translation', service=None,
-                     initial_profile=None):
+                     initial_profile=None, task_policy=None, preference_store=None):
     import wx
     t = dialog_translator(frame, UK)
     if (not isinstance(initial_text, str) or len(initial_text) > MAX_SOURCE_CHARACTERS
@@ -91,11 +120,18 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     if initial_profile is not None and (not isinstance(initial_profile, ProviderProfile)
             or initial_profile.capabilities != ('translation',)):
         raise ValueError('Choose an explicit Google or local translation profile in AI/API connections.')
-    controller = TranslationController(frame.library.root, service=service)
+    service = service or TranslationService(frame.library.root)
+    preference_store = preference_store or ProviderPreferenceStore(service.root, service.profiles)
+    active = getattr(frame, 'active', None)
+    preference_project = (task_policy.project if task_policy is not None else
+                          active[0] if isinstance(active, tuple) and active else 'library')
+    controller = TranslationController(frame.library.root, service=service,
+        task_policy=task_policy, preference_store=preference_store)
     service = controller.service
     scoped_library = frame.library
     profiles, source_codes, target_codes = [], [], []
     profiles_loaded = False
+    policy_admission_failed = False
     alive, busy, current_job = True, False, None
     structured_source = None
     cancel = threading.Event()
@@ -154,6 +190,12 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             buttons[name] = button
             row.Add(button, 0, wx.ALL, 3)
         layout.Add(row, 0, wx.EXPAND)
+    if preference_store is not None:
+        caption = t('Task network &mode')
+        button = wx.Button(dialog, label=caption)
+        button.SetName(accessible_caption(caption))
+        buttons['policy'] = button
+        layout.Add(button, 0, wx.ALL, 4)
     dialog.SetSizer(layout)
     dialog.SetEscapeId(wx.ID_CLOSE)
 
@@ -175,6 +217,44 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             raise ValueError('Explicitly fetch and choose a supported source/target language pair.')
         return source_codes[first], target_codes[last]
 
+    def select_policy(event=None):
+        """An explicit mode/account choice creates a new review, never a grant."""
+        nonlocal policy_admission_failed
+        if preference_store is None:
+            return
+        previous = controller.task_policy
+        project = preference_project
+        try:
+            mode = (previous.mode if previous is not None else
+                    preference_store.load(project).preferences.mode)
+        except Exception as exc:
+            report(str(exc))
+            return
+        chooser = wx.SingleChoiceDialog(dialog, t('Choose a mode for this exact task. No request is approved.'),
+            t('Task network mode'), [t('LOCAL ONLY'), t('APPROVED REMOTE'), t('HYBRID; no automatic fallback')])
+        try:
+            chooser.SetSelection(MODES.index(mode))
+            if chooser.ShowModal() != wx.ID_OK:
+                return
+            choice = chooser.GetSelection()
+            if type(choice) is not int or not 0 <= choice < len(MODES):
+                report('Review the task network mode for the selected translation account.')
+                return
+            mode = MODES[choice]
+        finally:
+            chooser.Destroy()
+        controller.reviewed = None
+        controller.task_policy = None
+        policy_admission_failed = True
+        try:
+            _, controller.task_policy = preference_store.task('translation', project=project,
+                                                              override=profile(), mode=mode)
+            policy_admission_failed = False
+            report(t('Task policy: {mode}. Only the selected account is allowed; preview and approval are still required.',
+                     mode=mode))
+        except Exception as exc:
+            report(str(exc))
+
     def controls():
         if not alive:
             return
@@ -194,6 +274,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             budget.Enable(False)
         for name in ('settings', 'languages', 'preview'):
             buttons[name].Enable(editable)
+        if 'policy' in buttons:
+            buttons['policy'].Enable(editable)
         for name in ('new', 'jobs', 'run'):
             buttons[name].Enable(not busy)
         buttons['pause'].Enable(busy)
@@ -201,7 +283,19 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         buttons['export'].Enable(not busy and current_job is not None)
 
     def load_languages(event=None):
-        nonlocal source_codes, target_codes
+        nonlocal source_codes, target_codes, policy_admission_failed
+        if event is not None and preference_store is not None:
+            previous = controller.task_policy
+            controller.task_policy = None
+            controller.reviewed = None
+            policy_admission_failed = True
+            try:
+                _, controller.task_policy = preference_store.task('translation',
+                    project=preference_project, override=profile(),
+                    mode=previous.mode if previous is not None else None)
+                policy_admission_failed = False
+            except Exception as exc:
+                report(str(exc))
         rows = ()
         if profiles:
             try:
@@ -237,11 +331,29 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         controls()
 
     def load_profiles():
-        nonlocal profiles, profiles_loaded
+        nonlocal profiles, profiles_loaded, policy_admission_failed
         previous = provider.GetSelection()
         selected_profile = (profiles[previous] if 0 <= previous < len(profiles)
                             else initial_profile if not profiles_loaded else None)
         profiles = list(service.available_profiles())
+        policy_error, unavailable_default = None, False
+        if not profiles_loaded and initial_profile is None:
+            try:
+                saved = preference_store.load(preference_project)
+                default = dict(saved.preferences.defaults).get('translation')
+                if default is not None:
+                    unavailable_default = True
+                    selected_profile = default.current(profiles)
+                    unavailable_default = False
+                    _, controller.task_policy = preference_store.task(
+                        'translation', project=preference_project)
+            except Exception as exc:
+                controller.task_policy = None
+                policy_admission_failed = True
+                policy_error = str(exc)
+                # A foreign-root or stale saved default must never silently
+                # turn into the first account in a reordered list.
+                unavailable_default = selected_profile is None
         provider.SetItems([p.name + ' — ' + p.provider + (t(' — credential not connected') if not p.local and not p.credential_ref else '') for p in profiles])
         # A settings handoff or refresh must retain the exact account the user
         # chose, including its endpoint/model/credential binding. A changed or
@@ -252,11 +364,30 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                               if row.id == selected_profile.id
                               and row.fingerprint == selected_profile.fingerprint), wx.NOT_FOUND)
         else:
-            selection = 0 if profiles and not profiles_loaded else wx.NOT_FOUND
+            selection = (0 if profiles and not profiles_loaded and not unavailable_default
+                         else wx.NOT_FOUND)
         provider.SetSelection(selection)
         profiles_loaded = True
+        if selection != wx.NOT_FOUND:
+            try:
+                if controller.task_policy is None:
+                    # Initial selection, New translation and Settings refresh
+                    # cannot turn a refused default into a task override. Only
+                    # an actual account/mode choice above clears this refusal.
+                    if policy_admission_failed:
+                        raise ValueError('Review the task network mode for the selected translation account.')
+                    _, controller.task_policy = preference_store.task(
+                        'translation', project=preference_project, override=profile())
+                else:
+                    controller.check_policy(profile())
+            except Exception as exc:
+                controller.task_policy = None
+                policy_admission_failed = True
+                policy_error = str(exc)
         load_languages()
-        if selection == wx.NOT_FOUND:
+        if policy_error is not None:
+            report(policy_error)
+        elif selection == wx.NOT_FOUND:
             report('Choose an explicit Google or local translation profile in AI/API connections.')
         return selection != wx.NOT_FOUND
 
@@ -324,6 +455,11 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         return (cancel.is_set() or frame.cancel_event.is_set() or frame.library is not scoped_library
                 or Path(frame.library.root).absolute() != service.root)
 
+    def provider_stopped():
+        is_stopped = stopped()
+        controller.check_policy()
+        return is_stopped
+
     def settings(event):
         try:
             from .api_connections import show_api_connections
@@ -336,6 +472,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     def languages(event):
         try:
             chosen = profile()
+            controller.check_policy(chosen)
             if wx.MessageBox(
                     (t('Check the selected Qwen model at {endpoint}? No selected text is sent. '
                        'English/Ukrainian are adapter directions, not independently qualified language quality.',
@@ -357,8 +494,10 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                        if chosen.provider == QWEN_TRANSLATION_PROVIDER else
                        t('{count} provider-declared language codes cached for this exact profile. '
                        'This list is not a claim of independently verified translation quality.', count=len(rows)))
-            begin('Fetching supported translation languages',
-                  lambda: service.refresh_languages(chosen, approval=approval, cancelled=stopped), complete)
+            def discover():
+                controller.check_policy(chosen)
+                return service.refresh_languages(chosen, approval=approval, cancelled=provider_stopped)
+            begin('Fetching supported translation languages', discover, complete)
         except Exception as exc:
             report(str(exc))
 
@@ -437,6 +576,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     def run(event):
         nonlocal current_job
         try:
+            if controller.preferences is not None:
+                controller.check_policy(profile())
             chosen = exact = document = None
             if current_job is None:
                 chosen = values()
@@ -444,7 +585,10 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                     glossary.GetValue().strip(), structured_source, background.GetValue() or None)
                 if exact != controller.reviewed:
                     raise ValueError('Preview the current exact account, text, language pair and budget first.')
-                if wx.MessageBox(
+                policy_notice = ('' if controller.task_policy is None else t(
+                    'Task policy: {mode}. Only the selected account is allowed; preview and approval are still required.',
+                    mode=controller.task_policy.mode) + '\n')
+                if wx.MessageBox(policy_notice +
                         t('Account: {account}\nEndpoint: {endpoint}\nModel: {model}\n'
                           'Glossary: {glossary}\nCharacters: {characters}\nLanguage pair: {source} → {target}\n'
                           'Approved total reservation: USD {amount}\n',
@@ -474,11 +618,13 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             identity = current_job
             def translate():
                 nonlocal current_job
+                controller.check_policy()
                 selected_identity = identity
                 if selected_identity is None:
                     selected_identity = controller.submit(*chosen, approved=True,
                         title=exact[5], rate=exact[6], glossary=exact[7], structure=document,
-                        cancelled=stopped, background=exact[9])
+                        cancelled=provider_stopped if controller.preferences is not None else stopped,
+                        background=exact[9])
                     # Commit ownership before resume or later inspection can
                     # fail. Only UI-thread completion callbacks touch widgets.
                     current_job = selected_identity
@@ -489,7 +635,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                     if progress is not None:
                         progress.update(done, total, phase, token=token)
                     wx.CallAfter(report, f'{done}/{total}: {phase}')
-                return service.resume(selected_identity, cancelled=stopped, progress=advanced)
+                return service.resume(selected_identity,
+                    cancelled=provider_stopped if controller.preferences is not None else stopped, progress=advanced)
             def run_failed(error):
                 prefix = '' if current_job is None else t('Saved translation {identity}: ', identity=current_job)
                 report(prefix + t(str(error)))
@@ -512,7 +659,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             report('New translation: review the text, supported pair and budget before approving any request.')
 
     def jobs(event):
-        nonlocal current_job, source_codes, target_codes, structured_source
+        nonlocal current_job, source_codes, target_codes, structured_source, policy_admission_failed
         if busy or not alive:
             return
         try:
@@ -542,6 +689,28 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 reservation = str(Decimal(job['approval']['budget_micros']) / 1000000)
                 provider_index = next((i for i, p in enumerate(profiles)
                                        if p.fingerprint == job['approval']['profile_fingerprint']), wx.NOT_FOUND)
+                # History selects this job's original account, not the current
+                # default. Bind a fresh policy only if that exact account is
+                # still allowed by the current saved scope and network mode.
+                # Reading an unavailable job remains possible without giving
+                # it the policy of another account or replacing its approval.
+                saved_policy, policy_error = None, None
+                try:
+                    if not 0 <= provider_index < len(profiles):
+                        raise ValueError('Choose an explicit Google or local translation profile in AI/API connections.')
+                    saved_profile = profiles[provider_index]
+                    snapshot = preference_store.load(preference_project)
+                    if ((not saved_profile.local or snapshot.preferences.allowed)
+                            and ProfileChoice.of(saved_profile) not in snapshot.preferences.allowed):
+                        raise ValueError('This account is outside the reviewed provider task.')
+                    _, saved_policy = preference_store.task('translation',
+                        project=preference_project, override=saved_profile)
+                    if saved_policy.preference_token != snapshot.token:
+                        raise ValueError('Provider preferences changed after review. Review the task again.')
+                    saved_policy.check(preference_store, saved_profile)
+                except Exception as exc:
+                    saved_policy = None
+                    policy_error = str(exc)
                 saved_source, saved_target = job['source_language'], job['target_language']
                 saved_title, saved_text = job['title'], job['source_text']
                 saved_glossary = job.get('glossary', '')
@@ -551,6 +720,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                     'Resume uses the original account, pair and reservation. '
                     'Moved libraries, changed profiles and unresolved charges cannot borrow old permission.',
                     account=job['profile']['name'], endpoint=job['profile']['endpoint'])
+                if policy_error is not None:
+                    message += '\n' + t(policy_error)
                 if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
                     raise ValueError('The selected library changed. Reopen translation before selecting saved jobs.')
                 structured_source = job.get('structure')
@@ -569,6 +740,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 rate.ChangeValue('')
                 current_job = result['id']
                 controller.reviewed = None
+                controller.task_policy = saved_policy
+                policy_admission_failed = saved_policy is None
                 report(message)
                 controls()
             finally:
@@ -625,6 +798,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 'charges': charges, 'export': export, 'close': close}
     for name, handler in handlers.items():
         buttons[name].Bind(wx.EVT_BUTTON, handler)
+    if 'policy' in buttons:
+        buttons['policy'].Bind(wx.EVT_BUTTON, select_policy)
     source_buttons['documents'].Bind(wx.EVT_BUTTON, choose_documents)
     source_buttons['structure'].Bind(wx.EVT_BUTTON, preserve_structure)
     source_buttons['editable'].Bind(wx.EVT_BUTTON, use_editable_text)

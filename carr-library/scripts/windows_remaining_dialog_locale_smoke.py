@@ -524,6 +524,8 @@ def source_scenarios(p):
     p.check('revoked review cannot be replaced from this dialog', not record.IsEnabled())
     p.providers(targets(dialog, current, (p.field('record', record, labels[6].replace('&', ''), enabled=False, role='button'),)))
     _, _, identity, status = fields(dialog)
+    p.check('readonly review status participates in native keyboard traversal',
+        bool(status.GetWindowStyleFlag() & wx.TE_READONLY) and status.AcceptsFocusFromKeyboard())
     import ctypes
     from ctypes import wintypes
     get_style = p.native.user.GetWindowLongW

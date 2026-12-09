@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "reviewed_at_utc": "2026-12-09T16:25:27Z",
+  "verdict": "ACCEPT_SCOPED",
+  "scope": "Canonical provider-history passive inspection and exact retained-context no-charge reconciliation; source/backend acceptance only.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "192e587e3f002e79bdf897b13b9681462e502476",
+    "parent": "fdb599e41236663369052d045730e0eb0c3d2467",
+    "tree": "161b065a9066d881f4a3cbcb50375640008c061e",
+    "equivalent_tested_local_commit": "a83ea8e6170b0543c28042abe4f264e9f699b25a",
+    "primary_public_commit_read": true,
+    "files": {
+      "carr-library/src/carr_library/provider_history.py": "7e330ce09496d8ce7999fdb4be8a18fabc862059",
+      "carr-library/src/carr_library/providers.py": "4aa6ab59acaca3e1d03e2a362e1fff8c258313db",
+      "carr-library/tests/e2e/test_provider_history_binding_review.py": "1c7dd5db0b2cd227a4d82b041eccd42b3c48cbd3",
+      "carr-library/tests/e2e/test_provider_history_passive.py": "934a27da0c5900686ba13a420cef80abe45afce4"
+    }
+  },
+  "primary_evidence": {
+    "source_log": "/workspace/scratch/4785c6542793/provider-history-authority-results/source-final.log",
+    "source_log_sha256": "76d3fd4054b2f4cd72013ed65e94708711f83ce894dd801a5f923622b89a5d9c",
+    "source_receipt": "/workspace/scratch/4785c6542793/provider-history-authority-results/receipt.json",
+    "source_receipt_sha256": "c62d6f2ccc4b8c88603f07e48809acb8365a37a08de9b70988ec09ff5859e9f3",
+    "complete_modules": 9,
+    "passed": 122,
+    "failed": 0,
+    "skipped": 0,
+    "independently_parsed_all_strict_pass_rows": true,
+    "modules": {
+      "tests/e2e/test_provider_history_binding_review.py": 19,
+      "tests/e2e/test_provider_history_passive.py": 4,
+      "tests/e2e/test_provider_jobs.py": 25,
+      "tests/e2e/test_provider_ledger_lifetime.py": 2,
+      "tests/e2e/test_provider_budget_transitions.py": 26,
+      "tests/e2e/test_provider_transport_boundaries.py": 12,
+      "tests/e2e/test_provider_transport_contract.py": 2,
+      "tests/storage/test_provider_jobs_backup.py": 11,
+      "tests/e2e/test_provider_gateway.py": 21
+    },
+    "unchanged_source_files_reported_by_original_receipt": 500,
+    "scope_of_this_independent_read": "Original full log and receipt parsed and hashed; public commit/tree/changed blobs read directly. Exact public tree equals the original tested local tree. The complete source inventory was not rehashed again.",
+    "earlier_failures": "Earlier preparation/collection and passive-read/binding failure logs remain separate; none was relabelled as the final PASS."
+  },
+  "accepted_contracts": [
+    "ProviderHistory construction and records inspect an existing ledger through read-only SQLite with query_only and identity revalidation. Empty or restored history does not create or migrate a ledger.",
+    "Restored/copy-bound history remains passive, preserves retained bytes and recorded unresolved state, and cannot reconcile against a new or foreign ledger.",
+    "Explicit no-charge reconciliation verifies the current ledger file identity and exact retained job, request hash, estimate and approval digest after acquiring the existing operation lock and BEGIN IMMEDIATE transaction.",
+    "Only reserved or uncertain operations can become reconciled_no_charge; false/non-boolean confirmation, stale history digest, changed current binding, copied root and an active operation lock refuse without the requested settlement.",
+    "Existing reservation logic still refuses replay of completed, reserved, uncertain or reconciled operation identities. Only an exact cancelled-before-send reservation can be reused.",
+    "Raw/decoded retention, recovery-copy, artifact publication, unknown billed-cost semantics and canonical crash/full-backup snapshot validation retain their existing fdb behavior. No transport or provider adapter is introduced by this correction."
+  ],
+  "final_composition_conditions": [
+    "Receive these exact existing backend deltas and their meaningful tests into the single #3707 continuation; retain the expected_binding and expected_ledger_identity API rather than an alternative donor interface.",
+    "Preserve elected531 physical-root preferences, current exact-account/mode checks and its paired AST-fixture correction. Preserve canonical9c OCR and the shared raw-before-derivative history boundary.",
+    "Union current receiver library_backup.py merge-history hooks with the provider-job snapshot guard, inventory, empty-result admission and validators. Do not overwrite the accepted receiver file with the older whole fdb blob.",
+    "Receive the existing corrected B leaf cc618871dd03e21f562fa963510b1dd1dcd668b5 with its022-preserving postimages and retained nine-case evidence. It leaves the accepted3710 typed catalog/storage blobs untouched.",
+    "Preserve the already owned four Ukrainian history-error captions and capability-caption correction in the existing dictionaries and describe expression.",
+    "The final common source and its one existing actual EN/UK preferences/OCR/restored-choice/jobs/history native continuation still need their own acceptance. This backend verdict does not promote unexecuted native observations or the whole Plan7."
+  ],
+  "citations": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/192e587e3f002e79bdf897b13b9681462e502476",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3707#issuecomment-7557501163",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3690#issuecomment-7557447456"
+  ],
+  "new_actions_by_reviewer": {
+    "source_changes": 0,
+    "test_reruns": 0,
+    "native_runs": 0,
+    "model_calls": 0,
+    "remote_writes": 0
+  }
+}

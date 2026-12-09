@@ -88,6 +88,39 @@ _IMPORT_STATE_UK = {
     "superseded": "замінено",
 }
 
+_BOOK_METADATA_UK = {
+    'Book title': 'Назва книжки',
+    'Authors — one author per line': 'Автори — по одному автору в рядку',
+    'Language code (optional)': 'Код мови (необов’язково)',
+    'Edition (optional)': 'Видання (необов’язково)',
+    'Volume (optional)': 'Том (необов’язково)',
+    'Edit selected book metadata': 'Редагувати метадані вибраної книжки',
+    'Title and authors describe the work, including its other editions. '
+    'Previously saved quotations keep their original citations. The original file is preserved.':
+        'Назва й автори описують твір, зокрема його інші видання. '
+        'Раніше збережені цитати зберігають початкові бібліографічні посилання. Оригінальний файл залишається незмінним.',
+    'Open Books and Collections first.': 'Спочатку відкрийте «Книжки й колекції».',
+    'Refresh Books and Collections before editing a book.': 'Оновіть «Книжки й колекції» перед редагуванням книжки.',
+    'Select an imported book in Books and Collections first.': 'Спочатку виберіть імпортовану книжку в розділі «Книжки й колекції».',
+    'Book metadata changed. Refresh Books and Collections first.': 'Метадані книжки змінилися. Спочатку оновіть «Книжки й колекції».',
+    'Book metadata edit cancelled.': 'Редагування метаданих книжки скасовано.',
+    'The selected book or its metadata changed. Review the current book and try again.':
+        'Вибрана книжка або її метадані змінилися. Перевірте поточну книжку й повторіть спробу.',
+    'Book metadata saved. Refresh Books and Collections before another edit.':
+        'Метадані книжки збережено. Оновіть «Книжки й колекції» перед наступним редагуванням.',
+    'Book metadata saved. Search again to use the updated citation. Saved quotations are unchanged.':
+        'Метадані книжки збережено. Повторіть пошук, щоб використати оновлене бібліографічне посилання. Збережені цитати не змінено.',
+    'Book metadata saved, but the view could not be refreshed': 'Метадані книжки збережено, але не вдалося оновити представлення',
+    'Book metadata edit not completed': 'Редагування метаданих книжки не завершено',
+    'Enter a name of 1 to 512 characters.': 'Введіть назву від 1 до 512 символів.',
+    'authors must be a list or tuple of at most 100 names.': 'Вкажіть не більше 100 авторів, по одному автору в рядку.',
+    'Book metadata changed. Refresh the catalog before editing again.':
+        'Метадані книжки змінилися. Оновіть каталог перед повторним редагуванням.',
+    'Select an imported edition in this library.': 'Виберіть імпортоване видання в цій бібліотеці.',
+    'Stored source text has been damaged; metadata was not changed.':
+        'Збережений текст джерела пошкоджено; метадані не змінено.',
+}
+
 _DIALOG_UK = {
     '&OK': 'Гаразд (&O)',
     '&Cancel': 'Скасувати (&C)',
@@ -183,6 +216,7 @@ class NativeDialogs:
         dialog = wx.Dialog(parent, title=title, size=(800, 600))
         try:
             layout = wx.BoxSizer(wx.VERTICAL)
+            layout.Add(wx.StaticText(dialog, label=title), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
             reader = wx.TextCtrl(dialog, value=value, style=wx.TE_READONLY | wx.TE_MULTILINE)
             reader.SetName(title)
             layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
@@ -282,6 +316,7 @@ class ResearchActions:
         return scope.library.edition_metadata(scope.workspace, selection[2])
 
     def edit_book_metadata(self, event=None):
+        tr = dialog_translator(self.frame, _RESEARCH_ACTION_UK | _BOOK_METADATA_UK)
         saved = False
         try:
             scope = self._scope()
@@ -297,11 +332,12 @@ class ResearchActions:
                 ('edition', 'Edition (optional)', row.edition or '', False),
                 ('volume', 'Volume (optional)', row.volume or '', False),
             )
-            values = self.dialogs.fields(self.frame, 'Edit selected book metadata', fields,
-                'Title and authors describe the work, including its other editions. '
-                'Previously saved quotations keep their original citations. The original file is preserved.')
+            fields = tuple((key, tr(label), value, multiline) for key, label, value, multiline in fields)
+            values = self.dialogs.fields(self.frame, tr('Edit selected book metadata'), fields,
+                tr('Title and authors describe the work, including its other editions. '
+                   'Previously saved quotations keep their original citations. The original file is preserved.'))
             if values is None:
-                self._cancelled('Book metadata edit cancelled.', panel.books, scope)
+                self._cancelled(tr('Book metadata edit cancelled.'), panel.books, scope)
                 return
             if (self._catalog(scope) is not panel or panel._selection() != selection
                     or self._edition(scope, selection) != row):
@@ -315,16 +351,16 @@ class ResearchActions:
             saved = True
             self._same_scope(scope)
             if not panel.refresh(selection=selection):
-                self.frame.report('Book metadata saved. Refresh Books and Collections before another edit.')
+                self.frame.report(tr('Book metadata saved. Refresh Books and Collections before another edit.'))
                 return
             search = self.frame.book.GetPage(0)
             search.refresh_collections()
-            self.frame.report('Book metadata saved. Search again to use the updated citation. Saved quotations are unchanged.')
+            self.frame.report(tr('Book metadata saved. Search again to use the updated citation. Saved quotations are unchanged.'))
             self._focus(panel.books, scope)
         except Exception as exc:
             prefix = ('Book metadata saved, but the view could not be refreshed' if saved else
                       'Book metadata edit not completed')
-            self.frame.report(f'{prefix}: {exc}')
+            self.frame.report(tr(prefix) + ': ' + tr(str(exc)))
 
     def edit_library_description(self, event=None):
         self._edit_library(include_name=False)
