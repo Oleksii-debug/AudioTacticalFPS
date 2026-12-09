@@ -864,20 +864,44 @@ class MediaConversionDialog:
         try:
             if name_dialog.ShowModal() != self.wx.ID_OK:
                 return
+            self.session.guard()
             from ..audio.paths import filename_component
             name = filename_component(name_dialog.GetValue())
             destination = Path(parent) / name
             identity = self.current_job
+            total = self.summary['total']
+        except Exception as error:
+            self.report(self._t(_error_text(error, self._t)))
+            return
+        finally:
+            name_dialog.Destroy()
+        try:
+            # Retire the child modal before disabling its return button. MSW
+            # otherwise restores focus to Close while Export is unavailable.
+            # Keep progress readable, then return to Export only if the user
+            # has not moved to another control or application in the meantime.
+            self.session.guard()
+            if self.dialog.IsShown() and self.dialog.IsModal() and self.dialog.IsActive():
+                self.status.SetFocus()
+            generation = self.session.generation + 1
             self.session.submit(self._t('Exporting independent verified audio files'),
                 lambda: self.service.export(identity, destination, cancelled=self.session.stopped,
                                             content_cancelled=self.session.stopped,
                                             parent_identity=parent_identity),
-                lambda path: self.report(self._t('Verified audio and provenance exported to the selected new folder.')),
-                kind='export', total=self.summary['total'])
+                lambda path: self._exported(identity, generation),
+                kind='export', total=total)
         except Exception as error:
             self.report(self._t(_error_text(error, self._t)))
-        finally:
-            name_dialog.Destroy()
+
+    def _exported(self, identity, generation):
+        if (not self.session.current() or self.session.busy
+                or self.session.generation != generation or self.current_job != identity):
+            return
+        self.report(self._t('Verified audio and provenance exported to the selected new folder.'))
+        if (self.dialog.IsShown() and self.dialog.IsModal() and self.dialog.IsActive()
+                and self.status.HasFocus()
+                and self.buttons['export'].IsEnabled()):
+            self.buttons['export'].SetFocus()
 
     def close(self, event=None):
         closed = self.session.request_close()
