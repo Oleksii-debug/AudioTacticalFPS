@@ -1,0 +1,538 @@
+{
+  "schema": "resfinish-media-export-reception/1",
+  "observed_utc": "2026-12-09T23:02:04Z",
+  "source_reception": "DONE",
+  "receiver_before": "bea91ecd337b4280ccf257b57d628fe73105dbce",
+  "receiver_after": "2f9f3b5ca62e521c2213f4ece1bfad58238ddaee",
+  "actual_postimages": {
+    "carr-library/src/carr_library/ui/media_conversion.py": "ebaaa3b98f5ec8e6ca3f99ef5e690e4329de0742",
+    "carr-library/tests/ui/test_media_conversion.py": "4a8b2c1058b4d74685956c0ff40237dcb8c4a318"
+  },
+  "exact_changed_paths": [
+    "carr-library/src/carr_library/ui/media_conversion.py",
+    "carr-library/tests/ui/test_media_conversion.py"
+  ],
+  "every_other_receiver_path_unchanged": true,
+  "independent_source_review": {
+    "schema": "res08-qualified-product-reception-review/1",
+    "reviewer": "/root/plan_audit_3",
+    "verdict": "ACCEPT_TWO_FILE_SOURCE_RECEPTION",
+    "source_pull_request": 3737,
+    "qualified_source": "ab9e3d103b88d6246cc2557397b67a114b8e2326",
+    "qualified_tree": "c1f1e8eeee2274c3fee6d84d76f80a5e92293f1b",
+    "current_diagnostic_successor": "8ea0c0519ff4c10974a80ecbfcde66f38f2f5763",
+    "frozen_receiver": "3e683d3ad0f0767a9270a48f9d31438192ed1c7b",
+    "proposed_two_file_tree": "11f012a89bbb751b6787c1c688ae921140c26ad4",
+    "exact_files": [
+      {
+        "path": "carr-library/src/carr_library/ui/media_conversion.py",
+        "current_preimage": "ab2af6ddf26d14b9698e0994a70e0ecd146e0d8e",
+        "qualified_postimage": "ebaaa3b98f5ec8e6ca3f99ef5e690e4329de0742",
+        "qualified_bytes_sha256": "5323b1a3e56becdf4b0a7c20ac4869da0663f8f56c8d7d8a0015316120df1942"
+      },
+      {
+        "path": "carr-library/tests/ui/test_media_conversion.py",
+        "current_preimage": "4aabbc272f62733bf93dc5b741d17ef2f0378b19",
+        "qualified_postimage": "4a8b2c1058b4d74685956c0ff40237dcb8c4a318",
+        "qualified_bytes_sha256": "3d57936474b5a07068c330495adf8489190eb401e069d04dc95609598896e742"
+      }
+    ],
+    "changed_paths_exactly_two": true,
+    "every_other_receiver_path_unchanged": true,
+    "receiver_session_preserved": "bdb2b82f9115bcd95351df23a09f8930e3302df3",
+    "policy_review": {
+      "checked": [
+        "AGENTS.md",
+        "carr-library/automation/COMMON.md",
+        "carr-library/docs/acceptance.md",
+        "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+        "carr-library/docs/WORK_STATUS_UK.md"
+      ],
+      "finding": "No all-or-nothing PR reception gate was found. Reviewed integration of existing exact source is permitted. Independent execution, installation, human quality and release acceptance remain separate mandatory evidence dimensions.",
+      "mandatory_limits": [
+        "Expected current receiver head and exact source blobs must be checked before the receiving write.",
+        "Record source reception as DONE only for these two files and reviewed behavior; do not mark whole D08-C or Plan4 DONE.",
+        "Keep ab9 as the actually executed native source. Do not copy its PASS label onto the new receiver, pending8ea or installed product.",
+        "Keep the six diagnostic paths in the existing PR pending; do not duplicate or silently remove them.",
+        "Preserve all current receiver paths, including PR3759 media authority and PR3758 session/subtitle protections."
+      ]
+    },
+    "compatibility": {
+      "no_product_file_overlap_since_composed_receiver": true,
+      "pr3759_reviewed_job_definition_summary_generation_modal_guards_preserved": true,
+      "focus_return_has_current_review_recheck_after_native_focus_dispatch": true,
+      "receiver_optional_session_guards_exact_f2": true,
+      "default_media_session_path_review": "All media calls omit the new None-default guard arguments. The entire session class AST equals qualified ab9 after removal of only those unreachable optional guard branches and arguments; full source proof in PICKER_8EA_SOURCE_REVIEW.json.",
+      "six_diagnostic_changes_are_not_runtime_imports": "The product source file imports shared services/session and labels, never the six workflow/probe/test paths. Its normal runtime behavior does not require the pending stricter diagnostic deadline implementation."
+    },
+    "primary_evidence": {
+      "run": 48422583326,
+      "job": 148728536070,
+      "artifact": 16344181766,
+      "artifact_bytes": 43588497,
+      "artifact_sha256": "7c58b08d2e86042a7b4b1c3c36a9b8cd0fed910aafa077b7c6b9456e130a83c2",
+      "original_artifact_and_primary_payload_verified": true,
+      "scope": "Actual EN/UK source-mode keyboard/NVDA same-recording conversion/export/reopen, exact PCM/manifest/render, fresh speech, normal owned exit0 and required cleanup at ab9.",
+      "media_module_cases": 175,
+      "shared_session_module_cases": 36,
+      "all_product_modules": {
+        "modules": 15,
+        "cases": 542
+      },
+      "observer_contract_cases": 474,
+      "counts_overlap_and_must_not_be_added": true,
+      "independent_primary_receipt": "PICKER_AB9_PRIMARY_REVIEW.json",
+      "independent_primary_receipt_sha256": "300ddcbaf5d4fcf9db83f4a53d980fb1ad24352933770d410c540dee7a34eede",
+      "dependency_receipt": "PICKER_8EA_SOURCE_REVIEW.json",
+      "dependency_receipt_sha256": "4c7e5a3b857c6f9c43aa72834e9d4494640d165aa1cb19d11c28449dab37b0a6"
+    },
+    "final_scope": {
+      "source_reception": "READY",
+      "new_receiver_native_scenario": "NOT_RUN",
+      "pending_8ea_native": "IN_PROGRESS",
+      "manual_NVDA": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "physical_hearing_and_language_quality": "NOT_RUN",
+      "installed_application": "NOT_RUN",
+      "common_candidate_acceptance": "NOT_RUN",
+      "overall_D08_C": "BLOCKED"
+    },
+    "reviewer_actions": {
+      "local_git_tree_prepared": true,
+      "product_worktree_edited": false,
+      "remote_mutation": false,
+      "new_native_or_source_suite": false
+    }
+  },
+  "independent_primary_review": {
+    "schema": "picker-ab9-independent-primary-review/1",
+    "reviewer": "/root/plan_audit_3",
+    "verdict": "PASS_EXACT_AUTOMATED_NATIVE_SCOPE",
+    "source": "ab9e3d103b88d6246cc2557397b67a114b8e2326",
+    "source_tree": "c1f1e8eeee2274c3fee6d84d76f80a5e92293f1b",
+    "run": 48422583326,
+    "job": 148728536070,
+    "artifact": 16344181766,
+    "artifact_bytes": 43588497,
+    "artifact_sha256": "7c58b08d2e86042a7b4b1c3c36a9b8cd0fed910aafa077b7c6b9456e130a83c2",
+    "locales": [
+      {
+        "language": "en",
+        "status": "PASS",
+        "native_checks": 21,
+        "same_recording_actions": 15,
+        "picker_kinds": [
+          "file",
+          "folder",
+          "name"
+        ],
+        "fresh_return_sequences": {
+          "files": 134,
+          "export": 242
+        },
+        "pcm": [
+          1440000,
+          24000,
+          1,
+          2,
+          "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+        ],
+        "export_sha256": "f20019bc7434da61fa63ce9c6278c70b351bdececd853bdeb52b4bf9a4490c37",
+        "manifest_sha256": "d460c5b95fcab15aee59049198f5a52266c9571ff4832c147cc36c3652c5f9dd",
+        "prepared_sha256": "b50b60ffe13699001227bc0d7a7c8c11eee4a9b67c58e58b22a55ad75a8adf15",
+        "captured_sha256": "fe5a6e93b4d59156c4e5927fba6b79369a7c590cf56816443afdfaa48beb40b8",
+        "packet_hashes_verified": 906,
+        "captured_frames": 434880,
+        "nonzero_samples": 610880,
+        "discontinuities": 1,
+        "timestamp_errors": 0,
+        "exact_tone_matcher_replayed": true,
+        "cross_platform_receipt_float_comparison_tolerance": 1e-12,
+        "original_tone_thresholds_unchanged": true,
+        "tone_cycles": 2,
+        "runtime_modules_verified": 301,
+        "runtime_module_inventory_sha256": "eff48b0fd05007b396d11bbf750a05d7a4742bc501431b5c5b309974fdb49731",
+        "shutdown": {
+          "status": "PASS",
+          "owned_pid": 1740,
+          "forced_termination": false,
+          "window_handle": 327890,
+          "request": "WM_CLOSE to owned PID window",
+          "exit_code": 0
+        },
+        "shutdown_dispatch": "native_main_loop",
+        "desktop_retirement": {
+          "hwnd": 131898,
+          "destroyed": true,
+          "progress_closed": true,
+          "progress_timer_stopped": true,
+          "main_loop_running": true,
+          "exit_on_frame_delete": false,
+          "initiation": "production_close_handler"
+        },
+        "sampler_family_quiescent": true,
+        "sampler_exit_code": 0,
+        "before_shutdown_audio_observation_retained": true,
+        "nvda_exit_log": true,
+        "nvda_crash_restart": false,
+        "recovered_freeze_messages": [
+          "Recovered from freeze after 0.5512307000000192 seconds."
+        ],
+        "no_cleanup_errors": true
+      },
+      {
+        "language": "uk",
+        "status": "PASS",
+        "native_checks": 21,
+        "same_recording_actions": 15,
+        "picker_kinds": [
+          "file",
+          "folder",
+          "name"
+        ],
+        "fresh_return_sequences": {
+          "files": 134,
+          "export": 246
+        },
+        "pcm": [
+          1440000,
+          24000,
+          1,
+          2,
+          "6fbb7995fce78f149984fadcab52e82d8d0629c4fbcf6f05917bab4e057f4656"
+        ],
+        "export_sha256": "f20019bc7434da61fa63ce9c6278c70b351bdececd853bdeb52b4bf9a4490c37",
+        "manifest_sha256": "7fb32de559e33d7383d6ec2647297bf1b31e972bc11c8417b5259c4e840f1ce7",
+        "prepared_sha256": "b50b60ffe13699001227bc0d7a7c8c11eee4a9b67c58e58b22a55ad75a8adf15",
+        "captured_sha256": "5805d772eec1dc84ef805a5cb8c94b0e33d1bb1e26af0cc40b5a9d76cd934bd2",
+        "packet_hashes_verified": 903,
+        "captured_frames": 433440,
+        "nonzero_samples": 611264,
+        "discontinuities": 1,
+        "timestamp_errors": 0,
+        "exact_tone_matcher_replayed": true,
+        "cross_platform_receipt_float_comparison_tolerance": 1e-12,
+        "original_tone_thresholds_unchanged": true,
+        "tone_cycles": 2,
+        "runtime_modules_verified": 301,
+        "runtime_module_inventory_sha256": "eff48b0fd05007b396d11bbf750a05d7a4742bc501431b5c5b309974fdb49731",
+        "shutdown": {
+          "status": "PASS",
+          "owned_pid": 736,
+          "forced_termination": false,
+          "window_handle": 132122,
+          "request": "WM_CLOSE to owned PID window",
+          "exit_code": 0
+        },
+        "shutdown_dispatch": "native_main_loop",
+        "desktop_retirement": {
+          "hwnd": 524884,
+          "destroyed": true,
+          "progress_closed": true,
+          "progress_timer_stopped": true,
+          "main_loop_running": true,
+          "exit_on_frame_delete": false,
+          "initiation": "production_close_handler"
+        },
+        "sampler_family_quiescent": true,
+        "sampler_exit_code": 0,
+        "before_shutdown_audio_observation_retained": true,
+        "nvda_exit_log": true,
+        "nvda_crash_restart": false,
+        "recovered_freeze_messages": [
+          "Recovered from freeze after 0.5508918999998969 seconds."
+        ],
+        "no_cleanup_errors": true
+      }
+    ],
+    "artifact_members": 63,
+    "recorded_tree_scope": [
+      "runtime_source"
+    ],
+    "recorded_tree": "c1edf7a446d0801d47104d205a1e9a7a1e67b7e5",
+    "outcomes": {
+      "source_commit": "ab9e3d103b88d6246cc2557397b67a114b8e2326",
+      "source_identity": "success",
+      "dependency_runtime": "success",
+      "source_contracts": "success",
+      "pinned_ffmpeg_runtime": "success",
+      "actual_player_nvda_en": "success",
+      "actual_player_nvda_uk": "success",
+      "product_source_regressions": "success",
+      "native_devcon_contracts": "success",
+      "actual_research_providers": "NOT_RUN_SEPARATE_LANE",
+      "actual_research_nvda_both_locales": "NOT_RUN_SEPARATE_LANE",
+      "signed_prerequisites": "success",
+      "owned_audio_cleanup": "success",
+      "application_build": "NOT_RUN",
+      "application_install": "NOT_RUN",
+      "installed_application_nvda": "NOT_RUN",
+      "manual_nvda": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "physical_hearing": "NOT_RUN",
+      "language_quality": "NOT_RUN"
+    },
+    "observer_contracts": {
+      "tests": 474,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "product_source_modules": [
+      {
+        "module": "tests/ui/test_reading_desk_accessibility.py",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "module": "tests/ui/test_reader_keymap_context.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "module": "tests/ui/test_reader_command_dispatch.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "module": "tests/ui/test_nvda_player_flow.py",
+        "passed": 73,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "module": "tests/ui/test_playback_controls.py",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "module": "tests/audio/test_playback_configuration.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "module": "tests/ui/test_reading_desk_actions.py",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "module": "tests/audio/test_playback_processing.py",
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "module": "tests/audio/test_res08_device_buffers.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "module": "tests/ui/test_media_conversion.py",
+        "passed": 175,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "module": "tests/ui/test_transcription_dialog.py",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "module": "tests/ui/test_res12_native_backup_shutdown.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "module": "scripts/qualification/res08/test_native_picker_keyboard.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "module": "scripts/qualification/res08/test_native_picker_shutdown.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "module": "tests/audio/test_res08_frame_navigation.py",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      }
+    ],
+    "product_source_case_sum": 542,
+    "endpoint_cleanup": {
+      "status": "PASS",
+      "owned_device_ids": [
+        "ROOT\\MEDIA\\0000"
+      ],
+      "registry_cleanup": "PASS",
+      "created_keys_verified_absent": [
+        "SOFTWARE\\VB-Audio\\Cable",
+        "SOFTWARE\\VB-Audio"
+      ]
+    },
+    "limits": [
+      "Exact source-mode automated native scope only; no installed application acceptance.",
+      "Physical keyboard, manual NVDA, human hearing and language quality remain NOT_RUN.",
+      "Initial per-capture discontinuity remains recorded; no timestamp errors.",
+      "Audio-session diagnostic does not establish process-to-audio attribution.",
+      "No workflow, source tests, product edit or remote mutation was performed by this reviewer.",
+      "Prior failed runs and the separately qualified 1bf predecessor must retain their own identities."
+    ]
+  },
+  "independent_dependency_review": {
+    "schema": "res08-picker-source-composition-review/1",
+    "reviewer": "/root/plan_audit_3",
+    "verdict": "PASS_SOURCE_REVIEW_WITH_NATIVE_SUCCESSOR_PENDING",
+    "pull_request": 3737,
+    "candidate": "8ea0c0519ff4c10974a80ecbfcde66f38f2f5763",
+    "candidate_tree": "f18a4a86e954ca6a7b45af144a35a4a3c3da465e",
+    "receiver": "f2c7329d5fd3b76f34d0acf7100cd6a5348db12d",
+    "merge_tree": "09407d5bd2980d4e8d50393ed68552987e2113d7",
+    "merge_tree_exit": 0,
+    "exact_postimages": [
+      {
+        "path": ".github/workflows/res08-native-picker-export.yml",
+        "blob": "b442b9eeb4bf1bd2c8a42e2d37db0aade71499cf"
+      },
+      {
+        "path": "carr-library/scripts/qualification/res08/test_native_picker_keyboard.py",
+        "blob": "19ec5153f64473d54b10c8e7fe39848429ccf03d"
+      },
+      {
+        "path": "carr-library/scripts/qualification/res08/test_native_picker_shutdown.py",
+        "blob": "4b0ef6d2961853cacdb342038447a1988d0fa654"
+      },
+      {
+        "path": "carr-library/scripts/windows_nvda_reader_smoke.py",
+        "blob": "1f14827168195f02f0d7047b17a6b3938fe4987d"
+      },
+      {
+        "path": "carr-library/scripts/windows_res08_native_picker_export.py",
+        "blob": "ef59a175f426a211003e76b30b0108a5eb97d343"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/media_conversion.py",
+        "blob": "ebaaa3b98f5ec8e6ca3f99ef5e690e4329de0742"
+      },
+      {
+        "path": "carr-library/tests/ui/test_media_conversion.py",
+        "blob": "4a8b2c1058b4d74685956c0ff40237dcb8c4a318"
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+        "blob": "a0dda7b36b214f7d22112b8844bd160ff7ff13f0"
+      }
+    ],
+    "every_other_receiver_path_unchanged": true,
+    "receiver_carry": [
+      {
+        "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+        "blob": "bdb2b82f9115bcd95351df23a09f8930e3302df3"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/transcription_subtitle_editor.py",
+        "blob": "b010719605f1a28ac11896f0f5ba0630af96f7f4"
+      },
+      {
+        "path": "carr-library/tests/ui/test_transcription_dialog.py",
+        "blob": "88828689bb37f3c4dbdc0b48e59c5e522f69fff2"
+      }
+    ],
+    "product_review": {
+      "real_product_change": "Return successful audio export to its enabled Export command only while the same current generation/job owns status focus in the visible active modal.",
+      "preserved_pr3759": "Reviewed job, definition object, summary object, library/session, generation, busy/frame-working, cancellation/close, parent identity and modal reentry guards retained.",
+      "focus_callback_admission": "Second current-context check follows native status SetFocus before submit; seven state-drift cases plus one focus reentry case added in ab9.",
+      "completion": "Expected generation uses the existing submit increment, supports synchronous completion, and refuses stale job/generation or changed ownership; hidden/nonmodal/inactive/user focus and errors are respected.",
+      "test_carry": "No prior media test definition removed. Prior assertion bodies preserved; only focus-aware shared fakes and the formerly bare dialog fixture were adapted.",
+      "media_source_and_test_exact_ab9": true
+    },
+    "dependency_review": {
+      "transcription_optional_guards_default_None": true,
+      "all_media_submit_calls_use_defaults": true,
+      "entire_session_class_ast_equal_after_removing_only_new_unreachable_None_guards_and_optional_arguments": true,
+      "receiver_optional_source_and_UI_delivery_guards_retained": true,
+      "receiver_subtitle_scope_preserved_exact": true,
+      "no_replacement_session": true
+    },
+    "diagnostic_review": {
+      "delta_from_ab9_paths": [
+        "carr-library/scripts/qualification/res08/test_native_picker_shutdown.py",
+        "carr-library/scripts/windows_res08_native_picker_export.py"
+      ],
+      "new_deadline_cases": 5,
+      "required_checks": [
+        "Before handling each delayed callback, require the pending deadline has not expired.",
+        "Check deadline after a completed or incomplete predicate.",
+        "Check the preceding pending deadline after generator advancement and before assigning the next one.",
+        "Check the final pending deadline on StopIteration before reporting success."
+      ],
+      "bounds_seconds": {
+        "owned_nvda_normal_wait": 15,
+        "failure_only_owned_termination_wait": 10,
+        "live_dispatch_worker_stage": 27,
+        "native_desktop_retirement_stage": 20
+      },
+      "ownership": "Exact owned PID and wxWindowNR/NVDA MainFrame, WM_CLOSE, exit 0 and no forced termination required; compatibility-window fallback refused.",
+      "cleanup": "Prior receipt accepted only with exact actual poll/receipt exit 0, live MainLoop, destroyed HWND, progress closure/timer stop and production close handler. Sampler collection, owned family close, transcript copy and environment restoration remain mandatory.",
+      "scope": "Per-stage deadlines are strict; no total journey-time guarantee is inferred."
+    },
+    "primary_evidence": {
+      "qualified_predecessor": "ab9e3d103b88d6246cc2557397b67a114b8e2326",
+      "run": 48422583326,
+      "job": 148728536070,
+      "artifact": 16344181766,
+      "receipt": "PICKER_AB9_PRIMARY_REVIEW.json",
+      "receipt_sha256": "300ddcbaf5d4fcf9db83f4a53d980fb1ad24352933770d410c540dee7a34eede",
+      "actual_source_matches_predecessor_only": true,
+      "successor_run": 48424442917,
+      "successor_observed_state": "in_progress",
+      "successor_primary_acceptance": "PENDING"
+    },
+    "integration": {
+      "source_compatible_with_frozen_receiver": true,
+      "remote_mutation_by_reviewer": false,
+      "exact_successor_native_result_required_before_claiming_native_acceptance": true,
+      "root_to_recheck_current_head_and_receiver_before_expected_head_merge": true
+    },
+    "limits": [
+      "D08-C overall status remains BLOCKED until its separate common-candidate and physical/manual requirements are satisfied.",
+      "Physical keyboard, physical hearing, manual NVDA, language quality, installed application and final build are not qualified here.",
+      "ab9 original native PASS must not be relabeled as an executed 8ea or receiver run.",
+      "Counts from overlapping source/observer/native lanes must remain separate.",
+      "Prior failed runs and retained freezes/discontinuities remain part of the evidence.",
+      "No product edit, source suite, native run or remote mutation was performed by this reviewer."
+    ]
+  },
+  "pending_diagnostic_run": 48424442917,
+  "whole_plan_done": false,
+  "ceu_status_changed": false
+}
