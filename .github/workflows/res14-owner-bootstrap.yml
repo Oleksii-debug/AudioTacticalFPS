@@ -4,17 +4,18 @@ on:
   push:
     branches:
       - resonance/res14-owner-local-current-8780-20261209
+      - res14/helper-unicode-20261209-a617
       - resonance/res14-owner-bootstrap-qualified-current-8780-*
   workflow_dispatch:
     inputs:
       application_sha:
         description: Exact separately qualified application commit
         required: true
-        default: a96fb593f1b01a16b5fbcd40d64d9ea226088738
+        default: b289a79e749b472df3c4a19cfff90f084547c8ba
       qualification_run:
         description: Successful owner-local Windows qualification run
         required: true
-        default: '48426399520'
+        default: '48430918163'
 
 permissions:
   contents: read
@@ -25,8 +26,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APPLICATION_SHA: ${{ github.event.inputs.application_sha || 'a96fb593f1b01a16b5fbcd40d64d9ea226088738' }}
-  QUALIFICATION_RUN: ${{ github.event.inputs.qualification_run || '48426399520' }}
+  APPLICATION_SHA: ${{ github.event.inputs.application_sha || 'b289a79e749b472df3c4a19cfff90f084547c8ba' }}
+  QUALIFICATION_RUN: ${{ github.event.inputs.qualification_run || '48430918163' }}
   PYTHONUTF8: '1'
   PYTHONUNBUFFERED: '1'
   PYTHONDONTWRITEBYTECODE: '1'
@@ -62,7 +63,7 @@ jobs:
       - name: Require exact bootstrap source and complete tests
         run: |
           New-Item -ItemType Directory -Force owner-source-results | Out-Null
-          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0 zstandard==0.25.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $code = @'
           import hashlib, importlib.metadata as m, json, os, pathlib, subprocess, sys
@@ -75,6 +76,7 @@ jobs:
                       'packaging/OWNER_SETUP.txt', 'tests/packaging/test_owner_bootstrap.py',
                       'packaging/res10_core_delivery.py', 'packaging/res10_private_package.py',
                       'packaging/setup_local_install.py', 'packaging/local-install-helper.lock.json',
+                      'tests/packaging/test_local_install_setup.py', 'scripts/qualify_helper_unicode.py',
                       'tests/packaging/test_res10_core_delivery.py',
                       'tests/audio/test_engine_profiles.py', 'src/carr_library/runtime_settings.py',
                       'src/carr_library/audio/model_manifest.py', 'src/carr_library/preferences.py',
@@ -97,6 +99,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_res10_core_delivery.py tests/packaging/test_owner_semantic_qualification.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($env:RUNNER_OS -eq 'Windows') {
+            python -B scripts/ci_check.py tests/packaging/test_local_install_setup.py 2>&1 | Tee-Object owner-source-results/strict-local-setup.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Parse the actual Windows launcher without executing downloads
         if: runner.os == 'Windows'
         run: |
@@ -157,6 +163,39 @@ jobs:
           '@
           python -B -c $code
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual pinned Python Unicode helper bootstrap
+        if: runner.os == 'Windows'
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $probe = Join-Path $env:RUNNER_TEMP ('res14-helper-utf8-' + [Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $probe | Out-Null
+          $pin = (Get-Content -LiteralPath packaging/windows-python.json -Raw -Encoding UTF8 | ConvertFrom-Json).download
+          $archive = Join-Path $probe 'python.tar.gz'
+          & (Join-Path $env:SystemRoot 'System32/curl.exe') -q --fail --location --silent --show-error --noproxy '*' --proto '=https' --proto-redir '=https' --max-redirs 5 --connect-timeout 15 --max-time 300 --max-filesize 25470122 --output $archive $pin.url
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-Item -LiteralPath $archive).Length -ne 25470122 -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pin.sha256) { throw 'Pinned diagnostic Python archive differs.' }
+          $tar = Join-Path $env:SystemRoot 'System32/tar.exe'
+          Push-Location -LiteralPath $probe
+          try {
+            & $tar -xzf 'python.tar.gz' -C '.'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          $python = Join-Path $probe 'python/python.exe'
+          $cases = Join-Path $probe 'cases'
+          $code = 1
+          try {
+            & $python -I -B -X utf8 scripts/qualify_helper_unicode.py --helper packaging/setup_local_install.py --work $cases --source-commit $env:GITHUB_SHA --runtime-archive-sha256 $pin.sha256
+            $code = $LASTEXITCODE
+          } finally {
+            if (Test-Path -LiteralPath $cases -PathType Container) {
+              foreach ($file in @(Get-ChildItem -LiteralPath $cases -File | Where-Object { $_.Extension -in @('.json', '.txt') })) {
+                if ($file.Length -gt 16777216) { Write-Warning ('Diagnostic log too large: ' + $file.Name); continue }
+                Copy-Item -LiteralPath $file.FullName -Destination (Join-Path 'owner-source-results' ('unicode-helper-' + $file.Name))
+              }
+            }
+          }
+          if ($code -ne 0) { exit $code }
       - name: Retain source receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -188,7 +227,7 @@ jobs:
         working-directory: bootstrap-source/carr-library
         run: |
           New-Item -ItemType Directory -Force owner-source-results | Out-Null
-          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0 zstandard==0.25.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $code = @'
           import hashlib, importlib.metadata as m, json, os, pathlib, subprocess, sys
@@ -201,6 +240,7 @@ jobs:
                       'packaging/OWNER_SETUP.txt', 'tests/packaging/test_owner_bootstrap.py',
                       'packaging/res10_core_delivery.py', 'packaging/res10_private_package.py',
                       'packaging/setup_local_install.py', 'packaging/local-install-helper.lock.json',
+                      'tests/packaging/test_local_install_setup.py', 'scripts/qualify_helper_unicode.py',
                       'tests/packaging/test_res10_core_delivery.py',
                       'tests/audio/test_engine_profiles.py', 'src/carr_library/runtime_settings.py',
                       'src/carr_library/audio/model_manifest.py', 'src/carr_library/preferences.py',
@@ -223,6 +263,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_res10_core_delivery.py tests/packaging/test_owner_semantic_qualification.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($env:RUNNER_OS -eq 'Windows') {
+            python -B scripts/ci_check.py tests/packaging/test_local_install_setup.py 2>&1 | Tee-Object owner-source-results/strict-local-setup.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Parse the actual Windows launcher without executing downloads
         working-directory: bootstrap-source/carr-library
         if: runner.os == 'Windows'
@@ -285,6 +329,40 @@ jobs:
           '@
           python -B -c $code
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual pinned Python Unicode helper bootstrap
+        if: runner.os == 'Windows'
+        working-directory: bootstrap-source/carr-library
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $probe = Join-Path $env:RUNNER_TEMP ('res14-helper-utf8-' + [Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $probe | Out-Null
+          $pin = (Get-Content -LiteralPath packaging/windows-python.json -Raw -Encoding UTF8 | ConvertFrom-Json).download
+          $archive = Join-Path $probe 'python.tar.gz'
+          & (Join-Path $env:SystemRoot 'System32/curl.exe') -q --fail --location --silent --show-error --noproxy '*' --proto '=https' --proto-redir '=https' --max-redirs 5 --connect-timeout 15 --max-time 300 --max-filesize 25470122 --output $archive $pin.url
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-Item -LiteralPath $archive).Length -ne 25470122 -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pin.sha256) { throw 'Pinned diagnostic Python archive differs.' }
+          $tar = Join-Path $env:SystemRoot 'System32/tar.exe'
+          Push-Location -LiteralPath $probe
+          try {
+            & $tar -xzf 'python.tar.gz' -C '.'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          $python = Join-Path $probe 'python/python.exe'
+          $cases = Join-Path $probe 'cases'
+          $code = 1
+          try {
+            & $python -I -B -X utf8 scripts/qualify_helper_unicode.py --helper packaging/setup_local_install.py --work $cases --source-commit $env:GITHUB_SHA --runtime-archive-sha256 $pin.sha256
+            $code = $LASTEXITCODE
+          } finally {
+            if (Test-Path -LiteralPath $cases -PathType Container) {
+              foreach ($file in @(Get-ChildItem -LiteralPath $cases -File | Where-Object { $_.Extension -in @('.json', '.txt') })) {
+                if ($file.Length -gt 16777216) { Write-Warning ('Diagnostic log too large: ' + $file.Name); continue }
+                Copy-Item -LiteralPath $file.FullName -Destination (Join-Path 'owner-source-results' ('unicode-helper-' + $file.Name))
+              }
+            }
+          }
+          if ($code -ne 0) { exit $code }
       - name: Require a real Unicode shortcut launch before preparing the product
         timeout-minutes: 3
         run: |
@@ -490,7 +568,32 @@ jobs:
           try {
             & (Join-Path $env:SystemRoot 'System32/cmd.exe') /d /c '.\SetupResonance.cmd' --yes 2>&1 | Tee-Object (Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/owner-cmd.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          } finally { Pop-Location }
+          } finally {
+            Pop-Location
+            # Retain only bounded logs from this known synthetic installation.
+            # Diagnostic collection never changes the CMD exit status.
+            $inner = Join-Path $env:RESONANCE_OWNER_OUTPUT '.setup'
+            foreach ($name in @('helper-venv', 'helper-pip', 'helper-wheel-install', 'native-prepare', 'native-attach', 'offline-install', 'local-audio')) {
+              try {
+                $path = Join-Path $inner ($name + '.log')
+                if (Test-Path -LiteralPath $path -PathType Leaf) {
+                  $info = Get-Item -LiteralPath $path -Force
+                  if ($info.Length -le 16777216 -and ($info.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0) {
+                    Copy-Item -LiteralPath $path -Destination (Join-Path $env:GITHUB_WORKSPACE ('bootstrap-results/owner-inner-' + $name + '.txt'))
+                  }
+                }
+              } catch { Write-Warning ('Could not retain inner ' + $name + ': ' + $_.Exception.Message) }
+            }
+            try {
+              $receipt = Join-Path $env:RESONANCE_OWNER_OUTPUT 'local-install-receipt.json'
+              if (Test-Path -LiteralPath $receipt -PathType Leaf) {
+                $info = Get-Item -LiteralPath $receipt -Force
+                if ($info.Length -le 2097152 -and ($info.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0) {
+                  Copy-Item -LiteralPath $receipt -Destination (Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/owner-inner-local-install.json')
+                }
+              }
+            } catch { Write-Warning ('Could not retain inner receipt: ' + $_.Exception.Message) }
+          }
           if (!(Test-Path -LiteralPath ($env:RESONANCE_OWNER_OUTPUT + '-setup.json') -PathType Leaf)) { throw 'Owner setup did not publish its local completion receipt.' }
           Copy-Item -LiteralPath ($env:RESONANCE_OWNER_OUTPUT + '-setup.json') -Destination bootstrap-results/owner-installation.json
           $ownerReceipt = Get-Content -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'bootstrap-results/owner-installation.json') -Raw -Encoding UTF8 | ConvertFrom-Json
