@@ -1,0 +1,225 @@
+name: RES-11 frozen prospective UK-EN source discovery
+on:
+  push:
+    branches: ['res11/prospective-source-discovery-20261209']
+    paths: ['carr-library/docs/acceptance/res11-topic-prospective-20261209/qualification-manifest.json']
+permissions:
+  contents: read
+concurrency:
+  group: res11-prospective-topic-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  audit-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONPATH: src:.
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+    - name: Verify numeric audit and frozen input admission contracts
+      run: |
+        set -euo pipefail
+        python -m pip install pytest==9.0.2
+        mkdir -p res11-audit-results
+        python -B scripts/res15_check_junit.py --pytest -q -p no:cacheprovider tests/search/test_res11_prospective_qualification.py --junitxml=res11-audit-results/audit-contract.xml 2>&1 | tee res11-audit-results/audit-contract.txt
+        python -B scripts/res15_check_junit.py res11-audit-results/audit-contract.xml | tee res11-audit-results/junit-audit.txt
+    - name: Preserve source audit evidence
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: res11-prospective-source-audit-${{ github.sha }}
+        path: carr-library/res11-audit-results/
+        if-no-files-found: error
+        retention-days: 7
+
+  windows-model-evaluation:
+    needs: audit-contract
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: src;.
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: 'false'
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+        architecture: x64
+    - name: Admit exact protocol and two independently reviewed frozen label receipts
+      timeout-minutes: 2
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force res11-model-results | Out-Null
+        python -B scripts/qualify_res11_topic.py --manifest docs/acceptance/res11-topic-prospective-20261209/qualification-manifest.json | Tee-Object res11-model-results/prospective-input-admission.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Install hash-locked dependencies and prove source origin
+      timeout-minutes: 10
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force res11-model-results | Out-Null
+        $sha = (git rev-parse HEAD).Trim()
+        if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout' }
+        $sha | Set-Content res11-model-results/tested-commit.txt
+        $venv = Join-Path $env:RUNNER_TEMP 'res11-model-eval-venv'
+        python -B -m venv $venv
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $python = Join-Path $venv 'Scripts/python.exe'
+        & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip check
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -c "import carr_library,bootstrap,pathlib; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); print('PASS: source application, no application install')" | Tee-Object res11-model-results/source-path.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip list --format=json | Set-Content res11-model-results/dependencies.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Acquire and seal the exact approved MiniLM bundle
+      timeout-minutes: 10
+      run: |
+        $model = Join-Path $env:RUNNER_TEMP 'res11-model-eval/minilm'
+        $manifest = Join-Path $env:RUNNER_TEMP 'res11-model-eval/model-manifest.json'
+        $acquire = @'
+        import json, pathlib, runpy, shutil, sys
+        from huggingface_hub import hf_hub_download
+        helper = runpy.run_path('packaging/model_bundle.py')
+        target, manifest = map(pathlib.Path, sys.argv[1:])
+        target.mkdir(parents=True, exist_ok=False)
+        for name in sorted(helper['FILES']):
+            source = hf_hub_download(helper['REPO'], name, revision=helper['REVISION'], cache_dir=target.parent / 'cache', token=False)
+            shutil.copyfile(source, target / name)
+        proof = helper['seal'](target)
+        with manifest.open('x', encoding='utf-8') as stream:
+            json.dump(proof, stream, sort_keys=True)
+        print(json.dumps(proof, sort_keys=True))
+        '@
+        $env:HF_HUB_OFFLINE = '0'
+        try {
+          $acquire | & $env:CARR_SOURCE_PYTHON -I -B - $model $manifest | Tee-Object res11-model-results/model-acquisition.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        } finally { $env:HF_HUB_OFFLINE = '1' }
+        & $env:CARR_SOURCE_PYTHON -B -c "import sys; from carr_library.semantic import verify_model_bundle; verify_model_bundle(sys.argv[1], sys.argv[2]); print('PASS: exact approved local model')" $model $manifest | Tee-Object res11-model-results/model-verification.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "CARR07_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "CARR07_MODEL_MANIFEST=$manifest" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Enforce process-scoped native outbound isolation for actual evaluation
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-model-results'
+        $base = (& $env:CARR_SOURCE_PYTHON -I -B -c "import sys; print(sys._base_executable)").Trim()
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot identify base interpreter' }
+        $programs = @(@($env:CARR_SOURCE_PYTHON, $base) | ForEach-Object { (Get-Item -LiteralPath $_ -ErrorAction Stop).FullName } | Sort-Object -Unique)
+        if ($programs.Count -ne 2 -or @($programs | Where-Object { [IO.Path]::GetExtension($_) -ne '.exe' }).Count -ne 0) { throw 'Unexpected interpreter inventory' }
+        $prefix = 'RES11-minilm-job-' + [guid]::NewGuid().ToString('N')
+        $profiles = @(Get-NetFirewallProfile | Select-Object Name,Enabled)
+        if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Name -notin @('Domain','Private','Public') }).Count -ne 0) { throw 'Unexpected firewall profiles' }
+        $profiles | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-profiles-before.json')
+        $names = @("$prefix-0","$prefix-1")
+        $names | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-owned.json')
+        $programs | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-programs.json')
+        Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True
+        for ($i=0; $i -lt $programs.Count; $i++) {
+          New-NetFirewallRule -Name $names[$i] -DisplayName $names[$i] -Direction Outbound -Action Block -Profile Any -Program $programs[$i] -Enabled True | Out-Null
+        }
+        $receipt = 'firewall-before.json'
+        $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names)
+        $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
+        if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
+        @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
+    - name: Evaluate the one frozen prospective fixture without overrides
+      timeout-minutes: 20
+      run: |
+        $fixture = 'tests/search/fixtures/res11_prospective_topic_20261209.json'
+        $report = 'res11-model-results/retrieval-prospective-topic.json'
+        $timer = [System.Diagnostics.Stopwatch]::StartNew()
+        & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture $fixture --model-dir $env:CARR_TEST_MODEL_DIR --k 5 | Tee-Object $report
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $timer.Stop()
+        [ordered]@{
+          source_commit = $env:EXPECTED_SOURCE
+          fixture_sha256 = (Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash.ToLowerInvariant()
+          report_sha256 = (Get-FileHash -LiteralPath $report -Algorithm SHA256).Hash.ToLowerInvariant()
+          exit_code = 0
+          elapsed_seconds = $timer.Elapsed.TotalSeconds
+        } | ConvertTo-Json | Set-Content 'res11-model-results/evaluation-run-receipt.json'
+        & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $fixture --report $report | Tee-Object res11-model-results/prospective-receipt-audit.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Verify native outbound rules remained active through actual evaluation
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-model-results'
+        $names = @(Get-Content -LiteralPath (Join-Path $e 'firewall-owned.json') -Raw | ConvertFrom-Json)
+        $programs = @(Get-Content -LiteralPath (Join-Path $e 'firewall-programs.json') -Raw | ConvertFrom-Json)
+        $receipt = 'firewall-after.json'
+        $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names)
+        $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
+        if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
+        @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
+    - name: Restore only owned native firewall state
+      if: always()
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-model-results'
+        $rp = Join-Path $e 'firewall-owned.json'
+        $pp = Join-Path $e 'firewall-profiles-before.json'
+        if (!(Test-Path -LiteralPath $pp)) { exit 0 }
+        if (Test-Path -LiteralPath $rp) {
+          $names = @(Get-Content -LiteralPath $rp -Raw | ConvertFrom-Json)
+          if ($names.Count -ne 2 -or @($names | Where-Object { $_ -cnotmatch '^RES11-minilm-job-[0-9a-f]{32}-[01]$' }).Count -ne 0) { throw 'Refusing unrelated firewall cleanup' }
+          foreach ($name in $names) { Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule }
+          if (@($names | ForEach-Object { Get-NetFirewallRule -Name $_ -ErrorAction SilentlyContinue }).Count -ne 0) { throw 'Owned firewall rule remains' }
+        }
+        $profiles = @(Get-Content -LiteralPath $pp -Raw | ConvertFrom-Json)
+        if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Name -notin @('Domain','Private','Public') }).Count -ne 0) { throw 'Unexpected original firewall profiles' }
+        foreach ($profile in $profiles) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled }
+        if (@(Compare-Object ($profiles | Sort-Object Name) (@(Get-NetFirewallProfile | Select-Object Name,Enabled) | Sort-Object Name) -Property Name,Enabled).Count -ne 0) { throw 'Firewall profile restoration failed' }
+        @{status='PASS'} | ConvertTo-Json | Tee-Object -FilePath (Join-Path $e 'firewall-cleanup.json')
+    - name: Audit frozen identities and all prospectively approved numeric gates
+      timeout-minutes: 3
+      run: |
+        & $env:CARR_SOURCE_PYTHON -B scripts/qualify_res11_topic.py --manifest docs/acceptance/res11-topic-prospective-20261209/qualification-manifest.json --report res11-model-results/retrieval-prospective-topic.json --firewall-directory res11-model-results | Tee-Object res11-model-results/prospective-qualification.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Preserve textual evaluation evidence
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: res11-model-evaluation-${{ github.sha }}
+        path: carr-library/res11-model-results/
+        if-no-files-found: error
+        retention-days: 7

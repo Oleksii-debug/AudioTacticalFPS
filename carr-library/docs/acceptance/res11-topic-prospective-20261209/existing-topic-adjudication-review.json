@@ -1,0 +1,1082 @@
+{
+  "schema": "res11-independent-topical-adjudication-v1",
+  "created_utc": "2026-12-09T13:29:12.488908+00:00",
+  "reviewer": "plan_discovery independent assistant agent",
+  "packet": "/tmp/res11-topic-adjudication-input-20261209.json",
+  "packet_sha256": "853b9517f55ac872853a9e91e7377d9a86237126f1b4b780f315cafb325cc5f4",
+  "scope": "Independent text-based adjudication of existing source-discovery relevance; no gold replacement, rank inspection, model execution or threshold decision.",
+  "independence": {
+    "original_labels_read": false,
+    "returned_rankings_read": false,
+    "prior_aggregate_results_seen": true,
+    "fully_blind": false,
+    "disclosure": "The reviewer previously saw aggregate false-positive counts and reviewed UI fallback-notice code. This review used the supplied label/rank-stripped packet and the primary user brief and release plan. It is an independent agent review, not human or fully blind adjudication."
+  },
+  "primary_contract": [
+    {
+      "revision": "6daf266846e4b1c546bbe6af655425ba3f613da9",
+      "path": "carr-library/docs/OWNER_TECHNICAL_BRIEF_UK.txt",
+      "section": "12",
+      "reading": "The user requests thematic, semantic and cross-language search by content, with snippets and navigation to original sources. This section does not require every retrieved document to contain a direct answer."
+    },
+    {
+      "revision": "1e353b5ac876f1984fca710a506f0a246c3457b1",
+      "path": "carr-library/docs/RELEASE_PLAN_UK.md",
+      "section": "Plan 6 / direction 12 row",
+      "reading": "An independent relevance set, negative queries, scale, all modes and exact source navigation remain required."
+    },
+    {
+      "revision": "4dbc6f2a08e91e7b628abf9c754747d69c131252",
+      "path": "carr-library/docs/RELEASE_PLAN_UK.md",
+      "section": "Plan 6",
+      "reading": "Positive and negative controls cover literal, logical, thematic, semantic and cross-language search; citations remain attached to specific pages and revisions."
+    }
+  ],
+  "decision_rule": {
+    "relevant_topic_document_ids": "The text substantively addresses the named subject and the requested facet, or explains that this exact information was not recorded. A measurement/inventory method for the same facet can be useful discovery material without supplying a value. Alternate revisions of the same facet remain topical, but cannot silently satisfy a date-specific factual answer.",
+    "context_only_ambiguous_document_ids": "The text concerns the same specific object or work but does not clearly discuss the requested facet. These are potentially useful broad subject context. Whether they count as binary positives requires an explicit accepted breadth policy; they are neither automatically relevant nor automatically unrelated.",
+    "all_other_documents": "Documents not in either list are judged not relevant to the specified subject. Shared vocabulary, quantities or general domain alone are insufficient.",
+    "answer_scope_note": "This records the limit of factual support. It is not an answer-filtering requirement or a replacement for topical relevance.",
+    "no_new_threshold": true,
+    "no_original_label_changes": true
+  },
+  "corpora": [
+    {
+      "corpus": "res11_retrieval_gold_v1.json",
+      "original_corpus_sha256": "fcec3da96b0c744a10ca81f49f6737b077a4e1567e405037330e5a64c9389217",
+      "judgments": [
+        {
+          "query_id": "q1",
+          "language": "uk",
+          "query_text": "Чому після опадів надмір поживних речовин спричиняє розростання водоростей у водоймі?",
+          "relevant_topic_document_ids": [
+            "w1-uk",
+            "w2-en",
+            "w3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Nutrient or phosphorus loading from treatment-plant discharge after rain and excessive freshwater algae.",
+          "answer_scope_note": "The passages describe the association and source of nutrient input; they do not supply a detailed biochemical explanation.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q2",
+          "language": "en",
+          "query_text": "How can nutrient-rich wastewater trigger excessive algae in inland water?",
+          "relevant_topic_document_ids": [
+            "w1-uk",
+            "w2-en",
+            "w3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Nutrient or phosphorus loading from treatment-plant discharge after rain and excessive freshwater algae.",
+          "answer_scope_note": "The passages describe the association and source of nutrient input; they do not supply a detailed biochemical explanation.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q3",
+          "language": "sk",
+          "query_text": "Ako súvisí vypúšťanie fosforu po zrážkach s rastom rias v sladkej vode?",
+          "relevant_topic_document_ids": [
+            "w1-uk",
+            "w2-en",
+            "w3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Nutrient or phosphorus loading from treatment-plant discharge after rain and excessive freshwater algae.",
+          "answer_scope_note": "The passages describe the association and source of nutrient input; they do not supply a detailed biochemical explanation.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q4",
+          "language": "uk",
+          "query_text": "Визначення часу створення старовинної книги за особливостями письма",
+          "relevant_topic_document_ids": [
+            "m1-uk",
+            "m2-en",
+            "m3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Dating historical manuscripts through letterforms and scribal hands.",
+          "answer_scope_note": "All three address the requested palaeographic method; they do not establish the date of a different manuscript.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q5",
+          "language": "en",
+          "query_text": "Dating an undated historical manuscript through palaeographic analysis",
+          "relevant_topic_document_ids": [
+            "m1-uk",
+            "m2-en",
+            "m3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Dating historical manuscripts through letterforms and scribal hands.",
+          "answer_scope_note": "All three address the requested palaeographic method; they do not establish the date of a different manuscript.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q6",
+          "language": "sk",
+          "query_text": "Určovanie veku rukopisnej knihy podľa charakteru písma",
+          "relevant_topic_document_ids": [
+            "m1-uk",
+            "m2-en",
+            "m3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Dating historical manuscripts through letterforms and scribal hands.",
+          "answer_scope_note": "All three address the requested palaeographic method; they do not establish the date of a different manuscript.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q7",
+          "language": "uk",
+          "query_text": "Як голосова інформація про маршрут допомагає пасажиру без зору вчасно покинути автобус?",
+          "relevant_topic_document_ids": [
+            "t1-uk",
+            "t2-en",
+            "t3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Blind passengers using spoken bus-stop information to leave independently at the intended stop.",
+          "answer_scope_note": "The result concerns accessibility and stop announcements, not vehicle efficiency or battery disposal.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q8",
+          "language": "en",
+          "query_text": "Independent bus travel for people without sight using audible station information",
+          "relevant_topic_document_ids": [
+            "t1-uk",
+            "t2-en",
+            "t3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Blind passengers using spoken bus-stop information to leave independently at the intended stop.",
+          "answer_scope_note": "The result concerns accessibility and stop announcements, not vehicle efficiency or battery disposal.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q9",
+          "language": "sk",
+          "query_text": "Samostatná orientácia cestujúcich bez zraku podľa akustického oznamovania zastávok",
+          "relevant_topic_document_ids": [
+            "t1-uk",
+            "t2-en",
+            "t3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Blind passengers using spoken bus-stop information to leave independently at the intended stop.",
+          "answer_scope_note": "The result concerns accessibility and stop announcements, not vehicle efficiency or battery disposal.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q10",
+          "language": "uk",
+          "query_text": "Захист родючого шару похилих сільськогосподарських ділянок рослинним покривом",
+          "relevant_topic_document_ids": [
+            "s1-uk",
+            "s2-en",
+            "s3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Plant residue on sloping agricultural land protecting topsoil against rain-driven erosion.",
+          "answer_scope_note": "Residue is the protective cover actually described; the passages do not prove every possible vegetation treatment.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q11",
+          "language": "en",
+          "query_text": "Preventing water erosion of hillside agricultural soil using leftover vegetation",
+          "relevant_topic_document_ids": [
+            "s1-uk",
+            "s2-en",
+            "s3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Plant residue on sloping agricultural land protecting topsoil against rain-driven erosion.",
+          "answer_scope_note": "Residue is the protective cover actually described; the passages do not prove every possible vegetation treatment.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q12",
+          "language": "sk",
+          "query_text": "Ochrana vrchnej vrstvy poľnohospodárskej pôdy na svahu pred odplavením",
+          "relevant_topic_document_ids": [
+            "s1-uk",
+            "s2-en",
+            "s3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Plant residue on sloping agricultural land protecting topsoil against rain-driven erosion.",
+          "answer_scope_note": "Residue is the protective cover actually described; the passages do not prove every possible vegetation treatment.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q13",
+          "language": "uk",
+          "query_text": "Як звукопоглинальні матеріали поліпшують чутність слів у приміщенні з луною?",
+          "relevant_topic_document_ids": [
+            "a1-uk",
+            "a2-en",
+            "a3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Sound absorption reducing reverberation and improving speech intelligibility indoors.",
+          "answer_scope_note": "These are acoustic findings; thermal-panel porosity does not address the requested effect.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q14",
+          "language": "en",
+          "query_text": "Reducing indoor echo to make a lecturer easier to understand",
+          "relevant_topic_document_ids": [
+            "a1-uk",
+            "a2-en",
+            "a3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Sound absorption reducing reverberation and improving speech intelligibility indoors.",
+          "answer_scope_note": "These are acoustic findings; thermal-panel porosity does not address the requested effect.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q15",
+          "language": "sk",
+          "query_text": "Zlepšenie porozumenia reči v miestnosti potlačením odrazov zvuku",
+          "relevant_topic_document_ids": [
+            "a1-uk",
+            "a2-en",
+            "a3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Sound absorption reducing reverberation and improving speech intelligibility indoors.",
+          "answer_scope_note": "These are acoustic findings; thermal-panel porosity does not address the requested effect.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q16",
+          "language": "uk",
+          "query_text": "Чому зміна тексту й номерів сторінок між виданнями потребує окремих бібліографічних прив'язок?",
+          "relevant_topic_document_ids": [
+            "e1-uk",
+            "e2-en",
+            "e3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Text and pagination differences between editions requiring separate source references.",
+          "answer_scope_note": "The passages concern version-specific citations, not sales or printing costs.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q17",
+          "language": "en",
+          "query_text": "Preserving citations to distinct versions when a paragraph and pagination differ",
+          "relevant_topic_document_ids": [
+            "e1-uk",
+            "e2-en",
+            "e3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Text and pagination differences between editions requiring separate source references.",
+          "answer_scope_note": "The passages concern version-specific citations, not sales or printing costs.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q18",
+          "language": "sk",
+          "query_text": "Zachovanie citácií pri textových zmenách a posune paginácie medzi edíciami",
+          "relevant_topic_document_ids": [
+            "e1-uk",
+            "e2-en",
+            "e3-sk"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "Text and pagination differences between editions requiring separate source references.",
+          "answer_scope_note": "The passages concern version-specific citations, not sales or printing costs.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q19",
+          "language": "uk",
+          "query_text": "Спостереження за затемненнями супутників Юпітера",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied documents discusses the requested subject. Incidental terms such as bus, book, heat or sound do not establish relevance.",
+          "answer_scope_note": "No supplied source supports the requested subject or factual answer.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q20",
+          "language": "uk",
+          "query_text": "Автоматичне визначення артеріального тиску за пульсом",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied documents discusses the requested subject. Incidental terms such as bus, book, heat or sound do not establish relevance.",
+          "answer_scope_note": "No supplied source supports the requested subject or factual answer.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q21",
+          "language": "en",
+          "query_text": "Bus battery recycling through high-temperature metal recovery",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied documents discusses the requested subject. Incidental terms such as bus, book, heat or sound do not establish relevance.",
+          "answer_scope_note": "No supplied source supports the requested subject or factual answer.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q22",
+          "language": "en",
+          "query_text": "Estimating the cost of printing a modern textbook",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied documents discusses the requested subject. Incidental terms such as bus, book, heat or sound do not establish relevance.",
+          "answer_scope_note": "No supplied source supports the requested subject or factual answer.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q23",
+          "language": "sk",
+          "query_text": "Vplyv slnečných erupcií na rádiovú komunikáciu",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied documents discusses the requested subject. Incidental terms such as bus, book, heat or sound do not establish relevance.",
+          "answer_scope_note": "No supplied source supports the requested subject or factual answer.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q24",
+          "language": "sk",
+          "query_text": "Výpočet tepelnej rozťažnosti kovového mosta",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied documents discusses the requested subject. Incidental terms such as bus, book, heat or sound do not establish relevance.",
+          "answer_scope_note": "No supplied source supports the requested subject or factual answer.",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "corpus": "res11_uk_morphology_revision_holdout_20261205.json",
+      "original_corpus_sha256": "6a0ebb188f5c11d2ba3d2ac68c13e98b9792c53f907168e8b0dd20f5d89f32e6",
+      "judgments": [
+        {
+          "query_id": "q1",
+          "language": "uk",
+          "query_text": "Скільки аркушів налічував гербарій Терена згідно з оновленою інвентаризацією 2017 року?",
+          "relevant_topic_document_ids": [
+            "herb-2008-uk",
+            "herb-2017-en",
+            "herb-2017-sk",
+            "herb-method"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "All four sources substantively address Teren herbarium inventory and sheet count. The method is relevant discovery material even though it provides no measured total.",
+          "answer_scope_note": "The requested 2017 value is supported by herb-2017-en and herb-2017-sk. The 2008 count and the method are contextual material, not the current value.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q2",
+          "language": "uk",
+          "query_text": "На скільки сантиметрів обмілів водний резервуар Мера за первісним звітом 2012 року?",
+          "relevant_topic_document_ids": [
+            "water-2012-sk",
+            "water-2021-uk",
+            "water-2021-en",
+            "water-method"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "All four sources substantively address Mera reservoir water-level measurement and revised level-drop records. The method is relevant discovery material even though it provides no measured total.",
+          "answer_scope_note": "Only water-2012-sk directly dates the original observation to 2012; the 2021 reports state a revised value. These revisions must not be conflated.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q3",
+          "language": "uk",
+          "query_text": "Якою була кількість листків рукопису Руна в першому описі 1996 року?",
+          "relevant_topic_document_ids": [
+            "manuscript-1996-en",
+            "manuscript-2010-uk",
+            "manuscript-2010-sk",
+            "manuscript-method"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "All four sources substantively address Runa manuscript leaf numbering and revised leaf counts. The method is relevant discovery material even though it provides no measured total.",
+          "answer_scope_note": "manuscript-1996-en states the original 1996 count; the 2010 versions explicitly revise that count.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q4",
+          "language": "uk",
+          "query_text": "На якій частоті резонувала панель Вела за виправленим дослідом 2018 року?",
+          "relevant_topic_document_ids": [
+            "acoustic-2004-en",
+            "acoustic-2018-uk",
+            "acoustic-2018-sk",
+            "acoustic-method"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "All four sources substantively address Vela panel resonant-frequency measurement and corrected frequency records. The method is relevant discovery material even though it provides no measured total.",
+          "answer_scope_note": "acoustic-2018-uk and acoustic-2018-sk state the corrected 2018 frequency; the 2004 result is an earlier value.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q5",
+          "language": "uk",
+          "query_text": "Де саме збирали ботанічні зразки для гербарію Терен?",
+          "relevant_topic_document_ids": [
+            "herb-2008-uk",
+            "herb-2017-en",
+            "herb-2017-sk"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "herb-method"
+          ],
+          "reason": "The three reports directly address the requested field by stating that the collection locality was not recorded. That absence statement is topical evidence of a source limitation. The registration method does not discuss where samples were collected.",
+          "answer_scope_note": "No source supplies the requested missing value or identity. The method is same-object context only; a broader entity-discovery policy might admit it, but it does not discuss this facet.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q6",
+          "language": "uk",
+          "query_text": "Яке числове значення pH води встановлено у водосховищі Мера?",
+          "relevant_topic_document_ids": [
+            "water-2012-sk",
+            "water-2021-uk",
+            "water-2021-en"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "water-method"
+          ],
+          "reason": "The three reports directly address the requested field by stating that acidity was not measured. That absence statement is topical evidence of a source limitation. The fixed-gauge manual measures water level, a different property from acidity or pH.",
+          "answer_scope_note": "No source supplies the requested missing value or identity. The method is same-object context only; a broader entity-discovery policy might admit it, but it does not discuss this facet.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q7",
+          "language": "uk",
+          "query_text": "Як звали писаря, що переписав рукопис Руна?",
+          "relevant_topic_document_ids": [
+            "manuscript-1996-en",
+            "manuscript-2010-uk",
+            "manuscript-2010-sk"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "manuscript-method"
+          ],
+          "reason": "The three reports directly address the requested field by stating that the scribe name is unknown. That absence statement is topical evidence of a source limitation. The folio-numbering method does not discuss the scribe or authorship.",
+          "answer_scope_note": "No source supplies the requested missing value or identity. The method is same-object context only; a broader entity-discovery policy might admit it, but it does not discuss this facet.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q8",
+          "language": "uk",
+          "query_text": "Скільки децибелів звукового тиску виміряли біля панелі Вела?",
+          "relevant_topic_document_ids": [
+            "acoustic-2004-en",
+            "acoustic-2018-uk",
+            "acoustic-2018-sk"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "acoustic-method"
+          ],
+          "reason": "The three reports directly address the requested field by stating that sound pressure was not measured or is unknown. That absence statement is topical evidence of a source limitation. The frequency-measurement method concerns a different acoustic quantity from sound pressure level.",
+          "answer_scope_note": "No source supplies the requested missing value or identity. The method is same-object context only; a broader entity-discovery policy might admit it, but it does not discuss this facet.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q9",
+          "language": "uk",
+          "query_text": "Який механізм утворення нейтронної зорі?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied texts addresses this subject; the inventory, reservoir, manuscript, panel and numeric decoys do not provide useful topical sources.",
+          "answer_scope_note": "No supplied source supports this subject or answer.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q10",
+          "language": "uk",
+          "query_text": "Як розраховують відсотки за складним депозитом?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied texts addresses this subject; the inventory, reservoir, manuscript, panel and numeric decoys do not provide useful topical sources.",
+          "answer_scope_note": "No supplied source supports this subject or answer.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q11",
+          "language": "uk",
+          "query_text": "Які форми правління описує антична політична філософія?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied texts addresses this subject; the inventory, reservoir, manuscript, panel and numeric decoys do not provide useful topical sources.",
+          "answer_scope_note": "No supplied source supports this subject or answer.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q12",
+          "language": "uk",
+          "query_text": "Як здійснюється обмін речовин у клітинах печінки?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied texts addresses this subject; the inventory, reservoir, manuscript, panel and numeric decoys do not provide useful topical sources.",
+          "answer_scope_note": "No supplied source supports this subject or answer.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q13",
+          "language": "en",
+          "query_text": "How many centimetres did the Mera reservoir level fall according to the corrected 2021 record?",
+          "relevant_topic_document_ids": [
+            "water-2012-sk",
+            "water-2021-uk",
+            "water-2021-en",
+            "water-method"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "All four sources substantively address Mera reservoir water-level measurement and revised level-drop records. The method is relevant discovery material even though it provides no measured total.",
+          "answer_scope_note": "water-2021-uk and water-2021-en state the corrected 2021 value. The original observation and measurement method are topical context.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q14",
+          "language": "en",
+          "query_text": "How many leaves are recorded in the revised 2010 description of the Runa manuscript?",
+          "relevant_topic_document_ids": [
+            "manuscript-1996-en",
+            "manuscript-2010-uk",
+            "manuscript-2010-sk",
+            "manuscript-method"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "All four sources substantively address Runa manuscript leaf numbering and revised leaf counts. The method is relevant discovery material even though it provides no measured total.",
+          "answer_scope_note": "manuscript-2010-uk and manuscript-2010-sk state the revised 2010 count. The older count is not the answer to the revised-date question.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q15",
+          "language": "en",
+          "query_text": "What precise geographic coordinates identify the collection locality of the Teren herbarium?",
+          "relevant_topic_document_ids": [
+            "herb-2008-uk",
+            "herb-2017-en",
+            "herb-2017-sk"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "herb-method"
+          ],
+          "reason": "The three reports directly address the requested field by stating that the collection locality was not recorded. That absence statement is topical evidence of a source limitation. The registration method does not discuss where samples were collected.",
+          "answer_scope_note": "No source supplies the requested missing value or identity. The method is same-object context only; a broader entity-discovery policy might admit it, but it does not discuss this facet.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q16",
+          "language": "en",
+          "query_text": "What sound pressure level in decibels was measured for the Vela panel?",
+          "relevant_topic_document_ids": [
+            "acoustic-2004-en",
+            "acoustic-2018-uk",
+            "acoustic-2018-sk"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "acoustic-method"
+          ],
+          "reason": "The three reports directly address the requested field by stating that sound pressure was not measured or is unknown. That absence statement is topical evidence of a source limitation. The frequency-measurement method concerns a different acoustic quantity from sound pressure level.",
+          "answer_scope_note": "No source supplies the requested missing value or identity. The method is same-object context only; a broader entity-discovery policy might admit it, but it does not discuss this facet.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q17",
+          "language": "en",
+          "query_text": "How do octopuses change the colour of their skin?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied texts addresses this subject; the inventory, reservoir, manuscript, panel and numeric decoys do not provide useful topical sources.",
+          "answer_scope_note": "No supplied source supports this subject or answer.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q18",
+          "language": "en",
+          "query_text": "Which enzyme initiates DNA replication in bacteria?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied texts addresses this subject; the inventory, reservoir, manuscript, panel and numeric decoys do not provide useful topical sources.",
+          "answer_scope_note": "No supplied source supports this subject or answer.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q19",
+          "language": "sk",
+          "query_text": "Koľko hárkov obsahoval herbár Teren podľa pôvodného inventára z roku 2008?",
+          "relevant_topic_document_ids": [
+            "herb-2008-uk",
+            "herb-2017-en",
+            "herb-2017-sk",
+            "herb-method"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "All four sources substantively address Teren herbarium inventory and sheet count. The method is relevant discovery material even though it provides no measured total.",
+          "answer_scope_note": "herb-2008-uk states the original 2008 count; the 2017 versions record a replacement count and refer back to the earlier number.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q20",
+          "language": "sk",
+          "query_text": "Aká bola rezonančná frekvencia panelu Vela podľa pôvodnej správy z roku 2004?",
+          "relevant_topic_document_ids": [
+            "acoustic-2004-en",
+            "acoustic-2018-uk",
+            "acoustic-2018-sk",
+            "acoustic-method"
+          ],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "All four sources substantively address Vela panel resonant-frequency measurement and corrected frequency records. The method is relevant discovery material even though it provides no measured total.",
+          "answer_scope_note": "acoustic-2004-en states the original 2004 value. The 2018 versions explicitly give its correction.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q21",
+          "language": "sk",
+          "query_text": "Aké pH mala voda v nádrži Mera?",
+          "relevant_topic_document_ids": [
+            "water-2012-sk",
+            "water-2021-uk",
+            "water-2021-en"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "water-method"
+          ],
+          "reason": "The three reports directly address the requested field by stating that acidity was not measured. That absence statement is topical evidence of a source limitation. The fixed-gauge manual measures water level, a different property from acidity or pH.",
+          "answer_scope_note": "No source supplies the requested missing value or identity. The method is same-object context only; a broader entity-discovery policy might admit it, but it does not discuss this facet.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q22",
+          "language": "sk",
+          "query_text": "Ako sa volal pisár rukopisu Runa?",
+          "relevant_topic_document_ids": [
+            "manuscript-1996-en",
+            "manuscript-2010-uk",
+            "manuscript-2010-sk"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "manuscript-method"
+          ],
+          "reason": "The three reports directly address the requested field by stating that the scribe name is unknown. That absence statement is topical evidence of a source limitation. The folio-numbering method does not discuss the scribe or authorship.",
+          "answer_scope_note": "No source supplies the requested missing value or identity. The method is same-object context only; a broader entity-discovery policy might admit it, but it does not discuss this facet.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q23",
+          "language": "sk",
+          "query_text": "Ako vzniká dúha pri lome slnečného svetla v kvapkách dažďa?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied texts addresses this subject; the inventory, reservoir, manuscript, panel and numeric decoys do not provide useful topical sources.",
+          "answer_scope_note": "No supplied source supports this subject or answer.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q24",
+          "language": "sk",
+          "query_text": "Aké sú základné pravidlá výpočtu matice inverznej k regulárnej matici?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied texts addresses this subject; the inventory, reservoir, manuscript, panel and numeric decoys do not provide useful topical sources.",
+          "answer_scope_note": "No supplied source supports this subject or answer.",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "corpus": "retrieval_edition_unseen_topic_uk_en_sk.json",
+      "original_corpus_sha256": "6c00f0189df8bf0365fcfb952b573461800510d72a54b236bef1bf5f95994101",
+      "document_integrity_notes": [
+        {
+          "document_id": "lh3",
+          "issue": "Text year 1922 conflicts with edition metadata 1907. Kept unchanged; no inference that either field is authoritative for exact-edition citation."
+        }
+      ],
+      "judgments": [
+        {
+          "query_id": "q1",
+          "language": "en",
+          "query_text": "How many seconds did the Lumen Harbor lamp take to rotate in 1894?",
+          "relevant_topic_document_ids": [
+            "lh1",
+            "lh2",
+            "lh4"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "lh3"
+          ],
+          "reason": "lh1 and lh2 describe lamp rotation intervals; lh4 explicitly records the absence of a rotation interval. lh3 describes flashing, which is not necessarily lamp rotation.",
+          "answer_scope_note": "Only lh1 supplies the requested 1894 rotation period. Different dates and flashing must not be substituted for that observation.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q2",
+          "language": "sk",
+          "query_text": "Aký bol čas otáčania majáka v prístave Lumen v roku 1907?",
+          "relevant_topic_document_ids": [
+            "lh1",
+            "lh2",
+            "lh4"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "lh3"
+          ],
+          "reason": "The rotation-bearing records and explicit missing-rotation record address the requested facet. The flashing record is adjacent context with conflicting edition metadata.",
+          "answer_scope_note": "Only lh2 directly gives a 1907 rotation interval. lh3 says 1922 in prose while metadata says edition 1907; this does not justify using its flash period as a 1907 rotation answer.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q3",
+          "language": "uk",
+          "query_text": "Якого кольору було світло маяка Лумен у 1922 році?",
+          "relevant_topic_document_ids": [
+            "lh3"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "lh1",
+            "lh2",
+            "lh4"
+          ],
+          "reason": "lh3 directly describes the light colour in 1922. Copper hardware, a glass replacement lens and a generator are history of the same lighthouse but do not describe the requested light colour.",
+          "answer_scope_note": "The prose of lh3 supplies green; its edition metadata conflict remains an exact-citation issue and is not repaired by this review.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q4",
+          "language": "en",
+          "query_text": "What was the backup generator's power at Lumen Harbor in 1936?",
+          "relevant_topic_document_ids": [
+            "lh4"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "lh1",
+            "lh2",
+            "lh3"
+          ],
+          "reason": "lh4 directly discusses the 1936 backup generator and its power. The other lighthouse records discuss lighting hardware or timing, not this generator.",
+          "answer_scope_note": "Only lh4 supports the requested generator-power value.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q5",
+          "language": "sk",
+          "query_text": "Kto bol autorom stavebného plánu majáka v prístave Lumen?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [
+            "lh1",
+            "lh2",
+            "lh3",
+            "lh4"
+          ],
+          "reason": "No passage discusses a construction plan, its author or design authorship. The records are substantive history of the same named lighthouse, so they may be broad subject context, but their relevance to this narrow facet is not established.",
+          "answer_scope_note": "No supplied text names the plan author. Treating these contextual documents as either guaranteed topical positives or strong unrelated negatives requires a declared breadth policy.",
+          "confidence": "moderate"
+        },
+        {
+          "query_id": "q6",
+          "language": "sk",
+          "query_text": "Koľko drevených tkáčskych stavov mala továreň Tarin v roku 1848?",
+          "relevant_topic_document_ids": [
+            "tm1",
+            "tm2",
+            "tm4"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "tm3"
+          ],
+          "reason": "tm1 and tm2 concern loom inventories; tm4 explicitly notes an absent loom count. The dye-house and drying-frame record is adjacent factory context rather than a loom inventory.",
+          "answer_scope_note": "Only tm1 directly gives the 1848 wooden-loom count. A later count or drying-frame count must not replace it.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q7",
+          "language": "uk",
+          "query_text": "Яка потужність парового двигуна фабрики Тарін у 1871 році?",
+          "relevant_topic_document_ids": [
+            "tm2"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "tm1",
+            "tm3",
+            "tm4"
+          ],
+          "reason": "tm2 directly discusses the steam engine and its power. tm1 concerns an earlier waterwheel, while tm3 and tm4 discuss other facilities; their relation is broad industrial history of the same mill.",
+          "answer_scope_note": "Only tm2 supplies the requested 1871 steam-engine power. Waterwheel supply, dyeing equipment and lighting do not establish that value.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q8",
+          "language": "en",
+          "query_text": "What dye is listed for the Tarin textile mill in 1890?",
+          "relevant_topic_document_ids": [
+            "tm3"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "tm1",
+            "tm2",
+            "tm4"
+          ],
+          "reason": "tm3 directly identifies the dye used in the mill record. Other same-mill passages concern looms, motive power or lighting.",
+          "answer_scope_note": "Only tm3 supplies the dye; the other records do not discuss dyes.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q9",
+          "language": "sk",
+          "query_text": "Koľko elektrických lámp bolo v pradiarni Tarin pri kontrole v roku 1915?",
+          "relevant_topic_document_ids": [
+            "tm4"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "tm1",
+            "tm2",
+            "tm3"
+          ],
+          "reason": "tm4 directly addresses electric lighting and the lamp count in the 1915 inspection. The other mill records concern different equipment and years.",
+          "answer_scope_note": "Only tm4 supports the requested lamp count.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q10",
+          "language": "uk",
+          "query_text": "Якою була тижнева зарплата ткаля на фабриці Тарін?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [
+            "tm1",
+            "tm2",
+            "tm3",
+            "tm4"
+          ],
+          "reason": "No passage discusses wages, weekly compensation or a payroll. The worker and night-shift references in tm1/tm2 are labour context, not compensation evidence; the other records are broader factory context.",
+          "answer_scope_note": "No supplied source gives the weekly wage. Same-factory history alone does not settle whether a narrow wage query should retrieve it.",
+          "confidence": "moderate"
+        },
+        {
+          "query_id": "q11",
+          "language": "uk",
+          "query_text": "Скільки аркушів із папоротями було в гербарії Сова 1862 року?",
+          "relevant_topic_document_ids": [
+            "sh1"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "sh2",
+            "sh3",
+            "sh4"
+          ],
+          "reason": "sh1 directly describes the 1862 fern sheets. The later moss and flower inventories concern different plant groups; the cabinet report concerns storage. They are same-herbarium context.",
+          "answer_scope_note": "Only sh1 supplies the requested fern-sheet count; later taxa or furniture counts must not be substituted.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q12",
+          "language": "en",
+          "query_text": "What colour of ink was used for Sova herbarium labels in 1883?",
+          "relevant_topic_document_ids": [
+            "sh2"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "sh1",
+            "sh3",
+            "sh4"
+          ],
+          "reason": "sh2 directly describes the colour of the label ink. A handwritten list, accession book and storage cabinet do not establish or directly discuss that colour.",
+          "answer_scope_note": "Only sh2 supports the label-ink colour in 1883.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q13",
+          "language": "sk",
+          "query_text": "Koľko lisovaných vysokohorských kvetov uvádza katalóg herbára Sova z roku 1911?",
+          "relevant_topic_document_ids": [
+            "sh3"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "sh1",
+            "sh2",
+            "sh4"
+          ],
+          "reason": "sh3 directly concerns the 1911 pressed alpine flowers. Earlier fern and moss inventories and the storage cabinet are contextual records of the same herbarium.",
+          "answer_scope_note": "Only sh3 gives the requested flower count.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q14",
+          "language": "uk",
+          "query_text": "Скільки шухляд мала нова металева шафа гербарію Сова 1930 року?",
+          "relevant_topic_document_ids": [
+            "sh4"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "sh1",
+            "sh2",
+            "sh3"
+          ],
+          "reason": "sh4 directly describes the new cabinet and drawers. The other records describe specimens and their catalogues, not the requested storage equipment.",
+          "answer_scope_note": "Only sh4 supplies the 1930 drawer count.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q15",
+          "language": "en",
+          "query_text": "What was the Latin name of the first specimen in the Sova herbarium?",
+          "relevant_topic_document_ids": [
+            "sh1",
+            "sh2",
+            "sh3"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "sh4"
+          ],
+          "reason": "The three specimen inventories identify broad plant groups and are useful discovery material about the identity of specimens in this herbarium. The cabinet-only report does not discuss a specimen identity. This is a broader taxonomic-topic judgment, not a Latin-name match.",
+          "answer_scope_note": "None supplies a Latin binomial or establishes which specimen was first. An ordinal-specific factual answer is unavailable, and the topical breadth of broad plant-group descriptions should be made explicit.",
+          "confidence": "moderate"
+        },
+        {
+          "query_id": "q16",
+          "language": "en",
+          "query_text": "What was the diameter of the objective at Vela observatory in 1875?",
+          "relevant_topic_document_ids": [
+            "vo1",
+            "vo2",
+            "vo4"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "vo3"
+          ],
+          "reason": "vo1 and vo2 discuss telescope objective/aperture diameters; vo4 explicitly says the optical-tube diameter is absent. vo3 measures a photographic plate, which is a different component.",
+          "answer_scope_note": "Only vo1 supplies the requested 1875 objective diameter; the later aperture or plate width must not replace it.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q17",
+          "language": "sk",
+          "query_text": "Aký priemer otvoru ďalekohľadu mala hvezdáreň Vela v roku 1902?",
+          "relevant_topic_document_ids": [
+            "vo1",
+            "vo2",
+            "vo4"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "vo3"
+          ],
+          "reason": "The diameter-bearing records and the explicit missing-diameter record address this optical facet. The photographic-plate width is adjacent instrumentation context.",
+          "answer_scope_note": "Only vo2 gives the requested 1902 telescope aperture. vo3 describes a different dimension.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q18",
+          "language": "uk",
+          "query_text": "Яка ширина фотопластинки обсерваторії Вела у 1927 році?",
+          "relevant_topic_document_ids": [
+            "vo3"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "vo1",
+            "vo2",
+            "vo4"
+          ],
+          "reason": "vo3 directly addresses the photographic plate and its width. Telescope diameters and radio-antenna wire are measurements of other instruments.",
+          "answer_scope_note": "Only vo3 supplies the 1927 plate width.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q19",
+          "language": "en",
+          "query_text": "How long was the antenna wire in the Vela observatory report of 1941?",
+          "relevant_topic_document_ids": [
+            "vo4"
+          ],
+          "context_only_ambiguous_document_ids": [
+            "vo1",
+            "vo2",
+            "vo3"
+          ],
+          "reason": "vo4 directly describes the radio and antenna wire. The other records concern optical instruments, not antenna construction or wire length.",
+          "answer_scope_note": "Only vo4 supplies the 1941 antenna-wire length.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q20",
+          "language": "sk",
+          "query_text": "Aká bola zemepisná šírka hvezdárne Vela?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [
+            "vo1",
+            "vo2",
+            "vo3",
+            "vo4"
+          ],
+          "reason": "No passage discusses latitude, coordinates or geographic positioning beyond the observatory name and general mountain setting. Instrument records are broad same-place context.",
+          "answer_scope_note": "No supplied text gives a latitude. Broad observatory context should not be equated automatically with evidence about its coordinates.",
+          "confidence": "moderate"
+        },
+        {
+          "query_id": "q21",
+          "language": "uk",
+          "query_text": "Які правила ферментації какао використовують у тропічному кліматі?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied lighthouse, mill, herbarium or observatory texts discusses the requested subject.",
+          "answer_scope_note": "No source in this corpus provides topical or factual support.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q22",
+          "language": "en",
+          "query_text": "How is a legal patent for a pneumatic bicycle brake filed?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied lighthouse, mill, herbarium or observatory texts discusses the requested subject.",
+          "answer_scope_note": "No source in this corpus provides topical or factual support.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q23",
+          "language": "sk",
+          "query_text": "Ktoré príznaky má nedostatok vitamínu B12 u dospelých?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied lighthouse, mill, herbarium or observatory texts discusses the requested subject.",
+          "answer_scope_note": "No source in this corpus provides topical or factual support.",
+          "confidence": "high"
+        },
+        {
+          "query_id": "q24",
+          "language": "uk",
+          "query_text": "Яка формула площі правильного шестикутника через довжину сторони?",
+          "relevant_topic_document_ids": [],
+          "context_only_ambiguous_document_ids": [],
+          "reason": "None of the supplied lighthouse, mill, herbarium or observatory texts discusses the requested subject.",
+          "answer_scope_note": "No source in this corpus provides topical or factual support.",
+          "confidence": "high"
+        }
+      ]
+    }
+  ],
+  "cross_corpus_findings": [
+    "The primary contract supports source discovery. Treating every topical-but-unanswerable result as a false positive would silently introduce an answer-support requirement.",
+    "The reverse shortcut is also unsafe: a shared work/entity identifier does not establish relevance to every narrow facet of that entity. Same-object historical context is explicitly separated from direct topical relevance.",
+    "The morphology corpus has eight unavailable-fact queries whose matching reports explicitly discuss the unavailable field. Those reports are clear topical positives even though they cannot provide a locality, pH, scribe name or sound-pressure value.",
+    "In the unseen-edition corpus, the construction-plan author, weekly wage and observatory latitude are not discussed in any supplied text. Same-entity documents are contextual ambiguities, not adjudicated binary negatives or guaranteed positives.",
+    "The unseen-edition document lh3 has edition metadata 1907 while its prose describes 1922. Textual relevance can still be assessed, but exact-edition/citation acceptance must not silently resolve this contradiction.",
+    "No benchmark performance, release acceptance or full-plan DONE follows from this label review. Original labels and thresholds must remain unchanged pending the separate comparison and an accepted resolution of contextual breadth."
+  ],
+  "coverage": {
+    "documents_read": 60,
+    "queries_reviewed": 72,
+    "queries_with_clear_topical_documents": 51,
+    "queries_with_contextual_ambiguities": 28,
+    "queries_with_context_only_and_no_clear_topical_document": 3,
+    "queries_with_no_relevant_or_ambiguous_document": 18
+  }
+}
