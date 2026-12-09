@@ -214,7 +214,10 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
     # question parser can corroborate an already model-admitted page. Never
     # admit a new page solely on partial terms, change the model threshold,
     # or replace a cross-language semantic excerpt with a partial keyword hit.
-    if not lexical_keys and semantic_parents:
+    from .question_terms import question_match
+    from .thematic import _quote
+    if (not lexical_keys and semantic_parents
+            and question_match(query, _groups, _quote) is not None):
         admitted = set(semantic_parents)
         corroborated = search(workspace, [p for p, key in zip(refs, parent_keys)
                                          if key in admitted], query, limit=100,
