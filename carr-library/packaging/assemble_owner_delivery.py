@@ -72,6 +72,30 @@ def _admit_base(base, commit, *, local_only):
     delivery._require_owner_local_setup(manifest)
 
 
+def _local_preflight(work: Path, commit: str) -> Path:
+    """Refuse an accidental dirty/mismatched owner checkout before acquiring inputs."""
+    if not isinstance(commit, str) or len(commit) != 40 or any(
+            character not in "0123456789abcdef" for character in commit):
+        raise ValueError("Select the exact approved 40-character source commit.")
+    actual = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, encoding="utf-8").strip()
+    if actual != commit:
+        raise ValueError("The checkout must match the selected exact source commit.")
+    repository = Path(subprocess.check_output(
+        ["git", "rev-parse", "--show-toplevel"], cwd=ROOT, text=True,
+        encoding="utf-8").rstrip("\r\n")).resolve(strict=True)
+    if work.is_symlink():
+        raise ValueError("Choose a new non-link build directory outside the checkout.")
+    destination = work.resolve()
+    if destination == repository or repository in destination.parents:
+        raise ValueError("Choose a new build directory outside the checkout.")
+    if subprocess.check_output(
+            ["git", "status", "--porcelain=v1", "-z", "--untracked-files=all",
+             "--ignore-submodules=none"], cwd=ROOT):
+        raise ValueError("Use a clean checkout: tracked changes or untracked files remain.")
+    return destination
+
+
 def assemble(work: Path, commit: str, *, local_only=False):
     if type(local_only) is not bool:
         raise ValueError("Explicit local-only mode must be a boolean.")
@@ -79,6 +103,8 @@ def assemble(work: Path, commit: str, *, local_only=False):
         raise RuntimeError("Local-only assembly must run on the owner's PC, not CI.")
     if sys.platform != "win32":
         raise RuntimeError("Build and qualify this owner-install base on Windows x64.")
+    if local_only:
+        work = _local_preflight(work, commit)
     existing = load("owner_existing_profile", HERE / "res10_private_package.py")
     existing.source(commit)
     work = work.absolute()
