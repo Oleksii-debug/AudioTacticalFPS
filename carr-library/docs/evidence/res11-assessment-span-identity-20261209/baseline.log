@@ -1,0 +1,58 @@
+.F.F..                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_duplicate_part_rejects_every_span_order_without_retry_or_save[answer-reversed] _
+
+long_original = namespace(app=<carr_library.application.LibraryApp object at 0x7f13baa840b0>, workspace='e10c596be7b24b809a9f3fa67ad4d....', 'evidence': ['E1'], 'covers': [1, 2]}]}, gateway=<carr_library.providers.ProviderGateway object at 0x7f13ba7a52b0>)
+order = 'reversed', status = 'answer'
+
+    @pytest.mark.parametrize('order', ['unchanged', 'reversed'])
+    @pytest.mark.parametrize('status', ['answer', 'abstain'])
+    def test_duplicate_part_rejects_every_span_order_without_retry_or_save(
+            long_original, order, status):
+        state = long_original
+        spans = state.document['assessment'][1]['span_ids']
+        if order == 'reversed':
+            spans.reverse()
+        state.document['status'] = status
+        if status == 'abstain':
+            for item in state.document['assessment']:
+                item['sufficient'] = False
+            state.document['claims'] = []
+            state.document['reason'] = 'The supplied excerpts do not establish the requested fact.'
+        before = state.app.evidence(state.workspace, state.topic)
+        original_response = deepcopy(state.document)
+>       with pytest.raises(ValueError, match='may not be duplicated'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/research/test_assessment_span_identity.py:83: Failed
+_ test_duplicate_part_rejects_every_span_order_without_retry_or_save[abstain-reversed] _
+
+long_original = namespace(app=<carr_library.application.LibraryApp object at 0x7f13ba7755b0>, workspace='3cd96e60b3634c829fe778a08b321...1.1'], 'sufficient': False}], 'claims': []}, gateway=<carr_library.providers.ProviderGateway object at 0x7f13ba775a00>)
+order = 'reversed', status = 'abstain'
+
+    @pytest.mark.parametrize('order', ['unchanged', 'reversed'])
+    @pytest.mark.parametrize('status', ['answer', 'abstain'])
+    def test_duplicate_part_rejects_every_span_order_without_retry_or_save(
+            long_original, order, status):
+        state = long_original
+        spans = state.document['assessment'][1]['span_ids']
+        if order == 'reversed':
+            spans.reverse()
+        state.document['status'] = status
+        if status == 'abstain':
+            for item in state.document['assessment']:
+                item['sufficient'] = False
+            state.document['claims'] = []
+            state.document['reason'] = 'The supplied excerpts do not establish the requested fact.'
+        before = state.app.evidence(state.workspace, state.topic)
+        original_response = deepcopy(state.document)
+>       with pytest.raises(ValueError, match='may not be duplicated'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/research/test_assessment_span_identity.py:83: Failed
+=========================== short test summary info ============================
+FAILED tests/research/test_assessment_span_identity.py::test_duplicate_part_rejects_every_span_order_without_retry_or_save[answer-reversed]
+FAILED tests/research/test_assessment_span_identity.py::test_duplicate_part_rejects_every_span_order_without_retry_or_save[abstain-reversed]
+2 failed, 4 passed in 0.62s

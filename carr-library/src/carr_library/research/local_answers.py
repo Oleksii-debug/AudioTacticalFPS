@@ -420,7 +420,9 @@ def _parse(value, selected):
                        or spans[key].source_key != item['source_id'] for key in basis)
                 or len(set(basis)) != len(basis)):
             raise ValueError('The assessment needs distinct exact spans of its stated source.')
-        identity = part, tuple(basis), item['source_id']
+        # A reordered selection is the same evidence for the same requested
+        # part. Keep the model's order intact; canonicalize identity only.
+        identity = part, tuple(sorted(basis)), item['source_id']
         if identity in seen:
             raise ValueError('A factual assessment item may not be duplicated.')
         seen.add(identity)
