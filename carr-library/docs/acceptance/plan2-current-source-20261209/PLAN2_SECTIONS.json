@@ -1,0 +1,76 @@
+{
+  "schema": "resonance-plan2-ordered-scoped-review/1",
+  "original_requirements": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md#v3-04 and #v3-05",
+  "elected_candidate": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+  "reviewed_receiver": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+  "recording_fix_merge": "f7ee4c9079ba7db3a6541bea8aea9c2bf295b85c",
+  "whole_plan_status": "IN_PROGRESS",
+  "new_completed_acceptance_units": 0,
+  "control_state_modified": false,
+  "sections": [
+    {
+      "sequence": 1,
+      "id": "D03-A",
+      "status": "DONE",
+      "scope": "Preserve accepted actual authored project, roles and takes",
+      "action": "PRESERVE_EXISTING_DONE"
+    },
+    {
+      "sequence": 2,
+      "id": "D03-B",
+      "status": "DONE",
+      "scope": "Preserve accepted public Piper and exact PCM/export geometry",
+      "action": "PRESERVE_EXISTING_DONE"
+    },
+    {
+      "sequence": 3,
+      "id": "D03-C",
+      "status": "DONE",
+      "scope": "Preserve accepted actual Stop/Resume/edit/replay/export/restore; receive qualified book review guards",
+      "action": "PRESERVE_EXISTING_DONE"
+    },
+    {
+      "sequence": 4,
+      "id": "D04-A",
+      "status": "DONE",
+      "scope": "Preserve accepted source/DSP/native-controls scope; add qualified stale queued-preview correction",
+      "action": "PRESERVE_EXISTING_DONE"
+    },
+    {
+      "sequence": 5,
+      "id": "D04-B",
+      "status": "BLOCKED",
+      "scope": "Physical microphone/output/monitoring NOT_RUN",
+      "action": "PRESERVE_BLOCKED"
+    },
+    {
+      "sequence": 6,
+      "id": "D04-C",
+      "status": "BLOCKED",
+      "scope": "Complete physical keyboard/NVDA recording/mixing/listening workflow NOT_RUN",
+      "action": "PRESERVE_BLOCKED"
+    }
+  ],
+  "additional_source_completions": [
+    {
+      "pr": 3734,
+      "status": "QUALIFIED_AND_INTEGRATED",
+      "run_id": 48406877667,
+      "passed_per_os": 277,
+      "new_physical_or_human_claim": false
+    },
+    {
+      "pr": 3746,
+      "status": "QUALIFIED_AND_INTEGRATED",
+      "run_id": 48415866492,
+      "passed_per_os": 85,
+      "new_physical_or_human_claim": false
+    }
+  ],
+  "evidence": "verification.json",
+  "boundaries": [
+    "No full-candidate rerun or election",
+    "No final build/install",
+    "No unexecuted physical/human gate marked DONE"
+  ]
+}

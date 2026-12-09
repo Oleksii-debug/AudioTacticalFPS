@@ -1,0 +1,172 @@
+{
+  "pr": {
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3746",
+    "number": 3746,
+    "state": "closed",
+    "merged": true,
+    "mergeable": false,
+    "draft": false,
+    "body": "A saved recording preview could begin after the user selected another recording, returned to the old selection, replaced the saved inventory, or chose Use. The asynchronous verifier also read records[index] later instead of preserving the originally selected recording ID.\n\nThis binds one pending preview to the original row, recording ID, selection generation and live idle dialog. Choice/inventory changes, another preview and Use retire the pending media request. The exact selection is checked after native selection access and again immediately before playback, retaining the existing quiet-output handoff and cleanup ownership. Already-running playback is preserved until its normal Stop action.\n\nValidation: initial source reproduction 7 FAIL / 27 PASS; corrected recording module 35 PASS. Existing strict runner completed both complete modules: recording 35, operation progress 50, zero failures or skips, with 10 additional reported subtests. An earlier redirected local runner exited120 with incomplete output; that incomplete run is not acceptance. Independent code review accepted the ownership/reentry boundary. The unchanged native UI and physical audio are not claimed. A bounded Windows/Linux source workflow qualifies exactly these two complete modules before receiver integration.\n\nSWARM_LANE_KEY: RES04-RECORDING-PREVIEW-SELECTION-20261209\nCLAIM_SCOPE: ui/recording_dialog.py pending preview/use selection ownership, existing callback regression module and one strict two-OS source gate\nUPSTREAM_IDENTITY: receiver a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92; candidate a14ad9e4ac53f9a3b1484318edda435b58028971; tree 1fb3ba86fdf7a390ae7fcd459e64e6e3eb1e1340\nPURPOSE: close the concrete pending-recording preview defect within the existing Plan2 recording route. No competing recorder/player, final build/install, physical microphone, human listening or whole-plan DONE claim.",
+    "title": "RES-04: cancel stale queued recording previews when selection changes",
+    "base": "res14/receive-product-privacy-https-20261208",
+    "base_sha": "54e6d3ab3e253afae12063f768c1f546d968acae",
+    "head": "res04/recording-preview-selection-20261209",
+    "head_sha": "a14ad9e4ac53f9a3b1484318edda435b58028971",
+    "head_repo_id": 1341777614,
+    "head_repo_full_name": "Oleksii-debug/AudioTacticalFPS",
+    "merge_commit_sha": "f7ee4c9079ba7db3a6541bea8aea9c2bf295b85c",
+    "user": {
+      "login": "Oleksii-debug",
+      "name": "Oleksii-debug",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/316471245?v=4",
+      "id": 316471245
+    },
+    "requested_reviewers": null,
+    "requested_team_reviewers": null,
+    "diff": null,
+    "comments": null,
+    "created_at": "2026-12-09T22:02:40Z",
+    "updated_at": "2026-12-09T22:04:42Z",
+    "closed_at": "2026-12-09T22:04:42Z",
+    "merged_at": "2026-12-09T22:04:42Z",
+    "commits": 1,
+    "changed_files": 3,
+    "additions": 238,
+    "deletions": 10,
+    "display_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3746",
+    "display_title": "RES-04: cancel stale queued recording previews when selection changes"
+  },
+  "jobs": {
+    "jobs": [
+      {
+        "id": 148703633380,
+        "name": "source (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 48415866492,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Admit exact source and prepare dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Require recording callbacks and shared media handoff",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      },
+      {
+        "id": 148703633969,
+        "name": "source (windows-2022)",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 48415866492,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Admit exact source and prepare dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Require recording callbacks and shared media handoff",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      }
+    ]
+  }
+}

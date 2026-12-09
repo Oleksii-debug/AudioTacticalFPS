@@ -1,0 +1,3255 @@
+{
+  "schema": "resonance-plan2-scoped-carry-verification/1",
+  "status": "PASS",
+  "claim": "Retained evidence integrity and explicitly reviewed source carry, not new full-candidate execution",
+  "elected_candidate": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+  "receiver": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+  "pr3734_tested_head": "a6ec7181780cc489ab84cf5c359cc2e269e43ab7",
+  "source_tree": "478cdadb035529620a51bdbd370c822a12e15aec",
+  "primary_manifest": {
+    "schema": "resonance-plan2-retained-primary/1",
+    "encoding": "Exact decoded UTF-8 string returned by GitHub connector, original line endings retained. gzip mtime=0.",
+    "entries": [
+      {
+        "file": "d03-episode-linux-148329665151.log.gz",
+        "decoded_utf8_bytes": 170092,
+        "decoded_sha256": "9f6f7523a5b2d6b17d856cd28fa822e45e50bf064dd0edd5b9c3f3d0b53cb3bf",
+        "gzip_bytes": 32757,
+        "gzip_sha256": "0bb8522f50b89ccf7b4b6c059a26eeafa787ab6ac23743819b75506c1d6527d1"
+      },
+      {
+        "file": "d04-source-native-windows-147898583692.log.gz",
+        "decoded_utf8_bytes": 1442426,
+        "decoded_sha256": "0107d60624932a2feade34309c94ecb9a2d0da2a59b10fffe95709a2edc72cff",
+        "gzip_bytes": 153562,
+        "gzip_sha256": "0c08db4ebf6e760d89885ba925edaf5ed388c1a9802cebb366ba6bce732b852e"
+      },
+      {
+        "file": "pr3734-linux-148671458477.log.gz",
+        "decoded_utf8_bytes": 269505,
+        "decoded_sha256": "a35ca84d751443a284c339fabe46dd7f64721396e757a3e119643b7c66a02142",
+        "gzip_bytes": 28669,
+        "gzip_sha256": "f3347c111b2216b29532b1d38fcf9de8fb9961ec3a30f2b2d2191efea820d16b"
+      },
+      {
+        "file": "pr3734-windows-148671457774.log.gz",
+        "decoded_utf8_bytes": 223682,
+        "decoded_sha256": "04001dfae1590c369ab04a9bbe18809968a0c1efb4a4ef91fd454088ec2d780f",
+        "gzip_bytes": 23145,
+        "gzip_sha256": "0a811eaa535c2fdf5be615500dd5407a0582d2ca79e091bc085ad7f54b4d83f2"
+      },
+      {
+        "file": "unicode-production-windows-148550380160.log.gz",
+        "decoded_utf8_bytes": 65524,
+        "decoded_sha256": "bc2d49aee31b676c44f64d5409f4fb9c9cc6b9c47591d723570d51bc19c5a8e3",
+        "gzip_bytes": 15706,
+        "gzip_sha256": "dd97669cf8b6f19132532f62d17630791d8c0576222064bc669fb3368ac0c0a5"
+      },
+      {
+        "file": "pr3746-linux-148703633380.log.gz",
+        "decoded_utf8_bytes": 51541,
+        "decoded_sha256": "1eac335d2de4a93593da1c2cd81db738a14295856e1dc83b7cc52ba3561c6d6b",
+        "gzip_bytes": 11384,
+        "gzip_sha256": "d60ad8cd8ccded61de6603fbdc08034b80231fa434374c612fe96bed54351f68"
+      },
+      {
+        "file": "pr3746-windows-148703633969.log.gz",
+        "decoded_utf8_bytes": 56039,
+        "decoded_sha256": "e226a779caea84600b7d006301ced35bf7007e31eeb7ffad73578e8fcc8d1232",
+        "gzip_bytes": 12311,
+        "gzip_sha256": "898383f1f4b9cb808d7960532c5c3abae889e1fa7a124b65850ae8894b045b42"
+      }
+    ]
+  },
+  "strict_jobs": {
+    "pr3734-windows-148671457774.log.gz": {
+      "executed_sha": "a6ec7181780cc489ab84cf5c359cc2e269e43ab7",
+      "modules": [
+        {
+          "path": "tests/audio/test_book_batch.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 483.66
+        },
+        {
+          "path": "tests/audio/test_book_plans.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.64
+        },
+        {
+          "path": "tests/audio/test_res03_book_split_linear.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.64
+        },
+        {
+          "path": "tests/audio/test_res03_book_store_cancel.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.5
+        },
+        {
+          "path": "tests/test_res13_publication_dialog.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.94
+        },
+        {
+          "path": "tests/ui/test_audio_publication.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.52
+        },
+        {
+          "path": "tests/ui/test_res13_marker_publication.py",
+          "passed": 141,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.69
+        }
+      ],
+      "strict_modules": 7,
+      "passed": 277,
+      "failed": 0,
+      "skipped": 0,
+      "groups": [
+        [
+          7,
+          7,
+          0
+        ]
+      ],
+      "run_id": 48406877667,
+      "job_id": 148671457774,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48406877667/job/148671457774"
+    },
+    "pr3734-linux-148671458477.log.gz": {
+      "executed_sha": "a6ec7181780cc489ab84cf5c359cc2e269e43ab7",
+      "modules": [
+        {
+          "path": "tests/audio/test_book_batch.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 46.9
+        },
+        {
+          "path": "tests/audio/test_book_plans.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.39
+        },
+        {
+          "path": "tests/audio/test_res03_book_split_linear.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.95
+        },
+        {
+          "path": "tests/audio/test_res03_book_store_cancel.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.98
+        },
+        {
+          "path": "tests/test_res13_publication_dialog.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.38
+        },
+        {
+          "path": "tests/ui/test_audio_publication.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.65
+        },
+        {
+          "path": "tests/ui/test_res13_marker_publication.py",
+          "passed": 141,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.55
+        }
+      ],
+      "strict_modules": 7,
+      "passed": 277,
+      "failed": 0,
+      "skipped": 0,
+      "groups": [
+        [
+          7,
+          7,
+          0
+        ]
+      ],
+      "run_id": 48406877667,
+      "job_id": 148671458477,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48406877667/job/148671458477"
+    },
+    "d03-episode-linux-148329665151.log.gz": {
+      "executed_sha": "b240369e96c53d7437d2f0bb5fe87f21dcbf3ad1",
+      "modules": [
+        {
+          "path": "tests/assistant/test_res06_local_director_piper.py",
+          "passed": 114,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.9
+        },
+        {
+          "path": "tests/assistant/test_res06_selected_script_binding.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.27
+        },
+        {
+          "path": "tests/assistant/test_res06_studio_snapshot_reopen.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.22
+        },
+        {
+          "path": "tests/audio/test_project_backup.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.16
+        },
+        {
+          "path": "tests/ui/test_audio_studio.py",
+          "passed": 66,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.16
+        }
+      ],
+      "strict_modules": 5,
+      "passed": 269,
+      "failed": 0,
+      "skipped": 0,
+      "groups": [
+        [
+          5,
+          5,
+          0
+        ]
+      ],
+      "run_id": 48311528501,
+      "job_id": 148329665151,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48311528501/job/148329665151"
+    },
+    "d04-source-native-windows-147898583692.log.gz": {
+      "executed_sha": "ef9477854fe7e47c5c6946d0d03dfac5c2504101",
+      "modules": [
+        {
+          "path": "tests/audio/test_clip_consolidation.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 67.08
+        },
+        {
+          "path": "tests/audio/test_clip_crossfade.py",
+          "passed": 56,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.0
+        },
+        {
+          "path": "tests/audio/test_clip_crossfade_render.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 27.27
+        },
+        {
+          "path": "tests/audio/test_clip_render.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 64.36
+        },
+        {
+          "path": "tests/audio/test_clips.py",
+          "passed": 162,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 50.0
+        },
+        {
+          "path": "tests/audio/test_effect_editing.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.97
+        },
+        {
+          "path": "tests/audio/test_extended_effects.py",
+          "passed": 59,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.69
+        },
+        {
+          "path": "tests/audio/test_master_cache_loudness.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.64
+        },
+        {
+          "path": "tests/audio/test_master_effects.py",
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 47.97
+        },
+        {
+          "path": "tests/audio/test_player.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.59
+        },
+        {
+          "path": "tests/audio/test_project_backup.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 14.59
+        },
+        {
+          "path": "tests/audio/test_recording.py",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 61.62
+        },
+        {
+          "path": "tests/audio/test_recording_completion.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.84
+        },
+        {
+          "path": "tests/audio/test_recording_controls.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 39.28
+        },
+        {
+          "path": "tests/audio/test_recording_monitor.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.72
+        },
+        {
+          "path": "tests/audio/test_recording_native_input.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.24
+        },
+        {
+          "path": "tests/audio/test_res03_clip_scope.py",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.09
+        },
+        {
+          "path": "tests/audio/test_res03_measured_mapping_cancel.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.97
+        },
+        {
+          "path": "tests/audio/test_res04_book_export_unicode.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.99
+        },
+        {
+          "path": "tests/audio/test_res04_book_provenance_inventory.py",
+          "passed": 63,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.17
+        },
+        {
+          "path": "tests/audio/test_res04_budget_guard.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.8
+        },
+        {
+          "path": "tests/audio/test_res04_builtin_presets.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.75
+        },
+        {
+          "path": "tests/audio/test_res04_capture_settlement_boundary.py",
+          "passed": 64,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.8
+        },
+        {
+          "path": "tests/audio/test_res04_clip_admission.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.11
+        },
+        {
+          "path": "tests/audio/test_res04_clip_directive_fields.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.8
+        },
+        {
+          "path": "tests/audio/test_res04_clip_line_boundaries.py",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.33
+        },
+        {
+          "path": "tests/audio/test_res04_clipboard_scope.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.34
+        },
+        {
+          "path": "tests/audio/test_res04_completed_output_set.py",
+          "passed": 100,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 24.17
+        },
+        {
+          "path": "tests/audio/test_res04_consolidation_inventory_stop.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.06
+        },
+        {
+          "path": "tests/audio/test_res04_consolidation_receipt_bounds.py",
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.83
+        },
+        {
+          "path": "tests/audio/test_res04_consolidation_settlement.py",
+          "passed": 364,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 42.94
+        },
+        {
+          "path": "tests/audio/test_res04_crossfade_native.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.5
+        },
+        {
+          "path": "tests/audio/test_res04_denoise_alignment.py",
+          "passed": 219,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 54.72
+        },
+        {
+          "path": "tests/audio/test_res04_dry_music_stem.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.62
+        },
+        {
+          "path": "tests/audio/test_res04_dshow_inventory_authority.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.75
+        },
+        {
+          "path": "tests/audio/test_res04_dsp_cache_convergence.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 33.19
+        },
+        {
+          "path": "tests/audio/test_res04_dynamics_native.py",
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.19
+        },
+        {
+          "path": "tests/audio/test_res04_effect_admission.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.89
+        },
+        {
+          "path": "tests/audio/test_res04_effect_placement.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.77
+        },
+        {
+          "path": "tests/audio/test_res04_encoded_receipt_matrix.py",
+          "passed": 304,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 147.36
+        },
+        {
+          "path": "tests/audio/test_res04_implicit_clip_identity.py",
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.97
+        },
+        {
+          "path": "tests/audio/test_res04_limiter_file_native.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.5
+        },
+        {
+          "path": "tests/audio/test_res04_loudness_calibration.py",
+          "passed": 98,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 62.83
+        },
+        {
+          "path": "tests/audio/test_res04_loudness_measurement.py",
+          "passed": 71,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.27
+        },
+        {
+          "path": "tests/audio/test_res04_managed_admission.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.36
+        },
+        {
+          "path": "tests/audio/test_res04_master_admission.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.59
+        },
+        {
+          "path": "tests/audio/test_res04_master_blend.py",
+          "passed": 224,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 25.36
+        },
+        {
+          "path": "tests/audio/test_res04_master_delayed_blend.py",
+          "passed": 252,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 53.86
+        },
+        {
+          "path": "tests/audio/test_res04_mix_admission.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.34
+        },
+        {
+          "path": "tests/audio/test_res04_mix_cancellation.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.75
+        },
+        {
+          "path": "tests/audio/test_res04_mixer_signal.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.44
+        },
+        {
+          "path": "tests/audio/test_res04_monitor_acquisition.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.81
+        },
+        {
+          "path": "tests/audio/test_res04_monitor_cancel.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.98
+        },
+        {
+          "path": "tests/audio/test_res04_monitor_header_bound.py",
+          "passed": 77,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.89
+        },
+        {
+          "path": "tests/audio/test_res04_mp3_boundary.py",
+          "passed": 186,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 27.78
+        },
+        {
+          "path": "tests/audio/test_res04_mp3_gapless.py",
+          "passed": 39,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 53.61
+        },
+        {
+          "path": "tests/audio/test_res04_neutral_timing.py",
+          "passed": 67,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 21.59
+        },
+        {
+          "path": "tests/audio/test_res04_output_inventory.py",
+          "passed": 51,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.97
+        },
+        {
+          "path": "tests/audio/test_res04_pcm_partitions.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.56
+        },
+        {
+          "path": "tests/audio/test_res04_positioned_ducking_native.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.67
+        },
+        {
+          "path": "tests/audio/test_res04_positioned_eof_native.py",
+          "passed": 432,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 66.33
+        },
+        {
+          "path": "tests/audio/test_res04_positioned_music_fades.py",
+          "passed": 231,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 62.19
+        },
+        {
+          "path": "tests/audio/test_res04_progress_stream.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.45
+        },
+        {
+          "path": "tests/audio/test_res04_recording_boundaries.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.89
+        },
+        {
+          "path": "tests/audio/test_res04_recording_publication.py",
+          "passed": 192,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 36.59
+        },
+        {
+          "path": "tests/audio/test_res04_recording_reopen.py",
+          "passed": 267,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 19.17
+        },
+        {
+          "path": "tests/audio/test_res04_retained_lra.py",
+          "passed": 39,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.78
+        },
+        {
+          "path": "tests/audio/test_res04_retained_quarantine.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 43.72
+        },
+        {
+          "path": "tests/audio/test_res04_role_render_replay.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 365.91
+        },
+        {
+          "path": "tests/audio/test_res04_role_replay_edit_grid.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 527.59
+        },
+        {
+          "path": "tests/audio/test_res04_role_replay_mp3_grid.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 174.09
+        },
+        {
+          "path": "tests/audio/test_res04_role_replay_wav_grid.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 193.14
+        },
+        {
+          "path": "tests/audio/test_res04_scene_boundaries_native.py",
+          "passed": 84,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 14.7
+        },
+        {
+          "path": "tests/audio/test_res04_scene_export_admission.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.91
+        },
+        {
+          "path": "tests/audio/test_res04_scene_native.py",
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 12.33
+        },
+        {
+          "path": "tests/audio/test_res04_scene_native_matrix.py",
+          "passed": 217,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 57.17
+        },
+        {
+          "path": "tests/audio/test_res04_scene_signal.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.8
+        },
+        {
+          "path": "tests/audio/test_res04_short_fixed_effects.py",
+          "passed": 116,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 32.17
+        },
+        {
+          "path": "tests/audio/test_res04_short_voice_resample.py",
+          "passed": 241,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 46.69
+        },
+        {
+          "path": "tests/audio/test_res04_silent_sidechain_master_matrix.py",
+          "passed": 140,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 35.28
+        },
+        {
+          "path": "tests/audio/test_res04_spatial_measured.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.06
+        },
+        {
+          "path": "tests/audio/test_res04_spatial_native.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.05
+        },
+        {
+          "path": "tests/audio/test_res04_spatial_presets.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 14.45
+        },
+        {
+          "path": "tests/audio/test_res04_stage_output_set.py",
+          "passed": 105,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 20.27
+        },
+        {
+          "path": "tests/audio/test_res04_stem_publication_authority.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 20.36
+        },
+        {
+          "path": "tests/audio/test_res04_strict_completion_stop.py",
+          "passed": 104,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 39.59
+        },
+        {
+          "path": "tests/audio/test_res04_studio_pcm_reopen.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.7
+        },
+        {
+          "path": "tests/audio/test_res04_voice_admission.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.31
+        },
+        {
+          "path": "tests/audio/test_res04_voice_distance_native.py",
+          "passed": 56,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 13.81
+        },
+        {
+          "path": "tests/audio/test_res08_aac_cache_upgrade.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 56.56
+        },
+        {
+          "path": "tests/audio/test_res08_aac_mov_timescale.py",
+          "passed": 200,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 53.92
+        },
+        {
+          "path": "tests/audio/test_res08_aac_timescale.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.8
+        },
+        {
+          "path": "tests/audio/test_res08_aiff_short_extent.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 15.56
+        },
+        {
+          "path": "tests/audio/test_res08_converter_owner_roundtrip.py",
+          "passed": 55,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 38.5
+        },
+        {
+          "path": "tests/audio/test_res08_lossless_source_frames.py",
+          "passed": 229,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 33.83
+        },
+        {
+          "path": "tests/audio/test_res08_short_lossless_resampling.py",
+          "passed": 250,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 43.48
+        },
+        {
+          "path": "tests/audio/test_res12_cache_final_digest.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.61
+        },
+        {
+          "path": "tests/audio/test_res12_cache_native_stamps.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.25
+        },
+        {
+          "path": "tests/audio/test_studio_clip_output_settings.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.56
+        },
+        {
+          "path": "tests/packaging/test_native_effects_probe_origin.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.7
+        },
+        {
+          "path": "tests/storage/test_res04_recording_snapshot_boundaries.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.88
+        },
+        {
+          "path": "tests/test_res03_assembly_preflight.py",
+          "passed": 241,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 18.62
+        },
+        {
+          "path": "tests/ui/test_audio_clips.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.86
+        },
+        {
+          "path": "tests/ui/test_audio_effect_editing.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.7
+        },
+        {
+          "path": "tests/ui/test_recording_dialog.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.49
+        },
+        {
+          "path": "tests/ui/test_res04_controller_save_admission.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.84
+        },
+        {
+          "path": "tests/ui/test_res04_effect_draft_replay.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.72
+        },
+        {
+          "path": "tests/ui/test_res04_effect_editor_admission.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.92
+        },
+        {
+          "path": "tests/ui/test_res04_external_save_boundary.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.88
+        },
+        {
+          "path": "tests/ui/test_res04_managed_controller_roundtrip.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.27
+        }
+      ],
+      "strict_modules": 110,
+      "passed": 7122,
+      "failed": 0,
+      "skipped": 0,
+      "groups": [
+        [
+          19,
+          19,
+          0
+        ],
+        [
+          14,
+          14,
+          0
+        ],
+        [
+          13,
+          13,
+          0
+        ],
+        [
+          8,
+          8,
+          0
+        ],
+        [
+          4,
+          4,
+          0
+        ],
+        [
+          16,
+          16,
+          0
+        ],
+        [
+          2,
+          2,
+          0
+        ],
+        [
+          3,
+          3,
+          0
+        ],
+        [
+          2,
+          2,
+          0
+        ],
+        [
+          8,
+          8,
+          0
+        ],
+        [
+          4,
+          4,
+          0
+        ],
+        [
+          5,
+          5,
+          0
+        ],
+        [
+          5,
+          5,
+          0
+        ],
+        [
+          7,
+          7,
+          0
+        ]
+      ],
+      "run_id": 48185287949,
+      "job_id": 147898583692,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185287949/job/147898583692"
+    },
+    "unicode-production-windows-148550380160.log.gz": {
+      "executed_sha": "43cc99079f357cc123a8fec79bc79d8d7279e5f7",
+      "modules": [
+        {
+          "path": "tests/audio/test_production.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 261.14
+        },
+        {
+          "path": "tests/audio/test_res03_script_boundaries.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.84
+        }
+      ],
+      "strict_modules": 2,
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0,
+      "groups": [
+        [
+          2,
+          2,
+          0
+        ]
+      ],
+      "run_id": 48373091742,
+      "job_id": 148550380160,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48373091742/job/148550380160"
+    },
+    "pr3746-windows-148703633969.log.gz": {
+      "executed_sha": "a14ad9e4ac53f9a3b1484318edda435b58028971",
+      "modules": [
+        {
+          "path": "tests/ui/test_operation_progress.py",
+          "passed": 50,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.2
+        },
+        {
+          "path": "tests/ui/test_recording_dialog.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.77
+        }
+      ],
+      "strict_modules": 2,
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0,
+      "groups": [
+        [
+          2,
+          2,
+          0
+        ]
+      ],
+      "run_id": 48415866492,
+      "job_id": 148703633969,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48415866492/job/148703633969"
+    },
+    "pr3746-linux-148703633380.log.gz": {
+      "executed_sha": "a14ad9e4ac53f9a3b1484318edda435b58028971",
+      "modules": [
+        {
+          "path": "tests/ui/test_operation_progress.py",
+          "passed": 50,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.02
+        },
+        {
+          "path": "tests/ui/test_recording_dialog.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.77
+        }
+      ],
+      "strict_modules": 2,
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0,
+      "groups": [
+        [
+          2,
+          2,
+          0
+        ]
+      ],
+      "run_id": 48415866492,
+      "job_id": 148703633380,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48415866492/job/148703633380"
+    }
+  },
+  "actual_episode_stages": {
+    "real_public_clip_and_alternate_takes": {
+      "calls": 3,
+      "asset_sha256": {
+        "reaction.wav": "55ec209fcfa11995fde417f553af91ec1aa6554f05e99256c471701cc62e98cf",
+        "take-a.wav": "af12e4d60bb2efe1b94e67230b237494de0555b0875a4d2afdc41a7d71fc069b",
+        "take-b.wav": "a9ef913eb1e1e1e24c97b07687fc1d38361c3e45592c609ee5d338c9bbf1f57a"
+      }
+    },
+    "original_and_stress_copy_save_reopen": {
+      "original_sha256": "61dfb14a921c67a266af9a5a76ce9675b5b8d74638a0f0c700c696c7bc0b135b",
+      "lines": 48
+    },
+    "actual_speech_cancel_after_two_chapters": {
+      "synthesis_calls": 12
+    },
+    "resume_real_episode": {
+      "new_synthesis_calls": 36,
+      "avoided_calls": 12,
+      "frames": 5715840,
+      "seconds": 238.16
+    },
+    "one_text_edit": {
+      "new_synthesis_calls": 1,
+      "unchanged_lines": 47
+    },
+    "select_and_replace_real_take": {
+      "new_synthesis_calls": 0,
+      "unchanged_lines": 47
+    },
+    "exact_replay_and_dialogue_excerpt": {
+      "new_synthesis_calls": 0,
+      "excerpt_frames": 88590
+    },
+    "director_proposal_and_manual_original_unchanged_after_restore": {},
+    "independent_restore_without_resynthesis": {
+      "new_synthesis_calls": 0,
+      "files": 533,
+      "bytes": 972133945
+    }
+  },
+  "actual_episode_mp3_geometry": [
+    {
+      "stage": "resume",
+      "run_key": "5302a136855814d81225a8dc27f5f90f47a26e4d71cb4c071fe224e2d3bdccc7",
+      "expected_rate": 24000,
+      "expected_channels": 2,
+      "master_frames": 5715840,
+      "decoded_rate": 24000,
+      "decoded_channels": 2,
+      "decoded_frames": 5715840,
+      "frame_delta": 0,
+      "exact": true
+    },
+    {
+      "stage": "text_edit",
+      "run_key": "babc179efd567be6bcd40e67bbed22a4c71937285ef82f4c6491160031b20822",
+      "expected_rate": 24000,
+      "expected_channels": 2,
+      "master_frames": 5726755,
+      "decoded_rate": 24000,
+      "decoded_channels": 2,
+      "decoded_frames": 5726755,
+      "frame_delta": 0,
+      "exact": true
+    },
+    {
+      "stage": "take-a.wav",
+      "run_key": "2c4c3504c4ae331cdc8ba5bae62c3699a2c62eb5b64c4eb51238411218a5fc86",
+      "expected_rate": 24000,
+      "expected_channels": 2,
+      "master_frames": 5739883,
+      "decoded_rate": 24000,
+      "decoded_channels": 2,
+      "decoded_frames": 5739883,
+      "frame_delta": 0,
+      "exact": true
+    },
+    {
+      "stage": "take-b.wav",
+      "run_key": "12f428dc5534d5b8dfebed97f947fc205a9240236a74db3b9d0fae52f3b980a9",
+      "expected_rate": 24000,
+      "expected_channels": 2,
+      "master_frames": 5721021,
+      "decoded_rate": 24000,
+      "decoded_channels": 2,
+      "decoded_frames": 5721021,
+      "frame_delta": 0,
+      "exact": true
+    },
+    {
+      "stage": "replay",
+      "run_key": "12f428dc5534d5b8dfebed97f947fc205a9240236a74db3b9d0fae52f3b980a9",
+      "expected_rate": 24000,
+      "expected_channels": 2,
+      "master_frames": 5721021,
+      "decoded_rate": 24000,
+      "decoded_channels": 2,
+      "decoded_frames": 5721021,
+      "frame_delta": 0,
+      "exact": true
+    },
+    {
+      "stage": "restore",
+      "run_key": "12f428dc5534d5b8dfebed97f947fc205a9240236a74db3b9d0fae52f3b980a9",
+      "expected_rate": 24000,
+      "expected_channels": 2,
+      "master_frames": 5721021,
+      "decoded_rate": 24000,
+      "decoded_channels": 2,
+      "decoded_frames": 5721021,
+      "frame_delta": 0,
+      "exact": true
+    }
+  ],
+  "d04_original_native_scope": [
+    {
+      "status": "PASS",
+      "checks": [
+        "edit: named controls in shown owned modal",
+        "invalid duration retains owned modal",
+        "numeric field retains native focus on the next event turn",
+        "native edit",
+        "move: named controls in shown owned modal",
+        "native move",
+        "duration: named controls in shown owned modal",
+        "native duration",
+        "remove: named controls in shown owned modal",
+        "native remove",
+        "preview: named controls in shown owned modal",
+        "native preview",
+        "copy: named controls in shown owned modal",
+        "native copy",
+        "cut: named controls in shown owned modal",
+        "native cut",
+        "paste: named controls in shown owned modal",
+        "native paste",
+        "split: named controls in shown owned modal",
+        "native split",
+        "join: named controls in shown owned modal",
+        "native join",
+        "consolidate: named controls in shown owned modal",
+        "native consolidate",
+        "crossfade: named controls in shown owned modal",
+        "invalid crossfade duration retains owned modal",
+        "native crossfade",
+        "cancel: named controls in shown owned modal",
+        "native cancel"
+      ],
+      "actual_pcm_processing": "SEPARATE_STRICT_SUITE",
+      "native_file_picker": "NOT_RUN",
+      "manual_nvda": "NOT_RUN",
+      "playback_device_acceptance": "NOT_RUN"
+    },
+    {
+      "cancellation": "PASS",
+      "checks": 152,
+      "implementation": "source",
+      "master_chain": "PASS",
+      "master_mix": "PASS",
+      "native_controls": "PASS",
+      "nvda": "NOT_RUN",
+      "preset_file_roundtrip": "PASS",
+      "preset_native_picker": "NOT_RUN",
+      "role_chain": "PASS",
+      "signal_rendering": "NOT_RUN",
+      "status": "PASS",
+      "typed_parameters": "PASS",
+      "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+    },
+    {
+      "checks": 36,
+      "language": "en",
+      "native_controls": "PASS",
+      "nvda": "NOT_RUN",
+      "physical_devices": "NOT_RUN",
+      "status": "PASS",
+      "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+    },
+    {
+      "checks": 36,
+      "language": "uk",
+      "native_controls": "PASS",
+      "nvda": "NOT_RUN",
+      "physical_devices": "NOT_RUN",
+      "status": "PASS",
+      "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+    },
+    {
+      "status": "PASS",
+      "checks": [
+        "checkout exact source: carr_library.audio.capture_process",
+        "checkout exact source: carr_library.audio.recording",
+        "checkout exact source: carr_library.audio.recording_monitor",
+        "checkout exact source: carr_library.audio.playback_devices",
+        "checkout exact source: carr_library.ui.recording_dialog",
+        "all initial application imports belong to source checkout",
+        "selected FFmpeg matches the independently supplied pinned digest",
+        "opening the dialog does not discover or capture",
+        "recording progress has a native accessible gauge",
+        "pause and resume are named native controls without initial authority",
+        "native dry monitoring is off and has no selected output",
+        "recording controls have a native scrolling keyboard container",
+        "native focus reaches Refresh microphones",
+        "native key dispatch: Refresh microphones",
+        "single discovered input is not automatically selected",
+        "Start remains disabled until explicit selection",
+        "native focus reaches Microphone device (explicit selection required)",
+        "native key dispatch: Microphone device (explicit selection required)",
+        "native focus reaches Start recording",
+        "native key dispatch: Start recording",
+        "native capture segment has no overlapping input family",
+        "actual FFmpeg reports recorded PCM while UI remains responsive",
+        "native focus reaches Pause recording",
+        "native key dispatch: Pause recording",
+        "Pause is acknowledged only after the actual owned input family closes",
+        "paused time adds no PCM and opens no replacement input",
+        "prepared recording device and monitoring choices stay frozen",
+        "native focus reaches Resume recording",
+        "native key dispatch: Resume recording",
+        "native capture segment has no overlapping input family",
+        "Resume reopens one actual input segment while the first remains closed",
+        "native focus reaches Stop and save recording",
+        "native key dispatch: Stop and save recording",
+        "Stop finalizes and verifies an actual retained recording",
+        "Stop reports retained completion",
+        "native pause/resume retains two exact contiguous frame ranges",
+        "native focus reaches Start recording",
+        "native key dispatch: Start recording",
+        "native capture segment has no overlapping input family",
+        "native focus reaches Cancel unfinished recording",
+        "native key dispatch: Cancel unfinished recording",
+        "Cancel removes unfinished audio and preserves prior original",
+        "Cancel is announced distinctly",
+        "native focus reaches Start recording",
+        "native key dispatch: Start recording",
+        "native capture segment has no overlapping input family",
+        "native focus reaches Stop and save recording",
+        "native key dispatch: Stop and save recording",
+        "Escape closes only after active capture cleanup",
+        "native family quiescence releases the recording device reservation",
+        "closing preserves exactly the verified original",
+        "all final application imports belong to source checkout"
+      ],
+      "implementation": "source",
+      "actual_native_keys": true,
+      "actual_ffmpeg_synthetic_capture": true,
+      "actual_pause_resume": true,
+      "monitoring_controls": "EXECUTED_DEFAULT_OFF",
+      "physical_monitoring": "NOT_RUN",
+      "audio_runtime": {
+        "ffmpeg": {
+          "path": "D:\\a\\_temp\\res04-studio-pinned-audio\\audio-runtime\\ffmpeg.exe",
+          "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"
+        }
+      },
+      "physical_microphone": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "audio_listening": "NOT_RUN"
+    }
+  ],
+  "pr3734_tested_to_merge_postimages": [
+    {
+      "path": ".github/workflows/res04-receiver-book-modal-authority.yml",
+      "tested_blob": "6ce085f2b9d08e3994403e83273589608056d905",
+      "receiver_blob": "6ce085f2b9d08e3994403e83273589608056d905"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_plan.py",
+      "tested_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f",
+      "receiver_blob": "9862b15dbe09535b9610ee7f2de20707bfc9c50f"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_store.py",
+      "tested_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7",
+      "receiver_blob": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "tested_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+      "receiver_blob": "b8427a05d7b10f34343397b66c2b55141d40c8c5"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_publication.py",
+      "tested_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+      "receiver_blob": "02528b029479805ff1d07eceebb4c5f87fb48a35"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_split_linear.py",
+      "tested_blob": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20",
+      "receiver_blob": "85f48349fb1bf4cf5a26ae37e126bdd44779fc20"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_store_cancel.py",
+      "tested_blob": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70",
+      "receiver_blob": "827c57bcbf94d7f6b46ad49ed817c06010c4ec70"
+    },
+    {
+      "path": "carr-library/tests/test_res13_publication_dialog.py",
+      "tested_blob": "17914cd052f88e25ceba26436f296be042979d48",
+      "receiver_blob": "17914cd052f88e25ceba26436f296be042979d48"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_marker_publication.py",
+      "tested_blob": "fb82b995357181913267f62e4d96193f4c2d19d1",
+      "receiver_blob": "fb82b995357181913267f62e4d96193f4c2d19d1"
+    }
+  ],
+  "pr3734_runtime_dependencies": [
+    {
+      "path": "carr-library/src/carr_library/reader/book_source.py",
+      "tested_and_receiver_blob": "0dab4ad952ecf2ffcad767404887b479db613ce3"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/ebook_contents.py",
+      "tested_and_receiver_blob": "5e30bf0d225265b4e248c2413e35cf3dad0680de"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/legacy_reading.py",
+      "tested_and_receiver_blob": "149f49cc5620ccd265d14a8380618ce3f9217c3e"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration_text.py",
+      "tested_and_receiver_blob": "78318e3ab5bb2c8eac730fd524b9eaa460ec4c34"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_files.py",
+      "tested_and_receiver_blob": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "tested_and_receiver_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "tested_and_receiver_blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_batch.py",
+      "tested_and_receiver_blob": "5dd2fd31cc214f1928cc4317d8bb9af13415726e"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "tested_and_receiver_blob": "f32691c78b13c1c9b45d853ee20b2adb9d56989c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "tested_and_receiver_blob": "786e06e53691df416ef757449b14524c6bb026e8"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/operation_progress.py",
+      "tested_and_receiver_blob": "8291f2d31cc67b5d8dfc11950889a6c49cd60db3"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/recording_dialog.py",
+      "tested_and_receiver_blob": "eaf6768bbf7d6554fc2f1306becedc0e49c527aa"
+    }
+  ],
+  "complete_source_packaging_delta": [
+    {
+      "path": "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_bridge.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d3d67d1ee6c9fafa51fdf4355e8a509650f05052"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "e3554228a691512715678c110e6c2b6808f3ef9e"
+      }
+    },
+    {
+      "path": "carr-library/packaging/hymt3-setup/context-v1/resonance_hymt3_protocol.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "433f3e8a317b0a3a996e4f9fed4eb002f9b4bbf3"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c51250a19c2570d5682a0b18d57461ff25dc99ee"
+      }
+    },
+    {
+      "path": "carr-library/packaging/setup_local_translation.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f7cc8a7ea7f6c3029ea1be1040fe26013ed8c34b"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "88f54bbb8956a6adee08bbc578bdef8991c8c256"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/local_tools.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "4bcac829f1d407b92591b0d31ee4014928be14a6"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "03b62620afaa5b79078d7545a12c78a3f56773b3"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d0621023ca03141c83198b101f8ac2a700f5d6d7"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "86c904772a4c2ef59cafcbe68943fb89c4607ac6"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_state.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a4a9f99ec9132b77795bb0c58d8d2b9fc66d18d2"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "8d9c1a9fc35ab23fe403327ff505456db7f86547"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_plan.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "e226d35d1e253b98d37ffa297f9e18fc2da062ec"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "9862b15dbe09535b9610ee7f2de20707bfc9c50f"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_store.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c77ccb4f4f36a6dbc2992616a5ac13be8e3765e9"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "1838dfca6ea5703aa59bae162faf1502142225f1"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "1ee4649f4e38cd0d6acce54cca741f08f24ee812"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "fa9e13ece4399c05fd8a65aa0f9ea96224b7e510"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "4aa6ab59acaca3e1d03e2a362e1fff8c258313db"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c78efe7668d80581ea5c4491f9e0d740464e38a1"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/research/evidence_export.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "4d29bd730ab816dc79e7208e1aacc1329c033248"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_exports.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "35453cca1df2aece925dc757cf977b818edf12b5"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "e5564eb073cd90a52e9ecc3d6c4c25c38b1d8ab2"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "be0e49e56d7d37e3fb9e2b4f46e17c2e6fe6ba46"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "568d95df5c7626cc9489ddba46c2cdb30c354634"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_subtitles.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "131a3d0b8b98e6729dcd77d6184bc283cb04281b"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "0bec60a0ff285f45809676bb6f82cb715898c04c"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/translation_cli.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "85bbee32df13deb643d7309f711397daffae143d"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "ad71606d420c8081483abd357a5a91235b3d3203"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b52e3c5d8afecba414257e1a8a10d18f2a94ca07"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "93b053c2bf92cea17e5d4d73e0d5f088598d1afb"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c5bdd91df8abe73af56c222128878c83bd51cb31"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b8427a05d7b10f34343397b66c2b55141d40c8c5"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_publication.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "9b39c50978409b493b9bb634cc7ce122d5b9f845"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "02528b029479805ff1d07eceebb4c5f87fb48a35"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5e89efafa77d64100db19b446ab05b7e8f0db022"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "786e06e53691df416ef757449b14524c6bb026e8"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "daf3425ac566471e61bc39a896f64ed4e2d4dce6"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5e0ac5be64d3a22300ad95902fd1b49bc8e3c22c"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_dialog_labels.py",
+      "elected": null,
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "05244cbd9eddd7748b8f46d29752d6c12bcc8ad8"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/import_center.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "3ebd0dd6ce06d3f2b0391acf7a8ca2d093485c99"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "171212d0eeaaa88d83baf1b8b88ceee5a23be2c8"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/progress_labels.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "1be23bdffa48f8041582e5cf89723a556556a2dd"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "4201772b2a55704a408f4d5532fb22e0b5b87b88"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reader_appearance.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "297ceb3698c4cf7bd72b5af8d8da430ba5b4f418"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "0c698cab710ae1d61ad68070426decc08d8b32bf"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "6b4b85419dddb86f1f4c013167b1decad700b4dd"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5130a9b7060f7133b7c7d24f48fb686430708a85"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "e1ad3cf1901c5409df8c33ca120ff0a41bfedc6b"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7f2ae647c6287c2bb053cc954e24123de64ca78e"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_labels.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "aa8633e776496b3502df6d7f77d98d86a605b1ea"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c002f738c1d23726abbd2f7a0c7d4e75374de8aa"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "34685b5850cb167dfc1207435593b205908c464a"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "1f700a24e2aa65bbe143a80393b10e136cd82280"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7e52c68a3808a779cabddc3562480759ba459b30"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "eee93e77341c80a36713605f1947af88fd0fea0b"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_terminology.py",
+      "elected": null,
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "fb2526f617675e65dc1540a5e4d80b064daddb34"
+      }
+    }
+  ],
+  "complete_audio_tree_comparison": [
+    {
+      "path": "carr-library/src/carr_library/audio/SAPI4_ABI.md",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7a9a14ebe4d0c97de43a817a70f3e4562770076a"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7a9a14ebe4d0c97de43a817a70f3e4562770076a"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/__init__.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "fa4f87daacff1691f322fa3f67ea92bf0983dd50"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "fa4f87daacff1691f322fa3f67ea92bf0983dd50"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c3f370d9c75e180e1dd5f9eb33c9c3c7bdf0ac6b"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c3f370d9c75e180e1dd5f9eb33c9c3c7bdf0ac6b"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "0268966958746b8267530ec8c91647c69b3dd544"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "0268966958746b8267530ec8c91647c69b3dd544"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_batch.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5dd2fd31cc214f1928cc4317d8bb9af13415726e"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5dd2fd31cc214f1928cc4317d8bb9af13415726e"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_cli.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "699b6f415c3e28fb25db89fbfcf5588504a4bfce"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "699b6f415c3e28fb25db89fbfcf5588504a4bfce"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_export.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c59504a00a0614b8058b84948ad5a214cb830014"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c59504a00a0614b8058b84948ad5a214cb830014"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_landmarks.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "0674baa9f46dab5c7a5838116fdbaf1de19d16ed"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "0674baa9f46dab5c7a5838116fdbaf1de19d16ed"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_plan.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "e226d35d1e253b98d37ffa297f9e18fc2da062ec"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "9862b15dbe09535b9610ee7f2de20707bfc9c50f"
+      },
+      "unchanged": false
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_store.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c77ccb4f4f36a6dbc2992616a5ac13be8e3765e9"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "ad4a4fd08d6e37584b446c462d76b59777f0f8d7"
+      },
+      "unchanged": false
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/builtin_effect_presets.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c1e10b5480f354ae172c84004637f145262c3dfd"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c1e10b5480f354ae172c84004637f145262c3dfd"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a94b63e644f800b80b0cb507d52377c8416052bb"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a94b63e644f800b80b0cb507d52377c8416052bb"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/cleanup.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f73a023a1078cce32138bfe0d8ba88076f40da4c"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f73a023a1078cce32138bfe0d8ba88076f40da4c"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clip_audio.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5143bd6107833f5e0fcaecf2839db3e9ca1b4ed6"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5143bd6107833f5e0fcaecf2839db3e9ca1b4ed6"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clip_consolidation.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "20be4afaecce511407e275928604e8ac0e79dad2"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "20be4afaecce511407e275928604e8ac0e79dad2"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clips.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "de0b722cf02b21dd61f684fef95032b61c760e53"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "de0b722cf02b21dd61f684fef95032b61c760e53"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/daisy.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "90fb6c7cddf5dbb0ef0b1e9296db9cd61aa7dbda"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "90fb6c7cddf5dbb0ef0b1e9296db9cd61aa7dbda"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_discovery.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "950cb851039120f4b2051154dfd0a837db74eac3"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "950cb851039120f4b2051154dfd0a837db74eac3"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_worker.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "da0a4bde7734fc0a2fdea98fd5a5b2080c260fdd"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "da0a4bde7734fc0a2fdea98fd5a5b2080c260fdd"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/effect_editing.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b75e83746328831afce5e7e777d1d70fe1f5a3c6"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b75e83746328831afce5e7e777d1d70fe1f5a3c6"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b8be804f1654580fd434c90bee715fd452596519"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b8be804f1654580fd434c90bee715fd452596519"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/export_measurement.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "2848d64d17f45f7ac24ea3b3f4ac740f300da305"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "2848d64d17f45f7ac24ea3b3f4ac740f300da305"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "14f92c6984b8e8c980f9b29db0d009b09ba50e87"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "14f92c6984b8e8c980f9b29db0d009b09ba50e87"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f32691c78b13c1c9b45d853ee20b2adb9d56989c"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f32691c78b13c1c9b45d853ee20b2adb9d56989c"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "2603a21140a857d52bab86b0432a239fd8b629b7"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "2603a21140a857d52bab86b0432a239fd8b629b7"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "1838dfca6ea5703aa59bae162faf1502142225f1"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "1ee4649f4e38cd0d6acce54cca741f08f24ee812"
+      },
+      "unchanged": false
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_voice_profile.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5a5a4336b2c6b76fc49b2f63e4462bb69191a4b6"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5a5a4336b2c6b76fc49b2f63e4462bb69191a4b6"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/legacy_playlist.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "9179e971917ca5b66ed662e6e3670415fc709f08"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "9179e971917ca5b66ed662e6e3670415fc709f08"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/legacy_playlist_state.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "22672fb1005e0389d86b094e4122f56b0174b161"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "22672fb1005e0389d86b094e4122f56b0174b161"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/legacy_project.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "eb7d5a5858c63273e629461e40441a2f243d34d2"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "eb7d5a5858c63273e629461e40441a2f243d34d2"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/loudness_measurement.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/managed.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "737c922e9759bb19c192871d5c416683899e38f9"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "737c922e9759bb19c192871d5c416683899e38f9"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/markers.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "bc468b08864fd20b6e210a11da62b134d5b59735"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "bc468b08864fd20b6e210a11da62b134d5b59735"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/master_loudness.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "32c852b8b950dab7d40f6cd37ba76b8499b75747"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "32c852b8b950dab7d40f6cd37ba76b8499b75747"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/mastering.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f3e9c72b96c83ae9a64d091be24be40cc605d6fa"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f3e9c72b96c83ae9a64d091be24be40cc605d6fa"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/measured_audio.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d5088c2abb74a40f782e2ac5da8055c89ccab02a"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d5088c2abb74a40f782e2ac5da8055c89ccab02a"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_backup.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "391ede74986bce0670e3eceb1384b43a1d0b4f23"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "391ede74986bce0670e3eceb1384b43a1d0b4f23"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_conversion.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "24fef52ded5799eb680d8f868641cfd0cddae9ac"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "24fef52ded5799eb680d8f868641cfd0cddae9ac"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_types.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a011d334e4bb192dd9898110ac319a40e4c09c47"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a011d334e4bb192dd9898110ac319a40e4c09c47"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_worker.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "fa9e13ece4399c05fd8a65aa0f9ea96224b7e510"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c"
+      },
+      "unchanged": false
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/mp3_gapless.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "afc6e89ee20e08f886850404a853c219651bb2d7"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "afc6e89ee20e08f886850404a853c219651bb2d7"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "3d962bc71315cec1426d926807b2f1c9753578ee"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "3d962bc71315cec1426d926807b2f1c9753578ee"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/music_binary.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "eca9dcf9bc88e39facb4a92b4cc110d79fb949a8"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "eca9dcf9bc88e39facb4a92b4cc110d79fb949a8"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "4c32933461285a0613a9cafee53ef41c5050114d"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "4c32933461285a0613a9cafee53ef41c5050114d"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2_contract.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "14e0fbc6af8969fec161e46a67a233386d0ac73f"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "14e0fbc6af8969fec161e46a67a233386d0ac73f"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2_languages.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "e24e998eab7f76fd1b38c36e5b94e88779add9f3"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "e24e998eab7f76fd1b38c36e5b94e88779add9f3"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2_setup.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "8f5832aa916d2d5f398d38888ac277e3dc07a6e7"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "8f5832aa916d2d5f398d38888ac277e3dc07a6e7"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2_worker.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "24076e4c65463f6969fd1496a73eb2fe4856d4b9"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "24076e4c65463f6969fd1496a73eb2fe4856d4b9"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_cpu_runtime.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "98dc65388291654d73cf77a4cad95cbbda89f59a"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "98dc65388291654d73cf77a4cad95cbbda89f59a"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/openvoice_npz.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "00e867910fcb4e1dfbd815ac661220afe16f1a5b"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "00e867910fcb4e1dfbd815ac661220afe16f1a5b"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/paths.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "232c3ab4368962433fa17c4cc2487776cbf76c8f"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "232c3ab4368962433fa17c4cc2487776cbf76c8f"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/pcm_peak.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "9341794b703eb9f8b2ef14e7570a2f057f43b763"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "9341794b703eb9f8b2ef14e7570a2f057f43b763"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/peak_guard.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d478d295d2aa6b5e9d33663aed1b944711752aa0"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d478d295d2aa6b5e9d33663aed1b944711752aa0"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/piper_module_worker.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f21ad28624d8fd105d0916b43fbdf44be3b713ed"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f21ad28624d8fd105d0916b43fbdf44be3b713ed"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback_devices.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f9c82e845ee931aa55b62ba6a4231ae5d46ad711"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f9c82e845ee931aa55b62ba6a4231ae5d46ad711"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback_processing.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "e062773610060ca7e2e5a12d7c998ae329599d3c"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "e062773610060ca7e2e5a12d7c998ae329599d3c"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/player.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d0b471234c71947492fff3c75496ea3e9c616ad1"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d0b471234c71947492fff3c75496ea3e9c616ad1"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playlist.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "88e42b83b63c1edfa160e4bc067c5e7ae1aaebb5"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "88e42b83b63c1edfa160e4bc067c5e7ae1aaebb5"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7b8f12be3ed49c539052a77381d7f2772fbfcf35"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7b8f12be3ed49c539052a77381d7f2772fbfcf35"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production_markers.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "64e91f78d141e9264888bac1bcefff94b7e44701"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "64e91f78d141e9264888bac1bcefff94b7e44701"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "1d60af5e4356ea07b5fa776b935362ea5a528d21"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "1d60af5e4356ea07b5fa776b935362ea5a528d21"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/recording.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b8a859eba72a52c381ee5ed470aafea34c1d1885"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b8a859eba72a52c381ee5ed470aafea34c1d1885"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/recording_backup.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "2c5d9ce21fb5cc6d4bb41a0cb2460ddf1aba4040"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "2c5d9ce21fb5cc6d4bb41a0cb2460ddf1aba4040"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/recording_monitor.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "ac56c920ebf3d0e6d4524dad69ac3c3050ad87b4"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "ac56c920ebf3d0e6d4524dad69ac3c3050ad87b4"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/runtime.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/sapi4.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "bb89b0e4b3236d2f9c3f486df086c9f2eaba509c"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "bb89b0e4b3236d2f9c3f486df086c9f2eaba509c"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/sapi4_worker.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "008c081fb26b1dc5f04bbfca1c720a47f2def54f"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "008c081fb26b1dc5f04bbfca1c720a47f2def54f"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/sapi_native_worker.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "4f5891540ea6721b719acc99f31b1b8a3c086689"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "4f5891540ea6721b719acc99f31b1b8a3c086689"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/studio_document.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "792a5f7606d44e4550dd84d4be2aa6bacc9bbd4b"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "792a5f7606d44e4550dd84d4be2aa6bacc9bbd4b"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profile_backup.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "05069e9a17d2adfb8fe8e8faa999d730045dd331"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "05069e9a17d2adfb8fe8e8faa999d730045dd331"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profile_exchange.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "21f12dee7440907a28f182819b7bba50cf390d12"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "21f12dee7440907a28f182819b7bba50cf390d12"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "50e74ee3c855934d9ec7949e51ade89bf665533b"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "50e74ee3c855934d9ec7949e51ade89bf665533b"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voiceworkshop_contour.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "92d3b9ed45fd7a833c3a5b934b1bc751db7442a2"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "92d3b9ed45fd7a833c3a5b934b1bc751db7442a2"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voiceworkshop_review.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a6610d26a4daef9dea0e061b24516bf5ef37b7fd"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a6610d26a4daef9dea0e061b24516bf5ef37b7fd"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+      },
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_recording.py",
+      "elected": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "032f3c647ddf9620f8f63f0330fb0796d7767a6d"
+      },
+      "receiver": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "032f3c647ddf9620f8f63f0330fb0796d7767a6d"
+      },
+      "unchanged": true
+    }
+  ],
+  "StudioController_exact_segment_sha256": "829b9b4bcba96b54ae42f3594db3003978bc6e54ed9eeab1886a1d9ed5d4887b",
+  "actual_episode_production_blob": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+  "recording_preview_fix": {
+    "tested_head": "a14ad9e4ac53f9a3b1484318edda435b58028971",
+    "merge_sha": "f7ee4c9079ba7db3a6541bea8aea9c2bf295b85c",
+    "postimages": [
+      {
+        "path": ".github/workflows/res04-recording-preview-source.yml",
+        "tested_and_merged_blob": "f6ce869b85bbe4de89d5bb3f23c4340f08fa2f22"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/recording_dialog.py",
+        "tested_and_merged_blob": "d64ce94b186884f7493951ac3c83c7d4910616c2"
+      },
+      {
+        "path": "carr-library/tests/ui/test_recording_dialog.py",
+        "tested_and_merged_blob": "57b90d7ff4cd1ef8586c22764a0911e8a5d325ec"
+      }
+    ],
+    "a0d170d_to_merge_runtime_delta": [
+      "carr-library/src/carr_library/assistant/translation_state.py",
+      "carr-library/src/carr_library/ui/recording_dialog.py"
+    ],
+    "scope": "Exact source callbacks and media handoff only; no physical CEU"
+  },
+  "not_claimed": [
+    "Physical microphone/output/monitoring",
+    "Full human keyboard/NVDA/listening workflow",
+    "New actual episode on a0d170d",
+    "Artifact ZIP re-download in this review",
+    "Whole original Plan2 DONE",
+    "New common-candidate election",
+    "Final build/install"
+  ]
+}

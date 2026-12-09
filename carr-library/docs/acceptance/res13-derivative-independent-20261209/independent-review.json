@@ -1,0 +1,135 @@
+{
+  "reviewer": "/root/plan4_finish",
+  "review_verdict": "ACCEPT_SCOPED_NATIVE_DERIVATIVE_AUDIO",
+  "exact_source": "40e22b3b05b0c052b76d247ad00a6c00f8808cd5",
+  "exact_tree": "3f8d33b7a7c4ef27a99f1a4334f0616c24797dde",
+  "production_tree": "bb79ef933da984ed15c9b50c17980bb9a0c8c345",
+  "frozen_receiver": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+  "unchanged_production_from_receiver": true,
+  "run_id": 48413918015,
+  "original_failed_source": "830b5764bf420c02529e2f2ecec374eef0b27d16",
+  "original_failed_run": 48408906941,
+  "original_failure": "Both locales timed out waiting for live wrapper packet totals before its context exit. nvda_render_capture.OwnedWasapiCapture assigns result only in _finish(), so packet_count/nonzero_packets were zero during the wait.",
+  "corrected_scope": "Wait for fresh owned generated/synthesized speech and synth_done while capture is open; close capture before its mandatory real endpoint/packet/WAV checks. Decode genuine IEEE float WAVEFORMATEXTENSIBLE with existing format-aware packet reader. No product change, no gate removal.",
+  "source_review": {
+    "changed_paths": [
+      ".github/workflows/res13-derivative-audio.yml",
+      "carr-library/tests/ui/native_res13_derivative_audio_smoke.py",
+      "carr-library/tests/ui/test_res13_derivative_audio_receipt.py"
+    ],
+    "strict_identity_preserved": [
+      "fresh event index/sequence/perf-counter",
+      "owned observer PID",
+      "eSpeak synthesizer",
+      "application PID and derivative HWND/child",
+      "full generated derivative text",
+      "synthesized source words",
+      "synth_done after observed synthesis",
+      "same render endpoint before/after",
+      "owned cleanup",
+      "minimum real signal packet counts",
+      "original WAV and per-packet hash checks",
+      "actual float/PCM samples and non-silent RMS"
+    ],
+    "local_contract_validation": {
+      "command": "python -B -m unittest discover -s tests/ui -p test_res13_derivative_audio_receipt.py -v",
+      "cwd": "carr-library",
+      "tests": 12,
+      "result": "PASS",
+      "failures": 0,
+      "skips": 0,
+      "platform": "Linux",
+      "native_execution": "NOT_RUN locally"
+    }
+  },
+  "native_reports": {
+    "en": {
+      "job": 148696674798,
+      "job_status": "SUCCESS",
+      "source_tests": 479,
+      "native_checks": 237,
+      "report": "en-native-primary-report.json"
+    },
+    "uk": {
+      "job": 148696675204,
+      "job_status": "SUCCESS",
+      "source_tests": 479,
+      "native_checks": 237,
+      "report": "uk-native-primary-report.json"
+    }
+  },
+  "artifact_metadata": [
+    {
+      "id": 16338732542,
+      "name": "res13-derivative-audio-en-40e22b3b05b0c052b76d247ad00a6c00f8808cd5",
+      "size_in_bytes": 1596670,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16338732542",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16338732542/zip",
+      "expired": false,
+      "created_at": "2026-12-09T21:54:18Z",
+      "expires_at": "2026-12-16T21:54:16Z",
+      "updated_at": "2026-12-09T21:54:18Z",
+      "digest": "sha256:a2c7e423cbed78daad8ce03da83f0de7d5bd7a28a93f6095dd1f3ab23f523a02",
+      "workflow_run": {
+        "id": 48413918015,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "res13/derivative-audio-exact-20261209",
+        "head_sha": "40e22b3b05b0c052b76d247ad00a6c00f8808cd5"
+      }
+    },
+    {
+      "id": 16337163800,
+      "name": "res13-derivative-audio-uk-40e22b3b05b0c052b76d247ad00a6c00f8808cd5",
+      "size_in_bytes": 1606726,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16337163800",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16337163800/zip",
+      "expired": false,
+      "created_at": "2026-12-09T21:53:54Z",
+      "expires_at": "2026-12-16T21:53:53Z",
+      "updated_at": "2026-12-09T21:53:54Z",
+      "digest": "sha256:d87e739da49fc3824a1e90d5c570ef70fda3f6ec597fe13d99846e24cfaf9e7b",
+      "workflow_run": {
+        "id": 48413918015,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "res13/derivative-audio-exact-20261209",
+        "head_sha": "40e22b3b05b0c052b76d247ad00a6c00f8808cd5"
+      }
+    }
+  ],
+  "reviewer_acquisition": {
+    "primary_job_logs": "Retrieved through authenticated connector and primary JSON decoded from terminal log; no model execution repeated.",
+    "saved_reports": "JSON pretty-printed copies of complete primary reports, not byte-identical copies of original artifact members.",
+    "binary_artifact_download": "NOT_RUN by this independent reviewer",
+    "independent_local_wav_decode": "NOT_RUN; original native jobs reran the format-aware WAV/hash validator in their final gate."
+  },
+  "compatibility_to_root_receiver": {
+    "candidate": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+    "source_diff_paths": [
+      "carr-library/src/carr_library/audio/book_plan.py",
+      "carr-library/src/carr_library/audio/book_store.py",
+      "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "carr-library/src/carr_library/ui/audio_markers.py",
+      "carr-library/src/carr_library/ui/audio_publication.py"
+    ],
+    "assessment": "These are exclusively book splitting/review storage and director/Studio modal callbacks. The retained derivative route opens provider settings, selected translation, exact consent, native derivative reading and restored reopening; it never invokes those modified callbacks. Shared frame/translation/provider/storage and NVDA/capture helpers are unchanged. Compatible for this narrow derivative route; no whole Plan4 or successor election made."
+  },
+  "limits": {
+    "whole_plan_4": "OPEN",
+    "D16_B": "BLOCKED for original remaining manual/physical requirements",
+    "D18_B": "No independent model/language quality promotion",
+    "physical_keyboard": "NOT_RUN",
+    "human_listening": "NOT_RUN",
+    "acoustic_content_alignment": "NOT_RUN",
+    "actual_translation_model": "NOT_RUN; controlled loopback fixture",
+    "final_application_build_install": "NOT_RUN",
+    "diagnostic_branch_merge": "DO_NOT_MERGE"
+  },
+  "reviewed_git_blobs": {
+    "carr-library/scripts/nvda_render_capture.py": "ac6096a9f1b4425291edec71dee92fd6b96d2789",
+    "carr-library/scripts/windows_thorium_reader_smoke.py": "4bc8b674e9d25fd0767347c79ad4451a4181b900",
+    "carr-library/tests/ui/native_res13_derivative_audio_smoke.py": "5a0aaafb4179085805218319b77d46c242b867b0",
+    "carr-library/tests/ui/test_res13_derivative_audio_receipt.py": "fb7464d4eb5bb8f31adfee697f8dccb3999f3ab8"
+  }
+}

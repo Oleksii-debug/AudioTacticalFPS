@@ -1,0 +1,125 @@
+{
+  "schema": "resonance-recording-preview-independent-review/1",
+  "verdict": "APPROVED",
+  "pr": 3746,
+  "tested_head": "a14ad9e4ac53f9a3b1484318edda435b58028971",
+  "merge_sha": "f7ee4c9079ba7db3a6541bea8aea9c2bf295b85c",
+  "exact_postimages": [
+    {
+      "path": ".github/workflows/res04-recording-preview-source.yml",
+      "tested_and_merged_blob": "f6ce869b85bbe4de89d5bb3f23c4340f08fa2f22"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/recording_dialog.py",
+      "tested_and_merged_blob": "d64ce94b186884f7493951ac3c83c7d4910616c2"
+    },
+    {
+      "path": "carr-library/tests/ui/test_recording_dialog.py",
+      "tested_and_merged_blob": "57b90d7ff4cd1ef8586c22764a0911e8a5d325ec"
+    }
+  ],
+  "reviewed_runtime_functions": [
+    "display_record",
+    "show_records",
+    "preview",
+    "preview.selected_current",
+    "preview.complete.play_selected",
+    "use"
+  ],
+  "supporting_unchanged_functions": [
+    "run",
+    "cancel_content_request",
+    "close",
+    "stop_playback",
+    "release_completed",
+    "_MediaRequest._poll",
+    "_MediaRequest.close"
+  ],
+  "findings": [
+    "Current/closing/busy/cancellation/generation/selection/object/ID checked after native GetSelection boundary",
+    "Same authorization checked immediately before player.play",
+    "Choice changes, inventory replacement, new Preview and Use retire queued request",
+    "Captured selected_id is stable before worker execution",
+    "Retirement closes queued handoff without stopping already-started output",
+    "Capture/cleanup ownership preserved"
+  ],
+  "blocking_findings": [],
+  "primary_runs": {
+    "pr3746-windows-148703633969.log.gz": {
+      "executed_sha": "a14ad9e4ac53f9a3b1484318edda435b58028971",
+      "modules": [
+        {
+          "path": "tests/ui/test_operation_progress.py",
+          "passed": 50,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.2
+        },
+        {
+          "path": "tests/ui/test_recording_dialog.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.77
+        }
+      ],
+      "strict_modules": 2,
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0,
+      "groups": [
+        [
+          2,
+          2,
+          0
+        ]
+      ],
+      "run_id": 48415866492,
+      "job_id": 148703633969,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48415866492/job/148703633969"
+    },
+    "pr3746-linux-148703633380.log.gz": {
+      "executed_sha": "a14ad9e4ac53f9a3b1484318edda435b58028971",
+      "modules": [
+        {
+          "path": "tests/ui/test_operation_progress.py",
+          "passed": 50,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.02
+        },
+        {
+          "path": "tests/ui/test_recording_dialog.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.77
+        }
+      ],
+      "strict_modules": 2,
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0,
+      "groups": [
+        [
+          2,
+          2,
+          0
+        ]
+      ],
+      "run_id": 48415866492,
+      "job_id": 148703633380,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48415866492/job/148703633380"
+    }
+  },
+  "review_did_not_execute_product_suites": true,
+  "scope_limits": [
+    "Callbacks use controlled peers; no native UI or hardware execution claimed",
+    "Existing D04B/C physical and human blockers unchanged",
+    "No whole original Plan2 completion claim"
+  ]
+}
