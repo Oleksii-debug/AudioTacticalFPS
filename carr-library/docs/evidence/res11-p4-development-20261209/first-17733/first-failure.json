@@ -1,0 +1,39 @@
+{
+  "schema": "plan6-p4-first-pre-model-failure/1",
+  "source_commit": "17733ae63eb53598ab5296502ba03841ca79089f",
+  "run_id": 48399416457,
+  "job_id": 148644673311,
+  "first_result": "FAIL",
+  "failure_stage": "SOURCE_INVENTORY_BEFORE_TESTS_AND_MODEL_ACQUISITION",
+  "observed_error": "AssertionError: .github/workflows/res11-atomic-concept-development.yml",
+  "raw_blob_comparison_preserved": true,
+  "source_test_modules": "NOT_RUN",
+  "model_acquisition": "NOT_RUN",
+  "model_inference_calls": 0,
+  "feature_collection": "NOT_RUN",
+  "selection": "NOT_RUN",
+  "quality_acceptance": "NOT_ASSESSED",
+  "first_failure_replaced": false,
+  "evidence": {
+    "full_decoded_job_log": "job-148644673311.log",
+    "job_api_metadata": "job-metadata.json",
+    "original_artifact_api_metadata": "artifact-metadata.json",
+    "artifact_id": 16332552024,
+    "artifact_size_in_bytes": 1181,
+    "provider_reported_artifact_digest": "sha256:2a71d9910d887420ef8dec9d33febcae2e47800ea7a8887c43ec254f5f958778",
+    "artifact_archive_downloaded": false,
+    "archive_crc_or_content_verification": "NOT_RUN"
+  },
+  "diagnosis": {
+    "observed": "The first selected path fails strict raw working-tree Git blob equality; the same path fails in the final check.",
+    "inference": "Windows checkout line-ending conversion is consistent with the mismatch: root .gitattributes was absent and carr-library/.gitattributes does not cover the workflow.",
+    "correction": "Add only the exact root workflow -text rule, and bind root .gitattributes in both unchanged strict inventory algorithms.",
+    "attributes_file_encoding": "One ASCII rule with no terminal line separator; this avoids a separate conversion of the root attributes file itself.",
+    "scope": "Checkout and evidence only. Source, tests, protocol, selector, fixed grid and numeric gates are unchanged."
+  },
+  "verification": {
+    "local_checkout_execution": "NOT_RUN",
+    "reason": "Execution host unavailable; full source and cloud Git postimage readback only.",
+    "next": "The root reviews the immutable correction before any branch update; the next job must pass the same source gates before any first feature collection."
+  }
+}

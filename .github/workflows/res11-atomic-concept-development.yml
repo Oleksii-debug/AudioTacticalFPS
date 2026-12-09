@@ -87,6 +87,7 @@ jobs:
         assert current == os.environ['EXPECTED_SOURCE'], 'Checkout identity changed'
         paths = subprocess.check_output(['git','ls-tree','-r','-z','HEAD'],cwd=root).split(b'\0')
         extras = {
+          '.gitattributes',
           '.github/workflows/res11-atomic-concept-development.yml',
           'carr-library/tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json',
           'carr-library/docs/acceptance/res11-p4-development-20261209/PROTOCOL.json',
@@ -293,6 +294,7 @@ jobs:
         assert current == os.environ['EXPECTED_SOURCE'], 'Checkout identity changed'
         paths = subprocess.check_output(['git','ls-tree','-r','-z','HEAD'],cwd=root).split(b'\0')
         extras = {
+          '.gitattributes',
           '.github/workflows/res11-atomic-concept-development.yml',
           'carr-library/tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json',
           'carr-library/docs/acceptance/res11-p4-development-20261209/PROTOCOL.json',
