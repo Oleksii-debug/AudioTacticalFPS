@@ -263,6 +263,37 @@ def owned_source_support():
 NativeReadAll = owned_source_support().NativeReadAll
 
 
+def retire_source_desktop(wx, gui, frame):
+    """Use the production close handler before detaching its data root."""
+    retired = {"destroyed": False}
+
+    def observe_destroy(event):
+        if event.GetEventObject() is frame:
+            retired["destroyed"] = True
+        event.Skip()
+
+    frame.Bind(wx.EVT_WINDOW_DESTROY, observe_destroy)
+    gui.SetTopWindow(None)
+    if not frame.Close():
+        raise AssertionError("The source desktop refused normal close.")
+    progress = frame.operation_progress
+    progress_closed = bool(progress.closed)
+    progress_timer_stopped = not progress.timer.IsRunning()
+    if not frame._closing or not progress_closed or not progress_timer_stopped:
+        raise AssertionError("The source desktop did not retire its progress timer before destruction.")
+    yield (lambda: retired["destroyed"], "source desktop completed native retirement", 20)
+    lifetime = {"source_destroyed": retired["destroyed"],
+                "progress_closed": progress_closed,
+                "progress_timer_stopped": progress_timer_stopped,
+                "main_loop_running": bool(gui.IsMainLoopRunning()),
+                "exit_on_frame_delete": bool(gui.GetExitOnFrameDelete())}
+    if (not all(lifetime[key] for key in ("source_destroyed", "progress_closed",
+                                         "progress_timer_stopped", "main_loop_running"))
+            or lifetime["exit_on_frame_delete"]):
+        raise AssertionError("The source desktop did not finish bounded native retirement.")
+    return lifetime
+
+
 def import_synthetic_scan(library, workspace, root, output):
     """Actual PDF OCR; independent synthetic oracle, not human acceptance."""
     from PIL import Image, ImageDraw, ImageFont
@@ -348,7 +379,12 @@ def main():
                         help="Use a physically restored 520-edition synthetic library in the owned native journey.")
     parser.add_argument("--ocr-restored-library", action="store_true",
                         help="Use a real scanned PDF as the searched/restored source instead of the TXT fixture.")
+    parser.add_argument("--save-crash-reopen", action="store_true",
+                        help="After native research, save two note revisions by keyboard and recover from abrupt restore-worker death.")
     args = parser.parse_args()
+    if args.save_crash_reopen and (not args.restored_library or args.speech_output != "espeak"
+                                   or args.ocr_restored_library):
+        parser.error("--save-crash-reopen requires restored TXT library and actual eSpeak")
     if args.ocr_restored_library and not args.restored_library:
         parser.error("--ocr-restored-library requires --restored-library")
     output = args.output.resolve()
@@ -473,6 +509,14 @@ def main():
                 return False
 
         gui = ProbeApp(False)
+        if args.save_crash_reopen:
+            # The recovery probe deliberately retires its last desktop before
+            # asynchronous restoration creates the next one. Keep the wx event
+            # loop owned by the probe across that interval, as in the existing
+            # native incremental-backup gate. Final acceptance/cleanup exits it
+            # explicitly; closing the old frame must not tear down the loop
+            # while the sequence still owns timers and a restore future.
+            gui.SetExitOnFrameDelete(False)
         simulator = wx.UIActionSimulator()
         foreground = ctypes.windll.user32.GetForegroundWindow
         foreground.restype = ctypes.c_void_p
@@ -685,6 +729,7 @@ def main():
             frame.Raise()
 
             def sequence():
+                nonlocal frame, library, capture, capture_started
                 yield from wait(lambda: not frame.working and frame.evidence is not None
                                 and frame.evidence.displayed is not None
                                 and frame.evidence.displayed.evidence_id == evidence_id,
@@ -819,6 +864,164 @@ def main():
                           {asset: sha256(library.assets.resolve(asset).read_bytes()).hexdigest()
                            for asset in originals} == originals)
                     report["restored_library"]["native_postcheck"] = "PASS"
+                if args.save_crash_reopen:
+                    # Use real foreground keyboard events, not synthetic wx menu events.
+                    # The prior source-only Save All tests exercise cross-draft/failure
+                    # boundaries. This route composes durable notes with process death.
+                    press(ord("S"), wx.MOD_CONTROL)
+                    yield from wait(lambda: not frame.working and not frame.evidence._dirty()
+                                    and library.evidence(workspace, topic)[0].note == DRAFT,
+                                    "Ctrl+S committed the original dirty note", 20)
+                    final_note = "Native Save All restored note."
+                    press(ord("A"), wx.MOD_CONTROL)
+                    type_query(final_note)
+                    yield from wait(lambda: frame.evidence.note.GetValue() == final_note
+                                    and frame.evidence._dirty(), "typed second dirty revision")
+                    press(ord("S"), wx.MOD_CONTROL | wx.MOD_SHIFT)
+                    yield from wait(lambda: not frame.working and not frame._save_coordinator.busy
+                                    and not frame.evidence._dirty()
+                                    and library.evidence(workspace, topic)[0].note == final_note,
+                                    "Ctrl+Shift+S committed the second dirty note", 20)
+                    saved_evidence = library.evidence(workspace, topic)
+                    check("both keyboard saves preserved the retained source",
+                          library.assets.resolve(imported["asset"]).read_bytes() == before_source)
+                    # Complete the original native capture before bulk disk I/O.
+                    # Each speech phase independently meets the same hard
+                    # duration, byte, endpoint, cleanup and PCM gates.
+                    support.record_capture_boundary(report, "end")
+                    capture.__exit__(None, None, None)
+                    report["loopback_render_audio"] = capture.evidence()
+                    support.require(capture_started and capture.error is None
+                                    and capture.packet_count >= 10 and capture.nonzero_packets >= 10
+                                    and capture.path.is_file(), "Original native capture failed.")
+                    capture = None
+                    capture_started = False
+                    second_archive = root / "post-native-save-backup"
+                    def second_inventory():
+                        return {str(p.relative_to(second_archive)): sha256(p.read_bytes()).hexdigest()
+                                for p in second_archive.rglob("*") if p.is_file()}
+                    def prepare_second_archive():
+                        digest = library.backup(second_archive)
+                        verify_backup(second_archive, digest)
+                        return digest, second_inventory()
+                    archive_future = frame.executor.submit(prepare_second_archive)
+                    yield from wait(archive_future.done, "bounded second backup and verification", 120)
+                    second_digest, saved_archive = archive_future.result()
+                    interrupted = root / "interrupted-native-recovery"
+                    # Same real no-replace database publication boundary as
+                    # the accepted D15-B process-death test. Separate process;
+                    # exit 73 cannot be produced by normal restore completion.
+                    crash_script = """
+import os, sys
+from pathlib import Path
+checkout = Path(sys.argv[1]).resolve(strict=True)
+sys.path[:0] = [str(checkout / "src"), str(checkout)]
+import bootstrap
+from carr_library import library_backup
+if (Path(bootstrap.__file__).resolve().parent != checkout / "bootstrap"
+        or Path(library_backup.__file__).resolve() != checkout / "src/carr_library/library_backup.py"):
+    raise RuntimeError("Restore worker did not import the admitted checkout.")
+destination = Path(sys.argv[3]).resolve()
+original = library_backup.file_jobs.publish_noreplace
+def publish(source, target, **kwargs):
+    result = original(source, target, **kwargs)
+    if Path(target).resolve() == destination / library_backup.DATABASE:
+        os._exit(73)
+    return result
+library_backup.file_jobs.publish_noreplace = publish
+library_backup.restore_backup(sys.argv[2], destination, sys.argv[4])
+os._exit(74)
+"""
+                    # Keep the native event loop responsive while the separate
+                    # process completes or hits its existing hard deadline.
+                    child_future = frame.executor.submit(
+                        subprocess.run,
+                        [sys.executable, "-I", "-B", "-c", crash_script,
+                         str(checkout), str(second_archive), str(interrupted), second_digest],
+                        timeout=120, check=False, capture_output=True,
+                        encoding="utf-8", errors="replace")
+                    yield from wait(child_future.done, "bounded restore worker exit", 125)
+                    child = child_future.result()
+                    from carr_library import library_backup as recovery
+                    report["restore_worker"] = {
+                        "exit_code": child.returncode,
+                        "incomplete_marker": (interrupted / recovery.INCOMPLETE).is_file(),
+                        "database_published": (interrupted / recovery.DATABASE).is_file(),
+                        "stdout_tail": child.stdout[-2000:], "stderr_tail": child.stderr[-4000:],
+                    }
+                    print("RESTORE_WORKER: " + json.dumps(report["restore_worker"]), flush=True)
+                    check("restore worker exited abruptly after actual database publication",
+                          child.returncode == 73 and report["restore_worker"]["incomplete_marker"]
+                          and report["restore_worker"]["database_published"])
+                    try:
+                        LibraryApp(interrupted)
+                    except ValueError as exc:
+                        check("incomplete restored root refuses ordinary open",
+                              "restore is incomplete" in str(exc))
+                    else:
+                        raise AssertionError("Incomplete restored root opened.")
+                    verify_future = frame.executor.submit(verify_backup, second_archive, second_digest)
+                    yield from wait(verify_future.done, "bounded retained archive verification", 120)
+                    verify_future.result()
+                    # Explicitly retire the source window and detach its data
+                    # before creating a second ordinary desktop on recovered data.
+                    frame.cancel_event.set()
+                    frame.executor.shutdown(wait=True, cancel_futures=True)
+                    old_frame = frame
+                    report["recovery_frame_lifetime"] = yield from retire_source_desktop(wx, gui, old_frame)
+                    check("source desktop close stopped progress callbacks before native destruction",
+                          report["recovery_frame_lifetime"]["source_destroyed"])
+                    frame = None
+                    old_root = library.root
+                    old_root.rename(root / "detached-post-save-library")
+                    target = root / "recovered-after-native-save"
+                    from concurrent.futures import ThreadPoolExecutor
+                    def recover_and_verify():
+                        restored = LibraryApp(restore_backup(second_archive, target, second_digest))
+                        exact = (not old_root.exists() and restored.evidence(workspace, topic) == saved_evidence
+                                 and {asset: sha256(restored.assets.resolve(asset).read_bytes()).hexdigest()
+                                      for asset in originals} == originals
+                                 and second_inventory() == saved_archive)
+                        return restored, exact
+                    with ThreadPoolExecutor(max_workers=1) as restore_executor:
+                        restored_future = restore_executor.submit(recover_and_verify)
+                        yield from wait(restored_future.done, "bounded clean restore and byte verification", 120)
+                        library, exact_restore = restored_future.result()
+                    check("post-save recovery retained exact note and all original bytes", exact_restore)
+                    capture = support.create_render_capture(receipt, output / "synthetic-recovered-note-output.wav")
+                    capture.__enter__()
+                    capture_started = True
+                    report["recovered_note_capture_window"] = {}
+                    support.record_capture_boundary(report["recovered_note_capture_window"], "start")
+                    frame = DesktopFrame(library, ui_language=args.ui_language)
+                    frame._open_workspace(workspace, topic)
+                    frame.SetSize((1180, 980))
+                    gui.SetTopWindow(frame)
+                    frame.Show()
+                    frame.Raise()
+                    yield from wait(lambda: not frame.working and frame.evidence is not None
+                                    and frame.evidence.displayed is not None
+                                    and frame.evidence.displayed.evidence_id == evidence_id,
+                                    "recovered desktop loaded the exact saved evidence", 20)
+                    check("reopened native editor contains the durable second note",
+                          frame.evidence.note.GetValue() == final_note and not frame.evidence._dirty())
+                    mark("recovered_note")
+                    frame.evidence.note.SetFocus()
+                    yield from wait(lambda: wx.Window.FindFocus() == frame.evidence.note,
+                                    "recovered note focus")
+                    yield from speech("recovered_note", [final_note], "recovered saved note")
+                    check("reopened desktop did not alter the backup or revive the detached root",
+                          second_inventory() == saved_archive and not old_root.exists())
+                    report["save_crash_reopen"] = {
+                        "status": "PASS", "worker_exit": child.returncode,
+                        "ctrl_s": "PASS", "save_all": "PASS",
+                        "source_root_detached": True, "exact_saved_evidence": True,
+                        "originals": len(originals), "archive_unchanged": True,
+                        "manifest_sha256": second_digest,
+                        "scope_open": "programmatic initial workspace anchor, then actual NVDA focus",
+                        "crash_boundary": "restore worker database publication",
+                        "permission_ui": "NOT_RUN",
+                    }
                 captured = event_reader(events_path)
                 check("observed text came from the owned NVDA and the requested bundled driver",
                       all(row["pid"] == identity["pid"] and row["synth"] == requested_synth
@@ -855,7 +1058,8 @@ def main():
                     fail(traceback.format_exc())
 
             timers.append(wx.CallLater(300, step))
-            timers.append(wx.CallLater(180000, fail, "NVDA keyboard acceptance exceeded 180 seconds."))
+            timers.append(wx.CallLater(360000 if args.save_crash_reopen else 180000, fail,
+                                       "NVDA keyboard acceptance exceeded its bounded scenario."))
             try:
                 gui.MainLoop()
             finally:
@@ -898,12 +1102,14 @@ def main():
         if capture is not None:
             try:
                 if capture_started:
-                    support.record_capture_boundary(report, 'end')
+                    support.record_capture_boundary(report.get('recovered_note_capture_window', report), 'end')
                     capture.__exit__(None, None, None)
             except BaseException:
                 report["failures"].append(traceback.format_exc())
             try:
-                report["loopback_render_audio"] = capture.evidence()
+                audio_key = ("recovered_note_render_audio" if "recovered_note_capture_window" in report
+                             else "loopback_render_audio")
+                report[audio_key] = capture.evidence()
                 support.require(capture_started and capture.error is None
                                 and capture.packet_count >= 10 and capture.nonzero_packets >= 10
                                 and capture.path.is_file(),
@@ -965,6 +1171,8 @@ def main():
 
 
 if __name__ == "__main__":
+    import faulthandler
+    faulthandler.enable()
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
