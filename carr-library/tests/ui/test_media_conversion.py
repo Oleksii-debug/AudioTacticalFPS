@@ -870,3 +870,117 @@ def test_res08_admitted_output_operation_replaces_or_invalidates_evidence(
     else:
         assert view.summary is not previous and view.summary['completed'] == 1
         assert view.outputs.items and view.buttons['export'].enabled
+
+
+def export_view(tmp_path, *, hook=lambda view, phase: None, accepted=True):
+    view, finish = view_fixture(tmp_path)
+    view.dialog = Mock()
+    view.current_job = 'a' * 32
+    view.definition = {'id': view.current_job, 'inputs': [{}]}
+    view.summary = {'id': view.current_job, 'completed': 1, 'total': 1, 'outputs': []}
+    view.service.export = Mock(return_value=tmp_path / 'Аудіо Ω')
+    dialogs = []
+
+    class Picker:
+        def __init__(self, phase):
+            self.phase = phase
+            self.destroyed = False
+            dialogs.append(self)
+
+        def ShowModal(self):
+            hook(view, self.phase)
+            return 1 if accepted else 0
+
+        def GetPath(self):
+            return str(tmp_path)
+
+        def GetValue(self):
+            return 'Аудіо Ω'
+
+        def Destroy(self):
+            self.destroyed = True
+            hook(view, self.phase + '-destroy')
+
+    view.wx.ID_OK = 1
+    view.wx.DD_DEFAULT_STYLE = view.wx.DD_DIR_MUST_EXIST = 0
+    view.wx.DirDialog = lambda *args, **kwargs: Picker('parent')
+    view.wx.TextEntryDialog = lambda *args, **kwargs: Picker('name')
+    return view, finish, dialogs
+
+
+@pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+@pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+    def replace(view, at):
+        if at != phase:
+            return
+        if change == 'job':
+            view.current_job = 'b' * 32
+            view.definition = {'id': view.current_job, 'inputs': [{}]}
+        elif change == 'review':
+            view.summary = dict(view.summary)
+        else:
+            # A different operation may settle during a native modal loop.
+            view.session.generation += 1
+        view.status.ChangeValue('Newer review remains selected')
+
+    view, _, dialogs = export_view(tmp_path, hook=replace)
+    view.export()
+    assert view.frame.calls == []
+    view.service.export.assert_not_called()
+    assert view.status.value == 'Newer review remains selected'
+    assert all(picker.destroyed for picker in dialogs)
+
+
+@pytest.mark.parametrize('state', ['busy', 'working', 'closed', 'closing', 'incomplete'])
+def test_media_export_refuses_unavailable_or_incomplete_review_before_picker(tmp_path, state):
+    view, _, dialogs = export_view(tmp_path)
+    if state == 'busy':
+        view.session.busy = True
+    elif state == 'working':
+        view.frame.working = True
+    elif state == 'closed':
+        view.session.closed = True
+    elif state == 'closing':
+        view.frame._closing = True
+    else:
+        view.summary['completed'] = 0
+    view.export()
+    assert dialogs == []
+    assert view.frame.calls == []
+    view.service.export.assert_not_called()
+
+
+def test_media_export_modal_reentry_dispatches_only_one_reviewed_job(tmp_path):
+    entered = False
+
+    def reenter(view, phase):
+        nonlocal entered
+        if phase == 'parent' and not entered:
+            entered = True
+            view.export()
+
+    view, finish, dialogs = export_view(tmp_path, hook=reenter)
+    view.export()
+    assert len(dialogs) == 2
+    assert all(picker.destroyed for picker in dialogs)
+    assert len(view.frame.calls) == 1
+    finish()
+    assert view.service.export.call_count == 1
+    assert view.service.export.call_args.args == ('a' * 32, tmp_path / 'Аудіо Ω')
+
+
+def test_media_export_cancellation_releases_modal_for_next_explicit_attempt(tmp_path):
+    view, finish, dialogs = export_view(tmp_path, accepted=False)
+    summary = view.summary
+    view.export()
+    assert len(dialogs) == 1 and dialogs[0].destroyed
+    assert view.frame.calls == [] and view.summary is summary
+    view.wx.DirDialog = lambda *args, **kwargs: SimpleNamespace(
+        ShowModal=lambda: 1, GetPath=lambda: str(tmp_path), Destroy=lambda: None)
+    view.wx.TextEntryDialog = lambda *args, **kwargs: SimpleNamespace(
+        ShowModal=lambda: 1, GetValue=lambda: 'Аудіо Ω', Destroy=lambda: None)
+    view.export()
+    assert len(view.frame.calls) == 1
+    finish()
+    view.service.export.assert_called_once()

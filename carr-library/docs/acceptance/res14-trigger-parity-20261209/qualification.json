@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "status": "DONE_SCOPED_SOURCE",
+  "base": "d626ecd266209eaae3722cd84c6fce297a8a14b7",
+  "source_commit": "cda26fef2249f86ae869b44094d41d7ff4044d5c",
+  "canonical_donor": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "changes": "Restore 27 canonical direct-input paths and the unchanged static admission test to the existing HTTPS qualification workflow.",
+  "postimages": {
+    ".github/workflows/res14-configured-https-source.yml": {
+      "git_blob": "f64a2cff4c8b99582269db9bec895389c9d94373",
+      "sha256": "54c8a692ee184cbb6049bfae35a71f1fe95f5e714277f37a700c56f67bf9d222"
+    },
+    "carr-library/tests/packaging/test_res14_https_workflow_admission.py": {
+      "git_blob": "f36570b8ec491e3bfc06911fa8aa5e434a558f93",
+      "sha256": "6688141bc7cac3b6755399c3810e0efcbe299544f488dfc4ab4171b9e3da4863"
+    }
+  },
+  "primary_receipts": {
+    "before.xml": {
+      "bytes": 70497,
+      "sha256": "283584e255a14007a828e7f8653d1392843671a793b8c3ef34152377d7104876",
+      "tests": 22,
+      "failures": 21,
+      "errors": 0,
+      "skipped": 0
+    },
+    "source.xml": {
+      "bytes": 4299,
+      "sha256": "0ee3103eda9c28aa6425cd39457cbb95831ce5bb6a1714ec7c8be856d7addccf",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "preserved": [
+    "all prior trigger paths",
+    "events and branch selection",
+    "permissions and pinned Actions",
+    "all existing source and TLS suites",
+    "exact 24-case TLS receipt check",
+    "dependency install, OS matrix and artifact policy"
+  ],
+  "not_run": [
+    "TLS runtime qualification",
+    "Windows execution",
+    "application build or install"
+  ],
+  "not_claimed": [
+    "full D17 acceptance",
+    "whole-plan completion",
+    "release readiness"
+  ],
+  "review": "Root independently read the exact two-file diff, confirmed canonical test blob identity and preserved non-path workflow behavior, then reran all 22 static cases on the current composition."
+}

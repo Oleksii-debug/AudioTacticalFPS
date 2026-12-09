@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.213" timestamp="2026-12-09T22:08:48.000459+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.ui.test_audio_publication" name="test_publication_close_waits_for_worker_then_finishes_native_close[before-worker]" time="0.002"><failure message="AssertionError: assert (False)&#10; +  where False = &lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7fd86526d220&gt;.closed&#10; +    where &lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7fd86526d220&gt; = namespace(tmp_path=PosixPath('/tmp/ac2e-publication-close-baseline/test_publication_close_waits_f0'), monkeypatch=&lt;_py...})], fire=&lt;function publication_dialog.&lt;locals&gt;.fire at 0x7fd864ff56c0&gt;, hooks={}, pending=[], posted=[], published=[]).dialog">publication_dialog = namespace(tmp_path=PosixPath('/tmp/ac2e-publication-close-baseline/test_publication_close_waits_f0'), monkeypatch=&lt;_py...})], fire=&lt;function publication_dialog.&lt;locals&gt;.fire at 0x7fd864ff56c0&gt;, hooks={}, pending=[], posted=[], published=[])
+phase = 'before-worker'
+
+    @pytest.mark.parametrize('phase', ['before-worker', 'after-worker'])
+    def test_publication_close_waits_for_worker_then_finishes_native_close(publication_dialog, phase):
+        h = publication_dialog
+        _native_close_boundary(h)
+        h.dialog.export_book('epub')
+        if phase == 'after-worker':
+            h.complete()
+        h.dialog.close()
+        assert h.dialog.close_pending and h.dialog.busy and not h.dialog.closed
+        if phase == 'before-worker':
+            h.complete()
+        h.drain()
+&gt;       assert h.dialog.closed and not h.dialog.busy and not h.dialog.close_pending
+E       AssertionError: assert (False)
+E        +  where False = &lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7fd86526d220&gt;.closed
+E        +    where &lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7fd86526d220&gt; = namespace(tmp_path=PosixPath('/tmp/ac2e-publication-close-baseline/test_publication_close_waits_f0'), monkeypatch=&lt;_py...})], fire=&lt;function publication_dialog.&lt;locals&gt;.fire at 0x7fd864ff56c0&gt;, hooks={}, pending=[], posted=[], published=[]).dialog
+
+carr-library/tests/ui/test_audio_publication.py:410: AssertionError</failure></testcase><testcase classname="tests.ui.test_audio_publication" name="test_publication_close_waits_for_worker_then_finishes_native_close[after-worker]" time="0.001"><failure message="AssertionError: assert (False)&#10; +  where False = &lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7fd86526fb60&gt;.closed&#10; +    where &lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7fd86526fb60&gt; = namespace(tmp_path=PosixPath('/tmp/ac2e-publication-close-baseline/test_publication_close_waits_f1'), monkeypatch=&lt;_py...mbda&gt; at 0x7fd864f49580&gt;, 'on_status': &lt;function AudioStudioDialog.export_book.&lt;locals&gt;.progress at 0x7fd864fdb380&gt;})]).dialog">publication_dialog = namespace(tmp_path=PosixPath('/tmp/ac2e-publication-close-baseline/test_publication_close_waits_f1'), monkeypatch=&lt;_py...mbda&gt; at 0x7fd864f49580&gt;, 'on_status': &lt;function AudioStudioDialog.export_book.&lt;locals&gt;.progress at 0x7fd864fdb380&gt;})])
+phase = 'after-worker'
+
+    @pytest.mark.parametrize('phase', ['before-worker', 'after-worker'])
+    def test_publication_close_waits_for_worker_then_finishes_native_close(publication_dialog, phase):
+        h = publication_dialog
+        _native_close_boundary(h)
+        h.dialog.export_book('epub')
+        if phase == 'after-worker':
+            h.complete()
+        h.dialog.close()
+        assert h.dialog.close_pending and h.dialog.busy and not h.dialog.closed
+        if phase == 'before-worker':
+            h.complete()
+        h.drain()
+&gt;       assert h.dialog.closed and not h.dialog.busy and not h.dialog.close_pending
+E       AssertionError: assert (False)
+E        +  where False = &lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7fd86526fb60&gt;.closed
+E        +    where &lt;carr_library.ui.audio_studio.AudioStudioDialog object at 0x7fd86526fb60&gt; = namespace(tmp_path=PosixPath('/tmp/ac2e-publication-close-baseline/test_publication_close_waits_f1'), monkeypatch=&lt;_py...mbda&gt; at 0x7fd864f49580&gt;, 'on_status': &lt;function AudioStudioDialog.export_book.&lt;locals&gt;.progress at 0x7fd864fdb380&gt;})]).dialog
+
+carr-library/tests/ui/test_audio_publication.py:410: AssertionError</failure></testcase></testsuite></testsuites>

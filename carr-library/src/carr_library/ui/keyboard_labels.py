@@ -42,6 +42,7 @@ _TEXT_UK = {
     "The command registry is full.": "Реєстр команд заповнено.",
     "Shortcut bindings must be a bounded command-to-shortcut object.": "Прив’язки клавіш мають бути об’єктом відповідності команд і скорочень обмеженого розміру.",
     "Keyboard settings and their folders must not be symbolic links.": "Налаштування клавіатури та їхні папки не можуть бути символічними посиланнями.",
+    "The selected keyboard settings file no longer exists. Choose it again.": "Вибраного файла налаштувань клавіатури більше немає. Виберіть його знову.",
     "The keyboard settings folder is invalid.": "Папка налаштувань клавіатури некоректна.",
     "The keyboard settings path must be a regular file.": "Шлях налаштувань клавіатури має вказувати на звичайний файл.",
     "The keyboard settings file must not have hard links.": "Файл налаштувань клавіатури не може мати жорстких посилань.",
@@ -143,6 +144,7 @@ _DIAGNOSTIC_PREFIX_UK = {
     "Command ID is already registered: ": "Ідентифікатор команди вже зареєстровано: ",
     "Duplicate native command: ": "Повторювана системна команда: ",
     "An older shortcut command is unavailable: ": "Попередня команда скорочення недоступна: ",
+    "The keymap contains conflicting bindings for ": "Карта клавіш містить суперечливі призначення для ",
 }
 
 

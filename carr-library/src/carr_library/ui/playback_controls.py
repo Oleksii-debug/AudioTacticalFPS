@@ -242,6 +242,7 @@ class PlaybackControlsDialog:
         self.cancelled = threading.Event()
         self.busy = self.closed = self.close_requested = self._destroyed = self._close_failed = False
         self._future = self._content_request = self._retained = None
+        self._action_error = None
         self._cleanup_lock = threading.Lock()
         self._generation = 0
         self.dialog = wx.Dialog(parent, title=self._tr('Independent playback controls'), size=(720, 770),
@@ -349,6 +350,12 @@ class PlaybackControlsDialog:
         if not self._destroyed:
             self.status.ChangeValue(self._tr(str(message))[:4000])
 
+    def report_error(self, message):
+        # A quarter-second position refresh must not erase a failed command
+        # before the user can read it. Only a successful action clears it.
+        self._action_error = self._tr(str(message))[:4000]
+        self.report(self._action_error)
+
     def current(self):
         return not self.closed and not self._destroyed and self.alive() and self.workspace.current()
 
@@ -412,7 +419,7 @@ class PlaybackControlsDialog:
             self.busy = False
             if token is not None:
                 self._progress_call('fail', exc, token=token)
-            self.report(str(exc))
+            self.report_error(str(exc))
             self.controls()
             return False
         def completed(value):
@@ -435,6 +442,7 @@ class PlaybackControlsDialog:
         self.busy, self._future = False, None
         try:
             result = future.result()
+            self._action_error = None
             if token is not None:
                 self._progress_call('finish_result', result, cancelled=self.cancelled.is_set(), token=token)
                 self._progress_call('tick')
@@ -451,7 +459,7 @@ class PlaybackControlsDialog:
             if token is not None:
                 self._progress_call('cancel' if isinstance(exc, InterruptedError) else 'fail',
                                     str(exc) if isinstance(exc, InterruptedError) else exc, token=token)
-            self.report(str(exc))
+            self.report_error(str(exc))
             if cleanup:
                 self.close_requested, self._close_failed = False, True
         self.controls()
@@ -483,7 +491,7 @@ class PlaybackControlsDialog:
             self._run('Verifying the original playlist and stopping its player',
                       lambda: self.workspace.begin(budget, cancelled=self.cancelled.is_set), prepared)
         except Exception as exc:
-            self.report(str(exc))
+            self.report_error(str(exc))
 
     def reset(self, event=None):
         self._run('Discarding the private playback copy after Stop', self.workspace.reset,
@@ -499,7 +507,7 @@ class PlaybackControlsDialog:
         workspace = self.workspace
         selected = workspace.selection
         if selected is None:
-            self.report('Prepare playback controls first.')
+            self.report_error('Prepare playback controls first.')
             return
         player, native, device = workspace.player, workspace.player.native, workspace.device_id
         token = self._media_token = object()
@@ -512,22 +520,24 @@ class PlaybackControlsDialog:
             if alive():
                 self._media_token = None
                 workspace.ready()
-                action()
+                if action() is not False:
+                    self._action_error = None
         try:
             if self.progress is None:
                 run()
             else:
                 self._content_request = self.progress.media_action(run, alive=alive,
-                                                                   failed=lambda error: self.report(str(error)))
+                                                                   failed=self.report_error)
         except Exception as exc:
-            self.report(str(exc))
+            self.report_error(str(exc))
 
     def play(self, event=None):
         try:
+            self._cancel_content()
             seconds = self._number()
             self._media(lambda: self.workspace.play(seconds))
         except Exception as exc:
-            self.report(str(exc))
+            self.report_error(str(exc))
 
     def pause_resume(self, event=None):
         try:
@@ -535,24 +545,27 @@ class PlaybackControlsDialog:
             if self.workspace.player.status().state == 'paused':
                 self._media(lambda: self.workspace.pause_resume(expected_state='paused'))
             else:
-                self.workspace.pause_resume()
+                if self.workspace.pause_resume() is not False:
+                    self._action_error = None
         except Exception as exc:
-            self.report(str(exc))
+            self.report_error(str(exc))
 
     def seek(self, event=None):
         try:
+            self._cancel_content()
             seconds = self._number()
             self._media(lambda: self.workspace.seek(seconds))
         except Exception as exc:
-            self.report(str(exc))
+            self.report_error(str(exc))
 
     def stop(self, event=None):
         self._cancel_content()
         try:
             self.workspace.stop()
+            self._action_error = None
             self.report('Prepared playback stopped; its checked copy remains available.')
         except Exception as exc:
-            self.report(str(exc))
+            self.report_error(str(exc))
 
     def tick(self, event=None):
         if self.closed or self._destroyed or self.busy or self._close_failed:
@@ -586,6 +599,9 @@ class PlaybackControlsDialog:
                                 accuracy=self._state(status.position_accuracy), mapping=self._state(selected.prepared.source_time_accuracy))
             if status.error:
                 text += ' ' + self._tr(status.error)
+            error = getattr(self, '_action_error', None)
+            if error:
+                text = error + '\n' + text
             self.report(text)
         except Exception as exc:
             self._cancel_content()

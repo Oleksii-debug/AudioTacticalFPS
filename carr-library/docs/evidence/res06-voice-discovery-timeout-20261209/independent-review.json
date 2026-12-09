@@ -1,0 +1,296 @@
+{
+  "schema": 1,
+  "reviewed_utc": "2026-12-09T21:52:14.640086+00:00",
+  "source": "acba9cd6ca27f87cc40ef9939b9365be1663efe4",
+  "run": 48408716608,
+  "job": 148678077660,
+  "artifact": {
+    "id": 16337001504,
+    "size": 2255665,
+    "sha256": "0873a7729b7a9f35d9b5454747adfbce6c2551d9c5fba08e3670038c59295e1e",
+    "crc": "PASS"
+  },
+  "actual_result": {
+    "status": "FAIL",
+    "journey": "director",
+    "ui_language": "uk",
+    "source_commit": "acba9cd6ca27f87cc40ef9939b9365be1663efe4",
+    "manual_listening": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "checks": [
+      "director initial desktop",
+      "director initial focus",
+      "no initial assistant jobs",
+      "native assistant accelerator",
+      "actual assistant modal",
+      "review and explicit run boundaries",
+      "director_output Tab",
+      "director_output Tab",
+      "director_output native focus",
+      "NVDA speech: assistant output folder",
+      "synthetic paste has exact native focus",
+      "exact synthetic keyboard paste",
+      "director_goal Tab",
+      "director_goal Tab",
+      "director_goal Tab",
+      "director_goal Tab",
+      "director_goal Tab",
+      "director_goal Tab",
+      "director_goal Tab",
+      "director_goal Tab",
+      "director_goal native focus",
+      "NVDA speech: assistant goal",
+      "synthetic paste has exact native focus",
+      "exact synthetic keyboard paste",
+      "director_preview Tab",
+      "director_preview Tab",
+      "director_preview native focus",
+      "NVDA speech: assistant preview action",
+      "Tab reaches optional local model",
+      "NVDA speech: optional local model action",
+      "Shift+Tab returns to preview",
+      "typed plan reviewed without submission",
+      "NVDA speech: assistant review",
+      "preview contains typed planning operation",
+      "review does not submit",
+      "no audio artifact published by planning",
+      "director_run Tab",
+      "director_run Tab",
+      "director_run Tab",
+      "director_run native focus",
+      "NVDA speech: explicit run action",
+      "approved planning job",
+      "one completed planning-only job",
+      "no audio artifact published by planning",
+      "director_studio_open_1 Tab",
+      "director_studio_open_1 Tab",
+      "director_studio_open_1 Tab",
+      "director_studio_open_1 Tab",
+      "director_studio_open_1 Tab",
+      "director_studio_open_1 Tab",
+      "director_studio_open_1 Tab",
+      "director_studio_open_1 Tab",
+      "director_studio_open_1 Tab",
+      "director_studio_open_1 Tab",
+      "director_studio_open_1 Tab",
+      "director_studio_open_1 native focus",
+      "NVDA speech: open Studio 1",
+      "actual Studio modal 1",
+      "actual editable detached script"
+    ],
+    "failures": [
+      "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 1432, in step\n    raise TimeoutError(label)\nTimeoutError: Studio voice discovery settled\n"
+    ],
+    "product_pid": 6072,
+    "probe_sha256": "bdcb2c0dbd15ec54cdb242c5292da985e71bb95e3b7bfdb146bd2e6d690144eb",
+    "owned_support_sha256": "de593da4ce40b964220d50d30ea2c6f5d4c1c26e81a7f3dd7157a32fa74dafa6",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "nvda_shutdown": {
+      "status": "PASS",
+      "owned_pid": 1064,
+      "forced_termination": false,
+      "window_handle": 393812,
+      "request": "WM_QUIT to owned PID window",
+      "exit_code": 0
+    }
+  },
+  "comparisons": {
+    "same_source_en": {
+      "job": 148678077998,
+      "verdict": "PASS",
+      "checks": 318,
+      "first_discovery_seconds": 12.1045491,
+      "run": 48408716608
+    },
+    "prior_3741_uk": {
+      "source": "cd6963c5f26923b6273a8d1849c017cfb17a4829",
+      "job": 148677411243,
+      "verdict": "PASS",
+      "checks": 318,
+      "first_discovery_seconds": 13.9877464,
+      "run": 48408534356
+    },
+    "prior_3741_en": {
+      "source": "cd6963c5f26923b6273a8d1849c017cfb17a4829",
+      "run": 48408534356,
+      "job": 148677410388,
+      "verdict": "PASS",
+      "checks": 318
+    }
+  },
+  "cause_status": "UNDETERMINED",
+  "observations": [
+    "The first native Studio opens; its editable script is disabled throughout the original 30-second discovery wait.",
+    "Studio VoiceRegistry enumerates real Windows SAPI x64/x86 and optional local engines in its background worker. Existing per-engine budget is 300 seconds; no engine or current worker frame is captured in this failure.",
+    "COM 0x8001010d appears in both passing and failing native runs; it is not established as the cause.",
+    "Artifact contains native NVDA watchdog stacks but no application worker stack/operation state at timeout.",
+    "The patch under test changes only translation checkpoint compatibility and its test; no voice or Studio dependency change."
+  ],
+  "next_action": "Root review and publish this isolated diagnostic if accepted. Only a future explicitly targeted native retry can collect the missing failure snapshot. Keep original run FAIL, discovery budget 30 seconds, D06-C BLOCKED; no duplicate campaign.",
+  "source_equivalence": {
+    "reviewed_utc": "2026-12-09T22:02:25.840900+00:00",
+    "heads": {
+      "base": "c7b0b9fee35092b8f8cbf1c33c3e7a92e9e4057a",
+      "accepted_3741": "cd6963c5f26923b6273a8d1849c017cfb17a4829",
+      "translation_3742": "acba9cd6ca27f87cc40ef9939b9365be1663efe4"
+    },
+    "whole_identical_files": [
+      {
+        "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+        "git_blob_all_three": "db894f158909856a6ab87f9c431864fed97e152d",
+        "sha256_all_three": "bdcb2c0dbd15ec54cdb242c5292da985e71bb95e3b7bfdb146bd2e6d690144eb"
+      },
+      {
+        "path": "carr-library/scripts/windows_nvda_reader_smoke.py",
+        "git_blob_all_three": "21cc6e48d4886f641080031a085e020e32d9f590",
+        "sha256_all_three": "de593da4ce40b964220d50d30ea2c6f5d4c1c26e81a7f3dd7157a32fa74dafa6"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_studio.py",
+        "git_blob_all_three": "786e06e53691df416ef757449b14524c6bb026e8",
+        "sha256_all_three": "fe0506c525a06348a4926c9a1eef4e180939ce5c7b32dd58d43c5de5ebe5c91b"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/engines.py",
+        "git_blob_all_three": "b8be804f1654580fd434c90bee715fd452596519",
+        "sha256_all_three": "327b79b99158e83f969086c0c05c327d8419fa779fb67d61c9638482f00b33a9"
+      },
+      {
+        "path": "carr-library/src/carr_library/runtime_settings.py",
+        "git_blob_all_three": "004f847a5147fb2d7e398dba785b04cea36e23e0",
+        "sha256_all_three": "95abc98c48d318d1721ccf892a108ad7a6ca0c1ebb3e8ceaf7b287ff73366716"
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/production.py",
+        "git_blob_all_three": "e5e3454bb5d7c9c0657b130dab80f576c374fd82",
+        "sha256_all_three": "caee0d838eea6a67cb948a23be756149a256cf31d48e1a9395215b23f4b563ac"
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/local_tools.py",
+        "git_blob_all_three": "03b62620afaa5b79078d7545a12c78a3f56773b3",
+        "sha256_all_three": "80c3c2b9c22a1556e6c658e4a184bb8187602991708048db212457a8424c48a1"
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/service.py",
+        "git_blob_all_three": "90c43aee8abbd33862e5f5f89384604ce8c2e94c",
+        "sha256_all_three": "0bcd11827abc774dad9b5675f11a4fa357416b6c96b2201b6241610b5395412b"
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/state.py",
+        "git_blob_all_three": "2377f8c408fc4f288883c31da218ef46de0bcd8a",
+        "sha256_all_three": "b65c97e25c3113457f9117e1bea5e74ff325feee00e7817fd40a4542cd68d704"
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/models.py",
+        "git_blob_all_three": "f321e72a312213e954e27449040275e994a1c5f9",
+        "sha256_all_three": "12d0bff498628255c61eb7d750fb67b22bca9706ff8f530558ed7d7f44d910f0"
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/validation.py",
+        "git_blob_all_three": "95905e689878779e2d650954e15b08289129b511",
+        "sha256_all_three": "5f22f52bfb2fa19576acf8e8d846ad1ed70bcf0d55ac6308839975224b894fda"
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/studio_handoff.py",
+        "git_blob_all_three": "dd68cf7675446384b5487188df390da75bfef02c",
+        "sha256_all_three": "34f56819d66e53adfaad878dea8e786fb9ccd368b34af16601659d9fba3e9aa0"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/studio_document.py",
+        "git_blob_all_three": "792a5f7606d44e4550dd84d4be2aa6bacc9bbd4b",
+        "sha256_all_three": "9856e73d4a7d3af6a5bb0931891f8349ff4167c27ee14bce887f17e2e2225414"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/production.py",
+        "git_blob_all_three": "7b8f12be3ed49c539052a77381d7f2772fbfcf35",
+        "sha256_all_three": "135e9e18ad8b10b4961c3f07ae7f09b1a6c3094b6a6574ca4d30eb2fc3fbf894"
+      }
+    ],
+    "assistant_dialog": {
+      "whole_file_note": "#3741 adds only draft_settings modal ownership; #3742 retains the base file. Native fixture never activates Draft settings before the failed wait.",
+      "equal_named_function_ast_sha256": {
+        "open_studio_result": "568f0648f90b8187dc3750e33e4980d6aa8cc43b64ba51d40c854d65e325b1a5",
+        "preview": "c59df6f62eb9c330fe9da95cc5a99bed77343024f96896807062915300399a2e",
+        "run": "ec00c7a72b9b0594817530540127e257e252c80fbd0280a200e7066202353ed4",
+        "submit_checked": "a54ab7f54fe8733962d4284cbc1a1fcf3213b9bb151fa85fc22abb5feb450e74"
+      },
+      "whole_ast_excluding_draft_settings_sha256": "a078c9d95cdbe342881fae443d77b5747c07b155ae90e4aac84c28505e5b2423"
+    },
+    "candidate_delta": [
+      "M\tcarr-library/src/carr_library/assistant/translation_state.py",
+      "M\tcarr-library/tests/assistant/test_translation.py"
+    ],
+    "changed_runtime_behaviour": [
+      "Qwen schema /7 recognition in translation checkpoint classification",
+      "profile_splitter permits canonical Qwen /7",
+      "is_hymt_job discriminates shared /6 and /7 by exact provider and model"
+    ],
+    "translation_function_invocation_judgment": {
+      "before_check_59": "NO invocation on the inspected native director route",
+      "evidence_type": "Static call-path and exact source-equivalence review, supported by retained native one-completed-audio.plan check; not a historical function trace.",
+      "route": [
+        "AssistantService.preview/review",
+        "AssistantService.submit/run",
+        "local_tools.validate_admission/execute: audio.plan only",
+        "LocalProduction.editable_plan/plan_for_studio",
+        "studio_handoff.current_studio_result",
+        "assistant_dialog.open_studio_result",
+        "AudioStudioActions.open_plan",
+        "AudioStudioDialog.show/reload_voices",
+        "StudioController.voices/voice_status",
+        "VoiceRegistry.voices and configured local voice engines"
+      ],
+      "fixture": "One carr-assistant-job/1 whose sole typed step is audio.plan, text NVDA synthetic narration., language en in both UI locales. No translation job, local-model proposal or Draft settings action.",
+      "callers": "profile_splitter and is_hymt_job are called only by assistant/translation.py and assistant/translation_state.py checkpoint operations. No inspected route above invokes those operations."
+    },
+    "conclusion": "The timed-out native voice discovery path and its 30-second gate predate #3742 and are byte-equivalent to accepted #3741. #3742 changes no executed function on this route. Scope the translation correctness decision separately; keep this UK job FAIL and D06-C BLOCKED.",
+    "causality_limits": "No prior failing run of this exact timeout was proved. Preexisting code path does not prove a preexisting observed failure, nor identify whether this event was engine latency, a product race or host dispatch. Primary archive lacks the application worker snapshot needed to decide. Same-candidate EN and accepted #3741 EN/UK passes do not erase the UK failure."
+  },
+  "primary_links": {
+    "failure": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408716608/job/148678077660",
+    "same_candidate_en": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408716608/job/148678077998",
+    "accepted_3741_uk": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534356/job/148677411243",
+    "accepted_3741_en": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48408534356/job/148677410388"
+  },
+  "failure_only_diagnostic": {
+    "status": "LOCAL_SOURCE_CONTRACTS_PASS; NATIVE_NOT_RUN",
+    "base": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+    "patch_sha256": "595b96e7370484ea54ea095ed3f6f150953e2501f0099347e7c793643ba56652",
+    "files": [
+      {
+        "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+        "sha256": "046c6b90b8076708532514e4cf6e7168978a4b6f7f0eea3a885ccd585ab8294e"
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+        "sha256": "dacc20d53935551e32a851582748cb78cf37fcbc93b1b12d7cd62fdf40e39787"
+      }
+    ],
+    "changes": "Only after the original director Studio voice timeout, capture at most 16 threads x 24 frames and 96 native controls. Prioritize audio-studio worker, then main thread; prioritize exact waiting control. Record file/function/line and shown/enabled/own-enabled metadata without values, source lines or frame locals. No focus, process or thread mutation. Diagnostic exceptions are reduced to class name; original TimeoutError remains the primary failure.",
+    "unchanged": [
+      "30-second discovery deadline",
+      "300-second whole director limit",
+      "success path (diagnostic is not called)",
+      "FAIL verdict",
+      "owned cleanup",
+      "all native acceptance checks",
+      "product source and workflows"
+    ],
+    "test_command": "python -m pytest -q tests/ui/test_nvda_owned_research.py --junitxml=contracts.xml",
+    "test_result": "80 passed, 51 subtests passed in 1.51 seconds; six new tests; no fail/error/skip",
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "131",
+        "time": "1.515",
+        "timestamp": "2026-12-09T21:59:12.862220+00:00"
+      }
+    ],
+    "junit_sha256": "0f8b4079a25b9aa747cdba9be80ffadf6ea8abc99adb7965dd0f5f89f85c400c",
+    "verification": "git diff --check PASS; native Windows/NVDA NOT_RUN; no workflow dispatch, remote push or failure relabel."
+  }
+}

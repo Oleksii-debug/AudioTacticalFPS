@@ -333,7 +333,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
             say('Reading project saved. Audio Studio uses a separate literal narration project; '
                 'its edits do not replace this reading copy or the original source.')
         except Exception as exc:
-            say(tr('Audio Studio was not opened or could not finish: {error}', error=str(exc)))
+            say(tr('Audio Studio was not opened or could not finish: {error}', error=tr(str(exc))))
         finally:
             if not state['closed']:
                 timer.StartOnce(1200)
@@ -621,7 +621,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
                 try:
                     return status_text(tr, controller.autosave())
                 except Exception as exc:
-                    return tr('The change remains in this open reading copy; recovery saving failed: {error}', error=str(exc))
+                    return tr('The change remains in this open reading copy; recovery saving failed: {error}', error=tr(str(exc)))
 
             def apply_reviewed(proposal):
                 if not apply_speech(controller, proposal, current()):
@@ -723,7 +723,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
                 try:
                     return status_text(tr, controller.autosave())
                 except Exception as exc:
-                    return tr('The change remains in this open reading copy; recovery saving failed: {error}', error=str(exc))
+                    return tr('The change remains in this open reading copy; recovery saving failed: {error}', error=tr(str(exc)))
 
             def apply_reviewed(proposal):
                 apply_spelling_preview(controller, proposal, current())
@@ -776,7 +776,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
             timer.Stop()
             dialog.EndModal(wx.ID_OK)
         except Exception as exc:
-            say(tr('Reading copy remains open because saving did not complete. {error}', error=str(exc)))
+            say(tr('Reading copy remains open because saving did not complete. {error}', error=tr(str(exc))))
             if event is not None and hasattr(event, 'Veto'):
                 event.Veto()
 
@@ -801,7 +801,7 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
                 state['last_autosaved'] = signature
                 say(message, focus=False)
         except Exception as exc:
-            say(tr('Recovery draft could not be saved. Your editor remains open: {error}', error=str(exc)), focus=False)
+            say(tr('Recovery draft could not be saved. Your editor remains open: {error}', error=tr(str(exc))), focus=False)
 
     actions = (
         ('&Save project (Ctrl+S)', save), ('Save &as (Ctrl+Shift+S)', save_new),
