@@ -210,6 +210,19 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
         if parent not in best_semantic_window:
             semantic_parents.append(parent)
             best_semantic_window[parent] = p
+    # For explicit questions with no strict lexical hit, the existing bounded
+    # question parser can corroborate an already model-admitted page. Never
+    # admit a new page solely on partial terms, change the model threshold,
+    # or replace a cross-language semantic excerpt with a partial keyword hit.
+    if not lexical_keys and semantic_parents:
+        admitted = set(semantic_parents)
+        corroborated = search(workspace, [p for p, key in zip(refs, parent_keys)
+                                         if key in admitted], query, limit=100,
+                              timeout=remaining(), cancelled=stopped,
+                              question_fallback=True)
+        lexical_keys = [(workspace, h['edition_id'], h['revision_id'], h['passage_id'])
+                        for h in corroborated if h.get('question_fallback')]
+        check()
     # Deduplication precedes the result limit, so a long page with many relevant
     # windows cannot consume all slots before a second page is considered.
     ranked = (fuse_scoped_rankings(workspace, parent_keys, lexical_keys, semantic_parents,
