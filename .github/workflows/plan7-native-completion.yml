@@ -295,7 +295,7 @@ jobs:
                   assert events and all(event['kind'] == 'synth_speech' and event['synth'] == 'espeak' and event.get('focus', {}).get('process_id') == phase['pid'] for event in events)
                   assert [event['text'] for event in events] == assertion['actual_text']
                   joined = ' '.join(assertion['actual_text']).casefold()
-                  assert all(part.casefold() in joined for part in assertion['required_text'])
+                  assert probe.speech_contains(joined, assertion['required_text'])
               evidence = report['phase_reports'][name]['audio']
               assert evidence['status'] == 'PASS'
               audio = evidence['capture']

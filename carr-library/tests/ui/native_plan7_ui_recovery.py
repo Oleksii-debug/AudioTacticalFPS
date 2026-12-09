@@ -47,6 +47,19 @@ def require(condition, message):
         raise AssertionError(message)
 
 
+def speech_contains(text, required_parts):
+    """Match observed words across native visual wraps, preserving raw evidence.
+
+    NVDA introduces extra whitespace at wrapped lines. Only whitespace and case
+    are folded; paths, punctuation, digits and every required word stay literal.
+    """
+    require(type(text) is str and required_parts and all(type(part) is str and part.strip()
+            for part in required_parts), "Speech matching requires actual text and nonempty phrases")
+    normalize = lambda value: " ".join(value.split()).casefold()
+    observed = normalize(text)
+    return all(normalize(part) in observed for part in required_parts)
+
+
 def load_helper(name):
     path = Path(__file__).with_name(name + ".py")
     spec = importlib.util.spec_from_file_location("plan7_" + name, path)
@@ -409,7 +422,7 @@ class NativeDriver:
                 if row.get("kind") == "synth_speech" and row.get("pid") == self.nvda_pid
                 and row.get("focus", {}).get("process_id") == os.getpid()]
         text = " ".join(row.get("text", "") for row in rows)
-        return all(part.casefold() in text.casefold() for part in parts), rows, text
+        return speech_contains(text, parts), rows, text
 
     def speech(self, mark, parts, label):
         yield self.wait(lambda: self.spoken(mark, parts)[0], "NVDA speech: " + label, 15)
@@ -417,9 +430,10 @@ class NativeDriver:
         self.report["speech_assertions"].append({"name": label, "required_text": parts,
             "sequences": [row.get("sequence", row.get("seq")) for row in rows],
             "actual_text": [row.get("text", "") for row in rows],
+            "matching": "casefold and Unicode whitespace collapse only; raw events retained",
             "nvda_pid": self.nvda_pid, "application_pid": os.getpid()})
 
-    def read_control(self, control, text, mark, label):
+    def read_control(self, control, text, mark, label, *, required_parts=None):
         require(not control.IsEditable(), "Read-all evidence must use a real read-only control")
         # A caller must have navigated here; anchoring each read would hide focus defects.
         yield self.wait(lambda: self.wx.Window.FindFocus() == control, "native focus: " + label)
@@ -437,7 +451,7 @@ class NativeDriver:
         self.readers.append(reader)
         try:
             yield self.wait(reader, "native NVDA read-all: " + label, 12)
-            yield from self.speech(mark, [text], label)
+            yield from self.speech(mark, [text] if required_parts is None else required_parts, label)
         finally:
             reader.close(suppress_errors=sys.exc_info()[0] is not None)
 
@@ -626,10 +640,23 @@ def recovery_sequence(driver, library, config):
         verify = tr("Verify backup")
         yield driver.wait(lambda: driver.modal(verify), "ordinary restore checksum dialog")
         dialog = driver.modal(verify)
+        pending, edits = list(dialog.GetChildren()), []
+        while pending:
+            child = pending.pop()
+            if isinstance(child, wx.TextCtrl) and child.IsEditable():
+                edits.append(child)
+            pending.extend(child.GetChildren())
+        require(len(edits) == 1, "Expected the actual native checksum text editor")
+        editor = edits[0]
+        yield driver.wait(lambda: wx.Window.FindFocus() == editor,
+                          "native initial checksum editor focus")
         driver.mark("verify-checksum")
         driver.press(ord("A"), wx.MOD_CONTROL)
         driver.type_ascii(writer["manifest_sha256"])
-        yield driver.wait(lambda: dialog.GetValue() == writer["manifest_sha256"], "independently retained checksum typed")
+        # TextEntryDialog.GetValue is the validator's accepted modal result.
+        # Observe the actual live edit before Enter, then let the production
+        # dialog transfer and verify that value through its ordinary handler.
+        yield driver.wait(lambda: editor.GetValue() == writer["manifest_sha256"], "independently retained checksum typed")
         driver.press(wx.WXK_RETURN)
         driver.mark("restore-confirmation")
         yield from accept_directory(driver, opened, 1, "native fresh restore destination picker")

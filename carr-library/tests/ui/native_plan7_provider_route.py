@@ -64,7 +64,8 @@ class ControlledLocalService:
                         owner.received_first.set()
                         if owner.hold_first and not owner.release_first.wait(35):
                             raise TimeoutError("The controlled cancelled request was not released")
-                    body = json.dumps({"choices": [{"message": {"content": RESULT}}]}).encode()
+                    body = json.dumps({"choices": [{"message": {"content": RESULT},
+                                                   "finish_reason": "stop"}]}).encode()
                     self.send_response(200)
                     self.send_header("Content-Type", "application/json")
                     self.send_header("Content-Length", str(len(body)))
@@ -420,9 +421,19 @@ def exercise_provider_route(ctx):
             and rows[0][0] != rows[1][0] and rows[0][1] != rows[1][1]
             and completed.read_text(encoding="utf-8") == RESULT
             and not service.errors)
+        completion_template = tr("Provider output saved: {output}. Recorded cost is an estimate; "
+                                 "actual billing was not supplied by the provider.")
+        completion_status = completion_template.format(output=str(completed))
+        ctx["check"]("saved provider status preserves the exact output path and billing qualification",
+                     frame.status.GetValue() == completion_status)
+        publication, _, billing = completion_template.partition("{output}")
         yield from focus(frame.status, "completed provider operation status")
-        yield from ctx["read_control"](frame.status, frame.status.GetValue(),
-                                        "provider-completed", "actual saved provider result status")
+        # NVDA speaks Windows paths with its own punctuation and line wrapping.
+        # Read the unchanged complete control, prove the path above, and require
+        # the actual localized publication and billing clauses in captured speech.
+        yield from ctx["read_control"](frame.status, completion_status,
+            "provider-completed", "actual saved provider result status",
+            required_parts=[publication.rstrip(": "), billing.lstrip(". ")])
         record.update(requests=list(service.requests), exact_output_sha256=sha256(completed.read_bytes()).hexdigest(),
                       default_no="PASS", cancellation="PASS", explicit_new_review="PASS",
                       no_automatic_retry="PASS", task_rows=[list(row[2:]) for row in rows])

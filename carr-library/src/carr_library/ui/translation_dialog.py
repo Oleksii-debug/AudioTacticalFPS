@@ -9,7 +9,8 @@ from ..assistant.translation import (
     TranslationService, language_approval, translation_approval)
 from ..assistant.translation_state import MAX_SOURCE_CHARACTERS, rendered_translation
 from ..providers import (HYMT_CONTEXT_MODEL, LOCAL_TRANSLATION_PROVIDER,
-                         LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER)
+                         LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
+                         ProviderProfile)
 from ..assistant.translation_structure import capture_text, source_text, structure_hash
 from .api_connections import parse_budget
 from .studio_dialog_language import accessible_caption, dialog_translator
@@ -80,16 +81,21 @@ class TranslationController:
         return self.service.submit(profile, value, source, target, approval=approval, title=title, **options, **context)
 
 
-def show_translation(frame, *, initial_text='', title='Translation', service=None):
+def show_translation(frame, *, initial_text='', title='Translation', service=None,
+                     initial_profile=None):
     import wx
     t = dialog_translator(frame, UK)
     if (not isinstance(initial_text, str) or len(initial_text) > MAX_SOURCE_CHARACTERS
             or not isinstance(title, str) or not title.strip() or len(title) > 512):
         raise ValueError('Choose bounded selected text and a translation title.')
+    if initial_profile is not None and (not isinstance(initial_profile, ProviderProfile)
+            or initial_profile.capabilities != ('translation',)):
+        raise ValueError('Choose an explicit Google or local translation profile in AI/API connections.')
     controller = TranslationController(frame.library.root, service=service)
     service = controller.service
     scoped_library = frame.library
     profiles, source_codes, target_codes = [], [], []
+    profiles_loaded = False
     alive, busy, current_job = True, False, None
     structured_source = None
     cancel = threading.Event()
@@ -231,12 +237,28 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         controls()
 
     def load_profiles():
-        nonlocal profiles
+        nonlocal profiles, profiles_loaded
+        previous = provider.GetSelection()
+        selected_profile = (profiles[previous] if 0 <= previous < len(profiles)
+                            else initial_profile if not profiles_loaded else None)
         profiles = list(service.available_profiles())
         provider.SetItems([p.name + ' — ' + p.provider + (t(' — credential not connected') if not p.local and not p.credential_ref else '') for p in profiles])
-        if profiles:
-            provider.SetSelection(0)
+        # A settings handoff or refresh must retain the exact account the user
+        # chose, including its endpoint/model/credential binding. A changed or
+        # removed connection requires another explicit choice, never the first
+        # remaining account. Ordinary menu opening retains its initial default.
+        if selected_profile is not None:
+            selection = next((index for index, row in enumerate(profiles)
+                              if row.id == selected_profile.id
+                              and row.fingerprint == selected_profile.fingerprint), wx.NOT_FOUND)
+        else:
+            selection = 0 if profiles and not profiles_loaded else wx.NOT_FOUND
+        provider.SetSelection(selection)
+        profiles_loaded = True
         load_languages()
+        if selection == wx.NOT_FOUND:
+            report('Choose an explicit Google or local translation profile in AI/API connections.')
+        return selection != wx.NOT_FOUND
 
     def scope_current():
         return (frame.library is scoped_library
@@ -484,9 +506,10 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         glossary.ChangeValue('')
         background.ChangeValue('')
         result_view.ChangeValue('')
-        load_profiles()
+        selected_account_available = load_profiles()
         controls()
-        report('New translation: review the text, supported pair and budget before approving any request.')
+        if selected_account_available:
+            report('New translation: review the text, supported pair and budget before approving any request.')
 
     def jobs(event):
         nonlocal current_job, source_codes, target_codes, structured_source

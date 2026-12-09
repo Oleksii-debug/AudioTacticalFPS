@@ -51,6 +51,7 @@ def test_actual_loopback_cancel_preserves_uncertain_operation_and_reviewed_retry
         raw = gateway.perform(profile, request, approval=second,
                               operation_id="second-call", estimated_micros=0)
         assert json.loads(raw)["choices"][0]["message"]["content"] == probe.RESULT
+        assert json.loads(raw)["choices"][0]["finish_reason"] == "stop"
         assert len(service.requests) == 2 and not service.errors
         assert ledger.report("first-review")[0]["state"] == "uncertain"
         assert ledger.report("second-review")[0]["state"] == "complete"

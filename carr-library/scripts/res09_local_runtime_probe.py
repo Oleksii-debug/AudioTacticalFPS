@@ -848,8 +848,7 @@ def run(origin_url, model_label, output, *, quality_review=False):
             quality_file = None
             if quality_review:
                 payload = json.loads((folder / 'structured-translation.json').read_text(encoding='utf-8'))
-                review = quality.collect_review(payload['documents'][0]['sections'], source,
-                                                expected_prefix=FIXTURES[source][0] + '\n')
+                review = quality.collect_review(payload['documents'][0]['sections'], source)
                 path = output / ('quality-review-' + source + '-' + target + '.json')
                 with path.open('x', encoding='utf-8') as stream:
                     json.dump(review, stream, ensure_ascii=False, indent=2, allow_nan=False)

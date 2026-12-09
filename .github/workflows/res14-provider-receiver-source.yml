@@ -8,7 +8,11 @@ on:
       - 'carr-library/tests/e2e/test_provider*.py'
       - 'carr-library/src/carr_library/ui/api_connections.py'
       - 'carr-library/src/carr_library/ui/api_connection_labels.py'
+      - 'carr-library/src/carr_library/ui/translation_dialog.py'
+      - 'carr-library/src/carr_library/ui/translation_labels.py'
       - 'carr-library/tests/ui/test_api_connections*.py'
+      - 'carr-library/tests/ui/test_res14_connections_lifecycle.py'
+      - 'carr-library/tests/ui/test_translation_locale.py'
       - 'carr-library/tests/storage/test_res12_real_complete_graph.py'
       - 'carr-library/tests/e2e/test_res14_*.py'
       - 'carr-library/tests/e2e/test_google_translation*.py'
@@ -18,6 +22,7 @@ on:
       - 'carr-library/tests/loopback/test_translation_local_adapter.py'
       - 'carr-library/tests/loopback/test_res09_context_gateway.py'
       - 'carr-library/tests/loopback/test_translation_qwen_adapter.py'
+      - 'carr-library/tests/loopback/test_res14_provider_native_lifecycle.py'
       - 'carr-library/tests/security/test_*vault*.py'
       - 'carr-library/tests/security/test_res14_oauth_record_type.py'
       - 'carr-library/scripts/res15_check_junit.py'
@@ -29,6 +34,7 @@ on:
       - 'carr-library/src/carr_library/assistant/translation_state.py'
       - 'carr-library/src/carr_library/assistant/translation_structure.py'
       - 'carr-library/src/carr_library/assistant/translation_literals.py'
+      - 'carr-library/scripts/res09_local_runtime_probe.py'
       - 'carr-library/tests/e2e/test_data_directory_containment.py'
       - 'carr-library/tests/e2e/test_offline_startup.py'
       - 'carr-library/tests/conftest.py'
@@ -43,7 +49,11 @@ on:
       - 'carr-library/tests/e2e/test_provider*.py'
       - 'carr-library/src/carr_library/ui/api_connections.py'
       - 'carr-library/src/carr_library/ui/api_connection_labels.py'
+      - 'carr-library/src/carr_library/ui/translation_dialog.py'
+      - 'carr-library/src/carr_library/ui/translation_labels.py'
       - 'carr-library/tests/ui/test_api_connections*.py'
+      - 'carr-library/tests/ui/test_res14_connections_lifecycle.py'
+      - 'carr-library/tests/ui/test_translation_locale.py'
       - 'carr-library/tests/storage/test_res12_real_complete_graph.py'
       - 'carr-library/tests/e2e/test_res14_*.py'
       - 'carr-library/tests/e2e/test_google_translation*.py'
@@ -53,6 +63,7 @@ on:
       - 'carr-library/tests/loopback/test_translation_local_adapter.py'
       - 'carr-library/tests/loopback/test_res09_context_gateway.py'
       - 'carr-library/tests/loopback/test_translation_qwen_adapter.py'
+      - 'carr-library/tests/loopback/test_res14_provider_native_lifecycle.py'
       - 'carr-library/tests/security/test_*vault*.py'
       - 'carr-library/tests/security/test_res14_oauth_record_type.py'
       - 'carr-library/scripts/res15_check_junit.py'
@@ -64,6 +75,7 @@ on:
       - 'carr-library/src/carr_library/assistant/translation_state.py'
       - 'carr-library/src/carr_library/assistant/translation_structure.py'
       - 'carr-library/src/carr_library/assistant/translation_literals.py'
+      - 'carr-library/scripts/res09_local_runtime_probe.py'
       - 'carr-library/tests/e2e/test_data_directory_containment.py'
       - 'carr-library/tests/e2e/test_offline_startup.py'
       - 'carr-library/tests/conftest.py'
@@ -152,6 +164,8 @@ jobs:
             tests/e2e/test_res14_provider_composition.py \
             tests/ui/test_api_connections.py \
             tests/ui/test_api_connections_locale.py \
+            tests/ui/test_res14_connections_lifecycle.py \
+            tests/ui/test_translation_locale.py \
             tests/assistant/test_res06_local_envelope_budget.py \
             tests/assistant/test_translation.py \
             2>&1 | tee res14-provider-results/provider.txt
@@ -168,6 +182,7 @@ jobs:
             tests/loopback/test_translation_local_adapter.py \
             tests/loopback/test_res09_context_gateway.py \
             tests/loopback/test_translation_qwen_adapter.py \
+            tests/loopback/test_res14_provider_native_lifecycle.py \
             tests/assistant/test_res09_gateway_loopback.py \
             2>&1 | tee res14-provider-results/translation-loopback.txt
       - name: Preserve current Windows credential vault contracts

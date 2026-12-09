@@ -50,6 +50,18 @@ def test_complete_distinct_process_contract_is_explicit_about_its_scope():
     assert "whole owned DesktopFrame application process" in result["crash_boundary"]
 
 
+def test_observed_speech_wraps_preserve_required_words_but_do_not_invent_paths():
+    module = probe()
+    # Actual native read-all inserts extra spaces where a visible line wraps.
+    observed = "Saved reading-copy projects are   included.  Keep this checksum\nseparately."
+    assert module.speech_contains(observed, ["projects are included.", "Keep this checksum separately."])
+    assert not module.speech_contains(observed, ["All settings are included."])
+    assert not module.speech_contains(observed, ["Keep the new checksum separately."])
+    # A Windows path's spoken rendering is not its literal source identity;
+    # provider output paths require their independent UI/file-byte assertion.
+    assert not module.speech_contains("D: a temp provider result.txt", [r"D:\a\temp\provider\result.txt"])
+
+
 @pytest.mark.parametrize("damage", ["worker-only", "same-process", "normal-exit", "already-dead",
     "not-terminated", "wrong-source", "wrong-language", "changed-checksum", "changed-archive",
     "changed-graph", "empty-graph", "missing-ui-step", "no-speech", "invalid-speech-sequence",
