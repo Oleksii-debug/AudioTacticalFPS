@@ -1,0 +1,40 @@
+{
+  "schema": "plan6-receiver-incremental-noninterference/1",
+  "reviewed_at_utc": "2026-12-09T17:24:05.435929Z",
+  "verdict": "PASS_FOR_D11_D13_NONINTERFERENCE_ONLY",
+  "base": "ca8e82a2c35629116151258cfc02b3a34f2d229f",
+  "head": "94cbc33d610b845dab7ed3e753f2b491457fc131",
+  "github_ahead": 16,
+  "github_behind": 0,
+  "github_merge_base": "ca8e82a2c35629116151258cfc02b3a34f2d229f",
+  "production_delta_paths": [
+    "carr-library/src/carr_library/audio/book_audio.py",
+    "carr-library/src/carr_library/audio/book_batch.py",
+    "carr-library/src/carr_library/audio/book_export.py",
+    "carr-library/src/carr_library/audio/voice_profiles.py",
+    "carr-library/src/carr_library/runtime_settings.py",
+    "carr-library/src/carr_library/transcription_setup.py",
+    "carr-library/src/carr_library/ui/book_batch_dialog.py"
+  ],
+  "prior_receipt": "compatibility-review.json",
+  "prior_receipt_sha256": "8ef39f21c32eff1fae47ec5c4671e44d2f1f686eaa6346c278c4de05d510cf42",
+  "D11_D13_changed_paths": [],
+  "shared_runtime_settings": {
+    "blob": "004f847a5147fb2d7e398dba785b04cea36e23e0",
+    "sha256": "95abc98c48d318d1721ccf892a108ad7a6ca0c1ebb3e8ceaf7b287ff73366716",
+    "method_count": 32,
+    "unchanged_method_count": 31,
+    "changed_methods": [
+      "_ProfileSpeechEngine.synthesize"
+    ],
+    "review": "Only _ProfileSpeechEngine.synthesize changes: after validating the produced PCM, capture stream_change_time and SHA256 with the retained file identity; immediately before publication recheck registration, retained identity, change time and content digest and refuse mutation. The added imports are local to this registered-speech method. The pre-existing AudioCleanupPending ownership and TemporaryDirectory lifecycle are unchanged. No research ProviderRequest, semantic model/settings, retrieval/backup/source method or registration path changes."
+  },
+  "limitations": "Other changed files are owned audio/book/transcription routes. This is not new D03/audio acceptance or a new whole-head execution. The final candidate still needs the two elected real quality receipts and exact final source binding.",
+  "actions": {
+    "model_calls": 0,
+    "source_test_reruns": 0,
+    "native_runs": 0,
+    "production_edits": 0,
+    "remote_writes": 0
+  }
+}

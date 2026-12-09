@@ -1,0 +1,292 @@
+{
+  "schema": "plan6-common-handoff-independent-review/1",
+  "reviewer": "plan_acceptance; independent AI-assisted source and primary-log inspection",
+  "reviewed_at_utc": "2026-12-09T17:31:10.598060Z",
+  "verdict": "PASS_FOR_INTEGRATION_HANDOFF; FINAL_REPORTER_RECEPTION_AND_ACTUAL_QUALITY_PENDING",
+  "public_source": {
+    "sha": "0962874728822e94eee3674e66f76cf328185490",
+    "tree": "f5db8f7cde3860f657908b2da224ca2d8e25668b",
+    "parents": [
+      "09e26d323b25968f71991d83c88ab4db266487f0"
+    ],
+    "created": "2026-12-09T17:28:56Z",
+    "message": "Retain original independent consumer pending elected18a reporter reception; remove dormant alternate-profile wiring"
+  },
+  "local_equivalent": "74b15135d383a010eccc38ac2ef35d858cfcf916",
+  "receiver_base": "ca8e82a2c35629116151258cfc02b3a34f2d229f",
+  "old_public_handoff": "09e26d323b25968f71991d83c88ab4db266487f0",
+  "classification": {
+    "changed_paths": 117,
+    "changed_production_paths": 12,
+    "new_merged_postimages": [],
+    "production_subtree_unchanged_from09": true,
+    "exact_production_donors": [
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "blob": "0e9fcef77a6a2bb0ea85d3cb498c972e43a82a83",
+        "exact_donors": [
+          "18a0961631d39a922f752d79fd819c4d774e9779"
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/research/local_answers.py",
+        "blob": "e1c327cb0583f33dba9e65bfc53fdba323abc16d",
+        "exact_donors": [
+          "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43"
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/search/pagination.py",
+        "blob": "8df8fd684242b1e665cb3860b0739988f9961fa7",
+        "exact_donors": [
+          "18a0961631d39a922f752d79fd819c4d774e9779"
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/search/semantic_coverage.py",
+        "blob": "5cbdde97ada0fadd5c0c64fa7c5cac9a07283529",
+        "exact_donors": [
+          "ec1e658384030183c7cbc4871281b09983a0da27",
+          "fbdc1acd77f3a06b0eebe250e11ef81342609e3a",
+          "18a0961631d39a922f752d79fd819c4d774e9779"
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/search/semantic_windows.py",
+        "blob": "25d000429bfa141ac2d0444922ccefcc108d5050",
+        "exact_donors": [
+          "18a0961631d39a922f752d79fd819c4d774e9779"
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/search/thematic.py",
+        "blob": "5d2323b0c887ccee54ae66b714564e6811d995f8",
+        "exact_donors": [
+          "18a0961631d39a922f752d79fd819c4d774e9779"
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/semantic.py",
+        "blob": "f7f132a8371961941130a8c1d259e34ca54dcd47",
+        "exact_donors": [
+          "18a0961631d39a922f752d79fd819c4d774e9779"
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/academic_tools.py",
+        "blob": "9756cdf5b5c804c9e15c940867f483acf4c4b6cd",
+        "exact_donors": [
+          "ec1e658384030183c7cbc4871281b09983a0da27",
+          "fbdc1acd77f3a06b0eebe250e11ef81342609e3a",
+          "17758e43e8bee47195bd308fff3cb8e729f1426a",
+          "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+          "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43"
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "blob": "c63676f07da89a23a66ef2ee0b6b21f67ad2b22e",
+        "exact_donors": [
+          "ec1e658384030183c7cbc4871281b09983a0da27"
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/menu_localization.py",
+        "blob": "f3cecdf788c9fa33b6c1461dd2f915363e5842c3",
+        "exact_donors": [
+          "ec1e658384030183c7cbc4871281b09983a0da27"
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/progress_labels.py",
+        "blob": "40268c9db2a7b25d93fb408c8706e7b1b214efe0",
+        "exact_donors": [
+          "ec1e658384030183c7cbc4871281b09983a0da27",
+          "fbdc1acd77f3a06b0eebe250e11ef81342609e3a",
+          "17758e43e8bee47195bd308fff3cb8e729f1426a",
+          "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+          "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43"
+        ]
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/research_answers.py",
+        "blob": "200b118d5bcb0f6e2cfc1def470e760b50071fa6",
+        "exact_donors": [
+          "ec1e658384030183c7cbc4871281b09983a0da27",
+          "fbdc1acd77f3a06b0eebe250e11ef81342609e3a",
+          "17758e43e8bee47195bd308fff3cb8e729f1426a",
+          "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+          "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43"
+        ]
+      }
+    ],
+    "all_path_manifest": "/workspace/scratch/37269e3e0ee9/evidence/plan6-common-09-review/all-donor-bindings.json",
+    "all_path_manifest_sha256": "5fe2332b5596549339e8d7a2e05cf77ffe368b46b094f7f47710193bc900e324"
+  },
+  "sole_elected_sources": {
+    "retrieval": "18a0961631d39a922f752d79fd819c4d774e9779",
+    "retrieval_runtime_paths": {
+      "carr-library/src/carr_library/application.py": {
+        "blob": "0e9fcef77a6a2bb0ea85d3cb498c972e43a82a83",
+        "same_as_elected18a": true
+      },
+      "carr-library/src/carr_library/semantic.py": {
+        "blob": "f7f132a8371961941130a8c1d259e34ca54dcd47",
+        "same_as_elected18a": true
+      },
+      "carr-library/src/carr_library/semantic_cache.py": {
+        "blob": "a10a632631c0066bbc44950a78318b1be97cb06f",
+        "same_as_elected18a": true
+      },
+      "carr-library/src/carr_library/search/thematic.py": {
+        "blob": "5d2323b0c887ccee54ae66b714564e6811d995f8",
+        "same_as_elected18a": true
+      },
+      "carr-library/src/carr_library/search/ranking.py": {
+        "blob": "4e7bef46cdaf4939b6e8c281adacacb2059ad91b",
+        "same_as_elected18a": true
+      },
+      "carr-library/src/carr_library/search/semantic_windows.py": {
+        "blob": "25d000429bfa141ac2d0444922ccefcc108d5050",
+        "same_as_elected18a": true
+      },
+      "carr-library/src/carr_library/search/pagination.py": {
+        "blob": "8df8fd684242b1e665cb3860b0739988f9961fa7",
+        "same_as_elected18a": true
+      },
+      "carr-library/src/carr_library/search/semantic_prominence.py": {
+        "blob": "ba6d11cf2216a959c1dac6ba6f05f620a11b76ce",
+        "same_as_elected18a": true
+      },
+      "carr-library/src/carr_library/search/semantic_numeric.py": {
+        "blob": "44adc3f7512d33cdf7a408cd3a6b8273b7fde529",
+        "same_as_elected18a": true
+      },
+      "carr-library/src/carr_library/search/semantic_coverage.py": {
+        "blob": "5cbdde97ada0fadd5c0c64fa7c5cac9a07283529",
+        "same_as_elected18a": true
+      },
+      "carr-library/src/carr_library/search/question_terms.py": {
+        "blob": "ce1d9fdb60f15faf745807782d129d0d18941e9b",
+        "same_as_elected18a": true
+      }
+    },
+    "answer": "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43",
+    "answer_service_blob": "e1c327cb0583f33dba9e65bfc53fdba323abc16d",
+    "answer_service_sha256": "5d41fce7c3dcaf6e96697259ed3e17a37bd5cff28373b4b5382d3c6524adba04",
+    "answer_test_blob": "59e7738d7a2e687dfddcfdf32d88d4d1089188b8",
+    "native_source": "17758e43e8bee47195bd308fff3cb8e729f1426a"
+  },
+  "supplemental_exclusion": {
+    "P2_P3_specific_runtime_received": false,
+    "reason": "All11 runtime paths match elected18a; the candidate is not the supplemental210/568/cfd source. Supplemental-only runner/test paths are absent. The two inherited dormant consumer/test deltas are now replaced by exact originalfbd blobs.",
+    "absent_paths": [
+      "carr-library/scripts/evaluate_selected_calibration.py",
+      "carr-library/tests/search/test_res11_selected_admission.py"
+    ],
+    "obsolete_symbols_checked": [
+      "selected_admission_profile",
+      "evaluate_selected_calibration",
+      "require_selected_profile"
+    ],
+    "obsolete_matches": 0,
+    "restored_consumer_bindings": {
+      "carr-library/scripts/qualify_independent_retrieval.py": "959bf38e27d0beab17097569bee1361aa5e7474e",
+      "carr-library/tests/search/test_plan6_independent_qualification.py": "4b1a4839dc9d31ccff30c80faca4e7e936537b86"
+    },
+    "unused_our_v2_cohort_imported": false,
+    "unused_cohort_byte_identity_check": [
+      {
+        "filename": "plan6_independent_provenance_v2_20261209.json",
+        "sha256": "63f705c6d496f449b0a14feb287b30d6105d88bf21c0d3aecabec4a6e46ad2a1",
+        "git_blob": "20917b057ab3c100a2d549a0fadfdf2e0407573c",
+        "present_in_common_tree": false
+      },
+      {
+        "filename": "plan6_independent_selected_v2_20261209.json",
+        "sha256": "11d9ccdbf8dd4f4ddd56483f321dfb7d31fcf19ce6300528930bd4ef5684842f",
+        "git_blob": "7ff0fa1e36a81a5b3bfc1df1278f68ef738dcf9f",
+        "present_in_common_tree": false
+      },
+      {
+        "filename": "plan6_independent_selection_v2_20261209.json",
+        "sha256": "bbbe25138953aa6fac1f082f77933cf64597c31241d2644556251199d0ee2d1b",
+        "git_blob": "7bffc7695f7ebef8f8e1c61f6c4fe8676a6e07f4",
+        "present_in_common_tree": false
+      },
+      {
+        "filename": "plan6_independent_topic_v2_20261209.json",
+        "sha256": "1321589ce4b1ef3ec9ad52c6232ea18a5893cf95b306571aaacd73fe7591aa68",
+        "git_blob": "afd25f5483b35cff6c7273c28a8b40664413c7d2",
+        "present_in_common_tree": false
+      }
+    ]
+  },
+  "D11_D13_carry": {
+    "citation_dependency_files_exact_ca8": 99,
+    "v2_codec_storage_merge_bindings_exact": true,
+    "catalog_insights_exact_ca8": true,
+    "qualified3708_ui_bindings_exact": true,
+    "provider_merge_leaf_postimages_exact": true,
+    "library_backup_and_providers_exact_ca8": true,
+    "application_delta": "Only LibraryApp.search forwards explicit validated edition_id as selected_edition_id to semantic/thematic. Import/publication/original/backup methods are unchanged. Exact18a selected search/paged semantics require their separate pending real quality proof.",
+    "prior_carry_sha256": "8ef39f21c32eff1fae47ec5c4671e44d2f1f686eaa6346c278c4de05d510cf42",
+    "published_prior_packet": "abe060b2ef54c7203710cc89a7900cadb8cc8b0e"
+  },
+  "native177": {
+    "actual_run": 48337689818,
+    "actual_job": 148423154048,
+    "exact_recorded_paths": 32,
+    "recorded_paths": 36,
+    "scoped_intervening_changes": {
+      "carr-library/src/carr_library/catalog/insights.py": {
+        "tested177_blob": "f139517bfb6b3d5d5d8b0f3a29035dc1dc5d3909",
+        "common_blob": "ee4242c89a48ca6f777ff9fcb0e259b2c015a482"
+      },
+      "carr-library/src/carr_library/research/local_answers.py": {
+        "tested177_blob": "705637b6db336550653fc6f9fd6b47a3a9b1ab61",
+        "common_blob": "e1c327cb0583f33dba9e65bfc53fdba323abc16d"
+      },
+      "carr-library/src/carr_library/ui/desktop_app.py": {
+        "tested177_blob": "7d8c1724b52346fc69c4038c187d883ae539f109",
+        "common_blob": "c63676f07da89a23a66ef2ee0b6b21f67ad2b22e"
+      },
+      "carr-library/src/carr_library/ui/menu_localization.py": {
+        "tested177_blob": "d0c7243e581e0a7acd792cc35a70b590dd77a3a4",
+        "common_blob": "f3cecdf788c9fa33b6c1461dd2f915363e5842c3"
+      }
+    },
+    "review": "Exact probe, keyboard regression, answer dialog, saved-source codec and academic/progress entrypoints. Desktop/menu differ from177 only by previously accepted backup-merge registration/caption; compared with ca8 the builder mnemonic removal is exactly177. Catalog formatter delta is accepted3708 while source authority is accepted3710. Answer service is exact71a and still awaits actual model quality, which is not inferred from the native synthetic transport.",
+    "limits": "The historical113-check EN/UK native proof remains tied to177. No new physical keyboard, NVDA, actual model or whole-head native execution."
+  },
+  "primary_source_checks": {
+    "existing_combined_log": "/workspace/scratch/37269e3e0ee9/res11-local-qa/common-elected-rehearsal/combined-source-checks.log",
+    "sha256": "090a50b53d037c7aef7c11b6824aa1c2a2a8cda34a65ca7da0cd284ee90d4c96",
+    "passed": 226,
+    "complete_suites": 7,
+    "failed": 0,
+    "skipped": 0,
+    "existing_report_sha256": "6298cfed8eeafa0f006598259094b706ed177d33cab64d37c1b7dc4fd7e5d2a5",
+    "consumer_restoration_log": "/workspace/scratch/37269e3e0ee9/res11-local-qa/common-elected-rehearsal/restored-consumer-source-checks.log",
+    "consumer_restoration_log_sha256": "62628246eb5316f8ab00908b230e4a4294d30cb272138b7d6aa045b16744d701",
+    "restored_consumer_passed": 14,
+    "restored_consumer_failed": 0,
+    "restored_consumer_skipped": 0,
+    "rerun_by_this_reviewer": false
+  },
+  "remaining_handoff_boundary": {
+    "not_ready_to_launch_legacy_answer_workflow": true,
+    "reason": "Inherited68fa workflow still pins old service1a1554 and four-cohort reporter. Exact71a5d41 service is intentionally received first; the sole owner must receive its prepared five-cohort/50-call orchestration/workflow and source hashes before launch. Likewise use its elected ordinary384/fresh-v2 reporter instead of resurrecting the removed alternate-profile consumer.",
+    "common_handoff_is_receiver_election": false,
+    "latest_receiver_carry": "Separate ca8→94c noninterference receipt20d57ce041567e339cb3d486d41247d4579331fbdcee1f5e920e1d3e14395852; retain fresh accepted receiver changes when integrating, do not move a newer receiver backwards to this handoff.",
+    "whole_plan6_done": false
+  },
+  "actions": {
+    "source_edits": 0,
+    "source_test_reruns": 0,
+    "model_calls": 0,
+    "native_runs": 0,
+    "remote_mutations": 0,
+    "new_acceptance_gates": 0
+  }
+}

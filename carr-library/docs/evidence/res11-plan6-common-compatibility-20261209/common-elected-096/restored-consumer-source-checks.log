@@ -1,0 +1,33 @@
+RUN: required suite: tests/search/test_plan6_independent_qualification.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/37269e3e0ee9/qa-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/37269e3e0ee9/resonance-plan6-compose/carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/search/test_plan6_independent_qualification.py::test_frozen_policy_and_cohort_bytes_cannot_be_substituted PASSED [  7%]
+tests/search/test_plan6_independent_qualification.py::test_successful_arithmetic_does_not_claim_engine_or_plan_acceptance PASSED [ 14%]
+tests/search/test_plan6_independent_qualification.py::test_overall_average_cannot_hide_a_language_failure PASSED [ 21%]
+tests/search/test_plan6_independent_qualification.py::test_two_false_positives_out_of_twelve_fail_each_frozen_scope[topic] PASSED [ 28%]
+tests/search/test_plan6_independent_qualification.py::test_two_false_positives_out_of_twelve_fail_each_frozen_scope[selected] PASSED [ 35%]
+tests/search/test_plan6_independent_qualification.py::test_one_missing_selected_positive_fails_even_when_other_twenty_three_pass PASSED [ 42%]
+tests/search/test_plan6_independent_qualification.py::test_latency_and_wrong_scope_are_independent_required_gates PASSED [ 50%]
+tests/search/test_plan6_independent_qualification.py::test_exact_quote_verification_cannot_ignore_one_returned_hit PASSED [ 57%]
+tests/search/test_plan6_independent_qualification.py::test_missing_or_non_numeric_metrics_cannot_pass[True] PASSED [ 64%]
+tests/search/test_plan6_independent_qualification.py::test_missing_or_non_numeric_metrics_cannot_pass[nan] PASSED [ 71%]
+tests/search/test_plan6_independent_qualification.py::test_missing_or_non_numeric_metrics_cannot_pass[inf] PASSED [ 78%]
+tests/search/test_plan6_independent_qualification.py::test_missing_or_non_numeric_metrics_cannot_pass[None] PASSED [ 85%]
+tests/search/test_plan6_independent_qualification.py::test_isolation_inventory_order_is_irrelevant_but_cleanup_is_required PASSED [ 92%]
+tests/search/test_plan6_independent_qualification.py::test_isolation_does_not_invent_zero_attempt_measurement PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-hk7pdjez/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/search/test_plan6_independent_qualification.py::test_frozen_policy_and_cohort_bytes_cannot_be_substituted
+0.00s call     tests/search/test_plan6_independent_qualification.py::test_exact_quote_verification_cannot_ignore_one_returned_hit
+0.00s call     tests/search/test_plan6_independent_qualification.py::test_two_false_positives_out_of_twelve_fail_each_frozen_scope[selected]
+0.00s call     tests/search/test_plan6_independent_qualification.py::test_missing_or_non_numeric_metrics_cannot_pass[nan]
+0.00s call     tests/search/test_plan6_independent_qualification.py::test_one_missing_selected_positive_fails_even_when_other_twenty_three_pass
+============================== 14 passed in 0.16s ==============================
+PASS: tests/search/test_plan6_independent_qualification.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.53
+Required suites complete: 1; passed=1; failed=0

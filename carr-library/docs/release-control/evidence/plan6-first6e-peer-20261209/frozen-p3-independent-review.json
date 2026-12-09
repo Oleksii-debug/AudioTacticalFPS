@@ -1,0 +1,67 @@
+{
+  "schema": "carr-plan6-independent-admission-equivalence-review/1",
+  "reviewer": "AI agent /root/plan_acceptance",
+  "completed_utc": "2026-12-09T17:52:38.138534Z",
+  "verdict": "CONDITIONAL_SCORE_STAGE_EQUIVALENCE_ONLY",
+  "sources": {
+    "p3_local_commit": "568f3004d33513953c85de5d18cce81f0761e6ef",
+    "p3_public_freeze_commit": "cfd7ec2d64abf63e508727089af7eb311382205b",
+    "p3_public_freeze_time": "2026-12-09T16:58:56Z",
+    "p3_runtime_freeze_manifest_sha256": "15f531a1ec6f02208382fc47dde491223367dab9df0eef17c740460a0aecb97d",
+    "p3_semantic_py_sha256": "ab985ee87fd8f499422339519913ed9e5ecffad58b4b0d7ee1ddf4dc1125225d",
+    "elected_public_runtime_commit": "18a0961631d39a922f752d79fd819c4d774e9779",
+    "elected_reporter_local_commit": "3997197e3b2815a2b1ac9f1adf4e8efb4100cc9f",
+    "elected_reporter_public_commit": "6e00de6d4790225d4335526b0ee97c94f335fec6",
+    "elected_semantic_py_sha256": "926ccd473d116af3701a0670122bed1e38239cb87acbc5821680eb50ddc3324d"
+  },
+  "actual_and_hypothetical_profiles": {
+    "actual_p3": {
+      "query_gate": null,
+      "coverage_floor": 0.21,
+      "default_hit_floor": 0.25,
+      "empty_hit_fastpath": true
+    },
+    "actual_18a_at_review": {
+      "query_gate": 0.3,
+      "coverage_floor": 0.2,
+      "selected_hit_floor": 0.25
+    },
+    "conditional_18a_numeric_substitution_only": {
+      "query_gate": 0.25,
+      "coverage_floor": 0.21,
+      "selected_hit_floor": 0.25
+    },
+    "clarification": "The actual18a profile is not numerically equivalent to P3. This review proves a conditional property if the independently selected/frozen P3 numeric behavior is expressed through the newer immutable policy API; it does not make or publish that implementation decision."
+  },
+  "premises": [
+    "Both executions receive identical nonempty canonical selected-source candidate windows and their same finite whole-query scores. Empty candidates already return an empty result in both code paths.",
+    "The effective per-hit floor is0.25 in both executions; no constructor or runtime override changes it.",
+    "Both use the same coverage0.21, query/source phrases, normalized embeddings, cache values, prominence setting, and helper implementations.",
+    "Cancellation and deadlines do not terminate either execution."
+  ],
+  "proof": [
+    "For a nonempty finite score list S, max(S)<0.25 if and only if no s in S satisfies s>=0.25. P3 empty-hit rejection and the conditional18a query-gate rejection are therefore identical, including equality at0.25.",
+    "P3 anchor_floor is the hit floor because its query gate is None; the conditional18a anchor_floor is its query gate. Both equal0.25, so the sorted first four eligible anchors are identical.",
+    "The same-window concept-coverage predicate, phrase batching/cache logic, prominence logic, final sorting, and per-hit filtering are otherwise the same. Therefore the returned key list is equal under the premises."
+  ],
+  "independent_source_checks": {
+    "read_both_semantic_files": true,
+    "p3_semantic_hash_matches_immutable_public_manifest": true,
+    "unit_cosine_validate_query_similarity_init_cache_for_ast_exact": true,
+    "rank_tail_from_texts_assignment_ast_exact_after_only_hit_attribute_rename_and_removal_of_p3_empty_hit_fastpath": true,
+    "actual_model_or_fixture_scores_read": false,
+    "queries_labels_or_fresh_outputs_read_for_this_assessment": false,
+    "product_imports_or_tests_executed": false,
+    "model_calls": 0,
+    "production_changes": 0
+  },
+  "limits": [
+    "This is not whole-pipeline or source-tree equivalence. Candidate/window formation, selected intent propagation, __call__ API, authority validation and pagination/cursor behavior differ and must retain the newer elected fixes.",
+    "P3 reads self.minimum_similarity, whereas the newer selected immutable profile fixes its own hit floor. Overrides break the stated equivalence unless separately constrained to0.25.",
+    "The validator location/order differs, and P3 requires type(key) is tuple whereas the newer path permits tuple subclasses through isinstance. Invalid or noncanonical inputs can produce different error timing or acceptance behavior.",
+    "Real wall-clock deadlines, cancellation callback timing and added profile-validation work are not timing-equivalent. No latency or native execution PASS follows from this proof.",
+    "The finite-score premise excludes invalid/mutated embeddings or NaN scores; no robustness claim for these inputs is made.",
+    "A score-stage proof does not transfer development384, exposed-regression, untouched-cohort, or ordinary-Windows acceptance to a changed pipeline. Do not copy the old P3 application/thematic/pagination files wholesale."
+  ],
+  "preservation": "No old P3 descriptor, unused cfd-associated cohort, selected runtime, policy, fixture, or score artifact was changed. No runtime was elected by this reviewer."
+}

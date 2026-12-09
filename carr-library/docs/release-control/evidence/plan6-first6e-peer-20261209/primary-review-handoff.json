@@ -1,0 +1,165 @@
+{
+  "artifact_id": 16314481664,
+  "audit_files": {
+    "primary-audit-invocation.log": {
+      "bytes": 795,
+      "sha256": "b8cc16ac6cf31decd8551b8c59b0540ee0c4b0daeb8476430bc8f011d48d2593"
+    },
+    "primary-independent-audit.json": {
+      "bytes": 22911,
+      "sha256": "de68f7738e1e04dda8a9afebfca11835e2074848f005d24ebdc41cc042e7e205"
+    },
+    "source-ubuntu.log": {
+      "bytes": 407755,
+      "sha256": "98f0e92de6fb23ec2020e6fa023922b59f25623c6afa127cd04149bc80224924"
+    },
+    "source-windows.log": {
+      "bytes": 393436,
+      "sha256": "c2330b5a7d0766e7ff271a7c6394333eeae8fd7a9a77c547716f4abb73fa0d87"
+    }
+  },
+  "auditor": {
+    "first_invocation_exit": 0,
+    "model_calls": 0,
+    "path": "/workspace/scratch/37269e3e0ee9/res11-local-qa/audit_elected18a_primary.py",
+    "sha256": "eeef42d0998777e9425b42fbbedefb2eebd4f92afdaaf4b3a409acbd6ce99bb9",
+    "test_runs": 0
+  },
+  "decision": {
+    "failures": [
+      {
+        "actual": 0.9583333333333334,
+        "metric": "selected_edition_recall_at_5",
+        "minimum": 1.0,
+        "scope": "regression/selected/positive"
+      }
+    ],
+    "reported_source_checks": {
+      "selected": {
+        "reported_success_rate": 1.0,
+        "returned_hits": 24,
+        "verified_hits": 24
+      },
+      "topic": {
+        "reported_success_rate": 1.0,
+        "returned_hits": 199,
+        "verified_hits": 199
+      }
+    },
+    "selected_edition_recall_at_5": 1,
+    "selected_positive_queries": 24
+  },
+  "failed_case": {
+    "actual_profile_identity": "afa382667f14566730d878c8cb58ef1fde4058cd19bcc51da11930055f667d67",
+    "cause_assessment": "The actual correct explicit selected profile was used; only whole-query/source embeddings occurred. This localizes rejection before phrase admission and is consistent with the whole-query gate, not scope loss. No failed-query numeric score is selected or estimated.",
+    "cohort": "exposed v1 selected",
+    "embedded_texts": 2,
+    "language": "uk",
+    "ordinal": 15,
+    "raw_cosine_read": false,
+    "returned_hits": 0,
+    "selected_edition_ordinal": 15
+  },
+  "final_d12_status": "NOT_DONE",
+  "fresh_cohort_status": "All declared criteria PASS in the complete decision, but it is now exposed and does not erase the old selected23/24 failure.",
+  "legacy_pooled_topic_fpr": 0.0,
+  "legacy_topic_gate": "PASS",
+  "model_job_id": 148512464919,
+  "native_isolation": {
+    "network_attempt_measurement": "NOT_MEASURED",
+    "owned_cleanup": "PASS",
+    "policy_before_and_after": "PASS",
+    "scope": "process-scoped native outbound rules for actual Python/ONNX execution"
+  },
+  "ordinary384": {
+    "complete_scopes": 384,
+    "counts": {
+      "en": {
+        "admitted_negative": 14,
+        "negative": 116,
+        "negative_false_positive_rate": 0.1206896551724138,
+        "positive": 12,
+        "retained_positive": 12
+      },
+      "overall": {
+        "admitted_negative": 46,
+        "negative": 348,
+        "negative_false_positive_rate": 0.13218390804597702,
+        "positive": 36,
+        "retained_positive": 36
+      },
+      "sk": {
+        "admitted_negative": 15,
+        "negative": 116,
+        "negative_false_positive_rate": 0.12931034482758622,
+        "positive": 12,
+        "retained_positive": 12
+      },
+      "uk": {
+        "admitted_negative": 17,
+        "negative": 116,
+        "negative_false_positive_rate": 0.14655172413793102,
+        "positive": 12,
+        "retained_positive": 12
+      }
+    },
+    "negative_subgroups": {
+      "original-negative": {
+        "admitted_negative": 24,
+        "negative": 192
+      },
+      "wrong-edition": {
+        "admitted_negative": 22,
+        "negative": 156
+      }
+    },
+    "prediction_mismatches": []
+  },
+  "ordinary384_query_any": {
+    "original-negative": {
+      "admitted_pairs": 24,
+      "pairs": 192,
+      "queries": 12,
+      "queries_with_any_admission": 8
+    },
+    "wrong-edition": {
+      "admitted_pairs": 22,
+      "pairs": 156,
+      "queries": 12,
+      "queries_with_any_admission": 11
+    }
+  },
+  "original_artifact": {
+    "all70_extracted_bytes_exact": true,
+    "bytes": 224202,
+    "entries": 70,
+    "path": "/workspace/scratch/cca6353bd6c7/selected-first6e/original.zip",
+    "sha256": "7a946da10b5ac10399c6890cea9575f92d5d3f2620ca1c8707ae6fde2fae3da1",
+    "uncompressed_bytes": 2012203
+  },
+  "primary_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48361845720",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48361845720/job/148512464919",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48361845720/artifacts/16314481664"
+  ],
+  "production_changes": false,
+  "quality_thresholds_changed": false,
+  "run_id": 48361845720,
+  "schema": "plan6-primary6e-independent-review-handoff/1",
+  "source_commit": "6e00de6d4790225d4335526b0ee97c94f335fec6",
+  "source_jobs": {
+    "ubuntu": {
+      "failed": 0,
+      "modules": 29,
+      "passed": 1571,
+      "skipped": 0
+    },
+    "windows": {
+      "failed": 0,
+      "modules": 29,
+      "passed": 1571,
+      "skipped": 0
+    }
+  },
+  "status": "INDEPENDENT_RECOMPUTATION_MATCH_QUALITY_FAIL"
+}
