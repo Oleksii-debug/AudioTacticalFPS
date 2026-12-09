@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "status": "DONE",
+  "scope": "native-disk-reserve-source",
+  "reviewed_utc": "2026-12-09T22:22:37.771728Z",
+  "component": {
+    "id": "pr3755-native-disk-reserve-primary-review-20261209",
+    "status": "DONE",
+    "scope": "native-disk-reserve-source",
+    "tested_sha": "149462e5e334cd8e7606408bdbc7c498d25fe313",
+    "integrated_sha": "e1a65a8d192d472226bf8f3b780bdda7f9e13a28",
+    "readback_sha": "e1a65a8d192d472226bf8f3b780bdda7f9e13a28",
+    "verified_scope": "DONE native-disk-reserve-source: WinMM microphone capture preserves the existing 32 MiB disk reserve before opening capture and before every PCM block, including Stop drain and the first WAV header. Low-space failure releases native resources, publishes no completed recording or receipt, and permits a later explicit take. The shared UI diagnostic is translated into Ukrainian. Exact source on actual Windows and Linux runners: five complete modules, 148 PASS per OS, 0 FAIL/ERROR/SKIP. The source contracts use controlled native-input doubles; physical microphone/output, monitoring, listening, keyboard/NVDA and full Plan 2 acceptance are not established.",
+    "evidence_urls": [
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3755",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/149462e5e334cd8e7606408bdbc7c498d25fe313",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/e1a65a8d192d472226bf8f3b780bdda7f9e13a28",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48418116180",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48418116180/job/148711665969",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48418116180/job/148711666217"
+    ],
+    "updated_utc": "2026-12-09T22:22:37.771728Z",
+    "whole_criterion_promoted": false
+  },
+  "primary_qualification": {
+    "run_id": 48418116180,
+    "tested_sha": "149462e5e334cd8e7606408bdbc7c498d25fe313",
+    "conclusion": "success",
+    "evidence_review": "Primary complete job logs and artifact metadata reviewed by parent/root; artifact ZIP bytes were not separately downloaded. This reviewer independently verified the five scoped Git postimages and merge identity.",
+    "jobs": [
+      {
+        "os": "ubuntu-24.04",
+        "job_id": 148711665969,
+        "passed": 148,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "os": "windows-2022",
+        "job_id": 148711666217,
+        "passed": 148,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "suites": [
+      {
+        "module": "tests/audio/test_recording_native_input.py",
+        "passed": 22
+      },
+      {
+        "module": "tests/audio/test_recording_monitor.py",
+        "passed": 36
+      },
+      {
+        "module": "tests/audio/test_res04_monitor_acquisition.py",
+        "passed": 14
+      },
+      {
+        "module": "tests/audio/test_res04_recording_boundaries.py",
+        "passed": 38
+      },
+      {
+        "module": "tests/ui/test_progress_labels.py",
+        "passed": 38
+      }
+    ],
+    "distinct_population": "148 cases per OS; do not add overlapping earlier local runs or combine both operating systems as unique source cases.",
+    "artifact_ids": [
+      16341103160,
+      16340827056
+    ]
+  },
+  "initial_failure": {
+    "run_id": 48417733903,
+    "status": "FAIL",
+    "stage": "before pytest",
+    "reason": "Existing filelock runtime dependency was absent from the source qualification environment.",
+    "correction": "Workflow-only successor installed the existing project filelock pin; production and tests were not weakened."
+  },
+  "independent_git_readback": {
+    "merge_sha": "e1a65a8d192d472226bf8f3b780bdda7f9e13a28",
+    "parents": [
+      "d626ecd266209eaae3722cd84c6fce297a8a14b7",
+      "149462e5e334cd8e7606408bdbc7c498d25fe313"
+    ],
+    "tree": "acf74c694904bcde0b08d3f41fa01809ccc6ca2c",
+    "scoped_postimages": [
+      {
+        "path": "carr-library/src/carr_library/audio/windows_recording.py",
+        "tested_blob": "1eb2c7d953a7c2ef50e34a5d6fb61558bb7584ee",
+        "integrated_blob": "1eb2c7d953a7c2ef50e34a5d6fb61558bb7584ee",
+        "identical": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/progress_labels.py",
+        "tested_blob": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+        "integrated_blob": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/audio/test_recording_native_input.py",
+        "tested_blob": "e94411129ba1727126cea75b7228fe03b1e2605c",
+        "integrated_blob": "e94411129ba1727126cea75b7228fe03b1e2605c",
+        "identical": true
+      },
+      {
+        "path": "carr-library/tests/ui/test_progress_labels.py",
+        "tested_blob": "0d0724b6a0ad23572abff6c8c7db97de2511eda9",
+        "integrated_blob": "0d0724b6a0ad23572abff6c8c7db97de2511eda9",
+        "identical": true
+      },
+      {
+        "path": ".github/workflows/res04-native-recording-reserve.yml",
+        "tested_blob": "1b4890eb0b1badd8e0854eb634f831d0586b7270",
+        "integrated_blob": "1b4890eb0b1badd8e0854eb634f831d0586b7270",
+        "identical": true
+      }
+    ]
+  },
+  "parent_full_readback": {
+    "complete_merge_tree_entries": 6877,
+    "all_ten_pr_postimages_equal_tested": true,
+    "unchanged_dependencies": [
+      "recording.py",
+      "capture_types.py",
+      "cleanup.py",
+      "playback.py",
+      "playback_devices.py",
+      "studio_dialog_language.py"
+    ],
+    "concurrent_recording_dialog": "Parent independently reviewed preview/use selection lifecycle and reusable preview stop; no WinMM reserve-logic overlap."
+  },
+  "preserved_gates": {
+    "D04-A": "Existing DONE retained; this is one additional component, no extra CEU.",
+    "D04-B": "BLOCKED: authorized physical Windows microphone/output and monitoring operator required.",
+    "D04-C": "BLOCKED: complete physical keyboard/NVDA recording/mixing, independent listening and common candidate required.",
+    "Plan 2": "NOT_DONE",
+    "final_build_or_install": "NOT_RUN"
+  },
+  "limitations": [
+    "Free-space checks preserve the reserve at each admitted write; they do not reserve disk against unrelated concurrent writers.",
+    "Controlled native input doubles and source tests do not establish physical-device operation.",
+    "No whole-direction or common-candidate promotion."
+  ],
+  "root_verified_postimages": [
+    {
+      "path": ".github/workflows/res04-native-recording-reserve.yml",
+      "expected": "1b4890eb0b1badd8e0854eb634f831d0586b7270",
+      "actual": "1b4890eb0b1badd8e0854eb634f831d0586b7270",
+      "equal": true
+    },
+    {
+      "path": "carr-library/docs/acceptance/res04-native-recording-disk-reserve-20261209/after-native.xml",
+      "expected": "efab0fb8738ad716fa23200e90a48b353c6761d6",
+      "actual": "efab0fb8738ad716fa23200e90a48b353c6761d6",
+      "equal": true
+    },
+    {
+      "path": "carr-library/docs/acceptance/res04-native-recording-disk-reserve-20261209/before.xml",
+      "expected": "78b008ffdf9dcdc534e8da47c6e6f1bd3be812ce",
+      "actual": "78b008ffdf9dcdc534e8da47c6e6f1bd3be812ce",
+      "equal": true
+    },
+    {
+      "path": "carr-library/docs/acceptance/res04-native-recording-disk-reserve-20261209/locale.xml",
+      "expected": "122475a1c4335711f052490eb6ed1ec206888017",
+      "actual": "122475a1c4335711f052490eb6ed1ec206888017",
+      "equal": true
+    },
+    {
+      "path": "carr-library/docs/acceptance/res04-native-recording-disk-reserve-20261209/regression.xml",
+      "expected": "5af09933ba020fa55c933bac18e814074a429cc7",
+      "actual": "5af09933ba020fa55c933bac18e814074a429cc7",
+      "equal": true
+    },
+    {
+      "path": "carr-library/docs/acceptance/res04-native-recording-disk-reserve-20261209/source-qualification.json",
+      "expected": "5514e697b23ef7d099eb5dcc9e23a07bbf5c4a0e",
+      "actual": "5514e697b23ef7d099eb5dcc9e23a07bbf5c4a0e",
+      "equal": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_recording.py",
+      "expected": "1eb2c7d953a7c2ef50e34a5d6fb61558bb7584ee",
+      "actual": "1eb2c7d953a7c2ef50e34a5d6fb61558bb7584ee",
+      "equal": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/progress_labels.py",
+      "expected": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+      "actual": "0c80d559f11d60893c8df36005708dc0ae19aaa3",
+      "equal": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_recording_native_input.py",
+      "expected": "e94411129ba1727126cea75b7228fe03b1e2605c",
+      "actual": "e94411129ba1727126cea75b7228fe03b1e2605c",
+      "equal": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_progress_labels.py",
+      "expected": "0d0724b6a0ad23572abff6c8c7db97de2511eda9",
+      "actual": "0d0724b6a0ad23572abff6c8c7db97de2511eda9",
+      "equal": true
+    }
+  ],
+  "root_dependency_postimages": [
+    {
+      "path": "carr-library/src/carr_library/audio/recording.py",
+      "expected": "b8a859eba72a52c381ee5ed470aafea34c1d1885",
+      "actual": "b8a859eba72a52c381ee5ed470aafea34c1d1885",
+      "equal": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "expected": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "actual": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "equal": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/cleanup.py",
+      "expected": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "actual": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "equal": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback.py",
+      "expected": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051",
+      "actual": "1a1a863c8c7da085c7b7c688f6f6636eb7b9d051",
+      "equal": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback_devices.py",
+      "expected": "f9c82e845ee931aa55b62ba6a4231ae5d46ad711",
+      "actual": "f9c82e845ee931aa55b62ba6a4231ae5d46ad711",
+      "equal": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+      "expected": "9471ef2375f4fe29f0f92492c98153b1d5830109",
+      "actual": "9471ef2375f4fe29f0f92492c98153b1d5830109",
+      "equal": true
+    }
+  ]
+}
