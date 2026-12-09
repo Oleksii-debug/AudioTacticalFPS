@@ -1,5 +1,7 @@
 """Headless commands must never substitute an empty library for a saved one."""
 import json
+import os
+from pathlib import Path
 
 import pytest
 
@@ -117,3 +119,74 @@ def test_explicit_list_uses_intended_library_even_when_saved_location_is_invalid
     assert [row['id'] for row in json.loads(output.out)] == [workspace]
     assert settings.read_bytes() == b'{invalid-settings'
     assert not fallback.exists()
+
+
+def _fallback_arguments(operation, fallback, backup):
+    app, workspace, _ = retained_library(fallback)
+    return {
+        'backup': ['--backup', str(backup)],
+        'list': ['--list-libraries'],
+        'search': ['--search', 'Exact quotation', '--workspace', workspace],
+    }[operation]
+
+
+def _assert_location_refused(capsys, backup):
+    output = capsys.readouterr()
+    assert output.out == ''
+    assert '--data-dir' in output.err
+    assert 'Traceback' not in output.err
+    assert not backup.exists()
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='Real POSIX dangling symlink; Windows symlink creation may require privilege.')
+@pytest.mark.parametrize('operation', ['backup', 'list', 'search'])
+def test_dangling_saved_location_refuses_existing_unrelated_fallback(
+        tmp_path, locations, capsys, operation):
+    settings, fallback = locations
+    backup = tmp_path / 'must not publish'
+    arguments = _fallback_arguments(operation, fallback, backup)
+    target = tmp_path / 'disconnected preferences.json'
+    settings.symlink_to(target)
+    assert settings.is_symlink() and not settings.exists()
+    assert __main__.main(arguments) == 1
+    _assert_location_refused(capsys, backup)
+    assert settings.is_symlink() and settings.readlink() == target
+    assert not target.exists()
+    assert (fallback / 'library.sqlite').is_file()
+
+
+@pytest.mark.parametrize('operation', ['backup', 'list', 'search'])
+def test_saved_location_lookup_denied_refuses_existing_unrelated_fallback(
+        tmp_path, locations, monkeypatch, capsys, operation):
+    settings, fallback = locations
+    backup = tmp_path / 'must not publish'
+    arguments = _fallback_arguments(operation, fallback, backup)
+    original_lstat = Path.lstat
+
+    def denied(path, *args, **kwargs):
+        if path == settings:
+            raise PermissionError('synthetic denied settings lookup')
+        return original_lstat(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, 'lstat', denied)
+        assert __main__.main(arguments) == 1
+    _assert_location_refused(capsys, backup)
+    assert not settings.exists()
+    assert (fallback / 'library.sqlite').is_file()
+
+
+def test_genuinely_absent_saved_location_retains_valid_default_backup(
+        tmp_path, locations, capsys):
+    settings, fallback = locations
+    _, workspace, _ = retained_library(fallback)
+    backup = tmp_path / 'default backup'
+    assert not settings.exists()
+    assert __main__.main(['--backup', str(backup)]) == 0
+    output = capsys.readouterr()
+    assert output.err == ''
+    restored = tmp_path / 'restored default'
+    restore_backup(backup, restored, expected_manifest_sha256=output.out.strip().rsplit(' ', 1)[1])
+    recovered = LibraryApp(restored)
+    assert [row.id for row in recovered.workspaces()] == [workspace]
+    assert not settings.exists()
