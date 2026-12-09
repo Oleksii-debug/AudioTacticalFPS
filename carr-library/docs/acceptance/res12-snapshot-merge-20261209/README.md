@@ -63,3 +63,28 @@ retaining JUnit, source-module digests and authored synthetic snapshots. Source
 checks are separate from native controls, NVDA and human accessibility testing.
 Native UI and whole original Plan 7 acceptance remain open until actual receipts
 are linked here.
+
+## Source qualification received
+
+[Run 48326543673](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48326543673)
+qualified exact source `92054f80bbab5a31cec0d9a34bdd7de6d4c4e462` on
+Windows 2022 and Ubuntu 24.04: **221 cases per OS, 0 failures, errors or skips**.
+The suites include an actual child `os._exit(73)` during ordinary publication,
+refusal of the incomplete destination, unchanged input inventories, retry into a
+fresh destination, and reopen of exact quotations, original bytes and inert jobs.
+See [source-92054.json](source-92054.json) for exact artifacts, JUnit hashes and
+independently rechecked imported source digests.
+
+The preceding run `48325513238` on `ba3f377f04cd1481b9ab1e4213cfe2a575c25b52`
+failed identically on both OSes: 216 PASS / 5 FAIL. Those failures exposed a real
+missing empty `sidecars/` namespace in the composed backup. The ordinary verifier
+refused publication; the successor creates that canonical namespace before
+verification. The failure remains part of the record.
+
+The native workflow now exercises ordinary keyboard folder/checksum entry,
+explicit first/second conflict controls, default-No refusal, confirmed merge and
+ordinary Open existing on EN/UK Windows with owned NVDA/eSpeak and endpoint-bound
+WASAPI. Its actual outcome remains pending until primary receipts are reviewed.
+The native directory observer verifies the settled address and the preview's
+actual input paths before treating sent keystrokes as successful selection.
+Physical keyboard, human listening and application build/install are NOT_RUN.

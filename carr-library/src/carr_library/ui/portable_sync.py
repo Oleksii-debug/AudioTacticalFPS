@@ -718,7 +718,7 @@ class NativePortableSync:
         try:
             self.controller._ready()
             from .snapshot_merge import show_snapshot_merge
-            show_snapshot_merge(self.frame, event)
+            show_snapshot_merge(self.frame, event, return_focus=self.merge_button)
         except Exception as error:
             self.controller._error(error)
 

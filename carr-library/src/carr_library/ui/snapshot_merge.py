@@ -190,7 +190,7 @@ def _confirm(frame, destination):
         dialog.Destroy()
 
 
-def show_snapshot_merge(frame, event=None):
+def show_snapshot_merge(frame, event=None, *, return_focus=None):
     """Ordinary action; no filesystem work on the native thread or implicit open."""
     if getattr(frame, '_closing', False) or getattr(frame, '_snapshot_merge_prompt_active', False):
         return
@@ -209,6 +209,21 @@ def show_snapshot_merge(frame, event=None):
     def stopped():
         return not current() or frame.cancel_event.is_set()
 
+    def restore_focus():
+        # A modeless Portable snapshots window owns the invoking button. Native
+        # modal dialogs belong to the desktop, so explicitly return keyboard
+        # focus after cancellation or completion without changing data scope.
+        if return_focus is not None and admitted():
+            try:
+                import wx
+                if return_focus:
+                    window = wx.GetTopLevelParent(return_focus)
+                    if window and window.IsShown():
+                        window.Raise()
+                        return_focus.SetFocus()
+            except RuntimeError:
+                pass  # The invoking modeless window may already be destroyed.
+
     def report(error):
         if current():
             frame.report(tr(str(error)))
@@ -220,6 +235,7 @@ def show_snapshot_merge(frame, event=None):
                 tr('Merged library: {path}', path=receipt['path']) + '\n\n' +
                 tr('Open it explicitly through Library, Open existing library folder. The source backups remain unchanged.') +
                 '\n\n' + tr('Review and decision receipt') + '\n' + json.dumps(receipt, ensure_ascii=False, indent=2))
+            restore_focus()
 
     def reviewed(plan):
         if not current() or stopped():
@@ -248,6 +264,7 @@ def show_snapshot_merge(frame, event=None):
             report(error)
         finally:
             frame._snapshot_merge_prompt_active = False
+            restore_focus()
 
     frame._snapshot_merge_prompt_active = True
     try:
@@ -273,3 +290,4 @@ def show_snapshot_merge(frame, event=None):
         report(error)
     finally:
         frame._snapshot_merge_prompt_active = False
+        restore_focus()
