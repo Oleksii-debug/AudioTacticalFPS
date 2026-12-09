@@ -69,7 +69,7 @@ def make_review_dialog(frame, review):
             self.choice = wx.Choice(self, choices=[tr('Unresolved'), tr('Use first backup'), tr('Use second backup')])
             self.choice.SetName(tr('Version to retain in the merged library'))
             self.choice.SetSelection(0)
-            self.status = wx.TextCtrl(self, style=wx.TE_READONLY)
+            self.status = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
             self.status.SetName(tr('Merge decisions'))
             self.merge = wx.Button(self, wx.ID_OK, tr('Merge into new library (&M)'))
             self.merge.SetName(accessible_caption(tr('Merge into new library (&M)')))
