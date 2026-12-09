@@ -87,6 +87,7 @@ class WavePlayer:
         self._selection_cleared = False
         self._auto_advance, self._ended = False, False
         self._repeat_armed = False
+        self._explicit_endpoint = False
         self._end_seconds, self._ab, self._sleep_deadline = 0, None, None
         self.segments = ()
 
@@ -162,6 +163,7 @@ class WavePlayer:
                 position_frames=start, total_frames=info.frames, sample_rate=info.rate, channels=info.channels,
                 device_name='System output through local ffplay', position_accuracy='external_player')
         self._path, self._duration, self._device_id = selected, info.seconds, selected_device
+        self._explicit_endpoint = end_seconds is not None
         self._end_seconds, self._ended, self._selection_cleared = end / info.rate, False, False
         return checked_segments
 
@@ -223,7 +225,8 @@ class WavePlayer:
             seconds = PCMPlayer._frame(seconds, info.rate, info.frames) / info.rate
             if not start <= seconds <= end:
                 raise ValueError('Choose a position within A–B, or clear the repeat range first.')
-        elif not self._selection_cleared and self._end_seconds < self.duration_seconds:
+        elif not self._selection_cleared and (
+                self._end_seconds < self.duration_seconds or self._explicit_endpoint):
             end = self._end_seconds
             if seconds > end:
                 raise ValueError('Choose a position within the active playback endpoint.')
@@ -232,6 +235,10 @@ class WavePlayer:
         self._start(self.path, start_seconds=seconds, end_seconds=end,
                     **({'start_paused': True} if paused else {}))
         self._repeat_armed = self._ab is not None
+        # Seek is an explicit playback start, including after Stop or return
+        # from a borrowed player. Resume natural queue progression only after
+        # that start succeeds; a bounded one-shot still stops at its endpoint.
+        self._auto_advance = self._repeat_armed or end is None
 
     def _halt(self):
         if self.native is not None:
@@ -464,6 +471,7 @@ class WavePlayer:
         self._repeat_armed = False
         if state not in ('starting', 'playing', 'paused'):
             self._end_seconds = self.duration_seconds
+            self._explicit_endpoint = False
 
     @property
     def ab_loop(self):
