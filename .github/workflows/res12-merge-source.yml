@@ -2,7 +2,7 @@ name: RES-12 reviewed backup merge source
 
 on:
   push:
-    branches: [res12/plan7-merge-20261209]
+    branches: [res12/plan7-merge-20261209, res11/referenced-note-merge-20261209]
     paths:
       - '.github/workflows/res12-merge-source.yml'
       - 'carr-library/src/**'
@@ -138,7 +138,7 @@ jobs:
           assert before == after, 'Application source changed during qualification.'
           log = Path('res12-merge-results/source.txt').read_text(encoding='utf-8')
           rows = re.findall(r'^PASS: (.+?): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
-          assert dict(rows) == {'tests/storage/test_backup_merge.py': '21',
+          assert dict(rows) == {'tests/storage/test_backup_merge.py': '22',
                                 'tests/ui/test_backup_merge_dialog.py': '14',
                                 'tests/ui/test_desktop_handlers.py': '104',
                                 'tests/storage/test_backup_merge_content_stop.py': '5',
@@ -159,7 +159,7 @@ jobs:
                                 'tests/storage/test_backup_merge_identity_and_recordings.py': '7'}
           assert 'Required suites complete: 19; passed=19; failed=0' in log
           report = {'schema': 'res12-backup-merge-source/1', 'status': 'PASS',
-              'source_commit': os.environ['TESTED_SHA'], 'passed': 285, 'failed': 0, 'skipped': 0,
+              'source_commit': os.environ['TESTED_SHA'], 'passed': 286, 'failed': 0, 'skipped': 0,
               'modules': dict(rows), 'source_unchanged': True,
               'independent_library_page_surrogates': 'rebuilt with semantic citations unchanged',
               'native_keyboard_nvda': 'SEPARATE_WORKFLOW', 'application_build': 'NOT_RUN',
