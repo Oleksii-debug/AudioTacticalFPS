@@ -347,6 +347,7 @@ jobs:
               shutdown = report["nvda_shutdown"]
               assert shutdown["status"] == "PASS" and shutdown["forced_termination"] is False
               assert shutdown["owned_pid"] == report["nvda"]["pid"] and shutdown["exit_code"] == 0
+              assert report["nvda_shutdown_dispatch"] == "native_main_loop"
               assert type(report["product_pid"]) is int and report["product_pid"] > 0
               audio = report["loopback_render_audio"]
               assert audio["capture_error"] is None and audio["packet_count"] >= 10 and audio["nonzero_packets"] >= 10

@@ -643,6 +643,23 @@ def main(argv=None):
                   profiles.path.read_bytes() == source_profile and ledger.path.read_bytes() == source_ledger
                   and vault.get(remote.credential_ref, remote.credential_binding) == owned_secret)
             check('ordinary restore and both connection reviews attempt no network request', not network_events)
+            # NVDA can call this application's accessibility server while it
+            # exits. Keep the original GUI loop dispatching those COM calls;
+            # the existing shutdown helper retains its 15-second graceful bound.
+            check('native GUI dispatch remains active before owned reader shutdown', gui.IsMainLoopRunning())
+            report.setdefault('audio_session_diagnostics', {})['before_shutdown'] = support.observe_owned_audio(
+                endpoint['endpoint_id'], process)
+            report['nvda_shutdown'] = {}
+            future = frame.executor.submit(support.shutdown_owned_nvda,
+                process, native, report['nvda_shutdown'])
+            state['nvda_shutdown_future'] = future
+            yield from wait(future.done, 'owned NVDA shutdown with native GUI dispatch', 27)
+            future.result()
+            check('owned NVDA exits normally while native GUI dispatch remains active',
+                  gui.IsMainLoopRunning() and report['nvda_shutdown']['status'] == 'PASS'
+                  and report['nvda_shutdown']['owned_pid'] == process.pid
+                  and not report['nvda_shutdown']['forced_termination'] and process.returncode == 0)
+            report['nvda_shutdown_dispatch'] = 'native_main_loop'
             report.update(folder_picker='PASS: actual Windows address-bar entry and Tab/Space acceptance',
                           permission_ui='PASS', backup_restore_ui='PASS', ctrl_s='PASS', save_all='PASS',
                           explicit_restored_open='PASS', source_bytes='PASS', original_job_unchanged=True,
@@ -657,7 +674,7 @@ def main(argv=None):
             if state['failed'] or report['status'] == 'PASS':
                 return
             try:
-                if process.poll() is not None:
+                if state.get('nvda_shutdown_future') is None and process.poll() is not None:
                     raise RuntimeError('Owned NVDA exited during native acceptance.')
                 if pending[0] is not None:
                     predicate, label, deadline = pending[0]
@@ -722,9 +739,15 @@ def main(argv=None):
                 report['failures'].append(traceback.format_exc())
         if process is not None:
             try:
-                report.setdefault('audio_session_diagnostics', {})['before_shutdown'] = support.observe_owned_audio(endpoint['endpoint_id'], process)
-                report['nvda_shutdown'] = {}
-                support.shutdown_owned_nvda(process, native, report['nvda_shutdown'])
+                future = state.get('nvda_shutdown_future')
+                if future is None:
+                    report.setdefault('audio_session_diagnostics', {})['before_shutdown'] = support.observe_owned_audio(endpoint['endpoint_id'], process)
+                    report['nvda_shutdown'] = {}
+                    support.shutdown_owned_nvda(process, native, report['nvda_shutdown'])
+                else:
+                    # Preserve the controlled shutdown verdict; never request
+                    # a second shutdown of the already closed owned reader.
+                    future.result()
             except BaseException:
                 report['failures'].append(traceback.format_exc())
             finally:
