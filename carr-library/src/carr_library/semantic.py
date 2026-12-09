@@ -5,9 +5,11 @@ publisher's exact Hugging Face revision. Loading never downloads anything.
 Model scores rank source slices; they do not verify quotations or citations.
 """
 from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass
 import hashlib
 import importlib.metadata
 from itertools import islice
+import json
 import math
 import os
 from pathlib import Path
@@ -112,6 +114,48 @@ def validate_query_similarity(value):
 DEFAULT_QUERY_SIMILARITY = 0.435
 
 
+@dataclass(frozen=True)
+class SemanticAdmissionProfile:
+    """Immutable numeric policy for one rank call, separate from source authority."""
+    scope: str
+    minimum_similarity: float
+    minimum_query_similarity: float | None
+    minimum_concept_coverage: float | None
+    selection_sha256: str | None = None
+    protocol_sha256: str | None = None
+
+    def as_dict(self):
+        return dict(schema='carr-semantic-admission-profile/1', scope=self.scope,
+                    minimum_similarity=self.minimum_similarity,
+                    minimum_query_similarity=self.minimum_query_similarity,
+                    minimum_concept_coverage=self.minimum_concept_coverage,
+                    selection_sha256=self.selection_sha256,
+                    protocol_sha256=self.protocol_sha256)
+
+    @property
+    def identity(self):
+        raw = json.dumps(self.as_dict(), sort_keys=True, ensure_ascii=False,
+                         separators=(',', ':'), allow_nan=False).encode('utf-8')
+        return hashlib.sha256(raw).hexdigest()
+
+
+CATALOG_ADMISSION_PROFILE = SemanticAdmissionProfile(
+    'catalog', .25, DEFAULT_QUERY_SIMILARITY, DEFAULT_CONCEPT_COVERAGE)
+# Frozen DEVELOPMENT selection on all384 explicit query/edition scopes. This
+# candidate retains36/36 positives but admits46/348 negatives (13.2184%); it
+# still requires ordinary-product replay and the unchanged independent gate.
+SELECTED_EDITION_ADMISSION_PROFILE = SemanticAdmissionProfile(
+    'selected_edition', .25, .30, .20,
+    'd74e682403cfe630c10a360d360fa38c370133b8d399d270fbbcc76fcfd5b4b4',
+    'e11657b3a8894048c213932421a6cc688dfdb3c7d698fedcd2c4d1161068feb1')
+
+
+def admission_policy_catalog():
+    """Describe committed policies without constructing or loading a model."""
+    return {profile.scope: {'identity': profile.identity, 'profile': profile.as_dict()}
+            for profile in (CATALOG_ADMISSION_PROFILE, SELECTED_EDITION_ADMISSION_PROFILE)}
+
+
 def cosine_scores(query_vector, keys, document_vectors):
     """The unchanged normalized dot product, separated for calibration observation."""
     return [(key, math.fsum(a * b for a, b in zip(query_vector, vector)))
@@ -169,6 +213,21 @@ class OfflineSemanticRanker:
         selection = {} if selected_edition_id is None else {'selected_edition_id': selected_edition_id}
         return self.rank(query, candidates, **selection)
 
+    def admission_profile(self, *, selected_edition_id=None):
+        """Return this call's policy; an edition ID does not grant source access."""
+        if selected_edition_id is not None:
+            from .search.thematic import _validate_selected_edition
+            _validate_selected_edition(selected_edition_id)
+            return SELECTED_EDITION_ADMISSION_PROFILE
+        hit_floor = self.minimum_similarity
+        if type(hit_floor) not in (int, float) or not 0 <= hit_floor <= 1:
+            raise ValueError('Invalid similarity threshold.')
+        query_floor = getattr(self, 'minimum_query_similarity', None)
+        coverage_floor = getattr(self, 'minimum_concept_coverage', None)
+        validate_query_similarity(query_floor)
+        validate_coverage(coverage_floor)
+        return SemanticAdmissionProfile('catalog', float(hit_floor), query_floor, coverage_floor)
+
     def rank(self, query, candidates, *, cancelled=lambda: False, timeout=60.0, cache=None,
              selected_edition_id=None):
         if selected_edition_id is not None:
@@ -211,6 +270,11 @@ class OfflineSemanticRanker:
             raise ValueError('Duplicate semantic locator.')
         if not candidates:
             return []
+        # Resolve only after the explicit identity and every supplied locator
+        # agree. The immutable call-local policy never changes a shared ranker.
+        profile = self.admission_profile(selected_edition_id=selected_edition_id)
+        query_floor, coverage_floor = profile.minimum_query_similarity, profile.minimum_concept_coverage
+        hit_floor = profile.minimum_similarity
         texts = [query, *(text for _, text in candidates)]
         runtime_tokenizer = self.engine.model.tokenizer
         def validate_text(text):
@@ -352,7 +416,7 @@ class OfflineSemanticRanker:
                 return []
             query_concepts = phrase_vectors(query_parts)
             by_key = dict(zip(keys, texts[1:]))
-            anchor_floor = self.minimum_similarity if query_floor is None else query_floor
+            anchor_floor = hit_floor if query_floor is None else query_floor
             anchors = [(key, score) for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
                        if score >= anchor_floor][:MAX_CANDIDATE_WINDOWS]
             admitted = False
@@ -376,7 +440,7 @@ class OfflineSemanticRanker:
                 return []
             check()
         return [key for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
-                if score >= self.minimum_similarity]
+                if score >= hit_floor]
 
 
 def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,

@@ -263,13 +263,18 @@ def candidates(db, workspace, query, *, binding, cursor=None, mode='phrase',
         raise ValueError('Word mode requires one term.')
     if mode == 'terms' and len(set(literal._fold(query).strip().split(' '))) > 32:
         raise ValueError('Too many search terms.')
-    previous = decode_cursor(cursor) if cursor is not None else None
-    if previous is not None and previous['binding'] != binding:
-        raise ValueError('Search options or library changed. Start a new search.')
     # Freeze the explicit catalog filter before any progress/cancel callback.
     # A later mutation of the caller's mapping cannot change selection intent.
     selected_filters = dict(filters or {})
     selected_edition_id = selected_filters.get('edition_id')
+    if mode == 'semantic' and selected_edition_id is not None and ranker is not None:
+        from ..semantic import OfflineSemanticRanker
+        if isinstance(ranker, OfflineSemanticRanker):
+            profile = ranker.admission_profile(selected_edition_id=selected_edition_id)
+            binding = sha256(_canonical([binding, 'selected-semantic-admission', profile.identity])).hexdigest()
+    previous = decode_cursor(cursor) if cursor is not None else None
+    if previous is not None and previous['binding'] != binding:
+        raise ValueError('Search options or library changed. Start a new search.')
     _, selected, params = _selection(Catalog(db, workspace), **selected_filters)
     signature, count = _scope_snapshot(db, selected, params, budget.check)
     if previous is not None and previous['snapshot'] != signature:

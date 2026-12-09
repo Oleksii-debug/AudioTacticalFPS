@@ -277,22 +277,21 @@ def test_ranker_checks_selected_locators_before_cache_or_embedding(keys):
 
 
 @pytest.mark.parametrize('selected', [None, 'chosen'])
-def test_selected_intent_does_not_change_existing_query_admission(selected):
+def test_explicit_numeric_profile_preserves_global_admission_and_instance_defaults(selected):
     ranker = object.__new__(semantic.OfflineSemanticRanker)
     ranker.tokenizer = TokenizerDouble()
     ranker.minimum_similarity = .25
     ranker.minimum_query_similarity = .435
     ranker.minimum_concept_coverage = .30
-    values = iter([1., .434])
-
     def embed(texts, batch_size):
-        for _ in texts:
-            value = next(values)
+        for text in texts:
+            value = 1. if text == 'cobalt' else .434
             yield (value, math.sqrt(1 - value * value), *([0.] * 382))
 
     ranker.engine = SimpleNamespace(model=SimpleNamespace(tokenizer=ranker.tokenizer), embed=embed)
     rows = ((('workspace', 'chosen', 'revision', 'window'), 'source text'),)
-    assert ranker.rank('cobalt', rows, selected_edition_id=selected) == []
+    expected = [rows[0][0]] if selected is not None else []
+    assert ranker.rank('cobalt', rows, selected_edition_id=selected) == expected
     assert (ranker.minimum_query_similarity, ranker.minimum_concept_coverage,
             ranker.minimum_similarity) == (.435, .30, .25)
     defaults = inspect.signature(semantic.OfflineSemanticRanker).parameters
