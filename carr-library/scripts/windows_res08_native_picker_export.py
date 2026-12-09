@@ -392,7 +392,8 @@ def extra_route(private, events, nvda, native, report, *, support):
         hwnd = int(native.GetForegroundWindow() or 0)
         return hwnd == dialog.GetHandle() and support.window_pid(native, hwnd) == pid
 
-    def button(dialog, control, name, stage, key, *, provider=None, activate=True):
+    def button(dialog, control, name, stage, key, *, provider=None, activate=True,
+               before_activate=None):
         caption = control.GetLabel().replace('&', '')
         if provider is None:
             expected = (name, name + ' (' + KEYS[key] + ')') if language == 'uk' and key in KEYS else (name,)
@@ -424,6 +425,9 @@ def extra_route(private, events, nvda, native, report, *, support):
                 event.Skip()
             control.Bind(wx.EVT_BUTTON, observed)
             try:
+                if before_activate is not None:
+                    before_activate()
+                    require(owned(dialog) and focused(control), 'Focus changed before input.')
                 require(simulator.Char(wx.WXK_SPACE), 'Actual Space key refused: ' + key)
                 require(pump(lambda: bool(dispatch)), 'Actual button event did not arrive: ' + key)
                 require(dispatch == [control.GetId()], 'Wrong or repeated native button dispatch: ' + key)
@@ -461,11 +465,20 @@ def extra_route(private, events, nvda, native, report, *, support):
                         return rows[-1]['sequence'] if rows else 0
                     control = view.buttons[key]
                     with ThreadPoolExecutor(max_workers=1, thread_name_prefix='res08-picker') as worker:
-                        future = worker.submit(drive_owned_pickers, int(view.dialog.GetHandle()),
-                                               stages, result['picker_receipts'], watermark)
+                        future = None
+                        def arm_picker():
+                            nonlocal future
+                            # The native-open deadline must not expire while
+                            # focus and fresh NVDA speech are still being admitted.
+                            print('Native picker admission complete; arming keyboard driver: ' + key,
+                                  flush=True)
+                            future = worker.submit(drive_owned_pickers, int(view.dialog.GetHandle()),
+                                                   stages, result['picker_receipts'], watermark)
                         button(view.dialog, control, MEDIA[language][key], 'converter', key,
-                               provider=PICKER_CAPTIONS[language][key])
+                               provider=PICKER_CAPTIONS[language][key], before_activate=arm_picker)
+                        require(future is not None, 'Native picker driver was not armed before input.')
                         future.result(timeout=45)
+                        print('Native picker keyboard driver settled: ' + key, flush=True)
                     require(pump(lambda: owned(view.dialog) and focused(control)),
                             'Native picker did not return focus: ' + key)
                     # Native shell return is asynchronous for NVDA even after wx focus returns.

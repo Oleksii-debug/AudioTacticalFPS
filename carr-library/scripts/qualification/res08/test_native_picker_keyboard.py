@@ -174,3 +174,146 @@ def test_folder_refuses_to_accept_without_native_navigation_and_owned_button(opt
     assert not dialog.accepted and 'SPACE' not in dialog.keyboard
     assert dialog.closed_on_failure
     assert len(receipts) == 1 and receipts[0]['settled'] is False
+
+
+def picker_command_fixture(*, failure=None):
+    """Model two valid six-second admissions before a native modal opens."""
+    clock, trace, pending, handlers = [0.0], [], [], []
+    report = dict(actions=[], picker_receipts=[], picker_returns=[])
+    sequence, pump_count, ownership = [0], [0], [True]
+    dialog = SimpleNamespace(GetHandle=lambda: 100)
+    control = SimpleNamespace(GetHandle=lambda: 110, GetId=lambda: 111,
+        GetLabel=lambda: 'Add files...', GetName=lambda: 'Add files', IsEnabled=lambda: True,
+        SetFocus=lambda: trace.append('focus'))
+    control.Bind = lambda event, handler: handlers.append(handler)
+
+    def unbind(event, *, handler):
+        handlers.remove(handler)
+        trace.append('unbound')
+
+    control.Unbind = unbind
+
+    def require(condition, message):
+        if not condition:
+            raise AssertionError(message)
+
+    def read_events(path):
+        return [dict(sequence=sequence[0])]
+
+    def spoken(rows, after, pid, **kwargs):
+        sequence[0] = max(sequence[0], after) + 1
+        return dict(sequence=sequence[0], focus=dict(role='BUTTON', hwnd=110,
+                    process_id=pid), text=['Add files...'])
+
+    def pump(predicate, seconds=10):
+        pump_count[0] += 1
+        if pump_count[0] in (1, 2):
+            # Each focus/speech wait is inside its own existing ten-second cap.
+            clock[0] += 6
+            trace.append('focus-ready' if pump_count[0] == 1 else 'speech-ready')
+            if failure == ('focus' if pump_count[0] == 1 else 'speech'):
+                return False
+        return predicate()
+
+    def driver(owner, stages, records, watermark):
+        assert owner == 100
+        records.append(dict(kind=stages[0][0], speech_before_enter=watermark(), settled=True))
+
+    class Worker:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *error):
+            return False
+
+        def submit(self, function, *args):
+            trace.append('armed')
+            if failure == 'submit':
+                raise RuntimeError('Synthetic picker worker admission failed')
+            future = SimpleNamespace(start=clock[0], deadline=clock[0] + 10,
+                                     function=function, args=args, complete=False)
+
+            def result(*, timeout):
+                assert timeout == 45 and future.complete
+
+            future.result = result
+            pending.append(future)
+            if failure == 'focus-after-arming':
+                ownership[0] = False
+            return future
+
+    def space(key):
+        assert key == 32
+        trace.append('SPACE')
+        for handler in list(handlers):
+            handler(SimpleNamespace(GetId=lambda: 111, Skip=lambda: None))
+        future, = pending
+        if clock[0] >= future.deadline:
+            raise RuntimeError('Native modal opened after its picker driver expired')
+        future.function(*future.args)
+        future.complete = True
+        return True
+
+    namespace = dict(require=require, support=SimpleNamespace(read_events=read_events, spoken=spoken),
+        events=Path('synthetic-events'), pid=77, language='en', KEYS={},
+        result=report, pump=pump, owned=lambda owner: owner is dialog and ownership[0],
+        focused=lambda item: item is control,
+        view=SimpleNamespace(dialog=dialog, buttons={'files': control}),
+        ThreadPoolExecutor=lambda **kwargs: Worker(), drive_owned_pickers=driver,
+        MEDIA={'en': {'files': 'Add files'}}, PICKER_CAPTIONS={'en': {'files': 'Add files...'}},
+        wx=SimpleNamespace(EVT_BUTTON=object(), WXK_SPACE=32), simulator=SimpleNamespace(Char=space))
+    tree = ast.parse(SOURCE.read_text(encoding='utf-8'), filename=str(SOURCE))
+    definitions = []
+    for name in ('button', 'picker_button'):
+        node, = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == name]
+        definitions.append(node)
+    exec(compile(ast.Module(body=definitions, type_ignores=[]), str(SOURCE), 'exec'), namespace)
+    return SimpleNamespace(run=lambda: namespace['picker_button'](
+        'files', [('file', 'Choose local audio or video files', TARGET)]),
+        trace=trace, clock=clock, pending=pending, handlers=handlers, report=report)
+
+
+def test_picker_open_deadline_starts_after_owned_focus_and_fresh_speech():
+    fixture = picker_command_fixture()
+    fixture.run()
+    assert fixture.trace.index('speech-ready') < fixture.trace.index('armed') < fixture.trace.index('SPACE')
+    assert fixture.pending[0].start == 12 and fixture.pending[0].complete
+    assert len(fixture.report['actions']) == len(fixture.report['picker_returns']) == 1
+    assert fixture.report['actions'][0]['keyboard'] == 'SPACE'
+    assert not fixture.handlers
+
+
+@pytest.mark.parametrize('failure,message', [('focus', 'Owned native focus absent'),
+                                            ('speech', 'Fresh actual NVDA speech absent')])
+def test_failed_picker_admission_never_arms_a_worker_or_opens_a_modal(failure, message):
+    fixture = picker_command_fixture(failure=failure)
+    with pytest.raises(AssertionError, match=message):
+        fixture.run()
+    assert 'armed' not in fixture.trace and 'SPACE' not in fixture.trace
+    assert not fixture.pending and not fixture.handlers
+
+
+def test_picker_worker_admission_failure_keeps_the_native_modal_closed():
+    fixture = picker_command_fixture(failure='submit')
+    with pytest.raises(RuntimeError, match='Synthetic picker worker admission failed'):
+        fixture.run()
+    assert fixture.trace.index('speech-ready') < fixture.trace.index('armed')
+    assert 'SPACE' not in fixture.trace and fixture.trace[-1] == 'unbound'
+    assert not fixture.handlers
+
+
+def test_picker_rechecks_owned_focus_after_arming_before_native_input():
+    fixture = picker_command_fixture(failure='focus-after-arming')
+    with pytest.raises(AssertionError, match='Focus changed before input'):
+        fixture.run()
+    assert 'armed' in fixture.trace and 'SPACE' not in fixture.trace
+    assert not fixture.handlers
+
+
+def test_missing_native_modal_still_fails_within_the_original_ten_seconds():
+    dialog = FolderDialog()
+    dialog.open = False
+    with pytest.raises(AssertionError, match='Expected owned native modal did not open'):
+        load_driver(dialog)(dialog.owner, [('folder', TITLE, TARGET)], [], lambda: 10)
+    assert 10 <= dialog.clock < 10.1
+    assert not dialog.keyboard and not dialog.closed_on_failure
