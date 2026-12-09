@@ -112,9 +112,9 @@ jobs:
           import json, pathlib, re
           log = pathlib.Path('thorium-results/source.txt').read_text(encoding='utf-8-sig')
           rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', log, re.M)
-          assert rows == [('tests/ui/test_windows_thorium_acceptance.py', '35')], rows
+          assert rows == [('tests/ui/test_windows_thorium_acceptance.py', '52')], rows
           pathlib.Path('thorium-results/source-tests.json').write_text(
-              json.dumps(dict(status='PASS', suites={rows[0][0]: 35}, passed=35, failed=0, skipped=0)), encoding='utf-8')
+              json.dumps(dict(status='PASS', suites={rows[0][0]: 52}, passed=52, failed=0, skipped=0)), encoding='utf-8')
           '@ | & $env:THORIUM_SOURCE_PYTHON -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Admit the unchanged FFmpeg runtime for the separate audio positive control
@@ -248,7 +248,7 @@ jobs:
           results = root / 'thorium-results'
           read = lambda path: json.loads(path.read_text(encoding='utf-8-sig'))
           source = read(results / 'source-tests.json')
-          assert source == dict(status='PASS', suites={'tests/ui/test_windows_thorium_acceptance.py': 35}, passed=35, failed=0, skipped=0)
+          assert source == dict(status='PASS', suites={'tests/ui/test_windows_thorium_acceptance.py': 52}, passed=52, failed=0, skipped=0)
           data = read(results / 'native/report.json')
           runtime = read(results / 'reader-runtime.json')
           pin = read(root / 'scripts/thorium-runtime.json')
@@ -290,15 +290,31 @@ jobs:
               assert analyzer.evaluate_phase(windows, positive['stimulus_start_ns'], positive['stimulus_end_ns'], tone=True) == positive['measurement']
           assert [(r['format'], r['role']) for r in data['results']] == [
               ('epub','experimental-control'),('epub','product'),('daisy-2.02','experimental-control'),('daisy-2.02','product')]
+          expected_capabilities = {
+              'epub': dict(source_sentence_captions='EXECUTED_LITERAL_HIGHLIGHT_WITH_ESCAPED_OUTER_CAPTIONS',
+                           native_audio_interval_chapter_and_reopen='EXECUTED',
+                           limitations=['THORIUM_3_5_1_OVERLAY_ESCAPES_LITERAL_TEXT']),
+              'daisy-2.02': dict(source_sentence_captions='UNSUPPORTED_AUDIO_PART_TEXT_BY_PINNED_READER',
+                  native_audio_interval_chapter_and_reopen='EXECUTED',
+                  limitations=['THORIUM_3_5_1_DROPS_AUDIO_PART_TEXT',
+                               'GENERATED_NAVIGATION_LABEL_RETAINS_ENCODED_ENTITY'])}
+          assert data['format_capabilities'] == expected_capabilities
           expected_snapshots = ['imported_reading_window','captions_enabled_before_play','paused',
                                 'stopped_before_close','reopened_saved_publication','final_stopped']
           phase_counts = []
           for i, (row, fixture) in enumerate(zip(data['results'], admission['rows'], strict=True), 1):
               assert row['status'] == 'PASS' and row['profile_removed'] is True
               assert row['reader_family_cleanup'] == row['nvda_family_cleanup'] == 'OWNED_JOB_CLOSED'
+              assert row['nvda_shutdown']['status'] == 'PASS' and row['nvda_shutdown']['exit_code'] == 0
+              assert row['nvda_shutdown']['forced_termination'] is False
               assert row['nvda_target_speech_events'] > 0 and row['reader_profile_files']
               assert row['source_sha256'] == fixture['sha256'] and row['file'] == fixture['file']
-              assert row['text_audio_scope'] == 'MEASURED_LINE_SMIL_AND_SYNTHETIC_TONE'
+              book = pathlib.Path(os.environ['THORIUM_FIXTURES']) / fixture['file']
+              assert hashlib.sha256(book.read_bytes()).hexdigest() == fixture['sha256']
+              multimedia_type = analyzer.daisy_multimedia_type(book) if row['format'] == 'daisy-2.02' else None
+              assert row['original_daisy_multimedia_type'] == multimedia_type
+              contract = analyzer.caption_contract(row['format'], row['role'], multimedia_type)
+              assert row['caption_contract'] == contract and row['text_audio_scope'] == contract['text_audio_scope']
               assert [r['phase'] for r in row['provider_snapshots']] == expected_snapshots
               assert all(r['rows'] and r['hwnd'] for r in row['provider_snapshots'])
               assert row['keyboard_events'] and all(r['hwnd'] for r in row['keyboard_events'])
@@ -312,6 +328,13 @@ jobs:
                   provider = item['provider']
                   assert item['role'] == provider['role'] == 50000 and item['vk'] == 13
                   assert provider['name'] == item['name'] and provider['focused'] and provider['enabled'] and not provider['offscreen']
+              import ctypes
+              from ctypes import wintypes
+              native = ctypes.WinDLL('user32', use_last_error=True)
+              native.MapVirtualKeyW.argtypes = [wintypes.UINT, wintypes.UINT]
+              native.MapVirtualKeyW.restype = wintypes.UINT
+              for key in row['keyboard_events']:
+                  assert key['native_scan_sequence'] == analyzer.native_key_sequence(key['vk'], key['control'], native.MapVirtualKeyW)
               assert row['default_before']['default_console_endpoint_id'] == row['default_after']['default_console_endpoint_id']
               assert [r['phase'] for r in row['reader_audio_sessions']] == ['first_play', 'resumed']
               for session in row['reader_audio_sessions']:
@@ -321,24 +344,69 @@ jobs:
                   assert session['matching_owned_sessions']
                   assert all(r['process_id'] in owned and r['single_process'] and r['state'] == 'active'
                              and not r['muted'] and r['volume'] > 0 for r in session['matching_owned_sessions'])
-              names = ['play_first_source_line']
+              unit = 'native_interval' if contract['kind'] == 'NATIVE_NAVIGATION_INTERVAL' else 'source_line'
+              names = ['play_first_' + unit]
               if row['role'] == 'product':
-                  names += ['automatic_second_source_line']
-              names += ['paused_no_authored_tone','resumed_same_source_line']
+                  names += ['automatic_second_' + unit]
+              names += ['paused_no_authored_tone','resumed_same_' + unit]
               if row['role'] == 'product':
                   names += ['next_interval_seek','previous_interval_seek','chapter_navigation']
-                  transition = row['automatic_line_transition']
+                  transition = row['automatic_transition']
                   assert transition['status'] == 'PASS' and transition['expected_seconds'] == 18.2 and transition['tolerance_seconds'] == 2.5
                   assert 15.7 <= transition['elapsed_seconds'] <= 20.7
-                  assert transition['first_sha256'] == hashlib.sha256(b'Exact <source> & preserved words.').hexdigest()
-                  assert transition['second_sha256'] == hashlib.sha256('Другий рядок «цитати».'.encode()).hexdigest()
+                  assert transition['kind'] == contract['kind']
+                  assert transition['first_caption_sha256'] == hashlib.sha256(contract['expected'][0].encode()).hexdigest()
+                  assert transition['second_caption_sha256'] == hashlib.sha256(contract['expected'][1].encode()).hexdigest()
+                  if contract['source_sentences']:
+                      assert transition['literal_source_sha256'] == [hashlib.sha256(text.encode()).hexdigest()
+                                                                    for text in contract['source_sentences'][:2]]
+                  else:
+                      assert 'literal_source_sha256' not in transition
               names += ['reopened_saved_position']
               assert [p['name'] for p in row['audio_phases']] == names
               phase_counts.append(len(names))
+              texts = contract['expected']
+              expected_captions = ([texts[0]] * 3 if row['role'] == 'experimental-control'
+                                   else [texts[0],texts[1],texts[1],texts[2],texts[1],texts[2],texts[2]])
+              assert [r['text'] for r in row['captions']] == expected_captions
+              for n, caption in enumerate(row['captions']):
+                  snapshot = row['provider_snapshots'][4 if n == len(expected_captions) - 1 else 0]
+                  documents = [r for r in snapshot['rows'] if r['role'] == 50030
+                               and r['name'] in {w['title'] for w in row['windows']}]
+                  assert len(documents) == 1
+                  assert all(documents[0][field] == caption['document'][field]
+                             for field in ('runtime_id','name','process_id','role'))
+                  assert analyzer.native_caption_candidate(caption['provider'],caption['text'],
+                                                           caption['ancestors'],caption['document'])
+                  if contract['source_sentences']:
+                      index = [0,1,1,2,1,2,2][n]
+                      literal = caption['literal_source']
+                      assert literal['text'] == contract['source_sentences'][index]
+                      assert literal['id'] == contract['source_ids'][index]
+                      books = [r for r in snapshot['rows'] if r['role'] == 50030 and r['name'] == row['title']]
+                      assert len(books) == 1 and literal['document']['runtime_id'] != caption['document']['runtime_id']
+                      assert all(books[0][field] == literal['document'][field]
+                                 for field in ('runtime_id','name','process_id','role'))
+                      assert literal['provider']['runtime_id'] == literal['after']['runtime_id']
+                      for observed_source in (literal['provider'],literal['after']):
+                          assert analyzer.native_source_candidate(observed_source,literal['text'],literal['id'],
+                                                                  literal['ancestors'],literal['document'])
+                  else:
+                      assert 'literal_source' not in caption
+              if row['role'] == 'product':
+                  elapsed = (row['captions'][1]['perf_counter_ns'] - row['captions'][0]['perf_counter_ns']) / 1e9
+                  assert row['automatic_transition']['elapsed_seconds'] == elapsed
               case_dir = results / 'native' / ('case-' + str(i))
               windows = analyzer.pcm_windows(case_dir / 'reader-output.wav', row['capture'])
               assert windows == read(case_dir / 'spectral-windows.json')
+              assert len({p['speech_key_index'] for p in row['audio_phases']}) == len(row['audio_phases'])
               for phase in row['audio_phases']:
+                  assert phase['nvda_speech_control'] == 'OWNED_NATIVE_CONTROL_KEY'
+                  key = row['keyboard_events'][phase['speech_key_index']]
+                  assert key['vk'] == 17 and key['control'] is False
+                  assert key['perf_counter_ns'] + 350000000 <= phase['start_ns']
+                  assert not any(key['perf_counter_ns'] < r['perf_counter_ns'] < phase['end_ns']
+                                 for r in row['keyboard_events'])
                   measurement = phase['measurement']
                   assert measurement['status'] == 'PASS' and measurement['windows'] >= 20
                   assert measurement['expectation'] == ('AUTHORED_TONE' if phase['tone'] else 'NO_AUTHORED_TONE')
@@ -358,6 +426,15 @@ jobs:
               assert len(speech) == row['nvda_target_speech_events'] and speech
               assert all(r['focus']['process_id'] == reader_pid and r['focus']['hwnd'] for r in speech)
               assert len([r for r in events if r['kind'] == 'stopped']) == 1
+              assert row['focus_observations']
+              by_sequence = {event['sequence']:event for event in events}
+              for observed in row['focus_observations']:
+                  assert observed['focus'] == by_sequence[observed['focus']['sequence']]
+                  assert observed['speech'] == by_sequence[observed['speech']['sequence']]
+                  expected = analyzer.observed_nvda_focus([observed['focus'],observed['speech']],
+                      target_pid=reader_pid, name=observed['name'], since_ns=observed['requested_after_ns'])
+                  assert expected == dict(focus=observed['focus'], speech=observed['speech'])
+                  assert observed['focus']['perf_counter_ns'] <= observed['speech']['perf_counter_ns'] <= observed['confirmed_at_ns']
           assert phase_counts == [4,8,4,8]
           expected_helpers = {'windows_thorium_reader_smoke.py','prepare_thorium_acceptance.py','res13_reader_control.py',
                               'thorium-runtime.json','windows_nvda_reader_smoke.py','nvda_render_capture.py',
@@ -391,7 +468,8 @@ jobs:
                   assert record['git_blob'] == git('rev-parse', 'HEAD:carr-library/' + record['path'])
           assert not git('status','--porcelain','--untracked-files=no','--','src','scripts','tests','packaging','../.github/workflows/res13-windows-independent-reader.yml')
           (results / 'qualified.json').write_text(json.dumps(dict(status='PASS', source_commit=data['source_commit'],
-              source_passed=35, independent_reader_cases=4, recorded_audio_phases=24,
+              source_passed=52, independent_reader_cases=4, recorded_audio_phases=24,
+              format_capabilities=expected_capabilities,
               physical_keyboard='NOT_RUN', physical_audio_device='NOT_RUN', human_listening='NOT_RUN',
               tactile_display='NOT_RUN', current_audio_render='NOT_RUN_RETAINED_IMMUTABLE_PUBLICATIONS',
               whole_plan_acceptance='NOT_CLAIMED'), indent=2), encoding='utf-8')

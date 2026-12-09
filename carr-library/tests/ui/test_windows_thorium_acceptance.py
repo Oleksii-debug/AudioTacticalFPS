@@ -41,6 +41,185 @@ class NativeReceiptContracts(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
 
+    def test_native_digit_shortcut_has_scan_identity_and_balanced_modifier(self):
+        scans = {17: 0x1D, ord('2'): 0x03}
+        mapped = []
+        def mapping(key, mode):
+            mapped.append((key, mode))
+            return scans[key]
+        rows = probe.native_key_sequence(ord('2'), True, mapping)
+        self.assertEqual([(r['vk'], r['scan'], r['flags']) for r in rows],
+                         [(17, 0x1D, 8), (50, 3, 8), (50, 3, 10), (17, 0x1D, 10)])
+        self.assertTrue(all(mode == 4 for _, mode in mapped))
+
+    def test_native_key_rejects_missing_or_unsupported_scan_before_injection(self):
+        for scan in (0, 0xE145):
+            with self.subTest(scan=scan), self.assertRaisesRegex(AssertionError, 'scan identity'):
+                probe.native_key_sequence(32, False, lambda key, mode: scan)
+
+    def test_native_extended_key_preserves_both_prefix_and_release(self):
+        rows = probe.native_key_sequence(39, False, lambda key, mode: 0xE04D)
+        self.assertEqual([(r['scan'], r['flags']) for r in rows], [(0x4D, 9), (0x4D, 11)])
+
+    def nvda_event(self, kind, when, name='TTS options', *, pid=123):
+        return dict(kind=kind, target_pid=pid, perf_counter_ns=when,
+                    focus=dict(process_id=pid, name=name, states=['FOCUSED']),
+                    **({'text': ['TTS options', 'button']} if kind == 'speech' else {}))
+
+    def test_uia_focus_alone_or_stale_nvda_speech_cannot_release_native_key(self):
+        focus = self.nvda_event('focus', 200)
+        for events in ([], [focus], [self.nvda_event('speech', 190), focus],
+                       [self.nvda_event('focus', 100), self.nvda_event('speech', 110)]):
+            with self.subTest(events=events):
+                self.assertIsNone(probe.observed_nvda_focus(events, target_pid=123,
+                                                           name='TTS options', since_ns=150))
+
+    def test_later_different_nvda_target_or_foreign_process_rejects_old_match(self):
+        good = [self.nvda_event('focus', 200), self.nvda_event('speech', 210)]
+        for later in (self.nvda_event('focus', 220, 'toolbar'), self.nvda_event('focus', 220, pid=456)):
+            with self.subTest(later=later):
+                self.assertIsNone(probe.observed_nvda_focus(good + [later], target_pid=123,
+                                                           name='TTS options', since_ns=150))
+
+    def test_actual_owned_focus_followed_by_its_speech_releases_target(self):
+        focus, speech = self.nvda_event('focus', 200), self.nvda_event('speech', 210)
+        self.assertEqual(probe.observed_nvda_focus([focus, speech], target_pid=123,
+                                                  name='TTS options', since_ns=150),
+                         dict(focus=focus, speech=speech))
+
+    def caption_rows(self):
+        document = dict(name='Thorium - Audio project', role=probe.DOCUMENT,
+                        runtime_id=[1, 2, 1], process_id=123)
+        caption = dict(name=probe.FIRST, role=probe.TEXT, offscreen=False,
+                       runtime_id=[1, 2, 9], process_id=123)
+        return caption, document
+
+    def test_caption_accepts_exact_visible_outer_reader_text(self):
+        caption, document = self.caption_rows()
+        ancestors = [dict(role=50026, name='', runtime_id=[1, 2, 8], process_id=123), document]
+        self.assertTrue(probe.native_caption_candidate(caption, probe.FIRST, ancestors, document))
+
+    def test_new_same_text_book_webview_cannot_substitute_for_reader_caption(self):
+        caption, document = self.caption_rows()
+        # A re-created source span has a new runtime ID and the exact text. Its
+        # nearest native document still identifies the embedded publication.
+        embedded = dict(document, name='Audio project', runtime_id=[1, 4, 1])
+        self.assertFalse(probe.native_caption_candidate(caption, probe.FIRST, [embedded, document], document))
+
+    def test_caption_refuses_foreign_hidden_or_nontext_provider(self):
+        caption, document = self.caption_rows()
+        for changed in (dict(name=probe.SECOND), dict(role=50026), dict(offscreen=True), dict(process_id=456)):
+            with self.subTest(changed=changed):
+                self.assertFalse(probe.native_caption_candidate(dict(caption, **changed), probe.FIRST,
+                                                                [document], document))
+        for ancestors in ([], [dict(document, runtime_id=[1, 3, 1])], [dict(document, process_id=456)]):
+            with self.subTest(ancestors=ancestors):
+                self.assertFalse(probe.native_caption_candidate(caption, probe.FIRST, ancestors, document))
+
+    def test_epub_and_fulltext_control_keep_literal_text_contracts(self):
+        epub = probe.caption_contract('epub', 'product')
+        self.assertEqual(epub['expected'], ['Exact &lt;source&gt; &amp; preserved words.', probe.SECOND, probe.THIRD])
+        self.assertEqual(epub['source_sentences'], [probe.FIRST, probe.SECOND, probe.THIRD])
+        self.assertEqual(epub['source_ids'], ['interval-1', 'interval-3', 'interval-4'])
+        self.assertEqual(epub['source_sentence_captions'], 'LITERAL_HIGHLIGHT_WITH_ESCAPED_OUTER_CAPTION')
+        self.assertEqual(epub['limitations'], ['THORIUM_3_5_1_OVERLAY_ESCAPES_LITERAL_TEXT'])
+        control = probe.caption_contract('daisy-2.02', 'experimental-control', 'audioFullText')
+        self.assertEqual(control['expected'], [probe.CONTROL])
+        self.assertEqual(control['kind'], 'CONTROL_TEXT')
+
+    def source_rows(self):
+        caption, outer = self.caption_rows()
+        document = dict(outer, name='Audio project', runtime_id=[1, 4, 1])
+        row = dict(caption, role=probe.GROUP, runtime_id=[1, 4, 8], automation_id='interval-1',
+                   class_name='r2-no-focus-outline active-line')
+        return row, document
+
+    def test_literal_source_requires_exact_active_interval_not_matching_page_text(self):
+        row, document = self.source_rows()
+        self.assertTrue(probe.native_source_candidate(row, probe.FIRST, 'interval-1', [document], document))
+        for changed in (dict(name=probe.SECOND), dict(role=probe.TEXT), dict(class_name='inactive-line'),
+                        dict(class_name='not-active-line'), dict(automation_id='interval-3'),
+                        dict(process_id=456), dict(offscreen=True)):
+            with self.subTest(changed=changed):
+                self.assertFalse(probe.native_source_candidate(dict(row, **changed), probe.FIRST,
+                                                               'interval-1', [document], document))
+
+    def test_literal_highlight_from_another_native_document_is_refused(self):
+        row, document = self.source_rows()
+        for ancestors in ([], [dict(document, name='Different book')], [dict(document, runtime_id=[2, 4, 1])]):
+            with self.subTest(ancestors=ancestors):
+                self.assertFalse(probe.native_source_candidate(row, probe.FIRST, 'interval-1', ancestors, document))
+
+    def test_escaped_overlay_needs_separate_literal_active_source_and_preserves_both(self):
+        caption, outer = self.caption_rows()
+        caption.update(name='Exact &lt;source&gt; &amp; preserved words.', automation_id='', class_name='')
+        source, book = self.source_rows()
+        current = [(object(), caption)]
+        desktop = SimpleNamespace(elements=lambda: current, main_document=outer, book_document=book,
+            caption_ancestors=lambda element: [book if element is source_element else outer],
+            describe=lambda element: source, record={})
+        def wait(action, message, seconds):
+            result = action()
+            if result is None:
+                raise TimeoutError(message)
+            return result
+        desktop.wait = wait
+        source_element = object()
+        with self.assertRaises(TimeoutError):
+            probe.wait_caption(desktop, caption['name'], set(), source_text=probe.FIRST, source_id='interval-1')
+        current.append((source_element, source))
+        result = probe.wait_caption(desktop, caption['name'], set(), source_text=probe.FIRST, source_id='interval-1')
+        self.assertEqual(result['text'], caption['name'])
+        self.assertEqual(result['provider']['name'], caption['name'])
+        self.assertEqual(result['literal_source']['provider']['name'], probe.FIRST)
+        self.assertEqual(result['literal_source']['after']['name'], probe.FIRST)
+        self.assertNotEqual(result['text'], result['literal_source']['text'])
+
+    def test_partial_text_daisy_declares_generated_labels_and_no_sentence_claim(self):
+        contract = probe.caption_contract('daisy-2.02', 'product', 'audioPartText')
+        self.assertEqual(contract['kind'], 'NATIVE_NAVIGATION_INTERVAL')
+        self.assertEqual(contract['expected'], ['Архів &amp; letters', '... [2]', 'Closing'])
+        self.assertEqual(contract['source_sentence_captions'], 'UNSUPPORTED_AUDIO_PART_TEXT_BY_PINNED_READER')
+        self.assertEqual(contract['limitations'], ['THORIUM_3_5_1_DROPS_AUDIO_PART_TEXT',
+                                                  'GENERATED_NAVIGATION_LABEL_RETAINS_ENCODED_ENTITY'])
+        self.assertNotIn(probe.FIRST, contract['expected'])
+
+    def test_caption_contract_refuses_reclassification_or_unadmitted_route(self):
+        for args in (('daisy-2.02', 'product', 'audioFullText'),
+                     ('daisy-2.02', 'experimental-control', 'audioPartText'),
+                     ('epub', 'product', 'audioFullText'), ('daisy-3', 'product', None)):
+            with self.subTest(args=args), self.assertRaises(AssertionError):
+                probe.caption_contract(*args)
+
+    def test_daisy_type_is_read_from_original_ncc_and_duplicate_is_refused(self):
+        for index, content in enumerate((
+            '<meta name="ncc:multimediaType" content="audioPartText"/>',
+            '<meta name="ncc:multimediaType" content="audioPartText"/>' * 2)):
+            book = self.root / ('original-' + str(index) + '.zip')
+            with zipfile.ZipFile(book, 'x') as archive:
+                archive.writestr('ncc.html', '<html><head>' + content + '</head></html>')
+            before = book.read_bytes()
+            if index == 0:
+                self.assertEqual(probe.daisy_multimedia_type(book), 'audioPartText')
+            else:
+                with self.assertRaises(AssertionError):
+                    probe.daisy_multimedia_type(book)
+            self.assertEqual(book.read_bytes(), before)
+
+    def test_pcm_phase_follows_real_speech_control_and_unchanged_play_state(self):
+        record, actions = dict(keyboard_events=[]), []
+        def key(code):
+            actions.append(('key', code))
+            record['keyboard_events'].append(dict(vk=code))
+        desktop = SimpleNamespace(key=key)
+        with patch.object(probe, 'sleep', side_effect=lambda seconds: actions.append(('wait', seconds))), \
+             patch.object(probe, 'pause_state', side_effect=lambda obj, paused: actions.append(('paused', paused))), \
+             patch.object(probe, 'perf_counter_ns', side_effect=[1000, 2000]):
+            probe.audio_phase(desktop, record, 'unchanged-tone-window', tone=True)
+        self.assertEqual(actions, [('key', 17), ('wait', .35), ('paused', False), ('wait', 1.6)])
+        self.assertEqual(record['audio_phases'], [dict(name='unchanged-tone-window', start_ns=1000,
+            end_ns=2000, tone=True, nvda_speech_control='OWNED_NATIVE_CONTROL_KEY', speech_key_index=0)])
+
     def wave(self, frequency=440, *, amplitude=.1, seconds=2, floating=False, channels=1):
         rate = 8000
         frames = int(seconds * rate)

@@ -38,6 +38,9 @@ CONTROL = '440 Hz control tone'
 CAPTION = 'Captions / clean view'
 BUTTON = 50000
 CHECKBOX = 50002
+TEXT = 50020
+GROUP = 50026
+DOCUMENT = 50030
 MAX_NODES = 3000
 
 
@@ -76,6 +79,56 @@ def publication_title(path):
                       if node.tag.split('}')[-1] == 'meta' and node.get('name', '').lower() == 'dc:title']
     require(len(titles) == 1 and titles[0] and titles[0].strip(), 'The fixture has no unique literal title.')
     return titles[0].strip()
+
+
+def daisy_multimedia_type(path):
+    from defusedxml.ElementTree import fromstring
+    with zipfile.ZipFile(path) as book:
+        root = fromstring(book.read('ncc.html'))
+    values = [node.get('content') for node in root.iter()
+              if node.tag.split('}')[-1] == 'meta'
+              and node.get('name', '').lower() == 'ncc:multimediatype']
+    require(len(values) == 1, 'The original DAISY publication has no unique multimedia type.')
+    return values[0]
+
+
+def caption_contract(format_name, role, multimedia_type=None):
+    """Keep the original publication type and the pinned reader's actual limits.
+
+    Thorium 3.5.1's NCC converter maps audioPartText to audioNCX, generating
+    navigation labels instead of retaining the supplied partial text. The EPUB
+    media-overlay additionally requires literal active source text; its escaped
+    overlay defect must remain visible in the receipt. The audioFullText control
+    retains its simple literal caption.
+    """
+    require(format_name in ('epub', 'daisy-2.02') and role in ('product', 'experimental-control'),
+            'The caption contract is outside the four admitted reader cases.')
+    if format_name == 'daisy-2.02':
+        expected = 'audioPartText' if role == 'product' else 'audioFullText'
+        require(multimedia_type == expected, 'The immutable DAISY multimedia type differs from its admitted case.')
+    else:
+        require(multimedia_type is None, 'An EPUB must not acquire a synthetic DAISY classification.')
+    if role == 'experimental-control':
+        return dict(kind='CONTROL_TEXT', expected=[CONTROL],
+                    source_sentence_captions='NOT_APPLICABLE_CONTROL', limitations=[],
+                    source_sentences=[], source_ids=[],
+                    text_audio_scope='MEASURED_CONTROL_CAPTION_AND_SYNTHETIC_TONE')
+    if format_name == 'epub':
+        # Upstream normalizeText escapes these characters before assigning the
+        # result to p.textContent. Keep the actually displayed escaped caption,
+        # and separately require the literal current source node in the book.
+        return dict(kind='SOURCE_SENTENCE_CAPTION',
+                    expected=['Exact &lt;source&gt; &amp; preserved words.', SECOND, THIRD],
+                    source_sentence_captions='LITERAL_HIGHLIGHT_WITH_ESCAPED_OUTER_CAPTION',
+                    limitations=['THORIUM_3_5_1_OVERLAY_ESCAPES_LITERAL_TEXT'],
+                    source_sentences=[FIRST, SECOND, THIRD], source_ids=['interval-1', 'interval-3', 'interval-4'],
+                    text_audio_scope='MEASURED_SOURCE_SENTENCE_SMIL_AND_SYNTHETIC_TONE')
+    return dict(kind='NATIVE_NAVIGATION_INTERVAL', expected=['Архів &amp; letters', '... [2]', 'Closing'],
+                source_sentence_captions='UNSUPPORTED_AUDIO_PART_TEXT_BY_PINNED_READER',
+                source_sentences=[], source_ids=[],
+                limitations=['THORIUM_3_5_1_DROPS_AUDIO_PART_TEXT',
+                             'GENERATED_NAVIGATION_LABEL_RETAINS_ENCODED_ENTITY'],
+                text_audio_scope='MEASURED_NATIVE_SMIL_NAVIGATION_AND_SYNTHETIC_TONE')
 
 
 def clean_environment(private):
@@ -192,14 +245,72 @@ def evaluate_phase(windows, start_ns, end_ns, *, tone):
                 expectation='AUTHORED_TONE' if tone else 'NO_AUTHORED_TONE')
 
 
+def native_key_sequence(code, control, map_scan):
+    """Use native scan identities so Electron receives its documented code keys."""
+    sequence = ([(17, False)] if control else []) + [(code, False), (code, True)] + ([(17, True)] if control else [])
+    rows = []
+    for key, released in sequence:
+        require(type(key) is int and 1 <= key <= 254, 'The native virtual key is invalid.')
+        scan = map_scan(key, 4)  # MAPVK_VK_TO_VSC_EX, including the native extended prefix.
+        require(type(scan) is int and scan & 0xFF and scan >> 8 in (0, 0xE0),
+                'Windows did not provide a supported native scan identity.')
+        flags = 0x0008 | (0x0002 if released else 0) | (0x0001 if scan >> 8 == 0xE0 else 0)
+        rows.append(dict(vk=key, scan=scan & 0xFF, flags=flags))
+    return rows
+
+
+def observed_nvda_focus(events, *, target_pid, name, since_ns):
+    """Require the real latest NVDA focus and its speech, not only UIA focus."""
+    focus = [row for row in events if row.get('kind') == 'focus']
+    if not focus:
+        return None
+    latest = focus[-1]
+    def matches(row):
+        observed = row.get('focus', {})
+        return (row.get('target_pid') == target_pid and observed.get('process_id') == target_pid
+                and observed.get('name') == name and 'FOCUSED' in observed.get('states', ())
+                and row.get('perf_counter_ns', 0) >= since_ns)
+    if not matches(latest):
+        return None
+    speech = [row for row in events if row.get('kind') == 'speech' and row.get('text') and matches(row)
+              and row['perf_counter_ns'] >= latest['perf_counter_ns']]
+    if not speech:
+        return None
+    return dict(focus=latest, speech=speech[-1])
+
+
+def native_caption_candidate(row, text, ancestors, document):
+    """The real overlay belongs to Thorium's document, not its book webview."""
+    if (row['name'] != text or row['role'] != TEXT or row['offscreen']
+            or row['process_id'] != document['process_id'] or not ancestors or len(ancestors) > 64):
+        return False
+    containing = next((parent for parent in ancestors if parent['role'] == DOCUMENT), None)
+    return bool(containing and containing['runtime_id'] == document['runtime_id']
+                and containing['name'] == document['name']
+                and containing['process_id'] == document['process_id'])
+
+
+def native_source_candidate(row, text, identity, ancestors, document):
+    """Require the real current EPUB highlight, not any matching page text."""
+    if (row['name'] != text or row['role'] != GROUP or row['offscreen']
+            or row['automation_id'] != identity or 'active-line' not in row['class_name'].split()
+            or row['process_id'] != document['process_id'] or not ancestors or len(ancestors) > 64):
+        return False
+    containing = next((parent for parent in ancestors if parent['role'] == DOCUMENT), None)
+    return bool(containing and containing['runtime_id'] == document['runtime_id']
+                and containing['name'] == document['name']
+                and containing['process_id'] == document['process_id'])
+
+
 class NativeDesktop:
     """Observe only one owned Thorium window, then inject ordinary native keys."""
-    def __init__(self, process, record, output):
+    def __init__(self, process, record, output, events, support):
         import comtypes
         import comtypes.client
         from comtypes import GUID
         from ctypes import wintypes
         self.process, self.record, self.output, self.hwnd = process, record, output, None
+        self.events, self.support = events, support
         self.library = comtypes.client.GetModule('UIAutomationCore.dll')
         self.automation = comtypes.client.CreateObject(GUID('{ff48dba4-60ef-4201-aa87-54103eef594e}'),
                                                        interface=self.library.IUIAutomation)
@@ -216,10 +327,14 @@ class NativeDesktop:
         self.user.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
         self.user.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
         self.user.PostMessageW.restype = wintypes.BOOL
+        self.user.MapVirtualKeyW.argtypes = [wintypes.UINT, wintypes.UINT]
+        self.user.MapVirtualKeyW.restype = wintypes.UINT
         self.callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
         self.user.EnumWindows.argtypes = [self.callback, wintypes.LPARAM]
         self.user.EnumWindows.restype = wintypes.BOOL
         self.last = []
+        self.main_document = None
+        self.book_document = None
 
     def pid(self, hwnd):
         from ctypes import wintypes
@@ -253,6 +368,8 @@ class NativeDesktop:
                 self.user.SetForegroundWindow(self.hwnd)
                 self.record.setdefault('windows', []).append(matching[0])
                 self.wait(lambda: self.user.GetForegroundWindow() == self.hwnd, 'Owned reader did not obtain foreground.', 5)
+                _, self.main_document = self.wait(lambda: self.find(matching[0]['title'], DOCUMENT),
+                    'The owned outer reader document is not exposed by native UIA.', 10)
                 return self.hwnd
             self.last = rows
             sleep(.1)
@@ -317,10 +434,40 @@ class NativeDesktop:
     def target(self, name, role=None):
         return self.wait(lambda: self.find(name, role, focused=True), 'The native target is unavailable: ' + name)
 
+    def caption_ancestors(self, element):
+        rows = []
+        walker = self.automation.RawViewWalker
+        for _ in range(64):
+            element = walker.GetParentElement(element)
+            if not element:
+                return rows
+            row = self.describe(element)
+            rows.append(row)
+            if row['role'] == DOCUMENT:
+                return rows
+        raise AssertionError('The native caption ancestry exceeds its finite bound.')
+
     def focus(self, element):
         require(self.user.GetForegroundWindow() == self.hwnd, 'Native focus requires the owned foreground reader.')
+        name = str(element.CurrentName or '')
+        require(name, 'A native action requires the observed named target.')
+        since = 0 if element.CurrentHasKeyboardFocus else perf_counter_ns()
         element.SetFocus()
         self.wait(lambda: bool(element.CurrentHasKeyboardFocus), 'The actual UIA target did not receive focus.', 3)
+        stable_since = None
+        def settled():
+            nonlocal stable_since
+            observed = observed_nvda_focus(self.support.read_events(self.events),
+                target_pid=self.process.pid, name=name, since_ns=since)
+            if not element.CurrentHasKeyboardFocus or observed is None:
+                stable_since = None
+                return None
+            if stable_since is None:
+                stable_since = monotonic()
+            return observed if monotonic() - stable_since >= .2 else None
+        observed = self.wait(settled, 'Real NVDA focus and speech did not settle on the actual native target: ' + name, 8)
+        self.record.setdefault('focus_observations', []).append(dict(name=name, hwnd=self.hwnd,
+            requested_after_ns=since, confirmed_at_ns=perf_counter_ns(), **observed))
 
     def key(self, code, *, control=False):
         from ctypes import wintypes
@@ -336,15 +483,16 @@ class NativeDesktop:
             _fields_ = [('key', Key), ('mouse', Mouse)]
         class Input(ctypes.Structure):
             _fields_ = [('type', wintypes.DWORD), ('value', Union)]
-        sequence = ([(17, 0)] if control else []) + [(code, 0), (code, 2)] + ([(17, 2)] if control else [])
+        sequence = native_key_sequence(code, control, self.user.MapVirtualKeyW)
         events = (Input * len(sequence))()
-        for event, (key, flags) in zip(events, sequence, strict=True):
-            event.type, event.value.key = 1, Key(key, 0, flags, 0, 0)
+        for event, key in zip(events, sequence, strict=True):
+            event.type, event.value.key = 1, Key(0, key['scan'], key['flags'], 0, 0)
         self.user.SendInput.argtypes = [wintypes.UINT, ctypes.POINTER(Input), ctypes.c_int]
         self.user.SendInput.restype = wintypes.UINT
         before = perf_counter_ns()
         require(self.user.SendInput(len(events), events, ctypes.sizeof(Input)) == len(events), 'Windows refused the owned native key batch.')
-        self.record.setdefault('keyboard_events', []).append(dict(hwnd=self.hwnd, vk=code, control=control, perf_counter_ns=before))
+        self.record.setdefault('keyboard_events', []).append(dict(hwnd=self.hwnd, vk=code, control=control,
+            native_scan_sequence=sequence, perf_counter_ns=before))
 
     def activate(self, name, role=BUTTON, key=13):
         # The independent reader exposes native HTML buttons, including its
@@ -362,14 +510,35 @@ class NativeDesktop:
         return observed
 
 
-def wait_caption(desktop, text, baseline_ids, *, seconds=15):
+def wait_caption(desktop, text, baseline_ids, *, source_text=None, source_id=None, seconds=15):
     def observed():
-        candidates = [row for _, row in desktop.elements() if row['name'] == text and not row['offscreen']
-                      and tuple(row['runtime_id']) not in baseline_ids]
+        candidates, sources = [], []
+        for element, row in desktop.elements():
+            if source_text is not None and row['name'] == source_text and row['automation_id'] == source_id:
+                ancestors = desktop.caption_ancestors(element)
+                if native_source_candidate(row, source_text, source_id, ancestors, desktop.book_document):
+                    sources.append((element, dict(provider=row, ancestors=ancestors, document=desktop.book_document)))
+            if row['name'] != text or row['offscreen'] or tuple(row['runtime_id']) in baseline_ids:
+                continue
+            ancestors = desktop.caption_ancestors(element)
+            if native_caption_candidate(row, text, ancestors, desktop.main_document):
+                candidates.append(dict(provider=row, ancestors=ancestors, document=desktop.main_document))
         require(len(candidates) <= 1, 'The current text is not an unambiguous new native caption node.')
+        require(len(sources) <= 1, 'The current literal EPUB source highlight is ambiguous.')
         if candidates:
-            return dict(text=text, perf_counter_ns=perf_counter_ns(), provider=candidates[0])
-    result = desktop.wait(observed, 'No independent native caption for literal source: ' + text, seconds)
+            evidence = dict(text=text, **candidates[0])
+            if source_text is not None:
+                if not sources:
+                    return None
+                element, literal = sources[0]
+                after = desktop.describe(element)
+                if not native_source_candidate(after, source_text, source_id, literal['ancestors'], desktop.book_document):
+                    return None
+                require(after['runtime_id'] == literal['provider']['runtime_id'], 'The native source identity changed during observation.')
+                evidence['literal_source'] = dict(text=source_text, id=source_id, after=after, **literal)
+            evidence['perf_counter_ns'] = perf_counter_ns()
+            return evidence
+    result = desktop.wait(observed, 'No independent outer-reader caption for expected text: ' + text, seconds)
     desktop.record.setdefault('captions', []).append(result)
     return result
 
@@ -379,11 +548,19 @@ def pause_state(desktop, paused):
                         'Thorium did not expose the expected native Readaloud state.')
 
 
-def audio_phase(record, name, *, tone, seconds=1.6):
+def audio_phase(desktop, record, name, *, tone, seconds=1.6):
+    # NVDA announces real focused controls before this stage. Its ordinary Ctrl
+    # stop-speech gesture prevents that speech sharing the authored-tone window;
+    # the complete genuine transcript is retained, and PCM thresholds stay fixed.
+    desktop.key(17)
+    speech_key = len(record['keyboard_events']) - 1
+    sleep(.35)
+    pause_state(desktop, not tone)
     started = perf_counter_ns()
     sleep(seconds)
     ended = perf_counter_ns()
-    record.setdefault('audio_phases', []).append(dict(name=name, start_ns=started, end_ns=ended, tone=tone))
+    record.setdefault('audio_phases', []).append(dict(name=name, start_ns=started, end_ns=ended, tone=tone,
+        nvda_speech_control='OWNED_NATIVE_CONTROL_KEY', speech_key_index=speech_key))
 
 
 def configure_captions(desktop):
@@ -448,6 +625,7 @@ def positive_control(fixtures, output, receipt, support, runner_temp):
     import winsound
     from carr_library.audio.runtime import resolve_ffmpeg
     output.mkdir()
+    output = output.resolve(strict=True)
     observations = dict(status='FAIL', native_api='Windows PlaySound',
                         default_before=same_default_endpoint(receipt, os.getpid()))
     with TemporaryDirectory(prefix='res13-tone-control-', dir=runner_temp) as temporary:
@@ -493,11 +671,16 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
     book = (fixtures / row['file']).resolve(strict=True)
     require(book.parent == fixtures and digest(book) == row['sha256'], 'The selected publication identity changed.')
     title = publication_title(book)
+    multimedia_type = daisy_multimedia_type(book) if row['format'] == 'daisy-2.02' else None
+    contract = caption_contract(row['format'], row['role'], multimedia_type)
+    unit = 'native_interval' if contract['kind'] == 'NATIVE_NAVIGATION_INTERVAL' else 'source_line'
     report = dict(status='FAIL', format=row['format'], role=row['role'], title=title, file=book.name,
                   source_sha256=row['sha256'], checks=[], provider_snapshots=[], keyboard_events=[],
                   physical_keyboard='NOT_RUN', physical_audio_device='NOT_RUN', human_listening='NOT_RUN',
-                  word_alignment='NOT_RUN', speech_quality='NOT_RUN', text_audio_scope='MEASURED_LINE_SMIL_AND_SYNTHETIC_TONE')
+                  word_alignment='NOT_RUN', speech_quality='NOT_RUN', text_audio_scope=contract['text_audio_scope'],
+                  caption_contract=contract, original_daisy_multimedia_type=multimedia_type)
     output.mkdir()
+    output = output.resolve(strict=True)
     reader = nvda = desktop = None
     private_path = None
     temporary = events = None
@@ -537,49 +720,63 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
                                    ui_language='uk')
             report['nvda_startup'] = ready
             report['default_before'] = same_default_endpoint(receipt, nvda.pid)
-            desktop = NativeDesktop(reader, report, output)
+            desktop = NativeDesktop(reader, report, output, events, support)
             desktop.wait_window(title)
+            if contract['source_sentences']:
+                _, desktop.book_document = desktop.wait(lambda: desktop.find(title, DOCUMENT),
+                    'The actual EPUB document for literal source observation is unavailable.')
+                require(desktop.book_document['runtime_id'] != desktop.main_document['runtime_id'],
+                        'The publication and outer-reader documents must have distinct native identities.')
             desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'The independent publication has no Readaloud toolbar.', 30)
             desktop.snapshot('imported_reading_window')
             baseline = configure_captions(desktop)
             desktop.snapshot('captions_enabled_before_play')
-            first = CONTROL if row['role'] == 'experimental-control' else FIRST
-            last = first
+            first = contract['expected'][0]
+            last_index = 0
+            def observe_caption(index, before, seconds=15):
+                literal = dict(source_text=contract['source_sentences'][index], source_id=contract['source_ids'][index]) \
+                    if contract['source_sentences'] else {}
+                return wait_caption(desktop, contract['expected'][index], before, seconds=seconds, **literal)
             capture = support.create_render_capture(receipt, output / 'reader-output.wav')
             try:
                 with capture:
                     desktop.activate('Activate Readaloud')
                     pause_state(desktop, False)
-                    initial = wait_caption(desktop, first, baseline)
+                    initial = observe_caption(0, baseline)
                     observe_reader_session(receipt, support, reader, report, 'first_play')
-                    audio_phase(report, 'play_first_source_line', tone=True)
-                    report['checks'].append('native Readaloud and first exact source caption')
+                    audio_phase(desktop, report, 'play_first_' + unit, tone=True)
+                    report['checks'].append('native Readaloud and exact outer-reader ' + contract['kind'])
                     if row['role'] == 'product':
-                        second = wait_caption(desktop, SECOND, baseline, seconds=23)
+                        second_text = contract['expected'][1]
+                        second = observe_caption(1, baseline, seconds=23)
                         elapsed = (second['perf_counter_ns'] - initial['perf_counter_ns']) / 1e9
-                        require(15.7 <= elapsed <= 20.7, 'Automatic second-line caption did not follow the measured 18.2-second source boundary.')
-                        report['automatic_line_transition'] = dict(status='PASS', elapsed_seconds=elapsed,
+                        require(15.7 <= elapsed <= 20.7, 'The automatic caption did not follow the measured 18.2-second source SMIL boundary.')
+                        report['automatic_transition'] = dict(status='PASS', kind=contract['kind'], elapsed_seconds=elapsed,
                             expected_seconds=18.2, tolerance_seconds=2.5,
-                            first_sha256=sha256(FIRST.encode()).hexdigest(), second_sha256=sha256(SECOND.encode()).hexdigest())
-                        last = SECOND
-                        audio_phase(report, 'automatic_second_source_line', tone=True)
+                            first_caption_sha256=sha256(first.encode()).hexdigest(),
+                            second_caption_sha256=sha256(second_text.encode()).hexdigest())
+                        if contract['source_sentences']:
+                            report['automatic_transition']['literal_source_sha256'] = [
+                                sha256(item['literal_source']['text'].encode()).hexdigest() for item in (initial, second)]
+                        last_index = 1
+                        audio_phase(desktop, report, 'automatic_second_' + unit, tone=True)
                     desktop.activate('Pause Readaloud')
                     pause_state(desktop, True)
                     desktop.snapshot('paused')
                     sleep(.3)
-                    audio_phase(report, 'paused_no_authored_tone', tone=False)
+                    audio_phase(desktop, report, 'paused_no_authored_tone', tone=False)
                     desktop.activate('Play Readaloud')
                     pause_state(desktop, False)
-                    wait_caption(desktop, last, baseline)
+                    observe_caption(last_index, baseline)
                     observe_reader_session(receipt, support, reader, report, 'resumed')
-                    audio_phase(report, 'resumed_same_source_line', tone=True)
+                    audio_phase(desktop, report, 'resumed_same_' + unit, tone=True)
                     if row['role'] == 'product':
                         desktop.activate('Next Readaloud')
-                        wait_caption(desktop, THIRD, baseline)
-                        audio_phase(report, 'next_interval_seek', tone=True)
+                        observe_caption(2, baseline)
+                        audio_phase(desktop, report, 'next_interval_seek', tone=True)
                         desktop.activate('Previous Readaloud')
-                        wait_caption(desktop, SECOND, baseline)
-                        audio_phase(report, 'previous_interval_seek', tone=True)
+                        observe_caption(1, baseline)
+                        audio_phase(desktop, report, 'previous_interval_seek', tone=True)
                         desktop.activate('Stop Readaloud')
                         desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'Stop did not return the original native toolbar.')
                         desktop.activate('Navigation')
@@ -591,9 +788,9 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
                         desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'Chapter navigation did not return to the reader.')
                         desktop.activate('Activate Readaloud')
                         pause_state(desktop, False)
-                        wait_caption(desktop, THIRD, baseline)
-                        audio_phase(report, 'chapter_navigation', tone=True)
-                        last = THIRD
+                        observe_caption(2, baseline)
+                        audio_phase(desktop, report, 'chapter_navigation', tone=True)
+                        last_index = 2
                     desktop.activate('Stop Readaloud')
                     desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'Stop did not complete before close.')
                     desktop.snapshot('stopped_before_close')
@@ -608,13 +805,18 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
                     finally:
                         stop_owned_process(command)
                     desktop.wait_window(title)
+                    if contract['source_sentences']:
+                        _, desktop.book_document = desktop.wait(lambda: desktop.find(title, DOCUMENT),
+                            'The reopened EPUB document for literal source observation is unavailable.')
+                        require(desktop.book_document['runtime_id'] != desktop.main_document['runtime_id'],
+                                'The reopened source and outer reader have the same native identity.')
                     desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'The saved publication did not reopen.')
                     desktop.snapshot('reopened_saved_publication')
                     baseline_reopen = {tuple(item['runtime_id']) for _, item in desktop.elements()}
                     desktop.activate('Activate Readaloud')
                     pause_state(desktop, False)
-                    wait_caption(desktop, last, baseline_reopen)
-                    audio_phase(report, 'reopened_saved_position', tone=True)
+                    observe_caption(last_index, baseline_reopen)
+                    audio_phase(desktop, report, 'reopened_saved_position', tone=True)
                     desktop.activate('Stop Readaloud')
                     desktop.wait(lambda: desktop.find('Activate Readaloud', BUTTON), 'Final native Stop did not settle.')
                     desktop.snapshot('final_stopped')
@@ -628,10 +830,10 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
             report['audio_sessions'] = support.audio_state_support().observe_audio_state(
                 receipt['render_capture']['endpoint']['endpoint_id'], reader.pid)
             require(digest(book) == row['sha256'], 'The external reader changed its original publication.')
-            report['checks'].extend(['actual recorded authored tone and pause/resume', 'native close/reopen at retained source position',
+            report['checks'].extend(['actual recorded authored tone and pause/resume', 'native close/reopen at retained SMIL position',
                                      'original publication bytes unchanged'])
             if row['role'] == 'product':
-                report['checks'].extend(['automatic measured source-line transition', 'native next/previous interval seek',
+                report['checks'].extend(['automatic measured ' + contract['kind'] + ' transition', 'native next/previous interval seek',
                                          'native chapter navigation'])
             report['reader_profile_files'] = sorted(path.relative_to(profile).as_posix()
                                                    for path in profile.rglob('*') if path.is_file())
@@ -643,20 +845,24 @@ def one(executable, fixtures, row, output, receipt, runtime, support, runner_tem
     finally:
         # Cleanup must happen while the profile directories still exist. Failures
         # are retained, and only handles owned by this exact probe are closed.
-        for process, label in ((nvda, 'nvda'), (reader, 'reader')):
+        # Remove the owned external reader first so NVDA can release its live
+        # Electron accessibility objects before the existing graceful shutdown.
+        # Keep the actual observation before releasing our UIA client as well.
+        if desktop is not None:
+            report['last_provider_rows'] = desktop.last
+            desktop.automation = None
+        for process, label in ((reader, 'reader'), (nvda, 'nvda')):
             if process is not None:
                 try:
                     if label == 'nvda' and process.poll() is None:
                         observation = {}
-                        support.shutdown_owned_nvda(process, support.native_functions(), observation)
                         report['nvda_shutdown'] = observation
+                        support.shutdown_owned_nvda(process, support.native_functions(), observation)
                     stop_owned_process(process)
                     report[label + '_family_cleanup'] = 'OWNED_JOB_CLOSED'
                 except Exception:
                     report['status'] = 'FAIL'
                     report[label + '_cleanup_error'] = traceback.format_exc()
-        if desktop is not None:
-            report['last_provider_rows'] = desktop.last
         if events is not None and events.exists():
             try:
                 raw_events = events.read_bytes()
@@ -759,6 +965,11 @@ def main(argv=None):
                 ROOT.parent / '.github/scripts/windows_nvda_audio_sessions.py')}
         require(len(report['results']) == 4 and all(row['status'] == 'PASS' and row.get('profile_removed') is True
                 for row in report['results']), 'Every product/control route and its owned cleanup must complete.')
+        report['format_capabilities'] = {row['format']: dict(
+            source_sentence_captions=('EXECUTED_LITERAL_HIGHLIGHT_WITH_ESCAPED_OUTER_CAPTIONS' if row['format'] == 'epub'
+                                     else 'UNSUPPORTED_AUDIO_PART_TEXT_BY_PINNED_READER'),
+            native_audio_interval_chapter_and_reopen='EXECUTED', limitations=row['caption_contract']['limitations'])
+            for row in report['results'] if row['role'] == 'product'}
         report.update(status='PASS', native_keyboard='EXECUTED', actual_nvda='OFFICIAL_ISOLATED_RUNTIME_OBSERVED')
     except Exception:
         report['error'] = traceback.format_exc()
