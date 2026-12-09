@@ -1,0 +1,48 @@
+name: RES-13 native check provider comparison
+on:
+  push:
+    branches: ['verification/res13-check-state-native-*']
+    paths:
+      - '.github/workflows/res13-check-state-native.yml'
+      - 'carr-library/tests/ui/probe_res13_native_check_state.py'
+permissions:
+  contents: read
+jobs:
+  provider-comparison:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install only existing pinned native test dependencies
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Wrong checkout' }
+          python -m pip install wxPython==4.2.4 comtypes==1.5.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Observe actual MSAA states and UIA toggle patterns across process boundary
+        run: |
+          python -B -X utf8 tests/ui/probe_res13_native_check_state.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain diagnostic observations
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-check-state-${{ github.sha }}
+          path: carr-library/res13-check-state.json
+          if-no-files-found: warn
+          retention-days: 7
