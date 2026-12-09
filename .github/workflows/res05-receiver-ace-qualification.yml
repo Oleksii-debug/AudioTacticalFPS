@@ -1,0 +1,35 @@
+name: RES-05 receiver ACE-Step qualification tooling
+on:
+  pull_request:
+    paths:
+      - 'carr-library/scripts/acestep*.py'
+      - 'carr-library/scripts/test_acestep*.py'
+      - '.github/workflows/res05-receiver-ace-qualification.yml'
+permissions:
+  contents: read
+jobs:
+  qualification-contract:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res05/receive-ace-qualification-b7b7db0'
+    name: ${{ matrix.os }} / ACE-Step qualification contracts (no inference)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Require exact candidate and execute all transferred contract tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git rev-parse HEAD
+          cd carr-library/scripts
+          python -B -m unittest -v test_acestep_dependency_lock test_acestep_outpaint_plan test_acestep_seam_metrics
