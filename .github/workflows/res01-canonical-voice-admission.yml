@@ -130,9 +130,9 @@ jobs:
               if len(matches) != expected or len({case.get('name') for case in matches}) != expected:
                   raise SystemExit(f'Required {expected} {function} cases missing')
           for function, expected in (('test_windows_worker_cpu_affinity_contract', 26),
-                                     ('test_catalog_does_not_remove_embedded_language_id_separators', 7),
+                                     ('test_catalog_does_not_remove_embedded_language_id_separators', 8),
                                      ('test_catalog_preserves_standard_line_endings', 3),
-                                     ('test_catalog_rejects_non_tsv_record_separators', 4),
+                                     ('test_catalog_rejects_non_tsv_record_separators', 5),
                                      ('test_catalog_respects_profile_language_limit', 3)):
               matches = [case for case in all_cases if case.get('name', '').startswith(function + '[')]
               if len(matches) != expected or len({case.get('name') for case in matches}) != expected:

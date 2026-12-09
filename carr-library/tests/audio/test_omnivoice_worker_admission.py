@@ -163,19 +163,21 @@ def test_windows_worker_cpu_affinity_contract(monkeypatch, worker, device, slots
     assert queries == [17] * expected_queries
 
 
-@pytest.mark.parametrize('separator', ['\n', '\r', '\r\n', '\x85', '\u2028', '\u2029', '\x0b', '\x0c'])
+@pytest.mark.parametrize('separator', ['\n', '\r', '\r\n', '\x85', '\u2028', '\u2029', '\x0b', '\x0c'],
+                         ids=['lf', 'cr', 'crlf', 'nel', 'ls', 'ps', 'vt', 'ff'])
 def test_catalog_does_not_remove_embedded_language_id_separators(separator):
     with pytest.raises(ValueError):
         _catalog(io.BytesIO(f'language_id\n"u{separator}k"\n'.encode('utf-8')))
 
 
-@pytest.mark.parametrize('separator', ['\n', '\r', '\r\n'])
+@pytest.mark.parametrize('separator', ['\n', '\r', '\r\n'], ids=['lf', 'cr', 'crlf'])
 def test_catalog_preserves_standard_line_endings(separator):
     raw = separator.join(['\ufefflanguage_id\tname', 'uk\tУкраїнська', 'en\tEnglish', ''])
     assert _catalog(io.BytesIO(raw.encode('utf-8'))) == {'uk', 'en'}
 
 
-@pytest.mark.parametrize('separator', ['\x85', '\u2028', '\u2029', '\x0b', '\x0c'])
+@pytest.mark.parametrize('separator', ['\x85', '\u2028', '\u2029', '\x0b', '\x0c'],
+                         ids=['nel', 'ls', 'ps', 'vt', 'ff'])
 def test_catalog_rejects_non_tsv_record_separators(separator):
     with pytest.raises(ValueError):
         _catalog(io.BytesIO(f'language_id{separator}uk{separator}'.encode('utf-8')))
