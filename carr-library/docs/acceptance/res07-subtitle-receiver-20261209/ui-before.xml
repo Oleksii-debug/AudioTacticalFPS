@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.226" timestamp="2026-12-09T21:56:20.183571+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.ui.test_transcription_subtitle_editor" name="test_all_format_export_reports_zero_duration_before_picker[en]" time="0.002"><failure message="assert 'cue-000002' in &quot;'types.SimpleNamespace' object has no attribute 'DD_DEFAULT_STYLE'&quot;&#10; +  where &quot;'types.SimpleNamespace' object has no attribute 'DD_DEFAULT_STYLE'&quot; = GetValue()&#10; +    where GetValue = &lt;tests.ui.test_transcription_dialog.Control object at 0x7f0f13f0c890&gt;.GetValue&#10; +      where &lt;tests.ui.test_transcription_dialog.Control object at 0x7f0f13f0c890&gt; = &lt;carr_library.ui.transcription_subtitle_editor.SubtitleDialog object at 0x7f0f13f0ea20&gt;.status">project = {'cues': [{'end_ms': 1500, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 1500, 'id': 'cue-0000... 'duration_ms': 5000, 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'schema': 'carr-transcription-subtitle-project/1', ...}
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-27/test_all_format_export_reports0')
+language = 'en'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_all_format_export_reports_zero_duration_before_picker(project, tmp_path, language):
+        project['cues'][1]['end_ms'] = project['cues'][1]['start_ms']
+        dialog, _, _, _ = dialog_fixture(project, tmp_path)
+        dialog.wx.DirDialog = Mock(side_effect=AssertionError('Invalid WebVTT reached picker'))
+        dialog.t = lambda message, **values: (ui._UK.get(message, message) if language == 'uk'
+                                               else message).format(**values)
+        dialog.export()
+        dialog.wx.DirDialog.assert_not_called()
+        assert not dialog.session.busy and dialog.controller.project == project
+&gt;       assert 'cue-000002' in dialog.status.GetValue()
+E       assert 'cue-000002' in "'types.SimpleNamespace' object has no attribute 'DD_DEFAULT_STYLE'"
+E        +  where "'types.SimpleNamespace' object has no attribute 'DD_DEFAULT_STYLE'" = GetValue()
+E        +    where GetValue = &lt;tests.ui.test_transcription_dialog.Control object at 0x7f0f13f0c890&gt;.GetValue
+E        +      where &lt;tests.ui.test_transcription_dialog.Control object at 0x7f0f13f0c890&gt; = &lt;carr_library.ui.transcription_subtitle_editor.SubtitleDialog object at 0x7f0f13f0ea20&gt;.status
+
+tests/ui/test_transcription_subtitle_editor.py:311: AssertionError</failure></testcase><testcase classname="tests.ui.test_transcription_subtitle_editor" name="test_all_format_export_reports_zero_duration_before_picker[uk]" time="0.002"><failure message="assert 'cue-000002' in &quot;'types.SimpleNamespace' object has no attribute 'DD_DEFAULT_STYLE'&quot;&#10; +  where &quot;'types.SimpleNamespace' object has no attribute 'DD_DEFAULT_STYLE'&quot; = GetValue()&#10; +    where GetValue = &lt;tests.ui.test_transcription_dialog.Control object at 0x7f0f13d31f70&gt;.GetValue&#10; +      where &lt;tests.ui.test_transcription_dialog.Control object at 0x7f0f13d31f70&gt; = &lt;carr_library.ui.transcription_subtitle_editor.SubtitleDialog object at 0x7f0f13d334a0&gt;.status">project = {'cues': [{'end_ms': 1500, 'id': 'cue-000001', 'speakers': [], 'start_ms': 100, ...}, {'end_ms': 1500, 'id': 'cue-0000... 'duration_ms': 5000, 'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'schema': 'carr-transcription-subtitle-project/1', ...}
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-27/test_all_format_export_reports1')
+language = 'uk'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_all_format_export_reports_zero_duration_before_picker(project, tmp_path, language):
+        project['cues'][1]['end_ms'] = project['cues'][1]['start_ms']
+        dialog, _, _, _ = dialog_fixture(project, tmp_path)
+        dialog.wx.DirDialog = Mock(side_effect=AssertionError('Invalid WebVTT reached picker'))
+        dialog.t = lambda message, **values: (ui._UK.get(message, message) if language == 'uk'
+                                               else message).format(**values)
+        dialog.export()
+        dialog.wx.DirDialog.assert_not_called()
+        assert not dialog.session.busy and dialog.controller.project == project
+&gt;       assert 'cue-000002' in dialog.status.GetValue()
+E       assert 'cue-000002' in "'types.SimpleNamespace' object has no attribute 'DD_DEFAULT_STYLE'"
+E        +  where "'types.SimpleNamespace' object has no attribute 'DD_DEFAULT_STYLE'" = GetValue()
+E        +    where GetValue = &lt;tests.ui.test_transcription_dialog.Control object at 0x7f0f13d31f70&gt;.GetValue
+E        +      where &lt;tests.ui.test_transcription_dialog.Control object at 0x7f0f13d31f70&gt; = &lt;carr_library.ui.transcription_subtitle_editor.SubtitleDialog object at 0x7f0f13d334a0&gt;.status
+
+tests/ui/test_transcription_subtitle_editor.py:311: AssertionError</failure></testcase></testsuite></testsuites>
