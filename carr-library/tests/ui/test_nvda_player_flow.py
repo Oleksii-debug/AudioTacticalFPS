@@ -17,6 +17,33 @@ probe = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(probe)
 
 
+@pytest.mark.parametrize('language,text,name', [
+    ('en', 'Pause  слеш  resume  ', 'Pause / resume'),
+    ('uk', 'Призупинити  слеш  продовжити (A)  ', 'Призупинити / продовжити (A)'),
+])
+def test_fixed_uk_pause_speech_keeps_full_caption_and_exact_native_provider(language, text, name):
+    # Exact first speech parts retained by run48329642098, with synthetic owners.
+    support = probe.load_reader_support()
+    row = dict(kind='speech', sequence=5, target_pid=81, text=[text, 'button  '],
+               focus=dict(process_id=81, name=name))
+    caption = probe.PAUSE_SPOKEN_CAPTIONS[language]
+    assert name == probe.LABELS[language]['pause'][1]
+    assert probe.spoken_button_caption(support, [row], 4, 81, caption=caption, name=name) is row
+    assert probe.spoken_button_caption(support, [row], 5, 81, caption=caption, name=name) is None
+    assert probe.spoken_button_caption(support, [row], 4, 82, caption=caption, name=name) is None
+    assert probe.spoken_button_caption(support, [row], 4, 81, caption=caption, name='other') is None
+
+
+@pytest.mark.parametrize('text', ['Pause', 'resume', 'Pause slash resume', 'Pause / resume',
+                                 'NotPause слеш resume', 'Pause слеш resumeLater'])
+def test_pause_speech_never_accepts_partial_words_or_another_symbol_pronunciation(text):
+    support = probe.load_reader_support()
+    row = dict(kind='speech', sequence=5, target_pid=81, text=[text, 'button  '],
+               focus=dict(process_id=81, name='Pause / resume'))
+    assert probe.spoken_button_caption(support, [row], 4, 81,
+        caption=probe.PAUSE_SPOKEN_CAPTIONS['en'], name='Pause / resume') is None
+
+
 def test_native_input_waits_for_deferred_value_focus_and_foreground():
     state = dict(value=1.0, intended_focus=False, owned_foreground=True)
     receipt, accepted = {}, []

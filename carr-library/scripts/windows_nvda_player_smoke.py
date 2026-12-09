@@ -62,10 +62,28 @@ LABELS = {
     },
 }
 
+# The fixed Ukrainian NVDA voice expands this symbol before queued speech.
+# Pinned upstream: 4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42/source/locale/uk/symbols.dic
+# Native provider names above retain their literal slash and mnemonic suffix.
+PAUSE_SPOKEN_CAPTIONS = {
+    'en': 'Pause слеш resume',
+    'uk': 'Призупинити слеш продовжити (A)',
+}
+
 
 def require(condition, message):
     if not condition:
         raise AssertionError(message)
+
+
+def spoken_button_caption(support, rows, after, target_pid, *, caption, name):
+    """Keep the shared freshness/owner/name checks and require the whole caption."""
+    for row in rows:
+        matched = support.spoken([row], after, target_pid, text=caption, name=name)
+        if (matched is not None and matched['text']
+                and ' '.join(matched['text'][0].split()) == caption):
+            return matched
+    return None
 
 
 def wait_native_input(pump, observe, expected, receipt):
@@ -472,16 +490,22 @@ def exercise_player(private, events, nvda, native, report, *, support):
                              wx_accepted=bool(accepted)))
         require(accepted, 'Windows rejected the actual keyboard event.')
 
-    def speech(label, after, text, name, native_text=None):
+    def speech(label, after, text, name, native_text=None, *, caption=None):
         found = None
         def locate():
             nonlocal found
-            found = support.spoken(support.read_events(events), after, own_pid,
-                                   text=text, name=name, native_text=native_text)
+            rows = support.read_events(events)
+            if caption is None:
+                found = support.spoken(rows, after, own_pid,
+                                       text=text, name=name, native_text=native_text)
+            else:
+                found = spoken_button_caption(support, rows, after, own_pid, caption=caption, name=name)
             return found is not None
         require(pump(locate), 'Actual NVDA did not announce ' + label + ': ' + text)
         observations.append(dict(check=label, sequence=found['sequence'],
                                  focus=found['focus'], text=found['text']))
+        if caption is not None:
+            observations[-1]['expected_caption'] = caption
         report['checks'].append(label)
 
     def focus_button(name, *, activate=True):
@@ -492,7 +516,8 @@ def exercise_player(private, events, nvda, native, report, *, support):
         before = mark()
         button.SetFocus()
         require(pump(lambda: focused(button)), 'Native focus did not reach player action: ' + name)
-        speech('NVDA player ' + name, before, accessible, provider)
+        caption = PAUSE_SPOKEN_CAPTIONS[language] if name == 'pause' else None
+        speech('NVDA player ' + name, before, caption or accessible, provider, caption=caption)
         if activate:
             press(wx.WXK_SPACE)
 

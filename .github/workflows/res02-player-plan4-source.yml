@@ -456,8 +456,26 @@ jobs:
               assert seek["actual"]["state"] == "paused" and seek["actual"]["position_frames"] == 240000
               assert [row["check"] for row in player["observed_speech"]] == expected_speech
               assert player["keyboard_events"] and all(row["wx_accepted"] is True for row in player["keyboard_events"])
+              raw_speech = {row["sequence"]: row for row in
+                  (json.loads(line) for line in transcript.read_text(encoding="utf-8").splitlines())
+                  if row["kind"] == "speech"}
+              previous_sequence = 0
+              pause_caption = ("Призупинити слеш продовжити (A)" if language == "uk"
+                               else "Pause слеш resume")
+              pause_name = ("Призупинити / продовжити (A)" if language == "uk"
+                            else "Pause / resume")
               for row in player["observed_speech"]:
-                  assert row["sequence"] > 0 and row["text"]
+                  assert row["sequence"] > previous_sequence and row["text"]
+                  original = raw_speech[row["sequence"]]
+                  assert original["target_pid"] == original["focus"]["process_id"] == player["product_pid"]
+                  assert original["text"] == row["text"] and original["focus"] == row["focus"]
+                  if row["check"] == "NVDA player pause":
+                      assert row["expected_caption"] == pause_caption
+                      assert " ".join(original["text"][0].split()) == pause_caption
+                      assert original["focus"]["name"] == pause_name
+                      assert original["focus"]["role"] == "BUTTON"
+                      assert "FOCUSED" in original["focus"]["states"]
+                  previous_sequence = row["sequence"]
               hashes = player["product_module_sha256"]
               assert required_player_modules <= set(hashes)
               for module, digest in hashes.items():
