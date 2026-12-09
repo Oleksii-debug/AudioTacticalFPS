@@ -225,7 +225,8 @@ class Service:
     def definition(self, identity, *, verify_inputs, cancelled):
         assert identity == self.prepared['id'] and not verify_inputs and not cancelled()
         return self.prepared
-    def run(self, identity, manifest, *, cancelled, progress):
+    def run(self, identity, manifest, *, cancelled, progress, controls_ready):
+        controls_ready()
         self.calls.append(('run', identity, manifest))
         return dict(input_count=1, output_count=1,
                     outputs=[dict(path='Україна.txt', format='txt', bytes=12)])
@@ -247,6 +248,7 @@ def view_fixture(tmp_path):
     view.runtime_profile = None
     view.definition = view.summary = None
     view.rows, view.pause_requested = (), False
+    view._run_pause = None
     view.fields = fields()
     for name in ('title', 'manifest', 'runtime_identity', 'source_list', 'jobs_list', 'outputs', 'status'):
         setattr(view, name, Control('Synthetic job' if name == 'title' else ''))
@@ -308,6 +310,8 @@ def test_pause_resume_and_stop_apply_only_to_the_current_running_job(tmp_path):
     view.resume()
     assert not view.service.calls
     view.session.kind = 'run'
+    view._run_pause = ui._RunPause(view.service, view.current_job)
+    view._run_pause.admitted()
     view.pause()
     assert view.pause_requested and view.buttons['resume'].enabled
     view.resume()
@@ -551,3 +555,24 @@ def test_compare_expected_words_reuses_verified_json_cues_without_speaker_labels
     cues.assert_called_once_with(view.service, 'a' * 32, 'single.json', cancelled=view.session.stopped)
     assert 'Word error rate 0.00%' in show.call_args.args[2]
     assert 'Label' not in show.call_args.args[2]
+
+
+@pytest.mark.parametrize('resume_before_admission', [False, True])
+def test_pause_during_runtime_preparation_is_latched_until_admission(tmp_path, resume_before_admission):
+    view, finish = view_fixture(tmp_path)
+    view.add_paths((tmp_path / 'original.wav',))
+    view.manifest_path = str(tmp_path / 'runtime.json')
+    view.prepare()
+    finish()
+    view.service.calls.clear()
+    view.start()
+    view.pause()
+    assert view.pause_requested and view.buttons['resume'].enabled
+    assert view.service.calls == []  # No mutation of stale controls or another worker.
+    if resume_before_admission:
+        view.resume()
+        assert view.service.calls == [] and not view.pause_requested
+    view.start()  # A duplicate Start must not replace this generation's latch.
+    finish()
+    assert [row[0] for row in view.service.calls] == (['run'] if resume_before_admission else ['pause', 'run'])
+    assert view.summary['output_count'] == 1

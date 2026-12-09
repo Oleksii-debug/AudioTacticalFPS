@@ -209,6 +209,26 @@ class TranscriptionSession:
         return True
 
 
+class _RunPause:
+    """Latch one run's pause intent until the supervisor owns its controls."""
+    def __init__(self, service, identity):
+        self.service, self.identity = service, identity
+        self.lock = threading.Lock()
+        self.ready = self.requested = False
+
+    def set(self, requested):
+        with self.lock:
+            if self.ready:
+                self.service.control(self.identity, 'pause' if requested else 'resume')
+            self.requested = requested
+
+    def admitted(self):
+        with self.lock:
+            if self.requested:
+                self.service.control(self.identity, 'pause')
+            self.ready = True
+
+
 class TranscriptionDialog:
     def __init__(self, frame, *, service=None):
         import wx
@@ -223,6 +243,7 @@ class TranscriptionDialog:
         self.runtime_profile = None
         self.definition, self.summary, self.rows = None, None, ()
         self.pause_requested = False
+        self._run_pause = None
         self.dialog = wx.Dialog(frame, title=self._t('Local speech transcription'), size=(960, 870),
                                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.dialog.SetName(self._t('Local speech transcription workspace'))
@@ -680,12 +701,15 @@ class TranscriptionDialog:
                             outputs=summary['output_count'], inputs=summary['input_count']) + notice)
 
     def start(self, event=None):
+        if self.session.busy:
+            return
         try:
             if self.current_job is None or not self.manifest_path:
                 raise ValueError(self._t('Review a prepared job and explicitly choose its runtime manifest.'))
             identity, manifest = self.current_job, self.manifest_path
             profile = self.runtime_profile
             self.summary, self.pause_requested = None, False
+            pause = self._run_pause = _RunPause(self.service, identity)
             self.outputs.SetItems([])
             def run():
                 progress = getattr(self.frame, 'operation_progress', None)
@@ -696,7 +720,8 @@ class TranscriptionDialog:
                     # Deliver both views on the same guarded native event.
                     self.wx.CallAfter(self._progress, generation, done, total, phase, progress, token)
                 selected_manifest = self._runtime_for(manifest, profile)
-                return self.service.run(identity, selected_manifest, cancelled=self.session.stopped, progress=advanced)
+                return self.service.run(identity, selected_manifest, cancelled=self.session.stopped,
+                                        progress=advanced, controls_ready=pause.admitted)
             self.session.submit(self._t('Running reviewed local transcription'), run, self._verified,
                 kind='run', total=len(self.definition['inputs']))
         except Exception as exc:
@@ -723,9 +748,10 @@ class TranscriptionDialog:
         self.controls()
 
     def pause(self, event=None):
-        if self.session.busy and self.session.kind == 'run' and not self.session.cancel.is_set():
+        if (self.session.busy and self.session.kind == 'run' and not self.session.operation_finished
+                and not self.session.stopped() and self._run_pause is not None):
             try:
-                self.service.control(self.current_job, 'pause')
+                self._run_pause.set(True)
                 self.pause_requested = True
                 self.controls()
                 self.report(self._t('Pause requested. Progress will report when the worker reaches its checkpoint.'))
@@ -733,9 +759,10 @@ class TranscriptionDialog:
                 self.report(_error_text(exc, self._t))
 
     def resume(self, event=None):
-        if self.session.busy and self.session.kind == 'run' and not self.session.cancel.is_set():
+        if (self.session.busy and self.session.kind == 'run' and not self.session.operation_finished
+                and not self.session.stopped() and self._run_pause is not None):
             try:
-                self.service.control(self.current_job, 'resume')
+                self._run_pause.set(False)
                 self.pause_requested = False
                 self.controls()
                 self.report(self._t('Resume requested for this running job.'))
