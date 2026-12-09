@@ -107,6 +107,8 @@ def test_unknown_audio_diagnostic_preserves_literal_detail():
 
 
 @pytest.mark.parametrize('raw, uk', [
+    ('The Windows microphone stopped to preserve its disk reserve.',
+     'Запис із мікрофона зупинено, щоб зберегти резерв вільного місця на диску.'),
     ('Stop the microphone recording and confirm cleanup before starting playback.',
      'Зупиніть запис із мікрофона та підтвердьте звільнення ресурсів перед початком відтворення.'),
     ('Progress audio has not released its device. Playback was not started.',
