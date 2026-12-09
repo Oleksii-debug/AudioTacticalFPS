@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib
+import importlib.metadata
 import json
 import os
 from pathlib import Path
@@ -31,6 +32,48 @@ def require(condition, message):
 
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
+
+
+def admit_installed(bundle, commit, checkout):
+    """Use the same installed interpreter, manifest and wheel admission as the desktop."""
+    desktop = runpy.run_path(str(checkout / 'scripts/windows_installed_desktop_smoke.py'))
+    admitted, digest = desktop['admit'](argparse.Namespace(bundle=bundle, source_commit=commit))
+    origin = runpy.run_path(str(checkout / 'scripts/windows_automatic_ocr_smoke.py'))
+    import carr_library
+    package = origin['_installed_package_root'](
+        importlib.metadata.distributions(), carr_library.__file__, checkout)
+    require(package == (admitted / '.venv/Lib/site-packages/carr_library').resolve(strict=True),
+            'The imported wheel must belong to this installed bundle.')
+    return package, {'manifest_sha256': digest}
+
+
+def installed_modules(package, checkout, *, required=('carr_library',)):
+    """Retain the desktop's exact origin checks with this probe's module inventory.
+
+    The separately qualified application stays unchanged. Its desktop helper
+    requires GUI modules, so the semantic probe binds its actual imports here.
+    """
+    hashes = {}
+    expected_root = checkout / 'src/carr_library'
+    for name, module in tuple(sys.modules.items()):
+        if name != 'carr_library' and not name.startswith('carr_library.'):
+            continue
+        relative = Path(*name.split('.')[1:])
+        filename = getattr(module, '__file__', None)
+        if filename is None:
+            require(list(map(lambda p: Path(p).resolve(), module.__path__)) == [package / relative],
+                    'Namespace package is outside the installed wheel: ' + name)
+            continue
+        relative = relative / '__init__.py' if hasattr(module, '__path__') else relative.with_suffix('.py')
+        actual = Path(filename).resolve(strict=True)
+        require(actual == package / relative, 'Module is outside the installed wheel: ' + name)
+        digest = sha(actual.read_bytes())
+        require(digest == sha((expected_root / relative).read_bytes()),
+                'Installed module differs from the candidate: ' + name)
+        hashes[name] = digest
+    for name in required:
+        require(name in hashes, 'Required installed module was not executed: ' + name)
+    return hashes
 
 
 def exercise(receipt_path):
@@ -63,9 +106,8 @@ def exercise(receipt_path):
     require(bundle == output / 'bundle',
             'The owner receipt must name the exact nested installed bundle.')
     require(not temporary.is_relative_to(bundle), 'Synthetic data must be outside the installation.')
-    qualification = runpy.run_path(str(checkout / 'scripts/installed_qualification.py'))
-    admit = qualification['admit_installed']
-    modules = qualification['installed_modules']
+    admit = admit_installed
+    modules = installed_modules
     package, binding = admit(bundle, commit, checkout)
     require(binding['manifest_sha256'] == receipt['installed_manifest_sha256'],
             'The owner receipt names another installed manifest.')
