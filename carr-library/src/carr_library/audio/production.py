@@ -1110,6 +1110,7 @@ def _public_result(result, directory):
 
 def _production_music_manifest(root, reference, engine_name, *, resolver, cancelled):
     from .model_manifest import LocalModelManifest
+    from .music import _verify_music_manifest
     if resolver is None:
         location = checked_directory(root / 'models').joinpath(*reference.split('/'))
         model = LocalModelManifest.load(location, engine=engine_name)
@@ -1117,7 +1118,7 @@ def _production_music_manifest(root, reference, engine_name, *, resolver, cancel
         model = resolver(reference, engine_name, cancelled=cancelled)
         if not isinstance(model, LocalModelManifest) or model.engine != engine_name:
             raise ValueError('The selected music profile belongs to another engine.')
-    model.verify(cancelled=cancelled, require_complete=True)
+    _verify_music_manifest(model, cancelled)
     return model
 
 
@@ -1267,6 +1268,9 @@ def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
                 music_models[scene.music.model_manifest] = model
                 music_identities[scene.music.model_manifest] = model.cache_identity()
                 check_cancelled(cancelled)
+            elif (scene.music.model_manifest is not None
+                  and music_models[scene.music.model_manifest].engine != scene.music.engine):
+                raise ValueError('A music manifest cannot be shared by different music engines.')
         for events in (scene.events, scene.clips):
             for event in events:
                 check_cancelled(cancelled)
