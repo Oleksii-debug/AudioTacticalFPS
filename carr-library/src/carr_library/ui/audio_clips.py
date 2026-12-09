@@ -42,7 +42,32 @@ def crossfade_duration(value, *, text=None):
     return number(parsed, 0.000001, MAX_CLIP_SECONDS, 'Crossfade duration')
 
 
-def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=False, on_ready=None):
+def choose_saved_favorite(parent, favorites):
+    """Use ordinary keyboard dialogs for selection, full notice and consent."""
+    from .research_actions import NativeDialogs
+    text, dialogs = clip_translator(parent), NativeDialogs()
+    title = text('Saved music and sound effects')
+    if not favorites:
+        dialogs.show(parent, title, text('No saved favorites. Save a music or sound-effect clip as a favorite, then save its project.'))
+        return None
+    index = dialogs.choose(parent, title, text('Choose a saved selection from this library.'),
+        [text('{name} — {project}', name=row.value['name'], project=row.project_title) for row in favorites])
+    if index is None:
+        return None
+    selected, value = favorites[index], favorites[index].value
+    details = '\n\n'.join((value['name'], text('Rights and license notice') + ': ' + value['rights'],
+        text('Audio source and credit') + ': ' + value['provenance'],
+        'SHA-256: ' + value['sha256'],
+        text('Generated recipe') + ':\n' + (value['recipe'] or text('No generated recipe was supplied.')),
+        text('These are saved source notices, not a new rights approval. Use the audio only within its permitted terms.')))
+    dialogs.show(parent, text('Review saved audio and rights'), details)
+    choice = dialogs.choose(parent, title, text('Retain an independent copy in the chosen chapter?'),
+                            (text('Use this saved audio'), text('Cancel')))
+    return selected if choice == 0 else None
+
+
+def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=False,
+                     local_favorites=(), on_ready=None):
     """Return one explicit request; the Studio owns I/O, cancellation and save."""
     import wx
     text = clip_translator(parent)
@@ -133,6 +158,10 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
                     buttons[key].Enable(clip is not None)
             if 'paste' in buttons:
                 buttons['paste'].Enable(bool(clipboard_available))
+            if 'favorite' in buttons:
+                buttons['favorite'].Enable(clip is not None and clip.track in ('music', 'sfx', 'ambience'))
+            if 'remove_favorite' in buttons:
+                buttons['remove_favorite'].Enable(bool(local_favorites))
 
         def scene_changed(event=None, *, wanted=None):
             nonlocal displayed_scene
@@ -159,7 +188,7 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
             try:
                 scene = current_scene()
                 result = {'action': action, 'scene_id': scene.id}
-                if action in ('edit', 'remove', 'move', 'preview', 'copy', 'cut', 'split', 'join', 'consolidate', 'crossfade'):
+                if action in ('edit', 'remove', 'move', 'preview', 'copy', 'cut', 'split', 'join', 'consolidate', 'crossfade', 'favorite'):
                     result['clip_id'] = current_clip().id
                 if action in ('add', 'edit'):
                     index = track.GetSelection()
@@ -177,6 +206,30 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
                         result['source'] = picker.GetPath()
                     finally:
                         picker.Destroy()
+                elif action == 'favorite':
+                    from .research_actions import NativeDialogs
+                    values = NativeDialogs().fields(dialog, text('Save audio favorite'), (
+                        ('name', text('Favorite name'), current_clip().title or current_clip().asset, False),
+                        ('rights', text('Rights and license notice'), '', False),
+                        ('provenance', text('Audio source and credit'), '', False),
+                        ('recipe_path', text('Generated recipe JSON path; optional'), '', False)),
+                        explanation=text('Save the current retained audio and its controls. Enter its permitted use and source; no audio is generated or uploaded.'))
+                    if values is None or not live_modal():
+                        return
+                    result['fields'] = values
+                elif action == 'remove_favorite':
+                    from .research_actions import NativeDialogs
+                    if not local_favorites:
+                        raise ValueError('Choose a favorite saved in this project.')
+                    index = NativeDialogs().choose(dialog, text('Remove saved favorite'),
+                        text('Remove only the favorite metadata. The retained audio and chapter clips remain unchanged.'),
+                        [value['name'] for value in local_favorites])
+                    if index is None or not live_modal():
+                        return
+                    result['favorite_id'] = local_favorites[index]['id']
+                elif action == 'browse_favorites':
+                    result['position'] = number(clip_number(text, controls['start'].GetValue(), FIELDS[0][1]), 0,
+                                                MAX_CLIP_SECONDS, 'Pasted clip start')
                 elif action == 'paste':
                     if not clipboard_available:
                         raise ValueError('Copy or cut a retained clip in this project session first.')
@@ -217,7 +270,9 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
             (('move', '&Move to chapter'), ('duration', 'Set chapter &duration'), ('preview', '&Preview saved clip')),
             (('copy', '&Copy clip'), ('cut', 'Cu&t clip'), ('paste', 'Paste c&lip at start')),
             (('split', 'Spl&it clip'), ('join', '&Join adjacent clips'),
-             ('consolidate', 'Consolidate into &new audio'), ('crossfade', 'Cross&fade adjacent clips'))):
+             ('consolidate', 'Consolidate into &new audio'), ('crossfade', 'Cross&fade adjacent clips')),
+            (('favorite', 'Save as fa&vorite'), ('browse_favorites', 'Use saved a&udio'),
+             ('remove_favorite', 'Remove favorit&e'))):
             row = wx.BoxSizer(wx.HORIZONTAL)
             for action, label in specs:
                 caption = text(label)

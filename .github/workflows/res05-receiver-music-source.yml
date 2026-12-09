@@ -2,6 +2,23 @@ name: RES-05 receiver standalone music source qualification
 on:
   push:
     branches: ['resonance/res05-receiver-music-e086103']
+  pull_request:
+    branches: ['res14/receive-product-privacy-https-20261208']
+    paths:
+      - '.github/workflows/res05-receiver-music-source.yml'
+      - 'carr-library/src/carr_library/audio/asset_favorites.py'
+      - 'carr-library/src/carr_library/audio/backup.py'
+      - 'carr-library/src/carr_library/audio/clips.py'
+      - 'carr-library/src/carr_library/audio/managed.py'
+      - 'carr-library/src/carr_library/audio/studio_document.py'
+      - 'carr-library/src/carr_library/ui/audio_clips.py'
+      - 'carr-library/src/carr_library/ui/audio_studio.py'
+      - 'carr-library/src/carr_library/ui/clip_labels.py'
+      - 'carr-library/src/carr_library/ui/studio_labels.py'
+      - 'carr-library/tests/audio/test_res05_asset_favorites.py'
+      - 'carr-library/tests/audio/test_res03_clip_scope.py'
+      - 'carr-library/tests/ui/test_res05_favorite_picker.py'
+      - 'carr-library/tests/ui/test_res13_marker_publication.py'
 permissions:
   contents: read
 env:
@@ -11,6 +28,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   windows-source:
+    if: github.event_name == 'push'
     name: Windows / pinned FFmpeg / music source and recovery
     runs-on: windows-2022
     timeout-minutes: 55
@@ -88,6 +106,7 @@ jobs:
           retention-days: 7
 
   linux-source:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     defaults:
@@ -164,6 +183,100 @@ jobs:
           name: res05-linux-source-${{ github.event.pull_request.head.sha || github.sha }}
           path: carr-library/res05-linux-results/
           if-no-files-found: warn
+          retention-days: 7
+
+  favorite-source:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    name: Saved music and effects / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE: ${{ github.event.pull_request.head.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind exact source and prepare declared dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res05-favorite-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git rev-parse HEAD > res05-favorite-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res05-favorite-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > res05-favorite-results/test-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          else
+            python - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          fi
+          python -m pip check
+          python -m pip list --format=json > res05-favorite-results/dependencies.json
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import json, os, platform, sys
+          from pathlib import Path
+          assert not list(metadata.distributions(name='universal-research-library'))
+          root = Path.cwd()
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(root / 'src'), str(root))) + '\n')
+          Path('res05-favorite-results/runtime.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(),
+              'application_installation': 'NOT_RUN', 'model_inference': 'NOT_RUN',
+              'physical_keyboard': 'NOT_RUN', 'human_listening': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+      - name: Require complete saved-audio and affected Studio contracts
+        run: |
+          set -euo pipefail
+          python -B -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve())"
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/audio/test_res05_asset_favorites.py \
+            tests/ui/test_res05_favorite_picker.py \
+            tests/ui/test_res13_marker_publication.py \
+            tests/audio/test_res03_clip_scope.py \
+            tests/ui/test_res13_studio_action_locale.py \
+            tests/audio/test_clips.py \
+            tests/ui/test_audio_clips.py \
+            tests/audio/test_managed_projects.py \
+            tests/ui/test_audio_studio.py \
+            tests/audio/test_input_asset_backup.py 2>&1 | tee res05-favorite-results/source-tests.txt
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git diff --exit-code HEAD -- src bootstrap tests scripts packaging pyproject.toml
+      - name: Preserve exact source-only evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res05-favorites-source-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
+          path: carr-library/res05-favorite-results/
+          if-no-files-found: error
           retention-days: 7
 
 

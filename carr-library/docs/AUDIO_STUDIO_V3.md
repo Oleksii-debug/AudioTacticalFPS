@@ -176,6 +176,30 @@ and optionally describe the music. FluidSynth uses a reviewed SoundFont.
 Procedural music also saves the score as MIDI. Add the generated WAV through
 **Edit chapter clips**. Music generation can resume a matching saved score.
 
+**Saved music and sound effects** is an optional collection inside your saved
+library projects. In **Edit chapter clips**, choose a music, sound-effect or
+ambience clip and use **Save as favorite**. Enter a name, its rights and license
+notice, and its source and credit. You may also select the generated audio's
+matching recipe file; the audio checksum must agree. The favorite keeps the
+selected duration, trim, gain, balance and fades as a reusable motif. Use
+**Save project** to make it available in the library.
+
+In another library project, open **Edit chapter clips**, choose the chapter and
+start time, then use **Use saved audio**. Choose the saved selection, review its
+full source and rights notice and optional recipe, and explicitly choose to use
+it. Studio retains an independent PCM copy in the destination project, with the
+same notices and controls. The original source is unchanged. Nothing is imported
+or played merely by opening the collection. Source notices describe the original
+terms; they do not grant additional rights.
+
+**Remove favorite** removes the chosen favorite from the current project's
+collection when you next save. Existing clips and their retained audio remain.
+A complete library backup keeps saved favorites and their audio even after the
+last corresponding clip is removed. Reopening or restoring the library keeps
+the collection usable without following the former computer's output paths.
+Standalone projects remain standalone; the shared collection lists saved library
+projects.
+
 The procedural music engine produces actual original instrumental PCM and MIDI
 from a deterministic score. MusicGen has an optional local adapter with a
 checksum-verified model/runtime manifest and a private noncommercial profile;

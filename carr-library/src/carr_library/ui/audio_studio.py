@@ -152,6 +152,7 @@ class StudioController:
         self.input_kind = input_kind
         self.voice, self.language = 'sapi5:default', 'en'
         self.output_settings = {}
+        self.asset_favorites = []
         self.project_id = uuid4().hex
         self.source_reference = source_reference
         self.project_path = self.output_dir = self.result = None
@@ -347,6 +348,10 @@ class StudioController:
                  'source_reference': self.source_reference, 'draft': self.draft.to_dict()}
         if self.output_settings:
             value.update(version=3, output_settings=dict(self.output_settings))
+        if self.asset_favorites:
+            from ..audio.asset_favorites import validate_favorites
+            value.update(version=4, output_settings=dict(self.output_settings),
+                         asset_favorites=validate_favorites(self.asset_favorites))
         return value
 
     @property
@@ -504,6 +509,8 @@ class StudioController:
                   'language': _plain(payload['language'], 'language code', limit=80),
                   'draft': NarrationDraft.from_dict(payload['draft']),
                   'output_settings': settings}
+        from ..audio.asset_favorites import validate_favorites
+        values['asset_favorites'] = validate_favorites(payload.get('asset_favorites', []))
         output = payload['output_dir']
         # Saved destinations are suggestions until Render revalidates them. The
         # project remains readable when an external drive is disconnected.
@@ -670,7 +677,8 @@ class StudioController:
         info = folder.stat()
         scope = digest({'project_id': self.project_id, 'source_reference': self.source_reference,
                         'source_sha256': self.draft.source_sha256, 'source_id': self.draft.source_id,
-                        'root_identity': (info.st_dev, info.st_ino)})
+                        'root_identity': (info.st_dev, info.st_ino),
+                        'asset_favorites': self.asset_favorites})
         return {'script': self.script, 'title': self.title, 'voice': self.voice,
                 'language': self.language, 'input_kind': self.input_kind,
                 'project_dir': folder, 'scope': scope,
@@ -692,7 +700,9 @@ class StudioController:
             self._assert_clip_snapshot(editor.fingerprint)
             if self.output_dir is None or self._output_folder(self.output_dir) != editor.root:
                 raise ValueError('The clip destination changed. Open the current project again.')
-            if request.get('action') == 'consolidate':
+            if request.get('action') in ('favorite', 'remove_favorite', 'browse_favorites', 'add_favorite'):
+                result = self._prepare_favorite_edit(editor, request, cancelled=cancelled)
+            elif request.get('action') == 'consolidate':
                 ffmpeg = resolve_ffmpeg(self.ffmpeg)
                 if ffmpeg is None:
                     raise ValueError('Configure the reviewed local FFmpeg runtime before consolidating clips.')
@@ -720,12 +730,68 @@ class StudioController:
 
     def accept_clip_edit(self, result):
         self._assert_clip_snapshot(result['fingerprint'])
+        from ..audio.asset_favorites import validate_favorites
+        favorites = (validate_favorites(result['asset_favorites'])
+                     if 'asset_favorites' in result else None)
         if 'script' in result:
             # Use the existing source-preserving draft undo/recovery mechanism.
             self.edit_script(result['script'])
         if 'clipboard' in result:
             self._clip_clipboard = result['clipboard']
+        if favorites is not None:
+            self.asset_favorites = favorites
         return result
+
+    def _prepare_favorite_edit(self, editor, request, *, cancelled):
+        from ..audio.asset_favorites import make_favorite, validate_favorites, favorite_encoding
+        from ..audio.jobs import check_cancelled
+        action = request['action']
+        allowed = {'favorite': {'action', 'scene_id', 'clip_id', 'fields'},
+                   'remove_favorite': {'action', 'scene_id', 'favorite_id'},
+                   'browse_favorites': {'action', 'scene_id', 'position'},
+                   'add_favorite': {'action', 'scene_id', 'position', 'selected'}}
+        if set(request) != allowed[action]:
+            raise ValueError('Invalid saved audio favorite request.')
+        favorites = validate_favorites(self.asset_favorites)
+        managed = ManagedProjects(self.private_root)
+        check_cancelled(cancelled)
+        if action == 'browse_favorites':
+            return {'favorites': managed.audio_favorites(cancelled=cancelled),
+                    'scene_id': request['scene_id'], 'position': request['position'],
+                    'fingerprint': editor.fingerprint}
+        if action == 'favorite':
+            copy_request = {'action': 'copy', 'scene_id': request['scene_id'], 'clip_id': request['clip_id']}
+            copied = editor.apply(copy_request, cancelled=cancelled)['clipboard']
+            value = make_favorite(copied, request['fields'], cancelled=cancelled)
+            favorites = validate_favorites([*favorites, value])
+            # Recipe selection may have yielded or read another file. Verify
+            # the original PCM again before acknowledging the saved metadata.
+            if editor.apply(copy_request, cancelled=cancelled)['clipboard'] != copied:
+                raise ValueError('The selected clip changed while saving its favorite.')
+            result = {'clip_id': request['clip_id']}
+        elif action == 'remove_favorite':
+            if not any(row['id'] == request['favorite_id'] for row in favorites):
+                raise ValueError('Choose a favorite saved in this project.')
+            favorites = [row for row in favorites if row['id'] != request['favorite_id']]
+            result = {}
+        else:
+            selected = request['selected']
+            source, value = managed.resolve_audio_favorite(selected, cancelled=cancelled)
+            # Keep rights and the exact recipe with the independent copied PCM.
+            value = {**value, 'clip': {**value['clip'], 'asset': value['sha256'] + '.wav'}}
+            if not any(favorite_encoding(row) == favorite_encoding(value) for row in favorites):
+                if any(row['id'] == value['id'] for row in favorites):
+                    value = {**value, 'id': uuid4().hex}
+                favorites = validate_favorites([*favorites, value])
+            controls = {key: item for key, item in value['clip'].items() if key not in ('id', 'asset')}
+            controls['start'] = request['position']
+            result = editor.apply({'action': 'add', 'scene_id': request['scene_id'],
+                'source': source, 'source_sha256': value['sha256'], 'values': controls}, cancelled=cancelled)
+            # A favorite revoked or changed during the copy cannot authorize it.
+            managed.resolve_audio_favorite(selected, cancelled=cancelled)
+        check_cancelled(cancelled)
+        return {**result, 'asset_favorites': favorites, 'favorite_update': True,
+                'fingerprint': editor.fingerprint}
 
     def render(self, *, cancelled=lambda: False, on_status=lambda status: None, pause_requested=None):
         if not self._render_lock.acquire(blocking=False):
@@ -1865,13 +1931,25 @@ class AudioStudioDialog:
             from .audio_clips import show_clip_editor
             request = show_clip_editor(self.dialog, editor.plan,
                 selected_id=getattr(self, '_selected_clip_id', None),
-                clipboard_available=getattr(controller, '_clip_clipboard', None) is not None)
+                clipboard_available=getattr(controller, '_clip_clipboard', None) is not None,
+                local_favorites=getattr(controller, 'asset_favorites', ()))
             if request is None:
                 return
             current()
 
             def accepted(value):
                 current()
+                if 'favorites' in value:
+                    from .audio_clips import choose_saved_favorite
+                    selected_favorite = choose_saved_favorite(self.dialog, value['favorites'])
+                    if selected_favorite is None:
+                        return
+                    current()
+                    request = {'action': 'add_favorite', 'scene_id': value['scene_id'],
+                               'position': value['position'], 'selected': selected_favorite}
+                    self._run('Retaining and checking the clip edit',
+                        lambda: controller.prepare_clip_edit(editor, request, cancelled=self.cancelled.is_set), accepted)
+                    return
                 controller.accept_clip_edit(value)
                 self._selected_clip_id = value.get('clip_id')
                 if 'preview' in value:
@@ -1894,7 +1972,9 @@ class AudioStudioDialog:
                 else:
                     self._refresh_text()
                     self.script.SetFocus()
-                    message = ('Clip copied. Choose a chapter and Start, then Paste clip.'
+                    message = ('Audio favorites updated in this draft. Save the project to update the library; original audio is retained.'
+                               if value.get('favorite_update') else
+                               'Clip copied. Choose a chapter and Start, then Paste clip.'
                                if 'clipboard' in value and 'script' not in value else
                                'Clip edit applied to the draft. Undo keeps the previous script; save and render to update the master.')
                     self._message(_studio_text(self, message), focus=True)
