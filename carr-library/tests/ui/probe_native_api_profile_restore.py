@@ -21,8 +21,10 @@ from unittest.mock import Mock
 
 import pytest
 
+from tests.ui.native_res14_connections_smoke import consent_button
 
-def _require_owned(state, handle, *, owner=None, title=None, control=None):
+
+def _require_owned(state, handle, *, owner=None, title=None, control=None, focus=None):
     assert state['foreground'] == handle, 'The probe does not own the foreground window.'
     assert state['pid'] == os.getpid(), 'The foreground belongs to another process.'
     if owner is not None:
@@ -32,13 +34,16 @@ def _require_owned(state, handle, *, owner=None, title=None, control=None):
     assert state['focus_inside'], 'Keyboard focus is outside the expected dialog.'
     if control is not None:
         assert state['control'] == control, 'The expected native button does not have focus.'
+    if focus is not None:
+        assert state['focus'] == focus, 'The expected semantic button does not have focus.'
 
 
 def _press_owned(desktop, simulator, handle, key, *, owner=None, title=None,
-                 control=None, modifiers=0):
+                 control=None, focus=None, modifiers=0):
     """Check the exact native target immediately before every simulated key."""
     def require_target():
-        _require_owned(desktop.snapshot(), handle, owner=owner, title=title, control=control)
+        _require_owned(desktop.snapshot(), handle, owner=owner, title=title,
+                       control=control, focus=focus)
 
     require_target()
     assert simulator.Char(key, modifiers, before_send=require_target), \
@@ -109,7 +114,8 @@ class _WindowsKeyboard:
         self.api.SendInput.restype = ctypes.c_uint32
         self.alt = wx.MOD_ALT
         self.keys = {ord('I'): (0x49, False), wx.WXK_RETURN: (0x0D, False),
-                     wx.WXK_ESCAPE: (0x1B, False), wx.WXK_LEFT: (0x25, True)}
+                     wx.WXK_ESCAPE: (0x1B, False), wx.WXK_LEFT: (0x25, True),
+                     wx.WXK_TAB: (0x09, False)}
 
     def _send(self, edges, before_send):
         inputs = (self.input_type * len(edges))()
@@ -178,6 +184,12 @@ class _WindowsDesktop:
         api.IsChild.restype = wintypes.BOOL
         api.IsWindowVisible.argtypes = [wintypes.HWND]
         api.IsWindowVisible.restype = wintypes.BOOL
+        api.IsWindowEnabled.argtypes = [wintypes.HWND]
+        api.IsWindowEnabled.restype = wintypes.BOOL
+        api.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+        api.GetAncestor.restype = wintypes.HWND
+        api.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+        api.GetClassNameW.restype = ctypes.c_int
         api.SetForegroundWindow.argtypes = [wintypes.HWND]
         api.SetForegroundWindow.restype = wintypes.BOOL
         api.GetDlgCtrlID.argtypes = [wintypes.HWND]
@@ -244,9 +256,10 @@ class _WindowsDesktop:
                     title=(self.text(handle) if pid == os.getpid() else '<foreign process>')
                         if include_title else '<watchdog: no cross-thread text request>',
                     focus_inside=bool(focus and (focus == handle or self.api.IsChild(handle, focus))),
+                    focus=focus,
                     control=self.api.GetDlgCtrlID(focus) if focus else None,
                     held_keys=[name for name, key in (('Alt', 0x12), ('I', 0x49),
-                        ('Enter', 0x0D), ('Escape', 0x1B), ('Left', 0x25))
+                        ('Enter', 0x0D), ('Escape', 0x1B), ('Left', 0x25), ('Tab', 0x09))
                         if self.api.GetAsyncKeyState(key) & 0x8000])
 
     def child_text(self, handle):
@@ -259,6 +272,26 @@ class _WindowsDesktop:
 
         self.api.EnumChildWindows(handle, capture, 0)
         return '\n'.join(values)
+
+    def consent_controls(self, handle):
+        """Observe the exact owned dialog; zero IDs do not identify a choice."""
+        assert self.process(handle)[1] == os.getpid()
+        rows = []
+
+        @self.callback_type
+        def capture(child, ignored):
+            kind = self.ctypes.create_unicode_buffer(256)
+            self.api.GetClassNameW(child, kind, len(kind))
+            rows.append(dict(hwnd=child, id=self.api.GetDlgCtrlID(child),
+                caption=self.text(child), **{'class': kind.value},
+                owned=self.process(child)[1] == os.getpid()
+                      and self.api.GetAncestor(child, 2) == handle,
+                visible=bool(self.api.IsWindowVisible(child)),
+                enabled=bool(self.api.IsWindowEnabled(child))))
+            return True
+
+        self.api.EnumChildWindows(handle, capture, 0)
+        return rows
 
     def visible_owned(self, owner):
         handles = []
@@ -278,19 +311,11 @@ class _WindowsDesktop:
         # another application took focus while this test was running.
         assert self.process(handle)[1] == os.getpid() and owner in self.owners(handle)
         if refuse:
-            buttons = []
-
-            @self.callback_type
-            def capture(child, ignored):
-                if self.api.GetDlgCtrlID(child) == 7:  # IDNO
-                    buttons.append(child)
-                return True
-
-            self.api.EnumChildWindows(handle, capture, 0)
-            assert len(buttons) == 1 and self.api.IsChild(handle, buttons[0])
+            button = consent_button(self.consent_controls(handle), affirmative=False)
+            assert self.api.IsChild(handle, button)
             # A YES_NO dialog has no Cancel and can ignore WM_CLOSE. Refuse by
             # its actual No button only during failure cleanup (BM_CLICK).
-            assert self.api.PostMessageW(buttons[0], 0x00F5, 0, 0)
+            assert self.api.PostMessageW(button, 0x00F5, 0, 0)
             return
         assert self.api.PostMessageW(handle, 0x0010, 0, 0)  # WM_CLOSE
 
@@ -454,10 +479,10 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
             outer.EndModal(wx.ID_CANCEL)
         cleanup_timers.append(wx.CallLater(50, cleanup))
 
-    def press(handle, key, *, owner=None, title=None, control=None, modifiers=0):
+    def press(handle, key, *, owner=None, title=None, control=None, focus=None, modifiers=0):
         journal('key-before', expected_handle=handle, key=key, modifiers=modifiers)
         _press_owned(desktop, simulator, handle, key, owner=owner, title=title,
-                     control=control, modifiers=modifiers)
+                     control=control, focus=focus, modifiers=modifiers)
         journal('key-submitted', expected_handle=handle, key=key, modifiers=modifiers)
 
     def finish(outer):
@@ -552,7 +577,12 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
                 if target['title'] != review_title:
                     return
                 journal('review-ready')
-                _require_owned(target, target['foreground'], owner=handle, title=review_title, control=7)
+                choices = desktop.consent_controls(target['foreground'])
+                no_button = consent_button(choices, affirmative=False)
+                yes_button = consent_button(choices, affirmative=True)
+                assert no_button != yes_button
+                _require_owned(target, target['foreground'], owner=handle,
+                               title=review_title, focus=no_button)
                 assert state['file_receipts'] == [(wx.ID_OK, str(selected_file))]
                 content = desktop.child_text(target['foreground'])
                 for profile in source_profiles:
@@ -564,16 +594,17 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
                 assert store.path.read_bytes() == before
                 state['review_seen'] = True
                 state['review_handle'] = target['foreground']
+                state['review_yes_button'] = yes_button
                 state['phase'] = 'review_yes' if decision == 'confirm' else 'review_closed'
-                # The actual Windows default must be No (IDNO=7). Enter refuses;
-                # Left moves to Yes (IDYES=6), checked again before acceptance.
-                press(target['foreground'], wx.WXK_LEFT if decision == 'confirm' else wx.WXK_RETURN,
-                      owner=handle, title=review_title, control=7)
+                # Require the actual default No HWND, including TaskDialog ID
+                # zero. Tab selects Yes; exact focus is rechecked before Enter.
+                press(target['foreground'], wx.WXK_TAB if decision == 'confirm' else wx.WXK_RETURN,
+                      owner=handle, title=review_title, focus=no_button)
             elif phase == 'review_yes':
                 assert store.path.read_bytes() == before
                 state['phase'] = 'review_closed'
                 press(state['review_handle'], wx.WXK_RETURN, owner=handle,
-                      title=review_title, control=6)
+                      title=review_title, focus=state['review_yes_button'])
             elif phase == 'review_closed':
                 if desktop.snapshot()['foreground'] != handle:
                     return

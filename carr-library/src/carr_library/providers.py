@@ -1413,8 +1413,11 @@ def _validate_llm_response(raw, *, secret=None):
                 or message.get('role', 'assistant') != 'assistant'
                 or message.get('tool_calls') not in (None, [])
                 or message.get('function_call') is not None
-                or choice.get('finish_reason') in ('tool_calls', 'function_call')):
+                or ('finish_reason' in choice and choice['finish_reason'] != 'stop')):
             raise ValueError
+        # A length limit, filtering, or unfinished stream is not a completed
+        # result. Keep the existing omitted-field compatibility, as in the
+        # assistant LLM adapter, but require normal completion when supplied.
         # The gateway returns the original bytes, so inspect metadata and keys
         # as well as message content before recording a completed receipt.
         inspect(decoded)

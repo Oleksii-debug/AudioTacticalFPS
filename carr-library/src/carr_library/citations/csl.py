@@ -528,6 +528,22 @@ def _name(value):
     return result
 
 
+def _date_part_integer(value):
+    """Validate an integral CSL date part without changing its spelling.
+
+    CSL 1.0.2 permits strings as well as numbers, and real Zotero exports
+    years as numeric strings. Keep the conversion bounded and explicit:
+    booleans, floats, whitespace, exponent notation and non-ASCII digits
+    are not supported date parts. Callers retain the original value.
+    """
+    if type(value) is int:
+        return value
+    if (type(value) is str and len(value) <= 32
+            and re.fullmatch(r'-?[0-9]+', value)):
+        return int(value)
+    raise ValueError('CSL date parts must be integers or numeric integer strings.')
+
+
 def _date(value):
     if type(value) is not dict or set(value) - {'date-parts', 'literal', 'raw', 'circa', 'season'}:
         raise ValueError('Unsupported CSL date representation.')
@@ -538,15 +554,14 @@ def _date(value):
                 or any(type(part) is not list or not 1 <= len(part) <= 3 for part in parts)):
             raise ValueError('CSL dates need one or two date-parts arrays.')
         for part in parts:
-            if any(type(number) is not int for number in part):
-                raise ValueError('CSL date parts must be integers.')
-            if (not -9999 <= part[0] <= 9999
-                    or len(part) > 1 and not 1 <= part[1] <= 12
-                    or len(part) > 2 and not 1 <= part[2] <= 31):
+            numbers = [_date_part_integer(number) for number in part]
+            if (not -9999 <= numbers[0] <= 9999
+                    or len(numbers) > 1 and not 1 <= numbers[1] <= 12
+                    or len(numbers) > 2 and not 1 <= numbers[2] <= 31):
                 raise ValueError('CSL date parts are outside supported ranges.')
             # calendar uses a proleptic Gregorian calendar and supports the
             # same negative/zero year range; no guessed correction is made.
-            if len(part) == 3 and part[2] > monthrange(part[0], part[1])[1]:
+            if len(numbers) == 3 and numbers[2] > monthrange(numbers[0], numbers[1])[1]:
                 raise ValueError('CSL date parts do not form a valid calendar date.')
         result['date-parts'] = [list(part) for part in parts]
     for key in ('literal', 'raw'):

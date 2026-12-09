@@ -71,7 +71,7 @@ def test_native_projection_caption_name_mnemonic_and_escape(monkeypatch, languag
     assert dialog.name.maximum == 128 and dialog.dialog.escape == 42
     assert dialog.buttons['close'].options['id'] == 42
     captions = [widget.options['label'] for widget in created['Button']]
-    captions.append(created['StaticText'][1].options['label'])
+    captions.append(dialog.name_label.options['label'])
     keys = [re.search(r'&([A-Za-z0-9])', value).group(1).lower() for value in captions]
     assert len(set(keys)) == 10 and set(keys) == set('rskegfvcn4')
     assert dialog.buttons['sapi4'].name == (

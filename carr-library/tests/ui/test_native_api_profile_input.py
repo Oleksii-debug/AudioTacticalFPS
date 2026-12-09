@@ -22,6 +22,7 @@ def test_alt_i_submits_both_releases_in_the_same_native_batch():
 
 
 @pytest.mark.parametrize('key,extended,expected', [
+    (0x09, False, [(0x09, 0), (0x09, 2)]),
     (0x0D, False, [(0x0D, 0), (0x0D, 2)]),
     (0x1B, False, [(0x1B, 0), (0x1B, 2)]),
     (0x25, True, [(0x25, 1), (0x25, 3)]),
@@ -54,7 +55,7 @@ def test_release_failure_does_not_hide_primary_keyboard_error(release_failure):
 def test_native_input_union_uses_windows_abi_and_wx_left_maps_to_extended_vk():
     send = Mock(side_effect=lambda count, inputs, size: count)
     desktop = SimpleNamespace(api=SimpleNamespace(SendInput=send))
-    wx = SimpleNamespace(MOD_ALT=1, WXK_RETURN=13, WXK_ESCAPE=27, WXK_LEFT=314)
+    wx = SimpleNamespace(MOD_ALT=1, WXK_RETURN=13, WXK_ESCAPE=27, WXK_LEFT=314, WXK_TAB=9)
     keyboard = probe._WindowsKeyboard(desktop, wx)
     assert keyboard.Char(wx.WXK_LEFT, before_send=lambda: None)
     count, inputs, size = send.call_args.args
@@ -69,7 +70,7 @@ def test_native_input_union_uses_windows_abi_and_wx_left_maps_to_extended_vk():
 def test_unknown_key_or_modifier_is_rejected_before_native_input(key, modifiers):
     send = Mock()
     desktop = SimpleNamespace(api=SimpleNamespace(SendInput=send))
-    wx = SimpleNamespace(MOD_ALT=1, WXK_RETURN=13, WXK_ESCAPE=27, WXK_LEFT=314)
+    wx = SimpleNamespace(MOD_ALT=1, WXK_RETURN=13, WXK_ESCAPE=27, WXK_LEFT=314, WXK_TAB=9)
     keyboard = probe._WindowsKeyboard(desktop, wx)
     with pytest.raises(AssertionError):
         keyboard.Char(key, modifiers, before_send=lambda: None)
@@ -78,7 +79,7 @@ def test_unknown_key_or_modifier_is_rejected_before_native_input(key, modifiers)
 
 def owned_keyboard(state, send):
     desktop = SimpleNamespace(api=SimpleNamespace(SendInput=send), snapshot=lambda: state)
-    wx = SimpleNamespace(MOD_ALT=1, WXK_RETURN=13, WXK_ESCAPE=27, WXK_LEFT=314)
+    wx = SimpleNamespace(MOD_ALT=1, WXK_RETURN=13, WXK_ESCAPE=27, WXK_LEFT=314, WXK_TAB=9)
     return desktop, probe._WindowsKeyboard(desktop, wx)
 
 
@@ -137,3 +138,64 @@ def test_owned_partial_submission_rechecks_and_sends_only_release_edges():
     assert count == 2
     assert [(item.payload.ki.wVk, item.payload.ki.dwFlags) for item in inputs] == [
         (0x49, 2), (0x12, 2)]
+
+
+@pytest.mark.parametrize('focus', [42, 43, None])
+def test_zero_id_choices_still_require_the_exact_semantic_focus(focus):
+    state = dict(owned_state(), control=0, focus=focus)
+    send = Mock(side_effect=lambda count, inputs, size: count)
+    desktop, keyboard = owned_keyboard(state, send)
+    if focus == 42:
+        probe._press_owned(desktop, keyboard, 10, 13, owner=20,
+                           title='Owned dialog', focus=42)
+        send.assert_called_once()
+    else:
+        with pytest.raises(AssertionError, match='semantic button'):
+            probe._press_owned(desktop, keyboard, 10, 13, owner=20,
+                               title='Owned dialog', focus=42)
+        send.assert_not_called()
+
+
+def test_semantic_focus_is_rechecked_before_native_submission():
+    state = dict(owned_state(), control=0, focus=42)
+    send = Mock()
+    desktop, keyboard = owned_keyboard(state, send)
+    desktop.snapshot = Mock(side_effect=[state, dict(state, focus=43),
+                                        dict(state, focus=43)])
+    with pytest.raises(AssertionError, match='semantic button'):
+        probe._press_owned(desktop, keyboard, 10, 13, owner=20,
+                           title='Owned dialog', focus=42)
+    send.assert_not_called()
+
+
+@pytest.mark.parametrize('changes', [{}, {'id': 6}, {'owned': False},
+    {'visible': False}, {'enabled': False}, {'caption': 'Yes'}, {'class': 'Static'}])
+def test_failed_review_cleanup_closes_only_the_verified_no_button(changes):
+    desktop = probe._WindowsDesktop.__new__(probe._WindowsDesktop)
+    desktop.process = Mock(return_value=(1, os.getpid()))
+    desktop.owners = Mock(return_value=(20,))
+    desktop.consent_controls = Mock(return_value=[dict(
+        {'hwnd': 42, 'id': 0, 'caption': '&No', 'class': 'Button',
+         'owned': True, 'visible': True, 'enabled': True}, **changes)])
+    desktop.api = SimpleNamespace(IsChild=Mock(return_value=True),
+                                  PostMessageW=Mock(return_value=True))
+    if changes:
+        with pytest.raises(AssertionError, match='ambiguous'):
+            desktop.close_owned(10, 20, refuse=True)
+        desktop.api.PostMessageW.assert_not_called()
+    else:
+        desktop.close_owned(10, 20, refuse=True)
+        desktop.api.PostMessageW.assert_called_once_with(42, 0x00F5, 0, 0)
+
+
+def test_failed_review_cleanup_refuses_duplicate_no_choices():
+    desktop = probe._WindowsDesktop.__new__(probe._WindowsDesktop)
+    desktop.process = Mock(return_value=(1, os.getpid()))
+    desktop.owners = Mock(return_value=(20,))
+    row = {'hwnd': 42, 'id': 0, 'caption': '&No', 'class': 'Button',
+           'owned': True, 'visible': True, 'enabled': True}
+    desktop.consent_controls = Mock(return_value=[row, dict(row, hwnd=43)])
+    desktop.api = SimpleNamespace(PostMessageW=Mock())
+    with pytest.raises(AssertionError, match='ambiguous'):
+        desktop.close_owned(10, 20, refuse=True)
+    desktop.api.PostMessageW.assert_not_called()
