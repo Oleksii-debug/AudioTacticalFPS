@@ -184,7 +184,7 @@ jobs:
           mkdir episode-results
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
           test "$(git rev-parse HEAD:carr-library/scripts/prepare_piper_studio_runtime.py)" = e7a5da286fb1e5ba07b8cf6472544b4ddf193db3
-          test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 0eb8870fec4163b0a4e50228afb8fe3e1822d427
+          test "$(git rev-parse HEAD:carr-library/scripts/qualify_piper_studio.py)" = 0da02a58a39276a8f4f8c388b79c23cee009c8f0
           git rev-parse HEAD > episode-results/source-commit.txt
           git rev-parse HEAD:carr-library > episode-results/product-tree.txt
           git diff --exit-code
