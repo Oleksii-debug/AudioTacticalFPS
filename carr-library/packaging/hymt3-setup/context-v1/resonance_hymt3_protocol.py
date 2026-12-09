@@ -138,6 +138,60 @@ def rendered_context_prompt(value, source, direction, background):
     return prompt
 
 
+TERMINOLOGY_ROUTE = '/translate-terminology-v1'
+
+def validate_terminology(source, terms):
+    """Exact, bounded, nonoverlapping phrase hints for one source fragment."""
+    if type(terms) is not tuple or not 1 <= len(terms) <= 8:
+        raise ValueError('Choose one to eight explicit terminology pairs.')
+    spans = []
+    for pair in terms:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError('Each terminology pair must contain two strings.')
+        left, right = pair
+        for term in pair:
+            if (type(term) is not str or not term or term != term.strip()
+                    or not term.isprintable() or len(term.encode('utf-8')) > 160
+                    or any(marker in term for marker in ('[Background Information]', '[Source Text]', '<|', ' translates to '))):
+                raise ValueError('Invalid bounded terminology phrase.')
+        start = source.find(left)
+        if start < 0 or source.find(left, start + 1) >= 0 or len(left) >= len(source) // 2:
+            raise ValueError('Use a unique, source-proven phrase, not a complete reference.')
+        end = start + len(left)
+        if any(start < b and a < end for a, b in spans):
+            raise ValueError('Use nonoverlapping terminology phrases.')
+        spans.append((start, end))
+    if len(json.dumps(terms, ensure_ascii=False, separators=(',', ':')).encode('utf-8')) > 2048:
+        raise ValueError('Terminology exceeds its UTF-8 allowance.')
+
+
+def terminology_user_prompt(source, direction, terms):
+    user_prompt(source, direction)
+    require(not any(marker in source for marker in (*_CONTEXT_MARKERS, '<|')),
+            'Source contains a reserved terminology delimiter.')
+    validate_terminology(source, terms)
+    target = 'Ukrainian' if direction == 'en-uk' else 'English'
+    return ('Reference the following translations:\n'
+            + '\n'.join(a + ' translates to ' + b for a, b in terms)
+            + '\n\nTranslate the following text into ' + target
+            + '. Note that you must ONLY output the translated result without any additional explanation:\n\n'
+            + source)
+
+
+def terminology_template_request(source, direction, terms):
+    return {'messages': [{'role': 'user', 'content': terminology_user_prompt(source, direction, terms)}],
+            'add_generation_prompt': True}
+
+
+def rendered_terminology_prompt(value, source, direction, terms):
+    require(type(value) is dict and set(value) == {'prompt'}, 'Invalid template response.')
+    prompt = value['prompt']
+    message = terminology_user_prompt(source, direction, terms)
+    require(type(prompt) is str and 0 < len(prompt.encode('utf-8')) <= MAX_TEXT
+            and prompt.count(message) == 1, 'The template did not retain the exact terminology message.')
+    return prompt
+
+
 def token_ids(value):
     require(type(value) is dict and set(value) == {'tokens'}, 'Invalid tokenizer response.')
     ids = value['tokens']
