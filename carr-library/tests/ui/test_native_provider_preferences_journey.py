@@ -1,4 +1,5 @@
 """Retained native preference evidence is checked against an actual job ledger."""
+import ast
 from contextlib import closing
 from copy import deepcopy
 from dataclasses import replace
@@ -15,6 +16,9 @@ import pytest
 from carr_library.provider_preferences import ProfileChoice, ProviderPreferences
 from carr_library.providers import ProviderProfile, ProviderRequest
 from carr_library.ui.api_connections import ConnectionsController
+from carr_library.ui.api_connection_labels import UK
+from carr_library.ui.studio_dialog_language import accessible_caption
+from tests.ui.test_api_connections_locale import settings
 
 
 def load_helper():
@@ -293,3 +297,54 @@ def test_connection_test_restores_existing_listener_if_the_stage_does_not_finish
         with load_helper().connection_test_response(peer, completed_test['profile'], completed_test['answer']):
             raise RuntimeError('stage stopped')
     assert peer.server.RequestHandlerClass is original and not peer.requests and not peer.errors
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('entry', ['default', 'test'])
+def test_native_completion_consumers_read_the_exact_actual_product_result(settings, language, entry):
+    """A finished file is not an automatic NVDA completion announcement."""
+    profile = ProviderProfile('completion-account', 'Owned completion account', 'openai-compatible',
+        'http://127.0.0.1:8123/v1', 'owned-fixture', ('llm',), local=True)
+    translate = lambda value: UK.get(value, value) if language == 'uk' else value
+
+    def inspect(view):
+        if entry == 'default':
+            view.controller.preferences.save(ProviderPreferences('HYBRID',
+                (ProfileChoice.of(profile),), (('llm', ProfileChoice.of(profile)),)))
+        if entry == 'default':
+            view.click(accessible_caption(translate('Run a &default task')))
+        else:
+            view.click('Test connection' if language == 'en' else 'Перевірити підключення')
+        actual_status, = view.frame.reports
+        assert view.output.is_file() and len(view.transport.calls) == 1
+        observed = []
+
+        def read_provider_result(expected, label):
+            # Compare the probe's full expected text with the real production
+            # callback, including language, output path and billing caveat.
+            assert expected == actual_status
+            observed.append((expected, label))
+            yield 'actual native read and speech still required'
+
+        helper = load_helper()
+        source = ast.parse(Path(helper.__file__).read_text())
+        function_name = 'run_preferences_journey' if entry == 'default' else 'run_connection_test'
+        function = next(node for node in source.body
+                        if isinstance(node, ast.FunctionDef) and node.name == function_name)
+        reads = [node for node in ast.walk(function) if isinstance(node, ast.YieldFrom)
+                 and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Attribute)
+                 and node.value.func.attr == 'read_provider_result']
+        assert len(reads) == 1, 'Completion must request one owned native read, not await an announcement.'
+        probe = ast.FunctionDef(name='observed_completion',
+            args=ast.arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]),
+            body=[ast.Expr(value=reads[0])], decorator_list=[])
+        namespace = dict(vars(helper), o=SimpleNamespace(tr=translate,
+            read_provider_result=read_provider_result), path=view.output, accepted=view.output)
+        exec(compile(ast.fix_missing_locations(ast.Module(body=[probe], type_ignores=[])),
+                     str(helper.__file__), 'exec'), namespace)
+        assert list(namespace['observed_completion']()) == ['actual native read and speech still required']
+        assert observed == [(actual_status, 'default task result' if entry == 'default'
+                             else 'connection Test result')]
+
+    answers = ['Exact completed preference output.', '0'] if entry == 'default' else ['0']
+    settings(language, inspect, profile=profile, choices=[0], answers=answers, approved=True)

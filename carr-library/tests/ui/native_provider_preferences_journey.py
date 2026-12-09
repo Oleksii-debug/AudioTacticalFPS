@@ -20,6 +20,8 @@ CAPTION = 'Installed adapter capabilities; model quality and provider rights req
 REMOTE = 'Explicit remote review account'
 TEST_NOTICE = ('Connection test: this is a real provider operation and may incur a charge. '
                'It is not a free credential-only check.')
+RESULT_SAVED = ('Provider output saved: {output}. Recorded cost is an estimate; '
+                'actual billing was not supplied by the provider.')
 
 
 def verify_test_request(path, headers, raw, model):
@@ -247,12 +249,8 @@ def run_connection_test(context, profile, choose, check, preferences):
             else:
                 yield from o.wait(lambda: not frame.working and path.is_file(),
                                   'ordinary connection Test publishes its one result', 20)
-                result_text = ('Provider output saved' if report['language'] == 'en'
-                               else 'Результат постачальника збережено')
-                yield from o.wait(lambda: o.spoken('connection Test result', [result_text]),
-                                  'NVDA announces actual connection Test completion')
-                report.setdefault('speech_assertions', []).append(dict(name='connection Test result',
-                    events=o.speech_rows('connection Test result')))
+                yield from o.read_provider_result(o.tr(RESULT_SAVED).format(output=path),
+                                                  'connection Test result')
         o.require(len(wire) == 1 and len(peer.requests) == previous_requests + 1 and not peer.errors,
                   'Ordinary Test did not complete exactly one owned synthetic request.')
 
@@ -496,12 +494,8 @@ def run_preferences_journey(context):
     check('approved default sends exactly one owned synthetic request',
           len(peer.requests) == previous_requests + 1 and not peer.errors
           and accepted.read_bytes() == context.answer.encode())
-    result_text = ('Provider output saved' if report['language'] == 'en'
-                   else 'Результат постачальника збережено')
-    yield from o.wait(lambda: o.spoken('default task result', [result_text]),
-                      'NVDA announces the actual default-task result')
-    report.setdefault('speech_assertions', []).append(dict(name='default task result',
-        events=o.speech_rows('default task result')))
+    yield from o.read_provider_result(o.tr(RESULT_SAVED).format(output=accepted),
+                                      'default task result')
     review_path, = (library.root / 'api-task-reviews').glob('*.json')
     review = json.loads(review_path.read_text(encoding='utf-8'))
     with closing(sqlite3.connect(library.root / 'api-operations.sqlite')) as connection:
