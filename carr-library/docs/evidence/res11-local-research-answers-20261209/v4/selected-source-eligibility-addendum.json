@@ -1,0 +1,172 @@
+{
+  "addendum_id": "plan6-research-answer-v4-selected-05a-f5-eligibility-v2-20261209",
+  "chronology": [
+    {
+      "event": "Original f5 prompt/qualifier freeze, independently read back before author BEGIN.",
+      "time_utc": "2026-12-09T15:44:57Z"
+    },
+    {
+      "event": "Isolated author observed BEGIN and began concrete authoring. This is BEFORE the selected 05a commit.",
+      "time_utc": "2026-12-09T15:48:41Z"
+    },
+    {
+      "event": "Selected 05a service/core tests frozen in an immutable commit while isolated authoring was in progress.",
+      "time_utc": "2026-12-09T15:50:31Z"
+    },
+    {
+      "event": "The isolated author submitted a functions.exec/exec_command payload containing the complete fixture before first file-write completion. Exact dispatch time was not separately observed; ordering relative to05a15:50:31 cannot be established from file timestamps alone. This was the authoring execution tool, not a collaboration disclosure of the facts to an implementing agent.",
+      "time_utc": null
+    },
+    {
+      "event": "Author first completed file write/readback/hash. This is a write-completion observation, not the timestamp of first presence in tool arguments. Author reports no earlier shared-file write and no concrete-fact collaboration disclosure before its post-write handoff.",
+      "time_utc": "2026-12-09T15:52:33.497704+00:00"
+    },
+    {
+      "event": "Independent reviewer first-read clock observation after author freeze handoff.",
+      "time_utc": "2026-12-09T15:53:18Z"
+    },
+    {
+      "event": "Root convergence comment7557429645 transparently records authoring-before05a and disclosure-after05a, with no first40 model run or branch update yet.",
+      "time_utc": "2026-12-09T16:06:01Z"
+    }
+  ],
+  "evidence_limits": [
+    "This is a finite eligibility verdict on the recorded access history. It is not an absolute attestation that no person or agent could inspect an authoring tool payload.",
+    "File-write completion must not be used as first-exposure time. Tool dispatch relative to05a remains unobserved, exactly as the author attests.",
+    "The originalf5 pre-authoring provenance and original independent label review remain unchanged; this is a separate selected-component addendum.",
+    "GitHub commit timestamps and immutable readback provide the recorded source-freeze evidence, not an independently tamper-proof wall-clock attestation.",
+    "Eligibility does not assert future factual success, native execution on a composed head, or whole-plan completion."
+  ],
+  "exposure_evidence": {
+    "actual_prior_implementing_agent_exposure_evidenced": false,
+    "basis_for_finite_eligibility": "Documented communication/read history and author nondisclosure attestation; not proof of every possible external access.",
+    "known": {
+      "author_begin_utc": "2026-12-09T15:48:41Z",
+      "concrete_collaboration_handoff": "After first write, according to author attestation and received handoff record.",
+      "first_file_write_completion_utc": "2026-12-09T15:52:33.497704+00:00",
+      "independent_reviewer_first_read_observation_utc": "2026-12-09T15:53:18Z",
+      "selected05a_commit_utc": "2026-12-09T15:50:31Z"
+    },
+    "unobserved": [
+      "Exact first complete authoring-tool payload dispatch time.",
+      "Its strict ordering relative to05a publication.",
+      "Possible implementing-agent access to tool arguments through platform transcript visibility."
+    ]
+  },
+  "frozen_data_or_policy_edits": 0,
+  "frozen_inputs": {
+    "acceptance_policy": {
+      "failure_policy_verbatim": "Keep the complete first output and failures. Do not edit labels, expected facts or thresholds to make a run pass. If implementation or prompt changes after exposure, use a fresh independently authored untouched qualification cohort in addition to this regression cohort.",
+      "filename": "plan6_research_answer_acceptance_v1.json",
+      "freeze_order_verbatim": "Original synthetic cases and this policy are committed before their first execution with the implementation prompt. Their labels are held from the implementing agent until prompt freeze.",
+      "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc"
+    },
+    "author_exposure_attestation": {
+      "filename": "plan6_research_answer_cases_v4.exposure-attestation.json",
+      "schema": "carr-author-exposure-attestation/1",
+      "sha256": "035dd49ece93c24a165d1124cf3df2227872fc740e03d3c4d97689a66681f289"
+    },
+    "author_provenance": {
+      "filename": "plan6_research_answer_cases_v4.provenance.json",
+      "original_pre_authoring_freeze_retained": "f5e0a67e8798810a0aa6c2b4637cb742dd6af307",
+      "sha256": "3204b035598bf56dbc7bfae089a142db7850b829990734712b679eba8a0344e2"
+    },
+    "fixture": {
+      "filename": "plan6_research_answer_cases_v4.json",
+      "sha256": "353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980"
+    },
+    "independent_label_review": {
+      "filename": "plan6_research_answer_cases_v4.label-review.json",
+      "sha256": "5e498c683909849912658331a6d2e5a7e7fd7045d4ffdf23e48a25c07089f1aa",
+      "verdict": "PASS_PRE_INFERENCE_LABEL_REVIEW"
+    }
+  },
+  "independence_and_policy_reasoning": [
+    "The unchanged policy requires labels to be withheld from the implementing agent until prompt freeze. It does not require independent isolated drafting to begin after that freeze.",
+    "Recorded authoring started before05a. Complete fixture contents also appeared in the authoring execution-tool payload before file-write completion; its dispatch time relative to05a is not independently known. Neither fact is renamed or concealed, and the originalf5 authoring provenance stays unchanged.",
+    "The access record contains no concrete-fact collaboration disclosure or earlier shared-file write before the post-write handoff. Root and reviewer report their first concrete reads after that handoff. The isolated author declares no prior prompt, corpus or model-output exposure. Both selected source components were immutable before those documented implementing/reviewing-agent reads.",
+    "Eligibility is supported by this recorded withholding from implementing agents, not by an inference that a write-completion timestamp proves when tool-mediated presence began. The record does not attest whether an implementing agent could inspect platform-visible tool arguments or certify that no unrecorded access was possible; no actual earlier implementing-agent exposure is evidenced.",
+    "The selected05a correction responds to the already exposedv3 conditional-force defect. Its source adds generic restriction/negation/exception/quantifier fidelity, with no v4 entities, facts or labels. No v4 model output motivated this selection.",
+    "Receiving the four exact listed component blobs in a later common commit preserves their frozen behavior. This eligibility is confined to those blobs and unchanged data/policy; a later behavioral change informed by exposedv4 would require the original failure-policy treatment.",
+    "The unchanged requirement to commit original cases and policy before first execution still applies. Planned publication must bind these exact frozen bytes before inference; this addendum does not claim unpublished files are already committed."
+  ],
+  "model_execution": "NOT_RUN_BY_REVIEWER",
+  "original_provenance_or_label_review_rewritten": false,
+  "prior_first215_correction": {
+    "filename": "first30-conditional-force-addendum.json",
+    "independent_accepted": 23,
+    "independent_failed": 7,
+    "sha256": "9ad11d4c743d6c01202d3aec097dd2087ce1beb52bde4174f263aacd792c57f3"
+  },
+  "product_edits": 0,
+  "remote_commit_evidence": [
+    {
+      "committer_time_utc": "2026-12-09T15:44:57Z",
+      "evidence": "Previously independently retrieved immutable commit and readback recorded in the unchanged label review.",
+      "sha": "f5e0a67e8798810a0aa6c2b4637cb742dd6af307",
+      "tree": "0f45dfaeffa7bf1146968cfaea4f86746634d5b6"
+    },
+    {
+      "committer_time_utc": "2026-12-09T15:50:31Z",
+      "evidence": "Independently retrieved GitHub commit object and exact service/core-test files during this addendum review.",
+      "parent": "784c2952e36e2dc859726e1b3568bfe3fc505181",
+      "sha": "05a24527e66c6368f1269e797f97c03a8765038f",
+      "tree": "de1fd9b560bde5bb14cc9f84a06190c5bfe09106"
+    }
+  ],
+  "remote_mutations": 0,
+  "reviewed_at_utc": "2026-12-09T16:10:28.962098+00:00",
+  "reviewer_agent": "/root/integration_status",
+  "root_coordination_reference": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3668#issuecomment-7557429645",
+  "schema": "carr-research-answer-cohort-eligibility-addendum/1",
+  "scope": "Confined pre-inference eligibility of unchanged v4 for exact 05a service/core tests plus exact f5 qualifier/reporting tests, based on the recorded implementing-agent access history. This does not claim that authoring or every tool-mediated presence began after 05a, does not alter original author provenance, and is not model qualification.",
+  "selected_components": [
+    {
+      "bytes": 22773,
+      "commit": "05a24527e66c6368f1269e797f97c03a8765038f",
+      "git_blob": "7a4e261435dafde2c0dd7c06e51a47d4f580ec0a",
+      "key": "service",
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "sha256": "1a1554ffff40d5b6feb473a8935003bcdbc058748a551d448453b1e1203cf074"
+    },
+    {
+      "bytes": 29874,
+      "commit": "05a24527e66c6368f1269e797f97c03a8765038f",
+      "git_blob": "1066656c0697ea6c3d6966019a21b0b4986efc74",
+      "key": "core_tests",
+      "path": "carr-library/tests/research/test_local_answers.py",
+      "sha256": "976cb7434a0802c330c89ef444577d3ec79cb88b12a6d671dcc9f31d8bc67933"
+    },
+    {
+      "bytes": 20152,
+      "commit": "f5e0a67e8798810a0aa6c2b4637cb742dd6af307",
+      "git_blob": "1ccf825954e095105addd034928f0be8a0ccfb0f",
+      "key": "qualifier",
+      "path": "carr-library/scripts/qualify_local_research_answers.py",
+      "sha256": "fe8af78a72da3742fbf1ce0d3538470f6b4ae7e6b8a144e08a398491d5cf4ade"
+    },
+    {
+      "bytes": 8484,
+      "commit": "f5e0a67e8798810a0aa6c2b4637cb742dd6af307",
+      "git_blob": "8085ea3428151d540dca7301af0477637f644033",
+      "key": "qualifier_tests",
+      "path": "carr-library/tests/research/test_local_answer_qualification.py",
+      "sha256": "847c1ebaa46421d8edb8c2a9555be6dbeda28ffce108c1a3a3a89d0ee06c49b0"
+    }
+  ],
+  "source_compatibility": {
+    "all_other_service_functions_and_classes_unchanged": true,
+    "changed_service_definitions_vs215": [
+      "research_prompt",
+      "research_request"
+    ],
+    "f5_qualifier_mode_keyword_accepted_by05a": true,
+    "source_review_only_no_product_import_or_inference": true
+  },
+  "supersedes_unpublished_review_draft": {
+    "filename": "plan6_research_answer_cases_v4.eligibility-05a-f5.json",
+    "reason": "Clarifies that complete fixture text existed in authoring tool arguments before write completion, with unobserved dispatch time. The earlier draft is preserved, not silently rewritten.",
+    "sha256": "e227a6b597fecd7c72b50d2c5895fee57a4c453fd5eaca6514cd50751604e53a"
+  },
+  "verdict": "ELIGIBLE_ON_RECORDED_ACCESS_HISTORY_FOR_EXACT_COMPONENTS"
+}
