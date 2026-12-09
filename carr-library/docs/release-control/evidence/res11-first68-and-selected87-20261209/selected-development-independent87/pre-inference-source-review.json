@@ -1,0 +1,174 @@
+{
+  "schema": "res11-selected-development-independent-source-review/1",
+  "reviewed_at": "2026-12-09T16:34:17.750061+00:00",
+  "reviewer": "/root/integration_status",
+  "verdict": "READY_FOR_ONE_DEVELOPMENT_COLLECTION",
+  "authority": "Source-only readiness of the exact diagnostic collection; no model, product quality, latency, release, or whole-plan PASS.",
+  "donor_commit": "58bfb00d6ad1bd6fa573ad369e84d03327d66535",
+  "execution_commit": "32b9ad51455bf89e1943b99145a1de8376fa8c0f",
+  "execution_tree": "98eecffee2da52261829054911d1e306d3301303",
+  "baseline": "4ce559a7edd7cc449b2d40d16fc097f32644df28",
+  "files": [
+    {
+      "path": "carr-library/scripts/observe_selected_query_development.py",
+      "sha256": "13b142b1a99b59ab076574f07400e42de149c561165dbb23b8471b94428f78c0",
+      "bytes": 34810,
+      "git_blob": "dad2de04702ad53bbab3d0ff12a9b9c61204a2e2"
+    },
+    {
+      "path": "carr-library/tests/search/test_selected_query_development.py",
+      "sha256": "6b5283100ca5bf914d2e3ae4106be594745eda2f2734a76fab58d905d8eac72e",
+      "bytes": 12119,
+      "git_blob": "265c8424c02b890901cde57a73c65ccf3a129553"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res11-selected-development-20261209/PROTOCOL.json",
+      "sha256": "e11657b3a8894048c213932421a6cc688dfdb3c7d698fedcd2c4d1161068feb1",
+      "bytes": 3496,
+      "git_blob": "e75d9f10d9d63e6404f063e697a38dfd623daa29"
+    },
+    {
+      "path": ".github/workflows/res11-selected-development.yml",
+      "sha256": "2f810565edd5019f958e78adda35541db45fdb854847c12292dd063847234b77",
+      "bytes": 15630,
+      "git_blob": "999edd28516b4e3e86fe6217f46657e8745561ce"
+    }
+  ],
+  "review_actions": {
+    "source_reads": true,
+    "ast_and_json_only_arithmetic": true,
+    "tests_run": false,
+    "model_executed": false,
+    "candidate_selected": false,
+    "heldout_data_read_for_this_review": false,
+    "source_modified": false,
+    "remote_mutation": false
+  },
+  "mechanical_projection": {
+    "master_fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+    "queries": 24,
+    "editions": 16,
+    "scopes": 384,
+    "positive": 36,
+    "negative": 348,
+    "original_negative": 192,
+    "wrong_edition": 156,
+    "per_language": {
+      "uk": {
+        "scopes": 128,
+        "positive": 12,
+        "original_negative": 64,
+        "wrong_edition": 52,
+        "original_negative_queries": 4,
+        "original_positive_queries": 4
+      },
+      "en": {
+        "scopes": 128,
+        "positive": 12,
+        "original_negative": 64,
+        "wrong_edition": 52,
+        "original_negative_queries": 4,
+        "original_positive_queries": 4
+      },
+      "sk": {
+        "scopes": 128,
+        "positive": 12,
+        "original_negative": 64,
+        "wrong_edition": 52,
+        "original_negative_queries": 4,
+        "original_positive_queries": 4
+      }
+    },
+    "query_candidates": 10,
+    "coverage_candidates": 14,
+    "grid_candidates": 140
+  },
+  "source_findings": [
+    {
+      "check": "Immutable inputs and no held-out route",
+      "result": "PASS",
+      "basis": "Exact development fixture SHA is checked before model construction; checked_protocol compares the full frozen protocol and current production constants; require_committed_inputs validates each source/protocol/fixture byte against HEAD Git blobs."
+    },
+    {
+      "check": "Ordinary selected-source authorization",
+      "result": "PASS",
+      "basis": "Actual LibraryApp.search with explicit stable edition ID enters its ordinary read snapshot. The observer remains inside the bound rank callback until all original windows are observed. Every key is scoped to the exact workspace/edition/revision; original hit sources are reverified."
+    },
+    {
+      "check": "Passive whole-query scores and return values",
+      "result": "PASS",
+      "basis": "Wrapper calls the original cosine_scores, returns its unchanged result, and returns the original main bound-rank result. Each eligible window replay uses the same bound rank method, same exact text/key and per-library cache; its whole-query cosine must equal the initial value exactly. Production threshold defaults are never changed."
+    },
+    {
+      "check": "Coverage numeric parity and original anchor semantics",
+      "result": "PASS",
+      "basis": "Original covers runs first and retains its exact bool. Observer uses the same float64 non-BLAS einsum expression and verifies bool(min(max-per-query-row)) against that decision. Each hypothetical candidate sorts by original (-cosine,key), uses at most the first four qualifying same-window anchors, and does not assemble support from different windows."
+    },
+    {
+      "check": "Bounded complete features",
+      "result": "PASS",
+      "basis": "At most 500 ordinary windows and 500 additional singleton rank calls per scope; full-token/source/cache validation remains in the original rank. Every .25-eligible nonempty-phrase window is observed. No additional model instance is created. Original bounded CPU batches and phrase limits remain intact."
+    },
+    {
+      "check": "Shared runtime bounds",
+      "result": "PASS",
+      "basis": "Each scope shares one deadline across thematic and instrumented semantic work, at most60 seconds; each extra rank receives the smaller remaining budget. Collection is bounded to1200 seconds including model construction, checked between operations and around native calls. Native interruption remains cooperative, with the workflow22-minute external bound."
+    },
+    {
+      "check": "Selection fails closed",
+      "result": "PASS",
+      "basis": "The later arithmetic-only selector requires a COMPLETE384-scope receipt, exact source/model/protocol/label bindings, all ordinary windows and required coverage, exact original returned-key parity, successful post-model verification and unchanged source hashes. All36 positive scopes and12 in each language must be retained. No admissible profile yields NO_ADMISSIBLE_PROFILE. Workflow does not invoke selection."
+    },
+    {
+      "check": "First output and failures",
+      "result": "PASS",
+      "basis": "Existing output paths are refused and initially claimed with exclusive creation. Atomic checkpoints preserve prior complete scopes and the current incomplete row. Exceptions record FAIL; external termination retains the last INCOMPLETE checkpoint. Partial/incomplete receipts cannot enter selection. Frozen inputs and before/after source/model evidence are preserved."
+    },
+    {
+      "check": "Workflow acquisition and isolation",
+      "result": "PASS",
+      "basis": "Pinned actions, source-origin checks, hash-locked dependencies and sealed exact approved MiniLM acquisition retain the4ce baseline. Acquisition, native isolation admission, after-isolation checks and owned cleanup differ only in task-owned artifact/model paths. Both actual Python interpreters are blocked; all firewall profiles are captured before mutation and restored. Attempt-level packet measurement is explicitly NOT_MEASURED."
+    },
+    {
+      "check": "No hidden extra execution and finite cleanup reserve",
+      "result": "PASS",
+      "basis": "One project plus one collect CLI invocation; tests use controlled vectors and run before actual model acquisition. No selector/holdout/legacy model execution is dispatched. Exact owned branch and four source/protocol paths trigger; evidence-only changes cannot retrigger it. cancel-in-progress is false. Original45-minute job remains; initial clock and660-second pre-collection cutoff reserve22 minutes for collection plus12 minutes for cleanup/evidence."
+    }
+  ],
+  "existing_validation": {
+    "path": "/workspace/scratch/cca6353bd6c7/selected-development-source-contracts.log",
+    "sha256": "f0b34613029e0e8165f5ef4226288185701160b30652aac2cf00e8860fd7b405",
+    "source": "Existing strict checker log read, not rerun by reviewer",
+    "modules": [
+      {
+        "module": "tests/search/test_res11_concept_coverage.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/search/test_res11_query_admission.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/search/test_selected_query_development.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "total_passed": 76
+  },
+  "limitations": [
+    "This is instrumented development collection. Extra singleton replays warm the private cache; timings are not ordinary product latency and must not be used as p95 qualification.",
+    "First collection success, completeness and all after/cleanup receipts still require actual output review. No result or selected profile exists from this source review.",
+    "The predeclared next step remains actual uninstrumented replay of all384 explicit scopes, unchanged global regressions, and fresh independent qualification before any product activation.",
+    "The existing validation is Linux Python3.12 source/controlled-vector evidence; it does not substitute for the Windows actual pinned-model collection."
+  ],
+  "blocking_findings": []
+}

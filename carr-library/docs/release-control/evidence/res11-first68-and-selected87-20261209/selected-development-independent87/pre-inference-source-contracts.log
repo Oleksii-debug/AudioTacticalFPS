@@ -1,0 +1,131 @@
+RUN: required suite: tests/search/test_selected_query_development.py
+RUN: required suite: tests/search/test_res11_concept_coverage.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/cca6353bd6c7/resonance-verify/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/cca6353bd6c7/selected-scope-development/carr-library
+configfile: pyproject.toml
+collecting ... collected 17 items
+
+tests/search/test_res11_concept_coverage.py::test_query_concepts_cannot_be_assembled_from_different_source_windows PASSED [  5%]
+tests/search/test_res11_concept_coverage.py::test_one_complete_window_admits_the_original_full_ranking_without_reordering PASSED [ 11%]
+tests/search/test_res11_concept_coverage.py::test_single_window_scope_does_not_bypass_missing_concepts PASSED [ 17%]
+tests/search/test_res11_concept_coverage.py::test_only_four_strongest_whole_query_windows_are_inspected PASSED [ 23%]
+tests/search/test_res11_concept_coverage.py::test_weak_whole_query_does_not_start_phrase_inference PASSED [ 29%]
+tests/search/test_res11_concept_coverage.py::test_phrase_cache_reuses_only_exact_text_and_authorized_window_keys PASSED [ 35%]
+tests/search/test_res11_concept_coverage.py::test_cancellation_during_additional_embeddings_returns_no_partial_ranking PASSED [ 41%]
+tests/search/test_res11_concept_coverage.py::test_phrase_projection_preserves_internal_words_numbers_negation_and_uppercase_ids PASSED [ 47%]
+tests/search/test_res11_concept_coverage.py::test_phrase_budget_does_not_silently_truncate_a_query PASSED [ 52%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[True] PASSED [ 58%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[-0.1] PASSED [ 64%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[1.1] PASSED [ 70%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[0.3] PASSED [ 76%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[nan] PASSED [ 82%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[inf] PASSED [ 88%]
+tests/search/test_res11_concept_coverage.py::test_frozen_default_and_protocol_identify_every_bound PASSED [ 94%]
+tests/search/test_res11_concept_coverage.py::test_same_window_matrix_is_bounded_and_finite PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-in43ud1t/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.08s call     tests/search/test_res11_concept_coverage.py::test_query_concepts_cannot_be_assembled_from_different_source_windows
+0.02s call     tests/search/test_res11_concept_coverage.py::test_phrase_cache_reuses_only_exact_text_and_authorized_window_keys
+0.00s call     tests/search/test_res11_concept_coverage.py::test_only_four_strongest_whole_query_windows_are_inspected
+0.00s call     tests/search/test_res11_concept_coverage.py::test_single_window_scope_does_not_bypass_missing_concepts
+0.00s call     tests/search/test_res11_concept_coverage.py::test_one_complete_window_admits_the_original_full_ranking_without_reordering
+============================== 17 passed in 0.20s ==============================
+PASS: tests/search/test_res11_concept_coverage.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.53
+RUN: required suite: tests/search/test_res11_query_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/cca6353bd6c7/resonance-verify/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/cca6353bd6c7/selected-scope-development/carr-library
+configfile: pyproject.toml
+collecting ... collected 28 items
+
+tests/search/test_res11_query_admission.py::test_query_gate_abstains_without_changing_the_document_threshold PASSED [  3%]
+tests/search/test_res11_query_admission.py::test_admitted_query_preserves_lower_scoring_cross_language_candidates_and_order PASSED [  7%]
+tests/search/test_res11_query_admission.py::test_omitted_query_gate_preserves_existing_ranker_behavior PASSED [ 10%]
+tests/search/test_res11_query_admission.py::test_admission_does_not_depend_on_background_median_or_small_scope_bypass[background0] PASSED [ 14%]
+tests/search/test_res11_query_admission.py::test_admission_does_not_depend_on_background_median_or_small_scope_bypass[background1] PASSED [ 17%]
+tests/search/test_res11_query_admission.py::test_admission_does_not_depend_on_background_median_or_small_scope_bypass[background2] PASSED [ 21%]
+tests/search/test_res11_query_admission.py::test_admission_does_not_depend_on_background_median_or_small_scope_bypass[background3] PASSED [ 25%]
+tests/search/test_res11_query_admission.py::test_exact_boundary_is_inclusive PASSED [ 28%]
+tests/search/test_res11_query_admission.py::test_product_default_is_the_predeclared_calibration_selection PASSED [ 32%]
+tests/search/test_res11_query_admission.py::test_cosine_observation_preserves_actual_rank_order_and_values PASSED [ 35%]
+tests/search/test_res11_query_admission.py::test_invalid_query_floor_refused_before_model_loading_and_inference[bool] PASSED [ 39%]
+tests/search/test_res11_query_admission.py::test_invalid_query_floor_refused_before_model_loading_and_inference[negative] PASSED [ 42%]
+tests/search/test_res11_query_admission.py::test_invalid_query_floor_refused_before_model_loading_and_inference[large] PASSED [ 46%]
+tests/search/test_res11_query_admission.py::test_invalid_query_floor_refused_before_model_loading_and_inference[str] PASSED [ 50%]
+tests/search/test_res11_query_admission.py::test_invalid_query_floor_refused_before_model_loading_and_inference[nan] PASSED [ 53%]
+tests/search/test_res11_query_admission.py::test_invalid_query_floor_refused_before_model_loading_and_inference[inf] PASSED [ 57%]
+tests/search/test_res11_query_admission.py::test_thematic_mode_cannot_claim_query_floor_execution PASSED [ 60%]
+tests/search/test_res11_query_admission.py::test_calibration_rejects_noncalibration_bytes_before_inference PASSED [ 64%]
+tests/search/test_res11_query_admission.py::test_calibration_only_changes_query_gate_and_does_not_reselect_on_other_data PASSED [ 67%]
+tests/search/test_res11_query_admission.py::test_invalid_query_floor_cli_rejected_before_io PASSED [ 71%]
+tests/search/test_res11_query_admission.py::test_original_qualified_baseline_still_fails_new_topic_gate PASSED [ 75%]
+tests/search/test_res11_query_admission.py::test_topic_gate_preserves_answer_failures_and_exact_query_weighting PASSED [ 78%]
+tests/search/test_res11_query_admission.py::test_topic_gate_enforces_per_language_loss_even_when_overall_is_unchanged PASSED [ 82%]
+tests/search/test_res11_query_admission.py::test_reference_cannot_silently_change_counts_or_thresholds PASSED [ 85%]
+tests/search/test_res11_query_admission.py::test_topic_gate_rejects_non_metrics[True] PASSED [ 89%]
+tests/search/test_res11_query_admission.py::test_topic_gate_rejects_non_metrics[nan] PASSED [ 92%]
+tests/search/test_res11_query_admission.py::test_topic_gate_rejects_non_metrics[-1] PASSED [ 96%]
+tests/search/test_res11_query_admission.py::test_score_observation_cannot_be_requested_without_an_actual_model PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-guxo9u15/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/search/test_res11_query_admission.py::test_calibration_only_changes_query_gate_and_does_not_reselect_on_other_data
+0.00s call     tests/search/test_res11_query_admission.py::test_admission_does_not_depend_on_background_median_or_small_scope_bypass[background2]
+0.00s call     tests/search/test_res11_query_admission.py::test_admission_does_not_depend_on_background_median_or_small_scope_bypass[background3]
+0.00s call     tests/search/test_res11_query_admission.py::test_invalid_query_floor_refused_before_model_loading_and_inference[large]
+0.00s call     tests/search/test_res11_query_admission.py::test_invalid_query_floor_cli_rejected_before_io
+============================== 28 passed in 0.18s ==============================
+PASS: tests/search/test_res11_query_admission.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.51
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/cca6353bd6c7/resonance-verify/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/cca6353bd6c7/selected-scope-development/carr-library
+configfile: pyproject.toml
+collecting ... collected 31 items
+
+tests/search/test_selected_query_development.py::test_projection_preserves_master_and_all_explicit_scope_denominators PASSED [  3%]
+tests/search/test_selected_query_development.py::test_foreign_fixture_rejected_before_any_model_constructor[{}] PASSED [  6%]
+tests/search/test_selected_query_development.py::test_foreign_fixture_rejected_before_any_model_constructor[] PASSED [  9%]
+tests/search/test_selected_query_development.py::test_foreign_fixture_rejected_before_any_model_constructor[held-out] PASSED [ 12%]
+tests/search/test_selected_query_development.py::test_foreign_fixture_rejected_before_any_model_constructor[None] PASSED [ 16%]
+tests/search/test_selected_query_development.py::test_passive_observation_preserves_original_returns_and_restores_functions PASSED [ 19%]
+tests/search/test_selected_query_development.py::test_cancelled_observation_restores_both_original_functions PASSED [ 22%]
+tests/search/test_selected_query_development.py::test_actual_library_scope_observes_every_multiwindow_after_first_anchor_pass PASSED [ 25%]
+tests/search/test_selected_query_development.py::test_existing_deadline_refuses_before_any_extra_observation PASSED [ 29%]
+tests/search/test_selected_query_development.py::test_finite_selector_has_exact_retention_denominators_and_no_product_claim PASSED [ 32%]
+tests/search/test_selected_query_development.py::test_one_missing_positive_prevents_any_admissible_profile PASSED [ 35%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[missing-scope] PASSED [ 38%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[duplicate-scope] PASSED [ 41%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[wrong-label] PASSED [ 45%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[foreign-key] PASSED [ 48%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[missing-window] PASSED [ 51%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[missing-coverage] PASSED [ 54%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[nan-cosine] PASSED [ 58%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[nan-coverage] PASSED [ 61%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[source-hash] PASSED [ 64%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[source-text] PASSED [ 67%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[foreign-result] PASSED [ 70%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[changed-source] PASSED [ 74%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[changed-model] PASSED [ 77%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[changed-protocol] PASSED [ 80%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[partial] PASSED [ 83%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[no-post-model-check] PASSED [ 87%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[wrong-calls] PASSED [ 90%]
+tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[empty-phrase-forgery] PASSED [ 93%]
+tests/search/test_selected_query_development.py::test_four_anchor_bound_does_not_promote_a_fifth_supporting_window PASSED [ 96%]
+tests/search/test_selected_query_development.py::test_lexical_admission_remains_visible_in_negative_objective PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-vsa02ipa/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.04s call     tests/search/test_selected_query_development.py::test_actual_library_scope_observes_every_multiwindow_after_first_anchor_pass
+0.13s call     tests/search/test_selected_query_development.py::test_one_missing_positive_prevents_any_admissible_profile
+0.13s call     tests/search/test_selected_query_development.py::test_finite_selector_has_exact_retention_denominators_and_no_product_claim
+0.09s call     tests/search/test_selected_query_development.py::test_passive_observation_preserves_original_returns_and_restores_functions
+0.09s call     tests/search/test_selected_query_development.py::test_incomplete_or_changed_features_cannot_enter_selector[nan-coverage]
+============================== 31 passed in 3.76s ==============================
+PASS: tests/search/test_selected_query_development.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.13
+Required suites complete: 3; passed=3; failed=0

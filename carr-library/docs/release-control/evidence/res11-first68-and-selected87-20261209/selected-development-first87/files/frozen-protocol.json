@@ -1,0 +1,91 @@
+{
+  "schema": "res11-selected-development-protocol/1",
+  "master_fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+  "scope": "DEVELOPMENT_ONLY; no held-out input or production activation",
+  "projection": "query-major Cartesian product of 24 original queries and 16 original editions",
+  "projection_loader": "own explicit scoped development record; unchanged load_gold validates the master only, retaining its query uniqueness,100-query and mixed-label guards",
+  "labels": "original relevance intersect explicit selected edition; master bytes unchanged",
+  "counts": {
+    "scopes": 384,
+    "positive": 36,
+    "negative": 348,
+    "original-negative": 192,
+    "wrong-edition": 156
+  },
+  "private_observation_profile": {
+    "minimum_similarity": 0.25,
+    "minimum_query_similarity": null,
+    "minimum_concept_coverage": 0.0
+  },
+  "observation": "ordinary LibraryApp.search with explicit stable edition_id; passive wrappers return original results",
+  "complete_features": "inside that same read snapshot, replay the unchanged bound rank method on each original .25-eligible window; require exact cosine parity; retain every original window",
+  "phrase_statistic": "minimum query-phrase maximum source-phrase cosine within one window; original covers reduction and phrase protocol",
+  "source_guards": "ordinary sealed model, current source keys, full tokens, per-library cache, cancellation and original budgets",
+  "multiwindow": "keep all windows; each candidate uses only its four strongest eligible same-window anchors",
+  "maximum_extra_rank_calls_per_scope": 500,
+  "maximum_total_rank_calls": 192384,
+  "maximum_additional_native_text_inputs_per_window": 410,
+  "additional_model_instances": 0,
+  "query_grid": [
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.435,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65
+  ],
+  "coverage_grid": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65
+  ],
+  "candidate_count": 140,
+  "candidate_decision": "ordinary thematic result OR (query max meets query floor AND one of first four qualifying windows meets coverage floor)",
+  "positive_constraint": "100% positive selected scopes overall and separately uk/en/sk",
+  "objective": [
+    "fewest admitted negative scopes",
+    "fewest predicted coverage-window evaluations",
+    "smallest query floor",
+    "smallest coverage floor"
+  ],
+  "complexity_note": "predicted sequential covers calls, not measured latency; one existing model/channel family only",
+  "negative_reporting": [
+    "original-negative",
+    "wrong-edition",
+    "overall",
+    "per-language",
+    "original negative queries with any admitted selected scope"
+  ],
+  "empty_candidate_set": "NO_ADMISSIBLE_PROFILE; no fallback or relaxed retention",
+  "scope_timeout_seconds": 60.0,
+  "collection_timeout_seconds_including_model_load": 1200.0,
+  "global_profile": {
+    "query": 0.435,
+    "coverage": 0.3,
+    "hit": 0.25,
+    "changed": false
+  },
+  "required_next_step": "freeze selected diagnostic pair, replay all384 actual explicit scopes without observers, preserve global original/exposed regressions, then fresh independent qualification",
+  "acceptance_unchanged": {
+    "selected_recall_at_5": 1.0,
+    "false_positive_rate_limit": 0.1,
+    "p95_milliseconds": 2000
+  },
+  "timing": "instrumented collection is not product latency qualification",
+  "model_execution_before_freeze": "FORBIDDEN"
+}

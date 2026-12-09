@@ -1,0 +1,58 @@
+{
+  "schema": "res11-selected-development-root-completeness/1",
+  "status": "COMPLETE_VERIFIED_BEFORE_SELECTION",
+  "source_commit": "87db720a2f28e6bc245813608f9ad3bb3e1a7cec",
+  "run": 48350811366,
+  "job": 148470521258,
+  "artifact": 16308493388,
+  "artifact_sha256": "30f7bc2550f8d0b640e8a164defbaa896ce58abcb8e9450c05d3d5385000c3ed",
+  "features_sha256": "9d8c841258e889a0e32c72d6369db8fc0084ab4bd15cbe1ecd980a0ac496e6ca",
+  "scopes": 384,
+  "counts": {
+    "positive": 36,
+    "wrong-edition": 156,
+    "original-negative": 192
+  },
+  "languages": {
+    "uk": {
+      "positive": 12,
+      "wrong-edition": 52,
+      "original-negative": 64
+    },
+    "en": {
+      "positive": 12,
+      "wrong-edition": 52,
+      "original-negative": 64
+    },
+    "sk": {
+      "positive": 12,
+      "wrong-edition": 52,
+      "original-negative": 64
+    }
+  },
+  "windows": 384,
+  "coverage_states": {
+    "observed": 95,
+    "below-hit-floor": 289
+  },
+  "all_source_bindings_match": true,
+  "source_files": 1095,
+  "exact_raw_git_files": 1094,
+  "line_ending_variants": [
+    {
+      "path": "../.github/workflows/res11-selected-development.yml",
+      "git_lf_sha256": "2f810565edd5019f958e78adda35541db45fdb854847c12292dd063847234b77",
+      "observed_windows_crlf_sha256": "afb78704e8edadf884382be94a03edf117258aeb6cd8f6742ffabf0dab549db7",
+      "only_line_endings_differ": true
+    }
+  ],
+  "initial_audit_notes": [
+    "First raw inventory comparison stopped at workflow CRLF; exact LF-to-CRLF variant was confirmed. All other1094 files are raw-byte exact. Runtime/protocol/observer identities require no normalization.",
+    "Firewall program enumeration order differs before/after. Both unordered two-program and two-rule sets exactly equal their recorded owned inventories, as required by the original workflow."
+  ],
+  "firewall_and_cleanup": "PASS",
+  "elapsed_seconds": 86.89099999999996,
+  "selected_thresholds": "NOT_SELECTED",
+  "actual_model_instances": 1,
+  "qualification": "NOT_DECIDED"
+}

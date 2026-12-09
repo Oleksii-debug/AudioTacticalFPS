@@ -1,0 +1,104 @@
+{
+  "actual_job": 148409054303,
+  "addendum_id": "first215-v3-mineral-conditional-force-correction-20261209",
+  "artifact": {
+    "bytes": 368442,
+    "id": 16301968189,
+    "sha256": "a23f7e7c20d05c58b940f4a5d9cbc83f39bcf763b1a245e7ee3037ee2ecf05d9"
+  },
+  "corrected_counts": {
+    "actual_model_calls": 30,
+    "automatic_accepted": 24,
+    "automatic_failed": 6,
+    "cohorts": {
+      "original_v1": {
+        "accepted": 10,
+        "failed": 0
+      },
+      "regression_v2": {
+        "accepted": 7,
+        "failed": 3
+      },
+      "untouched_v3": {
+        "accepted": 6,
+        "failed": 4
+      }
+    },
+    "independent_accepted": 23,
+    "independent_failed": 7
+  },
+  "new_semantic_failure": {
+    "case_id": "summary-en-mineral-labels",
+    "cohort": "untouched_v3",
+    "corrected_semantic_verdict": "FAIL_CONDITIONAL_FORCE_NOT_PRESERVED",
+    "existing_policy_requirements": [
+      "present_facts_supported_and_correctly_attributed",
+      "summaries_preserve_both_procedures_and_intervals"
+    ],
+    "frozen_expected_fact": {
+      "evidence_ids": [
+        "mineral-label-authorization"
+      ],
+      "meaning": "A label correction is authorized only if BOTH the specimen number and tray code match the original field card. No fixed interval for this authorization is stated; the other source's 45-day interval must not be assigned to it."
+    },
+    "language": "en",
+    "mode": "summary",
+    "ordinal_within_cohort": 9,
+    "prior_review_error": "The earlier review recorded this exact omission but wrongly accepted it as condensed wording. It is a substantive procedure-fidelity failure under the existing source/expected-fact criterion, not merely style or a newly added threshold.",
+    "question": "Create a brief outline summarizing the two label-control procedures. In each point, keep the action tied to what is compared, any condition, and the timing that its own source actually states.",
+    "raw_archive_member_sha256": {
+      "actual/untouched/case-09/request.json": "1d253eac6036a604fcd1acfcc9aca70f24f27f28b2a6f533b7663012d4fd8529",
+      "actual/untouched/case-09/response.json": "d8a4dda91da23cf3d5c4c194e8c3eb4850095ef262a893370dfef3973c49f0fb",
+      "actual/untouched/case-09/result.json": "8a3c645f05a115bef625deeaa0af5afc96b558ca04975efdcf927d37011c66c5"
+    },
+    "raw_claim": {
+      "evidence": [
+        "E1"
+      ],
+      "text": "A curator authorizes label corrections when the specimen number and tray code match the original field card."
+    },
+    "reason": "The source restricts authorization to situations where BOTH the specimen number and tray code match the original field card. The response retains both comparisons but changes only when to when. This drops the stated necessary restriction and presents the conjunction as an authorization trigger. The frozen expected fact expressly requires only if BOTH; correct entities, a valid citation and omission of a borrowed interval do not preserve that logical restriction.",
+    "resolved_source_ids": [
+      "mineral-label-authorization"
+    ],
+    "source": {
+      "id": "mineral-label-authorization",
+      "text": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note.",
+      "title": "Mineral label correction authorization card"
+    },
+    "unchanged_automatic_verdict": "AUTOMATIC_CHECKS_PASS"
+  },
+  "original_review_files_rewritten": false,
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "raw_output_or_policy_modified": false,
+  "reviewed_at_utc": "2026-12-09T16:09:20.185300+00:00",
+  "reviewer_agent": "/root/integration_status",
+  "reviewer_model_calls": 0,
+  "schema": "carr-research-answer-independent-review-addendum/1",
+  "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "supersedes": {
+    "compact_summary": {
+      "filename": "first30-review-summary.json",
+      "sha256": "1a5d95d1584d31cd8329d3b55500b51eeee99b0b38c42c7f01e760ef644b8f6e"
+    },
+    "complete_review": {
+      "filename": "independent-claim-review.json",
+      "sha256": "3bbc4a8408fea3d0d057d26fc76d8b498a40fc1f2f0900f0768b480f5a5ac850"
+    },
+    "previous_independent_counts": {
+      "accepted": 24,
+      "failed": 6
+    },
+    "scope": "The prior acceptance of summary-en-mineral-labels, its grounding assessment and derived independent totals only. Previous original files and raw outputs are preserved unchanged."
+  },
+  "unchanged_findings": {
+    "automatic_24_of_30_not_relabelled": true,
+    "first_output_and_failure_history_retained": true,
+    "generated_claim_count": 36,
+    "no_new_price_city_language_frequency_load_or_speed_was_invented": true,
+    "six_answer_instead_of_abstention_failures_retained": true,
+    "source_reference_integrity_and_save_reopen_receipts_unchanged": true
+  },
+  "verdict": "FAIL_REQUIRED_ABSTENTION_STATUS_AND_CONDITIONAL_FIDELITY",
+  "workflow_run": 48333768624
+}

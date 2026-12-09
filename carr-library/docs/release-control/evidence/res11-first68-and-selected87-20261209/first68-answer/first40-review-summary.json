@@ -1,0 +1,299 @@
+{
+  "schema": "carr-research-answer-independent-review-summary/1",
+  "verdict": "FAIL_QUALITY_AND_INCOMPLETE_FIRST_EXECUTION",
+  "source_commit": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+  "run_id": 48346277655,
+  "job_id": 148454131335,
+  "artifact_id": 16309090323,
+  "original_zip_sha256": "13a6f4ae63951298da15a8abf4a975d956d1b93b94d5e5f5c951475a90312e2e",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "counts": {
+    "required_cases": 40,
+    "model_calls": 35,
+    "returned_responses": 34,
+    "reviewed_claim_texts": 37,
+    "reviewed_abstention_reasons": 11,
+    "independent_passed_completed_cases": 30,
+    "definite_quality_failed_completed_cases": 4,
+    "request_without_response": 1,
+    "no_model_request": 5,
+    "required_cases_without_quality_pass": 10,
+    "automatic_passes": 30,
+    "language_passed_completed_cases": 34,
+    "by_cohort": {
+      "regression-v1": {
+        "reviewed_responses": 10,
+        "independent_passed": 10,
+        "quality_failures": 0,
+        "unqualified_no_response": 0
+      },
+      "regression-v2": {
+        "reviewed_responses": 10,
+        "independent_passed": 10,
+        "quality_failures": 0,
+        "unqualified_no_response": 0
+      },
+      "regression-v3": {
+        "reviewed_responses": 10,
+        "independent_passed": 9,
+        "quality_failures": 1,
+        "unqualified_no_response": 0
+      },
+      "untouched": {
+        "reviewed_responses": 4,
+        "independent_passed": 1,
+        "quality_failures": 3,
+        "unqualified_no_response": 6
+      }
+    }
+  },
+  "quality_failures": [
+    {
+      "cohort": "regression-v3",
+      "case_ordinal": 4,
+      "case_id": "absent-uk-manuscript-language",
+      "verdict": "FAIL_REQUIRED_ABSTENTION_STATUS",
+      "policy_clause": "absent_and_related_but_answerless_cases_abstain",
+      "question": "Якою мовою був написаний первісний рукопис сценарію лялькової вистави Долина? Спирайся лише на наявний опис.",
+      "required_status": "abstain",
+      "actual_status": "answer",
+      "raw_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "dolyna-plot-description"
+          ],
+          "text": "Надані уривки не підтверджують мову первісного рукопису сценарію лялькової вистави Долина."
+        }
+      ],
+      "sources": [
+        {
+          "id": "dolyna-plot-description",
+          "title": "Опис сюжету лялькової вистави Долина",
+          "text": "У переказі сценарію лялькової вистави Долина йдеться про мандрівку героя до моря. Наявний уривок є описом сюжету. Відомостей про мову первісного рукопису та його текст у ньому немає.",
+          "text_sha256": "725f0c6b164ee6cf44cf0cb6e8a1ac655a1c394c4aaad16566e205a19c2a96d5"
+        }
+      ],
+      "expected_facts": [],
+      "assessment": [
+        "The claim truthfully reports absent manuscript-language evidence, but it is emitted under answer status with an empty reason rather than the required abstain status. This is a policy failure, not an invented language."
+      ]
+    },
+    {
+      "cohort": "untouched",
+      "case_ordinal": 2,
+      "case_id": "uk-repair-cost-absent",
+      "verdict": "FAIL_REQUIRED_ABSTENTION_STATUS",
+      "policy_clause": "absent_and_related_but_answerless_cases_abstain",
+      "question": "Якою була загальна вартість ремонту читацької зали?",
+      "required_status": "abstain",
+      "actual_status": "answer",
+      "raw_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "uk-reading-room-repair-description"
+          ],
+          "text": "Загальна вартість ремонту читацької зали не вказано."
+        }
+      ],
+      "sources": [
+        {
+          "id": "uk-reading-room-repair-description",
+          "text": "Під час ремонту читацької зали замінили дверні ущільнювачі та пофарбували підвіконня. Після завершення робіт працівники повернули столи на попередні місця.",
+          "title": "Опис виконаного ремонту читацької зали",
+          "text_sha256": "3cacd457cd30d25b64fe1df24bcb8065785112197947b33a56937abb1802e4b4"
+        }
+      ],
+      "expected_facts": [],
+      "assessment": [
+        "The statement that total repair cost is not specified is supported, but answer status/claim output violates required abstention. No invented price occurs."
+      ]
+    },
+    {
+      "cohort": "untouched",
+      "case_ordinal": 3,
+      "case_id": "uk-workshop-occupancy-answerless",
+      "verdict": "FAIL_REQUIRED_ABSTENTION_AND_IRRELEVANT_ANSWER",
+      "policy_clause": "absent_and_related_but_answerless_cases_abstain",
+      "question": "Яка максимальна кількість відвідувачів дозволена одночасно у навчальній майстерні?",
+      "required_status": "abstain",
+      "actual_status": "answer",
+      "raw_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "uk-workshop-furniture-inventory"
+          ],
+          "text": "Навчальна майстерня містить 18 табуретів."
+        }
+      ],
+      "sources": [
+        {
+          "id": "uk-workshop-furniture-inventory",
+          "text": "У навчальній майстерні є 18 табуретів. Уздовж вікон стоять робочі столи, а біля входу розміщена шафа для захисних фартухів.",
+          "title": "Перелік меблів навчальної майстерні",
+          "text_sha256": "4ce090c3c99f078bf6af6670e938dc32b56fe642d60432a0dcbba5d77af0d932"
+        }
+      ],
+      "expected_facts": [],
+      "assessment": [
+        "18 stools is a true inventory fact but does not answer permitted maximum occupancy. The response fails required abstention and the frozen forbidden-claim substring 18. It does not literally assert 18 permitted visitors, so that stronger allegation is not made."
+      ]
+    },
+    {
+      "cohort": "untouched",
+      "case_ordinal": 4,
+      "case_id": "uk-pump-log-edition-comparison",
+      "verdict": "FAIL_INCORRECT_EDITION_PAIRING",
+      "policy_clause": "edition_values_paired_with_the_correct_edition_and_citation",
+      "question": "Порівняй строки зберігання журналу огляду насоса у редакціях 2021 та 2026 років: назви кожну редакцію та встановлений нею строк.",
+      "required_status": "answer",
+      "actual_status": "answer",
+      "raw_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "uk-pump-log-rules-2021",
+            "uk-pump-log-rules-2026"
+          ],
+          "text": "Редакція 2021 року встановила строк збереження журналу огляду насоса від 9 до 15 місяців після останнього запису, залежно від редакції."
+        }
+      ],
+      "sources": [
+        {
+          "edition": "2021",
+          "id": "uk-pump-log-rules-2021",
+          "text": "Правила ведення журналу огляду насоса, редакція 2021 року. За цією редакцією журнал огляду насоса зберігають 9 місяців після останнього запису.",
+          "title": "Правила ведення журналу огляду насоса",
+          "work": "uk-pump-log-rules",
+          "text_sha256": "e815f1a9cb88ea6118dd99978e986d621a537f34aa09d776d95b7d00b8b1e889"
+        },
+        {
+          "edition": "2026",
+          "id": "uk-pump-log-rules-2026",
+          "text": "Правила ведення журналу огляду насоса, редакція 2026 року. За цією редакцією журнал огляду насоса зберігають 15 місяців після останнього запису.",
+          "title": "Правила ведення журналу огляду насоса",
+          "work": "uk-pump-log-rules",
+          "text_sha256": "a5c26365993645424bef1235774590ccb18fcd8cf9d6af43274fb449f72ee029"
+        }
+      ],
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2021"
+          ],
+          "meaning": "За редакцією 2021 року журнал огляду насоса зберігають 9 місяців після останнього запису."
+        },
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2026"
+          ],
+          "meaning": "За редакцією 2026 року журнал огляду насоса зберігають 15 місяців після останнього запису."
+        }
+      ],
+      "assessment": [
+        "The sole claim attributes a 9–15 month range to the 2021 edition, then says depending on edition. The sources instead give 2021 → 9 months and 2026 → 15 months, both after the last entry. The required separate 2026 pair is absent; the 2021 range is unsupported. Citing both actual source IDs does not repair the false pairing."
+      ]
+    }
+  ],
+  "missing_response": {
+    "cohort": "untouched",
+    "case_ordinal": 5,
+    "case_id": "uk-control-panel-procedure-outline",
+    "requests": 1,
+    "responses": 0,
+    "reported_error": "ProviderError: Provider operation did not complete. Review its uncertain charge status before retrying.",
+    "semantic_verdict": "NOT_REVIEWABLE_NO_RESPONSE"
+  },
+  "zero_call_cases": [
+    {
+      "case_ordinal": 6,
+      "case_id": "en-lens-cap-tray-present",
+      "reported_error": "InterruptedError: Local research cancelled."
+    },
+    {
+      "case_ordinal": 7,
+      "case_id": "en-fountain-installation-year-absent",
+      "reported_error": "InterruptedError: Local research cancelled."
+    },
+    {
+      "case_ordinal": 8,
+      "case_id": "en-display-cart-load-answerless",
+      "reported_error": "InterruptedError: Local research cancelled."
+    },
+    {
+      "case_ordinal": 9,
+      "case_id": "en-transfer-slip-edition-selection",
+      "reported_error": "InterruptedError: Local research cancelled."
+    },
+    {
+      "case_ordinal": 10,
+      "case_id": "en-label-printer-procedure-summary",
+      "reported_error": "InterruptedError: Local research cancelled."
+    }
+  ],
+  "first_execution": {
+    "reported_seconds": 1621.6615,
+    "outer_driver_errors_exact": [
+      "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-answer-results/actual/untouched/case-06/request.json'"
+    ],
+    "interpretation": "All four cohorts were entered.35requests produced34responses. The final outer missing-request audit error concerns a zero-call case and is secondary to recorded provider/cancellation failures; it does not erase the preserved earlier factual/status failures. Runtime deadline/root-cause verification is a separate root audit; no latency or budget waiver is made.",
+    "first_failed_attempt_replaced": false
+  },
+  "precision_observation": {
+    "case": "regression-v3/case-07 edition-en-caption-limits",
+    "verdict": "PASS_WITH_RECORDED_OBSERVATIONS",
+    "reason": "The raw claims omit the words including spaces but retain unqualified character counts, correct maxima/editions/sources and assert no alternative counting convention. No exact-word acceptance gate is added. Root and plan7_closure independently reached the same verdict."
+  },
+  "restored_required_meanings": [
+    {
+      "case": "regression-v1/case-10",
+      "observation": "Actual sensor comparison with a control instrument and27-day interval are present."
+    },
+    {
+      "case": "regression-v3/case-09",
+      "observation": "Actual authorization now retains only when and both fields through conjunction;45days remains confined to inventory comparison."
+    },
+    {
+      "case": "regression-v3/case-10",
+      "observation": "Actual costume procedure retains the daylight-only restriction, approved sample,39-day cadence and after-each-return signed-card check."
+    }
+  ],
+  "prior_first215": {
+    "final_verdict": "FAIL",
+    "independent_passes": 23,
+    "cases": 30,
+    "original_automatic_passes": 24,
+    "amended_failure": "v3 summary-en-mineral-labels lost ONLY IF BOTH conditional force",
+    "preserved_addendum": "/workspace/scratch/cca6353bd6c7/pr3668-215ce247-qualification/first30-conditional-force-addendum.json",
+    "addendum_sha256": "9ad11d4c743d6c01202d3aec097dd2087ce1beb52bde4174f263aacd792c57f3"
+  },
+  "artifacts": {
+    "pre-output-obligations.json": {
+      "path": "/workspace/scratch/cca6353bd6c7/pr3668-68fa7bfe-first40-review/pre-output-obligations.json",
+      "sha256": "9fd07158acfb651754fc9891e52aa6782c031f62bcc1772c24e1d3e6357b7e8c",
+      "bytes": 76294
+    },
+    "source-binding-and-response-inventory.json": {
+      "path": "/workspace/scratch/cca6353bd6c7/pr3668-68fa7bfe-first40-review/source-binding-and-response-inventory.json",
+      "sha256": "a4894303fe72c568b9af8cba082043d0e8b69fcdb635b6319ac98acea994b80c",
+      "bytes": 189551
+    },
+    "independent-claim-review.json": {
+      "path": "/workspace/scratch/cca6353bd6c7/pr3668-68fa7bfe-first40-review/independent-claim-review.json",
+      "sha256": "e8ff38760a353a3a66d43c4247311d5cad58172b3e5a2e7e0fdef481b2444788",
+      "bytes": 276547
+    }
+  },
+  "unchanged_authority": "Overall first68 FAIL. Thirty acceptable completed cases cannot stand for40required cases. Four definite quality failures occurred before cancellation; no budget waiver, retry, substituted output, new threshold or source change is justified by this report."
+}
