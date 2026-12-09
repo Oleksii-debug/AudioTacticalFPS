@@ -1,0 +1,96 @@
+name: RES finish reader book pages
+
+on:
+  push:
+    branches: ['resfinish/reader-pages-6f8c-20261209']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resfinish-reader-pages-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  reading:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: python
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install exact application and test dependencies
+        run: |
+          import subprocess, sys
+          subprocess.run([sys.executable, '-m', 'pip', 'install', 'setuptools==84.2.1', 'wheel==0.48.0'], check=True)
+          subprocess.run([sys.executable, '-m', 'pip', 'install', '--no-build-isolation', '.', 'pytest==9.0.2'], check=True)
+          subprocess.run([sys.executable, '-m', 'pip', 'check'], check=True)
+      - name: Execute the complete reader actions module from source and installed wheel
+        run: |
+          import hashlib, json, os, pathlib, platform, subprocess, sys, tempfile
+          import xml.etree.ElementTree as ET
+          root = pathlib.Path.cwd().resolve()
+          results = root.parent / 'reader-pages-results'
+          results.mkdir()
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert commit == os.environ['GITHUB_SHA']
+          files = ('ui/reading_desk.py', 'ui/reader_labels.py')
+          hashes = {name: hashlib.sha256((root / 'src/carr_library' / name).read_bytes()).hexdigest() for name in files}
+          expected = root / 'src/carr_library'
+          probe = "import hashlib,json,pathlib,carr_library; r=pathlib.Path(carr_library.__file__).resolve().parent; print(json.dumps({'root':str(r),'hashes':{n:hashlib.sha256((r/n).read_bytes()).hexdigest() for n in ('ui/reading_desk.py','ui/reader_labels.py')}}))"
+          outcomes = []
+          with tempfile.TemporaryDirectory(prefix='resonance-reader-installed-') as work:
+              for mode in ('source', 'installed'):
+                  env = dict(os.environ)
+                  env.pop('PYTHONPATH', None)
+                  if mode == 'source':
+                      env['PYTHONPATH'] = str(root / 'src') + os.pathsep + str(root)
+                  flags = ['-B'] if mode == 'source' else ['-I', '-B']
+                  origin = json.loads(subprocess.check_output([sys.executable, *flags, '-c', probe], cwd=work, env=env, text=True))
+                  assert origin['hashes'] == hashes, origin
+                  assert (pathlib.Path(origin['root']) == expected) == (mode == 'source'), origin
+                  junit = results / (mode + '.xml')
+                  command = [sys.executable, *flags, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-o', 'pythonpath=', '--junitxml=' + str(junit), str(root / 'tests/ui/test_reading_desk_actions.py')]
+                  completed = subprocess.run(command, cwd=work, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                  (results / (mode + '.log')).write_text(completed.stdout, encoding='utf-8')
+                  print(completed.stdout, flush=True)
+                  cases = list(ET.parse(junit).getroot().iter('testcase')) if junit.is_file() else []
+                  bad = [case.attrib for case in cases if any(case.find(tag) is not None for tag in ('failure', 'error', 'skipped'))]
+                  passed = completed.returncode == 0 and len(cases) == 40 and not bad
+                  outcomes.append(dict(mode=mode, status='PASS' if passed else 'FAIL', exit_code=completed.returncode, cases=len(cases), failures=bad, origin=origin))
+          for name, digest in hashes.items():
+              assert hashlib.sha256((root / 'src/carr_library' / name).read_bytes()).hexdigest() == digest
+          receipt = dict(source_commit=commit, python=sys.version, platform=platform.platform(), outcomes=outcomes, native_dialog='NOT_RUN', physical_keyboard='NOT_RUN', nvda='NOT_RUN', full_installer='NOT_RUN')
+          (results / 'receipt.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
+          (results / 'dependencies.json').write_text(subprocess.check_output([sys.executable, '-m', 'pip', 'list', '--format=json'], text=True), encoding='utf-8')
+          print(json.dumps(receipt), flush=True)
+          assert len(outcomes) == 2 and all(row['status'] == 'PASS' for row in outcomes)
+      - name: Retain original results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: reader-book-pages-${{ matrix.os }}
+          path: reader-pages-results/
+          if-no-files-found: error
+          retention-days: 30

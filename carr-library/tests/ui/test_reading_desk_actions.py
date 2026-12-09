@@ -305,6 +305,120 @@ def test_negative_book_chooser_does_not_open_last_book(source):
     assert 'Choose one item' in frame.messages[-1]
 
 
+@pytest.fixture(scope='module')
+def paged_books(tmp_path_factory):
+    app = LibraryApp(tmp_path_factory.mktemp('reader-book-pages') / 'library')
+    workspace = app.create_workspace('Large reading library')
+    originals = {}
+    for index in range(205):
+        raw = f'Original source {index}: Українська й English, без змін.'
+        book = app.add_text(workspace, f'Book {index:03}', raw)
+        originals[book['edition']] = raw
+    rows = app.browse(workspace, limit=500)
+    assert len(rows) == 205
+    return app, workspace, rows, originals
+
+
+def test_read_menu_pages_forward_back_and_opens_exact_book_after_200(paged_books, monkeypatch):
+    app, workspace, rows, originals = paged_books
+    frame = Frame(app, workspace)
+    frame.selected = None
+    opened, requests, pages = [], [], []
+    original_browse = app.browse
+
+    def browse(scope, **filters):
+        requests.append((scope, filters))
+        return original_browse(scope, **filters)
+    monkeypatch.setattr(app, 'browse', browse)
+
+    class PagedDialogs:
+        def choose(self, parent, title, prompt, labels):
+            pages.append((prompt, tuple(labels)))
+            if len(pages) in (1, 3):
+                return labels.index('Next page of books')
+            if len(pages) == 2:
+                assert 'Next page of books' not in labels
+                return labels.index('Previous page of books')
+            assert len(pages) == 4
+            assert labels[4].endswith('ID ' + rows[204].edition_id)
+            return 4
+
+    class Reader:
+        def __init__(self, parent, desk, state, guard):
+            self.controller = ReaderController(desk, state, guard)
+        def show(self):
+            page = self.controller.start()
+            opened.append((page.location.edition, page.raw_text))
+
+    ReadingActions(frame, dialogs=PagedDialogs(), reader_factory=Reader).open_book()
+    assert opened == [(rows[204].edition_id, originals[rows[204].edition_id])]
+    assert [filters['after'] for _, filters in requests] == [None, rows[199].edition_id, None, rows[199].edition_id]
+    assert all(scope == workspace and filters['limit'] == 201 for scope, filters in requests)
+    assert [len(labels) for _, labels in pages] == [201, 6, 201, 6]
+    assert pages[0] == pages[2] and pages[1] == pages[3]
+    assert frame.books.focused and frame.evidence.note == 'Unsaved private note'
+    assert app._selections == {}
+    assert all(app.assets.resolve(row.asset).read_bytes().decode('utf-8') == originals[row.edition_id]
+               for row in rows)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_read_menu_cancel_on_second_page_restores_focus(paged_books, language):
+    app, workspace, _, _ = paged_books
+    frame = Frame(app, workspace)
+    frame.selected, frame.ui_language = None, language
+    prompts = []
+
+    class PagedDialogs:
+        def choose(self, parent, title, prompt, labels):
+            prompts.append(prompt)
+            if len(prompts) == 1:
+                return labels.index('Наступна сторінка книг' if language == 'uk' else 'Next page of books')
+            assert len(prompts) == 2
+            assert labels[-1] == ('Попередня сторінка книг' if language == 'uk' else 'Previous page of books')
+            return None
+
+    ReadingActions(frame, dialogs=PagedDialogs(),
+                   reader_factory=lambda *args: pytest.fail('Cancelled chooser must not open a reader')).open_book()
+    assert prompts == (['Виберіть книгу. Сторінка списку 1.', 'Виберіть книгу. Сторінка списку 2.']
+                       if language == 'uk' else ['Choose a book. List page 1.', 'Choose a book. List page 2.'])
+    assert len(frame.jobs) == 2
+    assert frame.books.focused and not frame.messages
+
+
+@pytest.mark.parametrize('change', ['cancel', 'workspace', 'closing'])
+def test_read_menu_paging_refuses_stale_or_cancelled_modal(paged_books, change):
+    app, workspace, _, _ = paged_books
+    frame = Frame(app, workspace)
+    frame.selected = None
+
+    class ChangedDialogs:
+        def choose(self, parent, title, prompt, labels):
+            if change == 'cancel':
+                frame.cancel_event.set()
+            elif change == 'workspace':
+                frame.active = ('another-library', None)
+            else:
+                frame._closing = True
+            return labels.index('Next page of books')
+
+    ReadingActions(frame, dialogs=ChangedDialogs(),
+                   reader_factory=lambda *args: pytest.fail('Stale chooser must not open a reader')).open_book()
+    assert len(frame.jobs) == 1
+    assert ('cancelled' if change == 'cancel' else 'changed') in frame.messages[-1]
+
+
+def test_read_menu_new_attempt_does_not_inherit_previous_operation_cancel(source):
+    app, workspace, _, _, _ = source
+    frame = Frame(app, workspace)
+    frame.selected = None
+    frame.cancel_event.set()
+    ReadingActions(frame, dialogs=Dialogs(None),
+                   reader_factory=lambda *args: pytest.fail('Cancelled chooser must not open a reader')).open_book()
+    assert frame.jobs == ['Loading books for reading']
+    assert frame.books.focused and not frame.messages
+
+
 def test_reading_export_import_uses_real_guarded_writer_and_retains_notes(source, tmp_path):
     app, workspace, book, desk, _ = source
     state = ReadingState(app.root)
