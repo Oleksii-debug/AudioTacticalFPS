@@ -51,7 +51,7 @@
     {
       "id": "D06-C",
       "status": "IN_PROGRESS",
-      "candidate_sha": "a2040cc80509716ba0ca450f386ad239e96f244e",
+      "candidate_sha": "e08610388fb938f6b40b7490032a8a46d1850eb5",
       "evidence_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3450",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3492",
@@ -59,15 +59,18 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3499",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48194770456",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3299"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3299",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48195247273/job/147933201113",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48195247273/artifacts/16234775461",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/c40eb21ec426fd05eddaacb93b2ce04e00775a4a...e08610388fb938f6b40b7490032a8a46d1850eb5"
       ],
       "known_evidence": [],
-      "verified_scope": "Prior real UK/EN NVDA source acceptance of independent edit/save/discard/cancel #3492 merged b13d159c; both language jobs SUCCESS (458 source/316 native per locale), not production synthesis. Receiver #3307 at 545b18a lacks accepted #3450 preceding native plan caption and #3492 explicit save decision labels; exact source preimages match both audio_studio.py hunks and studio_labels.py hunk. #3499 on exact receiver applies those three hunks, preserves receiver-specific changes, adds 11 source regression cases to existing locale module and a branch-scoped source-only Windows gate. GitHub compare: exactly four files, 1 ahead/0 behind; runtime 8+/1- and 2+/0-. Native research/ownership harness differs (receiver blobs 2cf6ea6f and 62854cd7 versus handoff 14db89f8 and a6c0d5d1); full harness replacement not safe without dependency convergence. Receiver llm.py/production.py blobs also differ (2c9135b1/696ca0a1 versus 6a8c0c7a/4a2f8b8d); no common-candidate acceptance carried across blindly. #3299 is synthetic long PCM queue, not actual full directed episode/quality proof.",
-      "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3499",
-      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48194770456",
-      "blocker": "Common RELEASE candidate not elected; human professional listening and approved full episode on common candidate not available in current runner; receiver exact source gate pending. COM 0x8001010d remains diagnostic, no evidence of route failure in accepted #3492.",
-      "next_action": "Accept exact #3499 source run, merge into existing #3307 receiver if compatible; receive relevant director/Studio and native harness dependencies with exact scope and shared-candidate integration. Reuse D06-A/B receipts, D01/D03 approved voices/full episode and actual NVDA; independent listening cannot be fabricated.",
-      "updated_utc": "2026-12-09T00:19:00Z"
+      "verified_scope": "Prior real UK/EN NVDA source acceptance of independent edit/save/discard/cancel #3492 merged b13d159c; both language jobs SUCCESS (458 source/316 native per locale), not production synthesis. Receiver #3307 at 545b18a lacks accepted #3450 preceding native plan caption and #3492 explicit save decision labels; exact source preimages match both audio_studio.py hunks and studio_labels.py hunk. #3499 on exact receiver applies those three hunks, preserves receiver-specific changes, adds 11 source regression cases to existing locale module and a branch-scoped source-only Windows gate. GitHub compare: exactly four files, 1 ahead/0 behind; runtime 8+/1- and 2+/0-. Native research/ownership harness differs (receiver blobs 2cf6ea6f and 62854cd7 versus handoff 14db89f8 and a6c0d5d1); full harness replacement not safe without dependency convergence. Receiver llm.py/production.py blobs also differ (2c9135b1/696ca0a1 versus 6a8c0c7a/4a2f8b8d); no common-candidate acceptance carried across blindly. #3299 is synthetic long PCM queue, not actual full directed episode/quality proof. First #3499 exact source run 48194770456 had 14 FAIL from pre-existing stale five-action fixture after OmniVoice setup sixth action, all new 11 checks passed. Corrected fixture to check all six exact EN/UK captions, valid setup dispatch, no installation/file picker for setup and invalid indices -1/6, no job. Exact corrected candidate c40eb21ec426fd05eddaacb93b2ce04e00775a4a run 48195247273 job 147933201113 SUCCESS: four full Windows source modules 10+83+23+47=163 PASS/0 FAIL/SKIP. Artifact 16234775461 recorded. #3499 merged into existing #3307 receiver e08610388fb938f6b40b7490032a8a46d1850eb5; all four changed blob identities checked identical to tested candidate; concurrent base advance affects only packaging/windows_installer/build_setup.py and tests/packaging/test_standard_installer_compile_binding.py. This proves receiver Studio source compatibility, not actual receiver NVDA, full directed episode or final package. Related D03-B already DONE actual Windows/Linux 8 chapters/48 lines two pinned Piper Ukrainian speakers and third reaction, reuse its real episode/harness on common candidate; no duplicate implementation.",
+      "pending_pr": null,
+      "pending_run": null,
+      "blocker": "Common RELEASE candidate not elected; actual full director/manual restored episode and receiver bilingual native route require compatible assistant/native dependencies. Independent professional listening/quality and D01 rights require approved materials/operator; no source-only substitute. COM 0x8001010d remains diagnostic; material route failure not established.",
+      "next_action": "RES-15/14 use existing #3307 with accepted Studio accessibility and #2204, reconcile materially differing director and native harness dependencies; reuse actual D06-B Qwen/Piper and D03-B full episode to qualify directed/manual common route; human quality separate. No rerun of 163 source checks for unrelated changes.",
+      "updated_utc": "2026-12-09T00:23:00Z"
     }
   ]
 }
