@@ -1,0 +1,64 @@
+name: RES-11 wire4 prerequisite original artifact bytes only
+on:
+  push:
+    branches: ['res11/plan6-wire4-prereq-originals-20261209']
+    paths:
+      - '.github/workflows/res11-wire4-prereq-originals.yml'
+      - 'carr-library/docs/evidence/res11-local-research-answers-20261209/v8/artifact-transport-first-c181/manifest.json'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: res11-wire4-prereq-originals-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  read-original:
+    name: Read original (${{ matrix.artifact }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        artifact:
+          - wire4-c181-source-zero-model-failure
+          - wire4-c181-native-synthetic-pass
+          - wire4-c181-aggregate-zero-model-failure
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind the reviewed reader and frozen original artifact manifest
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          python -I -B -S - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          assert os.environ['GITHUB_REPOSITORY'] == 'Oleksii-debug/AudioTacticalFPS'
+          assert os.environ['GITHUB_RUN_ATTEMPT'] == '1', 'Transport retries are not part of this intake'
+          assert Path('.git/HEAD').read_text(encoding='ascii').strip() == os.environ['GITHUB_SHA'], 'Wrong detached checkout'
+          required = {
+              'carr-library/scripts/read_pinned_actions_artifacts.py': 'c54babcfdfcf73910d1664c4493f6392da13366fce77af33c7ee11ce65e74e6a',
+              'carr-library/docs/evidence/res11-local-research-answers-20261209/v8/artifact-transport-first-c181/manifest.json': '3d47b20066194b30892159a83e1b4f372b58e1f65fd37bcbda7b196233c1d157',
+          }
+          for name, digest in required.items():
+              assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest, 'Reviewed transport input changed: ' + name
+          print(json.dumps({'status':'TRANSPORT_SOURCE_BOUND','transport_source_commit':os.environ['GITHUB_SHA'],
+              'manifest_sha256':required['carr-library/docs/evidence/res11-local-research-answers-20261209/v8/artifact-transport-first-c181/manifest.json'],
+              'product_imports':0,'model_calls':0,'remote_mutations':0},sort_keys=True))
+          PY
+      - name: Read exactly one original ZIP and preserve all original text bytes
+        timeout-minutes: 8
+        shell: bash
+        env:
+          RES11_ARTIFACT_READ_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B -S carr-library/scripts/read_pinned_actions_artifacts.py \
+            --manifest carr-library/docs/evidence/res11-local-research-answers-20261209/v8/artifact-transport-first-c181/manifest.json \
+            --artifact '${{ matrix.artifact }}'
