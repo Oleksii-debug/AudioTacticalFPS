@@ -72,10 +72,10 @@ def preflight(tmp_path, monkeypatch):
     for lang in ('en', 'uk'):
         path = roots['piper_' + lang] / 'manifest.json'
         path.write_text(lang, encoding='utf-8')
-        manifests[path] = SimpleNamespace(root=path.parent, manifest_sha256=sha(path), lang=lang)
+        manifests[path] = SimpleNamespace(root=path.parent, manifest_sha256=sha(path), lang=lang, settings={})
     runtime = {'weights': {'fixture': 'a' * 64}}
     calls = []
-    state = SimpleNamespace(bad_copy=False, ambiguous=False)
+    state = SimpleNamespace(bad_copy=False, ambiguous=False, speakers={}, bad_identity=None)
 
     def copy(source, destination, *, maximum, cancelled):
         calls.append('copy')
@@ -95,11 +95,32 @@ def preflight(tmp_path, monkeypatch):
             return SimpleNamespace(id=manifest.lang)
 
     def rows():
-        result = [voice(identity='local-' + lang + ':voice', engine='local-' + lang,
-                        languages=(lang,)) for lang in ('en', 'uk')]
+        result = []
+        for manifest in manifests.values():
+            lang = manifest.lang
+            engine = 'local-' + lang
+            if lang in state.speakers:
+                for speaker in state.speakers[lang]:
+                    result.append(voice(identity=f'{engine}:{manifest.manifest_sha256[:24]}:speaker:{speaker}',
+                                        engine=engine, languages=(lang,)))
+            else:
+                result.append(voice(identity=engine + ':voice', engine=engine, languages=(lang,)))
         if state.ambiguous:
             result.append(voice(identity='local-en:other', engine='local-en'))
         return result
+
+    def carrier_identity(identity):
+        if ':speaker:' not in identity:
+            return {'id': identity}
+        lang = identity.split(':', 1)[0].removeprefix('local-')
+        manifest = next(m for m in manifests.values() if m.lang == lang)
+        result = dict(id=identity, speaker_id=int(identity.rsplit(':', 1)[1]),
+                      manifest_sha256=manifest.manifest_sha256, local_profile_id=lang)
+        if state.bad_identity:
+            result[state.bad_identity] = False
+        return result
+
+    state.manifests = manifests
 
     module('res01_omnivoice_acceptance', CASES={}, CountingRegistry=None, clean_source=lambda _: 'c' * 40,
            measure_scene_signal=fail, require=require, script_for=fail, sha=sha, verify_scene_render=fail)
@@ -115,7 +136,7 @@ def preflight(tmp_path, monkeypatch):
     module('carr_library.audio.production', render_project=fail, speech_segments=fail)
     module('carr_library.operations', ResourceBroker=fail)
     module('carr_library.runtime_settings', EngineProfileStore=Store,
-           configured_voice_registry=lambda *a, **k: SimpleNamespace(voices=rows, cache_identity=lambda id: {'id': id}))
+           configured_voice_registry=lambda *a, **k: SimpleNamespace(voices=rows, cache_identity=carrier_identity))
     module('carr_library.ui.audio_studio', StudioController=fail)
     args = SimpleNamespace(authorized=True, reference_is_monolingual=True, personal_noncommercial=True,
                            reference_language='en', toolkit=roots['toolkit'], reference=reference, ffmpeg=ffmpeg,
@@ -182,6 +203,107 @@ def test_invalid_reference_language_refused(preflight):
     with pytest.raises(ValueError, match='Choose en or uk'):
         probe.run(args)
     assert not args.output.exists() and not calls
+
+
+@pytest.mark.parametrize('speaker', [0, 1, 2])
+def test_three_speaker_pack_explicit_preflight(preflight, speaker):
+    import json
+    probe, args, state, _ = preflight
+    state.speakers['uk'] = [0, 1, 2]
+    state.manifests[args.piper_uk].settings['speaker_ids'] = [0, 1, 2]
+    args.piper_uk_speaker = speaker
+    probe.run(args)
+    receipt = json.loads((args.output/'preflight.json').read_text(encoding='utf-8'))
+    assert receipt['carrier_ids']['uk'].endswith(f':speaker:{speaker}')
+    assert receipt['carrier_speaker_ids'] == {'en': None, 'uk': speaker}
+    assert receipt['carrier_identity']['uk']['speaker_id'] == speaker
+    assert receipt['inference'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('speaker', [True, -1, 4096, '1', 3])
+def test_invalid_or_unadmitted_speaker_refused_before_private_output(preflight, speaker):
+    probe, args, state, calls = preflight
+    state.speakers['uk'] = [0, 1, 2]
+    state.manifests[args.piper_uk].settings['speaker_ids'] = [0, 1, 2]
+    args.piper_uk_speaker = speaker
+    with pytest.raises(ValueError, match='Piper speaker'):
+        probe.run(args)
+    assert not args.output.exists() and not calls
+
+
+@pytest.mark.parametrize('field', ['speaker_id', 'manifest_sha256', 'local_profile_id'])
+def test_carrier_identity_mismatch_refuses_preflight(preflight, field):
+    probe, args, state, _ = preflight
+    state.speakers['uk'] = [0, 1, 2]
+    state.manifests[args.piper_uk].settings['speaker_ids'] = [0, 1, 2]
+    args.piper_uk_speaker = 1
+    state.bad_identity = field
+    with pytest.raises(ValueError, match='speaker identity changed'):
+        probe.run(args)
+    assert not (args.output/'preflight.json').exists()
+
+
+@pytest.mark.parametrize('fault', ['missing', 'wrong-pack', 'wrong-digest', 'wrong-language',
+                                   'unavailable', 'duplicate'])
+def test_explicit_speaker_never_falls_back(fault):
+    digest = 'a' * 64
+    exact = f'local-x:{digest[:24]}:speaker:1'
+    row = voice(identity=exact, languages=('uk-UA',))
+    other = voice(identity=f'local-x:{digest[:24]}:speaker:2', languages=('uk-UA',))
+    if fault == 'missing':
+        rows = [other]
+    elif fault == 'wrong-pack':
+        rows = [other, voice(identity=exact, engine='local-y', languages=('uk-UA',))]
+    elif fault == 'wrong-digest':
+        rows = [other, voice(identity='local-x:' + 'b'*24 + ':speaker:1', languages=('uk-UA',))]
+    elif fault == 'wrong-language':
+        rows = [other, voice(identity=exact, languages=('en-US',))]
+    elif fault == 'unavailable':
+        rows = [other, voice(identity=exact, available=False, languages=('uk-UA',))]
+    else:
+        rows = [other, row, row]
+    with pytest.raises(ValueError, match='Explicit Piper speaker'):
+        probe.choose_carrier(rows, 'x', 'uk', speaker_id=1, manifest_sha256=digest)
+
+
+def test_real_registered_piper_three_speaker_contract(tmp_path, monkeypatch):
+    """Actual manifest, engine and registry, synthetic files only; never execute them."""
+    import hashlib
+    import json
+    from carr_library.audio import engines
+    from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
+
+    monkeypatch.setattr(engines, 'default_registry', lambda **kwargs: engines.VoiceRegistry())
+    monkeypatch.setattr(engines.subprocess, 'Popen',
+                        lambda *a, **k: pytest.fail('A carrier review must not execute a child.'))
+    root = tmp_path / 'pack'
+    root.mkdir()
+    payloads = {'piper.exe': b'synthetic executable', 'voice.onnx': b'synthetic model',
+                'voice.json': json.dumps({'num_speakers': 3, 'speaker_id_map': {
+                    'zero': 0, 'one': 1, 'two': 2}}).encode()}
+    for name, payload in payloads.items():
+        (root/name).write_bytes(payload)
+    manifest = root/'manifest.json'
+    manifest.write_text(json.dumps(dict(schema_version=1, engine='piper', model_id='fixture',
+        revision='a'*40, license='Synthetic fixture', license_accepted=True, trusted_weights=True,
+        files={name: hashlib.sha256(payload).hexdigest() for name, payload in payloads.items()},
+        settings=dict(executable='piper.exe', model='voice.onnx', config='voice.json',
+                      language='uk-UA', name='Three speakers', speaker_ids=[0, 1, 2]))), encoding='utf-8')
+    library = tmp_path/'library'
+    library.mkdir()
+    profile = EngineProfileStore(library).register(manifest)
+    registry = configured_voice_registry(library)
+    rows = registry.voices()
+    assert len(rows) == 3
+    with pytest.raises(ValueError, match='single-voice Piper pack'):
+        probe.choose_carrier(rows, profile.id, 'uk')
+    for speaker in (0, 1, 2):
+        selected = probe.choose_carrier(rows, profile.id, 'uk', speaker_id=speaker,
+                                        manifest_sha256=profile.manifest_sha256)
+        identity = registry.cache_identity(selected)
+        assert identity['speaker_id'] == speaker
+        assert identity['manifest_sha256'] == profile.manifest_sha256
+        assert identity['local_profile_id'] == profile.id
 
 
 @pytest.fixture

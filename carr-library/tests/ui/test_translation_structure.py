@@ -196,6 +196,7 @@ def callbacks(frame, controller, service, chosen, document, wx, completed):
     status = Control()
     dialog = SimpleNamespace(EndModal=lambda code: None)
     job_title, rate, glossary = Control('Worker source'), Control(''), Control('')
+    background = Control('')
     values = lambda: chosen
     widget_threads = []
     controls = lambda: widget_threads.append(get_ident())
@@ -203,7 +204,7 @@ def callbacks(frame, controller, service, chosen, document, wx, completed):
         return current_job, busy, status.value, widget_threads
     return run, close, state
 ''').body[0]
-    factory.body[-1:-1] = [helpers[name] for name in ('report', 'stopped', 'begin', 'run', 'close')]
+    factory.body[-1:-1] = [helpers[name] for name in ('report', 'stopped', 'scope_current', 'begin', 'run', 'close')]
     namespace = dict(Decimal=Decimal, Path=Path, Event=Event, Control=Control,
                      SimpleNamespace=SimpleNamespace,
                      t=translation_dialog.dialog_translator(None, translation_dialog.UK))
@@ -272,7 +273,7 @@ def test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identi
         frame, controller, service, chosen, document, wx, completed)
     try:
         run(None)
-        assert frame.working and entered.wait(3)
+        assert frame.working and entered.wait(3), state()[2]
         assert state()[0] is None and state()[1] is True
         assert not text_calls(transport)
         if outcome == 'cancel-before-commit':

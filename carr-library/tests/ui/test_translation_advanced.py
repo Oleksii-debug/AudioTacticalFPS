@@ -29,8 +29,11 @@ class Service:
         self.root, self.calls = root, []
     def preview(self, profile, text, source, target, *, rate_per_million=None, glossary=''):
         self.calls.append(('preview', glossary))
-        return {'estimated_cost': None, 'characters': len(text), 'glossary': glossary}
-    def submit(self, profile, text, source, target, *, approval, title, glossary=''):
+        return {'estimated_cost': None, 'characters': len(text), 'glossary': glossary,
+                'language_catalog_sha256': 'b' * 64}
+    def submit(self, profile, text, source, target, *, approval, title, glossary='',
+               expected_language_catalog_sha256):
+        assert expected_language_catalog_sha256 == 'b' * 64
         self.calls.append(('submit', glossary, approval))
         return approval.job_id
 
@@ -126,12 +129,14 @@ def _run_callback():
 def factory(controller, values, job_title, rate, glossary, wx, begin, report, controls):
     current_job = None
     structured_source = None
+    background = Mock()
+    background.GetValue.return_value = ''
     dialog = object()
     return run
 ''').body[0]
     factory.body.insert(1, run)
     from decimal import Decimal
-    namespace = {'Decimal': Decimal,
+    namespace = {'Decimal': Decimal, 'Mock': Mock,
                  't': translation_dialog.dialog_translator(None, translation_dialog.UK)}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])), str(source), 'exec'), namespace)
     return namespace['factory']

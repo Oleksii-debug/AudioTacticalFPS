@@ -392,7 +392,7 @@ class Storage:
                 'SELECT physical,printed FROM page WHERE verified=1'
                 + ('' if revision is None else ' AND revision=?'), parameters):
             try:
-                Locator('physical_page', physical, printed, True)
+                Locator.from_persisted('physical_page', physical, printed, True)
             except ValueError as exc:
                 raise sqlite3.IntegrityError('invalid verified printed label') from exc
 
@@ -494,7 +494,7 @@ class Storage:
                 if row is None:
                     raise ValueError('missing sealed evidence source')
                 source_id = Identity(*row[:4])
-                source_locator = (Locator('physical_page', row[5], row[6], bool(row[7]))
+                source_locator = (Locator.from_persisted('physical_page', row[5], row[6], bool(row[7]))
                                   if row[5] is not None else Locator('logical_segment', row[4]))
                 resolve(anchor, source_id, source_locator, row[8])
                 metadata = self.db.execute('''SELECT author,title,volume,edition_label
