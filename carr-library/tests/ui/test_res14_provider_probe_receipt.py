@@ -35,6 +35,23 @@ def exports(tmp_path):
     return before, after
 
 
+def test_full_derivative_speech_accepts_native_visual_wrap_spaces(probe):
+    # Exact primary NVDA generated_speech from composed 11fb Windows run.
+    spoken = 'CONTROLLED  LOCAL DERIVATIVE:  The archive keeps  this exact text.'
+    assert probe.spoken_text_contains([spoken], [probe.DERIVATIVE])
+
+
+@pytest.mark.parametrize('spoken', [
+    'CONTROLLED LOCAL DERIVATIVE: The archive keeps this exact',
+    'CONTROLLED LOCAL DERIVATIVE: The archive changes this exact text.',
+    'CONTROLLED LOCAL DERIVATIVE The archive keeps this exact text.',
+    'CONTROLLED LOCAL DERIVATIVE: Thearchive keeps this exact text.',
+    'CONTROLLED LOCAL DERIVATIVE: The archive this keeps exact text.',
+])
+def test_full_derivative_speech_still_requires_all_words_and_punctuation(probe, spoken):
+    assert not probe.spoken_text_contains([spoken], [probe.DERIVATIVE])
+
+
 def test_accepts_exact_payloads_and_explicit_historical_authority(probe, exports):
     before, after = exports
     result = probe.restored_export_evidence(before, after)

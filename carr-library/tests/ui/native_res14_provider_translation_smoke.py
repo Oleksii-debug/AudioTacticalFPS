@@ -158,6 +158,12 @@ def read_native_derivative(capture, wx, simulator, foreground, actions,
         reader.close(suppress_errors=not completed)
 
 
+def spoken_text_contains(texts, required):
+    """Match spoken words despite spaces added at native visual wrap edges."""
+    actual = ' '.join(' '.join(texts).split()).casefold()
+    return all(' '.join(part.split()).casefold() in actual for part in required)
+
+
 def native_confirmation_button(rows, *, affirmative):
     """Resolve one owned enabled native button, never trust an ambiguous ID."""
     captions = {'Yes', '&Yes', 'Так', '&Так'} if affirmative else {'No', '&No', 'Ні', '&Ні'}
@@ -516,8 +522,7 @@ def run_native(args, report):
                     if row.get('kind') == 'generated_speech'
                     and row.get('focus', {}).get('process_id') == os.getpid()]
         def matches():
-            actual = ' '.join(row.get('text', '') for row in rows()).casefold()
-            return all(part.casefold() in actual for part in required)
+            return spoken_text_contains([row.get('text', '') for row in rows()], required)
         yield from wait(matches, 'Actual NVDA-generated text: ' + description, 20)
         observed = rows()
         checked('Owned NVDA identity: ' + description,
