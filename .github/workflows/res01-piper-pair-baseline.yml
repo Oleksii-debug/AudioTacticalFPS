@@ -38,6 +38,12 @@ jobs:
           python -m py_compile carr-library/scripts/res01_piper_pair_baseline.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Remove-Item -Recurse -Force carr-library/scripts/__pycache__ -ErrorAction SilentlyContinue
+      - name: Admit existing pinned ASR host build tools
+        run: |
+          python -m pip --isolated install --only-binary=:all: -r carr-library/packaging/supplied-asr-build-requirements.txt uv==0.13.9 zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "from importlib.metadata import version; import shutil,subprocess,installer,zstandard; expected={'packaging':'26.4','installer':'0.7.0','zstandard':'0.25.0','uv':'0.13.9'}; assert {k:version(k) for k in expected}==expected; uv=shutil.which('uv'); assert uv and subprocess.check_output([uv,'--version'],text=True).split()[:2]==['uv','0.13.9']"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare both exact product carrier packs and reviewed independent ASR
         run: |
           python -B carr-library/scripts/res01_piper_pair_baseline.py --phase prepare --output $env:OUTPUT
