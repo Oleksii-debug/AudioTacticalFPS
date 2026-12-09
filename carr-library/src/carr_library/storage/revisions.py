@@ -436,7 +436,7 @@ class Storage:
         """
         from ..citations.anchors import Identity, Locator, Metadata, resolve, validate_span
         from ..research.saved_evidence import _note
-        from ..research.span_snapshot import _decode_snapshot
+        from ..research.span_snapshot import MAX_PAYLOAD, decode_evidence_snapshot
         from ..research.saved_topic_query import _definition
         from ..research.topic_tree import _id, _name, _position
 
@@ -479,7 +479,23 @@ class Storage:
             _id(topic)
             _id(ident)
             _note(note)
-            for anchor in validate_span(_decode_snapshot(payload, checksum)):
+            primary, references = decode_evidence_snapshot(payload, checksum)
+            for reference in references:
+                if reference.topic != topic or reference.evidence == ident:
+                    raise ValueError('invalid evidence source reference membership')
+                source = self.db.execute('SELECT CASE WHEN length(CAST(payload AS BLOB))<=? '
+                    'THEN payload END,checksum FROM research_evidence WHERE workspace=? AND topic=? AND id=?',
+                    (MAX_PAYLOAD, ws, reference.topic, reference.evidence)).fetchone()
+                if source is None or source[1] != reference.checksum:
+                    raise ValueError('evidence source reference membership or snapshot changed')
+                source_primary, _ = decode_evidence_snapshot(*source)
+                if any(anchor not in source_primary for anchor in reference.anchors):
+                    raise ValueError('evidence source reference anchors changed')
+            # Validate each contiguous span independently. References never
+            # become a joined multi-edition quotation or an artificial page.
+            anchors = (anchor for span in (primary, *(ref.anchors for ref in references))
+                       for anchor in validate_span(span))
+            for anchor in anchors:
                 if anchor.identity.workspace != ws:
                     raise ValueError('invalid evidence snapshot identity')
                 identity, locator = anchor.identity, anchor.locator

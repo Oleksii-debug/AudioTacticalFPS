@@ -19,10 +19,12 @@ from ..citations.anchors import Anchor, format_citation
 from ..providers import (JobApproval, LocalPlanRequest, ProfileStore,
                          ProviderGateway, ProviderProfile)
 from .saved_evidence import SavedEvidenceStore
+from .span_snapshot import EvidenceReference
 
 
 SCHEMA = 'carr-research-draft/1'
 MAX_SOURCES = 32
+MAX_NOTE_RECORDS = 5000
 MAX_SOURCE_BYTES = 24_000
 MAX_CLAIMS = 8
 MAX_OUTPUT_BYTES = 24_000
@@ -117,21 +119,34 @@ def prepare_research(app, workspace, topic, question, *, mode='answer', language
     if mode not in ('answer', 'summary') or language not in ('uk', 'en'):
         raise ValueError('Choose answer or summary in Ukrainian or English.')
     _check(cancelled)
-    sources, size = [], 0
+    unique, size = {}, 0
     with app.read(workspace) as db:
         load, metadata, _ = app._loaders(db, workspace, cancelled=cancelled)
         store = SavedEvidenceStore(db, workspace, load, metadata)
         store.tree._visible(topic)
+        order = db.execute('SELECT id,rowid FROM research_evidence WHERE workspace=? AND topic=? '
+            'ORDER BY rowid LIMIT ?', (workspace, topic, MAX_NOTE_RECORDS + 1)).fetchall()
+        if len(order) > MAX_NOTE_RECORDS:
+            raise ValueError('The selected topic exceeds the bounded notebook record scan.')
+        order = dict(order)
         for row in store.iter_saved(topic, cancelled=cancelled):
             for anchor in row.anchors:
                 _check(cancelled)
-                size += len(anchor.quote.encode('utf-8'))
-                if len(sources) >= MAX_SOURCES or size > MAX_SOURCE_BYTES:
-                    raise ValueError('Choose a smaller research topic: the local draft evidence budget is exceeded.')
-                sources.append(ResearchSource('E' + str(len(sources) + 1),
-                    row.evidence_id, row.checksum, anchor))
+                if anchor not in unique:
+                    size += len(anchor.quote.encode('utf-8'))
+                    if len(unique) >= MAX_SOURCES or size > MAX_SOURCE_BYTES:
+                        raise ValueError('Choose a smaller research topic: the local draft evidence budget is exceeded.')
+                    unique[anchor] = row
+                elif order[row.evidence_id] < order[unique[anchor].evidence_id]:
+                    unique[anchor] = row
     _check(cancelled)
-    return ResearchInput(workspace, topic, question, mode, language, tuple(sources))
+    # Stable immutable identity ordering, independent of UUIDs on newly saved
+    # generated notes. The earliest original evidence record remains the source
+    # membership binding; note duplicates do not consume the model's budget.
+    sources = tuple(ResearchSource('E' + str(number), row.evidence_id, row.checksum, anchor)
+        for number, (anchor, row) in enumerate(sorted(unique.items(),
+            key=lambda item: canonical(asdict(item[0]))), 1))
+    return ResearchInput(workspace, topic, question, mode, language, sources)
 
 
 def research_request(selected):
@@ -312,5 +327,14 @@ def save_research(app, draft, *, cancelled=lambda: False):
             if row.checksum != source.evidence_checksum or source.anchor not in row.anchors:
                 raise ValueError('Research evidence changed before saving the generated note.')
         _check(cancelled)
-        store.save(selected.topic, identity, current[first.evidence_id].anchors, note)
+        referenced_keys = ({key for claim in draft.claims for key in claim.evidence}
+                           if draft.claims else {source.key for source in selected.sources})
+        by_evidence = {}
+        for source in selected.sources:
+            if source.key in referenced_keys:
+                by_evidence.setdefault(source.evidence_id, []).append(source.anchor)
+        references = tuple(EvidenceReference(selected.topic, evidence,
+            current[evidence].checksum, current[evidence].anchors) for evidence in by_evidence)
+        store.save(selected.topic, identity, current[first.evidence_id].anchors, note,
+                   references=references)
     return identity

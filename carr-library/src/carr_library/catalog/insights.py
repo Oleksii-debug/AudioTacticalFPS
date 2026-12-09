@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from .membership import Catalog
 from .read_views import _snapshot, active_collections, browse_editions
 from ..citations.anchors import validate_span
-from ..research.span_snapshot import MAX_PAYLOAD, _decode_snapshot
+from ..research.span_snapshot import MAX_PAYLOAD, decode_evidence_snapshot
 from ..research.topic_tree import TopicTree, _VISIBLE
 
 
@@ -201,7 +201,8 @@ def _evidence_links(db, workspace, selected, topic_labels, check, text_budget):
         try:
             if payload is None:
                 raise ValueError('Oversized evidence snapshot.')
-            anchors = validate_span(_decode_snapshot(payload, checksum))
+            primary, _ = decode_evidence_snapshot(payload, checksum)
+            anchors = validate_span(primary)
             identity = anchors[0].identity
             if identity.workspace != workspace:
                 raise ValueError('Evidence belongs to a different library.')

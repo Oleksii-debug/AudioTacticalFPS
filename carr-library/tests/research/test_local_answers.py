@@ -116,8 +116,10 @@ def test_invalid_or_invented_citation_fields_never_become_a_draft(research, bad)
 
 
 def test_original_change_after_consent_is_rejected_before_transmission(research):
-    with research.app.evidence_transaction(research.workspace) as store:
-        store.save(research.topic, uuid4().hex, research.selected.sources[0].anchor)
+    raw = 'A second independent source states a different experiment.'
+    research.app.add_text(research.workspace, 'Added source', raw)
+    hit, = research.app.search(research.workspace, raw)
+    research.app.save_hit(research.workspace, research.topic, hit.ref, hit.revision)
     with pytest.raises(ValueError, match='changed'):
         generate(research)
     assert research.calls == []
@@ -125,8 +127,10 @@ def test_original_change_after_consent_is_rejected_before_transmission(research)
 
 def test_source_selection_changed_during_model_call_discards_response(research):
     def change():
-        with research.app.evidence_transaction(research.workspace) as store:
-            store.save(research.topic, uuid4().hex, research.selected.sources[0].anchor)
+        raw = 'A second independent source states a different experiment.'
+        research.app.add_text(research.workspace, 'Added source', raw)
+        hit, = research.app.search(research.workspace, raw)
+        research.app.save_hit(research.workspace, research.topic, hit.ref, hit.revision)
     research.after = change
     with pytest.raises(ValueError, match='changed'):
         generate(research)
@@ -206,12 +210,112 @@ def test_removed_or_archived_source_topic_cannot_save_after_preview(research):
 
 
 def test_input_limits_reject_without_silently_truncating(research):
-    with research.app.evidence_transaction(research.workspace) as store:
-        for _ in range(32):
-            store.save(research.topic, uuid4().hex, research.selected.sources[0].anchor)
+    for number in range(32):
+        raw = f'Independent source number {number:03} in the bounded topic.'
+        research.app.add_text(research.workspace, 'Bounded source', raw)
+        hit, = research.app.search(research.workspace, raw)
+        research.app.save_hit(research.workspace, research.topic, hit.ref, hit.revision)
     with pytest.raises(ValueError, match='budget'):
         prepare_research(research.app, research.workspace, research.topic, 'Summarize', mode='summary')
     assert not research.calls
+
+
+def test_generated_notes_do_not_duplicate_source_budget_or_change_ids(research):
+    draft = generate(research)
+    save_research(research.app, draft)
+    with research.app.evidence_transaction(research.workspace) as store:
+        for _ in range(40):
+            store.save(research.topic, uuid4().hex, research.selected.sources[0].anchor, 'Another independent note')
+    again = prepare_research(research.app, research.workspace, research.topic, research.selected.question)
+    assert again == research.selected and len(again.sources) == 1
+
+
+def test_repeated_answers_bind_original_records_without_reference_chains(research):
+    from carr_library.research.span_snapshot import decode_evidence_snapshot
+    saved = []
+    for _ in range(3):
+        selected = prepare_research(research.app, research.workspace, research.topic, research.selected.question)
+        assert selected == research.selected
+        saved.append(save_research(research.app, generate(research, selected=selected)))
+    with research.app.read(research.workspace) as db:
+        for identity in saved:
+            payload, checksum = db.execute('SELECT payload,checksum FROM research_evidence '
+                'WHERE workspace=? AND topic=? AND id=?', (research.workspace, research.topic, identity)).fetchone()
+            _, references = decode_evidence_snapshot(payload, checksum)
+            assert len(references) == 1
+            assert references[0].evidence == research.evidence
+            assert references[0].evidence not in saved
+    assert len(research.calls) == 3
+
+
+def two_source_draft(state):
+    raw = 'The second synthetic observation lasted 14 minutes in the revised edition.'
+    state.app.add_text(state.workspace, 'Revised observation', raw, edition='Revised')
+    hit, = state.app.search(state.workspace, raw)
+    second_evidence = state.app.save_hit(state.workspace, state.topic, hit.ref, hit.revision)
+    selected = prepare_research(state.app, state.workspace, state.topic, 'Compare the two durations.')
+    first = next(s for s in selected.sources if s.anchor.quote == state.raw)
+    second = next(s for s in selected.sources if s.anchor.quote == raw)
+    state.document = response(claims=[
+        dict(text='The first observation lasted 37 minutes.', evidence=[first.key]),
+        dict(text='The revised observation lasted 14 minutes.', evidence=[second.key])])
+    return generate(state, selected=selected), second, second_evidence
+
+
+@pytest.mark.parametrize('fault', ['corrupt', 'delete'])
+def test_all_references_survive_restore_and_second_original_is_rechecked(research, fault):
+    from carr_library.library_backup import create_backup, restore_backup
+    draft, second, _ = two_source_draft(research)
+    saved = save_research(research.app, draft)
+    ordinary = research.app.get_notebook_hit(research.workspace, research.topic, saved).evidence
+    assert len(ordinary.anchors) == 1
+    assert ordinary.anchor.quote == research.raw  # The other edition is not joined to the original quote.
+    assert ordinary.note == render_research(draft)
+    root = research.app.root.parent
+    manifest = create_backup(research.app, root / 'two-source-backup')
+    restore_backup(root / 'two-source-backup', root / 'two-source-restored', manifest)
+    restored = LibraryApp(root / 'two-source-restored')
+    assert restored.get_notebook_hit(research.workspace, research.topic, saved).evidence == ordinary
+    path = restored.assets.resolve(second.anchor.identity.asset_sha256)
+    if fault == 'corrupt':
+        path.write_bytes(b'Changed second source, while the primary source remains intact.')
+    else:
+        path.unlink()
+    with pytest.raises((ValueError, OSError)):
+        restored.get_notebook_hit(research.workspace, research.topic, saved)
+    assert len(research.calls) == 1
+
+
+@pytest.mark.parametrize('fault', ['membership', 'checksum'])
+def test_reopen_rejects_missing_or_stale_second_reference_record(research, fault):
+    draft, _, second_evidence = two_source_draft(research)
+    saved = save_research(research.app, draft)
+    # Fault injection into this disposable test DB only. Restore its exact
+    # protective trigger before commit; production never removes the guard.
+    trigger = 'research_evidence_no_delete' if fault == 'membership' else 'research_evidence_immutable'
+    with research.app.write(research.workspace) as db:
+        definition, = db.execute('SELECT sql FROM sqlite_master WHERE type=? AND name=?', ('trigger', trigger)).fetchone()
+        db.execute('DROP TRIGGER ' + trigger)
+        if fault == 'membership':
+            db.execute('DELETE FROM research_evidence WHERE workspace=? AND topic=? AND id=?',
+                       (research.workspace, research.topic, second_evidence))
+        else:
+            db.execute('UPDATE research_evidence SET checksum=? WHERE workspace=? AND topic=? AND id=?',
+                       ('f' * 64, research.workspace, research.topic, second_evidence))
+        db.execute(definition)
+    with pytest.raises(ValueError, match='reference membership or snapshot changed'):
+        research.app.get_notebook_hit(research.workspace, research.topic, saved)
+
+
+def test_editable_note_cannot_remove_immutable_reference_checks(research):
+    draft, second, _ = two_source_draft(research)
+    saved = save_research(research.app, draft)
+    with research.app.evidence_transaction(research.workspace) as store:
+        store.edit_note(research.topic, saved, 'Independently edited research note.')
+    assert research.app.get_notebook_hit(research.workspace, research.topic, saved).evidence.note == 'Independently edited research note.'
+    research.app.assets.resolve(second.anchor.identity.asset_sha256).write_bytes(b'Damaged second source')
+    with pytest.raises(ValueError):
+        research.app.get_notebook_hit(research.workspace, research.topic, saved)
 
 
 def test_damaged_original_cannot_be_submitted_or_saved(research):

@@ -5,7 +5,8 @@ import json
 from ..citations.anchors import Anchor, Identity, Locator, Metadata, digest, resolve_span
 from .topic_tree import TopicTree, _id
 from .anchored_export import SavedEvidence
-from .span_snapshot import MAX_PAYLOAD, restore_anchors, seal_span
+from .span_snapshot import (MAX_PAYLOAD, decode_evidence_snapshot, restore_anchors,
+                            seal_referenced_span, seal_span)
 
 
 def _encode(anchor):
@@ -68,15 +69,36 @@ class SavedEvidenceStore:
             raise ValueError('unattested metadata')
         resolve_span((anchor,), self.load_page)
 
-    def save(self, topic, evidence, anchor, note=''):
+    def _reference_membership(self, topic, evidence, reference):
+        """Notes never authorize references; exact scoped immutable snapshots do."""
+        if reference.topic != topic or reference.evidence == evidence:
+            return False
+        # Visibility is the caller's authority, as for get_saved itself. An
+        # explicitly opened archived notebook must retain its historical links.
+        if not self.db.execute('SELECT 1 FROM research_topic WHERE workspace=? AND id=?',
+                               (self.workspace, reference.topic)).fetchone():
+            return False
+        row = self.db.execute('SELECT ' + _READ_COLUMNS + ' FROM research_evidence '
+            'WHERE workspace=? AND topic=? AND id=?',
+            (self.workspace, reference.topic, reference.evidence)).fetchone()
+        if row is None:
+            return False
+        payload, checksum, _ = _checked_fields(*row)
+        if checksum != reference.checksum:
+            return False
+        primary, _ = decode_evidence_snapshot(payload, checksum)
+        return all(anchor in primary for anchor in reference.anchors)
+
+    def save(self, topic, evidence, anchor, note='', *, references=()):
         """Save an Anchor or an ordered contiguous span using the versioned codec."""
         self.tree._visible(topic)
         _id(evidence)
         _note(note)
         anchors = (anchor,) if isinstance(anchor, Anchor) else anchor
         try:
-            payload, checksum = seal_span(self.workspace, anchors, self.load_page,
-                                          self.attest_metadata)
+            payload, checksum = seal_referenced_span(self.workspace, anchors, references,
+                self.load_page, self.attest_metadata,
+                lambda ref: self._reference_membership(topic, evidence, ref))
         except TypeError as exc:
             raise ValueError('invalid evidence span') from exc
         self.db.execute('INSERT INTO research_evidence(workspace,topic,id,payload,checksum,note) VALUES(?,?,?,?,?,?)',
@@ -125,7 +147,8 @@ class SavedEvidenceStore:
             raise ValueError('unknown evidence in this topic')
         payload, checksum, note = _checked_fields(*row)
         anchors = restore_anchors(self.workspace, payload, checksum, guarded(self.load_page),
-                                  guarded(self.attest_metadata))
+                                  guarded(self.attest_metadata),
+                                  attest_reference=guarded(lambda ref: self._reference_membership(topic, evidence, ref)))
         check()
         return SavedEvidence(topic, evidence, anchors[0], _note(note),
                              anchors if len(anchors) > 1 else (), checksum)
@@ -173,7 +196,8 @@ class SavedEvidenceStore:
                 evidence = _id(evidence)
                 payload, checksum, note = _checked_fields(payload, checksum, note)
                 anchors = restore_anchors(self.workspace, payload, checksum, load_page,
-                                          attest_metadata)
+                                          attest_metadata, attest_reference=lambda ref:
+                                          self._reference_membership(topic, evidence, ref))
                 check()
                 yield SavedEvidence(topic, _id(evidence), anchors[0], _note(note),
                                     anchors if len(anchors) > 1 else (), checksum)

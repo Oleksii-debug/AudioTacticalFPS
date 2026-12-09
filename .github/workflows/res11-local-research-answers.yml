@@ -1,0 +1,282 @@
+name: RES-11 frozen local research answers and native entrypoint
+
+on:
+  push:
+    branches: ['res11/plan6-research-answer-20261209']
+    paths: ['carr-library/**', '.github/workflows/res11-local-research-answers.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-local-research-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  actual-qwen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE: ${{ github.sha }}
+      PYTHONPATH: src:.
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Require exact frozen service and independent data before inference
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          mkdir res11-answer-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git rev-parse HEAD > res11-answer-results/source-commit.txt
+          git rev-parse HEAD:carr-library > res11-answer-results/product-tree.txt
+          git diff --exit-code
+          printf '%s  %s\n' \
+            db713cf82fd23105fb4c043022844cf80440d36e271b33dd49d9a7330dea8ee9 src/carr_library/research/local_answers.py \
+            f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb tests/research/fixtures/plan6_independent_research_answers_20261209.json \
+            e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc tests/research/fixtures/plan6_research_answer_acceptance_v1.json \
+            | tee res11-answer-results/frozen-inputs.sha256 | sha256sum -c -
+          python -B - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PY
+          python -B -m pip check
+          python -B -m pip list --format=json > res11-answer-results/python-dependencies.json
+          python -B - <<'PY'
+          import carr_library, importlib.metadata, pathlib
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve())
+          assert not list(importlib.metadata.distributions(name='universal-research-library'))
+          PY
+      - name: Require all-source snapshot, ordinary recovery and existing research regressions
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/research/test_local_answers.py \
+            tests/research/test_local_answer_qualification.py \
+            tests/reader/test_referenced_span_snapshot.py \
+            tests/reader/test_span_snapshot.py \
+            tests/reader/test_saved_span_compatibility.py \
+            tests/reader/test_saved_evidence.py \
+            tests/research/test_saved_evidence_read_bounds.py \
+            tests/citations/test_res11_span_preflight.py \
+            tests/storage/test_library_backup.py \
+            tests/storage/test_library_backup_reading_state.py \
+            tests/catalog/test_quality.py \
+            tests/catalog/test_insights_budget.py \
+            tests/catalog/test_res11_catalog_report_boundaries.py \
+            tests/research/test_outline_export.py \
+            tests/research/test_review_matrix.py \
+            tests/ui/test_academic_tools.py \
+            tests/ui/test_res13_academic_locale.py \
+            tests/ui/test_res13_main_menu_caption_coverage.py \
+            tests/ui/test_desktop_handlers.py 2>&1 | tee res11-answer-results/source-tests.txt
+      - name: Acquire the existing approved D06 Qwen runtime and weights
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          runtime_root="$RUNNER_TEMP/res11-existing-qwen"
+          mkdir "$runtime_root"
+          (
+            cd "$runtime_root"
+            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 240 \
+              --output runtime.zip 'https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-ubuntu-x64.zip'
+            echo '66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5  runtime.zip' | sha256sum -c -
+            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 600 --max-filesize 3993201344 \
+              --output model-00001-of-00002.gguf 'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf'
+            test "$(stat -c %s model-00001-of-00002.gguf)" = 3993201344
+            echo 'dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db  model-00001-of-00002.gguf' | sha256sum -c -
+            curl --fail --location --proto '=https' --proto-redir '=https' --max-time 600 --max-filesize 689872288 \
+              --output model-00002-of-00002.gguf 'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf'
+            test "$(stat -c %s model-00002-of-00002.gguf)" = 689872288
+            echo '539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a  model-00002-of-00002.gguf' | sha256sum -c -
+            unzip -q runtime.zip -d runtime
+          )
+          sha256sum "$runtime_root/runtime.zip" "$runtime_root"/model-0000*-of-00002.gguf > res11-answer-results/model-before.sha256
+      - name: Execute each frozen case once in an isolated loopback namespace
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          runtime_root="$RUNNER_TEMP/res11-existing-qwen"
+          evidence_root="$PWD/res11-answer-results"
+          cat > "$runtime_root/inside.sh" <<'SH'
+          set -euo pipefail
+          test "$(ip -o link show | cut -d: -f2 | tr -d '[:space:]')" = lo
+          test -z "$(ip -4 route show default)"
+          test -z "$(ip -6 route show default)"
+          test "$(readlink /proc/self/ns/net)" != "$HOST_NETNS"
+          test "$(awk '/^CapEff:/{print $2}' /proc/self/status)" = 0000000000000000
+          {
+            printf 'namespace=%s, host=%s\n' "$(readlink /proc/self/ns/net)" "$HOST_NETNS"
+            ip -br addr
+            ip route
+          } > "$EVIDENCE/network-namespace.txt"
+          mapfile -t servers < <(find "$STAGE/runtime" -type f -name llama-server -print)
+          test "${#servers[@]}" = 1
+          server="${servers[0]}"
+          chmod +x "$server"
+          sha256sum "$server" > "$EVIDENCE/server-executable.sha256"
+          LD_LIBRARY_PATH="$(dirname "$server")" "$server" --version > "$EVIDENCE/llama-version.txt" 2>&1
+          printf '%s\n' '--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 512' > "$EVIDENCE/server-parameters.txt"
+          LD_LIBRARY_PATH="$(dirname "$server")" "$server" \
+            --host 127.0.0.1 --port 18089 --model "$STAGE/model-00001-of-00002.gguf" \
+            --alias qwen2.5-7b-instruct-q4_k_m --ctx-size 4096 --threads 2 \
+            --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 512 > "$EVIDENCE/server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 90); do
+            kill -0 "$server_pid"
+            if curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health > "$EVIDENCE/server-health.json"
+          cd "$PRODUCT/carr-library"
+          timeout --signal=TERM --kill-after=30s 1650s "$CLIENT_PYTHON" -B - numeric-loopback <<'PY' 2>&1 | tee "$EVIDENCE/actual-model.txt"
+          import os, runpy, sys
+          from scripts.ci_check import NETWORK_POLICY
+          exec(NETWORK_POLICY, {})
+          sys.argv = ['qualify_local_research_answers.py',
+              '--fixture', 'tests/research/fixtures/plan6_independent_research_answers_20261209.json',
+              '--fixture-sha256', 'f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb',
+              '--policy', 'tests/research/fixtures/plan6_research_answer_acceptance_v1.json',
+              '--policy-sha256', 'e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc',
+              '--service-sha256', 'db713cf82fd23105fb4c043022844cf80440d36e271b33dd49d9a7330dea8ee9',
+              '--source-commit', os.environ['EXPECTED_SOURCE'],
+              '--output', os.environ['EVIDENCE'] + '/actual',
+              '--timeout', '1620', '--authorize-local-research']
+          runpy.run_path('scripts/qualify_local_research_answers.py', run_name='__main__')
+          PY
+          "$CLIENT_PYTHON" -B - <<'PY'
+          import json, os, pathlib
+          report = json.loads((pathlib.Path(os.environ['EVIDENCE']) / 'actual/result.json').read_text(encoding='utf-8'))
+          assert report['source_commit'] == os.environ['EXPECTED_SOURCE']
+          assert report['status'] == 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
+          assert report['independent_claim_review'] == 'PENDING'
+          assert len(report['cases']) == report['automatic_passes'] == report['model_calls'] == 10
+          assert all(case['model_calls'] == 1 for case in report['cases'])
+          assert report['backup_restore'] == 'PASS_WITHOUT_MODEL_CALL'
+          PY
+          git diff --exit-code
+          SH
+          # Existing RES09 namespace pattern, with privileges dropped before
+          # either the native model or the ordinary Python client is launched.
+          sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin PYTHONPATH="$3/carr-library/src:$3/carr-library" PYTHONUTF8=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 STAGE="$2" PRODUCT="$3" CLIENT_PYTHON="$4" EVIDENCE="$5" HOST_NETNS="$6" EXPECTED_SOURCE="$7" bash "$2/inside.sh"' bash "$(id -un)" "$runtime_root" "$GITHUB_WORKSPACE" "$(command -v python)" "$evidence_root" "$(readlink /proc/self/ns/net)" "$EXPECTED_SOURCE" 2>&1 | tee res11-answer-results/namespace-run.txt
+      - name: Verify unchanged model inputs
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f res11-answer-results/model-before.sha256; then
+            sha256sum -c res11-answer-results/model-before.sha256 > res11-answer-results/model-after.txt
+          fi
+      - name: Preserve actual requests, responses and source-bound drafts for independent review
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-research-actual-qwen-${{ github.sha }}
+          path: |
+            carr-library/res11-answer-results/*.txt
+            carr-library/res11-answer-results/*.json
+            carr-library/res11-answer-results/*.sha256
+            carr-library/res11-answer-results/*.log
+            carr-library/res11-answer-results/actual/*.json
+            carr-library/res11-answer-results/actual/case-*/*.json
+            carr-library/res11-answer-results/actual/case-*/*.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  native-entrypoint:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE: ${{ github.sha }}
+      PYTHONPATH: src;.
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare pinned native source runtime without installing the application
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res11-native-answer-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong source checkout' }
+          $sha | Set-Content res11-native-answer-results/source-commit.txt
+          git rev-parse HEAD:carr-library | Set-Content res11-native-answer-results/product-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $venv = Join-Path $env:RUNNER_TEMP 'res11-research-source-venv'
+          python -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $venv 'Scripts/python.exe'
+          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -c "import carr_library,importlib.metadata as m,pathlib,platform,sys,wx,json; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert not list(m.distributions(name='universal-research-library')); print(json.dumps(dict(source=str(pathlib.Path(carr_library.__file__).resolve()),python=sys.version,windows=platform.platform(),wx=wx.version(),application_installed=False)))" | Tee-Object res11-native-answer-results/source-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip list --format=json | Set-Content res11-native-answer-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Verify native registered bilingual consent, review, save, reopen and Stop
+        timeout-minutes: 5
+        run: |
+          foreach ($language in @('en','uk')) {
+            & $env:CARR_SOURCE_PYTHON -B tests/ui/native_local_research_smoke.py --require-windows --language $language --report "res11-native-answer-results/native-$language.json" 2>&1 | Tee-Object "res11-native-answer-results/native-$language.txt"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/ui/test_res13_dynamic_menu_registration.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve native source evidence with explicit synthetic transport scope
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-research-native-entrypoint-${{ github.sha }}
+          path: carr-library/res11-native-answer-results/
+          if-no-files-found: error
+          retention-days: 7
