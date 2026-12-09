@@ -108,6 +108,11 @@ without guessing name components. More precise publication dates are imported
 as their year, with a warning. Unsupported item types become `other` with an
 explicit warning. BibTeX import supports edition metadata and the existing
 cross-reference rules; explicit child values retain precedence.
+DOI and URL fields preserve literal punctuation, including consecutive hyphens,
+tilde, ampersand and paired quotes. Explicit TeX character escapes and URL
+wrappers are still decoded, followed by the same DOI/URL validation as other
+import formats. Typesetting substitutions continue to apply to titles, author
+names and page ranges; they do not rename a resource identifier or URL path.
 
 The separate bibliography workbench uses the existing local CSL processor and
 can prepare a Word DOCX export. Native Word and Zotero integration have their

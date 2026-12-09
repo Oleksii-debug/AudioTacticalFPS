@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "status": "PASS_LOCAL_SOURCE",
+  "code_commit": "4d24ca06cf26f79cddb62ec0e72f33863105ca0f",
+  "base_commit": "08c5e4d0cdef3f376c1a6c3690c7669b7ee241c1",
+  "runtime": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "packages": {
+      "pytest": "9.0.2",
+      "python-docx": "1.2.0",
+      "lxml": "6.1.1",
+      "defusedxml": "0.7.1",
+      "pypdf": "7.1.1",
+      "pypdfium2": "5.13.0",
+      "Pillow": "13.0.0"
+    }
+  },
+  "source": {
+    "carr-library/src/carr_library/extract/docx_ordered.py": {
+      "git_blob": "5ceff1eeeddfd5239f3ae7abe5f97a75001bce0c",
+      "sha256": "24181d5321b240dcaf39a02260980c569e33d2df21e0d2c7432e4fadba0642c3"
+    },
+    "carr-library/tests/extract/test_res10_docx_explicit_breaks.py": {
+      "git_blob": "096b0092cc5bf4794a9b1cd77ae0ee803b39ed22",
+      "sha256": "5b379f829b05fe3d81c49e9d9ef577e158c5704d7abe8f2b88f720e598b8222f"
+    }
+  },
+  "reports": {
+    "before": {
+      "tests": 17,
+      "failures": 12,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 1,
+      "elapsed_seconds": 1.538
+    },
+    "after": {
+      "tests": 198,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "elapsed_seconds": 9.098
+    }
+  },
+  "after_suites": [
+    "tests/extract/test_docx_ordered.py",
+    "tests/extract/test_docx_omitted_content.py",
+    "tests/extract/test_docx_dynamic_content.py",
+    "tests/extract/test_docx_hidden_styles.py",
+    "tests/extract/test_res10_docx_cell_revisions.py",
+    "tests/extract/test_res10_docx_cell_shape.py",
+    "tests/extract/test_res10_docx_control_paths.py",
+    "tests/extract/test_res10_docx_grid.py",
+    "tests/extract/test_res10_docx_property_revisions.py",
+    "tests/extract/test_res10_docx_root_coverage.py",
+    "tests/extract/test_res10_docx_structural_data.py",
+    "tests/extract/test_res10_docx_text_leaves.py",
+    "tests/extract/test_res10_docx_text_paths.py",
+    "tests/extract/test_res10_docx_explicit_breaks.py"
+  ],
+  "commands": {
+    "before": "/workspace/scratch/5094c3967cbb/test-venv/bin/python -m pytest -q tests/extract/test_res10_docx_explicit_breaks.py --junitxml=/workspace/scratch/5094c3967cbb/docx-breaks-before.xml",
+    "after": "/workspace/scratch/5094c3967cbb/test-venv/bin/python -m pytest -q tests/extract/test_docx_ordered.py tests/extract/test_docx_omitted_content.py tests/extract/test_docx_dynamic_content.py tests/extract/test_docx_hidden_styles.py tests/extract/test_res10_docx_cell_revisions.py tests/extract/test_res10_docx_cell_shape.py tests/extract/test_res10_docx_control_paths.py tests/extract/test_res10_docx_grid.py tests/extract/test_res10_docx_property_revisions.py tests/extract/test_res10_docx_root_coverage.py tests/extract/test_res10_docx_structural_data.py tests/extract/test_res10_docx_text_leaves.py tests/extract/test_res10_docx_text_paths.py tests/extract/test_res10_docx_explicit_breaks.py --junitxml=/workspace/scratch/5094c3967cbb/docx-breaks-after.xml"
+  },
+  "baseline_method": "Run the unchanged new test module against the exact base extractor blob; restore the fixed bytes in a finally clause before the positive suite. Real isolated subprocess import used the selected source in both runs.",
+  "primary_files": {
+    "after.xml": {
+      "bytes": 28726,
+      "sha256": "2680910a11c9eb307af18ec7775f51976f19ff2d8bf6ccb891ea9d04f5e6bb4c"
+    },
+    "before.xml": {
+      "bytes": 18655,
+      "sha256": "330cf79a0191d0037a221bca2e777fbca18e1d7ed77e228e50025d731013f59f"
+    }
+  },
+  "verified_scope": [
+    "authored page/column separators preserved as logical newlines",
+    "paragraph, hyperlink and simple table-cell sources",
+    "literal word search, unverified preview and library reopen through actual isolated import",
+    "original bytes and retained asset hash unchanged",
+    "automatic pagination markers and supported line/no-break-hyphen behavior unchanged"
+  ],
+  "not_run": [
+    "Windows CPython 3.11",
+    "physical NVDA/keyboard",
+    "independent OCR quality",
+    "final application build or install",
+    "whole Plan 5 acceptance",
+    "shared receiver integration"
+  ]
+}
