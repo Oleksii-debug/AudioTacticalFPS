@@ -1,0 +1,702 @@
+{
+  "schema": 1,
+  "reviewer": "independent plan6_closure agent",
+  "decision": "ACCEPT_SCOPED_ACTUAL_SOURCE_AND_FAVORITES_NVDA_QUALIFICATION",
+  "blocking_findings": [],
+  "source_commit": "220a3e8d5467832c6686bc1697914eedb3322d9f",
+  "tree": "8cee94cec470cd8dc1cd7e47bb0155b17817a041",
+  "source_tree": "4e9721ec0f7e926bd3a38c05257b4abf24d853d8",
+  "test_tree": "f733a4462696dd48fc381139c9288345da52ffd1",
+  "approved_local_donor": "74f76f37e9a0d30f0ba95a0889e42a2033595d47",
+  "exact_reviewed_tree_preserved": true,
+  "native_run": {
+    "id": 48429049457,
+    "path": ".github/workflows/res06-nvda-director-source.yml",
+    "event": "pull_request",
+    "head_sha": "220a3e8d5467832c6686bc1697914eedb3322d9f",
+    "head_branch": "res05/asset-favorites-20261209",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "created_at": "2026-12-09T23:17:41Z",
+    "updated_at": "2026-12-09T23:20:56Z",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48429049457"
+  },
+  "source_run": {
+    "id": 48429049354,
+    "path": ".github/workflows/res05-receiver-music-source.yml",
+    "event": "pull_request",
+    "head_sha": "220a3e8d5467832c6686bc1697914eedb3322d9f",
+    "head_branch": "res05/asset-favorites-20261209",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "created_at": "2026-12-09T23:17:41Z",
+    "updated_at": "2026-12-09T23:19:17Z",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48429049354"
+  },
+  "source_results": {
+    "linux": {
+      "tested_commit": "220a3e8d5467832c6686bc1697914eedb3322d9f",
+      "source_tree": "4e9721ec0f7e926bd3a38c05257b4abf24d853d8",
+      "test_tree": "f733a4462696dd48fc381139c9288345da52ffd1",
+      "cases": 501,
+      "distinct_printed_case_ids": 501,
+      "modules": {
+        "tests/ui/test_res05_favorite_picker.py": 7,
+        "tests/ui/test_res13_marker_publication.py": 151,
+        "tests/audio/test_res03_clip_scope.py": 34,
+        "tests/ui/test_res13_studio_action_locale.py": 23,
+        "tests/audio/test_res05_asset_favorites.py": 21,
+        "tests/ui/test_audio_clips.py": 9,
+        "tests/audio/test_managed_projects.py": 11,
+        "tests/ui/test_audio_studio.py": 66,
+        "tests/audio/test_clips.py": 162,
+        "tests/audio/test_input_asset_backup.py": 17
+      },
+      "strict_summary": "10 required suites; 10 passed; 0 failed",
+      "failures": 0,
+      "skipped": 0,
+      "original_log_sha256": "04e647285af44fb0d44278afadff43608422f843cf1459520eb355e3bc1b6b4c",
+      "xml": "NOT_RETAINED",
+      "count_basis": "Exact printed case IDs and strict per-module JUnit-derived summaries; no archived XML claim.",
+      "processor": {
+        "path": "/usr/bin/ffmpeg",
+        "sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41"
+      },
+      "runtime": {
+        "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "application_installation": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "human_listening": "NOT_RUN"
+      }
+    },
+    "windows": {
+      "tested_commit": "220a3e8d5467832c6686bc1697914eedb3322d9f",
+      "source_tree": "4e9721ec0f7e926bd3a38c05257b4abf24d853d8",
+      "test_tree": "f733a4462696dd48fc381139c9288345da52ffd1",
+      "cases": 501,
+      "distinct_printed_case_ids": 501,
+      "modules": {
+        "tests/ui/test_res05_favorite_picker.py": 7,
+        "tests/ui/test_res13_marker_publication.py": 151,
+        "tests/audio/test_res03_clip_scope.py": 34,
+        "tests/ui/test_res13_studio_action_locale.py": 23,
+        "tests/audio/test_res05_asset_favorites.py": 21,
+        "tests/ui/test_audio_clips.py": 9,
+        "tests/audio/test_managed_projects.py": 11,
+        "tests/ui/test_audio_studio.py": 66,
+        "tests/audio/test_input_asset_backup.py": 17,
+        "tests/audio/test_clips.py": 162
+      },
+      "strict_summary": "10 required suites; 10 passed; 0 failed",
+      "failures": 0,
+      "skipped": 0,
+      "original_log_sha256": "25f84d96a4999edb6a010904d0761ad381f7777e77fed97fee35d49448ae295e",
+      "xml": "NOT_RETAINED",
+      "count_basis": "Exact printed case IDs and strict per-module JUnit-derived summaries; no archived XML claim.",
+      "processor": {
+        "path": "D:\\a\\_temp\\res05-favorite-audio\\audio-runtime\\ffmpeg.exe",
+        "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"
+      },
+      "runtime": {
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "application_installation": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "human_listening": "NOT_RUN"
+      }
+    }
+  },
+  "native_results": {
+    "en": {
+      "status": "PASS",
+      "source_commit": "220a3e8d5467832c6686bc1697914eedb3322d9f",
+      "product_modules_verified": 320,
+      "probe_sha256": "c5a94f91567ad615889482e3113216ef7dcec161dfbdc9321f7581c1dea9b863",
+      "owned_support_sha256": "de593da4ce40b964220d50d30ea2c6f5d4c1c26e81a7f3dd7157a32fa74dafa6",
+      "observer_sha256": "5cd80e6da3b604378f7f25c7f7f7b9da9131a18bf45220a31ffe4d26330c0599",
+      "runtime_version": "2026.3.2",
+      "runtime_installer_sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e",
+      "runtime_executable_sha256": "23cadc236ad260d237c3ae3e6f2f3a58fc669f8bde6d9529a680a5a921037871",
+      "product_ui_language": "en",
+      "nvda_ui_language": "en",
+      "synth_voice": "en",
+      "check_events": 613,
+      "distinct_check_labels": 236,
+      "retained_director_check_events": 318,
+      "added_favorite_check_events": 295,
+      "speech_assertions": 27,
+      "retained_director_speech_assertions": 19,
+      "favorite_speech_assertions": [
+        {
+          "name": "favorite save action",
+          "required_text": [
+            "Save as favorite"
+          ],
+          "sequences": [
+            763,
+            766,
+            769,
+            772,
+            775,
+            778,
+            781,
+            784,
+            787,
+            790,
+            793,
+            796,
+            799,
+            802,
+            805,
+            808,
+            811,
+            814,
+            817,
+            820,
+            823,
+            826,
+            829,
+            832,
+            835,
+            838,
+            841,
+            844
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        },
+        {
+          "name": "favorite rights field",
+          "required_text": [
+            "Rights and license notice"
+          ],
+          "sequences": [
+            860
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        },
+        {
+          "name": "favorite source field",
+          "required_text": [
+            "Audio source and credit"
+          ],
+          "sequences": [
+            863
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        },
+        {
+          "name": "favorite use action",
+          "required_text": [
+            "Use saved audio"
+          ],
+          "sequences": [
+            944,
+            947,
+            950,
+            953,
+            956,
+            959,
+            962,
+            965,
+            968,
+            971,
+            974,
+            977,
+            980,
+            983,
+            986,
+            989,
+            992,
+            995,
+            998,
+            1001,
+            1004,
+            1007,
+            1010,
+            1013,
+            1016,
+            1019,
+            1022
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        },
+        {
+          "name": "favorite rights review",
+          "required_text": [
+            "Synthetic original fixture; acceptance only.",
+            "Owned native test creates this PCM fixture."
+          ],
+          "sequences": [
+            1051,
+            1053,
+            1056,
+            1058,
+            1061
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        },
+        {
+          "name": "favorite explicit use",
+          "required_text": [
+            "Use this saved audio"
+          ],
+          "sequences": [
+            1071,
+            1073,
+            1079
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        },
+        {
+          "name": "favorite remove action",
+          "required_text": [
+            "Remove favorite"
+          ],
+          "sequences": [
+            1145,
+            1148,
+            1151,
+            1154,
+            1157,
+            1160,
+            1163,
+            1166,
+            1169,
+            1172,
+            1175,
+            1178,
+            1181,
+            1184,
+            1187,
+            1190,
+            1193,
+            1196,
+            1199,
+            1202,
+            1205,
+            1208,
+            1211,
+            1214,
+            1217,
+            1220,
+            1223,
+            1226,
+            1229,
+            1232
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        },
+        {
+          "name": "favorite remove choice",
+          "required_text": [
+            "NVDA synthetic motif"
+          ],
+          "sequences": [
+            1240,
+            1242,
+            1248
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        }
+      ],
+      "event_kind_counts": {
+        "observer_loaded": 1,
+        "ready": 1,
+        "focus": 454,
+        "generated_speech": 495,
+        "synth_speech": 438,
+        "synth_done": 17,
+        "observer_stopped": 1
+      },
+      "transcript_sha256": "2974d8a52f65e1194425783966257725dbcd5df045a48ce7ed04d865650b3ae1",
+      "transcript_records": 1407,
+      "keyboard_events": 466,
+      "favorite_artifact_hashes": {
+        "favorite-baseline.json": "2575e911e9ff69b16c3dfe64d5b7aa9c1287cc72a89db3b6c667ff2c1357529d",
+        "favorite-saved.json": "823cfb8ee2718f8ca3f6fd19d7b3497733bb90b74e3b062d110e3cdf68a17f2a",
+        "favorite-reused.json": "270580e43d8247060a12ba0195b696434d7cddf7d765bbd878005d9545c713f0",
+        "favorite-removed.json": "5ba1cac07c1b09dbdaaa22bc79b0c5e6be9ea7212565c884836500266452c2a3",
+        "favorite-original.wav": "675b0dfa2e3100e24c532a62573d55564761d280be85d88d5d87415c72b421f3",
+        "favorite-recipe.json": "6fff3ac6592ae5eb4c96da6ac679d7bb59927326b7cb95c05a70da3643e10002",
+        "favorite-retained.wav": "675b0dfa2e3100e24c532a62573d55564761d280be85d88d5d87415c72b421f3"
+      },
+      "retained_fixture_semantics": "PASS",
+      "favorite_pcm_format": {
+        "channels": 1,
+        "sample_width_bytes": 2,
+        "sample_rate": 8000,
+        "frames": 8000
+      },
+      "native_contract_cases": 508,
+      "native_contract_modules": 16,
+      "nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 3212,
+        "forced_termination": false,
+        "window_handle": 524798,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "actual_probe_exit_code": 0,
+      "owned_endpoint_cleanup": "PASS",
+      "loopback_wav_sha256": "8baa0e0293e9f33ec6525ddf0a756fb1cdd16e040705ffb7b2f42a9da4f26b82",
+      "loopback_signal_packets": 6212,
+      "loopback_discontinuities": 1,
+      "loopback_timestamp_errors": 0,
+      "audio_process_identity": "NOT_ESTABLISHED",
+      "console_windows_exception_diagnostics": {
+        "0x8001010d": 1,
+        "0x80010108": 12
+      },
+      "nvda_warning_groups": {
+        "DEBUGWARNING Python warning": 1,
+        "DEBUGWARNING appModuleHandler.getProcessHandleFromProcessId": 12,
+        "DEBUGWARNING inputCore.InputManager.loadLocaleGestureMap": 1,
+        "DEBUGWARNING inputCore.InputManager.loadUserGestureMap": 1,
+        "DEBUGWARNING touchHandler.touchSupported": 1,
+        "DEBUGWARNING updateCheck.initialize": 1,
+        "DEBUGWARNING characterProcessing._getSpeechSymbolsForLocale": 2,
+        "DEBUGWARNING NVDAObjects.behaviors._delayedDetection": 26,
+        "DEBUGWARNING watchdog.waitForFreezeRecovery": 1,
+        "DEBUGWARNING NVDAObjects.IAccessible.IAccessible._get_IAccessibleRole": 3,
+        "DEBUGWARNING appModuleHandler.AppModule._get_isAlive": 5,
+        "DEBUGWARNING UIAHandler.UIAHandler.getNearestWindowHandle": 1
+      },
+      "native_result_sha256": "080aca4fa1f211fd430c3c9dd8167d36e6430524bfe631ba5ebde64d83d005af"
+    },
+    "uk": {
+      "status": "PASS",
+      "source_commit": "220a3e8d5467832c6686bc1697914eedb3322d9f",
+      "product_modules_verified": 320,
+      "probe_sha256": "c5a94f91567ad615889482e3113216ef7dcec161dfbdc9321f7581c1dea9b863",
+      "owned_support_sha256": "de593da4ce40b964220d50d30ea2c6f5d4c1c26e81a7f3dd7157a32fa74dafa6",
+      "observer_sha256": "5cd80e6da3b604378f7f25c7f7f7b9da9131a18bf45220a31ffe4d26330c0599",
+      "runtime_version": "2026.3.2",
+      "runtime_installer_sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e",
+      "runtime_executable_sha256": "23cadc236ad260d237c3ae3e6f2f3a58fc669f8bde6d9529a680a5a921037871",
+      "product_ui_language": "uk",
+      "nvda_ui_language": "en",
+      "synth_voice": "uk",
+      "check_events": 613,
+      "distinct_check_labels": 236,
+      "retained_director_check_events": 318,
+      "added_favorite_check_events": 295,
+      "speech_assertions": 27,
+      "retained_director_speech_assertions": 19,
+      "favorite_speech_assertions": [
+        {
+          "name": "favorite save action",
+          "required_text": [
+            "Зберегти в обраному"
+          ],
+          "sequences": [
+            759,
+            762,
+            765,
+            768,
+            771,
+            774,
+            777,
+            780,
+            783,
+            786,
+            789,
+            792,
+            795,
+            798,
+            801,
+            804,
+            807,
+            810,
+            813,
+            816,
+            819,
+            822,
+            825,
+            828,
+            831,
+            834,
+            837,
+            840,
+            843
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        },
+        {
+          "name": "favorite rights field",
+          "required_text": [
+            "Права та ліцензійні умови"
+          ],
+          "sequences": [
+            859
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        },
+        {
+          "name": "favorite source field",
+          "required_text": [
+            "Джерело аудіо та авторство"
+          ],
+          "sequences": [
+            862
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        },
+        {
+          "name": "favorite use action",
+          "required_text": [
+            "Використати збережене аудіо"
+          ],
+          "sequences": [
+            946,
+            949,
+            952,
+            955,
+            958,
+            961,
+            964,
+            967,
+            970,
+            973,
+            976,
+            979,
+            982,
+            985,
+            988,
+            991,
+            994,
+            997,
+            1000,
+            1003,
+            1006,
+            1009,
+            1012,
+            1015,
+            1018,
+            1021,
+            1024
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        },
+        {
+          "name": "favorite rights review",
+          "required_text": [
+            "Synthetic original fixture; acceptance only.",
+            "Owned native test creates this PCM fixture."
+          ],
+          "sequences": [
+            1051,
+            1053,
+            1056,
+            1058,
+            1061
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        },
+        {
+          "name": "favorite explicit use",
+          "required_text": [
+            "Використати це збережене аудіо"
+          ],
+          "sequences": [
+            1071,
+            1073,
+            1077
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        },
+        {
+          "name": "favorite remove action",
+          "required_text": [
+            "Вилучити з обраного"
+          ],
+          "sequences": [
+            1145,
+            1148,
+            1151,
+            1154,
+            1157,
+            1160,
+            1163,
+            1166,
+            1169,
+            1172,
+            1175,
+            1178,
+            1181,
+            1184,
+            1187,
+            1190,
+            1193,
+            1196,
+            1199,
+            1202,
+            1205,
+            1208,
+            1211,
+            1214,
+            1217,
+            1220,
+            1223,
+            1226,
+            1229,
+            1232,
+            1235
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        },
+        {
+          "name": "favorite remove choice",
+          "required_text": [
+            "NVDA synthetic motif"
+          ],
+          "sequences": [
+            1244,
+            1246,
+            1250
+          ],
+          "source_kind": "synth_speech",
+          "exact_pid_and_current_product_focus": true,
+          "chronological_freshness": true
+        }
+      ],
+      "event_kind_counts": {
+        "observer_loaded": 1,
+        "ready": 1,
+        "focus": 452,
+        "generated_speech": 493,
+        "synth_speech": 442,
+        "synth_done": 16,
+        "observer_stopped": 1
+      },
+      "transcript_sha256": "f15de844248d829a0cf4ab0a9ff6ce9dcd4a3b791cc784c1fe02ec8cc33c52bb",
+      "transcript_records": 1406,
+      "keyboard_events": 466,
+      "favorite_artifact_hashes": {
+        "favorite-baseline.json": "224a9eeb7a32245e2b10b83fbce29bfdb394fa1edaa3915b29b17e9ed92a25ab",
+        "favorite-saved.json": "1e0daf4ca1adffa99d44694aa85ff3f418ed43dd807a5b47c8eca38ad5a0a520",
+        "favorite-reused.json": "0dc49e690656d15870a7081998220c8b974d93e9217983fbe6aa4338f6292ce8",
+        "favorite-removed.json": "047ebe59234d23495c8bacb2b5cd67d229cdad040c21c99be410d586aa486623",
+        "favorite-original.wav": "675b0dfa2e3100e24c532a62573d55564761d280be85d88d5d87415c72b421f3",
+        "favorite-recipe.json": "6fff3ac6592ae5eb4c96da6ac679d7bb59927326b7cb95c05a70da3643e10002",
+        "favorite-retained.wav": "675b0dfa2e3100e24c532a62573d55564761d280be85d88d5d87415c72b421f3"
+      },
+      "retained_fixture_semantics": "PASS",
+      "favorite_pcm_format": {
+        "channels": 1,
+        "sample_width_bytes": 2,
+        "sample_rate": 8000,
+        "frames": 8000
+      },
+      "native_contract_cases": 508,
+      "native_contract_modules": 16,
+      "nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 2944,
+        "forced_termination": false,
+        "window_handle": 131666,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      },
+      "actual_probe_exit_code": 0,
+      "owned_endpoint_cleanup": "PASS",
+      "loopback_wav_sha256": "f6f2a98de2ae19bad3c4e9e58e7977f2f04d83f87cbe05e3259d96fa5b913e4a",
+      "loopback_signal_packets": 6681,
+      "loopback_discontinuities": 1,
+      "loopback_timestamp_errors": 0,
+      "audio_process_identity": "NOT_ESTABLISHED",
+      "console_windows_exception_diagnostics": {
+        "0x8001010d": 1,
+        "0x80010108": 12
+      },
+      "nvda_warning_groups": {
+        "DEBUGWARNING Python warning": 1,
+        "DEBUGWARNING appModuleHandler.getProcessHandleFromProcessId": 12,
+        "DEBUGWARNING inputCore.InputManager.loadLocaleGestureMap": 1,
+        "DEBUGWARNING inputCore.InputManager.loadUserGestureMap": 1,
+        "DEBUGWARNING touchHandler.touchSupported": 1,
+        "DEBUGWARNING updateCheck.initialize": 1,
+        "DEBUGWARNING appModuleHandler.AppModule._get_isAlive": 5,
+        "DEBUGWARNING NVDAObjects.behaviors._delayedDetection": 25,
+        "DEBUGWARNING characterProcessing._getSpeechSymbolsForLocale": 2,
+        "DEBUGWARNING NVDAObjects.IAccessible.IAccessible._get_IAccessibleRole": 3,
+        "DEBUGWARNING UIAHandler.UIAHandler.getNearestWindowHandle": 1
+      },
+      "native_result_sha256": "314e4062e186e4c956afe3534c54eb2b175895eb6b12698031880af2f4632df1"
+    }
+  },
+  "preserved_required_gates": {
+    "native_workflow_byte_identical_to": "05dc2340cd921ce8fea6dc0936f262f2d1131bd0",
+    "native_workflow_blob": "1b2315f576562bdca1a279a12443adec5ce4992b",
+    "preserved_function_asts": [
+      "director_voice_discovery_snapshot",
+      "director_modal_to_close",
+      "director_unwind_step",
+      "fail",
+      "step",
+      "close_choice",
+      "retire_director_nvda",
+      "speech_since",
+      "spoken",
+      "speech",
+      "walk"
+    ],
+    "speech_timeout_seconds": 12,
+    "discovery_timeout_seconds": 30,
+    "director_outer_timeout_seconds": 300
+  },
+  "public_evidence": {
+    "archive": "native-text-evidence.zip",
+    "sha256": "bcddbf449f9b9f161ab3b960d4f1482d02f844f9de2323345ce0f105fa734be5",
+    "entries": 80,
+    "excluded_entries": 16,
+    "manifest": "native-text-manifest.json",
+    "manifest_sha256": "3ed3cd4528ce74ec6c3fcfc008b917ce72bb80c3bffb808189dcf18a2baed73a"
+  },
+  "diagnostics_note": "Successful explicit gates and normal owned exit do not make logs warning-free. Each locale preserves 13 Windows exception diagnostics and NVDA DEBUGWARNING entries. Both loopback captures record one discontinuity and zero timestamp errors; audio speaker/process identity remains NOT_ESTABLISHED.",
+  "prior_failures": "Initial source failures, both 475-check native speech failures and secondary shutdown timeouts at 05dc2340 remain preserved FAIL in the earlier ci-correction evidence; this successor does not rewrite them.",
+  "scope_limits": [
+    "Automated native keyboard and NVDA synthesizer-input qualification on uninstalled source.",
+    "Product UI EN and UK are tested; NVDA UI remains English and its selected voice is en or uk respectively.",
+    "501 source cases are counted independently per OS; 508 native contract cases independently per locale; repeated executions and 613 check events are not unique-product-test totals.",
+    "Favorites native fixture covers same-project save/use/remove/reopen. Cross-project reuse, rights/recipe retention and backups are covered by source suites.",
+    "Physical keyboard, physical listening, installed application, application build, production synthesis and model inference remain NOT_RUN.",
+    "No whole Plan 3 closure or merge/control update is asserted."
+  ],
+  "reviewer_execution": "Verified original ZIP CRC/digests, exact Git bytes, all source contracts, transcript sequence and owner bindings, all retained fixture semantics, immutable gates, and deterministic byte-exact public archive. No native run, test suite, model, remote mutation or merge was performed."
+}
