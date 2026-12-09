@@ -163,8 +163,10 @@ def consent_button(rows, *, affirmative):
     return matches[0]["hwnd"]
 
 
-def retire_desktop(wx, gui, frame):
-    """Complete the production Close lifetime before reopening another root."""
+def retire_desktop(wx, gui, frame, native):
+    """Prove the exact owned HWND is destroyed after the production Close."""
+    hwnd = frame.GetHandle()
+    require(hwnd and native.IsWindow(hwnd), "The source desktop has no live native HWND.")
     retired = {"destroyed": False}
 
     def observe_destroy(event):
@@ -180,8 +182,13 @@ def retire_desktop(wx, gui, frame):
     progress_timer_stopped = not progress.timer.IsRunning()
     require(frame._closing and progress_closed and progress_timer_stopped,
             "The source desktop did not stop progress callbacks before destruction.")
-    yield (lambda: retired["destroyed"], "source desktop completed native retirement", 20)
-    lifetime = {"source_destroyed": retired["destroyed"],
+    # wx can delete the C++ wrapper before dispatching a Python destroy
+    # callback with the same object identity. The captured HWND is the
+    # independent OS identity; a child callback or hidden window is insufficient.
+    yield (lambda: not native.IsWindow(hwnd), "source desktop completed native retirement", 20)
+    lifetime = {"source_destroyed": not bool(native.IsWindow(hwnd)),
+                "source_hwnd": hwnd,
+                "wx_destroy_identity_observed": retired["destroyed"],
                 "progress_closed": progress_closed,
                 "progress_timer_stopped": progress_timer_stopped,
                 "main_loop_running": bool(gui.IsMainLoopRunning()),
@@ -236,6 +243,8 @@ def main():
         native.GetWindowTextW.restype = ctypes.c_int
         native.GetClassNameW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
         native.GetClassNameW.restype = ctypes.c_int
+        native.IsWindow.argtypes = [ctypes.c_void_p]
+        native.IsWindow.restype = ctypes.c_int
         native.IsWindowVisible.argtypes = [ctypes.c_void_p]
         native.IsWindowVisible.restype = ctypes.c_int
         native.IsWindowEnabled.argtypes = [ctypes.c_void_p]
@@ -685,7 +694,7 @@ def main():
             frame.cancel_event.set()
             frame.executor.shutdown(wait=True, cancel_futures=True)
             checkpoint("retiring source through the production close handler")
-            report["source_desktop_retirement"] = yield from retire_desktop(wx, gui, frame)
+            report["source_desktop_retirement"] = yield from retire_desktop(wx, gui, frame, native)
             frame = None
             check("source native close stopped progress callbacks and completed destruction",
                   report["source_desktop_retirement"]["source_destroyed"])

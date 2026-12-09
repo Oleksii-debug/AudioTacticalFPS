@@ -112,7 +112,8 @@ def test_native_process_audit_accepts_only_exact_numeric_loopback(probe):
 
 
 def retirement_fixture(fault=None):
-    observed = {'closed': False, 'top': object(), 'skipped': 0}
+    observed = {'closed': False, 'top': object(), 'skipped': 0,
+                'hwnd_live': fault != 'initial_hwnd_missing'}
     frame = SimpleNamespace(_closing=False)
     frame.operation_progress = SimpleNamespace(closed=False,
         timer=SimpleNamespace(IsRunning=lambda: fault == 'timer_live' or not observed['closed']))
@@ -124,6 +125,8 @@ def retirement_fixture(fault=None):
         return fault != 'close_refused'
 
     frame.Close = close
+    frame.GetHandle = lambda: 12345
+    native = SimpleNamespace(IsWindow=lambda hwnd: hwnd == 12345 and observed['hwnd_live'])
     frame.Bind = lambda kind, callback: observed.update(callback=callback)
     gui = SimpleNamespace(SetTopWindow=lambda window: observed.update(top=window),
         IsMainLoopRunning=lambda: fault != 'main_loop_exited',
@@ -134,12 +137,12 @@ def retirement_fixture(fault=None):
         return SimpleNamespace(GetEventObject=lambda: owner,
             Skip=lambda: observed.update(skipped=observed['skipped'] + 1))
 
-    return wx, gui, frame, observed, event
+    return wx, gui, frame, native, observed, event
 
 
 def test_retirement_requires_exact_destroy_after_production_close(probe):
-    wx, gui, frame, observed, event = retirement_fixture()
-    driver = probe.retire_desktop(wx, gui, frame)
+    wx, gui, frame, native, observed, event = retirement_fixture()
+    driver = probe.retire_desktop(wx, gui, frame, native)
     predicate, label, timeout = next(driver)
     assert observed['closed'] and observed['top'] is None
     assert timeout == 20 and 'native retirement' in label
@@ -147,21 +150,40 @@ def test_retirement_requires_exact_destroy_after_production_close(probe):
     observed['callback'](event(object()))
     assert not predicate()  # A child window does not retire the desktop.
     observed['callback'](event(frame))
+    assert not predicate()  # Even an exact wx notification cannot prove OS destruction.
+    observed['hwnd_live'] = False
     assert predicate() and observed['skipped'] == 2
     with pytest.raises(StopIteration) as finished:
         next(driver)
     assert finished.value.value == {'source_destroyed': True, 'progress_closed': True,
         'progress_timer_stopped': True, 'main_loop_running': True,
-        'exit_on_frame_delete': False, 'initiation': 'production_close_handler'}
+        'exit_on_frame_delete': False, 'initiation': 'production_close_handler',
+        'source_hwnd': 12345, 'wx_destroy_identity_observed': True}
+
+
+def test_retirement_admits_native_destruction_without_same_python_wrapper(probe):
+    wx, gui, frame, native, observed, event = retirement_fixture()
+    driver = probe.retire_desktop(wx, gui, frame, native)
+    predicate, _, _ = next(driver)
+    observed['callback'](event(object()))
+    assert not predicate()
+    observed['hwnd_live'] = False
+    assert predicate()
+    with pytest.raises(StopIteration) as finished:
+        next(driver)
+    assert finished.value.value['source_destroyed'] is True
+    assert finished.value.value['wx_destroy_identity_observed'] is False
 
 
 @pytest.mark.parametrize('fault', ['close_refused', 'progress_live', 'timer_live',
-                                  'main_loop_exited', 'auto_exit_enabled', 'destroy_not_observed'])
+                                  'main_loop_exited', 'auto_exit_enabled', 'hwnd_still_live',
+                                  'initial_hwnd_missing'])
 def test_retirement_refuses_incomplete_native_lifetime(probe, fault):
-    wx, gui, frame, observed, event = retirement_fixture(fault)
-    driver = probe.retire_desktop(wx, gui, frame)
+    wx, gui, frame, native, observed, event = retirement_fixture(fault)
+    driver = probe.retire_desktop(wx, gui, frame, native)
     with pytest.raises(AssertionError):
         next(driver)
-        if fault != 'destroy_not_observed':
-            observed['callback'](event(frame))
+        observed['callback'](event(frame))
+        if fault != 'hwnd_still_live':
+            observed['hwnd_live'] = False
         next(driver)
