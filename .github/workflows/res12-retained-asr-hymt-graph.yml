@@ -1,4 +1,4 @@
-name: RES-12 frozen actual graph replay Windows and Linux
+name: RES-12 frozen cross-OS actual graph comparison
 on:
   push:
     branches: [resonance/res12-retained-asr-graph-20261209]
@@ -6,259 +6,39 @@ permissions:
   contents: read
   actions: read
 jobs:
-  replay:
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2022, ubuntu-24.04]
-    defaults:
-      run:
-        shell: bash
-        working-directory: carr-library
-    env:
-      PYTHONUTF8: '1'
-      PYTHONUNBUFFERED: '1'
-      PYTHONDONTWRITEBYTECODE: '1'
-      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
-      HF_HUB_OFFLINE: '1'
-      TRANSFORMERS_OFFLINE: '1'
-      DO_NOT_TRACK: '1'
+  compare-frozen-passing-replays:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - name: Preserve exact checkout bytes
-        working-directory: .
-        run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.11'
-          architecture: x64
-      - name: Acquire the canonical standalone CPython without building or installing Resonance
-        if: runner.os == 'Windows'
-        shell: pwsh
-        timeout-minutes: 10
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $project = Join-Path $env:GITHUB_WORKSPACE 'carr-library'
-          $target = Join-Path $env:RUNNER_TEMP ('res12-source-python-' + $env:GITHUB_RUN_ID)
-          if (Test-Path -LiteralPath $target) { throw 'Python work must be fresh.' }
-          New-Item -ItemType Directory -Path $target | Out-Null
-          $lock = Get-Content -LiteralPath (Join-Path $project 'packaging/windows-python.json') -Raw | ConvertFrom-Json
-          $expected = 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f'
-          if ($lock.target -cne 'cpython-3.11.18-windows-x86_64-none' -or $lock.download.sha256 -cne $expected -or $lock.download.url -cne 'https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz') { throw 'Unexpected canonical Python lock.' }
-          $archive = Join-Path $target 'python.tar.gz'
-          & curl.exe --fail --location --retry 2 --max-time 300 --max-filesize 134217728 --output $archive $lock.download.url
-          if ($LASTEXITCODE -ne 0 -or (Get-Item -LiteralPath $archive).Length -gt 128MB -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expected) { throw 'Pinned CPython archive acquisition failed.' }
-          $extract = @'
-          import hashlib, pathlib, sys, tarfile
-          path, root = map(pathlib.Path,sys.argv[1:])
-          assert hashlib.sha256(path.read_bytes()).hexdigest()=='f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f'
-          with tarfile.open(path,'r:gz') as archive:
-              members=archive.getmembers()
-              assert 0<len(members)<=50000 and sum(m.size for m in members)<=512*1024**2
-              for m in members:
-                  parts=pathlib.PurePosixPath(m.name).parts
-                  assert parts and parts[0]=='python' and '..' not in parts and '\\' not in m.name and (m.isfile() or m.isdir())
-              archive.extractall(root,filter='data')
-          '@
-          $extract | python -I -B -X utf8 - $archive $target
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned Python extraction failed.' }
-          $base = Join-Path $target 'python/python.exe'
-          & $base -I -B -X utf8 -c "import struct,sys; assert sys.version_info[:3]==(3,11,18) and struct.calcsize('P')==8; print(sys.version)"
-          if ($LASTEXITCODE -ne 0) { throw 'Exact native CPython did not run.' }
-          $venv = Join-Path $target 'source-venv'
-          & $base -I -B -m venv $venv
-          if ($LASTEXITCODE -ne 0) { throw 'Source dependency environment failed.' }
-          $scripts = Join-Path $venv 'Scripts'
-          & (Join-Path $scripts 'python.exe') -I -B -X utf8 -c "import sys; assert sys.version_info[:3]==(3,11,18); assert sys.prefix!=sys.base_prefix"
-          if ($LASTEXITCODE -ne 0) { throw 'Exact source environment validation failed.' }
-          $scripts | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
-          "RES12_BASE_PYTHON=$base" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Install only declared source and protected-restore dependencies
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD:carr-library/src)" = 73cbe40e7350e6a367efdd2d41273ecd6f84c6c2
-          mkdir res12-retained-replay-results
-          python -B - <<'PY'
-          import importlib.metadata,json,os,pathlib,subprocess,sys,tomllib
-          assert sys.version_info[:3]==(3,11,18)
-          root=pathlib.Path('.').resolve()
-          project=tomllib.loads((root/'pyproject.toml').read_text(encoding='utf-8'))['project']
-          subprocess.run([sys.executable,'-m','pip','install',*project['dependencies'],
-                          *project['optional-dependencies']['sync'],'pytest==9.0.2'],check=True)
-          try:importlib.metadata.distribution('universal-research-library')
-          except importlib.metadata.PackageNotFoundError:pass
-          else:raise AssertionError('Use uninstalled application source')
-          with open(os.environ['GITHUB_ENV'],'a',encoding='utf-8') as stream:
-              stream.write('PYTHONPATH='+os.pathsep.join(map(str,(root/'src',root,root/'scripts')))+'\n')
-              stream.write('CARR_RES12_RETAINED_RESULTS='+str(root/'retained-windows')+'\n')
-              stream.write('CARR_RES12_REPLAY_RESULTS='+str(root/'res12-retained-replay-results')+'\n')
-          (root/'res12-retained-replay-results/runtime.json').write_text(json.dumps({
-              'python':sys.version,'platform':sys.platform,'source_tree':'73cbe40e7350e6a367efdd2d41273ecd6f84c6c2',
-              'tested_commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
-              'scope':'same original actual graph, source PDF attestation and recovery; no model inference',
-              'application_installation':'NOT_RUN','model_runtime_installation':'NOT_RUN'})+'\n')
-          PY
-          python -m pip check
-          python -m pip list --format=json > res12-retained-replay-results/dependencies.json
-      - name: Acquire and verify only the exact existing actual-data artifact
+      - name: Acquire only three exact existing evidence archives
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = Oleksii-debug/AudioTacticalFPS
-          curl --fail --silent --show-error --location --retry 2 --max-time 180 --max-filesize 36087827 \
-            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/16296090208/zip" \
-            --output retained-original.zip
-          python -B - <<'PY'
-          import hashlib,json,pathlib,stat,zipfile
-          archive=pathlib.Path('retained-original.zip')
-          raw=archive.read_bytes()
-          expected='a113c710ce94f1624bb5c90f81886aff82ee4837354079125664148fedbfb422'
-          assert len(raw)==36087827 and hashlib.sha256(raw).hexdigest()==expected
-          destination=pathlib.Path('retained-windows');destination.mkdir()
-          hashes={}
-          with zipfile.ZipFile(archive) as source:
-              rows=source.infolist()
-              assert len(rows)==602 and len({row.filename for row in rows})==602
-              assert sum(row.file_size for row in rows)==60976334
-              for row in rows:
-                  name=pathlib.PurePosixPath(row.filename)
-                  assert not row.is_dir() and not name.is_absolute() and name.as_posix()==row.filename
-                  assert '..' not in name.parts and '\\' not in row.filename and not pathlib.PureWindowsPath(row.filename).drive
-                  assert not stat.S_ISLNK(row.external_attr>>16)
-                  data=source.read(row)
-                  path=destination/row.filename;path.parent.mkdir(parents=True,exist_ok=True)
-                  with path.open('xb') as stream:stream.write(data)
-                  hashes[row.filename]=hashlib.sha256(data).hexdigest()
-          receipt={'artifact_id':16296090208,'run_id':48317896528,'zip_sha256':expected,
-                   'zip_bytes':len(raw),'file_count':602,'expanded_bytes':60976334,'files':hashes}
-          pathlib.Path('res12-retained-replay-results/intake.json').write_text(json.dumps(receipt,sort_keys=True,indent=2)+'\n')
-          print('Pinned actual graph archive and all 602 original files: PASS')
-          PY
-      - name: Replay on Windows with both selected Python executables blocked outbound
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $python = python -c "import sys; print(sys.executable)"
-          if ($LASTEXITCODE -ne 0) { throw 'Python identity unavailable.' }
-          $programs = @(@($python, $env:RES12_BASE_PYTHON) | Sort-Object -Unique)
-          if ($programs.Count -ne 2) { throw 'Unexpected exact Python inventory.' }
-          $rules = @()
-          $evidence = $env:CARR_RES12_REPLAY_RESULTS
-          try {
-            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Enabled firewall profiles required.' }
-            foreach ($program in $programs) {
-              if (-not (Test-Path -LiteralPath $program -PathType Leaf)) { throw 'Selected Python executable missing.' }
-              $name = 'res12-retained-replay-' + [Guid]::NewGuid().ToString('N')
-              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
-              $rules += $name
-            }
-            function Verify-Offline($label) {
-              $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules)
-              $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
-              if ($active.Count -ne $programs.Count -or @($active | Where-Object {$_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block'}).Count -ne 0 -or @(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0 -or @(Get-NetFirewallProfile | Where-Object {$_.Enabled -ne 'True'}).Count -ne 0) { throw 'Outbound block is not active.' }
-              @{status='PASS';programs=$filters;rules=$rules} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $evidence $label)
-            }
-            Verify-Offline 'firewall-before.json'
-            python -B scripts/ci_check.py scripts/qualification/res12/qualify_retained_actual_payload.py 2>&1 | Tee-Object (Join-Path $evidence 'replay.txt')
-            $result = $LASTEXITCODE
-            Verify-Offline 'firewall-after.json'
-            if ($result -ne 0) { throw 'Retained replay failed; original evidence preserved.' }
-          } finally {
-            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction Stop }
-            if (@($rules | ForEach-Object { Get-NetFirewallRule -Name $_ -ErrorAction SilentlyContinue }).Count -ne 0) { throw 'Owned firewall rule remains.' }
-          }
-      - name: Replay on Linux inside a kernel loopback-only namespace without model engines
-        if: runner.os == 'Linux'
-        run: |
-          set -euo pipefail
-          python_binary="$(command -v python)"
-          evidence_root="$(realpath res12-retained-replay-results)"
-          retained_root="$(realpath retained-windows)"
-          runner_uid="$(id -u)"
-          runner_gid="$(id -g)"
-          outside_net_namespace="$(readlink /proc/self/ns/net)"
-          sudo env -i PATH="$PATH" PYTHONPATH="$(realpath src):$(pwd):$(realpath scripts)" \
-            PYTHONUTF8=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
-            PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
-            DO_NOT_TRACK=1 CARR_RES12_RETAINED_RESULTS="$retained_root" \
-            CARR_RES12_REPLAY_RESULTS="$evidence_root" \
-            unshare --net --fork bash -c '
-              set -euo pipefail
-              ip link set lo up
-              runner_uid="$1"
-              runner_gid="$2"
-              shift 2
-              exec setpriv --reuid="$runner_uid" --regid="$runner_gid" --init-groups \
-                --bounding-set=-all --inh-caps=-all --ambient-caps=-all --no-new-privs \
-                bash scripts/qualification/res12/run_retained_model_replay.sh "$@"
-            ' res12-retained-network "$runner_uid" "$runner_gid" \
-              "$python_binary" "$evidence_root" "$outside_net_namespace"
-      - name: Require four complete unchanged graph receipts and exact source
-        run: |
-          set -euo pipefail
-          python -B - <<'PY'
-          import json,pathlib,sys
-          root=pathlib.Path('res12-retained-replay-results')
-          rows=[json.loads(path.read_bytes()) for path in sorted(root.glob('v[12]-*.json'))]
-          assert [row['case'] for row in rows]==['v1-direct','v1-protected','v2-direct','v2-protected']
-          assert all(row['status']=='PASS' and row['platform']==sys.platform and row['abrupt_exit']==73
-              and row['actual_asr_saved_inputs']==3 and row['actual_asr_saved_outputs']==12
-              and row['restored_asr_inference_calls']==row['restored_translation_calls']==row['restored_synthesis_calls']==row['restored_ocr_calls']==0
-              and row['full_typed_graph']==row['moved_permissions']==row['retained_pdf_page_verification']=='PASS'
-              and row['retained_pdf_render_calls'] and row['original_payload_unchanged'] is True
-              and row['fresh_inference']=='NOT_RUN' and row['model_engines_installed_by_workflow'] is False for row in rows)
-          assert 'junit_passed=4, failed=0, skipped=0, pytest_exit=0' in (root/'replay.txt').read_text()
-          (root/'verified-replay.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2)+'\n')
-          print('Four exact actual payloads: interrupted restore, complete graph and retained PDF attestation PASS; zero new inference')
-          PY
           test "$(git rev-parse HEAD:carr-library/src)" = 73cbe40e7350e6a367efdd2d41273ecd6f84c6c2
-          git diff --exit-code -- src tests scripts
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: res12-retained-replay-${{ matrix.os }}-${{ github.sha }}
-          path: carr-library/res12-retained-replay-results/
-          if-no-files-found: error
-          retention-days: 7
-  compare:
-    needs: replay
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: res12-retained-replay-windows-2022-${{ github.sha }}
-          path: windows
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: res12-retained-replay-ubuntu-24.04-${{ github.sha }}
-          path: linux
-      - name: Compare both operating systems against the same untouched primary payload
+          mkdir retained-comparison
+          for entry in 16296090208:36087827:original 16297467061:35415:windows 16297242816:36112:linux; do
+            IFS=: read -r artifact maximum name <<< "$entry"
+            curl --fail --silent --show-error --location --retry 2 --max-time 180 --max-filesize "$maximum" \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" \
+              --output "retained-comparison/$name.zip"
+          done
+      - name: Rehash all primary bytes and compare every complete saved-graph result
         run: |
-          python3 -B - <<'PY'
-          import json,pathlib
-          windows=json.loads(pathlib.Path('windows/verified-replay.json').read_bytes())
-          linux=json.loads(pathlib.Path('linux/verified-replay.json').read_bytes())
-          assert len(windows)==len(linux)==4
-          for first,second in zip(windows,linux):
-              assert first['platform']=='win32' and second['platform']=='linux'
-              assert {key:value for key,value in first.items() if key!='platform'}=={key:value for key,value in second.items() if key!='platform'}
-          assert pathlib.Path('windows/intake.json').read_bytes()==pathlib.Path('linux/intake.json').read_bytes()
-          pathlib.Path('comparison.json').write_text(json.dumps({'status':'PASS','cases':4,
-              'original_artifact':16296090208,'same_primary_bytes':True,'same_recovery_results':True,
-              'original_failure_preserved':True,'fresh_inference':'NOT_RUN'},indent=2)+'\n')
-          print('Exact Windows/Linux retained actual graph comparison: PASS')
-          PY
+          set -euo pipefail
+          python3 -I -B carr-library/scripts/qualification/res12/compare_retained_replay.py \
+            retained-comparison/original.zip retained-comparison/windows.zip \
+            retained-comparison/linux.zip retained-comparison/comparison.json
+          git diff --exit-code
+          git diff --cached --exit-code
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: res12-retained-replay-comparison-${{ github.sha }}
-          path: comparison.json
+          path: retained-comparison/comparison.json
           if-no-files-found: error
           retention-days: 7
