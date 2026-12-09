@@ -177,6 +177,12 @@ jobs:
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res04_mixer_signal.py tests/audio/test_res04_neutral_timing.py tests/audio/test_res04_role_render_replay.py tests/audio/test_res04_role_replay_edit_grid.py tests/audio/test_res04_role_replay_wav_grid.py tests/audio/test_res04_role_replay_mp3_grid.py tests/audio/test_res04_short_fixed_effects.py 2>&1 | Tee-Object studio-source-results/strict-mixer-replay.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require retained recovery ownership, literal publication and truthful master warnings
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          python scripts/ci_check.py --jobs 2 tests/ui/test_res03_recovery_ownership.py tests/ui/test_audio_studio.py tests/audio/test_res03_literal_silent_publication.py tests/audio/test_res03_publication_verify_boundary.py tests/audio/test_res05_studio_render_summary.py tests/ui/test_res13_studio_output_locale.py 2>&1 | Tee-Object studio-source-results/strict-recovery-publication-warning.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the exact public Piper runtime and three-speaker model
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         id: piper
