@@ -60,6 +60,98 @@ def module(name, **values):
 
 
 class NativeFeedIntegrationTests(unittest.TestCase):
+    def retirement_fixture(self):
+        order, handlers = [], []
+        timer = SimpleNamespace(running=True)
+        timer.IsRunning = lambda: timer.running
+        progress = SimpleNamespace(closed=False, timer=timer)
+        frame = SimpleNamespace(_closing=False, operation_progress=progress)
+
+        def close():
+            order.append('normal_close')
+            frame._closing = progress.closed = True
+            timer.running = False
+            return True
+
+        frame.Close = close
+        frame.Bind = lambda event, handler: handlers.append((event, handler))
+        frame.Destroy = Mock(side_effect=AssertionError('Raw destruction bypassed normal close.'))
+        wx = SimpleNamespace(EVT_WINDOW_DESTROY=object())
+        gui = SimpleNamespace(SetTopWindow=lambda window: order.append(('top_window', window)),
+                              IsMainLoopRunning=lambda: True, GetExitOnFrameDelete=lambda: False)
+
+        def destroyed(window):
+            event = SimpleNamespace(GetEventObject=lambda: window, Skip=lambda: order.append('event_skip'))
+            for kind, handler in handlers:
+                self.assertIs(kind, wx.EVT_WINDOW_DESTROY)
+                handler(event)
+
+        return SimpleNamespace(wx=wx, gui=gui, frame=frame, order=order, destroyed=destroyed)
+
+    def test_native_retirement_uses_normal_close_and_waits_for_exact_source_window(self):
+        value = self.retirement_fixture()
+        route = research.retire_source_desktop(value.wx, value.gui, value.frame)
+        predicate, label, timeout = next(route)
+        self.assertEqual(value.order, [('top_window', None), 'normal_close'])
+        self.assertEqual(timeout, 20)
+        self.assertIn('native retirement', label)
+        self.assertFalse(predicate())
+        value.destroyed(object())  # A child destruction cannot release the source data root.
+        self.assertFalse(predicate())
+        value.destroyed(value.frame)
+        self.assertTrue(predicate())
+        with self.assertRaises(StopIteration) as completed:
+            next(route)
+        self.assertEqual(completed.exception.value, dict(source_destroyed=True,
+            progress_closed=True, progress_timer_stopped=True, main_loop_running=True,
+            exit_on_frame_delete=False))
+        value.frame.Destroy.assert_not_called()
+
+    def test_native_retirement_refuses_veto_or_live_progress_callback(self):
+        for fault in ('veto', 'frame_open', 'progress_open', 'timer_running'):
+            with self.subTest(fault=fault):
+                value = self.retirement_fixture()
+                close = value.frame.Close
+
+                def faulty_close():
+                    if fault == 'veto':
+                        return False
+                    close()
+                    if fault == 'frame_open': value.frame._closing = False
+                    if fault == 'progress_open': value.frame.operation_progress.closed = False
+                    if fault == 'timer_running': value.frame.operation_progress.timer.running = True
+                    return True
+
+                value.frame.Close = faulty_close
+                with self.assertRaises(AssertionError):
+                    next(research.retire_source_desktop(value.wx, value.gui, value.frame))
+                value.frame.Destroy.assert_not_called()
+
+    def test_native_retirement_precedes_source_detach_and_requires_live_loop(self):
+        tree = ast.parse((ROOT / 'tests/ui/native_nvda_research_smoke.py').read_text(encoding='utf-8'))
+        block, = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                  and any(isinstance(item, ast.Assign) and isinstance(item.value, ast.YieldFrom)
+                          and isinstance(item.value.value, ast.Call)
+                          and isinstance(item.value.value.func, ast.Name)
+                          and item.value.value.func.id == 'retire_source_desktop' for item in node.body)]
+        calls = [(index, call) for index, item in enumerate(block.body)
+                 for call in ast.walk(item) if isinstance(call, ast.Call)]
+        retire, = [index for index, call in calls if isinstance(call.func, ast.Name)
+                   and call.func.id == 'retire_source_desktop']
+        detach, = [index for index, call in calls if isinstance(call.func, ast.Attribute)
+                   and call.func.attr == 'rename' and isinstance(call.func.value, ast.Name)
+                   and call.func.value.id == 'old_root']
+        self.assertLess(retire, detach)
+        self.assertFalse(any(isinstance(call.func, ast.Attribute) and call.func.attr == 'Destroy'
+                             for _, call in calls))
+        value = self.retirement_fixture()
+        value.gui.IsMainLoopRunning = lambda: False
+        route = research.retire_source_desktop(value.wx, value.gui, value.frame)
+        next(route)
+        value.destroyed(value.frame)
+        with self.assertRaisesRegex(AssertionError, 'bounded native retirement'):
+            next(route)
+
     @contextmanager
     def profile(self, row, *, synth='espeak', copy_helper=True, loaded_player=True):
         name, source, started, stopped = row

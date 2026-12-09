@@ -228,6 +228,37 @@ def owned_source_support():
 NativeReadAll = owned_source_support().NativeReadAll
 
 
+def retire_source_desktop(wx, gui, frame):
+    """Use the production close handler before detaching its data root."""
+    retired = {"destroyed": False}
+
+    def observe_destroy(event):
+        if event.GetEventObject() is frame:
+            retired["destroyed"] = True
+        event.Skip()
+
+    frame.Bind(wx.EVT_WINDOW_DESTROY, observe_destroy)
+    gui.SetTopWindow(None)
+    if not frame.Close():
+        raise AssertionError("The source desktop refused normal close.")
+    progress = frame.operation_progress
+    progress_closed = bool(progress.closed)
+    progress_timer_stopped = not progress.timer.IsRunning()
+    if not frame._closing or not progress_closed or not progress_timer_stopped:
+        raise AssertionError("The source desktop did not retire its progress timer before destruction.")
+    yield (lambda: retired["destroyed"], "source desktop completed native retirement", 20)
+    lifetime = {"source_destroyed": retired["destroyed"],
+                "progress_closed": progress_closed,
+                "progress_timer_stopped": progress_timer_stopped,
+                "main_loop_running": bool(gui.IsMainLoopRunning()),
+                "exit_on_frame_delete": bool(gui.GetExitOnFrameDelete())}
+    if (not all(lifetime[key] for key in ("source_destroyed", "progress_closed",
+                                         "progress_timer_stopped", "main_loop_running"))
+            or lifetime["exit_on_frame_delete"]):
+        raise AssertionError("The source desktop did not finish bounded native retirement.")
+    return lifetime
+
+
 def import_synthetic_scan(library, workspace, root, output):
     """Actual PDF OCR; independent synthetic oracle, not human acceptance."""
     from PIL import Image, ImageDraw, ImageFont
@@ -896,8 +927,10 @@ os._exit(74)
                     frame.cancel_event.set()
                     frame.executor.shutdown(wait=True, cancel_futures=True)
                     old_frame = frame
+                    report["recovery_frame_lifetime"] = yield from retire_source_desktop(wx, gui, old_frame)
+                    check("source desktop close stopped progress callbacks before native destruction",
+                          report["recovery_frame_lifetime"]["source_destroyed"])
                     frame = None
-                    old_frame.Destroy()
                     old_root = library.root
                     old_root.rename(root / "detached-post-save-library")
                     target = root / "recovered-after-native-save"
