@@ -1081,6 +1081,7 @@ def main():
                              "План виробництва; точні ролі, вказівки й локальний результат"),
                     "close": ("Close", "Закрити"),
                     "studio_close": ("Close Audio Studio", "Закрити аудіостудію"),
+                    "studio_cancel": ("Cancel studio operation", "Скасувати операцію студії"),
                     "unsaved_title": ("Unsaved Audio Studio changes", "Незбережені зміни аудіостудії"),
                     "unsaved_question": ("Save this project before continuing", "Зберегти цей проєкт перед продовженням"),
                 }
@@ -1302,9 +1303,11 @@ def main():
                     state["director_modal_stack"].append(studio)
                     script = named(studio, label("script"))
                     plan = named(studio, label("plan"))
-                    check("actual editable detached script", studio.IsModal() and script.IsEditable()
+                    check("actual editable detached script", studio.IsModal() and script.IsEditable() and script.IsEnabled()
                           and script.GetValue() == original and not plan.IsEditable())
-                    yield from wait(script.IsEnabled, "Studio voice discovery settled", 30)
+                    discovery_cancel = named(studio, label("studio_cancel"))
+                    yield from wait(lambda: script.IsEnabled() and not discovery_cancel.IsEnabled(),
+                                    "Studio voice discovery settled", 30)
                     yield from walk(script, "director_script_" + str(index))
                     yield from speech("director_script_" + str(index), [label("script")],
                                       "Studio editable script " + str(index))

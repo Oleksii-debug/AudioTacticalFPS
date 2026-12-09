@@ -345,7 +345,11 @@ def open_narration_editor(parent, store, project, *, expected_digest=None, draft
         try:
             from .live_reading import show_live_reader, selected_source_offsets, source_offset
             guard()
-            current = editor.GetValue()
+            capture()
+            # Native display normalization is not a reading edit. Keep the
+            # exact retained text and map the native selection into its offsets,
+            # just as saving and Studio handoff preserve an untouched copy.
+            current = controller.pending_text
             selection = selected_source_offsets(editor, current)
             cursor = source_offset(current, editor.GetRange(0, editor.GetInsertionPoint()))
             # Unsaved edits are spoken as an independent reading copy. They
