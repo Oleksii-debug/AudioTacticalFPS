@@ -81,13 +81,17 @@ def test_local_picker_preserves_path_and_cancellation(locale, method, key, uk, a
      "Виберіть WAV-референси одного мовця з дозволом"),
     (4, "Select the authorized mono 24 kHz PCM16 voice WAV",
      "Виберіть дозволений запис голосу WAV, моно, 24 кГц, PCM16"),
-    (-1, None, None), (5, None, None),
+    (-1, None, None), (5, None, None), (6, None, None),
 ])
 def test_voice_menu_and_first_picker(monkeypatch, locale, selection, english, ukrainian):
-    from carr_library.ui import speech_preparation
+    from carr_library.ui import omnivoice_toolkit_dialog, speech_preparation
     studio, events = harness(locale)
-    monkeypatch.setattr(speech_preparation, "choose_kx47_installation",
-                        lambda *args: Path("local-engine"))
+    installs, setups = [], []
+    def installation(*args):
+        installs.append(args)
+        return Path("local-engine")
+    monkeypatch.setattr(speech_preparation, "choose_kx47_installation", installation)
+    monkeypatch.setattr(omnivoice_toolkit_dialog, "show_toolkit_setup", setups.append)
     def mode(parent, message, title, choices):
         events.append(("mode", message, title, choices))
         return picker(events, True, selection=selection)
@@ -100,11 +104,23 @@ def test_voice_menu_and_first_picker(monkeypatch, locale, selection, english, uk
     assert events[0][1] == ("Choose a local voice operation." if locale == "en"
                             else "Виберіть локальну операцію з голосом.")
     assert events[0][2] == ("KX-47 voices" if locale == "en" else "Голоси KX-47")
-    assert len(set(events[0][3])) == 5
-    assert events[0][3][4] == (
-        "Register a multilingual OmniVoice GGUF voice from a WAV and transcript"
+    expected_choices = (
+        ["Create a profile from same-speaker PCM WAV references",
+         "Transfer a profile to recorded speech",
+         "Register an OpenVoice profile as a local speaking voice",
+         "Create and register a local speaking voice from WAV recordings",
+         "Register a multilingual OmniVoice GGUF voice from a WAV and transcript",
+         "Set up local OmniVoice from supplied files"]
         if locale == "en" else
-        "Зареєструвати багатомовний голос OmniVoice GGUF із WAV і транскрипту")
+        ["Створити профіль із референсів PCM WAV одного мовця",
+         "Перенести профіль на записане мовлення",
+         "Зареєструвати профіль OpenVoice як локальний голос синтезу",
+         "Створити й зареєструвати локальний голос синтезу із записів WAV",
+         "Зареєструвати багатомовний голос OmniVoice GGUF із WAV і транскрипту",
+         "Налаштувати локальний OmniVoice із наданих файлів"])
+    assert events[0][3] == expected_choices
+    assert len(installs) == int(0 <= selection <= 4)
+    assert setups == ([studio] if selection == 5 else [])
     files = [e for e in events if e[0] == "file"]
     if english is None:
         assert files == []
@@ -234,3 +250,67 @@ def test_playback_state_labels_are_display_only(locale, state):
                 "unavailable": "Недоступно", "closed": "Закрито"}
     assert studio_text(locale, state.capitalize()) == (
         state.capitalize() if locale == "en" else expected.get(state, state.capitalize()))
+
+
+@pytest.mark.parametrize("locale", ["en", "uk"])
+@pytest.mark.parametrize("choice,save_result,expected", [
+    ("yes", True, True), ("yes", False, False),
+    ("no", False, True), ("cancel", True, False),
+])
+def test_unsaved_prompt_localizes_decisions_before_modal(locale, choice, save_result, expected):
+    studio, events = harness(locale)
+    studio.controller = NS(dirty=True)
+    ids = {"yes": 1, "no": 2, "cancel": 3}
+    captions = (("Save changes", "Discard changes", "Cancel") if locale == "en"
+                else ("Зберегти зміни", "Відхилити зміни", "Скасувати"))
+    def message_dialog(parent, message, title, style):
+        assert parent is studio.dialog
+        assert style == 1 | 2 | 4 | 8
+        events.append(("dialog", message, title))
+        return NS(SetYesNoCancelLabels=lambda *names: events.append(("labels", names)),
+                  ShowModal=lambda: (events.append(("show",)), ids[choice])[1],
+                  Destroy=lambda: events.append(("destroy",)))
+    studio.wx = NS(MessageDialog=message_dialog, YES_NO=1, CANCEL=2, CANCEL_DEFAULT=4,
+                   ICON_QUESTION=8, ID_YES=1, ID_NO=2)
+    studio.save = lambda: (events.append(("save",)), save_result)[1]
+    assert AudioStudioDialog._unsaved(studio) is expected
+    assert events[1:4] == [("labels", captions), ("show",), ("destroy",)]
+    assert events[4:] == ([("save",)] if choice == "yes" else [])
+
+
+@pytest.mark.parametrize("failure_stage", ["labels", "modal"])
+def test_unsaved_prompt_destroys_owned_dialog_on_exception(failure_stage):
+    studio, events = harness("uk")
+    studio.controller = NS(dirty=True)
+    def stage(name):
+        events.append((name,))
+        if name == failure_stage:
+            raise RuntimeError("controlled prompt failure")
+    studio.wx = NS(MessageDialog=lambda *args: NS(
+        SetYesNoCancelLabels=lambda *names: stage("labels"),
+        ShowModal=lambda: stage("modal"), Destroy=lambda: events.append(("destroy",))),
+        YES_NO=1, CANCEL=2, CANCEL_DEFAULT=4, ICON_QUESTION=8, ID_YES=1, ID_NO=2)
+    with pytest.raises(RuntimeError, match="controlled prompt failure"):
+        AudioStudioDialog._unsaved(studio)
+    assert events[-1] == ("destroy",)
+
+
+def test_native_plan_caption_precedes_readonly_edit_in_source():
+    # Structural regression, not an actual MSAA/NVDA assertion.
+    import ast
+    import inspect
+    import textwrap
+    tree = ast.parse(textwrap.dedent(inspect.getsource(AudioStudioDialog.__init__)))
+    required = [
+        "plan_label = _studio_text(self, 'Production plan; exact roles, directions and local output')",
+        'prod_layout.Add(wx.StaticText(production_page, label=plan_label), 0, wx.ALL, 5)',
+        'self.plan_text = wx.TextCtrl(production_page, style=wx.TE_MULTILINE | wx.TE_READONLY)',
+        'self.plan_text.SetName(plan_label)',
+        'prod_layout.Add(self.plan_text, 1, wx.EXPAND | wx.ALL, 5)',
+    ]
+    signature = [ast.dump(ast.parse(item).body[0], include_attributes=False) for item in required]
+    blocks = [node for node in ast.walk(tree) if hasattr(node, "body") and isinstance(node.body, list)]
+    assert any([ast.dump(node, include_attributes=False) for node in block.body][i:i+len(signature)] == signature
+               for block in blocks for i in range(len(block.body)-len(signature)+1))
+    assert studio_text("uk", "Production plan; exact roles, directions and local output") == (
+        "План виробництва; точні ролі, вказівки й локальний результат")
