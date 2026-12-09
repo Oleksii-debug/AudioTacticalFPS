@@ -13,17 +13,23 @@ from carr_library.semantic_cache import model_identity
 def rows():
     projected=p4.original.projection(p4.FIXTURE.read_bytes())["scopes"]
     prior=p4.read_json(p4.P3/"predictions.json")["cases"]
+    docs,queries=p4.evaluation.load_gold(p4.FIXTURE.read_bytes())
     result=[]
     for scope,p in zip(projected,prior):
         result.append({**scope,"status":"COMPLETE","lexical":False,"thematic_returned_ids":[],
             "source_verified_hits":0,"whole_cosine":.5 if p["admitted"] else .1,
-            "context_coverage":.4,"atomic_coverage":.5 if scope["positive"] else .4})
+            "context_coverage":.4,"atomic_coverage":.5 if scope["positive"] else .4,
+            "query_phrases":len(p4.phrases(queries[scope["query_ordinal"]-1][1])),
+            "source_phrases":len(p4.phrases(docs[scope["document_id"]],source=True)),
+            "query_atoms":len(p4.atomic.query_terms(queries[scope["query_ordinal"]-1][1])),
+            "source_supports":len(p4.atomic.source_supports(docs[scope["document_id"]]))})
     return result
 
 def fake_report():
     binding={"source_commit":"a"*40,"protocol_sha256":"b"*64,"fixture_sha256":"c"*64,
              "source_sha256":{"inert":"d"*64},"projection_sha256":"e"*64,"atomic_protocol":p4.atomic.descriptor()}
-    report={**binding,"status":"COMPLETE","source_after_sha256":binding["source_sha256"],
+    report={**binding,"schema":"plan6-p4-development-features/1","status":"COMPLETE",
+            "elapsed_seconds":1.0,"source_after_sha256":binding["source_sha256"],
             "source_unchanged":True,"model_after_verified":True,"model_manifest":semantic.APPROVED_MANIFEST,
             "model_identity":model_identity(semantic.APPROVED_MANIFEST),"model_instances":1,
             "production_activation":False,"automatic_retry":False,"scopes":rows()}
@@ -95,6 +101,16 @@ def test_feature_validation_and_selection_never_construct_model():
 
 @pytest.mark.parametrize("damage",[
     lambda r:r.update(status="INCOMPLETE"),
+    lambda r:r.update(schema="foreign"),
+    lambda r:r.update(elapsed_seconds=float("nan")),
+    lambda r:r.update(elapsed_seconds=True),
+    lambda r:r.update(elapsed_seconds=-1),
+    lambda r:r.update(elapsed_seconds=1200),
+    lambda r:r.update(model_instances=True),
+    lambda r:next(x for x in r["scopes"] if not x["positive"]).update(atomic_coverage=None),
+    lambda r:r["scopes"][0].update(source_supports=260),
+    lambda r:r["scopes"][0].update(query_atoms=True),
+    lambda r:r["scopes"][0].pop("context_coverage"),
     lambda r:r.update(source_after_sha256={"changed":"f"*64}),
     lambda r:r.update(protocol_sha256="f"*64),
     lambda r:r.update(model_after_verified=False),

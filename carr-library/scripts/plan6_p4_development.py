@@ -133,11 +133,14 @@ def validate_features(report,expected_source):
             raise ValueError("Foreign or changed feature binding: "+key)
     from carr_library import semantic
     from carr_library.semantic_cache import model_identity
-    if (report.get("status")!="COMPLETE" or report.get("source_after_sha256")!=check["source_sha256"]
+    if (report.get("schema")!="plan6-p4-development-features/1" or report.get("status")!="COMPLETE"
+            or type(report.get("elapsed_seconds")) not in (int,float)
+            or not math.isfinite(report["elapsed_seconds"]) or not 0<=report["elapsed_seconds"]<DEADLINE
+            or report.get("source_after_sha256")!=check["source_sha256"]
             or report.get("source_unchanged") is not True or report.get("model_after_verified") is not True
             or report.get("model_manifest")!=semantic.APPROVED_MANIFEST
             or report.get("model_identity")!=model_identity(semantic.APPROVED_MANIFEST)
-            or report.get("model_instances")!=1 or report.get("production_activation") is not False
+            or type(report.get("model_instances")) is not int or report["model_instances"]!=1 or report.get("production_activation") is not False
             or report.get("automatic_retry") is not False):
         raise ValueError("Incomplete original feature execution.")
     projected=original.projection(FIXTURE.read_bytes())["scopes"]
@@ -145,14 +148,24 @@ def validate_features(report,expected_source):
     if type(rows) is not list or len(rows)!=384:
         raise ValueError("Incomplete pair features.")
     old=read_json(P3/"predictions.json")["cases"]
+    docs,queries=evaluation.load_gold(FIXTURE.read_bytes())
     for row,expected,prior in zip(rows,projected,old):
         if any(type(row.get(k)) is not type(v) or row.get(k)!=v for k,v in expected.items()):
             raise ValueError("Projection/labels changed.")
         if row.get("status")!="COMPLETE" or type(row.get("lexical")) is not bool:
             raise ValueError("Incomplete pair observation.")
         finite(row.get("whole_cosine"))
+        query=queries[expected["query_ordinal"]-1][1]
+        source=docs[expected["document_id"]]
+        expected_counts={"query_phrases":len(phrases(query)),
+            "source_phrases":len(phrases(source,source=True)),
+            "query_atoms":len(atomic.query_terms(query)),
+            "source_supports":len(atomic.source_supports(source))}
+        for key,maximum in (("query_phrases",24),("source_phrases",384),("query_atoms",25),("source_supports",259)):
+            if type(row.get(key)) is not int or row[key]!=expected_counts[key] or not 1<=row[key]<=maximum:
+                raise ValueError("Missing or changed complete feature count: "+key)
         for key in ("context_coverage","atomic_coverage"):
-            if row.get(key) is not None:finite(row[key])
+            finite(row.get(key))
         ids=row.get("thematic_returned_ids")
         if (type(ids) is not list or any(x!=row["document_id"] for x in ids)
                 or row.get("source_verified_hits")!=len(ids) or row["lexical"]!=bool(ids)):
@@ -281,12 +294,17 @@ def collect(model_dir,expected_source,checkpoint):
         result["source_unchanged"]=result["source_after_sha256"]==result["source_sha256"]
         if not result["source_unchanged"]:result["status"]="FAIL"
         result["elapsed_seconds"]=monotonic()-began
+        if result["elapsed_seconds"]>=DEADLINE:
+            result.update(status="FAIL",deadline_exceeded=True)
         if result["status"]=="COMPLETE":
             try:
                 validate_features(result,expected_source)
                 result["p3_prediction_parity"]={"status":"MATCH","complete":384,"admitted":89,"rejected":295}
             except Exception as exc:
                 result.update(status="FAIL",parity_error={"type":type(exc).__name__,"message":str(exc)})
+        result["elapsed_seconds"]=monotonic()-began
+        if result["elapsed_seconds"]>=DEADLINE:
+            result.update(status="FAIL",deadline_exceeded=True)
         checkpoint(result)
     return result
 
