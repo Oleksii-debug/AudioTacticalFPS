@@ -86,6 +86,40 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > document-route-results/dependencies.json
+      - name: Prepare the exact font required by the existing orientation fixture
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from hashlib import sha256
+          from io import BytesIO
+          import json
+          from pathlib import Path
+          import urllib.request
+          from zipfile import ZipFile
+          from PIL import ImageFont
+          # Official release size and SHA256: https://dejavu-fonts.github.io/Download.html
+          url = 'https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.zip'
+          expected = '7576310b219e04159d35ff61dd4a4ec4cdba4f35c00e002a136f00e96a908b0a'
+          with urllib.request.urlopen(url, timeout=60) as response:
+              archive = response.read(5522796)
+          assert len(archive) == 5522795 and sha256(archive).hexdigest() == expected
+          with ZipFile(BytesIO(archive)) as source:
+              font = source.read('dejavu-fonts-ttf-2.37/ttf/DejaVuSans.ttf')
+              license_text = source.read('dejavu-fonts-ttf-2.37/LICENSE')
+          assert len(font) == 757076
+          assert sha256(font).hexdigest() == '7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954'
+          with Path('DejaVuSans.ttf').open('xb') as output:
+              output.write(font)
+          assert Path('DejaVuSans.ttf').read_bytes() == font
+          assert ImageFont.truetype('DejaVuSans.ttf', 48).getname() == ('DejaVu Sans', 'Book')
+          Path('document-route-results/DejaVu-LICENSE.txt').write_bytes(license_text)
+          Path('document-route-results/font.json').write_text(json.dumps({
+              'url': url, 'archive_sha256': expected,
+              'font_sha256': sha256(font).hexdigest(), 'font_size': len(font),
+              'global_font_installation': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
       - name: Prepare Linux local OCR
         if: runner.os == 'Linux'
         run: |
