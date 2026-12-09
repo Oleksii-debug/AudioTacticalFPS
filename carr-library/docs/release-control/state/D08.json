@@ -13,7 +13,9 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474/job/147898242963",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474/job/147898242533",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3444",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/6ab637826daaa247ee77e81c775b656cb09a6f40...38062b69d1f1566749b4412bf8dbd9844ed3cd2a"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/6ab637826daaa247ee77e81c775b656cb09a6f40...38062b69d1f1566749b4412bf8dbd9844ed3cd2a",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3320",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48192919671"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3444",
@@ -25,34 +27,50 @@
       "pending_pr": null,
       "pending_run": null,
       "blocker": null,
-      "next_action": "Preserve D08-A DONE. Reconcile this exact qualified receiver with common #2204/#3307; close D08-B/C physical output and NVDA, not repeat unchanged conversion matrix.",
-      "updated_utc": "2026-12-08T23:59:14Z"
+      "next_action": "Preserve D08-A DONE. #3320 exact receiver de6c8af4a0d81835a92b853f40d423afebb32160 now includes accepted MP3 changes and multi-hour suite; source-only run 48192919671 Linux SUCCESS, Windows pending. Reconcile with #2204/#3307 without starting unauthorized owner installation; do not repeat already accepted donor.",
+      "updated_utc": "2026-12-09T00:08:45Z"
     },
     {
       "id": "D08-B",
-      "status": "UNRECONCILED",
-      "candidate_sha": null,
-      "evidence_urls": [],
-      "known_evidence": [],
-      "verified_scope": null,
-      "pending_pr": null,
-      "pending_run": null,
-      "blocker": null,
-      "next_action": "Звірити наявні первинні докази з повним критерієм; зарахувати відповідні без повтору або зафіксувати точний незакритий критерій і candidate.",
-      "updated_utc": "2026-12-08T23:27:41Z"
+      "status": "BLOCKED",
+      "candidate_sha": "6ab637826daaa247ee77e81c775b656cb09a6f40",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474/job/147898242963",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3464",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3320"
+      ],
+      "known_evidence": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474/job/147898242963",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3464",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3320"
+      ],
+      "verified_scope": "Exact donor 6ab6378 / native Windows 435 checks: actual wx focus and control dispatch, real FFmpeg PCM speed mapping, bilingual chapters/markers/segments, A-B, pause/resume, queues and selected device identity; source tests for both reader control routes and device ABI. The native playback smoke explicitly does not open an actual device. Windows actual playback and the full physical/native keyboard route are not accepted. Existing bookmark suites and native reader smoke added to #3464 (Linux bookmark step SUCCESS, Windows pending); this is only partial B evidence.",
+      "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3464",
+      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48193328500",
+      "blocker": "No accepted real supported Windows output device and complete player keyboard/actual playback receipt on a compatible source; actual physical device/operator unavailable in this session. Native synthetic dispatch is not actual output. Pending native bookmark CI alone cannot close B.",
+      "next_action": "After #3464 source run, reuse existing WinMM native_playback_probe and the approved owned Windows audio endpoint/WASAPI source harness (coordinate RES-13, no duplicate driver or installed product). Obtain actual non-silent playback, transport/device selection and keyboard route with exact receipts, then accept B. If actual endpoint/physical evidence unavailable, recheck external prerequisite on change or in approximately six hours.",
+      "updated_utc": "2026-12-09T00:08:45Z"
     },
     {
       "id": "D08-C",
-      "status": "UNRECONCILED",
-      "candidate_sha": null,
-      "evidence_urls": [],
-      "known_evidence": [],
-      "verified_scope": null,
-      "pending_pr": null,
-      "pending_run": null,
-      "blocker": null,
-      "next_action": "Звірити наявні первинні докази з повним критерієм; зарахувати відповідні без повтору або зафіксувати точний незакритий критерій і candidate.",
-      "updated_utc": "2026-12-08T23:27:41Z"
+      "status": "BLOCKED",
+      "candidate_sha": "6ab637826daaa247ee77e81c775b656cb09a6f40",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474/job/147898242963",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3464",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3320"
+      ],
+      "known_evidence": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474/job/147898242963",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3464",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3320"
+      ],
+      "verified_scope": "D08-A conversion accepted; Windows 435 native control checks plus actual five-format output, two-track soundtrack and exact lossless stereo on donor. #3320 updated receiver de6c8af source-only CI, not common frozen candidate. No exact common-candidate physical playback/NVDA receipt.",
+      "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3464",
+      "pending_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48193328500",
+      "blocker": "RELEASE.json has no elected compatible candidate; physical playback/listening and complete player-specific NVDA/keyboard route NOT_RUN. Do not equate reader NVDA history with player/converter end-to-end acceptance.",
+      "next_action": "RES-15/14 reconcile #2204/#3307 and qualified #3320 without premature owner build; then authorized Windows native route import→play→convert→reopen/restore with actual physical sound and NVDA, preserve evidence. Recheck external prerequisites on change or approximately six hours.",
+      "updated_utc": "2026-12-09T00:08:45Z"
     }
   ]
 }
