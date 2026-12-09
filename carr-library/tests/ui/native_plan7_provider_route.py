@@ -389,7 +389,8 @@ def exercise_provider_route(ctx):
             press(wx.WXK_DOWN)
         yield from wait(lambda: lists[0].GetSelection() == selected, "native selected " + caption)
         press(wx.WXK_RETURN)
-        yield from wait(lambda: dialog not in wx.GetTopLevelWindows(), "native choice closes " + caption)
+        yield from wait(lambda: all(window is not dialog for window in wx.GetTopLevelWindows()),
+                        "native choice closes " + caption)
 
     def text(caption, value):
         yield from wait(lambda: ctx["modal"](tr(caption)) is not None, "native " + caption)
@@ -409,7 +410,8 @@ def exercise_provider_route(ctx):
             raise AssertionError("The native prompt has no OK button")
         yield from focus(ok, "OK for " + caption)
         press(wx.WXK_SPACE)
-        yield from wait(lambda: dialog not in wx.GetTopLevelWindows(), "native prompt closes " + caption)
+        yield from wait(lambda: all(window is not dialog for window in wx.GetTopLevelWindows()),
+                        "native prompt closes " + caption)
 
     def reviewed_task(output, approved):
         dialog = ctx["modal"](title)
