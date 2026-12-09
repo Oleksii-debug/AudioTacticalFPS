@@ -51,6 +51,7 @@ class Control:
 
 def speech_reader():
     view = LiveReadingDialog.__new__(LiveReadingDialog)
+    view.native_alive = True
     view.closed = view.close_pending = view.cleanup_pending = False
     view.playing = view.auto_advance = view.pause_requested = view.through_book = False
     view.future = view.session = None
