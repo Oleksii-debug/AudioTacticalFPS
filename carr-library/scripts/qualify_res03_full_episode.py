@@ -269,6 +269,11 @@ def main():
                 f'[role Lada voice={voices[0].id} language={language} pan=left]',
                 f'[role Mykyta voice={voices[1].id} language={language} pan=right]',
                 '[master mix=.5]', '[master-effect limiter ceiling_db=-1]']
+        if args.authorize_local_director:
+            # parse_script retains its default Narrator even when not spoken.
+            # Bind that role explicitly as well as both actual speaking roles:
+            # the manual picker and assistant parser then share every field.
+            rows.insert(1, f'[role Narrator voice={voices[0].id} language={language}]')
         for chapter_index, (title, lines) in enumerate(chapters):
             rows.append('# ' + title)
             if chapter_index == 0:

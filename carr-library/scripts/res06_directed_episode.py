@@ -125,7 +125,13 @@ def open_directed_episode(manual, *, root, library, registry, ffmpeg, audio,
     require(row['rendered'] is False and not list(output.iterdir())
             and tuple(registry.calls) == before_calls, 'Editable handoff synthesized audio.')
     typed = ProductionPlan.from_dict(row['production_plan'])
-    require(typed == manual_plan, 'Manual and agent typed production plans differ.')
+    # A mismatch is a hard failure; record field names, not source contents.
+    if typed != manual_plan:
+        left, right = typed.to_dict(), manual_plan.to_dict()
+        report['manual_parity_mismatch_fields'] = sorted(
+            key for key in left.keys() | right.keys() if left.get(key) != right.get(key))
+        raise ValueError('Manual and agent typed production plans differ: ' +
+                         ', '.join(report['manual_parity_mismatch_fields']))
     studio = StudioController.from_production_plan(app.root, typed, studio_defaults=row.get('studio_defaults'))
     require(studio.project_id != manual_id and studio.script == source and studio.plan() == typed,
             'The director did not create an independent, equivalent editable project.')
