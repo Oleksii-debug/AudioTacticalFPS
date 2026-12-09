@@ -106,20 +106,32 @@ def network_boundary(a):
 
 def run(a):
     network = network_boundary(a)
+    renderer = render
+    stage = getattr(a, "multi_scene_stage", None)
+    if stage is not None:
+        from acestep_multiscene_qualification import render_multiscene
+        renderer = render_multiscene
     if sys.platform == "win32":
         from acestep_windows_qualification import TreeRSS, require_blocked
         with TreeRSS() as memory:
-            result = render(a, network)
+            result = renderer(a, network)
         result["sampled_process_tree_memory"] = memory.receipt()
         result["post_render_outbound_block_probe"] = require_blocked(a.blocked_ip)
         result["child_peak_rss_kib"] = None
         result["windows_native"] = "PASS"
     else:
         import resource
-        result = render(a, network)
+        result = renderer(a, network)
         result["child_peak_rss_kib"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
-    dump(a.results / "long-acceptance.json", result)
-    print(f"Actual {result['windows']}-window parent-context ACE-Step inference and resume PASS", flush=True)
+    if stage is None:
+        dump(a.results / "long-acceptance.json", result)
+        print(f"Actual {result['windows']}-window parent-context ACE-Step inference and resume PASS", flush=True)
+    else:
+        destination = a.results / f"multiscene-{stage}.json"
+        if destination.exists():
+            raise FileExistsError(destination)
+        dump(destination, result)
+        print(f"Three-scene ACE-Step {stage}: {result['status']}", flush=True)
 
 
 def render(a, network):
@@ -336,6 +348,7 @@ def main():
     parser.add_argument("--windows", type=int, default=2)
     parser.add_argument("--stop-after", type=int, default=1)
     parser.add_argument("--second-stop-after", type=int)
+    parser.add_argument("--multi-scene-stage", choices=("first-stop", "second-stop", "complete", "verify"))
     a = parser.parse_args()
     try:
         window_plan(a.windows, a.stop_after, a.second_stop_after)
