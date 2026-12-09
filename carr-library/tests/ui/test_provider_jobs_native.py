@@ -5,9 +5,12 @@ keyboard, NVDA or provider acceptance. The workflow also requires both actual
 native processes, exact source, transcript and non-silent bound WASAPI bytes.
 """
 from copy import deepcopy
+import ast
 import importlib.util
+import json
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -17,6 +20,339 @@ PROBE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PROBE)
 HARNESS = PROBE.load('provider_jobs_native_speech_contract',
                     PATH.with_name('native_api_connections_smoke.py'))
+
+
+def host_callback(name, namespace):
+    """Execute the actual callback against a deterministic native facade."""
+    tree = ast.parse(Path(HARNESS.__file__).read_text(encoding='utf-8'))
+    node, = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == name]
+    node = deepcopy(node)
+    node.body = [statement for statement in node.body if not isinstance(statement, ast.Nonlocal)]
+    exec(compile(ast.Module(body=[node], type_ignores=[]), HARNESS.__file__, 'exec'), namespace)
+    return namespace[name]
+
+
+@pytest.fixture
+def native_confirmation():
+    v = SimpleNamespace(hwnd=100, title='Approve the complete provider plan',
+        foreground=100, owned=True, focused=102, live={100, 101, 102},
+        process=42, thread=7, actions=[], scheduled=[])
+    v.yes = dict(hwnd=101, caption='&Yes', id=0, owned=True, visible=False,
+                 enabled=True, **{'class': 'Button'})
+    v.no = {**v.yes, 'hwnd': 102, 'caption': '&No'}
+    v.rows = [v.yes, v.no]
+    v.observation = {'title': v.title, 'hwnd': None, 'buttons': []}
+
+    def owner(hwnd, pointer):
+        pointer._obj.value = v.process if hwnd in v.live else 0
+        return v.thread if hwnd in v.live else 0
+
+    v.native = SimpleNamespace(
+        GetForegroundWindow=lambda: v.foreground,
+        GetWindowThreadProcessId=owner, IsWindow=lambda hwnd: hwnd in v.live,
+        IsChild=lambda parent, child: parent == 100 and child in (101, 102),
+        IsWindowVisible=lambda hwnd: next(row['visible'] for row in v.rows if row['hwnd'] == hwnd),
+        IsWindowEnabled=lambda hwnd: next(row['enabled'] for row in v.rows if row['hwnd'] == hwnd),
+        GetDlgCtrlID=lambda hwnd: next(row['id'] for row in v.rows if row['hwnd'] == hwnd),
+        PostMessageW=Mock(return_value=1))
+    v.controls = lambda hwnd: v.rows if hwnd == v.hwnd else []
+    v.ready = lambda: HARNESS.ready_confirmation(v.observation, title=v.observation['title'],
+        foreground=v.native.GetForegroundWindow, window_title=lambda: v.title,
+        owned=lambda: v.owned, controls=v.controls, focus=lambda: v.focused)
+    return v
+
+
+@pytest.mark.parametrize('language', ('en', 'uk'))
+def test_confirmation_waits_for_visible_buttons_and_default_no_in_one_original_bound(native_confirmation, language):
+    v = native_confirmation
+    if language == 'uk':
+        v.yes['caption'], v.no['caption'] = '&Так', '&Ні'
+    state, report = {}, {'checks': []}
+
+    def wait(predicate, label, timeout=12):
+        yield predicate, label, timeout
+
+    def check(label, accepted):
+        assert accepted, label
+        report['checks'].append(label)
+
+    def press(key):
+        v.actions.append(key)
+        v.focused = v.yes['hwnd']
+
+    callback = host_callback('confirmation', dict(
+        tr=lambda value: value, wait=wait, state=state, report=report,
+        ready_confirmation=HARNESS.ready_confirmation, user32=v.native,
+        native_title=lambda: v.title, owns_foreground=lambda: v.owned,
+        native_confirmation_controls=v.controls, native_focus=lambda: v.focused,
+        native_confirmation_button=HARNESS.native_confirmation_button,
+        check=check, fixture=SimpleNamespace(rows=[]), mark=lambda: 0,
+        press=press, wx=SimpleNamespace(WXK_TAB=9)))
+    route = callback(v.title, False)
+    predicate, label, timeout = next(route)
+    assert timeout == 12 and 'Actual native confirmation' in label
+    assert not predicate(), 'The real 1ac hidden-button snapshot must remain pending.'
+    assert not v.actions and not report['checks']
+    v.yes['visible'] = v.no['visible'] = True
+    v.focused = v.yes['hwnd']
+    assert not predicate(), 'A ready pair with default Yes is not admitted.'
+    assert not v.actions
+    v.focused = v.no['hwnd']
+    assert predicate()
+    _, next_label, next_timeout = next(route)
+    assert next_label == 'Keyboard moves from default No to Yes' and next_timeout == 12
+    assert v.actions == [9]
+    assert 'Native confirmation defaults to No' in report['checks']
+    assert state['native_confirmation']['hwnd'] == v.hwnd
+    route.close()
+
+
+@pytest.mark.parametrize('fault', ('yes_id', 'no_id', 'unowned', 'disabled', 'class',
+                                  'ambiguous', 'aliased', 'foreign_dialog', 'changed_hwnd', 'changed_title'))
+def test_readiness_does_not_wait_away_untrusted_or_changed_identity(native_confirmation, fault):
+    v = native_confirmation
+    assert not v.ready()
+    v.yes['visible'] = v.no['visible'] = True
+    if fault == 'yes_id':
+        v.yes['id'] = 7
+    elif fault == 'no_id':
+        v.no['id'] = 6
+    elif fault == 'unowned':
+        v.no['owned'] = False
+    elif fault == 'disabled':
+        v.no['enabled'] = False
+    elif fault == 'class':
+        v.no['class'] = 'Static'
+    elif fault == 'ambiguous':
+        v.rows.append({**v.no, 'hwnd': 103, 'visible': False})
+    elif fault == 'aliased':
+        v.no['hwnd'] = v.yes['hwnd']
+    elif fault == 'foreign_dialog':
+        v.owned = False
+    elif fault == 'changed_hwnd':
+        v.foreground = 200
+    else:
+        v.title = 'Another confirmation'
+    with pytest.raises(AssertionError):
+        v.ready()
+    v.native.PostMessageW.assert_not_called()
+
+
+def test_missing_then_hidden_pair_never_becomes_acceptance_evidence(native_confirmation):
+    v = native_confirmation
+    v.rows = []
+    assert not v.ready()
+    v.rows = [v.yes, v.no]
+    assert not v.ready()
+    for row in v.rows:
+        with pytest.raises(AssertionError):
+            HARNESS.native_confirmation_button([row], affirmative=row is v.yes)
+    assert not v.actions
+    v.native.PostMessageW.assert_not_called()
+
+
+def test_failed_confirmation_retries_exact_no_before_unwinding_disabled_parent(native_confirmation):
+    v = native_confirmation
+    assert not v.ready()
+    observer = HARNESS.load_helper('jobs_real_refusal_helper',
+        PATH.with_name('native_res14_provider_translation_smoke.py'))
+    report = {'failures': ['original refusal']}
+    state = {'native_confirmation': v.observation}
+
+    class Parent:
+        def IsModal(self): return True
+        def IsShown(self): return True
+        def IsEnabled(self): return 100 not in v.live
+        def EndModal(self, value): v.actions.append(('parent ended', value))
+
+    parent = Parent()
+    callback = host_callback('failure_cleanup_step', dict(
+        state=state, report=report, user32=v.native,
+        native_title=lambda: v.title, owns_foreground=lambda: v.owned,
+        native_confirmation_controls=v.controls, consent_observer=observer,
+        refuse_confirmation_failure=HARNESS.refuse_confirmation_failure,
+        os=SimpleNamespace(getpid=lambda: v.process), traceback=HARNESS.traceback,
+        timers=[], wx=SimpleNamespace(Dialog=Parent, ID_CANCEL=0, WXK_ESCAPE=27,
+            GetTopLevelWindows=lambda: [parent],
+            CallLater=lambda delay, action: v.scheduled.append((delay, action))),
+        gui=SimpleNamespace(GetMainLoop=lambda: SimpleNamespace(
+            ScheduleExit=lambda code: v.actions.append(('outer exit', code)))),
+        alive=lambda window: True, simulator=SimpleNamespace(Char=Mock())))
+    callback()
+    v.native.PostMessageW.assert_not_called()
+    assert not v.actions and v.scheduled[-1] == (100, callback)
+    v.yes['visible'] = v.no['visible'] = True
+    callback()
+    v.native.PostMessageW.assert_called_once_with(102, 0x00F5, 0, 0)
+    assert not v.actions, 'Posting No is not proof of native retirement.'
+    callback()
+    v.native.PostMessageW.assert_called_once()
+    v.live.remove(100)
+    callback()
+    assert v.actions == [('outer exit', 1), ('parent ended', 0)]
+    assert report['failure_confirmation_cleanup']['native_destroyed'] is True
+    assert report['failure_confirmation_cleanup']['acceptance_evidence'] is False
+    assert report['failures'][0] == 'original refusal'
+
+
+@pytest.mark.parametrize('fault', ('foreground', 'title', 'owner'))
+def test_failure_cleanup_never_targets_a_replaced_or_foreign_confirmation(native_confirmation, fault):
+    v = native_confirmation
+    assert not v.ready()
+    v.yes['visible'] = v.no['visible'] = True
+    if fault == 'foreground': v.foreground = 200
+    elif fault == 'title': v.title = 'Unrelated window'
+    else: v.owned = False
+    observer = Mock()
+    with pytest.raises(AssertionError, match='exact owned foreground'):
+        HARNESS.refuse_confirmation_failure(v.observation, native=v.native,
+            foreground=v.native.GetForegroundWindow, title=lambda: v.title, owned=lambda: v.owned,
+            controls=v.controls, observer=observer, process_id=v.process, receipt={})
+    observer.reject_owned_confirmation.assert_not_called()
+    v.native.PostMessageW.assert_not_called()
+
+
+def test_first_failure_arms_backstop_and_preserves_receipt_before_live_dispatch(tmp_path):
+    actions, timers, scheduled = [], [], []
+    report, failed = {'failures': []}, [False]
+    original = SimpleNamespace(Stop=lambda: actions.append('normal timer stopped'))
+    timers.append(original)
+    watchdog = SimpleNamespace(daemon=False, start=lambda: actions.append('backstop started'),
+                              cancel=Mock())
+    exit_failed, cleanup = object(), object()
+    def timer(seconds, callback):
+        assert seconds == 5 and callback is exit_failed
+        return watchdog
+    callback = host_callback('fail', dict(
+        failed=failed, report=report, Timer=timer,
+        consent_observer=SimpleNamespace(failed_cleanup_exit=exit_failed),
+        args=SimpleNamespace(output=tmp_path), json=json, os=HARNESS.os,
+        traceback=HARNESS.traceback, fixture=SimpleNamespace(release=SimpleNamespace(set=lambda: None)),
+        frame=None, timers=timers, wx=SimpleNamespace(
+            CallLater=lambda delay, action: scheduled.append((delay, action))),
+        failure_cleanup_step=cleanup))
+    callback('original visibility refusal')
+    callback('later watchdog')
+    receipt = json.loads((tmp_path / 'failure-checkpoint.json').read_text())
+    assert receipt == {'status': 'FAIL', 'failures': ['original visibility refusal']}
+    assert actions == ['backstop started', 'normal timer stopped']
+    assert scheduled == [(0, cleanup)] and watchdog.daemon
+    watchdog.cancel.assert_not_called()
+
+
+def test_failure_console_error_preserves_checkpoint_and_owned_cleanup(tmp_path, monkeypatch):
+    actions, scheduled = [], []
+    report, failed = {'failures': []}, [False]
+    original = SimpleNamespace(Stop=lambda: actions.append('normal timer stopped'))
+    watchdog = SimpleNamespace(daemon=False, start=lambda: actions.append('backstop started'),
+                               cancel=Mock())
+    exit_failed, cleanup = Mock(), object()
+    expected = {'status': 'FAIL', 'failures': ['original visibility refusal']}
+    original_fsync = HARNESS.os.fsync
+
+    def fsync(fd):
+        original_fsync(fd)
+        actions.append('checkpoint fsynced')
+
+    def console(text, *, flush):
+        assert text == 'FAIL: original visibility refusal' and flush is True
+        assert json.loads((tmp_path / 'failure-checkpoint.json').read_text()) == expected
+        assert actions == ['backstop started', 'checkpoint fsynced']
+        actions.append('console failed')
+        raise OSError('synthetic stdout failure')
+
+    def timer(seconds, callback):
+        assert seconds == 5 and callback is exit_failed
+        return watchdog
+
+    monkeypatch.setattr(HARNESS.os, 'fsync', fsync)
+    callback = host_callback('fail', dict(
+        failed=failed, report=report, Timer=timer, print=console,
+        consent_observer=SimpleNamespace(failed_cleanup_exit=exit_failed),
+        args=SimpleNamespace(output=tmp_path), json=json, os=HARNESS.os,
+        traceback=HARNESS.traceback, fixture=None, frame=None, timers=[original],
+        wx=SimpleNamespace(CallLater=lambda delay, action: scheduled.append((delay, action))),
+        failure_cleanup_step=cleanup))
+    callback('original visibility refusal')
+    assert failed == [True] and report['status'] == 'FAIL'
+    assert report['failures'][0] == expected['failures'][0] and len(report['failures']) == 2
+    assert 'synthetic stdout failure' in report['failures'][1]
+    assert json.loads((tmp_path / 'failure-checkpoint.json').read_text()) == expected
+    assert actions == ['backstop started', 'checkpoint fsynced', 'console failed', 'normal timer stopped']
+    assert scheduled == [(0, cleanup)] and watchdog.daemon
+    watchdog.cancel.assert_not_called()
+    exit_failed.assert_not_called()
+
+
+@pytest.mark.parametrize('fsync_fails', (False, True))
+def test_failure_backstop_remains_armed_until_complete_failed_receipt_is_durable(tmp_path, monkeypatch, fsync_fails):
+    tree = ast.parse(Path(HARNESS.__file__).read_text(encoding='utf-8'))
+    run = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'run')
+    outer = next(node for node in run.body if isinstance(node, ast.Try))
+    final = outer.finalbody[-1]
+    assert isinstance(final, ast.If)
+    report = {'status': 'FAIL', 'failures': ['original visibility refusal'], 'cleanup_completed': True}
+    actions = []
+    original_fsync = HARNESS.os.fsync
+    def fsync(fd):
+        actions.append('fsync')
+        if fsync_fails:
+            raise OSError('receipt unavailable')
+        original_fsync(fd)
+    def cancel():
+        assert json.loads((tmp_path / 'result.json').read_text()) == report
+        actions.append('cancel')
+    monkeypatch.setattr(HARNESS.os, 'fsync', fsync)
+    scope = dict(failure_watchdog=SimpleNamespace(cancel=cancel),
+        args=SimpleNamespace(output=tmp_path), report=report, json=json, os=HARNESS.os)
+    code = compile(ast.Module(body=[final], type_ignores=[]), HARNESS.__file__, 'exec')
+    if fsync_fails:
+        with pytest.raises(OSError, match='receipt unavailable'):
+            exec(code, scope)
+        assert actions == ['fsync']
+    else:
+        exec(code, scope)
+        assert actions == ['fsync', 'cancel']
+
+
+@pytest.mark.parametrize('fault', ('construction', 'start'))
+def test_failure_backstop_arm_error_still_terminates_with_nonzero_status(tmp_path, fault):
+    report, failed = {'failures': []}, [False]
+    observer = HARNESS.load_helper('jobs_real_fail_exit_helper',
+        PATH.with_name('native_res14_provider_translation_smoke.py'))
+    exit_process = Mock(side_effect=SystemExit(1))
+
+    def exit_failed():
+        observer.failed_cleanup_exit(exit_process)
+
+    def arm_failure():
+        raise RuntimeError('synthetic backstop ' + fault + ' failure')
+
+    watchdog = SimpleNamespace(daemon=False, start=arm_failure)
+    def timer(seconds, callback):
+        assert seconds == 5 and callback is exit_failed
+        if fault == 'construction':
+            arm_failure()
+        return watchdog
+
+    scheduled = []
+    callback = host_callback('fail', dict(
+        failed=failed, report=report, Timer=timer,
+        consent_observer=SimpleNamespace(failed_cleanup_exit=exit_failed),
+        args=SimpleNamespace(output=tmp_path), json=json, os=HARNESS.os,
+        traceback=HARNESS.traceback, fixture=None, frame=None, timers=[],
+        wx=SimpleNamespace(CallLater=lambda *values: scheduled.append(values)),
+        failure_cleanup_step=object()))
+    with pytest.raises(SystemExit) as stopped:
+        callback('original visibility refusal')
+    assert stopped.value.code == 1
+    exit_process.assert_called_once_with(1)
+    assert failed == [True] and not scheduled
+    assert report['failures'][0] == 'original visibility refusal'
+    assert len(report['failures']) == 2
+    assert 'Failure backstop could not be armed' in report['failures'][1]
+    assert 'synthetic backstop ' + fault + ' failure' in report['failures'][1]
+    assert json.loads((tmp_path / 'failure-checkpoint.json').read_text()) == report
 
 
 @pytest.fixture(params=('en', 'uk'))

@@ -1,0 +1,75 @@
+{
+  "status": "PASS_SOURCE_ONLY_AND_SUCCESS_PATH_CARRY",
+  "source_commit": "933a29687393104f76f252aab0c6369b17006a67",
+  "normal_parent": "e2aae2d1feda1aebbd555590ca341fc59ac49d9e",
+  "tree": "d388ea40cef5b48f97ba94581463df16fd345e3a",
+  "public_four_postimages_exact": true,
+  "changed_paths": [
+    "carr-library/docs/acceptance/provider-jobs-console-e2a/receipt.json",
+    "carr-library/docs/acceptance/provider-jobs-console-e2a/source.log",
+    "carr-library/tests/ui/native_api_connections_smoke.py",
+    "carr-library/tests/ui/test_provider_jobs_native.py"
+  ],
+  "files": {
+    "carr-library/tests/ui/native_api_connections_smoke.py": {
+      "sha256": "20bf065864007dab74df5a0ba0b6de3230554a89b8477fceedde4b6014808f4c",
+      "git_blob": "d355f398f82f448412c4853f15647366b5097e4a"
+    },
+    "carr-library/tests/ui/test_provider_jobs_native.py": {
+      "sha256": "a3fba55640ff1866f43dd43c9489cae65591ff4030f256eb8a0e213115d391cd",
+      "git_blob": "bb38493f68ac51b924334a196d7040c42e6b1d5a"
+    },
+    "carr-library/docs/acceptance/provider-jobs-console-e2a/source.log": {
+      "sha256": "f9d7435d91e903937167fb2f49cdb1eb4ceddad32754837c64558183e8e35432",
+      "git_blob": "fd424a7610dcbf613ff253d43662b10798a3d9d0"
+    },
+    "carr-library/docs/acceptance/provider-jobs-console-e2a/receipt.json": {
+      "sha256": "b7804a40e9c91397451468b1b4b2a8f8b7800fdb6b4f913ab2a5fd5919ae05d7",
+      "git_blob": "a60958166d20a8c033ee596c53912bd4649664f1"
+    }
+  },
+  "complete_prior_host_ast_equal_except_fail": true,
+  "all_prior_test_ast_retained": true,
+  "one_new_real_nested_callback_contract": [
+    "test_failure_console_error_preserves_checkpoint_and_owned_cleanup"
+  ],
+  "actual_existing_module_cases": 74,
+  "prior_cases": 73,
+  "failures": 0,
+  "skipped": 0,
+  "new_product_or_native_execution_by_reviewer": false,
+  "original_source_manifest": {
+    "path": "/tmp/plan7-jobs-console-receipt-source-before.json",
+    "available": true,
+    "sha256": "c3cc1d44dd3eca78700d0849cd170bdc514ee83dc033713b63f60fe2e4c0ad1b",
+    "kind": "dict",
+    "keys": [
+      "base",
+      "base_tree",
+      "changed_paths",
+      "files",
+      "prior73_definitions_unchanged"
+    ]
+  },
+  "direct_review": [
+    "Original checkpoint JSON is attempted, flushed and fsynced before diagnostic print.",
+    "Diagnostic stdout BaseException is recorded in memory and does not prevent fixture release, timer stop or owned cleanup scheduling.",
+    "Five-second watchdog remains armed through cleanup and the existing constructor/start-error fallback is unchanged.",
+    "New contract extracts the real nested fail callback, verifies actual checkpoint fsync before failing stdout, original on-disk reason, timer stop, exact owned cleanup scheduling and an uncancelled watchdog.",
+    "Every host AST node outside fail() is unchanged; every prior test definition and module initializer is unchanged.",
+    "Product, workflows, readiness, native consent, elected read-all, no-charge and success retirement do not change."
+  ],
+  "actual_native_carry": {
+    "source": "e2aae2d1feda1aebbd555590ca341fc59ac49d9e",
+    "run_id": 48362232725,
+    "en_job": 148511634010,
+    "uk_job": 148511634815,
+    "checks": 898,
+    "reason": "Successful host path is AST-identical; tiny failure-only diagnostic preservation does not require another actual journey.",
+    "primary_review_sha256": "f5efc6891b32489ea9f36d864c4d7e7b9ae766a37f03df19aefbdfd0de8bde6e"
+  },
+  "limitations": [
+    "The new stdout-error path has direct source regression evidence, not a claimed actual native failure execution.",
+    "Original 2e and 1ac failed native artifacts remain unchanged."
+  ]
+}
