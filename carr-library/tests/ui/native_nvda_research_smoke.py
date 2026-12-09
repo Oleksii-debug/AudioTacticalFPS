@@ -312,9 +312,13 @@ def main():
                         help="Use a physically restored 520-edition synthetic library in the owned native journey.")
     parser.add_argument("--ocr-restored-library", action="store_true",
                         help="Use a real scanned PDF as the searched/restored source instead of the TXT fixture.")
+    parser.add_argument("--provider-connections", action="store_true",
+                        help="Run the production provider-settings keyboard journey with an owned controlled loopback endpoint.")
     args = parser.parse_args()
     if args.ocr_restored_library and not args.restored_library:
         parser.error("--ocr-restored-library requires --restored-library")
+    if args.provider_connections and (args.restored_library or args.ocr_restored_library):
+        parser.error("--provider-connections is a separate native scenario")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     requested_synth = "espeak" if args.speech_output == "espeak" else "silence"
@@ -343,6 +347,8 @@ def main():
         owned = owned_source_options(args)
         if args.restored_library and (not owned or args.mode == "installed"):
             raise ValueError("Restored-library acceptance requires the exact owned source runtime.")
+        if args.provider_connections and (not owned or args.mode == "installed"):
+            raise ValueError("Provider acceptance requires the exact owned source runtime.")
         if owned:
             mode = args.mode or "source"
             support = owned_source_support()
@@ -652,6 +658,30 @@ def main():
                                 and frame.evidence.displayed is not None
                                 and frame.evidence.displayed.evidence_id == evidence_id,
                                 "initial evidence load")
+                if args.provider_connections:
+                    from types import SimpleNamespace
+                    provider_path = Path(__file__).with_name("native_nvda_provider_flow.py")
+                    provider_spec = importlib.util.spec_from_file_location("owned_native_provider_flow", provider_path)
+                    provider_module = importlib.util.module_from_spec(provider_spec)
+                    provider_spec.loader.exec_module(provider_module)
+                    frame.evidence.note.SetFocus()
+                    yield from wait(lambda: wx.Window.FindFocus() == frame.evidence.note,
+                                    "initial provider journey focus")
+                    yield from provider_module.run(SimpleNamespace(
+                        wx=wx, frame=frame, library=library, root=root, workspace=workspace,
+                        language=args.ui_language, wait=wait, check=check, mark=mark,
+                        speech=speech, named=named, modal=modal, simulator=simulator,
+                        actions=actions, report=report))
+                    captured = event_reader(events_path)
+                    check("provider speech came from the owned NVDA and requested driver",
+                          all(row["pid"] == identity["pid"] and row["synth"] == requested_synth
+                              for row in captured if row["kind"] == event_kind))
+                    check("NVDA observed actual provider native focus objects",
+                          any(row["kind"] == "focus" and row.get("process_id") == os.getpid()
+                              for row in captured))
+                    report["status"] = "PASS"
+                    gui.ExitMainLoop()
+                    return
                 frame._restore_note_focus()
                 frame.evidence.note.SetValue(DRAFT)
                 # Set one initial focus anchor. Every later navigation and
