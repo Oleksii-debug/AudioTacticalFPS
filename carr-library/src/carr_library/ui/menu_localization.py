@@ -73,6 +73,7 @@ _ACTION_UK = {
     'Add selected book to academic library': 'Додати вибрану книжку до академічної бібліотеки',
     'Compare sources in active topic': 'Порівняти джерела активної теми',
     'Export research outline with subtopics': 'Експортувати план дослідження з підтемами',
+    'Answer or summarize saved evidence...': 'Відповідь або підсумок за збереженими доказами...',
     'Import bibliographic metadata from RIS': 'Імпортувати бібліографічні дані з RIS',
     'Check catalog quality': 'Перевірити якість каталогу',
     'Keyboard guide': 'Посібник з керування клавіатурою',

@@ -1,0 +1,323 @@
+"""Real library/evidence/ledger contracts; synthetic transport is not model QA."""
+from dataclasses import replace
+import json
+from types import SimpleNamespace
+from uuid import uuid4
+
+import pytest
+
+from carr_library.application import LibraryApp
+from carr_library.providers import BudgetLedger, JobApproval, ProfileStore, ProviderGateway, ProviderProfile
+from carr_library.research.local_answers import (SCHEMA, generate_research, prepare_research,
+    render_research, research_request, save_research)
+
+
+def response(*, status='answer', claims=None, reason=''):
+    return dict(schema=SCHEMA, status=status, claims=claims if claims is not None else
+        [dict(text='The observation lasted 37 minutes.', evidence=['E1'])], reason=reason)
+
+
+@pytest.fixture
+def research(tmp_path):
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Research')
+    topic = app.create_topic(workspace, 'Selected original evidence')
+    raw = 'The synthetic reed observation lasted 37 minutes. No temperature was recorded.'
+    app.add_text(workspace, 'Original edition', raw, authors=('Synthetic author',), edition='First')
+    hit, = app.search(workspace, raw)
+    evidence = app.save_hit(workspace, topic, hit.ref, hit.revision, 'PRIVATE NOTE NOT FOR MODEL')
+    other = app.create_workspace('Other library')
+    app.add_text(other, 'Private other source', 'OTHER WORKSPACE MUST NOT BE SENT')
+    selected = prepare_research(app, workspace, topic, 'How long did the observation last?')
+    profile = ProviderProfile('local-fixture', 'Synthetic local response', 'openai-compatible',
+        'http://127.0.0.1:8080/v1', 'fixture-model', ('llm',), local=True)
+    store = ProfileStore(app.root / 'api-connections.json')
+    store.save(profile)
+    state = SimpleNamespace(app=app, workspace=workspace, topic=topic, raw=raw, evidence=evidence,
+        selected=selected, profile=profile, store=store, calls=[], document=response(), after=None)
+    class Transport:
+        def post(self, profile, route, body, headers, **options):
+            state.calls.append(json.loads(body))
+            if state.after:
+                state.after()
+            return json.dumps(dict(model=profile.model, choices=[dict(index=0, finish_reason='stop',
+                message=dict(role='assistant', content=json.dumps(state.document)))]), ensure_ascii=False).encode()
+    state.gateway = ProviderGateway(BudgetLedger(app.root / 'api-operations.sqlite'), transport=Transport())
+    return state
+
+
+def generate(state, *, selected=None, operation=None, **options):
+    selected = selected or state.selected
+    request = research_request(selected)
+    approval = JobApproval(uuid4().hex, state.profile.fingerprint,
+        (request.fingerprint(state.profile),), allow_loopback=True)
+    return generate_research(state.app, selected, state.gateway, state.profile,
+        approval=approval, operation_id=operation or uuid4().hex, profile_store=state.store, **options)
+
+
+def test_actual_scoped_evidence_is_separate_from_generated_prose(research):
+    original = research.app.evidence(research.workspace, research.topic)
+    draft = generate(research)
+    assert len(research.calls) == 1
+    wire = research.calls[0]
+    assert wire['response_format'] == {'type': 'json_object'}
+    assert 'PRIVATE NOTE' not in str(wire) and 'OTHER WORKSPACE' not in str(wire)
+    assert research.raw in wire['messages'][0]['content']
+    assert draft.status == 'answer' and draft.claims[0].evidence == ('E1',)
+    text = render_research(draft)
+    assert 'generated reasoning, not a verified quotation' in text
+    assert json.dumps(research.raw, ensure_ascii=False) in text
+    anchor = original[0].anchor
+    assert f'edition={anchor.identity.edition_id}; revision={anchor.identity.revision}' in text
+    assert f'offsets=[{anchor.start},{anchor.end})' in text
+    assert 'Segment 1 (unpaginated)' in text
+    assert research.app.evidence(research.workspace, research.topic) == original
+
+
+def test_related_source_abstention_keeps_no_answer_claims(research):
+    selected = prepare_research(research.app, research.workspace, research.topic,
+        'What temperature was measured?')
+    research.document = response(status='abstain', claims=[], reason='The excerpt contains no measured temperature.')
+    draft = generate(research, selected=selected)
+    assert draft.status == 'abstain' and draft.claims == ()
+    assert 'Abstained: insufficient evidence.' in render_research(draft)
+    # This proves the protocol, not the actual model's answer-support accuracy.
+
+
+def test_empty_topic_abstains_without_a_model_or_profile(research):
+    topic = research.app.create_topic(research.workspace, 'No evidence')
+    selected = prepare_research(research.app, research.workspace, topic, 'Де наведено вимір?', language='uk')
+    draft = generate_research(research.app, selected)
+    assert draft.status == 'abstain' and not draft.model and not research.calls
+    assert 'Утримання від відповіді' in render_research(draft)
+    with pytest.raises(ValueError):
+        save_research(research.app, draft)
+
+
+@pytest.mark.parametrize('bad', [
+    response(claims=[dict(text='Unsupported', evidence=['E999'])]),
+    response(claims=[dict(text='Unsupported', evidence=[])]),
+    response(claims=[dict(text='Unsupported', evidence=['E1', 'E1'])]),
+    response(claims=[dict(text='Original says "invented quotation".', evidence=['E1'])]),
+    response(claims=[dict(text='On page 999 this is established.', evidence=['E1'])]),
+    response(claims=[dict(text='На сторінці 999 наведено відповідь.', evidence=['E1'])]),
+    response(claims=[dict(text='Claim', evidence=['E1'], quote='Invented original')]),
+    response(status='abstain', reason='No evidence'),
+    response(status='abstain', claims=[], reason=''),
+    response(claims=[], reason=''),
+    response(reason='Contradictory status'),
+    {**response(), 'tools': []},
+])
+def test_invalid_or_invented_citation_fields_never_become_a_draft(research, bad):
+    research.document = bad
+    with pytest.raises(ValueError):
+        generate(research)
+    assert len(research.app.evidence(research.workspace, research.topic)) == 1
+
+
+def test_original_change_after_consent_is_rejected_before_transmission(research):
+    with research.app.evidence_transaction(research.workspace) as store:
+        store.save(research.topic, uuid4().hex, research.selected.sources[0].anchor)
+    with pytest.raises(ValueError, match='changed'):
+        generate(research)
+    assert research.calls == []
+
+
+def test_source_selection_changed_during_model_call_discards_response(research):
+    def change():
+        with research.app.evidence_transaction(research.workspace) as store:
+            store.save(research.topic, uuid4().hex, research.selected.sources[0].anchor)
+    research.after = change
+    with pytest.raises(ValueError, match='changed'):
+        generate(research)
+    assert len(research.calls) == 1
+
+
+@pytest.mark.parametrize('when', ['before', 'during'])
+def test_changed_local_profile_cannot_authorize_or_publish(research, when):
+    changed = lambda: research.store.save(replace(research.profile, model='changed-model'))
+    if when == 'before':
+        changed()
+    else:
+        research.after = changed
+    with pytest.raises(PermissionError, match='authority changed'):
+        generate(research)
+    assert len(research.calls) == int(when == 'during')
+
+
+def test_remote_profile_and_other_library_ledger_never_receive_excerpts(research, tmp_path):
+    research.profile = ProviderProfile('remote', 'Remote', 'openai-compatible',
+        'https://example.invalid/v1', 'fixture-model', ('llm',))
+    with pytest.raises(PermissionError, match='local'):
+        generate(research)
+    research.profile = research.store.profiles()[0]
+    research.gateway.ledger = BudgetLedger(tmp_path / 'other.sqlite')
+    with pytest.raises(PermissionError, match='this library'):
+        generate(research)
+    assert research.calls == []
+
+
+def test_stop_and_duplicate_operation_do_not_resend(research):
+    with pytest.raises(InterruptedError):
+        generate(research, cancelled=lambda: True)
+    assert not research.calls
+    operation = uuid4().hex
+    generate(research, operation=operation)
+    with pytest.raises(Exception):
+        generate(research, operation=operation)
+    assert len(research.calls) == 1
+
+
+def test_cancel_after_model_response_does_not_save_or_return_draft(research):
+    stopped = [False]
+    research.after = lambda: stopped.__setitem__(0, True)
+    with pytest.raises(Exception):
+        generate(research, cancelled=lambda: stopped[0])
+    assert len(research.calls) == 1
+    assert len(research.app.evidence(research.workspace, research.topic)) == 1
+
+
+def test_save_creates_ordinary_note_and_reopen_uses_no_model(research):
+    from carr_library.library_backup import create_backup, restore_backup
+    original = research.app.evidence(research.workspace, research.topic)[0]
+    draft = generate(research)
+    identity = save_research(research.app, draft)
+    rows = {r.evidence_id: r for r in research.app.evidence(research.workspace, research.topic)}
+    assert rows[research.evidence] == original
+    assert rows[identity].anchors == original.anchors
+    assert rows[identity].note == render_research(draft)
+    reopened = LibraryApp(research.app.root)
+    assert reopened.evidence(research.workspace, research.topic) == research.app.evidence(research.workspace, research.topic)
+    backup = research.app.root.parent / 'research-backup'
+    manifest = create_backup(reopened, backup)
+    restored_root = research.app.root.parent / 'restored'
+    restore_backup(backup, restored_root, manifest)
+    restored = LibraryApp(restored_root)
+    assert restored.evidence(research.workspace, research.topic) == reopened.evidence(research.workspace, research.topic)
+    assert len(research.calls) == 1
+
+
+def test_removed_or_archived_source_topic_cannot_save_after_preview(research):
+    draft = generate(research)
+    with research.app.topic_transaction(research.workspace) as tree:
+        tree.archive(research.topic)
+    with pytest.raises(ValueError):
+        save_research(research.app, draft)
+
+
+def test_input_limits_reject_without_silently_truncating(research):
+    with research.app.evidence_transaction(research.workspace) as store:
+        for _ in range(32):
+            store.save(research.topic, uuid4().hex, research.selected.sources[0].anchor)
+    with pytest.raises(ValueError, match='budget'):
+        prepare_research(research.app, research.workspace, research.topic, 'Summarize', mode='summary')
+    assert not research.calls
+
+
+def test_damaged_original_cannot_be_submitted_or_saved(research):
+    draft = generate(research)
+    original = research.app.assets.resolve(research.selected.sources[0].anchor.identity.asset_sha256)
+    original.write_bytes(b'Damaged retained source')
+    with pytest.raises(ValueError):
+        generate(research)
+    with pytest.raises(ValueError):
+        save_research(research.app, draft)
+    assert len(research.calls) == 1
+
+
+class ActionFrame:
+    def __init__(self, state, *, language='en'):
+        from threading import Event
+        self.library, self.active = state.app, (state.workspace, state.topic)
+        self.ui_language = language
+        self.working = self.busy = self._closing = False
+        self.cancel_event = Event()
+        self.jobs, self.messages = [], []
+
+    def report(self, text):
+        self.messages.append(text)
+
+    def run_job(self, title, operation, done):
+        self.cancel_event.clear()
+        self.jobs.append((title, operation, done))
+
+    def complete(self, index):
+        _, operation, done = self.jobs[index]
+        value = operation()
+        done(value)
+        return value
+
+
+def actions(state, *, approve=True, save=True, language='en'):
+    from unittest.mock import Mock
+    from carr_library.ui.research_answers import ResearchActions
+    frame = ActionFrame(state, language=language)
+    dialogs = SimpleNamespace(options=Mock(return_value=('How long was the trial?', 'answer')),
+        profile=Mock(return_value=state.profile), approve=Mock(return_value=approve),
+        review=Mock(return_value=save))
+    action = ResearchActions(frame, dialogs, gateway_factory=lambda path: state.gateway)
+    return frame, dialogs, action
+
+
+def test_ordinary_research_action_prepares_approves_generates_and_saves(research):
+    frame, dialogs, action = actions(research)
+    action.open()
+    selected = frame.complete(0)
+    dialogs.approve.assert_called_once_with(frame, selected, research.profile)
+    assert research.calls == []
+    draft = frame.complete(1)
+    dialogs.review.assert_called_once_with(frame, draft)
+    assert len(research.app.evidence(research.workspace, research.topic)) == 1
+    frame.complete(2)
+    assert len(research.app.evidence(research.workspace, research.topic)) == 2
+    assert len(research.calls) == 1
+
+
+def test_consent_cancel_has_no_model_or_note_side_effect(research):
+    frame, dialogs, action = actions(research, approve=False, language='uk')
+    action.open()
+    frame.complete(0)
+    assert len(frame.jobs) == 1 and not research.calls
+    dialogs.review.assert_not_called()
+    assert frame.messages[-1] == 'Локальне дослідження скасовано. Запит до моделі не надсилався.'
+
+
+def test_scope_change_after_preparation_does_not_open_profile_consent(research):
+    frame, dialogs, action = actions(research)
+    action.open()
+    _, operation, done = frame.jobs[0]
+    selected = operation()
+    frame.active = research.workspace, research.app.create_topic(research.workspace, 'Different topic')
+    done(selected)
+    dialogs.profile.assert_not_called()
+    assert not research.calls
+
+
+def test_scope_change_after_consent_does_not_transmit(research):
+    frame, dialogs, action = actions(research)
+    action.open()
+    frame.complete(0)
+    frame.active = research.workspace, research.app.create_topic(research.workspace, 'Different topic')
+    with pytest.raises(ValueError, match='changed'):
+        frame.complete(1)
+    assert not research.calls
+
+
+def test_review_close_keeps_current_notes_and_does_not_resend(research):
+    frame, dialogs, action = actions(research, save=False)
+    action.open()
+    frame.complete(0)
+    frame.complete(1)
+    assert len(frame.jobs) == 2 and len(research.calls) == 1
+    assert len(research.app.evidence(research.workspace, research.topic)) == 1
+
+
+def test_existing_stop_event_reaches_the_model_request(research):
+    frame, dialogs, action = actions(research)
+    action.open()
+    frame.complete(0)
+    frame.cancel_event.set()
+    with pytest.raises(InterruptedError):
+        frame.complete(1)
+    assert not research.calls
+    dialogs.review.assert_not_called()
