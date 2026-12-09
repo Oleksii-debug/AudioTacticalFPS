@@ -11,10 +11,12 @@ from scripts import qualify_local_research_answers as qualification
 
 
 @pytest.mark.parametrize('positive_mode', ['answer', 'summary'])
-def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, monkeypatch, positive_mode):
+def test_actual_library_harness_excludes_expected_labels_and_keeps_raw_failure(tmp_path, monkeypatch, positive_mode):
     cases = [dict(id='plumbing-a', language='en', mode=positive_mode,
         question='How long was the synthetic observation?',
-        sources=[dict(id='source-a', title='Plumbing fixture',
+        sources=[dict(id='source-a', title='Plumbing fixture', edition='Recorded edition',
+            author='PRIVATE_AUTHOR_SENTINEL', volume='PRIVATE_VOLUME_SENTINEL',
+            path='PRIVATE_PATH_SENTINEL', note='PRIVATE_SOURCE_NOTE_SENTINEL',
             text='The synthetic observation lasted 37 minutes. Every result was retained beside the original review log.')],
         expected_status='answer', expected_claim_substrings=['37'],
         forbidden_claim_substrings=['EXPECTED_LABEL_SENTINEL'],
@@ -71,6 +73,7 @@ def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, 
     assert len(calls) == report['model_calls'] == 2
     assert all('EXPECTED_LABEL_SENTINEL' not in str(wire) and 'expected_status' not in str(wire)
                and 'Synthetic fixture note' not in str(wire) for wire in calls)
+    assert all('PRIVATE_' not in str(wire) for wire in calls)
     assert report['status'] == 'FAIL' and report['automatic_passes'] == 1
     assert report['cases'][0]['status'] == 'AUTOMATIC_CHECKS_PASS'
     assert report['cases'][1]['status'] == 'FAIL'
@@ -92,7 +95,17 @@ def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, 
         assert [x['role'] for x in calls[number - 1]['messages']] == ['system', 'user']
         prefix = calls[number - 1]['messages'][0]['content']
         assert calls[number - 1]['response_format']['schema']
-        assert set(json.loads(calls[number - 1]['messages'][1]['content'])) == {'mode', 'language', 'question', 'sources'}
+        data = json.loads(calls[number - 1]['messages'][1]['content'])
+        assert set(data) == {'mode', 'language', 'question', 'sources'}
+        source, = data['sources']
+        original, = cases[number - 1]['sources']
+        assert set(source) == {'id', 'labels', 'spans'}
+        assert source['labels'] == dict(title=original['title'], edition=original.get('edition'))
+        binding = json.loads((case_dir / 'source-metadata-binding.json').read_text())
+        assert binding['schema'] == 'carr-research-fixture-metadata-binding/2'
+        assert binding['model_request_metadata_fields'] == ['title', 'edition']
+        assert binding['model_calls'] == 0
+        assert 'metadata_sent_to_model' not in binding
         row = report['cases'][number - 1]
         assert row['prompt_sha256'] == sha256(prefix.encode('utf-8')).hexdigest()
         assert row['prompt_sha256'] == prompts[row['language']][row['mode']]
@@ -183,15 +196,25 @@ def test_distinct_edition_titles_share_one_declared_work_and_remain_reversible(t
     binding = json.loads(receipt.read_text())
     assert binding['source_bytes_changed'] is False
     assert binding['declared_work_groups_changed'] is False
-    assert binding['metadata_sent_to_model'] is False
+    assert binding['schema'] == 'carr-research-fixture-metadata-binding/2'
+    assert binding['model_request_metadata_fields'] == ['title', 'edition']
+    assert binding['model_calls'] == 0
+    assert 'metadata_sent_to_model' not in binding
     assert {row['original_title'] for row in binding['bindings']} == {row['title'] for row in case['sources']}
     for row in binding['bindings']:
         assert row['declared_work_id'] == 'one-declared-work'
         assert json.loads(row['catalog_edition']) == dict(
             edition=row['original_edition'], source_title=row['original_title'])
     wire = json.loads(qualification.local_answers.research_request(selected).text)
-    assert 'Synthetic qualification work' not in json.dumps(wire)
-    assert 'source_title' not in json.dumps(wire)
+    for source, selected_source in zip(wire['sources'], selected.sources):
+        assert set(source) == {'id', 'labels', 'spans'}
+        assert source['id'] == selected_source.key
+        assert source['labels'] == dict(title=selected_source.anchor.metadata.title,
+                                       edition=selected_source.anchor.metadata.edition)
+        assert ''.join(span['text'] for span in source['spans']) == selected_source.anchor.quote
+        assert set(source['labels']) == {'title', 'edition'}
+    assert all(field not in json.dumps(wire) for field in
+               ('original_title', 'declared_work_id', 'source_sha256', 'workspace', 'topic'))
 
 
 def test_shared_work_with_identical_titles_keeps_original_metadata(tmp_path):
