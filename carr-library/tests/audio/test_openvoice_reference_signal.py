@@ -73,7 +73,7 @@ def test_new_admission_has_separate_cache_identity(monkeypatch, languages):
         return runtime
     monkeypatch.setattr(named, 'openvoice_transfer_identity', review_runtime)
     result = engine.cache_identity('local-fixture:voice', cancelled=cancel)
-    assert result == {'source': 'fixture', 'local_profile_id': 'fixture', 'adapter': 'kx47-registered-voice-5'}
+    assert result == {'source': 'fixture', 'local_profile_id': 'fixture', 'adapter': 'kx47-registered-voice-7'}
     expected = [(row, language, cancel) for language, row in carriers.items()]
     # The expensive runtime review must occur once, bracketed by carrier checks.
     assert seen == expected + [('runtime',)] + expected

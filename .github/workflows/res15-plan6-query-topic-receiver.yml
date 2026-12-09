@@ -97,7 +97,7 @@ jobs:
               'tests/e2e/test_semantic_fallback_status.py',
               'tests/search/test_source_pagination.py', 'tests/search/test_federated_pagination.py',
               'tests/ui/test_search_panel_accessibility.py', 'tests/ui/test_federated_search.py',
-              'tests/ui/test_federated_labels.py',
+              'tests/ui/test_federated_labels.py', 'tests/search/test_thematic_semantic_windows.py',
               'tests/extract/test_docx_ordered.py', 'tests/extract/test_docx_hidden_styles.py',
               'tests/extract/test_docx_dynamic_content.py', 'tests/extract/test_docx_omitted_content.py',
               'tests/extract/test_res10_docx_grid.py', 'tests/extract/test_res10_docx_root_coverage.py',
@@ -107,8 +107,18 @@ jobs:
               'tests/extract/test_res10_docx_property_revisions.py',
               'tests/extract/test_res10_docx_structural_data.py',
               'tests/extract/test_res10_docx_text_leaves.py',
-              'tests/extract/test_res10_html_admission.py', 'tests/extract/test_res10_mime_admission.py']
-          assert len(modules) == len(set(modules)) == 34
+              'tests/extract/test_res10_html_admission.py', 'tests/extract/test_res10_mime_admission.py',
+              'tests/extract/test_res10_named_reference_fidelity.py',
+              'tests/extract/test_res10_text_context.py', 'tests/extract/test_res10_docx_cell_shape.py',
+              'tests/extract/test_res10_eml_effective_charset.py',
+              'tests/extract/test_res10_document_locator_uniqueness.py',
+              'tests/extract/test_res10_preview_boundaries.py',
+              'tests/extract/test_res10_direct_parser_deadline.py',
+              'tests/extract/test_document_formats_xml.py',
+              'tests/ingest/test_res10_extended_preflight_matrix.py',
+              'tests/ingest/test_application_atomic_docx_gate.py',
+              'tests/e2e/test_extended_document_workflows.py', 'tests/ui/test_desktop_handlers.py']
+          assert len(modules) == len(set(modules)) == 47
           report = results / 'source.xml'
           command = [sys.executable, '-B', 'scripts/res15_check_junit.py', '--pytest', '-q',
               '--junitxml=' + str(report), *modules]
@@ -118,7 +128,7 @@ jobs:
           if run.returncode:
               raise SystemExit(run.returncode)
           subprocess.check_call([sys.executable, 'scripts/res15_check_junit.py', str(report)])
-      - name: Require actual Windows owned modal keyboard and topic controls
+      - name: Require actual Windows owned query, topic and profile import controls
         if: runner.os == 'Windows'
         run: |
           import json
@@ -133,7 +143,8 @@ jobs:
           report = results / 'native.xml'
           command = [sys.executable, '-B', 'scripts/res15_check_junit.py', '--pytest', '-q',
               '--junitxml=' + str(report), 'tests/ui/probe_native_query_locale.py',
-              'tests/ui/probe_native_topic_reordering.py']
+              'tests/ui/probe_native_topic_reordering.py',
+              'tests/ui/probe_native_api_profile_restore.py']
           with (results / 'native.log').open('wb') as log:
               run = subprocess.run(command, env=environment, stdout=log, stderr=subprocess.STDOUT, timeout=480)
           print((results / 'native.log').read_text(encoding='utf-8'))
@@ -141,14 +152,16 @@ jobs:
               raise SystemExit(run.returncode)
           subprocess.check_call([sys.executable, 'scripts/res15_check_junit.py', str(report)])
           cases = ElementTree.parse(report).findall('.//testcase')
-          assert len(cases) == 11
+          assert len(cases) == 24
           assert sum('test_native_query_modal_keyboard_language_and_literal_result[' in case.attrib['name']
                      for case in cases) == 4
           assert sum('test_native_buttons_support_space_and_restore_tree_focus[' in case.attrib['name']
                      for case in cases) == 2
+          assert sum('test_native_profile_import_keeps_separate_task_approval[' in case.attrib['name']
+                     for case in cases) == 6
           (results / 'native-scope.json').write_text(json.dumps(dict(status='PASS',
-              source_sha=os.environ['GITHUB_SHA'], actual_native_scenarios=6,
-              owned_key_dispatch_controls=5, native_nvda='NOT_RUN', physical_keyboard='NOT_RUN',
+              source_sha=os.environ['GITHUB_SHA'], actual_native_scenarios=12,
+              owned_key_dispatch_controls=12, native_nvda='NOT_RUN', physical_keyboard='NOT_RUN',
               final_installation='NOT_RUN'), indent=2), encoding='utf-8')
       - name: Verify unchanged source and preserve evidence
         if: always()

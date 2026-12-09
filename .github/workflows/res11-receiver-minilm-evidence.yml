@@ -1,7 +1,7 @@
 name: RES-11 receiver MiniLM evidence and exact model
 on:
   push:
-    branches: ['resonance/res11-receiver-minilm-evidence-20261209']
+    branches: ['resonance/res11-receiver-minilm-evidence-20261209', 'resonance/res11-semantic-question-support-20261209']
     paths: ['carr-library/**', '.github/workflows/res11-receiver-minilm-evidence.yml']
 permissions:
   contents: read
@@ -74,6 +74,7 @@ jobs:
             tests/search/test_retrieval_evaluation.py \
             tests/search/test_res11_window_join_controls.py \
             tests/search/test_thematic_semantic_windows.py \
+            tests/search/test_thematic_hybrid_fusion.py \
             tests/search/test_res11_retrieval_metrics.py \
             tests/search/test_res11_semantic_admission.py \
             tests/search/test_res11_semantic_snapshot_bounds.py \
@@ -184,6 +185,31 @@ jobs:
           & $env:CARR_SOURCE_PYTHON -B scripts/project_retrieval_intents.py --fixture $fixture --axis $axis --output $projection | Tee-Object (Join-Path 'res11-model-results' ('projection-' + $axis + '-receipt.json'))
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
+    - name: Enforce process-scoped native outbound isolation for actual evaluation
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-model-results'
+        $base = (& $env:CARR_SOURCE_PYTHON -I -B -c "import sys; print(sys._base_executable)").Trim()
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot identify base interpreter' }
+        $programs = @(@($env:CARR_SOURCE_PYTHON, $base) | ForEach-Object { (Get-Item -LiteralPath $_ -ErrorAction Stop).FullName } | Sort-Object -Unique)
+        if ($programs.Count -ne 2 -or @($programs | Where-Object { [IO.Path]::GetExtension($_) -ne '.exe' }).Count -ne 0) { throw 'Unexpected interpreter inventory' }
+        $prefix = 'RES11-minilm-job-' + [guid]::NewGuid().ToString('N')
+        $profiles = @(Get-NetFirewallProfile | Select-Object Name,Enabled)
+        if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Name -notin @('Domain','Private','Public') }).Count -ne 0) { throw 'Unexpected firewall profiles' }
+        $profiles | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-profiles-before.json')
+        $names = @("$prefix-0","$prefix-1")
+        $names | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-owned.json')
+        $programs | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-programs.json')
+        Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True
+        for ($i=0; $i -lt $programs.Count; $i++) {
+          New-NetFirewallRule -Name $names[$i] -DisplayName $names[$i] -Direction Outbound -Action Block -Profile Any -Program $programs[$i] -Enabled True | Out-Null
+        }
+        $receipt = 'firewall-before.json'
+        $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names)
+        $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
+        if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
+        @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
     - name: Evaluate gold and both holdout axes sequentially
       timeout-minutes: 20
       run: |
@@ -214,6 +240,38 @@ jobs:
           & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $fixture --report $report | Tee-Object $audit
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
+    - name: Verify native outbound rules remained active through actual evaluation
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-model-results'
+        $names = @(Get-Content -LiteralPath (Join-Path $e 'firewall-owned.json') -Raw | ConvertFrom-Json)
+        $programs = @(Get-Content -LiteralPath (Join-Path $e 'firewall-programs.json') -Raw | ConvertFrom-Json)
+        $receipt = 'firewall-after.json'
+        $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names)
+        $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
+        if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
+        @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
+    - name: Restore only owned native firewall state
+      if: always()
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-model-results'
+        $rp = Join-Path $e 'firewall-owned.json'
+        $pp = Join-Path $e 'firewall-profiles-before.json'
+        if (!(Test-Path -LiteralPath $pp)) { exit 0 }
+        if (Test-Path -LiteralPath $rp) {
+          $names = @(Get-Content -LiteralPath $rp -Raw | ConvertFrom-Json)
+          if ($names.Count -ne 2 -or @($names | Where-Object { $_ -cnotmatch '^RES11-minilm-job-[0-9a-f]{32}-[01]$' }).Count -ne 0) { throw 'Refusing unrelated firewall cleanup' }
+          foreach ($name in $names) { Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule }
+          if (@($names | ForEach-Object { Get-NetFirewallRule -Name $_ -ErrorAction SilentlyContinue }).Count -ne 0) { throw 'Owned firewall rule remains' }
+        }
+        $profiles = @(Get-Content -LiteralPath $pp -Raw | ConvertFrom-Json)
+        if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Name -notin @('Domain','Private','Public') }).Count -ne 0) { throw 'Unexpected original firewall profiles' }
+        foreach ($profile in $profiles) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled }
+        if (@(Compare-Object ($profiles | Sort-Object Name) (@(Get-NetFirewallProfile | Select-Object Name,Enabled) | Sort-Object Name) -Property Name,Enabled).Count -ne 0) { throw 'Firewall profile restoration failed' }
+        @{status='PASS'} | ConvertTo-Json | Tee-Object -FilePath (Join-Path $e 'firewall-cleanup.json')
     - name: Audit paired rankings and exact report identity
       timeout-minutes: 3
       run: |
