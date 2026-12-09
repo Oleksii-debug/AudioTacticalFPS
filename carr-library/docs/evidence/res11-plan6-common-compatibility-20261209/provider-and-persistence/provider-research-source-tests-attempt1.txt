@@ -1,0 +1,345 @@
+RUN: required suite: tests/e2e/test_provider_gateway.py
+RUN: required suite: tests/e2e/test_provider_transport_contract.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/e2e/test_provider_transport_contract.py::ProviderTransportBoundaryTests::test_cancel_during_connect_sends_no_request PASSED [ 50%]
+tests/e2e/test_provider_transport_contract.py::ProviderTransportBoundaryTests::test_tls_keylog_environment_is_ignored_without_disabling_verification PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-bg8s0uhc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/e2e/test_provider_transport_contract.py::ProviderTransportBoundaryTests::test_tls_keylog_environment_is_ignored_without_disabling_verification
+0.00s call     tests/e2e/test_provider_transport_contract.py::ProviderTransportBoundaryTests::test_cancel_during_connect_sends_no_request
+0.00s setup    tests/e2e/test_provider_transport_contract.py::ProviderTransportBoundaryTests::test_cancel_during_connect_sends_no_request
+0.00s setup    tests/e2e/test_provider_transport_contract.py::ProviderTransportBoundaryTests::test_tls_keylog_environment_is_ignored_without_disabling_verification
+0.00s teardown tests/e2e/test_provider_transport_contract.py::ProviderTransportBoundaryTests::test_cancel_during_connect_sends_no_request
+============================== 2 passed in 0.10s ===============================
+PASS: tests/e2e/test_provider_transport_contract.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.88
+RUN: required suite: tests/e2e/test_provider_transport_boundaries.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/e2e/test_provider_gateway.py::GatewayTests::test_budget_cannot_be_reset_by_recreating_approval PASSED [  4%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_budget_reservation_counts_uncertain_calls PASSED [  9%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_dns_scope_checked_before_opening_connection PASSED [ 14%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_endpoint_edit_cannot_reuse_credential PASSED [ 19%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_ledger_contains_hashes_estimates_not_user_text_or_secrets PASSED [ 23%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_local_only_never_resolves_secret_or_touches_transport PASSED [ 28%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_local_service_needs_exact_loopback_authorization PASSED [ 33%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_multiple_accounts_have_distinct_bound_credentials PASSED [ 38%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_no_model_tool_calls_are_executed PASSED [ 42%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_profile_export_never_contains_keys_or_usable_references PASSED [ 47%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_redirects_are_not_followed_or_retried PASSED [ 52%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_remote_task_binds_exact_data_and_profile PASSED [ 57%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_remote_urls_and_vendor_host_confusion_rejected 
+tests/e2e/test_provider_gateway.py::GatewayTests::test_remote_urls_and_vendor_host_confusion_rejected PASSED [ 61%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_remove_deletes_vault_credential PASSED [ 66%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_sound_effect_duration_limit_is_enforced_before_dispatch PASSED [ 71%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_uncertain_operation_survives_restart_and_cannot_rebill PASSED [ 76%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_unknown_cost_requires_explicit_estimate PASSED [ 80%]
+tests/e2e/test_provider_gateway.py::GatewayTests::test_vault_exception_does_not_expose_credential_material PASSED [ 85%]
+tests/e2e/test_provider_gateway.py::test_each_audio_capability_binds_exact_wire_approval_and_single_settlement[tts] PASSED [ 90%]
+tests/e2e/test_provider_gateway.py::test_each_audio_capability_binds_exact_wire_approval_and_single_settlement[music] PASSED [ 95%]
+tests/e2e/test_provider_gateway.py::test_each_audio_capability_binds_exact_wire_approval_and_single_settlement[sound-effects] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-z1upn3wp/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s call     tests/e2e/test_provider_gateway.py::GatewayTests::test_budget_cannot_be_reset_by_recreating_approval
+0.01s call     tests/e2e/test_provider_gateway.py::test_each_audio_capability_binds_exact_wire_approval_and_single_settlement[sound-effects]
+0.01s call     tests/e2e/test_provider_gateway.py::test_each_audio_capability_binds_exact_wire_approval_and_single_settlement[tts]
+0.01s call     tests/e2e/test_provider_gateway.py::test_each_audio_capability_binds_exact_wire_approval_and_single_settlement[music]
+0.01s call     tests/e2e/test_provider_gateway.py::GatewayTests::test_multiple_accounts_have_distinct_bound_credentials
+==================== 21 passed, 4 subtests passed in 0.27s =====================
+PASS: tests/e2e/test_provider_gateway.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.03
+RUN: required suite: tests/e2e/test_res06_local_llm_wait.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/e2e/test_provider_transport_boundaries.py::test_unknown_charge_blocks_different_operation_id_after_restart PASSED [  8%]
+tests/e2e/test_provider_transport_boundaries.py::test_budget_is_reserved_before_any_secret_is_opened PASSED [ 16%]
+tests/e2e/test_provider_transport_boundaries.py::test_cancelled_during_vault_access_never_reaches_transport PASSED [ 25%]
+tests/e2e/test_provider_transport_boundaries.py::test_failed_vault_access_releases_unsent_cost_but_retains_attempt PASSED [ 33%]
+tests/e2e/test_provider_transport_boundaries.py::test_failed_profile_deletion_does_not_destroy_saved_key PASSED [ 41%]
+tests/e2e/test_provider_transport_boundaries.py::test_unused_key_cleanup_failure_preserves_committed_profile_state PASSED [ 50%]
+tests/e2e/test_provider_transport_boundaries.py::test_key_write_error_is_redacted_and_previous_profile_preserved PASSED [ 58%]
+tests/e2e/test_provider_transport_boundaries.py::test_cancellation_during_connect_prevents_post_and_closes_connection PASSED [ 66%]
+tests/e2e/test_provider_transport_boundaries.py::test_inherited_tls_key_logging_is_disabled_without_weakening_verification PASSED [ 75%]
+tests/e2e/test_provider_transport_boundaries.py::test_streaming_response_cannot_extend_total_elapsed_time_forever[False-601.0] PASSED [ 83%]
+tests/e2e/test_provider_transport_boundaries.py::test_streaming_response_cannot_extend_total_elapsed_time_forever[True-121.0] PASSED [ 91%]
+tests/e2e/test_provider_transport_boundaries.py::test_connection_cleanup_exception_cannot_expose_headers PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-7rcuaov3/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s setup    tests/e2e/test_provider_transport_boundaries.py::test_unknown_charge_blocks_different_operation_id_after_restart
+0.01s call     tests/e2e/test_provider_transport_boundaries.py::test_unknown_charge_blocks_different_operation_id_after_restart
+0.00s call     tests/e2e/test_provider_transport_boundaries.py::test_inherited_tls_key_logging_is_disabled_without_weakening_verification
+0.00s setup    tests/e2e/test_provider_transport_boundaries.py::test_unused_key_cleanup_failure_preserves_committed_profile_state
+0.00s setup    tests/e2e/test_provider_transport_boundaries.py::test_budget_is_reserved_before_any_secret_is_opened
+============================== 12 passed in 0.22s ==============================
+PASS: tests/e2e/test_provider_transport_boundaries.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.60
+RUN: required suite: tests/research/test_local_answers.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 28 items
+
+tests/e2e/test_res06_local_llm_wait.py::test_local_llm_waits_for_first_bytes_with_one_transmission[0] PASSED [  3%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_llm_waits_for_first_bytes_with_one_transmission[0.1] PASSED [  7%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_llm_waits_for_first_bytes_with_one_transmission[29] PASSED [ 10%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_llm_waits_for_first_bytes_with_one_transmission[31] PASSED [ 14%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_llm_waits_for_first_bytes_with_one_transmission[90] PASSED [ 17%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_llm_waits_for_first_bytes_with_one_transmission[121] PASSED [ 21%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_llm_waits_for_first_bytes_with_one_transmission[240] PASSED [ 25%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_llm_waits_for_first_bytes_with_one_transmission[299] PASSED [ 28%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_llm_waits_for_first_bytes_with_one_transmission[300] PASSED [ 32%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_llm_waits_for_first_bytes_with_one_transmission[420] PASSED [ 35%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_llm_waits_for_first_bytes_with_one_transmission[599] PASSED [ 39%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_llm_total_deadline_prevents_read_or_resend[600] PASSED [ 42%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_llm_total_deadline_prevents_read_or_resend[601] PASSED [ 46%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_llm_total_deadline_prevents_read_or_resend[1000] PASSED [ 50%]
+tests/e2e/test_res06_local_llm_wait.py::test_cancellation_is_polled_during_long_quiet_interval[0.1] PASSED [ 53%]
+tests/e2e/test_res06_local_llm_wait.py::test_cancellation_is_polled_during_long_quiet_interval[31] PASSED [ 57%]
+tests/e2e/test_res06_local_llm_wait.py::test_cancellation_is_polled_during_long_quiet_interval[121] PASSED [ 60%]
+tests/e2e/test_res06_local_llm_wait.py::test_cancellation_is_polled_during_long_quiet_interval[240] PASSED [ 64%]
+tests/e2e/test_res06_local_llm_wait.py::test_cancellation_is_polled_during_long_quiet_interval[420] PASSED [ 67%]
+tests/e2e/test_res06_local_llm_wait.py::test_cancellation_after_readiness_prevents_response_read PASSED [ 71%]
+tests/e2e/test_res06_local_llm_wait.py::test_selector_error_closes_without_retry PASSED [ 75%]
+tests/e2e/test_res06_local_llm_wait.py::test_late_http_error_is_not_a_completed_proposal PASSED [ 78%]
+tests/e2e/test_res06_local_llm_wait.py::test_other_routes_keep_original_short_io_timeout[options0] PASSED [ 82%]
+tests/e2e/test_res06_local_llm_wait.py::test_other_routes_keep_original_short_io_timeout[options1] PASSED [ 85%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_translation_post_has_its_own_bounded_quiet_budget[31] PASSED [ 89%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_translation_post_has_its_own_bounded_quiet_budget[599] PASSED [ 92%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_translation_post_has_its_own_bounded_quiet_budget[600] PASSED [ 96%]
+tests/e2e/test_res06_local_llm_wait.py::test_local_translation_post_has_its_own_bounded_quiet_budget[601] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-c_umwhl9/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/e2e/test_res06_local_llm_wait.py::test_local_llm_total_deadline_prevents_read_or_resend[1000]
+0.00s call     tests/e2e/test_res06_local_llm_wait.py::test_local_translation_post_has_its_own_bounded_quiet_budget[600]
+0.00s call     tests/e2e/test_res06_local_llm_wait.py::test_local_llm_waits_for_first_bytes_with_one_transmission[599]
+0.00s call     tests/e2e/test_res06_local_llm_wait.py::test_local_translation_post_has_its_own_bounded_quiet_budget[599]
+0.00s call     tests/e2e/test_res06_local_llm_wait.py::test_local_llm_total_deadline_prevents_read_or_resend[600]
+============================== 28 passed in 0.18s ==============================
+PASS: tests/e2e/test_res06_local_llm_wait.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55
+RUN: required suite: tests/research/test_local_answer_qualification.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 0 items / 1 error
+FAIL: interrupted pytest session
+
+==================================== ERRORS ====================================
+______ ERROR collecting tests/research/test_local_answer_qualification.py ______
+ImportError while importing test module '/workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library/tests/research/test_local_answer_qualification.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../semantic-venv/lib/python3.12/site-packages/_pytest/python.py:507: in importtestmodule
+    mod = import_path(
+../../../semantic-venv/lib/python3.12/site-packages/_pytest/pathlib.py:587: in import_path
+    importlib.import_module(module_name)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+../../../semantic-venv/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:197: in exec_module
+    exec(co, module.__dict__)
+tests/research/test_local_answer_qualification.py:10: in <module>
+    from scripts import qualify_local_research_answers as qualification
+scripts/qualify_local_research_answers.py:17: in <module>
+    from carr_library.application import LibraryApp
+src/carr_library/application.py:28: in <module>
+    from .ingest.pipeline import Ingest, canonical
+src/carr_library/ingest/pipeline.py:19: in <module>
+    from bootstrap.vendor.cairn_extractors.hasher import hash_file
+E   ModuleNotFoundError: No module named 'bootstrap'
+------------- generated xml file: /tmp/carr-ci-ia_tif88/junit.xml --------------
+=========================== short test summary info ============================
+ERROR tests/research/test_local_answer_qualification.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.32s ===============================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/research/test_local_answer_qualification.py: junit_passed=0, failed=1, skipped=0, pytest_exit=2, elapsed_seconds=0.67
+RUN: required suite: tests/storage/test_research_schema.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 0 items / 1 error
+FAIL: interrupted pytest session
+
+==================================== ERRORS ====================================
+____________ ERROR collecting tests/research/test_local_answers.py _____________
+ImportError while importing test module '/workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library/tests/research/test_local_answers.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../semantic-venv/lib/python3.12/site-packages/_pytest/python.py:507: in importtestmodule
+    mod = import_path(
+../../../semantic-venv/lib/python3.12/site-packages/_pytest/pathlib.py:587: in import_path
+    importlib.import_module(module_name)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+../../../semantic-venv/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:197: in exec_module
+    exec(co, module.__dict__)
+tests/research/test_local_answers.py:10: in <module>
+    from carr_library.application import LibraryApp
+src/carr_library/application.py:28: in <module>
+    from .ingest.pipeline import Ingest, canonical
+src/carr_library/ingest/pipeline.py:19: in <module>
+    from bootstrap.vendor.cairn_extractors.hasher import hash_file
+E   ModuleNotFoundError: No module named 'bootstrap'
+------------- generated xml file: /tmp/carr-ci-bw1kwold/junit.xml --------------
+=========================== short test summary info ============================
+ERROR tests/research/test_local_answers.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.46s ===============================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/research/test_local_answers.py: junit_passed=0, failed=1, skipped=0, pytest_exit=2, elapsed_seconds=0.99
+RUN: required suite: tests/storage/test_backup_v3_compatibility.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/storage/test_research_schema.py::ResearchSchema::test_authoritative_fk_and_immutable_metadata PASSED [ 12%]
+tests/storage/test_research_schema.py::ResearchSchema::test_backup_rejects_cross_workspace_json_snapshot PASSED [ 25%]
+tests/storage/test_research_schema.py::ResearchSchema::test_backup_rejects_reachable_cycle_corruption PASSED [ 37%]
+tests/storage/test_research_schema.py::ResearchSchema::test_multipage_snapshot_backup_keeps_separate_source_slices PASSED [ 50%]
+tests/storage/test_research_schema.py::ResearchSchema::test_old_evidence_survives_reextraction_and_membership_removal PASSED [ 62%]
+tests/storage/test_research_schema.py::ResearchSchema::test_reopen_backup_preserves_quotes_queries_notes_and_tags PASSED [ 75%]
+tests/storage/test_research_schema.py::ResearchSchema::test_research_and_publication_rollback_together PASSED [ 87%]
+tests/storage/test_research_schema.py::ResearchSchema::test_safe_v2_upgrade_keeps_original_and_unknown_review_state PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-af6ic6e_/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/storage/test_research_schema.py::ResearchSchema::test_reopen_backup_preserves_quotes_queries_notes_and_tags
+0.02s call     tests/storage/test_research_schema.py::ResearchSchema::test_backup_rejects_cross_workspace_json_snapshot
+0.02s call     tests/storage/test_research_schema.py::ResearchSchema::test_safe_v2_upgrade_keeps_original_and_unknown_review_state
+0.02s call     tests/storage/test_research_schema.py::ResearchSchema::test_multipage_snapshot_backup_keeps_separate_source_slices
+0.01s call     tests/storage/test_research_schema.py::ResearchSchema::test_authoritative_fk_and_immutable_metadata
+============================== 8 passed in 0.17s ===============================
+PASS: tests/storage/test_research_schema.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.46
+RUN: required suite: tests/storage/test_academic_edition_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 0 items / 1 error
+FAIL: interrupted pytest session
+
+==================================== ERRORS ====================================
+________ ERROR collecting tests/storage/test_backup_v3_compatibility.py ________
+ImportError while importing test module '/workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library/tests/storage/test_backup_v3_compatibility.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../semantic-venv/lib/python3.12/site-packages/_pytest/python.py:507: in importtestmodule
+    mod = import_path(
+../../../semantic-venv/lib/python3.12/site-packages/_pytest/pathlib.py:587: in import_path
+    importlib.import_module(module_name)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+../../../semantic-venv/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:197: in exec_module
+    exec(co, module.__dict__)
+tests/storage/test_backup_v3_compatibility.py:7: in <module>
+    from carr_library.application import LibraryApp
+src/carr_library/application.py:28: in <module>
+    from .ingest.pipeline import Ingest, canonical
+src/carr_library/ingest/pipeline.py:19: in <module>
+    from bootstrap.vendor.cairn_extractors.hasher import hash_file
+E   ModuleNotFoundError: No module named 'bootstrap'
+------------- generated xml file: /tmp/carr-ci-7yn_q2hd/junit.xml --------------
+=========================== short test summary info ============================
+ERROR tests/storage/test_backup_v3_compatibility.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.27s ===============================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/storage/test_backup_v3_compatibility.py: junit_passed=0, failed=1, skipped=0, pytest_exit=2, elapsed_seconds=0.59
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 0 items / 1 error
+FAIL: interrupted pytest session
+
+==================================== ERRORS ====================================
+________ ERROR collecting tests/storage/test_academic_edition_backup.py ________
+ImportError while importing test module '/workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library/tests/storage/test_academic_edition_backup.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../semantic-venv/lib/python3.12/site-packages/_pytest/python.py:507: in importtestmodule
+    mod = import_path(
+../../../semantic-venv/lib/python3.12/site-packages/_pytest/pathlib.py:587: in import_path
+    importlib.import_module(module_name)
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+../../../semantic-venv/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:197: in exec_module
+    exec(co, module.__dict__)
+tests/storage/test_academic_edition_backup.py:2: in <module>
+    from carr_library.application import LibraryApp
+src/carr_library/application.py:28: in <module>
+    from .ingest.pipeline import Ingest, canonical
+src/carr_library/ingest/pipeline.py:19: in <module>
+    from bootstrap.vendor.cairn_extractors.hasher import hash_file
+E   ModuleNotFoundError: No module named 'bootstrap'
+------------- generated xml file: /tmp/carr-ci-z61sttp_/junit.xml --------------
+=========================== short test summary info ============================
+ERROR tests/storage/test_academic_edition_backup.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 0.29s ===============================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/storage/test_academic_edition_backup.py: junit_passed=0, failed=1, skipped=0, pytest_exit=2, elapsed_seconds=0.62
+Required suites complete: 9; passed=5; failed=4

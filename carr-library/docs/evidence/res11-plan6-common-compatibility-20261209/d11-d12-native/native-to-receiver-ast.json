@@ -1,0 +1,167 @@
+{
+  "from": "75d16b4b60802ec6ea1677b7e7f8aceea1c0963e",
+  "to": "55d1efb14e0deb1fd7aff8e3f73bd36b8c3b944d",
+  "analysis": "AST unit equality is scoped evidence; module imports/globals and changed call edges still require review.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "evidence_sha256": "19d235d67d4e1b670bddfcfa2e589952a6760fe17b268fec8a194a5f47a41c13",
+      "receiver_sha256": "767f3cf1e1671346287f1c2ab87240f4fde4f1b591a21b3bd5550ef66713a26b",
+      "units": 96,
+      "unchanged_units": 93,
+      "changed_units": [
+        {
+          "unit": "LibraryApp",
+          "old": "acf4dcab64be6f953ffa061311e0fc1544e217986563371b48081fb0a95777ab",
+          "new": "ae3f40dd3ffd2c021bae93f64a13172e019fb5f7075f216ae5547b364740b00a"
+        },
+        {
+          "unit": "LibraryApp.search",
+          "old": "fed96c01d4c36e11cdcbf7785b052c34fdacc9b6ac43cdb6399b9420bae5a12d",
+          "new": "19ede8837b152a00c71f3c3c938132981284be38eb9ecfc084baa49a1cf7f7e8"
+        },
+        {
+          "unit": "LibraryApp.search_page",
+          "old": "9daf5ca968e59e65c6916b86be1252662de97e3b17298728263eb0ff0c45c69c",
+          "new": "fb4d4d33a7910aa1bdec44f3966699727a3f5c18acb5c9c49e2bb25826703d28"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "evidence_sha256": "0d57c522ec96a359ffd212ffffa1e2e7ac0876f9992b29cdc4bc58e2b3cabef2",
+      "receiver_sha256": "3991095f28cfe2ed085b7d1a8cdb5e999bdac6ca7a814651091f2d3e42befe5e",
+      "units": 95,
+      "unchanged_units": 83,
+      "changed_units": [
+        {
+          "unit": "DirectTransport",
+          "old": "e2199f0686493e99f826d3272e0faa6bce83a85038a674b995b3bda83c37c4ef",
+          "new": "e05db16c3370a25bc33fc78c59f9c7df06c9f0532915c2484d9adbf2ee6372fc"
+        },
+        {
+          "unit": "DirectTransport._send",
+          "old": "7aac7dddd3e6ac080b57642a5066960b23a3b24b253999f7589f63f00c5404c5",
+          "new": "bc4c68fbd0abe18397ed3908352a4769e0742622225a4a6d13b3acded2205ecf"
+        },
+        {
+          "unit": "DirectTransport.post",
+          "old": "c0728e2736d285de209ea5ca13ca62827c7892668f54c838bc9d0f5f56d4074e",
+          "new": "0b016c8bfdb34116c0078a3bbc1fa7441a533f7c85336203f0b9a8f529f577e6"
+        },
+        {
+          "unit": "ProfileStore",
+          "old": "af7d7025e7a1675f7de92f2605d6f46688d2b3683c72ce2e5dcaefda85976142",
+          "new": "a86e06af6ab21e932c21956a0907c8543d901056048f5a16ebcda6ae529c5813"
+        },
+        {
+          "unit": "ProfileStore.import_profiles",
+          "old": null,
+          "new": "bfb8180a580a8d287ec370f25a0cdc3df22454e4cbc252789c0f94bde7d2c476"
+        },
+        {
+          "unit": "ProfileStore.preview_import",
+          "old": null,
+          "new": "876d1e40b3560c44c8d35d76cb25df953ed718fa77ee176f9601d80739949d50"
+        },
+        {
+          "unit": "ProviderGateway",
+          "old": "4c485ce4c04d623d264d53b9887d923f379176a3a47421d5a0fc32f5d9870910",
+          "new": "df119a106ac5b0ca54b6c698e6e31cf14946b41a508ef8e8e42625815d43c608"
+        },
+        {
+          "unit": "ProviderGateway._perform_reserved",
+          "old": "fdd493ffe761d399a4725024c89f83d839094f73da5b8c8362783dc59039d38a",
+          "new": "75ed34bddec2443a4ecd6f08026d6cdcdfa6d82caac729939bda112fe46e8230"
+        },
+        {
+          "unit": "ProviderGateway.perform",
+          "old": "1f0435abb8ba8f69f28dd96ce3b81c84e3269724c7fe3c11e9e34bf860d8f9ef",
+          "new": "f2648a983e5d8e4ea5dfad1a164dfebc900a126c2f91f08d8886cccca76ebcbf"
+        },
+        {
+          "unit": "ProviderProfile",
+          "old": "23fab5f911796184c7d8893454866b20decf13e80caf2186e3787741768f91bd",
+          "new": "d3acad9ba95329d791f694310931cb78e224f2b77a8741848e7e355e521abe16"
+        },
+        {
+          "unit": "ProviderProfile.__post_init__",
+          "old": "89e53d66ab12977085a455bad8c21132713668120a3036b6121d81f2ab1ae2aa",
+          "new": "7408db6eeb72392280905058ae7a6b8b745e3870d9997461936e2ccfd855464e"
+        },
+        {
+          "unit": "_response_budget",
+          "old": "aef85ca2f704b0d86d9257e15bd89172a98fd7505e56ffdadf14dd92f2ff48ba",
+          "new": "06d1beae5fdd7d4396abea0104fffab378dee45e737c3bd1980767f4e222186e"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "evidence_sha256": "3cea091b055ff8b2e16a9e5af3375ea3e8b77b822e9914cbd36e205d53af888d",
+      "receiver_sha256": "86c5b8736c469daf5daab0db62cb2eab9c5d4281208f6f0c69c7a9726ada3592",
+      "units": 21,
+      "unchanged_units": 18,
+      "changed_units": [
+        {
+          "unit": "_rank",
+          "old": "d17d26d031c1698a78189fbc40c554962f5b7ab382e6d0bbdc9cac649062f929",
+          "new": "4d3759bb4e16c22b3bc79ef92dafeaf4bdf903efd5d83b3d64fe49925ae526a8"
+        },
+        {
+          "unit": "_rank.lexical",
+          "old": "b0b08f2d6db7a6a0fcfb49ecb348c7f3e571df8014060fc7ba6eb2ba5977a347",
+          "new": "5fa83eab73da69794af777e245de67c468cbdee40fdb57a3d58eb2796ca610f6"
+        },
+        {
+          "unit": "candidates",
+          "old": "35c3a830f4325d85895bc23486d85263dca5cdeffb13f7fe9a0aaacffde6d5ea",
+          "new": "f308b3dce9b28c387fbf345b06b7b4c5e5c2c6613993f3fb597648918d241505"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "evidence_sha256": "e5508cfeb679813e7ea6177d94d393b5b310840817875ee97f746afd108eb540",
+      "receiver_sha256": "75428e62265a2e1858e05a50955f86beb7b438381193a328c0bac25141865086",
+      "units": 117,
+      "unchanged_units": 115,
+      "changed_units": [
+        {
+          "unit": "DesktopFrame",
+          "old": "690d2d0b14c74574ba4d4c11895a246810766a5fcfb0d650041ba6807e111cb2",
+          "new": "23843870b8e20956b3bf232cc96b05e1614c29352e6ce8a30234f826129c15cf"
+        },
+        {
+          "unit": "DesktopFrame._menus",
+          "old": "d601656be1db06c659a80b863ab60112fce31221bd904eb249e4ae8b193e938f",
+          "new": "2c2da862cda2786114f15a98b49c600bc79af27b3f1426757c8043487478fa69"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/workspace_shell.py",
+      "evidence_sha256": "4472059216f3fc12a44d1737d1200934f475607c0f5391ac1e3231ca4d4bf2b6",
+      "receiver_sha256": "f07253c61af0b45d6ea47ae288ec4e03a3d6f62f6c15b745b7d2bd2a7c08681a",
+      "units": 15,
+      "unchanged_units": 12,
+      "changed_units": [
+        {
+          "unit": "WorkspaceFrame",
+          "old": "ee632606b4f39f6b2b078b303b1d366b122583e9ff505dbb9da910bac104e560",
+          "new": "dc7cb0b0aec1bb81358146e6402032b7abf38677d20a39b005507fe34505cb4c"
+        },
+        {
+          "unit": "WorkspaceFrame.__init__",
+          "old": "4e5c71d1087b181bc44e86fec8ff29c2846c75b0484dcc298f4039f092429705",
+          "new": "ffee8c177e3030032593c878331d70d1acde94cfc8e4dd1b10ac929b13713780"
+        },
+        {
+          "unit": "WorkspaceFrame.apply_workspace_language",
+          "old": "59c9934349c9cfee76f0f8a14ca21553c72428e9c83a948ae81b1e9893ec766d",
+          "new": "a988a64ac232a055fd8ef9291d0a95eab15b97e2430cd593f1c932a88e589a9f"
+        }
+      ]
+    }
+  ]
+}

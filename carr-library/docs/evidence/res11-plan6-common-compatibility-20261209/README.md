@@ -1,0 +1,11 @@
+# Plan 6 common-source compatibility review
+
+This packet binds accepted D11/D12/D13 component evidence through the reviewed receiver55d1 and incremental61922 boundaries, with the elected research68fa source. It is not a whole-Plan6 DONE receipt: selected-edition retrieval and the first40 actual-answer judgments remain pending. No new model execution was launched for this packet.
+
+The D11/D12/native review preserves exact import/scale/source/native contracts and the independently read #3700 deadline qualification. The D13 baseline preserves the accepted actual Zotero bridge; its incremental receipt confirms #3710 already receives the exact four source-reference prerequisites and qualifies the v2 note merge consumer on both operating systems. Root's provider review demonstrates the local JSON research call is unchanged by typed audio additions and optional connection-preference data.
+
+A clean read-only merge-tree of exact55d1efb14e0deb1fd7aff8e3f73bd36b8c3b944d and68fa7bfe2dccc349f7dd716a4804c95317f804a2 yields a83176839a9b50014da094546743411376e65221. Existing strict source checks passed148 cases across9 complete modules. Two reviewer setup failures and their corrections are retained: missing vendored bootstrap dependency and missing Git metadata in the initial partial archive. No product/test bytes changed; only unresolved suites were repeated. The local detached review commit6c3e92d06b supplies honest provenance for that tree but is neither published nor elected as a release candidate.
+
+The first215 condition adjudication transparently resolves the earlier pending restriction-fidelity finding as FAIL: independent23/30, with6 abstention branch failures and1 condition failure; automatic24/30 remains a different result. No primary output is replaced. Its original receipt and archive remain atd61e668.
+
+For final candidate C, compare affected source paths to these exact inventories, receive the separately accepted177 native Alt+A correction coherently, and qualify the actual selected-admission and research behavior. Retained executions keep their original SHAs; source compatibility is not a new whole-head execution. Preserve unrelated accepted work and historical failures. Existing control validator/gates remain unchanged; whole release is separate.

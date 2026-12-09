@@ -1,0 +1,21 @@
+RUN: required suite: tests/research/test_local_answer_qualification.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e6f1042653c7/plan6-common-merge-review/git-source/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer] PASSED [ 50%]
+tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-hb0ktzdh/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.02s call     tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer]
+1.87s call     tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary]
+0.00s setup    tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer]
+0.00s setup    tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary]
+0.00s teardown tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer]
+============================== 2 passed in 4.65s ===============================
+PASS: tests/research/test_local_answer_qualification.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.21
+Required suites complete: 1; passed=1; failed=0

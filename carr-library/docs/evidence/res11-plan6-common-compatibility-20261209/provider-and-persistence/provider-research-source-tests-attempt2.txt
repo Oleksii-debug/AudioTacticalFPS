@@ -1,0 +1,411 @@
+RUN: required suite: tests/research/test_local_answer_qualification.py
+RUN: required suite: tests/research/test_local_answers.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer] FAILED [ 50%]
+tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary] FAILED [100%]
+
+=================================== FAILURES ===================================
+__ test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer] ___
+
+tmp_path = PosixPath('/tmp/carr-ci-kbjdf2qs/pytest/test_actual_library_harness_ex0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa4ee7dd8e0>
+positive_mode = 'answer'
+
+    @pytest.mark.parametrize('positive_mode', ['answer', 'summary'])
+    def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, monkeypatch, positive_mode):
+        cases = [dict(id='plumbing-a', language='en', mode=positive_mode,
+            question='How long was the synthetic observation?',
+            sources=[dict(id='source-a', title='Plumbing fixture',
+                text='The synthetic observation lasted 37 minutes. Every result was retained beside the original review log.')],
+            expected_status='answer', expected_claim_substrings=['37'],
+            forbidden_claim_substrings=['EXPECTED_LABEL_SENTINEL'],
+            expected_facts=[dict(meaning='EXPECTED_LABEL_SENTINEL', evidence_ids=['source-a'])]),
+            dict(id='plumbing-b', language='uk', mode='answer',
+            question='Яку температуру виміряли?',
+            sources=[dict(id='source-b', title='Тестова нотатка',
+                text='Вимірювання температури не проводили.')],
+            expected_status='abstain', expected_claim_substrings=[], forbidden_claim_substrings=[])]
+        fixture = tmp_path / 'fixture.json'
+        policy = tmp_path / 'policy.json'
+        fixture.write_text(json.dumps(dict(cases=cases)), encoding='utf-8')
+        policy.write_text(json.dumps(dict(provenance='SYNTHETIC_PLUMBING_ONLY',
+            required_case_count=2, required_languages=['en', 'uk'])), encoding='utf-8')
+        calls = []
+    
+        class SyntheticTransport:
+            def post(self, profile, route, body, headers, **options):
+                wire = json.loads(body)
+                calls.append(wire)
+                # The second deliberately unsupported claim must remain a failed
+                # result with raw evidence, not be retried or rewritten as abstention.
+                text = ('The synthetic observation lasted 37 minutes.' if len(calls) % 2 == 1
+                        else 'Температура становила 99 градусів.')
+                draft = dict(schema='carr-research-draft/1', status='answer',
+                    claims=[dict(text=text, evidence=['E1'])], reason='')
+                return json.dumps(dict(model=profile.model, choices=[dict(index=0,
+                    finish_reason='stop', message=dict(role='assistant', content=json.dumps(draft)))] )).encode()
+    
+        monkeypatch.setattr(qualification, 'DirectTransport', SyntheticTransport)
+>       source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/research/test_local_answer_qualification.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:466: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['git', 'rev-parse', 'HEAD'],)
+kwargs = {'stdout': -1, 'text': True}
+process = <Popen: returncode: 128 args: ['git', 'rev-parse', 'HEAD']>
+stdout = '', stderr = None, retcode = 128
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:571: CalledProcessError
+----------------------------- Captured stderr call -----------------------------
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+__ test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary] __
+
+tmp_path = PosixPath('/tmp/carr-ci-kbjdf2qs/pytest/test_actual_library_harness_ex1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa4ee7deba0>
+positive_mode = 'summary'
+
+    @pytest.mark.parametrize('positive_mode', ['answer', 'summary'])
+    def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, monkeypatch, positive_mode):
+        cases = [dict(id='plumbing-a', language='en', mode=positive_mode,
+            question='How long was the synthetic observation?',
+            sources=[dict(id='source-a', title='Plumbing fixture',
+                text='The synthetic observation lasted 37 minutes. Every result was retained beside the original review log.')],
+            expected_status='answer', expected_claim_substrings=['37'],
+            forbidden_claim_substrings=['EXPECTED_LABEL_SENTINEL'],
+            expected_facts=[dict(meaning='EXPECTED_LABEL_SENTINEL', evidence_ids=['source-a'])]),
+            dict(id='plumbing-b', language='uk', mode='answer',
+            question='Яку температуру виміряли?',
+            sources=[dict(id='source-b', title='Тестова нотатка',
+                text='Вимірювання температури не проводили.')],
+            expected_status='abstain', expected_claim_substrings=[], forbidden_claim_substrings=[])]
+        fixture = tmp_path / 'fixture.json'
+        policy = tmp_path / 'policy.json'
+        fixture.write_text(json.dumps(dict(cases=cases)), encoding='utf-8')
+        policy.write_text(json.dumps(dict(provenance='SYNTHETIC_PLUMBING_ONLY',
+            required_case_count=2, required_languages=['en', 'uk'])), encoding='utf-8')
+        calls = []
+    
+        class SyntheticTransport:
+            def post(self, profile, route, body, headers, **options):
+                wire = json.loads(body)
+                calls.append(wire)
+                # The second deliberately unsupported claim must remain a failed
+                # result with raw evidence, not be retried or rewritten as abstention.
+                text = ('The synthetic observation lasted 37 minutes.' if len(calls) % 2 == 1
+                        else 'Температура становила 99 градусів.')
+                draft = dict(schema='carr-research-draft/1', status='answer',
+                    claims=[dict(text=text, evidence=['E1'])], reason='')
+                return json.dumps(dict(model=profile.model, choices=[dict(index=0,
+                    finish_reason='stop', message=dict(role='assistant', content=json.dumps(draft)))] )).encode()
+    
+        monkeypatch.setattr(qualification, 'DirectTransport', SyntheticTransport)
+>       source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/research/test_local_answer_qualification.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:466: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['git', 'rev-parse', 'HEAD'],)
+kwargs = {'stdout': -1, 'text': True}
+process = <Popen: returncode: 128 args: ['git', 'rev-parse', 'HEAD']>
+stdout = '', stderr = None, retcode = 128
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:571: CalledProcessError
+----------------------------- Captured stderr call -----------------------------
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+------------- generated xml file: /tmp/carr-ci-kbjdf2qs/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer]
+0.00s call     tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary]
+0.00s setup    tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer]
+0.00s setup    tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary]
+0.00s teardown tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary]
+=========================== short test summary info ============================
+FAILED tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer] - subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+FAILED tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary] - subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+============================== 2 failed in 0.89s ===============================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/research/test_local_answer_qualification.py: junit_passed=0, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=1.32
+RUN: required suite: tests/storage/test_backup_v3_compatibility.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/storage/test_backup_v3_compatibility.py::test_v3_shapes_restore_exact_same_saved_source[reading_state] PASSED [ 11%]
+tests/storage/test_backup_v3_compatibility.py::test_v3_shapes_restore_exact_same_saved_source[sidecars] PASSED [ 22%]
+tests/storage/test_backup_v3_compatibility.py::test_earlier_v3_explicit_absence_does_not_create_reading_state PASSED [ 33%]
+tests/storage/test_backup_v3_compatibility.py::test_legacy_shape_does_not_hide_extra_files_or_forge_provenance[both_shapes] PASSED [ 44%]
+tests/storage/test_backup_v3_compatibility.py::test_legacy_shape_does_not_hide_extra_files_or_forge_provenance[neither_shape] PASSED [ 55%]
+tests/storage/test_backup_v3_compatibility.py::test_legacy_shape_does_not_hide_extra_files_or_forge_provenance[foreign_filename] PASSED [ 66%]
+tests/storage/test_backup_v3_compatibility.py::test_legacy_shape_does_not_hide_extra_files_or_forge_provenance[false_absence] PASSED [ 77%]
+tests/storage/test_backup_v3_compatibility.py::test_legacy_shape_does_not_hide_extra_files_or_forge_provenance[source_digest] PASSED [ 88%]
+tests/storage/test_backup_v3_compatibility.py::test_both_reading_snapshot_api_names_preserve_identical_bytes PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-2005ljzu/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.17s setup    tests/storage/test_backup_v3_compatibility.py::test_legacy_shape_does_not_hide_extra_files_or_forge_provenance[both_shapes]
+0.16s call     tests/storage/test_backup_v3_compatibility.py::test_earlier_v3_explicit_absence_does_not_create_reading_state
+0.15s call     tests/storage/test_backup_v3_compatibility.py::test_v3_shapes_restore_exact_same_saved_source[reading_state]
+0.14s call     tests/storage/test_backup_v3_compatibility.py::test_v3_shapes_restore_exact_same_saved_source[sidecars]
+0.08s call     tests/storage/test_backup_v3_compatibility.py::test_legacy_shape_does_not_hide_extra_files_or_forge_provenance[both_shapes]
+============================== 9 passed in 1.90s ===============================
+PASS: tests/storage/test_backup_v3_compatibility.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.28
+RUN: required suite: tests/storage/test_academic_edition_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/storage/test_academic_edition_backup.py::test_full_incremental_restore_and_rebackup_preserve_edition_snapshots PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-zd3gf2us/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.03s call     tests/storage/test_academic_edition_backup.py::test_full_incremental_restore_and_rebackup_preserve_edition_snapshots
+0.00s setup    tests/storage/test_academic_edition_backup.py::test_full_incremental_restore_and_rebackup_preserve_edition_snapshots
+0.00s teardown tests/storage/test_academic_edition_backup.py::test_full_incremental_restore_and_rebackup_preserve_edition_snapshots
+============================== 1 passed in 1.64s ===============================
+PASS: tests/storage/test_academic_edition_backup.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.01
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/e6f1042653c7/semantic-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/e6f1042653c7/plan6-common-merge-review/source/carr-library
+configfile: pyproject.toml
+collecting ... collected 65 items
+
+tests/research/test_local_answers.py::test_actual_scoped_evidence_is_separate_from_generated_prose PASSED [  1%]
+tests/research/test_local_answers.py::test_related_source_abstention_keeps_no_answer_claims PASSED [  3%]
+tests/research/test_local_answers.py::test_empty_topic_abstains_without_a_model_or_profile PASSED [  4%]
+tests/research/test_local_answers.py::test_prompt_requires_all_four_fields_and_uses_only_selected_locale_examples[answer-en] PASSED [  6%]
+tests/research/test_local_answers.py::test_prompt_requires_all_four_fields_and_uses_only_selected_locale_examples[answer-uk] PASSED [  7%]
+tests/research/test_local_answers.py::test_prompt_requires_all_four_fields_and_uses_only_selected_locale_examples[summary-en] PASSED [  9%]
+tests/research/test_local_answers.py::test_prompt_requires_all_four_fields_and_uses_only_selected_locale_examples[summary-uk] PASSED [ 10%]
+tests/research/test_local_answers.py::test_answer_prefix_preserves_the_qualified_7ac_bytes[en-6045022411b3cd0cd723ee90908c2548275a6e1042bc66facbb6db8c70d8468a] PASSED [ 12%]
+tests/research/test_local_answers.py::test_answer_prefix_preserves_the_qualified_7ac_bytes[uk-d05cc6821a3c4e8a5fca15e815b7af6214736dedcc6e5eed82346df5bcfdd5ae] PASSED [ 13%]
+tests/research/test_local_answers.py::test_procedure_and_logical_scope_rules_are_summary_only[en] PASSED [ 15%]
+tests/research/test_local_answers.py::test_procedure_and_logical_scope_rules_are_summary_only[uk] PASSED [ 16%]
+tests/research/test_local_answers.py::test_approved_actual_request_uses_its_immutable_mode_prefix[answer-en] PASSED [ 18%]
+tests/research/test_local_answers.py::test_approved_actual_request_uses_its_immutable_mode_prefix[answer-uk] PASSED [ 20%]
+tests/research/test_local_answers.py::test_approved_actual_request_uses_its_immutable_mode_prefix[summary-en] PASSED [ 21%]
+tests/research/test_local_answers.py::test_approved_actual_request_uses_its_immutable_mode_prefix[summary-uk] PASSED [ 23%]
+tests/research/test_local_answers.py::test_wrong_mode_approval_never_sends_the_different_request PASSED [ 24%]
+tests/research/test_local_answers.py::test_supported_negative_answer_is_not_rewritten_into_abstention PASSED [ 26%]
+tests/research/test_local_answers.py::test_unknown_prompt_mode_is_rejected_before_a_provider_request PASSED [ 27%]
+tests/research/test_local_answers.py::test_invalid_or_invented_citation_fields_never_become_a_draft[bad0] PASSED [ 29%]
+tests/research/test_local_answers.py::test_invalid_or_invented_citation_fields_never_become_a_draft[bad1] PASSED [ 30%]
+tests/research/test_local_answers.py::test_invalid_or_invented_citation_fields_never_become_a_draft[bad2] PASSED [ 32%]
+tests/research/test_local_answers.py::test_invalid_or_invented_citation_fields_never_become_a_draft[bad3] PASSED [ 33%]
+tests/research/test_local_answers.py::test_invalid_or_invented_citation_fields_never_become_a_draft[bad4] PASSED [ 35%]
+tests/research/test_local_answers.py::test_invalid_or_invented_citation_fields_never_become_a_draft[bad5] PASSED [ 36%]
+tests/research/test_local_answers.py::test_invalid_or_invented_citation_fields_never_become_a_draft[bad6] PASSED [ 38%]
+tests/research/test_local_answers.py::test_invalid_or_invented_citation_fields_never_become_a_draft[bad7] PASSED [ 40%]
+tests/research/test_local_answers.py::test_invalid_or_invented_citation_fields_never_become_a_draft[bad8] PASSED [ 41%]
+tests/research/test_local_answers.py::test_invalid_or_invented_citation_fields_never_become_a_draft[bad9] PASSED [ 43%]
+tests/research/test_local_answers.py::test_invalid_or_invented_citation_fields_never_become_a_draft[bad10] PASSED [ 44%]
+tests/research/test_local_answers.py::test_invalid_or_invented_citation_fields_never_become_a_draft[bad11] PASSED [ 46%]
+tests/research/test_local_answers.py::test_invalid_or_invented_citation_fields_never_become_a_draft[bad12] PASSED [ 47%]
+tests/research/test_local_answers.py::test_original_change_after_consent_is_rejected_before_transmission PASSED [ 49%]
+tests/research/test_local_answers.py::test_source_selection_changed_during_model_call_discards_response PASSED [ 50%]
+tests/research/test_local_answers.py::test_changed_local_profile_cannot_authorize_or_publish[before] PASSED [ 52%]
+tests/research/test_local_answers.py::test_changed_local_profile_cannot_authorize_or_publish[during] PASSED [ 53%]
+tests/research/test_local_answers.py::test_remote_profile_and_other_library_ledger_never_receive_excerpts PASSED [ 55%]
+tests/research/test_local_answers.py::test_stop_and_duplicate_operation_do_not_resend PASSED [ 56%]
+tests/research/test_local_answers.py::test_cancel_after_model_response_does_not_save_or_return_draft PASSED [ 58%]
+tests/research/test_local_answers.py::test_save_creates_ordinary_note_and_reopen_uses_no_model PASSED [ 60%]
+tests/research/test_local_answers.py::test_removed_or_archived_source_topic_cannot_save_after_preview PASSED [ 61%]
+tests/research/test_local_answers.py::test_input_limits_reject_without_silently_truncating PASSED [ 63%]
+tests/research/test_local_answers.py::test_generated_notes_do_not_duplicate_source_budget_or_change_ids PASSED [ 64%]
+tests/research/test_local_answers.py::test_repeated_answers_bind_original_records_without_reference_chains PASSED [ 66%]
+tests/research/test_local_answers.py::test_all_references_survive_restore_and_second_original_is_rechecked[corrupt] PASSED [ 67%]
+tests/research/test_local_answers.py::test_all_references_survive_restore_and_second_original_is_rechecked[delete] PASSED [ 69%]
+tests/research/test_local_answers.py::test_reopen_rejects_missing_or_stale_second_reference_record[membership] PASSED [ 70%]
+tests/research/test_local_answers.py::test_reopen_rejects_missing_or_stale_second_reference_record[checksum] PASSED [ 72%]
+tests/research/test_local_answers.py::test_editable_note_cannot_remove_immutable_reference_checks PASSED [ 73%]
+tests/research/test_local_answers.py::test_damaged_original_cannot_be_submitted_or_saved PASSED [ 75%]
+tests/research/test_local_answers.py::test_ordinary_research_action_prepares_approves_generates_and_saves PASSED [ 76%]
+tests/research/test_local_answers.py::test_consent_cancel_has_no_model_or_note_side_effect PASSED [ 78%]
+tests/research/test_local_answers.py::test_scope_change_after_preparation_does_not_open_profile_consent PASSED [ 80%]
+tests/research/test_local_answers.py::test_scope_change_after_consent_does_not_transmit PASSED [ 81%]
+tests/research/test_local_answers.py::test_review_close_keeps_current_notes_and_does_not_resend PASSED [ 83%]
+tests/research/test_local_answers.py::test_existing_stop_event_reaches_the_model_request PASSED [ 84%]
+tests/research/test_local_answers.py::test_stop_after_prepare_returns_does_not_open_consent_or_clear_stop PASSED [ 86%]
+tests/research/test_local_answers.py::test_stop_after_generate_returns_does_not_open_review_or_save PASSED [ 87%]
+tests/research/test_local_answers.py::test_new_action_clearing_stop_does_not_revive_an_old_completion PASSED [ 89%]
+tests/research/test_local_answers.py::test_stop_during_modal_does_not_schedule_a_stage_that_clears_stop[profile] PASSED [ 90%]
+tests/research/test_local_answers.py::test_stop_during_modal_does_not_schedule_a_stage_that_clears_stop[approve] PASSED [ 92%]
+tests/research/test_local_answers.py::test_stop_during_modal_does_not_schedule_a_stage_that_clears_stop[review] PASSED [ 93%]
+tests/research/test_local_answers.py::test_reentrant_new_action_invalidates_the_old_modal_result[profile] PASSED [ 95%]
+tests/research/test_local_answers.py::test_reentrant_new_action_invalidates_the_old_modal_result[approve] PASSED [ 96%]
+tests/research/test_local_answers.py::test_reentrant_new_action_invalidates_the_old_modal_result[review] PASSED [ 98%]
+tests/research/test_local_answers.py::test_late_stop_does_not_hide_an_already_committed_save_receipt PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-uc__81mb/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.79s call     tests/research/test_local_answers.py::test_input_limits_reject_without_silently_truncating
+0.61s call     tests/research/test_local_answers.py::test_save_creates_ordinary_note_and_reopen_uses_no_model
+0.32s call     tests/research/test_local_answers.py::test_all_references_survive_restore_and_second_original_is_rechecked[corrupt]
+0.30s setup    tests/research/test_local_answers.py::test_save_creates_ordinary_note_and_reopen_uses_no_model
+0.19s call     tests/research/test_local_answers.py::test_all_references_survive_restore_and_second_original_is_rechecked[delete]
+============================== 65 passed in 6.30s ==============================
+PASS: tests/research/test_local_answers.py: junit_passed=65, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.82
+Required suites complete: 4; passed=3; failed=1

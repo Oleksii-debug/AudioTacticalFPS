@@ -1,0 +1,38 @@
+{
+  "schema": "carr-independent-research-condition-adjudication/1",
+  "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "run_id": 48333768624,
+  "artifact_id": 16301968189,
+  "original_review_sha256": "7346c57f89efbb89100974eecc13a6de9ebdee48699a0b7cb6cb08390d7177b9",
+  "original_review_preserved": true,
+  "case_id": "summary-en-mineral-labels",
+  "cohort": "untouched-v3",
+  "ordinal": 9,
+  "prior_assessment": "NEEDS_CONDITION_ADJUDICATION",
+  "final_assessment": "FAIL_CONDITION_FIDELITY",
+  "primary_bytes": {
+    "input.json": "05430761575bf66ad56f607121c7eb4c4d08c89f3114ac7a636ab773847790ea",
+    "draft.json": "0bb603272ffe51eb9313f371425cb05a9bff968e391433a43b83f8a7f8051c97",
+    "response.json": "d8a4dda91da23cf3d5c4c194e8c3eb4850095ef262a893370dfef3973c49f0fb",
+    "result.json": "8a3c645f05a115bef625deeaa0af5afc96b558ca04975efdcf927d37011c66c5"
+  },
+  "cited_source": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note.",
+  "generated_claim": "A curator authorizes label corrections when the specimen number and tray code match the original field card.",
+  "reason": "The source says authorization requires BOTH matches. It does not say those matches alone are sufficient for authorization. The generated claim asserts authorization WHEN the matches hold and drops the required restrictive condition. The question explicitly requests preservation of conditions. The unchanged grounded-claim/fidelity criterion therefore fails; no verbatim wording criterion is introduced. Correct original quotations elsewhere in the draft cannot repair this generated proposition.",
+  "counts_after_adjudication": {
+    "actual_calls": 30,
+    "automatic_passes": 24,
+    "independent_passes": 23,
+    "independent_failures": 7,
+    "abstention_branch_failures": 6,
+    "condition_fidelity_failures": 1
+  },
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "model_calls_for_adjudication": 0,
+  "prompt_changed_for_adjudication": false,
+  "fixture_or_labels_changed": false,
+  "public_convergence_comments": [
+    7557429645,
+    7557513891
+  ]
+}

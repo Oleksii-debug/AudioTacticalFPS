@@ -1,0 +1,96 @@
+{
+  "schema": "carr-shared-provider-research-compatibility/1",
+  "status": "PASS_FOR_REVIEWED_SOURCE_BOUNDARY",
+  "research_source": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+  "receiver_baseline": "55d1efb14e0deb1fd7aff8e3f73bd36b8c3b944d",
+  "receiver_incremental": "61922e55f5f522d7442817887d5a2aae5cbdf068",
+  "local_test_tree": "a83176839a9b50014da094546743411376e65221",
+  "local_review_commit": "6c3e92d06bfc25d7b4c05b42da22493aef9f1f4d",
+  "local_commit_is_not_published_or_elected": true,
+  "provider_sha256": "3991095f28cfe2ed085b7d1a8cdb5e999bdac6ca7a814651091f2d3e42befe5e",
+  "provider_55_to_619": "BYTE_IDENTICAL",
+  "exact_nested_transport_functions": [
+    "DirectTransport._send.active"
+  ],
+  "research_constraints": [
+    "Exact ProviderRequest and ProviderProfile fingerprints unchanged.",
+    "Exact JobApproval and BudgetLedger classes unchanged.",
+    "Local research insists on openai-compatible local llm, LOCAL_ONLY, max_calls1, zero budget and matching library ledger/profile.",
+    "Audio multipart branches do not apply to /chat/completions and default JSON body, headers, response budget and local wait remain unchanged.",
+    "Research profile selection does not call ConnectionsController or provider default/preference APIs.",
+    "New api-preferences.json sidecar is bounded inert decoded data; its optional absence leaves the accepted research backup path unchanged."
+  ],
+  "source_test_modules": {
+    "tests/e2e/test_provider_transport_contract.py": {
+      "passed": 2,
+      "attempt": 1
+    },
+    "tests/e2e/test_provider_gateway.py": {
+      "passed": 21,
+      "attempt": 1
+    },
+    "tests/e2e/test_provider_transport_boundaries.py": {
+      "passed": 12,
+      "attempt": 1
+    },
+    "tests/e2e/test_res06_local_llm_wait.py": {
+      "passed": 28,
+      "attempt": 1
+    },
+    "tests/storage/test_research_schema.py": {
+      "passed": 8,
+      "attempt": 1
+    },
+    "tests/storage/test_backup_v3_compatibility.py": {
+      "passed": 9,
+      "attempt": 2
+    },
+    "tests/storage/test_academic_edition_backup.py": {
+      "passed": 1,
+      "attempt": 2
+    },
+    "tests/research/test_local_answers.py": {
+      "passed": 65,
+      "attempt": 2
+    },
+    "tests/research/test_local_answer_qualification.py": {
+      "passed": 2,
+      "attempt": 3
+    }
+  },
+  "source_passes": 148,
+  "source_modules": 9,
+  "source_skips": 0,
+  "accepted_phase_failures": 0,
+  "reviewer_setup_failures_preserved": [
+    {
+      "path": "tests/research/test_local_answer_qualification.py",
+      "attempt": 1
+    },
+    {
+      "path": "tests/research/test_local_answers.py",
+      "attempt": 1
+    },
+    {
+      "path": "tests/storage/test_backup_v3_compatibility.py",
+      "attempt": 1
+    },
+    {
+      "path": "tests/storage/test_academic_edition_backup.py",
+      "attempt": 1
+    },
+    {
+      "path": "tests/research/test_local_answer_qualification.py",
+      "attempt": 2
+    }
+  ],
+  "setup_resolution": [
+    "Exact vendored bootstrap dependency added to extracted reviewer source.",
+    "Existing harness provenance test rerun in a real local detached worktree at the exact same merged tree."
+  ],
+  "production_or_test_code_changes": false,
+  "model_calls": 0,
+  "qualitative_answer_acceptance": "PENDING_SEPARATE_FIRST40_REVIEW",
+  "native_or_windows_execution_claim": false,
+  "final_candidate_requirement": "Compare these reviewed dependency blobs/call boundaries to final immutable C. This receipt is source compatibility, not a whole-head/model execution."
+}

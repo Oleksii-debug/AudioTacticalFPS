@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "review": "PASS_FOR_DECLARED_D11_D12_ATTESTATION_DELTA",
+  "from": "55d1efb14e0deb1fd7aff8e3f73bd36b8c3b944d",
+  "to": "61922e55f5f522d7442817887d5a2aae5cbdf068",
+  "donor": "652c89e8dfad033fcd6756581a73fdb6d2812700",
+  "pull_request": 3700,
+  "run": 48335742107,
+  "scope": "The only change in both authority adapters is preserving TimeoutError as an operation deadline signal; no source validation, cache, labels, signatures, original bytes or successful admission changes.",
+  "source": [
+    {
+      "path": "carr-library/src/carr_library/citations/file_pdf_attestation.py",
+      "old_sha256": "4566dd3ec5df73429f69deeda192bdc336018d05e55784eb443cbd2c9aec7037",
+      "new_sha256": "a36ae644337b17b12f87fdd00f43ee203d468824568df99c93796b182e3583f3",
+      "only_declared_exception_delta": true
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/streamed_text_attestation.py",
+      "old_sha256": "a4b5ea7fe158f90b2a06948a910f2e9fc4e75d8ea1d72c0a7238134906b218c2",
+      "new_sha256": "2ad7e3a4ab75c9d6e1ee43f34357a65c721d61e8d63b0f8a05696f4416b2341f",
+      "only_declared_exception_delta": true
+    }
+  ],
+  "jobs": [
+    {
+      "id": 148416167121,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48335742107/job/148416167121",
+      "log_sha256": "6fe369c6b7e5fb4fa4b0158782dfaa762ba970d30553449813ecc922fd1670f5",
+      "passed": 1446,
+      "suites": [
+        {
+          "path": "tests/citations/test_res10_attestation_cancellation.py",
+          "passed": 1403,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/citations/test_streamed_text_attestation.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/citations/test_res10_file_attestation_signals.py",
+          "passed": 39,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ],
+      "summary": [
+        "2026-12-09T15:30:28.3472687Z HEAD is now at 652c89e RES-10: preserve file-backed PDF/TXT source deadline signals on receiver",
+        "2026-12-09T15:31:10.9967192Z PASS: tests/citations/test_res10_attestation_cancellation.py: junit_passed=1403, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=11.12",
+        "2026-12-09T15:31:13.1048931Z PASS: tests/citations/test_streamed_text_attestation.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.22",
+        "2026-12-09T15:31:45.1254497Z PASS: tests/citations/test_res10_file_attestation_signals.py: junit_passed=39, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=45.36",
+        "2026-12-09T15:31:45.1255266Z Required suites complete: 3; passed=3; failed=0"
+      ]
+    },
+    {
+      "id": 148416168011,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48335742107/job/148416168011",
+      "log_sha256": "d2ec477fc6fcd02b068ccb979b64581093d30d0670ee93692c9acbdfcbd7e41c",
+      "passed": 1446,
+      "suites": [
+        {
+          "path": "tests/citations/test_res10_attestation_cancellation.py",
+          "passed": 1403,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/citations/test_streamed_text_attestation.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "path": "tests/citations/test_res10_file_attestation_signals.py",
+          "passed": 39,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ],
+      "summary": [
+        "2026-12-09T15:32:16.8205143Z HEAD is now at 652c89e RES-10: preserve file-backed PDF/TXT source deadline signals on receiver",
+        "2026-12-09T15:32:25.3482895Z PASS: tests/citations/test_res10_attestation_cancellation.py: junit_passed=1403, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.23",
+        "2026-12-09T15:32:25.6509498Z PASS: tests/citations/test_streamed_text_attestation.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.36",
+        "2026-12-09T15:32:26.8587545Z PASS: tests/citations/test_res10_file_attestation_signals.py: junit_passed=39, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.80",
+        "2026-12-09T15:32:26.8590168Z Required suites complete: 3; passed=3; failed=0"
+      ]
+    }
+  ],
+  "new_local_execution": false,
+  "limits": [
+    "The historical success/source measurements remain at their original SHAs.",
+    "This review is not a new native, model, installer or full Plan 6 verdict."
+  ]
+}

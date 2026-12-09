@@ -1,0 +1,15 @@
+# Shared provider and research persistence compatibility
+
+PASS for the reviewed source boundary. This does not accept research output quality or elect a final product candidate.
+
+A read-only Git merge-tree of receiver55d1 and elected research68fa is clean, yielding treea83176839a9b50014da094546743411376e65221. The service, UI, qualifier and qualifier tests retain exact68 blobs. The newer shared providers.py comes from receiver55; it remains byte-identical at receiver61922. No source branch or product code was modified by this review. A local detached commit6c3e92d06b was created only to give an existing provenance contract honest Git metadata for that exact tree.
+
+The shared provider changes add separately typed audio routes and profile-import helpers. Research uses the distinct existing ProviderRequest class, a local llm profile and its own explicit one-call approval. Audio-specific branches are false for this route. Request/profile fingerprints, JobApproval, BudgetLedger, response validation, local-header wait and every nested original transport helper retain exact ASTs. JSON request/body/header behavior is preserved; no timeout, retry, spending or cancellation policy changes. New preference settings do not participate in the research action's direct profile selection or approved gateway call.
+
+The newer optional api-preferences.json backup entry validates a bounded data-only representation. Its decoder does not activate accounts, visit the old root or issue requests. The research fixtures do not create this optional sidecar; their ordinary backup path is unchanged. This bounded observation does not substitute for the separate #3695 feature acceptance.
+
+Existing strict source contracts passed148 cases across9 complete modules. This is Linux source-only execution with synthetic provider transport: four gateway/transport/wait modules, two research modules and three schema/legacy/academic-backup modules. All65 research cases pass against the concrete merged source, including all-source save/restore, secondary-source corruption/deletion, stale membership, unchanged approvals, Stop and duplicate-operation prevention. The legacy and academic suites preserve historic revisions and full/incremental restore/rebackup.
+
+Two reviewer extraction issues are preserved transparently: the first archive omitted a vendored bootstrap Python dependency, causing4 collection failures while5 suites passed; after adding the exact dependency,3 suites passed and the provenance helper alone failed because a plain archive has no Git HEAD. It then passed unchanged in a real detached worktree at the same tree. Only previously unresolved suites were repeated. Neither source nor tests nor any model output changed. All primary logs and exact source inventory are retained.
+
+The final candidate must carry these dependency identities or receive a scoped delta review. No new actual-model, native Windows, physical keyboard or NVDA execution is claimed here. The elected first40 run and independent per-claim review remain separate.

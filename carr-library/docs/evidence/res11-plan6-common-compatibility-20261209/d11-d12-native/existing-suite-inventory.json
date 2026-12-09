@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "status": "EXISTING_EVIDENCE_INVENTORY_NOT_NEW_EXECUTION_PLAN",
+  "reviewed_receiver": "55d1efb14e0deb1fd7aff8e3f73bd36b8c3b944d",
+  "incrementally_reviewed_receiver": "61922e55f5f522d7442817887d5a2aae5cbdf068",
+  "purpose": "Bind existing mandatory scopes and source suites; retained passing evidence can carry through exact or reviewed source compatibility. This does not mandate replaying every historical workflow.",
+  "suites": {
+    "metadata_import": {
+      "source": "75d16b4b60802ec6ea1677b7e7f8aceea1c0963e",
+      "workflow": ".github/workflows/res15-receiver-metadata-publisher.yml",
+      "workflow_sha256": "03d685fc7d85a0f8119395f4d49d3e72c9b71baf62affb309a31c3c3ca49df21",
+      "run": 48321914688,
+      "windows_job": 148366452287,
+      "linux_job": 148366452587,
+      "strict_pass_per_os": 427,
+      "complete_modules": 16,
+      "modules": [
+        "tests/catalog/test_epub_metadata.py",
+        "tests/catalog/test_metadata_preview.py",
+        "tests/ingest/test_res12_retained_publisher_readers.py",
+        "tests/test_res10_metadata_cancel.py",
+        "tests/catalog/test_office_intake.py",
+        "tests/catalog/test_application_metadata_integrity.py",
+        "tests/catalog/test_metadata_backup_roundtrip.py",
+        "tests/ingest/test_res12_terminal_receipt.py",
+        "tests/ingest/test_res12_retained_verifier_readers.py",
+        "tests/ingest/test_streamed_ingest.py",
+        "tests/ingest/test_pipeline.py",
+        "tests/ingest/test_res12_catalog_publisher_receipt.py",
+        "tests/e2e/test_streamed_import_cli.py",
+        "tests/ingest/test_streamed_text.py",
+        "tests/storage/test_streamed_source_backup.py",
+        "tests/citations/test_streamed_text_attestation.py"
+      ],
+      "helper_only": [
+        "tests/archive_read_faults.py"
+      ]
+    },
+    "restored_mixed_notebook": {
+      "workflow": ".github/workflows/res15-receiver-restored-notebook.yml",
+      "workflow_sha256": "025fb8295439f955a67930365b3b5609394306e78272d34b76f28e97a7198836",
+      "modules": [
+        "scripts/qualify_res15_receiver_restored_notebook.py"
+      ],
+      "strict_parent_cases": 1,
+      "asserted_contract": {
+        "actual_imports": 524,
+        "unique_originals": 520,
+        "exact_restored_results": 520,
+        "separate_scope_results": 4,
+        "saved_immutable_evidence": 3,
+        "complete_literal_cases": 12,
+        "exact_export_files": 5,
+        "notebook_reopened": true
+      },
+      "runtime_evidence_status": "PREVIOUSLY_ACCEPTED_PRIMARY_LOG_REVIEW_PRESERVED",
+      "note": "Execution, runtime receiver base, historical probe pin and later workflow snapshot remain distinct identities. This review carries the existing accepted primary-log review and does not claim another model/native/restoration execution.",
+      "workflow_snapshot_source": "75d16b4b60802ec6ea1677b7e7f8aceea1c0963e",
+      "execution_source": "a4be296f8840b54e2ec233b26d9b243cc75d41fb",
+      "original_probe_source_pin": "6d7cf1607b86ba067179bde71c3c42bce9742234",
+      "runtime_receiver_base": "3bf3b1bc724b482482dc8b26993efc850a6bf0f9",
+      "run": 48300912489,
+      "windows_job": 148292636175,
+      "linux_job": 148292636753
+    },
+    "semantic_ranked_source": {
+      "source": "fbdc1acd77f3a06b0eebe250e11ef81342609e3a",
+      "workflow": ".github/workflows/res11-receiver-minilm-evidence.yml",
+      "workflow_sha256": "144a7ce35ccddeec245090a86c38bea62bd12e4e7ac67d7b1c76631eb7599aab",
+      "run": 48336969841,
+      "windows_job": 148420599266,
+      "linux_job": 148420600139,
+      "strict_pass_per_os": 1453,
+      "complete_modules": 24,
+      "modules": [
+        "tests/search/test_retrieval_evaluation.py",
+        "tests/search/test_res11_query_admission.py",
+        "tests/search/test_res11_quality_contract.py",
+        "tests/search/test_plan6_independent_qualification.py",
+        "tests/search/test_res11_concept_coverage.py",
+        "tests/search/test_res11_window_join_controls.py",
+        "tests/search/test_thematic_semantic_windows.py",
+        "tests/search/test_thematic_hybrid_fusion.py",
+        "tests/search/test_res11_retrieval_metrics.py",
+        "tests/search/test_res11_semantic_admission.py",
+        "tests/search/test_res11_semantic_snapshot_bounds.py",
+        "tests/search/test_res11_semantic_source_id.py",
+        "tests/search/test_res11_semantic_token_admission.py",
+        "tests/search/test_semantic_bundle_integrity.py",
+        "tests/search/test_semantic_cache.py",
+        "tests/search/test_semantic_cache_boundary.py",
+        "tests/search/test_res11_ranking_choice.py",
+        "tests/search/test_res11_rank_receipt.py",
+        "tests/search/test_res11_intent_analysis.py",
+        "tests/search/test_federated.py",
+        "tests/search/test_federated_pagination.py",
+        "tests/ui/test_federated_labels.py",
+        "tests/ui/test_federated_search.py",
+        "tests/packaging/test_model_bundle.py"
+      ],
+      "actual_pinned_tokenizer_modules": [
+        "tests/search/test_semantic_window_page_ranking.py"
+      ],
+      "actual_pinned_tokenizer_cases": 9,
+      "source_status": "PASS",
+      "quality_status": "FIRST_SELECTED_EDITION_RECALL_FAIL_21_OF_24_RETAINED"
+    },
+    "restored_native_nvda": {
+      "source": "75d16b4b60802ec6ea1677b7e7f8aceea1c0963e",
+      "workflow": ".github/workflows/res15-restored-native-nvda.yml",
+      "workflow_sha256": "aa3a5139df0d07eb3291cc7eefb7ff28e2d253683daa5ac415998ccc1c12f5a2",
+      "run": 48321914949,
+      "windows_en_job": 148366453399,
+      "windows_uk_job": 148366453046,
+      "strict_source_cases_per_locale": 452,
+      "modules": [
+        "tests/ui/test_nvda_acceptance_evidence.py",
+        "tests/ui/test_nvda_source_origin.py",
+        "tests/ui/test_nvda_owned_research.py",
+        "tests/ui/test_nvda_wasapi_binding.py",
+        "tests/ui/test_windows_wasapi_capture.py",
+        "tests/ui/test_windows_render_endpoints.py",
+        "tests/ui/test_nvda_process_ownership.py",
+        "tests/ui/test_nvda_portable_setup.py",
+        "tests/ui/test_nvda_distribution_admission.py",
+        "tests/ui/test_windows_audio_session_observer.py",
+        "tests/ui/test_nvda_installed_research.py",
+        "tests/ui/test_nvda_audio_sidecar.py",
+        "tests/ui/test_nvda_pcm_observer.py",
+        "tests/ui/test_nvda_feed_integration.py"
+      ],
+      "external_modules": [
+        ".github/scripts/test_windows_nvda_audio_sessions.py"
+      ],
+      "native_entry": "tests/ui/native_nvda_research_smoke.py",
+      "native_checks_per_locale": 53,
+      "owned_speech_assertions_per_locale": 13,
+      "search_deadline_seconds": 20,
+      "journey_deadline_seconds": 180,
+      "fixture": "520 TXT originals; independent of the mixed-source 520-result evidence",
+      "forbidden_relabelling": [
+        "No physical human listening claim",
+        "No measured current-receiver rerun",
+        "No semantic quality or grounded answer inference"
+      ]
+    },
+    "attestation_deadline": {
+      "source": "652c89e8dfad033fcd6756581a73fdb6d2812700",
+      "pull_request": 3700,
+      "workflow": ".github/workflows/res10-receiver-attestation-deadline.yml",
+      "run": 48335742107,
+      "windows_job": 148416167121,
+      "linux_job": 148416168011,
+      "strict_pass_per_os": 1446,
+      "complete_modules": 3,
+      "modules": [
+        "tests/citations/test_res10_file_attestation_signals.py",
+        "tests/citations/test_res10_attestation_cancellation.py",
+        "tests/citations/test_streamed_text_attestation.py"
+      ],
+      "note": "Actual source-only runtime; injected control signals over real retained originals. No model or new native acceptance."
+    }
+  },
+  "quality_invariants": {
+    "reference_path": "carr-library/tests/search/fixtures/res11_qualified_3606_reference.json",
+    "reference_sha256": "444468db431c8654cf95dbf482860ead676c89bc883426f6c725c94954af9ece",
+    "max_positive_recall_loss_overall_and_each_language": 0.05,
+    "max_positive_mrr_loss_overall_and_each_language": 0.05,
+    "max_individual_topic_fpr": 0.25,
+    "max_pooled_topic_fpr": 0.1,
+    "pooled_topic_negative_cases": 18,
+    "paired_topic_answer_order_must_match": true,
+    "answer_axes_are_diagnostics_not_factual_answer_acceptance": true,
+    "independent_policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+    "independent_policy_unchanged": true,
+    "selected_recall_required": 1,
+    "independent_false_positive_limit": 0.1,
+    "independent_p95_ms": 2000,
+    "exposed_first_cohort_is_now_regression": true,
+    "separate_unopened_40_case_corpus_read": false,
+    "original_axes": [
+      {
+        "axis": "gold",
+        "fixture": "tests/search/fixtures/res11_retrieval_gold_v1.json",
+        "sha256": "fcec3da96b0c744a10ca81f49f6737b077a4e1567e405037330e5a64c9389217"
+      },
+      {
+        "axis": "holdout-topic",
+        "master": "tests/search/fixtures/res11_uk_morphology_revision_holdout_20261205.json",
+        "projection": "scripts/project_retrieval_intents.py --axis topic",
+        "projected_sha256": "38105e6d93062767fea9efd87e5668a0c7f3055ddb2963bfc1846f6ea791b287"
+      },
+      {
+        "axis": "holdout-answer",
+        "master": "tests/search/fixtures/res11_uk_morphology_revision_holdout_20261205.json",
+        "projection": "scripts/project_retrieval_intents.py --axis answer",
+        "projected_sha256": "c3f17c96ebe76780e11d301d6a96109fc4cbe209bd2f295c7862856196571e2f"
+      },
+      {
+        "axis": "frozen-topic",
+        "fixture": "tests/search/fixtures/retrieval_edition_unseen_topic_uk_en_sk.json",
+        "sha256": "6c00f0189df8bf0365fcfb952b573461800510d72a54b236bef1bf5f95994101"
+      },
+      {
+        "axis": "frozen-answer",
+        "fixture": "tests/search/fixtures/retrieval_edition_unseen_answer_uk_en_sk.json",
+        "sha256": "41ff5e28c7684e63d18f1238da0a32b2a7431b0619366837f9cbfed37f0e0ebc"
+      }
+    ]
+  },
+  "remaining_boundaries": [
+    "Final immutable candidate C must bind these paths or receive a scoped delta review.",
+    "Selected-scope production change and real ordinary legacy/independent acceptance remain with sole #3652 owner.",
+    "Source-grounded research qualification and shared providers are reviewed separately by root; D13 persistence/citations by plan_discovery.",
+    "No installer, physical Word, unrelated audio or repeat of unchanged capacity/native measurements is added."
+  ]
+}
