@@ -2,6 +2,37 @@
 from dataclasses import dataclass
 from collections import deque
 
+from .studio_dialog_language import dialog_translator
+
+
+_SAVE_UK = {
+    'An operation is running. Wait for completion or cancel it before saving.': 'Операція триває. Дочекайтеся її завершення або скасуйте її, перш ніж зберігати зміни.',
+    'All changes in the main window are already saved. Open editors have their own Save command.': 'Усі зміни в головному вікні вже збережено. Відкриті редактори мають власну команду збереження.',
+    'Save All is already waiting for a durable save result.': 'Команда «Зберегти все» вже очікує підтвердження збереження.',
+    'All {count} open drafts saved.': 'Збережено всі відкриті чернетки: {count}.',
+    'No unsaved drafts. Completed changes are already stored.': 'Незбережених чернеток немає. Завершені зміни вже збережено.',
+    '{count} drafts saved. ': 'Збережено чернеток: {count}. ',
+    'Save All cancelled. ': 'Команду «Зберегти все» скасовано. ',
+    'No unsaved drafts remain.': 'Незбережених чернеток не залишилося.',
+    'Unsaved changes remain: ': 'Залишилися незбережені зміни: ',
+    'Research note': 'Дослідницька нотатка',
+    'Save All': 'Зберегти все',
+    'newer or unsaved edits are retained': 'новіші або незбережені зміни збережено як чернетку',
+    'open documents changed during final save verification': 'відкриті документи змінилися під час остаточної перевірки збереження',
+    'save completion was not confirmed': 'завершення збереження не підтверджено',
+    'save failed; draft retained': 'збереження не вдалося; чернетку залишено',
+    'the open document changed during saving': 'відкритий документ змінився під час збереження',
+    'The window remains open because a newer Save All superseded the close request.': 'Вікно залишається відкритим, бо новіша команда «Зберегти все» замінила запит на закриття.',
+    'The window remains open. ': 'Вікно залишається відкритим. ',
+    'The window remains open because newer unsaved changes are retained.': 'Вікно залишається відкритим, бо є новіші незбережені зміни.',
+    'The window remains open because saving could not be verified: ': 'Вікно залишається відкритим, бо не вдалося перевірити збереження: ',
+    'Waiting for the current saves before closing. A failure or newer edit keeps this window open.': 'Очікуємо завершення поточного збереження перед закриттям. Помилка або новіша зміна залишить вікно відкритим.',
+}
+
+
+def save_translator(owner):
+    return dialog_translator(owner, _SAVE_UK)
+
 
 @dataclass(frozen=True)
 class SaveResult:
@@ -19,17 +50,20 @@ class SaveSummary:
     def complete(self):
         return not self.remaining and not self.cancelled
 
-    def message(self):
+    def message(self, *, translate=None):
+        # Localize only presentation; the summary remains a durable outcome
+        # with unchanged participant labels and raw diagnostic values.
+        tr = translate if translate is not None else save_translator(None)
         if self.complete:
-            return (f'All {len(self.saved)} open drafts saved.' if self.saved else
-                    'No unsaved drafts. Completed changes are already stored.')
-        prefix = f'{len(self.saved)} drafts saved. '
+            return (tr('All {count} open drafts saved.', count=len(self.saved)) if self.saved else
+                    tr('No unsaved drafts. Completed changes are already stored.'))
+        prefix = tr('{count} drafts saved. ', count=len(self.saved))
         if self.cancelled:
-            prefix += 'Save All cancelled. '
+            prefix += tr('Save All cancelled. ')
         if not self.remaining:
-            return prefix + 'No unsaved drafts remain.'
-        return prefix + 'Unsaved changes remain: ' + '; '.join(
-            f'{label}: {reason}' for label, reason in self.remaining)
+            return prefix + tr('No unsaved drafts remain.')
+        return prefix + tr('Unsaved changes remain: ') + '; '.join(
+            f'{tr(label)}: {tr(reason)}' for label, reason in self.remaining)
 
 
 def coordinator_for(window):
@@ -349,14 +383,15 @@ def defer_close(owner, coordinator, *, close, report, alive, post, event=None):
         return coordinator._save_generation != generation
 
     def report_superseded():
-        report('The window remains open because a newer Save All superseded the close request.')
+        report(save_translator(owner)('The window remains open because a newer Save All superseded the close request.'))
 
     def finish(summary):
         owner._save_close_pending = False
         if not alive():
             return
         if not summary.complete:
-            report('The window remains open. ' + summary.message())
+            tr = save_translator(owner)
+            report(tr('The window remains open. ') + summary.message(translate=tr))
             return
         if superseded():
             report_superseded()
@@ -368,10 +403,10 @@ def defer_close(owner, coordinator, *, close, report, alive, post, event=None):
             try:
                 # The dirty checks can reenter the UI and start another save.
                 if coordinator.busy or coordinator.has_unsaved() or coordinator.busy:
-                    report('The window remains open because newer unsaved changes are retained.')
+                    report(save_translator(owner)('The window remains open because newer unsaved changes are retained.'))
                     return
             except Exception as exc:
-                report('The window remains open because saving could not be verified: ' + str(exc))
+                report(save_translator(owner)('The window remains open because saving could not be verified: ') + str(exc))
                 return
             if alive():
                 if superseded():
@@ -384,5 +419,5 @@ def defer_close(owner, coordinator, *, close, report, alive, post, event=None):
     if not coordinator.after_current(finish):
         owner._save_close_pending = False
         return False
-    report('Waiting for the current saves before closing. A failure or newer edit keeps this window open.')
+    report(save_translator(owner)('Waiting for the current saves before closing. A failure or newer edit keeps this window open.'))
     return True
