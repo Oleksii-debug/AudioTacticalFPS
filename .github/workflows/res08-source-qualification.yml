@@ -146,6 +146,14 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/ui/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py 2>&1 | Tee-Object res08-source-results/strict-media-ui-backup-reader.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require existing durable bookmarks and actual native reader bookmark route
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/reader/test_reading_state.py tests/ui/test_res02_bookmark_modal.py 2>&1 | Tee-Object res08-source-results/strict-bookmarks.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B tests/ui/native_reading_desk_smoke.py --native --source . 2>&1 | Tee-Object res08-source-results/native-bookmarks.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise native converter controls and all five required audio output formats
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 15
@@ -297,6 +305,12 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_duration_disclosure.py tests/audio/test_res08_playback_source.py tests/test_res08_playlist_snapshot.py tests/test_res08_portable_media_names.py tests/audio/test_media_verification_coherence.py tests/ui/test_res08_queue_activation.py 2>&1 | tee res08-linux-results/strict-source-and-selection.txt
+      - name: Require durable reader bookmarks and cancellation contracts
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$PWD/src:$PWD" python -B scripts/ci_check.py --jobs 2 tests/reader/test_reading_state.py tests/ui/test_res02_bookmark_modal.py 2>&1 | tee res08-linux-results/strict-bookmarks.txt
       - name: Explicit multi-hour product conversion and reopen (opt-in branch only)
         if: ${{ !cancelled() && startsWith(github.ref, 'refs/heads/resonance/res08-qualification-multihour-') }}
         timeout-minutes: 12
