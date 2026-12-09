@@ -533,7 +533,7 @@ def source_scenarios(p):
     p.check('disabled reviewer retains WS_TABSTOP without accepting input',
         bool(reviewer_style & 0x10000) and bool(reviewer_style & 0x08000000)
         and not identity.IsEnabled() and not identity.HasFocus())
-    siblings = dialog.GetChildren()
+    siblings = list(dialog.GetChildren())
     previous = next(control for control in reversed(siblings[:siblings.index(identity)])
         if isinstance(control, wx.Button))
     yield from p.focus(dialog, previous)
