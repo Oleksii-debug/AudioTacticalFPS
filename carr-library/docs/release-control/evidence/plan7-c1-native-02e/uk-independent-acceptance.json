@@ -1,0 +1,135 @@
+{
+  "status": "PASS",
+  "scope": "C1 original Plan7 ordinary provider preferences/Test/restored choices/selected-image OCR; explicit keyboard reading, not automatic completion announcement",
+  "source_commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+  "source_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+  "run": 48356398720,
+  "job": 148490683490,
+  "artifact": 16311152411,
+  "zip_sha256": "a65abc73dfcce3f69acc880c6bbc6d869bb7983ff4569e55f6f009f55c4e4f46",
+  "zip_bytes": 17209238,
+  "strict_source_modules": 8,
+  "strict_source_cases": 441,
+  "loaded_product_bindings": 304,
+  "public_helper_blobs": {
+    "native_nvda_research_smoke.py": "db894f158909856a6ab87f9c431864fed97e152d",
+    "native_provider_ocr_journey.py": "890869235a2caf6c5a337766f1717af4017a1caa",
+    "native_provider_preference_recovery_journey.py": "7ca3cd51d8dd8e78da37077f120d47ea036eb49e",
+    "native_provider_preferences_journey.py": "696887bb1cfd4b6003f1dbcd334bf686225bb648",
+    "native_res14_connections_smoke.py": "8e4e5876f1310e5d3d816de87f0939cdf9d92ddd",
+    "native_res14_provider_translation_smoke.py": "09e8de4d41f5c8787ce82e5b07afcb2f15792cc9",
+    "nvda_capture_plugin.py": "76ae6353a7d5d3b1f4a08cfd24afa29eba27ad50"
+  },
+  "checks": 1405,
+  "original_checks": 232,
+  "keyboard_records": 1229,
+  "speech_records": 3032,
+  "actual_speech_assertions": 56,
+  "distinct_causal_observations": 22,
+  "transcript_sha256": "c043614de3ebdf1ca60ff415ff255b84d0c1cdb5702273110079e77021528730",
+  "completed_read_provenance": [
+    {
+      "name": "provider-result",
+      "control_hwnd": 66172,
+      "control_sha256": "ac061dbc134ddeba2285f58b5c4fb336a7943fba383b383c398ea0fde8e9b7e1",
+      "required_parts": [
+        "Результат постачальника збережено"
+      ]
+    },
+    {
+      "name": "default task result",
+      "control_hwnd": 131876,
+      "control_sha256": "8b792496c0eb5d7021a0abb66a92cd378b24d9ce19c6c7b44c8ae5f0b5230432",
+      "required_parts": [
+        "Результат постачальника збережено"
+      ]
+    },
+    {
+      "name": "connection Test result",
+      "control_hwnd": 131876,
+      "control_sha256": "f0290e638ac9631eb52ab9e8b7f8c5ca2df2b0b7091108cda64d8f5eea4c378f",
+      "required_parts": [
+        "Результат постачальника збережено"
+      ]
+    }
+  ],
+  "total_seconds": 210.03099999999995,
+  "stage_times": {
+    "preferences": {
+      "seconds": 74.34399999999982,
+      "limit_seconds": 165,
+      "original_remaining_seconds": 134.9849999999999
+    },
+    "preferences_restore": {
+      "seconds": 48.10900000000015,
+      "limit_seconds": 165,
+      "original_remaining_seconds": 134.9849999999999
+    },
+    "ocr": {
+      "seconds": 56.297000000000025,
+      "limit_seconds": 165,
+      "original_remaining_seconds": 134.9849999999999
+    }
+  },
+  "capture_packet_hashes": 20861,
+  "captures": [
+    {
+      "name": "connections",
+      "wav_sha256": "8d4fb9d54649efcdf8fa9f6ce3071aa5bcbd22fb82022bee7aa471d5b49be1bb",
+      "bytes": 11654480,
+      "packets": 3035,
+      "nonzero_samples": 1584996
+    },
+    {
+      "name": "preferences",
+      "wav_sha256": "6b0ef71d739928a9a6b68d3743cc451140e47be0600234736192746b19d30355",
+      "bytes": 28485200,
+      "packets": 7418,
+      "nonzero_samples": 3683170
+    },
+    {
+      "name": "preferences_restore",
+      "wav_sha256": "c15c1a2abf8b7d54dd89d8bc1488351d4a65f3cd306a396d37e07f9eceb0dcd8",
+      "bytes": 18412880,
+      "packets": 4795,
+      "nonzero_samples": 2697958
+    },
+    {
+      "name": "ocr",
+      "wav_sha256": "67abad43979dbe7202397b989624626580865fbb6208881f29a859e73e1bca62",
+      "bytes": 21554000,
+      "packets": 5613,
+      "nonzero_samples": 2569748
+    }
+  ],
+  "native_exit": {
+    "source_commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+    "process_exit_code": 0,
+    "final_receipt_exists": true
+  },
+  "nvda_shutdown": {
+    "status": "PASS",
+    "owned_pid": 1188,
+    "forced_termination": false,
+    "window_handle": 458820,
+    "request": "WM_QUIT to owned PID window",
+    "exit_code": 0
+  },
+  "settings_requests": 2,
+  "restored_requests": 0,
+  "ocr_requests": 2,
+  "normal_cleanup": true,
+  "whole_plan_status": "C2_AND_FINAL_COMMON_ELECTION_PENDING",
+  "limits": {
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "manual_listening": "NOT_RUN",
+    "external_provider": "NOT_RUN",
+    "real_model_inference": "NOT_RUN"
+  },
+  "reviewer_corrections": [
+    "An initial replay incorrectly assumed the preference phase mode was LOCAL_ONLY; source receipt requires HYBRID for that phase, while connection Test later uses LOCAL_ONLY. No product test changed.",
+    "OCR typed request fingerprint is independently reconstructed from profile/image/instruction identity; it is deliberately distinct from the HTTP request-byte hash. Both are recomputed."
+  ]
+}
