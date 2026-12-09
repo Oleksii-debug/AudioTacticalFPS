@@ -1,8 +1,8 @@
-name: Plan 7 passive provider capability contracts
+name: Plan 7 provider capability and image task contracts
 
 on:
   push:
-    branches: [res14/provider-capability-manifest-20261209]
+    branches: [res14/provider-capability-manifest-20261209, res14/provider-ocr-integrated-20261209]
     paths:
       - '.github/workflows/res14-provider-capability-source.yml'
       - 'carr-library/src/carr_library/provider_capabilities.py'
@@ -12,6 +12,16 @@ on:
       - 'carr-library/src/carr_library/assistant/translation_*.py'
       - 'carr-library/src/carr_library/audio/engines.py'
       - 'carr-library/tests/e2e/test_provider_capabilities.py'
+      - 'carr-library/src/carr_library/provider_ocr.py'
+      - 'carr-library/src/carr_library/provider_preferences.py'
+      - 'carr-library/src/carr_library/ui/api_connections.py'
+      - 'carr-library/src/carr_library/ui/api_connection_labels.py'
+      - 'carr-library/src/carr_library/ui/provider_ocr_tasks.py'
+      - 'carr-library/src/carr_library/ui/provider_ocr_labels.py'
+      - 'carr-library/tests/e2e/test_provider_ocr.py'
+      - 'carr-library/tests/ui/test_provider_ocr_tasks.py'
+      - 'carr-library/tests/loopback/test_provider_ocr_wire.py'
+      - 'carr-library/scripts/ci_check.py'
 permissions:
   contents: read
 concurrency:
@@ -52,12 +62,34 @@ jobs:
           mkdir plan7-capability-results
           git rev-parse HEAD | tee plan7-capability-results/tested-commit.txt
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0 Pillow==13.0.0
           python -m pip check
       - name: Require complete capability, gateway, controller and bilingual dialog contracts
         run: |
           set -euo pipefail
-          python -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/e2e/test_provider_capabilities.py tests/e2e/test_provider_gateway.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py 2>&1 | tee plan7-capability-results/source.txt
+          python -I -B -X utf8 scripts/ci_check.py --jobs 2 \
+            tests/e2e/test_provider_capabilities.py \
+            tests/e2e/test_provider_ocr.py \
+            tests/e2e/test_provider_gateway.py \
+            tests/e2e/test_provider_transport_contract.py \
+            tests/e2e/test_provider_optional_modes.py \
+            tests/e2e/test_provider_audio.py \
+            tests/e2e/test_provider_preferences.py \
+            tests/ui/test_provider_ocr_tasks.py \
+            tests/ui/test_provider_audio_tasks.py \
+            tests/ui/test_api_connections.py \
+            tests/ui/test_api_connections_locale.py \
+            tests/ui/test_provider_preference_dispatch_review.py \
+            tests/ui/test_provider_preferences_dialog.py \
+            tests/ui/test_provider_preference_recovery.py \
+            tests/ui/test_res14_connections_lifecycle.py \
+            2>&1 | tee plan7-capability-results/source.txt
+      - name: Require actual controlled image-upload TCP lifecycle
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 scripts/ci_check.py --allow-loopback tests/loopback/test_provider_ocr_wire.py \
+            2>&1 | tee plan7-capability-results/loopback.txt
       - name: Require unchanged exact source after qualification
         if: always()
         run: |
@@ -68,8 +100,10 @@ jobs:
           import hashlib, json, os, pathlib, subprocess, sys
           root = pathlib.Path.cwd()
           sys.path.insert(0, str(root / 'src'))
-          from carr_library import provider_capabilities, providers
-          modules = (provider_capabilities, providers)
+          from carr_library import provider_capabilities, provider_ocr, provider_preferences, providers
+          from carr_library.ui import api_connections, api_connection_labels, provider_ocr_tasks, provider_ocr_labels
+          modules = (provider_capabilities, provider_ocr, provider_preferences, providers,
+                     api_connections, api_connection_labels, provider_ocr_tasks, provider_ocr_labels)
           rows = []
           for module in modules:
               path = pathlib.Path(module.__file__).resolve()
@@ -82,7 +116,9 @@ jobs:
               rows.append(dict(module=module.__name__, path=relative, blob=source_blob,
                                sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
           result = dict(source_commit=os.environ['GITHUB_SHA'], imported_source=rows,
-                        actual_provider_calls='NOT_RUN', native_ui='NOT_RUN', app_installation='NOT_RUN')
+                        controlled_loopback='required in separate loopback.txt',
+                        live_vendor_calls='NOT_RUN', model_inference='NOT_RUN',
+                        native_ui='NOT_RUN', app_installation='NOT_RUN')
           (root / 'plan7-capability-results' / 'source-binding.json').write_text(
               json.dumps(result, indent=2) + '\n', encoding='utf-8')
           print(json.dumps(result, indent=2))

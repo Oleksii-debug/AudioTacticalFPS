@@ -1,0 +1,183 @@
+{
+  "schema": "plan7-full-merge-common-source-bridge/1",
+  "status": "SCOPED_COMPATIBILITY_PASS",
+  "executed_source": "a5d3ada526df9b6403d79a752c354e371e3414e3",
+  "common_candidate": "d41773fb57c7999c974e4d992da01471023866e5",
+  "common_tree": "5d76f9b752bc62f3a249f1220861f2b3ef9a508b",
+  "primary_review_sha256": "710c9e3ab2ad12ff0dcd1adee6324ea4ab681da63ddefd33d12e7b39feb4fcbc",
+  "exact_core_and_dispatch_files": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "sha256": "767f3cf1e1671346287f1c2ab87240f4fde4f1b591a21b3bd5550ef66713a26b"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_merge.py",
+      "sha256": "f3ef92cc12ad6400180f980b11fd367cd63ff65450dbdaafe3ff035f7372e049"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_merge_catalog.py",
+      "sha256": "cc42ea1029ca12ce94da80fe046cb4c6eabacf44ece4c2f6985f8805d2f11fea"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_merge_history.py",
+      "sha256": "7ed23f34d3a57ff394913b0aee167665e5dc1a9b0e9c41cc175f94dbacc0c0ee"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_merge_pending.py",
+      "sha256": "db5dcaca5570b383f82ee4e7e078030b22c5997a327bc2efc65b7ca01c125985"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration.py",
+      "sha256": "915b2b7ca7254f4bf6512815b1b9a1bac9db3078eb318488f321dc2d6d685214"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "sha256": "43f96cce389a371cb2d7af694ad4c46525e2847335e0a79208391bb7e85ae15b"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+      "sha256": "b8838e661d2c1f8b2e87dca5748b2193b5afc89ba6c707bda284a59a460bd8ea"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/backup_merge_labels.py",
+      "sha256": "4dffcbb50597313670dc00f0d03d9777a4da16f5a400910c39e9619e05fe39af"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/backup_capacity.py",
+      "sha256": "e889162c8621975d6ca5bbcd6c38e874cd9f530440b045d43ebfc115271e97ba"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/incremental_backup_dialog.py",
+      "sha256": "823f38c3a48d6269e6a7950ef335f7230e6103d9d3b1fced752318d2522e0592"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/backup_dialog_labels.py",
+      "sha256": "68270d9b349e66817cac2add88f901cfbc203862fcfb9b757af18a34060cc33f"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_actions.py",
+      "sha256": "62bc382ce10927936e164c3ebca13cb3c6e2dc4ca540e13ca1e65034e1a6bbdc"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "sha256": "75428e62265a2e1858e05a50955f86beb7b438381193a328c0bac25141865086"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/command_registry.py",
+      "sha256": "002ef11548d7fce9544be7fc7cfe423cfa9a9f764fe89920dd32a866b33ec414"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "sha256": "b0d32bb4db10fa423221a16deead68b542df60513a3583b45e05b098d6cef486"
+    }
+  ],
+  "loaded_modules_per_locale": 292,
+  "exact_loaded_modules_to_common": 281,
+  "backup_ast_after_only_inert_preference_registration_removed": "450e25c11ce01e320c02c886ee5516788df9f0ec33c8ffb86439f5216a25c37c",
+  "translator_ast_after_exact_language_extraction_inlined": "06abe4ad9979a2e601cff20a104ea227e9a2ebfce1983baedef9d5fa2ed466bb",
+  "material_differences": [
+    {
+      "module": "carr_library.extract.document_formats",
+      "path": "carr-library/src/carr_library/extract/document_formats.py",
+      "executed_sha256": "5c147f0bd1744fb0ed25ebd872d079e4887893eb35a5ff31fee9581472da68b9",
+      "common_sha256": "ef8b90ba1a56f124cd859c1994b6db5415dc01e06d7d4281d944b396c1375b9c",
+      "scoped_interpretation": "The changed email parser and segmented-location validation are not used by the authored plain-text producer or catalog merge. LibraryApp.add_text and the retained storage/research modules are unchanged."
+    },
+    {
+      "module": "carr_library.providers",
+      "path": "carr-library/src/carr_library/providers.py",
+      "executed_sha256": "0d57c522ec96a359ffd212ffffa1e2e7ac0876f9992b29cdc4bc58e2b3cabef2",
+      "common_sha256": "3991095f28cfe2ed085b7d1a8cdb5e999bdac6ca7a814651091f2d3e42befe5e",
+      "scoped_interpretation": "Provider changes belong to the separate original host and current provider qualification. The merge stage sends no request and runs no provider operation; its complete graph authority behavior is independently covered by source composition."
+    },
+    {
+      "module": "carr_library.ui.studio_dialog_language",
+      "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+      "executed_sha256": "39dfd6fc7bae9949e2851302a4c4969bf2975ecf8b93e12427fa1d41bdb128cd",
+      "common_sha256": "08fc1f377df7ec65425db569c6e4928f5bbf8ff1acdf7d969a9e20d668525f3b",
+      "scoped_interpretation": "The existing language-selection block was extracted into dialog_language. Inlining that exact block makes the executed translator AST-identical; accessible_caption is unchanged."
+    },
+    {
+      "module": "carr_library.ui.api_connection_labels",
+      "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+      "executed_sha256": "bfd4d0b1613d22c7c1b91ea9236bddd70ed81a1bbbbd6ce82048d5313566b369",
+      "common_sha256": "c39cd65d05f79194b8517e3fa9381d21736908e39c069ed4d87708402bb70091",
+      "scoped_interpretation": "New account/preference/audio labels are outside the merge stage. No API-settings dialog is opened during its four recorded merge/open menu actions."
+    },
+    {
+      "module": "carr_library.ui.api_connections",
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "executed_sha256": "48d4a591b65438e610149e65f81f04f52aebd185b4c6249a198fb40a89b60813",
+      "common_sha256": "74e9b2cf6af2c1a403a76d00dacfa9ba69e7b981b2912635df60d99bf7b13343",
+      "scoped_interpretation": "The original provider host stage is not used as new common preference acceptance. The full-merge stage opens only the elected merge dialog and ordinary library-open dialogs; provider settings have their separate pending native qualification."
+    },
+    {
+      "module": "carr_library.ui.portable_sync",
+      "path": "carr-library/src/carr_library/ui/portable_sync.py",
+      "executed_sha256": "0f02534f4578721550dd0d6939ac5e0205bdadcdc5e594c77658fb80b314c0ff",
+      "common_sha256": "d31343eeed0fed10e963963ec658c6ee04401e6b4e6b7941615be8a523688c70",
+      "scoped_interpretation": "Changes localize the separate portable-snapshot controller/window. Its command is not selected by this full-merge native stage; the elected backup_merge_dialog and desktop dispatch are byte-identical."
+    },
+    {
+      "module": "carr_library.library_backup",
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "executed_sha256": "cc7538c0e59ef9b8db0f5541221a01e744a28f0ba4572d6a647d1dbc5f4d6034",
+      "common_sha256": "741e053586498c774a5195925812b7771e97a08f6a38d4b50c36c61b492433ff",
+      "scoped_interpretation": "All pre-existing backup code is AST-identical. The only addition registers api-preferences.json as an inert validated sidecar. This native fixture has no preference document; two real preference-conflict/history/rebind composition cases separately cover the addition."
+    },
+    {
+      "module": "carr_library.ui.translation_labels",
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "executed_sha256": "5bff6ab181f1228e0ec6b72817a020cd214f0bf7e8a37650c9c6cfc12771e7ed",
+      "common_sha256": "8509d31dbe68a6d0b6f921f798d8620021d97bf44bacc1bc10444480d497f07a",
+      "scoped_interpretation": "No translation dialog or translated provider request executes in the full-merge native fixture."
+    },
+    {
+      "module": "carr_library.ui.translation_dialog",
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "executed_sha256": "91700595ef500c7248f3d65b2034aa5658b64e58f976ffe193986596f9ffebd1",
+      "common_sha256": "76ab16998848f61f789e3eb6b88d16ca2326f65c43b0744db673ab4eb595706e",
+      "scoped_interpretation": "No translation dialog executes in the full-merge native fixture. Typed translation data/authority preservation is independently covered by complete-graph source tests."
+    },
+    {
+      "module": "carr_library.ui.document_conversion",
+      "path": "carr-library/src/carr_library/ui/document_conversion.py",
+      "executed_sha256": "abb464f71b7d978794c97ead08fd1fa2330845f9f1c24fb6beecc89705b41220",
+      "common_sha256": "58f22d50e7826926a5a7a3be2a6e9fb6a0d4d734c0b768bc2fa9f09c882ecc20",
+      "scoped_interpretation": "No document-conversion dialog executes in the full-merge native fixture."
+    },
+    {
+      "module": "carr_library.ui.narration_editor",
+      "path": "carr-library/src/carr_library/ui/narration_editor.py",
+      "executed_sha256": "0f5c3f4c7e55fb16cf9ce554eb5e1e01ceeda91154242cada92d3061817a056c",
+      "common_sha256": "dc85a048084de9122f4e7c377539d4112e4190a311a6ee16f1bc59084538ea0c",
+      "scoped_interpretation": "Changes localize the separate reading editor. The native fixture constructs its reading component through the exact unchanged reader.narration store; it previews/chooses the component in the unchanged merge dialog and does not open the editor."
+    }
+  ],
+  "published_common_source_tests": [
+    {
+      "path": "carr-library/tests/storage/test_backup_merge_process_death.py",
+      "git_blob": "0091eb4964e234eadb13bc392e2310903dc034bd",
+      "sha256": "bce3865b747fe1fbbfe51790c5d471328a497dc592366208fa780abcfd5459ae"
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_full_merge_union.py",
+      "git_blob": "db32ed8509abf02fcf471f363fe381c05ee09c05",
+      "sha256": "5682bcc8de697356f39aa67095bb498854f7ee46db3e0037e8d67344a09f2685"
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_merge_provider_preferences.py",
+      "git_blob": "e511f95de5952b024fdd5990d744857b70ee701d",
+      "sha256": "60cc422190c4be2337d65a40ea7877ae825ce19779108e010ae172a93b0f56d8"
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_merge_typed_union.py",
+      "git_blob": "99052b7ecdeefe19abb94c6f5844d448ce324fe6",
+      "sha256": "d9905dee6dc19face455f3f738ff7568bf38fc5203cdda6db2315c1da133f9ee"
+    }
+  ],
+  "conclusion": "The EN/UK actual full-merge keyboard/NVDA proof is compatible with the common elected engine and existing fixture behavior. New inert preference contents have separate real-source composition coverage. This bridge does not accept the still-pending new preference-native stage or claim the old provider stage executes new preference/audio paths.",
+  "acceptance_id": "full-merge-native",
+  "control_writes": false,
+  "whole_plan_done": false
+}

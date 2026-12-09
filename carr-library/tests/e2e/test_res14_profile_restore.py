@@ -148,6 +148,43 @@ def test_export_restore_keeps_accounts_but_requires_fresh_task_approval(tmp_path
     assert len(requests) == 1
 
 
+@pytest.mark.parametrize(('provider', 'endpoint', 'model', 'capability', 'local'), [
+    ('openai-compatible', 'https://api.openai.com/v1', 'whisper-1', 'transcription', False),
+    ('openai-compatible', 'http://127.0.0.1:8080/v1', 'reviewed-local-asr', 'transcription', True),
+    ('elevenlabs', 'https://api.elevenlabs.io/v1', 'instant-voice-cloning', 'voice_cloning', False),
+])
+def test_audio_account_export_import_preserves_capability_without_credentials_or_authority(
+        tmp_path, provider, endpoint, model, capability, local):
+    vault = Vault()
+    source = store_at(tmp_path / 'source', vault)
+    accounts = tuple(source.save(ProviderProfile(f'account-{number}', f'Audio account {number}',
+        provider, endpoint, model, (capability,), local=local),
+        secret=None if local else f'synthetic-audio-account-{number}-key')
+        for number in (1, 2))
+    export = tmp_path / 'audio-profiles.json'
+    export.write_text(json.dumps(source.export_profiles()), encoding='utf-8')
+    exported_bytes = export.read_bytes()
+    assert b'synthetic-audio-account-' not in exported_bytes
+    assert all(account.credential_ref is None or account.credential_ref.encode() not in exported_bytes
+               for account in accounts)
+    before_calls, before_keys = list(vault.calls), dict(vault.values)
+    destination = store_at(tmp_path / 'destination', vault)
+
+    reviewed = destination.preview_import(export)
+    imported = destination.import_profiles(reviewed, approved=True)
+
+    assert len(imported) == 2 and len({account.id for account in imported}) == 2
+    assert {account.id for account in imported}.isdisjoint(account.id for account in accounts)
+    for original, restored in zip(accounts, imported, strict=True):
+        assert (restored.name, restored.provider, restored.endpoint, restored.model,
+                restored.capabilities, restored.local) == (
+            original.name, provider, endpoint, model, (capability,), local)
+        assert restored.credential_ref is None and restored.fingerprint != original.fingerprint
+    assert ProfileStore(destination.path, vault).profiles() == imported
+    assert vault.calls == before_calls and vault.values == before_keys
+    assert not (destination.path.parent / 'api-operations.sqlite').exists()
+
+
 @pytest.mark.parametrize('decision', [False, None, 1, 'yes'])
 def test_unconfirmed_import_leaves_destination_unchanged(tmp_path, decision):
     destination = store_at(tmp_path / 'destination')
