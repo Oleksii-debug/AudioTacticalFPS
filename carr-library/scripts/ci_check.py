@@ -413,6 +413,7 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
     env['DO_NOT_TRACK'] = '1'
     print(f'RUN: required suite: {suite}', flush=True)
     started = time.monotonic()
+    returncode = None
     try:
         with _report_directory(suite) as tmp:
             report = Path(tmp) / 'junit.xml'
@@ -472,7 +473,8 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
         return ok
     except (OSError, RuntimeError, ImportError, subprocess.TimeoutExpired, ET.ParseError, KeyError, ValueError) as exc:
         print(f'FAIL: {suite}: required suite did not complete cleanly: '
-              f'{type(exc).__name__}: {exc}', flush=True)
+              f'{type(exc).__name__}: {exc}; pytest_exit={returncode}, '
+              f'elapsed_seconds={time.monotonic() - started:.2f}', flush=True)
         return False
 
 
