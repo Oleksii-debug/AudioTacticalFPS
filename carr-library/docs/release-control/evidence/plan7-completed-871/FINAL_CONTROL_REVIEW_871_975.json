@@ -1,0 +1,230 @@
+{
+  "schema": "plan7-final-control-rebase-independent-review/1",
+  "verdict": "ACCEPTED",
+  "candidate_sha": "8710291d583b01e19e932bf595026760e2c329ca",
+  "prior_control_base_sha": "36bb992b99650c9dc6fad9f50bcc025556d518da",
+  "control_base_sha": "9759c85a4c04048418d9c308fb7a7593a26b5357",
+  "publication_base_tree": "ff40af6d8226678d0b11661042d7d9596e17e6ab",
+  "review_scope": "Limited read-only preservation review of the same approved three-file closure rebased over two unrelated control commits. No product/source/native/model test or structural-validator rerun.",
+  "prior_full_control_approval": {
+    "path": "/workspace/scratch/400f3426ef63/plan7-control-proposal/final-completeness/control-stage/FINAL_CONTROL_REVIEW_871_36.json",
+    "sha256": "c40ab0cda29c465e3e4d0aeb0effb9bb0b2a3d45233ea35c649a583d85e4b338",
+    "verdict": "ACCEPTED"
+  },
+  "upstream_delta": {
+    "commits": [
+      "e89b1be7a4323078983410d88c8636f77cf6dfa3",
+      "9759c85a4c04048418d9c308fb7a7593a26b5357"
+    ],
+    "core_changed": [
+      "RELEASE.json",
+      "state/D16.json"
+    ],
+    "new_noncore_evidence_files": 22,
+    "overlap": "RELEASE globalupdated_utc plus originalPlan6 remaining/history/development evidence only; D14,D15,Plan7,candidate,accepted3/11 and routes unchanged."
+  },
+  "evidence_sha256": "59221afacd96552db26c43688e68d184efa1a156485c809f2de9a23518bdfe2b",
+  "changed_files": {
+    "RELEASE.json": {
+      "before_git_blob": "0c9f012d4835c1c74beea603145f8e3d328a9d50",
+      "after_sha256": "00f95eb1c42e934d52d3e7c481811a0e13035d2b80a6e8ec0485253bc0297d01"
+    },
+    "state/D14.json": {
+      "before_git_blob": "7ed5dd85d35453e3c305388c7c443c5821407450",
+      "after_sha256": "51edecbd71386a2113fdbdb86a39b5c0cf9fd2daead663eef3764dca04361416"
+    },
+    "state/D15.json": {
+      "before_git_blob": "65bfbb0dc1479d3db6f0bf12268316cdac50fd1a",
+      "after_sha256": "160522daeb75d2016f533fbb9d9ea9a60a916f912cd3c001ad6eebbc5dd079ce"
+    }
+  },
+  "checks": [
+    {
+      "name": "fresh9759 base exact",
+      "passed": true
+    },
+    {
+      "name": "snapshot GATES.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot NEXT.md",
+      "passed": true
+    },
+    {
+      "name": "snapshot PLAN.md",
+      "passed": true
+    },
+    {
+      "name": "snapshot RELEASE.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D01.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D02.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D03.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D04.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D05.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D06.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D07.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D08.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D09.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D10.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D11.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D12.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D13.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D14.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D15.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D16.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D17.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot state/D18.json",
+      "passed": true
+    },
+    {
+      "name": "snapshot validate.py",
+      "passed": true
+    },
+    {
+      "name": "remote delta onlyRELEASE/D16 amongcore",
+      "passed": true,
+      "detail": [
+        "RELEASE.json",
+        "state/D16.json"
+      ]
+    },
+    {
+      "name": "remote compare exact newRELEASE blob",
+      "passed": true
+    },
+    {
+      "name": "remote compare exact newD16 blob",
+      "passed": true
+    },
+    {
+      "name": "same3file closure only",
+      "passed": true,
+      "detail": [
+        "RELEASE.json",
+        "state/D14.json",
+        "state/D15.json"
+      ]
+    },
+    {
+      "name": "other20core files includingnewD16 exact",
+      "passed": true
+    },
+    {
+      "name": "onlybase andtimestamp evidence changes",
+      "passed": true
+    },
+    {
+      "name": "new evidence exact input andmanifest",
+      "passed": true
+    },
+    {
+      "name": "freshbase overlap limited toPlan6/globaltime",
+      "passed": true
+    },
+    {
+      "name": "freshwhole Plan6 object preserved",
+      "passed": true
+    },
+    {
+      "name": "originalPlan7 base andD14D15 unchanged",
+      "passed": true
+    },
+    {
+      "name": "RELEASE isexact approvedclosure plusfreshPlan6/rebasemetadata",
+      "passed": true
+    },
+    {
+      "name": "D14 isexact previouslyapproved state plusnewtimestamp",
+      "passed": true
+    },
+    {
+      "name": "D15 isexact previouslyapproved state plusnewtimestamp",
+      "passed": true
+    },
+    {
+      "name": "manifest finaldigest RELEASE.json",
+      "passed": true
+    },
+    {
+      "name": "manifest finaldigest state/D14.json",
+      "passed": true
+    },
+    {
+      "name": "manifest finaldigest state/D15.json",
+      "passed": true
+    },
+    {
+      "name": "patch matchesexact newbase/finalbytes",
+      "passed": true
+    },
+    {
+      "name": "stager unchanged",
+      "passed": true
+    },
+    {
+      "name": "wholeoriginal Plan7 stillcomplete",
+      "passed": true
+    }
+  ],
+  "same_original_plan7_acceptance_preserved": true,
+  "existing_validator_output": "Recorded CEU DONE 30/54; remaining 24; state counts {'IN_PROGRESS': 11, 'DONE': 30, 'BLOCKED': 12, 'OPEN': 1}\nDirections with 3/3 recorded DONE: 5/18\nCommon candidate directions: 4/18; plans: 1/8; release: IN_PROGRESS\nPlan 1: 2/6 CEU; 0/2 compatible directions\nPlan 2: 4/6 CEU; 1/2 compatible directions\nPlan 3: 3/6 CEU; 0/2 compatible directions\nPlan 4: 4/9 CEU; 0/3 compatible directions\nPlan 5: 3/9 CEU; 0/3 compatible directions\nPlan 6: 8/9 CEU; 1/3 compatible directions; original requirements: IN_PROGRESS\nPlan 7: 6/6 CEU; 2/2 compatible directions; original requirements: DONE\nPlan 8: 0/3 CEU; 0/1 compatible directions\nStructural validation only; primary evidence and compatibility require engineering review.\n",
+  "atomic_publication_scope": "Same3core closure plus14 documentary evidence files over exact9759 base tree; preserve every unrelated base entry, including22new evidence files andD16.",
+  "publication_condition": "Fresh expected-head CAS9759, or another limited preservation refresh if control advances; no reopened originalPlan7 gate.",
+  "remote_writes": false,
+  "tests_executed": false
+}

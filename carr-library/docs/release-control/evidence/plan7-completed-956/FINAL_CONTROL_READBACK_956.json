@@ -1,0 +1,870 @@
+{
+  "schema": "plan7-published-control-scope-readback-v1",
+  "reviewed_utc": "2026-12-09T18:21:06.163096Z",
+  "reviewer": "/root/plan7_completion_audit",
+  "verdict": "ACCEPTED",
+  "blocking_gaps": [],
+  "outcome": "The complete original Plan7 is already DONE in published shared control on actual candidate 956. Preserve this closure; do not publish the older 871 control patch.",
+  "control": {
+    "readback_commit": "c6bfaffaaa00b1ba04247381e238e9f9004aca68",
+    "proof_parent_commit": "cdb89a9d9a0e19cd12f598ef7fc0bdd35ea94ed4",
+    "comparison_base": "9759c85a4c04048418d9c308fb7a7593a26b5357",
+    "current_head_reported_by_root": "47de6044fa3c1da4d0d7194242d1c8b1ab706c2a",
+    "latest_head_note": "Root independently read the current full tree and confirms RELEASE/D14/D15 retain these exact c6 Git blobs; later commits change only other direction state files. This child reviewed the immutable c6 bytes, not a second current-ref fetch."
+  },
+  "candidate": {
+    "sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+    "tree": "9d22c892090bf33054d5f6bd2464ff4e2882c75d",
+    "source_tree": "fe8d98f025cb85e9f0998f7f0ee1bcf9afd457c6",
+    "ancestor_871": "8710291d583b01e19e932bf595026760e2c329ca",
+    "integration": "956 includes 871 through 966b47557044ae6aed55903c429ff1df81ec7c59 plus e8f0e36494ae8a5e6411780704ea8c00f759d516, the strict caption source qualifier."
+  },
+  "files": [
+    {
+      "path": "carr-library/docs/release-control/RELEASE.json",
+      "git_blob": "eee7cbfa938d777ac3d1c028cbcc7542e8283ce7",
+      "sha256": "868265cf0cfa17df990e7ac15ea8ebe13edeb4af83ece0cef6b70b5295221c2d",
+      "bytes": 200226,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/c6bfaffaaa00b1ba04247381e238e9f9004aca68/carr-library/docs/release-control/RELEASE.json"
+    },
+    {
+      "path": "carr-library/docs/release-control/state/D14.json",
+      "git_blob": "0f4e76ec99f30366448f6b68da6bb362d7045cb5",
+      "sha256": "f3bddf677243ed1364e804214ac48f50d8d7df92beb164f82f9d912d3b087689",
+      "bytes": 92525,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/c6bfaffaaa00b1ba04247381e238e9f9004aca68/carr-library/docs/release-control/state/D14.json"
+    },
+    {
+      "path": "carr-library/docs/release-control/state/D15.json",
+      "git_blob": "a9ce8f3dbd43607ce469fab827b532167ffc42e2",
+      "sha256": "5a13b4531e9b1566a1be8a0ef6e7c40194a0da119e7ab0a7006b1df6b4d35536",
+      "bytes": 133263,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/c6bfaffaaa00b1ba04247381e238e9f9004aca68/carr-library/docs/release-control/state/D15.json"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan7-completed-956/FINAL_CANDIDATE_CARRY.json",
+      "git_blob": "62b7ee6186ce659af72ba3ae8bcf8ac2329c1f02",
+      "sha256": "a649f869f9006c59d81858fe5cbbe6a1c715169c41eb70b72c2c909b96575306",
+      "bytes": 25903,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/c6bfaffaaa00b1ba04247381e238e9f9004aca68/carr-library/docs/release-control/evidence/plan7-completed-956/FINAL_CANDIDATE_CARRY.json"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan7-completed-956/ORIGINAL_PLAN7_COMPLETED.json",
+      "git_blob": "da292b778807dcb21bd81e9d9283169bf863e60f",
+      "sha256": "707b05f76e2da12ec428d965de1ec544ec8853614941ae9f02bbcd245c579408",
+      "bytes": 82492,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/c6bfaffaaa00b1ba04247381e238e9f9004aca68/carr-library/docs/release-control/evidence/plan7-completed-956/ORIGINAL_PLAN7_COMPLETED.json"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan7-completed-956/README.md",
+      "git_blob": "8a6b35477ec5da652472875cd3170467c669f425",
+      "sha256": "4e7376076327a43a8f18bf7e6f426afbe724708b4c725ef3d94da2638d10de00",
+      "bytes": 1512,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/c6bfaffaaa00b1ba04247381e238e9f9004aca68/carr-library/docs/release-control/evidence/plan7-completed-956/README.md"
+    }
+  ],
+  "original_specifications": [
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+      "commit": "802546aad246890a0d3d6b47a56c9253715f8af0",
+      "git_blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b",
+      "sha256": "9f44d48c0b75bdd1f202f6c86055ea5349e3bce8d7c664c261880e8221438177"
+    },
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+      "commit": "802546aad246890a0d3d6b47a56c9253715f8af0",
+      "git_blob": "ed1cbbd711414d88bf9e33ba92af520679ef706b",
+      "sha256": "c00bb46cf0f25178bf225ab6645560fa60dab7b7250cf342066bee1ff84fa359"
+    }
+  ],
+  "scope": {
+    "original_sections": [
+      "V3-06",
+      "V3-11"
+    ],
+    "groups_done": 13,
+    "clauses_accounted": 35,
+    "implementation_clauses_accepted": 33,
+    "conditional_not_run": [
+      {
+        "id": "V3-06.07",
+        "requirement": "Reboot/crash recovery and physical power-loss testing where supported.",
+        "condition": "Physical power-loss and physical keyboard/manual-listening tests remain NOT_RUN where no controlled physical facility is supplied; actual process death is independently recorded.",
+        "coverage": "Actual process crash/recovery accepted at02e with27table graph; physical power loss/manual physical acceptance remains NOT_RUN where no supported environment.",
+        "final_resolution": "Actual process crash/recovery accepted at02e with27table graph; physical power loss/manual physical acceptance remains NOT_RUN where no supported environment.",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.18",
+        "requirement": "Actual provider smoke only with explicitly authorized user credentials; no real paid CI by default.",
+        "condition": "No user-authorized real provider credential/payment scope was supplied. Actual paid/vendor smoke is conditional NOT_RUN, not a mandatory purchase or a reason to invent credentials.",
+        "coverage": "No authorized live paid/vendor credentials supplied; conditional smoke remains NOT_RUN. Owned-peer protocol/actual keyboard/NVDA tests accepted.",
+        "final_resolution": "No authorized live paid/vendor credentials supplied; conditional smoke remains NOT_RUN. Owned-peer protocol/actual keyboard/NVDA tests accepted.",
+        "remaining_group": null
+      }
+    ],
+    "remaining": [],
+    "group_requirements": [
+      {
+        "audit_group": 1,
+        "status": "DONE",
+        "original_requirement": "V3-06: contextual Save, Save As, app-wide Save All, valid/invalid drafts, dirty state, autosave, atomic publication and clear failure/cancel status"
+      },
+      {
+        "audit_group": 2,
+        "status": "DONE",
+        "original_requirement": "V3-06 plus finalization §7: full versioned library/project/settings graph, originals and derived provenance, pending work/required inputs, manifests and explicit excluded credentials/assets"
+      },
+      {
+        "audit_group": 3,
+        "status": "DONE",
+        "original_requirement": "V3-06: checksum/schema/reference verification, separate restore destination, incremental/protected/portable/selective backup, migration/rollback and failure cases"
+      },
+      {
+        "audit_group": 4,
+        "status": "DONE",
+        "original_requirement": "V3-06: conflict preview and non-destructive merge without evidence retargeting"
+      },
+      {
+        "audit_group": 5,
+        "status": "DONE",
+        "original_requirement": "V3-11: multiple named accounts, endpoint/model/capability, add/edit/remove, non-secret profile import/export, reconnect on restore and no-key local profile"
+      },
+      {
+        "audit_group": 6,
+        "status": "DONE",
+        "original_requirement": "V3-11: masked secrets, opaque references, OS vault, no plaintext fallback or default secret export/log/backup/agent exposure"
+      },
+      {
+        "audit_group": 7,
+        "status": "DONE",
+        "original_requirement": "V3-11: documented optional modality adapters, local versus external services, versioned truthful capabilities and limitations"
+      },
+      {
+        "audit_group": 8,
+        "status": "DONE",
+        "original_requirement": "V3-11: TLS/host/redirect/credential boundaries, bounded schemas/requests/responses/timeouts, offline/no fallback, retry/cancel/budget/response tests"
+      },
+      {
+        "audit_group": 9,
+        "status": "DONE",
+        "original_requirement": "V3-11: persistent library/workspace/job modes, LOCAL_ONLY default, exact account allowlist/defaults and explicit task overrides"
+      },
+      {
+        "audit_group": 10,
+        "status": "DONE",
+        "original_requirement": "V3-11: explicit credential Test with exact disclosed data, possible charge and user decision"
+      },
+      {
+        "audit_group": 11,
+        "status": "DONE",
+        "original_requirement": "V3-11: one bounded production-plan authorization, budgets/rights, exact calls and no authority from model/document content"
+      },
+      {
+        "audit_group": 12,
+        "status": "DONE",
+        "original_requirement": "V3-11: operation/request/artifact identities, usage versus estimate/unknown billing, partial completed-output recovery and explicit uncertain-charge reconciliation"
+      },
+      {
+        "audit_group": 13,
+        "status": "DONE",
+        "original_requirement": "V3-11 acceptance and finalization §§1/9: actual Windows keyboard/NVDA recovery, honest scoped evidence and one compatible candidate"
+      }
+    ],
+    "clauses": [
+      {
+        "id": "V3-06.01",
+        "specification_lines": [
+          35
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.02",
+        "specification_lines": [
+          35
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.03",
+        "specification_lines": [
+          35
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.04",
+        "specification_lines": [
+          35
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.05",
+        "specification_lines": [
+          35,
+          36
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.06",
+        "specification_lines": [
+          35
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.07",
+        "specification_lines": [
+          35
+        ],
+        "status": "CONDITIONAL_NOT_RUN",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.08",
+        "specification_lines": [
+          36
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.09",
+        "specification_lines": [
+          36
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.10",
+        "specification_lines": [
+          36
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.11",
+        "specification_lines": [
+          36
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.12",
+        "specification_lines": [
+          36
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.13",
+        "specification_lines": [
+          36
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.14",
+        "specification_lines": [
+          36
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.15",
+        "specification_lines": [
+          36
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.16",
+        "specification_lines": [
+          36
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-06.17",
+        "specification_lines": [
+          36
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.01",
+        "specification_lines": [
+          77
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.02",
+        "specification_lines": [
+          77
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.03",
+        "specification_lines": [
+          77,
+          79
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.04",
+        "specification_lines": [
+          78
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.05",
+        "specification_lines": [
+          78,
+          79
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.06",
+        "specification_lines": [
+          78
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.07",
+        "specification_lines": [
+          78,
+          80
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.08",
+        "specification_lines": [
+          77,
+          79
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.09",
+        "specification_lines": [
+          77,
+          79
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.10",
+        "specification_lines": [
+          79
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.11",
+        "specification_lines": [
+          80
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.12",
+        "specification_lines": [
+          80
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.13",
+        "specification_lines": [
+          80
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.14",
+        "specification_lines": [
+          80
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.15",
+        "specification_lines": [
+          80
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.16",
+        "specification_lines": [
+          81
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.17",
+        "specification_lines": [
+          81
+        ],
+        "status": "ACCEPTED",
+        "remaining_group": null
+      },
+      {
+        "id": "V3-11.18",
+        "specification_lines": [
+          81
+        ],
+        "status": "CONDITIONAL_NOT_RUN",
+        "remaining_group": null
+      }
+    ]
+  },
+  "current_ceu_state": [
+    {
+      "id": "D14-A",
+      "status": "DONE",
+      "candidate_sha": "938ec042d0d0f8234f403d3fd032c3a6db1589ba",
+      "pending_pr": null,
+      "pending_run": null,
+      "blocker": null
+    },
+    {
+      "id": "D14-B",
+      "status": "DONE",
+      "candidate_sha": "1aa6c68d21f138577a2e6155e532d74982b1d77b",
+      "pending_pr": null,
+      "pending_run": null,
+      "blocker": null
+    },
+    {
+      "id": "D14-C",
+      "status": "DONE",
+      "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+      "pending_pr": null,
+      "pending_run": null,
+      "blocker": null
+    },
+    {
+      "id": "D15-A",
+      "status": "DONE",
+      "candidate_sha": "938ec042d0d0f8234f403d3fd032c3a6db1589ba",
+      "pending_pr": null,
+      "pending_run": null,
+      "blocker": null
+    },
+    {
+      "id": "D15-B",
+      "status": "DONE",
+      "candidate_sha": "dc78974d8bbe4addcb2feb1c12d32b0416c28730",
+      "pending_pr": null,
+      "pending_run": null,
+      "blocker": null
+    },
+    {
+      "id": "D15-C",
+      "status": "DONE",
+      "candidate_sha": "ebd3f3e30f5ab9e945de3d3c65f168d4c73b1c48",
+      "pending_pr": null,
+      "pending_run": null,
+      "blocker": null
+    }
+  ],
+  "preservation": {
+    "plan6": "Entire latest base975 original Plan6 object is unchanged; original Plan6 remains outside this closure.",
+    "next_action": "The old 10,123-character action is retained verbatim in candidate_history; live next_action now truthfully says original Plan7 accepted.",
+    "history": "All old original-scope evidence/history retained. Each old CEU status, source SHA, pending PR/run, blocker, action and timestamp copied exactly into completed_control_actions. The previous1ac failure and restored NOT_RUN remain historical evidence.",
+    "component_attribution": "Five previously accepted CEUs retain actual original candidate/source SHAs; D14-C and aggregate original D14/D15/Plan7 bind final956.",
+    "existing_acceptances": "D03/D11 and both DONE routes retain every old field/evidence except explicit candidate956 and added evidence URLs.",
+    "unrelated_control": "This child verified unchanged unrelated fields in RELEASE/D14/D15 and exact Plan6 preservation. Root separately verified full current tree and other direction preservation; no old871 three-file patch should be applied."
+  },
+  "material_carry_review": {
+    "path": "/workspace/scratch/400f3426ef63/plan7-control-proposal/FINAL_956_PROVIDER_SOURCE_REVIEW.json",
+    "sha256": "f170e309d0038ea01301c068be8f473d8b955d6edd7c0c1840e7c79339ac5c16",
+    "status": "ACCEPT_CURRENT_956_SCOPED_SOURCE_AND_RETAINED_RUNTIME_CARRY",
+    "scope": "Reuse the independent read-only review of 57 exact product/helper/BRF postimages with zero mismatches; explicit e2 ba58-to-common material join; 16 product paths between 871 and 956; unchanged 933 successful path; strict e8f source-only caption predicate and all 20 exact retained f2 actual eSpeak cells.",
+    "actual_executions": {
+      "settings_and_ocr_C1": {
+        "commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+        "run": 48356398720
+      },
+      "original_crash_recovery": {
+        "commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+        "run": 48356398476
+      },
+      "finite_jobs_C2": {
+        "commit": "e2aae2d1feda1aebbd555590ca341fc59ac49d9e",
+        "source_tree": "ba58d810ee2df000376692edc4e3031df8148071",
+        "run": 48362232725
+      },
+      "merge_captions_B": {
+        "commit": "f2e5ef134db99801124128bc0b93dc827ec96394",
+        "run": 48364701460
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "Immutable file bytes match Git blob: carr-library/docs/release-control/RELEASE.json",
+      "passed": true
+    },
+    {
+      "name": "Immutable file bytes match Git blob: carr-library/docs/release-control/state/D14.json",
+      "passed": true
+    },
+    {
+      "name": "Immutable file bytes match Git blob: carr-library/docs/release-control/state/D15.json",
+      "passed": true
+    },
+    {
+      "name": "Immutable file bytes match Git blob: carr-library/docs/release-control/evidence/plan7-completed-956/FINAL_CANDIDATE_CARRY.json",
+      "passed": true
+    },
+    {
+      "name": "Immutable file bytes match Git blob: carr-library/docs/release-control/evidence/plan7-completed-956/ORIGINAL_PLAN7_COMPLETED.json",
+      "passed": true
+    },
+    {
+      "name": "Immutable file bytes match Git blob: carr-library/docs/release-control/evidence/plan7-completed-956/README.md",
+      "passed": true
+    },
+    {
+      "name": "Actual control candidate is accepted956",
+      "passed": true
+    },
+    {
+      "name": "Published carry and clause receipt bind the same candidate",
+      "passed": true
+    },
+    {
+      "name": "Whole-product status remains IN_PROGRESS",
+      "passed": true
+    },
+    {
+      "name": "All other original-plan objects are unchanged",
+      "passed": true
+    },
+    {
+      "name": "Old live next_action retained exactly in candidate_history",
+      "passed": true,
+      "detail": {
+        "old_next_action_characters": 10123
+      }
+    },
+    {
+      "name": "All original candidate evidence retained",
+      "passed": true
+    },
+    {
+      "name": "Unrelated RELEASE fields unchanged",
+      "passed": true,
+      "detail": [
+        "accepted_directions",
+        "candidate_evidence_urls",
+        "candidate_history",
+        "candidate_sha",
+        "next_action",
+        "original_plan_requirements",
+        "routes",
+        "updated_utc"
+      ]
+    },
+    {
+      "name": "Original Plan7 DONE on956 with no mandatory remaining work",
+      "passed": true
+    },
+    {
+      "name": "Prior Plan7 remaining history preserved",
+      "passed": true
+    },
+    {
+      "name": "Previous Plan7 live remaining retained as history",
+      "passed": true
+    },
+    {
+      "name": "Prior Plan7 non-evidence scope fields retained",
+      "passed": true
+    },
+    {
+      "name": "D03 carried to956",
+      "passed": true
+    },
+    {
+      "name": "D03 previous scope and evidence retained",
+      "passed": true
+    },
+    {
+      "name": "D11 carried to956",
+      "passed": true
+    },
+    {
+      "name": "D11 previous scope and evidence retained",
+      "passed": true
+    },
+    {
+      "name": "Accepted direction set is3/11/14/15",
+      "passed": true
+    },
+    {
+      "name": "script_to_restored_scene stays DONE on956",
+      "passed": true
+    },
+    {
+      "name": "script_to_restored_scene previous scope and evidence retained",
+      "passed": true
+    },
+    {
+      "name": "document_to_restored_citation stays DONE on956",
+      "passed": true
+    },
+    {
+      "name": "document_to_restored_citation previous scope and evidence retained",
+      "passed": true
+    },
+    {
+      "name": "D14 original scope DONE on956 and remaining empty",
+      "passed": true
+    },
+    {
+      "name": "D14 unrelated direction fields unchanged",
+      "passed": true
+    },
+    {
+      "name": "D14 prior original-scope evidence retained",
+      "passed": true
+    },
+    {
+      "name": "D14 old scope history retained",
+      "passed": true
+    },
+    {
+      "name": "D14 previous live remaining retained as history",
+      "passed": true
+    },
+    {
+      "name": "D14-A DONE with no pending PR/run/blocker",
+      "passed": true
+    },
+    {
+      "name": "D14-A old evidence and known evidence retained",
+      "passed": true
+    },
+    {
+      "name": "D14-A old control action preserved exactly",
+      "passed": true
+    },
+    {
+      "name": "D14-A original accepted source identity retained",
+      "passed": true
+    },
+    {
+      "name": "D14-B DONE with no pending PR/run/blocker",
+      "passed": true
+    },
+    {
+      "name": "D14-B old evidence and known evidence retained",
+      "passed": true
+    },
+    {
+      "name": "D14-B old control action preserved exactly",
+      "passed": true
+    },
+    {
+      "name": "D14-B original accepted source identity retained",
+      "passed": true
+    },
+    {
+      "name": "D14-C DONE with no pending PR/run/blocker",
+      "passed": true
+    },
+    {
+      "name": "D14-C old evidence and known evidence retained",
+      "passed": true
+    },
+    {
+      "name": "D14-C old control action preserved exactly",
+      "passed": true
+    },
+    {
+      "name": "D14-C final integration binds956",
+      "passed": true
+    },
+    {
+      "name": "D14 historical 1ac failure evidence not erased",
+      "passed": true
+    },
+    {
+      "name": "D15 original scope DONE on956 and remaining empty",
+      "passed": true
+    },
+    {
+      "name": "D15 unrelated direction fields unchanged",
+      "passed": true
+    },
+    {
+      "name": "D15 prior original-scope evidence retained",
+      "passed": true
+    },
+    {
+      "name": "D15 old scope history retained",
+      "passed": true
+    },
+    {
+      "name": "D15 previous live remaining retained as history",
+      "passed": true
+    },
+    {
+      "name": "D15-A DONE with no pending PR/run/blocker",
+      "passed": true
+    },
+    {
+      "name": "D15-A old evidence and known evidence retained",
+      "passed": true
+    },
+    {
+      "name": "D15-A old control action preserved exactly",
+      "passed": true
+    },
+    {
+      "name": "D15-A original accepted source identity retained",
+      "passed": true
+    },
+    {
+      "name": "D15-B DONE with no pending PR/run/blocker",
+      "passed": true
+    },
+    {
+      "name": "D15-B old evidence and known evidence retained",
+      "passed": true
+    },
+    {
+      "name": "D15-B old control action preserved exactly",
+      "passed": true
+    },
+    {
+      "name": "D15-B original accepted source identity retained",
+      "passed": true
+    },
+    {
+      "name": "D15-C DONE with no pending PR/run/blocker",
+      "passed": true
+    },
+    {
+      "name": "D15-C old evidence and known evidence retained",
+      "passed": true
+    },
+    {
+      "name": "D15-C old control action preserved exactly",
+      "passed": true
+    },
+    {
+      "name": "D15-C original accepted source identity retained",
+      "passed": true
+    },
+    {
+      "name": "D15 historical 1ac failure evidence not erased",
+      "passed": true
+    },
+    {
+      "name": "Exactly35 unique original clause IDs",
+      "passed": true
+    },
+    {
+      "name": "33 accepted implementation clauses and2 original conditionals",
+      "passed": true
+    },
+    {
+      "name": "Only physical-facility and live-credential clauses remain conditional",
+      "passed": true
+    },
+    {
+      "name": "No clause has mandatory remaining group",
+      "passed": true
+    },
+    {
+      "name": "All35 clauses retain source lines and evidence",
+      "passed": true
+    },
+    {
+      "name": "All13 original groups DONE and no invented groups",
+      "passed": true
+    },
+    {
+      "name": "Completion receipt mandatory remaining empty",
+      "passed": true
+    },
+    {
+      "name": "Original immutable specification bytes: carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+      "passed": true
+    },
+    {
+      "name": "Original immutable specification bytes: carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+      "passed": true
+    },
+    {
+      "name": "Separate independent956 provider/source carry accepted without blocker",
+      "passed": true
+    },
+    {
+      "name": "Current source/tree bind actual956",
+      "passed": true
+    }
+  ],
+  "comparison_count": 73,
+  "comparison_failures": [],
+  "limits": [
+    "Actual process death/recovery at02e is accepted, including the27-table graph; unsupported physical power-loss/manual physical trials are not claimed.",
+    "No authorized live paid/vendor credentials supplied; conditional live-provider smoke is NOT_RUN. Owned-peer protocol and actual Windows keyboard/NVDA evidence remain accepted.",
+    "No claim that956 reran historical native jobs. Source-compatible material carry is explicit.",
+    "Other plans and whole-product release remain IN_PROGRESS as recorded; final build/install/distribution is not claimed complete."
+  ],
+  "actions_performed": {
+    "remote_writes": false,
+    "product_edits": false,
+    "control_edits": false,
+    "new_tests_or_native_runs": false,
+    "model_runs": false,
+    "new_gates": false,
+    "work": "Read-only exact JSON/specification/history comparisons; write this documentary review only."
+  }
+}

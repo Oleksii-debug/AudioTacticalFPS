@@ -1,0 +1,105 @@
+{
+  "classification": "ENVIRONMENT_PREPARATION_FAILURE_BEFORE_PRODUCT_EXECUTION",
+  "source_commit": "8710291d583b01e19e932bf595026760e2c329ca",
+  "run_id": 48366879995,
+  "job_id": 148528128530,
+  "language": "uk",
+  "actual_workflow_conclusion": "failure",
+  "actual_product_crash_recovery_execution": "NOT_RUN",
+  "actual_owned_nvda_journey": "NOT_RUN",
+  "primary_log": {
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48366879995/job/148528128530",
+    "local_path": "/tmp/plan7-jobs-e2-native-review/crash871uk-primary.log",
+    "bytes": 249912,
+    "lines": 1348,
+    "sha256": "a7f19ea6072ff700daa023df36d1451b1cb9941cca6ccf51e74a2e91d0699335"
+  },
+  "first_failure": {
+    "timestamp_utc": "2026-12-09T17:54:09.3213344Z",
+    "step": {
+      "name": "Prepare owned signed audio and official portable NVDA",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 9
+    },
+    "exception": "subprocess.TimeoutExpired",
+    "timeout_seconds": 15,
+    "location": "carr-library/scripts/prepare_nvda_portable.py:165, invoked by main():582",
+    "command": "powershell.exe -NoProfile -NonInteractive -Command \"@(Get-CimInstance Win32_Process -ErrorAction Stop -Filter NVDA executable names).Count\"",
+    "queried_executable_names": [
+      "nvda.exe",
+      "nvda_noUIAccess.exe",
+      "nvda_slave.exe"
+    ],
+    "wrapper_error": "Owned portable NVDA preparation failed.",
+    "process_exit_code": 1
+  },
+  "preparation_source": {
+    "path": "carr-library/scripts/prepare_nvda_portable.py",
+    "sha256": "e4a98dd0b16662786ec419c546cdaffeea2d35d7b28fe3ccfccc17711e364305",
+    "git_blob": "a853a4b543318965a8ff48a82174e40694e25f54",
+    "first_no_nvda_query_line": 582,
+    "portable_distribution_preparation_line": 584
+  },
+  "successful_prior_steps": {
+    "exact_source_and_owned_absence_gate": "success",
+    "pinned_dependency_runtime": "success",
+    "receipt_and_origin_contract_cases": 467,
+    "receipt_and_origin_failures": 0,
+    "receipt_and_origin_skips": 0,
+    "signed_wdk_tool_contract": "success",
+    "signed_audio_install": "PASS",
+    "render_topology_observation": "PASS"
+  },
+  "actual_later_steps": [
+    {
+      "name": "Require complete Plan 7 protocol and recovery admission suites",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 10
+    },
+    {
+      "name": "Execute actual ordinary Windows UI, owned application death and restored provider route",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 11
+    },
+    {
+      "name": "Remove only the temporary audio endpoint owned by this runner attempt",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 12
+    },
+    {
+      "name": "Require exact current source, distinct app processes, native speech and bound PCM receipts",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 13
+    },
+    {
+      "name": "Expose bounded owned synthetic diagnostics",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14
+    },
+    {
+      "name": "Retain exact source synthetic native journey evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15
+    }
+  ],
+  "terminal_receipt_failure": "The existing all-outcomes-success assertion fails before reading a native report because PREPARATION_OUTCOME=failure and PLAN7_CONTRACTS_OUTCOME/RESEARCH_OUTCOME=skipped. It is not a second product-execution failure.",
+  "owned_audio_cleanup": "success; ROOT\\MEDIA\\0000 removed at 2026-12-09T17:54:10.8119308Z",
+  "retained_artifact_metadata": {
+    "id": 16314853526,
+    "bytes": 53184,
+    "sha256": "6c71ebffbb0314d5d8e605f4085fa14027c8d26ff203cfd8bcbea424d608dab7",
+    "metadata_and_primary_upload_digest_agree": true,
+    "archive_downloaded_or_crc_replayed_by_this_reviewer": false
+  },
+  "source_scoped_carry": "Earlier independently accepted UK C proof and its source-scoped carry to the common candidate remain separate evidence. This failed automatic attempt adds no 871 UK native acceptance and does not invalidate an unchanged-path carry by itself.",
+  "inference_limit": "The process-enumeration command timed out; its underlying host cause and whether another NVDA instance existed are not established. No product/crash/recovery regression is observed because those steps did not run.",
+  "actions_taken": "Read-only primary log, immutable source and workflow metadata review. No retry, workflow, application, source patch or new gate.",
+  "primary_excerpt": "2026-12-09T17:54:09.3108608Z Traceback (most recent call last):\n2026-12-09T17:54:09.3132609Z   File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\prepare_nvda_portable.py\", line 592, in <module>\n2026-12-09T17:54:09.3146000Z     raise SystemExit(main())\n2026-12-09T17:54:09.3151070Z                      ^^^^^^\n2026-12-09T17:54:09.3155886Z   File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\prepare_nvda_portable.py\", line 582, in main\n2026-12-09T17:54:09.3160061Z     require_no_nvda()\n2026-12-09T17:54:09.3164716Z   File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\prepare_nvda_portable.py\", line 165, in require_no_nvda\n2026-12-09T17:54:09.3170078Z     result = subprocess.run([str(powershell), '-NoProfile', '-NonInteractive', '-Command', command],\n2026-12-09T17:54:09.3174137Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2026-12-09T17:54:09.3178458Z   File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\subprocess.py\", line 550, in run\n2026-12-09T17:54:09.3182567Z     stdout, stderr = process.communicate(input, timeout=timeout)\n2026-12-09T17:54:09.3186671Z                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2026-12-09T17:54:09.3191275Z   File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\subprocess.py\", line 1209, in communicate\n2026-12-09T17:54:09.3195320Z     stdout, stderr = self._communicate(input, endtime, timeout)\n2026-12-09T17:54:09.3199878Z                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2026-12-09T17:54:09.3204144Z   File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\subprocess.py\", line 1630, in _communicate\n2026-12-09T17:54:09.3209111Z     raise TimeoutExpired(self.args, orig_timeout)\n2026-12-09T17:54:09.3213344Z subprocess.TimeoutExpired: Command '['C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe', '-NoProfile', '-NonInteractive', '-Command', '@(Get-CimInstance Win32_Process -ErrorAction Stop -Filter \"Name = \\'nvda.exe\\' OR Name = \\'nvda_noUIAccess.exe\\' OR Name = \\'nvda_slave.exe\\'\").Count']' timed out after 15 seconds\n2026-12-09T17:54:09.3804930Z Exception: D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\prepare_nvda_acceptance.ps1:943\n2026-12-09T17:54:09.3809332Z Line |\n2026-12-09T17:54:09.3815109Z  943 |  \u2026 STEXITCODE -ne 0) { throw 'Owned portable NVDA preparation failed.' }\n2026-12-09T17:54:09.3821847Z      |                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n2026-12-09T17:54:09.3826203Z      | Owned portable NVDA preparation failed.\n2026-12-09T17:54:09.4184695Z ##[error]Process completed with exit code 1.\n2026-12-09T17:54:10.8115775Z Microsoft PnP Utility\n2026-12-09T17:54:10.8118361Z \n2026-12-09T17:54:10.8118768Z Removing device:          ROOT\\MEDIA\\0000\n2026-12-09T17:54:10.8119308Z Device removed successfully.\n2026-12-09T17:54:10.8119915Z \n2026-12-09T17:54:11.1358006Z   IDENTITY_OUTCOME: success\n2026-12-09T17:54:11.1358183Z   DEPENDENCIES_OUTCOME: success\n2026-12-09T17:54:11.1358358Z   CONTRACTS_OUTCOME: success\n2026-12-09T17:54:11.1358537Z   PLAN7_CONTRACTS_OUTCOME: skipped\n2026-12-09T17:54:11.1358741Z   NATIVE_CONTRACTS_OUTCOME: success\n2026-12-09T17:54:11.1358926Z   RESEARCH_OUTCOME: skipped\n2026-12-09T17:54:11.1359096Z   PREPARATION_OUTCOME: failure\n2026-12-09T17:54:11.1359271Z   CLEANUP_OUTCOME: success\n2026-12-09T17:54:11.1359434Z ##[endgroup]\n2026-12-09T17:54:11.4142517Z Traceback (most recent call last):\n2026-12-09T17:54:11.4147638Z   File \"<stdin>\", line 11, in <module>\n2026-12-09T17:54:11.4148711Z AssertionError: {'CLEANUP_OUTCOME': 'success', 'CONTRACTS_OUTCOME': 'success', 'DEPENDENCIES_OUTCOME': 'success', 'IDENTITY_OUTCOME': 'success', 'NATIVE_CONTRACTS_OUTCOME': 'success', 'PLAN7_CONTRACTS_OUTCOME': 'skipped', 'PREPARATION_OUTCOME': 'failure', 'RESEARCH_OUTCOME': 'skipped'}\n2026-12-09T17:54:11.4562777Z ##[error]Process completed with exit code 1.\n"
+}

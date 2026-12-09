@@ -1,0 +1,921 @@
+{
+  "schema": "plan7-provider-api-host-finite-carry/2",
+  "reviewed_utc": "2026-12-09T17:57:54.110762+00:00",
+  "status": "PASS_FINAL_871_FINITE_RUNTIME_AND_SOURCE_CARRY",
+  "source_execution_commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+  "source_execution_whole_tree": "928946dacfafc9e667bec36e52fec9755af333c9",
+  "production_tree_required": "b66738fd14457697f3fc5a105e892f63c9615872",
+  "accepted_primary_receipts_commit": "d495400b1ffe14676e404b9aa8c585ef3159d9e2",
+  "accepted_primary_local_json_sha256": "22ed3f5f54e146958c6306d6f6fb9f97c69b720840590f5e2d728cad6d7d69a1",
+  "target": {
+    "immutable_donor_commit": "e2aae2d1feda1aebbd555590ca341fc59ac49d9e",
+    "final_common_commit": "8710291d583b01e19e932bf595026760e2c329ca",
+    "native_api_host_postimage": "d355f398f82f448412c4853f15647366b5097e4a",
+    "contract_postimage": "bb38493f68ac51b924334a196d7040c42e6b1d5a",
+    "finite_jobs_native_status": "PASS_E2_BOTH_LOCALES; PRIMARY_AUDIT_ATTRIBUTED_TO_EXISTING_OWNER",
+    "target_readback_status": "PASS_INDEPENDENT_39_PATH_COMPARE_AND_11_EXACT_BLOB_READBACKS",
+    "immutable_donor_parent": "1ac4055c87bb674524de4059a7c0649feacbb72c",
+    "immutable_donor_tree": "d384f6efbb3f25c5ec68acbcf737adafbdda2bf3",
+    "native_api_host_sha256": "20bf065864007dab74df5a0ba0b6de3230554a89b8477fceedde4b6014808f4c",
+    "contract_sha256": "a3fba55640ff1866f43dd43c9489cae65591ff4030f256eb8a0e213115d391cd",
+    "final_failure_only_child_commit": "933a29687393104f76f252aab0c6369b17006a67",
+    "existing_native_run": {
+      "run_id": 48362232725,
+      "en_job": 148511634010,
+      "uk_job": 148511634815,
+      "status_at_binding": "BOTH_LOCALES_PASS; primary acceptance by existing C2 owner in comment7560311197 and independent reviewers7560252141/7560324126/7560334264"
+    },
+    "public_donor_source": {
+      "cases_passed": 73,
+      "failures": 0,
+      "skipped": 0,
+      "attribution": "Root and existing audio/jobs owner independently consumed the original complete source log. No source test executed by this reviewer."
+    },
+    "exact_changed_paths_from_parent": [
+      "carr-library/docs/acceptance/provider-jobs-confirmation-1ac/receipt.json",
+      "carr-library/docs/acceptance/provider-jobs-confirmation-1ac/source.log",
+      "carr-library/tests/ui/native_api_connections_smoke.py",
+      "carr-library/tests/ui/test_provider_jobs_native.py"
+    ],
+    "finite_compare": "GitHub immutable1ac...e2 compare: ahead1, behind0, exactly2executable helper/test files and2receipt docs; no production, workflow, existing shared/selected/handoff/audio/crash helper change.",
+    "final_failure_only_child_tree": "d388ea40cef5b48f97ba94581463df16fd345e3a",
+    "final_child_host_postimage": "d355f398f82f448412c4853f15647366b5097e4a",
+    "final_child_host_sha256": "20bf065864007dab74df5a0ba0b6de3230554a89b8477fceedde4b6014808f4c",
+    "final_child_contract_postimage": "bb38493f68ac51b924334a196d7040c42e6b1d5a",
+    "final_child_contract_sha256": "a3fba55640ff1866f43dd43c9489cae65591ff4030f256eb8a0e213115d391cd",
+    "failure_child_changed_paths_from_e2": [
+      "carr-library/docs/acceptance/provider-jobs-console-e2a/receipt.json",
+      "carr-library/docs/acceptance/provider-jobs-console-e2a/source.log",
+      "carr-library/tests/ui/native_api_connections_smoke.py",
+      "carr-library/tests/ui/test_provider_jobs_native.py"
+    ],
+    "executed_donor_host_postimage": "09cc978c6dddd9dbae2ec8cce348438989a42659",
+    "executed_donor_host_sha256": "03c0228595838f4e964cf7cbf652699b09a76412709709fa1380cd380f2cb280",
+    "executed_donor_contract_postimage": "6ed66b663a5c08df1d1d9b68e2d5a45d8647dff2",
+    "executed_donor_contract_sha256": "69e6593850732ee3b6588c4de2c8b6b911de6a76073550d895528226a83b833b",
+    "final_common_tree": "85de47e7b2addd96f9f601aaaf8edbf3df1f9974",
+    "final_common_parent": "f2e5ef134db99801124128bc0b93dc827ec96394",
+    "final_common_product_tree": "b66738fd14457697f3fc5a105e892f63c9615872",
+    "actual_e2_product_tree": "ba58d810ee2df000376692edc4e3031df8148071"
+  },
+  "scope": "Read-only dependency/callee review. No patch, source test, native/model run, dispatch or ref mutation. No whole receiver intake.",
+  "api_host": {
+    "path": "carr-library/tests/ui/native_api_connections_smoke.py",
+    "executed_common_blob": "03c4cb2160eaad7bb3e6c32b0f0afaffe2f67268",
+    "executed_common_sha256": "b7c1a87ac4c15bfb564b816c8a76b8d0ffd40f07cb644a5a2226e75267aadfb4",
+    "known_direct_runtime_consumers": [
+      "carr-library/tests/ui/native_provider_jobs_smoke.py",
+      ".github/workflows/res14-native-api-journey.yml"
+    ],
+    "contract_path": "carr-library/tests/ui/test_provider_jobs_native.py",
+    "contract_common_blob": "17ab1c1eed17d9887fa408277514302579780d58"
+  },
+  "carry_matrix": [
+    {
+      "scope": "Shared C1 original settings, preferences/Test/import/override, restored choices and OCR",
+      "run": 48356398720,
+      "entrypoint": "carr-library/tests/ui/native_res14_connections_smoke.py",
+      "api_host_import": false,
+      "api_contract_in_original_eight_module_preflight": false,
+      "evidence": "Accepted actual02e bilingual C1 retains304 exact loaded product identities and seven helpers. API host is not imported. Final871 changes the loaded backup dialog only by the explicit B constructor bridge; merge-only native helper/workflow validators are not selected in C1. The updated B source preflight contract is separately qualified.",
+      "decision": "ACCEPT_SCOPED_FINAL_871_CARRY_FROM_ACTUAL_02E; NO_REPEAT_REQUESTED",
+      "executed_commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "executed_product_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+      "final_runtime_helper_blob": "8e4e5876f1310e5d3d816de87f0939cdf9d92ddd"
+    },
+    {
+      "scope": "Original Plan7 crash/recovery and optional-provider C",
+      "run": 48356398476,
+      "jobs": {
+        "en": 148490682765,
+        "uk": 148490681766
+      },
+      "entrypoint": "carr-library/tests/ui/native_plan7_ui_recovery.py",
+      "entrypoint_common_blob": "4dd84a71cbd0acb87e92131a03fd53ee47984d3c",
+      "entrypoint_sha256": "860a54c4fd6283abbaea890ada43a4ca92d885bae99d9590f444a4ee875456d6",
+      "provider_route_helper": "carr-library/tests/ui/native_plan7_provider_route.py",
+      "provider_route_helper_common_blob": "4376e3683aac3c38cabcca7c1acfd96ea52a8587",
+      "api_host_import": false,
+      "api_host_function_reuse": false,
+      "dynamic_helper_closure": [
+        "native_plan7_ui_recovery.py defines and uses its own NativeDriver",
+        "native_plan7_ui_recovery.py loads only native_plan7_provider_route.py and native_nvda_research_smoke.py as sibling helpers",
+        "native_plan7_provider_route.exercise_provider_route receives NativeDriver-backed context and defines its own native confirmation/button functions; no API-host import",
+        "native_nvda_research_smoke.py loads scripts/windows_nvda_reader_smoke.py; reused NVDA/capture support has no API-host dependency"
+      ],
+      "primary_review_file": "/workspace/scratch/400f3426ef63/plan7-control-proposal/final-completeness/original-crash-02e/ORIGINAL_CRASH_02E_PRIMARY_REVIEW.json",
+      "primary_review_sha256": "67e92b153ee196f18559fd30efc4e75c73f107551c5f063af76638577da390e0",
+      "primary_evidence_commit": "d495400b1ffe14676e404b9aa8c585ef3159d9e2",
+      "executed_commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "executed_product_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+      "artifact_digests": {
+        "en": {
+          "id": 16311665740,
+          "sha256": "1c0d637d21ecbaec8268846dd806dcc54a5fa12bd083c9e30de0e43330533097"
+        },
+        "uk": {
+          "id": 16309203156,
+          "sha256": "1e2f9c8736d03eb8766419f14a2a809d2362cb12a9715b5bd73b113a32f2755d"
+        }
+      },
+      "retained_acceptance": "Actual original owned exit73, fresh writer/recovery process separation, Ctrl+S/Save All, exact27-table and original/sidecar restoration, default-No provider consent, cancellation/reviewed retry/offline alternative and bounded actual NVDA/PCM. Primary review reused; no replay.",
+      "decision": "ACCEPT_SCOPED_FINAL_871_ORIGINAL_C_CARRY_FROM_ACTUAL_02E; NO_REPEAT_REQUESTED",
+      "final_runtime_helper_blob": "4dd84a71cbd0acb87e92131a03fd53ee47984d3c",
+      "B_delta_scope": "Actual02e loaded old backup_merge_dialog hash is retained; final871 constructor/display-only bridge is explicit. No API-host dependency in full direct/helper import closure."
+    },
+    {
+      "scope": "Exact selected provider and restored translation refusal",
+      "run": 48356410905,
+      "entrypoint": "carr-library/tests/ui/native_res14_provider_translation_smoke.py",
+      "api_host_import": false,
+      "api_contract_in_workflow_selector": false,
+      "evidence": "Both232-check native locales, current09e8 observer and source cohort remain exact. Generated-text/silence scope stays explicit.",
+      "decision": "ACCEPT_SCOPED_FINAL_871_CARRY_FROM_ACTUAL_02E; NO_REPEAT_REQUESTED",
+      "executed_commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "executed_product_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+      "final_qualifier_change": "Entrypoint and workflow unchanged by exact39-path compare; sole product B constructor bridge stated separately."
+    },
+    {
+      "scope": "Eight deferred native profile handoff cases",
+      "run": 48356411162,
+      "entrypoint": "carr-library/scripts/windows_provider_handoff_smoke.py",
+      "api_host_import": false,
+      "api_contract_in_workflow_selector": false,
+      "evidence": "Native programmatic selection/button events; zero transport;81 Python hashes and nine namespaces exact. No NVDA/physical-keyboard claim.",
+      "decision": "ACCEPT_SCOPED_FINAL_871_CARRY_FROM_ACTUAL_02E; NO_REPEAT_REQUESTED",
+      "executed_commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "executed_product_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+      "final_qualifier_change": "Entrypoint and workflow unchanged by exact39-path compare; sole product B constructor bridge stated separately."
+    },
+    {
+      "scope": "Previously accepted bounded native audio wrapper",
+      "entrypoint": "carr-library/tests/ui/native_res14_audio_tasks_smoke.py",
+      "wrapper_common_blob": "d7ae66153b725827fe3881cd43b77cc475d45078",
+      "runtime_host": "carr-library/tests/ui/native_res14_connections_smoke.py",
+      "api_host_import": false,
+      "decision": "NO_RUNTIME_DEPENDENCY_ON_CHANGED_API_HOST; AUDIO_OWNER_RETAINS_PRIMARY_CARRY"
+    },
+    {
+      "scope": "Finite jobs/history native",
+      "entrypoint": "carr-library/tests/ui/native_provider_jobs_smoke.py",
+      "api_host_import": true,
+      "common_blob": "0b8e54cc2ac7595420fa6e07a974f21255b6f1e1",
+      "common_sha256": "e4b874491e5b10c28a13c0f93d5b47761604f8402493ca7a675b172aad96bdd1",
+      "decision": "ACCEPT_ACTUAL_E2_NATIVE_WITH_PRIOR_CANONICAL_COMMON_PRODUCT_CARRY_AND_EXPLICIT_933_CLEANUP_B_CAPTION_BRIDGES; NO_REPLAY",
+      "executed_commit": "e2aae2d1feda1aebbd555590ca341fc59ac49d9e",
+      "executed_product_tree": "ba58d810ee2df000376692edc4e3031df8148071",
+      "run": 48362232725,
+      "jobs": {
+        "en": 148511634010,
+        "uk": 148511634815
+      },
+      "actual_checks_per_locale": {
+        "initial": 338,
+        "restored": 111
+      },
+      "actual_total_checks": 898,
+      "actual_total_speech": 20,
+      "actual_total_rehashed_packets": 8658,
+      "source_attribution": "Existing primary owner and independent audio reviewers; actual e2 loaded helper hashes retained."
+    },
+    {
+      "scope": "Separate API-host default initial/restored journey",
+      "entrypoint": ".github/workflows/res14-native-api-journey.yml",
+      "api_host_import": true,
+      "decision": "NO_NEW_STANDALONE_DEFAULT_SCENARIO_EXECUTION_CLAIM. Successful host AST from actuale2 is retained through933, while actual executed C2 scenarios and independently accepted C1 product behavior remain explicitly scoped."
+    },
+    {
+      "scope": "Reviewed merge B captions",
+      "run": 48364701460,
+      "executed_commit": "f2e5ef134db99801124128bc0b93dc827ec96394",
+      "executed_product_tree": "b66738fd14457697f3fc5a105e892f63c9615872",
+      "final_postimages": "All five B product/qualifier files exact f2 at871",
+      "decision": "ACCEPT_EXISTING_BILINGUAL_PRIMARY_AND_ALL20_ACTUAL_SYNTH_CAPTION_CELLS; NO_REPLAY"
+    }
+  ],
+  "shared_accepted_helper_sha256": {
+    "host": "0cb172d2c5cf9031b7613c52660444f23248ce201e5413f84083cd254baa67b3",
+    "preferences": "298afac96a2e0128e7b2d5b0ea7457533d6aa7cdb21bbff3edc3fdfba095e7e5",
+    "preferences_restore": "2375e6249132edae792f379ba5e4f834dc0e2870dda52ab7d3e6d22a172de5a0",
+    "ocr": "888861ede523e0399b16e4da382fdbd7603f09518248464d19193936969525b3",
+    "nvda_reader": "de593da4ce40b964220d50d30ea2c6f5d4c1c26e81a7f3dd7157a32fa74dafa6",
+    "nvda_plugin": "5cd80e6da3b604378f7f25c7f7f7b9da9131a18bf45220a31ffe4d26330c0599",
+    "consent_observer": "53bc8bcd5de44afe39be2b65aba29ba5cd674e75d9c20446c8db67618e8823ec"
+  },
+  "selected_failure_cleanup_bridge": {
+    "donor_execution_base": "1ac4055c87bb674524de4059a7c0649feacbb72c",
+    "path": "carr-library/tests/ui/native_res14_provider_translation_smoke.py",
+    "donor_blob": "b6dec96340b957ff99fb225bffc6cbf0e7e6b397",
+    "donor_sha256": "d7c10ac1ef87637b55c4f5e7b7cfb1fb753c9d5acdc9a30fc393cd71529ce544",
+    "preserve_common_blob": "09e8de4d41f5c8787ce82e5b07afcb2f15792cc9",
+    "preserve_common_sha256": "53bc8bcd5de44afe39be2b65aba29ba5cd674e75d9c20446c8db67618e8823ec",
+    "whole_files_identical": false,
+    "actual_pending_import": "Public e2 API host imports the selected observer for observer.reject_owned_confirmation and consent_observer.failed_cleanup_exit. Its measured source helper remains exact b6dec963; the four-function/top-level bridge to preserved common09e8 applies.",
+    "complete_local_callee_closure": [
+      {
+        "function": "reject_owned_confirmation",
+        "ast_equal": true,
+        "ast_sha256": "c57a04acaa461d4dbdc4572952811a82a40a761cfc38e974f9c183786613fc5f",
+        "donor_start_line": 236,
+        "common_start_line": 324
+      },
+      {
+        "function": "native_confirmation_button",
+        "ast_equal": true,
+        "ast_sha256": "5af201e0213782fa1c7b63ecd9c4db6795c2fdf71b779485bdc3601bb058dda3",
+        "donor_start_line": 161,
+        "common_start_line": 161
+      },
+      {
+        "function": "owned_native_thread",
+        "ast_equal": true,
+        "ast_sha256": "01b03b2a9e90837f78b56fd513f2d146802c24468a5171bfa47b620b91846ad8",
+        "donor_start_line": 191,
+        "common_start_line": 191
+      },
+      {
+        "function": "failed_cleanup_exit",
+        "ast_equal": true,
+        "ast_sha256": "7fb211858441cc008db41467cdebc6d2fab723fe9f57dcaf9a48f4b29c991fe1",
+        "donor_start_line": 257,
+        "common_start_line": 345
+      }
+    ],
+    "all_nondeclaration_module_statements_ast_equal": true,
+    "module_initialization_ast_sha256": "bf7fee5efe546fa7a0a84de6727ede588ab3bead9850122cfbe4ae0027bcbc99",
+    "method": "Python AST comparison with include_attributes=False; complete reachable local function closure plus all top-level non-function/non-class statements, imports, constants and main guard. No module execution.",
+    "carry_rule": "Keep common09e8 whole file. Preserve the actual jobs receipt source_helpers hash of its executed donor. Use this explicit four-function/top-level bridge when composing into common; do not rewrite old receipts to claim byte identity.",
+    "runtime_limit": "Successful 02e C1 evidence does not establish that semantic-No failure cleanup was executed. This bridge is source equivalence of the reused cleanup path.",
+    "actual_public_import": "Public e2 API host imports the selected observer for observer.reject_owned_confirmation and consent_observer.failed_cleanup_exit. Its measured source helper remains exact b6dec963; the four-function/top-level bridge to preserved common09e8 applies.",
+    "final_common_observer_blob": "09e8de4d41f5c8787ce82e5b07afcb2f15792cc9",
+    "final_common_bridge_status": "PASS_EXACT_COMMON_OBSERVER_READBACK"
+  },
+  "final_readback_parameters": [
+    "Completed: exact871 commit/tree/parent/src identity independently read from GitHub.",
+    "Completed: exactly39 changed paths, seven expected non-doc files and32 added proof docs, zero deletion/unclassified paths.",
+    "Completed: all seven changed full-file Gitblob postimages and four critical preserved native helpers independently matched.",
+    "Completed: actual02e/a094 and e2/ba58 identities retained; prior canonical/common carry and sole B constructor/display delta made explicit.",
+    "Completed: actual e2 bilateral PASS and f2 all20 actual spoken caption cells attributed to accepted primary reviewers; old failed runs remain failed."
+  ],
+  "rerun_policy": "No additional C, C1, selected, handoff, audio, B or finite-jobs native/source replay is requested by this bounded accepted composition. No new run or dispatch was performed. Actual executions remain02e, e2 and f2;933 and final871 receive source carry, not relabelled runtime receipts.",
+  "known_pending_work": "NONE_IN_THIS_FINITE_CARRY_SCOPE. Whole Plan7 control publication remains root-owned.",
+  "successful_path_console_child_bridge": {
+    "executed_donor": "e2aae2d1feda1aebbd555590ca341fc59ac49d9e",
+    "executed_host_blob": "09cc978c6dddd9dbae2ec8cce348438989a42659",
+    "executed_host_sha256": "03c0228595838f4e964cf7cbf652699b09a76412709709fa1380cd380f2cb280",
+    "executed_whole_host_ast_sha256": "eb72d0b6bee0f5438ae42401711cba1f13a13aca42a810e5ee37a01cb1d29350",
+    "protected_host_ast_sha256": "54920d3cbd3a6024b3cac5d3419c5458832fbc13fd9c41ee94eaa2fb85be16e5",
+    "allowed_difference": "Body only of the single nested run.fail function. Signature, decorators, annotations and every other AST node remain compared.",
+    "matched_function_path": [
+      "run",
+      "fail"
+    ],
+    "matched_count": 1,
+    "executed_function_start_line": 281,
+    "executed_fail_function_ast_sha256": "5dcf3ecbeeb47f8a474a70164223b41ce0482ae97b1078cda6713a2d85b70542",
+    "method": "Parse full source using Python ast with type_comments=True; require exactly one run.fail; replace only its body with one Pass node; compare complete normalized ast.dump(include_attributes=False). No production or native execution.",
+    "actual_console_child": "933a29687393104f76f252aab0c6369b17006a67",
+    "child_normalized_ast_match": true,
+    "status": "INDEPENDENTLY_VERIFIED_SOURCE_BRIDGE",
+    "remaining_exact_dependencies": [
+      "All API-host module imports, constants, signatures, other functions, main/run setup, native scenario routing and success cleanup",
+      "carr-library/tests/ui/native_provider_jobs_smoke.py and its elected reader",
+      "All workflows and product files",
+      "All accepted original C, C1, selected, handoff and bounded audio runtime helpers"
+    ],
+    "runtime_attribution": "Keep actual e2 native receipt and source_helpers hashes unchanged. The console child is source-only failure diagnostic ordering; it is not a relabelled native execution.",
+    "child_protected_host_ast_sha256": "54920d3cbd3a6024b3cac5d3419c5458832fbc13fd9c41ee94eaa2fb85be16e5",
+    "all_previous_top_level_contract_ast_nodes_retained": 41,
+    "new_contract_function": "test_failure_console_error_preserves_checkpoint_and_owned_cleanup",
+    "source_cases_passed": 74,
+    "source_cases_failed": 0,
+    "source_cases_skipped": 0,
+    "source_log_sha256": "f9d7435d91e903937167fb2f49cdb1eb4ceddad32754837c64558183e8e35432",
+    "source_log_git_blob": "fd424a7610dcbf613ff253d43662b10798a3d9d0",
+    "receipt_git_blob": "a60958166d20a8c033ee596c53912bd4649664f1",
+    "reviewed_change": "Move the existing failure checkpoint write/flush/fsync before print; retain stdout exception as diagnostic and continue the existing timer-stop/owned-cleanup path. All other host AST is identical. One new actual nested-callback source contract; no source/native execution by this reviewer.",
+    "remaining_exact_dependencies_scope": "These identities are protected in the e2-to933 child comparison. Final common independently uses the prior canonical/product carry, selected four-function bridge and B leaf; no whole e2-to871 identity is asserted.",
+    "final_common_host_blob": "d355f398f82f448412c4853f15647366b5097e4a",
+    "final_common_contract_blob": "bb38493f68ac51b924334a196d7040c42e6b1d5a"
+  },
+  "source_execution_product_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+  "production_tree_change_explanation": "Actual 02e C1/C/selected/handoff executed a094. Final871 source is b667: the sole additional product delta from02e is the accepted B ReviewDialog constructor/display-label layout change. Actual e2 C2 executed ba58; its pre-existing canonical-provider and coupled-backup carry to commona094 is separately referenced below before this B leaf. No whole-tree identity between e2 and871 is asserted.",
+  "final_common_readback": {
+    "commit": "8710291d583b01e19e932bf595026760e2c329ca",
+    "tree": "85de47e7b2addd96f9f601aaaf8edbf3df1f9974",
+    "parents": [
+      "f2e5ef134db99801124128bc0b93dc827ec96394"
+    ],
+    "directories": [
+      {
+        "path": "carr-library/bootstrap",
+        "sha": "f0122ae5349f55ccf39137ca85961e230bfc2212"
+      },
+      {
+        "path": "carr-library/src",
+        "sha": "b66738fd14457697f3fc5a105e892f63c9615872"
+      }
+    ],
+    "compare": {
+      "status": "ahead",
+      "ahead_by": 2,
+      "behind_by": 0,
+      "too_large": null,
+      "files": [
+        {
+          "path": ".github/workflows/res14-connections-native-source.yml",
+          "status": "modified"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/933-console-success-path-carry.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/B_CAPTION_SOURCE_CARRY.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/D03_AUDIO_DELTA_2a279cca.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/D03_AUDIO_DELTA_2a279cca.md",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/E2_NATIVE_INDEPENDENT_ACCEPTANCE.md",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/FINAL_PRODUCTION_BINDING_ba9.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/FINAL_PRODUCTION_BINDING_ba9.md",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/JOBS_1AC_FAILURE_LIFECYCLE.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/JOBS_1AC_FAILURE_LIFECYCLE.md",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/ORIGINAL_CRASH_02E_ARCHIVES.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/ORIGINAL_CRASH_02E_PRIMARY_REVIEW.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/ORIGINAL_CRASH_02E_PRIMARY_REVIEW.md",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/ORIGINAL_PLAN7_COMPLETENESS.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/ORIGINAL_PLAN7_COMPLETENESS.md",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/PR3695_02E_NATIVE_PRIMARY_REVIEW.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/PR3695_02E_NATIVE_PRIMARY_REVIEW.md",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/RECEIVER_2A_D11_STORAGE_CARRY.md",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/RECEIVER_2A_D11_STORAGE_PRIMARY.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/common-candidate-carry/02e-source-primary-review.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/common-candidate-carry/FINAL_SOURCE_RETAINED_ROUTE_CARRY.md",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/common-candidate-carry/final-source-retained-route-carry.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/e2-native-independent-corroboration.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/provider-jobs-144-preserved-failure.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/provider-jobs-1ac-preserved-native-failure.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/provider-jobs-1ac-reader-source-review.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/provider-jobs-2e14-preserved-native-failure.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/provider-jobs-e2-independent-source-review.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/plan7-20261209/provider-jobs-e852-source-receive.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/provider-jobs-confirmation-1ac/receipt.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/provider-jobs-confirmation-1ac/source.log",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/provider-jobs-console-e2a/receipt.json",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/docs/acceptance/provider-jobs-console-e2a/source.log",
+          "status": "added"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+          "status": "modified"
+        },
+        {
+          "path": "carr-library/tests/ui/native_api_connections_smoke.py",
+          "status": "modified"
+        },
+        {
+          "path": "carr-library/tests/ui/native_res12_merge_journey.py",
+          "status": "modified"
+        },
+        {
+          "path": "carr-library/tests/ui/test_backup_merge_dialog.py",
+          "status": "modified"
+        },
+        {
+          "path": "carr-library/tests/ui/test_native_res12_merge_journey.py",
+          "status": "modified"
+        },
+        {
+          "path": "carr-library/tests/ui/test_provider_jobs_native.py",
+          "status": "modified"
+        }
+      ]
+    },
+    "verified_postimages": [
+      {
+        "path": ".github/workflows/res14-connections-native-source.yml",
+        "sha": "c5cfb97beb0dd5708a496bf071e91a25236b4b7b",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/8710291d583b01e19e932bf595026760e2c329ca/.github/workflows/res14-connections-native-source.yml"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+        "sha": "8d0b078be1e38a9edbeafd7cfbdbeba69f241791",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/8710291d583b01e19e932bf595026760e2c329ca/carr-library/src/carr_library/ui/backup_merge_dialog.py"
+      },
+      {
+        "path": "carr-library/tests/ui/native_res12_merge_journey.py",
+        "sha": "430ff003c57e5d25061bb2827ce4f0bae06ca895",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/8710291d583b01e19e932bf595026760e2c329ca/carr-library/tests/ui/native_res12_merge_journey.py"
+      },
+      {
+        "path": "carr-library/tests/ui/test_backup_merge_dialog.py",
+        "sha": "85a88885c0e3639fc23df8f0bb808d1486be006d",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/8710291d583b01e19e932bf595026760e2c329ca/carr-library/tests/ui/test_backup_merge_dialog.py"
+      },
+      {
+        "path": "carr-library/tests/ui/test_native_res12_merge_journey.py",
+        "sha": "04b47839f2d732b8c3387335573dda02dea85cec",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/8710291d583b01e19e932bf595026760e2c329ca/carr-library/tests/ui/test_native_res12_merge_journey.py"
+      },
+      {
+        "path": "carr-library/tests/ui/native_api_connections_smoke.py",
+        "sha": "d355f398f82f448412c4853f15647366b5097e4a",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/8710291d583b01e19e932bf595026760e2c329ca/carr-library/tests/ui/native_api_connections_smoke.py"
+      },
+      {
+        "path": "carr-library/tests/ui/test_provider_jobs_native.py",
+        "sha": "bb38493f68ac51b924334a196d7040c42e6b1d5a",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/8710291d583b01e19e932bf595026760e2c329ca/carr-library/tests/ui/test_provider_jobs_native.py"
+      },
+      {
+        "path": "carr-library/tests/ui/native_res14_connections_smoke.py",
+        "sha": "8e4e5876f1310e5d3d816de87f0939cdf9d92ddd",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/8710291d583b01e19e932bf595026760e2c329ca/carr-library/tests/ui/native_res14_connections_smoke.py"
+      },
+      {
+        "path": "carr-library/tests/ui/native_res14_provider_translation_smoke.py",
+        "sha": "09e8de4d41f5c8787ce82e5b07afcb2f15792cc9",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/8710291d583b01e19e932bf595026760e2c329ca/carr-library/tests/ui/native_res14_provider_translation_smoke.py"
+      },
+      {
+        "path": "carr-library/tests/ui/native_plan7_ui_recovery.py",
+        "sha": "4dd84a71cbd0acb87e92131a03fd53ee47984d3c",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/8710291d583b01e19e932bf595026760e2c329ca/carr-library/tests/ui/native_plan7_ui_recovery.py"
+      },
+      {
+        "path": "carr-library/tests/ui/native_provider_jobs_smoke.py",
+        "sha": "0b8e54cc2ac7595420fa6e07a974f21255b6f1e1",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/8710291d583b01e19e932bf595026760e2c329ca/carr-library/tests/ui/native_provider_jobs_smoke.py"
+      }
+    ],
+    "method": "Independent GitHub commit object, directory tree identity, exact compare file-list and 11 full-file Gitblob metadata readbacks; no execution.",
+    "changed_path_classification": {
+      "B_caption_product_and_qualifiers": 5,
+      "API_933_host_and_contract": 2,
+      "proof_documents": 32,
+      "deletions": 0,
+      "unclassified": 0
+    }
+  },
+  "prior_canonical_to_common_production_carry": {
+    "actual_e2_product_tree": "ba58d810ee2df000376692edc4e3031df8148071",
+    "accepted_pre_caption_common_product_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+    "review_scope": "Reuse existing exact canonical/provider and coupled-backup source carry published in final871; this finite review does not repeat whole receiver intake or infer product identity from the API host AST.",
+    "source_receipts": [
+      {
+        "path": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/8710291d583b01e19e932bf595026760e2c329ca/carr-library/docs/acceptance/plan7-20261209/FINAL_PRODUCTION_BINDING_ba9.json",
+        "git_blob": "8c2e95fd0d01b7b9b526acf0d351fd24b3f734cd",
+        "selected": {
+          "canonical_provider_public_source": "2e14b6511f147c60647b9267fe6889b946b5c258",
+          "canonical_provider_tree_readback": {
+            "tree": "10c5ba14338a7f2dec29db17ecd86c1fd4777dd3",
+            "entries": 6528,
+            "truncated": false
+          },
+          "canonical_comparisons": [
+            {
+              "path": "carr-library/src/carr_library/provider_capabilities.py",
+              "receiver_blob": "e9edfa06fbf6a3599f4fd2c907a747b900206f0b",
+              "common_blob": "d72785c90b266a17227248370987c3ec28077da7",
+              "canonical_blob": "d72785c90b266a17227248370987c3ec28077da7",
+              "equal": true
+            },
+            {
+              "path": "carr-library/src/carr_library/provider_history.py",
+              "receiver_blob": null,
+              "common_blob": "7e330ce09496d8ce7999fdb4be8a18fabc862059",
+              "canonical_blob": "7e330ce09496d8ce7999fdb4be8a18fabc862059",
+              "equal": true
+            },
+            {
+              "path": "carr-library/src/carr_library/provider_job_backup.py",
+              "receiver_blob": null,
+              "common_blob": "31792da6c06b0e335b0fe4c06e98431d9b40ff69",
+              "canonical_blob": "31792da6c06b0e335b0fe4c06e98431d9b40ff69",
+              "equal": true
+            },
+            {
+              "path": "carr-library/src/carr_library/provider_jobs.py",
+              "receiver_blob": null,
+              "common_blob": "4919ca560831d2fe887fac4a423ef7c78c9a1200",
+              "canonical_blob": "4919ca560831d2fe887fac4a423ef7c78c9a1200",
+              "equal": true
+            },
+            {
+              "path": "carr-library/src/carr_library/provider_ocr.py",
+              "receiver_blob": null,
+              "common_blob": "1743d4d68096185900b8d1d6465faa23711c9e58",
+              "canonical_blob": "1743d4d68096185900b8d1d6465faa23711c9e58",
+              "equal": true
+            },
+            {
+              "path": "carr-library/src/carr_library/providers.py",
+              "receiver_blob": "1e25483926dd4f657c75cd40cbb64be3f8369506",
+              "common_blob": "4aa6ab59acaca3e1d03e2a362e1fff8c258313db",
+              "canonical_blob": "4aa6ab59acaca3e1d03e2a362e1fff8c258313db",
+              "equal": true
+            },
+            {
+              "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+              "receiver_blob": "cd64d7a33f10abd055db6da00b368c478729d738",
+              "common_blob": "3e88b626f8ddc0f067bd39726211d76c3361b4dc",
+              "canonical_blob": "3e88b626f8ddc0f067bd39726211d76c3361b4dc",
+              "equal": true
+            },
+            {
+              "path": "carr-library/src/carr_library/ui/api_connections.py",
+              "receiver_blob": "411e70960041c590974c627880c496e2249ffb57",
+              "common_blob": "93aa766b8b3ee85d30e4e6bc5b53b3f207c3480e",
+              "canonical_blob": "93aa766b8b3ee85d30e4e6bc5b53b3f207c3480e",
+              "equal": true
+            },
+            {
+              "path": "carr-library/src/carr_library/ui/provider_audio_tasks.py",
+              "receiver_blob": "49f4a39ab7c1d414514805be27c986c0c2ae94dd",
+              "common_blob": "2c4cd0d4a403c34df7d4f6a087696810a2e0e6ac",
+              "canonical_blob": "2c4cd0d4a403c34df7d4f6a087696810a2e0e6ac",
+              "equal": true
+            },
+            {
+              "path": "carr-library/src/carr_library/ui/provider_history_dialog.py",
+              "receiver_blob": null,
+              "common_blob": "9f7d53a9b211eded656f0e71e09908030d378b53",
+              "canonical_blob": "9f7d53a9b211eded656f0e71e09908030d378b53",
+              "equal": true
+            },
+            {
+              "path": "carr-library/src/carr_library/ui/provider_job_labels.py",
+              "receiver_blob": null,
+              "common_blob": "e13506e5d0a6c707ff61a2e73db8bab4c9dcc304",
+              "canonical_blob": "e13506e5d0a6c707ff61a2e73db8bab4c9dcc304",
+              "equal": true
+            },
+            {
+              "path": "carr-library/src/carr_library/ui/provider_jobs_dialog.py",
+              "receiver_blob": null,
+              "common_blob": "a962949d88fb539d6ca17829cf370a0171bfbe56",
+              "canonical_blob": "a962949d88fb539d6ca17829cf370a0171bfbe56",
+              "equal": true
+            },
+            {
+              "path": "carr-library/src/carr_library/ui/provider_ocr_labels.py",
+              "receiver_blob": null,
+              "common_blob": "425a1ae0d71a2e625b9cabd0287d5d31761f9e90",
+              "canonical_blob": "425a1ae0d71a2e625b9cabd0287d5d31761f9e90",
+              "equal": true
+            },
+            {
+              "path": "carr-library/src/carr_library/ui/provider_ocr_tasks.py",
+              "receiver_blob": null,
+              "common_blob": "e7d6cb648d117c455a1eb85fe895abb6f3979bc8",
+              "canonical_blob": "e7d6cb648d117c455a1eb85fe895abb6f3979bc8",
+              "equal": true
+            },
+            {
+              "path": "carr-library/src/carr_library/ui/provider_request_input.py",
+              "receiver_blob": null,
+              "common_blob": "fe38ae13a878c31d87b39fa0199211380a264aa5",
+              "canonical_blob": "fe38ae13a878c31d87b39fa0199211380a264aa5",
+              "equal": true
+            }
+          ],
+          "backup_seam": {
+            "canonical_native_blob": "8d03213ede404079379af1119efe1a762a552965",
+            "common_blob": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+            "changed_scope": "Seven existing full-merge-history hooks only; canonical provider snapshot guard and preference transfer unchanged",
+            "actual_coupled_receipt": "84f58b0463e19e6278993391cc96ffb95c70299f",
+            "source_cases": 9,
+            "source_files": 497
+          },
+          "decision": "PASS_SCOPED_PRODUCTION_AND_PRIOR_ACCEPTED_ROUTE_CARRY"
+        }
+      },
+      {
+        "path": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/8710291d583b01e19e932bf595026760e2c329ca/carr-library/docs/acceptance/plan7-20261209/common-candidate-carry/final-source-retained-route-carry.json",
+        "git_blob": "fe4cd733f3228e83b6c9b60cd47051e9cbd89175",
+        "selected": {
+          "canonical_current_binding": {
+            "receipt_commit": "5cf3c734014f0148282285545e5fc831e4dabba0",
+            "receipt_path": "carr-library/docs/acceptance/plan7-20261209/common-candidate-carry/provider-backup-common-binding.json",
+            "receipt_blob": "b6b0febb6b2a627ed4a014c8cc64a83b42294555",
+            "all_24_runtime_postimages_exact_to_target": true,
+            "additional_canonical_ocr_postimages": [
+              {
+                "path": "carr-library/src/carr_library/provider_capabilities.py",
+                "blob": "d72785c90b266a17227248370987c3ec28077da7"
+              },
+              {
+                "path": "carr-library/src/carr_library/provider_ocr.py",
+                "blob": "1743d4d68096185900b8d1d6465faa23711c9e58"
+              },
+              {
+                "path": "carr-library/src/carr_library/ui/provider_ocr_labels.py",
+                "blob": "425a1ae0d71a2e625b9cabd0287d5d31761f9e90"
+              }
+            ],
+            "complete_backup_union": "8eec429796adee793b6d52b3e8a1367277f23bf6"
+          },
+          "B_native_carry": {
+            "executed_source": "a5d3ada526df9b6403d79a752c354e371e3414e3",
+            "run": 48339781479,
+            "jobs": [
+              148430701830,
+              148430702535
+            ],
+            "independent_primary_review_sha256": "710c9e3ab2ad12ff0dcd1adee6324ea4ab681da63ddefd33d12e7b39feb4fcbc",
+            "scope": "Accepted bilingual real keyboard/NVDA merge preview, default Cancel/No, opposite catalog/narration selections, exact retained and losing history, unchanged inputs, ordinary reopen and owned audio/process cleanup.",
+            "core_dispatch_and_journey_files": 17,
+            "exact_current_files": 14,
+            "material_differences": [
+              {
+                "path": "carr-library/src/carr_library/backup_merge.py",
+                "a5_blob": "491d342c5805f4653105b221841ec4392f982cdd",
+                "target_blob": "82e4cdd480d89fbe6d1b045973a192dd8ff91418"
+              },
+              {
+                "path": "carr-library/src/carr_library/backup_merge_catalog.py",
+                "a5_blob": "e053317325d602009bdc437a5e5df081c4948a34",
+                "target_blob": "6e2f205a23a173fcb56603527c8b121b321f31bc"
+              },
+              {
+                "path": "carr-library/src/carr_library/ui/backup_merge_labels.py",
+                "a5_blob": "2dde575fb6fb1b29b8ea469fa519a8a8f27719f6",
+                "target_blob": "c7d3427451115978dde67cfb1b4016e80cff2fb6"
+              }
+            ],
+            "deltas": [
+              {
+                "source": "022e598a19a44ef1788699c95c238a03999c5e87",
+                "reason": "Completed recording WAV/receipt ownership and immutable request/attempt blockers are additive. The a5 native fixture contains no recordings and has identical inherited publication-attempt rows."
+              },
+              {
+                "source": "cc618871dd03e21f562fa963510b1dd1dcd668b5",
+                "reason": "Closed whole provider-history component, inert preference preview and accepted-result identity refusal are additive. a5 has neither provider jobs nor saved preferences. Their nine real composition cases now pass in BOTH current297 source gates."
+              },
+              {
+                "source": "2e1a33f7dbd7fc9f29a53f22a69f52d09e859094",
+                "reason": "Referenced-note display uses the complete envelope decoder; legacy no-reference sealing, decoding and anchor verification stay unchanged. Current source includes the real v2 two-source conflict/history/rebackup/restore regression."
+              },
+              {
+                "source": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+                "reason": "The actual a5 merge journey, dialog, dispatch and other declared core files remain exact except the three named additive files. The complete-backup hook union is exact to the independently verified192+531+022+cc receipt84f58 and actual current297."
+              }
+            ],
+            "boundary": "Carries executed a5 native scope by explicit source/fixture review; does not relabel a5 as execution on02e or claim the new settings/jobs native outcomes."
+          },
+          "current_provider_source_receipt": {
+            "commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+            "path": "carr-library/docs/acceptance/plan7-20261209/provider-common-source-a172.json",
+            "blob": "4d92486f5451383947d6754af3a674514745025d",
+            "actual_execution_commit": "a172fc1e17a69c1ce6ea2f8cd9c9f16ad42ee9d4",
+            "run": 48353695033,
+            "platforms": {
+              "linux": {
+                "job": 148480923043,
+                "status": "PASS",
+                "required_cases": 1408,
+                "additional_vault_oauth_cases": 45,
+                "subtests": 78,
+                "artifact_id": 16308154237,
+                "artifact_sha256": "b603e3355fc6dda67488b0ebfea19d85c5f539d6c932cb4e6684dcbc1ef9c56c"
+              },
+              "windows": {
+                "job": 148480923478,
+                "status": "PASS",
+                "required_cases": 1408,
+                "additional_vault_oauth_cases": 74,
+                "subtests": 78,
+                "artifact_id": 16310216071,
+                "artifact_sha256": "1914134f8eeb3007c7522fbbc1ecb2b5bc79f9683e0e2dc0aeccd84f5f16cd80"
+              }
+            },
+            "review_boundary": "Existing root primary artifact/log audit reused; this reviewer read its exact published receipt. Overlapping cohort counts are not summed as unique coverage."
+          },
+          "limits": [
+            "Current settings/Test/rebind/OCR and finite jobs/history native acceptance remains separately recorded by existing owners. This receipt does not declare whole Plan7 DONE.",
+            "All original failures retain FAIL and their original source. No model replay, new native run, optional suite, product edit or ref movement was performed for this review.",
+            "D12 semantic-quality, human listening/physical keyboard, installed/signed delivery and unrelated plan acceptance are not inferred.",
+            "Primary raw source logs were read and their original decoded bytes preserved. Artifact metadata/upload digests were matched; no fresh ZIP payload audit is claimed."
+          ]
+        }
+      }
+    ],
+    "boundary": "Canonical runtime/postimages and named seven-hook complete-backup union retain their existing source and runtime acceptance. e2 source ba58 is not relabelled a094 or b667."
+  },
+  "b_caption_constructor_bridge": {
+    "status": "PASS_SOURCE_CARRY_AND_EXISTING_ACTUAL_B_CAPTION_ACCEPTANCE",
+    "source_review_path": "/workspace/scratch/400f3426ef63/plan7-control-proposal/final-completeness/b-caption-f2e/B_CAPTION_SOURCE_CARRY.json",
+    "source_review_sha256": "ca45665a5516a7eac3d35e5b8bc7ecfedfc872a278b679c54c6c6534b7dd4dbb",
+    "source_review_git_path": "carr-library/docs/acceptance/plan7-20261209/B_CAPTION_SOURCE_CARRY.json",
+    "source_review_snapshot": {
+      "schema": "plan7-b-caption-source-carry/1",
+      "review_kind": "Read-only exact immutable source and AST inspection; no product import or test execution",
+      "public_source": "f2e5ef134db99801124128bc0b93dc827ec96394",
+      "local_identical_source": "5a6192bd6ed031ea1472df16926fdb57467313f1",
+      "parent": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "full_tree": "44771718753160deafc6f868191ff3e7981ea2a0",
+      "production_before_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+      "production_after_tree": "b66738fd14457697f3fc5a105e892f63c9615872",
+      "changed_production_paths": [
+        "carr-library/src/carr_library/ui/backup_merge_dialog.py"
+      ],
+      "path": "carr-library/src/carr_library/ui/backup_merge_dialog.py",
+      "before_blob": "0fbb074fe269915f9703e3fac32fda7b8973f85d",
+      "after_blob": "8d0b078be1e38a9edbeafd7cfbdbeba69f241791",
+      "before_sha256": "b8838e661d2c1f8b2e87dca5748b2193b5afc89ba6c707bda284a59a460bd8ea",
+      "after_sha256": "c8185d4b0dc8fdd698d92b9ef730de362b1cdffe4fee419eb0a996ae55be397a",
+      "exact_allowed_delta": {
+        "preceding_static_text_labels": {
+          "summary": "Merge summary",
+          "inventory": "Conflicts and immutable blockers",
+          "details": "Conflict details",
+          "choice": "Version to retain in the merged library",
+          "status": "Merge decisions"
+        },
+        "each_label_immediately_precedes_its_control_in_creation_order": true,
+        "layout_adds_labels_above_existing_controls": true,
+        "normalizing_only_those_five_assignments_and_the_paired_sizer_loop_restores_entire_original_module_ast": true
+      },
+      "preserved_product_blobs": {
+        "backup_merge.py": "82e4cdd480d89fbe6d1b045973a192dd8ff91418",
+        "library_backup.py": "8eec429796adee793b6d52b3e8a1367277f23bf6"
+      },
+      "carry_scope": "Pure ReviewDialog constructor/display-label layout delta. Choice/default/decision/merge/authority logic, all other module AST and all other production source are unchanged. Retain actual 02e loaded-module identities for C1 and original C, and actual e2 identities for C2; the final common source requires this explicit one-file bridge. This review is source carry only, not actual caption-speech acceptance.",
+      "native_caption_acceptance": "PENDING_EXISTING_FIRST_EN_UK_RAW_PRIMARY",
+      "new_product_or_source_or_native_tests_run": false,
+      "remote_writes": false
+    },
+    "actual_raw_scope_review_path": "/workspace/scratch/400f3426ef63/plan7-control-proposal/final-completeness/b-caption-f2e/B_CAPTION_RAW_SCOPE_REVIEW.json",
+    "actual_raw_scope_review_sha256": "c147afcf3147f89eef0cf8d4c278bff391e49bea0da6a81d36dbd8eb87fd91db",
+    "actual_executed_commit": "f2e5ef134db99801124128bc0b93dc827ec96394",
+    "actual_product_tree": "b66738fd14457697f3fc5a105e892f63c9615872",
+    "actual_run": 48364701460,
+    "actual_caption_verdict": "PASS_ALL_20_CONTROL_PREVIEW_LOCALE_CELLS_ACTUAL_OWNED_ESPEAK",
+    "actual_locales": {
+      "en": {
+        "verdict": "PASS_ACTUAL_CAPTION_SPEECH_SCOPE",
+        "archive_sha256": "c12d918a15a4a49397632dc1c831de7aeabce9bb39ac64b56ba785655fdfa62c",
+        "result_sha256": "6003ef7bc44e0acadd31eaed399c0445b6975871650269f3feac07dae84724c9",
+        "transcript_sha256": "4f9608bedecc57b07da2e946054089c98285ff270d552185a40767cf0f3cb3fe",
+        "checks": 607,
+        "product_pid": 2952,
+        "nvda_pid": 5912,
+        "normal_nvda_shutdown": {
+          "status": "PASS",
+          "owned_pid": 5912,
+          "forced_termination": false,
+          "window_handle": 131612,
+          "request": "WM_QUIT to owned PID window",
+          "exit_code": 0
+        },
+        "final_desktop_cleanup": "PASS",
+        "proved_caption_cells": 10
+      },
+      "uk": {
+        "verdict": "PASS_ACTUAL_CAPTION_SPEECH_SCOPE",
+        "archive_sha256": "c738a18f97081b35f64153c4c5eedeb552a1e13802851b54b11318d3941ef5f0",
+        "result_sha256": "5a910bd4faef1f75271a65c3ea310a38f78f46925c745fa8b47fa025c38796ef",
+        "transcript_sha256": "6bda8641b863d4c7e336bb8eff5bcd136bccc91a040a2719f85b6097c042b36e",
+        "checks": 607,
+        "product_pid": 4336,
+        "nvda_pid": 6820,
+        "normal_nvda_shutdown": {
+          "status": "PASS",
+          "owned_pid": 6820,
+          "forced_termination": false,
+          "window_handle": 131302,
+          "request": "WM_QUIT to owned PID window",
+          "exit_code": 0
+        },
+        "final_desktop_cleanup": "PASS",
+        "proved_caption_cells": 10
+      }
+    },
+    "attribution": "Existing primary owners accepted full bilingual B capture/PCM/process integrity. Independent plan7_completion_audit recovered all five labels in both previews per locale from actual owned eSpeak synth records. This reviewer read the immutable scope report; no duplicate download or audio run.",
+    "snapshot_limit": "The older source-only bridge snapshot retains its then-pending native field as historical evidence. Actual caption acceptance is supplied by the separate completed raw-scope review above."
+  },
+  "b_conditional_qualifier_extension": {
+    "before_workflow_blob": "9e4a5ee400eefffc7a25cc3d7d98523950c9a1c1",
+    "after_workflow_blob": "c5cfb97beb0dd5708a496bf071e91a25236b4b7b",
+    "before_workflow_sha256": "7259b86294bee146cffc40c752018fb7ee2631f6f6b6aa641fdb31c9f0d39263",
+    "after_workflow_sha256": "1321fe9d5b1112baca4733510f478139da5be1bc78da92ca4839568b706432e3",
+    "changed_lines": 40,
+    "condition": "if 'merge' in stages:",
+    "location": "After retained nine merge speech assertions, before unchanged merge-result validation.",
+    "method": "Independent immutable02e-to-f2 workflow comparison: removing only the40 added merge-conditional lines restores the entire original workflow bytes.",
+    "actual_C1_selected_stages": [
+      "preferences",
+      "preferences_restore",
+      "ocr"
+    ],
+    "actual_C1_merge_stage_selected": false,
+    "C1_executed_successful_runtime_validator_path_unchanged": true,
+    "C1_native_merge_helper_loaded": false,
+    "C1_source_preflight_note": "The selected source preflight does include test_native_res12_merge_journey.py, whose B source contracts change. Retain the actual02e 441 cases plus53 subtests as the original receipt; attribute the new B helper/contracts to the existing f2 B gate. Do not claim all preflight bytes unchanged or relabel the old count as execution of new tests.",
+    "current_B_qualifier_postimages": {
+      ".github/workflows/res14-connections-native-source.yml": "c5cfb97beb0dd5708a496bf071e91a25236b4b7b",
+      "carr-library/src/carr_library/ui/backup_merge_dialog.py": "8d0b078be1e38a9edbeafd7cfbdbeba69f241791",
+      "carr-library/tests/ui/native_res12_merge_journey.py": "430ff003c57e5d25061bb2827ce4f0bae06ca895",
+      "carr-library/tests/ui/test_backup_merge_dialog.py": "85a88885c0e3639fc23df8f0bb808d1486be006d",
+      "carr-library/tests/ui/test_native_res12_merge_journey.py": "04b47839f2d732b8c3387335573dda02dea85cec"
+    },
+    "dispatch_rule": "No repeat C1 run required by this finite source carry; no manual dispatch performed. Any automatically scheduled GitHub run is separate and is not predicted or claimed here."
+  },
+  "final_decision": "ACCEPT_FINAL_871_SCOPED_RUNTIME_AND_SOURCE_CARRY",
+  "limitations": [
+    "Historical ba9/1ac/2e failures retain their original FAIL status and exact source; later passing receipts do not rewrite them.",
+    "The933 failure-only diagnostic callback has74 source contracts and exact successful-path AST carry; actual e2 successful native execution does not execute this new failure branch.",
+    "Selected translation uses generated NVDA text with silence synth; it does not supply an audible synthesis claim. Handoff uses native programmatic selection/button events and makes no physical-keyboard or NVDA claim.",
+    "Actual eSpeak and owned PCM assertions retain their existing machine-qualified scope; no human listening, physical keyboard, vendor TLS/paid billing, model-quality, signed/install delivery claim is introduced.",
+    "This is a finite dependency/source carry report, not independent whole-plan closure."
+  ]
+}
