@@ -1,8 +1,7 @@
-name: RES-05 native Windows FluidSynth library qualification
+name: RES-05 native Windows FluidSynth memory receipt
 on:
   push:
-    branches: ['resonance/res05-native-windows-extraction-db6a015', 'resonance/res05-native-direction-validator-402ec4f']
-  workflow_dispatch:
+    branches: ['res05/native-memory-receipt-20261209']
 permissions:
   contents: read
 jobs:
@@ -126,15 +125,7 @@ jobs:
           $profiles = Get-NetFirewallProfile -PolicyStore ActiveStore
           if ($profiles | Where-Object { $_.Enabled -ne 'True' -or $_.AllowLocalFirewallRules -eq 'False' }) { throw 'Required firewall profiles not active' }
           $module = 'tests/audio/test_res05_native_fluidsynth_profile.py'
-          $nodes = @(
-            "$($module)::test_real_backend_resumes_and_rejects_tampered_soundfont[library]",
-            "$($module)::test_real_production_scene_and_asset_cache_identity[library]",
-            "$($module)::test_real_three_minute_disk_backed_instrumental",
-            "$($module)::test_real_mixed_scene_with_retained_clips_and_master[library-mp3-48000]",
-            "$($module)::test_real_mixed_scene_with_retained_clips_and_master[library-wav-44100]",
-            "$($module)::test_real_music_direction_matrix",
-            "$($module)::test_real_music_direction_seed_and_instrument_scope"
-          )
+          $node = "$($module)::test_real_three_minute_disk_backed_instrumental"
           try {
             foreach ($program in $programs) {
               New-NetFirewallRule -DisplayName "$group-$([IO.Path]::GetFileName($program))" -Group $group -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True -ErrorAction Stop | Out-Null
@@ -142,14 +133,10 @@ jobs:
             $rules = @(Get-NetFirewallRule -PolicyStore ActiveStore -Group $group)
             if ($rules.Count -ne $programs.Count -or ($rules | Where-Object { $_.Enabled -ne 'True' -or $_.Action -ne 'Block' })) { throw 'Scoped network block not active' }
             $rules | Get-NetFirewallApplicationFilter | Select-Object Program | ConvertTo-Json | Set-Content res05-windows-native-results/firewall-programs.json
-            $ascii = Join-Path $env:RUNNER_TEMP 'res05-native-ascii'
-            & $python -B -m pytest -q -ra -s --import-mode=importlib --basetemp=$ascii --junitxml=res05-windows-native-results/native.xml @nodes 2>&1 | Tee-Object res05-windows-native-results/native.txt
-            $result = $LASTEXITCODE
-            $unicode = Join-Path $env:RUNNER_TEMP 'Резонанс-музика'
-            & $python -B -m pytest -q -ra -s --import-mode=importlib --basetemp=$unicode --junitxml=res05-windows-native-results/unicode.xml $nodes[0] 2>&1 | Tee-Object res05-windows-native-results/unicode.txt
-            $unicodeResult = $LASTEXITCODE
-            if ($result -ne 0 -or $unicodeResult -ne 0) { throw "Native failures: $result / $unicodeResult" }
-            & $python -c "import xml.etree.ElementTree as E; from pathlib import Path; files=Path('res05-windows-native-results'); suites=[(files/'native.xml',30),(files/'unicode.xml',1)]; assert all(len(cases:=(root:=E.parse(p)).findall('.//testcase'))==n and len({(c.get('classname'),c.get('name')) for c in cases})==n and all(c.get('classname') and c.get('name') for c in cases) and not any(root.findall('.//'+tag) for tag in ('failure','error','skipped')) for p,n in suites)"
+            $ascii = Join-Path $env:RUNNER_TEMP 'res05-native-memory'
+            & $python -B scripts/res05_native_job_memory.py res05-windows-native-results/memory.json -q -ra -s --import-mode=importlib --basetemp=$ascii --junitxml=res05-windows-native-results/native.xml $node 2>&1 | Tee-Object res05-windows-native-results/native.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -c "import xml.etree.ElementTree as E; from pathlib import Path; import json; files=Path('res05-windows-native-results'); root=E.parse(files/'native.xml'); cases=root.findall('.//testcase'); assert len(cases)==1 and cases[0].get('name')=='test_real_three_minute_disk_backed_instrumental' and not any(root.findall('.//'+tag) for tag in ('failure','error','skipped')); m=json.loads((files/'memory.json').read_text(encoding='utf-8')); assert m['pytest_exit']==0 and m['total_processes']>1 and m['active_processes']==1 and m['peak_job_commit_bytes']>=m['peak_single_process_commit_bytes']>0"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {
             Get-NetFirewallRule -Group $group -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
