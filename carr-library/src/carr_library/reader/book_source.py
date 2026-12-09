@@ -290,10 +290,20 @@ def validate_fragments(library, origins, *, topic=None, metadata=None,
     if metadata is not None and (type(metadata) is not dict or len(metadata) > MAX_DOCUMENTS):
         raise ValueError('Invalid bounded source metadata selection.')
     budget = _Budget(cancelled, guard, timeout)
-    # Admit the complete inert selection before any authorized source I/O.
+    # Freeze all bounded inert inputs before callbacks can pump GUI events
+    # and retarget, reorder, append or remove a reviewed fragment.
+    if metadata is not None:
+        frozen_metadata = {}
+        for key, row in metadata.items():
+            if (type(key) is not tuple or len(key) != 3
+                    or any(type(part) is not str for part in key)
+                    or type(row) is not dict or set(row) != _METADATA_FIELDS
+                    or any(value is not None and type(value) is not str for value in row.values())):
+                raise ValueError('Invalid bounded source metadata selection.')
+            frozen_metadata[key] = dict(row)
+        metadata = frozen_metadata
     admitted, documents, total = [], set(), 0
     for origin in origins:
-        budget.check()
         if (type(origin) is not dict or not {'location', 'ordinal', 'start', 'end'} <= set(origin)
                 <= {'location', 'ordinal', 'start', 'end', 'text'}
                 or type(origin['location']) is not dict):
@@ -317,6 +327,8 @@ def validate_fragments(library, origins, *, topic=None, metadata=None,
         if len(documents) > MAX_DOCUMENTS:
             raise ValueError('The fragments exceed their selected document count.')
         admitted.append((location, ordinal, start, end, origin.get('text')))
+    # Check the shared deadline and cancellation before opening any source.
+    budget.check()
     desks, pages, checked, results, cached = {}, OrderedDict(), {}, [], 0
     for location, ordinal, start, end, claimed in admitted:
         budget.check()
