@@ -340,6 +340,8 @@ def merge_snapshots(plan, choices, destination, *, confirmed=False, cancelled=la
                    for spec in _SPECS}
         composite = stage / 'composite'
         composite.mkdir(mode=0o700)
+        # Current managed manifests declare this root even with zero sidecars.
+        (composite / backup.SIDECARS).mkdir(mode=0o700)
         try:
             _catalog(composite / backup.DATABASE, records, cancelled)
         except (ValueError, sqlite3.Error) as exc:

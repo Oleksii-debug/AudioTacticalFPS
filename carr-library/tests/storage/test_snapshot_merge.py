@@ -219,9 +219,13 @@ backup._publish_verified_payload = publish
 plan = preview_merge(Snapshot(a, ah), Snapshot(b, bh))
 merge_snapshots(plan, {row.identity: 'first' for row in plan.conflicts}, target, confirmed=True)
 '''
+    environment = dict(os.environ)
+    source_root = Path(__file__).resolve().parents[2]
+    environment['PYTHONPATH'] = os.pathsep.join((str(source_root / 'src'), str(source_root),
+                                               environment.get('PYTHONPATH', '')))
     result = subprocess.run([sys.executable, '-c', code, first.folder, first.manifest_sha256,
         second.folder, second.manifest_sha256, str(target)], capture_output=True, timeout=60,
-        env=dict(os.environ, PYTHONPATH=os.pathsep.join((str(Path(__file__).resolve().parents[2] / 'src'), str(Path(__file__).resolve().parents[2])))))
+        env=environment)
     assert result.returncode == 73, result.stderr.decode(errors='replace')
     assert (target / backup.INCOMPLETE).is_file()
     with pytest.raises(ValueError, match='incomplete'):
