@@ -135,14 +135,32 @@ def nvda_source_helper():
     return helper
 
 
-def retire_desktop(wx, gui, frame, retired, *, require_main_loop=True):
-    """Close once through production and wait for this frame's native death."""
+def start_nvda_for_report(capture, root, report, language):
+    # NVDA changes cwd to its portable app directory before normalizing CLI
+    # paths. Both the prepared profile and its log must therefore be absolute.
+    folder = report.parent.resolve(strict=True) / (report.stem + '-nvda')
+    folder.mkdir(parents=False, exist_ok=False)
+    return capture.start_nvda(root.resolve(strict=True), folder / 'profile',
+                              folder / 'nvda.log', 'silence', ui_language=language)
+
+
+def retire_desktop(wx, gui, frame, retired, *, native, require_main_loop=True):
+    """Close once through production and prove the exact owned HWND is gone."""
     if not retired:
-        retired.update(destroyed=False, close_requested=False)
+        hwnd = frame.GetHandle()
+        if not hwnd or not native.IsWindow(hwnd):
+            raise AssertionError('The provider desktop has no live native HWND.')
+        process = ctypes.c_ulong()
+        thread = native.GetWindowThreadProcessId(hwnd, ctypes.byref(process))
+        if not thread or process.value != os.getpid():
+            raise AssertionError('The provider desktop HWND is not owned by this process.')
+        retired.update(source_hwnd=hwnd, source_process_id=process.value,
+                       source_thread_id=thread, destroyed=False,
+                       wx_destroy_identity_observed=False, close_requested=False)
 
         def observe_destroy(event):
             if event.GetEventObject() is frame:
-                retired['destroyed'] = True
+                retired['wx_destroy_identity_observed'] = True
             event.Skip()
 
         frame.Bind(wx.EVT_WINDOW_DESTROY, observe_destroy)
@@ -155,9 +173,15 @@ def retire_desktop(wx, gui, frame, retired, *, require_main_loop=True):
                        progress_timer_stopped=not frame.operation_progress.timer.IsRunning())
     if not all(retired[key] for key in ('frame_closing', 'progress_closed', 'progress_timer_stopped')):
         raise AssertionError('The provider desktop did not stop progress before destruction.')
-    yield (lambda: retired['destroyed'], 'provider desktop completed native retirement', 20)
+    # A wx destroy callback can use another Python wrapper, and even an exact
+    # callback does not prove that the captured operating-system window is gone.
+    yield (lambda: not native.IsWindow(retired['source_hwnd']),
+           'provider desktop completed native retirement', 20)
+    retired['destroyed'] = not bool(native.IsWindow(retired['source_hwnd']))
     receipt = {key: retired[key] for key in ('destroyed', 'close_requested', 'frame_closing',
-                                           'progress_closed', 'progress_timer_stopped')}
+                                           'progress_closed', 'progress_timer_stopped',
+                                           'source_hwnd', 'source_process_id', 'source_thread_id',
+                                           'wx_destroy_identity_observed')}
     receipt.update(main_loop_running=bool(gui.IsMainLoopRunning()),
                    exit_on_frame_delete=bool(gui.GetExitOnFrameDelete()))
     if (not receipt['destroyed'] or receipt['exit_on_frame_delete']
@@ -190,6 +214,9 @@ def run_native(args, report):
     user32.GetWindowTextLengthW.argtypes = [ctypes.c_void_p]
     user32.GetWindowTextW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
     user32.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
+    user32.GetWindowThreadProcessId.restype = ctypes.c_ulong
+    user32.IsWindow.argtypes = [ctypes.c_void_p]
+    user32.IsWindow.restype = ctypes.c_int
     user32.GetDlgCtrlID.argtypes = [ctypes.c_void_p]
 
     def checked(label, condition):
@@ -461,11 +488,8 @@ def run_native(args, report):
             executable_hash = sha256((args.nvda_root / 'nvda.exe').read_bytes()).hexdigest()
             checked('Portable NVDA executable matches the exact pin',
                     executable_hash == portable.PORTABLE_PIN['executable_sha256'])
-            nvda_folder = args.report.parent / (args.report.stem + '-nvda')
-            nvda_folder.mkdir(parents=False, exist_ok=False)
-            nvda_process, nvda_events, nvda_identity = capture.start_nvda(
-                args.nvda_root.resolve(strict=True), nvda_folder / 'profile',
-                nvda_folder / 'nvda.log', 'silence', ui_language=args.language)
+            nvda_process, nvda_events, nvda_identity = start_nvda_for_report(
+                capture, args.nvda_root, args.report, args.language)
             def stop_nvda():
                 from carr_library.audio.capture_process import stop_owned_process
                 stop_owned_process(nvda_process)
@@ -575,7 +599,7 @@ def run_native(args, report):
             yield from activate(control(dialog, 'Cl&ose'), 'Close translation workspace')
             yield from wait(lambda: modal(title) is None, 'Translation workspace closed')
             report['original_desktop_retirement'] = yield from retire_desktop(
-                wx, gui, frame, frame_lifetimes[id(frame)])
+                wx, gui, frame, frame_lifetimes[id(frame)], native=user32)
             backup = root / 'backup'
             checksum = create_backup(library, backup)
             verify_backup(backup, checksum)
@@ -650,7 +674,7 @@ def run_native(args, report):
             yield from activate(control(dialog, 'Cl&ose'), 'Close restored translation')
             yield from wait(lambda: modal(title) is None, 'Restored translation closed')
             report['restored_desktop_retirement'] = yield from retire_desktop(
-                wx, gui, frame, frame_lifetimes[id(frame)])
+                wx, gui, frame, frame_lifetimes[id(frame)], native=user32)
             report['http_calls'] = {'unused_profile': unused['calls'], 'selected_profile': selected_server['calls']}
             report['http_errors'] = unused['errors'] + selected_server['errors']
             checked('No fixture HTTP errors', not report['http_errors'])
@@ -701,7 +725,7 @@ def run_native(args, report):
             for frame in frames:
                 try:
                     retirement = retire_desktop(wx, gui, frame, frame_lifetimes[id(frame)],
-                                                require_main_loop=False)
+                                                native=user32, require_main_loop=False)
                     for predicate, description, timeout in retirement:
                         deadline = monotonic() + timeout
                         while not predicate():

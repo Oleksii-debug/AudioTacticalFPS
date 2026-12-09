@@ -1,6 +1,7 @@
 """Independent refusal checks for the native provider evidence boundary."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -109,6 +110,45 @@ assert callable(helper.start_nvda) and callable(helper.read_events)
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_relative_report_binds_nvda_profile_and_log_before_its_cwd_change(probe, tmp_path, monkeypatch):
+    checkout, portable = tmp_path / 'checkout', tmp_path / 'portable'
+    checkout.mkdir()
+    portable.mkdir()
+    results = checkout / 'results'
+    results.mkdir()
+    monkeypatch.chdir(checkout)
+    seen = []
+
+    def launch(root, profile, log, synth, *, ui_language):
+        # Match the actual pinned NVDA startup order: change cwd first, then
+        # interpret --config-path and --log-file. Relative paths would diverge.
+        monkeypatch.chdir(root)
+        actual_profile, actual_log = profile.absolute(), log.absolute()
+        assert actual_profile == results / 'result-nvda/profile'
+        assert actual_log == results / 'result-nvda/nvda.log'
+        seen.append((actual_profile, actual_log, synth, ui_language))
+        return 'owned process', actual_profile / 'resonance-speech.jsonl', 'identity'
+
+    returned = probe.start_nvda_for_report(SimpleNamespace(start_nvda=launch), portable,
+                                           Path('results/result.json'), 'uk')
+    assert len(seen) == 1 and seen[0][2:] == ('silence', 'uk')
+    assert returned[1] == results / 'result-nvda/profile/resonance-speech.jsonl'
+    assert not list(portable.iterdir())
+
+
+def test_nvda_profile_evidence_must_be_fresh_before_launch(probe, tmp_path):
+    folder = tmp_path / 'result-nvda'
+    folder.mkdir()
+    preserved = folder / 'nvda.log'
+    preserved.write_bytes(b'Previous owned log.')
+    launch = Mock(side_effect=AssertionError('Existing evidence must stop startup.'))
+    with pytest.raises(FileExistsError):
+        probe.start_nvda_for_report(SimpleNamespace(start_nvda=launch), tmp_path,
+                                   tmp_path / 'result.json', 'en')
+    launch.assert_not_called()
+    assert preserved.read_bytes() == b'Previous owned log.'
+
+
 @pytest.fixture
 def desktop_lifetime():
     wx = SimpleNamespace(EVT_WINDOW_DESTROY=object())
@@ -118,7 +158,17 @@ def desktop_lifetime():
     progress = SimpleNamespace(closed=False, timer=timer)
     frame = SimpleNamespace(_closing=False, operation_progress=progress,
                             Destroy=Mock(side_effect=AssertionError('Raw Destroy bypasses production close.')))
+    frame.GetHandle = Mock(return_value=12345)
     frame.Bind = lambda kind, callback: callbacks.append((kind, callback))
+    native_state = SimpleNamespace(live=True, process_id=os.getpid(), thread_id=456)
+
+    def window_process(hwnd, output):
+        assert hwnd == 12345
+        output._obj.value = native_state.process_id
+        return native_state.thread_id
+
+    native = SimpleNamespace(IsWindow=Mock(side_effect=lambda hwnd: hwnd == 12345 and native_state.live),
+                             GetWindowThreadProcessId=Mock(side_effect=window_process))
 
     def close():
         frame._closing = progress.closed = True
@@ -137,30 +187,72 @@ def desktop_lifetime():
             callback(event)
         event.Skip.assert_called_once()
 
-    return SimpleNamespace(wx=wx, gui=gui, frame=frame, destroyed=destroyed, callbacks=callbacks)
+    return SimpleNamespace(wx=wx, gui=gui, frame=frame, destroyed=destroyed, callbacks=callbacks,
+                           native=native, native_state=native_state)
 
 
 def test_retirement_requires_exact_native_destroy_and_is_idempotent(probe, desktop_lifetime):
     value, state = desktop_lifetime, {}
-    route = probe.retire_desktop(value.wx, value.gui, value.frame, state)
+    route = probe.retire_desktop(value.wx, value.gui, value.frame, state, native=value.native)
     predicate, description, timeout = next(route)
     assert timeout == 20 and 'native retirement' in description
     assert not predicate()
     value.destroyed(object())
     assert not predicate(), 'A child destroy event cannot release the library root.'
     value.destroyed(value.frame)
+    assert not predicate(), 'A wx notification cannot prove that the captured HWND is gone.'
+    value.native_state.live = False
     assert predicate()
     with pytest.raises(StopIteration) as complete:
         next(route)
     assert complete.value.value == dict(destroyed=True, close_requested=True, frame_closing=True,
-        progress_closed=True, progress_timer_stopped=True, main_loop_running=True, exit_on_frame_delete=False)
-    again = probe.retire_desktop(value.wx, value.gui, value.frame, state)
+        progress_closed=True, progress_timer_stopped=True, main_loop_running=True, exit_on_frame_delete=False,
+        source_hwnd=12345, source_process_id=os.getpid(), source_thread_id=456,
+        wx_destroy_identity_observed=True)
+    again = probe.retire_desktop(value.wx, value.gui, value.frame, state, native=value.native)
     assert next(again)[0]()
     with pytest.raises(StopIteration):
         next(again)
     value.frame.Close.assert_called_once_with()
     value.frame.Destroy.assert_not_called()
+    value.frame.GetHandle.assert_called_once_with()
+    assert value.native.GetWindowThreadProcessId.call_count == 1
     assert len(value.callbacks) == 1
+
+
+def test_native_window_death_does_not_require_the_same_python_wrapper(probe, desktop_lifetime):
+    value = desktop_lifetime
+    route = probe.retire_desktop(value.wx, value.gui, value.frame, {}, native=value.native)
+    predicate, _, _ = next(route)
+    value.destroyed(object())
+    assert not predicate()
+    value.native_state.live = False
+    assert predicate()
+    with pytest.raises(StopIteration) as complete:
+        next(route)
+    assert complete.value.value['destroyed'] is True
+    assert complete.value.value['wx_destroy_identity_observed'] is False
+
+
+@pytest.mark.parametrize('fault', ['zero-hwnd', 'dead-hwnd', 'foreign-process', 'missing-process', 'missing-thread'])
+def test_retirement_admits_only_a_live_window_owned_by_this_process(probe, desktop_lifetime, fault):
+    value = desktop_lifetime
+    if fault == 'zero-hwnd':
+        value.frame.GetHandle.return_value = 0
+    elif fault == 'dead-hwnd':
+        value.native_state.live = False
+    elif fault == 'foreign-process':
+        value.native_state.process_id = os.getpid() + 1
+    elif fault == 'missing-process':
+        value.native_state.process_id = 0
+    else:
+        value.native_state.thread_id = 0
+    with pytest.raises(AssertionError, match='HWND'):
+        next(probe.retire_desktop(value.wx, value.gui, value.frame, {}, native=value.native))
+    value.frame.Close.assert_not_called()
+    value.frame.Destroy.assert_not_called()
+    value.gui.SetTopWindow.assert_not_called()
+    assert not value.callbacks
 
 
 @pytest.mark.parametrize('fault', ['veto', 'frame-open', 'progress-open', 'timer-running'])
@@ -182,17 +274,18 @@ def test_retirement_refuses_incomplete_production_close(probe, desktop_lifetime,
 
     value.frame.Close.side_effect = close
     with pytest.raises(AssertionError):
-        next(probe.retire_desktop(value.wx, value.gui, value.frame, {}))
+        next(probe.retire_desktop(value.wx, value.gui, value.frame, {}, native=value.native))
     value.frame.Destroy.assert_not_called()
 
 
 @pytest.mark.parametrize('fault', ['missing-destroy', 'stopped-loop', 'automatic-exit'])
 def test_retirement_does_not_release_root_before_complete_lifetime(probe, desktop_lifetime, fault):
     value = desktop_lifetime
-    route = probe.retire_desktop(value.wx, value.gui, value.frame, {})
+    route = probe.retire_desktop(value.wx, value.gui, value.frame, {}, native=value.native)
     next(route)
     if fault != 'missing-destroy':
         value.destroyed(value.frame)
+        value.native_state.live = False
     if fault == 'stopped-loop':
         value.gui.running = False
     elif fault == 'automatic-exit':
@@ -203,14 +296,17 @@ def test_retirement_does_not_release_root_before_complete_lifetime(probe, deskto
 
 def test_cleanup_resumes_interrupted_retirement_without_reclosing(probe, desktop_lifetime):
     value, state = desktop_lifetime, {}
-    original = probe.retire_desktop(value.wx, value.gui, value.frame, state)
+    original = probe.retire_desktop(value.wx, value.gui, value.frame, state, native=value.native)
     next(original)
     original.close()
     value.gui.running = False
-    cleanup = probe.retire_desktop(value.wx, value.gui, value.frame, state, require_main_loop=False)
+    cleanup = probe.retire_desktop(value.wx, value.gui, value.frame, state,
+                                   native=value.native, require_main_loop=False)
     predicate, _, _ = next(cleanup)
     assert not predicate()
     value.destroyed(value.frame)
+    assert not predicate()
+    value.native_state.live = False
     assert predicate()
     with pytest.raises(StopIteration) as complete:
         next(cleanup)
