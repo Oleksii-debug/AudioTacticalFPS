@@ -39,6 +39,32 @@ def test_exact_saved_outputs_export_offline_as_independent_files(
         assert hashlib.sha256(original.read_bytes()).hexdigest() == row['sha256']
 
 
+def test_reviewed_generation_cannot_be_substituted_after_rerun(
+        prepared_environment, real_protocol_child, tmp_path):
+    from carr_library.transcription_subtitles import from_verified
+
+    service, manifest, _, identity, old = complete(prepared_environment)
+    new = service.run(identity, manifest, timeout=10)
+    assert old['completion_sha256'] != new['completion_sha256']
+    old_sha, new_sha = old['completion_sha256'], new['completion_sha256']
+    txt = next(row['path'] for row in old['outputs'] if row['format'] == 'txt')
+    json_path = next(row['path'] for row in old['outputs'] if row['format'] == 'json')
+    target = tmp_path / 'generation-bound-export'
+    for action in (lambda: export_results(service, identity, target, expected_completion_sha256=old_sha),
+                   lambda: service.reading_copy(identity, txt, expected_completion_sha256=old_sha),
+                   lambda: from_verified(service, identity, json_path, expected_completion_sha256=old_sha)):
+        with pytest.raises(ValueError, match='reviewed transcription changed'):
+            action()
+    assert not target.exists()
+    assert not list(tmp_path.glob('.transcription-export-*'))
+    assert service.reading_copy(identity, txt, expected_completion_sha256=new_sha).original_text
+    project = from_verified(service, identity, json_path, expected_completion_sha256=new_sha)
+    assert project['source']['completion_sha256'] == new_sha
+    result = export_results(service, identity, target, expected_completion_sha256=new_sha)
+    assert result['completion_sha256'] == new_sha
+    assert jobs.read_json(target / 'transcription-export.json')['completion_sha256'] == new_sha
+
+
 def test_single_format_selection_and_missing_format_refusal(
         prepared_environment, real_protocol_child, tmp_path):
     service, _, _, identity, _ = complete(prepared_environment)
