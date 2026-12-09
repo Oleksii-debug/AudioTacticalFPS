@@ -227,12 +227,16 @@ def main():
         def enter_prompt(title, value):
             yield from wait(lambda: modal(tr(title)) is not None, 'native prompt: ' + title)
             dialog = modal(tr(title))
-            text = dialog.GetTextCtrl()
-            text.SetFocus()
+            yield from wait(lambda: isinstance(wx.Window.FindFocus(), wx.TextCtrl)
+                and wx.GetTopLevelParent(wx.Window.FindFocus()) is dialog,
+                'native prompt starts in its editable field: ' + title)
+            text = wx.Window.FindFocus()
             type_text(value)
-            yield from wait(lambda: dialog.GetValue() == value, 'native keyboard input delivered: ' + title)
-            check('keyboard typed exact ' + title, dialog.GetValue() == value)
-            dialog.FindWindow(wx.ID_OK).SetFocus()
+            yield from wait(lambda: text.GetValue() == value, 'native keyboard input delivered: ' + title)
+            check('keyboard typed exact ' + title, text.GetValue() == value)
+            press(wx.WXK_TAB)
+            yield from wait(lambda: wx.Window.FindFocus() is dialog.FindWindow(wx.ID_OK),
+                'native Tab reaches OK: ' + title)
             press(wx.WXK_SPACE)
             yield from wait(lambda: modal(tr(title)) is None, 'native prompt committed: ' + title)
         def reviewed_task(approve):
@@ -410,3 +414,4 @@ def main():
 
 if __name__ == '__main__':
     raise SystemExit(main())
+
