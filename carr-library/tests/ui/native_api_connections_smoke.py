@@ -378,6 +378,7 @@ def native_worker(args):
         frame.Show()
         frame.Raise()
         def sequence():
+            nonlocal frame
             yield from wait(lambda: not frame.working and frame.evidence is not None
                             and frame.evidence.displayed is not None, 'initial saved source load')
             frame.evidence.note.SetFocus()  # One initial anchor; later actions are native keys.
@@ -440,6 +441,19 @@ def native_worker(args):
                 check('restored native session made no provider request', not report['provider_calls'])
             check('NVDA saw actual native product focus', any(row['kind'] == 'focus'
                 and row.get('process_id') == os.getpid() for row in support.read_events(events_path)))
+            # Retire production presenters/timers through EVT_CLOSE. Raw
+            # Destroy after a completed provider task bypasses that lifecycle.
+            gui.SetExitOnFrameDelete(False)
+            closing_frame, retired = frame, [False]
+            def observed_destroy(event):
+                if event.GetEventObject() is closing_frame:
+                    retired[0] = True
+                event.Skip()
+            closing_frame.Bind(wx.EVT_WINDOW_DESTROY, observed_destroy)
+            keys.press(wx.WXK_F4, wx.MOD_ALT)
+            yield from wait(lambda: retired[0], 'ordinary native desktop close')
+            frame = None
+            report['desktop_close'] = 'ORDINARY_NATIVE_ALT_F4'
             report['status'] = 'PASS'
             gui.ExitMainLoop()
             yield from ()
@@ -480,6 +494,7 @@ def native_worker(args):
         if frame is not None:
             try:
                 frame.cancel_event.set()
+                frame.operation_progress.close()
                 frame.executor.shutdown(wait=True, cancel_futures=True)
                 frame.Destroy()
                 gui.Yield()
