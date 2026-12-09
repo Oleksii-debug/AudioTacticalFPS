@@ -244,7 +244,7 @@ class BookBatchService:
                     state = stored.get('state', 'unknown') if type(stored) is dict and present else 'unknown'
                 else:
                     state = 'prepared' if present else 'not-prepared'
-                if type(state) is not str or state not in ('prepared', 'not-prepared', 'complete', 'running', 'cancelled', 'failed', 'unknown'):
+                if type(state) is not str or state not in ('prepared', 'not-prepared', 'complete', 'running', 'paused', 'cancelled', 'failed', 'unknown'):
                     state = 'unknown'
                 parts.append({'index': index, 'project': plan.job_id(index), 'recorded_state': state})
             rows.append({'plan': plan.id, 'title': plan.source['title'], 'parts': parts})
