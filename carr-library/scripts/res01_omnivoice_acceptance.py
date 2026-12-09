@@ -732,10 +732,10 @@ def run(args):
 
     require(os.name == 'nt', 'This probe requires the reviewed Windows model package.')
     languages = tuple(args.languages)
+    require(len(languages) == 2 and len(set(languages)) == 2, 'Choose two different target languages.')
     diverse_uk = getattr(args, 'diverse_uk', False)
     require(not diverse_uk or (args.extended and languages[-1] == 'uk'),
             'Diverse Ukrainian fixture requires extended mode and Ukrainian as second target.')
-    require(len(languages) == 2 and len(set(languages)) == 2, 'Choose two different target languages.')
     require(set(languages) <= CASES.keys(), 'Choose target languages with a qualification fixture.')
     require(re.fullmatch(r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*', args.reference_language),
             'Choose an explicit lowercase reference language code.')
