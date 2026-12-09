@@ -52,6 +52,8 @@ def focus_source_continuation(wx, button, press, wait):
             return
         press(wx.WXK_TAB, wx.MOD_SHIFT)
         yield from wait(lambda: True, "native Shift+Tab to source-page continuation", 2)
+    if wx.Window.FindFocus() == button:
+        return
     raise AssertionError("Native keyboard navigation did not reach the source-page continuation.")
 
 
@@ -714,9 +716,11 @@ def main():
                                     "first bounded source search completes with continuation", 20)
                     check("an empty first source page is not treated as search exhaustion",
                           results.GetCount() == 0)
+                    mark("continuation")
                     yield from focus_source_continuation(wx, next_button, press, wait)
                     check("native keyboard reaches the enabled next source page",
                           wx.Window.FindFocus() == next_button and next_button.IsEnabled())
+                    yield from speech("continuation", [captions["next"]], "source-page continuation")
                     report["native_search_pagination"] = {
                         "initial_results": results.GetCount(), "continuation_enabled": True,
                         "target_edition": target_edition, "native_continuation_activations": 1,

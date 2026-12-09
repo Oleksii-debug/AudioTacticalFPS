@@ -68,6 +68,12 @@ class SourceContinuationTests(unittest.TestCase):
             list(generator)
         self.assertEqual(events, [(9, 4)] * 24)
 
+    def test_final_bounded_key_event_can_reach_the_continuation(self):
+        generator, target, focus, events = self.run_navigation(reach_after=24)
+        list(generator)
+        self.assertIs(focus[0], target)
+        self.assertEqual(events, [(9, 4)] * 24)
+
     def test_real_source_search_finds_late_edition_only_after_empty_page(self):
         # Exercise the actual service and ordinary edition registration. The
         # same ordering caused the 520-edition native test to depend on UUIDs.
