@@ -703,22 +703,50 @@ def test_cross_source_rule_and_state_can_support_no_but_an_unknown_trigger_absta
 @pytest.mark.parametrize('fault', ['corrupt', 'delete'])
 def test_all_references_survive_restore_and_second_original_is_rechecked(research, fault):
     from carr_library.library_backup import create_backup, restore_backup
-    draft, second, _ = two_source_draft(research)
+    from carr_library.research.span_snapshot import EvidenceReference, decode_evidence_snapshot
+    draft, _, _ = two_source_draft(research)
+    assert len(draft.input.sources) == 2
+    assert tuple(claim.evidence for claim in draft.claims) == tuple(
+        (source.key,) for source in draft.input.sources)
+    # Wire4 keeps selected-source order; the first cited source anchors the note.
+    primary, secondary = draft.input.sources
+    assert primary.anchor.identity.asset_sha256 != secondary.anchor.identity.asset_sha256
+    expected_refs = tuple(EvidenceReference(research.topic, source.evidence_id,
+        source.evidence_checksum, (source.anchor,)) for source in draft.input.sources)
+    assets = {source.anchor.identity.asset_sha256:
+        research.app.assets.resolve(source.anchor.identity.asset_sha256).read_bytes()
+        for source in draft.input.sources}
+    assert all(sha256(data).hexdigest() == digest for digest, data in assets.items())
     saved = save_research(research.app, draft)
     ordinary = research.app.get_notebook_hit(research.workspace, research.topic, saved).evidence
-    assert len(ordinary.anchors) == 1
-    assert ordinary.anchor.quote == research.raw  # The other edition is not joined to the original quote.
+    assert ordinary.anchors == (primary.anchor,)
     assert ordinary.note == render_research(draft)
+
+    def retained_snapshot(app):
+        with app.read(research.workspace) as db:
+            return tuple(db.execute('SELECT payload,checksum FROM research_evidence '
+                'WHERE workspace=? AND topic=? AND id=?',
+                (research.workspace, research.topic, saved)).fetchone())
+
+    before = retained_snapshot(research.app)
+    assert decode_evidence_snapshot(*before) == ((primary.anchor,), expected_refs)
+    assert ordinary.checksum == before[1]
     root = research.app.root.parent
     manifest = create_backup(research.app, root / 'two-source-backup')
     restore_backup(root / 'two-source-backup', root / 'two-source-restored', manifest)
     restored = LibraryApp(root / 'two-source-restored')
     assert restored.get_notebook_hit(research.workspace, research.topic, saved).evidence == ordinary
-    path = restored.assets.resolve(second.anchor.identity.asset_sha256)
+    assert retained_snapshot(restored) == before
+    for digest, data in assets.items():
+        assert restored.assets.resolve(digest).read_bytes() == data
+    # Keep the primary intact so reopening must revalidate the other reference.
+    path = restored.assets.resolve(secondary.anchor.identity.asset_sha256)
     if fault == 'corrupt':
-        path.write_bytes(b'Changed second source, while the primary source remains intact.')
+        path.write_bytes(b'Changed nonprimary source, while the primary source remains intact.')
     else:
         path.unlink()
+    assert restored.assets.resolve(primary.anchor.identity.asset_sha256).read_bytes() == (
+        assets[primary.anchor.identity.asset_sha256])
     with pytest.raises((ValueError, OSError)):
         restored.get_notebook_hit(research.workspace, research.topic, saved)
     assert len(research.calls) == 1
