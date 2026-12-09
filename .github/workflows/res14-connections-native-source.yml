@@ -345,8 +345,8 @@ jobs:
               merge = stages['merge']['result']
               assert merge == report['merge_journey'] and merge['same_frame'] is True
               assert len(merge['menus']) == 4 and len(merge['directories']) == 8 and len(merge['speech_assertions']) == 9
-              # Native name exposure is additional to the nine original actual
-              # content speech assertions, whose acceptance remains unchanged.
+              # Native names and their actual synthesized captions are separate
+              # from the nine original content assertions, which remain unchanged.
               import sys
               sys.path.insert(0, str(root / 'src'))
               from carr_library.ui.backup_merge_labels import UK
@@ -385,6 +385,19 @@ jobs:
                           assert key == 'inventory' and focus['role'] == 'LISTITEM'
                           assert row['kind'] in ('generated_speech', 'synth_speech') and row['synth'] == 'espeak'
                           assert row['text'] == expected or ' '.join(row['text'].split()).startswith(expected + ' ')
+                      speech = observation['synth_event']
+                      assert speech in events[preview['event_start']:preview['event_end']]
+                      assert speech['kind'] == 'synth_speech' and speech['synth'] == 'espeak'
+                      assert speech['pid'] == report['nvda']['pid']
+                      assert window['start_perf_counter_ns'] <= speech['perf_counter_ns'] <= window['end_perf_counter_ns']
+                      spoken_focus = speech['focus']
+                      assert spoken_focus['process_id'] == report['product_pid']
+                      assert spoken_focus['window_handle'] == control['hwnd'] and 'FOCUSED' in spoken_focus['states']
+                      assert speech['text'] == expected or ' '.join(speech['text'].split()).startswith(expected + ' ')
+                      if key == 'inventory':
+                          assert spoken_focus['role'] == 'LISTITEM'
+                      else:
+                          assert spoken_focus['role'] == role and spoken_focus['name'] == expected
               assert merge['result']['exact_source_and_citation'] is True
               assert merge['result']['losing_note_retained'] is True
               assert merge['result']['opposite_component_choice'] is True and merge['result']['losing_component_retained'] is True
