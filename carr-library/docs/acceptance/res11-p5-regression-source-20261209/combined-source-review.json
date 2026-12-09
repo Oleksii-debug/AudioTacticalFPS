@@ -1,0 +1,211 @@
+{
+  "acceptance": {
+    "d12_b": "NOT_DECIDED",
+    "model_quality": "NOT_ASSESSED",
+    "production_activation": false,
+    "whole_plan": "NOT_DECIDED"
+  },
+  "author_diagnostic_test_logs": {
+    "p5-runtime-combined-first.log": {
+      "bytes": 70380,
+      "sha256": "cba9d31e5aea45ef5289f3ae2f1776c8953f071d8b6d2938fcdfcaabecf84647",
+      "summary": [
+        "PASS: tests/search/test_plan6_p5_runtime.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.68",
+        "PASS: tests/search/test_plan6_p5_candidate_receipts.py: junit_passed=47, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.81",
+        "PASS: tests/search/test_plan6_p5_product_replay.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.81",
+        "PASS: tests/search/test_plan6_p4_runtime.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.99",
+        "PASS: tests/search/test_plan6_p4_candidate_receipts.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.73",
+        "PASS: tests/search/test_plan6_p4_product_replay.py: junit_passed=39, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.82",
+        "PASS: tests/search/test_selected_policy_receipts.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35",
+        "PASS: tests/search/test_retrieval_evaluation.py: junit_passed=44, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.89",
+        "FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection",
+        "FAIL: tests/search/test_plan6_independent_qualification.py: junit_passed=59, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=0.91",
+        "PASS: tests/search/test_res11_semantic_snapshot_bounds.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.37",
+        "PASS: tests/search/test_res11_ranking_choice.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.56",
+        "Required suites complete: 11; passed=10; failed=1"
+      ]
+    },
+    "p5-runtime-partial-constructor-confirmation.log": {
+      "bytes": 7352,
+      "sha256": "95cb130ba5a608c0a91198cbb0093552847b93c1d6f297e188c4045bf13a602e",
+      "summary": [
+        "PASS: tests/search/test_plan6_p5_product_replay.py: junit_passed=47, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.34",
+        "Required suites complete: 1; passed=1; failed=0"
+      ]
+    },
+    "p5-runtime-replay-bind-confirmation.log": {
+      "bytes": 17486,
+      "sha256": "b8689ba828c459676d642340f8265df1945c5000c160b23efd4f25b81432a9e9",
+      "summary": [
+        "PASS: tests/search/test_plan6_p5_product_replay.py: junit_passed=46, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.41",
+        "PASS: tests/search/test_plan6_independent_qualification.py: junit_passed=60, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.89",
+        "Required suites complete: 2; passed=2; failed=0"
+      ]
+    },
+    "p5-runtime-replay-first.log": {
+      "bytes": 6482,
+      "sha256": "887afd8caf7dc264c083ee96838b68593c204aac27eb7038515645ace33d6611",
+      "summary": [
+        "PASS: tests/search/test_plan6_p5_product_replay.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.88",
+        "Required suites complete: 1; passed=1; failed=0"
+      ]
+    },
+    "p5-runtime-source-first.log": {
+      "bytes": 12045,
+      "sha256": "fcba37eebb2fac5652aaa483c7b858cf81b9ec08fdc5c98eb98853cdded873c7",
+      "summary": [
+        "PASS: tests/search/test_plan6_p5_runtime.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.68",
+        "PASS: tests/search/test_plan6_p5_candidate_receipts.py: junit_passed=47, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.70",
+        "FAIL: missing or out-of-tree required suite: tests/search/test_plan6_p5_product_replay.py",
+        "Required suites complete: 3; passed=2; failed=1"
+      ]
+    }
+  },
+  "author_runtime_donor": {
+    "commit": "dbe64b14d5890dafad7fa1785cd735a5995014e8",
+    "parent": "526d0ebc3ab59e00e7d461777fc3012db616bf28",
+    "readback": "AUTHOR_CONFIRMED; ROOT_INDEPENDENT_COMPARISON_PENDING",
+    "tree": "ca415b23ddad25579ddbc8911b92dd09a1541785"
+  },
+  "blocking_findings": [],
+  "immutable_prior_files": {
+    "scripts/acquire_p5_development.py": {
+      "byte_exact_to_first_development": true,
+      "sha256": "4e18814311684176569ce13393f3d789feddf25dbab4047e3796df14734baa3e"
+    },
+    "scripts/plan6_p5_development.py": {
+      "byte_exact_to_first_development": true,
+      "sha256": "eed34a3f7c8f9f83d98074b9ec3e9b9fb7c4c6cb310bf98acf4e3026275fca0c"
+    },
+    "scripts/qualify_p4_regressions.py": {
+      "byte_exact_to_first_development": true,
+      "sha256": "d939aa02659e0a0f044052ad7ac44dd482222b218922cfee34e48bbcba38eb56"
+    },
+    "scripts/replay_p4_selected_development.py": {
+      "byte_exact_to_first_development": true,
+      "sha256": "54e44c1e5fdeacf7b22ce351ca3c461b659f2a110c6ae71bf3abbab8ff88f7ae"
+    },
+    "src/carr_library/semantic_p4.py": {
+      "byte_exact_to_first_development": true,
+      "sha256": "3d131ad9d85298ab824c966a16f60e2d8184718e56ba933dbad80b31b98a63b8"
+    },
+    "src/carr_library/semantic_p5.py": {
+      "byte_exact_to_first_development": true,
+      "sha256": "73b64dd4f14a6be9058541cf616a8f851dad7c4ac0af0fdc2e3b5cbfc2eb339b"
+    },
+    "src/carr_library/semantic_p5_registry.py": {
+      "byte_exact_to_first_development": true,
+      "sha256": "4b2a2aa45c1a0c141af67c1e8ec649742d2666aea415222c24efc3229315f3ec"
+    },
+    "tests/search/fixtures/plan6_acceptance_policy_v1.json": {
+      "byte_exact_to_first_development": true,
+      "sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62"
+    }
+  },
+  "independent_interface_checks": {
+    "checks": 12,
+    "covers_latest_exact_graph_helper": true,
+    "model_calls": 0,
+    "path": "pure-interface-review-final.json",
+    "sha256": "a5375fdfed8bc7f2ad1015ef6a58b13373cf17d096827bc2ae2fe9594db3bae8"
+  },
+  "qualification_files": {
+    "docs/evidence/res11-plan6-remediation-20261209/p5-regression-qualification-protocol.json": {
+      "bytes": 8843,
+      "sha256": "2500deb43f1f888a1ddab712996e9fe1c2190d3d2e1a6f2bccc5737d29aaeba5"
+    },
+    "scripts/qualify_p5_regressions.py": {
+      "bytes": 28197,
+      "sha256": "a3aeab55fa3e78d41c8888d184e66b7110ae08e0512aa6f8177c2022a5cd737b"
+    },
+    "tests/search/test_p5_regression_qualification.py": {
+      "bytes": 29380,
+      "sha256": "e6e67a90bade6fad890caff21234c7345c6905e535a6625da78e53d7e0d9c5fa"
+    }
+  },
+  "resolved_findings": [
+    {
+      "fix": "Constructor failure now retains model_instances null and UNKNOWN_PARTIAL, ranker count0, attemptedconstructor1, all384NOT_RUN. Complete success explicitly requires2 resources and COMPLETE_TWO_RESOURCES.",
+      "id": "partial-constructor-resource-count",
+      "issue": "A successful whole-query resource followed by pair-constructor failure could otherwise be reported as zero native models."
+    },
+    {
+      "fix": "1230-second native supervisor matches new runtime declaration and first outputs remain preserved.",
+      "id": "workflow-replay-hard-bound"
+    }
+  ],
+  "reviewed_contracts": [
+    "Single superclass _requires_admission hook preserves historical predicate; P5 alone activates the separately frozen joint gate.",
+    "Fixed inclusive tau -0x1.7735e60000000p+2; whole-query floors .435catalog/.25selected and hitfloor.25 unchanged.",
+    "P5 replaces the atom/context admission gates; it retains original cosine ordering and existing strict lexical/BM25/RRF/source paths.",
+    "Scorer and registry are byte-identical to first actual development; no exposed cohort labels or sources used for runtime tuning.",
+    "Evaluator keeps one ordinary call and source proof; only explicit p5 requires second directory; every diagnostic override is refused before constructor.",
+    "Both immutable manifests, after-verifications, versions, exact graph ABI and localresourcepaths are checked by one pure helper across all19 primaries+ordinary384.",
+    "Replay uses frozen original P3/P4/P5 selected bits, allocates384 slots before construction, one app.search per slot, no rank/score interception/retry.",
+    "Completed replay binds all384 original identities, exact sourcebytes, predictedbits, realhit/sourcecounts, policies, both models, cleanup and total1200 budget.",
+    "Partial/late/native failure keeps originalerror and unrun slots; cannot be relabelled MATCH.",
+    "Root qualifier consumes exact preflight schema and replay summary/resource fields; pre-existing19/13 qualitygates and5 bytealiases remain."
+  ],
+  "reviewer": "/root/p5_regression_review",
+  "root_qualifier_inert_tests": {
+    "failed": 0,
+    "passed": 79,
+    "skipped": 0,
+    "source_review": "source-review.json"
+  },
+  "runtime_files": {
+    "docs/acceptance/res11-p5-runtime-20261209/INTEGRATION.json": {
+      "bytes": 14221,
+      "sha256": "6e1c2a86ced33ef0bd03f820171c19dfe963bb7b9173bc8279c3e7b7304a3972"
+    },
+    "scripts/evaluate_retrieval.py": {
+      "bytes": 38274,
+      "sha256": "9732a0c35c157bb2e77008054f8afa4db63a1d7b28d9099e1867d9f4b422bc89"
+    },
+    "scripts/qualify_independent_retrieval.py": {
+      "bytes": 36072,
+      "sha256": "23474acbb0a2c19d83d9acb87b3707c32b012cf2d40cb47dba54962d7e91c14a"
+    },
+    "scripts/replay_p5_selected_development.py": {
+      "bytes": 28261,
+      "sha256": "777ae8fb0a43430db3761ffe54cdbaed10e0a549a1152413fb9b00edfad2c668"
+    },
+    "scripts/verify_retrieval_receipt.py": {
+      "bytes": 27238,
+      "sha256": "cd5f3c600c241f61a102dfb39485e2e4abd82bd3e5811e971ac1cb5bff7fe301"
+    },
+    "src/carr_library/semantic.py": {
+      "bytes": 33720,
+      "sha256": "c155b4107ff9ffbc2801c93217eda7da15a37bb7987cbded39413175152b2342"
+    },
+    "src/carr_library/semantic_p5_runtime.py": {
+      "bytes": 5316,
+      "sha256": "37bd53dd3360b5aaa6110b3c761fe0b413ec75082108873a8383ba2ecb8435d6"
+    },
+    "tests/search/test_plan6_p5_candidate_receipts.py": {
+      "bytes": 10648,
+      "sha256": "ea0e9ea2f9c0881c1063e5d907085fd21bac2846c43916eafdd7e032cd5e739a"
+    },
+    "tests/search/test_plan6_p5_product_replay.py": {
+      "bytes": 16639,
+      "sha256": "39559feafb73d877ba73cb44003a0eba33d9884e334f3d48b7e16b8536db5547"
+    },
+    "tests/search/test_plan6_p5_runtime.py": {
+      "bytes": 7533,
+      "sha256": "9588ff89245e9ebdbfccd61b8705ae9b95c27e163ca9feedebfdb46a984b2898"
+    }
+  },
+  "schema": "res11-p5-combined-source-interface-review/1",
+  "scope_limits": [
+    "This reviews local exact source bytes; root must compare the eventual Git donor/candidate against these hashes.",
+    "Native Windows execution, original model regressions and fresh independent quality are not performed or accepted by this review.",
+    "Historical failed local sparse-checkout test logs are retained separately by the author; only corrected unchanged-workflow availability was rerun."
+  ],
+  "status": "SOURCE_REVIEW_PASS_PENDING_FROZEN_COMMIT_READBACK_AND_ACTUAL_CI",
+  "workflow": {
+    "path": ".github/workflows/res11-p5-ordinary-regression.yml",
+    "review": "workflow-review-v2.json",
+    "review_sha256": "bad87830327bfb1cfabbd16016a378bf1af2e89993c0edc4fd390a8aee73cdff",
+    "sha256": "c122ced63bcd98fef94bdabcb1367c8ba816a5368d6f9f5905085a08bb318f78"
+  }
+}

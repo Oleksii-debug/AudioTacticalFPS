@@ -1,0 +1,510 @@
+"""Bind the fixed P5 REGRESSION_ONLY campaign without running a model.
+
+Read original reports only. Existing arithmetic, label axes and quality limits
+remain authoritative. Historical v4 is exposed; no output here accepts D12-B,
+Plan 6 or the product. This module has no evaluation or replay entry point.
+"""
+from __future__ import annotations
+
+import argparse
+from hashlib import sha256
+import json
+import math
+import os
+from pathlib import Path
+import re
+import subprocess
+
+from evaluate_retrieval import load_gold, unique_object
+from project_retrieval_intents import project
+import qualify_independent_retrieval as independent
+import qualify_legacy_retrieval as legacy
+from retrieval_quality_contract import audit
+from verify_retrieval_receipt import compare_axes, same_execution_identity as same, verify
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMA = 'res11-p5-regression-qualification/1'
+PREFLIGHT_SCHEMA = 'res11-p5-regression-preflight/1'
+PASS = 'REGRESSION_ONLY_CRITERIA_PASS_PENDING_INDEPENDENT_EXECUTION_REVIEW'
+PREFLIGHT_NAME = 'p5-frozen-preflight.json'
+REPLAY_NAME = 'selected-product-replay.json'
+PROTOCOL_PATH = 'docs/evidence/res11-plan6-remediation-20261209/p5-regression-qualification-protocol.json'
+PROTOCOL_SHA256 = '2500deb43f1f888a1ddab712996e9fe1c2190d3d2e1a6f2bccc5737d29aaeba5'
+HISTORICAL_SOURCE = '029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66'
+V4_REGISTRY_SHA256 = '2933f6d46542eb0dfe0770924557f1e7e8a87d649c478570059f45079b03a8fc'
+V4_PROVENANCE_PATH = ('docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/'
+                      'author-originals/retrieval-v4-provenance.json')
+V4_PROVENANCE_SHA256 = '0a5fb7b471663f77d9968afbcdf856b701554a7e2a3fa1e204583f0612868bff'
+ROLES = ('regression', 'regression-v2', 'regression-v3', 'independent')
+EXPOSURES = dict(zip(ROLES, ('exposed-v1', 'exposed-v2', 'exposed-v3', 'exposed-v4')))
+LEGACY_AXES = ('gold', 'holdout-topic', 'holdout-answer', 'frozen-topic', 'frozen-answer')
+COHORT_AXES = tuple(role + '-' + scope for role in ROLES for scope in ('topic', 'selected'))
+QUALITY_AXES = (*LEGACY_AXES, *COHORT_AXES)
+PRIMARY_REPORTS = {
+    'retrieval-concept-calibration.json': ('concept-calibration', 'diverse'),
+    **{'retrieval-' + axis + '-' + ranking + '.json': (axis, ranking)
+       for ranking in ('diverse', 'relevance') for axis in LEGACY_AXES},
+    **{'retrieval-' + axis + '.json': (axis, 'diverse') for axis in COHORT_AXES},
+}
+RESOURCE_IDENTITY_FIELDS = ('model', 'model_identity', 'model_after_verified',
+                            'pair_model', 'pair_model_identity', 'pair_model_after_verified',
+                            'pair_graph_contract', 'model_resource_paths')
+IDENTITY_FIELDS = ('model', 'model_identity', 'harness_sha256', 'module_sha256',
+                   'versions', 'runtime_profile', 'executed_modes', 'candidate_class',
+                   'model_after_verified', 'pair_model', 'pair_model_identity',
+                   'pair_model_after_verified', 'pair_graph_contract', 'model_resource_paths')
+MAX_REPORT = 4 * 1024 * 1024
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def read(path, maximum=1024 * 1024):
+    with path.open('rb') as stream:
+        raw = stream.read(maximum + 1)
+    require(0 < len(raw) <= maximum, 'Input outside the declared byte bound: ' + path.name)
+    return raw
+
+
+def decode(raw):
+    def invalid_constant(value):
+        raise ValueError('Nonfinite JSON constant: ' + value)
+    def finite_number(value):
+        number = float(value)
+        require(math.isfinite(number), 'Nonfinite JSON number.')
+        return number
+    value = json.loads(raw, object_pairs_hook=unique_object, parse_constant=invalid_constant,
+                       parse_float=finite_number)
+    require(type(value) is dict, 'A receipt must be one JSON object.')
+    return value
+
+
+def execution_context():
+    # GitHub supplies this value. No argument or fallback may relabel a rerun.
+    require(os.environ.get('GITHUB_RUN_ATTEMPT') == '1',
+            'Only the first workflow attempt is eligible for this qualification.')
+    return {'workflow_run_id': os.environ.get('GITHUB_RUN_ID'),
+            'workflow_job': os.environ.get('GITHUB_JOB'), 'workflow_attempt': 1}
+
+
+def bind_source(root, expected_source):
+    context = execution_context()
+    require(type(expected_source) is str and re.fullmatch(r'[0-9a-f]{40}', expected_source),
+            'An exact source commit is required.')
+    actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
+    require(actual == expected_source, 'The checkout differs from the declared source.')
+    # Generated artifacts live outside these source directories. Reject tracked
+    # changes anywhere, and untracked code/fixtures/protocols in the guarded paths.
+    subprocess.check_call(['git', 'diff', '--quiet', 'HEAD', '--'], cwd=root)
+    dirty = subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=all',
+        '--', 'src', 'scripts', 'tests', 'packaging', 'docs', '../.github/workflows'],
+        cwd=root, text=True)
+    require(not dirty.strip(), 'The qualification checkout has dirty source or proof inputs.')
+    trees = {name: subprocess.check_output(['git', 'rev-parse', 'HEAD:' + path],
+                  cwd=root, text=True).strip()
+             for name, path in (('src', 'carr-library/src'), ('scripts', 'carr-library/scripts'),
+                ('tests', 'carr-library/tests'), ('packaging', 'carr-library/packaging'),
+                ('workflows', '.github/workflows'))}
+    return {'source_commit': actual, 'trees': trees, **context}
+
+
+def bind_fixed_inputs(root, expected_source, files):
+    inventory = {}
+    for relative, raw in sorted(files.items()):
+        committed = subprocess.check_output(
+            ['git', 'cat-file', 'blob', expected_source + ':carr-library/' + relative],
+            cwd=root, stderr=subprocess.PIPE)
+        require(raw == committed, 'Fixed input differs from the current committed bytes: ' + relative)
+        inventory[relative] = sha256(raw).hexdigest()
+    return inventory
+
+
+def load_inputs(root):
+    require(tuple(legacy.ALL_AXES) == LEGACY_AXES
+            and tuple(independent.COHORT_REPORT_AXES) == COHORT_AXES
+            and tuple(independent.REQUIRED_REPORT_AXES) == QUALITY_AXES,
+            'The thirteen original report axes changed.')
+    files = {}
+
+    def fixed(relative, maximum=1024 * 1024):
+        raw = read(root / relative, maximum)
+        files[relative] = raw
+        return raw
+
+    def fixture(name):
+        return fixed('tests/search/fixtures/' + name)
+
+    protocol_raw = fixed(PROTOCOL_PATH, 65536)
+    require(sha256(protocol_raw).hexdigest() == PROTOCOL_SHA256,
+            'The fixed P5 qualification protocol changed.')
+    protocol = decode(protocol_raw)
+    require(protocol.get('schema') == 'res11-p5-regression-qualification-protocol/1'
+            and protocol.get('scope') == 'REGRESSION_ONLY' and protocol.get('fresh_cohorts') == 0
+            and protocol.get('primary_reports') == list(PRIMARY_REPORTS)
+            and protocol.get('quality_reports') == ['retrieval-' + a + '.json' for a in QUALITY_AXES],
+            'The qualification protocol has different scope or report inventory.')
+    policy_raw = fixture('plan6_acceptance_policy_v1.json')
+    policy = independent.load_policy(policy_raw)
+    reference = legacy.load_reference(fixture('res11_qualified_3606_reference.json'))
+    registry_raw = fixture(independent.FRESH_REGISTRY_NAME)
+    require(sha256(registry_raw).hexdigest() == V4_REGISTRY_SHA256,
+            'The original historical v4 registry changed.')
+    # Reuse only the historical registry validator. Never invoke the old
+    # bind_fresh_source_inputs function against the new P5 runtime.
+    v4 = independent.load_fresh_cohorts(registry_raw)
+    provenance_raw = fixed(V4_PROVENANCE_PATH, 65536)
+    require(sha256(provenance_raw).hexdigest() == V4_PROVENANCE_SHA256,
+            'The original historical v4 author/source provenance changed.')
+    provenance = decode(provenance_raw)
+    require(provenance.get('schema') == 'plan6-independent-retrieval-provenance/1'
+            and provenance['implementation_freeze']['commit'] == independent.FRESH_RUNTIME_SOURCE
+            and provenance['retrieval_policy_sha256'] == independent.POLICY_SHA256,
+            'Historical v4 source or policy provenance is inconsistent.')
+    specifications = dict(zip(ROLES, (independent.COHORTS, independent.EXPOSED_V2_COHORTS,
+                                      independent.EXPOSED_V3_COHORTS, v4)))
+    cohorts = {role: {key: fixture(spec[0]) for key, spec in specs.items()}
+               for role, specs in specifications.items()}
+    layouts = {role: independent.verify_cohorts(cohorts[role], policy, cohorts=specs)
+               for role, specs in specifications.items()}
+    records = {Path(row['path']).name: row for row in provenance['artifact_records']}
+    for key, artifact in (('topic', 'retrieval-v4-topic.json'),
+                          ('selected', 'retrieval-v4-selected.json'),
+                          ('selection', 'retrieval-v4-selection.json')):
+        raw = cohorts['independent'][key]
+        require(records[artifact]['sha256'] == sha256(raw).hexdigest()
+                and records[artifact]['bytes'] == len(raw),
+                'Historical v4 authored source bytes differ from their recorded provenance.')
+    dual = fixture('res11_uk_morphology_revision_holdout_20261205.json')
+    legacy_raws = {
+        'gold': fixture('res11_retrieval_gold_v1.json'),
+        'holdout-topic': project(dual, 'topic')[0],
+        'holdout-answer': project(dual, 'answer')[0],
+        'frozen-topic': fixture('retrieval_edition_unseen_topic_uk_en_sk.json'),
+        'frozen-answer': fixture('retrieval_edition_unseen_answer_uk_en_sk.json'),
+    }
+    for axis, raw in legacy_raws.items():
+        require(sha256(raw).hexdigest() == reference['axes'][axis]['fixture_sha256'],
+                'A fixed legacy input or projection changed: ' + axis)
+    calibration = fixture('res11_threshold_calibration_uk_en_sk.json')
+    history = {
+        'classification': 'HISTORY_EXPOSED_REGRESSION',
+        'historical_input_source': HISTORICAL_SOURCE,
+        'historical_runtime_freeze_source': independent.FRESH_RUNTIME_SOURCE,
+        'registry_sha256': V4_REGISTRY_SHA256, 'provenance_sha256': V4_PROVENANCE_SHA256,
+        'cohort_sha256': {key: spec[1] for key, spec in v4.items()},
+    }
+    return {'files': files, 'policy': policy, 'reference': reference,
+            'cohorts': cohorts, 'specifications': specifications, 'layouts': layouts,
+            'legacy': legacy_raws, 'calibration': calibration, 'history': history}
+
+
+def replay_driver(root):
+    import replay_p5_selected_development as replay
+    require(root.resolve() == replay.ROOT.resolve(),
+            'The replay metadata helper belongs to a different checkout.')
+    return replay
+
+
+def preflight_extra_queries(raws):
+    from carr_library.search import thematic
+    scopes, failures = {}, []
+    for name, raw in raws.items():
+        _, queries, _ = load_gold(raw, with_works=True)
+        counts = []
+        for ordinal, (_, query, _) in enumerate(queries, 1):
+            try:
+                groups = thematic._groups(query)
+                require(bool(groups), 'No production search concept.')
+                counts.append(len(groups))
+            except ValueError as exc:
+                failures.append(name + '/query-' + str(ordinal) + ': ' + str(exc))
+        scopes[name] = {'fixture_sha256': sha256(raw).hexdigest(),
+                        'query_count': len(queries), 'concept_counts': counts}
+    require(not failures, 'Fixed legacy/calibration query admission failed: ' + '; '.join(failures))
+    return {'status': 'PASS', 'parser': 'carr_library.search.thematic._groups',
+            'model_execution': 'NOT_EXECUTED', 'scopes': scopes,
+            'total_queries': sum(row['query_count'] for row in scopes.values())}
+
+
+def preflight(root, expected_source):
+    source = bind_source(root, expected_source)
+    inputs = load_inputs(root)
+    committed = bind_fixed_inputs(root, expected_source, inputs['files'])
+    cohort_queries = independent.preflight_query_admission({
+        role + '-' + scope: raws[scope] for role, raws in inputs['cohorts'].items()
+        for scope in ('topic', 'selected')})
+    legacy_queries = preflight_extra_queries(
+        {**inputs['legacy'], 'concept-calibration': inputs['calibration']})
+    replay = replay_driver(root)
+    ordinary = replay.preflight(expected_source)
+    require(ordinary.get('schema') == 'res11-p5-selected-preflight/1'
+            and ordinary.get('status') == 'PASS_PRE_MODEL'
+            and ordinary.get('source_commit') == expected_source
+            and type(ordinary.get('model_instances')) is int and ordinary['model_instances'] == 0
+            and ordinary.get('expected_scopes') == 384
+            and ordinary.get('quality_acceptance') == 'NOT_ASSESSED'
+            and ordinary.get('production_activation') is False
+            and ordinary.get('master_fixture_sha256') == sha256(inputs['calibration']).hexdigest(),
+            'The ordinary P5 replay preflight has different frozen input/source metadata.')
+    require(same(bind_source(root, expected_source), source),
+            'Source or workflow context changed during preflight.')
+    return {'schema': PREFLIGHT_SCHEMA, 'status': 'PASS_PRE_MODEL',
+            'scope': 'REGRESSION_ONLY', 'fresh_cohorts': 0,
+            'source': source, 'protocol_sha256': PROTOCOL_SHA256,
+            'policy_sha256': independent.POLICY_SHA256,
+            'legacy_reference_sha256': legacy.REFERENCE_SHA256,
+            'fixed_input_sha256': committed, 'historical_v4': inputs['history'],
+            'cohort_layouts': inputs['layouts'], 'cohort_query_admission': cohort_queries,
+            'legacy_and_calibration_query_admission': legacy_queries,
+            'ordinary_replay_preflight': ordinary,
+            'required_primary_reports': list(PRIMARY_REPORTS),
+            'required_quality_reports': ['retrieval-' + axis + '.json' for axis in QUALITY_AXES],
+            'model_instances': 0, 'model_calls': 0, 'production_activation': False,
+            'd12_b_acceptance': 'NOT_DECIDED', 'whole_plan_acceptance': 'NOT_DECIDED'}
+
+
+def read_artifacts(directory):
+    names = set(PRIMARY_REPORTS)
+    names.update('retrieval-' + axis + '.json' for axis in QUALITY_AXES)
+    names.update((PREFLIGHT_NAME, REPLAY_NAME, 'firewall-before.json',
+                  'firewall-after.json', 'firewall-cleanup.json'))
+    raws = {name: read(directory / name, 65536 if name.startswith('firewall-') else MAX_REPORT)
+            for name in sorted(names)}
+    for axis in LEGACY_AXES:
+        require(raws['retrieval-' + axis + '.json'] ==
+                raws['retrieval-' + axis + '-diverse.json'],
+                'Legacy alias differs from the original diverse bytes: ' + axis)
+    records = {name: decode(raw) for name, raw in raws.items()}
+    return raws, records
+
+
+def fixture_for(inputs, axis):
+    if axis == 'concept-calibration':
+        return inputs['calibration'], None
+    if axis in LEGACY_AXES:
+        return inputs['legacy'][axis], None
+    role, scope = axis.rsplit('-', 1)
+    raws = inputs['cohorts'][role]
+    return raws[scope], raws['selection'] if scope == 'selected' else None
+
+
+def bind_all_primary(primary, quality_reports):
+    require(set(primary) == set(PRIMARY_REPORTS) and set(quality_reports) == set(QUALITY_AXES),
+            'Every original primary and quality report is required.')
+    reference = quality_reports['gold']
+    result = {}
+    for name, (axis, ranking) in PRIMARY_REPORTS.items():
+        report = primary[name]
+        require(report.get('ranking') == ranking and type(report.get('k')) is int and report['k'] == 5
+                and report.get('semantic_status') == 'EXECUTED'
+                and report.get('source_evidence', {}).get('semantic', {}).get('status') == 'PASS'
+                and all(key in report and key in reference and same(report[key], reference[key])
+                        for key in IDENTITY_FIELDS),
+                'A primary result has a different ordinary P5 execution identity: ' + name)
+        result[name] = {'axis': axis, 'ranking': ranking, 'identity': 'MATCH',
+                        'source_evidence': report['source_evidence'],
+                        'aggregate_source_checks': report['source_checks']}
+    return {'status': 'MATCH', 'primary_report_count': len(result), 'reports': result}
+
+
+
+def bind_p5_resources(report):
+    # The same pure validator authenticates the ordinary replay and every
+    # calibration/relevance/cohort report. It does not construct a model.
+    from verify_retrieval_receipt import verify_p5_resources
+    return verify_p5_resources(report)
+
+
+def bind_all_p5_resources(primary, ordinary_report):
+    reference = bind_p5_resources(primary['retrieval-gold-diverse.json'])
+    identities = {}
+    for name in PRIMARY_REPORTS:
+        current = bind_p5_resources(primary[name])
+        require(same(current, reference),
+                'Primary P5 two-resource identity differs: ' + name)
+        identities[name] = 'MATCH'
+    require(same(bind_p5_resources(ordinary_report), reference),
+            'Ordinary replay P5 two-resource identity differs from the nineteen evaluations.')
+    return {'status': 'MATCH', 'primary_report_count': 19, 'ordinary_replay_count': 1,
+            'identity': reference, 'reports': identities}
+
+
+def check_paired_rankings(inputs, primary):
+    results = {}
+    for ranking in ('diverse', 'relevance'):
+        for prefix in ('holdout', 'frozen'):
+            first, second = prefix + '-topic', prefix + '-answer'
+            differences = compare_axes(inputs['legacy'][first],
+                primary['retrieval-' + first + '-' + ranking + '.json'],
+                inputs['legacy'][second],
+                primary['retrieval-' + second + '-' + ranking + '.json'])
+            require(not any(differences.values()),
+                    'Legacy label axes changed the actual ' + ranking + ' ranking: ' + prefix)
+            results[prefix + '-' + ranking] = {
+                'axis_rank_identity': 'MATCH', 'different_rank_ordinals': differences}
+    return results
+
+
+def calibration_decision(raw, report):
+    # The unchanged earlier workflow gate:12 positive/12 negative, uk/en/sk,
+    # recall/MRR1 overall and per language, and no more than3/12 negative hits.
+    verify(raw, report)
+    require('development_memory_overrides' not in report,
+            'The calibration cannot use development-memory overrides.')
+    metrics = report['modes']['semantic']
+    row = metrics['overall']
+    failures = []
+    if row['positive_queries'] != 12 or row['negative_queries'] != 12:
+        failures.append('Calibration query counts changed.')
+    if set(metrics['by_language']) != {'uk', 'en', 'sk'}:
+        failures.append('Calibration language scope changed.')
+    for language, values in [('overall', row), *metrics['by_language'].items()]:
+        if values['recall'] != 1 or values['mrr'] != 1:
+            failures.append(language + ': the frozen candidate lost positive recall or MRR.')
+    if row['negative_false_positive_rate'] > 3 / 12 + 1e-12:
+        failures.append('The full product path did not confirm the calibration improvement.')
+    return {'schema': 'carr-concept-calibration-confirmation/1',
+            'status': 'FAIL' if failures else 'PASS', 'failures': failures,
+            'fixture_sha256': sha256(raw).hexdigest(),
+            'runtime_profile': report['runtime_profile'], 'overall': row,
+            'by_language': metrics['by_language'], 'independent_cohort': 'NOT_RUN',
+            'd12_b_acceptance': 'NOT_DECIDED'}
+
+
+def assess_cohorts(inputs, reports):
+    qualities, decisions, failures = {}, {}, []
+    for role in ROLES:
+        raws = inputs['cohorts'][role]
+        qualities[role] = {}
+        for scope in ('topic', 'selected'):
+            sidecar = raws['selection'] if scope == 'selected' else None
+            qualities[role][scope] = audit(raws[scope], reports[role + '-' + scope],
+                                            label_intent='topic', selection_raw=sidecar)
+        decision = independent.assess(qualities[role]['topic'], qualities[role]['selected'],
+            reports[role + '-topic'], reports[role + '-selected'], inputs['policy'])
+        decisions[role] = {'classification': 'EXPOSED_REGRESSION',
+                           'exposure': EXPOSURES[role], **decision}
+        failures.extend({**item, 'scope': EXPOSURES[role] + '/' + item['scope']}
+                        for item in decision['failures'])
+    return qualities, decisions, failures
+
+
+def assess_artifacts(root, directory, expected_source):
+    current_preflight = preflight(root, expected_source)
+    inputs = load_inputs(root)
+    originals, records = read_artifacts(directory)
+    require(same(records[PREFLIGHT_NAME], current_preflight),
+            'The preserved pre-acquisition preflight does not match these fixed inputs/source/context.')
+    primary = {name: records[name] for name in PRIMARY_REPORTS}
+    reports = {axis: records['retrieval-' + axis + '.json'] for axis in QUALITY_AXES}
+    for name, (axis, _) in PRIMARY_REPORTS.items():
+        raw, selection = fixture_for(inputs, axis)
+        verify(raw, primary[name], selection_raw=selection)
+    # The existing binder validates all13 quality reports against actual source
+    # and strict P5 metadata. Exact identity then extends that binding to every
+    # calibration/relevance original, without weakening its requested ranking.
+    execution = independent.bind_execution(reports, root, expected_source, admission_generation='p5')
+    all_primary = bind_all_primary(primary, reports)
+    resource_binding = bind_all_p5_resources(primary, records[REPLAY_NAME])
+    paired = check_paired_rankings(inputs, primary)
+    from carr_library.semantic import DEFAULT_QUERY_SIMILARITY
+    legacy_gate = legacy.validate_reports(inputs['legacy'],
+        {axis: reports[axis] for axis in LEGACY_AXES}, inputs['reference'],
+        query_floor=DEFAULT_QUERY_SIMILARITY)
+    calibration = calibration_decision(inputs['calibration'],
+                                      primary['retrieval-concept-calibration.json'])
+    qualities, decisions, failures = assess_cohorts(inputs, reports)
+    if legacy_gate['status'] != 'PASS':
+        failures.append({'scope': 'legacy', 'metric': 'legacy_topic_gate', 'actual': 'FAIL'})
+    if calibration['status'] != 'PASS':
+        failures.append({'scope': 'calibration', 'metric': 'frozen_calibration_gate', 'actual': 'FAIL'})
+    isolation = independent.bind_native_isolation(
+        records['firewall-before.json'], records['firewall-after.json'], records['firewall-cleanup.json'])
+    ordinary = replay_driver(root).bind_product_replay(records[REPLAY_NAME], root, expected_source)
+    require(ordinary.get('status') == 'MATCH'
+            and ordinary.get('scope') == 'DEVELOPMENT_REPLAY_NOT_INDEPENDENT_QUALITY'
+            and same(ordinary.get('admission_policy_catalog'),
+                     reports['gold']['runtime_profile']['admission_policy_catalog'])
+            and same(ordinary.get('versions'), reports['gold']['versions'])
+            and same(ordinary.get('model_identity'), reports['gold']['model_identity']),
+            'The ordinary384 replay and19 evaluations do not share the exact P5/model/runtime identity.')
+    legacy_quality = {axis: audit(inputs['legacy'][axis], reports[axis],
+        label_intent='answer-evidence' if axis.endswith('-answer') else 'topic')
+        for axis in LEGACY_AXES}
+    # The script never rewrites an original. Detect an external writer too.
+    for name, raw in originals.items():
+        require(read(directory / name, 65536 if name.startswith('firewall-') else MAX_REPORT) == raw,
+                'An original artifact changed during assessment: ' + name)
+    require(same(bind_source(root, expected_source), current_preflight['source']),
+            'Source or workflow context changed during assessment.')
+    return {'schema': SCHEMA, 'status': 'FAIL' if failures else PASS,
+            'scope': 'REGRESSION_ONLY', 'fresh_cohorts': 0, 'production_activation': False,
+            'protocol_sha256': PROTOCOL_SHA256, 'policy_id': inputs['policy']['policy_id'],
+            'policy_sha256': independent.POLICY_SHA256,
+            'legacy_reference_sha256': legacy.REFERENCE_SHA256,
+            'source_execution': execution, 'workflow_context': execution_context(),
+            'preserved_preflight_sha256': sha256(originals[PREFLIGHT_NAME]).hexdigest(),
+            'historical_v4': inputs['history'], 'cohort_layouts': inputs['layouts'],
+            'original_artifact_sha256': {name: sha256(raw).hexdigest() for name, raw in originals.items()},
+            'quality_report_count': len(reports), 'primary_report_count': len(primary),
+            'legacy_aliases': 'EXACT_ORIGINAL_BYTES', 'all_primary_execution': all_primary,
+            'two_model_resource_binding': resource_binding,
+            'paired_rankings': paired, 'calibration_gate': calibration,
+            'legacy_gate': legacy_gate, 'legacy_displayed_quality': legacy_quality,
+            'exposed_regressions': qualities, 'exposed_regression_decisions': decisions,
+            'decision': {'failures': failures},
+            'selected_development_replay': ordinary,
+            'selected_development_replay_sha256': sha256(originals[REPLAY_NAME]).hexdigest(),
+            'native_isolation': isolation,
+            'independent_execution_review': 'PENDING', 'fresh_independent_quality': 'NOT_RUN',
+            'd12_b_acceptance': 'NOT_DECIDED', 'whole_plan_acceptance': 'NOT_DECIDED',
+            'factual_answer_support': 'NOT_ASSESSED'}
+
+
+def write_first(path, result):
+    encoded = json.dumps(result, ensure_ascii=False, sort_keys=True, allow_nan=False, indent=2) + '\n'
+    with path.open('x', encoding='utf-8', newline='\n') as stream:
+        stream.write(encoded)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('mode', choices=('preflight', 'assess'))
+    parser.add_argument('--expected-source', required=True)
+    parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--artifactsdir', type=Path)
+    args = parser.parse_args(argv)
+    if (args.mode == 'assess') != (args.artifactsdir is not None):
+        parser.error('--artifactsdir is required only for assess.')
+    if args.output.exists():
+        raise FileExistsError('The first qualification output already exists: ' + str(args.output))
+    try:
+        result = (preflight(ROOT, args.expected_source) if args.mode == 'preflight' else
+                  assess_artifacts(ROOT, args.artifactsdir, args.expected_source))
+    except (Exception, KeyboardInterrupt) as exc:
+        result = {'schema': PREFLIGHT_SCHEMA if args.mode == 'preflight' else SCHEMA,
+                  'status': 'INVALID', 'scope': 'REGRESSION_ONLY', 'fresh_cohorts': 0,
+                  'mode': args.mode, 'expected_source': args.expected_source,
+                  'protocol_sha256': PROTOCOL_SHA256,
+                  'error': {'type': type(exc).__name__, 'message': str(exc)[:4000]},
+                  'qualifier_model_calls': 0, 'production_activation': False,
+                  'd12_b_acceptance': 'NOT_DECIDED', 'whole_plan_acceptance': 'NOT_DECIDED'}
+    write_first(args.output, result)
+    summary = {key: result[key] for key in
+               ('schema', 'status', 'scope', 'fresh_cohorts', 'd12_b_acceptance')}
+    summary['mode'] = args.mode
+    if 'decision' in result:
+        summary['failure_count'] = len(result['decision']['failures'])
+        summary['primary_report_count'] = result['primary_report_count']
+        summary['quality_report_count'] = result['quality_report_count']
+    if 'error' in result:
+        summary['error'] = result['error']
+    print(json.dumps(summary, ensure_ascii=False, sort_keys=True, allow_nan=False))
+    raise SystemExit(0 if result['status'] in ('PASS_PRE_MODEL', PASS) else 2)
+
+
+if __name__ == '__main__':
+    main()

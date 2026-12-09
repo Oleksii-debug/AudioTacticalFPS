@@ -1,0 +1,71 @@
+{
+  "acceptance": {
+    "d12_b": "NOT_DECIDED",
+    "production_activation": false,
+    "whole_plan": "NOT_DECIDED"
+  },
+  "baseline_workflow_sha256": "cf2fe4740fdc53ddcf5506ef12a98e23de91b1225a61b0f288f6fc706de7ac62",
+  "blocking_findings": [],
+  "campaign": {
+    "actual_pair_resource_command_sites": 4,
+    "calibration_evaluations": 1,
+    "exact_aliases": 5,
+    "exposed_evaluations": 8,
+    "fresh_cohorts": 0,
+    "legacy_evaluations": 10,
+    "ordinary_selected_scopes": 384,
+    "paired_rankings": 4,
+    "quality_reports": 13,
+    "total_primary": 19
+  },
+  "remaining_source_dependency": "Runtime-author ordinary replay and three new suites must be complete and reviewed before the combined source is frozen.",
+  "resolved_findings": [
+    {
+      "fix": "The cleanup first enumerates python.exe/pythonw.exe, rejects unresolved paths and any exact owned interpreter still alive. It records UNCONFIRMED and NOT_RESTORED and throws before any firewall removal/restoration when exit is unconfirmed. Only QUIESCENT reaches existing owned-state cleanup.",
+      "id": "cleanup-liveness-before-native-release",
+      "initial_observation": "Independently read the earlier draft before the liveness guard; no byte-hash snapshot was retained at that first read.",
+      "issue": "The always cleanup lacked direct evidence that qualifying Python processes had exited before rule removal."
+    }
+  ],
+  "reviewed_controls": [
+    "Exact source checkout and first-attempt guards in both jobs.",
+    "Source-only preflight before either model acquisition.",
+    "Separate sealed model directories; no pair model acquisition retry.",
+    "P5 acquisition STARTING/RUNNING/COMPLETE or FAIL first receipts,330 second hard deadline and confirmed exit before exit code use.",
+    "Both declared resource paths are supplied to ordinary replay and every evaluation site.",
+    "All old fixture, selected-edition sidecar, ranking and quality arithmetic remain unchanged.",
+    "Bad quality metrics are assessed after all reports; valid early results do not authorize acceptance.",
+    "Native before/after proof retains compatible RES11-minilm-job ownership prefix; process liveness is checked before cleanup.",
+    "Always-run pure assessment and original evidence upload; failed first acquisition raw bytes retained separately."
+  ],
+  "reviewer": "/root/p5_regression_review",
+  "schema": "res11-p5-ordinary-regression-workflow-review/1",
+  "source_gate": {
+    "added_suites": [
+      "tests/search/test_plan6_p5_pair_scorer.py",
+      "tests/search/test_plan6_p5_development.py",
+      "tests/search/test_plan6_p5_acquisition.py",
+      "tests/search/test_plan6_p5_runtime.py",
+      "tests/search/test_plan6_p5_candidate_receipts.py",
+      "tests/search/test_plan6_p5_product_replay.py",
+      "tests/search/test_p5_regression_qualification.py"
+    ],
+    "old35_preserved_exact_order": true,
+    "operating_systems": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "required_suites": 42,
+    "unique_suites": 42
+  },
+  "status": "SOURCE_REVIEW_PASS_NOT_ACTUAL_EXECUTION",
+  "validation": {
+    "actual_regression_quality": "NOT_RUN",
+    "model_calls": 0,
+    "native_windows_execution": "NOT_RUN_IN_REVIEW",
+    "powershell_parser": "NOT_AVAILABLE_IN_LOCAL_REVIEW",
+    "yaml_parses": true
+  },
+  "workflow_bytes": 30927,
+  "workflow_sha256": "cc5d15a049a0f4e6b729433ecf8b90aad28fdc0506d39605085564c4a477ff93"
+}

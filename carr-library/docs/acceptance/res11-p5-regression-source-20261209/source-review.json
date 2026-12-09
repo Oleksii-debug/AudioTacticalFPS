@@ -1,0 +1,100 @@
+{
+  "baseline_comparison": {
+    "added": [
+      "docs/evidence/res11-plan6-remediation-20261209/p5-regression-qualification-protocol.json",
+      "scripts/qualify_p5_regressions.py",
+      "tests/search/test_p5_regression_qualification.py"
+    ],
+    "changed_existing": [],
+    "directory": "p5-development/carr-library",
+    "removed": []
+  },
+  "blocking_findings": [],
+  "findings": [
+    "Both model manifests and before/after flags are authenticated by the real shared pure helper, and all19 primary reports plus ordinary384 must match exactly.",
+    "Every prior quality and calibration gate retains its unchanged arithmetic and labels.",
+    "No output changes whole-plan or D12-B acceptance; first output uses exclusive creation and original bytes are reread."
+  ],
+  "independent_inert_test_execution": {
+    "command": "env PYTHONPATH=src:. PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /tmp/resonance-6f8c-venv/bin/python -B scripts/ci_check.py --jobs 1 tests/search/test_p5_regression_qualification.py",
+    "cwd": "/workspace/scratch/37269e3e0ee9/p5-regression-work/carr-library",
+    "exit_code": 0,
+    "failed": 0,
+    "meaning": "Pure source/provenance/arithmetic tests, not actual model-quality evidence",
+    "passed": 79,
+    "platform": "Linux Python3.12.16 pytest9.0.2",
+    "skipped": 0
+  },
+  "pending": [
+    "Review final combined source after runtime ordinary replay is complete.",
+    "Review first actual P5 regression workflow before publication.",
+    "Actual model regressions and independent untouched fresh quality remain required; this review does not satisfy them."
+  ],
+  "pure_interface_review": {
+    "checks": 12,
+    "model_calls": 0,
+    "path": "pure-interface-review.json",
+    "sha256": "f4092daada6f7350b2ea99d50ae6dc6f1d47b5bb0a46cf94ed9e95fc8e23dc31"
+  },
+  "quality_policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+  "reviewed_files": {
+    "docs/evidence/res11-plan6-remediation-20261209/p5-regression-qualification-protocol.json": {
+      "bytes": 8843,
+      "sha256": "2500deb43f1f888a1ddab712996e9fe1c2190d3d2e1a6f2bccc5737d29aaeba5"
+    },
+    "scripts/qualify_p5_regressions.py": {
+      "bytes": 28197,
+      "sha256": "a3aeab55fa3e78d41c8888d184e66b7110ae08e0512aa6f8177c2022a5cd737b"
+    },
+    "tests/search/test_p5_regression_qualification.py": {
+      "bytes": 29380,
+      "sha256": "e6e67a90bade6fad890caff21234c7345c6905e535a6625da78e53d7e0d9c5fa"
+    }
+  },
+  "reviewer": "/root/p5_regression_review",
+  "schema": "res11-p5-regression-qualifier-source-review/1",
+  "scope": {
+    "exact_aliases": 5,
+    "fresh_cohorts": 0,
+    "paired_rankings": 4,
+    "primary_reports": 19,
+    "production_activation": false,
+    "quality_reports": 13
+  },
+  "status": "SOURCE_REVIEW_PASS_NOT_EXECUTION_QUALIFICATION",
+  "unchanged_ast_functions": [
+    "require",
+    "read",
+    "decode",
+    "execution_context",
+    "bind_source",
+    "bind_fixed_inputs",
+    "preflight_extra_queries",
+    "read_artifacts",
+    "fixture_for",
+    "check_paired_rankings",
+    "calibration_decision",
+    "assess_cohorts",
+    "write_first",
+    "main"
+  ],
+  "unchanged_protocol_keys": [
+    "scope",
+    "fresh_cohorts",
+    "production_activation",
+    "historical_input_source",
+    "historical_v4_runtime_freeze_source",
+    "historical_v4_registry_sha256",
+    "historical_v4_provenance_sha256",
+    "quality_policy_sha256",
+    "legacy_reference_sha256",
+    "first_workflow_attempt",
+    "ordinary_replay_receipt",
+    "primary_reports",
+    "quality_reports",
+    "legacy_aliases",
+    "paired_rankings",
+    "calibration_gate",
+    "quality_gate_implementation"
+  ]
+}
