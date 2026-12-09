@@ -6,16 +6,32 @@
   "states": [
     {
       "id": "D11-A",
-      "status": "UNRECONCILED",
-      "candidate_sha": null,
-      "evidence_urls": [],
-      "known_evidence": [],
-      "verified_scope": null,
+      "status": "DONE",
+      "candidate_sha": "4faea0e05a3d7b19aeddf247fb4666e041a08b35",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3302",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48038795112/job/147382352135",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48038795112/job/147382351599",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48038795112/job/147382352300",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3068",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47841412078/job/146705917591",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47841412078/job/146705918439"
+      ],
+      "known_evidence": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3302",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48038795112/job/147382352135",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48038795112/job/147382351599",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48038795112/job/147382352300",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3068",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47841412078/job/146705917591",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47841412078/job/146705918439"
+      ],
+      "verified_scope": "Exact integrated #3302 merge c42ce2a3c4bb83a1c65d43c6ff4a5324842897e4. Three actual scale profiles 56/1032/5000 inputs, 50/1026/4994 completed editions in two independent libraries, duplicate/rejected inputs 4+2, collection and whole-workspace exact edition/revision/source quote, no foreign match, exhaustive per-source verification, crash boundaries, pause/reopen/replay, hashes and SQLite integrity. Primary Linux full test PASS elapsed 4909.11s, no adverse; smoke and boundary jobs SUCCESS. Independent exact integrated #3068 ed8aafc226642fdc4df876137b6d0e7aca92e13e (merge d6c9122bf33b9eda8dcfb04edac3e6c923a44efe) Windows/Linux 109 strict suites 4193 PASS each, no adverse: durable edition metadata, dedup and provenance, library note lifecycle, independent/federated libraries, source-retaining backup and revision/schema/admission negatives. D11-A covers component lifecycle only; D11-B disk/RSS acceptance actively owned by #3495, D11-C common restore/NVDA remain open. No duplicate scale claim. Dependencies: catalog, ingest, source receipts, edition and revision identity, collection/library scope, search handoff and backup.",
       "pending_pr": null,
       "pending_run": null,
       "blocker": null,
-      "next_action": "Звірити наявні первинні докази з повним критерієм; зарахувати відповідні без повтору або зафіксувати точний незакритий критерій і candidate.",
-      "updated_utc": "2026-12-08T23:27:41Z"
+      "next_action": "Preserve D11-A lifecycle DONE. Do not duplicate #3495 D11-B resource evidence; D11-C common Windows/NVDA restore remains separate.",
+      "updated_utc": "2026-12-08T23:59:14Z"
     },
     {
       "id": "D11-B",
