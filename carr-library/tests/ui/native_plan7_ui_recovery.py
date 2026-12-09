@@ -663,7 +663,14 @@ def recovery_sequence(driver, library, config):
         complete = tr("Restore complete")
         yield driver.wait(lambda: driver.native_dialog(complete), "ordinary native restore confirmation", 35)
         provider = load_helper("native_plan7_provider_route")
-        driver.check("native restore confirmation defaults to No", provider._focused_native_button_id() == 7)
+        # Native TaskDialog push buttons can have ID 0. Bind the real focused
+        # owned/visible/enabled button by its exact product caption instead of
+        # assuming that its internal HWND control ID is the response value.
+        yield driver.wait(lambda: provider.focused_native_button(tr("Open later"), 7) is not None,
+                          "native initial Open later button focus")
+        observation = provider.focused_native_button(tr("Open later"), 7)
+        driver.check("native restore confirmation defaults to No", observation is not None)
+        report["restore_confirmation_default"] = observation
         yield from driver.speech("restore-confirmation", [complete, tr("Open later")], "restore default-No choice")
         driver.press(wx.WXK_RETURN)
         yield driver.wait(lambda: driver.modal(complete), "declined automatic open result")

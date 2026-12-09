@@ -95,3 +95,49 @@ def test_restored_route_accepts_fresh_root_but_rejects_source_and_sent_fixture(t
         probe.restored_permission_state(SimpleNamespace(root=root), {**fixture, "source_root": str(root)})
     with pytest.raises(AssertionError, match="unsent operation"):
         probe.restored_permission_state(SimpleNamespace(root=root), {**fixture, "source_request_count": 1})
+
+
+def native_button_receipt(caption="&No", identifier=0):
+    # Admission only: actual Windows observations are required by the journey.
+    return {"dialog_hwnd": 700, "dialog_pid": probe.os.getpid(), "focus_hwnd": 701,
+            "buttons": [{"hwnd": 701, "id": identifier, "caption": caption,
+                "class": "Button", "owned": True, "visible": True, "enabled": True}]}
+
+
+@pytest.mark.parametrize("label,caption,decision", [
+    (("No", "Ні"), "&No", 7), (("Yes", "Так"), "&Yes", 6),
+    ("Open later", "Open later", 7), ("Відкрити пізніше", "Відкрити пізніше", 7),
+])
+@pytest.mark.parametrize("zero_id", [False, True])
+def test_observed_zero_button_id_needs_the_exact_owned_focused_decision(label, caption, decision, zero_id):
+    receipt = native_button_receipt(caption, 0 if zero_id else decision)
+    admitted = probe._admit_focused_native_button(receipt, label, decision)
+    assert admitted is not None
+    assert admitted["caption"] == caption and admitted["id"] == receipt["buttons"][0]["id"]
+    assert admitted["hwnd"] == admitted["focus_hwnd"] == 701
+
+
+@pytest.mark.parametrize("change", [
+    "other-focus", "wrong-decision", "wrong-caption", "wrong-class", "unowned",
+    "hidden", "disabled", "foreign-dialog", "no-dialog", "ambiguous",
+])
+def test_zero_id_never_substitutes_for_exact_native_button_authority(change):
+    receipt = native_button_receipt()
+    row = receipt["buttons"][0]
+    if change == "other-focus":
+        receipt["focus_hwnd"] = 702
+    elif change == "wrong-decision":
+        row["id"] = 6
+    elif change == "wrong-caption":
+        row["caption"] = "&Yes"
+    elif change == "wrong-class":
+        row["class"] = "Static"
+    elif change in ("unowned", "hidden", "disabled"):
+        row[{"unowned": "owned", "hidden": "visible", "disabled": "enabled"}[change]] = False
+    elif change == "foreign-dialog":
+        receipt["dialog_pid"] += 1
+    elif change == "no-dialog":
+        receipt["dialog_hwnd"] = 0
+    else:
+        receipt["buttons"].append({**row, "hwnd": 702})
+    assert probe._admit_focused_native_button(receipt, ("No", "Ні"), 7) is None

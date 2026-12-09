@@ -200,7 +200,7 @@ def _menu_command(frame, label):
     return found[0]
 
 
-def _focused_native_button_id():
+def _native_button_observation():
     import ctypes
     from ctypes import wintypes
     class GUIThreadInfo(ctypes.Structure):
@@ -210,12 +210,85 @@ def _focused_native_button_id():
                     ("hwndMoveSize", wintypes.HWND), ("hwndCaret", wintypes.HWND),
                     ("rcCaret", wintypes.RECT)]
     user32 = ctypes.windll.user32
-    value = GUIThreadInfo(cbSize=ctypes.sizeof(GUIThreadInfo))
-    if not user32.GetGUIThreadInfo(0, ctypes.byref(value)) or not value.hwndFocus:
-        return None
+    user32.GetForegroundWindow.restype = wintypes.HWND
+    user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+    user32.GetWindowThreadProcessId.restype = wintypes.DWORD
+    user32.GetGUIThreadInfo.argtypes = [wintypes.DWORD, ctypes.c_void_p]
+    user32.GetGUIThreadInfo.restype = wintypes.BOOL
     user32.GetDlgCtrlID.argtypes = [wintypes.HWND]
     user32.GetDlgCtrlID.restype = ctypes.c_int
-    return user32.GetDlgCtrlID(value.hwndFocus)
+    user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    user32.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    user32.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+    user32.GetAncestor.restype = wintypes.HWND
+    for name in ("IsWindowVisible", "IsWindowEnabled"):
+        getattr(user32, name).argtypes = [wintypes.HWND]
+        getattr(user32, name).restype = wintypes.BOOL
+
+    def owner(hwnd):
+        pid = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        return pid.value
+
+    foreground = user32.GetForegroundWindow()
+    value = GUIThreadInfo(cbSize=ctypes.sizeof(GUIThreadInfo))
+    observed_focus = bool(user32.GetGUIThreadInfo(0, ctypes.byref(value)))
+    rows = []
+    callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    @callback_type
+    def visit(hwnd, unused):
+        caption, kind = ctypes.create_unicode_buffer(2048), ctypes.create_unicode_buffer(256)
+        user32.GetWindowTextW(hwnd, caption, len(caption))
+        user32.GetClassNameW(hwnd, kind, len(kind))
+        if kind.value.lower() == "button":
+            rows.append({"hwnd": int(hwnd), "id": user32.GetDlgCtrlID(hwnd),
+                "caption": caption.value, "class": kind.value,
+                "owned": owner(hwnd) == os.getpid() and user32.GetAncestor(hwnd, 2) == foreground,
+                "visible": bool(user32.IsWindowVisible(hwnd)),
+                "enabled": bool(user32.IsWindowEnabled(hwnd))})
+        return True
+
+    user32.EnumChildWindows.argtypes = [wintypes.HWND, callback_type, wintypes.LPARAM]
+    user32.EnumChildWindows.restype = wintypes.BOOL
+    if foreground and owner(foreground) == os.getpid():
+        user32.EnumChildWindows(foreground, visit, 0)
+    return {"dialog_hwnd": int(foreground or 0), "dialog_pid": owner(foreground) if foreground else 0,
+            "focus_hwnd": int(value.hwndFocus or 0) if observed_focus else 0,
+            "buttons": rows}
+
+
+def _admit_focused_native_button(observation, label, expected_id):
+    if expected_id not in (6, 7):
+        raise ValueError("A native confirmation requires an explicit Yes or No decision")
+    labels = (label,) if isinstance(label, str) else tuple(label)
+    captions = set(labels) | {"&" + value for value in labels}
+    identifiers = {0, expected_id, 5103 if expected_id == 6 else 5104}
+    rows = [row for row in observation["buttons"]
+            if row["caption"] in captions and row["class"].lower() == "button"
+            and row["owned"] and row["visible"] and row["enabled"]]
+    if (observation["dialog_pid"] != os.getpid() or not observation["dialog_hwnd"]
+            or len(rows) != 1 or rows[0]["id"] not in identifiers
+            or rows[0]["hwnd"] != observation["focus_hwnd"]):
+        return None
+    return {**rows[0], "dialog_hwnd": observation["dialog_hwnd"],
+            "dialog_pid": observation["dialog_pid"], "focus_hwnd": observation["focus_hwnd"]}
+
+
+def focused_native_button(label, expected_id):
+    """Observe exact owned native focus, including real TaskDialog zero IDs.
+
+    The current wx/Windows API consent exposes id=0 for both Yes and No.
+    As in the independently qualified RES-14 observer, the unique exact label,
+    owned visible enabled Button HWND and actual focus remain mandatory.
+    """
+    return _admit_focused_native_button(_native_button_observation(), label, expected_id)
+
+
+def _focused_native_button_id():
+    observation = _native_button_observation()
+    return next((row["id"] for row in observation["buttons"]
+                 if row["hwnd"] == observation["focus_hwnd"]), None)
 
 
 @contextmanager
@@ -354,10 +427,14 @@ def exercise_provider_route(ctx):
             yield from wait(lambda: ctx["native_dialog"](approval_title), "explicit native task approval")
             yield from speech("provider-approval", [approval_title, PROFILE_NAME],
                               "actual reviewed provider consent")
-            ctx["check"]("native provider approval defaults to No", _focused_native_button_id() == 7)
+            default_no = focused_native_button(("No", "Ні"), 7)
+            record.setdefault("native_consent_focus", []).append(default_no)
+            ctx["check"]("native provider approval defaults to No", default_no is not None)
             if approved:
                 press(wx.WXK_LEFT)
-                yield from wait(lambda: _focused_native_button_id() == 6, "explicit keyboard Yes")
+                yield from wait(lambda: focused_native_button(("Yes", "Так"), 6) is not None,
+                                "explicit keyboard Yes")
+                record["native_consent_focus"].append(focused_native_button(("Yes", "Так"), 6))
             press(wx.WXK_RETURN)
             yield from wait(lambda: not ctx["native_dialog"](approval_title), "native consent dismissed")
 
