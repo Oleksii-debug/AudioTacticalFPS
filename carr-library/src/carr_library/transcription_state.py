@@ -163,7 +163,8 @@ def validate_definition(value, *, identity=None, cancelled=lambda: False):
             raise ValueError('Invalid transcription input size.')
         total += row['bytes']
         content_hash(row['sha256'])
-        if (type(origin) is not dict or set(origin) != {'path', 'root', 'relative', 'bytes', 'sha256'}
+        origin_keys = {'path', 'root', 'relative', 'bytes', 'sha256'}
+        if (type(origin) is not dict or set(origin) not in (origin_keys, origin_keys | {'media_conversion'})
                 or type(origin['bytes']) is not int
                 or origin['bytes'] != row['bytes'] or origin['sha256'] != row['sha256']
                 or origin['relative'] != row['relative']):
@@ -176,6 +177,9 @@ def validate_definition(value, *, identity=None, cancelled=lambda: False):
                 raise ValueError('Invalid original transcription source location.')
             _require_unicode(origin[name], 'Invalid original transcription source location.')
             _original_path(origin[name])
+        if 'media_conversion' in origin:
+            from .transcription_media import validate_media_provenance
+            validate_media_provenance(origin['media_conversion'], row)
     if total > MAX_JOB_BYTES:
         raise ValueError('Transcription inputs exceed the retained byte budget.')
     check_cancelled(cancelled)
@@ -195,7 +199,7 @@ def read_definition(job, *, cancelled=lambda: False):
         raise ValueError('The transcription definition changed during verification.')
     validate_definition(value, identity=job.name, cancelled=cancelled)
     observed = []
-    for row in value['inputs']:
+    for row, origin in zip(value['inputs'], value['source_provenance']):
         check_cancelled(cancelled)
         path = job.joinpath(*relative_path(row['path']).parts)
         info = regular(path)
@@ -207,6 +211,12 @@ def read_definition(job, *, cancelled=lambda: False):
         check_cancelled(cancelled)
         if file_identity(regular(path)) != identity:
             raise ValueError('A retained transcription input changed during verification.')
+        # The receipt is inert, but its declared PCM geometry must still
+        # describe the hash-verified owned bytes, even after converter removal.
+        if 'media_conversion' in origin:
+            from .transcription_media import verify_retained_pcm
+            verify_retained_pcm(path, origin['media_conversion'], expected_identity=identity)
+            check_cancelled(cancelled)
         observed.append((path, identity))
     check_cancelled(cancelled)
     if digest_file(definition_path, cancelled=cancelled, max_bytes=MAX_JSON_BYTES) != checksum:
