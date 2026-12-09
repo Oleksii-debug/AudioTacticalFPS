@@ -685,14 +685,17 @@ def main():
                     # EVT_CLOSE and can leave its timer targeting dead windows.
                     gui.SetExitOnFrameDelete(False)
                     closing_frame = frame
-                    retired = [False]
-                    def observe_destroy(event):
-                        if event.GetEventObject() is closing_frame:
-                            retired[0] = True
-                        event.Skip()
-                    closing_frame.Bind(wx.EVT_WINDOW_DESTROY, observe_destroy)
-                    closing_frame.Close()
-                    yield from wait(lambda: retired[0], "ordinary provider desktop close")
+                    closing_handle = closing_frame.GetHandle()
+                    check("provider desktop owns its native close handle",
+                          bool(closing_handle)
+                          and support.window_pid(native, closing_handle) == os.getpid())
+                    progress = closing_frame.operation_progress
+                    check("ordinary provider desktop accepts Close", closing_frame.Close())
+                    check("ordinary close retires the provider progress presenter", progress.closed)
+                    # The native HWND witness avoids dependence on wx wrapper
+                    # identity in destruction events, as in the owned reader.
+                    yield from wait(lambda: not native.IsWindow(closing_handle),
+                                    "ordinary provider desktop close")
                     frame = None
                     report["status"] = "PASS"
                     gui.ExitMainLoop()

@@ -4,7 +4,7 @@ This verifies the production GUI, transport, Windows vault and durable results.
 The fixture returns explicitly synthetic text; it is not model-quality evidence.
 No real credentials, remote provider or paid service participate in this probe.
 """
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import ctypes
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -272,7 +272,7 @@ def run(context):
                   result.read_text(encoding="utf-8") == RESULT)
             check("only one exact approved request crossed actual numeric loopback",
                   len(calls) == 1 and calls[0]["synthetic_credential_matched"])
-            with sqlite3.connect(library.root / "api-operations.sqlite") as db:
+            with closing(sqlite3.connect(library.root / "api-operations.sqlite")) as db:
                 ledger_rows = db.execute("SELECT state, estimate_micros FROM operation").fetchall()
             check("approved provider result has one completed zero-cost accounting record",
                   ledger_rows == [("complete", 0)])
