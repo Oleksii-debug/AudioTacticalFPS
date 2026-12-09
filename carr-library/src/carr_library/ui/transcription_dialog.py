@@ -74,6 +74,9 @@ def _error_text(error, translate=None):
             message.format(**values) if values else message)
     if isinstance(error, InterruptedError):
         return t('Stopped. Prepared inputs and completed files remain available for review.')
+    if isinstance(error, ValueError) and str(error) == 'The reviewed transcription changed. Verify the current outputs first.':
+        # Reuse the localized application prompt rather than exposing worker data.
+        return t('Verify and select one output first.')
     if isinstance(error, OSError):
         return t('A local file could not be accessed: {details}',
                  details=error.strerror or t('check the selected files and available space.'))
@@ -784,13 +787,15 @@ class TranscriptionDialog:
             self.report(self._t('Verify and select one output first.'))
             return
         identity, relative = self.current_job, self.summary['outputs'][index]['path']
+        completion_sha = self.summary['completion_sha256']
         def open_copy(project):
             from ..reader.narration import NarrationStore
             from .narration_editor import open_narration_editor
             self.session.guard()
             open_narration_editor(self.dialog, NarrationStore(self.root), project, guard=self.session.guard)
         self.session.submit(self._t('Opening a verified transcript as a reading copy'),
-            lambda: self.service.reading_copy(identity, relative, cancelled=self.session.stopped),
+            lambda: self.service.reading_copy(identity, relative, expected_completion_sha256=completion_sha,
+                                              cancelled=self.session.stopped),
             open_copy, kind='reading')
 
     def open_subtitles(self, event=None):
@@ -826,13 +831,15 @@ class TranscriptionDialog:
             return
         from ..transcription_subtitles import from_verified
         identity, relative = self.current_job, self.summary['outputs'][index]['path']
+        completion_sha = self.summary['completion_sha256']
         def opened(project):
             from .transcription_subtitle_editor import open_subtitle_editor
             self.session.guard()
             open_subtitle_editor(self.dialog, project, frame=self.frame,
                 private_root=self.root, guard=self.session.guard)
         self.session.submit(self._t('Opening timed transcript segments'),
-            lambda: from_verified(self.service, identity, relative, cancelled=self.session.stopped),
+            lambda: from_verified(self.service, identity, relative, expected_completion_sha256=completion_sha,
+                                        cancelled=self.session.stopped),
             opened, kind='subtitles')
 
     def export(self, event=None):
@@ -843,6 +850,7 @@ class TranscriptionDialog:
         from .research_actions import NativeDialogs
 
         identity = self.current_job
+        completion_sha = self.summary['completion_sha256']
         available = {row['format'] for row in self.summary['outputs']}
         formats = tuple(name for name in FORMATS if name in available)
         if not formats:
@@ -881,7 +889,7 @@ class TranscriptionDialog:
         def copy_outputs():
             try:
                 return export_results(self.service, identity, parent / name, formats=chosen,
-                                      cancelled=self.session.stopped)
+                                      expected_completion_sha256=completion_sha, cancelled=self.session.stopped)
             except PublishedExportError as exc:
                 return {'path': str(exc.destination), 'directory_sync_pending': True}
 
@@ -915,6 +923,7 @@ class TranscriptionDialog:
         from ..transcription_quality import review_recognized_text
 
         identity, dialogs = self.current_job, NativeDialogs()
+        completion_sha = self.summary['completion_sha256']
         relative, kind = selected
         expected = dialogs.text(self.dialog, self._t('Verify the spoken words'), self._t('Expected verbatim words'), multiline=True)
         if expected is None:
@@ -923,10 +932,12 @@ class TranscriptionDialog:
         def compare():
             if kind == 'json':
                 from ..transcription_subtitles import from_verified
-                project = from_verified(self.service, identity, relative, cancelled=self.session.stopped)
+                project = from_verified(self.service, identity, relative, expected_completion_sha256=completion_sha,
+                                        cancelled=self.session.stopped)
                 recognized = ' '.join(cue['text'] for cue in project['cues'])
             else:
-                transcript = self.service.reading_copy(identity, relative, cancelled=self.session.stopped)
+                transcript = self.service.reading_copy(identity, relative, expected_completion_sha256=completion_sha,
+                                              cancelled=self.session.stopped)
                 recognized = transcript.original_text
             return review_recognized_text(expected, recognized, cancelled=self.session.stopped)
 
