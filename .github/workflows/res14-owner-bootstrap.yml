@@ -63,7 +63,7 @@ jobs:
       - name: Require exact bootstrap source and complete tests
         run: |
           New-Item -ItemType Directory -Force owner-source-results | Out-Null
-          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0 zstandard==0.25.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $code = @'
           import hashlib, importlib.metadata as m, json, os, pathlib, subprocess, sys
@@ -225,7 +225,7 @@ jobs:
         working-directory: bootstrap-source/carr-library
         run: |
           New-Item -ItemType Directory -Force owner-source-results | Out-Null
-          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 platformdirs==4.10.0 zstandard==0.25.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $code = @'
           import hashlib, importlib.metadata as m, json, os, pathlib, subprocess, sys

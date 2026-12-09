@@ -38,10 +38,22 @@ print(json.dumps(dict(version=list(sys.version_info[:3]), executable=sys.executa
 
 
 def identity(path):
-    raw = path.read_bytes()
-    return {"path": str(path), "bytes": len(raw),
-            "sha256": hashlib.sha256(raw).hexdigest(),
-            "git_blob_sha1": hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
+    size = path.stat().st_size
+    sha256 = hashlib.sha256()
+    git_blob = hashlib.sha1(b"blob " + str(size).encode() + b"\0")
+    remaining = size
+    with path.open("rb") as stream:
+        while remaining:
+            chunk = stream.read(min(1024 * 1024, remaining))
+            if not chunk:
+                raise ValueError("A diagnostic file changed while hashing.")
+            sha256.update(chunk)
+            git_blob.update(chunk)
+            remaining -= len(chunk)
+        if stream.read(1):
+            raise ValueError("A diagnostic file grew while hashing.")
+    return {"path": str(path), "bytes": size,
+            "sha256": sha256.hexdigest(), "git_blob_sha1": git_blob.hexdigest()}
 
 
 def load(name, path):
