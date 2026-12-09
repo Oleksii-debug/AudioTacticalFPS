@@ -38,19 +38,23 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3170#issuecomment-7500585748",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3316",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48175316327",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/683d3275a3e63a68939ed5388f9e60ec5ebef1dc/carr-library/docs/acceptance/res07-vad-split-public-20261203/windows-final-tail-qualified-summary.json"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/683d3275a3e63a68939ed5388f9e60ec5ebef1dc/carr-library/docs/acceptance/res07-vad-split-public-20261203/windows-final-tail-qualified-summary.json",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3506",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48196371638"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3482#issuecomment-7534511329",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47236839838",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48048375290"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48048375290",
+        "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/models/index.json",
+        "https://github.com/NVIDIA/NeMo-Speech.cpp/blob/abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8/docs/cli.md"
       ],
-      "verified_scope": "Попередній публічний Small int8 split: bilingual auto 17/31→1/31 та 18/31→1/31, timing PASS; clean UK 0/14→1/14 FAIL, noisy 3/14; 120ms head-context worsened noise; четвертий мовець 0/730ms, lower threshold FAIL. Новий CI-only candidate #3503 застосовує full original PCM лише при одному VAD span, empty/multi-span/manual без зміни, explicit flag and receipt; окреме Windows comparison уже запускається. Не змінено production default або пороги; tests/inference нового SHA ще NOT_RUN як завершені.",
+      "verified_scope": "Попередній публічний Small int8 split: bilingual auto 17/31→1/31 та 18/31→1/31, timing PASS; clean UK 0/14→1/14 FAIL, noisy 3/14; 120ms head-context worsened noise; четвертий мовець 0/730ms, lower threshold FAIL. Новий CI-only candidate #3503 застосовує full original PCM лише при одному VAD span, empty/multi-span/manual без зміни, explicit flag and receipt; окреме Windows comparison уже запускається. Не змінено production default або пороги; tests/inference нового SHA ще NOT_RUN як завершені. #3503 exact Windows run 48195363843: source contract, public Small real inference, natural UK, stress, VAD, multilingual, prior split steps SUCCESS; full-single step IN_PROGRESS (no new quality claim). Independent alternative #3506 SHA dfda05dd1c24b9995d679af3e1ad6975eb736fb2, native run 48196371638 (source 48196371562, oracle 48196371515): pinned Sortformer V2 GGUF CC-BY-4.0, same runtime/reference, V2 offline streaming and short full attention, three jobs on known 30/60s four-speaker excerpt. Production default unchanged; not independent corpus or accepted result.",
       "pending_pr": 3503,
       "pending_run": 48195363843,
       "blocker": "Критерійні акустичні FAIL: чистий UK, короткий четвертий мовець, overlap; незалежний дозволений UA/EN/mixed corpus з CER/DER ще не прийнятий.",
-      "next_action": "Прочитати exact 48195363843, порівняти всі дев'ять baseline/split/full-single observations; якщо clean/noisy/mixed/silence/timing не проходять — не просувати. Далі незалежний corpus і альтернативний локальний діаризатор/режим, без повтору відомого lower-threshold null result.",
-      "updated_utc": "2026-12-09T00:26:00Z"
+      "next_action": "Прийняти exact #3503/48195363843 та #3506/48196371638; порівняти всі дев'ять baseline/split/full-single observations; окремо зіставити DER, miss/FA/confusion, 4th speaker recall, overlap, timing із попереднім Nemotron. Не просувати регресії; незалежний дозволений UA/EN/mixed corpus залишається обов'язковим.",
+      "updated_utc": "2026-12-09T00:29:00Z"
     },
     {
       "id": "D07-C",
