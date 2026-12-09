@@ -1,0 +1,1018 @@
+{
+  "schema": "carr-calibration-policy-sensitivity/1",
+  "analysis_scope": "post-results calibration-only policy comparison",
+  "input_sha256": {
+    "calibration.json": "78274c387534456dd0c4c2ef6d9e15ac762a92d2ea97f98a0dddbfd4b387526e",
+    "calibration-bge-scores.json": "5bc734f54c6f24a867986ec2902d21c171ac88ac76240749a3ba99b8695d5a4f",
+    "PROTOCOL.md": "9cf02a6a0f85643035d8c0c45b1ca617663cbedc4b029eaa91ee883b81302a02",
+    "select_threshold.py": "261fdb4251fb1cd9e6db2cc1a9f7e5a079aaee35d4eec300bf029fbf62222014",
+    "calibration-bge-selection.json": "ebd11db879e8f90876cfd87bf47da3fecbc04cb3fc1d77882b0d77ed97242702"
+  },
+  "protocol_sha256": "b4cc018d4be1533cb03aec18e941b075fe6f44cad9733e5edf09fb54ff3e91af",
+  "analysis_script_sha256": "c9b62e96675afd3807dbe15103d2160ff5a5334dbe34b47efb63066bf6ef8301",
+  "original_95_policy": {
+    "threshold": -4.850573539733887,
+    "overall": {
+      "positives": 40,
+      "negatives": 40,
+      "true_positives": 38,
+      "false_positives": 12,
+      "recall": 0.95,
+      "false_positive_rate": 0.3,
+      "returned_precision": 0.76
+    },
+    "per_query_language": {
+      "uk": {
+        "positives": 20,
+        "negatives": 20,
+        "true_positives": 19,
+        "false_positives": 6,
+        "recall": 0.95,
+        "false_positive_rate": 0.3,
+        "returned_precision": 0.76
+      },
+      "en": {
+        "positives": 20,
+        "negatives": 20,
+        "true_positives": 19,
+        "false_positives": 6,
+        "recall": 0.95,
+        "false_positive_rate": 0.3,
+        "returned_precision": 0.76
+      }
+    },
+    "per_language_direction": {
+      "uk->uk": {
+        "positives": 10,
+        "negatives": 10,
+        "true_positives": 10,
+        "false_positives": 5,
+        "recall": 1.0,
+        "false_positive_rate": 0.5,
+        "returned_precision": 0.6666666666666666
+      },
+      "uk->en": {
+        "positives": 10,
+        "negatives": 10,
+        "true_positives": 9,
+        "false_positives": 1,
+        "recall": 0.9,
+        "false_positive_rate": 0.1,
+        "returned_precision": 0.9
+      },
+      "en->uk": {
+        "positives": 10,
+        "negatives": 10,
+        "true_positives": 9,
+        "false_positives": 2,
+        "recall": 0.9,
+        "false_positive_rate": 0.2,
+        "returned_precision": 0.8181818181818182
+      },
+      "en->en": {
+        "positives": 10,
+        "negatives": 10,
+        "true_positives": 10,
+        "false_positives": 4,
+        "recall": 1.0,
+        "false_positive_rate": 0.4,
+        "returned_precision": 0.7142857142857143
+      }
+    },
+    "feasible_95": true,
+    "feasible_100": false
+  },
+  "declared_100_policy": {
+    "threshold": -7.647761344909668,
+    "overall": {
+      "positives": 40,
+      "negatives": 40,
+      "true_positives": 40,
+      "false_positives": 24,
+      "recall": 1.0,
+      "false_positive_rate": 0.6,
+      "returned_precision": 0.625
+    },
+    "per_query_language": {
+      "uk": {
+        "positives": 20,
+        "negatives": 20,
+        "true_positives": 20,
+        "false_positives": 11,
+        "recall": 1.0,
+        "false_positive_rate": 0.55,
+        "returned_precision": 0.6451612903225806
+      },
+      "en": {
+        "positives": 20,
+        "negatives": 20,
+        "true_positives": 20,
+        "false_positives": 13,
+        "recall": 1.0,
+        "false_positive_rate": 0.65,
+        "returned_precision": 0.6060606060606061
+      }
+    },
+    "per_language_direction": {
+      "uk->uk": {
+        "positives": 10,
+        "negatives": 10,
+        "true_positives": 10,
+        "false_positives": 6,
+        "recall": 1.0,
+        "false_positive_rate": 0.6,
+        "returned_precision": 0.625
+      },
+      "uk->en": {
+        "positives": 10,
+        "negatives": 10,
+        "true_positives": 10,
+        "false_positives": 5,
+        "recall": 1.0,
+        "false_positive_rate": 0.5,
+        "returned_precision": 0.6666666666666666
+      },
+      "en->uk": {
+        "positives": 10,
+        "negatives": 10,
+        "true_positives": 10,
+        "false_positives": 5,
+        "recall": 1.0,
+        "false_positive_rate": 0.5,
+        "returned_precision": 0.6666666666666666
+      },
+      "en->en": {
+        "positives": 10,
+        "negatives": 10,
+        "true_positives": 10,
+        "false_positives": 8,
+        "recall": 1.0,
+        "false_positive_rate": 0.8,
+        "returned_precision": 0.5555555555555556
+      }
+    },
+    "feasible_95": true,
+    "feasible_100": true
+  },
+  "changed_pairs": [
+    {
+      "id": "cal-008",
+      "query_language": "en",
+      "document_language": "en",
+      "relevant": false,
+      "logit": -5.472233295440674,
+      "admitted_95": false,
+      "admitted_100": true
+    },
+    {
+      "id": "cal-028",
+      "query_language": "uk",
+      "document_language": "en",
+      "relevant": false,
+      "logit": -7.580230712890625,
+      "admitted_95": false,
+      "admitted_100": true
+    },
+    {
+      "id": "cal-030",
+      "query_language": "en",
+      "document_language": "uk",
+      "relevant": false,
+      "logit": -6.433469772338867,
+      "admitted_95": false,
+      "admitted_100": true
+    },
+    {
+      "id": "cal-035",
+      "query_language": "uk",
+      "document_language": "en",
+      "relevant": true,
+      "logit": -7.647761344909668,
+      "admitted_95": false,
+      "admitted_100": true
+    },
+    {
+      "id": "cal-037",
+      "query_language": "en",
+      "document_language": "uk",
+      "relevant": true,
+      "logit": -6.844608783721924,
+      "admitted_95": false,
+      "admitted_100": true
+    },
+    {
+      "id": "cal-040",
+      "query_language": "en",
+      "document_language": "en",
+      "relevant": false,
+      "logit": -6.512113094329834,
+      "admitted_95": false,
+      "admitted_100": true
+    },
+    {
+      "id": "cal-044",
+      "query_language": "uk",
+      "document_language": "en",
+      "relevant": false,
+      "logit": -6.755356311798096,
+      "admitted_95": false,
+      "admitted_100": true
+    },
+    {
+      "id": "cal-048",
+      "query_language": "en",
+      "document_language": "en",
+      "relevant": false,
+      "logit": -6.978704929351807,
+      "admitted_95": false,
+      "admitted_100": true
+    },
+    {
+      "id": "cal-068",
+      "query_language": "uk",
+      "document_language": "en",
+      "relevant": false,
+      "logit": -5.45236873626709,
+      "admitted_95": false,
+      "admitted_100": true
+    },
+    {
+      "id": "cal-070",
+      "query_language": "en",
+      "document_language": "uk",
+      "relevant": false,
+      "logit": -5.6237077713012695,
+      "admitted_95": false,
+      "admitted_100": true
+    },
+    {
+      "id": "cal-074",
+      "query_language": "uk",
+      "document_language": "uk",
+      "relevant": false,
+      "logit": -6.3146071434021,
+      "admitted_95": false,
+      "admitted_100": true
+    },
+    {
+      "id": "cal-076",
+      "query_language": "uk",
+      "document_language": "en",
+      "relevant": false,
+      "logit": -6.994890213012695,
+      "admitted_95": false,
+      "admitted_100": true
+    },
+    {
+      "id": "cal-078",
+      "query_language": "en",
+      "document_language": "uk",
+      "relevant": false,
+      "logit": -6.925714492797852,
+      "admitted_95": false,
+      "admitted_100": true
+    },
+    {
+      "id": "cal-080",
+      "query_language": "en",
+      "document_language": "en",
+      "relevant": false,
+      "logit": -5.316315174102783,
+      "admitted_95": false,
+      "admitted_100": true
+    }
+  ],
+  "candidates": [
+    {
+      "threshold": -11.011032104492188,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 40
+    },
+    {
+      "threshold": -10.993306159973145,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 39
+    },
+    {
+      "threshold": -10.854004859924316,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 38
+    },
+    {
+      "threshold": -10.79075813293457,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 37
+    },
+    {
+      "threshold": -10.209588050842285,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 36
+    },
+    {
+      "threshold": -10.131204605102539,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 35
+    },
+    {
+      "threshold": -10.078657150268555,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 34
+    },
+    {
+      "threshold": -9.892951965332031,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 33
+    },
+    {
+      "threshold": -9.841209411621094,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 32
+    },
+    {
+      "threshold": -8.767149925231934,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 31
+    },
+    {
+      "threshold": -8.657208442687988,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 30
+    },
+    {
+      "threshold": -8.585369110107422,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 29
+    },
+    {
+      "threshold": -8.082717895507812,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 28
+    },
+    {
+      "threshold": -7.898632526397705,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 27
+    },
+    {
+      "threshold": -7.8889312744140625,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 26
+    },
+    {
+      "threshold": -7.69298791885376,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 25
+    },
+    {
+      "threshold": -7.647761344909668,
+      "feasible_100": true,
+      "positive_counts": {
+        "uk": 20,
+        "en": 20
+      },
+      "false_positives": 24
+    },
+    {
+      "threshold": -7.580230712890625,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 20
+      },
+      "false_positives": 24
+    },
+    {
+      "threshold": -6.994890213012695,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 20
+      },
+      "false_positives": 23
+    },
+    {
+      "threshold": -6.978704929351807,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 20
+      },
+      "false_positives": 22
+    },
+    {
+      "threshold": -6.925714492797852,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 20
+      },
+      "false_positives": 21
+    },
+    {
+      "threshold": -6.844608783721924,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 20
+      },
+      "false_positives": 20
+    },
+    {
+      "threshold": -6.755356311798096,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 19
+      },
+      "false_positives": 20
+    },
+    {
+      "threshold": -6.512113094329834,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 19
+      },
+      "false_positives": 19
+    },
+    {
+      "threshold": -6.433469772338867,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 19
+      },
+      "false_positives": 18
+    },
+    {
+      "threshold": -6.3146071434021,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 19
+      },
+      "false_positives": 17
+    },
+    {
+      "threshold": -5.6237077713012695,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 19
+      },
+      "false_positives": 16
+    },
+    {
+      "threshold": -5.472233295440674,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 19
+      },
+      "false_positives": 15
+    },
+    {
+      "threshold": -5.45236873626709,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 19
+      },
+      "false_positives": 14
+    },
+    {
+      "threshold": -5.316315174102783,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 19
+      },
+      "false_positives": 13
+    },
+    {
+      "threshold": -4.850573539733887,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 19
+      },
+      "false_positives": 12
+    },
+    {
+      "threshold": -4.474392890930176,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 18
+      },
+      "false_positives": 12
+    },
+    {
+      "threshold": -4.368015766143799,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 18
+      },
+      "false_positives": 11
+    },
+    {
+      "threshold": -4.0564866065979,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 19,
+        "en": 18
+      },
+      "false_positives": 10
+    },
+    {
+      "threshold": -3.899343490600586,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 18,
+        "en": 18
+      },
+      "false_positives": 10
+    },
+    {
+      "threshold": -3.889908790588379,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 18,
+        "en": 18
+      },
+      "false_positives": 9
+    },
+    {
+      "threshold": -3.8161778450012207,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 18,
+        "en": 18
+      },
+      "false_positives": 8
+    },
+    {
+      "threshold": -3.7381036281585693,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 18,
+        "en": 18
+      },
+      "false_positives": 7
+    },
+    {
+      "threshold": -3.4462544918060303,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 17,
+        "en": 18
+      },
+      "false_positives": 7
+    },
+    {
+      "threshold": -3.2535078525543213,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 17,
+        "en": 17
+      },
+      "false_positives": 7
+    },
+    {
+      "threshold": -3.2445054054260254,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 17,
+        "en": 17
+      },
+      "false_positives": 6
+    },
+    {
+      "threshold": -2.4443728923797607,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 17,
+        "en": 16
+      },
+      "false_positives": 6
+    },
+    {
+      "threshold": -2.403010606765747,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 17,
+        "en": 15
+      },
+      "false_positives": 6
+    },
+    {
+      "threshold": -2.3798725605010986,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 17,
+        "en": 14
+      },
+      "false_positives": 6
+    },
+    {
+      "threshold": -2.2732741832733154,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 16,
+        "en": 14
+      },
+      "false_positives": 6
+    },
+    {
+      "threshold": -2.158872127532959,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 15,
+        "en": 14
+      },
+      "false_positives": 6
+    },
+    {
+      "threshold": -2.0706450939178467,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 14,
+        "en": 14
+      },
+      "false_positives": 6
+    },
+    {
+      "threshold": -2.055608034133911,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 14,
+        "en": 13
+      },
+      "false_positives": 6
+    },
+    {
+      "threshold": -1.6575478315353394,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 14,
+        "en": 13
+      },
+      "false_positives": 5
+    },
+    {
+      "threshold": -1.6460676193237305,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 14,
+        "en": 13
+      },
+      "false_positives": 4
+    },
+    {
+      "threshold": -1.5737844705581665,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 14,
+        "en": 12
+      },
+      "false_positives": 4
+    },
+    {
+      "threshold": -1.4507803916931152,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 13,
+        "en": 12
+      },
+      "false_positives": 4
+    },
+    {
+      "threshold": -1.3826699256896973,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 13,
+        "en": 11
+      },
+      "false_positives": 4
+    },
+    {
+      "threshold": -1.1264897584915161,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 13,
+        "en": 11
+      },
+      "false_positives": 3
+    },
+    {
+      "threshold": -0.996393084526062,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 13,
+        "en": 10
+      },
+      "false_positives": 3
+    },
+    {
+      "threshold": -0.6514472961425781,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 12,
+        "en": 10
+      },
+      "false_positives": 3
+    },
+    {
+      "threshold": -0.5706383585929871,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 12,
+        "en": 10
+      },
+      "false_positives": 2
+    },
+    {
+      "threshold": -0.5398482084274292,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 12,
+        "en": 9
+      },
+      "false_positives": 2
+    },
+    {
+      "threshold": -0.498221218585968,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 11,
+        "en": 9
+      },
+      "false_positives": 2
+    },
+    {
+      "threshold": -0.42294955253601074,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 11,
+        "en": 8
+      },
+      "false_positives": 2
+    },
+    {
+      "threshold": 0.04862625151872635,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 11,
+        "en": 8
+      },
+      "false_positives": 1
+    },
+    {
+      "threshold": 0.3616645336151123,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 10,
+        "en": 8
+      },
+      "false_positives": 1
+    },
+    {
+      "threshold": 0.5316108465194702,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 9,
+        "en": 8
+      },
+      "false_positives": 1
+    },
+    {
+      "threshold": 0.6716295480728149,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 9,
+        "en": 7
+      },
+      "false_positives": 1
+    },
+    {
+      "threshold": 0.731148362159729,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 9,
+        "en": 6
+      },
+      "false_positives": 1
+    },
+    {
+      "threshold": 0.8902743458747864,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 8,
+        "en": 6
+      },
+      "false_positives": 1
+    },
+    {
+      "threshold": 0.9839214086532593,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 8,
+        "en": 5
+      },
+      "false_positives": 1
+    },
+    {
+      "threshold": 1.1937057971954346,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 8,
+        "en": 5
+      },
+      "false_positives": 0
+    },
+    {
+      "threshold": 1.2520238161087036,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 7,
+        "en": 5
+      },
+      "false_positives": 0
+    },
+    {
+      "threshold": 1.30784273147583,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 7,
+        "en": 4
+      },
+      "false_positives": 0
+    },
+    {
+      "threshold": 1.3963786363601685,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 6,
+        "en": 4
+      },
+      "false_positives": 0
+    },
+    {
+      "threshold": 1.414236068725586,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 5,
+        "en": 4
+      },
+      "false_positives": 0
+    },
+    {
+      "threshold": 1.472825527191162,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 4,
+        "en": 4
+      },
+      "false_positives": 0
+    },
+    {
+      "threshold": 1.824758529663086,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 3,
+        "en": 4
+      },
+      "false_positives": 0
+    },
+    {
+      "threshold": 1.9811326265335083,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 2,
+        "en": 4
+      },
+      "false_positives": 0
+    },
+    {
+      "threshold": 2.134791135787964,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 2,
+        "en": 3
+      },
+      "false_positives": 0
+    },
+    {
+      "threshold": 2.5346312522888184,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 2,
+        "en": 2
+      },
+      "false_positives": 0
+    },
+    {
+      "threshold": 3.064228057861328,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 1,
+        "en": 2
+      },
+      "false_positives": 0
+    },
+    {
+      "threshold": 3.419018507003784,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 0,
+        "en": 2
+      },
+      "false_positives": 0
+    },
+    {
+      "threshold": 3.911484718322754,
+      "feasible_100": false,
+      "positive_counts": {
+        "uk": 0,
+        "en": 1
+      },
+      "false_positives": 0
+    }
+  ],
+  "model_inference": "NOT_RUN",
+  "original_regression_rescoring": "NOT_RUN",
+  "fresh_acceptance": "NOT_RUN",
+  "production_change": false,
+  "quality_qualification": "NOT_DECIDED",
+  "limits": [
+    "original protocol and selected threshold remain unchanged",
+    "pair-level calibration does not certify any-witness query admission",
+    "100% sample recall does not imply 100% generalization recall",
+    "no conclusion about the observed Ukrainian gold miss"
+  ]
+}
