@@ -132,7 +132,7 @@ jobs:
           test "$(git rev-parse HEAD:carr-library/src/carr_library/ui/audio_studio.py)" = "0556975c40c60663bcff378ad38a7d53378513db"
           test "$(git rev-parse HEAD:carr-library/tests/audio/test_project_backup_publication.py)" = "7a801cb76514bb77da5dc7d1de6e24e3188f2ec8"
           test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_snapshot_native_stamp.py)" = "bd7c262f6229c9afb136e1f773bd5dd8b7236132"
-          test "$(git rev-parse HEAD:carr-library/tests/ui/test_res13_project_lifecycle_locale.py)" = "63c8f9788808133e3c2fd8f97d72ef5087564aae"
+          test "$(git rev-parse HEAD:carr-library/tests/ui/test_res13_project_lifecycle_locale.py)" = "4810877d45fe879f36dd7ca03bd0e9b90f8e57f9"
           if [[ "$RUNNER_OS" == Windows ]]; then
             native_snapshot=( "tests/audio/test_res12_snapshot_native_stamp.py" )
           else
