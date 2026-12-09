@@ -1033,7 +1033,8 @@ class DesktopFrame(WorkspaceFrame):
                 self._finish_job_controls()
             if progress is not None and token is not None:
                 observe(lambda: progress.fail(exc, token=token))
-            self.report(message('{title}: could not start: {error}', title=display_title(), error=exc))
+            observe(lambda: self.report(message('{title}: could not start: {error}',
+                                                title=display_title(), error=exc)))
             if failed is not None:
                 failed(exc)
             return
@@ -1054,7 +1055,7 @@ class DesktopFrame(WorkspaceFrame):
                             observe(lambda: progress.cancel(str(exc), token=token))
                         else:
                             observe(lambda: progress.fail(exc, token=token))
-                    self.report(f'{display_title()}: {exc}')
+                    observe(lambda: self.report(f'{display_title()}: {exc}'))
                     if failed is not None:
                         failed(exc)
                     return
@@ -1071,19 +1072,21 @@ class DesktopFrame(WorkspaceFrame):
                         observe(progress.tick)
                 if progress_error is not None:
                     summary += ' ' + message('Progress reporting is unavailable.')
+                if done is not None and getattr(self, 'status', None) is not None:
+                    # The result callback owns its panel/reader focus. Native
+                    # presentation must not prevent delivery of its receipt.
+                    observe(lambda: self.status.SetValue(summary))
+                else:
+                    observe(lambda: self.report(summary))
                 try:
-                    if done is not None and getattr(self, 'status', None) is not None:
-                        # The result callback owns its panel/reader focus.
-                        self.status.SetValue(summary)
-                    else:
-                        self.report(summary)
                     if done is not None:
                         done(result)
                 except Exception as exc:
-                    # The service already returned; a display error cannot
-                    # retroactively undo or misreport its durable result.
-                    self.report(message('{title}: result returned, but its display failed: {error}',
-                                        title=display_title(), error=exc))
+                    # The callback may fail to accept the result. Preserve that
+                    # semantic error even when its native notification fails.
+                    observe(lambda: self.report(message(
+                        '{title}: result returned, but its display failed: {error}',
+                        title=display_title(), error=exc)))
                     if failed is not None:
                         failed(exc)
             wx.CallAfter(apply)
