@@ -18,3 +18,27 @@ The actual python-docx 1.2.0 text APIs silently omit smart tags, equations, ruby
 Original nine DOCX tests plus twenty new regressions: **29 passed**, zero failed, on Linux Python 3.12.14 / python-docx 1.2.0 / pytest 9.0.2. Command from the assembled product root: `PYTHONPATH=src:. python -m pytest -q tests/extract/test_docx_ordered.py tests/extract/test_docx_omitted_content.py`. The new cases include actual OOXML packages, Unicode/hyperlink/whitespace compatibility, and python-docx's supported nonbreaking-hyphen behavior. Thirteen original omission cases and five additional hyphen/bidirectional cases failed before their corresponding fixes.
 
 Public API, logical locators and review-required status are unchanged. Unsupported documents produce the existing explicit `ValueError`; this prevents silent loss, but does not make those structures readable or verify visual Word layout. Source originals remain untouched. Windows/NVDA and release acceptance are separate pending checks.
+
+## Authored page and column text boundaries, 2026-12-09
+
+An explicit `w:br` with `w:type="page"` or `w:type="column"` interrupted the
+authored text but python-docx returned no character for it. Import consequently
+joined neighbouring words and made each separate word unavailable to literal
+search. The adapter now changes only those two attributes in its parsed DOM to
+the existing text-wrapping newline mapping. Invalid break types require review.
+Original DOCX bytes, their digest, paragraph/cell locators, the nonbreaking-hyphen
+mapping and automatic `w:lastRenderedPageBreak` layout hints are unchanged. The
+existing `layout_not_verified` and `logical_locator_not_page` warnings remain:
+this boundary does not identify a physical page or column.
+
+The upstream [break analysis](https://python-docx.readthedocs.io/en/latest/dev/analysis/features/text/breaks.html)
+describes ordinary Word-authored intra-run and split-run page breaks, including
+the separate rendered-page hint. Microsoft's [OOXML break definition](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.wordprocessing.break?view=openxml-3.0.1)
+specifies that the break interrupts normal text flow.
+
+Code `4d24ca06cf26f79cddb62ec0e72f33863105ca0f` has 198 PASS across all 14 DOCX
+source modules, including real isolated import, separate-word search, preview
+and reopen. The same 17 new cases on the unchanged base extractor produced
+12 FAIL / 5 PASS. [Primary XML, source hashes and limits](../../../docs/acceptance/res10-docx-explicit-breaks-20261209/acceptance.json)
+retain that negative result. Windows, physical NVDA and whole Plan 5 acceptance
+remain separate; existing saved revisions are not rewritten.
