@@ -54,6 +54,11 @@ def test_actual_render_resume_independent_export_and_recorded_status(library, tm
         assert wav_info(target / 'master.wav').frames > 0
         receipt = jobs.read_json(target / 'complete.json', limit=16 * 1024**2)
         assert receipt['plan_sha256'] == digest(plan.project(1).to_dict())
+        assert receipt['subtitle_formats_revision'] == 1
+        for subtitle in ('subtitles.srt', 'subtitles.vtt', 'subtitles.lrc'):
+            recorded = next(item for item in receipt['files'] if item['name'] == subtitle)
+            assert jobs.sha256_file(target / subtitle) == recorded['sha256']
+            assert (target / subtitle).stat().st_nlink == 1
         assert (target / 'master.wav').stat().st_nlink == 1
         assert jobs.read_json(target / 'book-source.json', limit=4 * 1024**2)['quotation_authority'] is False
     fresh = batches.review(batch, outputs)

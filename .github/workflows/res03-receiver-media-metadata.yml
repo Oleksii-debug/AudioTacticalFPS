@@ -1,0 +1,182 @@
+name: RES-03 current audio tags and cover
+on:
+  push:
+    branches: ['res03/current-metadata-cover-20261209']
+    paths: ['carr-library/**', '.github/workflows/res03-receiver-media-metadata.yml']
+permissions:
+  contents: read
+concurrency:
+  group: res03-media-metadata-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact source and install only declared test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res03-media-metadata-results
+          git rev-parse HEAD | tee res03-media-metadata-results/tested-commit.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD:carr-library/src | tee res03-media-metadata-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests | tee res03-media-metadata-results/test-tree.txt
+          python - <<'PY'
+          import importlib.metadata as metadata
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          deps = project['dependencies'] + project['optional-dependencies']['test']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *deps])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              '--only-binary=:all:', '--no-deps', '--require-hashes',
+              '-r', 'packaging/trusted-client.lock'])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application must remain uninstalled.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res03-media-metadata-results/dependencies.json
+      - name: Verify the separate pinned Windows audio runtime
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = (Resolve-Path src).Path
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res03-media-metadata-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res03-media-metadata-results/ffmpeg-runtime.json
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Admit local FFmpeg and FFprobe on Linux
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+      - name: Record actual decoder identities
+        run: |
+          set -euo pipefail
+          ffmpeg -version > res03-media-metadata-results/ffmpeg-version.txt
+          ffprobe -version > res03-media-metadata-results/ffprobe-version.txt
+          python - <<'PY'
+          import hashlib, json, shutil
+          from pathlib import Path
+          result = {}
+          for name in ('ffmpeg', 'ffprobe'):
+              path = Path(shutil.which(name)).resolve(strict=True)
+              with path.open('rb') as stream:
+                  result[name] = {'path': str(path), 'sha256': hashlib.file_digest(stream, 'sha256').hexdigest()}
+          Path('res03-media-metadata-results/decoder-identities.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+          PY
+      - name: Require actual tag cover packet chapter and current UI contracts
+        run: |
+          set -euo pipefail
+          python -B -m pytest -q -rs \
+            tests/audio/test_media_metadata.py \
+            tests/audio/test_media_metadata_cover.py \
+            tests/audio/test_media_metadata_remux.py \
+            tests/audio/test_media_metadata_stream_hash.py \
+            tests/ui/test_media_metadata_actions.py \
+            tests/ui/test_media_metadata_locale.py \
+            --junitxml=res03-media-metadata-results/source.xml \
+            2>&1 | tee res03-media-metadata-results/source.txt
+          python - <<'PYSTRICT'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res03-media-metadata-results/source.xml').iter('testcase'))
+          assert len(cases) == 100
+          assert not any(case.find(kind) is not None
+              for case in cases for kind in ('failure', 'error', 'skipped'))
+          print(len(cases), 'strict current metadata cases passed')
+          PYSTRICT
+      - name: Prepare only pinned native desktop dependencies on Windows
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --no-deps --require-hashes -r packaging/windows-cp311.lock
+          python -m pip check
+      - name: Actual native source keyboard and lifecycle route in both UI languages
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          for language in en uk; do
+            python -I -B scripts/windows_media_metadata_smoke.py \
+              --source-commit "$GITHUB_SHA" --ui-language "$language" \
+              2>&1 | tee "res03-media-metadata-results/native-$language.txt"
+          done
+          python - <<'PYNATIVE'
+          import json, os
+          from pathlib import Path
+          required = ['current_tools_command', 'typed_review_and_explicit_accept',
+              'actual_packets_tags_cover_chapters', 'exact_sources_unchanged',
+              'one_current_executor', 'cancelled_genuine_review_no_grant',
+              'closed_observer_committed_export', 'native_death_committed_export',
+              'genuine_late_callbacks_withdrawn', 'current_resource_cleanup',
+              'bindings_before_after']
+          for language in ('en', 'uk'):
+              path = Path('res03-media-metadata-results/native-' + language + '.txt')
+              rows = [json.loads(line) for line in path.read_text(encoding='utf-8-sig').splitlines()
+                      if line.startswith('{') and 'actual_native_metadata' in line]
+              assert len(rows) == 1
+              row = rows[0]
+              assert row['result'] == 'PASS' and row['checks'] == required
+              assert row['source_commit'] == os.environ['GITHUB_SHA']
+              assert row['ui_language'] == language and row['mode'] == 'source'
+              assert row['application_installed'] is False and row['application_build'] == 'NOT_RUN'
+              assert row['native_key_checks'] > 0 and len(row['source_identity']) == 24
+              assert len(row['script_identity']) == 2 and len(row['processor_identity']) == 2
+              assert all(row[k] == 'PASS' for k in ('actual_native_metadata', 'current_service',
+                  'exact_packet_hashes', 'source_preserved'))
+              assert all(row[k] == 'NOT_RUN' for k in ('physical_audio', 'native_file_picker', 'NVDA'))
+              path.with_suffix('.json').write_text(json.dumps(row,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          PYNATIVE
+      - name: Require unchanged exact source after all qualification
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code -- src tests scripts
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res03-media-metadata-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/res03-media-metadata-results/
+          if-no-files-found: error
+          retention-days: 7

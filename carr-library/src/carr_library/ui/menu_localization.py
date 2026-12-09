@@ -101,6 +101,7 @@ _ACTION_UK = {
     'Reading conversion formats and limits...': 'Формати й обмеження перетворення для читання...',
     'Export UTF-8 text to Braille...': 'Експортувати текст UTF-8 шрифтом Брайля...',
     'Audio and video conversion...': 'Перетворення аудіо й відео...',
+    'Review audio metadata and cover...': 'Теги й обкладинка аудіофайла...',
     'Local speech transcription...': 'Локальна транскрипція мовлення...',
     'Local engine profiles...': 'Профілі локальних рушіїв...',
     'Set up Ukrainian voices...': 'Налаштувати українські голоси...',

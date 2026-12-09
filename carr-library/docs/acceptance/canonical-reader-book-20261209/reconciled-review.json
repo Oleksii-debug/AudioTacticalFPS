@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "reviewer": "independent AI agent /root/plan_inventory",
+  "decision": "APPROVE",
+  "receiver": "442df18a109e306689f2cdb92ffd9df1be3f353f",
+  "source_postimages": {
+    "src/carr_library/reader/pronunciation_worker.py": "789b3c2c644505a67860af184d3cb387bb8e24dfeaf2e402520e6733e9cd92bf",
+    "tests/reader/test_pronunciation_worker_contract.py": "ada592a396d453bdc080a89505d57755d2376e064e4bbc78640b3e1bb294a82f",
+    "src/carr_library/ui/keyboard_settings.py": "aa0dd9d075412879599f0e284d8049ffaa0babe50e65c83f312933142a827a95",
+    "src/carr_library/ui/keyboard_labels.py": "6301d601d0609c9c5e0c17bad62d9d95137a5dd4d48181c9ef84cdd0842c5baa",
+    "tests/ui/test_keyboard_manager.py": "9da3f94986776b9f408f001b204e88c9a6ac8707b49b5104e4687caaf3a94120"
+  },
+  "scope": "Five reconciled source/test files; native/source CI qualification recorded separately.",
+  "preserved": [
+    "all existing keyboard tests unchanged",
+    "missing-import require_existing=True guard",
+    "destination approval before export validation",
+    "all root/draft/selection guards",
+    "all newer book runtime and tests untouched"
+  ],
+  "new_regression_cases": 9,
+  "integrated_linux": {
+    "passed": 539,
+    "failed": 0,
+    "skipped": 1
+  },
+  "skip": "Native Windows controls; NVDA is separate."
+}

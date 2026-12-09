@@ -1,0 +1,94 @@
+{
+  "schema": "resonance-scoped-source-qualification/1",
+  "scope_status": "DONE",
+  "scope": "Saved Qwen writer policies /5, /6, /7 and /8 through pause, resume, export, backup and restore, both EN-UK and UK-EN",
+  "local_tested_commit": "96331fcc3d4a7fe3356befc9d70838c080392d91",
+  "receiver_base": "24ae24b7df322c3803688a4347fdc5eb7b255efe",
+  "test_donor_commit": "7947edf235cbe03931f209b59978db753632d647",
+  "command": "python scripts/ci_check.py --allow-loopback tests/loopback/test_res09_qwen_saved_writer_history.py",
+  "working_directory": "carr-library",
+  "runtime": {
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "os": "Linux"
+  },
+  "strict_result": {
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "required_suites": 1,
+    "exit_code": 0
+  },
+  "supplementary_xml": {
+    "executed_commit": "7947edf235cbe03931f209b59978db753632d647",
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "note": "Earlier isolated execution of the identical test blob and accepted runtime; the strict-source log binds the integrated runner execution."
+  },
+  "network": "Existing synthetic fixture, numeric loopback only",
+  "production_source_changes": false,
+  "source_blobs": {
+    ".github/workflows/res09-receiver-context-history.yml": {
+      "git_blob": "c31bdc421c1ebdaa81eda2c61b8d13938754fe60",
+      "sha256": "1cff2cc09aab436d4bba73caf4a95e113a8297cc59e06df25cf64e311bea63ab",
+      "bytes": 6056
+    },
+    "carr-library/scripts/ci_check.py": {
+      "git_blob": "0ec08163546374d2de4e3e3b3952546e0c65fa6f",
+      "sha256": "52f931d210ec06a19d98d22fd57e42da0b604d0236486ad2884a8f5d004f3c6b",
+      "bytes": 26053
+    },
+    "carr-library/tests/loopback/test_res09_qwen_saved_writer_history.py": {
+      "git_blob": "f94fcb047ecd5015aebff40802dc37bea6be41b1",
+      "sha256": "ebeea8a8278ba6478f41d7d695e8a2d29fa640ca9091f282f2fbadb8cd864ca5",
+      "bytes": 5589
+    },
+    "carr-library/tests/loopback/test_translation_qwen_adapter.py": {
+      "git_blob": "f1cad86c68a7868d46aaca430718acc2cdaaee69",
+      "sha256": "5463fa3c6c6e66f9b571e08147204c5c8cb27cb7c933883f44c21c7aad480678",
+      "bytes": 23976
+    },
+    "carr-library/src/carr_library/assistant/translation_qwen.py": {
+      "git_blob": "ac7089bd16e775805a429bf4ccad5cc0906ea769",
+      "sha256": "febc3008ca832e0c112466f96e222faf2075fcb4480660fbe1fd630942d8fbcc",
+      "bytes": 17497
+    },
+    "carr-library/src/carr_library/assistant/translation_state.py": {
+      "git_blob": "3ff4698f63c411b0fdd48ea5f75e5ce94b66d62b",
+      "sha256": "547886b1f2405c64c6e103fa2dde5839657faed239fa55fc2934ae6c8ffae4a2",
+      "bytes": 37684
+    },
+    "carr-library/src/carr_library/assistant/translation.py": {
+      "git_blob": "86c904772a4c2ef59cafcbe68943fb89c4607ac6",
+      "sha256": "c96f56de4f60ecd3947d846ed151eb75495f4c996d4a598032176b6452676dc1",
+      "bytes": 44201
+    },
+    "carr-library/src/carr_library/library_backup.py": {
+      "git_blob": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+      "sha256": "daa6da07f6faaf8b616619e109cfedb05d639b94f4db2d7710919b323db09114",
+      "bytes": 126897
+    }
+  },
+  "primary_receipts": {
+    "strict-source.log": {
+      "sha256": "f7c297204cd4725e68b0fa089c99f731df1e61d4e28acf9e52f9514262a622c6",
+      "bytes": 2870
+    },
+    "writer-history.xml": {
+      "sha256": "2aa96c25554c44675dcb3dedbae25bd796cf817b654cbb483d38e8b3e7e2bf0b",
+      "bytes": 1696
+    }
+  },
+  "not_claimed": [
+    "real model inference",
+    "translation quality",
+    "historical application binaries",
+    "physical Windows or NVDA operation",
+    "final installer",
+    "whole Plan 5, Plan 7 or product completion"
+  ],
+  "ci": "The existing receiver history workflow now explicitly selects the exact eight-case pytest module on Windows and Ubuntu, with strict no-skip/no-xfail admission. Hosted execution is not claimed by this local receipt."
+}

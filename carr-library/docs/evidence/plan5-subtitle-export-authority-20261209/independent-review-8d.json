@@ -1,0 +1,99 @@
+{
+  "schema": "plan5-subtitle-export-independent-review/1",
+  "reviewer": "plan5_work",
+  "commit": "8d86237b82973dd808a990c49efa3949ddb029ea",
+  "status": "REQUEST_CHANGES",
+  "source_identities": {
+    "carr-library/src/carr_library/ui/transcription_subtitle_editor.py": {
+      "git_blob": "2f4c5032377e806dd128474966d10a09c17927fc",
+      "sha256": "2c0343c73244f68db182bb65efddde821181c20465df6d985bd1e8fc70f418a0"
+    },
+    "carr-library/src/carr_library/ui/transcription_dialog.py": {
+      "git_blob": "3467018ae0ceb3203a00e159e1a798c730adc6a2",
+      "sha256": "5e504f92b282a55774cdd4a9f22e31a9522f449ec6efaa85651877522eeb645f"
+    },
+    "carr-library/tests/ui/test_transcription_subtitle_editor.py": {
+      "git_blob": "5cf6f8e34208140b281511e3b5da234cf393307c",
+      "sha256": "3b0b57b33338ae19e3e7cd007cd823d719959b75aafc426a9894d31d6ccde2f4"
+    },
+    "carr-library/tests/ui/test_transcription_dialog.py": {
+      "git_blob": "1f0f4243b7c026fa2a4d59df22fbff6d71ed397b",
+      "sha256": "7c8d392f5a58c4e3c0b5575e1df2827611585e0208d6165d8e0465c97a4ad7c9"
+    }
+  },
+  "producer_full_source_junit": {
+    "counts": {
+      "tests": 228,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "git_path": "carr-library/docs/evidence/plan5-subtitle-export-authority-20261209/source.xml",
+    "reviewer_rerun": false
+  },
+  "source_diff_check": "PASS",
+  "baseline_artifacts": "Original SRT/VTT trailing separator lines retained; full-commit diff-check reports expected new-blank-at-EOF warnings in four immutable baseline transcript artifacts, not source paths.",
+  "accepted_observations": [
+    "Snapshot captured after applying current edits and before native parent/name choices.",
+    "Modal reentry is latched and cleanup releases the latch.",
+    "Controller/project/session/window/root/generation changes reject submission or obsolete worker delivery.",
+    "Worker exports immutable captured project/root; public controller revisions replace the project object and revoke cancellation ownership.",
+    "Optional source guard preserves existing close-first session settlement; default callers unchanged."
+  ],
+  "findings": [
+    {
+      "priority": "P2",
+      "area": "SubtitleDialog.export outer WebVttTimingError/Exception presentation",
+      "description": "The exception path uses visible_current()+generation instead of the full modal admission guard. Busy-frame takeover, explicit Stop, and new unapplied fields revoke a normal return but not an exception, allowing an old native error to replace successor feedback.",
+      "independent_real_method_observations": [
+        {
+          "phase": "native-name",
+          "change": "frame-busy",
+          "status_preserved": false,
+          "expected_status": "New owner status",
+          "actual_status": "Old native export failure",
+          "worker_started": false,
+          "export_created": false,
+          "request_latch_cleared": true
+        },
+        {
+          "phase": "native-name",
+          "change": "stop",
+          "status_preserved": false,
+          "expected_status": "New owner status",
+          "actual_status": "Old native export failure",
+          "worker_started": false,
+          "export_created": false,
+          "request_latch_cleared": true
+        },
+        {
+          "phase": "native-name",
+          "change": "pending-fields",
+          "status_preserved": false,
+          "expected_status": "New owner status",
+          "actual_status": "Old native export failure",
+          "worker_started": false,
+          "export_created": false,
+          "request_latch_cleared": true
+        }
+      ],
+      "next_action": "Apply the complete current modal admission condition to pre-worker error presentation; keep current errors visible."
+    },
+    {
+      "priority": "P2",
+      "area": "Subtitle export late error delivery",
+      "description": "Late success checks _pending_fields(), but late error uses only worker_current. Actual existing-destination failure delivered after a new pending draft overwrites its status.",
+      "independent_real_method_observation": {
+        "operation": "real export_project into existing destination",
+        "then": "pending text changed before failed callback",
+        "status_preserved": false,
+        "expected_status": "New draft status",
+        "actual_status": "A local file could not be accessed: check the selected files and available space.",
+        "session_settled": true
+      },
+      "next_action": "Add a UI-side delivery authority check for success/error without moving native widget reads into worker_current; retain close and operation settlement first."
+    }
+  ],
+  "review_method": "Read-only source review and four direct calls through existing export_dialog fixture/real export method and session; no full suite rerun, no source changes. Temporary fixture files removed automatically.",
+  "whole_plan5": "NOT_ACCEPTED_BY_THIS_SCOPE"
+}

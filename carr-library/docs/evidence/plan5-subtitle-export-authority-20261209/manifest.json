@@ -1,0 +1,104 @@
+{
+  "base_commit": "e0350fa66395e90e0cda7832219d451d3e681601",
+  "scope": "Plan 5: exact edited subtitle source through native export selection and session delivery",
+  "status": "DONE_SOURCE_SCOPE",
+  "baseline": {
+    "passed": 0,
+    "failed": 2,
+    "deselected": 69,
+    "exit_code": 1,
+    "test": "test_export_never_publishes_a_saved_successor_selected_inside_native_choice",
+    "actual_wrong_publications": [
+      {
+        "boundary": "parent-folder",
+        "requested_project_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "requested_job_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "published_project_id": "dddddddddddddddddddddddddddddddd",
+        "published_job_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "published_cue": "Different successor words.",
+        "actual_files": 6,
+        "raw_output_directory": "baseline-parent-folder",
+        "receipt_hashes_verified": true
+      },
+      {
+        "boundary": "export-name",
+        "requested_project_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "requested_job_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "published_project_id": "dddddddddddddddddddddddddddddddd",
+        "published_job_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "published_cue": "Different successor words.",
+        "actual_files": 6,
+        "raw_output_directory": "baseline-export-name",
+        "receipt_hashes_verified": true
+      }
+    ]
+  },
+  "source_gate": {
+    "passed": 228,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "complete_modules": {
+      "tests.test_transcription_subtitles": 51,
+      "tests.test_transcription_subtitle_safety": 46,
+      "tests.ui.test_transcription_subtitle_editor": 71,
+      "tests.test_res07_transcript_consistency": 17,
+      "tests.ui.test_transcription_dialog": 43
+    },
+    "elapsed_seconds": 2.36
+  },
+  "combined_expectation": {
+    "modules": 15,
+    "cases": 780,
+    "counts_file": "combined-expected-modules.json",
+    "status": "NOT_RUN_BY_THIS_WORKER",
+    "qualification_owner": "root shared receiving candidate",
+    "later_backend_changes": "PR3763 and any later composition require their own updated source identities/counts; not included in this e035-based source proof."
+  },
+  "source_sha256": {
+    "carr-library/src/carr_library/ui/transcription_subtitle_editor.py": "2c0343c73244f68db182bb65efddde821181c20465df6d985bd1e8fc70f418a0",
+    "carr-library/src/carr_library/ui/transcription_dialog.py": "5e504f92b282a55774cdd4a9f22e31a9522f449ec6efaa85651877522eeb645f",
+    "carr-library/tests/ui/test_transcription_subtitle_editor.py": "3b0b57b33338ae19e3e7cd007cd823d719959b75aafc426a9894d31d6ccde2f4",
+    "carr-library/tests/ui/test_transcription_dialog.py": "7c8d392f5a58c4e3c0b5575e1df2827611585e0208d6165d8e0465c97a4ad7c9",
+    "carr-library/tests/test_transcription_subtitles.py": "c1ac57bee147947b099f4ae71572e1eddaf630b6958dd4cca6d2d65e997ba3d1",
+    "carr-library/tests/test_transcription_subtitle_safety.py": "d9d4f300736814cf1152afce000afa2bc5061f233b5b65564e281bff8b257690",
+    "carr-library/tests/test_res07_transcript_consistency.py": "b0007fc0c24c3e4bd441ee4e7a528afcaf8cafcbbb8b6c22dd58fd907b44ef07"
+  },
+  "original_source_blobs": {
+    "carr-library/src/carr_library/ui/transcription_subtitle_editor.py": "dbd00a0b1f1b46a40687a7c6eb94c56b44c36b25",
+    "carr-library/src/carr_library/ui/transcription_dialog.py": "7f2ae647c6287c2bb053cc954e24123de64ca78e"
+  },
+  "runtime": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "linux",
+    "additional_dependencies": []
+  },
+  "limits": [
+    "Native wx controls and NVDA NOT_RUN",
+    "No model inference or acoustic quality claim",
+    "Controlled native callbacks; actual controller/session and real six-file subtitle exporter",
+    "No application build/install or whole Plan 5 completion",
+    "No remote, workflow or release-control mutation"
+  ],
+  "evidence_sha256": {
+    "baseline-authority-mismatch.json": "4fff11f530f5759fd38330843cd31c201400d318aaa720412c79381e6de87494",
+    "baseline-export-name/edited-export.json": "6f26c03e35fdf6248e1c03bfb34ae9d17490763249f8d5349a534e3cb1c7fcc8",
+    "baseline-export-name/subtitle-project.json": "a7c3db8d4ba9116cadecde130499b7730db3fa0ca4d472df56b4ee4cb695a0b9",
+    "baseline-export-name/transcript.json": "a7c3db8d4ba9116cadecde130499b7730db3fa0ca4d472df56b4ee4cb695a0b9",
+    "baseline-export-name/transcript.srt": "274c404ee9bee820f366d2bc841af4f66380e2297a33284d30914485016c3747",
+    "baseline-export-name/transcript.txt": "ea4389508855ee52d50fe109e607b8dbae2e72b1a9b2ddf0249113b80e17e287",
+    "baseline-export-name/transcript.vtt": "4ab8afa016592b85c780a79ff431da44136cf89299df631a9d7983996c27d0b0",
+    "baseline-parent-folder/edited-export.json": "6f26c03e35fdf6248e1c03bfb34ae9d17490763249f8d5349a534e3cb1c7fcc8",
+    "baseline-parent-folder/subtitle-project.json": "a7c3db8d4ba9116cadecde130499b7730db3fa0ca4d472df56b4ee4cb695a0b9",
+    "baseline-parent-folder/transcript.json": "a7c3db8d4ba9116cadecde130499b7730db3fa0ca4d472df56b4ee4cb695a0b9",
+    "baseline-parent-folder/transcript.srt": "274c404ee9bee820f366d2bc841af4f66380e2297a33284d30914485016c3747",
+    "baseline-parent-folder/transcript.txt": "ea4389508855ee52d50fe109e607b8dbae2e72b1a9b2ddf0249113b80e17e287",
+    "baseline-parent-folder/transcript.vtt": "4ab8afa016592b85c780a79ff431da44136cf89299df631a9d7983996c27d0b0",
+    "baseline.log": "a053ec860a63c93c9706a176f6a4f71dbcc4865a20de1ac8ceeb73cefe790ad1",
+    "baseline.xml": "f8fa8563851908d10f47f164dda3be31e5455dbe21bb34236e1cbd48a50f0d3f",
+    "combined-expected-modules.json": "5afd3deb8c728007a32f5a0541888acb4400dd0b5f883ff75a771814959bb2ed",
+    "source-command.txt": "aea1a2b7de617523bcfbf2805e8113672fa5b1420b96a7e2a1a9f49d7eb69e5c",
+    "source.log": "4fc8ea12b5336243522f944ac86a48ba1928b896b7f3615890e1c0c55e614f3c",
+    "source.xml": "2e8d32cd84d632fc192b47324529b21dcd0df37091cde48dba2495cfc221dd48"
+  }
+}

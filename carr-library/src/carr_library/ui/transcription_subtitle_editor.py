@@ -45,6 +45,7 @@ _UK = {
     'Open subtitle project': 'Відкрити проєкт субтитрів',
     'Open media-bound speaker observation': 'Відкрити інтервали мовців, прив’язані до запису',
     'Export edited subtitles': 'Експортувати виправлені субтитри',
+    'WebVTT cue {cue_id} has zero duration. Correct its timing before export.': 'Сегмент WebVTT {cue_id} має нульову тривалість. Виправте його час перед експортом.',
     'Choose a parent folder for a new edited export': 'Виберіть батьківську папку для нового експорту',
     'Name of the new export folder': 'Назва нової папки експорту',
     'Unsaved subtitle edits': 'Незбережені зміни субтитрів',
@@ -552,40 +553,114 @@ class SubtitleDialog:
             self.report(_error_text(exc))
 
     def export(self, event=None):
-        if self.session.busy:
+        session, controller, frame, window = self.session, self.controller, self.frame, self.dialog
+        if (session.busy or not session.current() or session.close_requested
+                or getattr(self, '_export_request', None) is not None):
             return
+        request = self._export_request = object()
+        generation, private_root, guard, stop = session.generation, controller.private_root, self.guard, session.cancel
+        project_object = project = None
+        # A new explicit export may follow a previously cancelled operation.
+        stop.clear()
+
+        def current(*, reviewed=True):
+            if (self.session is not session or self.controller is not controller or self.frame is not frame
+                    or self.dialog is not window or self.guard is not guard or session.cancel is not stop
+                    or controller.private_root != private_root or not session.current()):
+                return False
+            if project is not None and (controller.project is not project_object
+                                        or reviewed and controller.project != project):
+                return False
+            try:
+                guard()
+                return True
+            except Exception:
+                return False
+
+        def visible_current():
+            if session.close_requested or not current():
+                return False
+            try:
+                deleted = getattr(window, 'IsBeingDeleted', None)
+                return bool(window) and (not callable(deleted) or not deleted())
+            except (RuntimeError, ReferenceError):
+                return False
+
+        def modal_current():
+            return (getattr(self, '_export_request', None) is request and visible_current()
+                    and not session.busy and not getattr(frame, 'working', False) and not stop.is_set()
+                    and session.generation == generation
+                    and (project is None or not self._pending_fields()) and current())
+
+        def worker_current():
+            return current() and session.generation == generation + 1
+
+        def delivery_current():
+            return (worker_current() and visible_current() and not getattr(frame, 'working', False)
+                    and not self._pending_fields() and worker_current() and visible_current())
+
         try:
             self._apply()
+            if not modal_current():
+                return
+            project_object = controller.project
+            project = deepcopy(project_object)
+            # The native command always exports all four formats.
+            subtitles.require_webvtt_timing(project)
             wx = self.wx
-            picker = wx.DirDialog(self.dialog, self.t('Choose a parent folder for a new edited export'),
+            picker = wx.DirDialog(window, self.t('Choose a parent folder for a new edited export'),
                                   style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
             try:
-                parent = Path(picker.GetPath()) if picker.ShowModal() == wx.ID_OK else None
+                if not modal_current():
+                    return
+                accepted = picker.ShowModal()
+                if not modal_current() or accepted != wx.ID_OK:
+                    return
+                parent = Path(picker.GetPath())
+                if not modal_current():
+                    return
             finally:
                 picker.Destroy()
-            if parent is None:
+            if not modal_current():
                 return
             from .research_actions import NativeDialogs
-            name = NativeDialogs().text(self.dialog, self.t('Export edited subtitles'),
-                self.t('Name of the new export folder'), value='edited-transcript-' + self.controller.project['id'][:8])
-            if name is None:
+            dialogs = NativeDialogs()
+            if not modal_current():
+                return
+            name = dialogs.text(window, self.t('Export edited subtitles'),
+                self.t('Name of the new export folder'), value='edited-transcript-' + project['id'][:8])
+            if not modal_current() or name is None:
                 return
             subtitles.filename_component(name)
-            project = deepcopy(self.controller.project)
             def run():
                 from ..transcription_exports import PublishedExportError
                 try:
                     return subtitles.export_project(project, parent / name,
-                        private_root=self.controller.private_root, cancelled=self.session.stopped)
+                        private_root=private_root,
+                        # The immutable copy is exported. Public controller edits
+                        # replace its project object, so per-cue cancellation can
+                        # stay cheap; full bytes are checked at admission/delivery.
+                        cancelled=lambda: session.stopped() or not current(reviewed=False))
                 except PublishedExportError as exc:
                     return dict(path=str(exc.destination), directory_sync_pending=True)
             def exported(result):
+                if not delivery_current():
+                    return
                 text = ('Published to {path}; directory synchronization could not be confirmed. Keep the folder.'
                         if result.get('directory_sync_pending') else 'Exported {files} files to {path}.')
                 self.report(self.t(text, **result))
-            self.session.submit(self.t('Exporting edited subtitles'), run, exported, kind='export')
+            session.submit(self.t('Exporting edited subtitles'), run, exported, kind='export',
+                           still_current=worker_current, delivery_current=delivery_current)
+        except subtitles.WebVttTimingError as exc:
+            if modal_current():
+                self.report(self.t('WebVTT cue {cue_id} has zero duration. Correct its timing before export.',
+                                   cue_id=exc.cue_id))
         except Exception as exc:
-            self.report(_error_text(exc))
+            if modal_current():
+                self.report(_error_text(exc))
+        finally:
+            if getattr(self, '_export_request', None) is request:
+                self._export_request = None
 
     def close(self, event=None):
         if self.session.busy:

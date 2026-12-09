@@ -90,14 +90,17 @@ def _finite_float(value):
     return result
 
 
-def _decode(raw):
+def _decode(raw, *, cancelled=lambda: False):
+    check_cancelled(cancelled)
     if len(raw) > MAX_BYTES:
         raise ValueError('The subtitle file exceeds 16 MiB.')
     # CPython's JSON nesting limit differs between interpreter versions and
     # decoder implementations. Bound containers before allocating the parsed
     # tree; braces inside JSON strings are ordinary subtitle text.
     depth, quoted, escaped = 0, False, False
-    for byte in raw:
+    for index, byte in enumerate(raw):
+        if index % 65536 == 0:
+            check_cancelled(cancelled)
         if quoted:
             if escaped:
                 escaped = False
@@ -113,11 +116,14 @@ def _decode(raw):
                 raise ValueError('The subtitle JSON is nested too deeply.')
         elif byte in (93, 125):
             depth -= 1
+    check_cancelled(cancelled)
     try:
-        return json.loads(raw.decode('utf-8-sig'), object_pairs_hook=_unique,
-                          parse_constant=_nonfinite, parse_float=_finite_float)
+        value = json.loads(raw.decode('utf-8-sig'), object_pairs_hook=_unique,
+                           parse_constant=_nonfinite, parse_float=_finite_float)
     except RecursionError:
         raise ValueError('The subtitle JSON is nested too deeply.') from None
+    check_cancelled(cancelled)
+    return value
 
 
 def _bytes(value, *, cancelled=lambda: False):
@@ -141,12 +147,18 @@ def _read(path, cancelled):
     path = local_path(path)
     if regular(path).st_size > MAX_BYTES:
         raise ValueError('Choose a subtitle file of at most 16 MiB.')
+    raw = bytearray()
     with jobs.verified_reader(path) as stream:
-        raw = stream.read(MAX_BYTES + 1)
+        while len(raw) <= MAX_BYTES:
+            check_cancelled(cancelled)
+            block = stream.read(min(65536, MAX_BYTES + 1 - len(raw)))
+            if not block:
+                break
+            raw.extend(block)
     check_cancelled(cancelled)
     if len(raw) > MAX_BYTES:
         raise ValueError('The subtitle file grew beyond 16 MiB.')
-    return raw
+    return bytes(raw)
 
 
 def validate_project(value, *, cancelled=lambda: False):
@@ -273,7 +285,7 @@ def from_verified(service, identity, output_relative, *, expected_completion_sha
         raw = _read(path, cancelled)
         if len(raw) != chosen['bytes'] or sha256(raw).hexdigest() != chosen['sha256']:
             raise ValueError('The verified transcript changed before the editor opened.')
-        transcript = _decode(raw)
+        transcript = _decode(raw, cancelled=cancelled)
         if type(transcript) is not dict or type(transcript.get('segments')) is not list:
             raise ValueError('The selected JSON has no timed transcript segments.')
         duration = _milliseconds(transcript.get('duration'))
@@ -307,7 +319,7 @@ def from_verified(service, identity, output_relative, *, expected_completion_sha
 
 def load_project(path, *, cancelled=lambda: False):
     raw = _read(path, cancelled)
-    return validate_project(_decode(raw), cancelled=cancelled), sha256(raw).hexdigest()
+    return validate_project(_decode(raw, cancelled=cancelled), cancelled=cancelled), sha256(raw).hexdigest()
 
 
 def save_project(project, path, *, private_root, expected_sha256=None, cancelled=lambda: False):
@@ -455,7 +467,7 @@ def import_speakers(project, path, *, cancelled=lambda: False):
     """
     validate_project(project, cancelled=cancelled)
     raw = _read(path, cancelled)
-    value = _decode(raw)
+    value = _decode(raw, cancelled=cancelled)
     # The local runner emits a report containing its independently bound observation.
     if type(value) is dict and value.get('schema') == 'res07-local-diarization-run-v1':
         if (set(value) != {'schema', 'model', 'manifest_sha256', 'media_sha256', 'duration_ms',
@@ -507,12 +519,48 @@ def parse_timestamp(value):
                     0, MAX_DURATION_MS)
 
 
+class WebVttTimingError(ValueError):
+    """A retained, visible cue cannot be represented as valid WebVTT."""
+    def __init__(self, cue_id):
+        self.cue_id = cue_id
+        super().__init__(f'WebVTT cue {cue_id} has zero duration. Correct its timing before export.')
+
+
+class SrtTimingError(ValueError):
+    """A retained, visible cue cannot be exported with a positive SRT duration."""
+    def __init__(self, cue_id):
+        self.cue_id = cue_id
+        super().__init__(f'SRT cue {cue_id} has zero duration. Correct its timing before export.')
+
+
+def _require_positive_timing(project, error, *, cancelled):
+    for cue in project['cues']:
+        check_cancelled(cancelled)
+        if cue['start_ms'] == cue['end_ms'] and cue['text'].strip():
+            raise error(cue['id'])
+    check_cancelled(cancelled)
+
+
+def require_webvtt_timing(project, *, cancelled=lambda: False):
+    """Check a validated project without altering the retained timestamps."""
+    _require_positive_timing(project, WebVttTimingError, cancelled=cancelled)
+
+
+def require_srt_timing(project, *, cancelled=lambda: False):
+    """Require positive visible intervals without rewriting retained data."""
+    _require_positive_timing(project, SrtTimingError, cancelled=cancelled)
+
+
 def render(project, format, *, cancelled=lambda: False):
     validate_project(project, cancelled=cancelled)
     if format not in FORMATS:
         raise ValueError('Choose TXT, SRT, VTT or JSON.')
     if format == 'json':
         return _bytes(project, cancelled=cancelled)
+    if format == 'vtt':
+        require_webvtt_timing(project, cancelled=cancelled)
+    elif format == 'srt':
+        require_srt_timing(project, cancelled=cancelled)
     raw = bytearray(b'WEBVTT\n\n' if format == 'vtt' else b'')
     number = 0
     for cue in project['cues']:
@@ -553,6 +601,12 @@ def export_project(project, destination, *, private_root, formats=FORMATS, cance
     parent_identity = jobs.file_identity(parent.stat())[:2]
     if os.path.lexists(destination):
         raise FileExistsError('Choose a new export folder; existing folders are never replaced.')
+    # Preserve the existing combined-export WebVTT diagnostic and reject
+    # collapsed SRT-only exports before creating any temporary directory.
+    if 'vtt' in formats:
+        require_webvtt_timing(project, cancelled=cancelled)
+    elif 'srt' in formats:
+        require_srt_timing(project, cancelled=cancelled)
     stage = Path(mkdtemp(prefix='.subtitle-export-', dir=parent))
     stage_identity = jobs.file_identity(stage.stat())[:2]
     committed = False

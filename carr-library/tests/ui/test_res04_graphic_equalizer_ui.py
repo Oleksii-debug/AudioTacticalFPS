@@ -1,0 +1,283 @@
+"""Numeric wx boundary contracts using controlled widgets; no NVDA claim."""
+import ast
+from dataclasses import replace
+import inspect
+import sys
+from types import SimpleNamespace
+
+import pytest
+
+from carr_library.audio.effect_editing import EffectPreset, RoleEffectEditor
+from carr_library.audio.graphic_equalizer import (
+    GRAPHIC_EQ_FREQUENCIES, graphic_equalizer_preset, graphic_equalizer_settings,
+)
+from carr_library.audio.models import Effect
+from carr_library.ui import audio_effects
+from carr_library.ui.studio_labels import studio_text
+
+
+class Control:
+    def __init__(self, parent=None, *args, value='', label='', **kwargs):
+        self.parent, self.value, self.label = parent, value, args[1] if len(args) > 1 else label
+        self.name, self.handlers, self.enabled, self.focused = '', {}, True, False
+
+    def SetName(self, value):
+        self.name = value
+
+    def GetValue(self):
+        return self.value
+
+    def ChangeValue(self, value):
+        self.value = value
+
+    SetValue = ChangeValue
+
+    def SetFocus(self):
+        self.focused = True
+
+    def Wrap(self, width):
+        pass
+
+    def Bind(self, event, handler):
+        self.handlers[event] = handler
+
+    def Enable(self, value):
+        self.enabled = value
+
+
+class Sizer:
+    def __init__(self, *args, **kwargs):
+        pass
+
+    def Add(self, *args, **kwargs):
+        pass
+
+    def AddGrowableCol(self, *args):
+        pass
+
+
+@pytest.fixture
+def wx_peer(monkeypatch):
+    pending, dialogs = [], []
+
+    class Dialog(Control):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.result, self.destroyed, self.modal = None, False, False
+            dialogs.append(self)
+
+        def ShowModal(self):
+            self.modal = True
+            while pending:
+                function, args = pending.pop(0)
+                function(*args)
+            assert self.result is not None, 'The controlled action did not settle the dialog.'
+            return self.result
+
+        def EndModal(self, result):
+            self.result, self.modal = result, False
+
+        def IsModal(self):
+            return self.modal
+
+        def Destroy(self):
+            self.destroyed = True
+
+        def SetSizerAndFit(self, layout):
+            pass
+
+        def GetSize(self):
+            return (800, 700)
+
+        def SetMinSize(self, size):
+            pass
+
+        def SetEscapeId(self, identifier):
+            self.escape = identifier
+
+    wx = SimpleNamespace(Dialog=Dialog, TextCtrl=Control, StaticText=Control, CheckBox=Control,
+                         Button=Control, BoxSizer=Sizer, FlexGridSizer=Sizer,
+                         CallAfter=lambda function, *args: pending.append((function, args)),
+                         EVT_BUTTON='button', EVT_KEY_DOWN='key', ID_OK=1, ID_CANCEL=2, ID_ANY=3,
+                         WXK_UP=315, WXK_DOWN=317)
+    for name in ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
+                 'ALL', 'EXPAND', 'ALIGN_CENTER_VERTICAL', 'TE_READONLY', 'ALIGN_RIGHT'):
+        setattr(wx, name, 0)
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    return wx, dialogs
+
+
+def key(control, wx, code, modifiers=0):
+    result = SimpleNamespace(skipped=False)
+    event = SimpleNamespace(GetKeyCode=lambda: code, GetModifiers=lambda: modifiers,
+                            Skip=lambda: setattr(result, 'skipped', True))
+    control.handlers[wx.EVT_KEY_DOWN](event)
+    return result
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_named_dialog_opens_custom_chain_neutral_and_cancel_retains_every_record(wx_peer, language):
+    wx, dialogs = wx_peer
+    custom = EffectPreset('Legacy custom', (Effect('equalizer', (('gain_db', 2),)),))
+    original = custom.to_text()
+
+    def ready(dialog, entries, bypass, buttons, status):
+        assert len(entries) == 10 and all(entry.GetValue() == '0' for entry in entries)
+        assert not bypass.GetValue()
+        assert dialog.name == studio_text(language, 'Graphic equalizer preset')
+        assert entries[0].focused
+        for frequency, entry in zip(GRAPHIC_EQ_FREQUENCIES, entries):
+            assert entry.name == studio_text(language,
+                '{frequency} Hz gain ({minimum} to {maximum} dB; step {step})',
+                frequency=f'{frequency:g}', minimum=-12, maximum=12, step=.5)
+        assert all(button.name == button.label for button in buttons.values())
+        assert status.name == studio_text(language, 'Graphic equalizer status')
+        entries[3].ChangeValue('6')
+        dialog.EndModal(wx.ID_CANCEL)
+
+    assert audio_effects.edit_graphic_equalizer(None, existing=custom, language=language,
+                                               on_ready=ready) is None
+    assert custom.to_text() == original
+    assert dialogs[0].destroyed and dialogs[0].escape == wx.ID_CANCEL
+
+
+def test_native_numeric_callbacks_step_clamp_skip_modified_keys_and_reset(wx_peer):
+    wx, _ = wx_peer
+
+    def ready(dialog, entries, bypass, buttons, status):
+        first = entries[0]
+        key(first, wx, wx.WXK_UP)
+        assert first.GetValue() == '0.5' and '0.5 dB' in status.GetValue()
+        key(first, wx, wx.WXK_DOWN)
+        assert first.GetValue() == '0'
+        assert key(first, wx, wx.WXK_UP, modifiers=1).skipped
+        assert key(first, wx, ord('A')).skipped
+        assert first.GetValue() == '0'
+        first.ChangeValue('12')
+        key(first, wx, wx.WXK_UP)
+        assert first.GetValue() == '12'
+        first.ChangeValue('-12')
+        key(first, wx, wx.WXK_DOWN)
+        assert first.GetValue() == '-12'
+        first.ChangeValue('nan')
+        key(first, wx, wx.WXK_UP)
+        assert first.GetValue() == 'nan' and status.focused and dialog.IsModal()
+        bypass.SetValue(True)
+        entries[9].ChangeValue('6')
+        buttons['reset'].handlers[wx.EVT_BUTTON](None)
+        assert all(entry.GetValue() == '0' for entry in entries) and not bypass.GetValue()
+        assert 'zero' in status.GetValue() and entries[0].focused
+        buttons['preview'].handlers[wx.EVT_BUTTON](None)
+
+    preset = audio_effects.edit_graphic_equalizer(None, on_ready=ready)
+    assert preset == graphic_equalizer_preset()
+    assert not any(effect.enabled for effect in preset.effects)
+
+
+@pytest.mark.parametrize('invalid', ['nan', 'inf', 'twelve', '-12.1', '12.1', ''])
+def test_invalid_numeric_preview_keeps_dialog_open_until_corrected(wx_peer, invalid):
+    wx, dialogs = wx_peer
+
+    def ready(dialog, entries, bypass, buttons, status):
+        entries[6].ChangeValue(invalid)
+        buttons['preview'].handlers[wx.EVT_BUTTON](None)
+        assert dialog.IsModal() and dialog.result is None and status.focused
+        assert entries[6].GetValue() == invalid
+        entries[6].ChangeValue('3')
+        buttons['preview'].handlers[wx.EVT_BUTTON](None)
+
+    preset = audio_effects.edit_graphic_equalizer(None, on_ready=ready)
+    assert dict(preset.effects[6].parameters)['gain_db'] == 3
+    assert preset.effects[6].enabled and dialogs[0].destroyed
+
+
+def test_bypass_and_exact_reopen_keep_gains_name_and_legacy_parameter_order(wx_peer):
+    wx, _ = wx_peer
+    preset = graphic_equalizer_preset((6, -6, 0, 0, 0, 3, 0, 0, 0, 0), name='Мій звук')
+    # Existing legal parameter ordering is preserved on an unchanged review.
+    preset = replace(preset, effects=tuple(replace(effect, parameters=tuple(reversed(effect.parameters)))
+                                           for effect in preset.effects))
+
+    def unchanged(dialog, entries, bypass, buttons, status):
+        assert entries[0].GetValue() == '6' and not bypass.GetValue()
+        buttons['preview'].handlers[wx.EVT_BUTTON](None)
+
+    assert audio_effects.edit_graphic_equalizer(None, existing=preset, on_ready=unchanged) is preset
+
+    def bypassed(dialog, entries, bypass, buttons, status):
+        bypass.SetValue(True)
+        buttons['preview'].handlers[wx.EVT_BUTTON](None)
+
+    result = audio_effects.edit_graphic_equalizer(None, existing=preset, on_ready=bypassed)
+    assert result.name == preset.name and not any(effect.enabled for effect in result.effects)
+    assert graphic_equalizer_settings(result.effects) == ((6, -6, 0, 0, 0, 3, 0, 0, 0, 0), True)
+    assert any(effect.enabled for effect in preset.effects)
+
+
+@pytest.mark.parametrize('fields', [('0',) * 9, ['0'] * 10, (0,) * 10])
+def test_native_field_boundary_rejects_missing_or_untyped_values(fields):
+    with pytest.raises(ValueError):
+        audio_effects.graphic_equalizer_fields(fields)
+
+
+def outer_harness(candidate, *, loaded=None, source='[effect Narrator gain gain_db=-3]\nExact words.'):
+    # Exercise the actual outer callback, with only the modal interaction
+    # replaced. Its existing explicit Apply action remains authoritative.
+    tree = ast.parse(inspect.getsource(audio_effects.show_effect_editor))
+    callbacks = {node.name: node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
+                 and node.name in ('preview_preset', 'preset_action')}
+    factory = ast.parse('def factory(loaded):\n    return preset_action\n')
+    factory.body[0].body[:0] = [callbacks['preview_preset'], callbacks['preset_action']]
+    ast.fix_missing_locations(factory)
+    editor = RoleEffectEditor(source)
+    name, preview, button = Control(), Control(), Control()
+    button.Enable(False)
+    messages, inputs = [], []
+
+    def configure(parent, *, existing, language):
+        inputs.append(existing)
+        return candidate
+
+    namespace = dict(dialog=None, current_role=lambda: 'Narrator', editor=editor,
+        refresh=lambda: None, target_name=str, preset_name=name, preview=preview,
+        buttons={'apply_preset': button}, report=messages.append,
+        language='en', tr=lambda message, **values: studio_text('en', message, **values),
+        effect_summary=audio_effects.effect_summary, graphic_equalizer_settings=graphic_equalizer_settings,
+        edit_graphic_equalizer=configure)
+    exec(compile(factory, '<actual effect preset callbacks>', 'exec'), namespace)
+    return SimpleNamespace(action=namespace['factory'](loaded), editor=editor, name=name,
+                           preview=preview, button=button, messages=messages, inputs=inputs)
+
+
+def test_outer_graphic_preview_is_inert_and_only_explicit_apply_replaces_chain():
+    candidate = graphic_equalizer_preset((0, 0, 0, 0, 0, 3, 0, 0, 0, 0))
+    harness = outer_harness(candidate)
+    original = harness.editor.script()
+    harness.action('graphic_preset')
+    assert harness.editor.script() == original
+    assert harness.button.enabled and candidate.name in harness.preview.GetValue()
+    assert harness.inputs[0].effects == harness.editor.effects('Narrator')
+    harness.action('apply_preset')
+    assert harness.editor.effects('Narrator') == candidate.effects
+    assert harness.editor.original_script == original and harness.editor.effects(None) == ()
+
+
+def test_outer_cancel_preserves_loaded_candidate_and_current_custom_chain():
+    previous = graphic_equalizer_preset((0, 0, 0, 0, 0, -3, 0, 0, 0, 0), name='Prior review')
+    harness = outer_harness(None, loaded=previous)
+    original = harness.editor.script()
+    harness.action('graphic_preset')
+    assert harness.inputs == [previous] and harness.editor.script() == original
+    harness.action('apply_preset')
+    assert harness.editor.effects('Narrator') == previous.effects
+
+
+def test_outer_reopen_reads_selected_chain_after_generic_preset_use():
+    selected = graphic_equalizer_preset((0, 0, 0, 0, 0, -3, 0, 0, 0, 0))
+    editor = RoleEffectEditor('Exact words.')
+    editor.apply_preset('Narrator', selected)
+    custom = EffectPreset('Other', (Effect('compressor'),))
+    harness = outer_harness(None, loaded=custom, source=editor.script())
+    harness.action('graphic_preset')
+    assert harness.inputs[0].effects == selected.effects
+    assert harness.editor.script() == editor.script()

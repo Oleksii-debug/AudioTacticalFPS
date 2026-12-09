@@ -457,6 +457,117 @@ class NativeFailureRegressionTests(unittest.TestCase):
         self.assertTrue(state["failed"])
 
 
+class DirectorDiscoveryDiagnosticTests(unittest.TestCase):
+    def test_live_worker_stack_is_read_without_locals_or_interrupting_the_job(self):
+        entered, release = Event(), Event()
+
+        def discovery_wait():
+            private_value = "synthetic private value must not enter the receipt"
+            entered.set()
+            release.wait()
+            return private_value
+
+        with ThreadPoolExecutor(max_workers=1, thread_name_prefix="audio-studio") as executor:
+            future = executor.submit(discovery_wait)
+            try:
+                self.assertTrue(entered.wait(2))
+                observed = research.director_voice_discovery_snapshot([])
+                worker, = [row for row in observed["threads"]
+                           if row["name"].startswith("audio-studio")]
+                self.assertIn("discovery_wait", [row["function"] for row in worker["stack"]])
+                self.assertNotIn("synthetic private value", research.json.dumps(observed))
+                self.assertFalse(future.done())
+                self.assertFalse(release.is_set())
+            finally:
+                release.set()
+            self.assertEqual(future.result(2), "synthetic private value must not enter the receipt")
+
+    def test_native_state_is_read_without_values_or_control_mutation(self):
+        parent = SimpleNamespace(GetHandle=lambda: 81)
+        control = SimpleNamespace(GetHandle=lambda: 82, GetName=lambda: "Script",
+            GetParent=lambda: parent, IsShown=lambda: True, IsEnabled=lambda: False,
+            IsThisEnabled=lambda: True, GetChildren=lambda: [],
+            GetValue=Mock(side_effect=AssertionError("private value read")), Enable=Mock(), SetFocus=Mock())
+        observed = research.director_voice_discovery_snapshot([control], waiting_control=control)
+        self.assertEqual(observed["controls"], [dict(type="SimpleNamespace", handle=82,
+            name="Script", parent_handle=81, shown=True, enabled=False, this_enabled=True)])
+        control.GetValue.assert_not_called()
+        control.Enable.assert_not_called()
+        control.SetFocus.assert_not_called()
+
+    def test_control_walk_is_bounded_and_survives_cycles_and_destroyed_windows(self):
+        def control(handle, children):
+            return SimpleNamespace(GetHandle=lambda: handle, GetName=lambda: "control" * 100,
+                GetParent=lambda: None, IsShown=lambda: True, IsEnabled=lambda: False,
+                IsThisEnabled=lambda: False, GetChildren=lambda: children)
+        children = []
+        root = control(1, children)
+        destroyed = SimpleNamespace(GetParent=Mock(side_effect=RuntimeError("private error text")))
+        children.extend([root, destroyed] + [control(index, []) for index in range(2, 200)])
+        observed = research.director_voice_discovery_snapshot([root])
+        self.assertLessEqual(len(observed["threads"]), 16)
+        self.assertTrue(all(len(row["stack"]) <= 24 for row in observed["threads"]))
+        self.assertLessEqual(len(observed["controls"]), 96)
+        self.assertTrue(observed["controls_truncated"])
+        self.assertEqual(sum(row.get("handle") == 1 for row in observed["controls"]), 1)
+        self.assertIn({"type": "SimpleNamespace", "unavailable": "RuntimeError"}, observed["controls"])
+        self.assertTrue(all(len(row.get("name", "")) <= 160 for row in observed["controls"]))
+        self.assertNotIn("private error text", research.json.dumps(observed))
+
+    def step_fixture(self, *, ready=False, journey="director", label="Studio voice discovery settled"):
+        failures, report = [], {"status": "RUNNING", "checks": []}
+        snapshot = Mock(return_value={"threads": [], "controls": []})
+        native = SimpleNamespace(CallLater=Mock())
+        class WaitingControl:
+            def IsEnabled(self):
+                return ready
+        control = WaitingControl()
+        namespace = dict(failures=failures, report=report,
+            pending=[(control.IsEnabled, label, 0)], args=SimpleNamespace(journey=journey),
+            state={"director_modal_stack": [object()]}, monotonic=lambda: 1,
+            director_voice_discovery_snapshot=snapshot,
+            driver=iter([(lambda: False, "next gate", 30)]), timers=[], wx=native,
+            traceback=research.traceback, fail=failures.append)
+        tree = ast.parse(Path(research.__file__).read_text(encoding="utf-8"))
+        node, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "step"]
+        exec(compile(ast.Module(body=[node], type_ignores=[]), research.__file__, "exec"), namespace)
+        return namespace, snapshot
+
+    def test_timeout_records_snapshot_and_keeps_original_failure(self):
+        namespace, snapshot = self.step_fixture()
+        namespace["step"]()
+        snapshot.assert_called_once_with(namespace["state"]["director_modal_stack"],
+                                         waiting_control=namespace["pending"][0][0].__self__)
+        self.assertEqual(namespace["report"]["voice_discovery_timeout"], snapshot.return_value)
+        self.assertIn("TimeoutError: Studio voice discovery settled", namespace["failures"][0])
+        self.assertEqual(namespace["report"]["checks"], [])
+        namespace["wx"].CallLater.assert_not_called()
+
+    def test_snapshot_error_cannot_replace_the_original_timeout(self):
+        namespace, snapshot = self.step_fixture()
+        snapshot.side_effect = RuntimeError("private diagnostic failure")
+        namespace["step"]()
+        self.assertEqual(namespace["report"]["voice_discovery_timeout"], {"unavailable": "RuntimeError"})
+        self.assertIn("TimeoutError: Studio voice discovery settled", namespace["failures"][0])
+        self.assertNotIn("private diagnostic failure", namespace["failures"][0])
+
+    def test_success_and_unrelated_timeouts_do_not_collect_diagnostic(self):
+        for options in ({"ready": True}, {"journey": "research"}, {"label": "another gate"}):
+            with self.subTest(options=options):
+                namespace, snapshot = self.step_fixture(**options)
+                namespace["step"]()
+                snapshot.assert_not_called()
+                self.assertNotIn("voice_discovery_timeout", namespace["report"])
+                if options.get("ready"):
+                    self.assertEqual(namespace["failures"], [])
+                    self.assertEqual(namespace["report"]["checks"], ["Studio voice discovery settled"])
+                    self.assertEqual(namespace["pending"][0][2], 31)
+                    namespace["wx"].CallLater.assert_called_once()
+                else:
+                    self.assertIn("TimeoutError:", namespace["failures"][0])
+                    namespace["wx"].CallLater.assert_not_called()
+
+
 class NativeSearchPageTests(unittest.TestCase):
     """Native input boundary fixtures; these do not claim NVDA execution."""
 

@@ -144,6 +144,7 @@ _DIAGNOSTIC_PREFIX_UK = {
     "Command ID is already registered: ": "Ідентифікатор команди вже зареєстровано: ",
     "Duplicate native command: ": "Повторювана системна команда: ",
     "An older shortcut command is unavailable: ": "Попередня команда скорочення недоступна: ",
+    "The keymap contains conflicting bindings for ": "Карта клавіш містить суперечливі призначення для ",
 }
 
 

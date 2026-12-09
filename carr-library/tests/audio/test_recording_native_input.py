@@ -5,6 +5,7 @@ not physical-device or native Windows qualification.
 """
 import ctypes as C
 from hashlib import sha256
+from types import SimpleNamespace
 import wave
 
 import pytest
@@ -200,6 +201,109 @@ def test_native_invalid_buffer_length_is_not_published_as_pcm(tmp_path, monkeypa
         capture(tmp_path, monkeypatch, api, frames=100)
     assert api.closed and not api.prepared
     assert pcm(tmp_path / 'take.wav')[0].nframes == 0
+
+
+def disk_space(monkeypatch, free):
+    """Change available capacity without filling or reserving the real volume."""
+    state = SimpleNamespace(free=free)
+    monkeypatch.setattr(recording.shutil, 'disk_usage', lambda path: state)
+    return state
+
+
+@pytest.mark.parametrize('channels', [1, 2])
+def test_native_low_disk_never_opens_the_microphone(tmp_path, monkeypatch, channels):
+    reserve = recording.AudioBudget().reserve_disk_bytes
+    disk_space(monkeypatch, reserve - 1)
+    api = InputAPI(b'\x11\x22' * 16000 * channels)
+    with pytest.raises(AudioError, match='disk reserve'):
+        capture(tmp_path, monkeypatch, api, frames=16000, channels=channels)
+    assert api.calls == [] and not api.prepared
+    assert pcm(tmp_path / 'take.wav')[0].nframes == 0
+
+
+@pytest.mark.parametrize('channels', [1, 2])
+@pytest.mark.parametrize('stop_after_first', [False, True])
+def test_native_disk_reserve_stops_before_another_pcm_write(
+        tmp_path, monkeypatch, channels, stop_after_first):
+    reserve = recording.AudioBudget().reserve_disk_bytes
+    capacity = disk_space(monkeypatch, reserve + 1024**2)
+    api = InputAPI(bytes((i * 13) % 256 for i in range(16000 * channels * 2)))
+    reported = []
+
+    def progress(seconds):
+        reported.append(seconds)
+        capacity.free = reserve - 1
+
+    with pytest.raises(AudioError, match='disk reserve'):
+        capture(tmp_path, monkeypatch, api, frames=16000, channels=channels,
+                stopped=lambda: stop_after_first and bool(reported), progress=progress)
+    info, data = pcm(tmp_path / 'take.wav')
+    assert info.nframes == 800 and data == api.payload[:800 * channels * 2]
+    assert reported == [800 / 16000]
+    assert api.closed and not api.prepared
+    assert api.calls.count('reset') == 1
+
+
+@pytest.mark.parametrize('channels', [1, 2])
+def test_native_next_pcm_buffer_must_fit_above_disk_reserve(tmp_path, monkeypatch, channels):
+    reserve = recording.AudioBudget().reserve_disk_bytes
+    disk_space(monkeypatch, reserve + 44 + 800 * channels * 2 - 1)
+    api = InputAPI(b'\x11\x22' * 16000 * channels)
+    with pytest.raises(AudioError, match='disk reserve'):
+        capture(tmp_path, monkeypatch, api, frames=16000, channels=channels)
+    assert pcm(tmp_path / 'take.wav')[0].nframes == 0
+    assert api.closed and not api.prepared
+
+
+@pytest.mark.parametrize('channels', [1, 2])
+def test_native_exact_next_pcm_buffer_disk_boundary_is_admitted(tmp_path, monkeypatch, channels):
+    reserve = recording.AudioBudget().reserve_disk_bytes
+    frames = 800
+    disk_space(monkeypatch, reserve + 44 + frames * channels * 2)
+    api = InputAPI(b'\x11\x22' * frames * channels)
+    target = capture(tmp_path, monkeypatch, api, frames=frames, channels=channels)
+    info, data = pcm(target)
+    assert info.nframes == frames and data == api.payload
+    assert api.closed and not api.prepared
+
+
+@pytest.mark.parametrize('channels', [1, 2])
+def test_native_disk_failure_publishes_no_recording_and_allows_a_new_take(
+        tmp_path, monkeypatch, channels):
+    reserve = recording.AudioBudget().reserve_disk_bytes
+    capacity = disk_space(monkeypatch, 2 * 1024**3)
+    payload = b'\x11\x22' * 16000 * channels
+    api = InputAPI(payload)
+    monkeypatch.setattr(native, '_api', lambda: api)
+    runtime = tmp_path / 'fixture-winmm.dll'
+    runtime.write_bytes(b'Synthetic Windows input runtime identity')
+    monkeypatch.setattr(native, 'runtime_path', lambda: runtime)
+    app = LibraryApp(tmp_path / 'library')
+    service = recording.RecordingService(app.root)
+    identity = sha256(('winmm:' + INTERFACE).encode()).hexdigest()
+    service._devices = {identity: recording.RecordingDevice(identity, 'Synthetic input', INTERFACE, 'winmm')}
+    service._engine_hash = sha256(runtime.read_bytes()).hexdigest()
+    options = recording.RecordingOptions(max_seconds=1, sample_rate=16000, channels=channels)
+    progress = []
+
+    def consume_disk(seconds):
+        progress.append(seconds)
+        capacity.free = reserve - 1
+
+    with pytest.raises(AudioError, match='Windows microphone.*disk reserve'):
+        service.capture(identity, options=options, progress=consume_disk)
+    assert progress == [800 / 16000]
+    assert api.closed and not api.prepared
+    assert not list(service.root.glob('*.json')) and not list(service.root.glob('*.wav'))
+    assert not list(service.root.glob('.pending-recording-*'))
+
+    capacity.free = 2 * 1024**3
+    api = InputAPI(payload)
+    result = service.capture(identity, options=options)
+    assert result['completion'] == 'duration-limit'
+    assert result['audio']['frames'] == 16000 and pcm(result['path'])[1] == payload
+    assert service.get(result['id']) == result
+    assert api.closed and not api.prepared
 
 
 def test_complete_native_service_recording_survives_backup_without_device_authority(tmp_path, monkeypatch):

@@ -1,0 +1,120 @@
+name: Resonance canonical reader and book source qualification
+
+on:
+  push:
+    branches:
+      - 'finish/canonical-reader-book-20261209'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res-canonical-reader-book-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source-windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONPATH: '${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned environment and exact source identity
+        run: |
+          New-Item -ItemType Directory -Force canonical-reader-book-results | Out-Null
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, importlib.metadata as md, json, os, pathlib, subprocess
+          from carr_library.reader import pronunciation_worker, reading_state
+          from carr_library.ui import keyboard_settings, keyboard_labels
+          from carr_library.audio import book_export, book_landmarks
+          root = pathlib.Path.cwd().resolve()
+          source = root / 'src/carr_library'
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert commit == os.environ['GITHUB_SHA']
+          try:
+              md.distribution('universal-research-library')
+          except md.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Qualification must use the exact checkout, not an installed application.')
+          modules = {}
+          for module, name in ((pronunciation_worker, 'reader/pronunciation_worker.py'), (reading_state, 'reader/reading_state.py'), (keyboard_settings, 'ui/keyboard_settings.py'), (keyboard_labels, 'ui/keyboard_labels.py'), (book_export, 'audio/book_export.py'), (book_landmarks, 'audio/book_landmarks.py')):
+              p = pathlib.Path(module.__file__).resolve()
+              assert p == (source / name).resolve(strict=True)
+              modules[name] = hashlib.sha256(p.read_bytes()).hexdigest()
+          receipt = dict(commit=commit, modules=modules, actual_voice_inference='NOT_RUN', listening='NOT_RUN', physical_keyboard='NOT_RUN', nvda='NOT_RUN', final_install='NOT_RUN')
+          pathlib.Path('canonical-reader-book-results/source.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
+          print(json.dumps(receipt))
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Admit pinned FFmpeg for required MP3 receipt execution
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'canonical-reader-book-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination canonical-reader-book-results/ffmpeg-runtime.json
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Strict reader, keyboard and book contracts including native controls
+        run: |
+          $suites = @(
+            'tests/reader/test_pronunciation_worker_contract.py',
+            'tests/reader/test_pronunciation_preview_admission.py',
+            'tests/ui/test_pronunciation_preview.py',
+            'tests/reader/test_scoped_pronunciation.py',
+            'tests/reader/test_narration.py',
+            'tests/ui/test_keyboard_manager.py',
+            'tests/ui/test_keyboard_labels.py',
+            'tests/ui/test_res13_keyboard_diagnostics.py',
+            'tests/ui/test_res13_keyboard_live_selection.py',
+            'tests/ui/test_res13_structured_keymap_conflicts.py',
+            'tests/ui/test_command_registry.py',
+            'tests/audio/test_res03_landmark_cancel.py',
+            'tests/audio/test_res03_export_receipt_identity.py'
+          )
+          python -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object canonical-reader-book-results/contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve primary source qualification
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-reader-book-source-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/canonical-reader-book-results/
+          if-no-files-found: warn
+          retention-days: 30
